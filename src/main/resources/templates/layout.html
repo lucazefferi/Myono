@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<!--
+  Shared page skeleton. Pages use it via layout fragments:
+      <html th:replace="~{layout :: page(~{::title}, ~{::main})}">
+
+  Two details here are load-bearing for security:
+   - the CSRF meta tag lets HTMX/fetch calls send the token as a header, which
+     is what keeps CSRF protection enabled on /api/** (spec §7.4);
+   - every asset is served from this application, never a CDN, which is what
+     allows the strict Content-Security-Policy in SecurityConfig (§5.2).
+-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:fragment="page(title, content)"
+      lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="_csrf" th:content="${_csrf?.token}">
+    <meta name="_csrf_header" th:content="${_csrf?.headerName}">
+    <title th:replace="${title}">AI Coach</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<nav class="top" th:if="${#authorization.expression('isAuthenticated()')}">
+    <a class="logo" th:href="@{/dashboard}">Koræi</a>
+    <span class="nav-actions">
+        <!-- Quick switch for the current visit; the durable choice lives in the
+             profile and is re-applied at every login. -->
+        <a th:href="@{''(lang='en')}" th:text="#{language.short.english}">EN</a>
+        <a th:href="@{''(lang='it')}" th:text="#{language.short.italian}">IT</a>
+        <a th:href="@{/profile}" th:text="#{nav.profile}">Profile</a>
+        <form th:action="@{/logout}" method="post">
+            <button type="submit" th:text="#{nav.logout}">Log out</button>
+        </form>
+    </span>
+</nav>
+
+<main class="app-shell" th:replace="${content}">
+    <!-- page content is injected here -->
+</main>
+
+<script th:src="@{/js/app.js}" defer></script>
+</body>
+</html>

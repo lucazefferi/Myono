@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(~{::title}, ~{::main})}"
+      lang="en">
+<head>
+    <title th:text="#{login.title}">Sign in</title>
+</head>
+<body>
+<main class="app-shell">
+    <h1 class="brand">Koræi</h1>
+
+    <div class="card">
+        <h2 th:text="#{login.heading}">Welcome back</h2>
+
+        <!-- One generic message for every failure reason: "unknown email" and
+             "wrong password" must be indistinguishable (spec §7.2). -->
+        <div class="alert alert-error" th:if="${param.error}" th:text="#{login.error}">
+            Invalid credentials.
+        </div>
+        <div class="alert alert-success" th:if="${param.loggedOut}" th:text="#{login.loggedOut}">
+            You have been signed out.
+        </div>
+        <div class="alert alert-success" th:if="${successKey}" th:text="#{${successKey}}">
+            Registration complete.
+        </div>
+
+        <form th:action="@{/login}" method="post">
+            <label for="username" th:text="#{field.email}">Email</label>
+            <input type="email" id="username" name="username" autocomplete="username" required autofocus>
+
+            <label for="password" th:text="#{field.password}">Password</label>
+            <input type="password" id="password" name="password" autocomplete="current-password" required>
+
+            <button class="btn btn-primary" type="submit" th:text="#{login.submit}">Sign in</button>
+        </form>
+
+        <p class="muted center-text mt-24">
+            <span th:text="#{login.noAccount}">No account yet?</span>
+            <a th:href="@{/register}" th:text="#{login.registerLink}">Create one</a>
+        </p>
+
+        <!-- Language switcher for anonymous visitors: after login the athlete's own
+             saved preference takes over (see LanguageAwareAuthenticationSuccessHandler). -->
+        <p class="muted center-text lang-switch">
+            <a th:href="@{/login(lang='en')}" th:text="#{language.english}">English</a>
+            <span>·</span>
+            <a th:href="@{/login(lang='it')}" th:text="#{language.italian}">Italiano</a>
+        </p>
+    </div>
+</main>
+</body>
+</html>

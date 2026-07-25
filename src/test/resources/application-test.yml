@@ -1,0 +1,15 @@
+# Test profile. The datasource comes from Testcontainers via @ServiceConnection,
+# so no URL is configured here.
+#
+# Flyway runs for real: tests exercise exactly the migrations that production
+# will apply, which is the whole reason the tests use the TimescaleDB image.
+spring:
+  jpa:
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    validate-on-migrate: true
+
+logging:
+  level:
+    org.springframework.security: INFO

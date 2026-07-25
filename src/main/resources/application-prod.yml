@@ -1,0 +1,15 @@
+# Production/staging profile (spec §14.4): JSON logs, caching on, Secure
+# cookies, no debug detail exposed.
+server:
+  servlet:
+    session:
+      cookie:
+        secure: true
+
+spring:
+  thymeleaf:
+    cache: true
+
+logging:
+  level:
+    root: INFO

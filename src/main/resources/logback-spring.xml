@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Human-readable console in dev, structured JSON in prod (spec §12.2), so any
+  log aggregator (Loki, CloudWatch, ELK) gets a stable format instead of
+  parsing free text. correlationId and userId come from the MDC filled in by
+  CorrelationIdFilter - and nothing else: no passwords, tokens, chat content
+  or biometric values ever reach the logs.
+-->
+<configuration>
+    <include resource="org/springframework/boot/logging/logback/defaults.xml"/>
+
+    <springProfile name="!prod">
+        <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+            <encoder>
+                <pattern>${CONSOLE_LOG_PATTERN}</pattern>
+            </encoder>
+        </appender>
+        <root level="INFO">
+            <appender-ref ref="CONSOLE"/>
+        </root>
+    </springProfile>
+
+    <springProfile name="prod">
+        <appender name="JSON" class="ch.qos.logback.core.ConsoleAppender">
+            <encoder class="net.logstash.logback.encoder.LogstashEncoder">
+                <includeMdcKeyName>correlationId</includeMdcKeyName>
+                <includeMdcKeyName>userId</includeMdcKeyName>
+            </encoder>
+        </appender>
+        <root level="INFO">
+            <appender-ref ref="JSON"/>
+        </root>
+    </springProfile>
+
+    <!-- Dedicated security audit logger (§7.10, §12.2): logins, password changes,
+         account deletions, exports, rate-limit breaches. Identifiers only, never payloads. -->
+    <logger name="SECURITY" level="INFO" additivity="true"/>
+</configuration>

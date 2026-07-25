@@ -1,0 +1,29 @@
+# Local development: just the database.
+#
+# No Caddy and no TLS here - you run the application from your IDE or with
+# `mvn spring-boot:run -Dspring-boot.run.profiles=local` and it connects to
+# localhost:5432. Same database image as production, so extensions and
+# migrations behave identically (dev/prod parity, spec §14.3).
+#
+# Start with:  docker compose -f compose.dev.yml up -d
+
+services:
+  db:
+    image: timescale/timescaledb-ha:pg16
+    restart: unless-stopped
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: aicoach
+      POSTGRES_USER: aicoach
+      POSTGRES_PASSWORD: aicoach   # local only; production reads it from .env
+    volumes:
+      - pgdata_dev:/home/postgres/pgdata
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U aicoach"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  pgdata_dev:

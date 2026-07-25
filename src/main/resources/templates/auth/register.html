@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(~{::title}, ~{::main})}"
+      lang="en">
+<head>
+    <title th:text="#{register.title}">Create account</title>
+</head>
+<body>
+<main class="app-shell">
+    <h1 class="brand">Koræi</h1>
+
+    <div class="card">
+        <h2 th:text="#{register.heading}">Create your account</h2>
+
+        <div class="alert alert-error" th:if="${errorKey}" th:text="#{${errorKey}}">
+            Registration failed.
+        </div>
+
+        <form th:action="@{/register}" th:object="${form}" method="post">
+            <label for="displayName" th:text="#{field.displayName}">Display name</label>
+            <input type="text" id="displayName" th:field="*{displayName}" autocomplete="nickname" required>
+            <div class="field-error" th:if="${#fields.hasErrors('displayName')}" th:errors="*{displayName}"></div>
+
+            <label for="email" th:text="#{field.email}">Email</label>
+            <input type="email" id="email" th:field="*{email}" autocomplete="email" required>
+            <div class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+
+            <label for="password" th:text="#{field.password}">Password</label>
+            <input type="password" id="password" th:field="*{password}" autocomplete="new-password" required>
+            <p class="muted" th:text="#{register.passwordHint(${passwordMinLength})}">
+                At least 10 characters.
+            </p>
+            <div class="field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
+
+            <label for="confirmPassword" th:text="#{field.confirmPassword}">Confirm password</label>
+            <input type="password" id="confirmPassword" th:field="*{confirmPassword}" autocomplete="new-password" required>
+            <div class="field-error" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}"></div>
+
+            <!-- Two separate, unchecked boxes: health data is a GDPR art. 9 special
+                 category, so its consent cannot be bundled with the privacy policy. -->
+            <div class="checkbox-row">
+                <input type="checkbox" id="privacyAccepted" th:field="*{privacyAccepted}">
+                <label for="privacyAccepted" style="text-transform:none;letter-spacing:0;color:#cfd2da;margin:0"
+                       th:text="#{register.privacyConsent}">
+                    I accept the privacy policy.
+                </label>
+            </div>
+            <div class="field-error" th:if="${#fields.hasErrors('privacyAccepted')}" th:errors="*{privacyAccepted}"></div>
+
+            <div class="checkbox-row">
+                <input type="checkbox" id="healthConsent" th:field="*{healthConsent}">
+                <label for="healthConsent" style="text-transform:none;letter-spacing:0;color:#cfd2da;margin:0"
+                       th:text="#{register.healthConsent}">
+                    I explicitly consent to the processing of my health and biometric data.
+                </label>
+            </div>
+            <div class="field-error" th:if="${#fields.hasErrors('healthConsent')}" th:errors="*{healthConsent}"></div>
+
+            <button class="btn btn-primary" type="submit" th:text="#{register.submit}">Create account</button>
+        </form>
+
+        <p class="muted center-text mt-24">
+            <span th:text="#{register.haveAccount}">Already registered?</span>
+            <a th:href="@{/login}" th:text="#{register.loginLink}">Sign in</a>
+        </p>
+    </div>
+</main>
+</body>
+</html>

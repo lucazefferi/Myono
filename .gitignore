@@ -1,0 +1,20 @@
+# Build output
+target/
+*.jar
+
+# Local secrets - the real one must never reach the repository
+.env
+
+# Uploaded .FIT files and generated exports
+/data/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.settings/
+.project
+.classpath
+
+# OS
+.DS_Store

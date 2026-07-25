@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(~{::title}, ~{::main})}"
+      lang="en">
+<head>
+    <title th:text="#{dashboard.title}">Dashboard</title>
+</head>
+<body>
+<main class="app-shell">
+    <h1 class="brand">Koræi</h1>
+
+    <div class="card">
+        <h2 th:text="#{dashboard.greeting(${displayName})}">Hello</h2>
+        <p class="muted" th:text="#{dashboard.emptyState}">
+            No activities yet. Import your .FIT files to see your training load here.
+        </p>
+    </div>
+
+    <div class="card">
+        <h3 th:text="#{dashboard.nextSteps}">Coming next</h3>
+        <p class="muted" th:text="#{dashboard.nextStepsBody}">
+            Activity import, charts and the AI coach arrive in the upcoming phases.
+        </p>
+        <a class="btn btn-secondary" th:href="@{/profile}" th:text="#{dashboard.completeProfile}">
+            Complete your profile
+        </a>
+    </div>
+</main>
+</body>
+</html>

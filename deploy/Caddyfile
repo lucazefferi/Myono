@@ -1,0 +1,24 @@
+# Reverse proxy and automatic TLS (spec §14.3, §7.5).
+#
+# Caddy obtains and renews Let's Encrypt certificates on its own, which on a
+# one-person project removes a whole class of recurring incidents.
+#
+# It forwards X-Forwarded-* headers, and the app trusts them because it runs
+# with server.forward-headers-strategy=framework.
+
+{
+	email {$ACME_EMAIL}
+}
+
+{$APP_DOMAIN} {
+	encode gzip
+
+	# Only the application port is proxied. 9091 (actuator) stays unreachable
+	# from the internet - reach it over the host network or a VPN.
+	reverse_proxy app:8080
+
+	log {
+		output stdout
+		format json
+	}
+}

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(~{::title}, ~{::main})}"
+      lang="en">
+<head>
+    <title th:text="#{profile.title}">Profile</title>
+</head>
+<body>
+<main class="app-shell">
+    <h1 class="brand">Koræi</h1>
+
+    <div class="alert alert-success" th:if="${successKey}" th:text="#{${successKey}}">Saved.</div>
+
+    <div class="card">
+        <h2 th:text="#{profile.heading}">Athlete profile</h2>
+        <p class="muted" th:text="${profile.email()}">athlete@example.com</p>
+
+        <form th:action="@{/profile}" th:object="${form}" method="post">
+            <label for="displayName" th:text="#{field.displayName}">Display name</label>
+            <input type="text" id="displayName" th:field="*{displayName}" required>
+            <div class="field-error" th:if="${#fields.hasErrors('displayName')}" th:errors="*{displayName}"></div>
+
+            <label for="birthDate" th:text="#{field.birthDate}">Date of birth</label>
+            <input type="date" id="birthDate" th:field="*{birthDate}">
+            <div class="field-error" th:if="${#fields.hasErrors('birthDate')}" th:errors="*{birthDate}"></div>
+
+            <label for="weightKg" th:text="#{field.weight}">Weight (kg)</label>
+            <input type="number" step="0.1" id="weightKg" th:field="*{weightKg}">
+            <div class="field-error" th:if="${#fields.hasErrors('weightKg')}" th:errors="*{weightKg}"></div>
+
+            <label for="heightCm" th:text="#{field.height}">Height (cm)</label>
+            <input type="number" step="0.1" id="heightCm" th:field="*{heightCm}">
+            <div class="field-error" th:if="${#fields.hasErrors('heightCm')}" th:errors="*{heightCm}"></div>
+
+            <label for="maxHr" th:text="#{field.maxHr}">Max heart rate (bpm)</label>
+            <input type="number" id="maxHr" th:field="*{maxHr}">
+            <p class="muted" th:text="#{profile.maxHrHint}">Leave empty to estimate it as 220 − age.</p>
+            <div class="field-error" th:if="${#fields.hasErrors('maxHr')}" th:errors="*{maxHr}"></div>
+
+            <label for="goals" th:text="#{field.goals}">Goals</label>
+            <textarea id="goals" rows="4" th:field="*{goals}"></textarea>
+            <p class="muted" th:text="#{profile.goalsHint}">Used by the coach as context.</p>
+            <div class="field-error" th:if="${#fields.hasErrors('goals')}" th:errors="*{goals}"></div>
+
+            <label for="preferredLanguage" th:text="#{field.language}">Language</label>
+            <select id="preferredLanguage" th:field="*{preferredLanguage}">
+                <option value="en" th:text="#{language.english}">English</option>
+                <option value="it" th:text="#{language.italian}">Italiano</option>
+            </select>
+            <p class="muted" th:text="#{profile.languageHint}">Applied every time you sign in.</p>
+
+            <button class="btn btn-primary" type="submit" th:text="#{profile.save}">Save</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h3 th:text="#{password.heading}">Change password</h3>
+
+        <div class="alert alert-error" th:if="${passwordErrorKey}" th:text="#{${passwordErrorKey}}">
+            Could not change the password.
+        </div>
+
+        <form th:action="@{/profile/password}" th:object="${passwordForm}" method="post">
+            <label for="currentPassword" th:text="#{field.currentPassword}">Current password</label>
+            <input type="password" id="currentPassword" th:field="*{currentPassword}"
+                   autocomplete="current-password" required>
+
+            <label for="newPassword" th:text="#{field.newPassword}">New password</label>
+            <input type="password" id="newPassword" th:field="*{newPassword}"
+                   autocomplete="new-password" required>
+            <p class="muted" th:text="#{register.passwordHint(${passwordMinLength})}">At least 10 characters.</p>
+
+            <label for="confirmPassword" th:text="#{field.confirmPassword}">Confirm new password</label>
+            <input type="password" id="confirmPassword" th:field="*{confirmPassword}"
+                   autocomplete="new-password" required>
+
+            <button class="btn btn-secondary" type="submit" th:text="#{password.submit}">Change password</button>
+        </form>
+    </div>
+</main>
+</body>
+</html>
