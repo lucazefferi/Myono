@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(~{::title}, ~{::main})}"
+      lang="en">
+<head>
+    <title th:text="#{import.title}">Import activities</title>
+</head>
+<body>
+<main class="app-shell">
+    <h1 class="brand">Koræi</h1>
+
+    <div class="card">
+        <h2 th:text="#{import.heading}">Import activities</h2>
+        <p class="muted" th:text="#{import.intro(${maxFiles})}">
+            Upload your .FIT files. You can select several at once.
+        </p>
+
+        <div class="alert alert-error" th:if="${errorKey}" th:text="#{${errorKey}}">Upload failed.</div>
+
+        <!-- Per-file feedback: one bad export in a batch of twenty must not hide
+             the nineteen that worked (spec RF-05). -->
+        <ul class="upload-results" th:if="${results}">
+            <li th:each="result : ${results}">
+                <span th:text="${result.filename()}">file.fit</span>
+                <span th:if="${result.outcome().name() == 'QUEUED'}"
+                      class="badge badge-pending" th:text="#{import.upload.queued}">Queued</span>
+                <span th:if="${result.outcome().name() != 'QUEUED'}"
+                      class="badge badge-failed" th:text="#{${result.messageKey()}}">Rejected</span>
+            </li>
+        </ul>
+
+        <form th:action="@{/import}" method="post" enctype="multipart/form-data">
+            <label for="files" th:text="#{import.field.files}">Files (.fit)</label>
+            <input type="file" id="files" name="files" accept=".fit" multiple required>
+            <button class="btn btn-primary" type="submit" th:text="#{import.submit}">Upload</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h3 th:text="#{import.jobs.heading}">Recent imports</h3>
+        <div th:replace="~{fragments/import-jobs :: jobList}"></div>
+    </div>
+</main>
+</body>
+</html>

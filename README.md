@@ -10,7 +10,9 @@ database, no accessory infrastructure.
 
 > Full functional and technical specification: *MVP "AI Coach Personale" —
 > Documento Funzionale e Tecnico v1.0*. Section references in the code
-> (`spec §7.6`, `RF-01`, …) point at that document.
+> (`spec §7.6`, `RF-01`, …) point at that document. Where the implementation
+> departs from it, the reason is recorded in
+> [docs/DECISIONS.md](docs/DECISIONS.md).
 
 ---
 
@@ -22,8 +24,8 @@ The specification lays out seven phases. Where we are:
 |-------|-------|-------|
 | **F0 — Foundations** | Build, CI, Docker, full database schema, security baseline, error handling, logging | ✅ done |
 | **F1 — Identity** | Registration, login with throttling, athlete profile, password change, EN/IT localization | ✅ done |
-| F2 — Import | `.FIT` upload, job queue, parser, batch telemetry insert, deduplication | ⏳ next |
-| F3 — Browsing | Activity list and detail, charts, HR zones, dashboard | ⏳ |
+| **F2 — Import** | `.FIT` upload, database-backed job queue, Garmin SDK parser, batch telemetry insert, deduplication, watchdog | ✅ done |
+| F3 — Browsing | Activity list and detail, charts, HR zones, dashboard | ⏳ next |
 | F4 — AI coach | Spring AI, tool calling, RAG memory, output sanitizing, cost caps | ⏳ |
 | F5 — Hardening | GDPR export/delete, audit log, load tests, backup drill | ⏳ |
 | F6 — Beta | Bug fixing, privacy policy, pilot onboarding | ⏳ |
@@ -69,9 +71,9 @@ app.aicoach
 ├── common/      shared types: CurrentUser, ids, i18n, filters, error handling
 ├── auth/        security config, registration, login throttling, passwords
 ├── user/        athlete profile, preferences, (later) GDPR export and deletion
-├── importer/    .FIT upload, job queue, parsing, telemetry ingestion      [F2]
-├── activity/    activity queries, telemetry series for charts            [F3]
-├── analytics/   training load, period comparison, trends                 [F3]
+├── importer/    .FIT upload, job queue, parsing, telemetry ingestion
+├── activity/    activity storage; queries and chart series               [F3]
+├── analytics/   training load (TRIMP); period comparison and trends      [F3]
 ├── ai/          chat orchestration, tools, RAG memory                    [F4]
 ├── scheduler/   nightly insights, aggregate refresh, cleanup             [F4]
 └── web/         dashboard and other MVC entry points
@@ -110,6 +112,17 @@ indexes and continuous aggregates cannot be expressed by an ORM, and
 **No CDN.** Every asset is served by the application, which is what allows a
 Content-Security-Policy with no `unsafe-inline` — and keeps user IP addresses
 from reaching third parties (`spec §5.2`).
+
+**Uploading the same file twice is harmless.** Every job is keyed by the content
+hash, so re-uploading is a no-op rather than a duplicate. That turns "did I
+already import this?" from a question the user must answer into a property of the
+system — and it is what will let provider webhooks, which guarantee at-least-once
+delivery, reuse the same pipeline unchanged (`spec §16.1`).
+
+**The work queue is a database table.** `import_jobs` with `FOR UPDATE SKIP
+LOCKED` gives durability, natural backpressure and retries with no broker to
+operate. A restart loses no work, and the same pattern already works for several
+instances (`spec §8.2`).
 
 **Passwords: length over composition.** Minimum 10 characters, a blocklist of
 common passwords, no "must contain a symbol" rule. Composition rules produce

@@ -167,3 +167,45 @@ a { color: var(--cyan); }
 .nav-actions { display: flex; align-items: center; gap: 12px; font-size: 14px; }
 .nav-actions form { margin: 0; }
 .lang-switch { display: flex; justify-content: center; gap: 10px; }
+
+/* ---------- import job list ---------- */
+.job-list { list-style: none; padding: 0; margin: 0; }
+.job {
+  border-bottom: 1px solid var(--line-soft);
+  padding: 12px 0;
+}
+.job:last-child { border-bottom: none; }
+.job-main { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.job-name { word-break: break-all; font-size: 14.5px; }
+.job-error { font-size: 13px; margin: 6px 0 0; }
+.job-link { font-size: 13.5px; }
+
+.badge {
+  flex: 0 0 auto;
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-size: 11.5px;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  border: 1px solid var(--line);
+}
+.badge-pending, .badge-running { color: var(--cyan); border-color: rgba(46, 230, 255, .4); }
+.badge-completed { color: #7ee787; border-color: rgba(126, 231, 135, .4); }
+.badge-failed { color: var(--danger); border-color: rgba(255, 92, 92, .4); }
+.badge-duplicate { color: var(--mut); }
+
+.upload-results { list-style: none; padding: 0; margin: 0 0 16px; font-size: 14px; }
+.upload-results li {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; padding: 6px 0;
+}
+
+input[type="file"] {
+  width: 100%;
+  border: 1px dashed var(--line);
+  background: rgba(255, 255, 255, .02);
+  color: var(--ink);
+  border-radius: 12px;
+  padding: 14px 16px;
+  font-size: 14px;
+}

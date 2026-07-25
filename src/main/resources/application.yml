@@ -53,6 +53,11 @@ spring:
 app:
   storage:
     path: ${APP_STORAGE_PATH:./data/fit}
+  import:
+    poll-interval-ms: 5000      # §8.2 - how often the queue is checked
+    watchdog-interval-ms: 120000 # how often abandoned RUNNING jobs are recovered
+    max-attempts: 3             # retries before a job is failed for good
+    max-samples: 500000         # §7.7 - defensive cap; a long session is under 10k
   auth:
     password:
       min-length: 10
@@ -61,6 +66,7 @@ app:
     login-per-minute-per-ip-email: 5
     login-per-minute-per-ip: 30
     registration-per-hour-per-ip: 3
+    uploads-per-hour: 10
 
 server:
   forward-headers-strategy: framework # behind the TLS-terminating reverse proxy (§7.5)

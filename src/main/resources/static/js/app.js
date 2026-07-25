@@ -19,8 +19,7 @@
     return { header: header.content, token: token.content };
   }
 
-  // HTMX is not bundled yet (it arrives with the import and chat screens); the
-  // listener is registered up front so those pages need no extra wiring.
+  // Registered once, globally: every htmx request on any page carries the token.
   document.body.addEventListener("htmx:configRequest", function (event) {
     var c = csrf();
     if (c) {

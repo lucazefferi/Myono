@@ -28,6 +28,7 @@
              profile and is re-applied at every login. -->
         <a th:href="@{''(lang='en')}" th:text="#{language.short.english}">EN</a>
         <a th:href="@{''(lang='it')}" th:text="#{language.short.italian}">IT</a>
+        <a th:href="@{/import}" th:text="#{nav.import}">Import</a>
         <a th:href="@{/profile}" th:text="#{nav.profile}">Profile</a>
         <form th:action="@{/logout}" method="post">
             <button type="submit" th:text="#{nav.logout}">Log out</button>
@@ -39,6 +40,8 @@
     <!-- page content is injected here -->
 </main>
 
+<!-- Self-hosted so the CSP can stay at script-src 'self' (spec §5.2). -->
+<script th:src="@{/vendor/htmx.min.js}" defer></script>
 <script th:src="@{/js/app.js}" defer></script>
 </body>
 </html>

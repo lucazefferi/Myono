@@ -78,6 +78,15 @@
             <artifactId>caffeine</artifactId>
         </dependency>
 
+        <!-- Official Garmin FIT SDK (§5.2): the reference decoder for the binary format,
+             maintained by the format owner. Kept behind the FitParser interface so it stays
+             a replaceable detail. -->
+        <dependency>
+            <groupId>com.garmin</groupId>
+            <artifactId>fit</artifactId>
+            <version>21.205.0</version>
+        </dependency>
+
         <!-- UUID v7 generation (§6.1): time-ordered ids keep B-tree indexes append-friendly -->
         <dependency>
             <groupId>com.fasterxml.uuid</groupId>
@@ -141,6 +150,12 @@
         <dependency>
             <groupId>org.testcontainers</groupId>
             <artifactId>postgresql</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <!-- Polling assertions for the async import pipeline, instead of fixed sleeps -->
+        <dependency>
+            <groupId>org.awaitility</groupId>
+            <artifactId>awaitility</artifactId>
             <scope>test</scope>
         </dependency>
         <dependency>

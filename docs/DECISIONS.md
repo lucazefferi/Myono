@@ -1,0 +1,128 @@
+# Deviations from the specification
+
+Running log of where the implementation departs from *MVP "AI Coach Personale" —
+Documento Funzionale e Tecnico v1.0*, and of what the spec asks for but does not
+exist yet.
+
+Kept because a spec that silently drifts from the code stops being useful to
+anyone. Fold these into the document at the next revision.
+
+Section references (`§7.2`, `RF-01`) point at the specification.
+
+---
+
+## 1. Deliberate deviations
+
+### 1.1 UI language: English default, Italian alongside it
+**Spec (§3.5):** Italian UI, externalized in `messages*.properties`.
+**Implemented:** English is the default bundle, Italian is a full translation,
+and each athlete's choice is stored on their account and applied at every login.
+
+**Why:** requested during development. Code, comments and documentation are in
+English; the interface is bilingual. The externalization the spec asked for is
+exactly what made this cheap.
+
+**Schema impact:** new column `users.preferred_language` (migration `V2`), not
+present in Appendix D.
+
+### 1.2 Custom CSS instead of Bootstrap 5
+**Spec (§5.1, §5.2):** Bootstrap 5.3, self-hosted.
+**Implemented:** ~200 lines of hand-written CSS, self-hosted.
+
+**Why:** the reference design (`index.html`) is a dark neon layout that shares
+almost nothing with Bootstrap's defaults. Pulling in the framework would have
+meant overriding most of it — more bytes and more fighting than writing the
+handful of components the app actually uses. The reasoning behind the original
+choice ("components without a build step, self-hosted so the CSP stays strict")
+is fully preserved.
+
+**Revisit if:** the UI grows modals, dropdowns and complex forms, where a
+component library starts paying for itself.
+
+### 1.3 Spring Boot 3.3.5 rather than 3.5.x
+**Spec (§5.1):** Spring Boot 3.5.x.
+**Implemented:** 3.3.5.
+
+**Why:** conservative pin while the foundations were laid. This is a deviation to
+close, not a decision to keep — the spec's reasoning (mature Spring AI 1.0
+support) matters from phase F4 onwards.
+
+**Action:** upgrade before starting the AI module.
+
+### 1.4 Account creation moved into the `user` module
+**Spec (§4.3):** registration belongs to `auth`; the `users` table belongs to
+`user`.
+**Implemented:** `auth` still owns registration *policy* — password rules,
+throttling, anti-enumeration wording — but the row is written through
+`UserService`.
+
+**Why:** the two statements collide with the rule in §4.4 ("a module never
+touches another module's repositories"). Splitting policy from persistence
+satisfies both, and the ArchUnit rule that enforces it is now generic rather than
+carrying an exception for `auth`.
+
+### 1.5 Synthetic test fixtures instead of real device files
+**Spec (§13.3):** three real reference files (running, cycling, corrupt).
+**Implemented:** three generated files with the same roles, produced by
+`src/test/resources/fixtures/generate_fixtures.py`.
+
+**Why:** the repository is public and a real export carries a GPS track — where
+someone runs, and so where they live. Device files also contain undocumented
+proprietary messages, so scrubbing one could never be *proven* complete.
+Generated files contain nothing to leak and are byte-reproducible, which lets the
+tests assert exact numbers.
+
+**Cost:** synthetic files exercise fewer device quirks than real ones. Mitigated
+by including an unknown message type in the fixture, and by keeping real files
+for manual verification outside the repository (`/data/`, git-ignored). The spec's
+risk R1 (device variability) still needs a real corpus before the beta.
+
+### 1.6 Integration tests skip themselves without Docker
+**Spec:** silent on the matter.
+**Implemented:** `@RequiresDocker` skips Testcontainers-based tests when no
+daemon is reachable.
+
+**Why:** without it the failure reads as a broken build rather than a missing
+prerequisite. CI always has Docker, so integration coverage is never lost there.
+
+### 1.7 Configuration key naming
+**Spec (Appendix B):** `app.import.poll-interval: 5s`.
+**Implemented:** `app.import.poll-interval-ms: 5000`.
+
+**Why:** `@Scheduled(fixedDelayString = ...)` takes milliseconds; a `Duration`
+string would need a converter for no benefit. Same for `watchdog-interval-ms`.
+
+---
+
+## 2. Specified but not yet implemented
+
+Not disagreements — simply work that belongs to a later phase. Listed so nothing
+quietly disappears.
+
+| Item | Spec | Planned for |
+|------|------|-------------|
+| Per-file parse timeout (60 s) | §7.7 | F3 — the sample cap is in place; the timeout still needs a watchdog around the decode call |
+| Invalidate other sessions on password change | §7.2 | F3 |
+| springdoc-openapi | §11.1 | F3, with the first chart endpoints |
+| Custom metrics (`import.job.duration`, `import.samples.inserted`, …) | §12.1 | F3 |
+| Build plugins: Spotless, JaCoCo thresholds, OWASP Dependency-Check, enforcer | §14.1, §14.8 | F5 — hardening |
+| Row-Level Security | §7.6 note | Post-MVP, as the spec itself states |
+| k6 load tests | §13.7 | F5 |
+| Backup and restore drill | §14.5 | F5 |
+
+---
+
+## 3. Decisions taken where the spec was silent
+
+- **`SupportedLanguage` as a closed enum.** The language tag arrives from user
+  input (query parameter, cookie, form). Validating against a fixed set means an
+  unexpected value can only fall back to the default, never be stored or
+  reflected back.
+- **Storage layout `{root}/{userId}/{uuid}.fit`.** The spec requires
+  server-generated paths (§7.7); this is the concrete shape, and it also makes
+  deleting an account's files a single directory removal.
+- **Clamping out-of-range device values** rather than failing the import. One
+  implausible spike from a sensor should not cost the athlete an entire session.
+- **Missing metrics stored as NULL, never 0.** A watch without a power meter has
+  no power reading; recording zero would look like real data and drag every
+  average downwards.

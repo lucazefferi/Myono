@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<!--
+  The import job list, extracted as a fragment so the full page render and the
+  polling refresh share one definition of a job row (spec §10.3).
+
+  The polling is self-limiting: hx-trigger only fires while an element with
+  class .job-active exists in the list, so once everything has finished the
+  browser stops asking. No JavaScript needed to arrange that.
+-->
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<body>
+
+<div th:fragment="jobList"
+     id="jobs"
+     hx-get="/import/jobs-fragment"
+     hx-trigger="every 3s [document.querySelector('.job-active')]"
+     hx-swap="outerHTML">
+
+    <p class="muted" th:if="${#lists.isEmpty(jobs)}" th:text="#{import.jobs.empty}">
+        No imports yet.
+    </p>
+
+    <ul class="job-list" th:unless="${#lists.isEmpty(jobs)}">
+        <li th:each="job : ${jobs}"
+            th:class="${job.active()} ? 'job job-active' : 'job'">
+
+            <div class="job-main">
+                <!-- th:text escapes the filename: it comes from the uploader and is
+                     display data only, never trusted markup. -->
+                <span class="job-name" th:text="${job.filename()}">activity.fit</span>
+
+                <span th:class="'badge badge-' + ${#strings.toLowerCase(job.status())}"
+                      th:text="#{'import.status.' + ${#strings.toLowerCase(job.status())}}">
+                    Queued
+                </span>
+            </div>
+
+            <p class="job-error muted" th:if="${job.errorMessage() != null}" th:text="${job.errorMessage()}">
+                Something went wrong.
+            </p>
+
+            <a class="job-link"
+               th:if="${job.activityId() != null}"
+               th:href="@{'/activities/' + ${job.activityId()}}"
+               th:text="#{import.jobs.viewActivity}">View activity</a>
+        </li>
+    </ul>
+</div>
+
+</body>
+</html>

@@ -1,5 +1,8 @@
 package app.aicoach.user;
 
+import java.time.Instant;
+import java.util.Locale;
+import java.util.Optional;
 import java.util.UUID;
 
 import org.slf4j.Logger;
@@ -8,6 +11,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import app.aicoach.common.IdGenerator;
 import app.aicoach.common.NotFoundException;
 import app.aicoach.common.SupportedLanguage;
 
@@ -26,10 +30,51 @@ public class UserService {
 
     private final UserAccountRepository users;
     private final PasswordEncoder passwordEncoder;
+    private final IdGenerator idGenerator;
 
-    public UserService(UserAccountRepository users, PasswordEncoder passwordEncoder) {
+    public UserService(UserAccountRepository users, PasswordEncoder passwordEncoder, IdGenerator idGenerator) {
         this.users = users;
         this.passwordEncoder = passwordEncoder;
+        this.idGenerator = idGenerator;
+    }
+
+    /**
+     * Creates an account with an already-hashed password.
+     *
+     * <p>Called by the {@code auth} module, which owns the policy around registration — password
+     * rules, anti-enumeration wording, throttling — while this module owns the table. Hashing stays
+     * with the caller so this method cannot be handed a plaintext password by mistake.
+     *
+     * @param passwordHash an encoded hash, never plaintext
+     * @return the new account's id
+     * @throws org.springframework.dao.DataIntegrityViolationException when the email was taken
+     *     concurrently; the unique index is the only place that can settle that race
+     */
+    @Transactional
+    public UUID createAccount(String email, String passwordHash, String displayName, Instant healthConsentAt) {
+        UserAccount account = new UserAccount(
+                idGenerator.newId(), normalizeEmail(email), passwordHash, displayName.trim(), healthConsentAt);
+        users.save(account);
+        return account.getId();
+    }
+
+    /** Looks up an account for sign-in. Case-insensitive, matching the unique index on the table. */
+    @Transactional(readOnly = true)
+    public Optional<AuthenticationView> findForAuthentication(String email) {
+        return users.findByEmailIgnoreCase(email).map(AuthenticationView::from);
+    }
+
+    @Transactional(readOnly = true)
+    public boolean emailInUse(String email) {
+        return users.existsByEmailIgnoreCase(normalizeEmail(email));
+    }
+
+    /**
+     * Trims and lower-cases the address, so {@code Mario.Rossi@Example.com} and {@code
+     * mario.rossi@example.com} can never become two accounts.
+     */
+    private String normalizeEmail(String rawEmail) {
+        return rawEmail.trim().toLowerCase(Locale.ROOT);
     }
 
     @Transactional(readOnly = true)
