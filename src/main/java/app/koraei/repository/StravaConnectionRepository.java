@@ -43,7 +43,7 @@ public class StravaConnectionRepository {
                     refresh_token_ciphertext = EXCLUDED.refresh_token_ciphertext,
                     token_expires_at = EXCLUDED.token_expires_at,
                     status = 'CONNECTED', last_error = NULL, updated_at = now()
-                "", id, userId, athleteId, accessToken, refreshToken, expiresAt);
+                """, id, userId, athleteId, accessToken, refreshToken, expiresAt);
     }
 
     public boolean reserveManualSync(UUID userId, Instant now) {
@@ -56,7 +56,7 @@ public class StravaConnectionRepository {
                 WHERE user_id = ? AND provider = 'STRAVA' AND status <> 'SYNCING'
                   AND (last_manual_sync_at IS NULL OR last_manual_sync_at <= ?)
                   AND (manual_sync_day IS DISTINCT FROM ? OR manual_sync_count < 4)
-                "", today, today, now, userId, now.minusSeconds(15 * 60), today) == 1;
+                """, today, today, now, userId, now.minusSeconds(15 * 60), today) == 1;
     }
 
     public void updateTokens(UUID id, String accessToken, String refreshToken, Instant expiresAt) {
@@ -64,7 +64,7 @@ public class StravaConnectionRepository {
                 UPDATE provider_connections SET access_token_ciphertext = ?,
                     refresh_token_ciphertext = ?, token_expires_at = ?, updated_at = now()
                 WHERE id = ?
-                "", accessToken, refreshToken, expiresAt, id);
+                """, accessToken, refreshToken, expiresAt, id);
     }
 
     public void completed(UUID id, Instant syncedAt) {
@@ -87,7 +87,7 @@ public class StravaConnectionRepository {
                 INSERT INTO provider_events
                     (dedup_key, provider, provider_user_id, external_object_id, event_type)
                 VALUES (?, 'STRAVA', ?, ?, ?) ON CONFLICT DO NOTHING
-                "", key, athleteId, objectId, type) == 1;
+                """, key, athleteId, objectId, type) == 1;
     }
 
     private StravaConnection map(ResultSet rs, int row) throws SQLException {
