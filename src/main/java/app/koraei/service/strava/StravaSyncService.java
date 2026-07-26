@@ -1,6 +1,7 @@
 package app.koraei.service.strava;
 
 import app.koraei.dto.NewActivity;
+import app.koraei.dto.StravaConnection;
 import app.koraei.repository.ActivityRepository;
 import app.koraei.repository.StravaConnectionRepository;
 import app.koraei.service.ActivityService;

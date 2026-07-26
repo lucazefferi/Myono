@@ -1,6 +1,6 @@
 package app.koraei.repository;
 
-import app.koraei.service.strava.StravaConnection;
+import app.koraei.dto.StravaConnection;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.Instant;

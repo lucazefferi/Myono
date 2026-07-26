@@ -33,8 +33,9 @@ public class StravaWebhookController {
             @RequestParam("hub.mode") String mode,
             @RequestParam("hub.verify_token") String token,
             @RequestParam("hub.challenge") String challenge) {
-        if (!"subscribe".equals(mode)
-                || !java.util.Objects.equals(properties.webhookVerifyToken(), token)) {
+        // The subscription id is not required here, and must not be: this handshake is how the
+        // subscription gets created in the first place, and Strava only returns its id afterwards.
+        if (!"subscribe".equals(mode) || !properties.verifyTokenMatches(token)) {
             return ResponseEntity.status(403).build();
         }
         return ResponseEntity.ok(Map.of("hub.challenge", challenge));
@@ -48,7 +49,9 @@ public class StravaWebhookController {
         }
         // Strava does not sign event bodies. Checking the subscription id is the strongest
         // documented routing check; the worker still fetches authoritative data with the token.
-        if (properties.subscriptionId() <= 0 || event.subscriptionId() != properties.subscriptionId()) {
+        // webhookEnabled() covers the unconfigured case: with no subscription registered there is
+        // nothing to match against, so every event is refused rather than half-trusted.
+        if (!properties.webhookEnabled() || event.subscriptionId() != properties.subscriptionId()) {
             return ResponseEntity.status(403).build();
         }
         if (event.ownerId() <= 0 || event.objectId() <= 0

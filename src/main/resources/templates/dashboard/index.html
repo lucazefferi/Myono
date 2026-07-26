@@ -139,6 +139,11 @@
         <div th:replace="~{fragments/memory-list :: memoryList}"></div>
     </section>
 
+    <!-- ---------- automatic sync ---------- -->
+    <!-- Placed before the manual upload: connecting an account once is the path we want an
+         athlete to take, and dragging .FIT files across is the fallback, not the default. -->
+    <div th:replace="~{fragments/strava-card :: stravaCard}"></div>
+
     <!-- ---------- import ---------- -->
     <section class="card" id="import">
         <div class="card-top">

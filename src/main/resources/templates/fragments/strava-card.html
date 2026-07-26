@@ -21,7 +21,21 @@
      hx-swap="outerHTML">
 
     <h3 th:text="#{strava.heading}">Strava</h3>
-    <p class="muted" th:if="${!stravaEnabled}" th:text="#{strava.not-configured}">
+
+    <!--
+      Feedback from connect / sync / disconnect, shown inside the card rather than at the top of
+      the page, because that is where the athlete just clicked. The keys are Strava-specific on
+      purpose: errorKey and successKey already belong to the upload form, and a single shared
+      pair would print an upload rejection here as well, next to a Strava button that had
+      nothing to do with it.
+    -->
+    <div class="alert alert-error" th:if="${stravaErrorKey}" th:text="#{${stravaErrorKey}}">Failed.</div>
+    <div class="alert alert-success" th:if="${stravaSuccessKey}" th:text="#{${stravaSuccessKey}}">Done.</div>
+
+    <!-- th:unless, not th:if="${!...}": Thymeleaf reads a missing attribute as false, whereas
+         negating it with SpEL throws on null. A page that forgets to supply the flag then shows
+         "not configured", which is both true and harmless - not a stack trace. -->
+    <p class="muted" th:unless="${stravaEnabled}" th:text="#{strava.not-configured}">
         Strava sync is not configured on this server.
     </p>
     <div th:if="${stravaEnabled and stravaConnection == null}">

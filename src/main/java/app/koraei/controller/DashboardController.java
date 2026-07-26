@@ -14,6 +14,8 @@ import app.koraei.service.ChatHistoryService;
 import app.koraei.service.DashboardService;
 import app.koraei.service.ImportJobService;
 import app.koraei.service.MemoryService;
+import app.koraei.service.strava.StravaProperties;
+import app.koraei.service.strava.StravaSyncService;
 
 /**
  * The landing page after sign-in (RF-09).
@@ -28,6 +30,8 @@ public class DashboardController {
     private final ChatHistoryService chatHistory;
     private final ImportJobService importJobs;
     private final MemoryService memory;
+    private final StravaSyncService stravaSync;
+    private final StravaProperties stravaProperties;
     private final CurrentUserProvider currentUserProvider;
 
     public DashboardController(
@@ -35,11 +39,15 @@ public class DashboardController {
             ChatHistoryService chatHistory,
             ImportJobService importJobs,
             MemoryService memory,
+            StravaSyncService stravaSync,
+            StravaProperties stravaProperties,
             CurrentUserProvider currentUserProvider) {
         this.dashboard = dashboard;
         this.chatHistory = chatHistory;
         this.importJobs = importJobs;
         this.memory = memory;
+        this.stravaSync = stravaSync;
+        this.stravaProperties = stravaProperties;
         this.currentUserProvider = currentUserProvider;
     }
 
@@ -68,6 +76,11 @@ public class DashboardController {
         // Import section.
         model.addAttribute("jobs", importJobs.recentFor(user.id()));
         model.addAttribute("maxFiles", ImportController.MAX_FILES_PER_REQUEST);
+        // Strava card. It was reachable only from /import, and nothing in the interface
+        // links to /import - the hamburger points at /dashboard#import - so the only way to
+        // find the one button that connects an account was to type the URL by hand.
+        model.addAttribute("stravaEnabled", stravaProperties.enabled());
+        model.addAttribute("stravaConnection", stravaSync.connection(user.id()));
         // The dashboard embeds the memory fragment, so it has to supply what that
         // fragment reads. Kept here rather than in the fragment because a fragment
         // that fetches its own data is a fragment you cannot reuse.

@@ -114,14 +114,30 @@ class LayeredArchitectureTest {
     }
 
     @Test
-    @DisplayName("services do not depend on the web layer")
+    @DisplayName("services do not depend on the inbound web layer")
     void servicesStayFrameworkAgnostic() {
         // Business logic that imports HttpServletRequest cannot be called from a scheduled job or
-        // reused behind a different entry point.
+        // reused behind a different entry point. That is the harm being prevented, and it is
+        // caused by *inbound* types: the request, its parameter binding, its uploaded parts, the
+        // thread-local that only exists while a controller is on the stack.
+        //
+        // Calling out to another system is the opposite direction and carries none of that: a
+        // service that talks to Strava works exactly the same from a scheduled job. The ban used
+        // to read "org.springframework.web..", which caught RestClient purely because Spring
+        // files its HTTP client under a package whose name starts with "web" - a rule failing on
+        // spelling rather than on substance. Listing the inbound packages keeps the protection
+        // that matters (MultipartFile in a service is still a violation, which is why
+        // UploadService takes a byte[]) and stops punishing the legitimate case.
         ArchRule rule = noClasses()
                 .that().resideInAPackage(ROOT + ".service..")
                 .should().dependOnClassesThat()
-                .resideInAnyPackage("jakarta.servlet..", "org.springframework.web..");
+                .resideInAnyPackage(
+                        "jakarta.servlet..",
+                        "org.springframework.web.bind..",
+                        "org.springframework.web.context..",
+                        "org.springframework.web.multipart..",
+                        "org.springframework.web.server..",
+                        "org.springframework.web.servlet..");
 
         rule.check(classes);
     }

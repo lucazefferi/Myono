@@ -158,6 +158,10 @@ quietly disappears.
 | Row-Level Security | §7.6 note | Post-MVP, as the spec itself states |
 | k6 load tests | §13.7 | Open — needs a staging environment with realistic data |
 | Backup and restore drill | §14.5 | Open — documented in DEPLOYMENT.md, never rehearsed |
+| Strava: daily reconciliation job | AUTOMATIC_SYNC step 2 | Open — without it, a webhook Strava never re-sends is a workout that only "Sync now" recovers |
+| Strava: `provider_events` retention | AUTOMATIC_SYNC step 2 | Open — the dedup table grows without limit, and its rows key on the Strava athlete id, so they survive deletion of the Koræi account they came from (§7.12) |
+| Strava: activity update and delete events | AUTOMATIC_SYNC step 2 | Open — only `create` is handled; renaming or deleting a workout on Strava does not reach us |
+| Strava: activity list pagination | — | Open — the first sync reads one page (100 activities over 30 days), enough in practice, silently truncating if not |
 
 ---
 
@@ -304,6 +308,23 @@ browser with its console open — a page can return HTTP 200 and still be broken
     are now excluded outright — retrying a 401 ten times turns one bad key into a
     burst of pointless traffic.
 
+14. **The Strava card existed and could not be reached.** The connector shipped
+    complete — OAuth, token refresh, webhook, "Sync now", disconnect — with its
+    card rendered only by `templates/importer/index.html`, the `/import` page.
+    Nothing in the interface links to `/import`: the hamburger points at
+    `/dashboard#import`, and the dashboard embeds the upload form directly. So the
+    single button that connects an account was reachable only by typing the URL,
+    and the reasonable conclusion from the outside was that the feature had not
+    been built. The card is now on the dashboard, the menu has an entry for it, and
+    the three actions redirect to `/dashboard#strava-card` instead of stranding the
+    athlete on a page with no navigation.
+
+    The build was also red on `main`: two ArchUnit rules the new code violated
+    (a repository returning a record from the service package, and the outbound
+    `RestClient` matching a ban meant for inbound web types). Both are fixed —
+    the first by moving the record to `dto`, the second by narrowing the rule to
+    what it was written to prevent.
+
 The lesson is the ordinary one: mixing an ORM with raw JDBC, and moving packages
 with a script, both create failure modes that only a running system reveals —
 and a strict CSP creates a third kind, where the security control works exactly
@@ -337,6 +358,26 @@ anybody except the browser console.
   a column recording which model produced each vector. Both models emit 1536
   dimensions, so mixing them raises no error and silently returns meaningless
   similarity scores — the coach recalls the wrong things and nothing reports it.
+
+- **The Strava connector has two switches, not one.** `enabled()` covers what
+  OAuth needs (client id, secret, token encryption key) and gates the connect
+  button and "Sync now"; `webhookEnabled()` covers the verify token and the
+  subscription id and gates automatic import. One flag over all five would have
+  made the manual path wait on the automatic one, which is backwards: Strava only
+  issues a subscription id *after* the application is deployed and answering the
+  verification call, so a server with OAuth and no webhook is the normal state on
+  the way in, not a misconfiguration.
+
+- **The architecture rule "services do not depend on the web layer" now lists
+  inbound packages instead of banning `org.springframework.web..` wholesale.**
+  The rule exists so business logic cannot reach for the request — `HttpServletRequest`,
+  `@RequestParam` binding, `MultipartFile`, the request-scoped thread local — which
+  is what makes a service impossible to call from a scheduled job. An outbound
+  HTTP client carries none of that; `StravaClient` works identically from a
+  worker. The old wording failed it purely because Spring files `RestClient`
+  under a package beginning with "web", so the rule was rejecting a name rather
+  than a dependency. `MultipartFile` in a service is still a violation, which is
+  why `UploadService` takes a `byte[]`.
 
 - **`SupportedLanguage` as a closed enum.** The language tag arrives from user
   input (query parameter, cookie, form). Validating against a fixed set means an

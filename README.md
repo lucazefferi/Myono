@@ -60,9 +60,12 @@ Per aggiungere import automatico, webhook e un comando **Sincronizza ora** senza
 un aggregatore a pagamento, vedere il piano incrementale in
 [docs/AUTOMATIC_SYNC.md](docs/AUTOMATIC_SYNC.md). La proposta parte da Strava,
 riusa la coda e la deduplica esistenti e mantiene l'upload `.FIT` come fallback.
-La prima integrazione Strava è disponibile quando sono configurate le credenziali
-`STRAVA_*` descritte in `.env.example`; il webhook richiede anche l'id della
-subscription restituito da Strava.
+L'integrazione Strava si attiva in due metà indipendenti: con `STRAVA_CLIENT_ID`,
+`STRAVA_CLIENT_SECRET` e `STRAVA_TOKEN_ENCRYPTION_KEY` l'atleta collega l'account
+e usa «Sincronizza ora»; l'import automatico via webhook richiede in più
+`STRAVA_WEBHOOK_VERIFY_TOKEN` e l'id della subscription restituito da Strava.
+Senza nessuna delle due resta l'upload `.FIT`. Dettagli in `.env.example` e nella
+sezione 7.7 di [DEPLOYMENT.md](DEPLOYMENT.md).
 
 For production deployment — hosting options, required services, backups —
 see **[DEPLOYMENT.md](DEPLOYMENT.md)**.

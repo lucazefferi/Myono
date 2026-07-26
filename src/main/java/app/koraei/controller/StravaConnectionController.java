@@ -21,6 +21,16 @@ import org.springframework.web.util.UriComponentsBuilder;
 public class StravaConnectionController {
 
     private static final String OAUTH_STATE = "strava.oauth.state";
+
+    /**
+     * Where every one of these actions returns to.
+     *
+     * <p>It used to be {@code /import}, a page nothing in the interface links to: pressing
+     * "Connect" from the dashboard left the athlete on a bare page with no way back except the
+     * logo. The dashboard is the application, so the card is there and so is the answer; the
+     * fragment scrolls the athlete straight back to the button they pressed.
+     */
+    private static final String CARD = "/dashboard#strava-card";
     private final StravaProperties properties;
     private final StravaSyncService sync;
     private final CurrentUserProvider currentUser;
@@ -36,8 +46,8 @@ public class StravaConnectionController {
     @GetMapping("/connections/strava/connect")
     public String connect(HttpServletRequest request, RedirectAttributes flash) {
         if (!properties.enabled()) {
-            flash.addFlashAttribute("errorKey", "strava.disabled");
-            return "redirect:/import";
+            flash.addFlashAttribute("stravaErrorKey", "strava.disabled");
+            return "redirect:" + CARD;
         }
         String state = randomState();
         request.getSession().setAttribute(OAUTH_STATE, state);
@@ -56,32 +66,32 @@ public class StravaConnectionController {
         Object expected = session.getAttribute(OAUTH_STATE);
         session.removeAttribute(OAUTH_STATE); // state is single-use, even on an invalid callback.
         if (code == null || !same(state, expected)) {
-            flash.addFlashAttribute("errorKey", "strava.oauth.invalid");
-            return "redirect:/import";
+            flash.addFlashAttribute("stravaErrorKey", "strava.oauth.invalid");
+            return "redirect:" + CARD;
         }
         try {
             sync.connect(currentUser.get().id(), code);
             sync.requestManualSync(currentUser.get().id());
-            flash.addFlashAttribute("successKey", "strava.connected");
+            flash.addFlashAttribute("stravaSuccessKey", "strava.connected");
         } catch (RuntimeException e) {
-            flash.addFlashAttribute("errorKey", "strava.oauth.failed");
+            flash.addFlashAttribute("stravaErrorKey", "strava.oauth.failed");
         }
-        return "redirect:/import";
+        return "redirect:" + CARD;
     }
 
     @PostMapping("/connections/strava/sync")
     public String synchronize(RedirectAttributes flash) {
         boolean started = sync.requestManualSync(currentUser.get().id());
-        flash.addFlashAttribute(started ? "successKey" : "errorKey",
+        flash.addFlashAttribute(started ? "stravaSuccessKey" : "stravaErrorKey",
                 started ? "strava.sync.started" : "strava.sync.limited");
-        return "redirect:/import";
+        return "redirect:" + CARD;
     }
 
     @PostMapping("/connections/strava/disconnect")
     public String disconnect(RedirectAttributes flash) {
         sync.disconnect(currentUser.get().id());
-        flash.addFlashAttribute("successKey", "strava.disconnected");
-        return "redirect:/import";
+        flash.addFlashAttribute("stravaSuccessKey", "strava.disconnected");
+        return "redirect:" + CARD;
     }
 
     private String callbackUrl(HttpServletRequest request) {

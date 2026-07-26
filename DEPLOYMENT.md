@@ -334,7 +334,71 @@ Each step tells you something the next one cannot.
    it is calling the tools; a confident wrong number means it is not, and that is
    the one failure worth reverting for.
 
-### 7.7 What this deployment does not have
+### 7.7 Connecting Strava (optional)
+
+Skip this and the application works exactly as before, with manual `.FIT` upload.
+
+The connector arrives in **two halves, switched on separately**, because the second
+one cannot be configured until the first is already deployed:
+
+| Half | Needs | What the athlete gets |
+| --- | --- | --- |
+| **Connect + "Sync now"** | `STRAVA_CLIENT_ID`, `STRAVA_CLIENT_SECRET`, `STRAVA_TOKEN_ENCRYPTION_KEY` | Links their Strava account, imports the last 30 days, and pulls new activities whenever they press the button — max 4 times a day, 15 minutes apart |
+| **Automatic import** | additionally `STRAVA_WEBHOOK_VERIFY_TOKEN` and `STRAVA_SUBSCRIPTION_ID` | Strava calls us the moment a workout is saved; no button |
+
+With none of them set, the card says "not configured" and only `.FIT` upload works.
+Stopping after the first half is a perfectly reasonable place to stop: the athlete
+still gets everything, just by asking for it.
+
+**On Strava**, at <https://www.strava.com/settings/api>, create an application and
+set its **Authorization Callback Domain** to the bare Railway hostname — no
+scheme, no path, e.g. `koraei-production.up.railway.app`. Strava validates the
+domain of the callback, so getting this wrong shows up as a rejected redirect at
+the moment the athlete presses *Connect*, not at deploy time.
+
+**On Railway**, add to the application service:
+
+| Variable | Value | Needed for |
+| --- | --- | --- |
+| `STRAVA_CLIENT_ID` | from the Strava application page | connecting |
+| `STRAVA_CLIENT_SECRET` | from the same page | connecting |
+| `STRAVA_TOKEN_ENCRYPTION_KEY` | `openssl rand -base64 32` — 32 bytes, base64-encoded | connecting |
+| `STRAVA_WEBHOOK_VERIFY_TOKEN` | any string you choose; Strava echoes it back to prove the callback is yours | webhook |
+| `STRAVA_SUBSCRIPTION_ID` | see below; leave unset until you have it | webhook |
+
+`STRAVA_TOKEN_ENCRYPTION_KEY` encrypts the OAuth tokens in the database. **Losing
+it means every connected athlete has to reconnect** — the ciphertext is
+unreadable without it, by design. Changing it has the same effect, so treat it
+like a database password: back it up somewhere, and rotate it only deliberately.
+
+**The webhook** is what makes the sync automatic; without it the athlete has to
+press *Sync now*. Strava requires you to register the subscription yourself, once,
+with the application already deployed and answering:
+
+```bash
+curl -X POST https://www.strava.com/api/v3/push_subscriptions \
+  -F client_id=YOUR_CLIENT_ID \
+  -F client_secret=YOUR_CLIENT_SECRET \
+  -F callback_url=https://YOUR-DOMAIN/webhooks/strava \
+  -F verify_token=YOUR_VERIFY_TOKEN
+```
+
+Strava immediately calls `GET /webhooks/strava` to verify, so the deploy must be
+live before you run this — the call fails otherwise. The response contains an
+`id`: put it in `STRAVA_SUBSCRIPTION_ID` and redeploy. Until that variable is set
+the application answers **403 to every webhook event**, deliberately: an unsigned
+public callback with no subscription to match against is not something to trust.
+
+**What Strava gives us, and what it does not.** The API returns activity
+*summaries*: duration, distance, average and maximum heart rate, power, cadence,
+elevation, calories. It does not return the original `.FIT` file, and this
+integration does not fetch per-second streams. So an activity imported from
+Strava has a row, a training-load score and a place in the readiness calculation,
+but **no second-by-second chart and no stored file** — and therefore nothing in
+the GDPR export beyond its summary. Manual `.FIT` upload remains the higher-fidelity
+path, which is why it has not been removed.
+
+### 7.8 What this deployment does not have
 
 Stated so it is a decision and not a surprise.
 

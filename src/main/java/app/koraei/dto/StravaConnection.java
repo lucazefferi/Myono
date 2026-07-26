@@ -1,10 +1,22 @@
-package app.koraei.service.strava;
+package app.koraei.dto;
 
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.UUID;
 
+/**
+ * One athlete's Strava connection, as the repository reads it and the card renders it.
+ *
+ * <p>It lives in {@code dto} rather than beside the service that uses it because the repository
+ * returns it, and a repository that imports from the service package inverts the one dependency
+ * direction the architecture tests exist to protect. A plain record crossing both boundaries costs
+ * nothing and keeps the arrow pointing one way.
+ *
+ * <p>The two token fields hold ciphertext, never a usable credential: only {@code TokenCipher} can
+ * turn them back into something Strava would accept. That is deliberate — this record reaches the
+ * view layer, and a template can render any field it is given.
+ */
 public record StravaConnection(
         UUID id,
         UUID userId,

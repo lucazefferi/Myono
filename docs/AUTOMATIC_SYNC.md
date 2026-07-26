@@ -9,11 +9,21 @@ limiti e condizioni.
 
 > **Stato attuale:** la prima vertical slice è implementata: OAuth, import degli
 > ultimi 30 giorni, webhook per le nuove attività, refresh dei token,
-> «Sincronizza ora» e disconnessione. Il connettore resta invisibile finché non
-> sono configurate le quattro credenziali `STRAVA_*`; il webhook richiede inoltre
-> `STRAVA_SUBSCRIPTION_ID`. Modifica/cancellazione di
-> attività già importate e riconciliazione giornaliera restano evoluzioni
-> successive; l'upload `.FIT` continua a essere disponibile.
+> «Sincronizza ora» e disconnessione.
+>
+> Le due metà si attivano separatamente. **Collegamento + «Sincronizza ora»**
+> richiedono `STRAVA_CLIENT_ID`, `STRAVA_CLIENT_SECRET` e
+> `STRAVA_TOKEN_ENCRYPTION_KEY`. **L'import automatico** richiede in più
+> `STRAVA_WEBHOOK_VERIFY_TOKEN` e `STRAVA_SUBSCRIPTION_ID`, e la subscription si
+> può registrare solo quando l'applicazione è già online: legare le due metà a un
+> unico flag avrebbe reso la prima dipendente dalla seconda. Senza credenziali la
+> card dice «non configurato» e resta l'upload `.FIT`.
+>
+> Modifica/cancellazione di attività già importate e riconciliazione giornaliera
+> restano evoluzioni successive; l'upload `.FIT` continua a essere disponibile e
+> resta la sorgente più fedele — Strava non restituisce il file originale né i
+> campioni secondo per secondo, quindi un'attività importata da Strava ha il
+> riepilogo e il carico ma non il grafico.
 
 ## Scelta consigliata
 
