@@ -41,16 +41,19 @@ public class ImportJobPoller {
     private final ImportJobQueue queue;
     private final FitImportService importService;
     private final Executor executor;
+    private final ImportMetrics metrics;
     private final short maxAttempts;
 
     public ImportJobPoller(
             ImportJobQueue queue,
             FitImportService importService,
             @Qualifier(ImportExecutorConfig.EXECUTOR_BEAN) Executor executor,
+            ImportMetrics metrics,
             @Value("${app.import.max-attempts:3}") short maxAttempts) {
         this.queue = queue;
         this.importService = importService;
         this.executor = executor;
+        this.metrics = metrics;
         this.maxAttempts = maxAttempts;
     }
 
@@ -77,18 +80,26 @@ public class ImportJobPoller {
             return;
         }
 
+        long startedAt = System.nanoTime();
         try {
             UUID activityId = importService.importJob(job);
             queue.transition(jobId, j -> j.markCompleted(activityId));
+            metrics.recordJob(elapsedSince(startedAt), "COMPLETED");
 
         } catch (FitParsingException e) {
             // The file itself is the problem, so retrying cannot help.
             log.info("Job {} rejected: {}", jobId, e.getMessage());
             queue.transition(jobId, j -> j.markFailed("The file is damaged or not a recognised activity file."));
+            metrics.recordJob(elapsedSince(startedAt), "FAILED");
 
         } catch (RuntimeException e) {
             handleTransientFailure(job, e);
+            metrics.recordJob(elapsedSince(startedAt), "RETRY");
         }
+    }
+
+    private java.time.Duration elapsedSince(long startNanos) {
+        return java.time.Duration.ofNanos(System.nanoTime() - startNanos);
     }
 
     /**

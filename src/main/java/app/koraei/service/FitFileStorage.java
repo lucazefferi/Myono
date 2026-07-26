@@ -84,6 +84,36 @@ public class FitFileStorage {
         }
     }
 
+    /** The directory holding one athlete's files. May not exist if they never uploaded. */
+    public Path directoryFor(UUID userId) {
+        return storageRoot.resolve(userId.toString());
+    }
+
+    /**
+     * Removes every file belonging to one athlete, used when an account is deleted (RF-12).
+     *
+     * <p>The database cascades take care of the rows; the filesystem has no foreign keys, so this
+     * is the step that stops health data outliving the account it belonged to.
+     */
+    public void deleteAllFor(UUID userId) {
+        Path directory = directoryFor(userId);
+        if (!Files.isDirectory(directory)) {
+            return;
+        }
+        try (var entries = Files.walk(directory)) {
+            // Deepest first, because a directory cannot be removed while it still holds files.
+            entries.sorted(java.util.Comparator.reverseOrder()).forEach(path -> {
+                try {
+                    Files.deleteIfExists(path);
+                } catch (IOException e) {
+                    throw new UncheckedIOException("Cannot delete " + path, e);
+                }
+            });
+        } catch (IOException e) {
+            throw new UncheckedIOException("Cannot clear storage for user " + userId, e);
+        }
+    }
+
     /** SHA-256 of the contents: the deduplication key, and the reason re-uploads are harmless. */
     public String sha256(byte[] content) {
         try {

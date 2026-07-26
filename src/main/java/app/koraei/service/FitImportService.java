@@ -42,6 +42,7 @@ public class FitImportService {
     private final TelemetryBatchWriter telemetryWriter;
     private final TrainingLoadCalculator trainingLoad;
     private final UserService users;
+    private final ImportMetrics metrics;
     private final ApplicationEventPublisher events;
 
     public FitImportService(
@@ -51,6 +52,7 @@ public class FitImportService {
             TelemetryBatchWriter telemetryWriter,
             TrainingLoadCalculator trainingLoad,
             UserService users,
+            ImportMetrics metrics,
             ApplicationEventPublisher events) {
         this.parser = parser;
         this.storage = storage;
@@ -58,6 +60,7 @@ public class FitImportService {
         this.telemetryWriter = telemetryWriter;
         this.trainingLoad = trainingLoad;
         this.users = users;
+        this.metrics = metrics;
         this.events = events;
     }
 
@@ -76,6 +79,7 @@ public class FitImportService {
 
         UUID activityId = activities.create(job.getUserId(), toNewActivity(job, parsed));
         int written = telemetryWriter.write(activityId, job.getUserId(), parsed.samples());
+        metrics.recordSamplesInserted(written);
 
         log.info("Imported activity {} with {} samples for user {}", activityId, written, job.getUserId());
 

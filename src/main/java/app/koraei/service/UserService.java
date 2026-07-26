@@ -66,6 +66,19 @@ public class UserService {
         return account.getId();
     }
 
+    /**
+     * Deletes an account and, through the schema's cascades, every row that belongs to it
+     * (RF-12).
+     *
+     * <p>Relying on {@code ON DELETE CASCADE} rather than deleting table by table is deliberate:
+     * a new table added later inherits the behaviour from its foreign key, whereas a hand-written
+     * deletion routine has to be remembered.
+     */
+    @Transactional
+    public void deleteAccount(UUID userId) {
+        users.deleteById(userId);
+    }
+
     /** Looks up an account for sign-in. Case-insensitive, matching the unique index on the table. */
     @Transactional(readOnly = true)
     public Optional<AuthenticationView> findForAuthentication(String email) {

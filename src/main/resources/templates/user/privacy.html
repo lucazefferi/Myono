@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
+<head>
+    <title th:text="#{privacy.title}">Your data</title>
+</head>
+<body>
+<main class="app-shell">
+    <h1 class="brand">Koræi</h1>
+
+    <div class="card">
+        <h2 th:text="#{privacy.export.heading}">Download your data</h2>
+        <p class="muted" th:text="#{privacy.export.body}">
+            A ZIP with your profile, activities, coach memory, conversations and original files.
+        </p>
+        <div class="alert alert-error" th:if="${param.error != null}" th:text="#{privacy.export.rateLimited}">
+            One export a day.
+        </div>
+        <form th:action="@{/privacy/export}" method="post">
+            <button class="btn btn-secondary" type="submit" th:text="#{privacy.export.button}">Download</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h2 th:text="#{privacy.delete.heading}">Delete your account</h2>
+        <p class="muted" th:text="#{privacy.delete.body}">
+            This removes your account, activities, telemetry, coach memory and uploaded files.
+            It cannot be undone.
+        </p>
+
+        <div class="alert alert-error" th:if="${errorKey}" th:text="#{${errorKey}}">Wrong password.</div>
+
+        <form th:action="@{/privacy/delete-account}" method="post"
+              onsubmit="return confirm(this.dataset.confirm);"
+              th:attr="data-confirm=#{privacy.delete.confirm}">
+            <label for="password" th:text="#{privacy.delete.password}">Confirm your password</label>
+            <input type="password" id="password" name="password" required autocomplete="current-password">
+            <button class="btn btn-danger" type="submit" th:text="#{privacy.delete.button}">Delete account</button>
+        </form>
+    </div>
+</main>
+</body>
+</html>

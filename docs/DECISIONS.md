@@ -133,16 +133,37 @@ string would need a converter for no benefit. Same for `watchdog-interval-ms`.
 Not disagreements — simply work that belongs to a later phase. Listed so nothing
 quietly disappears.
 
-| Item | Spec | Planned for |
-|------|------|-------------|
-| Per-file parse timeout (60 s) | §7.7 | F3 — the sample cap is in place; the timeout still needs a watchdog around the decode call |
-| Invalidate other sessions on password change | §7.2 | F3 |
-| springdoc-openapi | §11.1 | F3, with the first chart endpoints |
-| Custom metrics (`import.job.duration`, `import.samples.inserted`, …) | §12.1 | F3 |
-| Build plugins: Spotless, JaCoCo thresholds, OWASP Dependency-Check, enforcer | §14.1, §14.8 | F5 — hardening |
+| Item | Spec | Status |
+|------|------|--------|
+| Custom metrics (`import.job.duration`, `import.samples.inserted`, `ai.tokens`, …) | §12.1 | ✅ done in F5 |
+| JaCoCo coverage floor, OWASP Dependency-Check | §14.1, §14.8 | ✅ done in F5 |
+| Export and account deletion | RF-12 | ✅ done in F5 |
+| Nightly insight batch | §9.8 | ✅ done in F5 |
+| Per-file parse timeout (60 s) | §7.7 | Open — the 500k sample cap is in place, the wall-clock timeout is not |
+| Invalidate other sessions on password change | §7.2 | Open |
+| springdoc-openapi | §11.1 | Open |
+| Spotless formatting plugin | §14.1 | Open — low value while one person writes the code |
 | Row-Level Security | §7.6 note | Post-MVP, as the spec itself states |
-| k6 load tests | §13.7 | F5 |
-| Backup and restore drill | §14.5 | F5 |
+| k6 load tests | §13.7 | Open — needs a staging environment with realistic data |
+| Backup and restore drill | §14.5 | Open — documented in DEPLOYMENT.md, never rehearsed |
+
+---
+
+### 1.9 GDPR export is streamed, not generated as a background job
+**Spec (RF-12):** export produced asynchronously with the import job mechanism,
+files kept for seven days then cleaned up.
+**Implemented:** the ZIP is built during the request and streamed straight to the
+browser.
+
+**Why:** the asynchronous design needs the finished archive — a complete copy of
+someone's health data — written to a volume, protected, and later deleted by a
+job that must not fail silently. At MVP volumes assembling it takes well under a
+second, so the whole apparatus buys nothing and leaves a sensitive artefact
+lying around. One export per athlete per day keeps the cost bounded.
+
+**Revisit if:** an athlete's history grows large enough that the request times
+out. The obvious first step is then a job, and the expiry problem comes back
+with it.
 
 ---
 

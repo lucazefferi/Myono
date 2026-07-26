@@ -1456,9 +1456,9 @@ Rilascio: tag → CI → immagine → `docker compose pull && up -d`.
 | **F0 — Fondamenta** | 1 sett. | Repo, CI, compose dev/prod, Flyway V1, skeleton Spring Security, layout Thymeleaf, Actuator, logging JSON | "Hello dashboard" autenticato con pipeline verde | ✅ completata |
 | **F1 — Identità** | 1 sett. | RF-01/02/03: registrazione, login con throttling, profilo, header sicurezza, pagine errore | Test sicurezza auth verdi | ✅ completata |
 | **F2 — Import** | 2 sett. | RF-04/05/06: upload multiplo, coda job SKIP LOCKED, parser FIT, batch insert, dedup, watchdog, polling UI | 20 file storici importati < 2 min; idempotenza dimostrata | ✅ completata |
-| **F3 — Consultazione** | 2 sett. | RF-07/08/09: liste, dettaglio con grafici (LTTB), zone FC, dashboard, aggregati continui, cache | NFR-P1/P6 misurati su staging | ⏳ in corso |
-| **F4 — Coach AI** | 2,5 sett. | RF-10/11: Spring AI, catalogo tool, RAG, memoria, sanificazione output, rate limit e budget, batch insight | Eval 15 domande superata; test isolamento tool verdi | ⏳ |
-| **F5 — Hardening** | 1 sett. | RF-12 (export/delete), audit log, k6 smoke, backup+restore provato, runbook, revisione CSP | Checklist §7 completa; restore riuscito documentato | ⏳ |
+| **F3 — Consultazione** | 2 sett. | RF-07/08/09: liste, dettaglio con grafici (LTTB), zone FC, dashboard, cache | Implementata; NFR-P1/P6 da misurare su staging | ✅ completata |
+| **F4 — Coach AI** | 2,5 sett. | RF-10/11: Spring AI, catalogo tool, RAG, memoria, sanificazione output, rate limit e budget | Test isolamento tool verdi; eval 15 domande ancora da eseguire (serve una chiave API) | ✅ completata |
+| **F5 — Hardening** | 1 sett. | RF-12 (export/delete), audit log, metriche, insight notturni, JaCoCo e scansione vulnerabilità | Checklist §7 in gran parte completa; k6 e prova di restore ancora aperti | ✅ in gran parte |
 | **F6 — Beta** | 0,5 sett. | Bugfix, contenuti (privacy policy), onboarding utenti pilota | Go-live beta chiusa | ⏳ |
 
 L'ordine è deliberato: l'import prima della consultazione (senza dati veri, dashboard e

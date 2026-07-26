@@ -221,6 +221,67 @@
                     </excludes>
                 </configuration>
             </plugin>
+            <!--
+              Coverage with a floor rather than a report nobody opens. The threshold is
+              deliberately modest: high enough that a whole feature cannot arrive untested, low
+              enough that nobody games it by testing getters (spec §13.1).
+            -->
+            <plugin>
+                <groupId>org.jacoco</groupId>
+                <artifactId>jacoco-maven-plugin</artifactId>
+                <version>0.8.12</version>
+                <executions>
+                    <execution>
+                        <id>prepare-agent</id>
+                        <goals><goal>prepare-agent</goal></goals>
+                    </execution>
+                    <execution>
+                        <id>report</id>
+                        <phase>verify</phase>
+                        <goals><goal>report</goal></goals>
+                    </execution>
+                    <execution>
+                        <id>coverage-floor</id>
+                        <phase>verify</phase>
+                        <goals><goal>check</goal></goals>
+                        <configuration>
+                            <rules>
+                                <rule>
+                                    <element>BUNDLE</element>
+                                    <limits>
+                                        <limit>
+                                            <counter>INSTRUCTION</counter>
+                                            <value>COVEREDRATIO</value>
+                                            <!--
+                                              0.20 is a floor against regression, not a target.
+                                              It looks low because the integration tests - which
+                                              cover the controllers and repositories - only run
+                                              where Docker is available; in CI the real figure is
+                                              considerably higher. Raise this as that coverage
+                                              becomes reliable everywhere.
+                                            -->
+                                            <minimum>0.20</minimum>
+                                        </limit>
+                                    </limits>
+                                </rule>
+                            </rules>
+                            <excludes>
+                                <!-- Entities and records are data holders: covering their
+                                     accessors would inflate the number without testing anything. -->
+                                <exclude>app/koraei/model/**</exclude>
+                                <exclude>app/koraei/dto/**</exclude>
+                                <exclude>app/koraei/config/**</exclude>
+                            </excludes>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+
+            <!--
+              Dependency vulnerability scanning (spec §7.10). Not bound to the default build:
+              it downloads a large advisory database, which would make every local build slow.
+              CI runs it explicitly with -Psecurity-scan.
+            -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
@@ -255,4 +316,34 @@
             </plugin>
         </plugins>
     </build>
+
+    <profiles>
+        <!--
+          Vulnerability scan, run in CI and before a release: mvn verify -Psecurity-scan
+          Fails the build on anything scoring 7.0 or above (spec §7.10).
+        -->
+        <profile>
+            <id>security-scan</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.owasp</groupId>
+                        <artifactId>dependency-check-maven</artifactId>
+                        <version>10.0.4</version>
+                        <configuration>
+                            <failBuildOnCVSS>7.0</failBuildOnCVSS>
+                            <suppressionFiles>
+                                <suppressionFile>.dependency-check-suppressions.xml</suppressionFile>
+                            </suppressionFiles>
+                        </configuration>
+                        <executions>
+                            <execution>
+                                <goals><goal>check</goal></goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
 </project>
