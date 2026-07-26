@@ -1,0 +1,107 @@
+package app.koraei.repository;
+
+import app.koraei.service.strava.StravaConnection;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
+import java.util.Optional;
+import java.util.UUID;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Repository;
+
+/** Small explicit JDBC repository: every user-facing lookup includes the tenant id. */
+@Repository
+public class StravaConnectionRepository {
+
+    private final JdbcTemplate jdbc;
+
+    public StravaConnectionRepository(JdbcTemplate jdbc) {
+        this.jdbc = jdbc;
+    }
+
+    public Optional<StravaConnection> findForUser(UUID userId) {
+        return jdbc.query("SELECT * FROM provider_connections WHERE user_id = ? AND provider = 'STRAVA'",
+                this::map, userId).stream().findFirst();
+    }
+
+    public Optional<StravaConnection> findByAthleteId(long athleteId) {
+        return jdbc.query("SELECT * FROM provider_connections WHERE provider = 'STRAVA' AND provider_user_id = ?",
+                this::map, athleteId).stream().findFirst();
+    }
+
+    public void save(UUID id, UUID userId, long athleteId, String accessToken, String refreshToken, Instant expiresAt) {
+        jdbc.update("""
+                INSERT INTO provider_connections
+                    (id, user_id, provider, provider_user_id, access_token_ciphertext,
+                     refresh_token_ciphertext, token_expires_at)
+                VALUES (?, ?, 'STRAVA', ?, ?, ?, ?)
+                ON CONFLICT (user_id, provider) DO UPDATE SET
+                    provider_user_id = EXCLUDED.provider_user_id,
+                    access_token_ciphertext = EXCLUDED.access_token_ciphertext,
+                    refresh_token_ciphertext = EXCLUDED.refresh_token_ciphertext,
+                    token_expires_at = EXCLUDED.token_expires_at,
+                    status = 'CONNECTED', last_error = NULL, updated_at = now()
+                "", id, userId, athleteId, accessToken, refreshToken, expiresAt);
+    }
+
+    public boolean reserveManualSync(UUID userId, Instant now) {
+        LocalDate today = now.atZone(ZoneOffset.UTC).toLocalDate();
+        return jdbc.update("""
+                UPDATE provider_connections SET
+                    manual_sync_day = ?,
+                    manual_sync_count = CASE WHEN manual_sync_day = ? THEN manual_sync_count + 1 ELSE 1 END,
+                    last_manual_sync_at = ?, status = 'SYNCING', last_error = NULL, updated_at = now()
+                WHERE user_id = ? AND provider = 'STRAVA' AND status <> 'SYNCING'
+                  AND (last_manual_sync_at IS NULL OR last_manual_sync_at <= ?)
+                  AND (manual_sync_day IS DISTINCT FROM ? OR manual_sync_count < 4)
+                "", today, today, now, userId, now.minusSeconds(15 * 60), today) == 1;
+    }
+
+    public void updateTokens(UUID id, String accessToken, String refreshToken, Instant expiresAt) {
+        jdbc.update("""
+                UPDATE provider_connections SET access_token_ciphertext = ?,
+                    refresh_token_ciphertext = ?, token_expires_at = ?, updated_at = now()
+                WHERE id = ?
+                "", accessToken, refreshToken, expiresAt, id);
+    }
+
+    public void completed(UUID id, Instant syncedAt) {
+        jdbc.update("UPDATE provider_connections SET status = 'CONNECTED', last_error = NULL, last_synced_at = ?, updated_at = now() WHERE id = ?",
+                syncedAt, id);
+    }
+
+    public void failed(UUID id, String error) {
+        String safe = error == null ? "Sync failed" : error.substring(0, Math.min(500, error.length()));
+        jdbc.update("UPDATE provider_connections SET status = 'ERROR', last_error = ?, updated_at = now() WHERE id = ?",
+                safe, id);
+    }
+
+    public void delete(UUID userId) {
+        jdbc.update("DELETE FROM provider_connections WHERE user_id = ? AND provider = 'STRAVA'", userId);
+    }
+
+    public boolean rememberEvent(String key, long athleteId, long objectId, String type) {
+        return jdbc.update("""
+                INSERT INTO provider_events
+                    (dedup_key, provider, provider_user_id, external_object_id, event_type)
+                VALUES (?, 'STRAVA', ?, ?, ?) ON CONFLICT DO NOTHING
+                "", key, athleteId, objectId, type) == 1;
+    }
+
+    private StravaConnection map(ResultSet rs, int row) throws SQLException {
+        return new StravaConnection(
+                rs.getObject("id", UUID.class), rs.getObject("user_id", UUID.class),
+                rs.getLong("provider_user_id"), rs.getString("access_token_ciphertext"),
+                rs.getString("refresh_token_ciphertext"), rs.getTimestamp("token_expires_at").toInstant(),
+                instant(rs, "last_synced_at"), rs.getObject("manual_sync_day", LocalDate.class),
+                rs.getInt("manual_sync_count"), instant(rs, "last_manual_sync_at"),
+                rs.getString("status"), rs.getString("last_error"));
+    }
+
+    private Instant instant(ResultSet rs, String column) throws SQLException {
+        var value = rs.getTimestamp(column);
+        return value == null ? null : value.toInstant();
+    }
+}

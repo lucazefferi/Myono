@@ -16,6 +16,7 @@
         </p>
 
         <div class="alert alert-error" th:if="${errorKey}" th:text="#{${errorKey}}">Upload failed.</div>
+        <div class="alert alert-success" th:if="${successKey}" th:text="#{${successKey}}">Done.</div>
 
         <!-- Per-file feedback: one bad export in a batch of twenty must not hide
              the nineteen that worked (spec RF-05). -->
@@ -34,6 +35,35 @@
             <input type="file" id="files" name="files" accept=".fit" multiple required>
             <button class="btn btn-primary" type="submit" th:text="#{import.submit}">Upload</button>
         </form>
+    </div>
+
+    <div class="card">
+        <h3 th:text="#{strava.heading}">Strava</h3>
+        <p class="muted" th:if="${!stravaEnabled}" th:text="#{strava.not-configured}">
+            Strava sync is not configured on this server.
+        </p>
+        <div th:if="${stravaEnabled and stravaConnection == null}">
+            <p class="muted" th:text="#{strava.intro}">Connect Strava to import new activities.</p>
+            <a class="btn btn-primary" th:href="@{/connections/strava/connect}"
+               th:text="#{strava.connect}">Connect Strava</a>
+        </div>
+        <div th:if="${stravaConnection != null}">
+            <p class="muted" th:text="#{strava.connected-status(${stravaConnection.status()})}">
+                Strava is connected.
+            </p>
+            <p class="muted" th:if="${stravaConnection.lastSyncedAt() != null}"
+               th:text="#{strava.last-sync(${#temporals.format(stravaConnection.lastSyncedAt(), 'yyyy-MM-dd HH:mm')})}">
+                Last sync
+            </p>
+            <p class="alert alert-error" th:if="${stravaConnection.lastError() != null}"
+               th:text="#{strava.sync-error}">The last sync failed.</p>
+            <form th:action="@{/connections/strava/sync}" method="post">
+                <button class="btn btn-primary" type="submit" th:text="#{strava.sync}">Sync now</button>
+            </form>
+            <form th:action="@{/connections/strava/disconnect}" method="post">
+                <button class="btn btn-secondary" type="submit" th:text="#{strava.disconnect}">Disconnect</button>
+            </form>
+        </div>
     </div>
 
     <div class="card">
