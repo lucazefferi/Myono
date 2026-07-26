@@ -36,6 +36,11 @@
 -->
 <section class="hero" id="load"
          th:attr="hx-swap-oob=${oob} ? 'true' : null">
+
+    <!-- The greeting opens the page. Left-aligned rather than centred because it
+         is a sentence addressed to someone, and sentences start at the margin. -->
+    <p class="greet" th:utext="#{dashboard.greeting(${displayName})}">Hello.</p>
+
     <div class="readiness" th:if="${summary.readiness() != null}">
         <div class="gauge gauge-hero">
             <svg viewBox="0 0 140 140" width="140" height="140" aria-hidden="true">
@@ -122,8 +127,6 @@
 
     <!-- Nothing imported yet: the brand still has to appear somewhere. -->
     <h1 class="brand" th:unless="${summary.readiness() != null}">Koræi</h1>
-
-    <p class="greet" th:utext="#{dashboard.greeting(${displayName})}">Hello.</p>
 </section>
 </th:block>
 

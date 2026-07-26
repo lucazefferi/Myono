@@ -268,11 +268,17 @@ nav.top button:hover { border-color: var(--pink-line); color: var(--pink); }
   margin: 22px 0 4px;
 }
 .hero { padding-top: 8px; }
+/*
+  The greeting opens the page, above the ring and against the left margin: it is
+  a sentence addressed to a person, and a centred sentence under a big number
+  reads as a caption for that number instead.
+*/
 .greet {
-  text-align: center;
+  text-align: left;
   margin-top: 8px;
-  font-size: 20px;
-  color: var(--ink-2);
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--ink);
 }
 .greet b {
   color: var(--pink);
@@ -1349,4 +1355,4 @@ body { overflow-x: hidden; }
 .load-block .alert { text-align: left; }
 
 /* The greeting closes the hero, so it needs air above it now. */
-.hero .greet { margin-top: 20px; }
+.hero .greet { margin: 4px 0 6px; }
