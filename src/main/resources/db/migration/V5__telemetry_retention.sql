@@ -23,13 +23,20 @@
 -- training load), the daily_activity_stats aggregate that long-term trends are
 -- drawn from, and the .FIT file itself, which is included in every GDPR export.
 --
--- NEXT STEP, deliberately not taken here. The better design keeps a 5-second
--- rollup between 90 days and 13 months, so old sessions still draw a chart: a
--- continuous aggregate plus retention on the raw table, and reads that union the
--- two. That needs a real TimescaleDB instance to validate - reads, chunk
--- boundaries, and the aggregate refresh - and this environment has none. Shipping
--- an untested data-deleting migration to save a chart would be the wrong trade,
--- so the simple version goes first and the rollup follows once it can be tested.
+-- CONSIDERED AND DECLINED: a 5-second rollup. Keeping a lower-resolution copy
+-- between 90 days and 13 months would let old sessions still draw a chart, at
+-- roughly a fifth of the storage - a continuous aggregate, retention on the raw
+-- table, and reads that choose their source by the activity's age.
+--
+-- It was decided against, not postponed: this is the behaviour we want. Past
+-- thirteen months an activity keeps its summary and its .FIT and loses its
+-- second-by-second chart, and the detail page says so.
+--
+-- Recorded because the reasoning is not obvious from the outside, and because the
+-- part that makes it risky is worth knowing if anyone revisits it: the aggregate
+-- must be refreshed before the raw chunks are dropped. Get that order wrong and
+-- the low-resolution copy is never written - a silent loss discovered months
+-- later - and it can only be observed on a real TimescaleDB instance.
 
 DO $$
 BEGIN
