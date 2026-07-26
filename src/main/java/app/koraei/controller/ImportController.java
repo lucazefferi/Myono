@@ -171,6 +171,23 @@ public class ImportController {
     }
 
     /**
+     * The Strava card, re-rendered by its own polling while a sync runs.
+     *
+     * <p>Same server-decides pattern as the job list above: the fragment only carries the
+     * hx-trigger attribute while a sync is believed to be running (SYNCING and younger than the
+     * cooldown — see {@code StravaConnection#syncInProgress}), so the browser stops asking as
+     * soon as the card comes back settled, and a row stranded by a dead worker cannot keep every
+     * open page polling forever.
+     */
+    @GetMapping("/import/strava-fragment")
+    public String stravaFragment(Model model) {
+        CurrentUser user = currentUserProvider.get();
+        model.addAttribute("stravaEnabled", stravaProperties.enabled());
+        model.addAttribute("stravaConnection", stravaSync.connection(user.id()));
+        return "fragments/strava-card :: stravaCard";
+    }
+
+    /**
      * Whether the page that polled us is one that has a readiness ring to update.
      *
      * <p>Matched on the path only. The header is client-supplied, so it is treated as a hint about

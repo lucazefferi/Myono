@@ -48,15 +48,18 @@ public class StravaConnectionRepository {
 
     public boolean reserveManualSync(UUID userId, Instant now) {
         LocalDate today = now.atZone(ZoneOffset.UTC).toLocalDate();
+        // Deliberately no status guard: the 15-minute cooldown already prevents overlapping
+        // manual runs, and unlike a `status <> 'SYNCING'` check it recovers by itself when a
+        // worker dies mid-sync and leaves the row stuck on SYNCING.
         return jdbc.update("""
                 UPDATE provider_connections SET
                     manual_sync_day = ?,
                     manual_sync_count = CASE WHEN manual_sync_day = ? THEN manual_sync_count + 1 ELSE 1 END,
                     last_manual_sync_at = ?, status = 'SYNCING', last_error = NULL, updated_at = now()
-                WHERE user_id = ? AND provider = 'STRAVA' AND status <> 'SYNCING'
+                WHERE user_id = ? AND provider = 'STRAVA'
                   AND (last_manual_sync_at IS NULL OR last_manual_sync_at <= ?)
                   AND (manual_sync_day IS DISTINCT FROM ? OR manual_sync_count < 4)
-                """, today, today, now, userId, now.minusSeconds(15 * 60), today) == 1;
+                """, today, today, now, userId, now.minus(StravaConnection.MANUAL_SYNC_COOLDOWN), today) == 1;
     }
 
     public void updateTokens(UUID id, String accessToken, String refreshToken, Instant expiresAt) {

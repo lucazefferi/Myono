@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<!--
+  The Strava connection card, extracted as a fragment so the full page render and
+  the polling refresh share one definition (same rule as fragments/import-jobs).
+
+  The polling is self-limiting, and the server decides when it stops: hx-get and
+  hx-trigger are only rendered while a sync is running. Once the worker finishes,
+  the refreshed card comes back CONNECTED or ERROR without the attributes and the
+  browser simply stops asking. Without this the athlete pressed "Sync now", read
+  "SYNCING", and nothing on screen ever changed again until a manual reload.
+-->
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<body>
+
+<div th:fragment="stravaCard"
+     id="strava-card"
+     class="card"
+     th:with="syncing=${stravaConnection != null and stravaConnection.syncInProgress()}"
+     th:attr="hx-get=${syncing} ? @{/import/strava-fragment} : null,
+              hx-trigger=${syncing} ? 'every 3s' : null"
+     hx-swap="outerHTML">
+
+    <h3 th:text="#{strava.heading}">Strava</h3>
+    <p class="muted" th:if="${!stravaEnabled}" th:text="#{strava.not-configured}">
+        Strava sync is not configured on this server.
+    </p>
+    <div th:if="${stravaEnabled and stravaConnection == null}">
+        <p class="muted" th:text="#{strava.intro}">Connect Strava to import new activities.</p>
+        <a class="btn btn-primary" th:href="@{/connections/strava/connect}"
+           th:text="#{strava.connect}">Connect Strava</a>
+    </div>
+    <div th:if="${stravaConnection != null}">
+        <!-- The raw status is a database enum; the athlete sees its translation. -->
+        <p class="muted"
+           th:with="statusLabel=${#messages.msg('strava.status.' + #strings.toLowerCase(stravaConnection.status()))}"
+           th:text="#{strava.connected-status(${statusLabel})}">
+            Strava is connected.
+        </p>
+        <p class="muted" th:if="${stravaConnection.lastSyncedAt() != null}"
+           th:text="#{strava.last-sync(${#temporals.format(stravaConnection.lastSyncedAt(), 'yyyy-MM-dd HH:mm')})}">
+            Last sync
+        </p>
+        <p class="alert alert-error" th:if="${stravaConnection.lastError() != null}"
+           th:text="#{strava.sync-error}">The last sync failed.</p>
+        <form th:action="@{/connections/strava/sync}" method="post">
+            <!-- Disabled while a sync runs: the only possible outcome of pressing it
+                 again would be the "limited" error message. -->
+            <button class="btn btn-primary" type="submit" th:disabled="${syncing}"
+                    th:text="#{strava.sync}">Sync now</button>
+        </form>
+        <form th:action="@{/connections/strava/disconnect}" method="post">
+            <button class="btn btn-secondary" type="submit" th:text="#{strava.disconnect}">Disconnect</button>
+        </form>
+    </div>
+</div>
+
+</body>
+</html>

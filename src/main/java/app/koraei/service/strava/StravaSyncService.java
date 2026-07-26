@@ -4,6 +4,8 @@ import app.koraei.dto.NewActivity;
 import app.koraei.repository.ActivityRepository;
 import app.koraei.repository.StravaConnectionRepository;
 import app.koraei.service.ActivityService;
+import app.koraei.service.TrainingLoadCalculator;
+import app.koraei.service.UserService;
 import app.koraei.util.IdGenerator;
 import com.fasterxml.jackson.databind.JsonNode;
 import java.nio.charset.StandardCharsets;
@@ -13,6 +15,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.HexFormat;
 import java.util.UUID;
 import java.util.concurrent.Executor;
+import java.util.concurrent.RejectedExecutionException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -34,10 +37,13 @@ public class StravaSyncService {
     private final TokenCipher cipher;
     private final IdGenerator ids;
     private final Executor executor;
+    private final TrainingLoadCalculator trainingLoad;
+    private final UserService users;
 
     public StravaSyncService(StravaConnectionRepository connections, ActivityRepository activities,
             ActivityService activityService, StravaClient client, TokenCipher cipher, IdGenerator ids,
-            @Qualifier("fitImportExecutor") Executor executor) {
+            @Qualifier("fitImportExecutor") Executor executor, TrainingLoadCalculator trainingLoad,
+            UserService users) {
         this.connections = connections;
         this.activities = activities;
         this.activityService = activityService;
@@ -45,6 +51,8 @@ public class StravaSyncService {
         this.cipher = cipher;
         this.ids = ids;
         this.executor = executor;
+        this.trainingLoad = trainingLoad;
+        this.users = users;
     }
 
     public boolean connected(UUID userId) {
@@ -70,7 +78,18 @@ public class StravaSyncService {
         if (!connections.reserveManualSync(userId, now)) {
             return false;
         }
-        executor.execute(() -> syncConnection(connections.findForUser(userId).orElseThrow(), null));
+        StravaConnection connection = connections.findForUser(userId).orElse(null);
+        if (connection == null) {
+            return false; // disconnected between the reservation and here; nothing left to sync
+        }
+        try {
+            executor.execute(() -> syncConnection(connection, null));
+        } catch (RejectedExecutionException queueFull) {
+            // The reservation set the row to SYNCING; without this the connection would stay
+            // there until the cooldown expires, showing a sync that never actually started.
+            connections.failed(connection.id(), "Import queue is full");
+            return false;
+        }
         return true;
     }
 
@@ -88,7 +107,13 @@ public class StravaSyncService {
         if (!connections.rememberEvent(key, athleteId, objectId, aspectType)) {
             return;
         }
-        executor.execute(() -> syncConnection(connection, objectId));
+        try {
+            executor.execute(() -> syncConnection(connection, objectId));
+        } catch (RejectedExecutionException queueFull) {
+            // Dropping the event is acceptable: the next manual sync re-reads recent activities
+            // from the API, so the workout is delayed, not lost.
+            log.warn("Import queue full; dropping Strava event {} for connection {}", objectId, connection.id());
+        }
     }
 
     public void disconnect(UUID userId) {
@@ -105,14 +130,19 @@ public class StravaSyncService {
     private void syncConnection(StravaConnection original, Long activityId) {
         try {
             String token = validAccessToken(original);
+            // One profile read per sync, not per activity: the athlete's max HR is the same for
+            // every workout in the batch.
+            Integer profileMaxHr = users.getProfile(original.userId()).effectiveMaxHr();
             if (activityId == null) {
                 Instant after = original.lastSyncedAt() == null
                         ? Instant.now().minus(30, ChronoUnit.DAYS)
                         : original.lastSyncedAt().minus(10, ChronoUnit.MINUTES);
                 client.activities(token, after)
-                        .forEach(activity -> importActivity(original.userId(), original.athleteId(), activity));
+                        .forEach(activity -> importActivity(
+                                original.userId(), original.athleteId(), profileMaxHr, activity));
             } else {
-                importActivity(original.userId(), original.athleteId(), client.activity(token, activityId));
+                importActivity(original.userId(), original.athleteId(), profileMaxHr,
+                        client.activity(token, activityId));
             }
             connections.completed(original.id(), Instant.now());
         } catch (RuntimeException e) {
@@ -131,7 +161,7 @@ public class StravaSyncService {
         return refreshed.accessToken();
     }
 
-    private void importActivity(UUID userId, long expectedAthleteId, JsonNode json) {
+    private void importActivity(UUID userId, long expectedAthleteId, Integer profileMaxHr, JsonNode json) {
         // object_id comes from an unsigned public request. The authenticated API response is the
         // authority: never attach another athlete's public activity to this Koræi account.
         if (json.path("athlete").path("id").asLong() != expectedAthleteId) {
@@ -150,12 +180,28 @@ public class StravaSyncService {
                 nullableInteger(json, "average_heartrate"), nullableInteger(json, "max_heartrate"), pace,
                 nullableInteger(json, "average_watts"), nullableInteger(json, "max_watts"),
                 nullableInteger(json, "average_cadence"), nullableDouble(json, "total_elevation_gain"),
-                nullableInteger(json, "calories"), null, externalId, SOURCE, null);
+                nullableInteger(json, "calories"), computeTrainingLoad(profileMaxHr, json, moving),
+                externalId, SOURCE, null);
         try {
             activityService.create(userId, activity);
         } catch (DataIntegrityViolationException duplicate) {
             log.debug("Strava activity {} was already imported for user {}", externalId, userId);
         }
+    }
+
+    /**
+     * Same rule as the FIT importer: use the profile's max HR — declared or estimated — and, when
+     * the session peaked above that assumption, trust the measurement over the estimate. Without
+     * this value the workout would count zero toward readiness and ACWR (spec §9.4).
+     */
+    private Double computeTrainingLoad(Integer profileMaxHr, JsonNode json, int movingSeconds) {
+        Integer sessionMax = nullableInteger(json, "max_heartrate");
+        Integer maxHeartRate = profileMaxHr;
+        if (maxHeartRate == null || (sessionMax != null && sessionMax > maxHeartRate)) {
+            maxHeartRate = sessionMax;
+        }
+        int duration = movingSeconds > 0 ? movingSeconds : integer(json, "elapsed_time");
+        return trainingLoad.calculate(duration, nullableInteger(json, "average_heartrate"), maxHeartRate, null);
     }
 
     private int integer(JsonNode json, String field) {
