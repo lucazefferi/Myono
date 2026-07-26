@@ -2,20 +2,19 @@ package app.koraei.config;
 
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.model.ChatModel;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+import app.koraei.service.CoachClient;
 import app.koraei.service.CoachTools;
 
 /**
  * Wires the coach's model client (spec §9.2).
  *
- * <p>The bean is conditional on a chat model existing, which in practice means an API key being
- * configured. Without one the application still starts and every other feature works — the chat
- * simply reports that the coach is unavailable. That matters for local development, for tests,
- * and for the day a key is rotated badly.
+ * <p>Without an API key there is no chat model, and so no client. The application still starts and
+ * every other feature works — the chat simply reports the coach unavailable. That matters for local
+ * development, for tests, and for the day a key is rotated badly.
  */
 @Configuration
 public class AiConfig {
@@ -23,15 +22,24 @@ public class AiConfig {
     /**
      * Builds the client the coach talks through.
      *
-     * <p>The tool catalogue is attached here, once, so no caller can accidentally offer the model
-     * a different set of capabilities than the one that has been reviewed.
+     * <p>The tool catalogue is attached here, once, so no caller can accidentally offer the model a
+     * different set of capabilities than the one that has been reviewed.
+     *
+     * <p>The model arrives through an {@link ObjectProvider} rather than as a direct parameter
+     * guarded by {@code @ConditionalOnBean}. That annotation is only reliable inside
+     * auto-configuration classes; here it was evaluated while user configuration was being
+     * processed, before Spring AI had registered the model, so it always saw nothing and this bean
+     * was never created. A valid API key and a healthy {@code OpenAiChatModel} in the context still
+     * produced a coach that answered "not available right now" — see {@link CoachClient}. An
+     * ObjectProvider is resolved when this method runs, by which point every bean definition
+     * exists, so the answer is simply correct.
      */
     @Bean
-    @ConditionalOnBean(ChatModel.class)
-    @ConditionalOnMissingBean
-    ChatClient coachChatClient(ChatModel chatModel, CoachTools coachTools) {
-        return ChatClient.builder(chatModel)
-                .defaultTools(coachTools)
-                .build();
+    CoachClient coachClient(ObjectProvider<ChatModel> chatModel, CoachTools coachTools) {
+        ChatModel model = chatModel.getIfAvailable();
+        if (model == null) {
+            return new CoachClient(null);
+        }
+        return new CoachClient(ChatClient.builder(model).defaultTools(coachTools).build());
     }
 }

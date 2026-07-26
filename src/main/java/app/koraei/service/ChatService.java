@@ -57,7 +57,7 @@ public class ChatService {
     /** Longest question accepted, matching the form's maxlength. */
     public static final int MAX_QUESTION_LENGTH = 2_000;
 
-    private final ObjectProvider<ChatClient> chatClient;
+    private final CoachClient coach;
     private final ChatRepository conversations;
     private final ChatMessageRepository messages;
     private final MemoryService memory;
@@ -68,7 +68,7 @@ public class ChatService {
     private final IdGenerator idGenerator;
 
     public ChatService(
-            ObjectProvider<ChatClient> chatClient,
+            CoachClient coach,
             ChatRepository conversations,
             ChatMessageRepository messages,
             MemoryService memory,
@@ -78,7 +78,7 @@ public class ChatService {
             UserService users,
             IdGenerator idGenerator) {
         // Lazy: with no API key there is no ChatClient bean, and the application must still start.
-        this.chatClient = chatClient;
+        this.coach = coach;
         this.conversations = conversations;
         this.messages = messages;
         this.memory = memory;
@@ -111,7 +111,7 @@ public class ChatService {
             return ChatReply.unavailable(messageKeyFor(refusal));
         }
 
-        ChatClient client = chatClient.getIfAvailable();
+        ChatClient client = coach.get().orElse(null);
         if (client == null) {
             log.debug("Chat requested but no AI provider is configured");
             return ChatReply.unavailable("chat.error.unavailable");

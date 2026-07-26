@@ -57,6 +57,27 @@ spring:
         options:
           model: text-embedding-3-small # 1536 dimensions, matching VECTOR(1536)
 
+    # Retry policy. Spring AI defaults to 10 attempts with a backoff of 2s, 10s,
+    # 50s, then 3 minutes capped - roughly 22 minutes of retrying for a single
+    # message. That is not what §9.2 specifies, and it is worse than it sounds:
+    # the athlete's request hangs the whole time, and it holds one of the 20
+    # concurrent call slots, so a provider outage exhausts the pool and every
+    # other athlete is told the coach is busy.
+    #
+    # One retry, quickly, then report the failure honestly. A provider that is
+    # down does not recover in the seconds an athlete is prepared to wait.
+    retry:
+      max-attempts: 2
+      backoff:
+        initial-interval: 1s
+        multiplier: 2
+        max-interval: 4s
+      # Never retry what cannot succeed on a second attempt: a bad key, a
+      # malformed request, a rejected payload. Retrying a 401 ten times turns one
+      # configuration mistake into a burst of pointless traffic.
+      on-client-errors: false
+      exclude-on-http-codes: [400, 401, 403, 404, 413, 422]
+
   messages:
     basename: messages
     encoding: UTF-8

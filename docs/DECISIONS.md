@@ -130,6 +130,18 @@ string would need a converter for no benefit. Same for `watchdog-interval-ms`.
 
 ## 2. Specified but not yet implemented
 
+- **The tool-calling loop is unbounded, and the daily cap cannot see it.**
+  `AiBudgetGuard` counts *user messages* (100/day), but one message can drive
+  several model calls: each tool the model invokes is another billed round trip,
+  and `OpenAiChatModel` recurses while the response asks for tools, with no
+  iteration ceiling in Spring AI 1.1.8. A message needing eight tool round trips
+  is nine billed calls and still counts as one against the cap. No runaway has
+  been observed — our tools are read-only, deterministic, and few — but the
+  multiplier is real and our own accounting is blind to it. Until this is capped
+  in code, the backstop belongs at the provider: a hard monthly budget limit on
+  the OpenAI account, which is the only control a bug in our own limiter cannot
+  defeat.
+
 Not disagreements — simply work that belongs to a later phase. Listed so nothing
 quietly disappears.
 
@@ -261,6 +273,36 @@ browser with its console open — a page can return HTTP 200 and still be broken
     when the hero is wanted, and the always-included version threw a null pointer
     on the standalone `/import` page. The condition has to sit on a wrapping
     `<th:block>`.
+
+### The one that would have shipped
+
+12. **The coach could never have worked in production.** `ChatClient` was declared
+    with `@ConditionalOnBean(ChatModel.class)` on a `@Bean` method in an ordinary
+    `@Configuration`. Spring Boot evaluates those conditions while user
+    configuration is processed, *before* auto-configuration registers the model,
+    so the condition never matched and the bean was never created. With a valid
+    API key and a healthy `OpenAiChatModel` in the context, `ChatService` found no
+    client and answered "not available right now" — permanently, with nothing
+    above DEBUG in the logs to explain it.
+
+    Every test passed throughout, because every test and every manual run
+    exercised the keyless path. It was found by starting the application *with* a
+    key for the first time and asking a question. `@ConditionalOnBean` is
+    documented as reliable only inside auto-configuration classes; this was not
+    one. The condition is gone: `AiConfig` now resolves an `ObjectProvider<ChatModel>`
+    at bean-creation time, when every definition exists, and wraps the result in
+    `CoachClient` so absence is a value rather than a condition on existence.
+    `AiConfigTest` asserts the client is built when a model is present.
+
+13. **Ten retries, twenty-two minutes, one held slot.** Spring AI defaults to
+    `max-attempts: 10` with a backoff of 2s, 10s, 50s, then 180s capped — about
+    22 minutes of retrying for one message, against the single retry §9.2
+    specifies. Worse than slow: the athlete's request hangs throughout and holds
+    one of the 20 concurrent call slots, so a provider outage exhausts the pool
+    and everyone else is told the coach is busy. Measured before the fix at over
+    two minutes and still climbing; after, 4 seconds and one retry. Client errors
+    are now excluded outright — retrying a 401 ten times turns one bad key into a
+    burst of pointless traffic.
 
 The lesson is the ordinary one: mixing an ORM with raw JDBC, and moving packages
 with a script, both create failure modes that only a running system reveals —

@@ -48,17 +48,17 @@ public class NightlyJobs {
     private final UserActivitySummaryRepository activeUsers;
     private final DashboardService dashboard;
     private final MemoryService memory;
-    private final ObjectProvider<ChatClient> chatClient;
+    private final CoachClient coach;
 
     public NightlyJobs(
             UserActivitySummaryRepository activeUsers,
             DashboardService dashboard,
             MemoryService memory,
-            ObjectProvider<ChatClient> chatClient) {
+            CoachClient coach) {
         this.activeUsers = activeUsers;
         this.dashboard = dashboard;
         this.memory = memory;
-        this.chatClient = chatClient;
+        this.coach = coach;
     }
 
     /**
@@ -69,7 +69,7 @@ public class NightlyJobs {
      */
     @Scheduled(cron = "${app.ai.insight-cron:0 0 3 * * *}", zone = "Europe/Rome")
     public void generateDailyInsights() {
-        ChatClient client = chatClient.getIfAvailable();
+        ChatClient client = coach.get().orElse(null);
         if (client == null) {
             log.debug("Skipping nightly insights: no AI provider configured");
             return;
