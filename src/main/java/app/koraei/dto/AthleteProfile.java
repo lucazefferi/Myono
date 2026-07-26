@@ -61,4 +61,36 @@ public record AthleteProfile(
         }
         return 220 - Period.between(birthDate, LocalDate.now()).getYears();
     }
+
+    /**
+     * Whether the numbers the application actually needs are missing.
+     *
+     * <p>Registration asks for an email and a password and nothing else, which is the right trade
+     * — nobody should have to fill a medical questionnaire before seeing the product. The cost is
+     * that a fresh account can import workouts and get a dashboard that explains nothing, with no
+     * hint that the fix is two fields away. This is what the setup banner keys off.
+     *
+     * <p>Goals count, and are not padding: they are the difference between a coach that answers
+     * about training and one that answers about your training.
+     */
+    public boolean isIncomplete() {
+        return effectiveMaxHr() == null
+                || weightKg == null
+                || heightCm == null
+                || goals == null
+                || goals.isBlank();
+    }
+
+    /**
+     * Whether the one gap that breaks arithmetic is present.
+     *
+     * <p>Without a maximum heart rate — declared, or derived from a birth date — TRIMP cannot be
+     * computed, so every workout scores zero training load, and readiness and the acute:chronic
+     * ratio have nothing to work from. The dashboard is not merely vaguer; it is empty, and it
+     * cannot say why. Everything else on the profile makes the coach's answers better; this one
+     * decides whether there are any numbers at all.
+     */
+    public boolean cannotComputeTrainingLoad() {
+        return effectiveMaxHr() == null;
+    }
 }

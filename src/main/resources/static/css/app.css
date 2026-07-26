@@ -438,6 +438,34 @@ input[type="file"] {
   font-size: 13px;
 }
 .attribution .muted { font-size: 13px; }
+/* ---------- setup banner ----------
+   Impossible to miss, impossible to mistake for an error. It sits between the bar
+   and the page, spans the full width, and the whole strip is the link so there is
+   no small target to hit on a phone. */
+.setup-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  max-width: 720px;
+  margin: 14px auto 0;
+  padding: 12px 16px;
+  border: 1px solid var(--pink-line);
+  border-radius: 14px;
+  background: var(--pink-soft);
+  color: var(--ink);
+  text-decoration: none;
+}
+.setup-banner:hover { border-color: var(--pink); text-decoration: none; }
+.setup-banner-text { font-size: 14px; line-height: 1.4; }
+.setup-banner-cta {
+  flex: none;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--pink);
+  white-space: nowrap;
+}
 .center-text { text-align: center; }
 .mt-24 { margin-top: 24px; }
 .lang-switch { display: flex; justify-content: center; gap: 10px; margin-top: 18px; }

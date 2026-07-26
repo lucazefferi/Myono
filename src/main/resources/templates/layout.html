@@ -132,6 +132,16 @@
     </form>
 </aside>
 
+<!--
+  Setup banner. The whole element is the link, so there is no small target to aim at on a phone
+  and no ambiguity about what is clickable. It appears only while the profile is missing something
+  the application needs, and never on the profile page itself.
+-->
+<a class="setup-banner" th:if="${setupBannerKey}" th:href="@{/profile}">
+    <span class="setup-banner-text" th:text="#{${setupBannerKey}}">Finish setting up your profile.</span>
+    <span class="setup-banner-cta" th:text="#{setup.banner.action}">Open profile</span>
+</a>
+
 <main class="app-shell" th:replace="${content}">
     <!-- page content is injected here -->
 </main>
