@@ -24,7 +24,12 @@
                       th:text="#{'memory.source.' + ${#strings.toLowerCase(entry.source().name())}}">Observed</span>
                 <span class="muted"
                       th:text="${#temporals.format(entry.createdAt(), 'dd/MM/yyyy')}">01/01/2026</span>
-                <form th:action="@{'/memory/' + ${entry.id()} + '/delete'}" method="post">
+                <!-- Swaps the list in place, so forgetting a note leaves the athlete exactly
+                     where they were. th:action stays as the no-JavaScript fallback. -->
+                <form th:action="@{'/memory/' + ${entry.id()} + '/delete'}" method="post"
+                      th:hx-post="@{'/memory/' + ${entry.id()} + '/delete'}"
+                      hx-target="#memory-list"
+                      hx-swap="outerHTML">
                     <button class="link-button" type="submit" th:text="#{memory.delete}">Forget</button>
                 </form>
             </div>

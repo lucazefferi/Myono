@@ -1,6 +1,8 @@
 package app.koraei.service;
 
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import org.slf4j.Logger;
@@ -30,8 +32,22 @@ public class MemoryService {
 
     private static final Logger log = LoggerFactory.getLogger(MemoryService.class);
 
-    /** Memories fed to the model per question (spec §9.5). */
+    /** Memories retrieved by similarity to the question (spec §9.5). */
     private static final int RETRIEVE_LIMIT = 5;
+
+    /**
+     * Memories always included, most recent first, whatever the question is about.
+     *
+     * <p>This exists because similarity alone does not make a coach that remembers. Asked "what do
+     * you know about me?", no stored note resembles the question, so nothing was retrieved and the
+     * coach appeared to have forgotten everything it had just been told. The same gap hid a
+     * reported injury from every question that was not phrased about that injury — which is exactly
+     * when it most needs mentioning.
+     *
+     * <p>Three, not more: the recent notes are context, not the answer, and a system prompt padded
+     * with old chatter both costs tokens and dilutes the question.
+     */
+    private static final int ALWAYS_INCLUDE_RECENT = 3;
 
     /** Longest memory accepted, matching the spec's tool contract. */
     public static final int MAX_CONTENT_LENGTH = 500;
@@ -59,20 +75,50 @@ public class MemoryService {
     }
 
     /**
-     * Finds what the coach knows that is relevant to a question.
+     * What the coach should have in mind for this question.
      *
-     * @return up to five memories, closest first; empty when nothing is relevant enough, when the
-     *     athlete has no memories yet, or when the AI provider is unavailable. An empty result is
-     *     always safe: the coach simply answers without that context
+     * <p>Two sources, deliberately. The most recent notes are always included, because a coach that
+     * only recalls what resembles the question is not one an athlete would recognise: it could not
+     * answer "what do you know about me?", and it would stay silent about an injury reported
+     * yesterday unless the next question happened to be phrased about that injury. On top of those
+     * come the notes most similar to what was actually asked, which is what makes a note from eight
+     * months ago surface at the right moment.
+     *
+     * <p>Both queries are per-athlete and indexed — {@code (user_id, created_at DESC)} for the
+     * recent ones, the HNSW index for the similar ones — so this is two cheap reads, not a scan.
+     *
+     * @return up to {@value #ALWAYS_INCLUDE_RECENT} recent memories plus up to
+     *     {@value #RETRIEVE_LIMIT} relevant ones, without duplicates, newest first within each
+     *     group. Empty when the athlete has no memories at all. An empty result is always safe: the
+     *     coach simply answers without that context
      */
     public List<MemoryEntry> recall(UUID userId, String question) {
+        // Kept in insertion order and de-duplicated by id: a note can be both recent and relevant,
+        // and sending it twice would only waste tokens and make it look doubly important.
+        Map<UUID, MemoryEntry> selected = new LinkedHashMap<>();
+
+        for (MemoryEntry recent : memories.findAll(userId, ALWAYS_INCLUDE_RECENT)) {
+            selected.put(recent.id(), recent);
+        }
+        for (MemoryEntry relevant : findRelevant(userId, question)) {
+            selected.putIfAbsent(relevant.id(), relevant);
+        }
+        return List.copyOf(selected.values());
+    }
+
+    /**
+     * The notes closest to the question, or none when the question cannot be embedded.
+     *
+     * <p>Separate from {@link #recall} so that losing the embedding model — no key, provider down —
+     * costs the similarity search and nothing else. The recent notes still reach the coach.
+     */
+    private List<MemoryEntry> findRelevant(UUID userId, String question) {
         EmbeddingModel model = embeddingModel.getIfAvailable();
         if (model == null || question == null || question.isBlank()) {
             return List.of();
         }
         try {
-            float[] questionVector = model.embed(question);
-            return memories.findSimilar(userId, questionVector, maxDistance, RETRIEVE_LIMIT);
+            return memories.findSimilar(userId, model.embed(question), maxDistance, RETRIEVE_LIMIT);
         } catch (RuntimeException e) {
             // Losing memory degrades the answer; failing the request would lose it entirely.
             log.warn("Memory recall failed for user {}: {}", userId, e.toString());

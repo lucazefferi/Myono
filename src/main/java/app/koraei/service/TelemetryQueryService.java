@@ -39,6 +39,21 @@ public class TelemetryQueryService {
     }
 
     /**
+     * Whether the second-by-second detail for this activity is still stored.
+     *
+     * <p>False for anything older than the retention window (migration V5). The page uses it to
+     * explain the absence instead of drawing an empty chart card — and to point the athlete at
+     * their export, where the original {@code .FIT} still holds every reading.
+     *
+     * <p>Deliberately not cached: it is one indexed EXISTS, and a cached "yes" that outlived the
+     * retention job would promise a chart the page cannot draw.
+     */
+    @Transactional(readOnly = true)
+    public boolean hasDetailedData(UUID activityId, UUID userId) {
+        return telemetry.hasSamples(activityId, userId);
+    }
+
+    /**
      * Reads and thins one metric.
      *
      * <p>Ownership is checked first: an athlete asking for someone else's activity id gets the

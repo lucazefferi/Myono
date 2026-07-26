@@ -249,3 +249,48 @@
     });
   });
 })();
+
+/* ---------------------------------------------------------------------------
+ * Confirmation before anything destructive.
+ *
+ * These forms carried onsubmit="return confirm(this.dataset.confirm)". Inline
+ * event handlers are blocked by script-src 'self' just as firmly as inline
+ * <script> is, so the confirmation never appeared: the first click on "Delete
+ * activity" or "Delete my account" went straight through. The prompt is the only
+ * thing standing between a mis-tap and an irreversible deletion, which makes this
+ * the least acceptable place for a silently disabled feature.
+ *
+ * Bound here, from a file the policy already trusts, so it works again - and
+ * bound by delegation, so forms arriving later via HTMX are covered too.
+ * ------------------------------------------------------------------------ */
+(function () {
+  document.addEventListener('submit', function (event) {
+    var form = event.target;
+    if (!(form instanceof HTMLFormElement)) {
+      return;
+    }
+    var question = form.dataset ? form.dataset.confirm : null;
+    if (question && !window.confirm(question)) {
+      event.preventDefault();
+    }
+  });
+})();
+
+/* ---------------------------------------------------------------------------
+ * Keep the newest message in view.
+ *
+ * The thread has a bounded height and scrolls internally, so a reply arriving at
+ * the bottom would otherwise land out of sight - the athlete would send a
+ * question and appear to get nothing back. Runs on load and after every HTMX
+ * swap, since the swap replaces the element the scroll position belonged to.
+ * ------------------------------------------------------------------------ */
+(function () {
+  function toBottom() {
+    var thread = document.getElementById('thread');
+    if (thread) {
+      thread.scrollTop = thread.scrollHeight;
+    }
+  }
+  toBottom();
+  document.body.addEventListener('htmx:afterSwap', toBottom);
+})();

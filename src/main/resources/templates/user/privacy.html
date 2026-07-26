@@ -31,7 +31,6 @@
         <div class="alert alert-error" th:if="${errorKey}" th:text="#{${errorKey}}">Wrong password.</div>
 
         <form th:action="@{/privacy/delete-account}" method="post"
-              onsubmit="return confirm(this.dataset.confirm);"
               th:attr="data-confirm=#{privacy.delete.confirm}">
             <label for="password" th:text="#{privacy.delete.password}">Confirm your password</label>
             <input type="password" id="password" name="password" required autocomplete="current-password">

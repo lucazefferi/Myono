@@ -62,6 +62,8 @@ public class DashboardController {
         model.addAttribute("conversationId", conversation);
         model.addAttribute("messages",
                 conversation == null ? List.of() : chatHistory.messagesOf(conversation, user.id()));
+        model.addAttribute("chatDays",
+                conversation == null ? List.of() : chatHistory.daysOf(conversation, user.id()));
 
         // Import section.
         model.addAttribute("jobs", importJobs.recentFor(user.id()));

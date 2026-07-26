@@ -1,13 +1,17 @@
 package app.koraei.service;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.transaction.annotation.Transactional;
 
+import app.koraei.dto.ChatDay;
 import app.koraei.dto.ChatMessageView;
 import app.koraei.dto.ConversationSummary;
 import app.koraei.model.ChatMessage;
@@ -27,6 +31,9 @@ import app.koraei.repository.ChatRepository;
 @Service
 public class ChatHistoryService {
 
+    /** Most recent messages rendered in the thread. A display cap, not a data limit. */
+    private static final int DISPLAY_LIMIT = 50;
+
     private final ChatRepository conversations;
     private final ChatMessageRepository messages;
     private final CoachReplyRenderer renderer;
@@ -38,10 +45,44 @@ public class ChatHistoryService {
         this.renderer = renderer;
     }
 
-    /** The whole thread, oldest first. Returns empty for a conversation that is not the caller's. */
+    /**
+     * One conversation, split into days for display.
+     *
+     * <p>Grouping here rather than in the template: choosing where a day ends needs a time zone and
+     * a comparison with today, and that is derivation, not placement.
+     */
+    @Transactional(readOnly = true)
+    public List<ChatDay> daysOf(UUID conversationId, UUID userId) {
+        return ChatDay.group(messagesOf(conversationId, userId));
+    }
+
+    /**
+     * Messages the thread should display, oldest first, capped at the most recent
+     * {@value #DISPLAY_LIMIT}. Returns empty for a conversation that is not the caller's.
+     *
+     * <p>The cap matters because the dashboard resumes the athlete's most recent conversation, so
+     * one athlete has one thread that grows for ever. Unbounded, the home page would eventually
+     * load and render thousands of rows into a scrolling box 420 pixels tall, on every visit.
+     *
+     * <p>Capped by count rather than by age deliberately: a month is twenty messages for one
+     * athlete and five hundred for another, so it bounds nothing reliably. Fifty is more than
+     * anyone scrolls back through in that box, and nothing is lost — the full history stays in the
+     * database and in the GDPR export.
+     *
+     * <p>Note this is a display limit only. What the model receives is capped separately and much
+     * more tightly, at ten exchanges, which is what keeps the cost per question flat.
+     */
     @Transactional(readOnly = true)
     public List<ChatMessageView> messagesOf(UUID conversationId, UUID userId) {
-        return messages.findByConversationIdAndUserIdOrderByCreatedAt(conversationId, userId).stream()
+        // Newest-first from the database so the LIMIT lands on the right end, then reversed for
+        // reading order. Fetching all of them and dropping the head would defeat the point.
+        List<ChatMessage> newestFirst = messages.findByConversationIdAndUserIdOrderByCreatedAtDesc(
+                conversationId, userId, PageRequest.of(0, DISPLAY_LIMIT));
+
+        List<ChatMessage> chronological = new ArrayList<>(newestFirst);
+        Collections.reverse(chronological);
+
+        return chronological.stream()
                 .map(this::toView)
                 .toList();
     }

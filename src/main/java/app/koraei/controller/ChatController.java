@@ -89,6 +89,8 @@ public class ChatController {
         model.addAttribute("conversationId", conversationId);
         model.addAttribute("messages",
                 conversationId == null ? List.of() : history.messagesOf(conversationId, userId));
+        model.addAttribute("chatDays",
+                conversationId == null ? List.of() : history.daysOf(conversationId, userId));
         model.addAttribute("conversations",
                 history.recentConversations(userId, PageRequest.of(0, 10)));
     }

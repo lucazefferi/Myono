@@ -1379,3 +1379,57 @@ body { overflow-x: hidden; }
   font-size: 13px;
   line-height: 1.6;
 }
+
+/* ---------- chat thread: bounded height, day separators ---------- */
+/*
+  The thread scrolls inside itself rather than pushing the page down for ever.
+  A long conversation used to bury the input, the load figures and everything
+  below it; capped, the chat stays a component on the page instead of becoming
+  the page.
+
+  dvh, not vh: on mobile browsers vh ignores the address bar, so the thread was
+  taller than the space actually available.
+*/
+.thread {
+  max-height: min(46dvh, 420px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 4px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+.thread::-webkit-scrollbar { width: 6px; }
+.thread::-webkit-scrollbar-thumb { background: var(--line); border-radius: 999px; }
+
+/* Day separator: a centred label with a rule running through it. */
+.chat-day + .chat-day { margin-top: 4px; }
+.day-sep {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 0 10px;
+  font-family: var(--cond);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 2.4px;
+  text-transform: uppercase;
+  color: var(--mut2);
+}
+.day-sep::before, .day-sep::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--line-soft);
+}
+.chat-day:first-child .day-sep { margin-top: 2px; }
+
+/* Time of a message, beside the sender. Quieter than the name: it is there when
+   looked for and out of the way when not. */
+.bubble-who { display: flex; align-items: baseline; gap: 8px; }
+.bubble-time {
+  font-family: var(--cond);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 1.2px;
+  color: var(--mut2);
+}

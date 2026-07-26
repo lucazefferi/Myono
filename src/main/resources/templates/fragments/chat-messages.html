@@ -16,17 +16,36 @@
         Ask your coach anything about your training.
     </p>
 
-    <div th:each="message : ${messages}"
-         th:class="${message.fromCoach()} ? 'bubble bubble-coach' : 'bubble bubble-athlete'">
+    <!-- Grouped by day, with a separator between groups. ChatDay does the date
+         work; this only chooses which of the three labels to print. -->
+    <div th:each="day : ${chatDays}" class="chat-day">
+        <p class="day-sep">
+            <span th:if="${day.isToday()}" th:text="#{chat.today}">Today</span>
+            <span th:if="${day.isYesterday()}" th:text="#{chat.yesterday}">Yesterday</span>
+            <span th:unless="${day.isToday() or day.isYesterday()}"
+                  th:text="${#temporals.format(day.date(), 'd MMMM yyyy')}">1 January 2026</span>
+        </p>
 
-        <span class="bubble-who"
-              th:text="${message.fromCoach()} ? #{chat.coach} : #{chat.you}">Coach</span>
+        <div th:each="message : ${day.messages()}"
+             th:class="${message.fromCoach()} ? 'bubble bubble-coach' : 'bubble bubble-athlete'">
 
-        <div class="bubble-text" th:if="${message.fromCoach()}" th:utext="${message.content()}">
-            Sanitised coach reply.
-        </div>
-        <div class="bubble-text" th:unless="${message.fromCoach()}" th:text="${message.content()}">
-            Athlete question.
+            <!-- The time costs nothing to show: createdAt is already loaded, already in
+                 memory and already used to group the thread by day. Only the hour and
+                 minute - the day is on the separator above, repeating it in every
+                 bubble would be noise. -->
+            <span class="bubble-who">
+                <span th:text="${message.fromCoach()} ? #{chat.coach} : #{chat.you}">Coach</span>
+                <time class="bubble-time"
+                      th:datetime="${message.createdAt()}"
+                      th:text="${#temporals.format(message.createdAt(), 'HH:mm')}">10:24</time>
+            </span>
+
+            <div class="bubble-text" th:if="${message.fromCoach()}" th:utext="${message.content()}">
+                Sanitised coach reply.
+            </div>
+            <div class="bubble-text" th:unless="${message.fromCoach()}" th:text="${message.content()}">
+                Athlete question.
+            </div>
         </div>
     </div>
 

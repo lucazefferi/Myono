@@ -63,6 +63,25 @@ public class TelemetryQueryRepository {
      * @param bounds ascending lower bounds of the zones, e.g. {@code [95, 114, 133, 152, 171]}
      * @return seconds per zone index (0-based), aligned with {@code bounds}
      */
+    /**
+     * Whether any samples are still stored for this activity.
+     *
+     * <p>Needed because they will not be, eventually: samples older than thirteen months are
+     * dropped (migration V5). The page has to say so rather than draw an empty chart card, and it
+     * has to say it from the server — the browser finding an empty series cannot distinguish
+     * "never had detailed data" from "no longer kept".
+     *
+     * <p>{@code EXISTS} rather than a count: the answer is a boolean and the query can stop at the
+     * first row. The user id is in the predicate for the same reason it is everywhere else — an
+     * activity id alone must never be enough to learn anything (spec §7.6).
+     */
+    public boolean hasSamples(UUID activityId, UUID userId) {
+        Boolean present = jdbc.queryForObject(
+                "SELECT EXISTS (SELECT 1 FROM telemetry_samples WHERE activity_id = ? AND user_id = ?)",
+                Boolean.class, activityId, userId);
+        return Boolean.TRUE.equals(present);
+    }
+
     public int[] secondsPerHeartRateZone(UUID activityId, UUID userId, int[] bounds) {
         int[] seconds = new int[bounds.length];
         // One row per sample is one second of recording at 1 Hz, which is how devices record.
