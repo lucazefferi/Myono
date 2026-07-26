@@ -378,3 +378,119 @@
   toBottom();
   document.body.addEventListener('htmx:afterSwap', toBottom);
 })();
+
+/* ---------------------------------------------------------------------------
+ * Form validation shown in the page, not in a browser bubble.
+ *
+ * `required` on its own produces the browser's native tooltip - "Compila questo
+ * campo" in a grey OS balloon that ignores the theme, sits wherever the browser
+ * decides, and vanishes on the next click. Server-side errors already render as
+ * .field-error under the field they belong to; client-side ones now do the same,
+ * so a form reports its problems one way instead of two.
+ *
+ * Progressive enhancement, and the order matters:
+ *
+ *  - `noValidate` is set from JavaScript, never in the markup. With scripts
+ *    unavailable the attribute is absent, the browser validates natively, and a
+ *    required field is still required. Putting novalidate in the HTML would have
+ *    disabled validation for exactly the visitors who have no replacement.
+ *  - The submit listener is registered in the capture phase. HTMX binds on the
+ *    form itself, so a bubble-phase listener would run after the request had
+ *    already gone out; capturing lets us stop an invalid submission first.
+ *
+ * The message text comes from `validationMessage`, which the browser already
+ * translates. Our own wording would mean a message key for every constraint and
+ * a second translation to keep in step with the first.
+ * ------------------------------------------------------------------------ */
+(function () {
+  var ERROR_CLASS = 'field-error field-error-live';
+
+  // Only forms that have something to validate, so nothing else loses its
+  // native behaviour for no reason.
+  function guard(form) {
+    if (form.querySelector('[required], [pattern], [min], [max], [minlength], [maxlength], [type="email"]')) {
+      form.noValidate = true;
+    }
+  }
+  document.querySelectorAll('form').forEach(guard);
+  // Forms arriving later through HTMX need the same treatment.
+  document.body.addEventListener('htmx:afterSwap', function () {
+    document.querySelectorAll('form').forEach(guard);
+  });
+
+  document.addEventListener('submit', function (event) {
+    var form = event.target;
+    if (!(form instanceof HTMLFormElement) || !form.noValidate) {
+      return;
+    }
+    clear(form);
+    if (form.checkValidity()) {
+      return;
+    }
+    event.preventDefault();
+    // Stops HTMX's own handler on the form from firing the request.
+    event.stopPropagation();
+
+    var first = null;
+    form.querySelectorAll(':invalid').forEach(function (field) {
+      if (field instanceof HTMLFieldSetElement) {
+        return; // a fieldset reports invalid when a child is; the child is the point
+      }
+      show(field, messageFor(field));
+      if (!first) {
+        first = field;
+      }
+    });
+    if (first) {
+      first.focus();
+    }
+  }, true);
+
+  /**
+   * Our wording where we have it, the browser's where we do not.
+   *
+   * `validationMessage` is already translated, but into the *browser's* language,
+   * which is not necessarily the page's. Covering the two constraints that account
+   * for nearly every failure keeps the common case in one language.
+   */
+  function messageFor(field) {
+    var source = document.getElementById('validation-messages');
+    var own = source ? source.dataset : {};
+    if (field.validity.valueMissing && own.required) {
+      return own.required;
+    }
+    if (field.validity.typeMismatch && field.type === 'email' && own.email) {
+      return own.email;
+    }
+    return field.validationMessage;
+  }
+
+  /** Clears messages from a previous attempt, leaving server-rendered ones alone. */
+  function clear(form) {
+    form.querySelectorAll('.field-error-live').forEach(function (node) {
+      node.remove();
+    });
+    form.querySelectorAll('[aria-invalid]').forEach(function (field) {
+      field.removeAttribute('aria-invalid');
+      field.removeAttribute('aria-describedby');
+    });
+  }
+
+  function show(field, message) {
+    var note = document.createElement('div');
+    note.className = ERROR_CLASS;
+    // textContent: the message is the browser's, but building it as text costs
+    // nothing and means no path here can ever inject markup.
+    note.textContent = message;
+
+    var id = (field.id || field.name || 'field') + '-error';
+    note.id = id;
+    field.setAttribute('aria-invalid', 'true');
+    field.setAttribute('aria-describedby', id);
+
+    // After the field, or after its wrapper when the field is inside one - so the
+    // message lands under the control the athlete is looking at.
+    var anchor = field.closest('.checkbox-row, .theme-option') || field;
+    anchor.parentNode.insertBefore(note, anchor.nextSibling);
+  }
+})();

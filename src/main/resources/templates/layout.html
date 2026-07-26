@@ -211,6 +211,17 @@
             data-error-generic=#{chat.mic.failed}"
    th:text="#{chat.listening}">Listening…</p>
 
+<!--
+  Validation wording for app.js, as data attributes. The browser's own
+  validationMessage would be simpler, but it follows the *browser's* language, not
+  the page's - an athlete reading the Italian interface on an English browser would
+  get English errors in the middle of Italian. Anything not covered here falls back
+  to the browser's text, which is better than no message.
+-->
+<span id="validation-messages" hidden
+      th:attr="data-required=#{validation.required},
+               data-email=#{validation.email}"></span>
+
 <!-- Self-hosted so the CSP can stay at script-src 'self' (spec §5.2). -->
 <script th:src="@{/vendor/htmx.min.js}" defer></script>
 <script th:src="@{/vendor/chart.min.js}" defer></script>
