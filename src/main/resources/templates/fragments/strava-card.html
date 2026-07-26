@@ -56,6 +56,15 @@
         </p>
         <p class="alert alert-error" th:if="${stravaConnection.lastError() != null}"
            th:text="#{strava.sync-error}">The last sync failed.</p>
+
+        <!-- Required by the API Agreement: credit Strava, and give the athlete a clear way to
+             their own account there. The athlete id is the one Strava told us at connect time. -->
+        <p class="attribution">
+            <a th:href="'https://www.strava.com/athletes/' + ${stravaConnection.athleteId()}"
+               target="_blank" rel="noopener noreferrer"
+               th:text="#{strava.yourAccount}">Your Strava account</a>
+            <span class="muted" th:text="#{strava.poweredBy}">Powered by Strava</span>
+        </p>
         <form th:action="@{/connections/strava/sync}" method="post">
             <!-- Disabled while a sync runs: the only possible outcome of pressing it
                  again would be the "limited" error message. -->

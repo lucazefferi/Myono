@@ -8,6 +8,7 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import app.koraei.service.strava.StravaProperties;
 import app.koraei.service.strava.StravaSyncService;
 import app.koraei.util.RateLimiter;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 
 class StravaWebhookControllerTest {
@@ -17,9 +18,15 @@ class StravaWebhookControllerTest {
             new StravaProperties("client", "secret", "verify", "key", 42, "https://www.strava.com"),
             sync, new RateLimiter());
 
+    /** Every event in these tests belongs to subscription 42 unless a test says otherwise. */
+    private static StravaWebhookController.WebhookEvent event(
+            String objectType, String aspectType, Map<String, Object> updates) {
+        return new StravaWebhookController.WebhookEvent(10, 20, objectType, aspectType, 42, 30, updates);
+    }
+
     @Test
     void rejectsAnEventForAnotherSubscription() {
-        var event = new StravaWebhookController.WebhookEvent(10, 20, "activity", "create", 99, 30);
+        var event = new StravaWebhookController.WebhookEvent(10, 20, "activity", "create", 99, 30, null);
 
         assertThat(controller.event(event).getStatusCode().value()).isEqualTo(403);
         verifyNoInteractions(sync);
@@ -27,10 +34,36 @@ class StravaWebhookControllerTest {
 
     @Test
     void routesAValidEventWithoutAcceptingAnInternalUserId() {
-        var event = new StravaWebhookController.WebhookEvent(10, 20, "activity", "create", 42, 30);
+        assertThat(controller.event(event("activity", "create", null))
+                .getStatusCode().is2xxSuccessful()).isTrue();
+        verify(sync).acceptWebhook(10, 20, "activity", "create", 30, false);
+    }
 
-        assertThat(controller.event(event).getStatusCode().is2xxSuccessful()).isTrue();
-        verify(sync).acceptWebhook(10, 20, "activity", "create", 30);
+    /** A deletion has to reach the service: it is the one event no later sync could recover. */
+    @Test
+    void passesDeletionsThrough() {
+        assertThat(controller.event(event("activity", "delete", null))
+                .getStatusCode().is2xxSuccessful()).isTrue();
+        verify(sync).acceptWebhook(10, 20, "activity", "delete", 30, false);
+    }
+
+    /**
+     * Strava sends the revocation flag as the string "false", not a JSON boolean. Reading it as a
+     * boolean would quietly yield false and the revocation would be lost.
+     */
+    @Test
+    void recognisesAWithdrawnAuthorization() {
+        controller.event(event("athlete", "update", Map.of("authorized", "false")));
+
+        verify(sync).acceptWebhook(10, 20, "athlete", "update", 30, true);
+    }
+
+    /** Any other athlete update is not a revocation, and must not delete anybody's history. */
+    @Test
+    void anOrdinaryAthleteUpdateIsNotARevocation() {
+        controller.event(event("athlete", "update", Map.of("weight", "72")));
+
+        verify(sync).acceptWebhook(10, 20, "athlete", "update", 30, false);
     }
 
     /**
@@ -43,7 +76,7 @@ class StravaWebhookControllerTest {
         var noSubscription = new StravaWebhookController(
                 new StravaProperties("client", "secret", "verify", "key", 0, "https://www.strava.com"),
                 sync, new RateLimiter());
-        var event = new StravaWebhookController.WebhookEvent(10, 20, "activity", "create", 0, 30);
+        var event = new StravaWebhookController.WebhookEvent(10, 20, "activity", "create", 0, 30, null);
 
         assertThat(noSubscription.event(event).getStatusCode().value()).isEqualTo(403);
         verifyNoInteractions(sync);

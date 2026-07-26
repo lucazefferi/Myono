@@ -297,6 +297,7 @@ On the **application** service, set:
 | `APP_STORAGE_PATH` | `/data/fit` |
 | `OPENAI_API_KEY` | your key |
 | `SPRING_PROFILES_ACTIVE` | `prod` |
+| `SUPPORT_EMAIL` | an address that answers; the footer shows a Support link only when it is set |
 
 `${{Postgres.…}}` is Railway's own reference syntax — replace `Postgres` with the
 name your database service actually has. Referencing rather than copying means a
@@ -388,6 +389,14 @@ live before you run this — the call fails otherwise. The response contains an
 `id`: put it in `STRAVA_SUBSCRIPTION_ID` and redeploy. Until that variable is set
 the application answers **403 to every webhook event**, deliberately: an unsigned
 public callback with no subscription to match against is not something to trust.
+
+**Before real athletes use it.** Two obligations from the API Agreement are only
+partly met. The attribution and the links back to Strava are in place as text,
+but the Brand Guidelines specify their **logo image** — download it from Strava's
+brand kit, drop it in `src/main/resources/static/img/`, and use it in place of the
+"Powered by Strava" text in `fragments/strava-card.html` and
+`activity/detail.html`. And set `SUPPORT_EMAIL`: the Agreement requires reachable
+end-user support, and without the variable the footer link is simply absent.
 
 **What Strava gives us, and what it does not.** The API returns activity
 *summaries*: duration, distance, average and maximum heart rate, power, cadence,

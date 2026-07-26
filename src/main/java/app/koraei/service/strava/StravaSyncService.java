@@ -26,6 +26,7 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 /** Coordinates OAuth persistence and background imports without exposing provider tokens. */
 @Service
@@ -45,11 +46,13 @@ public class StravaSyncService {
     private final UserService users;
     private final ApplicationEventPublisher events;
     private final DashboardService dashboard;
+    private final TransactionTemplate transactions;
 
     public StravaSyncService(StravaConnectionRepository connections, ActivityRepository activities,
             ActivityService activityService, StravaClient client, TokenCipher cipher, IdGenerator ids,
             @Qualifier("fitImportExecutor") Executor executor, TrainingLoadCalculator trainingLoad,
-            UserService users, ApplicationEventPublisher events, DashboardService dashboard) {
+            UserService users, ApplicationEventPublisher events, DashboardService dashboard,
+            TransactionTemplate transactions) {
         this.connections = connections;
         this.activities = activities;
         this.activityService = activityService;
@@ -61,6 +64,7 @@ public class StravaSyncService {
         this.users = users;
         this.events = events;
         this.dashboard = dashboard;
+        this.transactions = transactions;
     }
 
     public boolean connected(UUID userId) {
@@ -101,26 +105,86 @@ public class StravaSyncService {
         return true;
     }
 
-    public void acceptWebhook(long athleteId, long objectId, String objectType, String aspectType, long eventTime) {
-        if (!"activity".equals(objectType) || !"create".equals(aspectType)) {
-            return; // MVP imports new workouts; reconciliation handles anything missed.
-        }
+    /**
+     * Handles one push notification from Strava.
+     *
+     * <p>Four kinds matter, and they are not interchangeable:
+     *
+     * <ul>
+     *   <li><b>activity/create</b> — import the new workout.
+     *   <li><b>activity/update</b> — the athlete changed something on Strava (sport type, times,
+     *       privacy). Re-read it and replace our copy, because a stale copy is a wrong copy.
+     *   <li><b>activity/delete</b> — remove our copy. The API Agreement gives 48 hours, and there
+     *       is no second chance at this: no later sync would ever discover the deletion, because a
+     *       deleted activity simply stops appearing in a list we already read.
+     *   <li><b>athlete/update with authorized=false</b> — the athlete revoked us from Strava's own
+     *       settings. That is the same intent as pressing Disconnect here, so it does the same
+     *       thing, minus the revocation call that has already happened.
+     * </ul>
+     *
+     * <p>Note which of these touch the network. Creating and updating need a fetch, so they go to
+     * the import queue and are allowed to be dropped when it is full — the workout is delayed, and
+     * the next manual sync re-reads it. Deleting and deauthorizing are local statements, so they
+     * run inline: queueing them would mean a full queue could silently discard the one class of
+     * event we are contractually obliged not to lose.
+     */
+    public void acceptWebhook(long athleteId, long objectId, String objectType, String aspectType,
+            long eventTime, boolean authorizationWithdrawn) {
         // The callback is public and Strava does not sign event bodies. Resolve the OAuth owner
         // before persisting anything, so invented owner ids cannot fill provider_events.
         StravaConnection connection = connections.findByAthleteId(athleteId).orElse(null);
         if (connection == null) {
             return;
         }
+        if ("athlete".equals(objectType)) {
+            if (authorizationWithdrawn) {
+                forget(connection, "authorization withdrawn on Strava");
+            }
+            return;
+        }
+        if (!"activity".equals(objectType)) {
+            return;
+        }
         String key = sha256(athleteId + ":" + objectId + ":" + aspectType + ":" + eventTime);
         if (!connections.rememberEvent(key, athleteId, objectId, aspectType)) {
             return;
         }
+        if ("delete".equals(aspectType)) {
+            deleteImported(connection.userId(), objectId);
+            return;
+        }
+        if (!"create".equals(aspectType) && !"update".equals(aspectType)) {
+            return;
+        }
+        // An update replaces rather than patches: our row holds only figures Strava computes, so
+        // dropping it and re-reading is both simpler than field-by-field merging and correct for
+        // every field at once. Nothing of the athlete's own is attached to a Strava activity.
+        boolean replace = "update".equals(aspectType);
         try {
-            executor.execute(() -> syncConnection(connection, objectId));
+            executor.execute(() -> {
+                if (replace) {
+                    deleteImported(connection.userId(), objectId);
+                }
+                syncConnection(connection, objectId);
+            });
         } catch (RejectedExecutionException queueFull) {
-            // Dropping the event is acceptable: the next manual sync re-reads recent activities
-            // from the API, so the workout is delayed, not lost.
-            log.warn("Import queue full; dropping Strava event {} for connection {}", objectId, connection.id());
+            log.warn("Import queue full; dropping Strava {} event {} for connection {}",
+                    aspectType, objectId, connection.id());
+        }
+    }
+
+    /**
+     * Removes our copy of one Strava activity.
+     *
+     * <p>Deliberately silent when there is nothing to delete: Strava sends deletions for workouts
+     * we may never have imported — created and removed between two syncs, or older than the window
+     * we read — and that is a no-op, not a failure.
+     */
+    private void deleteImported(UUID userId, long stravaActivityId) {
+        boolean removed = activityService.deleteFromSource(userId, SOURCE, Long.toString(stravaActivityId));
+        if (removed) {
+            dashboard.invalidate(userId);
+            log.info("Deleted Strava activity {} for user {} after a webhook event", stravaActivityId, userId);
         }
     }
 
@@ -137,24 +201,50 @@ public class StravaSyncService {
      * revocation call fails, because the alternative is keeping credentials the athlete asked us to
      * destroy.
      */
-    @Transactional
     public void disconnect(UUID userId) {
         connections.findForUser(userId).ifPresent(connection -> {
+            // Outside the transaction on purpose: this is a call across the internet, and holding a
+            // database connection open for its duration is how a slow provider becomes our outage.
             try {
                 client.revoke(validAccessToken(connection));
             } catch (RuntimeException e) {
                 log.warn("Strava revocation failed for connection {}; deleting local data anyway",
                         connection.id());
             }
-            long removed = activityService.deleteAllFromSource(userId, SOURCE);
+            forget(connection, "disconnected by the athlete");
+        });
+    }
+
+    /**
+     * Erases everything this connection brought in.
+     *
+     * <p>Shared by the Disconnect button and by Strava's deauthorization webhook, because the two
+     * are the same decision made in two places — and having one of them delete less than the other
+     * would be a difference nobody could justify to an auditor or to the athlete.
+     *
+     * <p>No revocation call here: the button makes it first, and the webhook arrives precisely
+     * because it already happened on Strava's side.
+     *
+     * <p>The transaction is opened with {@code TransactionTemplate} rather than declared with
+     * {@code @Transactional}. Both callers are methods of this same class, and a self-invocation
+     * never passes through the Spring proxy — the annotation would have been decoration, and the
+     * three deletes would each have auto-committed on their own. A failure halfway would then leave
+     * an athlete with their workouts gone and the connection still listed, which is the one outcome
+     * worse than either doing all of it or none of it.
+     */
+    private void forget(StravaConnection connection, String reason) {
+        UUID userId = connection.userId();
+        long removed = transactions.execute(status -> {
+            long deleted = activityService.deleteAllFromSource(userId, SOURCE);
             connections.forgetEvents(connection.athleteId());
             connections.delete(userId);
-            // The dashboard is cached for fifteen minutes; without this the athlete disconnects,
-            // watches the card empty, and goes on seeing the deleted workouts in every figure
-            // above it.
-            dashboard.invalidate(userId);
-            log.info("Strava disconnected for user {}; {} activities deleted", userId, removed);
+            return deleted;
         });
+        // After the commit, not inside it: a cache cleared for a transaction that then rolls back
+        // is a cache repopulated from data that still exists.
+        dashboard.invalidate(userId);
+        log.info("Strava connection {} removed for user {} ({}); {} activities deleted",
+                connection.id(), userId, reason, removed);
     }
 
     private void syncConnection(StravaConnection original, Long activityId) {

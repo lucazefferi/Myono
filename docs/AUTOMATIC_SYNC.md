@@ -25,11 +25,17 @@ limiti e condizioni.
 > dati dell'utente quando revoca l'accesso all'applicazione. I `.FIT` caricati a
 > mano non vengono toccati.
 >
-> **Non ancora conforme:** gli eventi `delete` e `update` di Strava vengono
-> ancora ignorati, mentre l'Agreement impone di riflettere le cancellazioni entro
-> 48 ore. Mancano anche l'attribuzione richiesta dalle Brand Guidelines, il link
-> all'account Strava dell'utente e il contatto di supporto. **Da chiudere prima di
-> aprire il connettore a utenti diversi da sé stessi.**
+> **Eventi gestiti:** `activity/create` importa, `activity/update` sostituisce,
+> `activity/delete` cancella la nostra copia, `athlete/update` con
+> `authorized=false` fa esattamente quello che fa il pulsante Disconnetti.
+> Cancellazioni e revoche vengono applicate subito e in locale, non accodate:
+> accodarle significherebbe poterle perdere quando la coda è piena, e una
+> cancellazione persa non la recupera nessuna sincronizzazione successiva.
+>
+> **Resta scoperto un punto:** le Brand Guidelines richiedono il **logo** Strava,
+> non solo il testo. Il credito «Powered by Strava» e i link all'account e alla
+> singola attività ci sono, ma l'immagine ufficiale va scaricata dal brand kit di
+> Strava e messa in `static/img/`. Finché non c'è, l'attribuzione è parziale.
 >
 > Riconciliazione giornaliera resta un'evoluzione successiva; l'upload `.FIT`
 > continua a essere disponibile e

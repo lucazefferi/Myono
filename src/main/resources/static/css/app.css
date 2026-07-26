@@ -427,6 +427,17 @@ input[type="file"] {
 }
 .field-error { color: var(--danger); font-size: 13px; margin-top: 6px; }
 .muted { color: var(--mut); font-size: 14px; }
+/* Provider credit and the link back to it, side by side and quiet: required by the
+   Strava API Agreement, but it is their credit, not our headline. */
+.attribution {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 10px;
+  margin-top: 14px;
+  font-size: 13px;
+}
+.attribution .muted { font-size: 13px; }
 .center-text { text-align: center; }
 .mt-24 { margin-top: 24px; }
 .lang-switch { display: flex; justify-content: center; gap: 10px; margin-top: 18px; }

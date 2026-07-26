@@ -160,7 +160,8 @@ quietly disappears.
 | Backup and restore drill | §14.5 | Open — documented in DEPLOYMENT.md, never rehearsed |
 | Strava: daily reconciliation job | AUTOMATIC_SYNC step 2 | Open — without it, a webhook Strava never re-sends is a workout that only "Sync now" recovers |
 | Strava: `provider_events` retention | AUTOMATIC_SYNC step 2 | Partly closed — disconnecting now deletes that athlete's rows. Still open: nothing removes them by age, and deleting the Koræi account without disconnecting first leaves them behind, because they key on the Strava athlete id and no cascade reaches them (§7.12) |
-| Strava: activity update and delete events | AUTOMATIC_SYNC step 2 | Open — only `create` is handled; renaming or deleting a workout on Strava does not reach us |
+| Strava: activity update and delete events | AUTOMATIC_SYNC step 2 | ✅ done — `create`, `update`, `delete` and deauthorization are all handled |
+| Strava: official logo in the attribution | API Brand Guidelines | Open — the credit and links are in place as text; the Guidelines specify their logo image, which has to be downloaded from Strava's brand kit and cannot be produced here |
 | Strava: activity list pagination | — | Open — the first sync reads one page (100 activities over 30 days), enough in practice, silently truncating if not |
 
 ---
@@ -358,6 +359,20 @@ anybody except the browser console.
   a column recording which model produced each vector. Both models emit 1536
   dimensions, so mixing them raises no error and silently returns meaningless
   similarity scores — the coach recalls the wrong things and nothing reports it.
+
+- **A deletion on Strava is applied immediately and locally; an import is queued.** The two are
+  treated differently on purpose. Creating or updating a workout needs a fetch from the API, so it
+  goes to the import queue and may be dropped when that queue is full — the workout is delayed, and
+  the next sync re-reads it. A deletion needs no network at all, and dropping one would be
+  permanent: a workout removed on Strava simply stops appearing in the list a later sync reads, so
+  nothing would ever rediscover it. The Agreement gives 48 hours; a queue with no ceiling on its
+  backlog is not a way to promise that.
+
+- **Revoking access from Strava's own settings does exactly what the Disconnect button does.** Both
+  are the athlete withdrawing the application's access, and the Agreement makes no distinction. The
+  webhook path skips only the revocation call, which by then has already happened. The flag arrives
+  as the *string* `"false"`, not a JSON boolean — read as a boolean it would silently be `false`
+  and the revocation would be lost, which is why it is compared as text and tested.
 
 - **Disconnecting Strava deletes the workouts it imported.** The API Agreement requires all data
   about an end user to be deleted once they cancel the application's access, and the alternative —

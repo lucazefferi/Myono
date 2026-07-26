@@ -29,5 +29,24 @@ public record ActivityDetail(
         Double elevationGainMeters,
         Integer calories,
         Double trainingLoad,
-        List<HeartRateZone> heartRateZones) {
+        List<HeartRateZone> heartRateZones,
+        String source,
+        String externalId) {
+
+    /**
+     * Whether this workout came from Strava, and can therefore be linked back to it.
+     *
+     * <p>The link is not a convenience: the Strava API Agreement requires applications to give
+     * users a clear way back to their Strava account, alongside the attribution their Brand
+     * Guidelines specify. Answered here rather than in the template so no view has to know what the
+     * source column happens to contain.
+     */
+    public boolean isFromStrava() {
+        return "STRAVA".equals(source) && externalId != null;
+    }
+
+    /** The workout's page on Strava, or {@code null} when it did not come from there. */
+    public String stravaUrl() {
+        return isFromStrava() ? "https://www.strava.com/activities/" + externalId : null;
+    }
 }

@@ -39,4 +39,16 @@ public interface ActivityRepository extends JpaRepository<Activity, UUID> {
      * @return how many were deleted, so the caller can log and report a real number
      */
     long deleteByUserIdAndSource(UUID userId, String source);
+
+    /**
+     * Removes one imported workout, identified the way its source names it.
+     *
+     * <p>Used when a provider says an activity was deleted. The lookup is by external id rather
+     * than ours because that is the only identifier the notification carries — and it is scoped by
+     * user, so one athlete's deletion can never reach another's row even if two accounts somehow
+     * shared an external id.
+     *
+     * @return how many were deleted: zero is normal, for an activity we never imported
+     */
+    long deleteByUserIdAndSourceAndExternalId(UUID userId, String source, String externalId);
 }

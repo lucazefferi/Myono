@@ -46,6 +46,18 @@
                       th:text="${#numbers.formatDecimal(activity.trainingLoad(), 1, 0)}">120</span>
             </div>
         </div>
+
+        <!--
+          Attribution and the way back, required by the Strava API Agreement: applications must
+          credit Strava where they show its data and give the athlete a clear link to their own
+          Strava account. Rendered only for workouts that actually came from Strava - crediting
+          them for a file the athlete uploaded themselves would be false.
+        -->
+        <p class="attribution" th:if="${activity.isFromStrava()}">
+            <a th:href="${activity.stravaUrl()}" target="_blank" rel="noopener noreferrer"
+               th:text="#{strava.viewOn}">View on Strava</a>
+            <span class="muted" th:text="#{strava.poweredBy}">Powered by Strava</span>
+        </p>
     </div>
 
     <!-- Charts. app.js reads data-activity-id and fetches the series; the canvases

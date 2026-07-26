@@ -88,7 +88,9 @@ public class ActivityQueryService {
                 toDouble(activity.getElevationGainMeters()),
                 activity.getCalories(),
                 toDouble(activity.getTrainingLoad()),
-                zonesFor(activity, userId));
+                zonesFor(activity, userId),
+                activity.getSource(),
+                activity.getExternalId());
     }
 
     /**

@@ -59,16 +59,38 @@ public class StravaWebhookController {
             return ResponseEntity.badRequest().build();
         }
         sync.acceptWebhook(event.ownerId(), event.objectId(), event.objectType(),
-                event.aspectType(), event.eventTime());
+                event.aspectType(), event.eventTime(), event.authorizationWithdrawn());
         return ResponseEntity.ok().build();
     }
 
+    /**
+     * One push notification.
+     *
+     * <p>{@code updates} is a free-form map in Strava's payload: for an activity it carries the
+     * changed fields, for an athlete it carries {@code authorized: "false"} when the athlete
+     * revokes the application from their own Strava settings. Modelled as a map rather than a typed
+     * record because its keys differ per event and an unexpected one must not fail deserialization
+     * — a rejected payload here would be a revocation we never heard about.
+     */
     public record WebhookEvent(
             @JsonProperty("owner_id") long ownerId,
             @JsonProperty("object_id") long objectId,
             @JsonProperty("object_type") String objectType,
             @JsonProperty("aspect_type") String aspectType,
             @JsonProperty("subscription_id") long subscriptionId,
-            @JsonProperty("event_time") long eventTime) {
+            @JsonProperty("event_time") long eventTime,
+            @JsonProperty("updates") Map<String, Object> updates) {
+
+        /**
+         * Whether this event says the athlete has withdrawn our access.
+         *
+         * <p>Strava sends the flag as the *string* "false", not a JSON boolean, which is exactly
+         * the sort of detail that turns into a revocation silently ignored. Compared as text, and
+         * only "false" counts — anything else is treated as still authorized, because wrongly
+         * deleting an athlete's history is the worse mistake of the two.
+         */
+        public boolean authorizationWithdrawn() {
+            return updates != null && "false".equals(String.valueOf(updates.get("authorized")));
+        }
     }
 }

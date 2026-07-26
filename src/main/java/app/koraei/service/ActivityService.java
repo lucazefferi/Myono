@@ -112,6 +112,22 @@ public class ActivityService {
         return removed;
     }
 
+    /**
+     * Deletes one imported workout, named the way its source names it.
+     *
+     * <p>For provider deletions: the notification carries the provider's id, not ours.
+     *
+     * @return whether anything was removed; false simply means we never had it
+     */
+    @Transactional
+    public boolean deleteFromSource(UUID userId, String source, String externalId) {
+        boolean removed = activities.deleteByUserIdAndSourceAndExternalId(userId, source, externalId) > 0;
+        if (removed) {
+            log.info("Deleted {} activity {} for user {}", source, externalId, userId);
+        }
+        return removed;
+    }
+
     /** Guards against a value too large for the column, which would fail the insert. */
     private BigDecimal scale(Double value, int decimals) {
         return value == null ? null : BigDecimal.valueOf(value).setScale(decimals, RoundingMode.HALF_UP);

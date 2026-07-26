@@ -153,6 +153,10 @@
 
         <nav class="footer-links">
             <a th:href="@{/privacy}" th:text="#{footer.privacy}">Your data</a>
+            <!-- Shown only when an address is configured: a "Support" link that opens a mail
+                 client addressed to nobody is worse than no link. -->
+            <a th:if="${supportEmail}" th:href="'mailto:' + ${supportEmail}"
+               th:text="#{footer.support}">Support</a>
             <a th:href="@{''(lang='en')}" th:text="#{language.short.english}">EN</a>
             <a th:href="@{''(lang='it')}" th:text="#{language.short.italian}">IT</a>
         </nav>
