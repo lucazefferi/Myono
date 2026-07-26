@@ -98,9 +98,12 @@ SELECT create_hypertable('telemetry_samples', 'time', chunk_time_interval => INT
 CREATE INDEX idx_ts_activity ON telemetry_samples (activity_id, time);
 CREATE INDEX idx_ts_user_time ON telemetry_samples (user_id, time DESC);
 
+-- Both FK columns have to be segmentby columns: TimescaleDB refuses to compress a
+-- hypertable whose foreign keys it cannot enforce. user_id is functionally
+-- determined by activity_id, so it adds no segment cardinality.
 ALTER TABLE telemetry_samples SET (
     timescaledb.compress,
-    timescaledb.compress_segmentby = 'activity_id',
+    timescaledb.compress_segmentby = 'activity_id, user_id',
     timescaledb.compress_orderby = 'time'
 );
 SELECT add_compression_policy('telemetry_samples', INTERVAL '30 days');
