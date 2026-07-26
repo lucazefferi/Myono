@@ -156,7 +156,8 @@ SELECT user_id,
        count(DISTINCT activity_id) AS activities,
        avg(hr) AS avg_hr,
        max(hr) AS max_hr
-FROM telemetry_samples GROUP BY user_id, day;
+FROM telemetry_samples GROUP BY user_id, day
+WITH NO DATA;
 
 SELECT add_continuous_aggregate_policy('daily_activity_stats',
     start_offset => INTERVAL '3 days', end_offset => INTERVAL '1 hour',

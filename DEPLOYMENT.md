@@ -193,7 +193,7 @@ You do not need any of the above to work on the code:
 
 ```bash
 docker compose -f compose.dev.yml up -d          # database only
-mvn spring-boot:run -Dspring-boot.run.profiles=local
+mvn spring-boot:run "-Dspring-boot.run.profiles=local"
 ```
 
 The app is on <http://localhost:8080>. Same database image as production, so
