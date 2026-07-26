@@ -65,10 +65,14 @@ public class SecurityConfig {
                         // malformed font, and the sign-in page silently falls back to system type.
                         .requestMatchers(
                                 "/login", "/register",
+                                "/webhooks/strava",
                                 "/css/**", "/js/**", "/vendor/**", "/fonts/**",
                                 "/favicon.ico", "/error/**")
                         .permitAll()
                         .anyRequest().authenticated())
+                // Strava cannot know our session CSRF token. This exception is deliberately
+                // limited to its machine callback; every browser endpoint remains protected.
+                .csrf(csrf -> csrf.ignoringRequestMatchers("/webhooks/strava"))
                 .formLogin(form -> form
                         .loginPage("/login")
                         // The handler applies the athlete's saved UI language, then forwards to the

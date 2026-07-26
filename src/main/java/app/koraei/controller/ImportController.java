@@ -10,6 +10,8 @@ import app.koraei.dto.ImportJobView;
 import app.koraei.service.DashboardService;
 import app.koraei.service.ImportJobService;
 import app.koraei.service.UploadService;
+import app.koraei.service.strava.StravaProperties;
+import app.koraei.service.strava.StravaSyncService;
 import app.koraei.util.RateLimiter;
 
 import java.io.IOException;
@@ -47,6 +49,8 @@ public class ImportController {
     private final CurrentUserProvider currentUserProvider;
     private final RateLimiter rateLimiter;
     private final long uploadsPerHour;
+    private final StravaSyncService stravaSync;
+    private final StravaProperties stravaProperties;
 
     public ImportController(
             UploadService uploadService,
@@ -54,6 +58,8 @@ public class ImportController {
             DashboardService dashboard,
             CurrentUserProvider currentUserProvider,
             RateLimiter rateLimiter,
+            StravaSyncService stravaSync,
+            StravaProperties stravaProperties,
             @Value("${app.ratelimit.uploads-per-hour:10}") long uploadsPerHour) {
         this.uploadService = uploadService;
         this.importJobs = importJobs;
@@ -61,6 +67,8 @@ public class ImportController {
         this.currentUserProvider = currentUserProvider;
         this.rateLimiter = rateLimiter;
         this.uploadsPerHour = uploadsPerHour;
+        this.stravaSync = stravaSync;
+        this.stravaProperties = stravaProperties;
     }
 
     @GetMapping("/import")
@@ -68,6 +76,8 @@ public class ImportController {
         CurrentUser user = currentUserProvider.get();
         model.addAttribute("jobs", importJobs.recentFor(user.id()));
         model.addAttribute("maxFiles", MAX_FILES_PER_REQUEST);
+        model.addAttribute("stravaEnabled", stravaProperties.enabled());
+        model.addAttribute("stravaConnection", stravaSync.connection(user.id()));
         return "importer/index";
     }
 

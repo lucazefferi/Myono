@@ -56,6 +56,14 @@ mvn verify     # unit + architecture + integration tests
 Integration tests use Testcontainers and skip themselves automatically when
 Docker is unavailable.
 
+Per aggiungere import automatico, webhook e un comando **Sincronizza ora** senza
+un aggregatore a pagamento, vedere il piano incrementale in
+[docs/AUTOMATIC_SYNC.md](docs/AUTOMATIC_SYNC.md). La proposta parte da Strava,
+riusa la coda e la deduplica esistenti e mantiene l'upload `.FIT` come fallback.
+La prima integrazione Strava è disponibile quando sono configurate le credenziali
+`STRAVA_*` descritte in `.env.example`; il webhook richiede anche l'id della
+subscription restituito da Strava.
+
 For production deployment — hosting options, required services, backups —
 see **[DEPLOYMENT.md](DEPLOYMENT.md)**.
 
