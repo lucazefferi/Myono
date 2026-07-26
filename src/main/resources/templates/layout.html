@@ -10,6 +10,12 @@
      allows the strict Content-Security-Policy in SecurityConfig (§5.2).
 -->
 <!--
+  lang is rendered, not fixed. It was hardcoded to "en", which is wrong for half
+  the users and had a consequence beyond correctness: app.js reads it to choose the
+  speech-recognition language, so dictation always listened in English. Speaking
+  Italian into an English recogniser returns nothing usable, which looked like
+  broken dictation rather than a wrong attribute.
+
   data-theme carries the athlete's colour choice. Rendered here, in the opening
   tag, so the page paints in the right colours immediately - a theme applied by
   script always flashes the wrong one first. ThemeAdvice supplies the value, and
@@ -17,7 +23,7 @@
 -->
 <html xmlns:th="http://www.thymeleaf.org"
       th:fragment="page(title, content)"
-      th:attr="data-theme=${theme}"
+      th:attr="data-theme=${theme}, lang=${#locale.language}"
       lang="en">
 <head>
     <meta charset="utf-8">
@@ -195,7 +201,15 @@
         </svg>
     </a>
 </nav>
-<p class="mic-status" id="mic-status" hidden th:text="#{chat.listening}">Listening…</p>
+<!-- The messages app.js needs, as data attributes so they stay translated: a
+     script cannot read the message bundle, and hardcoding English strings in
+     JavaScript is how half an interface ends up monolingual. -->
+<p class="mic-status" id="mic-status" hidden
+   th:attr="data-listening=#{chat.listening},
+            data-error-denied=#{chat.mic.denied},
+            data-error-no-speech=#{chat.mic.noSpeech},
+            data-error-generic=#{chat.mic.failed}"
+   th:text="#{chat.listening}">Listening…</p>
 
 <!-- Self-hosted so the CSP can stay at script-src 'self' (spec §5.2). -->
 <script th:src="@{/vendor/htmx.min.js}" defer></script>

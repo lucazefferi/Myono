@@ -664,7 +664,7 @@ input[type="file"] {
   border: 1px solid var(--line-soft);
   border-radius: 18px;
   padding: 13px 16px;
-  max-width: 92%;
+  max-width: 84%;
   background: var(--card2);
 }
 .bubble-coach {
@@ -672,7 +672,24 @@ input[type="file"] {
   background: var(--pink-soft);
   border-color: rgba(255, 30, 142, .26);
 }
-.bubble-athlete { align-self: flex-end; }
+/*
+  The athlete's own messages sit on the right, the coach's on the left, which is
+  what every messaging interface has taught people to read.
+
+  .chat-day has to be a flex column for that to work. Grouping the thread by day
+  put the bubbles inside a plain <div>, so align-self had no flex parent to align
+  against and every bubble silently went back to the left - a layout regression
+  introduced by a change that had nothing to do with layout.
+*/
+.chat-day { display: flex; flex-direction: column; gap: 12px; }
+.bubble-athlete {
+  align-self: flex-end;
+  background: var(--field);
+  border-color: var(--line);
+}
+/* The label reads right-to-left on a right-hand bubble; the text stays
+   left-aligned, because centred or right-aligned prose is harder to read. */
+.bubble-athlete .bubble-who { justify-content: flex-end; }
 .bubble-who { margin-bottom: 5px; letter-spacing: 2px; font-size: 11.5px; }
 .bubble-coach .bubble-who { color: var(--pink); }
 .bubble-text { font-size: 16.5px; color: var(--ink-2); }
@@ -1432,4 +1449,42 @@ body { overflow-x: hidden; }
   font-weight: 500;
   letter-spacing: 1.2px;
   color: var(--mut2);
+}
+
+/* An optimistically added bubble, before the server has confirmed it. Slightly
+   faded so the difference is visible without being alarming; the swap that brings
+   the real thread back replaces it. */
+.bubble-pending { opacity: .55; }
+
+/* ---------- native dropdowns and pickers ---------- */
+/*
+  A <select> popup is drawn by the browser on its own surface, not inside the
+  card, so it does not inherit the page's background - it composites whatever
+  background-color the control actually has. Ours was rgba(255,255,255,.03): a
+  nearly transparent *white*, which looks dark over a dark card and renders as a
+  white sheet in the popup. The closed control and the open list looked like they
+  belonged to two different applications.
+
+  The fix is an opaque colour plus explicitly styled options. Both come from
+  tokens, so the light theme gets a light popup without another rule.
+*/
+select {
+  background-color: var(--panel);
+  background-image: none;
+}
+select option {
+  background-color: var(--panel);
+  color: var(--ink);
+}
+
+/*
+  color-scheme tells the browser which way to draw the parts we cannot style at
+  all: the date picker's calendar, the scrollbar inside a long dropdown, the
+  spinner on a number field. It is set on :root, but `appearance: none` stops some
+  browsers applying it to the widget, so it is repeated where it is needed.
+*/
+input, select, textarea { color-scheme: inherit; }
+/* The calendar icon is drawn in black by default and vanishes on a dark field. */
+:root:not([data-theme="light"]) input[type="date"]::-webkit-calendar-picker-indicator {
+  filter: invert(1) opacity(.65);
 }

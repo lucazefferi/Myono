@@ -28,21 +28,67 @@
   });
 
   /*
-   * Clear the chat box once the message has been sent.
+   * Show the question immediately, and empty the box immediately.
    *
-   * This used to be hx-on::after-request="this.reset()" on the form. HTMX
-   * implements hx-on by compiling the attribute with `new Function`, which our
-   * Content-Security-Policy blocks - so the attribute threw an EvalError on every
-   * send and the box was never cleared. Same behaviour, in a file the policy
-   * already trusts.
+   * The coach takes a few seconds to answer. Waiting for the response to do both
+   * meant the athlete pressed send and nothing happened at all: their text still
+   * sitting in the input, the thread unchanged, no sign the message had gone
+   * anywhere. So the bubble is added and the input cleared the moment the request
+   * leaves, and the swap that brings the real thread back replaces the placeholder
+   * with the stored message.
+   *
+   * Safe if the request fails: the server writes the question before calling the
+   * model, so the thread it returns contains it either way. And if the request is
+   * refused before anything is stored - too long, daily cap reached - the
+   * placeholder disappears with the swap and the explanation takes its place,
+   * which is the correct outcome.
+   *
+   * Bound to htmx:beforeRequest rather than the form's submit event because HTMX
+   * has already collected the parameters by then, so clearing the input cannot
+   * race with sending it.
    */
-  document.body.addEventListener("htmx:afterRequest", function (event) {
+  document.body.addEventListener("htmx:beforeRequest", function (event) {
     var form = event.target;
-    if (form && form.tagName === "FORM" && form.classList.contains("chat-form")
-        && event.detail.successful) {
-      form.reset();
+    if (!form || form.tagName !== "FORM" || !form.classList.contains("chat-form")) {
+      return;
     }
+    var input = form.querySelector('input[name="message"]');
+    var thread = document.getElementById("thread");
+    if (!input || !input.value.trim()) {
+      return;
+    }
+    if (thread) {
+      thread.appendChild(pendingBubble(input.value.trim(), thread));
+      thread.scrollTop = thread.scrollHeight;
+    }
+    input.value = "";
   });
+
+  /**
+   * A provisional copy of the athlete's message.
+   *
+   * Built with createElement and textContent, never innerHTML: the text is
+   * whatever they typed, and it goes into the page as text or not at all.
+   */
+  function pendingBubble(text, thread) {
+    var bubble = document.createElement("div");
+    bubble.className = "bubble bubble-athlete bubble-pending";
+
+    var who = document.createElement("span");
+    who.className = "bubble-who";
+    // Reuse the label already on the page rather than hardcoding an English one,
+    // which would be wrong for half the users.
+    var existing = thread.querySelector(".bubble-athlete .bubble-who");
+    who.textContent = existing ? existing.textContent.trim() : "";
+
+    var body = document.createElement("div");
+    body.className = "bubble-text";
+    body.textContent = text;
+
+    bubble.appendChild(who);
+    bubble.appendChild(body);
+    return bubble;
+  }
 })();
 
 /* ---------------------------------------------------------------------------
@@ -188,6 +234,11 @@
   }
 
   const recognition = new SpeechRecognition();
+  // Follows the page's actual language. This read the <html lang> attribute all
+  // along, but that attribute was hardcoded to "en", so dictation listened in
+  // English however the interface was set - and Italian speech into an English
+  // recogniser returns nothing usable. The attribute is rendered from the locale
+  // now, so this line finally does what it always said it did.
   recognition.lang = document.documentElement.lang === 'it' ? 'it-IT' : 'en-GB';
   recognition.interimResults = false;
   recognition.maxAlternatives = 1;
@@ -223,6 +274,39 @@
       status.hidden = true;
     }
   });
+
+  /*
+   * Say when it fails.
+   *
+   * Every failure mode used to be silent: microphone permission refused, no
+   * speech detected, the browser's speech service unreachable. The button lit up,
+   * nothing appeared, and there was no way to tell a broken feature from a
+   * misheard word. The status line already exists for "listening"; it can carry
+   * this too.
+   */
+  recognition.addEventListener('error', (event) => {
+    listening = false;
+    button.classList.remove('listening');
+    if (!status) {
+      return;
+    }
+    const reason = status.dataset['error' + errorSuffix(event.error)] || status.dataset.errorGeneric;
+    status.textContent = reason || '';
+    status.hidden = !reason;
+    // Cleared after a few seconds: it is a transient notice, not a state.
+    window.setTimeout(() => {
+      status.hidden = true;
+      status.textContent = status.dataset.listening || '';
+    }, 4000);
+  });
+
+  /** Maps the Web Speech error code onto the data- attribute holding its message. */
+  function errorSuffix(code) {
+    if (code === 'not-allowed' || code === 'service-not-allowed') {
+      return 'Denied';
+    }
+    return code === 'no-speech' ? 'NoSpeech' : 'Generic';
+  }
 
   recognition.addEventListener('result', (event) => {
     // The athlete reviews and edits the text before sending: speech recognition
