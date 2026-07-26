@@ -29,8 +29,19 @@ COPY --from=build --chown=appuser:appuser /app/snapshot-dependencies/ ./
 COPY --from=build --chown=appuser:appuser /app/application/ ./
 
 # Uploaded .FIT files live on a mounted volume, never inside the image.
+#
+# The directory is created and given to appuser here so a plain `docker run`
+# still works, and so a fresh named volume inherits that ownership - Docker
+# copies the image's directory, permissions included, when it first populates
+# one. The application runs as uid 1001 and could not write to a root-owned
+# mount.
+#
+# There is deliberately no VOLUME instruction. Railway rejects the build
+# outright - "docker VOLUME at line 33 is not supported, use Railway Volumes" -
+# and it was never doing any work here: compose.yml mounts fit_storage at this
+# path, and Railway mounts its own volume, so the declaration only ever created
+# an anonymous volume nobody wanted.
 RUN mkdir -p /data/fit && chown -R appuser:appuser /data
-VOLUME ["/data/fit"]
 
 USER 1001
 

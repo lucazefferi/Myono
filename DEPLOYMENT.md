@@ -278,7 +278,12 @@ Railway containers have an ephemeral filesystem. Without a volume the uploaded
 survives, the dashboard keeps working, and only the GDPR export silently stops
 including the original files — the one thing nobody checks.
 
-On the application service, add a volume mounted at **`/data/fit`**.
+On the application service, add a Railway volume mounted at **`/data/fit`**.
+
+The Dockerfile carries no `VOLUME` instruction, by necessity: Railway rejects the
+build with *"docker VOLUME at line 33 is not supported, use Railway Volumes"*. It
+was doing no work anyway — compose mounts the path from `compose.yml`, and Railway
+mounts its own — so removing it costs nothing on either platform.
 
 ### 7.4 Variables
 
