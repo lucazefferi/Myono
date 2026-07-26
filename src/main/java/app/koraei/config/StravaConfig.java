@@ -1,6 +1,7 @@
 package app.koraei.config;
 
 import app.koraei.service.strava.StravaProperties;
+import java.net.http.HttpClient;
 import java.time.Duration;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
@@ -14,8 +15,11 @@ public class StravaConfig {
 
     @Bean
     RestClient stravaRestClient(StravaProperties properties) {
-        JdkClientHttpRequestFactory requests = new JdkClientHttpRequestFactory();
-        requests.setConnectTimeout(Duration.ofSeconds(3));
+        // The JDK factory has no connect-timeout setter: that knob lives on the HttpClient.
+        HttpClient client = HttpClient.newBuilder()
+                .connectTimeout(Duration.ofSeconds(3))
+                .build();
+        JdkClientHttpRequestFactory requests = new JdkClientHttpRequestFactory(client);
         requests.setReadTimeout(Duration.ofSeconds(10));
         return RestClient.builder()
                 .baseUrl(properties.baseUrl())
