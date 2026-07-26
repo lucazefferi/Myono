@@ -204,6 +204,17 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-failsafe-plugin</artifactId>
+                <configuration>
+                    <systemPropertyVariables>
+                        <!--
+                          docker-java defaults to Docker API 1.32, which Docker Engine 25+ refuses
+                          ("client version is too old"). Testcontainers then reports "no valid
+                          Docker environment", which reads like a missing daemon rather than a
+                          version mismatch. Pinning a modern API version avoids that dead end.
+                        -->
+                        <api.version>1.44</api.version>
+                    </systemPropertyVariables>
+                </configuration>
                 <executions>
                     <execution>
                         <goals>

@@ -1,0 +1,122 @@
+package app.koraei.service;
+
+import java.util.List;
+import java.util.UUID;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import app.koraei.dto.ActivityDetail;
+import app.koraei.dto.ActivityFilter;
+import app.koraei.dto.ActivityPage;
+import app.koraei.dto.AthleteProfile;
+import app.koraei.model.Activity;
+import app.koraei.repository.ActivityQueryRepository;
+import app.koraei.repository.TelemetryQueryRepository;
+import app.koraei.security.CurrentUser;
+
+/**
+ * Reads activities for the list and detail screens (RF-07, RF-08).
+ *
+ * <p>Every method takes the athlete from {@link CurrentUser}, never an id from the request, and
+ * asking for a workout that belongs to someone else produces the same "not found" as asking for
+ * one that never existed (spec §7.6).
+ */
+@Service
+public class ActivityQueryService {
+
+    /** Rows per page (spec RF-07). */
+    public static final int PAGE_SIZE = 20;
+
+    private final ActivityQueryRepository activityQueries;
+    private final TelemetryQueryRepository telemetryQueries;
+    private final ActivityService activities;
+    private final UserService users;
+    private final HeartRateZoneCalculator heartRateZones;
+
+    public ActivityQueryService(
+            ActivityQueryRepository activityQueries,
+            TelemetryQueryRepository telemetryQueries,
+            ActivityService activities,
+            UserService users,
+            HeartRateZoneCalculator heartRateZones) {
+        this.activityQueries = activityQueries;
+        this.telemetryQueries = telemetryQueries;
+        this.activities = activities;
+        this.users = users;
+        this.heartRateZones = heartRateZones;
+    }
+
+    /**
+     * One page of the athlete's activities.
+     *
+     * @param page zero-based page number; negative values are treated as the first page rather
+     *             than producing a negative OFFSET
+     */
+    @Transactional(readOnly = true)
+    public ActivityPage list(UUID userId, ActivityFilter filter, int page) {
+        int safePage = Math.max(page, 0);
+        long total = activityQueries.count(userId, filter);
+        var rows = activityQueries.findPage(userId, filter, PAGE_SIZE, safePage * PAGE_SIZE);
+
+        int totalPages = (int) Math.ceil((double) total / PAGE_SIZE);
+        return new ActivityPage(rows, safePage, totalPages, total, activityQueries.distinctSports(userId));
+    }
+
+    /**
+     * Full detail of one workout, including its heart-rate zone distribution.
+     *
+     * @throws app.koraei.exception.NotFoundException when the activity does not exist or belongs
+     *     to another athlete
+     */
+    @Transactional(readOnly = true)
+    public ActivityDetail detail(UUID activityId, UUID userId) {
+        Activity activity = activities.requireOwned(activityId, userId);
+        return new ActivityDetail(
+                activity.getId(),
+                activity.getStartTime(),
+                activity.getSportType(),
+                activity.getDurationSeconds(),
+                activity.getMovingTimeSeconds(),
+                toDouble(activity.getDistanceMeters()),
+                toDouble(activity.getAvgPaceSecondsPerKm()),
+                toInt(activity.getAvgHr()),
+                toInt(activity.getMaxHr()),
+                toInt(activity.getAvgPowerWatts()),
+                toInt(activity.getMaxPowerWatts()),
+                toInt(activity.getAvgCadence()),
+                toDouble(activity.getElevationGainMeters()),
+                activity.getCalories(),
+                toDouble(activity.getTrainingLoad()),
+                zonesFor(activity, userId));
+    }
+
+    /**
+     * Computes the zone distribution for one activity.
+     *
+     * <p>The athlete's declared maximum wins over the age estimate; if the session itself peaked
+     * higher than either, that peak is used, because a measurement beats a formula.
+     */
+    private List<app.koraei.dto.HeartRateZone> zonesFor(Activity activity, UUID userId) {
+        AthleteProfile profile = users.getProfile(userId);
+        Integer maxHr = profile.effectiveMaxHr();
+        if (maxHr == null) {
+            maxHr = heartRateZones.estimateMaxHeartRate(profile.birthDate());
+        }
+        if (activity.getMaxHr() != null && activity.getMaxHr() > maxHr) {
+            maxHr = (int) activity.getMaxHr();
+        }
+
+        int[] seconds = telemetryQueries.secondsPerHeartRateZone(
+                activity.getId(), userId, heartRateZones.zoneBounds(maxHr));
+        return heartRateZones.toZones(seconds, maxHr);
+    }
+
+    private Double toDouble(java.math.BigDecimal value) {
+        return value == null ? null : value.doubleValue();
+    }
+
+    private Integer toInt(Short value) {
+        return value == null ? null : value.intValue();
+    }
+}

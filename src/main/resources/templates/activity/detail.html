@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
+<head>
+    <title th:text="#{activity.detail.title}">Activity</title>
+</head>
+<body>
+<main class="app-shell">
+    <h1 class="brand">Koræi</h1>
+
+    <div class="card">
+        <div class="detail-head">
+            <h2 th:text="#{'sport.' + ${#strings.toLowerCase(activity.sportType())}}">Running</h2>
+            <span class="muted"
+                  th:text="${#temporals.format(activity.startTime(), 'dd/MM/yyyy HH:mm')}">01/01 10:00</span>
+        </div>
+
+        <div class="metric-grid">
+            <div class="metric" th:if="${activity.distanceMeters() != null}">
+                <span class="metric-label" th:text="#{metric.distance}">Distance</span>
+                <span class="metric-value"
+                      th:text="${#numbers.formatDecimal(activity.distanceMeters() / 1000.0, 1, 2)} + ' km'">6.00 km</span>
+            </div>
+            <div class="metric" th:if="${activity.durationSeconds() != null}">
+                <span class="metric-label" th:text="#{metric.duration}">Duration</span>
+                <span class="metric-value"
+                      th:text="${#numbers.formatInteger(activity.durationSeconds() / 60, 1)} + ' min'">30 min</span>
+            </div>
+            <div class="metric" th:if="${activity.paceSecondsPerKm() != null}">
+                <span class="metric-label" th:text="#{metric.pace}">Pace</span>
+                <span class="metric-value"
+                      th:text="${#numbers.formatInteger(activity.paceSecondsPerKm() / 60, 1)} + ''' ' +
+                               ${#numbers.formatInteger(activity.paceSecondsPerKm() % 60, 2)} + '&quot;/km'">5' 00"/km</span>
+            </div>
+            <div class="metric" th:if="${activity.avgHeartRate() != null}">
+                <span class="metric-label" th:text="#{metric.avgHr}">Avg HR</span>
+                <span class="metric-value" th:text="${activity.avgHeartRate()} + ' bpm'">155 bpm</span>
+            </div>
+            <div class="metric" th:if="${activity.avgPowerWatts() != null}">
+                <span class="metric-label" th:text="#{metric.avgPower}">Avg power</span>
+                <span class="metric-value" th:text="${activity.avgPowerWatts()} + ' W'">250 W</span>
+            </div>
+            <div class="metric" th:if="${activity.trainingLoad() != null}">
+                <span class="metric-label" th:text="#{metric.trainingLoad}">Training load</span>
+                <span class="metric-value"
+                      th:text="${#numbers.formatDecimal(activity.trainingLoad(), 1, 0)}">120</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts. app.js reads data-activity-id and fetches the series; the canvases
+         stay empty and harmless if JavaScript is unavailable. -->
+    <div class="card" th:attr="data-activity-id=${activity.id()}" id="charts">
+        <h3 th:text="#{activity.detail.charts}">Charts</h3>
+        <div class="chart-box"><canvas id="chart-hr"></canvas></div>
+        <div class="chart-box"><canvas id="chart-pace"></canvas></div>
+        <div class="chart-box"><canvas id="chart-altitude"></canvas></div>
+        <p class="muted chart-hint" th:text="#{activity.detail.chartHint}">
+            Series are thinned server-side.
+        </p>
+    </div>
+
+    <div class="card" th:if="${!activity.heartRateZones().isEmpty()}">
+        <h3 th:text="#{activity.detail.zones}">Heart rate zones</h3>
+        <ul class="zone-list">
+            <li th:each="zone : ${activity.heartRateZones()}" class="zone">
+                <span class="zone-name" th:text="#{'zone.' + ${zone.number()}}">Zone 1</span>
+                <span class="zone-range" th:text="${zone.lowerBpm()} + '+ bpm'">95+ bpm</span>
+                <span class="zone-bar">
+                    <span class="zone-fill" th:style="'width:' + ${zone.percentage()} + '%'"></span>
+                </span>
+                <span class="zone-pct"
+                      th:text="${#numbers.formatDecimal(zone.percentage(), 1, 0)} + '%'">20%</span>
+            </li>
+        </ul>
+    </div>
+
+    <div class="card">
+        <!-- Deleting removes the telemetry too, through the schema cascade. -->
+        <form th:action="@{'/activities/' + ${activity.id()} + '/delete'}" method="post"
+              onsubmit="return confirm(this.dataset.confirm);"
+              th:attr="data-confirm=#{activity.delete.confirm}">
+            <button class="btn btn-danger" type="submit" th:text="#{activity.delete}">Delete activity</button>
+        </form>
+    </div>
+</main>
+</body>
+</html>

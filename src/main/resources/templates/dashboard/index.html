@@ -1,29 +1,83 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
-      th:replace="~{layout :: page(~{::title}, ~{::main})}"
-      lang="en">
+      th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
 <head>
     <title th:text="#{dashboard.title}">Dashboard</title>
 </head>
 <body>
 <main class="app-shell">
     <h1 class="brand">Koræi</h1>
+    <p class="greet" th:text="#{dashboard.greeting(${displayName})}">Hello.</p>
 
-    <div class="card">
-        <h2 th:text="#{dashboard.greeting(${displayName})}">Hello</h2>
-        <p class="muted" th:text="#{dashboard.emptyState}">
-            No activities yet. Import your .FIT files to see your training load here.
-        </p>
+    <!-- Empty state: a new athlete sees what to do next, not a wall of zeroes. -->
+    <div class="card" th:unless="${summary.hasData()}">
+        <h2 th:text="#{dashboard.empty.heading}">No training data yet</h2>
+        <p class="muted" th:text="#{dashboard.empty.body}">Import your .FIT files to get started.</p>
+        <a class="btn btn-primary" th:href="@{/import}" th:text="#{dashboard.empty.cta}">Import activities</a>
     </div>
 
-    <div class="card">
-        <h3 th:text="#{dashboard.nextSteps}">Coming next</h3>
-        <p class="muted" th:text="#{dashboard.nextStepsBody}">
-            Activity import, charts and the AI coach arrive in the upcoming phases.
-        </p>
-        <a class="btn btn-secondary" th:href="@{/profile}" th:text="#{dashboard.completeProfile}">
-            Complete your profile
-        </a>
+    <div th:if="${summary.hasData()}">
+        <div class="card">
+            <h2 th:text="#{dashboard.load.heading}">Training load</h2>
+            <div class="tiles">
+                <div class="tile">
+                    <span class="tile-label" th:text="#{dashboard.load.acute}">Last 7 days</span>
+                    <span class="tile-value" th:text="${#numbers.formatDecimal(summary.acuteLoad(), 1, 0)}">320</span>
+                </div>
+                <div class="tile">
+                    <span class="tile-label" th:text="#{dashboard.load.chronic}">Weekly average</span>
+                    <span class="tile-value" th:text="${#numbers.formatDecimal(summary.chronicLoad(), 1, 0)}">280</span>
+                </div>
+                <div class="tile" th:if="${summary.acuteChronicRatio() != null}"
+                     th:classappend="${summary.isLoadSpiking()} ? ' tile-warn' : ''">
+                    <span class="tile-label" th:text="#{dashboard.load.ratio}">Acute : chronic</span>
+                    <span class="tile-value"
+                          th:text="${#numbers.formatDecimal(summary.acuteChronicRatio(), 1, 2)}">1.14</span>
+                </div>
+            </div>
+            <p class="alert alert-error" th:if="${summary.isLoadSpiking()}"
+               th:text="#{dashboard.load.spikeWarning}">
+                Your load rose sharply this week.
+            </p>
+        </div>
+
+        <div class="card" th:if="${!summary.weeklyVolumes().isEmpty()}">
+            <h3 th:text="#{dashboard.volume.heading}">Weekly volume</h3>
+            <ul class="volume-bars">
+                <li th:each="week : ${summary.weeklyVolumes()}" class="volume-week">
+                    <span class="volume-bar">
+                        <span class="volume-fill"
+                              th:style="'height:' + ${#numbers.formatDecimal(week.percentOfMax(), 1, 0)} + '%'"></span>
+                    </span>
+                    <span class="volume-label" th:text="${week.weekLabel()}">01/01</span>
+                    <span class="volume-value"
+                          th:text="${#numbers.formatDecimal(week.distanceKm(), 1, 0)} + ' km'">42 km</span>
+                </li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <h3 th:text="#{dashboard.recent.heading}">Recent activities</h3>
+            <ul class="activity-list">
+                <li th:each="row : ${summary.recentActivities()}" class="activity-row">
+                    <a th:href="@{'/activities/' + ${row.id()}}" class="activity-link">
+                        <div class="activity-head">
+                            <span class="activity-sport"
+                                  th:text="#{'sport.' + ${#strings.toLowerCase(row.sportType())}}">Running</span>
+                            <span class="activity-date"
+                                  th:text="${#temporals.format(row.startTime(), 'dd/MM HH:mm')}">01/01 10:00</span>
+                        </div>
+                        <div class="activity-metrics">
+                            <span th:if="${row.distanceMeters() != null}"
+                                  th:text="${#numbers.formatDecimal(row.distanceMeters() / 1000.0, 1, 2)} + ' km'">6.00 km</span>
+                            <span th:if="${row.avgHeartRate() != null}"
+                                  th:text="${row.avgHeartRate()} + ' bpm'">155 bpm</span>
+                        </div>
+                    </a>
+                </li>
+            </ul>
+            <a class="btn btn-secondary" th:href="@{/activities}" th:text="#{dashboard.recent.all}">All activities</a>
+        </div>
     </div>
 </main>
 </body>

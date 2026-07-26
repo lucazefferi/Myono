@@ -1,0 +1,147 @@
+package app.koraei.service;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.List;
+import java.util.UUID;
+
+import org.awaitility.Awaitility;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.crypto.password.PasswordEncoder;
+
+import app.koraei.DatabaseIntegrationTestBase;
+import app.koraei.RequiresDocker;
+import app.koraei.dto.ActivityFilter;
+import app.koraei.dto.UploadedFile;
+import app.koraei.exception.NotFoundException;
+import app.koraei.model.TelemetryMetric;
+
+/**
+ * The multi-tenant isolation tests for the reading screens (spec §13.4).
+ *
+ * <p>Two athletes, one workout each. Every read path is then asked for the other athlete's data,
+ * and must refuse. This is the class that would catch the single forgotten {@code WHERE user_id}
+ * that turns a training app into a medical-data leak — which is why it exercises the real database
+ * rather than mocks.
+ */
+@SpringBootTest
+@RequiresDocker
+class ActivityIsolationIT extends DatabaseIntegrationTestBase {
+
+    private static final Path FIXTURES = Path.of("src/test/resources/fixtures");
+
+    @Autowired private UploadService uploadService;
+    @Autowired private ImportJobPoller poller;
+    @Autowired private ImportJobService importJobs;
+    @Autowired private ActivityQueryService activityQueries;
+    @Autowired private TelemetryQueryService telemetry;
+    @Autowired private DashboardService dashboard;
+    @Autowired private ActivityService activities;
+    @Autowired private UserService users;
+    @Autowired private PasswordEncoder passwordEncoder;
+    @Autowired private JdbcTemplate jdbc;
+
+    private UUID alice;
+    private UUID bob;
+    private UUID aliceActivity;
+
+    @BeforeEach
+    void setUp() throws IOException {
+        jdbc.update("DELETE FROM users");
+        alice = createAthlete("alice");
+        bob = createAthlete("bob");
+
+        uploadService.queue(alice, List.of(new UploadedFile(
+                "running.fit", Files.readAllBytes(FIXTURES.resolve("running.fit")))));
+        runPipeline(alice);
+
+        aliceActivity = activityQueries.list(alice, ActivityFilter.none(), 0).rows().get(0).id();
+    }
+
+    @Test
+    @DisplayName("an athlete's list contains only their own activities")
+    void listIsScopedToTheOwner() {
+        assertThat(activityQueries.list(alice, ActivityFilter.none(), 0).rows()).hasSize(1);
+        assertThat(activityQueries.list(bob, ActivityFilter.none(), 0).rows()).isEmpty();
+    }
+
+    @Test
+    @DisplayName("asking for someone else's activity looks the same as asking for a missing one")
+    void detailRefusesOtherAthletes() {
+        // Identical failure for "does not exist" and "not yours", so the response cannot be used
+        // to discover which activity ids are real (spec §7.6).
+        assertThatThrownBy(() -> activityQueries.detail(aliceActivity, bob))
+                .isInstanceOf(NotFoundException.class);
+        assertThatThrownBy(() -> activityQueries.detail(UUID.randomUUID(), bob))
+                .isInstanceOf(NotFoundException.class);
+    }
+
+    @Test
+    @DisplayName("telemetry cannot be read across athletes")
+    void telemetryRefusesOtherAthletes() {
+        assertThat(telemetry.series(aliceActivity, alice, TelemetryMetric.HEART_RATE).values()).isNotEmpty();
+
+        assertThatThrownBy(() -> telemetry.series(aliceActivity, bob, TelemetryMetric.HEART_RATE))
+                .isInstanceOf(NotFoundException.class);
+    }
+
+    @Test
+    @DisplayName("an athlete cannot delete another's activity")
+    void deleteRefusesOtherAthletes() {
+        assertThatThrownBy(() -> activities.delete(aliceActivity, bob))
+                .isInstanceOf(NotFoundException.class);
+
+        // And the workout is still there afterwards.
+        assertThat(activityQueries.list(alice, ActivityFilter.none(), 0).rows()).hasSize(1);
+    }
+
+    @Test
+    @DisplayName("dashboards are computed and cached per athlete")
+    void dashboardsAreScopedToTheOwner() {
+        assertThat(dashboard.summaryFor(alice).hasData()).isTrue();
+
+        // Bob trained nothing: a cache keyed by user would be the classic place for one athlete's
+        // figures to leak into another's page.
+        var bobSummary = dashboard.summaryFor(bob);
+        assertThat(bobSummary.hasData()).isFalse();
+        assertThat(bobSummary.acuteLoad()).isZero();
+        assertThat(dashboard.summaryFor(alice).recentActivities()).hasSize(1);
+    }
+
+    @Test
+    @DisplayName("an injection attempt in the metric name resolves to nothing")
+    void rejectsUnknownMetrics() {
+        // The column name is interpolated into the query, so it must never come from the request.
+        // TelemetryMetric is the gate: anything unrecognised simply has no constant to map to.
+        assertThat(TelemetryMetric.fromCode("hr; DROP TABLE users--")).isEmpty();
+        assertThat(TelemetryMetric.fromCode("hr")).contains(TelemetryMetric.HEART_RATE);
+    }
+
+    private UUID createAthlete(String name) {
+        return users.createAccount(
+                name + "-" + UUID.randomUUID() + "@example.com",
+                passwordEncoder.encode("correct horse battery staple"),
+                name,
+                Instant.now());
+    }
+
+    private void runPipeline(UUID userId) {
+        Awaitility.await().atMost(Duration.ofSeconds(60))
+                .pollInterval(Duration.ofMillis(200))
+                .untilAsserted(() -> {
+                    poller.pollQueue();
+                    assertThat(importJobs.hasActiveJobs(userId)).isFalse();
+                });
+    }
+}

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<!--
+  Activity table rows, extracted so the full page and HTMX pagination share one
+  definition (spec §10.3). Nothing here reaches an entity: the controller passes
+  an ActivityPage of plain records, which is what keeps rendering free of lazy
+  loading and templates unable to touch fields they should not see.
+-->
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<body>
+
+<div th:fragment="rows" id="rows">
+
+    <p class="muted" th:if="${activities.isEmpty()}" th:text="#{activity.list.empty}">
+        No activities yet.
+    </p>
+
+    <ul class="activity-list" th:unless="${activities.isEmpty()}">
+        <li th:each="row : ${activities.rows()}" class="activity-row">
+            <a th:href="@{'/activities/' + ${row.id()}}" class="activity-link">
+                <div class="activity-head">
+                    <span class="activity-sport"
+                          th:text="#{'sport.' + ${#strings.toLowerCase(row.sportType())}}">Running</span>
+                    <span class="activity-date"
+                          th:text="${#temporals.format(row.startTime(), 'dd/MM/yyyy HH:mm')}">01/01 10:00</span>
+                </div>
+                <div class="activity-metrics">
+                    <span th:if="${row.distanceMeters() != null}"
+                          th:text="${#numbers.formatDecimal(row.distanceMeters() / 1000.0, 1, 2)} + ' km'">6.00 km</span>
+                    <span th:if="${row.durationSeconds() != null}"
+                          th:text="${#numbers.formatInteger(row.durationSeconds() / 60, 1)} + ' min'">30 min</span>
+                    <span th:if="${row.avgHeartRate() != null}"
+                          th:text="${row.avgHeartRate()} + ' bpm'">155 bpm</span>
+                    <span th:if="${row.trainingLoad() != null}"
+                          th:text="'TL ' + ${#numbers.formatDecimal(row.trainingLoad(), 1, 0)}">TL 120</span>
+                </div>
+            </a>
+        </li>
+    </ul>
+
+    <!-- Pager: hx-target replaces just this fragment, hx-push-url keeps the address
+         bar honest so the page can be reloaded or bookmarked. -->
+    <nav class="pager" th:if="${activities.totalPages() > 1}">
+        <a th:if="${activities.hasPrevious()}"
+           th:href="@{/activities(page=${activities.page() - 1}, sport=${filter.sportType()}, from=${filter.from()}, to=${filter.to()})}"
+           th:hx-get="@{/activities(page=${activities.page() - 1}, sport=${filter.sportType()}, from=${filter.from()}, to=${filter.to()})}"
+           hx-target="#rows" hx-swap="outerHTML" hx-push-url="true"
+           th:text="#{pager.previous}">Previous</a>
+
+        <span class="pager-position"
+              th:text="#{pager.position(${activities.page() + 1}, ${activities.totalPages()})}">1 / 3</span>
+
+        <a th:if="${activities.hasNext()}"
+           th:href="@{/activities(page=${activities.page() + 1}, sport=${filter.sportType()}, from=${filter.from()}, to=${filter.to()})}"
+           th:hx-get="@{/activities(page=${activities.page() + 1}, sport=${filter.sportType()}, from=${filter.from()}, to=${filter.to()})}"
+           hx-target="#rows" hx-swap="outerHTML" hx-push-url="true"
+           th:text="#{pager.next}">Next</a>
+    </nav>
+</div>
+
+</body>
+</html>
