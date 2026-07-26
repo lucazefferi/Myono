@@ -25,9 +25,15 @@
             th:class="${job.active()} ? 'job job-active' : 'job'">
 
             <div class="job-main">
-                <!-- th:text escapes the filename: it comes from the uploader and is
-                     display data only, never trusted markup. -->
-                <span class="job-name" th:text="${job.filename()}">activity.fit</span>
+                <div class="job-title">
+                    <!-- th:text escapes the filename: it comes from the uploader and is
+                         display data only, never trusted markup. -->
+                    <span class="job-name" th:text="${job.filename()}">activity.fit</span>
+                    <!-- When it was imported. Uploading a year of history in batches makes
+                         "which of these did I already do?" a real question. -->
+                    <span class="job-time"
+                          th:text="${#temporals.format(job.createdAt(), 'dd/MM/yyyy HH:mm')}">01/01 10:00</span>
+                </div>
 
                 <span th:class="'badge badge-' + ${#strings.toLowerCase(job.status())}"
                       th:text="#{'import.status.' + ${#strings.toLowerCase(job.status())}}">

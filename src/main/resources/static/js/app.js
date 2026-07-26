@@ -145,6 +145,7 @@
   recognition.interimResults = false;
   recognition.maxAlternatives = 1;
 
+  const status = document.getElementById('mic-status');
   let listening = false;
   button.hidden = false;
 
@@ -163,11 +164,17 @@
   recognition.addEventListener('start', () => {
     listening = true;
     button.classList.add('listening');
+    if (status) {
+      status.hidden = false;
+    }
   });
 
   recognition.addEventListener('end', () => {
     listening = false;
     button.classList.remove('listening');
+    if (status) {
+      status.hidden = true;
+    }
   });
 
   recognition.addEventListener('result', (event) => {
@@ -176,5 +183,22 @@
     const transcript = event.results[0][0].transcript;
     input.value = input.value ? `${input.value} ${transcript}` : transcript;
     input.focus();
+  });
+})();
+
+/* ---------------------------------------------------------------------------
+ * Suggested questions: tapping a chip fills the input rather than sending it,
+ * so the athlete can adjust the wording before asking.
+ * ------------------------------------------------------------------------ */
+(function () {
+  const input = document.getElementById('chat-input');
+  if (!input) {
+    return;
+  }
+  document.querySelectorAll('.chip').forEach((chip) => {
+    chip.addEventListener('click', () => {
+      input.value = chip.textContent.trim();
+      input.focus();
+    });
   });
 })();

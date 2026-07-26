@@ -36,7 +36,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class ImportController {
 
     /** Matches the servlet multipart limits; enforced here to give a proper message. */
-    private static final int MAX_FILES_PER_REQUEST = 20;
+    public static final int MAX_FILES_PER_REQUEST = 20;
 
     private final UploadService uploadService;
     private final ImportJobService importJobs;

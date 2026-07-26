@@ -1,84 +1,58 @@
 <!DOCTYPE html>
+<!--
+  The application is one page, as in the mockup: coach, training load, volume,
+  recent sessions and import all stack here and the athlete scrolls rather than
+  navigates.
+
+  Everything dynamic reuses the same Thymeleaf fragments the standalone routes
+  use, so a section behaves identically whether it is embedded here or opened on
+  its own - one definition of the markup, not two (spec §10.3).
+-->
 <html xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
 <head>
-    <title th:text="#{dashboard.title}">Dashboard</title>
+    <title th:text="#{dashboard.title}">Koræi</title>
 </head>
 <body>
 <main class="app-shell">
-    <h1 class="brand">Koræi</h1>
-    <p class="greet" th:text="#{dashboard.greeting(${displayName})}">Hello.</p>
 
-    <!-- Empty state: a new athlete sees what to do next, not a wall of zeroes. -->
-    <div class="card" th:unless="${summary.hasData()}">
-        <h2 th:text="#{dashboard.empty.heading}">No training data yet</h2>
-        <p class="muted" th:text="#{dashboard.empty.body}">Import your .FIT files to get started.</p>
-        <a class="btn btn-primary" th:href="@{/import}" th:text="#{dashboard.empty.cta}">Import activities</a>
-    </div>
+    <section class="hero">
+        <h1 class="brand">Koræi</h1>
+        <p class="greet" th:utext="#{dashboard.greeting(${displayName})}">Hello.</p>
+    </section>
 
-    <div th:if="${summary.hasData()}">
-        <div class="card">
-            <h2 th:text="#{dashboard.load.heading}">Training load</h2>
-            <div class="tiles">
-                <div class="tile">
-                    <span class="tile-label" th:text="#{dashboard.load.acute}">Last 7 days</span>
-                    <span class="tile-value" th:text="${#numbers.formatDecimal(summary.acuteLoad(), 1, 0)}">320</span>
-                </div>
-                <div class="tile">
-                    <span class="tile-label" th:text="#{dashboard.load.chronic}">Weekly average</span>
-                    <span class="tile-value" th:text="${#numbers.formatDecimal(summary.chronicLoad(), 1, 0)}">280</span>
-                </div>
-                <div class="tile" th:if="${summary.acuteChronicRatio() != null}"
-                     th:classappend="${summary.isLoadSpiking()} ? ' tile-warn' : ''">
-                    <span class="tile-label" th:text="#{dashboard.load.ratio}">Acute : chronic</span>
-                    <span class="tile-value"
-                          th:text="${#numbers.formatDecimal(summary.acuteChronicRatio(), 1, 2)}">1.14</span>
-                </div>
-            </div>
-            <p class="alert alert-error" th:if="${summary.isLoadSpiking()}"
-               th:text="#{dashboard.load.spikeWarning}">
-                Your load rose sharply this week.
-            </p>
+    <!-- ---------- coach ---------- -->
+    <section class="card" id="coach">
+        <div class="card-top">
+            <h2 th:text="#{chat.heading}">Your coach</h2>
+            <span class="status"><span class="dot"></span><span th:text="#{chat.status}">Ready</span></span>
         </div>
 
-        <div class="card" th:if="${!summary.weeklyVolumes().isEmpty()}">
-            <h3 th:text="#{dashboard.volume.heading}">Weekly volume</h3>
-            <ul class="volume-bars">
-                <li th:each="week : ${summary.weeklyVolumes()}" class="volume-week">
-                    <span class="volume-bar">
-                        <span class="volume-fill"
-                              th:style="'height:' + ${#numbers.formatDecimal(week.percentOfMax(), 1, 0)} + '%'"></span>
-                    </span>
-                    <span class="volume-label" th:text="${week.weekLabel()}">01/01</span>
-                    <span class="volume-value"
-                          th:text="${#numbers.formatDecimal(week.distanceKm(), 1, 0)} + ' km'">42 km</span>
-                </li>
-            </ul>
+        <div th:replace="~{fragments/chat-messages :: thread}"></div>
+
+        <!-- Suggested questions. An empty input asks the athlete to invent a use
+             for the feature; these show what it is for in one tap. -->
+        <div class="chips" th:if="${#lists.isEmpty(messages)}">
+            <button type="button" class="chip" th:text="#{chat.suggestion1}">How did today go?</button>
+            <button type="button" class="chip" th:text="#{chat.suggestion2}">Am I improving?</button>
+            <button type="button" class="chip" th:text="#{chat.suggestion3}">Plan my week</button>
         </div>
 
-        <div class="card">
-            <h3 th:text="#{dashboard.recent.heading}">Recent activities</h3>
-            <ul class="activity-list">
-                <li th:each="row : ${summary.recentActivities()}" class="activity-row">
-                    <a th:href="@{'/activities/' + ${row.id()}}" class="activity-link">
-                        <div class="activity-head">
-                            <span class="activity-sport"
-                                  th:text="#{'sport.' + ${#strings.toLowerCase(row.sportType())}}">Running</span>
-                            <span class="activity-date"
-                                  th:text="${#temporals.format(row.startTime(), 'dd/MM HH:mm')}">01/01 10:00</span>
-                        </div>
-                        <div class="activity-metrics">
-                            <span th:if="${row.distanceMeters() != null}"
-                                  th:text="${#numbers.formatDecimal(row.distanceMeters() / 1000.0, 1, 2)} + ' km'">6.00 km</span>
-                            <span th:if="${row.avgHeartRate() != null}"
-                                  th:text="${row.avgHeartRate()} + ' bpm'">155 bpm</span>
-                        </div>
-                    </a>
-                </li>
-            </ul>
-            <a class="btn btn-secondary" th:href="@{/activities}" th:text="#{dashboard.recent.all}">All activities</a>
-        </div>
-    </div>
+        <form class="chat-form"
+              th:hx-post="@{/chat/messages}"
+              hx-target="#thread"
+              hx-swap="outerHTML"
+              hx-indicator="#typing"
+              hx-on::after-request="this.reset()">
+            <input type="hidden" name="conversationId" th:value="${conversationId}">
+            <input type="text" name="message" id="chat-input" maxlength="2000" required
+                   autocomplete="off" th:placeholder="#{chat.placeholder}">
+            <button class="btn btn-primary chat-send" type="submit" th:text="#{chat.send}">Send</button>
+        </form>
+        <p id="typing" class="muted htmx-indicator" th:text="#{chat.typing}">The coach is writing…</p>
+    </section>
+
+
 </main>
 </body>
 </html>

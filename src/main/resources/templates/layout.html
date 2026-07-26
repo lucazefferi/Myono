@@ -21,18 +21,51 @@
     <link rel="stylesheet" th:href="@{/css/app.css}">
 </head>
 <body>
+<!--
+  Top bar. The application is a single page, so this is not a menu of
+  destinations - the hamburger scrolls to a section of the page the athlete is
+  already on.
+
+  It is a checkbox and CSS, not JavaScript: the menu keeps working if a script
+  fails to load, and there is no inline handler to punch a hole in the
+  Content-Security-Policy.
+-->
 <nav class="top" th:if="${#authorization.expression('isAuthenticated()')}">
-    <a class="logo" th:href="@{/dashboard}">Koræi</a>
-    <span class="nav-actions">
-        <a th:href="@{/chat}" th:text="#{nav.chat}">Coach</a>
-        <a th:href="@{/activities}" th:text="#{nav.activities}">Activities</a>
-        <a th:href="@{/import}" th:text="#{nav.import}">Import</a>
+    <a class="logo" th:href="@{/dashboard}">
+        <span class="logo-ring" aria-hidden="true"></span>
+        <span class="logo-word">Kor<span class="logo-accent">æi</span></span>
+    </a>
+
+    <input type="checkbox" id="menu-toggle" class="menu-toggle" hidden>
+    <label for="menu-toggle" class="rbtn burger" th:attr="aria-label=#{nav.menu}">
+        <span></span><span></span><span></span>
+    </label>
+
+    <div class="menu-panel">
+        <!-- In-page anchors: same page, the browser scrolls (smoothly, via CSS). -->
+        <a th:href="@{'/dashboard#coach'}" th:text="#{nav.chat}">Coach</a>
+        <a th:href="@{'/dashboard#load'}" th:text="#{nav.load}">Training load</a>
+        <a th:href="@{'/dashboard#sessions'}" th:text="#{nav.activities}">Activities</a>
+        <a th:href="@{'/dashboard#import'}" th:text="#{nav.import}">Import</a>
+
+        <span class="menu-sep"></span>
+
+        <!-- These are genuinely other pages. -->
         <a th:href="@{/memory}" th:text="#{nav.memory}">Memory</a>
         <a th:href="@{/profile}" th:text="#{nav.profile}">Profile</a>
+        <a th:href="@{/privacy}" th:text="#{nav.privacy}">Your data</a>
+
+        <span class="menu-sep"></span>
+
+        <span class="menu-langs">
+            <a th:href="@{''(lang='en')}" th:text="#{language.short.english}">EN</a>
+            <a th:href="@{''(lang='it')}" th:text="#{language.short.italian}">IT</a>
+        </span>
+
         <form th:action="@{/logout}" method="post">
-            <button type="submit" th:text="#{nav.logout}">Log out</button>
+            <button type="submit" class="menu-logout" th:text="#{nav.logout}">Log out</button>
         </form>
-    </span>
+    </div>
 </nav>
 
 <main class="app-shell" th:replace="${content}">
@@ -70,6 +103,42 @@
         </p>
     </div>
 </footer>
+
+<!--
+  Bottom bar, from the reference design: home on the left, profile on the right,
+  and dictation as the large button in the middle - the one thing an athlete
+  reaches for mid-session, placed where a thumb naturally lands.
+
+  Only for signed-in athletes; the login page has nothing to navigate.
+-->
+<nav class="bottom-bar" th:if="${#authorization.expression('isAuthenticated()')}">
+    <a class="bar-icon" th:href="@{/dashboard}" th:attr="aria-label=#{nav.home}">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor"
+             stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/>
+        </svg>
+    </a>
+
+    <!-- Hidden until app.js confirms the browser can do speech recognition. -->
+    <button type="button" id="mic-button" class="mic-fab" hidden
+            th:attr="aria-label=#{chat.dictate}" th:title="#{chat.dictate}">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor"
+             stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="9" y="2" width="6" height="12" rx="3"/>
+            <path d="M5 11a7 7 0 0 0 14 0"/>
+            <path d="M12 18v4M8 22h8"/>
+        </svg>
+        <span class="mic-pulse" aria-hidden="true"></span>
+    </button>
+
+    <a class="bar-icon" th:href="@{/profile}" th:attr="aria-label=#{nav.profile}">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor"
+             stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="8" r="3.4"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/>
+        </svg>
+    </a>
+</nav>
+<p class="mic-status" id="mic-status" hidden th:text="#{chat.listening}">Listening…</p>
 
 <!-- Self-hosted so the CSP can stay at script-src 'self' (spec §5.2). -->
 <script th:src="@{/vendor/htmx.min.js}" defer></script>
