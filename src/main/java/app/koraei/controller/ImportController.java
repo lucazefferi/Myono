@@ -6,6 +6,8 @@ import app.koraei.dto.UploadResult;
 import app.koraei.dto.UploadedFile;
 import app.koraei.security.CurrentUser;
 import app.koraei.security.CurrentUserProvider;
+import app.koraei.dto.ImportJobView;
+import app.koraei.service.DashboardService;
 import app.koraei.service.ImportJobService;
 import app.koraei.service.UploadService;
 import app.koraei.util.RateLimiter;
@@ -20,6 +22,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
@@ -40,6 +43,7 @@ public class ImportController {
 
     private final UploadService uploadService;
     private final ImportJobService importJobs;
+    private final DashboardService dashboard;
     private final CurrentUserProvider currentUserProvider;
     private final RateLimiter rateLimiter;
     private final long uploadsPerHour;
@@ -47,11 +51,13 @@ public class ImportController {
     public ImportController(
             UploadService uploadService,
             ImportJobService importJobs,
+            DashboardService dashboard,
             CurrentUserProvider currentUserProvider,
             RateLimiter rateLimiter,
             @Value("${app.ratelimit.uploads-per-hour:10}") long uploadsPerHour) {
         this.uploadService = uploadService;
         this.importJobs = importJobs;
+        this.dashboard = dashboard;
         this.currentUserProvider = currentUserProvider;
         this.rateLimiter = rateLimiter;
         this.uploadsPerHour = uploadsPerHour;
@@ -110,15 +116,66 @@ public class ImportController {
     }
 
     /**
-     * The job list on its own, re-rendered by the page's polling.
+     * The job list, re-rendered by the page's polling — and, on the one response where the last
+     * job has just finished, the dashboard hero along with it.
      *
-     * <p>Returns the same Thymeleaf fragment the full page uses, so the markup for a job row exists
-     * in exactly one place (spec §10.3).
+     * <p>Returns the same Thymeleaf fragments the full page uses, so the markup for a job row and
+     * for the readiness ring each exist in exactly one place (spec §10.3).
+     *
+     * <p>The second half of that needs explaining. An import changes an athlete's training load,
+     * so it changes their readiness score — but only the job list was refreshing. The athlete
+     * watched a job turn COMPLETED while the ring above it still showed the figures from before
+     * the import, and nothing but a manual reload would fix it.
+     *
+     * <p>How this knows the import just finished, without any client-side state: the page only
+     * polls while a job is running. So a poll that finds nothing running is, by construction, the
+     * poll immediately after the last one finished. That is the moment to send the hero back.
+     *
+     * <p>The cost is one extra query on one request per import. Refreshing the hero on every poll
+     * would have been simpler to write and would have recomputed the dashboard every three
+     * seconds for the whole duration of an import.
+     *
+     * @param currentUrl the page the poll came from, sent by HTMX. The standalone {@code /import}
+     *     page has no readiness ring on it, and an out-of-band swap aimed at an element that is not
+     *     there is an error HTMX reports to the console — so the hero only goes back to the
+     *     dashboard, which is the only page that can receive it
      */
     @GetMapping("/import/jobs-fragment")
-    public String jobsFragment(Model model) {
+    public String jobsFragment(
+            @RequestHeader(value = "HX-Current-URL", required = false) String currentUrl,
+            Model model) {
+
         CurrentUser user = currentUserProvider.get();
-        model.addAttribute("jobs", importJobs.recentFor(user.id()));
-        return "fragments/import-jobs :: jobList";
+        List<ImportJobView> jobs = importJobs.recentFor(user.id());
+        model.addAttribute("jobs", jobs);
+
+        boolean stillWorking = jobs.stream().anyMatch(ImportJobView::active);
+        boolean refreshHero = !stillWorking && showsTheHero(currentUrl);
+        model.addAttribute("refreshHero", refreshHero);
+        if (refreshHero) {
+            // The importer already evicted this athlete's cached figures, so this recomputes.
+            model.addAttribute("summary", dashboard.summaryFor(user.id()));
+            model.addAttribute("displayName", user.displayName());
+        }
+        return "fragments/import-jobs :: jobListRefresh";
+    }
+
+    /**
+     * Whether the page that polled us is one that has a readiness ring to update.
+     *
+     * <p>Matched on the path only. The header is client-supplied, so it is treated as a hint about
+     * what to render and never as an instruction: the worst a forged value can do is ask for a
+     * fragment of the caller's own dashboard, which they can load anyway.
+     */
+    private boolean showsTheHero(String currentUrl) {
+        if (currentUrl == null) {
+            return false;
+        }
+        try {
+            String path = java.net.URI.create(currentUrl).getPath();
+            return "/".equals(path) || "/dashboard".equals(path);
+        } catch (IllegalArgumentException e) {
+            return false;
+        }
     }
 }

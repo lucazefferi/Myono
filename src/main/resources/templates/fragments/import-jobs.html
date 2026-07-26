@@ -63,5 +63,32 @@
     </ul>
 </div>
 
+<!--
+  What the poller actually returns.
+
+  The job list, plus - only on the response where the last job has just finished
+  - the dashboard hero as an out-of-band swap, so the readiness score and the
+  load figures catch up with the import that just changed them. th:block emits
+  nothing itself, so the response is exactly the #jobs div and, when relevant,
+  the #load section beside it: two top-level elements, which is what HTMX needs
+  to apply one as the target swap and the other by id.
+-->
+<th:block th:fragment="jobListRefresh">
+    <div th:replace="~{fragments/import-jobs :: jobList}"></div>
+
+    <!--
+      The condition has to be on a *wrapper*, not on the element that carries
+      th:replace. Thymeleaf runs th:replace before th:if - the element is gone by
+      the time the condition would be evaluated - so `th:if` and `th:replace`
+      together on one tag means the fragment is always included. That is not a
+      style point: the hero reads ${summary}, which is only in the model when the
+      hero is wanted, so the always-included version blew up with a null pointer
+      on the standalone /import page.
+    -->
+    <th:block th:if="${refreshHero}">
+        <div th:replace="~{fragments/readiness-hero :: hero(true)}"></div>
+    </th:block>
+</th:block>
+
 </body>
 </html>

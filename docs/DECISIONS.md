@@ -242,6 +242,26 @@ browser with its console open — a page can return HTTP 200 and still be broken
    `z-index`. The checkbox that drives it also lost its `hidden` attribute, which
    had been quietly removing the menu from the keyboard tab order.
 
+10. **The job list refreshed; the numbers it had just changed did not.** An
+    import alters an athlete's training load, so it alters their readiness score.
+    Only the job list was polling, so the athlete watched a job turn COMPLETED
+    while the ring above it still showed the figures from before the import, and
+    nothing short of a manual reload corrected it. The poller now returns the
+    dashboard hero alongside the job list, marked `hx-swap-oob`, on the single
+    response where the last job finishes — no extra request, and no polling of
+    the dashboard itself. How it knows the import just finished, with no
+    client-side state: the page only polls while a job is running, so a poll that
+    finds nothing running is by construction the poll straight after the last one
+    ended.
+
+11. **`th:if` and `th:replace` on the same tag: the condition never runs.**
+    Thymeleaf evaluates `th:replace` *first* — the host element is gone before
+    the condition would be checked — so the fragment is always included. Found
+    because the out-of-band hero reads `${summary}`, which is only in the model
+    when the hero is wanted, and the always-included version threw a null pointer
+    on the standalone `/import` page. The condition has to sit on a wrapping
+    `<th:block>`.
+
 The lesson is the ordinary one: mixing an ORM with raw JDBC, and moving packages
 with a script, both create failure modes that only a running system reveals —
 and a strict CSP creates a third kind, where the security control works exactly
