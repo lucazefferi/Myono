@@ -89,9 +89,9 @@
   --shadow-panel: 0 18px 44px rgba(0, 0, 0, .6);
 
   /* The accent. Anything that matters is this colour, in both themes. */
-  --pink: #ff2e7e;
-  --pink-soft: rgba(255, 46, 126, .07);
-  --pink-line: rgba(255, 46, 126, .45);
+  --pink: #ff1e8e;
+  --pink-soft: rgba(255, 30, 142, .09);
+  --pink-line: rgba(255, 30, 142, .5);
   --on-pink: #14000a;
   --accent-ink: #ffc2d8;
 
@@ -99,8 +99,11 @@
   --danger-ink: #ffb3b3;
   --ok: #7ee787;
 
-  --glow-pink: 0 0 18px rgba(255, 46, 126, .45);
-  --glow-pink-strong: 0 0 36px rgba(255, 46, 126, .38), 0 0 90px rgba(255, 46, 126, .14);
+  /* Fluorescent means the colour bleeds past its own edge. Two layers: a tight
+     core that keeps the glyph readable, and a wide wash that lights the page. */
+  --glow-pink: 0 0 10px rgba(255, 30, 142, .55), 0 0 26px rgba(255, 30, 142, .35);
+  --glow-pink-strong: 0 0 14px rgba(255, 30, 142, .8), 0 0 44px rgba(255, 30, 142, .45),
+                      0 0 110px rgba(255, 30, 142, .2);
   --r: 22px;
   --r-sm: 16px;
   --bar-h: 70px;
@@ -178,7 +181,7 @@ body::before {
   z-index: 0;
   background:
     radial-gradient(620px 420px at 88% -4%, rgba(255, 31, 110, .16), transparent 65%),
-    radial-gradient(520px 380px at 0% 12%, rgba(255, 46, 126, .08), transparent 65%),
+    radial-gradient(520px 380px at 0% 12%, rgba(255, 30, 142, .08), transparent 65%),
     radial-gradient(760px 540px at 50% 108%, rgba(124, 58, 237, .10), transparent 65%);
 }
 /* The neon wash belongs to the dark theme; on a light page it just looks like a
@@ -259,24 +262,28 @@ nav.top button:hover { border-color: var(--pink-line); color: var(--pink); }
 /* ---------- hero ---------- */
 .brand {
   text-align: center;
-  font-size: 52px;
+  font-size: clamp(44px, 13vw, 58px);
   font-weight: 800;
   letter-spacing: .5px;
-  line-height: 1.1;
+  line-height: 1.05;
   color: var(--pink);
-  text-shadow: 0 0 10px rgba(255, 46, 126, .65), 0 0 34px rgba(255, 46, 126, .42);
-  margin: 22px 0 4px;
+  text-shadow: var(--glow-pink-strong);
+  margin: 18px 0 2px;
 }
+/* The ligature is the mark; it gets the brightest core. */
+.brand-accent { color: #ff4da6; text-shadow: 0 0 12px rgba(255, 77, 166, .9), 0 0 40px rgba(255, 30, 142, .5); }
 .hero { padding-top: 8px; }
 /*
   The greeting opens the page, above the ring and against the left margin: it is
   a sentence addressed to a person, and a centred sentence under a big number
   reads as a caption for that number instead.
 */
+/* Directly under the brand, so it reads as "Koraei — hello, Luca" and not as a
+   caption for whatever comes next. */
 .greet {
-  text-align: left;
-  margin-top: 8px;
-  font-size: 22px;
+  text-align: center;
+  margin-top: 6px;
+  font-size: 21px;
   font-weight: 700;
   color: var(--ink);
 }
@@ -437,7 +444,7 @@ input[type="file"] {
   border-radius: var(--r-sm);
   padding: 14px 16px;
 }
-.tile-warn { border-color: var(--pink-line); box-shadow: 0 0 18px rgba(255, 46, 126, .14); }
+.tile-warn { border-color: var(--pink-line); box-shadow: 0 0 18px rgba(255, 30, 142, .14); }
 /*
   A tile reads as three lines: what it measures, the figure with its unit, then a
   plain-language hint. The figure and the unit sit on one baseline - the unit at
@@ -500,7 +507,7 @@ input[type="file"] {
   min-height: 3px;
   border-radius: 8px 8px 0 0;
   background: linear-gradient(180deg, var(--pink), rgba(255, 20, 102, .35));
-  box-shadow: 0 0 14px rgba(255, 46, 126, .25);
+  box-shadow: 0 0 14px rgba(255, 30, 142, .25);
 }
 
 /* A single week has no other week to be compared against, so a bar spanning the
@@ -612,8 +619,8 @@ input[type="file"] {
 .zone-fill {
   display: block;
   height: 100%;
-  background: linear-gradient(90deg, rgba(255, 46, 126, .35), var(--pink));
-  box-shadow: 0 0 12px rgba(255, 46, 126, .35);
+  background: linear-gradient(90deg, rgba(255, 30, 142, .35), var(--pink));
+  box-shadow: 0 0 12px rgba(255, 30, 142, .35);
 }
 .zone-pct { font-size: 13px; color: var(--mut); }
 
@@ -663,7 +670,7 @@ input[type="file"] {
 .bubble-coach {
   align-self: flex-start;
   background: var(--pink-soft);
-  border-color: rgba(255, 46, 126, .26);
+  border-color: rgba(255, 30, 142, .26);
 }
 .bubble-athlete { align-self: flex-end; }
 .bubble-who { margin-bottom: 5px; letter-spacing: 2px; font-size: 11.5px; }
@@ -691,7 +698,7 @@ input[type="file"] {
   background: var(--field);
   font-size: 18px;
 }
-.mic-button.listening { border-color: var(--pink); box-shadow: 0 0 18px rgba(255, 46, 126, .4); }
+.mic-button.listening { border-color: var(--pink); box-shadow: 0 0 18px rgba(255, 30, 142, .4); }
 
 .htmx-indicator { display: none; margin-top: 12px; font-size: 13.5px; }
 .htmx-request .htmx-indicator, .htmx-request.htmx-indicator { display: block; }
@@ -743,7 +750,7 @@ input[type="file"] {
   font-weight: 800;
   font-size: 17px;
   color: var(--pink);
-  text-shadow: 0 0 12px rgba(255, 46, 126, .4);
+  text-shadow: 0 0 12px rgba(255, 30, 142, .4);
 }
 .footer-tagline {
   font-family: var(--cond);
@@ -992,8 +999,8 @@ input[type="file"]::file-selector-button {
   cursor: pointer;
 }
 input[type="file"]::file-selector-button:hover {
-  background: rgba(255, 46, 126, .16);
-  box-shadow: 0 0 16px rgba(255, 46, 126, .2);
+  background: rgba(255, 30, 142, .16);
+  box-shadow: 0 0 16px rgba(255, 30, 142, .2);
 }
 input[type="file"]:hover { border-color: var(--pink-line); }
 
@@ -1047,8 +1054,8 @@ input[type="file"]:hover { border-color: var(--pink-line); }
   /* The fluorescent look comes from stacked glows, not from the fill. */
   box-shadow:
     0 0 0 6px var(--bar),
-    0 0 26px rgba(255, 46, 126, .8),
-    0 0 70px rgba(255, 46, 126, .4);
+    0 0 26px rgba(255, 30, 142, .8),
+    0 0 70px rgba(255, 30, 142, .4);
 }
 .mic-fab:active { transform: scale(.94); }
 
@@ -1057,7 +1064,7 @@ input[type="file"]:hover { border-color: var(--pink-line); }
 .mic-fab.listening {
   background: #fff;
   color: var(--pink);
-  box-shadow: 0 0 0 6px var(--bar), 0 0 38px rgba(255, 46, 126, 1), 0 0 100px rgba(255, 46, 126, .55);
+  box-shadow: 0 0 0 6px var(--bar), 0 0 38px rgba(255, 30, 142, 1), 0 0 100px rgba(255, 30, 142, .55);
 }
 .mic-pulse { position: absolute; inset: 0; border-radius: 50%; pointer-events: none; }
 .mic-fab.listening .mic-pulse {
@@ -1108,10 +1115,10 @@ input[type="file"]:hover { border-color: var(--pink-line); }
   height: 22px;
   border-radius: 50%;
   border: 2px solid var(--pink);
-  box-shadow: 0 0 14px rgba(255, 46, 126, .7), inset 0 0 8px rgba(255, 46, 126, .35);
+  box-shadow: 0 0 14px rgba(255, 30, 142, .7), inset 0 0 8px rgba(255, 30, 142, .35);
 }
 .logo-word { color: var(--ink); font-weight: 800; font-size: 20px; text-shadow: none; }
-.logo-accent { color: var(--pink); text-shadow: 0 0 14px rgba(255, 46, 126, .6); }
+.logo-accent { color: var(--pink); text-shadow: var(--glow-pink); }
 
 /* ---------- text must never overflow its card ---------- */
 body { overflow-x: hidden; }
@@ -1173,21 +1180,19 @@ body { overflow-x: hidden; }
 */
 .gauge-hero { width: min(228px, 62vw); height: min(228px, 62vw); }
 .gauge-hero .gauge-track, .gauge-hero .gauge-arc { stroke-width: 8; }
-.gauge-hero .gauge-score { font-size: clamp(40px, 15vw, 56px); }
-.gauge-brand {
-  font-size: clamp(19px, 6.2vw, 24px);
-  font-weight: 800;
-  line-height: 1;
-  color: var(--ink);
-}
-.gauge-hero .gauge-outof {
-  font-family: var(--cond);
-  font-size: 11.5px;
-  font-weight: 600;
-  letter-spacing: 2.6px;
-  text-transform: uppercase;
-}
-.gauge svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.gauge-hero .gauge-score { font-size: clamp(38px, 13vw, 52px); }
+.gauge-hero .gauge-outof { font-size: clamp(14px, 4vw, 17px); }
+/*
+  overflow: visible is load-bearing, not tidying.
+
+  An <svg> clips to its own box by default, and the arc's pink drop-shadow needs
+  about 30px of room while the viewBox leaves it 6. The glow was being sliced off
+  square, so a circular gauge sat inside a visible pink rectangle. Letting it
+  overflow is correct: a glow is decoration, it has nothing to collide with, and
+  the alternative - padding the viewBox - shrinks the ring to make space for
+  something that is not part of it.
+*/
+.gauge svg { width: 100%; height: 100%; overflow: visible; transform: rotate(-90deg); }
 .gauge-track {
   fill: none;
   stroke: var(--track);
@@ -1198,18 +1203,25 @@ body { overflow-x: hidden; }
   stroke: var(--pink);
   stroke-width: 10;
   stroke-linecap: round;
-  filter: drop-shadow(0 0 10px rgba(255, 46, 126, .75));
+  filter: drop-shadow(0 0 10px rgba(255, 30, 142, .75));
   transition: stroke-dashoffset .6s ease;
 }
+/*
+  Two jobs, two elements. The outer box centres inside the ring; the inner line
+  sits "64" and "/100" on a shared baseline.
+
+  They cannot be the same element: `align-items: baseline` on a flex container
+  aligns items *within* their line, it does not centre the line in the cross
+  axis - so the reading rendered against the top of the ring instead of in the
+  middle of it.
+*/
 .gauge-inner {
   position: absolute;
   inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
+  display: grid;
+  place-items: center;
 }
+.gauge-reading { display: flex; align-items: baseline; gap: 3px; }
 .gauge-score {
   font-size: 46px;
   font-weight: 800;
@@ -1217,7 +1229,7 @@ body { overflow-x: hidden; }
   color: var(--pink);
   text-shadow: var(--glow-pink);
 }
-.gauge-outof { font-size: 13px; color: var(--mut2); }
+.gauge-outof { font-size: 17px; font-weight: 600; color: var(--mut); }
 .gauge-state {
   margin: 0;
   font-family: var(--cond);
@@ -1291,12 +1303,12 @@ body { overflow-x: hidden; }
   text-align: left;
 }
 
-/* The readiness one has no heading to sit beside - just the mark, on the ring's
-   state line, with its explanation centred underneath. */
-.explain-inline { flex: 0 0 auto; }
-.explain-inline .explain-body { text-align: center; }
-
-.gauge-state-row { display: flex; align-items: center; justify-content: center; gap: 8px; }
+/* The readiness state: a centred summary, full-width body like every other
+   explainer. Never a flex item sized to its own "?" - that is what let the text
+   spill off both edges of the screen. */
+.readiness-state { width: 100%; }
+.readiness-state > summary { justify-content: center; }
+.readiness-state .explain-body { text-align: center; }
 
 /* Heading row: the explainer takes the space, any chip or link is pushed to the
    far end. */
@@ -1335,7 +1347,7 @@ body { overflow-x: hidden; }
   border-radius: 6px;
   border: 1px solid var(--line);
 }
-.theme-swatch-dark { background: linear-gradient(135deg, #08080b 55%, #ff2e7e 55%); }
+.theme-swatch-dark { background: linear-gradient(135deg, #08080b 55%, #ff1e8e 55%); }
 .theme-swatch-light { background: linear-gradient(135deg, #ffffff 55%, #d1004f 55%); }
 
 /* ---------- load figures under the hero ring ---------- */
@@ -1348,6 +1360,7 @@ body { overflow-x: hidden; }
 .load-block { margin-top: 22px; }
 
 /* Centred to line up with the ring above it. */
+.load-heading { width: 100%; }
 .load-heading > summary { justify-content: center; }
 .load-heading .microlbl { display: inline; }
 .load-block .tiles { margin-top: 12px; }
@@ -1355,4 +1368,14 @@ body { overflow-x: hidden; }
 .load-block .alert { text-align: left; }
 
 /* The greeting closes the hero, so it needs air above it now. */
-.hero .greet { margin: 4px 0 6px; }
+.hero .greet { margin: 6px 0 4px; }
+
+/* The state sentence under the ring: narrow enough to read as a caption rather
+   than as body copy running the full width of the page. */
+.readiness-note {
+  max-width: 40ch;
+  margin: 8px auto 0;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.6;
+}

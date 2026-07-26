@@ -19,12 +19,22 @@ public record DashboardSummary(
         List<ActivitySummary> recentActivities) {
 
     /**
-     * A single 0-100 figure for "how ready does the training load suggest you are?".
+     * A single 0-100 figure for "how ready does your training load suggest you are?".
      *
-     * <p>Derived from the acute:chronic ratio, which is the one recovery signal the MVP can
-     * compute from uploaded files alone. Sports science treats roughly 0.8-1.3 as the range where
-     * training load matches what the body has adapted to; well above it means ramping up faster
-     * than adaptation, well below it means detraining.
+     * <p>Derived from the acute:chronic ratio — the last 7 days of load against the athlete's usual
+     * week — which is the one recovery signal this MVP can compute from uploaded files alone.
+     * Sports science treats roughly 0.8–1.3 as the range where training matches what the body has
+     * adapted to, and above about 1.5 as where injuries start to cluster.
+     *
+     * <p>Below that range the score stays at 100, and that is a deliberate correction. The first
+     * version treated "trained less than usual" as reduced readiness, so an athlete who had rested
+     * all week — ratio 0.00 — was told 64/100, "caution". That is backwards: someone who has not
+     * trained is the most ready to train, not the least. The curve now only falls in the direction
+     * that actually costs readiness, which is accumulating fatigue faster than the body adapts.
+     *
+     * <p>Resting for a long time does have a cost, but it is lost fitness, not lost readiness.
+     * That is a different message, and {@link #readinessLabel()} carries it rather than hiding it
+     * inside this number.
      *
      * <p>Deliberately a rough, explainable curve rather than a precise-looking number. It is not a
      * medical assessment, and the interface says so — a real readiness score would need sleep,
@@ -36,32 +46,50 @@ public record DashboardSummary(
         if (acuteChronicRatio == null) {
             return null;
         }
-        double ratio = acuteChronicRatio;
-        double score;
-        if (ratio >= 0.8 && ratio <= 1.3) {
-            score = 100;                                   // load matches recent adaptation
-        } else if (ratio > 1.3) {
-            score = 100 - (ratio - 1.3) * 110;             // ramping up: falls quickly
-        } else {
-            score = 100 - (0.8 - ratio) * 45;              // training less than usual: falls gently
+        // Anything at or below the top of the adapted range is full readiness: rested and
+        // well-matched weeks are both states in which an athlete can train hard.
+        if (acuteChronicRatio <= ADAPTED_MAX) {
+            return 100;
         }
+        // Past it the score falls steeply, so that the conventional warning line (1.5) lands
+        // clearly inside "caution" rather than still reading as "ready".
+        double score = 100 - (acuteChronicRatio - ADAPTED_MAX) * FALL_PER_UNIT_OVER;
         return (int) Math.round(Math.max(10, Math.min(100, score)));
     }
 
+    /** Top of the range where load matches what the body has adapted to. */
+    private static final double ADAPTED_MAX = 1.3;
+
     /**
-     * A one-word reading of {@link #readiness()}, for the label inside the ring.
+     * How fast the score falls once past {@link #ADAPTED_MAX}. Chosen so that 1.5 — the ratio at
+     * which {@link #isLoadSpiking()} raises a warning — scores 70, i.e. "caution" and not "ready".
+     * The two signals must not contradict each other on screen.
+     */
+    private static final double FALL_PER_UNIT_OVER = 150;
+
+    /**
+     * A one-word reading of the state, for the label under the ring.
      *
-     * @return an i18n key suffix: {@code ready}, {@code caution} or {@code rest}
+     * <p>{@code rested} is its own state rather than a high {@code ready}: a week with no training
+     * at all deserves to be named, because "Ready 100" over an empty week invites a hard session
+     * from someone who may be coming back from illness or injury, and says nothing about the
+     * fitness a long gap costs.
+     *
+     * @return an i18n key suffix: {@code rested}, {@code ready}, {@code caution}, {@code easeOff}
+     *     or {@code unknown}
      */
     public String readinessLabel() {
         Integer score = readiness();
         if (score == null) {
             return "unknown";
         }
+        if (acuteLoad <= 0) {
+            return "rested";
+        }
         if (score >= 75) {
             return "ready";
         }
-        return score >= 45 ? "caution" : "rest";
+        return score >= 45 ? "caution" : "easeOff";
     }
 
     /**

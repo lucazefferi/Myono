@@ -93,7 +93,7 @@
 
   const activityId = container.dataset.activityId;
   const charts = [
-    { canvas: 'chart-hr', metric: 'hr', color: '#ff2e7e' },
+    { canvas: 'chart-hr', metric: 'hr', color: '#ff1e8e' },
     { canvas: 'chart-pace', metric: 'pace_s_km', color: '#2ee6ff' },
     { canvas: 'chart-altitude', metric: 'altitude_m', color: '#ffc233' },
   ];

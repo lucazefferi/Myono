@@ -37,8 +37,9 @@
 <section class="hero" id="load"
          th:attr="hx-swap-oob=${oob} ? 'true' : null">
 
-    <!-- The greeting opens the page. Left-aligned rather than centred because it
-         is a sentence addressed to someone, and sentences start at the margin. -->
+    <!-- The brand opens the page in neon, the athlete's name under it, and the
+         ring comes second. -->
+    <h1 class="brand">Kor<span class="brand-accent">æi</span></h1>
     <p class="greet" th:utext="#{dashboard.greeting(${displayName})}">Hello.</p>
 
     <div class="readiness" th:if="${summary.readiness() != null}">
@@ -49,23 +50,42 @@
                         th:attr="stroke-dasharray=389.6,
                                  stroke-dashoffset=${summary.readinessDashOffset(389.6)}"/>
             </svg>
+            <!-- "64/100" rather than a bare number: a score means nothing without
+                 the scale it sits on, and the ring alone does not say what full is. -->
             <div class="gauge-inner">
-                <span class="gauge-brand">Kor<span class="logo-accent">æi</span></span>
-                <span class="gauge-score" th:text="${summary.readiness()}">63</span>
-                <span class="gauge-outof" th:text="#{dashboard.readiness.label}">Readiness</span>
+                <span class="gauge-reading">
+                    <span class="gauge-score" th:text="${summary.readiness()}">64</span>
+                    <span class="gauge-outof">/100</span>
+                </span>
             </div>
         </div>
 
-        <div class="gauge-state-row">
-            <p class="gauge-state"
-               th:text="#{'dashboard.readiness.' + ${summary.readinessLabel()}}">Ready</p>
-            <details class="explain explain-inline">
-                <summary>
-                    <span class="explain-mark" aria-hidden="true">?</span>
-                </summary>
-                <p class="explain-body" th:text="#{explain.readiness}">Explanation.</p>
-            </details>
-        </div>
+        <!--
+          The state label and its "?" are the summary, exactly like the section
+          headings elsewhere. They were a flex row with the <details> as one item,
+          which sized the element to the width of the "?" - so the explanation
+          inside it had 20px to lay out in and spilled off both edges of the
+          screen when opened. As a summary, the <details> is a full-width block
+          and its body simply cannot overflow.
+        -->
+        <details class="explain readiness-state">
+            <summary>
+                <span class="gauge-state"
+                      th:text="#{'dashboard.readiness.' + ${summary.readinessLabel()}}">Ready</span>
+                <span class="explain-mark" aria-hidden="true">?</span>
+            </summary>
+            <p class="explain-body" th:text="#{explain.readiness}">Explanation.</p>
+        </details>
+
+        <!--
+          One sentence per state, not one sentence for all of them. A single
+          0-100 number cannot say both "you are fresh" and "a long gap costs
+          fitness", and the rested case needs to say both.
+        -->
+        <p class="muted readiness-note"
+           th:text="#{'dashboard.readiness.note.' + ${summary.readinessLabel()}}">
+            Based on your recent load against your usual weekly volume.
+        </p>
     </div>
 
 
@@ -76,7 +96,7 @@
       and its justification were never on screen together.
     -->
     <div class="load-block" th:if="${summary.hasData()}">
-        <details class="explain explain-inline load-heading">
+        <details class="explain load-heading">
             <summary>
                 <span class="microlbl" th:text="#{dashboard.load.heading}">Training load</span>
                 <span class="explain-mark" aria-hidden="true">?</span>
@@ -124,9 +144,6 @@
         <p class="alert alert-error" th:if="${summary.isLoadSpiking()}"
            th:text="#{dashboard.load.spikeWarning}">Your load rose sharply this week.</p>
     </div>
-
-    <!-- Nothing imported yet: the brand still has to appear somewhere. -->
-    <h1 class="brand" th:unless="${summary.readiness() != null}">Koræi</h1>
 </section>
 </th:block>
 
