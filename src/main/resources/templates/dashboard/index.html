@@ -16,8 +16,51 @@
 <body>
 <main class="app-shell">
 
-    <section class="hero">
-        <h1 class="brand">Koræi</h1>
+    <!--
+      The readiness ring is the first thing on the page.
+
+      It is the one number an athlete opens the app for - "can I train hard
+      today?" - so it comes before the coach, before the figures it was derived
+      from, and before anything they would have to scroll for. The brand sits
+      inside the ring rather than above it, which is how the reference mockup
+      reads and saves a whole screenful of header.
+
+      The arc is a faint full track with the coloured arc drawn over it, its
+      length set by a stroke offset computed server-side. Rotated in CSS so it
+      starts at twelve o'clock. The offset travels as an SVG presentation
+      attribute, not a style attribute, which is what lets it survive our CSP.
+    -->
+    <section class="hero" id="readiness">
+        <div class="readiness" th:if="${summary.readiness() != null}">
+            <div class="gauge gauge-hero">
+                <svg viewBox="0 0 140 140" width="140" height="140" aria-hidden="true">
+                    <circle class="gauge-track" cx="70" cy="70" r="62"/>
+                    <circle class="gauge-arc" cx="70" cy="70" r="62"
+                            th:attr="stroke-dasharray=389.6,
+                                     stroke-dashoffset=${summary.readinessDashOffset(389.6)}"/>
+                </svg>
+                <div class="gauge-inner">
+                    <span class="gauge-brand">Kor<span class="logo-accent">æi</span></span>
+                    <span class="gauge-score" th:text="${summary.readiness()}">63</span>
+                    <span class="gauge-outof" th:text="#{dashboard.readiness.label}">Readiness</span>
+                </div>
+            </div>
+
+            <div class="gauge-state-row">
+                <p class="gauge-state"
+                   th:text="#{'dashboard.readiness.' + ${summary.readinessLabel()}}">Ready</p>
+                <details class="explain explain-inline">
+                    <summary>
+                        <span class="explain-mark" aria-hidden="true">?</span>
+                    </summary>
+                    <p class="explain-body" th:text="#{explain.readiness}">Explanation.</p>
+                </details>
+            </div>
+        </div>
+
+        <!-- Nothing imported yet: the brand still has to appear somewhere. -->
+        <h1 class="brand" th:unless="${summary.readiness() != null}">Koræi</h1>
+
         <p class="greet" th:utext="#{dashboard.greeting(${displayName})}">Hello.</p>
     </section>
 
@@ -75,46 +118,8 @@
                     </summary>
                     <p class="explain-body" th:text="#{explain.load}">Explanation.</p>
                 </details>
-                <span class="microlbl" th:text="#{dashboard.readiness.label}">Readiness</span>
             </div>
 
-            <!--
-              Readiness ring, centred at the top of the card: it is the one number an
-              athlete looks for, so it comes before the figures it was derived from.
-
-              A faint full track with the coloured arc drawn on top, the arc's length
-              set by a stroke offset computed server-side. Rotated in CSS so it starts
-              at twelve o'clock. The offset travels as an SVG presentation attribute,
-              not a style attribute, which is what lets it survive our CSP.
-            -->
-            <div class="readiness" th:if="${summary.readiness() != null}">
-                <div class="gauge">
-                    <svg viewBox="0 0 140 140" width="140" height="140" aria-hidden="true">
-                        <circle class="gauge-track" cx="70" cy="70" r="62"/>
-                        <circle class="gauge-arc" cx="70" cy="70" r="62"
-                                th:attr="stroke-dasharray=389.6,
-                                         stroke-dashoffset=${summary.readinessDashOffset(389.6)}"/>
-                    </svg>
-                    <div class="gauge-inner">
-                        <span class="gauge-score" th:text="${summary.readiness()}">63</span>
-                        <span class="gauge-outof">/100</span>
-                    </div>
-                </div>
-
-                <div class="gauge-state-row">
-                    <p class="gauge-state"
-                       th:text="#{'dashboard.readiness.' + ${summary.readinessLabel()}}">Ready</p>
-                    <details class="explain explain-inline">
-                        <summary>
-                            <span class="explain-mark" aria-hidden="true">?</span>
-                        </summary>
-                        <p class="explain-body" th:text="#{explain.readiness}">Explanation.</p>
-                    </details>
-                </div>
-                <p class="muted readiness-explain" th:text="#{dashboard.readiness.explain}">
-                    Based on your recent load against your usual weekly volume.
-                </p>
-            </div>
 
             <!--
               Each tile carries a unit and a plain-language hint. "173" on its own is

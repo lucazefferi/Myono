@@ -267,6 +267,7 @@ nav.top button:hover { border-color: var(--pink-line); color: var(--pink); }
   text-shadow: 0 0 10px rgba(255, 46, 126, .65), 0 0 34px rgba(255, 46, 126, .42);
   margin: 22px 0 4px;
 }
+.hero { padding-top: 8px; }
 .greet {
   text-align: center;
   margin-top: 8px;
@@ -1158,6 +1159,28 @@ body { overflow-x: hidden; }
   margin: 4px 0 22px;
 }
 .gauge { position: relative; width: 156px; height: 156px; flex: 0 0 auto; }
+
+/*
+  The hero ring. Bigger than a card gauge because it is the first thing on the
+  page and carries the brand inside it, but capped against the viewport so it
+  never crowds out the greeting on a small phone.
+*/
+.gauge-hero { width: min(228px, 62vw); height: min(228px, 62vw); }
+.gauge-hero .gauge-track, .gauge-hero .gauge-arc { stroke-width: 8; }
+.gauge-hero .gauge-score { font-size: clamp(40px, 15vw, 56px); }
+.gauge-brand {
+  font-size: clamp(19px, 6.2vw, 24px);
+  font-weight: 800;
+  line-height: 1;
+  color: var(--ink);
+}
+.gauge-hero .gauge-outof {
+  font-family: var(--cond);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 2.6px;
+  text-transform: uppercase;
+}
 .gauge svg { width: 100%; height: 100%; transform: rotate(-90deg); }
 .gauge-track {
   fill: none;
