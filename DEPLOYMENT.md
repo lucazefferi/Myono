@@ -199,5 +199,27 @@ mvn spring-boot:run "-Dspring-boot.run.profiles=local"
 The app is on <http://localhost:8080>. Same database image as production, so
 migrations and extensions behave identically.
 
+### `.env` is not read when you run with Maven
+
+`.env` is a Docker Compose feature — `compose.yml` passes it to the container
+with `env_file`. Spring Boot does not read it, so a key sitting in `.env` has no
+effect on `mvn spring-boot:run`, and the coach will report itself unavailable
+with no indication why. Export it instead:
+
+```bash
+export OPENAI_API_KEY=sk-...
+mvn spring-boot:run "-Dspring-boot.run.profiles=local"
+```
+
+Or, for a single run without leaving the key in your shell history:
+
+```bash
+OPENAI_API_KEY=sk-... mvn spring-boot:run "-Dspring-boot.run.profiles=local"
+```
+
+To confirm it worked, ask the coach a question. "Koræi is not available right
+now" means no key reached the application; a real answer, or "could not answer
+right now", means it did.
+
 Run the tests with `mvn verify` (integration tests need Docker; they are skipped
 automatically when it is unavailable).
