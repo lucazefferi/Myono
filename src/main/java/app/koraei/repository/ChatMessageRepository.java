@@ -34,8 +34,10 @@ public interface ChatMessageRepository extends JpaRepository<ChatMessage, UUID> 
      */
     @Query("""
             SELECT count(m) FROM ChatMessage m
-            WHERE m.userId = :userId AND m.role = app.koraei.model.ChatMessage$Role.USER
-              AND m.createdAt >= :since
+            WHERE m.userId = :userId AND m.role = :role AND m.createdAt >= :since
             """)
-    long countUserMessagesSince(@Param("userId") UUID userId, @Param("since") Instant since);
+    long countUserMessagesSince(
+            @Param("userId") UUID userId,
+            @Param("role") ChatMessage.Role role,
+            @Param("since") Instant since);
 }

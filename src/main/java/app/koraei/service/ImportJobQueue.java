@@ -49,7 +49,7 @@ public class ImportJobQueue {
      */
     @Transactional
     public List<UUID> claim(int batchSize) {
-        List<ImportJob> claimed = jobs.claimPending(PageRequest.of(0, batchSize));
+        List<ImportJob> claimed = jobs.claimPending(ImportJob.Status.PENDING, PageRequest.of(0, batchSize));
         claimed.forEach(ImportJob::markRunning);
         return claimed.stream().map(ImportJob::getId).toList();
     }
@@ -85,7 +85,7 @@ public class ImportJobQueue {
      */
     @Transactional
     public int requeueStuck(Duration stuckAfter, short maxAttempts) {
-        List<ImportJob> stuck = jobs.findStuck(Instant.now().minus(stuckAfter));
+        List<ImportJob> stuck = jobs.findStuck(ImportJob.Status.RUNNING, Instant.now().minus(stuckAfter));
         stuck.forEach(job -> {
             if (job.getAttempts() >= maxAttempts) {
                 job.markFailed("Import was interrupted too many times.");

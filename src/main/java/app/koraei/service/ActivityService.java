@@ -65,7 +65,11 @@ public class ActivityService {
         activity.setTrainingLoad(scale(source.trainingLoad(), 1));
         activity.setFitFilePath(source.storedFilePath());
 
-        activities.save(activity);
+        // saveAndFlush, not save: the importer writes this activity's telemetry immediately
+        // afterwards with plain JDBC, in the same transaction. JPA would normally defer the
+        // INSERT until the transaction commits, so the telemetry rows would hit a foreign key
+        // pointing at an activity the database cannot see yet.
+        activities.saveAndFlush(activity);
         log.debug("Stored activity {} for user {}", activity.getId(), userId);
         return activity.getId();
     }

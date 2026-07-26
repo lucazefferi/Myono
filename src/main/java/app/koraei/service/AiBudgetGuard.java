@@ -10,6 +10,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import app.koraei.model.ChatMessage;
 import app.koraei.repository.ChatMessageRepository;
 import app.koraei.util.RateLimiter;
 
@@ -76,7 +77,8 @@ public class AiBudgetGuard {
             securityLog.info("Chat rate limit hit userId={}", userId);
             return Refusal.TOO_FAST;
         }
-        long today = messages.countUserMessagesSince(userId, Instant.now().minus(Duration.ofDays(1)));
+        long today = messages.countUserMessagesSince(
+                userId, ChatMessage.Role.USER, Instant.now().minus(Duration.ofDays(1)));
         if (today >= messagesPerDay) {
             securityLog.info("Chat daily cap reached userId={} count={}", userId, today);
             return Refusal.DAILY_CAP_REACHED;

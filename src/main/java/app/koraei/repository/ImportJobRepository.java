@@ -33,17 +33,15 @@ public interface ImportJobRepository extends JpaRepository<ImportJob, UUID> {
      */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @QueryHints(@QueryHint(name = "jakarta.persistence.lock.timeout", value = "-2")) // -2 = SKIP LOCKED
-    @Query("SELECT j FROM ImportJob j WHERE j.status = app.koraei.importer.ImportJob$Status.PENDING "
-            + "ORDER BY j.createdAt")
-    List<ImportJob> claimPending(Pageable limit);
+    @Query("SELECT j FROM ImportJob j WHERE j.status = :status ORDER BY j.createdAt")
+    List<ImportJob> claimPending(@Param("status") ImportJob.Status status, Pageable limit);
 
     /**
      * Finds jobs stuck in {@code RUNNING}, which means the process died mid-import. A watchdog
      * returns them to the queue rather than leaving them wedged forever (spec §8.2).
      */
-    @Query("SELECT j FROM ImportJob j WHERE j.status = app.koraei.importer.ImportJob$Status.RUNNING "
-            + "AND j.startedAt < :threshold")
-    List<ImportJob> findStuck(@Param("threshold") Instant threshold);
+    @Query("SELECT j FROM ImportJob j WHERE j.status = :status AND j.startedAt < :threshold")
+    List<ImportJob> findStuck(@Param("status") ImportJob.Status status, @Param("threshold") Instant threshold);
 
     boolean existsByUserIdAndFileSha256(UUID userId, String fileSha256);
 

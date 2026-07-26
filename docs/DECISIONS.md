@@ -167,6 +167,43 @@ with it.
 
 ---
 
+## 2b. Four defects found by running the application
+
+Recorded because they say something about the difference between "the tests pass"
+and "it works". All four are fixed; none would have been caught by the unit
+tests, and all four would have been caught by the integration tests — which have
+never been able to run (no Docker registry in this environment).
+
+1. **`CHAT(64)` versus `varchar`.** Hibernate's schema validation refused to
+   start: the migration declared `file_sha256 CHAR(64)`, JPA maps a String to
+   `VARCHAR`. Fixed by migration V3 rather than by teaching the entity about
+   `bpchar` — `VARCHAR` is what JPA maps to naturally and avoids CHAR's
+   trailing-space padding.
+
+2. **Stale package names inside JPQL.** Two queries named an enum by its
+   fully-qualified path, and the restructuring rewrote Java imports but not
+   strings inside annotations. The application failed at startup. Both now bind
+   the enum as a parameter, which a package move cannot break.
+
+3. **The AI starter refused to start without an API key.** Spring AI's OpenAI
+   starter builds every model it knows — including image and audio — and each
+   demands a key, so a missing key stopped the whole application. That is the
+   opposite of the intended behaviour (§9.10). An `EnvironmentPostProcessor` now
+   disables the model auto-configuration when no key is present, and permanently
+   disables the model types the product never uses.
+
+4. **JPA deferred the activity insert past the telemetry write.** The importer
+   saves an activity through JPA and then writes its telemetry with plain JDBC in
+   the same transaction. Hibernate had not flushed, so every telemetry insert hit
+   a foreign key pointing at a row the database could not yet see, and every
+   import failed. Fixed with `saveAndFlush` and a comment explaining why the
+   flush is not optional.
+
+The lesson is the ordinary one: mixing an ORM with raw JDBC, and moving packages
+with a script, both create failure modes that only a running system reveals.
+
+---
+
 ## 3. Decisions taken where the spec was silent
 
 - **`SupportedLanguage` as a closed enum.** The language tag arrives from user

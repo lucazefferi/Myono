@@ -31,7 +31,7 @@ class AiBudgetGuardTest {
     @BeforeEach
     void setUp() {
         messages = Mockito.mock(ChatMessageRepository.class);
-        when(messages.countUserMessagesSince(any(), any(Instant.class))).thenReturn(0L);
+        when(messages.countUserMessagesSince(any(), any(), any(Instant.class))).thenReturn(0L);
         guard = new AiBudgetGuard(messages, new RateLimiter(), 3, 5, 2);
     }
 
@@ -57,7 +57,7 @@ class AiBudgetGuardTest {
     @DisplayName("the daily cap is counted from stored messages, not from memory")
     void refusesBeyondDailyCap() {
         // Counting in the database is what stops a restart handing out a fresh allowance.
-        when(messages.countUserMessagesSince(eq(athlete), any(Instant.class))).thenReturn(5L);
+        when(messages.countUserMessagesSince(eq(athlete), any(), any(Instant.class))).thenReturn(5L);
 
         assertThat(guard.checkAllowance(athlete)).isEqualTo(AiBudgetGuard.Refusal.DAILY_CAP_REACHED);
     }
