@@ -117,3 +117,64 @@
     return `${minutes}:${String(rest).padStart(2, '0')}`;
   }
 })();
+
+/* ---------------------------------------------------------------------------
+ * Voice dictation for the chat (RF-10).
+ *
+ * Progressive enhancement: the button stays hidden unless the browser has the
+ * Web Speech API, so the chat is fully usable without it (Firefox, for one).
+ *
+ * The recognition runs entirely in the browser. Only the transcribed text is
+ * submitted, and only when the athlete presses send - no audio ever reaches our
+ * servers, which means no audio endpoint to secure and no speech-to-text bill.
+ * ------------------------------------------------------------------------ */
+(function () {
+  const button = document.getElementById('mic-button');
+  const input = document.getElementById('chat-input');
+  if (!button || !input) {
+    return;
+  }
+
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRecognition) {
+    return; // button stays hidden
+  }
+
+  const recognition = new SpeechRecognition();
+  recognition.lang = document.documentElement.lang === 'it' ? 'it-IT' : 'en-GB';
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 1;
+
+  let listening = false;
+  button.hidden = false;
+
+  button.addEventListener('click', () => {
+    if (listening) {
+      recognition.stop();
+      return;
+    }
+    try {
+      recognition.start();
+    } catch (e) {
+      // Starting twice in quick succession throws; nothing useful to do about it.
+    }
+  });
+
+  recognition.addEventListener('start', () => {
+    listening = true;
+    button.classList.add('listening');
+  });
+
+  recognition.addEventListener('end', () => {
+    listening = false;
+    button.classList.remove('listening');
+  });
+
+  recognition.addEventListener('result', (event) => {
+    // The athlete reviews and edits the text before sending: speech recognition
+    // gets numbers wrong often enough that auto-sending would be a bad idea.
+    const transcript = event.results[0][0].transcript;
+    input.value = input.value ? `${input.value} ${transcript}` : transcript;
+    input.focus();
+  });
+})();

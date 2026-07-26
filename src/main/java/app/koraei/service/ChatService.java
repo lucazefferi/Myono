@@ -1,0 +1,229 @@
+package app.koraei.service;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.messages.AssistantMessage;
+import org.springframework.ai.chat.messages.Message;
+import org.springframework.ai.chat.messages.UserMessage;
+import org.springframework.ai.chat.model.ChatResponse;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import app.koraei.dto.ChatReply;
+import app.koraei.exception.NotFoundException;
+import app.koraei.model.ChatConversation;
+import app.koraei.model.ChatMessage;
+import app.koraei.repository.ChatMessageRepository;
+import app.koraei.repository.ChatRepository;
+import app.koraei.util.IdGenerator;
+
+/**
+ * Runs one turn of conversation with the coach (RF-10, spec §9.1).
+ *
+ * <p>The sequence, and the reason for each step:
+ *
+ * <ol>
+ *   <li><b>Check the athlete's allowance</b> — before any paid work happens.
+ *   <li><b>Recall relevant memories</b> — what the coach knows about this person.
+ *   <li><b>Ask the model</b>, giving it the tools it may use. It decides which to call; the tools
+ *       run as our Java code, with the athlete's identity supplied by the server.
+ *   <li><b>Sanitise the answer</b> — the reply is untrusted output and never reaches a page raw.
+ *   <li><b>Store both messages with their token cost</b> — history for next time, and a measured
+ *       rather than estimated bill.
+ * </ol>
+ *
+ * <p>If anything goes wrong — no API key, provider down, budget exhausted — the athlete gets a
+ * plain message and every other feature keeps working. The chat is the only part of the
+ * application that depends on an external provider, and that dependency is contained here
+ * (spec §9.10).
+ */
+@Service
+public class ChatService {
+
+    private static final Logger log = LoggerFactory.getLogger(ChatService.class);
+
+    /** Exchanges replayed to the model. Enough for continuity, not enough to cost real money. */
+    private static final int HISTORY_TURNS = 10;
+
+    /** Longest question accepted, matching the form's maxlength. */
+    public static final int MAX_QUESTION_LENGTH = 2_000;
+
+    private final ObjectProvider<ChatClient> chatClient;
+    private final ChatRepository conversations;
+    private final ChatMessageRepository messages;
+    private final MemoryService memory;
+    private final CoachPrompt prompt;
+    private final CoachReplyRenderer renderer;
+    private final AiBudgetGuard budget;
+    private final UserService users;
+    private final IdGenerator idGenerator;
+
+    public ChatService(
+            ObjectProvider<ChatClient> chatClient,
+            ChatRepository conversations,
+            ChatMessageRepository messages,
+            MemoryService memory,
+            CoachPrompt prompt,
+            CoachReplyRenderer renderer,
+            AiBudgetGuard budget,
+            UserService users,
+            IdGenerator idGenerator) {
+        // Lazy: with no API key there is no ChatClient bean, and the application must still start.
+        this.chatClient = chatClient;
+        this.conversations = conversations;
+        this.messages = messages;
+        this.memory = memory;
+        this.prompt = prompt;
+        this.renderer = renderer;
+        this.budget = budget;
+        this.users = users;
+        this.idGenerator = idGenerator;
+    }
+
+    /**
+     * Answers one question.
+     *
+     * @param conversationId the thread to continue, or null to start a new one
+     * @return the reply, or an explanatory message when the coach cannot answer right now. This
+     *     method does not throw for provider problems: a broken chat must not become a broken page
+     */
+    @Transactional
+    public ChatReply ask(UUID userId, UUID conversationId, String question) {
+        String cleaned = question == null ? "" : question.strip();
+        if (cleaned.isBlank()) {
+            return ChatReply.unavailable("chat.error.empty");
+        }
+        if (cleaned.length() > MAX_QUESTION_LENGTH) {
+            return ChatReply.unavailable("chat.error.tooLong");
+        }
+
+        AiBudgetGuard.Refusal refusal = budget.checkAllowance(userId);
+        if (refusal != null) {
+            return ChatReply.unavailable(messageKeyFor(refusal));
+        }
+
+        ChatClient client = chatClient.getIfAvailable();
+        if (client == null) {
+            log.debug("Chat requested but no AI provider is configured");
+            return ChatReply.unavailable("chat.error.unavailable");
+        }
+
+        ChatConversation conversation = resolveConversation(userId, conversationId, cleaned);
+        ChatMessage stored = storeMessage(conversation, userId, ChatMessage.Role.USER, cleaned);
+
+        if (!budget.tryAcquireCallSlot()) {
+            return ChatReply.unavailable("chat.error.busy");
+        }
+        try {
+            ChatResponse response = callModel(client, userId, conversation, cleaned);
+            String answer = response.getResult().getOutput().getText();
+
+            ChatMessage reply = storeMessage(conversation, userId, ChatMessage.Role.ASSISTANT, answer);
+            recordTokens(stored, reply, response);
+
+            return ChatReply.answered(conversation.getId(), renderer.toSafeHtml(answer));
+
+        } catch (RuntimeException e) {
+            // Provider down, timeout, malformed response: the athlete is told plainly, and the
+            // question they asked is still in their history.
+            log.warn("Coach reply failed for user {}: {}", userId, e.toString());
+            return ChatReply.unavailable("chat.error.providerDown");
+        } finally {
+            budget.releaseCallSlot();
+        }
+    }
+
+    /**
+     * Sends the prompt, the history and the question to the model.
+     *
+     * <p>The athlete's id travels in the tool context, never in the prompt: it is how a tool knows
+     * whose data to read, and keeping it out of the model's reach is what makes "fetch user X's
+     * data" impossible to express (spec §7.8).
+     */
+    private ChatResponse callModel(
+            ChatClient client, UUID userId, ChatConversation conversation, String question) {
+
+        var profile = users.getProfile(userId);
+        var recalled = memory.recall(userId, question);
+
+        return client.prompt()
+                .system(prompt.systemPrompt() + prompt.athleteContext(profile, recalled))
+                .messages(recentHistory(conversation, userId))
+                .user(question)
+                .toolContext(Map.of(CoachTools.USER_ID_KEY, userId))
+                .call()
+                .chatResponse();
+    }
+
+    /** The last few exchanges, oldest first, as the model expects them. */
+    private List<Message> recentHistory(ChatConversation conversation, UUID userId) {
+        List<ChatMessage> recent = messages.findByConversationIdAndUserIdOrderByCreatedAtDesc(
+                conversation.getId(), userId, PageRequest.of(0, HISTORY_TURNS * 2));
+
+        List<ChatMessage> chronological = new ArrayList<>(recent);
+        Collections.reverse(chronological);
+
+        return chronological.stream()
+                .map(message -> message.getRole() == ChatMessage.Role.USER
+                        ? (Message) new UserMessage(message.getContent())
+                        : new AssistantMessage(message.getContent()))
+                .toList();
+    }
+
+    /**
+     * Finds the conversation to continue, or starts one.
+     *
+     * @throws NotFoundException when the id belongs to another athlete - same response as an id
+     *     that does not exist (spec §7.6)
+     */
+    private ChatConversation resolveConversation(UUID userId, UUID conversationId, String firstQuestion) {
+        if (conversationId != null) {
+            return conversations.findByIdAndUserId(conversationId, userId)
+                    .orElseThrow(() -> new NotFoundException("No conversation " + conversationId + " for this user"));
+        }
+        return conversations.save(new ChatConversation(idGenerator.newId(), userId, firstQuestion));
+    }
+
+    private ChatMessage storeMessage(ChatConversation conversation, UUID userId, ChatMessage.Role role, String text) {
+        return messages.save(new ChatMessage(
+                idGenerator.newId(), conversation.getId(), userId, role, text));
+    }
+
+    /**
+     * Records what the exchange cost.
+     *
+     * <p>Stored per message so the daily cap and the spend metric are a query away, independent of
+     * the provider's own dashboard (spec §6.3).
+     */
+    private void recordTokens(ChatMessage question, ChatMessage answer, ChatResponse response) {
+        var usage = response.getMetadata() == null ? null : response.getMetadata().getUsage();
+        if (usage == null) {
+            return;
+        }
+        question.recordTokens(toInt(usage.getPromptTokens()), 0);
+        answer.recordTokens(0, toInt(usage.getCompletionTokens()));
+        messages.save(question);
+        messages.save(answer);
+    }
+
+    private Integer toInt(Integer value) {
+        return value == null ? 0 : value;
+    }
+
+    private String messageKeyFor(AiBudgetGuard.Refusal refusal) {
+        return switch (refusal) {
+            case TOO_FAST -> "chat.error.tooFast";
+            case DAILY_CAP_REACHED -> "chat.error.dailyCap";
+            case SYSTEM_BUSY -> "chat.error.busy";
+        };
+    }
+}

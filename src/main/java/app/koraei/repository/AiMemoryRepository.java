@@ -1,0 +1,156 @@
+package app.koraei.repository;
+
+import java.time.Instant;
+import java.util.List;
+import java.util.StringJoiner;
+import java.util.UUID;
+
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Repository;
+
+import app.koraei.dto.MemoryEntry;
+import app.koraei.model.MemorySource;
+
+/**
+ * The coach's long-term memory of one athlete (spec §6.4).
+ *
+ * <p>Each memory is a short sentence — "tends to fade after 60 minutes on long runs" — stored
+ * alongside an <b>embedding</b>: a list of 1,536 numbers that positions the sentence by meaning.
+ * Sentences about similar things end up close together, which is how the coach can find "what do I
+ * know about this athlete's endurance?" without anyone having written the word "endurance".
+ *
+ * <p>Written with plain JDBC because the {@code vector} column type is a pgvector extension that
+ * JPA does not model. The similarity operator {@code <=>} is cosine distance: smaller means closer
+ * in meaning.
+ *
+ * <p><b>Every query filters by user id first.</b> A vector search without that filter would happily
+ * return another athlete's medical notes because they happen to be phrased similarly — the exact
+ * failure this project cannot afford (spec §7.6).
+ */
+@Repository
+public class AiMemoryRepository {
+
+    private final JdbcTemplate jdbc;
+
+    public AiMemoryRepository(JdbcTemplate jdbc) {
+        this.jdbc = jdbc;
+    }
+
+    /**
+     * Stores one memory.
+     *
+     * @param embedding the sentence's vector, which must have exactly the 1,536 dimensions the
+     *                  column declares
+     */
+    public void save(UUID id, UUID userId, String content, float[] embedding, MemorySource source) {
+        jdbc.update("""
+                INSERT INTO ai_memory (id, user_id, content, embedding, source)
+                VALUES (?, ?, ?, ?::vector, ?)
+                """, id, userId, content, toVectorLiteral(embedding), source.name());
+    }
+
+    /**
+     * Finds the memories closest in meaning to a question.
+     *
+     * @param queryEmbedding      the question, embedded with the same model as the stored memories
+     * @param maxDistance         reject anything further than this; cosine distance, so 0 is
+     *                            identical and 1 is unrelated
+     * @param limit               how many to return
+     * @return the closest memories, nearest first, for this athlete only
+     */
+    public List<MemoryEntry> findSimilar(UUID userId, float[] queryEmbedding, double maxDistance, int limit) {
+        String vector = toVectorLiteral(queryEmbedding);
+        return jdbc.query("""
+                SELECT id, content, source, created_at, embedding <=> ?::vector AS distance
+                FROM ai_memory
+                WHERE user_id = ?
+                  AND embedding <=> ?::vector <= ?
+                ORDER BY distance
+                LIMIT ?
+                """,
+                (rs, rowNum) -> new MemoryEntry(
+                        rs.getObject("id", UUID.class),
+                        rs.getString("content"),
+                        MemorySource.valueOf(rs.getString("source")),
+                        rs.getTimestamp("created_at").toInstant(),
+                        rs.getDouble("distance")),
+                vector, userId, vector, maxDistance, limit);
+    }
+
+    /** Everything the coach remembers about an athlete, newest first, for the memory page (RF-11). */
+    public List<MemoryEntry> findAll(UUID userId, int limit) {
+        return jdbc.query("""
+                SELECT id, content, source, created_at, 0.0 AS distance
+                FROM ai_memory
+                WHERE user_id = ?
+                ORDER BY created_at DESC
+                LIMIT ?
+                """,
+                (rs, rowNum) -> new MemoryEntry(
+                        rs.getObject("id", UUID.class),
+                        rs.getString("content"),
+                        MemorySource.valueOf(rs.getString("source")),
+                        rs.getTimestamp("created_at").toInstant(),
+                        0.0),
+                userId, limit);
+    }
+
+    /**
+     * Deletes one memory.
+     *
+     * <p>Scoped by user id as well as by memory id, so a guessed identifier deletes nothing.
+     *
+     * @return true when a row was actually removed
+     */
+    public boolean deleteByIdAndUserId(UUID id, UUID userId) {
+        return jdbc.update("DELETE FROM ai_memory WHERE id = ? AND user_id = ?", id, userId) > 0;
+    }
+
+    /** How many memories this athlete has, used to keep the store from growing without limit. */
+    public int countFor(UUID userId) {
+        Integer count = jdbc.queryForObject(
+                "SELECT count(*) FROM ai_memory WHERE user_id = ?", Integer.class, userId);
+        return count != null ? count : 0;
+    }
+
+    /**
+     * Removes the oldest generated insights once an athlete has too many.
+     *
+     * <p>Only {@link MemorySource#INSIGHT} entries are pruned: those are produced automatically
+     * every night and are the ones that accumulate. Anything the athlete told the coach themselves
+     * is kept — deleting that is their decision, not a maintenance job's.
+     *
+     * @return how many were removed
+     */
+    public int pruneOldestInsights(UUID userId, int keepAtMost) {
+        return jdbc.update("""
+                DELETE FROM ai_memory
+                WHERE id IN (
+                    SELECT id FROM ai_memory
+                    WHERE user_id = ? AND source = 'INSIGHT'
+                    ORDER BY created_at DESC
+                    OFFSET ?
+                )
+                """, userId, keepAtMost);
+    }
+
+    /** Timestamp of the newest memory, or null when there are none. */
+    public Instant latestCreatedAt(UUID userId) {
+        return jdbc.queryForObject(
+                "SELECT max(created_at) FROM ai_memory WHERE user_id = ?", Instant.class, userId);
+    }
+
+    /**
+     * Renders a float array the way pgvector expects it: {@code [0.1,0.2,...]}.
+     *
+     * <p>Built here rather than concatenated at the call site, and always passed as a bound
+     * parameter with an explicit {@code ::vector} cast, so no caller can smuggle SQL into it.
+     */
+    private String toVectorLiteral(float[] embedding) {
+        StringJoiner joiner = new StringJoiner(",", "[", "]");
+        for (float value : embedding) {
+            joiner.add(Float.toString(value));
+        }
+        return joiner.toString();
+    }
+}

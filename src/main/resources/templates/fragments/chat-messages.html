@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<!--
+  The conversation thread. Target of the HTMX post, and also rendered on a full
+  page load, so a message looks the same either way (spec §10.3).
+
+  Note the difference between the two branches: the coach's reply uses th:utext
+  because it is HTML - but only HTML that has passed the sanitizer. The athlete's
+  own message uses th:text, so it is escaped and can never inject anything.
+-->
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<body>
+
+<div th:fragment="thread" id="thread" class="thread" aria-live="polite">
+
+    <p class="muted" th:if="${#lists.isEmpty(messages)}" th:text="#{chat.empty}">
+        Ask your coach anything about your training.
+    </p>
+
+    <div th:each="message : ${messages}"
+         th:class="${message.fromCoach()} ? 'bubble bubble-coach' : 'bubble bubble-athlete'">
+
+        <span class="bubble-who"
+              th:text="${message.fromCoach()} ? #{chat.coach} : #{chat.you}">Coach</span>
+
+        <div class="bubble-text" th:if="${message.fromCoach()}" th:utext="${message.content()}">
+            Sanitised coach reply.
+        </div>
+        <div class="bubble-text" th:unless="${message.fromCoach()}" th:text="${message.content()}">
+            Athlete question.
+        </div>
+    </div>
+
+    <p class="alert alert-error" th:if="${errorKey}" th:text="#{${errorKey}}">
+        The coach is unavailable right now.
+    </p>
+</div>
+
+</body>
+</html>

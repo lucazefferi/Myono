@@ -1,0 +1,276 @@
+package app.koraei.service;
+
+import java.time.Duration;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.ai.chat.model.ToolContext;
+import org.springframework.ai.tool.annotation.Tool;
+import org.springframework.ai.tool.annotation.ToolParam;
+import org.springframework.stereotype.Service;
+
+import app.koraei.dto.ActivityFilter;
+import app.koraei.dto.ActivitySummary;
+import app.koraei.dto.DashboardSummary;
+import app.koraei.dto.MemoryEntry;
+import app.koraei.model.MemorySource;
+
+/**
+ * What the coach is allowed to do with the athlete's data (spec §9.4).
+ *
+ * <p>The model never writes SQL and never reaches the database. It can only ask for one of the
+ * methods below, and each one is ordinary Java that we wrote.
+ *
+ * <h2>Why the athlete's id is not a parameter</h2>
+ *
+ * <p>Every method reads the user id from {@link ToolContext}, which the server fills in just
+ * before execution. It is deliberately absent from the schema the model sees, so "give me user
+ * X's data" is not a request the model is able to express — not a request we validate and reject,
+ * one that cannot be phrased. That matters because the model's input includes text the athlete
+ * wrote, and text an attacker could have planted in it (spec §7.8, ADR-10).
+ *
+ * <p>Arguments are also kept minimal and bounded — a number of days, not a free-form date range —
+ * because fewer degrees of freedom mean fewer ways for the model to get it wrong, and trivial
+ * validation on our side.
+ *
+ * <p>Return values are compact records serialised to JSON with units in the field names
+ * ({@code distanceKm}, {@code avgPaceSecPerKm}), so the model never has to guess whether a number
+ * is metres or kilometres.
+ */
+@Service
+public class CoachTools {
+
+    private static final Logger log = LoggerFactory.getLogger(CoachTools.class);
+
+    /** Key under which the server places the athlete's id. Never exposed to the model. */
+    public static final String USER_ID_KEY = "userId";
+
+    /** Bounds for the {@code days} arguments, as declared in the tool descriptions. */
+    private static final int MIN_DAYS = 7;
+    private static final int MAX_DAYS = 90;
+
+    /** Most workouts a single call may list. */
+    private static final int MAX_RECENT = 10;
+
+    private final ActivityQueryService activities;
+    private final DashboardService dashboard;
+    private final MemoryService memory;
+    private final UserService users;
+
+    public CoachTools(
+            ActivityQueryService activities,
+            DashboardService dashboard,
+            MemoryService memory,
+            UserService users) {
+        this.activities = activities;
+        this.dashboard = dashboard;
+        this.memory = memory;
+        this.users = users;
+    }
+
+    @Tool(description = "Today's workouts for the athlete. Returns an empty list if they have not trained today.")
+    public Map<String, Object> getTodayWorkout(ToolContext context) {
+        UUID userId = userIdFrom(context);
+        LocalDate today = LocalDate.now(ZoneOffset.UTC);
+
+        List<ActivitySummary> todays = activities
+                .list(userId, new ActivityFilter(null, today, today), 0)
+                .rows();
+
+        log.debug("Tool getTodayWorkout for user {} returned {} rows", userId, todays.size());
+        return Map.of("workouts", todays.stream().map(this::toToolShape).toList());
+    }
+
+    @Tool(description = "The athlete's most recent workouts, newest first. Use to answer questions about recent training.")
+    public Map<String, Object> getRecentWorkouts(
+            @ToolParam(description = "How many workouts to return, 1 to 10") int limit,
+            ToolContext context) {
+
+        UUID userId = userIdFrom(context);
+        int safeLimit = clamp(limit, 1, MAX_RECENT);
+
+        List<ActivitySummary> recent = activities.list(userId, ActivityFilter.none(), 0).rows()
+                .stream().limit(safeLimit).toList();
+
+        return Map.of("workouts", recent.stream().map(this::toToolShape).toList());
+    }
+
+    @Tool(description = "Compare the last N days of training with the N days before that. "
+            + "Use for questions like 'am I improving?'. N must be between 7 and 90.")
+    public Map<String, Object> comparePeriods(
+            @ToolParam(description = "Length of each period in days, 7 to 90") int days,
+            ToolContext context) {
+
+        UUID userId = userIdFrom(context);
+        int window = clamp(days, MIN_DAYS, MAX_DAYS);
+
+        Instant now = Instant.now();
+        Instant currentStart = now.minus(Duration.ofDays(window));
+        Instant previousStart = now.minus(Duration.ofDays(2L * window));
+
+        var current = summarise(userId, currentStart, now);
+        var previous = summarise(userId, previousStart, currentStart);
+
+        return Map.of(
+                "periodDays", window,
+                "current", current,
+                "previous", previous,
+                "deltaDistancePercent", percentChange(previous.get("distanceKm"), current.get("distanceKm")),
+                "deltaPacePercent", percentChange(previous.get("avgPaceSecPerKm"), current.get("avgPaceSecPerKm")));
+    }
+
+    @Tool(description = "The athlete's current training load: last 7 days, weekly average over 28 days, "
+            + "and the acute-to-chronic ratio. A ratio above 1.5 suggests a sharp increase.")
+    public Map<String, Object> getTrainingLoad(ToolContext context) {
+        UUID userId = userIdFrom(context);
+        DashboardSummary summary = dashboard.summaryFor(userId);
+
+        return Map.of(
+                "acuteLoadLast7Days", round(summary.acuteLoad()),
+                "chronicWeeklyAverage", round(summary.chronicLoad()),
+                "acuteChronicRatio", summary.acuteChronicRatio() == null ? "unknown" : round(summary.acuteChronicRatio()),
+                "loadIsSpiking", summary.isLoadSpiking());
+    }
+
+    @Tool(description = "Weekly training volume over the recent weeks, to show a trend.")
+    public Map<String, Object> getWeeklyVolumes(ToolContext context) {
+        UUID userId = userIdFrom(context);
+
+        var weeks = dashboard.summaryFor(userId).weeklyVolumes().stream()
+                .map(week -> Map.of(
+                        "weekStarting", week.weekLabel(),
+                        "distanceKm", round(week.distanceKm()),
+                        "sessions", week.sessions()))
+                .toList();
+
+        return Map.of("weeks", weeks);
+    }
+
+    @Tool(description = "Search what is known about this athlete: injuries, preferences, past observations. "
+            + "Use when the question refers to something they mentioned before.")
+    public Map<String, Object> searchTrainingMemory(
+            @ToolParam(description = "What to look for, in plain language") String query,
+            ToolContext context) {
+
+        UUID userId = userIdFrom(context);
+        List<MemoryEntry> found = memory.recall(userId, query);
+
+        return Map.of("memories", found.stream()
+                .map(entry -> Map.of(
+                        "date", entry.createdAt().atZone(ZoneOffset.UTC).toLocalDate().toString(),
+                        "note", entry.content()))
+                .toList());
+    }
+
+    @Tool(description = "Remember something the athlete said about themselves, such as an injury or a preference. "
+            + "One short sentence. Use only for facts worth recalling in future conversations.")
+    public Map<String, Object> saveAthleteNote(
+            @ToolParam(description = "A single short sentence, at most 500 characters") String note,
+            ToolContext context) {
+
+        UUID userId = userIdFrom(context);
+
+        // The only tool that writes anything, and it can only add a sentence to the athlete's own
+        // memory. There is deliberately no tool that deletes or modifies data (spec §7.8): a model
+        // steered by planted text should have nothing destructive within reach.
+        boolean stored = memory.remember(userId, note, MemorySource.CHAT_NOTE);
+        return Map.of("stored", stored);
+    }
+
+    @Tool(description = "Context for planning the coming week: recent load, recovery status and the athlete's goals.")
+    public Map<String, Object> getWeeklyPlanContext(ToolContext context) {
+        UUID userId = userIdFrom(context);
+        DashboardSummary summary = dashboard.summaryFor(userId);
+        var profile = users.getProfile(userId);
+
+        return Map.of(
+                "acuteLoadLast7Days", round(summary.acuteLoad()),
+                "chronicWeeklyAverage", round(summary.chronicLoad()),
+                "loadIsSpiking", summary.isLoadSpiking(),
+                "sessionsLast7Days", summary.recentActivities().size(),
+                "goals", profile.goals() == null ? "" : profile.goals());
+    }
+
+    /**
+     * Reads the athlete's id from the execution context.
+     *
+     * @throws IllegalStateException when it is missing, which would mean a tool ran outside a
+     *     properly prepared request. Failing loudly is the only safe response: continuing would
+     *     mean running a query with no idea whose data it touches
+     */
+    private UUID userIdFrom(ToolContext context) {
+        Object userId = context == null ? null : context.getContext().get(USER_ID_KEY);
+        if (!(userId instanceof UUID id)) {
+            throw new IllegalStateException("Tool executed without an athlete in the context");
+        }
+        return id;
+    }
+
+    /** Totals for one time window, in the units the model should quote. */
+    private Map<String, Object> summarise(UUID userId, Instant from, Instant to) {
+        List<ActivitySummary> rows = activities.list(
+                        userId,
+                        new ActivityFilter(null,
+                                from.atZone(ZoneOffset.UTC).toLocalDate(),
+                                to.atZone(ZoneOffset.UTC).toLocalDate()),
+                        0)
+                .rows();
+
+        double distanceKm = rows.stream()
+                .filter(row -> row.distanceMeters() != null)
+                .mapToDouble(ActivitySummary::distanceMeters).sum() / 1000.0;
+        double load = rows.stream()
+                .filter(row -> row.trainingLoad() != null)
+                .mapToDouble(ActivitySummary::trainingLoad).sum();
+
+        var paces = rows.stream().filter(row -> row.paceSecondsPerKm() != null)
+                .mapToDouble(ActivitySummary::paceSecondsPerKm).average();
+        var heartRates = rows.stream().filter(row -> row.avgHeartRate() != null)
+                .mapToInt(ActivitySummary::avgHeartRate).average();
+
+        return Map.of(
+                "sessions", rows.size(),
+                "distanceKm", round(distanceKm),
+                "trainingLoad", round(load),
+                "avgPaceSecPerKm", paces.isPresent() ? round(paces.getAsDouble()) : "unknown",
+                "avgHeartRateBpm", heartRates.isPresent() ? (int) Math.round(heartRates.getAsDouble()) : "unknown");
+    }
+
+    /**
+     * Percentage change between two periods.
+     *
+     * @return the change, or "unknown" when either side is missing — the model is told to say so
+     *     rather than presenting a made-up comparison
+     */
+    private Object percentChange(Object before, Object after) {
+        if (!(before instanceof Number from) || !(after instanceof Number to) || from.doubleValue() == 0) {
+            return "unknown";
+        }
+        return round((to.doubleValue() - from.doubleValue()) / from.doubleValue() * 100.0);
+    }
+
+    private Map<String, Object> toToolShape(ActivitySummary row) {
+        return Map.of(
+                "date", row.startTime().atZone(ZoneOffset.UTC).toLocalDate().toString(),
+                "sport", row.sportType(),
+                "distanceKm", row.distanceMeters() == null ? "unknown" : round(row.distanceMeters() / 1000.0),
+                "durationMin", row.durationSeconds() == null ? "unknown" : row.durationSeconds() / 60,
+                "avgPaceSecPerKm", row.paceSecondsPerKm() == null ? "unknown" : round(row.paceSecondsPerKm()),
+                "avgHeartRateBpm", row.avgHeartRate() == null ? "unknown" : row.avgHeartRate(),
+                "trainingLoad", row.trainingLoad() == null ? "unknown" : round(row.trainingLoad()));
+    }
+
+    private double round(double value) {
+        return Math.round(value * 10.0) / 10.0;
+    }
+
+    private int clamp(int value, int min, int max) {
+        return Math.max(min, Math.min(max, value));
+    }
+}

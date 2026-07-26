@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
+<head>
+    <title th:text="#{chat.title}">Coach</title>
+</head>
+<body>
+<main class="app-shell">
+    <h1 class="brand">Koræi</h1>
+
+    <div class="card">
+        <h2 th:text="#{chat.heading}">Your coach</h2>
+
+        <div th:replace="~{fragments/chat-messages :: thread}"></div>
+
+        <!-- hx-post swaps only the thread; hx-indicator shows the "typing" hint
+             while the model works, which can take a few seconds. -->
+        <form class="chat-form"
+              th:hx-post="@{/chat/messages}"
+              hx-target="#thread"
+              hx-swap="outerHTML"
+              hx-indicator="#typing"
+              hx-on::after-request="this.reset()">
+
+            <input type="hidden" name="conversationId" th:value="${conversationId}">
+
+            <input type="text" name="message" id="chat-input"
+                   maxlength="2000" required autocomplete="off"
+                   th:placeholder="#{chat.placeholder}">
+
+            <!-- Dictation appears only where the browser supports it (progressive
+                 enhancement): app.js adds it, and no audio ever leaves the device. -->
+            <button type="button" id="mic-button" class="mic-button" hidden
+                    th:attr="aria-label=#{chat.dictate},data-listening-label=#{chat.listening}">🎤</button>
+
+            <button class="btn btn-primary chat-send" type="submit" th:text="#{chat.send}">Send</button>
+        </form>
+
+        <p id="typing" class="muted htmx-indicator" th:text="#{chat.typing}">The coach is writing…</p>
+    </div>
+
+    <div class="card" th:if="${!#lists.isEmpty(conversations)}">
+        <h3 th:text="#{chat.previous}">Earlier conversations</h3>
+        <ul class="conversation-list">
+            <li th:each="conversation : ${conversations}">
+                <a th:href="@{'/chat/' + ${conversation.id()}}" th:text="${conversation.title()}">Question</a>
+                <span class="muted"
+                      th:text="${#temporals.format(conversation.createdAt(), 'dd/MM')}">01/01</span>
+            </li>
+        </ul>
+        <a class="btn btn-secondary" th:href="@{/chat}" th:text="#{chat.new}">New conversation</a>
+    </div>
+</main>
+</body>
+</html>

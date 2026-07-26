@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
+<head>
+    <title th:text="#{memory.title}">Coach memory</title>
+</head>
+<body>
+<main class="app-shell">
+    <h1 class="brand">Koræi</h1>
+
+    <div class="card">
+        <h2 th:text="#{memory.heading}">What your coach remembers</h2>
+        <p class="muted" th:text="#{memory.intro}">These notes shape the coach's answers.</p>
+
+        <div class="alert alert-success" th:if="${successKey}" th:text="#{${successKey}}">Done.</div>
+
+        <p class="muted" th:if="${#lists.isEmpty(memories)}" th:text="#{memory.empty}">
+            Nothing remembered yet.
+        </p>
+
+        <ul class="memory-list" th:unless="${#lists.isEmpty(memories)}">
+            <li th:each="entry : ${memories}" class="memory">
+                <!-- th:text, not th:utext: a memory can contain whatever the athlete typed. -->
+                <p class="memory-text" th:text="${entry.content()}">Note.</p>
+                <div class="memory-meta">
+                    <span class="badge"
+                          th:text="#{'memory.source.' + ${#strings.toLowerCase(entry.source().name())}}">Observed</span>
+                    <span class="muted"
+                          th:text="${#temporals.format(entry.createdAt(), 'dd/MM/yyyy')}">01/01/2026</span>
+                    <form th:action="@{'/memory/' + ${entry.id()} + '/delete'}" method="post">
+                        <button class="link-button" type="submit" th:text="#{memory.delete}">Forget</button>
+                    </form>
+                </div>
+            </li>
+        </ul>
+    </div>
+</main>
+</body>
+</html>
