@@ -273,6 +273,29 @@ anybody except the browser console.
 
 ## 3. Decisions taken where the spec was silent
 
+- **Staying on `gpt-4o-mini`, with Gemini evaluated and rejected (July 2026).**
+  Worth recording so nobody re-runs the comparison. Gemini 2.5 Flash-Lite is
+  cheaper today ($0.10/$0.40 per 1M tokens against $0.15/$0.60), but it is
+  retired on 16 October 2026 and its successor, 3.1 Flash-Lite, costs
+  $0.25/$1.50 — more than double gpt-4o-mini on output. At 1,000 users the
+  switch would save roughly $24/month until October and then cost about $71/month
+  more. Embeddings point the same way: `text-embedding-3-small` is $0.02 per 1M
+  against `gemini-embedding-001` at $0.15, though at our volumes that difference
+  is under a euro a month either way.
+
+  Two things make this reversible rather than a commitment. Only one class names
+  the provider (`AiAutoConfigurationToggle`, for a property key); everything else
+  goes through `ChatClient` and `EmbeddingModel`. And `gemini-embedding-001`
+  supports `outputDimensionality: 1536`, which matches the existing
+  `VECTOR(1536)` column and its HNSW index exactly — so a swap needs no
+  migration. (pgvector caps HNSW at 2,000 dimensions, verified against the
+  running database, so Gemini's default 3072 would *not* fit.)
+
+  If the provider is ever made switchable rather than swapped, `ai_memory` needs
+  a column recording which model produced each vector. Both models emit 1536
+  dimensions, so mixing them raises no error and silently returns meaningless
+  similarity scores — the coach recalls the wrong things and nothing reports it.
+
 - **`SupportedLanguage` as a closed enum.** The language tag arrives from user
   input (query parameter, cookie, form). Validating against a fixed set means an
   unexpected value can only fall back to the default, never be stored or

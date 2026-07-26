@@ -1067,6 +1067,20 @@ tool, riceve risultati calcolati dal backend e sintetizza la risposta.
   per `user_id` incapsulato in `MemoryService`.
 - Timeout client: 30 s; retry: 1 tentativo aggiuntivo su 429/5xx con backoff 2 s.
 
+> **Alternativa valutata e scartata (luglio 2026): Gemini.** Gemini 2.5 Flash-Lite
+> costa oggi meno ($0.10/$0.40 per 1M token contro $0.15/$0.60), ma viene ritirato
+> il 16 ottobre 2026 e il sostituto 3.1 Flash-Lite costa $0.25/$1.50, cioè più del
+> doppio in output. Su 1.000 utenti il passaggio farebbe risparmiare ~$24/mese fino
+> a ottobre per poi costarne ~$71 in più. Anche gli embedding vanno nella stessa
+> direzione: $0.02 per 1M contro $0.15.
+>
+> La scelta resta reversibile a basso costo: una sola classe nomina il fornitore
+> (`AiAutoConfigurationToggle`), tutto il resto passa da `ChatClient` e
+> `EmbeddingModel`. E `gemini-embedding-001` accetta `outputDimensionality: 1536`,
+> che combacia con la colonna `VECTOR(1536)` e con l'indice HNSW esistenti — quindi
+> un cambio non richiederebbe migrazioni. Da sapere: pgvector limita l'indice HNSW
+> a 2.000 dimensioni, quindi il default di Gemini (3072) non sarebbe indicizzabile.
+
 > **Perché questa scelta.** Un modello di classe "mini" copre con qualità più che
 > adeguata il lavoro richiesto — interpretare la domanda, scegliere tool, riformulare
 > numeri in linguaggio da coach — a una frazione del costo dei modelli top: la qualità
