@@ -85,7 +85,26 @@ daemon is reachable.
 **Why:** without it the failure reads as a broken build rather than a missing
 prerequisite. CI always has Docker, so integration coverage is never lost there.
 
-### 1.7 Configuration key naming
+### 1.7 Root package and per-module MVC layout
+**Spec (Appendix A):** root package `app.aicoach`, modules mostly flat.
+**Implemented:** root package `app.koraei`, and every feature module repeats the
+same internal structure: `model`, `repository`, `service`, `web`, `dto`.
+
+**Why:** the product is called Koræi, so the package should say so. The internal
+layout was inconsistent — `importer` had sub-packages while other modules were
+flat — which made the project harder to read than it needed to be.
+
+**Why not global layers** (`controller/`, `service/`, `repository/` at project
+level): that is the classic alternative, but it would erase the module
+boundaries the design depends on. With global layers, "which parts belong to
+importing?" stops having an answer, `ai` reaching into activity internals stops
+being visible, and extracting a module later becomes a hunt across three
+directories instead of moving one. Repeating MVC *inside* each module gives the
+same predictability without giving that up. Note that in Spring the repository
+*is* the DAO — Spring Data generates the implementation — so there is no
+separate `dao` layer.
+
+### 1.8 Configuration key naming
 **Spec (Appendix B):** `app.import.poll-interval: 5s`.
 **Implemented:** `app.import.poll-interval-ms: 5000`.
 

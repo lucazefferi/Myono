@@ -16,4 +16,4 @@ spring:
 
 logging:
   level:
-    app.aicoach: DEBUG
+    app.koraei: DEBUG

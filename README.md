@@ -67,7 +67,7 @@ Packages follow business capabilities, not technical layers (`spec §4.3`), so
 each module can later be extracted by moving a folder rather than untangling it:
 
 ```
-app.aicoach
+app.koraei
 ├── common/      shared types: CurrentUser, ids, i18n, filters, error handling
 ├── auth/        security config, registration, login throttling, passwords
 ├── user/        athlete profile, preferences, (later) GDPR export and deletion

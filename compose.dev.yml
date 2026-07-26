@@ -14,13 +14,13 @@ services:
     ports:
       - "5432:5432"
     environment:
-      POSTGRES_DB: aicoach
-      POSTGRES_USER: aicoach
-      POSTGRES_PASSWORD: aicoach   # local only; production reads it from .env
+      POSTGRES_DB: koraei
+      POSTGRES_USER: koraei
+      POSTGRES_PASSWORD: koraei   # local only; production reads it from .env
     volumes:
       - pgdata_dev:/home/postgres/pgdata
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U aicoach"]
+      test: ["CMD-SHELL", "pg_isready -U koraei"]
       interval: 10s
       timeout: 5s
       retries: 10

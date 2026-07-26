@@ -153,7 +153,7 @@ day one, not "later".
 ```bash
 # Nightly database dump at 02:30 - add to the server's crontab
 30 2 * * * cd /opt/koraei && docker compose exec -T db \
-  pg_dump -U aicoach -Fc aicoach > /backups/aicoach-$(date +\%F).dump
+  pg_dump -U koraei -Fc koraei > /backups/koraei-$(date +\%F).dump
 ```
 
 Two things to remember:
@@ -165,7 +165,7 @@ Two things to remember:
    once a month:
 
 ```bash
-docker compose exec -T db pg_restore -U aicoach -d aicoach_test --clean < backup.dump
+docker compose exec -T db pg_restore -U koraei -d aicoach_test --clean < backup.dump
 ```
 
 Also back up the `fit_storage` volume: it holds the original `.FIT` files, which

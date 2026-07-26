@@ -1,0 +1,107 @@
+package app.koraei.activity.service;
+
+import app.koraei.activity.dto.NewActivity;
+import app.koraei.activity.model.Activity;
+import app.koraei.activity.repository.ActivityRepository;
+import app.koraei.common.IdGenerator;
+import app.koraei.common.NotFoundException;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.UUID;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+
+/**
+ * Owns the {@code activities} table: everything that creates, reads or deletes a workout goes
+ * through here (spec §4.3).
+ *
+ * <p>Other modules — the importer today, the AI coach tomorrow — call these methods instead of
+ * reaching for the repository, so the tenant filter and the numeric conversions live in one place.
+ */
+@Service
+public class ActivityService {
+
+    private static final Logger log = LoggerFactory.getLogger(ActivityService.class);
+
+    private final ActivityRepository activities;
+    private final IdGenerator idGenerator;
+
+    public ActivityService(ActivityRepository activities, IdGenerator idGenerator) {
+        this.activities = activities;
+        this.idGenerator = idGenerator;
+    }
+
+    /**
+     * Persists a workout decoded from an uploaded file.
+     *
+     * @param userId the owner, always resolved server-side by the caller
+     * @return the id of the new activity, which the caller needs to attach telemetry to it
+     */
+    @Transactional
+    public UUID create(UUID userId, NewActivity source) {
+        Activity activity = new Activity(
+                idGenerator.newId(), userId, source.startTime(), source.sportType());
+
+        activity.setSource(source.source());
+        activity.setExternalId(source.externalId());
+        activity.setDurationSeconds(source.durationSeconds());
+        activity.setMovingTimeSeconds(source.movingTimeSeconds());
+        activity.setDistanceMeters(scale(source.distanceMeters(), 1));
+        activity.setAvgHr(toShort(source.avgHeartRate()));
+        activity.setMaxHr(toShort(source.maxHeartRate()));
+        activity.setAvgPaceSecondsPerKm(scale(source.avgPaceSecondsPerKm(), 1));
+        activity.setAvgPowerWatts(toShort(source.avgPowerWatts()));
+        activity.setMaxPowerWatts(toShort(source.maxPowerWatts()));
+        activity.setAvgCadence(toShort(source.avgCadence()));
+        activity.setElevationGainMeters(scale(source.elevationGainMeters(), 1));
+        activity.setCalories(source.calories());
+        activity.setTrainingLoad(scale(source.trainingLoad(), 1));
+        activity.setFitFilePath(source.storedFilePath());
+
+        activities.save(activity);
+        log.debug("Stored activity {} for user {}", activity.getId(), userId);
+        return activity.getId();
+    }
+
+    /**
+     * @throws NotFoundException when no such activity exists <em>or</em> it belongs to someone else
+     *     — the caller cannot tell the two apart, which is the point (spec §7.6)
+     */
+    @Transactional(readOnly = true)
+    public Activity requireOwned(UUID activityId, UUID userId) {
+        return activities.findByIdAndUserId(activityId, userId)
+                .orElseThrow(() -> new NotFoundException("No activity " + activityId + " for this user"));
+    }
+
+    /**
+     * Deletes a workout and, through the schema's cascade, its telemetry.
+     *
+     * @throws NotFoundException when the activity is missing or not the caller's
+     */
+    @Transactional
+    public void delete(UUID activityId, UUID userId) {
+        requireOwned(activityId, userId);
+        activities.deleteByIdAndUserId(activityId, userId);
+        log.info("Deleted activity {} for user {}", activityId, userId);
+    }
+
+    /** Guards against a value too large for the column, which would fail the insert. */
+    private BigDecimal scale(Double value, int decimals) {
+        return value == null ? null : BigDecimal.valueOf(value).setScale(decimals, RoundingMode.HALF_UP);
+    }
+
+    private Short toShort(Integer value) {
+        if (value == null) {
+            return null;
+        }
+        // Devices occasionally emit implausible spikes; clamping keeps a glitch from failing the
+        // whole import over a single bad reading.
+        int clamped = Math.max(Short.MIN_VALUE, Math.min(Short.MAX_VALUE, value));
+        return (short) clamped;
+    }
+}

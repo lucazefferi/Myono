@@ -1,0 +1,247 @@
+package app.koraei.activity.model;
+
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.util.UUID;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+
+/**
+ * One workout session: the summary row, with the per-second telemetry stored separately in the
+ * {@code telemetry_samples} hypertable.
+ *
+ * <p>Splitting summary from telemetry is what keeps the common questions cheap. "How much did I run
+ * this month?" sums twenty rows here; only "why did I fade after an hour?" needs to touch the
+ * hundreds of thousands of samples.
+ *
+ * <p>{@code source} and {@code externalId} exist from day one even though the MVP only has manual
+ * uploads (spec §1.4). They cost nothing now and are what makes the unique constraint {@code
+ * (user_id, source, external_id)} able to deduplicate provider webhooks later — adding them to a
+ * table with millions of rows afterwards would not be free.
+ */
+@Entity
+@Table(name = "activities")
+public class Activity {
+
+    /** Marks activities created by an athlete uploading a file by hand. */
+    public static final String SOURCE_FIT_UPLOAD = "FIT_UPLOAD";
+
+    @Id
+    @Column(name = "id", nullable = false, updatable = false)
+    private UUID id;
+
+    /** Tenant key. Present on every data table so each query can filter directly (spec §6.1). */
+    @Column(name = "user_id", nullable = false, updatable = false)
+    private UUID userId;
+
+    @Column(name = "source", nullable = false, length = 20)
+    private String source = SOURCE_FIT_UPLOAD;
+
+    /** For uploads this is the file's SHA-256, which is what makes re-uploading it harmless. */
+    @Column(name = "external_id", length = 120)
+    private String externalId;
+
+    @Column(name = "start_time", nullable = false)
+    private Instant startTime;
+
+    @Column(name = "sport_type", nullable = false, length = 30)
+    private String sportType;
+
+    @Column(name = "duration_s")
+    private Integer durationSeconds;
+
+    @Column(name = "moving_time_s")
+    private Integer movingTimeSeconds;
+
+    @Column(name = "distance_m", precision = 10, scale = 1)
+    private BigDecimal distanceMeters;
+
+    @Column(name = "avg_hr")
+    private Short avgHr;
+
+    @Column(name = "max_hr")
+    private Short maxHr;
+
+    @Column(name = "avg_pace_s_km", precision = 6, scale = 1)
+    private BigDecimal avgPaceSecondsPerKm;
+
+    @Column(name = "avg_power_w")
+    private Short avgPowerWatts;
+
+    @Column(name = "max_power_w")
+    private Short maxPowerWatts;
+
+    @Column(name = "avg_cadence")
+    private Short avgCadence;
+
+    @Column(name = "elevation_gain_m", precision = 6, scale = 1)
+    private BigDecimal elevationGainMeters;
+
+    @Column(name = "calories")
+    private Integer calories;
+
+    /** Banister TRIMP, computed once at import because its inputs never change (spec §9.4). */
+    @Column(name = "training_load", precision = 6, scale = 1)
+    private BigDecimal trainingLoad;
+
+    /** Path relative to the storage root; never built from user input (spec §7.7). */
+    @Column(name = "fit_file_path", length = 255)
+    private String fitFilePath;
+
+    @Column(name = "created_at", nullable = false, updatable = false)
+    private Instant createdAt = Instant.now();
+
+    /** Required by JPA. */
+    protected Activity() {
+    }
+
+    public Activity(UUID id, UUID userId, Instant startTime, String sportType) {
+        this.id = id;
+        this.userId = userId;
+        this.startTime = startTime;
+        this.sportType = sportType;
+    }
+
+    public UUID getId() {
+        return id;
+    }
+
+    public UUID getUserId() {
+        return userId;
+    }
+
+    public String getSource() {
+        return source;
+    }
+
+    public void setSource(String source) {
+        this.source = source;
+    }
+
+    public String getExternalId() {
+        return externalId;
+    }
+
+    public void setExternalId(String externalId) {
+        this.externalId = externalId;
+    }
+
+    public Instant getStartTime() {
+        return startTime;
+    }
+
+    public String getSportType() {
+        return sportType;
+    }
+
+    public Integer getDurationSeconds() {
+        return durationSeconds;
+    }
+
+    public void setDurationSeconds(Integer durationSeconds) {
+        this.durationSeconds = durationSeconds;
+    }
+
+    public Integer getMovingTimeSeconds() {
+        return movingTimeSeconds;
+    }
+
+    public void setMovingTimeSeconds(Integer movingTimeSeconds) {
+        this.movingTimeSeconds = movingTimeSeconds;
+    }
+
+    public BigDecimal getDistanceMeters() {
+        return distanceMeters;
+    }
+
+    public void setDistanceMeters(BigDecimal distanceMeters) {
+        this.distanceMeters = distanceMeters;
+    }
+
+    public Short getAvgHr() {
+        return avgHr;
+    }
+
+    public void setAvgHr(Short avgHr) {
+        this.avgHr = avgHr;
+    }
+
+    public Short getMaxHr() {
+        return maxHr;
+    }
+
+    public void setMaxHr(Short maxHr) {
+        this.maxHr = maxHr;
+    }
+
+    public BigDecimal getAvgPaceSecondsPerKm() {
+        return avgPaceSecondsPerKm;
+    }
+
+    public void setAvgPaceSecondsPerKm(BigDecimal avgPaceSecondsPerKm) {
+        this.avgPaceSecondsPerKm = avgPaceSecondsPerKm;
+    }
+
+    public Short getAvgPowerWatts() {
+        return avgPowerWatts;
+    }
+
+    public void setAvgPowerWatts(Short avgPowerWatts) {
+        this.avgPowerWatts = avgPowerWatts;
+    }
+
+    public Short getMaxPowerWatts() {
+        return maxPowerWatts;
+    }
+
+    public void setMaxPowerWatts(Short maxPowerWatts) {
+        this.maxPowerWatts = maxPowerWatts;
+    }
+
+    public Short getAvgCadence() {
+        return avgCadence;
+    }
+
+    public void setAvgCadence(Short avgCadence) {
+        this.avgCadence = avgCadence;
+    }
+
+    public BigDecimal getElevationGainMeters() {
+        return elevationGainMeters;
+    }
+
+    public void setElevationGainMeters(BigDecimal elevationGainMeters) {
+        this.elevationGainMeters = elevationGainMeters;
+    }
+
+    public Integer getCalories() {
+        return calories;
+    }
+
+    public void setCalories(Integer calories) {
+        this.calories = calories;
+    }
+
+    public BigDecimal getTrainingLoad() {
+        return trainingLoad;
+    }
+
+    public void setTrainingLoad(BigDecimal trainingLoad) {
+        this.trainingLoad = trainingLoad;
+    }
+
+    public String getFitFilePath() {
+        return fitFilePath;
+    }
+
+    public void setFitFilePath(String fitFilePath) {
+        this.fitFilePath = fitFilePath;
+    }
+
+    public Instant getCreatedAt() {
+        return createdAt;
+    }
+}

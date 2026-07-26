@@ -1,0 +1,60 @@
+package app.koraei.common.web;
+
+import app.koraei.common.NotFoundException;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.slf4j.MDC;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ProblemDetail;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+
+/**
+ * Error handling for the JSON endpoints under {@code /api/**} (spec §11.3).
+ *
+ * <p>Responses follow RFC 9457 ({@link ProblemDetail}) with a neutral message plus the request's
+ * correlation id. Support can map that id back to the full stack trace in the logs without the
+ * response ever revealing internals to the caller.
+ */
+@RestControllerAdvice
+public class GlobalApiExceptionHandler {
+
+    private static final Logger log = LoggerFactory.getLogger(GlobalApiExceptionHandler.class);
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ProblemDetail handleValidation(MethodArgumentNotValidException ex) {
+        return problem(HttpStatus.BAD_REQUEST, "Bad Request", "The submitted data is not valid.");
+    }
+
+    @ExceptionHandler(NotFoundException.class)
+    public ProblemDetail handleNotFound(NotFoundException ex) {
+        return problem(HttpStatus.NOT_FOUND, "Not Found", "Resource not found.");
+    }
+
+    @ExceptionHandler(AccessDeniedException.class)
+    public ProblemDetail handleAccessDenied(AccessDeniedException ex) {
+        return problem(HttpStatus.FORBIDDEN, "Forbidden", "Access denied.");
+    }
+
+    @ExceptionHandler(Exception.class)
+    public ProblemDetail handleGeneric(Exception ex) {
+        log.error("Unhandled exception on an API endpoint", ex);
+        return problem(HttpStatus.INTERNAL_SERVER_ERROR, "Internal Server Error", "Something went wrong.");
+    }
+
+    private ProblemDetail problem(HttpStatus status, String title, String detail) {
+        ProblemDetail pd = ProblemDetail.forStatusAndDetail(status, detail);
+        pd.setTitle(title);
+        pd.setProperty("correlationId", correlationId());
+        return pd;
+    }
+
+    private String correlationId() {
+        String id = MDC.get(CorrelationIdFilter.MDC_CORRELATION_ID);
+        return id != null ? id : "n/a";
+    }
+}

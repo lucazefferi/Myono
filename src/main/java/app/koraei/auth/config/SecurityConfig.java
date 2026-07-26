@@ -1,0 +1,121 @@
+package app.koraei.auth.config;
+
+import app.koraei.auth.web.LanguageAwareAuthenticationSuccessHandler;
+import app.koraei.auth.web.LoginThrottleFilter;
+
+import java.util.Map;
+
+import org.springframework.boot.web.servlet.FilterRegistrationBean;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.DelegatingPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter;
+
+/**
+ * Central security configuration (spec Appendix C, §7.2–§7.5).
+ *
+ * <p>Design decisions worth knowing before changing anything here:
+ *
+ * <ul>
+ *   <li><b>Deny by default</b> — only the login/registration pages and static assets are public;
+ *       every new endpoint is authenticated unless someone deliberately opens it.
+ *   <li><b>Server-side sessions, no JWT</b> — the frontend is server-rendered on the same origin,
+ *       so a session cookie is both simpler and safer than a token in the browser: instant
+ *       revocation, no refresh-token dance, CSRF handled natively (spec §1.6).
+ *   <li><b>CSRF stays on for {@code /api/**}</b> — those endpoints are called by the browser with
+ *       the session cookie, which makes them exactly as forgeable as a form. Turning CSRF off
+ *       there "because they are APIs" would open the hole the protection exists to close (§7.4).
+ *   <li><b>Strict CSP with no {@code unsafe-inline}</b> — affordable because all assets are
+ *       self-hosted and templates carry no inline scripts or styles (§5.2, §7.5).
+ * </ul>
+ */
+@Configuration
+@EnableWebSecurity
+@EnableMethodSecurity
+public class SecurityConfig {
+
+    /** CSP mirrors spec §7.5. `microphone=(self)` in Permissions-Policy enables voice dictation. */
+    private static final String CONTENT_SECURITY_POLICY =
+            "default-src 'self'; script-src 'self'; style-src 'self'; "
+                    + "img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; "
+                    + "base-uri 'self'; form-action 'self'";
+
+    private static final String PERMISSIONS_POLICY = "microphone=(self), geolocation=(), camera=()";
+
+    @Bean
+    SecurityFilterChain filterChain(
+            HttpSecurity http,
+            LoginThrottleFilter loginThrottleFilter,
+            LanguageAwareAuthenticationSuccessHandler successHandler)
+            throws Exception {
+        return http
+                .authorizeHttpRequests(auth -> auth
+                        .requestMatchers("/login", "/register", "/css/**", "/js/**", "/vendor/**", "/error/**")
+                        .permitAll()
+                        .anyRequest().authenticated())
+                .formLogin(form -> form
+                        .loginPage("/login")
+                        // The handler applies the athlete's saved UI language, then forwards to the
+                        // originally requested page (or the dashboard).
+                        .successHandler(successHandler)
+                        .failureUrl("/login?error")
+                        .permitAll())
+                .logout(logout -> logout
+                        .logoutUrl("/logout")
+                        .logoutSuccessUrl("/login?loggedOut")
+                        .invalidateHttpSession(true)
+                        .deleteCookies("JSESSIONID"))
+                .sessionManagement(session -> session
+                        // A brand-new session id is issued at login, so a session fixed by an
+                        // attacker before login becomes worthless. This is Spring's default;
+                        // stated explicitly so it reads as a decision, not an accident.
+                        .sessionFixation(fixation -> fixation.migrateSession())
+                        .maximumSessions(3))
+                .headers(headers -> headers
+                        .contentSecurityPolicy(csp -> csp.policyDirectives(CONTENT_SECURITY_POLICY))
+                        .httpStrictTransportSecurity(hsts -> hsts
+                                .maxAgeInSeconds(31_536_000)
+                                .includeSubDomains(true))
+                        .referrerPolicy(referrer -> referrer.policy(ReferrerPolicyHeaderWriter.ReferrerPolicy.NO_REFERRER))
+                        .permissionsPolicy(permissions -> permissions.policy(PERMISSIONS_POLICY)))
+                // Throttle runs before authentication so brute-force attempts never reach BCrypt.
+                .addFilterBefore(loginThrottleFilter, UsernamePasswordAuthenticationFilter.class)
+                .build();
+    }
+
+    /**
+     * Stops Spring Boot from also registering {@link LoginThrottleFilter} as a plain servlet
+     * filter.
+     *
+     * <p>Being a {@code @Component}, it would otherwise sit both in the servlet chain and in the
+     * security chain. {@code OncePerRequestFilter} would keep it from running twice, but relying on
+     * that leaves the execution order ambiguous. This way there is exactly one registration, placed
+     * deliberately before authentication.
+     */
+    @Bean
+    FilterRegistrationBean<LoginThrottleFilter> disableAutoRegistration(LoginThrottleFilter filter) {
+        FilterRegistrationBean<LoginThrottleFilter> registration = new FilterRegistrationBean<>(filter);
+        registration.setEnabled(false);
+        return registration;
+    }
+
+    /**
+     * BCrypt at strength 12 (spec §7.2): costly enough to make cracking a stolen dump
+     * uneconomical, fast enough (~200–300 ms) not to hurt login.
+     *
+     * <p>Wrapped in a {@link DelegatingPasswordEncoder} so hashes carry a {@code {bcrypt}} prefix.
+     * That prefix is what makes a future migration to another algorithm painless: both formats can
+     * coexist in the table while users are re-hashed on their next successful login.
+     */
+    @Bean
+    PasswordEncoder passwordEncoder() {
+        return new DelegatingPasswordEncoder("bcrypt", Map.of("bcrypt", new BCryptPasswordEncoder(12)));
+    }
+}
