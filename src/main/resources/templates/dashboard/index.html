@@ -46,7 +46,7 @@
               hx-target="#thread"
               hx-swap="outerHTML"
               hx-indicator="#typing">
-            <input type="hidden" name="conversationId" th:value="${conversationId}">
+            <input type="hidden" id="conversationId" name="conversationId" th:value="${conversationId}">
             <input type="text" name="message" id="chat-input" maxlength="2000" required
                    autocomplete="off" th:placeholder="#{chat.placeholder}">
             <button class="btn btn-primary chat-send" type="submit" th:text="#{chat.send}">Send</button>

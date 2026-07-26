@@ -120,8 +120,10 @@ public class ChatService {
         ChatConversation conversation = resolveConversation(userId, conversationId, cleaned);
         ChatMessage stored = storeMessage(conversation, userId, ChatMessage.Role.USER, cleaned);
 
+        // From here on the thread exists and holds the athlete's question, so every failure has
+        // to carry its id back or the conversation becomes invisible to them.
         if (!budget.tryAcquireCallSlot()) {
-            return ChatReply.unavailable("chat.error.busy");
+            return ChatReply.unavailableInThread(conversation.getId(), "chat.error.busy");
         }
         try {
             ChatResponse response = callModel(client, userId, conversation, cleaned);
@@ -136,7 +138,7 @@ public class ChatService {
             // Provider down, timeout, malformed response: the athlete is told plainly, and the
             // question they asked is still in their history.
             log.warn("Coach reply failed for user {}: {}", userId, e.toString());
-            return ChatReply.unavailable("chat.error.providerDown");
+            return ChatReply.unavailableInThread(conversation.getId(), "chat.error.providerDown");
         } finally {
             budget.releaseCallSlot();
         }

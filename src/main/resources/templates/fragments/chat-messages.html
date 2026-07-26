@@ -35,5 +35,22 @@
     </p>
 </div>
 
+<!--
+  What the POST returns: the thread, plus the conversation id as an out-of-band
+  swap.
+
+  The id has to travel back, and it cannot travel inside #thread. It belongs to
+  the <form>, which is outside the swapped region, so after the first message the
+  form would still be carrying an empty id and every subsequent question would
+  open a brand new conversation - the coach forgetting the previous turn while
+  appearing to hold a conversation. Replacing the hidden input by id, out of band,
+  keeps the form pointing at the thread the athlete is actually reading.
+-->
+<th:block th:fragment="threadRefresh">
+    <div th:replace="~{fragments/chat-messages :: thread}"></div>
+    <input type="hidden" id="conversationId" name="conversationId"
+           th:value="${conversationId}" hx-swap-oob="true">
+</th:block>
+
 </body>
 </html>

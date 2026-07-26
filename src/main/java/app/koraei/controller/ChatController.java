@@ -50,10 +50,16 @@ public class ChatController {
     }
 
     /**
-     * Sends a question and returns the updated thread.
+     * Sends a question and returns the updated thread — the thread alone.
      *
-     * <p>Always renders the fragment, including when the coach could not answer: the athlete sees
-     * their own message plus an explanation, rather than an error page.
+     * <p>This used to return {@code "chat/index"}, the whole page. The form posts with
+     * {@code hx-target="#thread"}, so HTMX dutifully swapped an entire page — navbar, hero, chat
+     * card and all — inside the chat card, and the interface appeared twice, nested. The two GET
+     * handlers below genuinely do want the full page; only this one does not, which is why the
+     * model population and the view name are now separate.
+     *
+     * <p>Renders the same fragment when the coach could not answer, so the athlete sees their own
+     * message plus an explanation rather than an error page.
      */
     @PostMapping("/chat/messages")
     public String sendMessage(
@@ -64,18 +70,26 @@ public class ChatController {
         CurrentUser user = currentUserProvider.get();
         ChatReply reply = chat.ask(user.id(), conversationId, message);
 
-        UUID thread = reply.isAnswered() ? reply.conversationId() : conversationId;
+        // The reply's own id when it has one - it is authoritative, including on failures that
+        // happened after the thread was created. Falling back to the incoming id lost the thread
+        // on every provider error, so the question was stored and then unreachable.
+        UUID thread = reply.conversationId() != null ? reply.conversationId() : conversationId;
         model.addAttribute("errorKey", reply.messageKey());
-        return renderThread(model, user.id(), thread);
+        putThreadOnModel(model, user.id(), thread);
+        return "fragments/chat-messages :: threadRefresh";
     }
 
-    /** Puts one conversation on the model and returns the fragment that draws it. */
+    /** Puts one conversation on the model and returns the full page that draws it. */
     private String renderThread(Model model, UUID userId, UUID conversationId) {
+        putThreadOnModel(model, userId, conversationId);
+        return "chat/index";
+    }
+
+    private void putThreadOnModel(Model model, UUID userId, UUID conversationId) {
         model.addAttribute("conversationId", conversationId);
         model.addAttribute("messages",
                 conversationId == null ? List.of() : history.messagesOf(conversationId, userId));
         model.addAttribute("conversations",
                 history.recentConversations(userId, PageRequest.of(0, 10)));
-        return "chat/index";
     }
 }

@@ -10,7 +10,11 @@ import java.util.UUID;
  * sentence explaining it — not an error page that suggests the whole application broke
  * (spec §9.10).
  *
- * @param conversationId the thread this belongs to; null when nothing was answered
+ * @param conversationId the thread this belongs to. Present on success, and also on a failure
+ *                       that happened after the thread was created — the athlete's question is
+ *                       stored in it, so losing the id would leave them unable to see or continue
+ *                       a conversation the application had already started on their behalf. Null
+ *                       only when the request was refused before any thread existed
  * @param safeHtml       the reply, already converted from Markdown and sanitised (spec §7.8);
  *                       empty when unavailable
  * @param messageKey     i18n key explaining why there is no answer; null on success
@@ -21,9 +25,24 @@ public record ChatReply(UUID conversationId, String safeHtml, String messageKey)
         return new ChatReply(conversationId, safeHtml, null);
     }
 
-    /** No answer, for a reason the athlete can understand and usually act on. */
+    /**
+     * No answer, for a reason the athlete can understand and usually act on, and before any thread
+     * was created — a blank question, a cap reached, no provider configured.
+     */
     public static ChatReply unavailable(String messageKey) {
         return new ChatReply(null, "", messageKey);
+    }
+
+    /**
+     * No answer, but the thread exists and holds the athlete's question.
+     *
+     * <p>The distinction is not academic. The provider failing is the common case, and without the
+     * id the controller had nothing to render the thread from: the question was written to the
+     * database and then became invisible, and the next question opened yet another conversation.
+     * Four attempts produced four orphaned single-message conversations before this existed.
+     */
+    public static ChatReply unavailableInThread(UUID conversationId, String messageKey) {
+        return new ChatReply(conversationId, "", messageKey);
     }
 
     public boolean isAnswered() {

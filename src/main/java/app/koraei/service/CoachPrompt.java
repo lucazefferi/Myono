@@ -81,6 +81,17 @@ public class CoachPrompt {
                     .append(Period.between(profile.birthDate(), LocalDate.now()).getYears())
                     .append('\n');
         }
+        // Weight and height were collected in the profile and then never sent, so the coach
+        // answered "I do not have your height on record" about a figure the athlete had typed in
+        // themselves. Either they reach the coach or the fields should not exist. Weight in
+        // particular is not cosmetic: power-to-weight and running economy are meaningless without
+        // it, and those are the questions an endurance athlete actually asks.
+        if (profile.weightKg() != null) {
+            context.append("- Weight: ").append(profile.weightKg()).append(" kg\n");
+        }
+        if (profile.heightCm() != null) {
+            context.append("- Height: ").append(profile.heightCm()).append(" cm\n");
+        }
         if (profile.effectiveMaxHr() != null) {
             context.append("- Max heart rate: ").append(profile.effectiveMaxHr()).append(" bpm\n");
         }
