@@ -3,6 +3,7 @@ package app.koraei.repository;
 import app.koraei.dto.StravaConnection;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Timestamp;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
@@ -43,7 +44,7 @@ public class StravaConnectionRepository {
                     refresh_token_ciphertext = EXCLUDED.refresh_token_ciphertext,
                     token_expires_at = EXCLUDED.token_expires_at,
                     status = 'CONNECTED', last_error = NULL, updated_at = now()
-                """, id, userId, athleteId, accessToken, refreshToken, expiresAt);
+                """, id, userId, athleteId, accessToken, refreshToken, ts(expiresAt));
     }
 
     public boolean reserveManualSync(UUID userId, Instant now) {
@@ -59,7 +60,7 @@ public class StravaConnectionRepository {
                 WHERE user_id = ? AND provider = 'STRAVA'
                   AND (last_manual_sync_at IS NULL OR last_manual_sync_at <= ?)
                   AND (manual_sync_day IS DISTINCT FROM ? OR manual_sync_count < 4)
-                """, today, today, now, userId, now.minus(StravaConnection.MANUAL_SYNC_COOLDOWN), today) == 1;
+                """, today, today, ts(now), userId, ts(now.minus(StravaConnection.MANUAL_SYNC_COOLDOWN)), today) == 1;
     }
 
     public void updateTokens(UUID id, String accessToken, String refreshToken, Instant expiresAt) {
@@ -67,12 +68,12 @@ public class StravaConnectionRepository {
                 UPDATE provider_connections SET access_token_ciphertext = ?,
                     refresh_token_ciphertext = ?, token_expires_at = ?, updated_at = now()
                 WHERE id = ?
-                """, accessToken, refreshToken, expiresAt, id);
+                """, accessToken, refreshToken, ts(expiresAt), id);
     }
 
     public void completed(UUID id, Instant syncedAt) {
         jdbc.update("UPDATE provider_connections SET status = 'CONNECTED', last_error = NULL, last_synced_at = ?, updated_at = now() WHERE id = ?",
-                syncedAt, id);
+                ts(syncedAt), id);
     }
 
     public void failed(UUID id, String error) {
@@ -107,6 +108,24 @@ public class StravaConnectionRepository {
                     (dedup_key, provider, provider_user_id, external_object_id, event_type)
                 VALUES (?, 'STRAVA', ?, ?, ?) ON CONFLICT DO NOTHING
                 """, key, athleteId, objectId, type) == 1;
+    }
+
+    /**
+     * Binds an {@link Instant} as a JDBC timestamp.
+     *
+     * <p>The PostgreSQL driver has no mapping for {@code java.time.Instant}, so handing one to
+     * {@code JdbcTemplate} does not bind a timestamp — it reaches the server as a value Postgres
+     * cannot coerce into {@code timestamptz}, and the statement is rejected with a SQLSTATE in
+     * class 42. Spring reports every class-42 state as {@code BadSqlGrammarException}, so the
+     * failure reads as broken SQL and sends you looking at the query, which is correct.
+     *
+     * <p>Both hand-written JDBC repositories in this project already convert at the call site
+     * ({@code ActivityQueryRepository}, {@code UserActivitySummaryRepository}); this one did not,
+     * in four places. A named method rather than four inline conversions, so the next query cannot
+     * quietly forget it.
+     */
+    private static Timestamp ts(Instant value) {
+        return value == null ? null : Timestamp.from(value);
     }
 
     private StravaConnection map(ResultSet rs, int row) throws SQLException {
