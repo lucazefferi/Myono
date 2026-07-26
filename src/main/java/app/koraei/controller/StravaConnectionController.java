@@ -9,6 +9,8 @@ import java.net.URI;
 import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.util.Base64;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -19,6 +21,8 @@ import org.springframework.web.util.UriComponentsBuilder;
 /** Browser endpoints for the user-owned OAuth connection. */
 @Controller
 public class StravaConnectionController {
+
+    private static final Logger log = LoggerFactory.getLogger(StravaConnectionController.class);
 
     private static final String OAUTH_STATE = "strava.oauth.state";
 
@@ -56,12 +60,17 @@ public class StravaConnectionController {
     @GetMapping("/connections/strava/connect")
     public String connect(HttpServletRequest request, RedirectAttributes flash) {
         if (!properties.enabled()) {
+            log.warn("Strava connect attempted with incomplete configuration");
             flash.addFlashAttribute("stravaErrorKey", "strava.disabled");
             return "redirect:" + CARD;
         }
         String state = randomState();
         request.getSession().setAttribute(OAUTH_STATE, state);
         String callback = callbackUrl(request);
+        // The single most useful line when a connection fails: Strava rejects a redirect_uri whose
+        // host is not the registered Authorization Callback Domain, and it rejects it on their
+        // side, so nothing else of ours would ever run to report it.
+        log.info("Strava authorization starting, redirect_uri={}", callback);
         URI authorization = UriComponentsBuilder.fromUriString("https://www.strava.com/oauth/authorize")
                 .queryParam("client_id", properties.clientId()).queryParam("redirect_uri", callback)
                 .queryParam("response_type", "code").queryParam("approval_prompt", "auto")
@@ -88,14 +97,22 @@ public class StravaConnectionController {
         Object expected = session.getAttribute(OAUTH_STATE);
         session.removeAttribute(OAUTH_STATE); // state is single-use, even on an invalid callback.
         if (error != null) {
+            log.info("Strava authorization refused by the athlete: {}", error);
             flash.addFlashAttribute("stravaErrorKey", "strava.oauth.denied");
             return "redirect:" + CARD;
         }
         if (code == null || !same(state, expected)) {
+            // Which of the two it is matters when diagnosing: a missing code means Strava sent us
+            // nothing usable, while a state mismatch usually means the session was lost between
+            // the two legs — a second instance without shared sessions, or an expired session.
+            log.warn("Strava callback rejected: code {}, state {}",
+                    code == null ? "missing" : "present",
+                    expected == null ? "absent from session" : "did not match");
             flash.addFlashAttribute("stravaErrorKey", "strava.oauth.invalid");
             return "redirect:" + CARD;
         }
         if (!granted(scope, REQUIRED_SCOPE)) {
+            log.warn("Strava granted scope '{}' does not include {}", scope, REQUIRED_SCOPE);
             flash.addFlashAttribute("stravaErrorKey", "strava.oauth.scope");
             return "redirect:" + CARD;
         }
@@ -104,6 +121,11 @@ public class StravaConnectionController {
             sync.requestManualSync(currentUser.get().id());
             flash.addFlashAttribute("stravaSuccessKey", "strava.connected");
         } catch (RuntimeException e) {
+            // With the exception discarded, this branch was invisible: the athlete saw "could not
+            // connect" and the logs said nothing at all, so a wrong client secret, a rejected
+            // token exchange and a malformed encryption key were indistinguishable from outside.
+            // The authorization code is deliberately not logged — it is a live credential.
+            log.error("Strava token exchange failed", e);
             flash.addFlashAttribute("stravaErrorKey", "strava.oauth.failed");
         }
         return "redirect:" + CARD;
