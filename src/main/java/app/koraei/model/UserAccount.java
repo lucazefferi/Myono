@@ -80,6 +80,13 @@ public class UserAccount {
     @Column(name = "preferred_language", nullable = false, length = 5)
     private String preferredLanguage = SupportedLanguage.DEFAULT.tag();
 
+    /**
+     * Preferred colour theme, stored as {@code "dark"} or {@code "light"} to match the CHECK
+     * constraint in the migration and stay readable in the database.
+     */
+    @Column(name = "preferred_theme", nullable = false, length = 8)
+    private String preferredTheme = Theme.DEFAULT.id();
+
     /** Reserved for future email verification / bans; always true in the MVP. */
     @Column(name = "enabled", nullable = false)
     private boolean enabled = true;
@@ -187,6 +194,16 @@ public class UserAccount {
 
     public void setPreferredLanguage(SupportedLanguage language) {
         this.preferredLanguage = language.tag();
+    }
+
+    public Theme getPreferredTheme() {
+        // Parsed defensively, like the language: an unexpected value in the column falls back to
+        // the default theme rather than reaching the page.
+        return Theme.fromIdOrDefault(preferredTheme);
+    }
+
+    public void setPreferredTheme(Theme theme) {
+        this.preferredTheme = theme.id();
     }
 
     public boolean isEnabled() {

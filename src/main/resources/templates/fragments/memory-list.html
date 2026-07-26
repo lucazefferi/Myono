@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<!--
+  What Koræi remembers about the athlete.
+
+  Extracted into a fragment so the dashboard section and the standalone /memory
+  page render from one definition - the same reason the chat thread and the
+  import job list are fragments (spec §10.3). Two copies of this markup would
+  drift, and the copy nobody looks at is the one that breaks.
+-->
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<body>
+
+<div th:fragment="memoryList" id="memory-list">
+    <p class="muted" th:if="${#lists.isEmpty(memories)}" th:text="#{memory.empty}">
+        Nothing remembered yet.
+    </p>
+
+    <ul class="memory-list" th:unless="${#lists.isEmpty(memories)}">
+        <li th:each="entry : ${memories}" class="memory">
+            <!-- th:text, not th:utext: a memory can contain whatever the athlete typed. -->
+            <p class="memory-text" th:text="${entry.content()}">Note.</p>
+            <div class="memory-meta">
+                <span class="badge"
+                      th:text="#{'memory.source.' + ${#strings.toLowerCase(entry.source().name())}}">Observed</span>
+                <span class="muted"
+                      th:text="${#temporals.format(entry.createdAt(), 'dd/MM/yyyy')}">01/01/2026</span>
+                <form th:action="@{'/memory/' + ${entry.id()} + '/delete'}" method="post">
+                    <button class="link-button" type="submit" th:text="#{memory.delete}">Forget</button>
+                </form>
+            </div>
+        </li>
+    </ul>
+</div>
+
+</body>
+</html>

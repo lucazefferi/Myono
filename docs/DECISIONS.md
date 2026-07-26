@@ -167,12 +167,10 @@ with it.
 
 ---
 
-## 2b. Four defects found by running the application
+## 2b. Defects found by running the application
 
 Recorded because they say something about the difference between "the tests pass"
-and "it works". All four are fixed; none would have been caught by the unit
-tests, and all four would have been caught by the integration tests — which have
-never been able to run (no Docker registry in this environment).
+and "it works". All are fixed; none would have been caught by the unit tests.
 
 1. **`CHAT(64)` versus `varchar`.** Hibernate's schema validation refused to
    start: the migration declared `file_sha256 CHAR(64)`, JPA maps a String to
@@ -199,8 +197,57 @@ never been able to run (no Docker registry in this environment).
    import failed. Fixed with `saveAndFlush` and a comment explaining why the
    flush is not optional.
 
+### A second round, found by driving the UI in a real browser
+
+The first four were found by starting the application. These five needed a
+browser with its console open — a page can return HTTP 200 and still be broken.
+
+5. **`@RestControllerAdvice` was catching the whole application.** Declared
+   without a scope, it applied to every controller including Spring's static
+   resource handler. A browser asking for a favicon we did not have raised
+   `NoResourceFoundException`; the advice caught it as "unhandled", logged a
+   stack trace and answered **500**. A routine 404 became an error on every page
+   load, for every visitor. Now scoped with
+   `@RestControllerAdvice(annotations = RestController.class)`, and the favicon
+   exists.
+
+6. **The Content-Security-Policy silently deleted every inline style.**
+   `style-src 'self'` blocks `style` *attributes*, not just `<style>` blocks —
+   so `th:style="'height:' + ... + '%'"` was dropped, and the weekly-volume bars
+   and heart-rate zone bars rendered as flat lines. The browser reports it as a
+   console warning; the page looks merely wrong. Heights now come from 21
+   pre-declared classes in 5% steps (`bar-0` … `bar-100`), computed server-side.
+   The policy was worth more than exact bar heights.
+
+7. **Fonts were not on the public allow-list, and it broke sign-in.** `/fonts/**`
+   required authentication, so on the sign-in page every font 302'd to `/login`
+   and the browser rejected the HTML as a malformed font. Worse: Spring Security
+   recorded that font request as the "originally requested URL", so a *successful
+   login redirected the athlete to a `.woff2` file*. One missing entry in the
+   matcher, two unrelated-looking symptoms.
+
+8. **HTMX features that need `eval`, under a CSP that forbids it.** Two of them:
+   `hx-on::after-request="this.reset()"` (the chat box never cleared) and
+   `hx-trigger="every 3s [document.querySelector('.job-active')]"` — the second
+   is the expensive one, because when the filter cannot be evaluated the default
+   wins and **every open dashboard polled the server every three seconds,
+   forever, whether anything was importing or not.** Both are now server-side or
+   in `app.js`: the import fragment renders `hx-trigger` only while a job is
+   actually running, so the server decides when polling stops.
+
+9. **The side menu was painted behind the page.** The drawer was a child of the
+   sticky navbar, which meant it lived in that bar's stacking context and sat
+   underneath `.app-shell`. It was fully visible and completely dead — every
+   click landed on the card behind it. Moved to `<body>` level with its own
+   `z-index`. The checkbox that drives it also lost its `hidden` attribute, which
+   had been quietly removing the menu from the keyboard tab order.
+
 The lesson is the ordinary one: mixing an ORM with raw JDBC, and moving packages
-with a script, both create failure modes that only a running system reveals.
+with a script, both create failure modes that only a running system reveals —
+and a strict CSP creates a third kind, where the security control works exactly
+as designed and the feature it disabled fails in silence. Every one of #6, #7 and
+#8 was the CSP doing its job. None of them announced itself as an error to
+anybody except the browser console.
 
 ---
 

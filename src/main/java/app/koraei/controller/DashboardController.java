@@ -13,6 +13,7 @@ import app.koraei.security.CurrentUserProvider;
 import app.koraei.service.ChatHistoryService;
 import app.koraei.service.DashboardService;
 import app.koraei.service.ImportJobService;
+import app.koraei.service.MemoryService;
 
 /**
  * The landing page after sign-in (RF-09).
@@ -26,16 +27,19 @@ public class DashboardController {
     private final DashboardService dashboard;
     private final ChatHistoryService chatHistory;
     private final ImportJobService importJobs;
+    private final MemoryService memory;
     private final CurrentUserProvider currentUserProvider;
 
     public DashboardController(
             DashboardService dashboard,
             ChatHistoryService chatHistory,
             ImportJobService importJobs,
+            MemoryService memory,
             CurrentUserProvider currentUserProvider) {
         this.dashboard = dashboard;
         this.chatHistory = chatHistory;
         this.importJobs = importJobs;
+        this.memory = memory;
         this.currentUserProvider = currentUserProvider;
     }
 
@@ -62,6 +66,10 @@ public class DashboardController {
         // Import section.
         model.addAttribute("jobs", importJobs.recentFor(user.id()));
         model.addAttribute("maxFiles", ImportController.MAX_FILES_PER_REQUEST);
+        // The dashboard embeds the memory fragment, so it has to supply what that
+        // fragment reads. Kept here rather than in the fragment because a fragment
+        // that fetches its own data is a fragment you cannot reuse.
+        model.addAttribute("memories", memory.listAll(user.id()));
 
         return "dashboard/index";
     }

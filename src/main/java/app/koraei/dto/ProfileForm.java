@@ -56,6 +56,13 @@ public class ProfileForm {
      */
     private String preferredLanguage;
 
+    /**
+     * Colour theme ("dark" or "light"). A String for the same reason as the language: it is bound
+     * from a radio group, and {@code UserService} maps it through {@code Theme} so an unrecognised
+     * value falls back to the default instead of reaching the database.
+     */
+    private String preferredTheme;
+
     /** Builds a pre-filled form from the stored profile, for the GET request. */
     public static ProfileForm from(AthleteProfile profile) {
         ProfileForm form = new ProfileForm();
@@ -66,6 +73,7 @@ public class ProfileForm {
         form.maxHr = profile.declaredMaxHr();
         form.goals = profile.goals();
         form.preferredLanguage = profile.preferredLanguage().tag();
+        form.preferredTheme = profile.preferredTheme().id();
         return form;
     }
 
@@ -123,5 +131,13 @@ public class ProfileForm {
 
     public void setPreferredLanguage(String preferredLanguage) {
         this.preferredLanguage = preferredLanguage;
+    }
+
+    public String getPreferredTheme() {
+        return preferredTheme;
+    }
+
+    public void setPreferredTheme(String preferredTheme) {
+        this.preferredTheme = preferredTheme;
     }
 }

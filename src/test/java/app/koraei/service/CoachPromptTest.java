@@ -14,6 +14,7 @@ import app.koraei.dto.AthleteProfile;
 import app.koraei.dto.MemoryEntry;
 import app.koraei.model.MemorySource;
 import app.koraei.model.SupportedLanguage;
+import app.koraei.model.Theme;
 
 /**
  * Contract tests for the coach's instructions (spec §13.5).
@@ -29,7 +30,8 @@ class CoachPromptTest {
     private static AthleteProfile profile(String name, LocalDate birthDate, Integer maxHr, String goals) {
         return new AthleteProfile(
                 name, "athlete@example.com", birthDate, null, null,
-                maxHr == null ? null : maxHr.shortValue(), goals, SupportedLanguage.ENGLISH);
+                maxHr == null ? null : maxHr.shortValue(), goals,
+                SupportedLanguage.ENGLISH, Theme.DARK);
     }
 
     @Test

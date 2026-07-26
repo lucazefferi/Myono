@@ -3,6 +3,7 @@ package app.koraei.dto;
 
 
 import app.koraei.model.SupportedLanguage;
+import app.koraei.model.Theme;
 import app.koraei.model.UserAccount;
 
 import java.math.BigDecimal;
@@ -25,7 +26,8 @@ public record AthleteProfile(
         BigDecimal heightCm,
         Short declaredMaxHr,
         String goals,
-        SupportedLanguage preferredLanguage) {
+        SupportedLanguage preferredLanguage,
+        Theme preferredTheme) {
 
     /** Default resting heart rate assumed when the athlete has not declared one (spec §9.4). */
     public static final int ASSUMED_RESTING_HR = 60;
@@ -39,7 +41,8 @@ public record AthleteProfile(
                 account.getHeightCm(),
                 account.getMaxHr(),
                 account.getGoals(),
-                account.getPreferredLanguage());
+                account.getPreferredLanguage(),
+                account.getPreferredTheme());
     }
 
     /**

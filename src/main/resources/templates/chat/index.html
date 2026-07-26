@@ -19,8 +19,7 @@
               th:hx-post="@{/chat/messages}"
               hx-target="#thread"
               hx-swap="outerHTML"
-              hx-indicator="#typing"
-              hx-on::after-request="this.reset()">
+              hx-indicator="#typing">
 
             <input type="hidden" name="conversationId" th:value="${conversationId}">
 
@@ -28,11 +27,10 @@
                    maxlength="2000" required autocomplete="off"
                    th:placeholder="#{chat.placeholder}">
 
-            <!-- Dictation appears only where the browser supports it (progressive
-                 enhancement): app.js adds it, and no audio ever leaves the device. -->
-            <button type="button" id="mic-button" class="mic-button" hidden
-                    th:attr="aria-label=#{chat.dictate},data-listening-label=#{chat.listening}">🎤</button>
-
+            <!-- Dictation lives in the bottom bar, not here. There used to be a
+                 second microphone button next to Send, which duplicated the id
+                 "mic-button" already in the layout - invalid HTML, and app.js only
+                 ever wired up whichever came first. One microphone, one id. -->
             <button class="btn btn-primary chat-send" type="submit" th:text="#{chat.send}">Send</button>
         </form>
 

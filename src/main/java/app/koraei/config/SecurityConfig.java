@@ -59,7 +59,14 @@ public class SecurityConfig {
             throws Exception {
         return http
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/login", "/register", "/css/**", "/js/**", "/vendor/**", "/error/**")
+                        // Static assets are public because the sign-in page needs them. Fonts are
+                        // on this list for a reason worth stating: a font request that gets
+                        // redirected to the login page returns HTML, the browser rejects it as a
+                        // malformed font, and the sign-in page silently falls back to system type.
+                        .requestMatchers(
+                                "/login", "/register",
+                                "/css/**", "/js/**", "/vendor/**", "/fonts/**",
+                                "/favicon.ico", "/error/**")
                         .permitAll()
                         .anyRequest().authenticated())
                 .formLogin(form -> form

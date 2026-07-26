@@ -27,4 +27,20 @@ public class CurrentUserProvider {
         }
         return principal.currentUser();
     }
+
+    /**
+     * The authenticated user, or empty when the request is anonymous.
+     *
+     * <p>For the handful of places that legitimately render for both — the shared layout, which
+     * needs the athlete's theme on a dashboard but must still draw the sign-in page. Everything
+     * that requires a user should call {@link #get()} instead and let the failure be loud.
+     */
+    public java.util.Optional<CurrentUser> find() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null
+                || !(authentication.getPrincipal() instanceof CurrentUserPrincipal principal)) {
+            return java.util.Optional.empty();
+        }
+        return java.util.Optional.of(principal.currentUser());
+    }
 }

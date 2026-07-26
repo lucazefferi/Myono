@@ -49,28 +49,109 @@
   font-display: swap;
 }
 
+/*
+  Colour tokens.
+
+  Every colour in this stylesheet comes from here, which is the whole reason a
+  light theme is a dozen overrides rather than a rewrite. :root is the dark
+  theme; [data-theme="light"] on <html> swaps the surfaces and the text, and
+  leaves the pink alone - the accent is the brand and does not change.
+
+  The light theme exists for a real situation, not for taste: outdoors in
+  sunlight a black screen is close to unreadable, and an athlete checking their
+  session mid-ride is exactly the person who will be outdoors.
+*/
 :root {
+  color-scheme: dark;
+
   --bg: #08080b;
-  --card2: rgba(255, 255, 255, .05);
-  --line: rgba(255, 255, 255, .09);
-  --line-soft: rgba(255, 255, 255, .06);
   --ink: #f2f3f7;
+  --ink-2: #cfd2da;
   --mut: #8b8f9c;
   --mut2: #5d616d;
 
-  /* The accent. Anything that matters is this colour. */
+  --line: rgba(255, 255, 255, .09);
+  --line-soft: rgba(255, 255, 255, .06);
+
+  /* Card face, top and bottom of its gradient. */
+  --surface: rgba(255, 255, 255, .045);
+  --surface-2: rgba(255, 255, 255, .02);
+  /* Quieter fills: tiles, inputs, chips. */
+  --field: rgba(255, 255, 255, .03);
+  --field-soft: rgba(255, 255, 255, .015);
+  --track: rgba(255, 255, 255, .07);
+
+  /* Bars and floating panels are opaque: content scrolls behind them. */
+  --bar: rgba(8, 8, 11, .97);
+  --panel: rgba(16, 16, 22, .99);
+  --scrim: rgba(0, 0, 0, .6);
+  --shadow-card: 0 10px 34px rgba(0, 0, 0, .35);
+  --shadow-panel: 0 18px 44px rgba(0, 0, 0, .6);
+
+  /* The accent. Anything that matters is this colour, in both themes. */
   --pink: #ff2e7e;
   --pink-soft: rgba(255, 46, 126, .07);
   --pink-line: rgba(255, 46, 126, .45);
+  --on-pink: #14000a;
+  --accent-ink: #ffc2d8;
 
   --danger: #ff5c5c;
+  --danger-ink: #ffb3b3;
   --ok: #7ee787;
 
   --glow-pink: 0 0 18px rgba(255, 46, 126, .45);
   --glow-pink-strong: 0 0 36px rgba(255, 46, 126, .38), 0 0 90px rgba(255, 46, 126, .14);
   --r: 22px;
   --r-sm: 16px;
+  --bar-h: 70px;
   --cond: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+}
+
+/*
+  Light theme.
+
+  Not an inversion. Neon pink on white at full strength is unpleasant and fails
+  contrast on small text, so the accent is darkened for text while the fills stay
+  the brand pink, and the glows are cut right back - a glow on a white background
+  reads as a printing error.
+*/
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --bg: #f6f6f8;
+  --ink: #16161c;
+  --ink-2: #35353f;
+  --mut: #5c6070;
+  --mut2: #83879a;
+
+  --line: rgba(16, 16, 28, .14);
+  --line-soft: rgba(16, 16, 28, .09);
+
+  --surface: #ffffff;
+  --surface-2: #ffffff;
+  --field: rgba(16, 16, 28, .035);
+  --field-soft: rgba(16, 16, 28, .02);
+  --track: rgba(16, 16, 28, .10);
+
+  --bar: rgba(255, 255, 255, .98);
+  --panel: #ffffff;
+  --scrim: rgba(16, 16, 28, .38);
+  --shadow-card: 0 6px 20px rgba(16, 16, 28, .07);
+  --shadow-panel: 0 18px 44px rgba(16, 16, 28, .18);
+
+  /* Darker than --pink so body text on white clears WCAG AA. */
+  --pink: #d1004f;
+  --pink-soft: rgba(209, 0, 79, .07);
+  --pink-line: rgba(209, 0, 79, .38);
+  --on-pink: #ffffff;
+  --accent-ink: #a10040;
+
+  --danger: #c62828;
+  --danger-ink: #8c1d1d;
+  --ok: #1a7f37;
+
+  --glow-pink: none;
+  --glow-pink-strong: none;
 }
 
 * {
@@ -99,6 +180,13 @@ body::before {
     radial-gradient(620px 420px at 88% -4%, rgba(255, 31, 110, .16), transparent 65%),
     radial-gradient(520px 380px at 0% 12%, rgba(255, 46, 126, .08), transparent 65%),
     radial-gradient(760px 540px at 50% 108%, rgba(124, 58, 237, .10), transparent 65%);
+}
+/* The neon wash belongs to the dark theme; on a light page it just looks like a
+   stain. Kept at a whisper so the light theme is not completely flat. */
+:root[data-theme="light"] body::before {
+  background:
+    radial-gradient(620px 420px at 88% -4%, rgba(209, 0, 79, .05), transparent 65%),
+    radial-gradient(760px 540px at 50% 108%, rgba(124, 58, 237, .04), transparent 65%);
 }
 
 .app-shell {
@@ -183,7 +271,7 @@ nav.top button:hover { border-color: var(--pink-line); color: var(--pink); }
   text-align: center;
   margin-top: 8px;
   font-size: 20px;
-  color: #cfd2da;
+  color: var(--ink-2);
 }
 .greet b {
   color: var(--pink);
@@ -197,9 +285,9 @@ nav.top button:hover { border-color: var(--pink-line); color: var(--pink); }
   margin-top: 18px;
   padding: 22px 20px;
   border-radius: var(--r);
-  background: linear-gradient(180deg, rgba(255, 255, 255, .045), rgba(255, 255, 255, .02));
+  background: linear-gradient(180deg, var(--surface), var(--surface-2));
   border: 1px solid var(--line-soft);
-  box-shadow: 0 10px 34px rgba(0, 0, 0, .35);
+  box-shadow: var(--shadow-card);
 }
 .card h2 { font-size: 24px; font-weight: 800; letter-spacing: -.2px; }
 .card h3 { font-size: 18px; font-weight: 700; }
@@ -221,7 +309,7 @@ input[type="text"], input[type="email"], input[type="password"],
 input[type="date"], input[type="number"], textarea, select {
   width: 100%;
   border: 1px solid var(--line);
-  background: rgba(255, 255, 255, .03);
+  background: var(--field);
   color: var(--ink);
   border-radius: 999px;
   padding: 13px 18px;
@@ -234,7 +322,7 @@ input:focus, textarea:focus, select:focus { border-color: var(--pink-line); }
 input[type="file"] {
   width: 100%;
   border: 1px dashed var(--line);
-  background: rgba(255, 255, 255, .02);
+  background: var(--surface-2);
   color: var(--ink);
   border-radius: var(--r-sm);
   padding: 14px 16px;
@@ -247,7 +335,7 @@ input[type="file"] {
   gap: 10px;
   margin: 14px 0;
   font-size: 14px;
-  color: #cfd2da;
+  color: var(--ink-2);
 }
 .checkbox-row input { width: auto; margin-top: 3px; accent-color: var(--pink); }
 .checkbox-row label {
@@ -256,7 +344,7 @@ input[type="file"] {
   font-size: 14px;
   letter-spacing: 0;
   text-transform: none;
-  color: #cfd2da;
+  color: var(--ink-2);
 }
 
 /* ---------- buttons ---------- */
@@ -282,11 +370,11 @@ input[type="file"] {
 
 .btn-primary {
   background: var(--pink);
-  color: #14000a;
+  color: var(--on-pink);
   box-shadow: var(--glow-pink-strong);
 }
 .btn-secondary {
-  background: rgba(255, 255, 255, .03);
+  background: var(--field);
   color: var(--ink);
   border: 1px solid var(--line);
 }
@@ -294,18 +382,35 @@ input[type="file"] {
 .btn-danger {
   background: rgba(255, 92, 92, .1);
   border: 1px solid rgba(255, 92, 92, .5);
-  color: #ffb3b3;
+  color: var(--danger-ink);
 }
 
 /* ---------- messages ---------- */
+/*
+  Margin on both sides, not just the bottom. An alert usually follows a paragraph
+  of explanation, and with a bottom margin only it sat right up against that text
+  - two blocks of prose with a border drawn between them, reading as one.
+*/
 .alert {
   border-radius: var(--r-sm);
   padding: 12px 16px;
-  margin-bottom: 16px;
+  margin: 18px 0 16px;
   font-size: 14.5px;
+  line-height: 1.55;
 }
-.alert-error { background: rgba(255, 92, 92, .12); border: 1px solid rgba(255, 92, 92, .4); color: #ffb3b3; }
-.alert-success { background: var(--pink-soft); border: 1px solid var(--pink-line); color: #ffc2d8; }
+/* At the very top of a card the heading already provides the separation. */
+.card > .alert:first-child, .app-shell > .alert:first-child { margin-top: 0; }
+
+.alert-error {
+  background: rgba(255, 92, 92, .12);
+  border: 1px solid rgba(255, 92, 92, .4);
+  color: var(--danger-ink);
+}
+.alert-success {
+  background: var(--pink-soft);
+  border: 1px solid var(--pink-line);
+  color: var(--accent-ink);
+}
 .field-error { color: var(--danger); font-size: 13px; margin-top: 6px; }
 .muted { color: var(--mut); font-size: 14px; }
 .center-text { text-align: center; }
@@ -320,20 +425,48 @@ input[type="file"] {
   margin-top: 16px;
 }
 .tile {
-  background: rgba(255, 255, 255, .028);
+  background: var(--field);
   border: 1px solid var(--line-soft);
   border-radius: var(--r-sm);
   padding: 14px 16px;
 }
 .tile-warn { border-color: var(--pink-line); box-shadow: 0 0 18px rgba(255, 46, 126, .14); }
+/*
+  A tile reads as three lines: what it measures, the figure with its unit, then a
+  plain-language hint. The figure and the unit sit on one baseline - the unit at
+  normal weight and roughly half the size, so "173 load pts" reads as one value
+  and not as two competing numbers.
+*/
 .tile-value {
-  display: block;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+.tile-value b {
   font-size: 27px;
   font-weight: 800;
   letter-spacing: -.3px;
-  margin-top: 6px;
+  line-height: 1.1;
   color: var(--pink);
   text-shadow: var(--glow-pink);
+}
+.tile-value em {
+  font-family: var(--cond);
+  font-size: 12.5px;
+  font-style: normal;
+  font-weight: 600;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: var(--mut);
+}
+.tile-hint {
+  display: block;
+  margin-top: 4px;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--mut2);
 }
 
 /* ---------- weekly volume bars ---------- */
@@ -362,6 +495,45 @@ input[type="file"] {
   background: linear-gradient(180deg, var(--pink), rgba(255, 20, 102, .35));
   box-shadow: 0 0 14px rgba(255, 46, 126, .25);
 }
+
+/* A single week has no other week to be compared against, so a bar spanning the
+   whole card reads as "a lot" when it only means "the only one". Cap the width. */
+.volume-week:only-child { max-width: 96px; }
+
+/*
+  Bar sizes, in 5% steps.
+  These exist because a Content-Security-Policy of style-src 'self' drops style
+  attributes, so `style="height:70%"` written by the template is silently
+  ignored. Twenty-one classes cost about 700 bytes and keep the policy intact.
+  Height for the vertical volume bars, width for the horizontal HR-zone bars -
+  one set of names serves both.
+*/
+.bar-0   { height: 0;     width: 0; }
+.bar-5   { height: 5%;    width: 5%; }
+.bar-10  { height: 10%;   width: 10%; }
+.bar-15  { height: 15%;   width: 15%; }
+.bar-20  { height: 20%;   width: 20%; }
+.bar-25  { height: 25%;   width: 25%; }
+.bar-30  { height: 30%;   width: 30%; }
+.bar-35  { height: 35%;   width: 35%; }
+.bar-40  { height: 40%;   width: 40%; }
+.bar-45  { height: 45%;   width: 45%; }
+.bar-50  { height: 50%;   width: 50%; }
+.bar-55  { height: 55%;   width: 55%; }
+.bar-60  { height: 60%;   width: 60%; }
+.bar-65  { height: 65%;   width: 65%; }
+.bar-70  { height: 70%;   width: 70%; }
+.bar-75  { height: 75%;   width: 75%; }
+.bar-80  { height: 80%;   width: 80%; }
+.bar-85  { height: 85%;   width: 85%; }
+.bar-90  { height: 90%;   width: 90%; }
+.bar-95  { height: 95%;   width: 95%; }
+.bar-100 { height: 100%;  width: 100%; }
+
+/* The volume bar is sized by height; its width always fills the column. */
+.volume-fill[class*="bar-"] { width: 100%; }
+/* The zone bar is sized by width; its height comes from the track. */
+.zone-fill[class*="bar-"] { height: 100%; }
 .volume-label { font-family: var(--cond); color: var(--mut2); font-size: 12px; letter-spacing: 1px; margin-top: 8px; }
 .volume-value { font-family: var(--cond); color: var(--mut); font-size: 12.5px; letter-spacing: 1px; }
 
@@ -410,7 +582,7 @@ input[type="file"] {
 .detail-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
 .metric-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 18px; }
 .metric {
-  background: rgba(255, 255, 255, .028);
+  background: var(--field);
   border: 1px solid var(--line-soft);
   border-radius: var(--r-sm);
   padding: 13px 15px;
@@ -429,7 +601,7 @@ input[type="file"] {
 .zone { display: grid; grid-template-columns: 1fr auto; gap: 5px 10px; align-items: center; margin-bottom: 14px; }
 .zone-name { font-family: var(--cond); font-size: 14.5px; letter-spacing: 1.4px; text-transform: uppercase; }
 .zone-range { color: var(--mut); font-size: 12.5px; }
-.zone-bar { grid-column: 1 / 2; height: 9px; border-radius: 999px; background: rgba(255, 255, 255, .06); overflow: hidden; }
+.zone-bar { grid-column: 1 / 2; height: 9px; border-radius: 999px; background: var(--line-soft); overflow: hidden; }
 .zone-fill {
   display: block;
   height: 100%;
@@ -489,12 +661,12 @@ input[type="file"] {
 .bubble-athlete { align-self: flex-end; }
 .bubble-who { margin-bottom: 5px; letter-spacing: 2px; font-size: 11.5px; }
 .bubble-coach .bubble-who { color: var(--pink); }
-.bubble-text { font-size: 16.5px; color: #dfe1e8; }
+.bubble-text { font-size: 16.5px; color: var(--ink-2); }
 .bubble-text p { margin: 0 0 8px; }
 .bubble-text p:last-child { margin-bottom: 0; }
 .bubble-text ul, .bubble-text ol { margin: 6px 0; padding-left: 20px; }
 .bubble-text code {
-  background: rgba(255, 255, 255, .07);
+  background: var(--track);
   padding: 1px 6px;
   border-radius: 6px;
   font-size: 13.5px;
@@ -509,7 +681,7 @@ input[type="file"] {
   flex: 0 0 auto;
   border-radius: 50%;
   border: 1px solid var(--line);
-  background: rgba(255, 255, 255, .03);
+  background: var(--field);
   font-size: 18px;
 }
 .mic-button.listening { border-color: var(--pink); box-shadow: 0 0 18px rgba(255, 46, 126, .4); }
@@ -532,7 +704,7 @@ input[type="file"] {
 .memory-list { list-style: none; padding: 0; margin: 16px 0 0; }
 .memory { border-bottom: 1px solid var(--line-soft); padding: 13px 0; }
 .memory:last-child { border-bottom: none; }
-.memory-text { margin: 0 0 9px; font-size: 15.5px; color: #dfe1e8; }
+.memory-text { margin: 0 0 9px; font-size: 15.5px; color: var(--ink-2); }
 .memory-meta { display: flex; align-items: center; gap: 12px; font-size: 12.5px; }
 .memory-meta form { margin: 0; }
 .link-button {
@@ -551,7 +723,7 @@ input[type="file"] {
   z-index: 1;
   margin-top: 40px;
   border-top: 1px solid var(--line-soft);
-  background: linear-gradient(180deg, rgba(255, 255, 255, .015), transparent);
+  background: linear-gradient(180deg, var(--field-soft), transparent);
 }
 .footer-inner {
   max-width: 520px;
@@ -593,7 +765,22 @@ input[type="file"] {
 html { scroll-behavior: smooth; }
 section[id] { scroll-margin-top: 80px; }
 
-nav.top { position: sticky; top: 0; backdrop-filter: blur(14px); background: rgba(8, 8, 11, .72); }
+/*
+  The bar is sticky, so whatever scrolls under it must not read through it.
+  A translucent background plus backdrop-filter looked right until you scrolled a
+  heading behind it - and backdrop-filter is exactly the property that is missing
+  or disabled on the widest range of devices, so the fallback has to stand on its
+  own. Nearly-opaque background, with the blur left in as decoration for browsers
+  that have it.
+*/
+nav.top {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: var(--bar);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--line-soft);
+}
 
 .rbtn {
   width: 44px;
@@ -601,7 +788,7 @@ nav.top { position: sticky; top: 0; backdrop-filter: blur(14px); background: rgb
   flex: 0 0 auto;
   border-radius: 50%;
   border: 1px solid var(--line);
-  background: rgba(255, 255, 255, .02);
+  background: var(--surface-2);
   color: var(--mut);
   display: inline-flex;
   align-items: center;
@@ -625,45 +812,114 @@ nav.top { position: sticky; top: 0; backdrop-filter: blur(14px); background: rgb
 .menu-toggle:checked + .burger span:nth-child(2) { opacity: 0; }
 .menu-toggle:checked + .burger span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
 
-.menu-panel {
-  display: none;
+/*
+  Side drawer.
+
+  Slides in from the right over a dimmed page. Driven entirely by the checkbox:
+  no script, so it survives a blocked or failed app.js, and it needs no inline
+  handler that the Content-Security-Policy would have to allow.
+
+  Transform + visibility rather than `display`, so the slide can be animated and
+  so the panel is genuinely non-interactive while closed - `visibility: hidden`
+  takes it out of hit-testing and out of the tab order, which `opacity: 0` alone
+  would not.
+*/
+.menu-toggle {
   position: absolute;
-  top: 64px;
-  right: 16px;
-  min-width: 210px;
-  padding: 12px;
-  border-radius: var(--r-sm);
-  border: 1px solid var(--line);
-  background: rgba(14, 14, 19, .97);
-  box-shadow: 0 18px 44px rgba(0, 0, 0, .6), 0 0 26px rgba(255, 46, 126, .08);
-  z-index: 20;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
-.menu-toggle:checked ~ .menu-panel { display: block; }
+/* Focusing the hidden checkbox must still show on the button the user sees. */
+.menu-toggle:focus-visible + nav.top .burger,
+.menu-toggle:focus-visible ~ nav.top .burger {
+  outline: 2px solid var(--pink);
+  outline-offset: 2px;
+}
+
+.menu-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: var(--scrim);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .22s ease, visibility .22s;
+  cursor: pointer;
+}
+
+.menu-panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 41;
+  width: min(300px, 84vw);
+  padding: 18px 16px calc(24px + env(safe-area-inset-bottom, 0px));
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border-left: 1px solid var(--line);
+  background: var(--panel);
+  box-shadow: var(--shadow-panel);
+  transform: translateX(100%);
+  visibility: hidden;
+  transition: transform .24s ease, visibility .24s;
+}
+
+.menu-toggle:checked ~ .menu-scrim { opacity: 1; visibility: visible; }
+.menu-toggle:checked ~ .menu-panel { transform: translateX(0); visibility: visible; }
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-scrim, .menu-panel { transition: none; }
+}
+
+.menu-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.menu-title {
+  font-family: var(--cond);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--mut2);
+}
+.menu-close { width: 36px; height: 36px; font-size: 22px; line-height: 1; }
 
 .menu-panel a, .menu-logout {
   display: block;
   width: 100%;
-  padding: 10px 12px;
+  padding: 12px 12px;
   border: none;
   border-radius: 10px;
   background: none;
   color: var(--mut);
   font-family: var(--cond);
-  font-size: 14.5px;
+  font-size: 15px;
   font-weight: 600;
   letter-spacing: 1.8px;
   text-transform: uppercase;
   text-align: left;
 }
-.menu-panel a:hover, .menu-logout:hover {
+.menu-panel a:hover, .menu-logout:hover,
+.menu-panel a:focus-visible {
   background: var(--pink-soft);
   color: var(--pink);
   text-decoration: none;
 }
-.menu-sep { display: block; height: 1px; margin: 8px 4px; background: var(--line-soft); }
+.menu-sep { display: block; height: 1px; margin: 10px 4px; background: var(--line-soft); }
 .menu-langs { display: flex; gap: 4px; }
 .menu-langs a { width: auto; padding: 8px 14px; }
-.menu-logout { color: var(--danger); cursor: pointer; }
+.menu-logout { margin-top: auto; color: var(--danger); cursor: pointer; }
 .menu-panel form { margin: 0; }
 
 /* ---------- section headers and chips ---------- */
@@ -696,8 +952,8 @@ nav.top { position: sticky; top: 0; backdrop-filter: blur(14px); background: rgb
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .chip {
   border: 1px solid var(--line);
-  background: rgba(255, 255, 255, .015);
-  color: #c7cad3;
+  background: var(--field-soft);
+  color: var(--ink-2);
   border-radius: 999px;
   padding: 9px 15px;
   font-size: 14px;
@@ -754,7 +1010,7 @@ input[type="file"]:hover { border-color: var(--pink-line); }
   justify-items: center;
   padding: 10px 28px calc(14px + env(safe-area-inset-bottom, 0px));
   border-top: 1px solid var(--line-soft);
-  background: rgba(8, 8, 11, .82);
+  background: var(--bar);
   backdrop-filter: blur(16px);
 }
 .bar-icon {
@@ -777,13 +1033,13 @@ input[type="file"]:hover { border-color: var(--pink-line); }
   border-radius: 50%;
   border: none;
   background: var(--pink);
-  color: #14000a;
+  color: var(--on-pink);
   display: flex;
   align-items: center;
   justify-content: center;
   /* The fluorescent look comes from stacked glows, not from the fill. */
   box-shadow:
-    0 0 0 6px rgba(8, 8, 11, .9),
+    0 0 0 6px var(--bar),
     0 0 26px rgba(255, 46, 126, .8),
     0 0 70px rgba(255, 46, 126, .4);
 }
@@ -794,7 +1050,7 @@ input[type="file"]:hover { border-color: var(--pink-line); }
 .mic-fab.listening {
   background: #fff;
   color: var(--pink);
-  box-shadow: 0 0 0 6px rgba(8, 8, 11, .9), 0 0 38px rgba(255, 46, 126, 1), 0 0 100px rgba(255, 46, 126, .55);
+  box-shadow: 0 0 0 6px var(--bar), 0 0 38px rgba(255, 46, 126, 1), 0 0 100px rgba(255, 46, 126, .55);
 }
 .mic-pulse { position: absolute; inset: 0; border-radius: 50%; pointer-events: none; }
 .mic-fab.listening .mic-pulse {
@@ -818,7 +1074,7 @@ input[type="file"]:hover { border-color: var(--pink-line); }
   z-index: 31;
   padding: 6px 14px;
   border-radius: 999px;
-  background: rgba(8, 8, 11, .9);
+  background: var(--bar);
   border: 1px solid var(--pink-line);
   font-family: var(--cond);
   font-size: 12.5px;
@@ -827,9 +1083,16 @@ input[type="file"]:hover { border-color: var(--pink-line); }
   color: var(--pink);
 }
 
-/* Room so the bar never covers the last card or the footer. */
-.app-shell { padding-bottom: 130px; }
-.site-footer { padding-bottom: 80px; }
+/*
+  Room so the fixed bottom bar never covers anything.
+
+  The footer needs its own allowance, not the shell's: it is a sibling of
+  .app-shell, so the shell's padding ends above it and the copyright line was
+  landing underneath the bar. --bar-h is the bar's real height (10 + 44 + 14 plus
+  its border), and the safe-area inset covers the home indicator on iOS.
+*/
+.app-shell { padding-bottom: calc(var(--bar-h) + 56px); }
+.site-footer { padding-bottom: calc(var(--bar-h) + 28px + env(safe-area-inset-bottom, 0px)); }
 
 /* ---------- logo mark ---------- */
 .logo { display: inline-flex; align-items: center; gap: 10px; }
@@ -879,3 +1142,169 @@ body { overflow-x: hidden; }
 .pager a:first-of-type { justify-self: start; }
 .pager a:last-of-type { justify-self: end; }
 .pager-position { grid-column: 2; justify-self: center; color: var(--mut); white-space: nowrap; }
+
+/* ---------- readiness ring ---------- */
+/*
+  The ring sits at the top of the card, centred, with the score inside it.
+  Side by side with the numbers it competed with them; alone at the top it reads
+  as the headline it is meant to be.
+*/
+.readiness {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+  margin: 4px 0 22px;
+}
+.gauge { position: relative; width: 156px; height: 156px; flex: 0 0 auto; }
+.gauge svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.gauge-track {
+  fill: none;
+  stroke: var(--track);
+  stroke-width: 10;
+}
+.gauge-arc {
+  fill: none;
+  stroke: var(--pink);
+  stroke-width: 10;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 10px rgba(255, 46, 126, .75));
+  transition: stroke-dashoffset .6s ease;
+}
+.gauge-inner {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+.gauge-score {
+  font-size: 46px;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--pink);
+  text-shadow: var(--glow-pink);
+}
+.gauge-outof { font-size: 13px; color: var(--mut2); }
+.gauge-state {
+  margin: 0;
+  font-family: var(--cond);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+/* Kept off the card edges so the sentence never runs to the rounded corner. */
+.readiness-explain { max-width: 34ch; margin: 0 auto; font-size: 13px; }
+.load-explain { margin: 14px 2px 0; font-size: 12.5px; line-height: 1.55; }
+
+/* ---------- section explainers ---------- */
+/*
+  Tap a section heading and it explains itself.
+
+  Built on <details>/<summary>: the browser handles open/close state, keyboard
+  access and screen-reader semantics, it works with scripts blocked, and it needs
+  no inline handler - which matters, because our CSP allows none.
+
+  The explanation flows *below* the heading rather than floating over the page.
+  A floating panel was the first attempt and it could not be made to fit: anchored
+  to a "?" sitting mid-card, on a 390px screen it ran 60px past the edge, and no
+  amount of max-width fixes that without knowing where the "?" landed. Flowing
+  inline, it is always exactly as wide as the card and can never be clipped. The
+  cost is that opening one nudges the page down, which is the normal, expected
+  behaviour of an accordion.
+*/
+.explain { flex: 1 1 auto; min-width: 0; }
+
+.explain > summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  list-style: none;
+  cursor: pointer;
+}
+.explain > summary::-webkit-details-marker { display: none; }
+.explain > summary:focus-visible { outline: 2px solid var(--pink); outline-offset: 3px; }
+
+.explain-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--field);
+  color: var(--mut2);
+  font-family: var(--cond);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  user-select: none;
+}
+.explain > summary:hover .explain-mark,
+.explain[open] .explain-mark { border-color: var(--pink-line); color: var(--pink); }
+
+.explain-body {
+  margin: 12px 0 2px;
+  padding: 12px 14px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line-soft);
+  background: var(--field-soft);
+  color: var(--mut);
+  font-size: 13.5px;
+  line-height: 1.65;
+  text-align: left;
+}
+
+/* The readiness one has no heading to sit beside - just the mark, on the ring's
+   state line, with its explanation centred underneath. */
+.explain-inline { flex: 0 0 auto; }
+.explain-inline .explain-body { text-align: center; }
+
+.gauge-state-row { display: flex; align-items: center; justify-content: center; gap: 8px; }
+
+/* Heading row: the explainer takes the space, any chip or link is pushed to the
+   far end. */
+.card-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.card-top > .status, .card-top > .microlbl, .card-top > .link-more { margin-left: auto; }
+
+/* ---------- theme picker ---------- */
+.theme-choice { display: flex; gap: 12px; margin-top: 4px; }
+.theme-option {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--field-soft);
+  cursor: pointer;
+  text-transform: none;
+  letter-spacing: 0;
+}
+/* The radio itself stays in the accessibility tree and stays keyboard-operable;
+   the label around it is what the athlete actually sees and taps. */
+.theme-option input { width: auto; margin: 0; accent-color: var(--pink); }
+.theme-option:has(input:checked) { border-color: var(--pink-line); background: var(--pink-soft); }
+.theme-option:has(input:focus-visible) { outline: 2px solid var(--pink); outline-offset: 2px; }
+.theme-name { font-family: 'Manrope', sans-serif; font-size: 14.5px; color: var(--ink); }
+
+/* Fixed colours on purpose: the swatch has to show what each theme looks like,
+   so it must not follow the theme currently in effect. */
+.theme-swatch {
+  width: 22px;
+  height: 22px;
+  flex: 0 0 auto;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+}
+.theme-swatch-dark { background: linear-gradient(135deg, #08080b 55%, #ff2e7e 55%); }
+.theme-swatch-light { background: linear-gradient(135deg, #ffffff 55%, #d1004f 55%); }

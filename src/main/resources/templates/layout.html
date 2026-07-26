@@ -9,18 +9,55 @@
    - every asset is served from this application, never a CDN, which is what
      allows the strict Content-Security-Policy in SecurityConfig (§5.2).
 -->
+<!--
+  data-theme carries the athlete's colour choice. Rendered here, in the opening
+  tag, so the page paints in the right colours immediately - a theme applied by
+  script always flashes the wrong one first. ThemeAdvice supplies the value, and
+  it can only ever be "dark" or "light" because it comes from an enum.
+-->
 <html xmlns:th="http://www.thymeleaf.org"
       th:fragment="page(title, content)"
+      th:attr="data-theme=${theme}"
       lang="en">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="_csrf" th:content="${_csrf?.token}">
     <meta name="_csrf_header" th:content="${_csrf?.headerName}">
+
+    <!--
+      HTMX injects its own <style> block for loading indicators. Our CSP has no
+      'unsafe-inline', so the browser refuses it and logs an error on every page.
+      app.css already styles .htmx-indicator, so the injected copy is redundant:
+      turn it off rather than weaken the policy for it.
+    -->
+    <!--
+      allowEval:false — HTMX otherwise probes for `new Function` at startup, which
+      our CSP refuses; the probe is caught internally but the browser still logs a
+      violation on every page. We use none of the features it enables (no hx-on,
+      no `js:` expressions), so switching it off costs nothing and keeps the
+      console honest — a console full of expected errors is where a real one hides.
+    -->
+    <meta name="htmx-config" content='{"includeIndicatorStyles":false,"allowEval":false}'>
     <title th:replace="${title}">Koræi</title>
+    <link rel="icon" href="/favicon.ico" sizes="32x32">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" th:href="@{/css/app.css}">
 </head>
 <body>
+<!--
+  The menu's open/closed state.
+
+  It sits here, ahead of everything, because the CSS that opens the drawer uses
+  the plain sibling combinator ("~"), which only ever looks forwards. Inside the
+  navbar it could not reach the drawer at all.
+
+  It keeps no `hidden` attribute: a hidden input is dropped from the tab order,
+  and the menu has to stay reachable by keyboard. CSS parks it off-screen instead.
+-->
+<input type="checkbox" id="menu-toggle" class="menu-toggle"
+       th:if="${#authorization.expression('isAuthenticated()')}">
+
 <!--
   Top bar. The application is a single page, so this is not a menu of
   destinations - the hamburger scrolls to a section of the page the athlete is
@@ -36,37 +73,57 @@
         <span class="logo-word">Kor<span class="logo-accent">æi</span></span>
     </a>
 
-    <input type="checkbox" id="menu-toggle" class="menu-toggle" hidden>
     <label for="menu-toggle" class="rbtn burger" th:attr="aria-label=#{nav.menu}">
         <span></span><span></span><span></span>
     </label>
-
-    <div class="menu-panel">
-        <!-- In-page anchors: same page, the browser scrolls (smoothly, via CSS). -->
-        <a th:href="@{'/dashboard#coach'}" th:text="#{nav.chat}">Coach</a>
-        <a th:href="@{'/dashboard#load'}" th:text="#{nav.load}">Training load</a>
-        <a th:href="@{'/dashboard#sessions'}" th:text="#{nav.activities}">Activities</a>
-        <a th:href="@{'/dashboard#import'}" th:text="#{nav.import}">Import</a>
-
-        <span class="menu-sep"></span>
-
-        <!-- These are genuinely other pages. -->
-        <a th:href="@{/memory}" th:text="#{nav.memory}">Memory</a>
-        <a th:href="@{/profile}" th:text="#{nav.profile}">Profile</a>
-        <a th:href="@{/privacy}" th:text="#{nav.privacy}">Your data</a>
-
-        <span class="menu-sep"></span>
-
-        <span class="menu-langs">
-            <a th:href="@{''(lang='en')}" th:text="#{language.short.english}">EN</a>
-            <a th:href="@{''(lang='it')}" th:text="#{language.short.italian}">IT</a>
-        </span>
-
-        <form th:action="@{/logout}" method="post">
-            <button type="submit" class="menu-logout" th:text="#{nav.logout}">Log out</button>
-        </form>
-    </div>
 </nav>
+
+<!--
+  Side drawer.
+
+  It lives outside <nav class="top"> on purpose. As a child of the sticky bar it
+  was painted inside that bar's stacking context, which put it *behind* the page
+  content: the panel was visible but every click went to the card underneath it,
+  which is why menu entries appeared dead. At body level, with its own z-index,
+  it sits above everything.
+
+  The scrim before it is a second <label> for the same checkbox, so tapping
+  outside closes the drawer - no JavaScript, no inline handler.
+-->
+<label for="menu-toggle" class="menu-scrim" aria-hidden="true"
+       th:if="${#authorization.expression('isAuthenticated()')}"></label>
+
+<aside class="menu-panel" th:if="${#authorization.expression('isAuthenticated()')}">
+    <div class="menu-head">
+        <span class="menu-title" th:text="#{nav.menu}">Menu</span>
+        <label for="menu-toggle" class="rbtn menu-close" th:attr="aria-label=#{nav.close}">×</label>
+    </div>
+
+    <!-- In-page anchors: same page, the browser scrolls (smoothly, via CSS). -->
+    <a th:href="@{'/dashboard#coach'}" th:text="#{nav.chat}">Koræi</a>
+    <a th:href="@{'/dashboard#load'}" th:text="#{nav.load}">Training load</a>
+    <a th:href="@{'/dashboard#volume'}" th:text="#{nav.volume}">Volume</a>
+    <a th:href="@{'/dashboard#sessions'}" th:text="#{nav.activities}">Activities</a>
+    <a th:href="@{'/dashboard#memory'}" th:text="#{nav.memory}">Memory</a>
+    <a th:href="@{'/dashboard#import'}" th:text="#{nav.import}">Import</a>
+
+    <span class="menu-sep"></span>
+
+    <!-- These are genuinely other pages: forms and account actions. -->
+    <a th:href="@{/profile}" th:text="#{nav.profile}">Profile</a>
+    <a th:href="@{/privacy}" th:text="#{nav.privacy}">Your data</a>
+
+    <span class="menu-sep"></span>
+
+    <span class="menu-langs">
+        <a th:href="@{''(lang='en')}" th:text="#{language.short.english}">EN</a>
+        <a th:href="@{''(lang='it')}" th:text="#{language.short.italian}">IT</a>
+    </span>
+
+    <form th:action="@{/logout}" method="post">
+        <button type="submit" class="menu-logout" th:text="#{nav.logout}">Log out</button>
+    </form>
+</aside>
 
 <main class="app-shell" th:replace="${content}">
     <!-- page content is injected here -->

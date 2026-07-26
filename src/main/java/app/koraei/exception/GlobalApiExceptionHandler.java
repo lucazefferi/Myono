@@ -12,6 +12,7 @@ import org.springframework.http.ProblemDetail;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 
@@ -21,8 +22,15 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
  * <p>Responses follow RFC 9457 ({@link ProblemDetail}) with a neutral message plus the request's
  * correlation id. Support can map that id back to the full stack trace in the logs without the
  * response ever revealing internals to the caller.
+ *
+ * <p>The {@code annotations} restriction is the important part. A bare {@code @RestControllerAdvice}
+ * applies to <em>every</em> controller in the application, including the Thymeleaf ones and Spring's
+ * own static-resource handler. That was actually happening: a browser asking for a favicon we did
+ * not have raised {@code NoResourceFoundException}, this class caught it as "unhandled", logged a
+ * stack trace and answered 500 — turning a routine 404 into an error, on every page load, for every
+ * visitor. Scoped to {@code @RestController}, it sees only the JSON endpoints it was written for.
  */
-@RestControllerAdvice
+@RestControllerAdvice(annotations = RestController.class)
 public class GlobalApiExceptionHandler {
 
     private static final Logger log = LoggerFactory.getLogger(GlobalApiExceptionHandler.class);

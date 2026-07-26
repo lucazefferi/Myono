@@ -49,6 +49,27 @@
             </select>
             <p class="muted" th:text="#{profile.languageHint}">Applied every time you sign in.</p>
 
+            <!--
+              Theme. Radio buttons rather than a select: two options, both worth
+              showing at once, and a radio group is operable without opening
+              anything. The swatch beside each label is a plain span coloured by
+              CSS - no image to load and nothing inline for the CSP to reject.
+            -->
+            <label th:text="#{field.theme}">Appearance</label>
+            <div class="theme-choice">
+                <label class="theme-option" for="theme-dark">
+                    <input type="radio" id="theme-dark" th:field="*{preferredTheme}" value="dark">
+                    <span class="theme-swatch theme-swatch-dark" aria-hidden="true"></span>
+                    <span class="theme-name" th:text="#{theme.dark}">Dark</span>
+                </label>
+                <label class="theme-option" for="theme-light">
+                    <input type="radio" id="theme-light" th:field="*{preferredTheme}" value="light">
+                    <span class="theme-swatch theme-swatch-light" aria-hidden="true"></span>
+                    <span class="theme-name" th:text="#{theme.light}">Light</span>
+                </label>
+            </div>
+            <p class="muted" th:text="#{profile.themeHint}">Light is easier to read outdoors.</p>
+
             <button class="btn btn-primary" type="submit" th:text="#{profile.save}">Save</button>
         </form>
     </div>

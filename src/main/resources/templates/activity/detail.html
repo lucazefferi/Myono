@@ -67,7 +67,7 @@
                 <span class="zone-name" th:text="#{'zone.' + ${zone.number()}}">Zone 1</span>
                 <span class="zone-range" th:text="${zone.lowerBpm()} + '+ bpm'">95+ bpm</span>
                 <span class="zone-bar">
-                    <span class="zone-fill" th:style="'width:' + ${zone.percentage()} + '%'"></span>
+                    <span class="zone-fill" th:classappend="${zone.widthClass()}"></span>
                 </span>
                 <span class="zone-pct"
                       th:text="${#numbers.formatDecimal(zone.percentage(), 1, 0)} + '%'">20%</span>

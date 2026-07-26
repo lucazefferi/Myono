@@ -7,6 +7,7 @@ import app.koraei.dto.AuthenticationView;
 import app.koraei.dto.ProfileForm;
 import app.koraei.exception.NotFoundException;
 import app.koraei.model.SupportedLanguage;
+import app.koraei.model.Theme;
 import app.koraei.model.UserAccount;
 import app.koraei.repository.UserAccountRepository;
 import app.koraei.util.IdGenerator;
@@ -113,6 +114,7 @@ public class UserService {
         account.setMaxHr(form.getMaxHr());
         account.setGoals(form.getGoals());
         account.setPreferredLanguage(SupportedLanguage.fromTagOrDefault(form.getPreferredLanguage()));
+        account.setPreferredTheme(Theme.fromIdOrDefault(form.getPreferredTheme()));
         // No explicit save(): the entity is managed inside this transaction, so JPA flushes the
         // changes on commit.
     }
@@ -124,6 +126,15 @@ public class UserService {
     @Transactional(readOnly = true)
     public SupportedLanguage getPreferredLanguage(UUID userId) {
         return require(userId).getPreferredLanguage();
+    }
+
+    /**
+     * Reads the athlete's colour theme. Called on every rendered page, so it is deliberately a
+     * single indexed read by primary key and nothing more.
+     */
+    @Transactional(readOnly = true)
+    public Theme getPreferredTheme(UUID userId) {
+        return require(userId).getPreferredTheme();
     }
 
     /**

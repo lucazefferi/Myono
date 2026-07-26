@@ -24,7 +24,13 @@
     <!-- ---------- coach ---------- -->
     <section class="card" id="coach">
         <div class="card-top">
-            <h2 th:text="#{chat.heading}">Your coach</h2>
+            <details class="explain">
+                <summary>
+                    <h2 th:text="#{chat.heading}">Ask Koræi</h2>
+                    <span class="explain-mark" aria-hidden="true">?</span>
+                </summary>
+                <p class="explain-body" th:text="#{explain.coach}">Explanation.</p>
+            </details>
             <span class="status"><span class="dot"></span><span th:text="#{chat.status}">Ready</span></span>
         </div>
 
@@ -42,8 +48,7 @@
               th:hx-post="@{/chat/messages}"
               hx-target="#thread"
               hx-swap="outerHTML"
-              hx-indicator="#typing"
-              hx-on::after-request="this.reset()">
+              hx-indicator="#typing">
             <input type="hidden" name="conversationId" th:value="${conversationId}">
             <input type="text" name="message" id="chat-input" maxlength="2000" required
                    autocomplete="off" th:placeholder="#{chat.placeholder}">
@@ -52,6 +57,206 @@
         <p id="typing" class="muted htmx-indicator" th:text="#{chat.typing}">The coach is writing…</p>
     </section>
 
+
+    <section class="card" th:unless="${summary.hasData()}">
+        <h2 th:text="#{dashboard.empty.heading}">No training data yet</h2>
+        <p class="muted" th:text="#{dashboard.empty.body}">Import your .FIT files to get started.</p>
+    </section>
+
+    <div th:if="${summary.hasData()}">
+
+        <!-- ---------- readiness and training load ---------- -->
+        <section class="card" id="load">
+            <div class="card-top">
+                <details class="explain">
+                    <summary>
+                        <h2 th:text="#{dashboard.load.heading}">Training load</h2>
+                        <span class="explain-mark" aria-hidden="true">?</span>
+                    </summary>
+                    <p class="explain-body" th:text="#{explain.load}">Explanation.</p>
+                </details>
+                <span class="microlbl" th:text="#{dashboard.readiness.label}">Readiness</span>
+            </div>
+
+            <!--
+              Readiness ring, centred at the top of the card: it is the one number an
+              athlete looks for, so it comes before the figures it was derived from.
+
+              A faint full track with the coloured arc drawn on top, the arc's length
+              set by a stroke offset computed server-side. Rotated in CSS so it starts
+              at twelve o'clock. The offset travels as an SVG presentation attribute,
+              not a style attribute, which is what lets it survive our CSP.
+            -->
+            <div class="readiness" th:if="${summary.readiness() != null}">
+                <div class="gauge">
+                    <svg viewBox="0 0 140 140" width="140" height="140" aria-hidden="true">
+                        <circle class="gauge-track" cx="70" cy="70" r="62"/>
+                        <circle class="gauge-arc" cx="70" cy="70" r="62"
+                                th:attr="stroke-dasharray=389.6,
+                                         stroke-dashoffset=${summary.readinessDashOffset(389.6)}"/>
+                    </svg>
+                    <div class="gauge-inner">
+                        <span class="gauge-score" th:text="${summary.readiness()}">63</span>
+                        <span class="gauge-outof">/100</span>
+                    </div>
+                </div>
+
+                <div class="gauge-state-row">
+                    <p class="gauge-state"
+                       th:text="#{'dashboard.readiness.' + ${summary.readinessLabel()}}">Ready</p>
+                    <details class="explain explain-inline">
+                        <summary>
+                            <span class="explain-mark" aria-hidden="true">?</span>
+                        </summary>
+                        <p class="explain-body" th:text="#{explain.readiness}">Explanation.</p>
+                    </details>
+                </div>
+                <p class="muted readiness-explain" th:text="#{dashboard.readiness.explain}">
+                    Based on your recent load against your usual weekly volume.
+                </p>
+            </div>
+
+            <!--
+              Each tile carries a unit and a plain-language hint. "173" on its own is
+              not readable: load points are an arbitrary scale, and the figure only
+              means anything next to the athlete's usual week.
+            -->
+            <div class="tiles">
+                <div class="tile">
+                    <span class="tile-label" th:text="#{dashboard.load.acute}">Last 7 days</span>
+                    <span class="tile-value">
+                        <b th:text="${#numbers.formatDecimal(summary.acuteLoad(), 1, 0)}">320</b>
+                        <em th:text="#{dashboard.load.unit}">load pts</em>
+                    </span>
+                    <span class="tile-hint" th:text="#{dashboard.load.acuteHint}">this week's total</span>
+                </div>
+                <div class="tile">
+                    <span class="tile-label" th:text="#{dashboard.load.chronic}">Weekly average</span>
+                    <span class="tile-value">
+                        <b th:text="${#numbers.formatDecimal(summary.chronicLoad(), 1, 0)}">280</b>
+                        <em th:text="#{dashboard.load.unit}">load pts</em>
+                    </span>
+                    <span class="tile-hint" th:text="#{dashboard.load.chronicHint}">your usual week</span>
+                </div>
+                <div class="tile" th:if="${summary.acuteChronicRatio() != null}"
+                     th:classappend="${summary.isLoadSpiking()} ? ' tile-warn' : ''">
+                    <span class="tile-label" th:text="#{dashboard.load.ratio}">Acute : chronic</span>
+                    <span class="tile-value">
+                        <b th:text="${#numbers.formatDecimal(summary.acuteChronicRatio(), 1, 2)}">1.14</b>
+                        <em th:text="#{dashboard.load.ratioUnit}">ratio</em>
+                    </span>
+                    <span class="tile-hint" th:text="#{dashboard.load.ratioHint}">this week vs usual</span>
+                </div>
+            </div>
+
+            <p class="muted load-explain" th:text="#{dashboard.load.explain}">
+                A load point is a minute of training weighted by effort.
+            </p>
+
+            <p class="alert alert-error" th:if="${summary.isLoadSpiking()}"
+               th:text="#{dashboard.load.spikeWarning}">Your load rose sharply this week.</p>
+        </section>
+
+        <!-- ---------- weekly volume ---------- -->
+        <section class="card" id="volume" th:if="${!summary.weeklyVolumes().isEmpty()}">
+            <div class="card-top">
+                <details class="explain">
+                    <summary>
+                        <h3 th:text="#{dashboard.volume.heading}">Weekly volume</h3>
+                        <span class="explain-mark" aria-hidden="true">?</span>
+                    </summary>
+                    <p class="explain-body" th:text="#{explain.volume}">Explanation.</p>
+                </details>
+            </div>
+            <ul class="volume-bars">
+                <li th:each="week : ${summary.weeklyVolumes()}" class="volume-week">
+                    <!-- Height comes from a class, not a style attribute: see
+                         WeeklyVolumePoint#heightClass. -->
+                    <span class="volume-bar">
+                        <span class="volume-fill" th:classappend="${week.heightClass()}"></span>
+                    </span>
+                    <span class="volume-label" th:text="${week.weekLabel()}">01/01</span>
+                    <span class="volume-value"
+                          th:text="${#numbers.formatDecimal(week.distanceKm(), 1, 0)} + ' km'">42 km</span>
+                </li>
+            </ul>
+        </section>
+
+        <!-- ---------- recent sessions ---------- -->
+        <section class="card" id="sessions">
+            <div class="card-top">
+                <details class="explain">
+                    <summary>
+                        <h3 th:text="#{dashboard.recent.heading}">Recent activities</h3>
+                        <span class="explain-mark" aria-hidden="true">?</span>
+                    </summary>
+                    <p class="explain-body" th:text="#{explain.sessions}">Explanation.</p>
+                </details>
+                <a class="link-more" th:href="@{/activities}" th:text="#{dashboard.recent.all}">All</a>
+            </div>
+            <ul class="activity-list">
+                <li th:each="row : ${summary.recentActivities()}" class="activity-row">
+                    <a th:href="@{'/activities/' + ${row.id()}}" class="activity-link">
+                        <div class="activity-head">
+                            <span class="activity-sport"
+                                  th:text="#{'sport.' + ${#strings.toLowerCase(row.sportType())}}">Running</span>
+                            <span class="activity-date"
+                                  th:text="${#temporals.format(row.startTime(), 'dd/MM HH:mm')}">01/01 10:00</span>
+                        </div>
+                        <div class="activity-metrics">
+                            <span th:if="${row.distanceMeters() != null}"
+                                  th:text="${#numbers.formatDecimal(row.distanceMeters() / 1000.0, 1, 2)} + ' km'">6.00 km</span>
+                            <span th:if="${row.durationSeconds() != null}"
+                                  th:text="${#numbers.formatInteger(row.durationSeconds() / 60, 1)} + ' min'">30 min</span>
+                            <span th:if="${row.avgHeartRate() != null}"
+                                  th:text="${row.avgHeartRate()} + ' bpm'">155 bpm</span>
+                        </div>
+                    </a>
+                </li>
+            </ul>
+        </section>
+    </div>
+
+
+    <!-- ---------- what Koræi remembers ---------- -->
+    <section class="card" id="memory">
+        <div class="card-top">
+            <details class="explain">
+                <summary>
+                    <h3 th:text="#{memory.heading}">What Koræi remembers</h3>
+                    <span class="explain-mark" aria-hidden="true">?</span>
+                </summary>
+                <p class="explain-body" th:text="#{explain.memory}">Explanation.</p>
+            </details>
+        </div>
+        <p class="muted" th:text="#{memory.intro}">These notes shape the answers.</p>
+        <div th:replace="~{fragments/memory-list :: memoryList}"></div>
+    </section>
+
+    <!-- ---------- import ---------- -->
+    <section class="card" id="import">
+        <div class="card-top">
+            <details class="explain">
+                <summary>
+                    <h3 th:text="#{import.heading}">Import activities</h3>
+                    <span class="explain-mark" aria-hidden="true">?</span>
+                </summary>
+                <p class="explain-body" th:text="#{explain.import}">Explanation.</p>
+            </details>
+        </div>
+        <p class="muted" th:text="#{import.intro(${maxFiles})}">Upload your .FIT files.</p>
+
+        <div class="alert alert-error" th:if="${errorKey}" th:text="#{${errorKey}}">Upload failed.</div>
+
+        <form th:action="@{/import}" method="post" enctype="multipart/form-data">
+            <label for="files" th:text="#{import.field.files}">Files (.fit)</label>
+            <input type="file" id="files" name="files" accept=".fit" multiple required>
+            <button class="btn btn-secondary" type="submit" th:text="#{import.submit}">Upload</button>
+        </form>
+
+        <!-- Polls itself only while a job is still active (spec §10.3). -->
+        <div th:replace="~{fragments/import-jobs :: jobList}"></div>
+    </section>
 
 </main>
 </body>

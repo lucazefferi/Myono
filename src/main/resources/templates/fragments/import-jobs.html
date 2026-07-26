@@ -3,17 +3,27 @@
   The import job list, extracted as a fragment so the full page render and the
   polling refresh share one definition of a job row (spec §10.3).
 
-  The polling is self-limiting: hx-trigger only fires while an element with
-  class .job-active exists in the list, so once everything has finished the
-  browser stops asking. No JavaScript needed to arrange that.
+  The polling is self-limiting, and the server decides when it stops: the
+  hx-trigger attribute is only rendered while at least one job is still running.
+  Once the last one finishes, the refreshed fragment comes back without the
+  attribute and the browser simply stops asking.
+
+  This used to be an HTMX event filter -
+      hx-trigger="every 3s [document.querySelector('.job-active')]"
+  - which HTMX compiles with `new Function`. Our Content-Security-Policy blocks
+  that, so the condition never ran and the default won: every open dashboard
+  polled this endpoint every three seconds, forever, whether anything was
+  importing or not. Deciding it server-side needs no eval and cannot silently
+  fail this way.
 -->
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <body>
 
 <div th:fragment="jobList"
      id="jobs"
+     th:with="polling=${jobs.?[active()].size() > 0}"
      hx-get="/import/jobs-fragment"
-     hx-trigger="every 3s [document.querySelector('.job-active')]"
+     th:attr="hx-trigger=${polling} ? 'every 3s' : null"
      hx-swap="outerHTML">
 
     <p class="muted" th:if="${#lists.isEmpty(jobs)}" th:text="#{import.jobs.empty}">

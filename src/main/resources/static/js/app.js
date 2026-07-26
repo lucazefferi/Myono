@@ -26,6 +26,53 @@
       event.detail.headers[c.header] = c.token;
     }
   });
+
+  /*
+   * Clear the chat box once the message has been sent.
+   *
+   * This used to be hx-on::after-request="this.reset()" on the form. HTMX
+   * implements hx-on by compiling the attribute with `new Function`, which our
+   * Content-Security-Policy blocks - so the attribute threw an EvalError on every
+   * send and the box was never cleared. Same behaviour, in a file the policy
+   * already trusts.
+   */
+  document.body.addEventListener("htmx:afterRequest", function (event) {
+    var form = event.target;
+    if (form && form.tagName === "FORM" && form.classList.contains("chat-form")
+        && event.detail.successful) {
+      form.reset();
+    }
+  });
+})();
+
+/* ---------------------------------------------------------------------------
+ * Close the side drawer after picking a destination.
+ *
+ * The menu entries are in-page anchors, so the browser scrolls without loading
+ * anything - and the checkbox that holds the drawer open stays checked, leaving
+ * the drawer covering the section the athlete just asked to see.
+ *
+ * Enhancement only: with scripts blocked the drawer still opens, still scrolls,
+ * and still closes from the × or the scrim.
+ * ------------------------------------------------------------------------ */
+(function () {
+  var toggle = document.getElementById("menu-toggle");
+  var panel = document.querySelector(".menu-panel");
+  if (!toggle || !panel) {
+    return;
+  }
+  panel.addEventListener("click", function (event) {
+    if (event.target.closest("a")) {
+      toggle.checked = false;
+    }
+  });
+
+  // Escape closes it, which is what every drawer on every site does.
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape" && toggle.checked) {
+      toggle.checked = false;
+    }
+  });
 })();
 
 /* ---------------------------------------------------------------------------
