@@ -24,10 +24,6 @@
 <nav class="top" th:if="${#authorization.expression('isAuthenticated()')}">
     <a class="logo" th:href="@{/dashboard}">Koræi</a>
     <span class="nav-actions">
-        <!-- Quick switch for the current visit; the durable choice lives in the
-             profile and is re-applied at every login. -->
-        <a th:href="@{''(lang='en')}" th:text="#{language.short.english}">EN</a>
-        <a th:href="@{''(lang='it')}" th:text="#{language.short.italian}">IT</a>
         <a th:href="@{/chat}" th:text="#{nav.chat}">Coach</a>
         <a th:href="@{/activities}" th:text="#{nav.activities}">Activities</a>
         <a th:href="@{/import}" th:text="#{nav.import}">Import</a>
@@ -42,6 +38,38 @@
 <main class="app-shell" th:replace="${content}">
     <!-- page content is injected here -->
 </main>
+
+<!--
+  Footer. The year is rendered server-side rather than by JavaScript: a copyright
+  notice that disappears when scripts are blocked is worse than no notice.
+
+  The health-data line is not decoration. Athletes are handing over medical
+  information, and saying plainly where it lives - and that it is theirs to take
+  or delete - is part of earning that (spec §7.12).
+-->
+<footer class="site-footer">
+    <div class="footer-inner">
+        <div class="footer-brand">
+            <span class="footer-logo">Koræi</span>
+            <span class="footer-tagline" th:text="#{footer.tagline}">AI training coach</span>
+        </div>
+
+        <nav class="footer-links">
+            <a th:href="@{/privacy}" th:text="#{footer.privacy}">Your data</a>
+            <a th:href="@{''(lang='en')}" th:text="#{language.short.english}">EN</a>
+            <a th:href="@{''(lang='it')}" th:text="#{language.short.italian}">IT</a>
+        </nav>
+
+        <p class="footer-note" th:text="#{footer.dataNotice}">
+            Your training data stays yours: export or delete it at any time.
+        </p>
+
+        <p class="footer-copy"
+           th:text="#{footer.copyright(${#dates.year(#dates.createNow())})}">
+            © 2026 Koræi. All rights reserved.
+        </p>
+    </div>
+</footer>
 
 <!-- Self-hosted so the CSP can stay at script-src 'self' (spec §5.2). -->
 <script th:src="@{/vendor/htmx.min.js}" defer></script>
