@@ -223,3 +223,122 @@ right now", means it did.
 
 Run the tests with `mvn verify` (integration tests need Docker; they are skipped
 automatically when it is unavailable).
+
+---
+
+## 7. Railway, step by step
+
+Written for a repository already connected to Railway. Button names may shift
+slightly between Railway releases; the concepts do not.
+
+### 7.1 Three things that will break the first deploy
+
+Worth reading before clicking, because each one fails in a way that does not say
+what is wrong.
+
+1. **The port.** Railway injects `PORT` and routes to it. The application used to
+   listen on a fixed 8080, so the health check got no answer and the deploy was
+   rolled back with nothing useful in the log. Fixed in `application.yml`
+   (`server.port: ${PORT:8080}`) — no action needed, but this is why an older
+   checkout will not deploy.
+
+2. **There is no anonymous health endpoint.** `management.server.port` is 9091,
+   deliberately never published (§7.11), and Railway exposes one port — so
+   `/actuator/health` is unreachable from outside. It would not help if it were:
+   measured, it answers **302** even on its own port, because the security chain
+   requires authentication for every request. A health check pointed at it sees a
+   redirect, not health.
+
+   Use **`/login`** as the health check path: public, and measured at 200. Do not
+   "fix" this by moving actuator onto the main port — that publishes the metrics
+   and environment endpoints to the internet.
+
+3. **`DATABASE_URL` is not a JDBC URL.** Railway hands you
+   `postgresql://user:pass@host:port/db`; JDBC needs the `jdbc:` prefix, and this
+   application reads `DB_URL`, `DB_USER`, `DB_PASSWORD` separately. Compose them
+   from the database service's own variables — see 7.4.
+
+### 7.2 The database service
+
+The stock Railway PostgreSQL has neither TimescaleDB nor pgvector, and **the
+application will not start without them**: migration `V1__init.sql` calls
+`CREATE EXTENSION timescaledb`, `create_hypertable` and `add_compression_policy`
+unguarded, so Flyway fails and takes the application down with it. Only V5 is
+guarded.
+
+So: add a database from a **template that already includes both extensions**
+(search the Railway templates for TimescaleDB, or the "PostgreSQL Extensions"
+image which bundles pgvector and TimescaleDB together). Do not add the plain
+PostgreSQL service.
+
+### 7.3 The volume
+
+Railway containers have an ephemeral filesystem. Without a volume the uploaded
+`.FIT` files disappear on every redeploy, and this fails *quietly*: the database
+survives, the dashboard keeps working, and only the GDPR export silently stops
+including the original files — the one thing nobody checks.
+
+On the application service, add a volume mounted at **`/data/fit`**.
+
+### 7.4 Variables
+
+On the **application** service, set:
+
+| Variable | Value |
+| --- | --- |
+| `DB_URL` | `jdbc:postgresql://${{Postgres.PGHOST}}:${{Postgres.PGPORT}}/${{Postgres.PGDATABASE}}` |
+| `DB_USER` | `${{Postgres.PGUSER}}` |
+| `DB_PASSWORD` | `${{Postgres.PGPASSWORD}}` |
+| `APP_STORAGE_PATH` | `/data/fit` |
+| `OPENAI_API_KEY` | your key |
+| `SPRING_PROFILES_ACTIVE` | `prod` |
+
+`${{Postgres.…}}` is Railway's own reference syntax — replace `Postgres` with the
+name your database service actually has. Referencing rather than copying means a
+rotated password does not silently break the application.
+
+`.env` is a Docker Compose feature and Railway does not read it. These go in the
+Variables tab.
+
+### 7.5 Health check and domain
+
+- Health check path: **`/login`** (see 7.1, point 2).
+- Generate a domain under the service's networking settings. HTTPS is automatic,
+  which is also what makes `server.servlet.session.cookie.secure: true` in the
+  prod profile correct rather than a lockout.
+
+### 7.6 Verifying, in this order
+
+Each step tells you something the next one cannot.
+
+1. **The build finished and the container is alive.** Open the generated domain.
+   The sign-in page should render *with its fonts* — if the type looks like the
+   system default, static assets are not being served.
+2. **The database is reachable and migrated.** Register an account. A failure
+   here is Flyway or `DB_URL`; the deploy log will name which.
+3. **The extensions are really there.** In the database service's logs or a psql
+   session: `SELECT extname FROM pg_extension;` should list `timescaledb` and
+   `vector`. If the application started, they are — V1 could not have run
+   otherwise.
+4. **The volume is mounted.** Import a `.FIT` file, then redeploy, then open the
+   privacy page and export. If the ZIP still contains `fit-files/`, the volume is
+   working. This is the check that catches the silent failure in 7.3, and it is
+   the only way to catch it.
+5. **The coach answers.** Ask it something with a number in the answer — "how far
+   did I run this week?" — and compare with the dashboard. Matching figures mean
+   it is calling the tools; a confident wrong number means it is not, and that is
+   the one failure worth reverting for.
+
+### 7.7 What this deployment does not have
+
+Stated so it is a decision and not a surprise.
+
+- **No backups.** Railway may snapshot volumes depending on plan; the database is
+  not backed up by this project. Before real users, set up `pg_dump` somewhere
+  off-platform and restore it once to prove it works.
+- **A single instance.** `NightlyJobs` has no scheduler lock, so a second replica
+  would generate duplicate insights. Do not scale the application past one
+  without adding ShedLock.
+- **Integration tests have never run** in this project (no Docker registry in the
+  development environment), so the schema has only ever been exercised by the
+  application itself.

@@ -110,6 +110,11 @@ app:
     chat-per-minute: 10
 
 server:
+  # The platform decides the port. Railway, Heroku, Cloud Run and friends inject
+  # PORT and route to it; a hardcoded 8080 means the health check never gets an
+  # answer and the deploy is rolled back with nothing useful in the logs. The
+  # default keeps local runs and docker-compose exactly as they were.
+  port: ${PORT:8080}
   forward-headers-strategy: framework # behind the TLS-terminating reverse proxy (§7.5)
   compression:
     enabled: true
