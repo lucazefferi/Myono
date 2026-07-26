@@ -1331,3 +1331,22 @@ body { overflow-x: hidden; }
 }
 .theme-swatch-dark { background: linear-gradient(135deg, #08080b 55%, #ff2e7e 55%); }
 .theme-swatch-light { background: linear-gradient(135deg, #ffffff 55%, #d1004f 55%); }
+
+/* ---------- load figures under the hero ring ---------- */
+/*
+  The tiles now sit in the hero rather than in their own card further down. They
+  keep their tile styling - each one is still a bordered box - but the wrapper
+  adds no second border around them: a card inside the hero would put a frame
+  around the frame.
+*/
+.load-block { margin-top: 22px; }
+
+/* Centred to line up with the ring above it. */
+.load-heading > summary { justify-content: center; }
+.load-heading .microlbl { display: inline; }
+.load-block .tiles { margin-top: 12px; }
+.load-block .load-explain { text-align: center; margin: 14px auto 0; max-width: 46ch; }
+.load-block .alert { text-align: left; }
+
+/* The greeting closes the hero, so it needs air above it now. */
+.hero .greet { margin-top: 20px; }
