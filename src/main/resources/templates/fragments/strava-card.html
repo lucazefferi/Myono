@@ -62,7 +62,17 @@
             <button class="btn btn-primary" type="submit" th:disabled="${syncing}"
                     th:text="#{strava.sync}">Sync now</button>
         </form>
-        <form th:action="@{/connections/strava/disconnect}" method="post">
+        <!--
+          Disconnecting deletes the imported workouts, not just the link, so it asks first and
+          says exactly what is lost. data-confirm is read by app.js: an inline onsubmit handler
+          is blocked by script-src 'self', and a confirmation that silently never appears is
+          worse than none at all - the first click would simply destroy the history.
+        -->
+        <p class="muted" th:text="#{strava.disconnect.warning}">
+            Disconnecting also deletes the activities imported from Strava.
+        </p>
+        <form th:action="@{/connections/strava/disconnect}" method="post"
+              th:attr="data-confirm=#{strava.disconnect.confirm}">
             <button class="btn btn-secondary" type="submit" th:text="#{strava.disconnect}">Disconnect</button>
         </form>
     </div>

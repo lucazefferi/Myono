@@ -159,7 +159,7 @@ quietly disappears.
 | k6 load tests | §13.7 | Open — needs a staging environment with realistic data |
 | Backup and restore drill | §14.5 | Open — documented in DEPLOYMENT.md, never rehearsed |
 | Strava: daily reconciliation job | AUTOMATIC_SYNC step 2 | Open — without it, a webhook Strava never re-sends is a workout that only "Sync now" recovers |
-| Strava: `provider_events` retention | AUTOMATIC_SYNC step 2 | Open — the dedup table grows without limit, and its rows key on the Strava athlete id, so they survive deletion of the Koræi account they came from (§7.12) |
+| Strava: `provider_events` retention | AUTOMATIC_SYNC step 2 | Partly closed — disconnecting now deletes that athlete's rows. Still open: nothing removes them by age, and deleting the Koræi account without disconnecting first leaves them behind, because they key on the Strava athlete id and no cascade reaches them (§7.12) |
 | Strava: activity update and delete events | AUTOMATIC_SYNC step 2 | Open — only `create` is handled; renaming or deleting a workout on Strava does not reach us |
 | Strava: activity list pagination | — | Open — the first sync reads one page (100 activities over 30 days), enough in practice, silently truncating if not |
 
@@ -358,6 +358,14 @@ anybody except the browser console.
   a column recording which model produced each vector. Both models emit 1536
   dimensions, so mixing them raises no error and silently returns meaningless
   similarity scores — the coach recalls the wrong things and nothing reports it.
+
+- **Disconnecting Strava deletes the workouts it imported.** The API Agreement requires all data
+  about an end user to be deleted once they cancel the application's access, and the alternative —
+  keeping activities sourced from an account we no longer have permission to read — is the kind of
+  quiet non-compliance nobody notices until an audit. It is destructive, so the button says so in
+  plain words before doing it and asks for confirmation; `.FIT` uploads are untouched, because they
+  never came from Strava. The warning is not decoration: it is the only thing standing between a
+  misread button and an athlete's history.
 
 - **The Strava connector has two switches, not one.** `enabled()` covers what
   OAuth needs (client id, secret, token encryption key) and gates the connect

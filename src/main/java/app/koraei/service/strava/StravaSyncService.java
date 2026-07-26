@@ -2,9 +2,11 @@ package app.koraei.service.strava;
 
 import app.koraei.dto.NewActivity;
 import app.koraei.dto.StravaConnection;
+import app.koraei.event.ActivityImportedEvent;
 import app.koraei.repository.ActivityRepository;
 import app.koraei.repository.StravaConnectionRepository;
 import app.koraei.service.ActivityService;
+import app.koraei.service.DashboardService;
 import app.koraei.service.TrainingLoadCalculator;
 import app.koraei.service.UserService;
 import app.koraei.util.IdGenerator;
@@ -20,6 +22,7 @@ import java.util.concurrent.RejectedExecutionException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -40,11 +43,13 @@ public class StravaSyncService {
     private final Executor executor;
     private final TrainingLoadCalculator trainingLoad;
     private final UserService users;
+    private final ApplicationEventPublisher events;
+    private final DashboardService dashboard;
 
     public StravaSyncService(StravaConnectionRepository connections, ActivityRepository activities,
             ActivityService activityService, StravaClient client, TokenCipher cipher, IdGenerator ids,
             @Qualifier("fitImportExecutor") Executor executor, TrainingLoadCalculator trainingLoad,
-            UserService users) {
+            UserService users, ApplicationEventPublisher events, DashboardService dashboard) {
         this.connections = connections;
         this.activities = activities;
         this.activityService = activityService;
@@ -54,6 +59,8 @@ public class StravaSyncService {
         this.executor = executor;
         this.trainingLoad = trainingLoad;
         this.users = users;
+        this.events = events;
+        this.dashboard = dashboard;
     }
 
     public boolean connected(UUID userId) {
@@ -117,14 +124,36 @@ public class StravaSyncService {
         }
     }
 
+    /**
+     * Severs the connection and deletes everything that came through it.
+     *
+     * <p>The athlete loses their imported Strava workouts, not just the link. That is what the API
+     * Agreement requires — all data about an end user is deleted once they cancel the application's
+     * access — and it is why the button asks for confirmation first, in as many words. Anything
+     * uploaded as a {@code .FIT} is untouched: it never came from Strava.
+     *
+     * <p>Order matters. Revoke first, so that a failure to reach Strava is a warning rather than a
+     * half-deleted account; then the data; then the tokens. Local deletion goes ahead even if the
+     * revocation call fails, because the alternative is keeping credentials the athlete asked us to
+     * destroy.
+     */
+    @Transactional
     public void disconnect(UUID userId) {
         connections.findForUser(userId).ifPresent(connection -> {
             try {
                 client.revoke(validAccessToken(connection));
             } catch (RuntimeException e) {
-                log.warn("Strava revocation failed for connection {}; deleting local tokens", connection.id());
+                log.warn("Strava revocation failed for connection {}; deleting local data anyway",
+                        connection.id());
             }
+            long removed = activityService.deleteAllFromSource(userId, SOURCE);
+            connections.forgetEvents(connection.athleteId());
             connections.delete(userId);
+            // The dashboard is cached for fifteen minutes; without this the athlete disconnects,
+            // watches the card empty, and goes on seeing the deleted workouts in every figure
+            // above it.
+            dashboard.invalidate(userId);
+            log.info("Strava disconnected for user {}; {} activities deleted", userId, removed);
         });
     }
 
@@ -184,7 +213,11 @@ public class StravaSyncService {
                 nullableInteger(json, "calories"), computeTrainingLoad(profileMaxHr, json, moving),
                 externalId, SOURCE, null);
         try {
-            activityService.create(userId, activity);
+            UUID created = activityService.create(userId, activity);
+            // The FIT importer publishes this and the Strava importer did not, so a sync inserted
+            // workouts the dashboard went on ignoring for up to fifteen minutes: the activity list
+            // grew, every figure above it stayed on yesterday's numbers.
+            events.publishEvent(new ActivityImportedEvent(userId, created));
         } catch (DataIntegrityViolationException duplicate) {
             log.debug("Strava activity {} was already imported for user {}", externalId, userId);
         }

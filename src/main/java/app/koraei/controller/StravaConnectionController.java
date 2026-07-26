@@ -31,6 +31,16 @@ public class StravaConnectionController {
      * fragment scrolls the athlete straight back to the button they pressed.
      */
     private static final String CARD = "/dashboard#strava-card";
+
+    /**
+     * The one permission the importer cannot work without.
+     *
+     * <p>{@code activity:read_all} rather than {@code activity:read} because an athlete's private
+     * workouts are still their workouts, and a coach shown half a training week gives advice based
+     * on a week that did not happen. It is also the only scope requested: nothing here writes to
+     * Strava or reads another athlete's data.
+     */
+    private static final String REQUIRED_SCOPE = "activity:read_all";
     private final StravaProperties properties;
     private final StravaSyncService sync;
     private final CurrentUserProvider currentUser;
@@ -55,18 +65,38 @@ public class StravaConnectionController {
         URI authorization = UriComponentsBuilder.fromUriString("https://www.strava.com/oauth/authorize")
                 .queryParam("client_id", properties.clientId()).queryParam("redirect_uri", callback)
                 .queryParam("response_type", "code").queryParam("approval_prompt", "auto")
-                .queryParam("scope", "activity:read_all").queryParam("state", state)
+                .queryParam("scope", REQUIRED_SCOPE).queryParam("state", state)
                 .build().encode().toUri();
         return "redirect:" + authorization;
     }
 
+    /**
+     * Strava's return leg.
+     *
+     * <p>Three outcomes have to be told apart, because they need three different things from the
+     * athlete. A refusal ({@code error=access_denied}) is a decision, not a fault — saying
+     * "authorization invalid" for it is simply wrong. A partial grant is the subtle one: Strava
+     * lets the athlete untick a permission and still sends us a usable code, so without checking
+     * the returned {@code scope} we would store the tokens, start a sync, and surface an API 403 as
+     * "sync failed" — an error about a machine, for something the person deliberately chose.
+     */
     @GetMapping("/connections/strava/callback")
     public String callback(@RequestParam(required = false) String code,
+            @RequestParam(required = false) String scope,
+            @RequestParam(required = false) String error,
             @RequestParam(required = false) String state, HttpSession session, RedirectAttributes flash) {
         Object expected = session.getAttribute(OAUTH_STATE);
         session.removeAttribute(OAUTH_STATE); // state is single-use, even on an invalid callback.
+        if (error != null) {
+            flash.addFlashAttribute("stravaErrorKey", "strava.oauth.denied");
+            return "redirect:" + CARD;
+        }
         if (code == null || !same(state, expected)) {
             flash.addFlashAttribute("stravaErrorKey", "strava.oauth.invalid");
+            return "redirect:" + CARD;
+        }
+        if (!granted(scope, REQUIRED_SCOPE)) {
+            flash.addFlashAttribute("stravaErrorKey", "strava.oauth.scope");
             return "redirect:" + CARD;
         }
         try {
@@ -94,10 +124,50 @@ public class StravaConnectionController {
         return "redirect:" + CARD;
     }
 
+    /**
+     * The address Strava sends the athlete back to.
+     *
+     * <p>The port is set only when it is not the default for the scheme. {@code UriComponentsBuilder}
+     * renders whatever port it is given, so behind Railway's TLS-terminating proxy — where
+     * {@code getServerPort()} reports 443 — the old version asked Strava to redirect to
+     * {@code https://host:443/…}. Strava matches the callback *domain*, so it would most likely
+     * have been accepted; "most likely" is a poor property for the single click that connects an
+     * account, and dropping the redundant port costs nothing.
+     */
     private String callbackUrl(HttpServletRequest request) {
-        return UriComponentsBuilder.newInstance().scheme(request.getScheme()).host(request.getServerName())
-                .port(request.getServerPort()).path(request.getContextPath())
-                .path("/connections/strava/callback").build().toUriString();
+        UriComponentsBuilder url = UriComponentsBuilder.newInstance()
+                .scheme(request.getScheme()).host(request.getServerName());
+        if (!isDefaultPort(request.getScheme(), request.getServerPort())) {
+            url.port(request.getServerPort());
+        }
+        return url.path(request.getContextPath()).path("/connections/strava/callback")
+                .build().toUriString();
+    }
+
+    private boolean isDefaultPort(String scheme, int port) {
+        return ("https".equalsIgnoreCase(scheme) && port == 443)
+                || ("http".equalsIgnoreCase(scheme) && port == 80)
+                || port <= 0;
+    }
+
+    /**
+     * Whether Strava's returned scope list contains the permission we need.
+     *
+     * <p>The list is comma-separated and its order is Strava's, not ours, so this compares entries
+     * rather than searching the string — {@code contains("activity:read")} would happily match
+     * {@code activity:read_all} and, worse, the reverse check would pass on a narrower grant than
+     * the one we asked for.
+     */
+    private boolean granted(String scope, String required) {
+        if (scope == null) {
+            return false;
+        }
+        for (String entry : scope.split(",")) {
+            if (entry.trim().equals(required)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private String randomState() {

@@ -48,8 +48,16 @@ public class StravaClient {
                 .retrieve().body(JsonNode.class);
     }
 
+    /**
+     * Tells Strava to forget this authorization.
+     *
+     * <p>{@code /oauth/revoke} rather than {@code /oauth/deauthorize}: since 1 June 2026 revoke is
+     * the endpoint Strava recommends, and deauthorize is the legacy path it replaced. Both still
+     * answer today, which is exactly why this is worth writing down — nothing would have failed to
+     * tell us we were on the old one.
+     */
     public void revoke(String accessToken) {
-        http.post().uri("/oauth/deauthorize")
+        http.post().uri("/oauth/revoke")
                 .header("Authorization", "Bearer " + accessToken)
                 .retrieve().toBodilessEntity();
     }

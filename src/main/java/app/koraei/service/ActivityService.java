@@ -96,6 +96,22 @@ public class ActivityService {
         log.info("Deleted activity {} for user {}", activityId, userId);
     }
 
+    /**
+     * Deletes every workout this athlete imported from one source, and their telemetry with them.
+     *
+     * <p>This exists for severing a provider connection. It is deliberately blunt and deliberately
+     * loud in the log: it is the one operation in the application that destroys an athlete's
+     * history without them naming a single workout, so whoever calls it must have asked first.
+     *
+     * @return how many workouts were removed
+     */
+    @Transactional
+    public long deleteAllFromSource(UUID userId, String source) {
+        long removed = activities.deleteByUserIdAndSource(userId, source);
+        log.info("Deleted {} {} activities for user {}", removed, source, userId);
+        return removed;
+    }
+
     /** Guards against a value too large for the column, which would fail the insert. */
     private BigDecimal scale(Double value, int decimals) {
         return value == null ? null : BigDecimal.valueOf(value).setScale(decimals, RoundingMode.HALF_UP);

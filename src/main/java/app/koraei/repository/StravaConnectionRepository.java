@@ -85,6 +85,22 @@ public class StravaConnectionRepository {
         jdbc.update("DELETE FROM provider_connections WHERE user_id = ? AND provider = 'STRAVA'", userId);
     }
 
+    /**
+     * Forgets the webhook events received for one Strava athlete.
+     *
+     * <p>These rows are keyed by the Strava athlete id, not by our user id, so nothing deletes them
+     * on their own — not the connection's removal, not even the cascade that fires when the Koræi
+     * account is deleted. Left alone they outlive the account they came from, which is both a
+     * retention problem (§7.12) and a breach of the API Agreement's deletion clause.
+     *
+     * <p>Losing the dedup keys is harmless: they only matter while events for that athlete are
+     * still arriving, and by the time this runs the authorization is being revoked.
+     */
+    public int forgetEvents(long athleteId) {
+        return jdbc.update("DELETE FROM provider_events WHERE provider = 'STRAVA' AND provider_user_id = ?",
+                athleteId);
+    }
+
     public boolean rememberEvent(String key, long athleteId, long objectId, String type) {
         return jdbc.update("""
                 INSERT INTO provider_events

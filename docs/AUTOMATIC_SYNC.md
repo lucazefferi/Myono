@@ -19,8 +19,20 @@ limiti e condizioni.
 > unico flag avrebbe reso la prima dipendente dalla seconda. Senza credenziali la
 > card dice «non configurato» e resta l'upload `.FIT`.
 >
-> Modifica/cancellazione di attività già importate e riconciliazione giornaliera
-> restano evoluzioni successive; l'upload `.FIT` continua a essere disponibile e
+> **Disconnessione:** revoca il token su Strava, cancella le attività importate da
+> Strava, i loro eventi webhook e la connessione. È distruttiva e la card lo dice
+> prima, con conferma esplicita. Lo richiede l'API Agreement: cancellare tutti i
+> dati dell'utente quando revoca l'accesso all'applicazione. I `.FIT` caricati a
+> mano non vengono toccati.
+>
+> **Non ancora conforme:** gli eventi `delete` e `update` di Strava vengono
+> ancora ignorati, mentre l'Agreement impone di riflettere le cancellazioni entro
+> 48 ore. Mancano anche l'attribuzione richiesta dalle Brand Guidelines, il link
+> all'account Strava dell'utente e il contatto di supporto. **Da chiudere prima di
+> aprire il connettore a utenti diversi da sé stessi.**
+>
+> Riconciliazione giornaliera resta un'evoluzione successiva; l'upload `.FIT`
+> continua a essere disponibile e
 > resta la sorgente più fedele — Strava non restituisce il file originale né i
 > campioni secondo per secondo, quindi un'attività importata da Strava ha il
 > riepilogo e il carico ma non il grafico.

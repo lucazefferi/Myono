@@ -25,4 +25,18 @@ public interface ActivityRepository extends JpaRepository<Activity, UUID> {
     boolean existsByUserIdAndSourceAndExternalId(UUID userId, String source, String externalId);
 
     void deleteByIdAndUserId(UUID id, UUID userId);
+
+    /**
+     * Removes every workout this athlete got from one source.
+     *
+     * <p>Used when a provider connection is severed: the Strava API Agreement requires all data
+     * about an end user to be deleted once they cancel the application's access, so disconnecting
+     * has to take the imported activities with it and not only the tokens.
+     *
+     * <p>Scoped by user *and* source, never by source alone — dropping the tenant here would empty
+     * the table for everyone.
+     *
+     * @return how many were deleted, so the caller can log and report a real number
+     */
+    long deleteByUserIdAndSource(UUID userId, String source);
 }
