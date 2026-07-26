@@ -39,7 +39,7 @@
 17. [Rischi e mitigazioni](#17-rischi-e-mitigazioni)
 18. [Registro delle decisioni architetturali (ADR)](#18-registro-delle-decisioni-architetturali-adr)
 - [Appendice A — Struttura del progetto](#appendice-a--struttura-del-progetto)
-- [Appendice B — application.yml di riferimento](#appendice-b--applicationyml-di-riferimento)
+- [Appendice B — application.properties di riferimento](#appendice-b--applicationproperties-di-riferimento)
 - [Appendice C — SecurityConfig di riferimento](#appendice-c--securityconfig-di-riferimento)
 - [Appendice D — Schema DDL (Flyway V1)](#appendice-d--schema-ddl-flyway-v1)
 - [Appendice E — System prompt del Coach AI](#appendice-e--system-prompt-del-coach-ai)
@@ -1597,11 +1597,11 @@ Le dipendenze vanno in una sola direzione — `controller -> service ->
 repository` — e ArchUnit fa fallire la build se così non è (§13.6).
 
 
-# Appendice B — application.yml di riferimento
+# Appendice B — application.properties di riferimento
 
 La configurazione autoritativa è
-[`src/main/resources/application.yml`](../src/main/resources/application.yml), con i
-profili `application-local.yml` e `application-prod.yml`. Punti chiave: virtual thread
+[`src/main/resources/application.properties`](../src/main/resources/application.properties), con i
+profili `application-local.properties` e `application-prod.properties`. Punti chiave: virtual thread
 attivi, pool Hikari a 10 connessioni con `reWriteBatchedInserts`, `ddl-auto=validate`,
 limiti multipart 25/120 MB, sessione 30 min, cache Caffeine, porta di management 9091,
 `app.import.*` e `app.ratelimit.*`.

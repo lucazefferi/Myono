@@ -59,7 +59,7 @@ public class AiAutoConfigurationToggle implements EnvironmentPostProcessor {
             }
         }
 
-        // addFirst: these must win over anything in application.yml.
+        // addFirst: these must win over anything in application.properties.
         environment.getPropertySources().addFirst(new MapPropertySource("koraei-ai-toggle", overrides));
     }
 }

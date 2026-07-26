@@ -238,7 +238,7 @@ what is wrong.
 
 1. **The port.** Railway injects `PORT` and routes to it. The application used to
    listen on a fixed 8080, so the health check got no answer and the deploy was
-   rolled back with nothing useful in the log. Fixed in `application.yml`
+   rolled back with nothing useful in the log. Fixed in `application.properties`
    (`server.port: ${PORT:8080}`) — no action needed, but this is why an older
    checkout will not deploy.
 
