@@ -515,8 +515,11 @@ solo tramite interfacce di servizio ed eventi applicativi in-process.
 | `web` | Controller MVC e REST, form/DTO di presentazione, fragment Thymeleaf, error handling | — |
 | `common` | Tipi condivisi (CurrentUser, eccezioni, utilità), configurazioni trasversali | — |
 
-> **[v1.1] Root package `app.koraei`** e struttura MVC ripetuta dentro ogni
-> modulo (`model`/`repository`/`service`/`web`/`dto`) — vedi Appendice A.
+> **[v1.1] Struttura a layer.** Il root package è `app.koraei` e il progetto è
+> organizzato per layer (`controller`/`service`/`repository`/`model`/`dto`),
+> non per feature come previsto dalla v1.0. Le regole ArchUnit sono state
+> riscritte di conseguenza: verificano la direzione delle dipendenze tra layer
+> invece dei confini tra moduli — vedi Appendice A e DECISIONS.md §1.7.
 
 > **[v1.1]** La creazione dell'account avviene attraverso `UserService` e non tramite
 > il repository: `auth` mantiene la *policy* di registrazione (regole password,
@@ -1549,7 +1552,7 @@ l'identità applicativa resta il record `users`.
 | **ADR-17 [v1.1]** | UI bilingue EN/IT con preferenza sull'account | Solo italiano | Codice e documentazione in inglese; utenti italiani serviti comunque (§3.5) |
 | **ADR-18 [v1.1]** | CSS custom self-hosted | Bootstrap 5.3 | Il design di riferimento è dark neon: Bootstrap andrebbe quasi tutto sovrascritto (DECISIONS.md §1.2) |
 | **ADR-19 [v1.1]** | Fixture di test generate | File reali di dispositivo | Repo pubblico + traccia GPS negli export reali; fixture deterministiche (DECISIONS.md §1.5) |
-| **ADR-21 [v1.1]** | Layout MVC ripetuto dentro ogni modulo di feature | Layer globali (`controller/`, `service/` a livello di progetto) | Mantiene i confini di modulo (§4.4) dando comunque una struttura prevedibile e uniforme |
+| **ADR-21 [v1.1]** | Struttura a layer globali (MVC classico) | Package-by-feature (v1.0) | Scelta del committente: struttura convenzionale e immediatamente riconoscibile. Costo accettato: i confini tra feature non sono più verificabili automaticamente (DECISIONS.md §1.7) |
 | **ADR-20 [v1.1]** | Creazione account via `UserService` | Repository condiviso tra auth e user | Rende applicabile senza eccezioni la regola "un modulo non tocca i repository altrui" (§4.3) |
 
 ---
@@ -1563,39 +1566,21 @@ internamente lo stesso schema MVC.
 ```
 src/main/java/app/koraei/
   KoraeiApplication.java
-  common/          # trasversale: CurrentUser, IdGenerator, eccezioni, i18n
-    ratelimit/  web/
-  auth/            # policy di registrazione, login, regole password
-    config/  service/  web/  dto/
-  user/            # profilo atleta, proprietario della tabella users
-    model/  repository/  service/  web/  dto/
-  importer/        # upload .FIT, coda job, parsing, ingestione telemetria
-    model/  repository/  service/  web/  dto/  config/  event/
-    fit/           #   decoder dietro l'interfaccia FitParser
-  activity/        # persistenza e query delle attività
-    model/  repository/  service/  dto/
-  analytics/       # training load, confronti, trend
-    service/
-  ai/              # orchestrazione chat, tool, memoria RAG          [F4]
-  scheduler/       # insight notturni, pulizie                       [F4]
-  web/             # dashboard, viste cross-modulo
-
-src/main/resources/
-  application.yml, application-local.yml, application-prod.yml
-  db/migration/V1__init.sql, V2__user_language_preference.sql
-  templates/ …           static/css|js|vendor/   (asset self-hosted)
-  messages.properties, messages_it.properties
-  security/common-passwords.txt
-
-src/test/java/ …         # speculare; + archunit/, security/
-src/test/resources/fixtures/   # file .FIT generati + generate_fixtures.py
+  config/        configurazione Spring: security, locale, executor, filtri
+  controller/    endpoint MVC e REST - sottili: bind, chiamata al service, vista
+  service/       logica di business; unico layer che tocca i repository
+    fit/         decodifica .FIT dietro l'interfaccia FitParser
+  repository/    accesso ai dati (Spring Data + batch writer JDBC telemetria)
+  model/         entity JPA ed enum di dominio
+  dto/           record che attraversano i layer; mai entity nelle viste
+  exception/     eccezioni di dominio e handler globali
+  event/         eventi applicativi in-process
+  security/      autenticazione, risoluzione utente corrente, throttling
+  util/          utilità condivise
 ```
 
-Lo schema interno identico per ogni modulo — `model` (entity JPA), `repository`
-(accesso ai dati), `service` (logica), `web` (controller), `dto` (record che
-attraversano i confini) — rende ogni modulo navigabile una volta visto il primo.
-I moduli comunicano solo tramite service e DTO, mai tra repository, e ArchUnit
-fa fallire la build quando la regola viene violata (§4.4).
+Le dipendenze vanno in una sola direzione — `controller -> service ->
+repository` — e ArchUnit fa fallire la build se così non è (§13.6).
 
 
 # Appendice B — application.yml di riferimento

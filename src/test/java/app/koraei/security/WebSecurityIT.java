@@ -1,8 +1,10 @@
 package app.koraei.security;
 
+
+
 import app.koraei.DatabaseIntegrationTestBase;
 import app.koraei.RequiresDocker;
-import app.koraei.common.ratelimit.RateLimiter;
+import app.koraei.util.RateLimiter;
 
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;

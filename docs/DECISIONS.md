@@ -85,24 +85,39 @@ daemon is reachable.
 **Why:** without it the failure reads as a broken build rather than a missing
 prerequisite. CI always has Docker, so integration coverage is never lost there.
 
-### 1.7 Root package and per-module MVC layout
-**Spec (Appendix A):** root package `app.aicoach`, modules mostly flat.
-**Implemented:** root package `app.koraei`, and every feature module repeats the
-same internal structure: `model`, `repository`, `service`, `web`, `dto`.
+### 1.7 Root package and layered (MVC) structure
+**Spec (§4.1, §4.3, Appendix A):** root package `app.aicoach`, package-by-feature
+(`importer/`, `activity/`, `ai/` …), with ArchUnit enforcing module boundaries.
+**Implemented:** root package `app.koraei`, and a classic layered structure —
+`controller`, `service`, `repository`, `model`, `dto`, plus `config`, `security`,
+`exception`, `event`, `util`.
 
-**Why:** the product is called Koræi, so the package should say so. The internal
-layout was inconsistent — `importer` had sub-packages while other modules were
-flat — which made the project harder to read than it needed to be.
+**Why:** requested during development. The layered layout is the one most Java
+developers recognise on sight, and the previous arrangement was genuinely
+inconsistent (`importer` had sub-packages while other modules were flat).
 
-**Why not global layers** (`controller/`, `service/`, `repository/` at project
-level): that is the classic alternative, but it would erase the module
-boundaries the design depends on. With global layers, "which parts belong to
-importing?" stops having an answer, `ai` reaching into activity internals stops
-being visible, and extracting a module later becomes a hunt across three
-directories instead of moving one. Repeating MVC *inside* each module gives the
-same predictability without giving that up. Note that in Spring the repository
-*is* the DAO — Spring Data generates the implementation — so there is no
-separate `dao` layer.
+**What this costs, stated plainly.** Package-by-feature was chosen in the spec to
+keep "a monolith we could split later" true (§4.1). With global layers, a
+dependency from one feature to another's internals is no longer visible or
+checkable: nothing now distinguishes `ChatOrchestrator` calling
+`ActivityService` (fine) from it calling `ActivityRepository` directly (not
+fine, but only against a convention). Extracting a service later therefore
+starts with untangling whatever coupling has accumulated — work whose size
+cannot be estimated in advance. For a single-developer MVP that may never split,
+this is a reasonable trade.
+
+**What was kept.** The rule that actually prevents data leaks — no naked
+`findById` on tenant-scoped repositories — does not depend on package layout and
+is still enforced. Five further rules replaced the module ones: layer direction,
+controllers may not reach repositories, entities may not reach controllers,
+services stay free of web types, and the security context is read in one place.
+
+**Two real defects the new rules caught immediately**, both now fixed:
+- `TelemetryBatchWriter` (repository) depended on `ParsedSample` (service layer);
+  the parser records moved to `dto`.
+- `UploadService` took Spring's `MultipartFile`, tying the import pipeline to an
+  HTTP form upload. It now takes a plain `UploadedFile` record, which is what
+  makes the same pipeline usable by the provider webhooks planned in §16.1.
 
 ### 1.8 Configuration key naming
 **Spec (Appendix B):** `app.import.poll-interval: 5s`.
