@@ -523,6 +523,47 @@ input[type="file"] {
 }
 .strava-account { font-size: 13px; }
 
+/* ---------- disciplines on the profile ----------
+   One row per sport: the tick on the left, the weekly target on the right. The
+   target keeps its place whether or not the sport is ticked, so ticking one does
+   not make the whole list jump. */
+.discipline-list { list-style: none; margin: 4px 0 18px; padding: 0; }
+.discipline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line-soft);
+}
+.discipline:last-child { border-bottom: none; }
+.discipline-pick {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  cursor: pointer;
+}
+.discipline-pick input { width: auto; margin: 0; }
+.discipline-target {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+/* Narrow on purpose: a full-width box for "3" invites someone to type a sentence. */
+.discipline-target input { width: 84px; margin: 0; text-align: right; }
+.discipline-unit {
+  font-family: var(--cond);
+  font-size: 11.5px;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: var(--mut2);
+  white-space: nowrap;
+}
+
 /* ---------- setup banner ----------
    Impossible to miss, impossible to mistake for an error. It sits between the bar
    and the page, spans the full width, and the whole strip is the link so there is

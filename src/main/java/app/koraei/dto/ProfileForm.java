@@ -5,8 +5,15 @@ package app.koraei.dto;
 import app.koraei.model.SupportedLanguage;
 import app.koraei.service.UserService;
 
+import app.koraei.model.SportType;
+
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
@@ -14,6 +21,7 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Past;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.Size;
 import org.springframework.format.annotation.DateTimeFormat;
 
@@ -63,8 +71,48 @@ public class ProfileForm {
      */
     private String preferredTheme;
 
+    /**
+     * One row per selectable sport, ticked or not.
+     *
+     * <p>Every sport is present even when the athlete trains none of them, because a checkbox that
+     * is off still has to render — and because indexed binding needs the same list on the way out
+     * and the way back in. Filtering to the selected ones happens on save, not here.
+     */
+    @Valid
+    private List<DisciplineChoice> disciplines = new ArrayList<>();
+
     /** Builds a pre-filled form from the stored profile, for the GET request. */
     public static ProfileForm from(AthleteProfile profile) {
+        return from(profile, List.of());
+    }
+
+    /** The same, with the athlete's disciplines ticked and their targets filled in. */
+    public static ProfileForm from(AthleteProfile profile, List<AthleteDiscipline> chosen) {
+        ProfileForm form = fromProfileOnly(profile);
+        Map<SportType, AthleteDiscipline> bySport = chosen.stream()
+                .collect(Collectors.toMap(AthleteDiscipline::sport, Function.identity()));
+        for (SportType sport : SportType.selectable()) {
+            DisciplineChoice row = new DisciplineChoice(sport);
+            AthleteDiscipline stored = bySport.get(sport);
+            if (stored != null) {
+                row.setSelected(true);
+                row.setWeeklyKm(stored.weeklyKm());
+                row.setWeeklySessions(stored.weeklySessions());
+            }
+            form.disciplines.add(row);
+        }
+        return form;
+    }
+
+    /** The disciplines the athlete ticked, ready to store. */
+    public List<AthleteDiscipline> selectedDisciplines() {
+        return disciplines.stream()
+                .map(DisciplineChoice::toDiscipline)
+                .filter(java.util.Objects::nonNull)
+                .toList();
+    }
+
+    private static ProfileForm fromProfileOnly(AthleteProfile profile) {
         ProfileForm form = new ProfileForm();
         form.displayName = profile.displayName();
         form.birthDate = profile.birthDate();
@@ -139,5 +187,13 @@ public class ProfileForm {
 
     public void setPreferredTheme(String preferredTheme) {
         this.preferredTheme = preferredTheme;
+    }
+
+    public List<DisciplineChoice> getDisciplines() {
+        return disciplines;
+    }
+
+    public void setDisciplines(List<DisciplineChoice> disciplines) {
+        this.disciplines = disciplines;
     }
 }

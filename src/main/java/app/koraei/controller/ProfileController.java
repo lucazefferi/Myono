@@ -55,7 +55,7 @@ public class ProfileController {
         AthleteProfile profile = userService.getProfile(user.id());
 
         model.addAttribute("profile", profile);
-        model.addAttribute("form", ProfileForm.from(profile));
+        model.addAttribute("form", ProfileForm.from(profile, userService.getDisciplines(user.id())));
         model.addAttribute("passwordForm", new ChangePasswordForm());
         model.addAttribute("passwordMinLength", passwordPolicy.minLength());
         return "user/profile";
@@ -128,7 +128,7 @@ public class ProfileController {
     private String renderWithPasswordError(Model model, CurrentUser user, String errorKey) {
         AthleteProfile profile = userService.getProfile(user.id());
         model.addAttribute("profile", profile);
-        model.addAttribute("form", ProfileForm.from(profile));
+        model.addAttribute("form", ProfileForm.from(profile, userService.getDisciplines(user.id())));
         model.addAttribute("passwordErrorKey", errorKey);
         model.addAttribute("passwordMinLength", passwordPolicy.minLength());
         return "user/profile";

@@ -7,6 +7,7 @@ import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 
+import app.koraei.dto.AthleteDiscipline;
 import app.koraei.dto.AthleteProfile;
 import app.koraei.dto.MemoryEntry;
 
@@ -73,6 +74,18 @@ public class CoachPrompt {
      * @return a short block appended to the system prompt; contains no identifiers
      */
     public String athleteContext(AthleteProfile profile, List<MemoryEntry> memories) {
+        return athleteContext(profile, memories, List.of());
+    }
+
+    /**
+     * The same, plus the sports the athlete says they train and the weekly targets they set.
+     *
+     * <p>Worth the tokens: "am I doing enough?" has no answer without knowing what enough was meant
+     * to be, and without the list the coach infers the sport from whatever was imported last — so a
+     * fortnight of gym work makes it forget its athlete is a swimmer.
+     */
+    public String athleteContext(AthleteProfile profile, List<MemoryEntry> memories,
+            List<AthleteDiscipline> disciplines) {
         StringBuilder context = new StringBuilder("\nATHLETE\n");
         context.append("- Name: ").append(profile.displayName()).append('\n');
 
@@ -97,6 +110,15 @@ public class CoachPrompt {
         }
         if (profile.goals() != null && !profile.goals().isBlank()) {
             context.append("- Goals: ").append(profile.goals().strip()).append('\n');
+        }
+
+        if (!disciplines.isEmpty()) {
+            context.append("- Trains: ").append(disciplines.stream()
+                    .map(discipline -> discipline.hasTarget()
+                            ? discipline.sport().id() + " (" + discipline.describeTarget() + ")"
+                            : discipline.sport().id())
+                    .collect(Collectors.joining(", ")))
+                    .append('\n');
         }
 
         if (!memories.isEmpty()) {

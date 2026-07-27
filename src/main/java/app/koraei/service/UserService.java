@@ -2,6 +2,7 @@ package app.koraei.service;
 
 
 
+import app.koraei.dto.AthleteDiscipline;
 import app.koraei.dto.AthleteProfile;
 import app.koraei.dto.AuthenticationView;
 import app.koraei.dto.ProfileForm;
@@ -10,11 +11,13 @@ import app.koraei.model.SupportedLanguage;
 import app.koraei.model.Theme;
 import app.koraei.model.UserAccount;
 import app.koraei.repository.UserAccountRepository;
+import app.koraei.repository.UserDisciplineRepository;
 import app.koraei.util.IdGenerator;
 
 import java.time.Instant;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.List;
 import java.util.UUID;
 
 import org.slf4j.Logger;
@@ -38,11 +41,14 @@ public class UserService {
     private static final Logger securityLog = LoggerFactory.getLogger("SECURITY");
 
     private final UserAccountRepository users;
+    private final UserDisciplineRepository disciplines;
     private final PasswordEncoder passwordEncoder;
     private final IdGenerator idGenerator;
 
-    public UserService(UserAccountRepository users, PasswordEncoder passwordEncoder, IdGenerator idGenerator) {
+    public UserService(UserAccountRepository users, UserDisciplineRepository disciplines,
+            PasswordEncoder passwordEncoder, IdGenerator idGenerator) {
         this.users = users;
+        this.disciplines = disciplines;
         this.passwordEncoder = passwordEncoder;
         this.idGenerator = idGenerator;
     }
@@ -115,8 +121,23 @@ public class UserService {
         account.setGoals(form.getGoals());
         account.setPreferredLanguage(SupportedLanguage.fromTagOrDefault(form.getPreferredLanguage()));
         account.setPreferredTheme(Theme.fromIdOrDefault(form.getPreferredTheme()));
-        // No explicit save(): the entity is managed inside this transaction, so JPA flushes the
-        // changes on commit.
+        // Disciplines live in their own table, so unlike the fields above they need a write. Same
+        // transaction, so the profile and the sports it claims can never disagree.
+        disciplines.replaceAll(userId, form.selectedDisciplines());
+        // No explicit save() for the account: the entity is managed inside this transaction, so
+        // JPA flushes the changes on commit.
+    }
+
+    /**
+     * The sports this athlete says they train, with their weekly targets.
+     *
+     * <p>Read separately from {@link #getProfile} rather than folded into it: the dashboard needs
+     * the profile on every page and the disciplines only where something depends on them, and
+     * joining them would make every page pay for both.
+     */
+    @Transactional(readOnly = true)
+    public List<AthleteDiscipline> getDisciplines(UUID userId) {
+        return disciplines.findFor(userId);
     }
 
     /**

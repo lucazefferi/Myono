@@ -158,7 +158,8 @@ public class ChatService {
         var recalled = memory.recall(userId, question);
 
         return client.prompt()
-                .system(prompt.systemPrompt() + prompt.athleteContext(profile, recalled))
+                .system(prompt.systemPrompt()
+                        + prompt.athleteContext(profile, recalled, users.getDisciplines(userId)))
                 .messages(recentHistory(conversation, userId))
                 .user(question)
                 .toolContext(Map.of(CoachTools.USER_ID_KEY, userId))

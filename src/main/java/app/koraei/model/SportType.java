@@ -1,5 +1,7 @@
 package app.koraei.model;
 
+import java.util.Arrays;
+import java.util.List;
 import java.util.Locale;
 
 /**
@@ -37,6 +39,29 @@ public enum SportType {
     /** The value written to {@code activities.sport_type}, and the suffix of its message key. */
     public String id() {
         return name();
+    }
+
+    /**
+     * The sports an athlete can say they train.
+     *
+     * <p>{@link #OTHER} is missing on purpose: it is where unrecognised imports land, not something
+     * anybody sets out to do on a Tuesday. It still names activities perfectly well — it is only
+     * unfit as a *choice*.
+     */
+    public static List<SportType> selectable() {
+        return Arrays.stream(values()).filter(sport -> sport != OTHER).toList();
+    }
+
+    /**
+     * Whether a weekly target for this sport is a distance or a count of sessions.
+     *
+     * <p>There is no honest single number covering both: "3" means three kilometres to a runner and
+     * three evenings to someone lifting. This is what decides which of the two fields the profile
+     * offers, and which column {@code user_disciplines} fills.
+     */
+    public boolean isDistanceBased() {
+        return this == RUNNING || this == CYCLING || this == SWIMMING
+                || this == WALKING || this == HIKING;
     }
 
     /**
