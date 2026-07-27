@@ -122,16 +122,41 @@ public class AiMemoryRepository {
      *
      * @return how many were removed
      */
-    public int pruneOldestInsights(UUID userId, int keepAtMost) {
+    /**
+     * Drops the oldest machine-written memories beyond a cap, leaving the athlete's own untouched.
+     *
+     * <p>It used to delete only {@code INSIGHT}, which had two consequences. Summaries written by
+     * the chat compaction would never have been pruned, moving unbounded growth from
+     * {@code chat_messages} into this table. And the cap did not bind: the caller fired when the
+     * *total* passed the limit, while the OFFSET counted insights alone, so an athlete with four
+     * hundred notes and two hundred insights triggered a prune that deleted nothing.
+     *
+     * <p>Now both the trigger and the OFFSET count the same set — everything generated — so the
+     * number means what it says. Notes the athlete asked for are never candidates: those go only
+     * when they press Forget.
+     *
+     * @param keepAtMost how many generated memories to keep, newest first
+     * @return how many were deleted
+     */
+    public int pruneOldestGenerated(UUID userId, int keepAtMost) {
         return jdbc.update("""
                 DELETE FROM ai_memory
                 WHERE id IN (
                     SELECT id FROM ai_memory
-                    WHERE user_id = ? AND source = 'INSIGHT'
+                    WHERE user_id = ? AND source IN ('INSIGHT', 'CHAT_SUMMARY')
                     ORDER BY created_at DESC
                     OFFSET ?
                 )
                 """, userId, keepAtMost);
+    }
+
+    /** How many memories this athlete has that the application wrote for itself. */
+    public int countGeneratedFor(UUID userId) {
+        Integer count = jdbc.queryForObject("""
+                SELECT count(*) FROM ai_memory
+                WHERE user_id = ? AND source IN ('INSIGHT', 'CHAT_SUMMARY')
+                """, Integer.class, userId);
+        return count == null ? 0 : count;
     }
 
     /** Timestamp of the newest memory, or null when there are none. */

@@ -14,6 +14,27 @@ public enum MemorySource {
     /** Something the athlete said in chat and asked the coach to remember. */
     CHAT_NOTE,
 
+    /**
+     * Written by the nightly compaction to replace a stretch of old conversation before deleting
+     * it.
+     *
+     * <p>Separate from {@link #CHAT_NOTE} because the two have different lifetimes: a summary was
+     * produced by the machine and may be dropped when memory needs bounding, while a note the
+     * athlete deliberately asked for must not be.
+     */
+    CHAT_SUMMARY,
+
     /** Derived from the profile, such as a change of goals. */
-    PROFILE
+    PROFILE;
+
+    /**
+     * Whether the application produced this by itself, rather than the athlete asking for it.
+     *
+     * <p>This is what pruning is allowed to touch. Deleting an observation the system wrote is
+     * housekeeping; deleting something a person told the coach to remember is losing their data,
+     * and no storage limit justifies it — those go only when the athlete presses Forget.
+     */
+    public boolean isGenerated() {
+        return this == INSIGHT || this == CHAT_SUMMARY;
+    }
 }

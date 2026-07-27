@@ -163,6 +163,7 @@ quietly disappears.
 | Strava: activity update and delete events | AUTOMATIC_SYNC step 2 | ✅ done — `create`, `update`, `delete` and deauthorization are all handled |
 | Strava: official logo in the attribution | API Brand Guidelines | Open — the credit and links are in place as text; the Guidelines specify their logo image, which has to be downloaded from Strava's brand kit and cannot be produced here |
 | Strava: activity list pagination | — | Open — the first sync reads one page (100 activities over 30 days), enough in practice, silently truncating if not |
+| Athlete-authored memories have no ceiling | — | Open by choice — `CHAT_NOTE` and `PROFILE` are created by deliberate acts and are the athlete's own; only the generated ones are capped |
 
 ---
 
@@ -359,6 +360,31 @@ anybody except the browser console.
   a column recording which model produced each vector. Both models emit 1536
   dimensions, so mixing them raises no error and silently returns meaningless
   similarity scores — the coach recalls the wrong things and nothing reports it.
+
+- **Old conversation is compacted into a note, not simply deleted.** `chat_messages` was the only
+  table of athlete data with no ceiling — telemetry expires after thirteen months, memories are
+  capped, provider events go on disconnection — while the coach only ever reads the last ten
+  exchanges, so everything older cost storage and returned nothing. A nightly job turns each
+  athlete's oldest messages into one `CHAT_SUMMARY` memory and then removes them, which bounds the
+  table and hands the coach back something it can actually recall.
+
+  The order is the safety property, and it is the mistake V5 warned about in writing: summarise,
+  store, verify it was stored, *then* delete. A provider outage, a rejected note or an empty answer
+  all leave the messages exactly where they were, to be tried again tomorrow. Only a literal
+  `NOTHING` from the model — a transcript of small talk — deletes without storing.
+
+  `CHAT_SUMMARY` is its own source rather than reusing `CHAT_NOTE`, because the two must have
+  different lifetimes: pruning has to be free to drop old summaries and must never drop a note the
+  athlete deliberately asked for. It also reads differently on the memory page, where "you told me
+  this" and "I compressed this from an old conversation" are not the same claim.
+
+- **Memory pruning counts and deletes the same set, which it previously did not.** The cap fired
+  when an athlete's *total* memories passed 500 but the delete only touched `INSIGHT` rows past an
+  offset of 500 among insights alone — so somebody with four hundred notes and two hundred insights
+  triggered a prune that deleted nothing, and the ceiling was decorative. Both sides now count
+  everything the application generated, capped at 300. Notes the athlete asked for are outside it
+  entirely: they grow slowly because each takes a deliberate act, and no storage limit justifies
+  deleting something a person said to keep.
 
 - **The gym routine is one aggregate, not three tables with three repositories.** Days and
   exercises have no meaning apart from the plan they belong to, and treating them as one thing buys

@@ -55,6 +55,15 @@ public class MemoryService {
     /** Ceiling per athlete; beyond it, the oldest generated insights are pruned. */
     private static final int MAX_MEMORIES_PER_USER = 500;
 
+    /**
+     * How many machine-written memories one athlete keeps.
+     *
+     * <p>Below {@link #MAX_MEMORIES_PER_USER} on purpose: that one bounds what is read back, this
+     * one bounds what the application writes, and leaving room between them means an athlete's own
+     * notes are never crowded out by a year of nightly insights.
+     */
+    private static final int MAX_GENERATED_PER_USER = 300;
+
     private final AiMemoryRepository memories;
     private final ObjectProvider<EmbeddingModel> embeddingModel;
     private final IdGenerator idGenerator;
@@ -167,11 +176,22 @@ public class MemoryService {
         return memories.deleteByIdAndUserId(memoryId, userId);
     }
 
-    /** Keeps the memory of one athlete bounded, dropping the oldest generated insights first. */
+    /**
+     * Keeps what the application writes about an athlete bounded.
+     *
+     * <p>Only generated memories are counted and only generated memories are dropped. Measuring
+     * one set and deleting from another is what made the old version a no-op for anybody whose
+     * notes outnumbered their insights: the trigger fired and the delete found nothing past its
+     * offset.
+     *
+     * <p>Notes the athlete asked the coach to remember are outside this entirely. They grow slowly,
+     * because each one takes a deliberate act, and no storage limit justifies deleting something a
+     * person said to keep.
+     */
     private void pruneIfNeeded(UUID userId) {
-        if (memories.countFor(userId) > MAX_MEMORIES_PER_USER) {
-            int removed = memories.pruneOldestInsights(userId, MAX_MEMORIES_PER_USER);
-            log.debug("Pruned {} old insights for user {}", removed, userId);
+        if (memories.countGeneratedFor(userId) > MAX_GENERATED_PER_USER) {
+            int removed = memories.pruneOldestGenerated(userId, MAX_GENERATED_PER_USER);
+            log.debug("Pruned {} generated memories for user {}", removed, userId);
         }
     }
 }

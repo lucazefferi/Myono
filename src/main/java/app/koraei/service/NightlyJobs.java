@@ -49,16 +49,57 @@ public class NightlyJobs {
     private final DashboardService dashboard;
     private final MemoryService memory;
     private final CoachClient coach;
+    private final ChatCompactionService compaction;
 
     public NightlyJobs(
             UserActivitySummaryRepository activeUsers,
             DashboardService dashboard,
             MemoryService memory,
-            CoachClient coach) {
+            CoachClient coach,
+            ChatCompactionService compaction) {
         this.activeUsers = activeUsers;
         this.dashboard = dashboard;
         this.memory = memory;
         this.coach = coach;
+        this.compaction = compaction;
+    }
+
+    /**
+     * Replaces each athlete's oldest conversation with one note.
+     *
+     * <p>A separate job, half an hour after the insights, rather than more work inside that loop.
+     * They touch different athletes — insights go to whoever trained this week, compaction to
+     * whoever has talked a lot, and those are not the same people — and a failure in one has no
+     * business stopping the other.
+     *
+     * <p>Bounded by construction: at most one model call per athlete per night, and only for those
+     * past the threshold, so on a quiet week this costs nothing at all.
+     */
+    @Scheduled(cron = "${app.ai.compaction-cron:0 30 3 * * *}", zone = "Europe/Rome")
+    public void compactOldConversations() {
+        ChatClient client = coach.get().orElse(null);
+        if (client == null) {
+            log.debug("Skipping chat compaction: no AI provider configured");
+            return;
+        }
+
+        List<UUID> athletes = compaction.athletesNeedingCompaction();
+        if (athletes.isEmpty()) {
+            return;
+        }
+        log.info("Compacting chat history for {} athlete(s)", athletes.size());
+
+        int compacted = 0;
+        for (UUID athlete : athletes) {
+            try {
+                compacted += compaction.compact(client, athlete);
+            } catch (RuntimeException e) {
+                // One athlete's failure must not stop the batch; tomorrow tries again.
+                log.warn("Chat compaction failed for user {}: {}", athlete, e.toString());
+            }
+            pause();
+        }
+        log.info("Chat compaction complete: {} message(s) replaced by notes", compacted);
     }
 
     /**

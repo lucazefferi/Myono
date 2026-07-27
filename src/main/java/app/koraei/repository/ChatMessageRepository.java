@@ -40,4 +40,27 @@ public interface ChatMessageRepository extends JpaRepository<ChatMessage, UUID> 
             @Param("userId") UUID userId,
             @Param("role") ChatMessage.Role role,
             @Param("since") Instant since);
+
+    /**
+     * Athletes whose stored history has grown past the point where it is worth compacting.
+     *
+     * <p>Counted across all of an athlete's conversations rather than per conversation: resetting
+     * the chat starts a new one but leaves the old messages behind, so per-conversation counting
+     * would let an athlete accumulate any amount of history simply by pressing reset.
+     *
+     * <p>The only query in this repository without a user id, and deliberately so — it is what
+     * *finds* the users, and it returns nothing but their ids. Every read of actual content below
+     * takes the tenant.
+     */
+    @Query("""
+            SELECT m.userId FROM ChatMessage m
+            GROUP BY m.userId
+            HAVING count(m) > :threshold
+            """)
+    List<UUID> findUsersWithMoreMessagesThan(@Param("threshold") long threshold);
+
+    long countByUserId(UUID userId);
+
+    /** The oldest of an athlete's messages, for compacting them into a note. */
+    List<ChatMessage> findByUserIdOrderByCreatedAt(UUID userId, Pageable pageable);
 }
