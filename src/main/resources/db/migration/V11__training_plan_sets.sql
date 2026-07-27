@@ -35,35 +35,50 @@
 ALTER TABLE training_plans DROP CONSTRAINT uq_training_plan_user;
 ALTER TABLE training_plan_exercises ADD COLUMN plan_id UUID REFERENCES training_plans(id) ON DELETE CASCADE;
 
+-- A scratch column recording which day each new plan came from. Matching on the name instead
+-- would have been ambiguous the moment two days shared one — "Gambe" in two different plans, or a
+-- plan already called what a day is called — and an ambiguous join here silently attaches an
+-- athlete's exercises to the wrong schedule. The column is dropped at the end of this migration.
+ALTER TABLE training_plans ADD COLUMN migrated_from_day UUID;
+
 -- Each day of an existing plan becomes a plan in its own right, keeping the day's name: that is
 -- what the athlete typed, and it is the name they will look for.
-INSERT INTO training_plans (id, user_id, name, created_at, updated_at)
-SELECT gen_random_uuid(), p.user_id, d.name, p.created_at, p.updated_at
+INSERT INTO training_plans (id, user_id, name, created_at, updated_at, migrated_from_day)
+SELECT gen_random_uuid(), p.user_id, d.name, p.created_at, p.updated_at, d.id
 FROM training_plan_days d
 JOIN training_plans p ON p.id = d.plan_id;
 
--- Re-home the exercises onto the plan that replaced their day. Matching on (user, name, position)
--- is safe here because the rows above were just created from exactly those days.
+-- Re-home the exercises onto the plan that replaced their day, by id.
 UPDATE training_plan_exercises e
 SET plan_id = np.id
-FROM training_plan_days d
-JOIN training_plans op ON op.id = d.plan_id
-JOIN training_plans np ON np.user_id = op.user_id AND np.name = d.name AND np.id <> op.id
-WHERE e.day_id = d.id;
+FROM training_plans np
+WHERE np.migrated_from_day = e.day_id;
 
--- Plans that had no days at all leave nothing behind; plans that had days have been replaced by
--- them. Either way the originals are done.
-DELETE FROM training_plans p
-WHERE EXISTS (SELECT 1 FROM training_plan_days d WHERE d.plan_id = p.id);
+-- ORDER MATTERS HERE, and getting it wrong destroys data rather than failing.
+--
+-- day_id has to go *before* the old plans are deleted. Both foreign keys are ON DELETE CASCADE:
+-- days point at plans, exercises point at days. Deleting an old plan therefore cascades to its
+-- days and from there to the exercises just re-homed above — the migration would have succeeded
+-- and quietly emptied every schedule. Dropping the column severs that chain first.
+--
+-- It also has to go before the table is dropped, for the ordinary reason: a table cannot be
+-- dropped while a foreign key still references it.
+ALTER TABLE training_plan_exercises DROP COLUMN day_id;
 
-DROP TABLE training_plan_days;
-
--- Any exercise without a plan by now belonged to a day that no longer exists, which cannot happen
--- given the steps above — but a NOT NULL that is added only after the data is known to be sound is
--- how you find out rather than assume.
+-- Any exercise still without a plan belonged to a day that no longer exists, which cannot happen
+-- given the steps above — but a NOT NULL added only after the data is known to be sound is how you
+-- find out rather than assume.
 DELETE FROM training_plan_exercises WHERE plan_id IS NULL;
 ALTER TABLE training_plan_exercises ALTER COLUMN plan_id SET NOT NULL;
-ALTER TABLE training_plan_exercises DROP COLUMN day_id;
+
+-- Now the old plans can go: they have been replaced by the plans made from their days, and nothing
+-- of value hangs off them any more.
+DELETE FROM training_plans p
+WHERE p.migrated_from_day IS NULL
+  AND EXISTS (SELECT 1 FROM training_plan_days d WHERE d.plan_id = p.id);
+
+DROP TABLE training_plan_days;
+ALTER TABLE training_plans DROP COLUMN migrated_from_day;
 
 -- ---------------------------------------------------------------------------
 -- 2. Sets become rows.
