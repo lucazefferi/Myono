@@ -360,6 +360,18 @@ anybody except the browser console.
   dimensions, so mixing them raises no error and silently returns meaningless
   similarity scores — the coach recalls the wrong things and nothing reports it.
 
+- **The gym routine is one aggregate, not three tables with three repositories.** Days and
+  exercises have no meaning apart from the plan they belong to, and treating them as one thing buys
+  something worth more than tidiness: the tenant is checked once, at the root. Load the plan by
+  `(id, userId)` and everything reached from it is necessarily the caller's. Three repositories
+  would have meant a `findById` per level, each one a chance to forget the check and hand back
+  somebody else's routine — so days and exercises have no repository at all.
+
+- **A routine is not an activity.** `activities` holds sessions that happened and were measured; a
+  routine is what the athlete intends to do, with no date, no heart rate and no place in the
+  training load. Putting it there would have meant a column saying "this one is not real", and
+  every query in the application having to remember it.
+
 - **A deletion on Strava is applied immediately and locally; an import is queued.** The two are
   treated differently on purpose. Creating or updating a workout needs a fetch from the API, so it
   goes to the import queue and may be dropped when that queue is full — the workout is delayed, and

@@ -10,10 +10,14 @@ import org.springframework.web.bind.annotation.GetMapping;
 import app.koraei.controller.ImportController;
 import app.koraei.security.CurrentUser;
 import app.koraei.security.CurrentUserProvider;
+import app.koraei.dto.AthleteDiscipline;
+import app.koraei.model.SportType;
 import app.koraei.service.ChatHistoryService;
 import app.koraei.service.DashboardService;
 import app.koraei.service.ImportJobService;
 import app.koraei.service.MemoryService;
+import app.koraei.service.UserService;
+import app.koraei.service.TrainingPlanService;
 import app.koraei.service.strava.StravaProperties;
 import app.koraei.service.strava.StravaSyncService;
 
@@ -30,6 +34,8 @@ public class DashboardController {
     private final ChatHistoryService chatHistory;
     private final ImportJobService importJobs;
     private final MemoryService memory;
+    private final UserService users;
+    private final TrainingPlanService plans;
     private final StravaSyncService stravaSync;
     private final StravaProperties stravaProperties;
     private final CurrentUserProvider currentUserProvider;
@@ -39,6 +45,8 @@ public class DashboardController {
             ChatHistoryService chatHistory,
             ImportJobService importJobs,
             MemoryService memory,
+            UserService users,
+            TrainingPlanService plans,
             StravaSyncService stravaSync,
             StravaProperties stravaProperties,
             CurrentUserProvider currentUserProvider) {
@@ -46,6 +54,8 @@ public class DashboardController {
         this.chatHistory = chatHistory;
         this.importJobs = importJobs;
         this.memory = memory;
+        this.users = users;
+        this.plans = plans;
         this.stravaSync = stravaSync;
         this.stravaProperties = stravaProperties;
         this.currentUserProvider = currentUserProvider;
@@ -76,6 +86,17 @@ public class DashboardController {
         // Import section.
         model.addAttribute("jobs", importJobs.recentFor(user.id()));
         model.addAttribute("maxFiles", ImportController.MAX_FILES_PER_REQUEST);
+        // Gym routine. Shown only to athletes who said they train it: that is what the
+        // disciplines on the profile decide, and a card about weights is noise to a swimmer.
+        // Someone who already has a routine keeps seeing it even if they later untick the
+        // discipline — hiding the thing they made would look like it had been deleted.
+        List<AthleteDiscipline> disciplines = users.getDisciplines(user.id());
+        var plan = plans.find(user.id()).orElse(null);
+        boolean trainsInGym = disciplines.stream()
+                .anyMatch(d -> d.sport() == SportType.STRENGTH || d.sport() == SportType.TRAINING);
+        model.addAttribute("plan", plan);
+        model.addAttribute("showPlan", trainsInGym || plan != null);
+
         // Strava card. It was reachable only from /import, and nothing in the interface
         // links to /import - the hamburger points at /dashboard#import - so the only way to
         // find the one button that connects an account was to type the URL by hand.

@@ -139,6 +139,19 @@
         <div th:replace="~{fragments/memory-list :: memoryList}"></div>
     </section>
 
+    <!-- ---------- gym routine ---------- -->
+    <!--
+      Only for athletes who said they train it, or who already made one.
+
+      The condition is on a wrapping th:block, not on the same tag as th:replace: th:replace has
+      the higher precedence of the two, so it runs first and the th:if beside it never gets
+      evaluated at all. The card would have appeared for everyone, and the bug would have looked
+      like the condition being wrong rather than being ignored.
+    -->
+    <th:block th:if="${showPlan}">
+        <div th:replace="~{fragments/plan-card :: planCard}"></div>
+    </th:block>
+
     <!-- ---------- automatic sync ---------- -->
     <!-- Placed before the manual upload: connecting an account once is the path we want an
          athlete to take, and dragging .FIT files across is the fallback, not the default. -->

@@ -523,6 +523,76 @@ input[type="file"] {
 }
 .strava-account { font-size: 13px; }
 
+/* ---------- gym routine ----------
+   Days collapse: a four-day routine is a long list, and the athlete looking for
+   today wants to open one, not scroll past all of them. <details> does it with no
+   script, which is what keeps it working under a CSP that allows no inline
+   handlers. */
+.plan-day {
+  margin-top: 10px;
+  border: 1px solid var(--line-soft);
+  border-radius: 12px;
+  padding: 10px 14px;
+}
+.plan-day > summary {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  cursor: pointer;
+  list-style: none;
+}
+.plan-day > summary::-webkit-details-marker { display: none; }
+.plan-day > summary:focus-visible { outline: 2px solid var(--pink); outline-offset: 3px; }
+.plan-day-name { font-weight: 600; }
+.plan-day-count {
+  font-family: var(--cond);
+  font-size: 11.5px;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: var(--mut2);
+}
+
+.plan-exercises { list-style: none; margin: 10px 0 0; padding: 0; }
+.plan-exercises li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line-soft);
+}
+.plan-exercises li:last-child { border-bottom: none; }
+/* The name takes the room; the numbers keep their own, so a long exercise name
+   cannot push "4 × 8" off the line. */
+.plan-exercise-name { flex: 1 1 auto; min-width: 0; }
+.plan-exercise-load { flex: 0 0 auto; color: var(--pink); font-variant-numeric: tabular-nums; }
+.plan-exercise-rest { flex: 0 0 auto; font-size: 13px; color: var(--mut2); }
+.plan-exercise-notes { flex: 1 1 100%; font-size: 13px; color: var(--mut2); }
+.plan-exercise-remove { flex: 0 0 auto; margin: 0; }
+
+/* The add row wraps on a phone instead of squeezing five inputs onto one line. */
+.plan-add {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+.plan-add input { margin: 0; flex: 1 1 130px; min-width: 0; }
+.plan-add input[name="sets"], .plan-add input[name="restSeconds"] { flex: 0 0 92px; }
+.plan-add input[name="reps"] { flex: 0 0 108px; }
+.plan-add button { flex: 0 0 auto; }
+
+.plan-inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+.plan-inline input { margin: 0; flex: 1 1 180px; min-width: 0; }
+.plan-inline label { margin: 0; flex: 0 0 auto; }
+
 /* ---------- disciplines on the profile ----------
    One row per sport: the tick on the left, the weekly target on the right. The
    target keeps its place whether or not the sport is ticked, so ticking one does

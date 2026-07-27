@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<!--
+  The routine on the dashboard, read-only. Editing lives on /plan: a card that scrolls past four
+  others is a poor place for six forms, and the athlete looking at their dashboard mid-week wants
+  to read today's session, not rearrange it.
+
+  Shown only to athletes who said they train strength or general fitness - that is what the
+  disciplines on the profile are for.
+-->
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<body>
+
+<section th:fragment="planCard" class="card" id="plan-card">
+    <div class="card-top">
+        <details class="explain">
+            <summary>
+                <h3 th:text="#{plan.heading}">Gym routine</h3>
+                <span class="explain-mark" aria-hidden="true">?</span>
+            </summary>
+            <p class="explain-body" th:text="#{explain.plan}">Explanation.</p>
+        </details>
+        <a class="link-more" th:href="@{/plan}" th:text="#{plan.edit}">Edit</a>
+    </div>
+
+    <p class="muted" th:if="${plan == null or plan.isEmpty()}" th:text="#{plan.empty}">
+        No routine yet.
+    </p>
+
+    <div th:if="${plan != null and !plan.isEmpty()}">
+        <p class="muted" th:text="#{plan.summary(${plan.name()}, ${plan.days().size()}, ${plan.exerciseCount()})}">
+            Routine — 3 days, 18 exercises
+        </p>
+
+        <!-- Each day collapsed: a routine of four days is a long list, and the athlete looking for
+             today wants to open one, not scroll past all of them. -->
+        <details class="plan-day" th:each="day : ${plan.days()}">
+            <summary>
+                <span class="plan-day-name" th:text="${day.name()}">Day 1</span>
+                <span class="plan-day-count"
+                      th:text="#{plan.exerciseCount(${day.exercises().size()})}">4 exercises</span>
+            </summary>
+            <ul class="plan-exercises">
+                <li th:each="exercise : ${day.exercises()}">
+                    <span class="plan-exercise-name" th:text="${exercise.name()}">Bench press</span>
+                    <span class="plan-exercise-load" th:if="${exercise.setsAndReps() != null}"
+                          th:text="${exercise.setsAndReps()}">4 × 8</span>
+                    <span class="plan-exercise-rest" th:if="${exercise.restSeconds() != null}"
+                          th:text="${exercise.restSeconds()} + 's'">90s</span>
+                </li>
+            </ul>
+        </details>
+    </div>
+</section>
+
+</body>
+</html>
