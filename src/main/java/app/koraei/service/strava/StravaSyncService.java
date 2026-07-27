@@ -3,6 +3,7 @@ package app.koraei.service.strava;
 import app.koraei.dto.NewActivity;
 import app.koraei.dto.StravaConnection;
 import app.koraei.event.ActivityImportedEvent;
+import app.koraei.model.SportType;
 import app.koraei.repository.ActivityRepository;
 import app.koraei.repository.StravaConnectionRepository;
 import app.koraei.service.ActivityService;
@@ -295,8 +296,11 @@ public class StravaSyncService {
         double distance = json.path("distance").asDouble(0);
         Double pace = distance > 0 && moving > 0 ? moving / (distance / 1000d) : null;
         NewActivity activity = new NewActivity(
-                Instant.parse(json.path("start_date").asText()), json.path("sport_type").asText("Workout"),
-                integer(json, "elapsed_time"), moving, nullableDouble(json, "distance"),
+                Instant.parse(json.path("start_date").asText()),
+                // Strava's own vocabulary ("Run", "WeightTraining", "VirtualRide") is not ours, and
+                // storing it verbatim printed the raw message key on the athlete's screen.
+                SportType.normalize(json.path("sport_type").asText()).id(),
+                integer(json, "elapsed_time"), moving, positiveDouble(json, "distance"),
                 nullableInteger(json, "average_heartrate"), nullableInteger(json, "max_heartrate"), pace,
                 nullableInteger(json, "average_watts"), nullableInteger(json, "max_watts"),
                 nullableInteger(json, "average_cadence"), nullableDouble(json, "total_elevation_gain"),
@@ -334,6 +338,20 @@ public class StravaSyncService {
 
     private Integer nullableInteger(JsonNode json, String field) {
         return json.hasNonNull(field) ? (int) Math.round(json.get(field).asDouble()) : null;
+    }
+
+    /**
+     * A measurement, or nothing — never a zero standing in for "not measured".
+     *
+     * <p>Strava reports {@code "distance": 0.0} for a gym session, which is not a distance of zero
+     * kilometres, it is the absence of one. Stored as 0 it showed on the dashboard as "0,00 km"
+     * next to every set of weights, and it would drag any average that ever counts these rows.
+     * That is the rule the project already set for the FIT importer, recorded in DECISIONS.md:
+     * missing metrics are NULL, never 0.
+     */
+    private Double positiveDouble(JsonNode json, String field) {
+        Double value = nullableDouble(json, field);
+        return value == null || value <= 0 ? null : value;
     }
 
     private Double nullableDouble(JsonNode json, String field) {

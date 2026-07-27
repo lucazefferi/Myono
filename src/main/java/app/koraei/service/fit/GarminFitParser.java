@@ -20,6 +20,7 @@ import com.garmin.fit.FitMessages;
 import com.garmin.fit.FitRuntimeException;
 import com.garmin.fit.RecordMesg;
 import com.garmin.fit.SessionMesg;
+import app.koraei.model.SportType;
 import com.garmin.fit.Sport;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -144,16 +145,19 @@ public class GarminFitParser implements FitParser {
     }
 
     /**
-     * Maps the SDK's sport enum onto our own open vocabulary.
+     * Maps the SDK's sport enum onto our own vocabulary.
      *
-     * <p>Kept as a string rather than a Java enum because new sports appear in the format over
-     * time, and an unknown value should land in the database as {@code OTHER} instead of throwing.
+     * <p>It used to return the SDK's own name, which is why a rowing or tennis session would have
+     * rendered as {@code ??sport.rowing_it??}: the format defines about ninety sports and the
+     * message bundle translates a handful. {@link SportType#normalize} folds them onto the values
+     * we can actually name, and anything unrecognised becomes {@code OTHER} rather than throwing —
+     * a new sport in someone's watch firmware must never fail an import.
      */
     private String mapSport(Sport sport) {
         if (sport == null || sport == Sport.INVALID) {
             return UNKNOWN_SPORT;
         }
-        return sport.name().toUpperCase(Locale.ROOT);
+        return SportType.normalize(sport.name()).id();
     }
 
     private Instant toInstant(DateTime dateTime) {
