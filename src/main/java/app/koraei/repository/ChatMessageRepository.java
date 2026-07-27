@@ -1,6 +1,5 @@
 package app.koraei.repository;
 
-import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
@@ -25,21 +24,6 @@ public interface ChatMessageRepository extends JpaRepository<ChatMessage, UUID> 
      */
     List<ChatMessage> findByConversationIdAndUserIdOrderByCreatedAtDesc(
             UUID conversationId, UUID userId, Pageable pageable);
-
-    /**
-     * How many questions this athlete has asked since a given moment.
-     *
-     * <p>This is the daily cap (spec §9.9), counted from stored data rather than an in-memory
-     * counter, so a restart cannot hand someone a fresh allowance.
-     */
-    @Query("""
-            SELECT count(m) FROM ChatMessage m
-            WHERE m.userId = :userId AND m.role = :role AND m.createdAt >= :since
-            """)
-    long countUserMessagesSince(
-            @Param("userId") UUID userId,
-            @Param("role") ChatMessage.Role role,
-            @Param("since") Instant since);
 
     /**
      * Athletes whose stored history has grown past the point where it is worth compacting.

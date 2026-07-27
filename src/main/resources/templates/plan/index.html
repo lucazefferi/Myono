@@ -12,12 +12,8 @@
         <div class="card-top">
             <h2 th:text="${plan.name()}">Push Day</h2>
             <span class="status"
-                  th:text="#{plan.setsDone(${plan.completedSets()}, ${plan.totalSets()})}">3 / 12</span>
+                  th:text="#{plan.exerciseSets(${plan.exercises().size()}, ${plan.totalSets()})}">3 esercizi · 12 serie</span>
         </div>
-
-        <span class="plan-progress">
-            <span class="plan-progress-fill" th:classappend="${plan.progressClass()}"></span>
-        </span>
 
         <form class="plan-inline" th:action="@{'/plans/' + ${plan.id()} + '/rename'}" method="post">
             <label for="plan-name" th:text="#{plan.field.name}">Name</label>
@@ -26,18 +22,41 @@
             <button class="btn btn-secondary" type="submit" th:text="#{plan.save}">Save</button>
         </form>
 
-        <!--
-          Clearing the ticks is what makes a template reusable: without it, last week's workout is
-          still marked done when the athlete opens the schedule for this week's. It asks first,
-          because pressing it mid-session would wipe the progress they are in the middle of.
-        -->
-        <div class="plan-actions" th:if="${plan.completedSets() > 0}">
-            <form th:action="@{'/plans/' + ${plan.id()} + '/clear'}" method="post"
-                  th:attr="data-confirm=#{plan.clearConfirm}">
-                <button class="btn btn-quiet" type="submit" th:text="#{plan.clear}">Clear ticks</button>
+        <div class="plan-actions">
+            <form th:action="@{'/plans/' + ${plan.id()} + '/execute'}" method="post">
+                <button class="btn btn-primary" type="submit"
+                        th:disabled="${plan.isEmpty()}" th:text="#{plan.execute}">Esegui Scheda</button>
             </form>
         </div>
     </div>
+
+    <!--
+      Magic Fill: a simulated read of an uploaded photo. Nothing here is sent anywhere or
+      inspected server-side - see TrainingPlanService#magicFill - the delay is purely cosmetic,
+      added by app.js, and the form works exactly the same the instant it is submitted with
+      scripts disabled.
+    -->
+    <section class="card magic-fill" id="magic-fill">
+        <div class="card-top">
+            <h3 th:text="#{plan.magicFill.heading}">Magic Fill</h3>
+        </div>
+        <p class="muted" th:text="#{plan.magicFill.explain}">
+            Upload a photo of an existing schedule and its exercises fill in automatically.
+        </p>
+        <form th:action="@{'/plans/' + ${plan.id()} + '/magic-fill'}" method="post"
+              enctype="multipart/form-data" class="magic-fill-form">
+            <label class="magic-fill-drop" for="magic-fill-photo">
+                <input type="file" id="magic-fill-photo" name="photo" accept="image/*">
+                <span th:text="#{plan.magicFill.upload}">Upload a photo or screenshot</span>
+            </label>
+            <p class="magic-fill-status" th:attr="data-analyzing=#{plan.magicFill.analyzing}" hidden></p>
+            <!-- The one control guaranteed to work with scripts disabled: choose a file (or
+                 not - nothing here reads it either way) and press this. With scripts enabled,
+                 app.js submits the form automatically once a file is chosen, after the fake
+                 delay; this button is what the exact same submit falls back to without them. -->
+            <button class="btn btn-secondary" type="submit" th:text="#{plan.magicFill.submit}">Analyse</button>
+        </form>
+    </section>
 
     <!-- One card per exercise: its sets, then the row that adds another. -->
     <section class="card" th:each="exercise : ${plan.exercises()}" th:id="'exercise-' + ${exercise.id()}">
@@ -57,26 +76,11 @@
             No sets yet.
         </p>
 
-        <!--
-          One row per set, each with its own tick. The tick is a submit button, not a checkbox: a
-          checkbox that submits itself needs an inline handler, and script-src 'self' blocks those -
-          a control that silently does nothing is worse than one that looks like a button.
-        -->
         <ul class="plan-sets" th:unless="${exercise.sets().isEmpty()}">
-            <li th:each="set : ${exercise.sets()}" class="plan-set"
-                th:classappend="${set.completed()} ? 'is-done' : ''">
-                <form th:action="@{'/plans/' + ${plan.id()} + '/exercises/' + ${exercise.id()}
-                                   + '/sets/' + ${set.id()} + '/toggle'}" method="post">
-                    <button class="plan-tick" type="submit"
-                            th:attr="aria-pressed=${set.completed()},
-                                     aria-label=#{plan.set.toggle(${set.position()})}"
-                            th:text="${set.completed()} ? '✓' : ''"></button>
-                </form>
-
+            <li th:each="set : ${exercise.sets()}" class="plan-set">
                 <span class="plan-set-index" th:text="${set.position()}">1</span>
                 <span class="plan-set-load" th:if="${set.describe() != null}"
                       th:text="${set.describe()}">8 × 10 kg</span>
-                <!-- Purely indicative: nothing counts it down, by design. -->
                 <span class="plan-set-rest" th:if="${set.restSeconds() != null}"
                       th:text="${set.restSeconds()} + 's'">90s</span>
 

@@ -140,18 +140,25 @@ public class TrainingPlanService {
                 .ifPresent(exercise -> exercise.removeSet(setId));
     }
 
-    /** Ticks or unticks one set: the check-off done during the workout. */
+    /**
+     * The mock "Magic Fill": appends a canned, realistic push-day template to the schedule.
+     *
+     * <p>The upload area asks for a photo of an existing schedule, but nothing here reads one —
+     * that is the point of it being simulated rather than real vision. Doing OCR or calling a
+     * vision model was deliberately left for later (the choice between the two is still open), and
+     * a mock that fills the same fields with plausible content lets the rest of the builder — free
+     * text, granular sets — be built and used today without waiting on that choice.
+     */
     @Transactional
-    public void toggleSet(UUID userId, UUID planId, UUID exerciseId, UUID setId) {
-        plans.findByIdAndUserId(planId, userId)
-                .flatMap(plan -> plan.exercise(exerciseId))
-                .ifPresent(exercise -> exercise.toggleSet(setId));
-    }
-
-    /** Unticks everything, for starting the same schedule again next week. */
-    @Transactional
-    public void clearTicks(UUID userId, UUID planId) {
-        plans.findByIdAndUserId(planId, userId).ifPresent(TrainingPlan::clearTicks);
+    public void magicFill(UUID userId, UUID planId) {
+        plans.findByIdAndUserId(planId, userId).ifPresent(plan -> {
+            for (CannedExercise exercise : CANNED_TEMPLATE) {
+                TrainingPlanExercise added = plan.addExercise(ids.newId(), exercise.name(), null);
+                for (CannedSet set : exercise.sets()) {
+                    added.addSet(ids.newId(), set.reps(), set.weightKg(), set.restSeconds());
+                }
+            }
+        });
     }
 
     /**
@@ -172,14 +179,46 @@ public class TrainingPlanService {
     private static TrainingPlanView toView(TrainingPlan plan) {
         return new TrainingPlanView(plan.getId(), plan.getName(),
                 plan.getExercises().stream().map(TrainingPlanService::toView).toList(),
-                plan.completedSets(), plan.totalSets(), plan.getUpdatedAt());
+                plan.totalSets(), plan.getUpdatedAt());
     }
 
     private static PlanExerciseView toView(TrainingPlanExercise exercise) {
         return new PlanExerciseView(exercise.getId(), exercise.getName(), exercise.getNotes(),
                 exercise.getSets().stream()
                         .map(set -> new PlanSetView(set.getId(), set.getPosition(), set.getReps(),
-                                set.getWeightKg(), set.getRestSeconds(), set.isCompleted()))
+                                set.getWeightKg(), set.getRestSeconds()))
                         .toList());
     }
+
+    /** One exercise of the canned Magic Fill template. */
+    private record CannedExercise(String name, List<CannedSet> sets) {
+    }
+
+    /** One set of a canned exercise. */
+    private record CannedSet(String reps, BigDecimal weightKg, Short restSeconds) {
+    }
+
+    /**
+     * A plausible push-day schedule, standing in for what a real photo would have contained.
+     * Values are typical rather than personal — the athlete is expected to adjust them, the same
+     * way they would correct an OCR misread.
+     */
+    private static final List<CannedExercise> CANNED_TEMPLATE = List.of(
+            new CannedExercise("Panca piana", List.of(
+                    new CannedSet("8", new BigDecimal("40"), (short) 90),
+                    new CannedSet("8", new BigDecimal("40"), (short) 90),
+                    new CannedSet("6", new BigDecimal("45"), (short) 120),
+                    new CannedSet("6", new BigDecimal("45"), (short) 120))),
+            new CannedExercise("Military press", List.of(
+                    new CannedSet("10", new BigDecimal("20"), (short) 90),
+                    new CannedSet("10", new BigDecimal("20"), (short) 90),
+                    new CannedSet("8", new BigDecimal("22.5"), (short) 90))),
+            new CannedExercise("Croci ai cavi", List.of(
+                    new CannedSet("12", new BigDecimal("8"), (short) 60),
+                    new CannedSet("12", new BigDecimal("8"), (short) 60),
+                    new CannedSet("12", new BigDecimal("8"), (short) 60))),
+            new CannedExercise("Push-up", List.of(
+                    new CannedSet("max", null, (short) 60),
+                    new CannedSet("max", null, (short) 60),
+                    new CannedSet("max", null, (short) 60))));
 }

@@ -77,23 +77,6 @@ public class TrainingPlanExercise {
         return removed;
     }
 
-    /** Ticks or unticks one set, if it belongs here. */
-    public boolean toggleSet(UUID setId) {
-        return sets.stream()
-                .filter(set -> set.getId().equals(setId))
-                .findFirst()
-                .map(set -> {
-                    set.toggle();
-                    plan.touch();
-                    return true;
-                })
-                .orElse(false);
-    }
-
-    void clearTicks() {
-        sets.forEach(TrainingPlanSet::clear);
-    }
-
     private short nextPosition() {
         // Parenthesised: the cast binds tighter than the addition.
         return (short) (sets.stream().mapToInt(TrainingPlanSet::getPosition).max().orElse(0) + 1);

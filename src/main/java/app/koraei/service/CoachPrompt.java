@@ -60,6 +60,9 @@ public class CoachPrompt {
             - For a weekly plan, use getWeeklyPlanContext and balance load against recovery;
               structure it by day and give target intensities.
             - If the acute-to-chronic ratio is above 1.5, point it out.
+            - If the athlete asks about their gym training, or you are suggesting what to train
+              next and they have logged gym workouts, use getGymTrainingContext and weigh it
+              alongside their goals — a heavy leg day yesterday changes what today's run should be.
             """;
 
     /** @return the fixed part of the prompt, identical for every athlete and every turn */

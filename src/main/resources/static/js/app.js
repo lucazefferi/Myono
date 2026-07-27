@@ -346,6 +346,13 @@
  *
  * Bound here, from a file the policy already trusts, so it works again - and
  * bound by delegation, so forms arriving later via HTMX are covered too.
+ *
+ * Checked on the submitting button before the form: the Tracker's "Termina
+ * Allenamento" shares one form with a "Save note" button via formaction, and
+ * only the first is destructive enough to ask about. event.submitter is the
+ * button actually pressed, standard on the submit event in every supported
+ * browser; a form-level data-confirm is still honoured for every single-button
+ * form that carried it before this existed.
  * ------------------------------------------------------------------------ */
 (function () {
   document.addEventListener('submit', function (event) {
@@ -353,7 +360,8 @@
     if (!(form instanceof HTMLFormElement)) {
       return;
     }
-    var question = form.dataset ? form.dataset.confirm : null;
+    var button = event.submitter;
+    var question = (button && button.dataset && button.dataset.confirm) || form.dataset.confirm;
     if (question && !window.confirm(question)) {
       event.preventDefault();
     }
@@ -493,4 +501,38 @@
     var anchor = field.closest('.checkbox-row, .theme-option') || field;
     anchor.parentNode.insertBefore(note, anchor.nextSibling);
   }
+})();
+
+/* ---------------------------------------------------------------------------
+ * Magic Fill's fake delay (RF gym, schedule builder).
+ *
+ * The upload is simulated end to end: TrainingPlanService#magicFill never reads the
+ * photo, it just appends a canned template. Submitting the instant a file is chosen
+ * would make that obvious - a form that responds before the browser could plausibly
+ * have picked anything out of an image reads as broken, not as fast. This buys the
+ * few seconds the illusion needs, nothing more.
+ *
+ * Progressive enhancement only: the submit button above still works immediately with
+ * scripts disabled, since nothing here does anything the form could not already do on
+ * its own - it only delays the same submit and shows why.
+ * ------------------------------------------------------------------------ */
+(function () {
+  var form = document.querySelector('.magic-fill-form');
+  var input = form ? form.querySelector('input[type="file"]') : null;
+  var status = form ? form.querySelector('.magic-fill-status') : null;
+  if (!form || !input || !status) {
+    return;
+  }
+
+  input.addEventListener('change', function () {
+    if (!input.files || !input.files.length) {
+      return;
+    }
+    status.textContent = status.dataset.analyzing || '';
+    status.hidden = false;
+    input.disabled = true;
+    window.setTimeout(function () {
+      form.submit();
+    }, 1400);
+  });
 })();

@@ -11,6 +11,7 @@ import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.model.ToolContext;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.ai.tool.annotation.ToolParam;
 import org.springframework.stereotype.Service;
@@ -20,6 +21,9 @@ import app.koraei.dto.ActivitySummary;
 import app.koraei.dto.DashboardSummary;
 import app.koraei.dto.MemoryEntry;
 import app.koraei.model.MemorySource;
+import app.koraei.model.WorkoutExerciseLog;
+import app.koraei.model.WorkoutSession;
+import app.koraei.repository.WorkoutSessionRepository;
 
 /**
  * What the coach is allowed to do with the athlete's data (spec §9.4).
@@ -58,20 +62,26 @@ public class CoachTools {
     /** Most workouts a single call may list. */
     private static final int MAX_RECENT = 10;
 
+    /** Most gym sessions a single call may list — a handful is enough to spot a pattern. */
+    private static final int MAX_RECENT_GYM_SESSIONS = 5;
+
     private final ActivityQueryService activities;
     private final DashboardService dashboard;
     private final MemoryService memory;
     private final UserService users;
+    private final WorkoutSessionRepository workoutSessions;
 
     public CoachTools(
             ActivityQueryService activities,
             DashboardService dashboard,
             MemoryService memory,
-            UserService users) {
+            UserService users,
+            WorkoutSessionRepository workoutSessions) {
         this.activities = activities;
         this.dashboard = dashboard;
         this.memory = memory;
         this.users = users;
+        this.workoutSessions = workoutSessions;
     }
 
     @Tool(description = "Today's workouts for the athlete. Returns an empty list if they have not trained today.")
@@ -195,6 +205,35 @@ public class CoachTools {
                 "loadIsSpiking", summary.isLoadSpiking(),
                 "sessionsLast7Days", summary.recentActivities().size(),
                 "goals", profile.goals() == null ? "" : profile.goals());
+    }
+
+    @Tool(description = "The athlete's recent gym workouts logged from the schedule builder — strength "
+            + "training, not running or cycling. Each entry shows the schedule followed, how much of it "
+            + "was completed, and which exercises were actually trained differently from the plan. Use "
+            + "this alongside the athlete's goals when they ask about their gym training or want their "
+            + "recommended training adjusted; returns an empty list if they have not logged one.")
+    public Map<String, Object> getGymTrainingContext(ToolContext context) {
+        UUID userId = userIdFrom(context);
+        List<WorkoutSession> recent = workoutSessions.findByUserIdOrderByStartedAtDesc(
+                userId, PageRequest.of(0, MAX_RECENT_GYM_SESSIONS));
+
+        log.debug("Tool getGymTrainingContext for user {} returned {} rows", userId, recent.size());
+        return Map.of("gymSessions", recent.stream().map(this::toToolShape).toList());
+    }
+
+    private Map<String, Object> toToolShape(WorkoutSession session) {
+        List<String> deviatedExercises = session.getExercises().stream()
+                .filter(WorkoutExerciseLog::hasDeviation)
+                .map(WorkoutExerciseLog::getExerciseName)
+                .toList();
+
+        return Map.of(
+                "date", session.getStartedAt().atZone(ZoneOffset.UTC).toLocalDate().toString(),
+                "schedule", session.getPlanName(),
+                "finished", session.isFinished(),
+                "setsCompleted", session.completedSets(),
+                "setsTotal", session.totalSets(),
+                "exercisesChangedFromPlan", deviatedExercises);
     }
 
     /**

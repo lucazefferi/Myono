@@ -61,49 +61,16 @@ class TrainingPlanTest {
     }
 
     @Test
-    @DisplayName("a set can be ticked and unticked")
-    void tickingIsReversible() {
-        TrainingPlanExercise bench = plan.addExercise(UUID.randomUUID(), "Panca piana", null);
-        UUID first = UUID.randomUUID();
-        bench.addSet(first, "8", kg("10"), (short) 90);
+    @DisplayName("total sets counts across every exercise, and zero is zero rather than a division")
+    void totalSetsIsSafeWhenEmpty() {
+        assertThat(plan.totalSets()).isZero();
 
-        assertThat(bench.toggleSet(first)).isTrue();
-        assertThat(bench.getSets().get(0).isCompleted()).isTrue();
-        assertThat(plan.completedSets()).isEqualTo(1);
-
-        // A mis-tap has to be undoable, which is why one action covers both directions.
-        bench.toggleSet(first);
-        assertThat(bench.getSets().get(0).isCompleted()).isFalse();
-    }
-
-    /**
-     * Ticks live on the template, so without this the schedule opens next week already marked
-     * finished.
-     */
-    @Test
-    @DisplayName("clearing unticks every set of every exercise")
-    void clearingResetsEverything() {
         TrainingPlanExercise bench = plan.addExercise(UUID.randomUUID(), "Panca piana", null);
         TrainingPlanExercise press = plan.addExercise(UUID.randomUUID(), "Military press", null);
-        UUID a = UUID.randomUUID();
-        UUID b = UUID.randomUUID();
-        bench.addSet(a, "8", kg("10"), (short) 90);
-        press.addSet(b, "10", kg("20"), (short) 60);
-        bench.toggleSet(a);
-        press.toggleSet(b);
-        assertThat(plan.completedSets()).isEqualTo(2);
+        bench.addSet(UUID.randomUUID(), "8", kg("10"), (short) 90);
+        press.addSet(UUID.randomUUID(), "10", kg("20"), (short) 60);
 
-        plan.clearTicks();
-
-        assertThat(plan.completedSets()).isZero();
         assertThat(plan.totalSets()).isEqualTo(2);
-    }
-
-    @Test
-    @DisplayName("progress is a whole percent, and zero sets is zero rather than a division")
-    void progressIsSafeWhenEmpty() {
-        assertThat(plan.totalSets()).isZero();
-        assertThat(plan.completedSets()).isZero();
     }
 
     /**
@@ -126,16 +93,14 @@ class TrainingPlanTest {
     }
 
     @Test
-    @DisplayName("a set from another exercise cannot be ticked or removed")
+    @DisplayName("a set from another exercise cannot be removed")
     void foreignSetIsInvisible() {
         TrainingPlanExercise bench = plan.addExercise(UUID.randomUUID(), "Panca piana", null);
         TrainingPlanExercise press = plan.addExercise(UUID.randomUUID(), "Military press", null);
         UUID pressSet = UUID.randomUUID();
         press.addSet(pressSet, "10", kg("20"), (short) 60);
 
-        assertThat(bench.toggleSet(pressSet)).isFalse();
         assertThat(bench.removeSet(pressSet)).isFalse();
-        assertThat(press.getSets().get(0).isCompleted()).isFalse();
         assertThat(press.getSets()).hasSize(1);
     }
 

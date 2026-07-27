@@ -21,9 +21,11 @@ import java.util.UUID;
  * compared, progressed, and 17.5 is ordinary. Reps are not — "8-10", "max" and "30s per side" all
  * appear in real plans, and nothing here ever adds them up.
  *
- * <p>{@code completed} is a tick made during the workout. It sits on the template, so it is still
- * there next week; the plan has an action to clear them all. Keeping a real log of every session is
- * a different feature, and one worth doing properly rather than early.
+ * <p>Carries no record of whether it was done. That used to live here (V11), as a tick made during
+ * the workout; V12 moved it to {@code workout_set_logs}, a snapshot made when the athlete presses
+ * "Esegui", because a real per-session log is what deviation and history need and a boolean here
+ * cannot give either: only one workout's tick fits in one row, and it says nothing about what was
+ * actually lifted when the numbers differ from the plan.
  */
 @Entity
 @Table(name = "training_plan_sets")
@@ -49,9 +51,6 @@ public class TrainingPlanSet {
     @Column(name = "rest_seconds")
     private Short restSeconds;
 
-    @Column(name = "completed", nullable = false)
-    private boolean completed;
-
     protected TrainingPlanSet() {
         // for JPA
     }
@@ -64,15 +63,6 @@ public class TrainingPlanSet {
         this.reps = reps;
         this.weightKg = weightKg;
         this.restSeconds = restSeconds;
-    }
-
-    /** Flips the tick. One action for both directions, because a mis-tap must be undoable. */
-    public void toggle() {
-        this.completed = !this.completed;
-    }
-
-    void clear() {
-        this.completed = false;
     }
 
     public UUID getId() {
@@ -93,9 +83,5 @@ public class TrainingPlanSet {
 
     public Short getRestSeconds() {
         return restSeconds;
-    }
-
-    public boolean isCompleted() {
-        return completed;
     }
 }

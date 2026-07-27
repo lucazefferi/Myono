@@ -399,6 +399,16 @@ input[type="file"] {
   color: var(--danger-ink);
 }
 
+/* Compact, inline variant: sits next to a set's inputs or under one exercise's
+   note, not stretched full width like a page-level action. */
+.btn-small {
+  width: auto;
+  padding: 8px 16px;
+  margin-top: 0;
+  font-size: 13px;
+  letter-spacing: 1.4px;
+}
+
 /* ---------- messages ---------- */
 /*
   Margin on both sides, not just the bottom. An alert usually follows a paragraph
@@ -523,14 +533,17 @@ input[type="file"] {
 }
 .strava-account { font-size: 13px; }
 
-/* ---------- gym schedules ----------
-   Cards on the dashboard, rows on the page. The progress bar's width comes from
-   a class, never a style attribute: style-src 'self' drops inline styles without
-   a word, which is exactly what silently flattened the volume chart once. */
+/* ---------- gym schedules ---------- */
 .plan-cards { list-style: none; margin: 12px 0 0; padding: 0; }
 .plan-cards li { margin-top: 10px; }
+/* A card row holds the link (edit) and the "Esegui" form side by side - the two
+   cannot nest, a <button>'s <form> inside an <a> is invalid markup. */
+.plan-card-row { display: flex; align-items: stretch; gap: 8px; }
+.plan-card-row form { flex: 0 0 auto; display: flex; }
 .plan-card-link {
   display: block;
+  flex: 1 1 auto;
+  min-width: 0;
   padding: 12px 14px;
   border: 1px solid var(--line-soft);
   border-radius: 12px;
@@ -553,22 +566,8 @@ input[type="file"] {
   text-transform: uppercase;
   color: var(--mut2);
 }
+.btn-run { align-self: center; }
 .plan-more { margin-top: 14px; font-size: 13px; }
-
-.plan-progress {
-  display: block;
-  height: 4px;
-  margin-top: 10px;
-  border-radius: 999px;
-  background: var(--line-soft);
-  overflow: hidden;
-}
-.plan-progress-fill {
-  display: block;
-  height: 100%;
-  border-radius: 999px;
-  background: var(--pink);
-}
 
 .plan-actions { margin-top: 16px; }
 
@@ -642,6 +641,102 @@ input[type="file"] {
 }
 .plan-inline input { margin: 0; flex: 1 1 180px; min-width: 0; }
 .plan-inline label { margin: 0; flex: 0 0 auto; }
+
+/* ---------- Magic Fill ----------
+   A simulated read of an uploaded photo - see TrainingPlanService#magicFill. The
+   drop area is a <label> wrapping a hidden file input, so tapping anywhere on it
+   opens the file picker without any script. */
+.magic-fill-form { margin-top: 4px; }
+.magic-fill-drop {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 22px 16px;
+  border: 1px dashed var(--line);
+  border-radius: var(--r-sm);
+  color: var(--mut);
+  font-size: 14px;
+  text-align: center;
+  cursor: pointer;
+}
+.magic-fill-drop:hover { border-color: var(--pink-line); color: var(--pink); }
+.magic-fill-drop input[type="file"] {
+  /* Not display:none: a hidden input is not focusable, which would drop keyboard
+     access to the picker entirely. Visually hidden, still reachable by tab. */
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+.magic-fill-status {
+  margin: 10px 0 0;
+  font-size: 13px;
+  color: var(--pink);
+}
+
+/* ---------- Tracker (workout sessions) ----------
+   Reuses the builder's .plan-set row: same tick, same index, same rest. What is
+   new is a second column for what was actually done, and the deviation state. */
+.session-set { align-items: flex-start; }
+.session-set-plan {
+  flex: 0 0 auto;
+  font-variant-numeric: tabular-nums;
+  min-width: 90px;
+}
+.session-set-edit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  flex: 1 1 220px;
+  min-width: 0;
+}
+.session-set-edit input { margin: 0; flex: 1 1 70px; min-width: 0; }
+.session-set-edit input[type="number"] { flex: 0 0 72px; }
+.session-set-actual { flex: 1 1 auto; font-variant-numeric: tabular-nums; }
+/* A changed set stays visible rather than flagged red: it is expected, not an
+   error - the whole point of the tracker is that reality may differ from plan. */
+.session-set.is-deviated .session-set-plan { text-decoration: line-through; color: var(--mut2); }
+.plan-tick-static {
+  border: 1px solid var(--line-soft);
+  color: var(--mut2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.badge-deviated {
+  flex: 0 0 auto;
+  border-radius: 999px;
+  padding: 4px 11px;
+  border: 1px solid var(--pink-line);
+  background: var(--pink-soft);
+  color: var(--pink);
+  font-family: var(--cond);
+  font-size: 11px;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+}
+
+.session-note { margin-top: 14px; }
+.session-note label, .session-note-readonly { display: block; margin-bottom: 6px; font-size: 13px; color: var(--mut); }
+.session-note textarea { width: 100%; resize: vertical; }
+
+/* The coach's comment: same tone as a chat bubble from the coach, because it is
+   the same voice giving the same kind of answer. */
+.ai-feedback { margin-top: 16px; }
+.ai-feedback-body {
+  margin-top: 8px;
+  padding: 13px 16px;
+  border-radius: 14px;
+  background: var(--pink-soft);
+  border: 1px solid rgba(255, 30, 142, .26);
+  font-size: 14px;
+  line-height: 1.55;
+}
+.ai-summary { margin-top: 20px; }
 
 /* ---------- disciplines on the profile ----------
    One row per sport: the tick on the left, the weekly target on the right. The

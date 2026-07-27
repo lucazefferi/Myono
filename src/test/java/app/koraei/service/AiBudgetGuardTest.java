@@ -13,30 +13,33 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
-import app.koraei.repository.ChatMessageRepository;
+import app.koraei.model.AiCall;
+import app.koraei.repository.AiCallRepository;
+import app.koraei.util.IdGenerator;
 import app.koraei.util.RateLimiter;
 
 /**
  * Tests for the AI spending limits (spec §9.9).
  *
  * <p>These limits exist for abuse and for runaway bugs, not for the average user — so what matters
- * is that each one refuses independently of the others.
+ * is that each one refuses independently of the others, and that they protect the athlete's total
+ * spend rather than one feature's.
  */
 class AiBudgetGuardTest {
 
-    private ChatMessageRepository messages;
+    private AiCallRepository calls;
     private AiBudgetGuard guard;
     private final UUID athlete = UUID.randomUUID();
 
     @BeforeEach
     void setUp() {
-        messages = Mockito.mock(ChatMessageRepository.class);
-        when(messages.countUserMessagesSince(any(), any(), any(Instant.class))).thenReturn(0L);
-        guard = new AiBudgetGuard(messages, new RateLimiter(), 3, 5, 2);
+        calls = Mockito.mock(AiCallRepository.class);
+        when(calls.countByUserIdAndCreatedAtAfter(any(), any(Instant.class))).thenReturn(0L);
+        guard = new AiBudgetGuard(calls, new RateLimiter(), new IdGenerator(), 3, 5, 2);
     }
 
     @Test
-    @DisplayName("messages within the per-minute limit are allowed")
+    @DisplayName("calls within the per-minute limit are allowed")
     void allowsWithinRate() {
         assertThat(guard.checkAllowance(athlete)).isNull();
         assertThat(guard.checkAllowance(athlete)).isNull();
@@ -44,7 +47,7 @@ class AiBudgetGuardTest {
     }
 
     @Test
-    @DisplayName("one message past the per-minute limit is refused")
+    @DisplayName("one call past the per-minute limit is refused")
     void refusesBeyondRate() {
         for (int i = 0; i < 3; i++) {
             guard.checkAllowance(athlete);
@@ -54,12 +57,21 @@ class AiBudgetGuardTest {
     }
 
     @Test
-    @DisplayName("the daily cap is counted from stored messages, not from memory")
+    @DisplayName("the daily cap is counted from the shared ai_calls ledger, not from memory")
     void refusesBeyondDailyCap() {
         // Counting in the database is what stops a restart handing out a fresh allowance.
-        when(messages.countUserMessagesSince(eq(athlete), any(), any(Instant.class))).thenReturn(5L);
+        when(calls.countByUserIdAndCreatedAtAfter(eq(athlete), any(Instant.class))).thenReturn(5L);
 
         assertThat(guard.checkAllowance(athlete)).isEqualTo(AiBudgetGuard.Refusal.DAILY_CAP_REACHED);
+    }
+
+    @Test
+    @DisplayName("recording a call writes to the shared ledger regardless of which feature calls it")
+    void recordsCallsAcrossFeatures() {
+        guard.recordCall(athlete, "chat");
+        guard.recordCall(athlete, "gym-feedback");
+
+        Mockito.verify(calls, Mockito.times(2)).save(Mockito.any(AiCall.class));
     }
 
     @Test

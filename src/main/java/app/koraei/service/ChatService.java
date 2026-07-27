@@ -125,6 +125,7 @@ public class ChatService {
         if (!budget.tryAcquireCallSlot()) {
             return ChatReply.unavailableInThread(conversation.getId(), "chat.error.busy");
         }
+        budget.recordCall(userId, "chat");
         try {
             ChatResponse response = callModel(client, userId, conversation, cleaned);
             String answer = response.getResult().getOutput().getText();

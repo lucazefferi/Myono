@@ -1,9 +1,10 @@
 <!DOCTYPE html>
 <!--
-  The three most recently touched schedules, on the dashboard, read-only.
+  The three most recently touched schedules, on the dashboard, read-only except for one action.
 
   Editing lives on /plans: a card that scrolls past four others is a poor place for a dozen forms,
-  and the athlete looking at their dashboard mid-week wants to see where they are, not rearrange it.
+  and the athlete looking at their dashboard mid-week wants to see where they are, not rearrange
+  it. "Esegui" is the one exception - starting today's workout is exactly a dashboard action.
 
   Shown only to athletes who said they train strength or general fitness - that is what the
   disciplines on the profile are for - and to anyone who already has a schedule, because hiding
@@ -29,19 +30,17 @@
     </p>
 
     <ul class="plan-cards" th:unless="${#lists.isEmpty(plans)}">
-        <li th:each="plan : ${plans}">
+        <li th:each="plan : ${plans}" class="plan-card-row">
             <a class="plan-card-link" th:href="@{'/plans/' + ${plan.id()}}">
                 <span class="plan-card-head">
                     <span class="plan-card-name" th:text="${plan.name()}">Push Day</span>
                     <span class="plan-card-count"
-                          th:text="#{plan.setsDone(${plan.completedSets()}, ${plan.totalSets()})}">3 / 12</span>
-                </span>
-                <!-- Width from a class, never a style attribute: style-src 'self' drops inline
-                     styles without a word, which is what silently flattened the volume chart. -->
-                <span class="plan-progress">
-                    <span class="plan-progress-fill" th:classappend="${plan.progressClass()}"></span>
+                          th:text="#{plan.exerciseSets(${plan.exercises().size()}, ${plan.totalSets()})}">3 esercizi · 12 serie</span>
                 </span>
             </a>
+            <form th:action="@{'/plans/' + ${plan.id()} + '/execute'}" method="post">
+                <button class="btn btn-secondary btn-run" type="submit" th:text="#{plan.execute}">Esegui</button>
+            </form>
         </li>
     </ul>
 

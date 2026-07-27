@@ -102,23 +102,7 @@ public class TrainingPlan {
         return exercises.stream().filter(e -> e.getId().equals(exerciseId)).findFirst();
     }
 
-    /**
-     * Unticks every set.
-     *
-     * <p>The counterpart to ticking on a template: without it, last week's workout is still marked
-     * done when the athlete opens the schedule for this week's.
-     */
-    public void clearTicks() {
-        exercises.forEach(TrainingPlanExercise::clearTicks);
-        touch();
-    }
-
-    /** How many sets are ticked, and how many there are, for the progress line on the card. */
-    public long completedSets() {
-        return exercises.stream().flatMap(e -> e.getSets().stream())
-                .filter(TrainingPlanSet::isCompleted).count();
-    }
-
+    /** How many sets this template holds in total, across every exercise — for the library card. */
     public long totalSets() {
         return exercises.stream().mapToLong(e -> e.getSets().size()).sum();
     }

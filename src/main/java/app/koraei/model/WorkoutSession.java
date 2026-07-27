@@ -1,0 +1,165 @@
+package app.koraei.model;
+
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OrderBy;
+import jakarta.persistence.Table;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+/**
+ * One workout as it was actually trained, from "Esegui Scheda" to "Termina Allenamento".
+ *
+ * <p>Where a {@link TrainingPlan} is what the athlete intends to do, this is what happened: it has
+ * a start time, may have an end time, and is never edited into a different shape after the fact —
+ * only its logged sets, notes and tick marks change while it stays open.
+ *
+ * <p>One aggregate, same reasoning as {@code TrainingPlan}: exercises and sets have no repository
+ * of their own and are reached only through the session, loaded by {@code (id, userId)}, so the
+ * tenant is checked once at the root and everything below it is necessarily the caller's.
+ *
+ * <p>{@code planId} and {@code planName} point at the template this session was started from, but
+ * {@code planId} is {@code ON DELETE SET NULL}: removing or renaming the plan afterwards must not
+ * rewrite what this session says was followed that day.
+ */
+@Entity
+@Table(name = "workout_sessions")
+public class WorkoutSession {
+
+    @Id
+    @Column(name = "id", nullable = false, updatable = false)
+    private UUID id;
+
+    @Column(name = "user_id", nullable = false, updatable = false)
+    private UUID userId;
+
+    @Column(name = "plan_id", updatable = false)
+    private UUID planId;
+
+    @Column(name = "plan_name", nullable = false, length = 120, updatable = false)
+    private String planName;
+
+    @Column(name = "started_at", nullable = false, updatable = false)
+    private Instant startedAt = Instant.now();
+
+    @Column(name = "finished_at")
+    private Instant finishedAt;
+
+    @Column(name = "notes", length = 2000)
+    private String notes;
+
+    @Column(name = "ai_summary")
+    private String aiSummary;
+
+    @OneToMany(mappedBy = "session", cascade = CascadeType.ALL, orphanRemoval = true,
+            fetch = FetchType.EAGER)
+    @OrderBy("position ASC")
+    private List<WorkoutExerciseLog> exercises = new ArrayList<>();
+
+    protected WorkoutSession() {
+        // for JPA
+    }
+
+    public WorkoutSession(UUID id, UUID userId, UUID planId, String planName) {
+        this.id = id;
+        this.userId = userId;
+        this.planId = planId;
+        this.planName = planName;
+    }
+
+    /** Appends one exercise being tracked in this session, copied from a template exercise. */
+    public WorkoutExerciseLog addExercise(UUID id, UUID planExerciseId, String exerciseName) {
+        WorkoutExerciseLog exercise = new WorkoutExerciseLog(id, this, planExerciseId, nextPosition(), exerciseName);
+        exercises.add(exercise);
+        return exercise;
+    }
+
+    /** The exercise logged at this id, or empty when it belongs to a different session. */
+    public Optional<WorkoutExerciseLog> exercise(UUID exerciseLogId) {
+        return exercises.stream().filter(e -> e.getId().equals(exerciseLogId)).findFirst();
+    }
+
+    /** Saves the athlete's own note on the session as a whole. */
+    public void updateNotes(String notes) {
+        this.notes = notes;
+    }
+
+    /** Stores the coach's cached analysis of the whole session. */
+    public void recordSummary(String summary) {
+        this.aiSummary = summary;
+    }
+
+    /** Closes the workout. Idempotent: pressing "Termina" twice does not move the clock forward. */
+    public void finish() {
+        if (finishedAt == null) {
+            finishedAt = Instant.now();
+        }
+    }
+
+    public boolean isFinished() {
+        return finishedAt != null;
+    }
+
+    public long completedSets() {
+        return exercises.stream().flatMap(e -> e.getSets().stream())
+                .filter(WorkoutSetLog::isCompleted).count();
+    }
+
+    public long totalSets() {
+        return exercises.stream().mapToLong(e -> e.getSets().size()).sum();
+    }
+
+    /** How many exercises had at least one set logged differently from the plan. */
+    public long deviatedExerciseCount() {
+        return exercises.stream().filter(WorkoutExerciseLog::hasDeviation).count();
+    }
+
+    private short nextPosition() {
+        return (short) (exercises.stream()
+                .mapToInt(WorkoutExerciseLog::getPosition)
+                .max().orElse(0) + 1);
+    }
+
+    public UUID getId() {
+        return id;
+    }
+
+    public UUID getUserId() {
+        return userId;
+    }
+
+    public UUID getPlanId() {
+        return planId;
+    }
+
+    public String getPlanName() {
+        return planName;
+    }
+
+    public Instant getStartedAt() {
+        return startedAt;
+    }
+
+    public Instant getFinishedAt() {
+        return finishedAt;
+    }
+
+    public String getNotes() {
+        return notes;
+    }
+
+    public String getAiSummary() {
+        return aiSummary;
+    }
+
+    public List<WorkoutExerciseLog> getExercises() {
+        return exercises;
+    }
+}

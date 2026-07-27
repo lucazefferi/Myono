@@ -23,6 +23,7 @@ import app.koraei.dto.ActivityFilter;
 import app.koraei.dto.ActivityPage;
 import app.koraei.dto.DashboardSummary;
 import app.koraei.model.MemorySource;
+import app.koraei.repository.WorkoutSessionRepository;
 
 /**
  * The security tests for tool calling (spec §13.4, ADR-10).
@@ -40,6 +41,7 @@ class CoachToolsIsolationTest {
     private DashboardService dashboard;
     private MemoryService memory;
     private UserService users;
+    private WorkoutSessionRepository workoutSessions;
     private CoachTools tools;
 
     private final UUID athlete = UUID.randomUUID();
@@ -51,12 +53,15 @@ class CoachToolsIsolationTest {
         dashboard = mock(DashboardService.class);
         memory = mock(MemoryService.class);
         users = mock(UserService.class);
-        tools = new CoachTools(activities, dashboard, memory, users);
+        workoutSessions = mock(WorkoutSessionRepository.class);
+        tools = new CoachTools(activities, dashboard, memory, users, workoutSessions);
 
         when(activities.list(any(), any(), org.mockito.ArgumentMatchers.anyInt()))
                 .thenReturn(new ActivityPage(List.of(), 0, 0, 0, List.of()));
         when(dashboard.summaryFor(any()))
                 .thenReturn(new DashboardSummary(0, 0, null, List.of(), List.of()));
+        when(workoutSessions.findByUserIdOrderByStartedAtDesc(any(), any()))
+                .thenReturn(List.of());
     }
 
     private ToolContext contextFor(UUID userId) {
