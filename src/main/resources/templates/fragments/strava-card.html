@@ -26,7 +26,15 @@
      hx-swap="outerHTML">
 
     <div class="card-top">
-        <h3 th:text="#{strava.heading}">Strava</h3>
+        <!-- Same clickable explainer as every other section of the dashboard: the heading is the
+             summary, the ? opens what the section actually does. -->
+        <details class="explain">
+            <summary>
+                <h3 th:text="#{strava.heading}">Strava</h3>
+                <span class="explain-mark" aria-hidden="true">?</span>
+            </summary>
+            <p class="explain-body" th:text="#{explain.strava}">Explanation.</p>
+        </details>
 
         <!--
           The status, as a chip on the right of the heading. While a sync runs it carries a

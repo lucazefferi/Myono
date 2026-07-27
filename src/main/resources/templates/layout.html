@@ -133,14 +133,17 @@
 </aside>
 
 <!--
-  Setup banner. The whole element is the link, so there is no small target to aim at on a phone
-  and no ambiguity about what is clickable. It appears only while the profile is missing something
-  the application needs, and never on the profile page itself.
+  Setup banners: what is still missing before the application can do its job, most consequential
+  first. Each whole strip is the link, so there is no small target to aim at on a phone and no
+  ambiguity about what is clickable, and each disappears on its own once its thing is done.
+  ProfileSetupAdvice decides which appear; an empty list renders nothing at all.
 -->
-<a class="setup-banner" th:if="${setupBannerKey}" th:href="@{/profile}">
-    <span class="setup-banner-text" th:text="#{${setupBannerKey}}">Finish setting up your profile.</span>
-    <span class="setup-banner-cta" th:text="#{setup.banner.action}">Open profile</span>
-</a>
+<div class="setup-banners" th:if="${!#lists.isEmpty(setupBanners)}">
+    <a class="setup-banner" th:each="banner : ${setupBanners}" th:href="@{${banner.href()}}">
+        <span class="setup-banner-text" th:text="#{${banner.messageKey()}}">Finish setting up.</span>
+        <span class="setup-banner-cta" th:text="#{${banner.ctaKey()}}">Open</span>
+    </a>
+</div>
 
 <main class="app-shell" th:replace="${content}">
     <!-- page content is injected here -->
