@@ -8,19 +8,40 @@
   the refreshed card comes back CONNECTED or ERROR without the attributes and the
   browser simply stops asking. Without this the athlete pressed "Sync now", read
   "SYNCING", and nothing on screen ever changed again until a manual reload.
+
+  Layout, top to bottom: heading with the live status on the right, then the
+  alerts, then the facts, then the actions, then the credit pinned to the bottom
+  left. It used to be a single column of paragraphs and two stacked forms, which
+  made "Sync now" and "Disconnect" read as equally ordinary things to press.
 -->
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <body>
 
 <div th:fragment="stravaCard"
      id="strava-card"
-     class="card"
+     class="card strava-card"
      th:with="syncing=${stravaConnection != null and stravaConnection.syncInProgress()}"
      th:attr="hx-get=${syncing} ? @{/import/strava-fragment} : null,
               hx-trigger=${syncing} ? 'every 3s' : null"
      hx-swap="outerHTML">
 
-    <h3 th:text="#{strava.heading}">Strava</h3>
+    <div class="card-top">
+        <h3 th:text="#{strava.heading}">Strava</h3>
+
+        <!--
+          The status, as a chip on the right of the heading. While a sync runs it carries a
+          spinner rather than a static dot: "SYNC IN PROGRESS" on a page that never changes is
+          indistinguishable from a page that has frozen, and the athlete's only way to tell was to
+          reload. The spinner is what says the waiting is expected.
+        -->
+        <span th:if="${stravaConnection != null}" class="status strava-status"
+              th:with="status=${stravaConnection.status()}"
+              th:classappend="${status == 'ERROR'} ? 'is-error' : (${syncing} ? 'is-syncing' : 'is-ok')">
+            <span th:if="${syncing}" class="spinner" aria-hidden="true"></span>
+            <span th:unless="${syncing}" class="dot" aria-hidden="true"></span>
+            <span th:text="${#messages.msg('strava.status.' + #strings.toLowerCase(status))}">Connected</span>
+        </span>
+    </div>
 
     <!--
       Feedback from connect / sync / disconnect, shown inside the card rather than at the top of
@@ -35,55 +56,66 @@
     <!-- th:unless, not th:if="${!...}": Thymeleaf reads a missing attribute as false, whereas
          negating it with SpEL throws on null. A page that forgets to supply the flag then shows
          "not configured", which is both true and harmless - not a stack trace. -->
-    <p class="muted" th:unless="${stravaEnabled}" th:text="#{strava.not-configured}">
+    <p class="muted strava-line" th:unless="${stravaEnabled}" th:text="#{strava.not-configured}">
         Strava sync is not configured on this server.
     </p>
-    <div th:if="${stravaEnabled and stravaConnection == null}">
-        <p class="muted" th:text="#{strava.intro}">Connect Strava to import new activities.</p>
-        <a class="btn btn-primary" th:href="@{/connections/strava/connect}"
-           th:text="#{strava.connect}">Connect Strava</a>
+
+    <div class="strava-body" th:if="${stravaEnabled and stravaConnection == null}">
+        <p class="muted strava-line" th:text="#{strava.intro}">Connect Strava to import new activities.</p>
+        <div class="strava-actions">
+            <a class="btn btn-primary" th:href="@{/connections/strava/connect}"
+               th:text="#{strava.connect}">Connect Strava</a>
+        </div>
     </div>
-    <div th:if="${stravaConnection != null}">
-        <!-- The raw status is a database enum; the athlete sees its translation. -->
-        <p class="muted"
-           th:with="statusLabel=${#messages.msg('strava.status.' + #strings.toLowerCase(stravaConnection.status()))}"
-           th:text="#{strava.connected-status(${statusLabel})}">
-            Strava is connected.
-        </p>
-        <p class="muted" th:if="${stravaConnection.lastSyncedAt() != null}"
+
+    <div class="strava-body" th:if="${stravaConnection != null}">
+        <p class="muted strava-line" th:if="${stravaConnection.lastSyncedAt() != null}"
            th:text="#{strava.last-sync(${#temporals.format(stravaConnection.lastSyncedAt(), 'yyyy-MM-dd HH:mm')})}">
             Last sync
         </p>
         <p class="alert alert-error" th:if="${stravaConnection.lastError() != null}"
            th:text="#{strava.sync-error}">The last sync failed.</p>
 
-        <!-- Required by the API Agreement: credit Strava, and give the athlete a clear way to
-             their own account there. The athlete id is the one Strava told us at connect time. -->
-        <p class="attribution">
-            <a th:href="'https://www.strava.com/athletes/' + ${stravaConnection.athleteId()}"
-               target="_blank" rel="noopener noreferrer"
-               th:text="#{strava.yourAccount}">Your Strava account</a>
-            <span class="muted" th:text="#{strava.poweredBy}">Powered by Strava</span>
-        </p>
-        <form th:action="@{/connections/strava/sync}" method="post">
-            <!-- Disabled while a sync runs: the only possible outcome of pressing it
-                 again would be the "limited" error message. -->
-            <button class="btn btn-primary" type="submit" th:disabled="${syncing}"
-                    th:text="#{strava.sync}">Sync now</button>
-        </form>
         <!--
-          Disconnecting deletes the imported workouts, not just the link, so it asks first and
-          says exactly what is lost. data-confirm is read by app.js: an inline onsubmit handler
-          is blocked by script-src 'self', and a confirmation that silently never appears is
-          worse than none at all - the first click would simply destroy the history.
+          Both actions on one row, and not equally weighted: syncing is the everyday one, so it
+          keeps the filled button; disconnecting destroys history, so it is quiet and sits at the
+          far end, away from the thumb that just pressed Sync.
         -->
-        <p class="muted" th:text="#{strava.disconnect.warning}">
+        <div class="strava-actions">
+            <form th:action="@{/connections/strava/sync}" method="post">
+                <!-- Disabled while a sync runs: the only possible outcome of pressing it
+                     again would be the "limited" error message. -->
+                <button class="btn btn-primary" type="submit" th:disabled="${syncing}"
+                        th:text="#{strava.sync}">Sync now</button>
+            </form>
+            <!--
+              data-confirm is read by app.js: an inline onsubmit handler is blocked by
+              script-src 'self', and a confirmation that silently never appears is worse than
+              none at all - the first click would simply destroy the history.
+            -->
+            <form class="strava-danger" th:action="@{/connections/strava/disconnect}" method="post"
+                  th:attr="data-confirm=#{strava.disconnect.confirm}">
+                <button class="btn btn-quiet" type="submit" th:text="#{strava.disconnect}">Disconnect</button>
+            </form>
+        </div>
+
+        <p class="strava-hint" th:text="#{strava.disconnect.warning}">
             Disconnecting also deletes the activities imported from Strava.
         </p>
-        <form th:action="@{/connections/strava/disconnect}" method="post"
-              th:attr="data-confirm=#{strava.disconnect.confirm}">
-            <button class="btn btn-secondary" type="submit" th:text="#{strava.disconnect}">Disconnect</button>
-        </form>
+    </div>
+
+    <!--
+      Credit and the way back, on one rule at the foot of the card: required by the API
+      Agreement, and belonging at the bottom rather than in the middle of the controls, where it
+      read as one more thing to act on. Only rendered once connected - crediting Strava on a card
+      that shows no Strava data would be false.
+    -->
+    <div class="strava-foot" th:if="${stravaConnection != null}">
+        <span class="strava-credit" th:text="#{strava.poweredBy}">Powered by Strava</span>
+        <a class="strava-account"
+           th:href="'https://www.strava.com/athletes/' + ${stravaConnection.athleteId()}"
+           target="_blank" rel="noopener noreferrer"
+           th:text="#{strava.yourAccount}">Your Strava account</a>
     </div>
 </div>
 

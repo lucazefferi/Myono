@@ -438,6 +438,91 @@ input[type="file"] {
   font-size: 13px;
 }
 .attribution .muted { font-size: 13px; }
+
+/* ---------- Strava card ----------
+   Grouped rather than a single column of paragraphs: facts, then actions, then
+   the credit on its own rule at the foot. The old stack gave "Sync now" and
+   "Disconnect" the same visual weight, one above the other, which is a poor way
+   to present one everyday action and one that deletes an athlete's history. */
+.strava-card .strava-body { margin-top: 14px; }
+.strava-card .strava-line { margin-top: 6px; }
+.strava-card .strava-line:first-child { margin-top: 0; }
+
+.strava-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+}
+/* Pushed to the far end, away from the thumb that just pressed Sync. On a narrow
+   screen the row wraps and it simply lands on the next line, still last. */
+.strava-actions .strava-danger { margin-left: auto; }
+
+/* The quiet variant: legible, reachable, and not competing for the press. It
+   turns red only on hover, when the intention is already there. */
+.btn-quiet {
+  background: none;
+  border: 1px solid var(--line);
+  color: var(--mut);
+}
+.btn-quiet:hover { border-color: var(--danger); color: var(--danger); }
+
+.strava-hint {
+  margin-top: 8px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--mut2);
+}
+
+.strava-status.is-ok { color: var(--ok); }
+.strava-status.is-ok .dot { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+.strava-status.is-error { color: var(--danger); }
+.strava-status.is-error .dot { background: var(--danger); box-shadow: 0 0 8px var(--danger); }
+
+/* The spinner replaces the status dot while a sync runs. A static "SYNC IN
+   PROGRESS" on a page that never changes is indistinguishable from a page that
+   has frozen; this is the part that says the waiting is expected. One element,
+   one keyframe: no image, no script, nothing for the CSP to block. */
+.spinner {
+  width: 12px;
+  height: 12px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  border: 2px solid var(--pink-line);
+  border-top-color: var(--pink);
+  animation: spin .7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+/* Motion is the whole point here, so it is not simply switched off: the ring
+   stays and pulses instead of turning, which still reads as "working". */
+@media (prefers-reduced-motion: reduce) {
+  .spinner { animation: spinner-pulse 1.6s ease-in-out infinite; }
+}
+@keyframes spinner-pulse { 50% { opacity: .35; } }
+
+/* The credit, bottom left, on its own rule. Required by Strava's Brand
+   Guidelines, and it belongs here rather than among the controls, where it read
+   as one more thing to act on. */
+.strava-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line-soft);
+}
+.strava-credit {
+  font-family: var(--cond);
+  font-size: 11.5px;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  color: var(--mut2);
+}
+.strava-account { font-size: 13px; }
+
 /* ---------- setup banner ----------
    Impossible to miss, impossible to mistake for an error. It sits between the bar
    and the page, spans the full width, and the whole strip is the link so there is
