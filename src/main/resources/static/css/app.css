@@ -523,64 +523,114 @@ input[type="file"] {
 }
 .strava-account { font-size: 13px; }
 
-/* ---------- gym routine ----------
-   Days collapse: a four-day routine is a long list, and the athlete looking for
-   today wants to open one, not scroll past all of them. <details> does it with no
-   script, which is what keeps it working under a CSP that allows no inline
-   handlers. */
-.plan-day {
-  margin-top: 10px;
+/* ---------- gym schedules ----------
+   Cards on the dashboard, rows on the page. The progress bar's width comes from
+   a class, never a style attribute: style-src 'self' drops inline styles without
+   a word, which is exactly what silently flattened the volume chart once. */
+.plan-cards { list-style: none; margin: 12px 0 0; padding: 0; }
+.plan-cards li { margin-top: 10px; }
+.plan-card-link {
+  display: block;
+  padding: 12px 14px;
   border: 1px solid var(--line-soft);
   border-radius: 12px;
-  padding: 10px 14px;
+  color: var(--ink);
+  text-decoration: none;
 }
-.plan-day > summary {
+.plan-card-link:hover { border-color: var(--pink-line); text-decoration: none; }
+.plan-card-head {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   gap: 10px;
-  cursor: pointer;
-  list-style: none;
 }
-.plan-day > summary::-webkit-details-marker { display: none; }
-.plan-day > summary:focus-visible { outline: 2px solid var(--pink); outline-offset: 3px; }
-.plan-day-name { font-weight: 600; }
-.plan-day-count {
+.plan-card-name { font-weight: 600; }
+.plan-card-count {
+  flex: 0 0 auto;
   font-family: var(--cond);
   font-size: 11.5px;
   letter-spacing: 1.4px;
   text-transform: uppercase;
   color: var(--mut2);
 }
+.plan-more { margin-top: 14px; font-size: 13px; }
 
-.plan-exercises { list-style: none; margin: 10px 0 0; padding: 0; }
-.plan-exercises li {
+.plan-progress {
+  display: block;
+  height: 4px;
+  margin-top: 10px;
+  border-radius: 999px;
+  background: var(--line-soft);
+  overflow: hidden;
+}
+.plan-progress-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--pink);
+}
+
+.plan-actions { margin-top: 16px; }
+
+/* One row per set: tick, number, load, rest, remove. */
+.plan-sets { list-style: none; margin: 12px 0 0; padding: 0; }
+.plan-set {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   gap: 10px;
-  padding: 8px 0;
+  padding: 9px 0;
   border-bottom: 1px solid var(--line-soft);
 }
-.plan-exercises li:last-child { border-bottom: none; }
-/* The name takes the room; the numbers keep their own, so a long exercise name
-   cannot push "4 × 8" off the line. */
-.plan-exercise-name { flex: 1 1 auto; min-width: 0; }
-.plan-exercise-load { flex: 0 0 auto; color: var(--pink); font-variant-numeric: tabular-nums; }
-.plan-exercise-rest { flex: 0 0 auto; font-size: 13px; color: var(--mut2); }
-.plan-exercise-notes { flex: 1 1 100%; font-size: 13px; color: var(--mut2); }
-.plan-exercise-remove { flex: 0 0 auto; margin: 0; }
+.plan-set:last-child { border-bottom: none; }
+/* Done sets stay legible rather than disappearing: the athlete still reads them
+   to know what they lifted. */
+.plan-set.is-done .plan-set-load,
+.plan-set.is-done .plan-set-index { color: var(--mut2); }
 
-/* The add row wraps on a phone instead of squeezing five inputs onto one line. */
+/* A submit button, not a checkbox: a checkbox that submits itself needs an inline
+   handler, and script-src 'self' blocks those - a control that silently does
+   nothing is worse than one that looks like a button. Sized for a thumb. */
+.plan-tick {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: none;
+  color: var(--pink);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+.plan-tick:hover { border-color: var(--pink-line); }
+.plan-set.is-done .plan-tick {
+  border-color: var(--pink-line);
+  background: var(--pink-soft);
+}
+
+.plan-set-index {
+  flex: 0 0 auto;
+  min-width: 18px;
+  font-family: var(--cond);
+  font-size: 12px;
+  color: var(--mut2);
+}
+.plan-set-load { flex: 1 1 auto; min-width: 0; font-variant-numeric: tabular-nums; }
+.plan-set-rest { flex: 0 0 auto; font-size: 13px; color: var(--mut2); }
+.plan-set-remove { flex: 0 0 auto; margin: 0; }
+.plan-exercise-notes { margin-top: 6px; }
+
+/* The add row wraps on a phone instead of squeezing four controls onto one line. */
 .plan-add {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
   margin-top: 14px;
 }
-.plan-add input { margin: 0; flex: 1 1 130px; min-width: 0; }
-.plan-add input[name="sets"], .plan-add input[name="restSeconds"] { flex: 0 0 92px; }
-.plan-add input[name="reps"] { flex: 0 0 108px; }
+.plan-add input { margin: 0; flex: 1 1 120px; min-width: 0; }
+.plan-add input[type="number"] { flex: 0 0 96px; }
 .plan-add button { flex: 0 0 auto; }
 
 .plan-inline {
@@ -588,7 +638,7 @@ input[type="file"] {
   flex-wrap: wrap;
   align-items: center;
   gap: 10px;
-  margin-top: 10px;
+  margin-top: 14px;
 }
 .plan-inline input { margin: 0; flex: 1 1 180px; min-width: 0; }
 .plan-inline label { margin: 0; flex: 0 0 auto; }

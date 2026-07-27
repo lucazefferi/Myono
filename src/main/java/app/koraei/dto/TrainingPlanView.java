@@ -1,26 +1,40 @@
 package app.koraei.dto;
 
+import java.time.Instant;
 import java.util.List;
+import java.util.UUID;
 
 /**
- * The athlete's routine, as the templates read it.
+ * One schedule, as the templates read it.
  *
- * <p>A record tree rather than the entities: {@code open-in-view} is off, so an entity in a
- * template fails the moment it touches a lazy field, and a view holding only records cannot write
- * anything by accident (spec §4.4).
+ * <p>A record tree rather than the entities: {@code open-in-view} is off, so an entity in a template
+ * fails the moment it touches a lazy field, and a view holding only records cannot write anything by
+ * accident (spec §4.4).
  *
- * @param name what the athlete called it
- * @param days its days, in the order they were arranged
+ * @param completedSets how many sets are ticked, for the progress line
+ * @param totalSets     how many there are in total
  */
-public record TrainingPlanView(String name, List<PlanDayView> days) {
+public record TrainingPlanView(UUID id, String name, List<PlanExerciseView> exercises,
+        long completedSets, long totalSets, Instant updatedAt) {
 
-    /** True when there is a plan but nothing in it yet — the card says so instead of showing blank. */
+    /** True when the schedule exists but has nothing in it — the card says so instead of blank. */
     public boolean isEmpty() {
-        return days.isEmpty();
+        return exercises.isEmpty();
     }
 
-    /** Total exercises across every day, for the one-line summary on the dashboard card. */
-    public int exerciseCount() {
-        return days.stream().mapToInt(day -> day.exercises().size()).sum();
+    /** Whole percent done, for the bar. Zero sets reads as zero rather than dividing by nothing. */
+    public int progressPercent() {
+        return totalSets == 0 ? 0 : (int) Math.round(completedSets * 100.0 / totalSets);
+    }
+
+    /**
+     * The bar's width as a class name, not a style attribute.
+     *
+     * <p>{@code style-src 'self'} forbids inline styles, so a {@code th:style} width is dropped by
+     * the browser without a word — the same trap that silently flattened the volume chart. Rounded
+     * to the nearest five so twenty-one classes cover every value.
+     */
+    public String progressClass() {
+        return "bar-" + (Math.round(progressPercent() / 5.0) * 5);
     }
 }

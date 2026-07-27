@@ -16,12 +16,16 @@ import java.util.UUID;
 /**
  * An athlete's gym routine: the plan, its days, and the exercises in each.
  *
- * <p>Modelled as one aggregate rather than three independent tables with three repositories. Days
- * and exercises have no meaning apart from the plan they belong to, and treating them as one thing
- * has a security consequence worth more than the tidiness: <b>the tenant is checked once, at the
- * root</b>. Load the plan by {@code (id, userId)} and every day and exercise reached from it is
- * necessarily the caller's. Separate repositories would have meant a {@code findById} per level,
- * each one an opportunity to forget the check and hand back somebody else's routine.
+ * <p>One schedule the athlete names and follows — "Push Day" — holding its exercises, each holding
+ * its sets. An athlete has as many as they like; the dashboard shows the three most recently
+ * touched.
+ *
+ * <p>Modelled as one aggregate rather than three tables with three repositories. Exercises and sets
+ * have no meaning apart from the plan they belong to, and treating them as one thing has a security
+ * consequence worth more than the tidiness: <b>the tenant is checked once, at the root</b>. Load the
+ * plan by {@code (id, userId)} and everything reached from it is necessarily the caller's. Separate
+ * repositories would have meant a {@code findById} per level, each one an opportunity to forget the
+ * check and hand back somebody else's schedule.
  *
  * <p>Not an {@code Activity}: that table is for sessions that happened and were measured. A routine
  * is what the athlete intends to do — no date, no heart rate, no place in the training load.
@@ -56,7 +60,7 @@ public class TrainingPlan {
     @OneToMany(mappedBy = "plan", cascade = CascadeType.ALL, orphanRemoval = true,
             fetch = FetchType.EAGER)
     @OrderBy("position ASC")
-    private List<TrainingPlanDay> days = new ArrayList<>();
+    private List<TrainingPlanExercise> exercises = new ArrayList<>();
 
     protected TrainingPlan() {
         // for JPA
@@ -68,34 +72,55 @@ public class TrainingPlan {
         this.name = name;
     }
 
-    /** Appends a day at the end, numbering it so the order never depends on the database. */
-    public TrainingPlanDay addDay(UUID id, String name) {
-        TrainingPlanDay day = new TrainingPlanDay(id, this, nextPosition(), name);
-        days.add(day);
+    /** Appends an exercise, numbering it so the order never depends on the database. */
+    public TrainingPlanExercise addExercise(UUID id, String name, String notes) {
+        TrainingPlanExercise exercise = new TrainingPlanExercise(id, this, nextPosition(), name, notes);
+        exercises.add(exercise);
         touch();
-        return day;
+        return exercise;
     }
 
     /**
-     * Removes a day of this plan.
+     * Removes an exercise of this plan, and its sets with it.
      *
      * <p>Takes the id rather than the object because that is what arrives from a form, and matching
-     * it against this plan's own list is the ownership check: a day id belonging to someone else is
-     * simply not found here.
+     * it against this plan's own list is the ownership check: an id belonging to someone else's
+     * schedule is simply not found here.
      *
      * @return whether anything was removed
      */
-    public boolean removeDay(UUID dayId) {
-        boolean removed = days.removeIf(day -> day.getId().equals(dayId));
+    public boolean removeExercise(UUID exerciseId) {
+        boolean removed = exercises.removeIf(exercise -> exercise.getId().equals(exerciseId));
         if (removed) {
             touch();
         }
         return removed;
     }
 
-    /** The day with this id, or empty when it is not part of this plan — which is the tenant check. */
-    public java.util.Optional<TrainingPlanDay> day(UUID dayId) {
-        return days.stream().filter(day -> day.getId().equals(dayId)).findFirst();
+    /** The exercise with this id, or empty when it is not part of this plan — the tenant check. */
+    public java.util.Optional<TrainingPlanExercise> exercise(UUID exerciseId) {
+        return exercises.stream().filter(e -> e.getId().equals(exerciseId)).findFirst();
+    }
+
+    /**
+     * Unticks every set.
+     *
+     * <p>The counterpart to ticking on a template: without it, last week's workout is still marked
+     * done when the athlete opens the schedule for this week's.
+     */
+    public void clearTicks() {
+        exercises.forEach(TrainingPlanExercise::clearTicks);
+        touch();
+    }
+
+    /** How many sets are ticked, and how many there are, for the progress line on the card. */
+    public long completedSets() {
+        return exercises.stream().flatMap(e -> e.getSets().stream())
+                .filter(TrainingPlanSet::isCompleted).count();
+    }
+
+    public long totalSets() {
+        return exercises.stream().mapToLong(e -> e.getSets().size()).sum();
     }
 
     public void rename(String name) {
@@ -111,8 +136,8 @@ public class TrainingPlan {
     private short nextPosition() {
         // Parenthesised: the cast binds tighter than the addition, so without them the result is
         // an int again and the compiler rejects it.
-        return (short) (days.stream()
-                .mapToInt(TrainingPlanDay::getPosition)
+        return (short) (exercises.stream()
+                .mapToInt(TrainingPlanExercise::getPosition)
                 .max().orElse(0) + 1);
     }
 
@@ -132,7 +157,7 @@ public class TrainingPlan {
         return updatedAt;
     }
 
-    public List<TrainingPlanDay> getDays() {
-        return days;
+    public List<TrainingPlanExercise> getExercises() {
+        return exercises;
     }
 }

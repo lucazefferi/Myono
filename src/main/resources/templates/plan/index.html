@@ -2,91 +2,120 @@
 <html xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
 <head>
-    <title th:text="#{plan.title}">Gym routine</title>
+    <title th:text="${plan.name()}">Push Day</title>
 </head>
 <body>
 <main class="app-shell">
     <h1 class="brand">Koræi</h1>
 
     <div class="card">
-        <h2 th:text="#{plan.heading}">Gym routine</h2>
-        <p class="muted" th:text="#{plan.intro}">
-            Your days and the exercises in them. Nothing here counts towards your training load.
-        </p>
+        <div class="card-top">
+            <h2 th:text="${plan.name()}">Push Day</h2>
+            <span class="status"
+                  th:text="#{plan.setsDone(${plan.completedSets()}, ${plan.totalSets()})}">3 / 12</span>
+        </div>
 
-        <!-- Renaming and creating are the same act: the plan is created on first save, so there is
-             no empty state to press a button out of. -->
-        <form class="plan-inline" th:action="@{/plan/rename}" method="post">
+        <span class="plan-progress">
+            <span class="plan-progress-fill" th:classappend="${plan.progressClass()}"></span>
+        </span>
+
+        <form class="plan-inline" th:action="@{'/plans/' + ${plan.id()} + '/rename'}" method="post">
             <label for="plan-name" th:text="#{plan.field.name}">Name</label>
             <input type="text" id="plan-name" name="name" maxlength="120" required
-                   th:value="${plan != null} ? ${plan.name()} : ''">
+                   th:value="${plan.name()}">
             <button class="btn btn-secondary" type="submit" th:text="#{plan.save}">Save</button>
         </form>
+
+        <!--
+          Clearing the ticks is what makes a template reusable: without it, last week's workout is
+          still marked done when the athlete opens the schedule for this week's. It asks first,
+          because pressing it mid-session would wipe the progress they are in the middle of.
+        -->
+        <div class="plan-actions" th:if="${plan.completedSets() > 0}">
+            <form th:action="@{'/plans/' + ${plan.id()} + '/clear'}" method="post"
+                  th:attr="data-confirm=#{plan.clearConfirm}">
+                <button class="btn btn-quiet" type="submit" th:text="#{plan.clear}">Clear ticks</button>
+            </form>
+        </div>
     </div>
 
-    <!-- One card per day, each with its own list and its own "add exercise" form. -->
-    <section class="card" th:each="day : ${plan?.days()}" th:id="'day-' + ${day.id()}">
+    <!-- One card per exercise: its sets, then the row that adds another. -->
+    <section class="card" th:each="exercise : ${plan.exercises()}" th:id="'exercise-' + ${exercise.id()}">
         <div class="card-top">
-            <h3 th:text="${day.name()}">Day 1</h3>
-            <form th:action="@{'/plan/days/' + ${day.id()} + '/delete'}" method="post"
-                  th:attr="data-confirm=#{plan.day.deleteConfirm}">
-                <button class="btn btn-quiet" type="submit" th:text="#{plan.day.delete}">Delete day</button>
+            <h3 th:text="${exercise.name()}">Panca piana</h3>
+            <form th:action="@{'/plans/' + ${plan.id()} + '/exercises/' + ${exercise.id()} + '/delete'}"
+                  method="post" th:attr="data-confirm=#{plan.exercise.deleteConfirm}">
+                <button class="btn btn-quiet" type="submit"
+                        th:text="#{plan.exercise.delete}">Remove</button>
             </form>
         </div>
 
-        <p class="muted" th:if="${day.exercises().isEmpty()}" th:text="#{plan.day.empty}">
-            Nothing in this day yet.
+        <p class="muted plan-exercise-notes" th:if="${exercise.notes() != null}"
+           th:text="${exercise.notes()}">Slow on the way down</p>
+
+        <p class="muted" th:if="${exercise.sets().isEmpty()}" th:text="#{plan.set.empty}">
+            No sets yet.
         </p>
 
-        <ul class="plan-exercises" th:unless="${day.exercises().isEmpty()}">
-            <li th:each="exercise : ${day.exercises()}">
-                <span class="plan-exercise-name" th:text="${exercise.name()}">Bench press</span>
-                <span class="plan-exercise-load" th:if="${exercise.setsAndReps() != null}"
-                      th:text="${exercise.setsAndReps()}">4 × 8</span>
-                <span class="plan-exercise-rest" th:if="${exercise.restSeconds() != null}"
-                      th:text="${exercise.restSeconds()} + 's'">90s</span>
-                <span class="plan-exercise-notes" th:if="${exercise.notes() != null}"
-                      th:text="${exercise.notes()}">Slow on the way down</span>
-                <form class="plan-exercise-remove"
-                      th:action="@{'/plan/days/' + ${day.id()} + '/exercises/' + ${exercise.id()} + '/delete'}"
-                      method="post">
+        <!--
+          One row per set, each with its own tick. The tick is a submit button, not a checkbox: a
+          checkbox that submits itself needs an inline handler, and script-src 'self' blocks those -
+          a control that silently does nothing is worse than one that looks like a button.
+        -->
+        <ul class="plan-sets" th:unless="${exercise.sets().isEmpty()}">
+            <li th:each="set : ${exercise.sets()}" class="plan-set"
+                th:classappend="${set.completed()} ? 'is-done' : ''">
+                <form th:action="@{'/plans/' + ${plan.id()} + '/exercises/' + ${exercise.id()}
+                                   + '/sets/' + ${set.id()} + '/toggle'}" method="post">
+                    <button class="plan-tick" type="submit"
+                            th:attr="aria-pressed=${set.completed()},
+                                     aria-label=#{plan.set.toggle(${set.position()})}"
+                            th:text="${set.completed()} ? '✓' : ''"></button>
+                </form>
+
+                <span class="plan-set-index" th:text="${set.position()}">1</span>
+                <span class="plan-set-load" th:if="${set.describe() != null}"
+                      th:text="${set.describe()}">8 × 10 kg</span>
+                <!-- Purely indicative: nothing counts it down, by design. -->
+                <span class="plan-set-rest" th:if="${set.restSeconds() != null}"
+                      th:text="${set.restSeconds()} + 's'">90s</span>
+
+                <form class="plan-set-remove"
+                      th:action="@{'/plans/' + ${plan.id()} + '/exercises/' + ${exercise.id()}
+                                   + '/sets/' + ${set.id()} + '/delete'}" method="post">
                     <button class="rbtn" type="submit"
-                            th:attr="aria-label=#{plan.exercise.delete}">×</button>
+                            th:attr="aria-label=#{plan.set.delete}">×</button>
                 </form>
             </li>
         </ul>
 
-        <!--
-          Sets and rest are numbers; reps is text on purpose. Real schedules say "8-10", "max" or
-          "30s per side", and a number field would force the athlete to round their coach's
-          instruction into something it did not say.
-        -->
-        <form class="plan-add" th:action="@{'/plan/days/' + ${day.id()} + '/exercises'}" method="post">
-            <input type="text" name="name" maxlength="120" required
-                   th:attr="placeholder=#{plan.field.exercise},aria-label=#{plan.field.exercise}">
-            <input type="number" name="sets" min="1" max="50"
-                   th:attr="placeholder=#{plan.field.sets},aria-label=#{plan.field.sets}">
+        <!-- Every field optional: writing down "Panca piana" before deciding the weights is normal. -->
+        <form class="plan-add"
+              th:action="@{'/plans/' + ${plan.id()} + '/exercises/' + ${exercise.id()} + '/sets'}"
+              method="post">
             <input type="text" name="reps" maxlength="20"
                    th:attr="placeholder=#{plan.field.reps},aria-label=#{plan.field.reps}">
+            <input type="number" name="weightKg" min="0" max="1000" step="0.5"
+                   th:attr="placeholder=#{plan.field.weight},aria-label=#{plan.field.weight}">
             <input type="number" name="restSeconds" min="0" max="3600" step="15"
                    th:attr="placeholder=#{plan.field.rest},aria-label=#{plan.field.rest}">
-            <input type="text" name="notes" maxlength="300"
-                   th:attr="placeholder=#{plan.field.notes},aria-label=#{plan.field.notes}">
-            <button class="btn btn-primary" type="submit" th:text="#{plan.exercise.add}">Add</button>
+            <button class="btn btn-primary" type="submit" th:text="#{plan.set.add}">Add set</button>
         </form>
     </section>
 
     <div class="card">
-        <form class="plan-inline" th:action="@{/plan/days}" method="post">
-            <label for="day-name" th:text="#{plan.day.add}">Add a day</label>
-            <input type="text" id="day-name" name="name" maxlength="80"
-                   th:attr="placeholder=#{plan.field.dayName}">
-            <button class="btn btn-primary" type="submit" th:text="#{plan.day.add}">Add a day</button>
+        <form class="plan-add" th:action="@{'/plans/' + ${plan.id()} + '/exercises'}" method="post">
+            <input type="text" name="name" maxlength="120" required
+                   th:attr="placeholder=#{plan.field.exercise},aria-label=#{plan.field.exercise}">
+            <input type="text" name="notes" maxlength="300"
+                   th:attr="placeholder=#{plan.field.notes},aria-label=#{plan.field.notes}">
+            <button class="btn btn-primary" type="submit"
+                    th:text="#{plan.exercise.add}">Add exercise</button>
         </form>
 
-        <form class="mt-24" th:if="${plan != null}" th:action="@{/plan/delete}" method="post"
+        <form class="mt-24" th:action="@{'/plans/' + ${plan.id()} + '/delete'}" method="post"
               th:attr="data-confirm=#{plan.deleteConfirm}">
-            <button class="btn btn-quiet" type="submit" th:text="#{plan.delete}">Delete the routine</button>
+            <button class="btn btn-quiet" type="submit" th:text="#{plan.delete}">Delete schedule</button>
         </form>
     </div>
 </main>

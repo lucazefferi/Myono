@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
+<head>
+    <title th:text="#{plan.title}">Gym schedules</title>
+</head>
+<body>
+<main class="app-shell">
+    <h1 class="brand">Koræi</h1>
+
+    <div class="card">
+        <h2 th:text="#{plan.heading}">Gym schedules</h2>
+        <p class="muted" th:text="#{plan.intro}">
+            One schedule per session. Nothing here counts towards your training load.
+        </p>
+
+        <form class="plan-inline" th:action="@{/plans}" method="post">
+            <label for="plan-name" th:text="#{plan.field.name}">Name</label>
+            <input type="text" id="plan-name" name="name" maxlength="120" required
+                   th:attr="placeholder=#{plan.field.namePlaceholder}">
+            <button class="btn btn-primary" type="submit" th:text="#{plan.create}">Create</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <p class="muted" th:if="${#lists.isEmpty(plans)}" th:text="#{plan.empty}">No schedules yet.</p>
+
+        <ul class="plan-cards" th:unless="${#lists.isEmpty(plans)}">
+            <li th:each="plan : ${plans}">
+                <a class="plan-card-link" th:href="@{'/plans/' + ${plan.id()}}">
+                    <span class="plan-card-head">
+                        <span class="plan-card-name" th:text="${plan.name()}">Push Day</span>
+                        <span class="plan-card-count"
+                              th:text="#{plan.setsDone(${plan.completedSets()}, ${plan.totalSets()})}">3 / 12</span>
+                    </span>
+                    <span class="plan-progress">
+                        <span class="plan-progress-fill" th:classappend="${plan.progressClass()}"></span>
+                    </span>
+                </a>
+            </li>
+        </ul>
+    </div>
+</main>
+</body>
+</html>

@@ -91,11 +91,12 @@ public class DashboardController {
         // Someone who already has a routine keeps seeing it even if they later untick the
         // discipline — hiding the thing they made would look like it had been deleted.
         List<AthleteDiscipline> disciplines = users.getDisciplines(user.id());
-        var plan = plans.find(user.id()).orElse(null);
+        var recentPlans = plans.recent(user.id());
         boolean trainsInGym = disciplines.stream()
                 .anyMatch(d -> d.sport() == SportType.STRENGTH || d.sport() == SportType.TRAINING);
-        model.addAttribute("plan", plan);
-        model.addAttribute("showPlan", trainsInGym || plan != null);
+        model.addAttribute("plans", recentPlans);
+        model.addAttribute("planCount", plans.count(user.id()));
+        model.addAttribute("showPlan", trainsInGym || !recentPlans.isEmpty());
 
         // Strava card. It was reachable only from /import, and nothing in the interface
         // links to /import - the hamburger points at /dashboard#import - so the only way to

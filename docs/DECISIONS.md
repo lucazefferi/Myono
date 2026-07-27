@@ -386,6 +386,29 @@ anybody except the browser console.
   entirely: they grow slowly because each takes a deliberate act, and no storage limit justifies
   deleting something a person said to keep.
 
+- **A schedule is a session, and an athlete has several.** V9 assumed push/pull/legs was three days
+  of one plan, with a unique constraint pinning one plan per athlete. What an athlete actually
+  names, opens and follows is the single session — "Push Day" — and they keep several side by side,
+  so V11 removes the intermediate "day" level entirely: a plan *is* a day. Every existing day became
+  a plan of its own, keeping the name the athlete typed.
+
+- **One row per set, because real schedules climb.** An exercise used to carry one set count, one
+  rep figure and one rest time, which can only describe a routine where every set is identical. 8
+  reps at 10 kg, then 6 at 17, then 4 at 22 is the normal case, and "3 × 6, 90s" throws away the
+  part being followed. Weight is numeric and reps stay text: a weight is compared and progressed and
+  17.5 is ordinary, while "8-10", "max" and "30s per side" are all real and nothing adds them up.
+
+- **The tick lives on the template, and that is a compromise, not a design.** A plan is what you
+  intend; ticking sets during a workout is a log. Putting the flag on the set means last week's
+  ticks are still there next week, which is why a schedule has a "clear ticks" action. Real
+  per-session history — every workout kept separately, weights compared over months — is a bigger
+  feature and a different table, and doing it badly now would be worse than doing it later.
+
+- **The tick is a submit button, not a checkbox.** A checkbox that submits itself needs an inline
+  handler, and `script-src 'self'` blocks those — this codebase has already shipped three controls
+  that silently did nothing for exactly that reason. A button that posts works with no JavaScript at
+  all, which also matters in a gym on a bad connection.
+
 - **The gym routine is one aggregate, not three tables with three repositories.** Days and
   exercises have no meaning apart from the plan they belong to, and treating them as one thing buys
   something worth more than tidiness: the tenant is checked once, at the root. Load the plan by

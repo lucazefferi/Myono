@@ -2,6 +2,7 @@ package app.koraei.controller;
 
 import app.koraei.security.CurrentUserProvider;
 import app.koraei.service.TrainingPlanService;
+import java.math.BigDecimal;
 import java.util.UUID;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -11,21 +12,18 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 /**
- * The gym routine's own page: view it, and change it one piece at a time.
+ * The gym schedules: the list of them, one open, and every edit.
  *
  * <p>Plain form posts and redirects, no JavaScript. The Content-Security-Policy allows no inline
- * handlers, and a routine that stops being editable when a script fails to load would be a poor
- * trade for an animation.
+ * handlers, and a schedule that stops being editable when a script fails to load — in a gym, on a
+ * bad connection — would be a poor trade for an animation.
  *
  * <p>No method takes a user id from the request. It always comes from the security context, and the
- * service reaches days and exercises through the caller's own plan — so an id belonging to somebody
- * else's routine is simply not found (spec §7.6).
+ * service reaches exercises and sets through the caller's own plan, so an id from somebody else's
+ * schedule is simply not found (spec §7.6).
  */
 @Controller
 public class TrainingPlanController {
-
-    /** Every action returns here; the fragment scrolls back to the day being worked on. */
-    private static final String PAGE = "redirect:/plan";
 
     private final TrainingPlanService plans;
     private final CurrentUserProvider currentUser;
@@ -35,50 +33,104 @@ public class TrainingPlanController {
         this.currentUser = currentUser;
     }
 
-    @GetMapping("/plan")
-    public String page(Model model) {
-        model.addAttribute("plan", plans.find(currentUser.get().id()).orElse(null));
-        return "plan/index";
+    @GetMapping("/plans")
+    public String list(Model model) {
+        model.addAttribute("plans", plans.all(currentUser.get().id()));
+        return "plan/list";
     }
 
-    @PostMapping("/plan/rename")
-    public String rename(@RequestParam String name) {
-        plans.rename(currentUser.get().id(), name);
-        return PAGE;
+    /**
+     * One schedule.
+     *
+     * <p>A schedule that is not the caller's produces the same redirect as one that never existed:
+     * telling the two apart would confirm that somebody else's id is real.
+     */
+    @GetMapping("/plans/{planId}")
+    public String open(@PathVariable UUID planId, Model model) {
+        return plans.find(currentUser.get().id(), planId)
+                .map(plan -> {
+                    model.addAttribute("plan", plan);
+                    return "plan/index";
+                })
+                .orElse("redirect:/plans");
     }
 
-    @PostMapping("/plan/days")
-    public String addDay(@RequestParam(required = false) String name) {
-        plans.addDay(currentUser.get().id(), name);
-        return PAGE;
+    @PostMapping("/plans")
+    public String create(@RequestParam(required = false) String name) {
+        return plans.create(currentUser.get().id(), name)
+                .map(id -> "redirect:/plans/" + id)
+                .orElse("redirect:/plans");
     }
 
-    @PostMapping("/plan/days/{dayId}/delete")
-    public String removeDay(@PathVariable UUID dayId) {
-        plans.removeDay(currentUser.get().id(), dayId);
-        return PAGE;
+    @PostMapping("/plans/{planId}/rename")
+    public String rename(@PathVariable UUID planId, @RequestParam String name) {
+        plans.rename(currentUser.get().id(), planId, name);
+        return "redirect:/plans/" + planId;
     }
 
-    @PostMapping("/plan/days/{dayId}/exercises")
-    public String addExercise(@PathVariable UUID dayId,
-            @RequestParam String name,
-            @RequestParam(required = false) Short sets,
-            @RequestParam(required = false) String reps,
-            @RequestParam(required = false) Short restSeconds,
+    @PostMapping("/plans/{planId}/delete")
+    public String delete(@PathVariable UUID planId) {
+        plans.delete(currentUser.get().id(), planId);
+        return "redirect:/plans";
+    }
+
+    @PostMapping("/plans/{planId}/exercises")
+    public String addExercise(@PathVariable UUID planId, @RequestParam String name,
             @RequestParam(required = false) String notes) {
-        plans.addExercise(currentUser.get().id(), dayId, name, sets, reps, restSeconds, notes);
-        return PAGE + "#day-" + dayId;
+        plans.addExercise(currentUser.get().id(), planId, name, notes);
+        return "redirect:/plans/" + planId;
     }
 
-    @PostMapping("/plan/days/{dayId}/exercises/{exerciseId}/delete")
-    public String removeExercise(@PathVariable UUID dayId, @PathVariable UUID exerciseId) {
-        plans.removeExercise(currentUser.get().id(), dayId, exerciseId);
-        return PAGE + "#day-" + dayId;
+    @PostMapping("/plans/{planId}/exercises/{exerciseId}/delete")
+    public String removeExercise(@PathVariable UUID planId, @PathVariable UUID exerciseId) {
+        plans.removeExercise(currentUser.get().id(), planId, exerciseId);
+        return "redirect:/plans/" + planId;
     }
 
-    @PostMapping("/plan/delete")
-    public String delete() {
-        plans.delete(currentUser.get().id());
-        return PAGE;
+    /**
+     * Adds one set.
+     *
+     * <p>Every field is optional. Someone writing down "Panca piana" before they have decided the
+     * weights should not be stopped by a required field, and a schedule half written is still a
+     * schedule.
+     */
+    @PostMapping("/plans/{planId}/exercises/{exerciseId}/sets")
+    public String addSet(@PathVariable UUID planId, @PathVariable UUID exerciseId,
+            @RequestParam(required = false) String reps,
+            @RequestParam(required = false) BigDecimal weightKg,
+            @RequestParam(required = false) Short restSeconds) {
+        plans.addSet(currentUser.get().id(), planId, exerciseId, reps, weightKg, restSeconds);
+        return exercise(planId, exerciseId);
+    }
+
+    @PostMapping("/plans/{planId}/exercises/{exerciseId}/sets/{setId}/delete")
+    public String removeSet(@PathVariable UUID planId, @PathVariable UUID exerciseId,
+            @PathVariable UUID setId) {
+        plans.removeSet(currentUser.get().id(), planId, exerciseId, setId);
+        return exercise(planId, exerciseId);
+    }
+
+    /**
+     * The check-off, mid-workout.
+     *
+     * <p>A POST rather than a GET even though it is one boolean: it changes stored state, and a link
+     * that a browser or a scanner may follow on its own must never do that.
+     */
+    @PostMapping("/plans/{planId}/exercises/{exerciseId}/sets/{setId}/toggle")
+    public String toggleSet(@PathVariable UUID planId, @PathVariable UUID exerciseId,
+            @PathVariable UUID setId) {
+        plans.toggleSet(currentUser.get().id(), planId, exerciseId, setId);
+        return exercise(planId, exerciseId);
+    }
+
+    @PostMapping("/plans/{planId}/clear")
+    public String clearTicks(@PathVariable UUID planId) {
+        plans.clearTicks(currentUser.get().id(), planId);
+        return "redirect:/plans/" + planId;
+    }
+
+    /** Back to the exercise just worked on, rather than the top of a long schedule. */
+    private String exercise(UUID planId, UUID exerciseId) {
+        return "redirect:/plans/" + planId + "#exercise-" + exerciseId;
     }
 }
