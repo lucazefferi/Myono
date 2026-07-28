@@ -51,6 +51,7 @@ public class ImportController {
     private final long uploadsPerHour;
     private final StravaSyncService stravaSync;
     private final StravaProperties stravaProperties;
+    private final CurrentAthlete athlete;
 
     public ImportController(
             UploadService uploadService,
@@ -60,6 +61,7 @@ public class ImportController {
             RateLimiter rateLimiter,
             StravaSyncService stravaSync,
             StravaProperties stravaProperties,
+            CurrentAthlete athlete,
             @Value("${app.ratelimit.uploads-per-hour:10}") long uploadsPerHour) {
         this.uploadService = uploadService;
         this.importJobs = importJobs;
@@ -69,6 +71,7 @@ public class ImportController {
         this.uploadsPerHour = uploadsPerHour;
         this.stravaSync = stravaSync;
         this.stravaProperties = stravaProperties;
+        this.athlete = athlete;
     }
 
     @GetMapping("/import")
@@ -77,7 +80,7 @@ public class ImportController {
         model.addAttribute("jobs", importJobs.recentFor(user.id()));
         model.addAttribute("maxFiles", MAX_FILES_PER_REQUEST);
         model.addAttribute("stravaEnabled", stravaProperties.enabled());
-        model.addAttribute("stravaConnection", stravaSync.connection(user.id()));
+        model.addAttribute("stravaConnection", athlete.stravaConnection());
         return "importer/index";
     }
 
@@ -183,7 +186,7 @@ public class ImportController {
     public String stravaFragment(Model model) {
         CurrentUser user = currentUserProvider.get();
         model.addAttribute("stravaEnabled", stravaProperties.enabled());
-        model.addAttribute("stravaConnection", stravaSync.connection(user.id()));
+        model.addAttribute("stravaConnection", athlete.stravaConnection());
         return "fragments/strava-card :: stravaCard";
     }
 

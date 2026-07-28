@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import app.koraei.security.CurrentUser;
 import app.koraei.security.CurrentUserProvider;
 import app.koraei.dto.ActivitySummary;
+import app.koraei.dto.AthleteProfile;
 import app.koraei.dto.AthleteDiscipline;
 import app.koraei.dto.DashboardSummary;
 import app.koraei.dto.MemoryEntry;
@@ -24,7 +25,6 @@ import app.koraei.service.UserService;
 import app.koraei.service.TrainingPlanService;
 import app.koraei.service.WorkoutSessionService;
 import app.koraei.service.strava.StravaProperties;
-import app.koraei.service.strava.StravaSyncService;
 
 /**
  * The landing page after sign-in (RF-09).
@@ -43,9 +43,9 @@ public class DashboardController {
     private final UserService users;
     private final TrainingPlanService plans;
     private final WorkoutSessionService workouts;
-    private final StravaSyncService stravaSync;
     private final StravaProperties stravaProperties;
     private final CurrentUserProvider currentUserProvider;
+    private final CurrentAthlete athlete;
 
     /** As long as a question the chat would accept, so a link cannot smuggle in more. */
     private static final int MAX_PREFILLED_QUESTION = 2000;
@@ -59,9 +59,9 @@ public class DashboardController {
             UserService users,
             TrainingPlanService plans,
             WorkoutSessionService workouts,
-            StravaSyncService stravaSync,
             StravaProperties stravaProperties,
-            CurrentUserProvider currentUserProvider) {
+            CurrentUserProvider currentUserProvider,
+            CurrentAthlete athlete) {
         this.dashboard = dashboard;
         this.chatHistory = chatHistory;
         this.memory = memory;
@@ -70,9 +70,9 @@ public class DashboardController {
         this.users = users;
         this.plans = plans;
         this.workouts = workouts;
-        this.stravaSync = stravaSync;
         this.stravaProperties = stravaProperties;
         this.currentUserProvider = currentUserProvider;
+        this.athlete = athlete;
     }
 
     /**
@@ -107,11 +107,14 @@ public class DashboardController {
         ActivitySummary last = summary.recentActivities().isEmpty()
                 ? null : summary.recentActivities().get(0);
         model.addAttribute("lastSession", last);
-        model.addAttribute("lastSessionZone", last == null ? null : zoneFor(user.id(), last));
+        model.addAttribute("lastSessionZone", last == null ? null : zoneFor(last));
+        // The memory list, read once. The page shows all of it lower down and needs the newest
+        // insight for the card above, and those used to be two queries over the same rows.
+        List<MemoryEntry> memories = memory.listAll(user.id());
         // The observation the nightly job already wrote: read, never generated, so looking at the
         // dashboard never costs a billed call.
         model.addAttribute("lastSessionInsight",
-                memory.latestInsight(user.id()).map(MemoryEntry::content).orElse(null));
+                memory.latestInsightIn(memories).map(MemoryEntry::content).orElse(null));
 
         // Coach section.
         model.addAttribute("conversationId", conversation);
@@ -145,11 +148,11 @@ public class DashboardController {
         // links to /import - the hamburger points at /dashboard#import - so the only way to
         // find the one button that connects an account was to type the URL by hand.
         model.addAttribute("stravaEnabled", stravaProperties.enabled());
-        model.addAttribute("stravaConnection", stravaSync.connection(user.id()));
+        model.addAttribute("stravaConnection", athlete.stravaConnection());
         // The dashboard embeds the memory fragment, so it has to supply what that
         // fragment reads. Kept here rather than in the fragment because a fragment
         // that fetches its own data is a fragment you cannot reuse.
-        model.addAttribute("memories", memory.listAll(user.id()));
+        model.addAttribute("memories", memories);
 
         return "dashboard/index";
     }
@@ -161,8 +164,8 @@ public class DashboardController {
      * With neither, there is no honest answer and the card shows the bpm without a zone rather than
      * a zone computed from a guess.
      */
-    private Integer zoneFor(UUID userId, ActivitySummary session) {
-        Integer maxHr = users.getProfile(userId).effectiveMaxHr();
+    private Integer zoneFor(ActivitySummary session) {
+        Integer maxHr = athlete.profile().map(AthleteProfile::effectiveMaxHr).orElse(null);
         return maxHr == null ? null : session.zoneOf(zones.zoneBounds(maxHr));
     }
 }

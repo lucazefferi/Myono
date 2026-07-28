@@ -32,12 +32,14 @@ public class GoalsController {
     private final UserService users;
     private final WeightGuardrail guardrail;
     private final CurrentUserProvider currentUser;
+    private final CurrentAthlete athlete;
 
     public GoalsController(UserService users, WeightGuardrail guardrail,
-            CurrentUserProvider currentUser) {
+            CurrentUserProvider currentUser, CurrentAthlete athlete) {
         this.users = users;
         this.guardrail = guardrail;
         this.currentUser = currentUser;
+        this.athlete = athlete;
     }
 
     @GetMapping("/goals")
@@ -83,7 +85,10 @@ public class GoalsController {
      * page then says so and points at the profile instead.
      */
     private void addContext(Model model, UUID userId) {
-        var profile = users.getProfile(userId);
+        // From the per-request snapshot the layout already loaded. This page used to read the
+        // athlete's row four times to render - the theme, the banners, the guardrail floor and the
+        // current weight - which was every statement the page issued.
+        var profile = athlete.profile().orElseGet(() -> users.getProfile(userId));
         model.addAttribute("categories", AthleteGoal.Category.values());
         model.addAttribute("minimumSafeWeightKg", guardrail.minimumSafeWeightKg(profile.heightCm()));
         model.addAttribute("currentWeightKg", profile.weightKg());

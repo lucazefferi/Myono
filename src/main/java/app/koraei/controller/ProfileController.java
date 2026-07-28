@@ -37,22 +37,37 @@ public class ProfileController {
     private final CurrentUserProvider currentUserProvider;
     private final PasswordPolicy passwordPolicy;
     private final LocaleResolver localeResolver;
+    private final CurrentAthlete athlete;
 
     public ProfileController(
             UserService userService,
             CurrentUserProvider currentUserProvider,
             PasswordPolicy passwordPolicy,
-            LocaleResolver localeResolver) {
+            LocaleResolver localeResolver,
+            CurrentAthlete athlete) {
         this.userService = userService;
         this.currentUserProvider = currentUserProvider;
         this.passwordPolicy = passwordPolicy;
         this.localeResolver = localeResolver;
+        this.athlete = athlete;
+    }
+
+    /**
+     * The athlete's own row, from the snapshot the layout already loaded.
+     *
+     * <p>Every render path here wanted it, and each was fetching it again: three reads of the same
+     * row to draw one page. Safe on the failure paths too, because a rejected form and a rejected
+     * password change write nothing, and a successful save redirects - so nothing renders a value
+     * this snapshot could be older than.
+     */
+    private AthleteProfile profileOf(CurrentUser user) {
+        return athlete.profile().orElseGet(() -> userService.getProfile(user.id()));
     }
 
     @GetMapping("/profile")
     public String profilePage(Model model) {
         CurrentUser user = currentUserProvider.get();
-        AthleteProfile profile = userService.getProfile(user.id());
+        AthleteProfile profile = profileOf(user);
 
         model.addAttribute("profile", profile);
         model.addAttribute("form", ProfileForm.from(profile, userService.getDisciplines(user.id())));
@@ -73,7 +88,7 @@ public class ProfileController {
         CurrentUser user = currentUserProvider.get();
 
         if (bindingResult.hasErrors()) {
-            model.addAttribute("profile", userService.getProfile(user.id()));
+            model.addAttribute("profile", profileOf(user));
             model.addAttribute("passwordForm", new ChangePasswordForm());
             model.addAttribute("passwordMinLength", passwordPolicy.minLength());
             return "user/profile";
@@ -126,7 +141,7 @@ public class ProfileController {
     }
 
     private String renderWithPasswordError(Model model, CurrentUser user, String errorKey) {
-        AthleteProfile profile = userService.getProfile(user.id());
+        AthleteProfile profile = profileOf(user);
         model.addAttribute("profile", profile);
         model.addAttribute("form", ProfileForm.from(profile, userService.getDisciplines(user.id())));
         model.addAttribute("passwordErrorKey", errorKey);

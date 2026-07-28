@@ -9,11 +9,7 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 
 import app.koraei.dto.AthleteProfile;
 import app.koraei.dto.SetupBanner;
-import app.koraei.security.CurrentUser;
-import app.koraei.security.CurrentUserProvider;
-import app.koraei.service.UserService;
 import app.koraei.service.strava.StravaProperties;
-import app.koraei.service.strava.StravaSyncService;
 
 /**
  * Builds the "still to do" banners the layout shows above every page.
@@ -27,24 +23,19 @@ import app.koraei.service.strava.StravaSyncService;
  * <p>Restricted to {@code @Controller} so JSON endpoints do not pay for lookups they never render,
  * matching {@link ThemeAdvice}.
  *
- * <p>The cost is two indexed lookups per rendered page, on top of the one {@code ThemeAdvice}
- * already makes. Deliberate, and the same trade made there: caching would need invalidating
- * whenever the athlete fills the form or connects an account, and getting that wrong means someone
- * does the thing and the banner stays — which is a worse bug than two cheap reads.
+ * <p>Both lookups come from {@link CurrentAthlete} now, so the banners cost nothing beyond what the
+ * page was already reading. The trade documented here — that a cache would have to be invalidated
+ * when the athlete fills the form or connects an account, and a missed invalidation leaves the
+ * banner up after the work is done — is why the sharing lasts one request and no longer.
  */
 @ControllerAdvice(annotations = Controller.class)
 public class ProfileSetupAdvice {
 
-    private final CurrentUserProvider currentUser;
-    private final UserService users;
-    private final StravaSyncService strava;
+    private final CurrentAthlete athlete;
     private final StravaProperties stravaProperties;
 
-    public ProfileSetupAdvice(CurrentUserProvider currentUser, UserService users,
-            StravaSyncService strava, StravaProperties stravaProperties) {
-        this.currentUser = currentUser;
-        this.users = users;
-        this.strava = strava;
+    public ProfileSetupAdvice(CurrentAthlete athlete, StravaProperties stravaProperties) {
+        this.athlete = athlete;
         this.stravaProperties = stravaProperties;
     }
 
@@ -61,13 +52,12 @@ public class ProfileSetupAdvice {
      */
     @ModelAttribute("setupBanners")
     public List<SetupBanner> setupBanners(HttpServletRequest request) {
-        CurrentUser user = currentUser.find().orElse(null);
-        if (user == null) {
+        AthleteProfile profile = athlete.profile().orElse(null);
+        if (profile == null) {
             return List.of();
         }
         List<SetupBanner> banners = new ArrayList<>(2);
 
-        AthleteProfile profile = users.getProfile(user.id());
         // Not on the profile page itself: an invitation to go where you already are is noise, and
         // worse, it reads as though the form you are looking at did not save. getRequestURI()
         // includes the context path, so the comparison has to as well.
@@ -81,7 +71,7 @@ public class ProfileSetupAdvice {
         // Only when the server can actually offer it. Without the STRAVA_* variables there is no
         // connect button behind the link, and inviting an athlete to do something impossible on
         // this deployment is worse than staying quiet — they cannot fix an operator's setting.
-        if (stravaProperties.enabled() && strava.connection(user.id()) == null) {
+        if (stravaProperties.enabled() && athlete.stravaConnection() == null) {
             banners.add(new SetupBanner("setup.banner.strava",
                     "setup.banner.action.strava", "/dashboard#strava-card"));
         }

@@ -5,8 +5,6 @@ import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
 import app.koraei.model.Theme;
-import app.koraei.security.CurrentUserProvider;
-import app.koraei.service.UserService;
 
 /**
  * Puts the signed-in athlete's colour theme into the model of every rendered page.
@@ -23,25 +21,26 @@ import app.koraei.service.UserService;
  * <p>Restricted to {@code @Controller} so the JSON endpoints never pay for a model attribute they
  * do not render.
  *
- * <p>The cost is one primary-key read per page, and that is a deliberate choice over caching it: a
- * cache would need invalidating whenever the athlete changes the setting, and getting that wrong
- * means someone flips the switch and nothing happens — a worse bug than a cheap indexed lookup.
+ * <p>The theme now comes from {@link CurrentAthlete}, which reads the athlete's row once per
+ * request and lends it to whoever else needs it. The reasoning that used to sit here — that a cache
+ * would have to be invalidated when the athlete changes the setting, and a missed invalidation
+ * means flipping the switch does nothing — still holds, and is exactly why the sharing is scoped to
+ * one request instead of outliving it. Same single read, now shared with the setup banners and the
+ * page itself rather than repeated for each.
  */
 @ControllerAdvice(annotations = Controller.class)
 public class ThemeAdvice {
 
-    private final CurrentUserProvider currentUser;
-    private final UserService users;
+    private final CurrentAthlete athlete;
 
-    public ThemeAdvice(CurrentUserProvider currentUser, UserService users) {
-        this.currentUser = currentUser;
-        this.users = users;
+    public ThemeAdvice(CurrentAthlete athlete) {
+        this.athlete = athlete;
     }
 
     @ModelAttribute("theme")
     public String currentTheme() {
-        return currentUser.find()
-                .map(user -> users.getPreferredTheme(user.id()).id())
+        return athlete.profile()
+                .map(profile -> profile.preferredTheme().id())
                 .orElseGet(Theme.DEFAULT::id);
     }
 }
