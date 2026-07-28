@@ -25,6 +25,12 @@
         <a class="link-more" th:href="@{/plans}" th:text="#{plan.seeAll}">All</a>
     </div>
 
+    <!-- The way back into a finished workout. Without it the notes and the coach's analysis are
+         written, stored, and never seen again - nothing else on any page links to /sessions. -->
+    <p class="plan-more" th:if="${workoutCount != null and workoutCount > 0}">
+        <a th:href="@{/sessions}" th:text="#{history.link(${workoutCount})}">Workout history (12)</a>
+    </p>
+
     <p class="muted" th:if="${#lists.isEmpty(plans)}" th:text="#{plan.empty}">
         No schedules yet.
     </p>

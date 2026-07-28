@@ -18,6 +18,7 @@ import app.koraei.service.ImportJobService;
 import app.koraei.service.MemoryService;
 import app.koraei.service.UserService;
 import app.koraei.service.TrainingPlanService;
+import app.koraei.service.WorkoutSessionService;
 import app.koraei.service.strava.StravaProperties;
 import app.koraei.service.strava.StravaSyncService;
 
@@ -36,6 +37,7 @@ public class DashboardController {
     private final MemoryService memory;
     private final UserService users;
     private final TrainingPlanService plans;
+    private final WorkoutSessionService workouts;
     private final StravaSyncService stravaSync;
     private final StravaProperties stravaProperties;
     private final CurrentUserProvider currentUserProvider;
@@ -47,6 +49,7 @@ public class DashboardController {
             MemoryService memory,
             UserService users,
             TrainingPlanService plans,
+            WorkoutSessionService workouts,
             StravaSyncService stravaSync,
             StravaProperties stravaProperties,
             CurrentUserProvider currentUserProvider) {
@@ -56,6 +59,7 @@ public class DashboardController {
         this.memory = memory;
         this.users = users;
         this.plans = plans;
+        this.workouts = workouts;
         this.stravaSync = stravaSync;
         this.stravaProperties = stravaProperties;
         this.currentUserProvider = currentUserProvider;
@@ -96,7 +100,11 @@ public class DashboardController {
                 .anyMatch(d -> d.sport() == SportType.STRENGTH || d.sport() == SportType.TRAINING);
         model.addAttribute("plans", recentPlans);
         model.addAttribute("planCount", plans.count(user.id()));
-        model.addAttribute("showPlan", trainsInGym || !recentPlans.isEmpty());
+        // How many workouts have actually been logged, so the card can offer the history -
+        // the only route to the notes an athlete writes mid-workout and the coach's analysis.
+        long workoutCount = workouts.count(user.id());
+        model.addAttribute("workoutCount", workoutCount);
+        model.addAttribute("showPlan", trainsInGym || !recentPlans.isEmpty() || workoutCount > 0);
 
         // Strava card. It was reachable only from /import, and nothing in the interface
         // links to /import - the hamburger points at /dashboard#import - so the only way to

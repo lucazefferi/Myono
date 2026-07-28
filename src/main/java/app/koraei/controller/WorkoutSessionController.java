@@ -51,6 +51,25 @@ public class WorkoutSessionController {
         this.currentUser = currentUser;
     }
 
+    /**
+     * The history: every workout logged from a schedule, newest first.
+     *
+     * <p>Until this existed the notes an athlete wrote mid-workout, and the coach's closing
+     * analysis, were reachable only from the redirect that followed "Termina Allenamento". Nothing
+     * linked to {@code /sessions/{id}} and there was no list, so leaving that page lost the URL —
+     * stored, never shown again. This is where they live now.
+     */
+    @GetMapping("/sessions")
+    public String history(@RequestParam(defaultValue = "0") int page, Model model) {
+        UUID userId = currentUser.get().id();
+        int wanted = Math.max(page, 0);
+        model.addAttribute("workouts", sessions.history(userId, wanted));
+        model.addAttribute("page", wanted);
+        model.addAttribute("total", sessions.count(userId));
+        model.addAttribute("pageSize", WorkoutSessionService.PAGE_SIZE);
+        return "session/list";
+    }
+
     @GetMapping("/sessions/{sessionId}")
     public String open(@PathVariable UUID sessionId, Model model) {
         return sessions.find(currentUser.get().id(), sessionId)

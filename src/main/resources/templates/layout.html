@@ -112,6 +112,7 @@
     <a th:href="@{'/dashboard#sessions'}" th:text="#{nav.activities}">Activities</a>
     <a th:href="@{'/dashboard#memory'}" th:text="#{nav.memory}">Memory</a>
     <a th:href="@{/plans}" th:text="#{nav.plan}">Gym routine</a>
+    <a th:href="@{/sessions}" th:text="#{nav.history}">Workout history</a>
     <a th:href="@{'/dashboard#strava-card'}" th:text="#{nav.strava}">Strava</a>
     <a th:href="@{'/dashboard#import'}" th:text="#{nav.import}">Import</a>
 
@@ -241,9 +242,15 @@
       th:attr="data-required=#{validation.required},
                data-email=#{validation.email}"></span>
 
-<!-- Self-hosted so the CSP can stay at script-src 'self' (spec §5.2). -->
+<!--
+  Self-hosted so the CSP can stay at script-src 'self' (spec §5.2).
+
+  Chart.js is deliberately NOT here. It is 205 KB - by a wide margin the largest thing this
+  application serves - and exactly one page draws a chart. Loading it from the layout meant every
+  athlete downloaded it to look at a gym schedule. app.js now fetches it from the chart container's
+  own data-chart-src, so it is requested by the page that needs it and by no other.
+-->
 <script th:src="@{/vendor/htmx.min.js}" defer></script>
-<script th:src="@{/vendor/chart.min.js}" defer></script>
 <script th:src="@{/js/app.js}" defer></script>
 </body>
 </html>

@@ -14,7 +14,7 @@
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <body>
 
-<div th:fragment="tracker" id="workout-tracker">
+<div th:fragment="tracker" id="workout-tracker" hx-disabled-elt="find button">
 
     <div class="alert alert-error" th:if="${gymError}" th:text="#{${gymError}}">
         The coach could not answer.
@@ -112,7 +112,7 @@
                   method="post"
                   th:hx-post="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/feedback'}"
                   hx-target="#workout-tracker" hx-swap="outerHTML"
-                  hx-indicator="find .ai-feedback-wait" hx-disabled-elt="find button">
+                  hx-indicator="find .ai-feedback-wait">
                 <button class="btn btn-secondary btn-small" type="submit"
                         th:text="#{session.exercise.askCoach}">Ask the coach</button>
                 <span class="htmx-indicator ai-feedback-wait muted"
@@ -131,7 +131,7 @@
         <form th:action="@{'/sessions/' + ${workout.id()} + '/notes'}" method="post"
               th:hx-post="@{'/sessions/' + ${workout.id()} + '/notes'}"
               hx-target="#workout-tracker" hx-swap="outerHTML"
-              hx-indicator="#session-wait" hx-disabled-elt="find button">
+              hx-indicator="#session-wait">
             <label for="session-notes" th:text="#{session.notes.label}">Session note</label>
             <textarea id="session-notes" name="notes" maxlength="2000" rows="3"
                       th:text="${workout.notes()}" th:readonly="${workout.isFinished()}"

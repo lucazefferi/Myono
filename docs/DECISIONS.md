@@ -472,6 +472,28 @@ anybody except the browser console.
 - **Reading the photo happens outside the transaction.** The call takes seconds, and the pool holds
   ten connections. One held open for the length of a model call is one no other page can have.
 
+- **Static assets are fingerprinted and cached for a year; HTML stays `no-store`.** Spring Security
+  applies `no-store` to every response, which is right for a page holding one athlete's data and
+  pure waste for a stylesheet — the browser was forbidden from keeping anything, so opening any page
+  re-downloaded ~337 KB. Content fingerprinting is what makes the long cache safe: `/css/app.css`
+  becomes `/css/app-<hash>.css`, a deploy is a new URL, and nobody can be served a stale file.
+  Security still owns the HTML, because it sets `Cache-Control` only when nothing else has.
+
+- **Chart.js is loaded by the page that draws charts, not by the layout.** It is 205 KB, the largest
+  thing this application serves, and exactly one page uses it. Every athlete was downloading it to
+  look at a gym schedule on their phone.
+
+- **A request in flight has to be visible even where no indicator exists.** Pressing Remove on a
+  schedule showed nothing at all for the length of the round trip — no dimming, no disabled button —
+  which on a phone reads as a dead control, so the athlete pressed another one and the first swap
+  landing a moment later looked like the second press had caused it. The row was never late; there
+  was nothing on screen saying anything was happening. `.htmx-request` now dims the form and
+  `hx-disabled-elt`, declared once on each fragment root and inherited, disables the button pressed.
+
+- **The workout history is not a nicety, it is the only way back in.** Notes written mid-workout and
+  the coach's closing analysis were stored and then unreachable: nothing linked to `/sessions/{id}`
+  and there was no list, so leaving the tracker lost the URL for good.
+
 - **A deletion on Strava is applied immediately and locally; an import is queued.** The two are
   treated differently on purpose. Creating or updating a workout needs a fetch from the API, so it
   goes to the import queue and may be dropped when that queue is full — the workout is delayed, and

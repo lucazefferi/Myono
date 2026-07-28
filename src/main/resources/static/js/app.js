@@ -133,10 +133,39 @@
  * ------------------------------------------------------------------------ */
 (function () {
   const container = document.getElementById('charts');
-  if (!container || typeof Chart === 'undefined') {
+  if (!container) {
     return;
   }
 
+  /*
+   * Chart.js is fetched here rather than from the layout. It is 205 KB - the largest
+   * asset in the application - and this is the only page that draws anything, so
+   * loading it from the layout meant every athlete downloaded it to look at a gym
+   * schedule on their phone.
+   *
+   * The URL comes from the container's data-chart-src, written by Thymeleaf's @{},
+   * because the resource chain fingerprints static files and the hashed name is not
+   * something this file can know. A same-origin <script src> is allowed by
+   * script-src 'self' exactly like the layout's own tags.
+   */
+  if (typeof Chart === 'undefined') {
+    const src = container.dataset.chartSrc;
+    if (!src) {
+      return;
+    }
+    const tag = document.createElement('script');
+    tag.src = src;
+    tag.addEventListener('load', start);
+    tag.addEventListener('error', function () {
+      // The numbers above the charts are already on the page; drop the empty grids.
+      container.querySelectorAll('.chart-box').forEach((box) => box.remove());
+    });
+    document.head.appendChild(tag);
+    return;
+  }
+  start();
+
+  function start() {
   const activityId = container.dataset.activityId;
   const charts = [
     { canvas: 'chart-hr', metric: 'hr', color: '#ff1e8e' },
@@ -208,6 +237,7 @@
     const minutes = Math.floor(seconds / 60);
     const rest = seconds % 60;
     return `${minutes}:${String(rest).padStart(2, '0')}`;
+  }
   }
 })();
 

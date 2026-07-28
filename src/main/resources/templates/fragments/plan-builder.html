@@ -17,7 +17,11 @@
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <body>
 
-<div th:fragment="builder" id="plan-builder">
+<!-- hx-disabled-elt is inherited by every form below, so one declaration disables the button
+     that was pressed for as long as its request is in flight. Together with the .htmx-request
+     styling in app.css that is what makes a slow Remove look like it is working rather than
+     like a dead button - the reason a delete appeared to take effect one click late. -->
+<div th:fragment="builder" id="plan-builder" hx-disabled-elt="find button">
 
     <div class="alert alert-error" th:if="${scanError}" th:text="#{${scanError}}">
         The photo could not be read.
@@ -68,7 +72,7 @@
               th:hx-post="@{'/plans/' + ${plan.id()} + '/scan'}"
               hx-encoding="multipart/form-data"
               hx-target="#plan-builder" hx-swap="outerHTML"
-              hx-indicator="#scan-status" hx-disabled-elt="find button">
+              hx-indicator="#scan-status">
             <!-- multiple: a schedule is routinely two sheets, or a few screenshots of an app.
                  They are read together as pages of one document, not as separate scans. -->
             <label class="magic-fill-drop" for="magic-fill-photo">

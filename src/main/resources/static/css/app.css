@@ -577,6 +577,40 @@ input[type="file"] {
   line-height: 1.4;
 }
 .btn-run { align-self: center; }
+
+/* ---------- workout history ----------
+   Reuses .plan-cards: a logged workout reads like a schedule card with facts under it. */
+.history-facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+.history-fact {
+  font-family: var(--cond);
+  font-size: 11.5px;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--mut);
+}
+/* An unfinished workout is a normal thing to see in a list, not an error - so it is
+   marked, in the accent colour, rather than hidden or flagged red. */
+.history-open {
+  font-family: var(--cond);
+  font-size: 11.5px;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--pink);
+}
+.history-pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+  font-size: 13px;
+}
 .plan-more { margin-top: 14px; font-size: 13px; }
 
 .plan-actions { margin-top: 16px; }
@@ -1127,6 +1161,22 @@ input[type="file"] {
 
 .htmx-indicator { display: none; margin-top: 12px; font-size: 13.5px; }
 .htmx-request .htmx-indicator, .htmx-request.htmx-indicator { display: block; }
+
+/* A request in flight has to be visible even where no indicator element exists.
+   Without this, pressing Remove on a schedule did nothing at all for as long as the
+   round trip took: no spinner, no dimming, no disabled button. On a phone that reads
+   as a dead button, so the athlete pressed another one - and the first swap landing a
+   moment later looked like the second press had caused it. The row was never late;
+   there was simply nothing on screen saying anything was happening. */
+form.htmx-request { opacity: .55; }
+form.htmx-request button,
+button.htmx-request { cursor: progress; }
+/* Pressed and waiting: the button keeps its size (no layout jump) and pulses. */
+form.htmx-request button, button.htmx-request { animation: pending 1s ease-in-out infinite; }
+@keyframes pending { 50% { opacity: .45; } }
+@media (prefers-reduced-motion: reduce) {
+  form.htmx-request button, button.htmx-request { animation: none; }
+}
 
 .conversation-list { list-style: none; padding: 0; margin: 0 0 14px; }
 .conversation-list li {

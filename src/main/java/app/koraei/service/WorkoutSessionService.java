@@ -1,15 +1,18 @@
 package app.koraei.service;
 
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Consumer;
 
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import app.koraei.dto.GymCoachReply;
 import app.koraei.dto.WorkoutExerciseLogView;
+import app.koraei.dto.WorkoutSessionSummary;
 import app.koraei.dto.WorkoutSessionView;
 import app.koraei.dto.WorkoutSetLogView;
 import app.koraei.model.TrainingPlan;
@@ -35,6 +38,12 @@ import app.koraei.util.IdGenerator;
  */
 @Service
 public class WorkoutSessionService {
+
+    /** How many workouts one page of the history holds. */
+    public static final int PAGE_SIZE = 30;
+
+    /** How many the dashboard shows before sending the athlete to the full history. */
+    public static final int RECENT_ON_DASHBOARD = 3;
 
     private final WorkoutSessionRepository sessions;
     private final TrainingPlanRepository plans;
@@ -78,6 +87,32 @@ public class WorkoutSessionService {
     @Transactional(readOnly = true)
     public Optional<WorkoutSessionView> find(UUID userId, UUID sessionId) {
         return sessions.findByIdAndUserId(sessionId, userId).map(WorkoutSessionService::toView);
+    }
+
+    /**
+     * The athlete's logged workouts, newest first — the history page.
+     *
+     * <p>Paged rather than unbounded. Someone training four times a week has two hundred of these
+     * after a year, and a list page has no business loading a year of set logs to draw thirty rows.
+     */
+    @Transactional(readOnly = true)
+    public List<WorkoutSessionSummary> history(UUID userId, int page) {
+        return sessions.findByUserIdOrderByStartedAtDesc(
+                        userId, PageRequest.of(Math.max(page, 0), PAGE_SIZE))
+                .stream().map(WorkoutSessionService::toSummary).toList();
+    }
+
+    /** The most recent few, for the dashboard card. */
+    @Transactional(readOnly = true)
+    public List<WorkoutSessionSummary> recent(UUID userId) {
+        return sessions.findByUserIdOrderByStartedAtDesc(userId, PageRequest.of(0, RECENT_ON_DASHBOARD))
+                .stream().map(WorkoutSessionService::toSummary).toList();
+    }
+
+    /** How many there are in total, so the history knows whether there is another page. */
+    @Transactional(readOnly = true)
+    public long count(UUID userId) {
+        return sessions.countByUserId(userId);
     }
 
     /** Updates what the athlete actually did for one set. No-op once the workout is finished. */
@@ -166,6 +201,13 @@ public class WorkoutSessionService {
         }
         String trimmed = value.strip();
         return trimmed.length() <= maxLength ? trimmed : trimmed.substring(0, maxLength);
+    }
+
+    private static WorkoutSessionSummary toSummary(WorkoutSession session) {
+        return new WorkoutSessionSummary(session.getId(), session.getPlanName(),
+                session.getStartedAt(), session.getFinishedAt(),
+                session.completedSets(), session.totalSets(), session.deviatedExerciseCount(),
+                session.getNotes() != null && !session.getNotes().isBlank());
     }
 
     private static WorkoutSessionView toView(WorkoutSession session) {
