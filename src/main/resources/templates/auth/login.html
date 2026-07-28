@@ -20,6 +20,15 @@
         <div class="alert alert-success" th:if="${param.loggedOut}" th:text="#{login.loggedOut}">
             You have been signed out.
         </div>
+        <!--
+          Deleting an account redirects here with ?deleted, and until now nothing read it: the
+          message existed in both bundles, the redirect existed in PrivacyController, and the athlete
+          saw a bare login form after the most irreversible action in the application. Found by
+          hunting unused message keys - the key was not dead, the confirmation was missing.
+        -->
+        <div class="alert alert-success" th:if="${param.deleted}" th:text="#{login.accountDeleted}">
+            Your account and all its data have been deleted.
+        </div>
         <div class="alert alert-success" th:if="${successKey}" th:text="#{${successKey}}">
             Registration complete.
         </div>

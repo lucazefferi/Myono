@@ -106,22 +106,6 @@ public class AiMemoryRepository {
         return jdbc.update("DELETE FROM ai_memory WHERE id = ? AND user_id = ?", id, userId) > 0;
     }
 
-    /** How many memories this athlete has, used to keep the store from growing without limit. */
-    public int countFor(UUID userId) {
-        Integer count = jdbc.queryForObject(
-                "SELECT count(*) FROM ai_memory WHERE user_id = ?", Integer.class, userId);
-        return count != null ? count : 0;
-    }
-
-    /**
-     * Removes the oldest generated insights once an athlete has too many.
-     *
-     * <p>Only {@link MemorySource#INSIGHT} entries are pruned: those are produced automatically
-     * every night and are the ones that accumulate. Anything the athlete told the coach themselves
-     * is kept — deleting that is their decision, not a maintenance job's.
-     *
-     * @return how many were removed
-     */
     /**
      * Drops the oldest machine-written memories beyond a cap, leaving the athlete's own untouched.
      *
@@ -157,12 +141,6 @@ public class AiMemoryRepository {
                 WHERE user_id = ? AND source IN ('INSIGHT', 'CHAT_SUMMARY')
                 """, Integer.class, userId);
         return count == null ? 0 : count;
-    }
-
-    /** Timestamp of the newest memory, or null when there are none. */
-    public Instant latestCreatedAt(UUID userId) {
-        return jdbc.queryForObject(
-                "SELECT max(created_at) FROM ai_memory WHERE user_id = ?", Instant.class, userId);
     }
 
     /**

@@ -6,6 +6,8 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 
+import io.micrometer.core.instrument.Counter;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.time.Instant;
 import java.util.UUID;
 
@@ -30,13 +32,16 @@ class AiBudgetGuardTest {
 
     private AiCallRepository calls;
     private AiBudgetGuard guard;
+    private SimpleMeterRegistry registry;
     private final UUID athlete = UUID.randomUUID();
 
     @BeforeEach
     void setUp() {
         calls = Mockito.mock(AiCallRepository.class);
         when(calls.countByUserIdAndCreatedAtAfter(any(), any(Instant.class))).thenReturn(0L);
-        guard = new AiBudgetGuard(calls, new RateLimiter(), new IdGenerator(), 3, 5, 2);
+        registry = new SimpleMeterRegistry();
+        guard = new AiBudgetGuard(
+                calls, new RateLimiter(), new IdGenerator(), new AiMetrics(registry), 3, 5, 2);
     }
 
     @Test
@@ -111,5 +116,38 @@ class AiBudgetGuardTest {
 
         guard.releaseCallSlot();
         assertThat(guard.availableCallSlots()).isEqualTo(2);
+    }
+
+    /**
+     * The counter has to exist for the limits to be observable, and it did not: {@code ai.refusals}
+     * was declared in {@code AiMetrics} and never incremented by anybody, so the one number that
+     * says "the cap is biting" read zero forever. Each reason is checked separately because they
+     * mean different things operationally — a script, a full day, a busy process.
+     */
+    @Test
+    @DisplayName("every refusal is counted, by reason")
+    void countsRefusalsByReason() {
+        for (int i = 0; i < 4; i++) {
+            guard.checkAllowance(athlete);
+        }
+        assertThat(counter("too_fast")).isEqualTo(1);
+
+        // A different athlete, because this one's per-minute limit is already spent and would be
+        // refused for the wrong reason.
+        UUID atTheCap = UUID.randomUUID();
+        when(calls.countCappedFor(eq(atTheCap), any(Instant.class), anyString())).thenReturn(5L);
+        guard.checkAllowance(atTheCap);
+        assertThat(counter("daily_cap")).isEqualTo(1);
+
+        guard.tryAcquireCallSlot();
+        guard.tryAcquireCallSlot();
+        guard.tryAcquireCallSlot();
+        assertThat(counter("system_busy")).isEqualTo(1);
+    }
+
+    /** How many refusals the registry has recorded for one reason; 0 when the counter is absent. */
+    private double counter(String reason) {
+        Counter counter = registry.find("ai.refusals").tag("reason", reason).counter();
+        return counter == null ? 0 : counter.count();
     }
 }

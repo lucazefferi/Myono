@@ -261,8 +261,6 @@ nav.top .logo {
 }
 nav.top a { color: var(--mut); }
 nav.top a:hover { color: var(--ink); text-decoration: none; }
-.nav-actions { display: flex; align-items: center; gap: 12px; margin-left: auto; }
-.nav-actions form { margin: 0; }
 nav.top button {
   background: none;
   border: 1px solid var(--line);
@@ -1787,8 +1785,6 @@ body { overflow-x: hidden; }
   text-transform: uppercase;
   color: var(--ink);
 }
-/* Kept off the card edges so the sentence never runs to the rounded corner. */
-.readiness-explain { max-width: 34ch; margin: 0 auto; font-size: 13px; }
 .load-explain { margin: 14px 2px 0; font-size: 12.5px; line-height: 1.55; }
 
 /* ---------- section explainers ---------- */

@@ -49,6 +49,7 @@ public class AiBudgetGuard {
     private final AiCallRepository calls;
     private final RateLimiter rateLimiter;
     private final IdGenerator ids;
+    private final AiMetrics metrics;
     private final long callsPerMinute;
     private final long callsPerDay;
     private final Semaphore concurrentCalls;
@@ -57,12 +58,14 @@ public class AiBudgetGuard {
             AiCallRepository calls,
             RateLimiter rateLimiter,
             IdGenerator ids,
+            AiMetrics metrics,
             @Value("${app.ratelimit.ai-per-minute:10}") long callsPerMinute,
             @Value("${app.ai.daily-user-call-cap:100}") long callsPerDay,
             @Value("${app.ai.max-concurrent-calls:20}") int maxConcurrentCalls) {
         this.calls = calls;
         this.rateLimiter = rateLimiter;
         this.ids = ids;
+        this.metrics = metrics;
         this.callsPerMinute = callsPerMinute;
         this.callsPerDay = callsPerDay;
         this.concurrentCalls = new Semaphore(maxConcurrentCalls);
@@ -107,6 +110,7 @@ public class AiBudgetGuard {
     public Refusal checkAllowance(UUID userId) {
         if (!rateLimiter.tryConsume("ai:minute:" + userId, callsPerMinute, Duration.ofMinutes(1))) {
             securityLog.info("AI rate limit hit userId={}", userId);
+            metrics.recordRefusal("too_fast");
             return Refusal.TOO_FAST;
         }
         return dailyCap(userId);
@@ -120,12 +124,18 @@ public class AiBudgetGuard {
      * defence against someone hammering an endpoint, and a batch job walking a list of athletes is
      * not that — subjecting it to the same limit would make it refuse work for no reason. The daily
      * cap still applies, which is the limit that actually bounds the bill.
+     *
+     * <p>Private: batch callers reach it through {@link #reserve}, which checks and records in one
+     * step, and interactive ones through {@link #checkAllowance}. Nothing outside this class called
+     * it, and leaving it public advertised a way to consult the cap without ever recording the call
+     * that followed — the exact shape of the hole this class was written to close.
      */
-    public Refusal dailyCap(UUID userId) {
+    private Refusal dailyCap(UUID userId) {
         long today = calls.countCappedFor(
                 userId, Instant.now().minus(Duration.ofDays(1)), UNCAPPED_PREFIX + "%");
         if (today >= callsPerDay) {
             securityLog.info("AI daily cap reached userId={} count={}", userId, today);
+            metrics.recordRefusal("daily_cap");
             return Refusal.DAILY_CAP_REACHED;
         }
         return null;
@@ -174,7 +184,13 @@ public class AiBudgetGuard {
      * @return true when a slot was taken and must later be released
      */
     public boolean tryAcquireCallSlot() {
-        return concurrentCalls.tryAcquire();
+        boolean acquired = concurrentCalls.tryAcquire();
+        if (!acquired) {
+            // Counted here rather than at each caller: this is the one place the answer is "no",
+            // and every SYSTEM_BUSY refusal in the application starts with it.
+            metrics.recordRefusal("system_busy");
+        }
+        return acquired;
     }
 
     /** Releases a slot taken by {@link #tryAcquireCallSlot}. Always call this in a finally block. */

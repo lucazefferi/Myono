@@ -68,10 +68,6 @@ public class StravaSyncService {
         this.transactions = transactions;
     }
 
-    public boolean connected(UUID userId) {
-        return connections.findForUser(userId).isPresent();
-    }
-
     public StravaConnection connection(UUID userId) {
         return connections.findForUser(userId).orElse(null);
     }

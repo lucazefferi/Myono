@@ -2,7 +2,6 @@ package app.koraei.security;
 
 
 import app.koraei.model.Role;
-
 import java.util.UUID;
 
 /**
@@ -19,8 +18,4 @@ import java.util.UUID;
  * @param role        application role
  */
 public record CurrentUser(UUID id, String email, String displayName, Role role) {
-
-    public boolean isAdmin() {
-        return role == Role.ADMIN;
-    }
 }

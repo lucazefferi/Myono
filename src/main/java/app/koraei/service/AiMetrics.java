@@ -15,9 +15,15 @@ import org.springframework.stereotype.Component;
  *   <li>{@code ai.tokens} — the spend, near enough to real time to catch a runaway loop the same
  *       day rather than on the next invoice.
  *   <li>{@code ai.chat.duration} — how long answers take, and how often the provider fails.
- *   <li>{@code ai.toolcalls} — which tools the coach actually uses. Some will turn out to be dead
- *       weight, and knowing which is the only honest way to decide what to remove.
+ *   <li>{@code ai.refusals} — how often a limit turned a request away, by reason. A handful is
+ *       normal use meeting the cap; a spike of {@code system_busy} is a capacity problem, and a
+ *       spike of {@code too_fast} on one athlete is a script.
  * </ul>
+ *
+ * <p>There was a fourth, {@code ai.toolcalls}, meant to show which of the coach's tools earn their
+ * keep. Nothing ever called it, so the counter never existed in the registry — a metric that reads
+ * zero forever is worse than no metric, because somebody will believe it. The per-tool debug log in
+ * {@code CoachTools} answers the same question when it is actually being asked.
  */
 @Component
 public class AiMetrics {
@@ -41,11 +47,6 @@ public class AiMetrics {
         if (completionTokens != null) {
             countTokens("completion", completionTokens);
         }
-    }
-
-    /** Records that the coach used one of its tools. */
-    public void recordToolCall(String toolName) {
-        Counter.builder("ai.toolcalls").tag("tool", toolName).register(registry).increment();
     }
 
     /** Records a request refused by the budget limits, which is a signal of abuse or of a bug. */
