@@ -64,7 +64,14 @@
                       th:text="${set.completed()} ? '✓' : ''" aria-hidden="true"></span>
 
                 <span class="plan-set-index" th:text="${set.position()}">1</span>
-                <span class="session-set-plan muted" th:text="${set.describePlanned()}">8 × 10 kg</span>
+
+                <!-- "Piano 10" and "Fatto 10" read as two different things. Bare, they read as
+                     the same number printed twice next to an editable copy of itself, which is
+                     what made the tracker look like it was editing the schedule. -->
+                <span class="session-set-plan muted" th:if="${set.describePlanned() != null}">
+                    <span class="set-label" th:text="#{session.set.planned}">Plan</span>
+                    <span th:text="${set.describePlanned()}">8 × 10 kg</span>
+                </span>
 
                 <form th:if="${!workout.isFinished()}" class="session-set-edit"
                       th:action="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()}
@@ -72,31 +79,51 @@
                       th:hx-post="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()}
                                     + '/sets/' + ${set.id()} + '/update'}"
                       hx-target="#workout-tracker" hx-swap="outerHTML">
+                    <span class="set-label set-label-done" th:text="#{session.set.actual}">Done</span>
                     <input type="text" name="reps" maxlength="20" th:value="${set.reps()}"
-                           th:attr="aria-label=#{plan.field.reps}">
+                           th:attr="aria-label=#{plan.field.reps},placeholder=#{plan.field.reps}">
                     <input type="number" name="weightKg" min="0" max="1000" step="0.5"
-                           th:value="${set.weightKg()}" th:attr="aria-label=#{plan.field.weight}">
+                           th:value="${set.weightKg()}"
+                           th:attr="aria-label=#{plan.field.weight},placeholder=#{plan.field.weight}">
                     <input type="number" name="restSeconds" min="0" max="3600" step="15"
-                           th:value="${set.restSeconds()}" th:attr="aria-label=#{plan.field.rest}">
+                           th:value="${set.restSeconds()}"
+                           th:attr="aria-label=#{plan.field.rest},placeholder=#{plan.field.rest}">
                     <button class="btn btn-secondary btn-small" type="submit"
                             th:text="#{session.set.save}">Save</button>
                 </form>
-                <span class="session-set-actual" th:if="${workout.isFinished()}"
-                      th:text="${set.describeActual()}">8 × 10 kg</span>
+                <span class="session-set-actual" th:if="${workout.isFinished()}">
+                    <span class="set-label" th:text="#{session.set.actual}">Done</span>
+                    <span th:text="${set.describeActual()}">8 × 10 kg</span>
+                </span>
             </li>
         </ul>
 
-        <form th:if="${!workout.isFinished()}" class="session-note"
+        <!--
+          data-autosave: app.js saves this when the athlete leaves the field and hides the button,
+          so writing a note mid-workout is type-and-move-on rather than type-and-remember-to-press.
+
+          hx-swap="none" on purpose. The note is already on screen - the athlete typed it - so there
+          is nothing to redraw, and swapping the whole tracker on blur would rip out the control they
+          just moved focus into.
+
+          The button stays in the markup and is hidden by script, never by CSS. With scripts
+          unavailable there is no blur handler either, and a note with no way to save it would be a
+          note quietly thrown away.
+        -->
+        <form th:if="${!workout.isFinished()}" class="session-note" data-autosave
               th:action="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/note'}"
-              method="post"
-              th:hx-post="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/note'}"
-              hx-target="#workout-tracker" hx-swap="outerHTML">
+              method="post">
             <label th:for="'note-' + ${exercise.id()}" th:text="#{session.exercise.noteLabel}">Note</label>
             <textarea th:id="'note-' + ${exercise.id()}" name="note" maxlength="500" rows="2"
                       th:text="${exercise.note()}"
-                      th:attr="placeholder=#{session.exercise.notePlaceholder}"></textarea>
+                      th:attr="placeholder=#{session.exercise.notePlaceholder}"
+                      th:hx-post="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/note'}"
+                      hx-trigger="blur changed" hx-swap="none"></textarea>
+            <!-- Hidden by app.js, never by CSS. With scripts unavailable there is no blur handler
+                 either, and a note with no way to save it is a note quietly thrown away. -->
             <button class="btn btn-secondary btn-small" type="submit"
                     th:text="#{session.note.save}">Save note</button>
+            <span class="note-saved" hidden th:text="#{session.note.saved}">Saved</span>
         </form>
         <p class="muted session-note-readonly" th:if="${workout.isFinished() and exercise.note() != null}"
            th:text="${exercise.note()}">Felt strong today.</p>
@@ -128,17 +155,29 @@
           the submit would each fire a request and the workout would be closed twice. HTMX reads
           formaction off the button that was pressed, so one hx-post covers both destinations.
         -->
-        <form th:action="@{'/sessions/' + ${workout.id()} + '/notes'}" method="post"
-              th:hx-post="@{'/sessions/' + ${workout.id()} + '/notes'}"
+        <form class="session-note" data-autosave
+              th:action="@{'/sessions/' + ${workout.id()} + '/notes'}" method="post"
+              th:hx-post="@{'/sessions/' + ${workout.id()} + '/finish'}"
               hx-target="#workout-tracker" hx-swap="outerHTML"
               hx-indicator="#session-wait">
             <label for="session-notes" th:text="#{session.notes.label}">Session note</label>
+            <!-- Saved when focus leaves it, exactly like the per-exercise note. hx-swap="none"
+                 because the text is already on screen and swapping the tracker on blur would rip
+                 out whatever the athlete moved into next. -->
             <textarea id="session-notes" name="notes" maxlength="2000" rows="3"
                       th:text="${workout.notes()}" th:readonly="${workout.isFinished()}"
-                      th:attr="placeholder=#{session.notes.placeholder}"></textarea>
+                      th:attr="placeholder=#{session.notes.placeholder}"
+                      th:hx-post="@{'/sessions/' + ${workout.id()} + '/notes'}"
+                      hx-trigger="blur changed" hx-swap="none"></textarea>
+            <span class="note-saved" hidden th:text="#{session.note.saved}">Saved</span>
 
             <div class="plan-actions" th:unless="${workout.isFinished()}">
+                <!-- Hidden by app.js when the blur handler is live; the no-JS fallback posts to
+                     the form's own action, which is /notes. -->
                 <button class="btn btn-secondary" type="submit" th:text="#{session.notes.save}">Save note</button>
+                <!-- The form's hx-post is /finish so this button needs nothing of its own: with
+                     scripts on, HTMX submits here; with scripts off, formaction does. Two hx-posts
+                     (form and button) would fire two requests and close the workout twice. -->
                 <button class="btn btn-primary" type="submit"
                         th:formaction="@{'/sessions/' + ${workout.id()} + '/finish'}"
                         th:attr="data-confirm=#{session.finishConfirm}"

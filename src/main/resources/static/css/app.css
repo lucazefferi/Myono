@@ -316,7 +316,11 @@ nav.top button:hover { border-color: var(--pink-line); color: var(--pink); }
   text-transform: uppercase;
   color: var(--mut);
 }
-label { margin: 16px 0 8px; }
+/* A label belongs above the field it names, never beside it. `display: block` is what
+   makes that true even inside a flex row, where an inline label would otherwise sit on
+   the same line as its input and squeeze it. The one exception is a checkbox, whose
+   label reads as a sentence next to the box - handled in .checkbox-row below. */
+label { display: block; margin: 16px 0 8px; }
 
 /* ---------- forms ---------- */
 input[type="text"], input[type="email"], input[type="password"],
@@ -435,7 +439,17 @@ input[type="file"] {
   border: 1px solid var(--pink-line);
   color: var(--accent-ink);
 }
-.field-error { color: var(--danger); font-size: 13px; margin-top: 6px; }
+/* Always under the field, never beside it. The margin does that in a normal block form;
+   flex-basis is what does it inside .plan-inline and .plan-add, where a message inserted
+   as a sibling would otherwise become another column of the row and push the inputs
+   sideways. width: 100% keeps long messages from stretching the row. */
+.field-error {
+  color: var(--danger);
+  font-size: 13px;
+  margin-top: 6px;
+  flex: 0 0 100%;
+  width: 100%;
+}
 .muted { color: var(--mut); font-size: 14px; }
 /* Provider credit and the link back to it, side by side and quiet: required by the
    Strava API Agreement, but it is their credit, not our headline. */
@@ -684,7 +698,9 @@ input[type="file"] {
   margin-top: 14px;
 }
 .plan-inline input { margin: 0; flex: 1 1 180px; min-width: 0; }
-.plan-inline label { margin: 0; flex: 0 0 auto; }
+/* Full width, so it takes the whole first line and the input follows underneath
+   rather than sharing the row with it. */
+.plan-inline label { margin: 0 0 2px; flex: 0 0 100%; }
 
 /* ---------- Schedule scan ----------
    Reads photos of an existing schedule - see ScheduleVisionService. The drop area
@@ -1979,3 +1995,31 @@ input, select, textarea { color-scheme: inherit; }
 }
 /* The offending control gets a red edge, so the message and the field agree. */
 [aria-invalid="true"] { border-color: rgba(255, 92, 92, .55); }
+
+/* ---------- tracker: plan vs done ----------
+   A bare "10" beside an editable "10" reads as the same number twice, which is what
+   made the tracker look like it was editing the schedule rather than logging today.
+   The labels are what tell the two apart. */
+.set-label {
+  font-family: var(--cond);
+  font-size: 10.5px;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: var(--mut2);
+}
+.session-set-plan { display: inline-flex; align-items: baseline; gap: 6px; }
+.session-set-actual { display: inline-flex; align-items: baseline; gap: 6px; }
+/* Full width so the row of three inputs sits underneath its own heading. */
+.set-label-done { flex: 0 0 100%; color: var(--pink); margin-bottom: 2px; }
+
+/* "Salvata", for the second or two after a note saves itself. Nothing else on the
+   page changes on blur, so without this the athlete has no way to know it worked. */
+.note-saved {
+  display: inline-block;
+  margin-top: 8px;
+  font-family: var(--cond);
+  font-size: 11px;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: var(--pink);
+}

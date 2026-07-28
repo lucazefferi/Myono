@@ -543,6 +543,57 @@
 })();
 
 /* ---------------------------------------------------------------------------
+ * Notes save themselves when you leave the field.
+ *
+ * Writing a note between two sets should be type-and-move-on. A "Save note"
+ * button turns it into type-and-remember-to-press, and the note that is lost is
+ * always the one written by someone in a hurry with a barbell waiting.
+ *
+ * The blur handling itself is HTMX's - the textarea carries
+ * hx-trigger="blur changed", so nothing is sent unless the text actually changed.
+ * This file does the two things markup cannot:
+ *
+ *  - hides the now-redundant Save button. From JavaScript, never from CSS: with
+ *    scripts unavailable there is no blur handler either, and a hidden button
+ *    would leave a note with no way to save it at all. The one button that must
+ *    survive is the one with a formaction - "Termina Allenamento" is a different
+ *    action that happens to share the form.
+ *  - says the note was saved, briefly, since the page does not otherwise change.
+ *
+ * Delegated and re-run after every swap, so notes arriving with a new fragment
+ * behave the same.
+ * ------------------------------------------------------------------------ */
+(function () {
+  function hideSaveButtons() {
+    document.querySelectorAll('form[data-autosave]').forEach(function (form) {
+      form.querySelectorAll('button[type="submit"]').forEach(function (button) {
+        if (!button.hasAttribute('formaction')) {
+          button.hidden = true;
+        }
+      });
+    });
+  }
+  hideSaveButtons();
+  document.body.addEventListener('htmx:afterSwap', hideSaveButtons);
+
+  document.body.addEventListener('htmx:afterRequest', function (event) {
+    var field = event.target;
+    if (!field || !field.matches || !field.matches('form[data-autosave] textarea')) {
+      return;
+    }
+    var flag = field.closest('form').querySelector('.note-saved');
+    if (!flag || !event.detail.successful) {
+      return;
+    }
+    flag.hidden = false;
+    window.clearTimeout(flag.dataset.timer);
+    flag.dataset.timer = window.setTimeout(function () {
+      flag.hidden = true;
+    }, 2000);
+  });
+})();
+
+/* ---------------------------------------------------------------------------
  * Schedule scan: say which files were chosen.
  *
  * A file input shows "3 files" and nothing else, which is no help when the athlete
