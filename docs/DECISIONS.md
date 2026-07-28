@@ -521,6 +521,19 @@ anybody except the browser console.
   and `!important` is the point rather than a shortcut — the attribute has to outrank whatever class
   the element happens to carry.
 
+- **The Tracker links to the dashboard's chat, not to a thread of its own.** A per-workout
+  conversation is the tidier-sounding option and the worse one. The coach learns about the workout
+  from the logged sets and the notes — `getGymTrainingContext` — not from the conversation, so a
+  fresh thread would buy no context and would cost the last few exchanges that make the coach sound
+  like it knows the athlete. Memory is settled by the same argument: `ai_memory` is per athlete and
+  conversation-independent, so what the coach remembers is identical either way. A separate thread
+  would need a link from `workout_sessions` to `chat_conversations`, a conversation list to read it
+  from, and more rows in a table that already keeps empty conversations after compaction.
+
+- **A link into the chat pre-fills the question; it never sends it.** The Tracker's "ask the coach
+  about this workout" arrives with the text typed and waiting. A link that spends a billed call on a
+  question the athlete has not read is not a link, and one that can be followed twice is worse.
+
 - **A logged workout can be deleted, and the cascade is the entity's, not the service's.**
   `WorkoutSession` owns its exercises with `cascade = ALL, orphanRemoval = true`, each exercise owns
   its sets the same way, and both foreign keys are `ON DELETE CASCADE`. Deleting the root is

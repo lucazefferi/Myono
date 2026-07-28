@@ -192,6 +192,21 @@
         </form>
 
         <!--
+          Straight to the coach with the question already typed, naming this schedule so "how did
+          it go" has something to mean. It is the same thread as the dashboard's on purpose: the
+          coach reads this workout from the logged sets and notes, not from the conversation, so a
+          separate thread would cost it the last few exchanges and buy nothing.
+
+          A link, not a request: nothing is sent until the athlete presses Send. Arriving on a page
+          that has already spent a billed call on a question you have not read is not something a
+          link should be able to do.
+        -->
+        <p class="plan-more" th:with="question=#{session.askCoach.question(${workout.planName()})}">
+            <a th:href="@{/dashboard(ask=${question})} + '#coach'"
+               th:text="#{session.askCoach.link}">Ask the coach about this workout</a>
+        </p>
+
+        <!--
           Deleting the workout from the workout itself, as well as from the history list. Someone
           who has just pressed "Esegui" twice is looking at the wrong session right now, and sending
           them to another page to get rid of it is a detour for no reason.

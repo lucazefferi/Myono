@@ -6,6 +6,7 @@ import java.util.UUID;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import app.koraei.security.CurrentUser;
 import app.koraei.security.CurrentUserProvider;
@@ -39,6 +40,9 @@ public class DashboardController {
     private final StravaProperties stravaProperties;
     private final CurrentUserProvider currentUserProvider;
 
+    /** As long as a question the chat would accept, so a link cannot smuggle in more. */
+    private static final int MAX_PREFILLED_QUESTION = 2000;
+
     public DashboardController(
             DashboardService dashboard,
             ChatHistoryService chatHistory,
@@ -68,8 +72,18 @@ public class DashboardController {
      * cached call; the chat thread and job list are cheap reads.
      */
     @GetMapping({"/", "/dashboard"})
-    public String dashboard(Model model) {
+    public String dashboard(
+            @RequestParam(name = "ask", required = false) String ask, Model model) {
         CurrentUser user = currentUserProvider.get();
+
+        // A question carried in from another page - the Tracker's "ask the coach about this
+        // workout" - lands in the input already typed, for the athlete to send or edit. Not sent
+        // automatically: arriving on a page that has already spent a billed call on your behalf,
+        // for a question you have not read, is not something a link should be able to do.
+        // Rendered with th:value, so it is escaped like any other request parameter, and cut to
+        // the same length the chat itself accepts.
+        model.addAttribute("ask", ask == null ? null
+                : ask.strip().substring(0, Math.min(ask.strip().length(), MAX_PREFILLED_QUESTION)));
         UUID conversation = chatHistory.mostRecentConversationId(user.id()).orElse(null);
 
         model.addAttribute("displayName", user.displayName());
