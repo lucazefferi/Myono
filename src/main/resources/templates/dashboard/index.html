@@ -157,30 +157,12 @@
          athlete to take, and dragging .FIT files across is the fallback, not the default. -->
     <div th:replace="~{fragments/strava-card :: stravaCard}"></div>
 
-    <!-- ---------- import ---------- -->
-    <section class="card" id="import">
-        <div class="card-top">
-            <details class="explain">
-                <summary>
-                    <h3 th:text="#{import.heading}">Import activities</h3>
-                    <span class="explain-mark" aria-hidden="true">?</span>
-                </summary>
-                <p class="explain-body" th:text="#{explain.import}">Explanation.</p>
-            </details>
-        </div>
-        <p class="muted" th:text="#{import.intro(${maxFiles})}">Upload your .FIT files.</p>
-
-        <div class="alert alert-error" th:if="${errorKey}" th:text="#{${errorKey}}">Upload failed.</div>
-
-        <form th:action="@{/import}" method="post" enctype="multipart/form-data">
-            <label for="files" th:text="#{import.field.files}">Files (.fit)</label>
-            <input type="file" id="files" name="files" accept=".fit" multiple required>
-            <button class="btn btn-secondary" type="submit" th:text="#{import.submit}">Upload</button>
-        </form>
-
-        <!-- Polls itself only while a job is still active (spec §10.3). -->
-        <div th:replace="~{fragments/import-jobs :: jobList}"></div>
-    </section>
+    <!--
+      Uploading .FIT files by hand used to be a card here. It has moved to its own page, reachable
+      from the menu: connecting an account once is the path an athlete should take, and dragging
+      files across is the fallback for people who do not use Strava or who are importing history.
+      A fallback does not belong on the screen everybody sees every day.
+    -->
 
 </main>
 </body>

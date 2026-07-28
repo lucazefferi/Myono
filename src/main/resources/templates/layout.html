@@ -114,7 +114,10 @@
     <a th:href="@{/plans}" th:text="#{nav.plan}">Gym routine</a>
     <a th:href="@{/sessions}" th:text="#{nav.history}">Workout history</a>
     <a th:href="@{'/dashboard#strava-card'}" th:text="#{nav.strava}">Strava</a>
-    <a th:href="@{'/dashboard#import'}" th:text="#{nav.import}">Import</a>
+    <!-- A real page, not an in-page anchor: the .FIT upload left the dashboard, because it is
+         the fallback for athletes who do not sync an account and does not belong on the screen
+         everybody sees every day. -->
+    <a th:href="@{/import}" th:text="#{nav.import}">Import</a>
 
     <span class="menu-sep"></span>
 

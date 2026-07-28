@@ -521,6 +521,20 @@ anybody except the browser console.
   and `!important` is the point rather than a shortcut — the attribute has to outrank whatever class
   the element happens to carry.
 
+- **The .FIT upload left the dashboard for its own page.** Connecting an account once is the path an
+  athlete should take; dragging files across is the fallback for people who do not sync, or who are
+  importing old history. A fallback does not belong on the screen everybody sees every day. The
+  menu entry is now a real page rather than an in-page anchor, and the Strava card stopped being
+  rendered twice — one connection state, one place showing it.
+
+- **The coach reads the notes from logged workouts, not just the numbers.** "Modificato rispetto al
+  piano" says a weight changed; "spalla dolorante, scesa a 40" says why, and only one of those is
+  worth adjusting next week over. The notes were stored from the tracker's first day and read by
+  nothing: the closing analysis saw them once and after that they existed only in the database.
+  Trimmed to 300 characters each, because five workouts of unbounded free text would be the largest
+  thing in the prompt and the athlete pays per token. The coach's own cached summary is deliberately
+  left out — feeding a model its own words back costs tokens to tell it what it already said.
+
 - **The first letter of an exercise name is raised on the way in, not in CSS.** `text-transform:
   capitalize` is one line and turns "flat bb press" into "Flat Bb Press" and "RDL" into "Rdl".
   Raising exactly one letter leaves both alone. Done in the service because the name is copied into

@@ -7,14 +7,12 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
-import app.koraei.controller.ImportController;
 import app.koraei.security.CurrentUser;
 import app.koraei.security.CurrentUserProvider;
 import app.koraei.dto.AthleteDiscipline;
 import app.koraei.model.SportType;
 import app.koraei.service.ChatHistoryService;
 import app.koraei.service.DashboardService;
-import app.koraei.service.ImportJobService;
 import app.koraei.service.MemoryService;
 import app.koraei.service.UserService;
 import app.koraei.service.TrainingPlanService;
@@ -33,7 +31,6 @@ public class DashboardController {
 
     private final DashboardService dashboard;
     private final ChatHistoryService chatHistory;
-    private final ImportJobService importJobs;
     private final MemoryService memory;
     private final UserService users;
     private final TrainingPlanService plans;
@@ -45,7 +42,6 @@ public class DashboardController {
     public DashboardController(
             DashboardService dashboard,
             ChatHistoryService chatHistory,
-            ImportJobService importJobs,
             MemoryService memory,
             UserService users,
             TrainingPlanService plans,
@@ -55,7 +51,6 @@ public class DashboardController {
             CurrentUserProvider currentUserProvider) {
         this.dashboard = dashboard;
         this.chatHistory = chatHistory;
-        this.importJobs = importJobs;
         this.memory = memory;
         this.users = users;
         this.plans = plans;
@@ -87,9 +82,6 @@ public class DashboardController {
         model.addAttribute("chatDays",
                 conversation == null ? List.of() : chatHistory.daysOf(conversation, user.id()));
 
-        // Import section.
-        model.addAttribute("jobs", importJobs.recentFor(user.id()));
-        model.addAttribute("maxFiles", ImportController.MAX_FILES_PER_REQUEST);
         // Gym routine. Shown only to athletes who said they train it: that is what the
         // disciplines on the profile decide, and a card about weights is noise to a swimmer.
         // Someone who already has a routine keeps seeing it even if they later untick the

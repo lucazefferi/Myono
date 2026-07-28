@@ -10,7 +10,15 @@
     <h1 class="brand">Koræi</h1>
 
     <div class="card">
-        <h2 th:text="#{import.heading}">Import activities</h2>
+        <div class="card-top">
+            <details class="explain">
+                <summary>
+                    <h2 th:text="#{import.heading}">Import activities</h2>
+                    <span class="explain-mark" aria-hidden="true">?</span>
+                </summary>
+                <p class="explain-body" th:text="#{explain.import}">Explanation.</p>
+            </details>
+        </div>
         <p class="muted" th:text="#{import.intro(${maxFiles})}">
             Upload your .FIT files. You can select several at once.
         </p>
@@ -36,8 +44,6 @@
             <button class="btn btn-primary" type="submit" th:text="#{import.submit}">Upload</button>
         </form>
     </div>
-
-    <div th:replace="~{fragments/strava-card :: stravaCard}"></div>
 
     <div class="card">
         <h3 th:text="#{import.jobs.heading}">Recent imports</h3>

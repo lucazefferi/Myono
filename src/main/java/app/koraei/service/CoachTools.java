@@ -4,6 +4,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -64,6 +65,15 @@ public class CoachTools {
 
     /** Most gym sessions a single call may list — a handful is enough to spot a pattern. */
     private static final int MAX_RECENT_GYM_SESSIONS = 5;
+
+    /**
+     * How much of one free-text note reaches the prompt.
+     *
+     * <p>Five workouts of unbounded notes would be the largest thing in the request, and the
+     * athlete pays for every token. Three hundred characters is a couple of sentences - enough for
+     * "spalla dolorante, scesa a 40" and everything else anybody types between two sets.
+     */
+    private static final int MAX_NOTE_CHARS = 300;
 
     private final ActivityQueryService activities;
     private final DashboardService dashboard;
@@ -207,11 +217,12 @@ public class CoachTools {
                 "goals", profile.goals() == null ? "" : profile.goals());
     }
 
-    @Tool(description = "The athlete's recent gym workouts logged from the schedule builder — strength "
-            + "training, not running or cycling. Each entry shows the schedule followed, how much of it "
-            + "was completed, and which exercises were actually trained differently from the plan. Use "
-            + "this alongside the athlete's goals when they ask about their gym training or want their "
-            + "recommended training adjusted; returns an empty list if they have not logged one.")
+    @Tool(description = "The athlete's recent gym workouts logged in this app from the schedule "
+            + "builder — strength training, not running or cycling. Each entry shows the schedule "
+            + "followed, how much of it was completed, which exercises were actually trained "
+            + "differently from the plan, and anything the athlete wrote down during or after the "
+            + "workout. Use this alongside their goals when they ask about their gym training or want "
+            + "their recommended training adjusted; returns an empty list if they have not logged one.")
     public Map<String, Object> getGymTrainingContext(ToolContext context) {
         UUID userId = userIdFrom(context);
         List<WorkoutSession> recent = workoutSessions.findByUserIdOrderByStartedAtDesc(
@@ -221,19 +232,52 @@ public class CoachTools {
         return Map.of("gymSessions", recent.stream().map(this::toToolShape).toList());
     }
 
+    /**
+     * One logged workout as the coach reads it.
+     *
+     * <p>The notes are the point of including them. "Modificato rispetto al piano" says a weight
+     * changed; "spalla dolorante, scesa a 40" says why, and only one of those is worth adjusting
+     * next week's training over. They were stored from the first day of the tracker and read by
+     * nothing — the closing analysis saw them once, at "Termina Allenamento", and after that they
+     * existed only in the database.
+     *
+     * <p>Trimmed to {@link #MAX_NOTE_CHARS}. Ten workouts of unbounded free text would be the
+     * largest thing in the prompt, and the athlete pays for every token of it.
+     *
+     * <p>The coach's own cached summary is deliberately not here: it is the model's words, so
+     * feeding them back costs tokens to tell it what it already said.
+     */
     private Map<String, Object> toToolShape(WorkoutSession session) {
         List<String> deviatedExercises = session.getExercises().stream()
                 .filter(WorkoutExerciseLog::hasDeviation)
                 .map(WorkoutExerciseLog::getExerciseName)
                 .toList();
 
-        return Map.of(
-                "date", session.getStartedAt().atZone(ZoneOffset.UTC).toLocalDate().toString(),
-                "schedule", session.getPlanName(),
-                "finished", session.isFinished(),
-                "setsCompleted", session.completedSets(),
-                "setsTotal", session.totalSets(),
-                "exercisesChangedFromPlan", deviatedExercises);
+        // "Panca piana: spalla dolorante" - the exercise is what makes the note actionable.
+        List<String> exerciseNotes = session.getExercises().stream()
+                .filter(exercise -> exercise.getNote() != null && !exercise.getNote().isBlank())
+                .map(exercise -> exercise.getExerciseName() + ": " + trim(exercise.getNote()))
+                .toList();
+
+        Map<String, Object> shape = new LinkedHashMap<>();
+        shape.put("date", session.getStartedAt().atZone(ZoneOffset.UTC).toLocalDate().toString());
+        shape.put("schedule", session.getPlanName());
+        shape.put("finished", session.isFinished());
+        shape.put("setsCompleted", session.completedSets());
+        shape.put("setsTotal", session.totalSets());
+        shape.put("exercisesChangedFromPlan", deviatedExercises);
+        shape.put("exerciseNotes", exerciseNotes);
+        shape.put("sessionNote", trim(session.getNotes()));
+        return shape;
+    }
+
+    /** Free text on its way into a prompt: one line, bounded length, never null. */
+    private static String trim(String note) {
+        if (note == null || note.isBlank()) {
+            return "";
+        }
+        String oneLine = note.strip().replaceAll("\\s+", " ");
+        return oneLine.length() <= MAX_NOTE_CHARS ? oneLine : oneLine.substring(0, MAX_NOTE_CHARS);
     }
 
     /**
