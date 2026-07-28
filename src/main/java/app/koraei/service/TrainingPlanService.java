@@ -118,7 +118,7 @@ public class TrainingPlanService {
     public void addExercise(UUID userId, UUID planId, String name, String notes) {
         plans.findByIdAndUserId(planId, userId)
                 .ifPresent(plan -> plan.addExercise(ids.newId(),
-                        clean(name, "Esercizio", 120), clean(notes, null, 300)));
+                        exerciseName(name), clean(notes, null, 300)));
     }
 
     @Transactional
@@ -162,7 +162,7 @@ public class TrainingPlanService {
         return plans.findByIdAndUserId(planId, userId).map(plan -> {
             for (ScannedExercise exercise : scanned) {
                 TrainingPlanExercise added =
-                        plan.addExercise(ids.newId(), clean(exercise.name(), "Esercizio", 120), null);
+                        plan.addExercise(ids.newId(), exerciseName(exercise.name()), null);
                 for (ScannedSet set : exercise.sets()) {
                     added.addSet(ids.newId(), clean(set.reps(), null, 20),
                             set.weightKg(), set.restSeconds());
@@ -171,6 +171,26 @@ public class TrainingPlanService {
             log.info("Scan added {} exercises to plan {} for user {}", scanned.size(), planId, userId);
             return scanned.size();
         }).orElse(0);
+    }
+
+    /**
+     * An exercise name as it should be stored: cleaned, then starting with a capital.
+     *
+     * <p>Only the first letter, never the whole thing. {@code text-transform: capitalize} in the
+     * stylesheet would have been one line, and would have turned "flat bb press" into "Flat Bb
+     * Press" and "RDL" into "Rdl". Raising one letter leaves "flat bb press" as "Flat bb press",
+     * "RDL" as "RDL", and anything already capitalised exactly as the athlete typed it.
+     *
+     * <p>Done here rather than in CSS because the name is not only rendered: it is copied into
+     * every workout logged from this schedule, and read back to the coach as part of the athlete's
+     * history. A capital that exists only in a stylesheet is absent from both.
+     */
+    private static String exerciseName(String value) {
+        String cleaned = clean(value, "Esercizio", 120);
+        if (cleaned.isEmpty() || Character.isUpperCase(cleaned.charAt(0))) {
+            return cleaned;
+        }
+        return Character.toUpperCase(cleaned.charAt(0)) + cleaned.substring(1);
     }
 
     /**

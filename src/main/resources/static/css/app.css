@@ -11,6 +11,23 @@
  * keeps visitors' IP addresses away from a font CDN (spec §5.2, §7.5).
  */
 
+/*
+ * The `hidden` attribute has to actually hide.
+ *
+ * The browser hides it with `[hidden] { display: none }` from its own stylesheet, and
+ * ANY author rule that sets `display` beats that - so `.btn { display: inline-flex }`
+ * quietly made every hidden button visible again. That is not theoretical: the tracker
+ * shipped with "Salva nota" still on screen after script had hidden it, and a "Salvata"
+ * confirmation that was never hidden in the first place, so it sat there permanently
+ * and told the athlete nothing. One rule, and every `hidden` in the application means
+ * what it says.
+ *
+ * !important is the point rather than a shortcut: the attribute must outrank whatever
+ * class the element happens to carry, which is exactly what the browser intended and
+ * failed to achieve on its own.
+ */
+[hidden] { display: none !important; }
+
 /* ---------- self-hosted fonts ---------- */
 @font-face {
   font-family: 'Manrope';
@@ -2023,3 +2040,10 @@ input, select, textarea { color-scheme: inherit; }
   text-transform: uppercase;
   color: var(--pink);
 }
+
+/* Exercise names already stored in lower case keep displaying with a capital, without a
+   migration. New ones are capitalised on the way in (TrainingPlanService#exerciseName);
+   this covers what is already in the database. ::first-letter, not text-transform:
+   capitalize, which would make "flat bb press" into "Flat Bb Press" and "RDL" into "Rdl". */
+.plan-builder-exercise h3::first-letter,
+.session-exercise h3::first-letter { text-transform: uppercase; }

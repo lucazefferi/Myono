@@ -93,7 +93,8 @@
     </section>
 
     <!-- One card per exercise: its sets, then the row that adds another. -->
-    <section class="card" th:each="exercise : ${plan.exercises()}" th:id="'exercise-' + ${exercise.id()}">
+    <section class="card plan-builder-exercise" th:each="exercise : ${plan.exercises()}"
+             th:id="'exercise-' + ${exercise.id()}">
         <div class="card-top">
             <h3 th:text="${exercise.name()}">Panca piana</h3>
             <form th:action="@{'/plans/' + ${plan.id()} + '/exercises/' + ${exercise.id()} + '/delete'}"

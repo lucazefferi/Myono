@@ -14,6 +14,10 @@
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <body>
 
+<!-- hx-disabled-elt is inherited by every form below, so one declaration disables the button
+     that was pressed for as long as its request is in flight. The note textareas cancel it with
+     "unset": they have no button inside them, and an inherited "find button" that matches nothing
+     makes HTMX log an error on every save. -->
 <div th:fragment="tracker" id="workout-tracker" hx-disabled-elt="find button">
 
     <div class="alert alert-error" th:if="${gymError}" th:text="#{${gymError}}">
@@ -118,7 +122,7 @@
                       th:text="${exercise.note()}"
                       th:attr="placeholder=#{session.exercise.notePlaceholder}"
                       th:hx-post="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/note'}"
-                      hx-trigger="blur changed" hx-swap="none"></textarea>
+                      hx-trigger="blur changed" hx-swap="none" hx-disabled-elt="unset"></textarea>
             <!-- Hidden by app.js, never by CSS. With scripts unavailable there is no blur handler
                  either, and a note with no way to save it is a note quietly thrown away. -->
             <button class="btn btn-secondary btn-small" type="submit"
@@ -168,7 +172,7 @@
                       th:text="${workout.notes()}" th:readonly="${workout.isFinished()}"
                       th:attr="placeholder=#{session.notes.placeholder}"
                       th:hx-post="@{'/sessions/' + ${workout.id()} + '/notes'}"
-                      hx-trigger="blur changed" hx-swap="none"></textarea>
+                      hx-trigger="blur changed" hx-swap="none" hx-disabled-elt="unset"></textarea>
             <span class="note-saved" hidden th:text="#{session.note.saved}">Saved</span>
 
             <div class="plan-actions" th:unless="${workout.isFinished()}">

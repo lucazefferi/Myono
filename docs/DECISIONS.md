@@ -512,6 +512,22 @@ anybody except the browser console.
   a hurry. Hiding the button from CSS would have been the obvious way and the wrong one: with
   scripts unavailable there is no blur handler either, so the button has to still be there.
 
+- **`[hidden] { display: none !important }`, globally.** The browser hides the attribute with its
+  own `[hidden] { display: none }`, and *any* author rule setting `display` outranks a UA rule — so
+  `.btn { display: inline-flex }` silently un-hid every button hidden by script. It shipped: "Salva
+  nota" stayed on screen after being hidden, and the "Salvata" confirmation, hidden in the markup
+  and styled `display: inline-block`, was never hidden at all and sat there permanently saying a
+  note had been saved that had not been. One rule fixes every use of `hidden` in the application,
+  and `!important` is the point rather than a shortcut — the attribute has to outrank whatever class
+  the element happens to carry.
+
+- **The first letter of an exercise name is raised on the way in, not in CSS.** `text-transform:
+  capitalize` is one line and turns "flat bb press" into "Flat Bb Press" and "RDL" into "Rdl".
+  Raising exactly one letter leaves both alone. Done in the service because the name is copied into
+  every workout logged from the schedule and read back to the coach as history: a capital that
+  exists only in a stylesheet is absent from both. A `::first-letter` rule covers names already
+  stored in lower case, so no migration was needed.
+
 - **A deletion on Strava is applied immediately and locally; an import is queued.** The two are
   treated differently on purpose. Creating or updating a workout needs a fetch from the API, so it
   goes to the import queue and may be dropped when that queue is full — the workout is delayed, and
