@@ -97,7 +97,7 @@ public class StravaConnectionController {
         Object expected = session.getAttribute(OAUTH_STATE);
         session.removeAttribute(OAUTH_STATE); // state is single-use, even on an invalid callback.
         if (error != null) {
-            log.info("Strava authorization refused by the athlete: {}", error);
+            log.info("Strava authorization refused by the athlete: {}", forLog(error));
             flash.addFlashAttribute("stravaErrorKey", "strava.oauth.denied");
             return "redirect:" + CARD;
         }
@@ -112,7 +112,7 @@ public class StravaConnectionController {
             return "redirect:" + CARD;
         }
         if (!granted(scope, REQUIRED_SCOPE)) {
-            log.warn("Strava granted scope '{}' does not include {}", scope, REQUIRED_SCOPE);
+            log.warn("Strava granted scope '{}' does not include {}", forLog(scope), REQUIRED_SCOPE);
             flash.addFlashAttribute("stravaErrorKey", "strava.oauth.scope");
             return "redirect:" + CARD;
         }
@@ -164,6 +164,23 @@ public class StravaConnectionController {
         }
         return url.path(request.getContextPath()).path("/connections/strava/callback")
                 .build().toUriString();
+    }
+
+    /**
+     * Makes a value that arrived in the query string safe to write into a log line.
+     *
+     * <p>Both values below come from a URL the caller controls, and the log is one line per event.
+     * A newline in the middle of one therefore writes a second line that looks exactly like a real
+     * log entry - somebody's forged "SECURITY - Successful login" sitting in the file next to the
+     * genuine ones. Control characters out, length capped, and what remains is still enough to
+     * diagnose the failure it was logged for.
+     */
+    private static String forLog(String value) {
+        if (value == null) {
+            return "none";
+        }
+        String flattened = value.replaceAll("\\p{Cntrl}", " ").strip();
+        return flattened.length() > 120 ? flattened.substring(0, 120) + "…" : flattened;
     }
 
     private boolean isDefaultPort(String scheme, int port) {

@@ -7,18 +7,25 @@ import app.koraei.security.LoginThrottleFilter;
 
 import java.util.Map;
 
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.actuate.autoconfigure.security.servlet.EndpointRequest;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.annotation.Order;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.annotation.web.configurers.RequestCacheConfigurer;
+import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.DelegatingPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter;
+import org.springframework.security.web.util.matcher.AndRequestMatcher;
+import org.springframework.security.web.util.matcher.RequestMatcher;
 
 /**
  * Central security configuration (spec Appendix C, §7.2–§7.5).
@@ -50,6 +57,45 @@ public class SecurityConfig {
                     + "base-uri 'self'; form-action 'self'";
 
     private static final String PERMISSIONS_POLICY = "microphone=(self), geolocation=(), camera=()";
+
+    /**
+     * The management port, and only the management port.
+     *
+     * <p>Measured before this existed: every endpoint on 9091 answered <b>302 to /login</b>, because
+     * the chain below covers every request on every port and there is no athlete to sign in as on a
+     * port that serves no login page. Two consequences, both real. The container health check in
+     * {@code compose.yml} fetches {@code /actuator/health} and greps for UP; a redirect to a login
+     * page never contains UP, so the application container could never become healthy. And nothing
+     * could scrape the metrics — including {@code ai.refusals}, the number that says a spending
+     * limit is doing its job.
+     *
+     * <p>Scoped by {@code getLocalPort()} rather than by path alone. That is the whole safety
+     * argument: the permissive rule can only ever apply to traffic that arrived on the management
+     * port, which §7.11 keeps unpublished, so no proxy misconfiguration can turn this into a public
+     * metrics endpoint. Only four endpoints are exposed at all
+     * ({@code management.endpoints.web.exposure.include}) and each is a read; none carries personal
+     * data — counters, timers, and health status.
+     *
+     * <p>CSRF stays on and sessions are stateless, which together mean any state-changing request
+     * here is refused: no token can be supplied without a session, so a future endpoint exposed by
+     * accident is still not something a POST can operate.
+     */
+    @Bean
+    @Order(1)
+    SecurityFilterChain managementChain(
+            HttpSecurity http,
+            @Value("${management.server.port:-1}") int managementPort) throws Exception {
+
+        RequestMatcher arrivedOnManagementPort = request -> request.getLocalPort() == managementPort;
+        return http
+                .securityMatcher(new AndRequestMatcher(
+                        EndpointRequest.toAnyEndpoint(), arrivedOnManagementPort))
+                .authorizeHttpRequests(auth -> auth.anyRequest().permitAll())
+                .sessionManagement(session -> session
+                        .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .requestCache(RequestCacheConfigurer::disable)
+                .build();
+    }
 
     @Bean
     SecurityFilterChain filterChain(
