@@ -43,6 +43,28 @@
                     <span class="plan-card-count"
                           th:text="#{plan.exerciseSets(${plan.exercises().size()}, ${plan.totalSets()})}">3 esercizi · 12 serie</span>
                 </span>
+
+                <!--
+                  The exercises themselves, not just how many there are. "3 esercizi - 12 serie"
+                  tells the athlete the card is not empty; "Panca 4x8, 90s" tells them what today
+                  actually is, which is the only reason to look at a schedule card in the morning.
+
+                  Capped at four rows: a card is a glance, and the full list is one tap away.
+                -->
+                <span class="plan-card-exercises" th:if="${!plan.exercises().isEmpty()}">
+                    <span class="plan-card-exercise"
+                          th:each="exercise, i : ${plan.exercises()}" th:if="${i.index < 4}">
+                        <span class="plan-card-exercise-name" th:text="${exercise.name()}">Bench</span>
+                        <span class="plan-card-exercise-sets">
+                            <span class="plan-card-reps" th:if="${exercise.describeSets() != null}"
+                                  th:text="${exercise.describeSets()}">4x8</span>
+                            <span class="plan-card-rest" th:if="${exercise.uniformRestSeconds() != null}"
+                                  th:text="#{plan.card.rest(${exercise.uniformRestSeconds()})}">90s rest</span>
+                        </span>
+                    </span>
+                    <span class="plan-card-more muted" th:if="${plan.exercises().size() > 4}"
+                          th:text="#{plan.card.andMore(${plan.exercises().size() - 4})}">+2 more</span>
+                </span>
             </a>
             <form th:action="@{'/plans/' + ${plan.id()} + '/execute'}" method="post">
                 <button class="btn btn-secondary btn-run" type="submit" th:text="#{plan.execute}">Esegui</button>

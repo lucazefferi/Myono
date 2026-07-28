@@ -24,5 +24,50 @@ public record ActivitySummary(
         Integer avgHeartRate,
         Integer maxHeartRate,
         Double trainingLoad,
-        Integer calories) {
+        Integer calories,
+        /**
+         * Where the workout came from: {@code STRAVA} or {@code FIT_UPLOAD}.
+         *
+         * <p>On the last-session card this is the badge. "Synced" on its own would be a claim
+         * without content — an athlete who uses both wants to know which of the two brought this
+         * one in, because that is what tells them whether the connector is working.
+         */
+        String source) {
+
+    /**
+     * Which heart-rate zone the average sat in, 1 to 5, or null when it cannot be said.
+     *
+     * <p>Derived rather than stored: the zone depends on the athlete's maximum heart rate, which
+     * they can correct on their profile at any time, and a number frozen at import would then
+     * disagree with every other zone figure in the application.
+     *
+     * @param zoneBounds the lower bpm bound of each zone, ascending, from
+     *                   {@code HeartRateZoneCalculator.zoneBounds} for the athlete's own maximum —
+     *                   not this session's peak
+     */
+    public Integer zoneOf(int[] zoneBounds) {
+        if (avgHeartRate == null || zoneBounds == null || zoneBounds.length == 0) {
+            return null;
+        }
+        // Count the floors at or below the average. The first entry is the floor of zone 1, not
+        // of zone 2 - starting the count at 1 and incrementing on it reported one zone too high,
+        // which is a plausible-looking number and so the kind of wrong nobody notices by reading.
+        int zone = 0;
+        for (int bound : zoneBounds) {
+            if (avgHeartRate >= bound) {
+                zone++;
+            }
+        }
+        // Below the floor of zone 1 is still recovery, so it reads as zone 1 rather than zero.
+        return Math.max(1, Math.min(zone, zoneBounds.length));
+    }
+
+    /** "5:09" — minutes and seconds per kilometre, or null when the sport has no pace. */
+    public String describePace() {
+        if (paceSecondsPerKm == null || paceSecondsPerKm <= 0) {
+            return null;
+        }
+        int total = (int) Math.round(paceSecondsPerKm);
+        return total / 60 + ":" + String.format("%02d", total % 60);
+    }
 }

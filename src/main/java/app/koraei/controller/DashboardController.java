@@ -10,10 +10,14 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 import app.koraei.security.CurrentUser;
 import app.koraei.security.CurrentUserProvider;
+import app.koraei.dto.ActivitySummary;
 import app.koraei.dto.AthleteDiscipline;
+import app.koraei.dto.DashboardSummary;
+import app.koraei.dto.MemoryEntry;
 import app.koraei.model.SportType;
 import app.koraei.service.ChatHistoryService;
 import app.koraei.service.DashboardService;
+import app.koraei.service.HeartRateZoneCalculator;
 import app.koraei.service.MemoryService;
 import app.koraei.service.UserService;
 import app.koraei.service.TrainingPlanService;
@@ -33,6 +37,7 @@ public class DashboardController {
     private final DashboardService dashboard;
     private final ChatHistoryService chatHistory;
     private final MemoryService memory;
+    private final HeartRateZoneCalculator zones;
     private final UserService users;
     private final TrainingPlanService plans;
     private final WorkoutSessionService workouts;
@@ -47,6 +52,7 @@ public class DashboardController {
             DashboardService dashboard,
             ChatHistoryService chatHistory,
             MemoryService memory,
+            HeartRateZoneCalculator zones,
             UserService users,
             TrainingPlanService plans,
             WorkoutSessionService workouts,
@@ -56,6 +62,7 @@ public class DashboardController {
         this.dashboard = dashboard;
         this.chatHistory = chatHistory;
         this.memory = memory;
+        this.zones = zones;
         this.users = users;
         this.plans = plans;
         this.workouts = workouts;
@@ -87,7 +94,20 @@ public class DashboardController {
         UUID conversation = chatHistory.mostRecentConversationId(user.id()).orElse(null);
 
         model.addAttribute("displayName", user.displayName());
-        model.addAttribute("summary", dashboard.summaryFor(user.id()));
+        DashboardSummary summary = dashboard.summaryFor(user.id());
+        model.addAttribute("summary", summary);
+
+        // Last-session card. The zone is derived from the athlete's own maximum rather than stored,
+        // so correcting the maximum on the profile corrects every zone figure at once; without a
+        // maximum there is no zone and the card shows the bpm alone.
+        ActivitySummary last = summary.recentActivities().isEmpty()
+                ? null : summary.recentActivities().get(0);
+        model.addAttribute("lastSession", last);
+        model.addAttribute("lastSessionZone", last == null ? null : zoneFor(user.id(), last));
+        // The observation the nightly job already wrote: read, never generated, so looking at the
+        // dashboard never costs a billed call.
+        model.addAttribute("lastSessionInsight",
+                memory.latestInsight(user.id()).map(MemoryEntry::content).orElse(null));
 
         // Coach section.
         model.addAttribute("conversationId", conversation);
@@ -123,5 +143,17 @@ public class DashboardController {
         model.addAttribute("memories", memory.listAll(user.id()));
 
         return "dashboard/index";
+    }
+
+    /**
+     * Which zone the session's average heart rate sat in, or null when it cannot be said.
+     *
+     * <p>Needs the athlete's maximum, which is either stored or estimated from their date of birth.
+     * With neither, there is no honest answer and the card shows the bpm without a zone rather than
+     * a zone computed from a guess.
+     */
+    private Integer zoneFor(UUID userId, ActivitySummary session) {
+        Integer maxHr = users.getProfile(userId).effectiveMaxHr();
+        return maxHr == null ? null : session.zoneOf(zones.zoneBounds(maxHr));
     }
 }

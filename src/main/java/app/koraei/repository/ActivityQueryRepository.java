@@ -46,7 +46,7 @@ public class ActivityQueryRepository {
     public List<ActivitySummary> findPage(UUID userId, ActivityFilter filter, int limit, int offset) {
         StringBuilder sql = new StringBuilder("""
                 SELECT id, start_time, sport_type, duration_s, distance_m,
-                       avg_pace_s_km, avg_hr, max_hr, training_load, calories
+                       avg_pace_s_km, avg_hr, max_hr, training_load, calories, source
                 FROM activities
                 WHERE user_id = ?
                 """);
@@ -157,7 +157,8 @@ public class ActivityQueryRepository {
                 nullableInt(rs, "avg_hr"),
                 nullableInt(rs, "max_hr"),
                 nullableDouble(rs, "training_load"),
-                nullableInt(rs, "calories"));
+                nullableInt(rs, "calories"),
+                rs.getString("source"));
     }
 
     /** {@code getInt} turns SQL NULL into 0, which would look like a real measurement. */

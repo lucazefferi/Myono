@@ -18,6 +18,12 @@
 
     <div th:replace="~{fragments/readiness-hero :: hero(false)}"></div>
 
+    <!-- ---------- last session ---------- -->
+    <!-- Above the coach: the first question on opening the app is "what did I just do", and the
+         answer to it is what makes the next question worth asking. Renders nothing at all for an
+         athlete with no workouts yet. -->
+    <div th:replace="~{fragments/last-session :: lastSession}"></div>
+
     <!-- ---------- coach ---------- -->
     <section class="card" id="coach">
         <div class="card-top">

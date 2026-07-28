@@ -3,6 +3,7 @@ package app.koraei.service;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
 import org.slf4j.Logger;
@@ -48,6 +49,14 @@ public class MemoryService {
      * with old chatter both costs tokens and dilutes the question.
      */
     private static final int ALWAYS_INCLUDE_RECENT = 3;
+
+    /**
+     * How far back {@link #latestInsight} looks.
+     *
+     * <p>Wider than the three most recent memories, because those three can easily all be notes the
+     * athlete typed today - and then the card would claim the coach had never observed anything.
+     */
+    private static final int INSIGHT_SEARCH_DEPTH = 25;
 
     /** Longest memory accepted, matching the spec's tool contract. */
     public static final int MAX_CONTENT_LENGTH = 500;
@@ -182,6 +191,24 @@ public class MemoryService {
     /** Everything the coach remembers, for the athlete to review and delete (RF-11). */
     public List<MemoryEntry> listAll(UUID userId) {
         return memories.findAll(userId, MAX_MEMORIES_PER_USER);
+    }
+
+    /**
+     * The newest observation the coach wrote by itself, for the last-session card.
+     *
+     * <p>Read, never generated. The nightly job already writes one per active athlete and stores it
+     * here; asking the model again on every visit to the dashboard would be a billed call for a page
+     * that is only being looked at.
+     *
+     * <p>Only {@code INSIGHT}: a note the athlete typed, or a summary of an old conversation, is not
+     * a reading of their last workout and would be confusing under that heading.
+     *
+     * @return the observation, or empty when the athlete has none yet
+     */
+    public Optional<MemoryEntry> latestInsight(UUID userId) {
+        return memories.findAll(userId, INSIGHT_SEARCH_DEPTH).stream()
+                .filter(entry -> entry.source() == MemorySource.INSIGHT)
+                .findFirst();
     }
 
     /**

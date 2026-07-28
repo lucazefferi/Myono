@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<!--
+  The last workout that arrived from a watch, at the top of the dashboard.
+
+  Separate from the "recent activities" list below it, which answers a different question: that one
+  is "what have I been doing", this one is "what did I just do, and what should I do about it".
+  Hence the four figures and the coach's reading of them, rather than one more row.
+
+  The badge names the source rather than saying "synced". An athlete who uses both Strava and file
+  uploads wants to know which of the two brought this one in - that is what tells them whether the
+  connector is working.
+-->
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<body>
+
+<section th:fragment="lastSession" class="card last-session" id="last-session"
+         th:if="${lastSession != null}">
+    <div class="card-top">
+        <h3 th:text="#{lastSession.heading}">Last session</h3>
+        <span class="badge-synced"
+              th:text="#{'source.' + ${#strings.toLowerCase(lastSession.source())}}">Strava</span>
+    </div>
+
+    <div class="last-session-head">
+        <span class="last-session-sport"
+              th:text="#{'sport.' + ${#strings.toLowerCase(lastSession.sportType())}}">Run</span>
+        <span class="muted last-session-when"
+              th:text="${#temporals.format(lastSession.startTime(), 'dd/MM HH:mm')}">28/07 07:12</span>
+    </div>
+
+    <!-- Two by two, so each figure has room to be read at arm's length. A metric with no reading
+         behind it is left out rather than shown as a dash: a treadmill session has no pace, and a
+         watch without a strap has no heart rate. -->
+    <ul class="metric-grid">
+        <li class="metric" th:if="${lastSession.distanceMeters() != null}">
+            <span class="metric-label" th:text="#{lastSession.distance}">Distance</span>
+            <span class="metric-value"
+                  th:text="${#numbers.formatDecimal(lastSession.distanceMeters() / 1000.0, 1, 1)} + ' km'">10.2 km</span>
+        </li>
+        <li class="metric" th:if="${lastSession.describePace() != null}">
+            <span class="metric-label" th:text="#{lastSession.pace}">Average pace</span>
+            <span class="metric-value" th:text="${lastSession.describePace()} + '/km'">5:09/km</span>
+        </li>
+        <li class="metric" th:if="${lastSession.avgHeartRate() != null}">
+            <span class="metric-label" th:text="#{lastSession.hrZone}">Heart-rate zone</span>
+            <!-- The zone only when the athlete's maximum is known; without it, the bpm alone. -->
+            <span class="metric-value" th:if="${lastSessionZone != null}"
+                  th:text="#{lastSession.zone(${lastSessionZone})} + ' · ' + ${lastSession.avgHeartRate()} + ' bpm'">Zone 3 · 158 bpm</span>
+            <span class="metric-value" th:if="${lastSessionZone == null}"
+                  th:text="${lastSession.avgHeartRate()} + ' bpm'">158 bpm</span>
+        </li>
+        <li class="metric" th:if="${lastSession.trainingLoad() != null or lastSession.calories() != null}">
+            <span class="metric-label" th:text="#{lastSession.load}">Load</span>
+            <span class="metric-value">
+                <span th:if="${lastSession.trainingLoad() != null}"
+                      th:text="${#numbers.formatInteger(lastSession.trainingLoad(), 1)}">82</span>
+                <span th:if="${lastSession.calories() != null}"
+                      th:text="(${lastSession.trainingLoad() != null} ? ' · ' : '')
+                               + ${lastSession.calories()} + ' kcal'">720 kcal</span>
+            </span>
+        </li>
+    </ul>
+
+    <!--
+      The coach's reading, and it costs nothing: this is the observation the nightly job already
+      wrote and stored in memory. Generating one per visit would be a billed call for a page that is
+      only being looked at, which is the same mistake the Tracker's cached summary avoids.
+
+      th:utext because the note was sanitised when it was stored (CoachReplyRenderer); th:text would
+      show the markup as characters.
+    -->
+    <div class="ai-feedback" th:if="${lastSessionInsight != null}">
+        <span class="set-label" th:text="#{lastSession.aiHeading}">AI assessment</span>
+        <div class="ai-feedback-body" th:utext="${lastSessionInsight}">
+            Solid aerobic session.
+        </div>
+    </div>
+</section>
+
+</body>
+</html>
