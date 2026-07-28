@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<!--
+  One page of logged workouts.
+
+  A fragment because deleting one answers twice - the list alone for HTMX, swapped in place, and a
+  redirect for a plain form post - and both have to render the same thing.
+
+  The pager lives inside the swapped region on purpose: deleting the last row of a page changes
+  whether there is a next page at all, and a pager left outside would keep offering one.
+-->
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<body>
+
+<div th:fragment="historyList" id="workout-history" hx-disabled-elt="find button">
+
+    <p class="muted" th:if="${#lists.isEmpty(workouts)}" th:text="#{history.empty}">
+        No workouts yet.
+    </p>
+
+    <ul class="plan-cards" th:unless="${#lists.isEmpty(workouts)}">
+        <li th:each="workout : ${workouts}" class="plan-card-row">
+            <a class="plan-card-link" th:href="@{'/sessions/' + ${workout.id()}}">
+                <span class="plan-card-head">
+                    <span class="plan-card-name" th:text="${workout.planName()}">Push Day</span>
+                    <span class="plan-card-count"
+                          th:text="${#temporals.format(workout.startedAt(), 'dd/MM/yyyy HH:mm')}">01/01/2026 18:30</span>
+                </span>
+                <span class="history-facts">
+                    <span class="history-fact"
+                          th:text="#{plan.setsDone(${workout.completedSets()}, ${workout.totalSets()})}">3 / 12</span>
+                    <span class="badge-deviated" th:if="${workout.deviatedCount() > 0}"
+                          th:text="#{history.changed(${workout.deviatedCount()})}">2 changed</span>
+                    <span class="history-open" th:unless="${workout.isFinished()}"
+                          th:text="#{history.inProgress}">In progress</span>
+                    <span class="history-fact" th:if="${workout.hasNotes()}"
+                          th:text="#{history.hasNotes}">Has a note</span>
+                </span>
+            </a>
+
+            <!--
+              Removing a workout started by mistake, or a schedule pressed twice. Destructive and
+              irreversible, so data-confirm says what goes with it: the sets, the notes and the
+              coach's analysis, not just the row.
+
+              The page number rides along so the swap comes back showing the page the athlete was
+              reading rather than the first one.
+            -->
+            <form class="history-delete"
+                  th:action="@{'/sessions/' + ${workout.id()} + '/delete'(page=${page})}" method="post"
+                  th:attr="data-confirm=#{history.deleteConfirm}"
+                  th:hx-post="@{'/sessions/' + ${workout.id()} + '/delete'(page=${page})}"
+                  hx-target="#workout-history" hx-swap="outerHTML">
+                <button class="rbtn" type="submit"
+                        th:attr="aria-label=#{history.delete}">×</button>
+            </form>
+        </li>
+    </ul>
+
+    <!-- Only rendered when there is somewhere to go; a disabled pager promises nothing. -->
+    <nav class="history-pager" th:if="${total > pageSize}">
+        <a th:if="${page > 0}" th:href="@{/sessions(page=${page - 1})}"
+           th:text="#{history.newer}">Newer</a>
+        <span class="muted" th:text="#{history.count(${total})}">42 workouts</span>
+        <a th:if="${(page + 1) * pageSize &lt; total}" th:href="@{/sessions(page=${page + 1})}"
+           th:text="#{history.older}">Older</a>
+    </nav>
+
+</div>
+
+</body>
+</html>

@@ -61,13 +61,43 @@ public class WorkoutSessionController {
      */
     @GetMapping("/sessions")
     public String history(@RequestParam(defaultValue = "0") int page, Model model) {
+        addHistory(model, page);
+        return "session/list";
+    }
+
+    /**
+     * Deletes one logged workout, with everything logged under it.
+     *
+     * <p>Answers twice like every other action here: the list alone for HTMX, swapped where the
+     * athlete is standing, and a redirect for a plain form post.
+     *
+     * <p>The page number travels with the request so the athlete stays on the page they were
+     * reading. Deleting the last row of page 3 can leave page 3 empty, which is honest — the pager
+     * still offers "newer", and inventing a jump to another page would move them somewhere they did
+     * not ask to be.
+     */
+    @PostMapping("/sessions/{sessionId}/delete")
+    public String delete(@PathVariable UUID sessionId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestHeader(value = "HX-Request", required = false) String htmx,
+            Model model) {
+
+        sessions.delete(currentUser.get().id(), sessionId);
+        if (htmx != null) {
+            addHistory(model, page);
+            return "fragments/workout-history :: historyList";
+        }
+        return "redirect:/sessions" + (page > 0 ? "?page=" + page : "");
+    }
+
+    /** One page of the history, for the page and for the fragment alike. */
+    private void addHistory(Model model, int page) {
         UUID userId = currentUser.get().id();
         int wanted = Math.max(page, 0);
         model.addAttribute("workouts", sessions.history(userId, wanted));
         model.addAttribute("page", wanted);
         model.addAttribute("total", sessions.count(userId));
         model.addAttribute("pageSize", WorkoutSessionService.PAGE_SIZE);
-        return "session/list";
     }
 
     @GetMapping("/sessions/{sessionId}")

@@ -521,6 +521,21 @@ anybody except the browser console.
   and `!important` is the point rather than a shortcut — the attribute has to outrank whatever class
   the element happens to carry.
 
+- **A logged workout can be deleted, and the cascade is the entity's, not the service's.**
+  `WorkoutSession` owns its exercises with `cascade = ALL, orphanRemoval = true`, each exercise owns
+  its sets the same way, and both foreign keys are `ON DELETE CASCADE`. Deleting the root is
+  therefore complete at both levels by construction; a hand-written "sets, then exercises, then the
+  session" would be a third place to keep in step with the other two. Deleting a workout never
+  touches the schedule it came from — verified against a real database, plan intact.
+
+- **Embeddings are uncapped in both directions, and the second direction is the one that is easy to
+  get wrong.** They are recorded in the ledger but neither counted against the daily cap nor refused
+  by it. Refusing one would mean paying for the completion that needed it and then discarding the
+  notes: the ledger poorer and the answer worse. Nothing unbounded follows, because every embedding
+  hangs off a completion and completions are what the cap counts. The first version of this reserved
+  an embedding through the cap, which meant a nightly insight could be generated, billed, and then
+  thrown away because storing it was refused.
+
 - **The .FIT upload left the dashboard for its own page.** Connecting an account once is the path an
   athlete should take; dragging files across is the fallback for people who do not sync, or who are
   importing old history. A fallback does not belong on the screen everybody sees every day. The

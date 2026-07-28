@@ -79,6 +79,13 @@ public class AiBudgetGuard {
      * <p>They are still written to the ledger. "Not capped" is not "not measured": the total in
      * {@link AiCallRepository#countByUserIdAndCreatedAtAfter} is the real spend, and the day
      * embeddings stop being negligible, the number is already there to see it.
+     *
+     * <p>Uncapped in both directions, which is the part that is easy to get wrong. An embedding is
+     * neither counted against the cap nor refused by it: every one of them happens inside a
+     * completion that has already passed the gate, so refusing one would mean paying for that
+     * completion and then throwing away the notes it needed — the ledger poorer and the answer
+     * worse. Nothing unbounded follows, because a completion is what the cap counts and every
+     * embedding hangs off one.
      */
     public static final String UNCAPPED_PREFIX = "embed:";
 

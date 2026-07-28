@@ -129,14 +129,15 @@ public class MemoryService {
         if (model == null || question == null || question.isBlank()) {
             return List.of();
         }
-        // An embedding is a billed call. It went to the provider unmetered until now, so an
-        // athlete's real daily total was the ledger's plus one per question - the cap could not
-        // bound what it could not see. Refused, the coach answers without their notes rather
-        // than not at all.
-        if (budget.reserve(userId, AiBudgetGuard.UNCAPPED_PREFIX + "recall") != null) {
-            log.debug("Memory recall skipped for user {}: AI budget refused", userId);
-            return List.of();
-        }
+        // Recorded, never refused. An embedding is a billed call, so it belongs in the ledger -
+        // it went to the provider unmetered until recently, and the cap could not bound what it
+        // could not see. But it is part of an interaction that has already passed the gate, never
+        // an interaction of its own, so the cap has no business stopping it: refusing here would
+        // mean paying for a completion and then discarding what it needed to be any good.
+        //
+        // Nothing unbounded follows from that. A recall only happens inside a completion, and
+        // completions are what the daily cap counts - so capping those bounds these too.
+        budget.recordCall(userId, AiBudgetGuard.UNCAPPED_PREFIX + "recall");
         try {
             return memories.findSimilar(userId, model.embed(question), maxDistance, RETRIEVE_LIMIT);
         } catch (RuntimeException e) {
@@ -162,10 +163,11 @@ public class MemoryService {
         if (cleaned.isBlank() || cleaned.length() > MAX_CONTENT_LENGTH) {
             return false;
         }
-        if (budget.reserve(userId, AiBudgetGuard.UNCAPPED_PREFIX + "write") != null) {
-            log.debug("Memory write skipped for user {}: AI budget refused", userId);
-            return false;
-        }
+        // Recorded, never refused - and here the reason is sharper than for recall. Every caller
+        // reaches this line having just paid for a completion whose answer is the thing being
+        // stored. Refusing the embedding would throw away a call already billed, which is worse
+        // for the budget than making it.
+        budget.recordCall(userId, AiBudgetGuard.UNCAPPED_PREFIX + "write");
 
         try {
             memories.save(idGenerator.newId(), userId, cleaned, model.embed(cleaned), source);

@@ -191,6 +191,19 @@
             </div>
         </form>
 
+        <!--
+          Deleting the workout from the workout itself, as well as from the history list. Someone
+          who has just pressed "Esegui" twice is looking at the wrong session right now, and sending
+          them to another page to get rid of it is a detour for no reason.
+
+          No hx-post: this one leaves the page it is on, which is a navigation and not a swap.
+        -->
+        <form class="mt-24" th:action="@{'/sessions/' + ${workout.id()} + '/delete'}" method="post"
+              th:attr="data-confirm=#{history.deleteConfirm}">
+            <button class="btn btn-quiet" type="submit"
+                    th:text="#{history.delete}">Delete this workout</button>
+        </form>
+
         <!-- The final analysis: generated once at "Termina Allenamento" and cached on the
              session, so re-opening this page later never spends another call to show it again. -->
         <div class="ai-feedback ai-summary" th:if="${workout.isFinished()}">

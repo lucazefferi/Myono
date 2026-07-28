@@ -2050,3 +2050,8 @@ input, select, textarea { color-scheme: inherit; }
    capitalize, which would make "flat bb press" into "Flat Bb Press" and "RDL" into "Rdl". */
 .plan-builder-exercise h3::first-letter,
 .session-exercise h3::first-letter { text-transform: uppercase; }
+
+/* The × that removes a logged workout. Deliberately quiet and at the end of the row:
+   destructive, so it must be reachable but never the thing the thumb lands on when the
+   athlete meant to open the workout. */
+.history-delete { flex: 0 0 auto; margin: 0; align-self: center; }

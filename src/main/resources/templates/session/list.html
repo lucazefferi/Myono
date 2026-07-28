@@ -19,40 +19,7 @@
     </div>
 
     <div class="card">
-        <p class="muted" th:if="${#lists.isEmpty(workouts)}" th:text="#{history.empty}">
-            No workouts yet.
-        </p>
-
-        <ul class="plan-cards" th:unless="${#lists.isEmpty(workouts)}">
-            <li th:each="workout : ${workouts}" class="plan-card-row">
-                <a class="plan-card-link" th:href="@{'/sessions/' + ${workout.id()}}">
-                    <span class="plan-card-head">
-                        <span class="plan-card-name" th:text="${workout.planName()}">Push Day</span>
-                        <span class="plan-card-count"
-                              th:text="${#temporals.format(workout.startedAt(), 'dd/MM/yyyy HH:mm')}">01/01/2026 18:30</span>
-                    </span>
-                    <span class="history-facts">
-                        <span class="history-fact"
-                              th:text="#{plan.setsDone(${workout.completedSets()}, ${workout.totalSets()})}">3 / 12</span>
-                        <span class="badge-deviated" th:if="${workout.deviatedCount() > 0}"
-                              th:text="#{history.changed(${workout.deviatedCount()})}">2 changed</span>
-                        <span class="history-open" th:unless="${workout.isFinished()}"
-                              th:text="#{history.inProgress}">In progress</span>
-                        <span class="history-fact" th:if="${workout.hasNotes()}"
-                              th:text="#{history.hasNotes}">Has a note</span>
-                    </span>
-                </a>
-            </li>
-        </ul>
-
-        <!-- Only rendered when there is somewhere to go; a disabled pager promises nothing. -->
-        <nav class="history-pager" th:if="${total > pageSize}">
-            <a th:if="${page > 0}" th:href="@{/sessions(page=${page - 1})}"
-               th:text="#{history.newer}">Newer</a>
-            <span class="muted" th:text="#{history.count(${total})}">42 workouts</span>
-            <a th:if="${(page + 1) * pageSize &lt; total}" th:href="@{/sessions(page=${page + 1})}"
-               th:text="#{history.older}">Older</a>
-        </nav>
+        <div th:replace="~{fragments/workout-history :: historyList}">History.</div>
     </div>
 </main>
 </body>

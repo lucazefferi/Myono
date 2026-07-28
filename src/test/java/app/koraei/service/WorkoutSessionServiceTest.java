@@ -113,6 +113,49 @@ class WorkoutSessionServiceTest {
         assertThat(asked.getValue().getPageSize()).isEqualTo(10);
     }
 
+    // ---------- removing a workout ----------
+
+    /**
+     * The cascade is the entity's, not this method's: {@code WorkoutSession} owns its exercises with
+     * {@code cascade = ALL, orphanRemoval = true}, each exercise owns its sets the same way, and
+     * both foreign keys are {@code ON DELETE CASCADE}. So the test that matters is that the root is
+     * handed to {@code delete} — a hand-written cascade here would be a third place to keep in step.
+     */
+    @Test
+    @DisplayName("deleting a workout hands the whole session to the repository, children included")
+    void deletesTheWholeSession() {
+        UUID sessionId = UUID.randomUUID();
+        WorkoutSession session = new WorkoutSession(sessionId, athlete, planId, "Push Day");
+        session.addExercise(UUID.randomUUID(), UUID.randomUUID(), "Panca piana")
+                .addSet(UUID.randomUUID(), "8", null, (short) 90);
+        when(sessions.findByIdAndUserId(sessionId, athlete)).thenReturn(Optional.of(session));
+
+        assertThat(service.delete(athlete, sessionId)).isTrue();
+
+        verify(sessions).delete(session);
+    }
+
+    /** Somebody else's id is simply not found, which is the whole tenant check (spec §7.6). */
+    @Test
+    @DisplayName("a workout belonging to someone else is not deleted, and says nothing about it")
+    void cannotDeleteSomebodyElsesWorkout() {
+        UUID theirs = UUID.randomUUID();
+        // No stubbing: findByIdAndUserId returns empty for this (id, userId) pair.
+
+        assertThat(service.delete(athlete, theirs)).isFalse();
+
+        verify(sessions, never()).delete(any(WorkoutSession.class));
+    }
+
+    /** A page left open whose Delete refers to a workout already gone must do nothing, not throw. */
+    @Test
+    @DisplayName("deleting a workout that is already gone is a no-op")
+    void deletingTwiceIsHarmless() {
+        UUID sessionId = UUID.randomUUID();
+
+        assertThat(service.delete(athlete, sessionId)).isFalse();
+    }
+
     @Test
     @DisplayName("a schedule that is not the athlete's starts nothing and deletes nothing")
     void refusesSomebodyElsesSchedule() {

@@ -158,6 +158,33 @@ public class WorkoutSessionService {
         return sessions.countByUserId(userId);
     }
 
+    /**
+     * Deletes one logged workout, and everything logged under it.
+     *
+     * <p>A session started by mistake, or a schedule pressed twice, is noise in a history the coach
+     * reads — and an athlete who cannot remove it learns to distrust the whole list.
+     *
+     * <p>The cascade is not written here and that is deliberate: {@code WorkoutSession} owns its
+     * exercises with {@code cascade = ALL, orphanRemoval = true}, each exercise owns its sets the
+     * same way, and both foreign keys are {@code ON DELETE CASCADE} in the schema. Deleting the root
+     * is therefore complete by construction, at both levels — a hand-written "delete the sets, then
+     * the exercises, then the session" would be a third place to keep in step with the other two.
+     *
+     * <p>Found by {@code (id, userId)}, so somebody else's id simply is not there. Nothing is
+     * thrown for an unknown one either: a page left open whose Delete refers to a workout already
+     * gone should do nothing, not show a stack trace.
+     *
+     * @return whether anything was deleted
+     */
+    @Transactional
+    public boolean delete(UUID userId, UUID sessionId) {
+        return sessions.findByIdAndUserId(sessionId, userId).map(session -> {
+            sessions.delete(session);
+            log.info("Workout session {} deleted for user {}", sessionId, userId);
+            return true;
+        }).orElse(false);
+    }
+
     /** Updates what the athlete actually did for one set. No-op once the workout is finished. */
     @Transactional
     public void updateSet(UUID userId, UUID sessionId, UUID exerciseLogId, UUID setLogId,
