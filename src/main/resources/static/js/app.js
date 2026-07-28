@@ -244,8 +244,12 @@
 /* ---------------------------------------------------------------------------
  * Voice dictation for the chat (RF-10).
  *
- * Progressive enhancement: the button stays hidden unless the browser has the
- * Web Speech API, so the chat is fully usable without it (Firefox, for one).
+ * Progressive enhancement, and note which way round it goes: the control in the
+ * bar is a link to the coach that works with no JavaScript at all, and this
+ * function upgrades it into a microphone where a microphone can do something -
+ * a page with a chat field, in a browser with the Web Speech API (Firefox, for
+ * one, has none). Everywhere else it stays a link, which is why it is never
+ * hidden and never inert.
  *
  * The recognition runs entirely in the browser. Only the transcribed text is
  * submitted, and only when the athlete presses send - no audio ever reaches our
@@ -255,12 +259,12 @@
   const button = document.getElementById('mic-button');
   const input = document.getElementById('chat-input');
   if (!button || !input) {
-    return;
+    return; // no chat field here: it stays the link the markup already made it
   }
 
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SpeechRecognition) {
-    return; // button stays hidden
+    return; // same, on a browser that cannot transcribe
   }
 
   const recognition = new SpeechRecognition();
@@ -275,9 +279,20 @@
 
   const status = document.getElementById('mic-status');
   let listening = false;
-  button.hidden = false;
 
-  button.addEventListener('click', () => {
+  // The upgrade, in three lines: it announces itself as a button, says "dictate" instead of
+  // "ask the coach", and from here on the click dictates rather than following the href. The
+  // href stays put so the element is still focusable and still means something if the script
+  // fails after this point.
+  button.setAttribute('role', 'button');
+  const dictateLabel = button.dataset.dictateLabel;
+  if (dictateLabel) {
+    button.setAttribute('aria-label', dictateLabel);
+    button.title = dictateLabel;
+  }
+
+  button.addEventListener('click', (event) => {
+    event.preventDefault();
     if (listening) {
       recognition.stop();
       return;
@@ -286,6 +301,15 @@
       recognition.start();
     } catch (e) {
       // Starting twice in quick succession throws; nothing useful to do about it.
+    }
+  });
+
+  // A link answers Enter on its own; role="button" promises Space as well, and only a
+  // keyboard user would ever notice the difference.
+  button.addEventListener('keydown', (event) => {
+    if (event.key === ' ' || event.key === 'Spacebar') {
+      event.preventDefault();
+      button.click();
     }
   });
 

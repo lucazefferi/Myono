@@ -218,9 +218,21 @@
         </svg>
     </a>
 
-    <!-- Hidden until app.js confirms the browser can do speech recognition. -->
-    <button type="button" id="mic-button" class="mic-fab" hidden
-            th:attr="aria-label=#{chat.dictate}" th:title="#{chat.dictate}">
+    <!--
+      Dictation where dictation is possible, and the way to the coach everywhere else.
+
+      It used to be a <button> hidden until app.js confirmed the browser could transcribe, and
+      that one decision carried two defects. The bar is five slots wide, so a hidden middle slot
+      left the four icons packed to the left with a gap on the right; and on the pages with no
+      chat field - the Tracker, the schedules, the history - the script bailed out early, so on
+      the browsers that *did* light the button up it was inert. Tapping it did nothing.
+
+      A link is the honest default: it always leads somewhere, from every page, with no script at
+      all. app.js upgrades it in place on the pages that have a chat field, and only then does it
+      start listening instead of navigating - which is why it carries both labels.
+    -->
+    <a id="mic-button" class="mic-fab" th:href="@{'/dashboard#coach'}"
+       th:attr="aria-label=#{chat.open},title=#{chat.open},data-dictate-label=#{chat.dictate}">
         <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor"
              stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <rect x="9" y="2" width="6" height="12" rx="3"/>
@@ -228,7 +240,7 @@
             <path d="M12 18v4M8 22h8"/>
         </svg>
         <span class="mic-pulse" aria-hidden="true"></span>
-    </button>
+    </a>
 
     <!--
       The gym, as the fourth destination. Two icons either side of the microphone, because a
