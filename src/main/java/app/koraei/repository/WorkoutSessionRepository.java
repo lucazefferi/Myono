@@ -22,5 +22,11 @@ public interface WorkoutSessionRepository extends JpaRepository<WorkoutSession, 
     /** Newest first, so the coach can summarise recent training without seeing everyone's. */
     List<WorkoutSession> findByUserIdOrderByStartedAtDesc(UUID userId, Pageable pageable);
 
+    /**
+     * Oldest first — the only caller is the roll-off that retires the earliest workouts once an
+     * athlete reaches the ceiling, so it asks for exactly as many as it needs to delete.
+     */
+    List<WorkoutSession> findByUserIdOrderByStartedAtAsc(UUID userId, Pageable pageable);
+
     long countByUserId(UUID userId);
 }

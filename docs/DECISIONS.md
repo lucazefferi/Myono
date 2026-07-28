@@ -494,6 +494,24 @@ anybody except the browser console.
   the coach's closing analysis were stored and then unreachable: nothing linked to `/sessions/{id}`
   and there was no list, so leaving the tracker lost the URL for good.
 
+- **Deleting a schedule keeps the workouts logged from it.** `workout_sessions.plan_id` is
+  `ON DELETE SET NULL`, and each session carries the schedule's name as it was on the day. Tidying
+  up an old routine must not erase the record of having trained it.
+
+- **Five hundred workouts per athlete, as a rolling register.** Roughly two years at four sessions a
+  week, so nobody trains into it. Starting the 501st retires the first: refusing to start would
+  block today's training because of a workout from two years ago, which is backwards for a limit
+  whose job is to bound a table, not to ration anything. Age decides which goes, whether it is
+  finished or not — the case this exists for is a loop pressing "Esegui", every session it creates
+  is unfinished, and a prune that spared unfinished ones would find nothing to free. An unfinished
+  workout old enough to be the oldest of five hundred was abandoned; the one being tracked right now
+  is always the newest.
+
+- **Notes save themselves on blur, and the Save button is hidden from JavaScript.** Writing a note
+  between two sets should be type-and-move-on; the note that gets lost is always the one written in
+  a hurry. Hiding the button from CSS would have been the obvious way and the wrong one: with
+  scripts unavailable there is no blur handler either, so the button has to still be there.
+
 - **A deletion on Strava is applied immediately and locally; an import is queued.** The two are
   treated differently on purpose. Creating or updating a workout needs a fetch from the API, so it
   goes to the import queue and may be dropped when that queue is full — the workout is delayed, and
