@@ -40,7 +40,17 @@
     <!-- The brand opens the page in neon, the athlete's name under it, and the
          ring comes second. -->
     <h1 class="brand">Kor<span class="brand-accent">æi</span></h1>
-    <p class="greet" th:utext="#{dashboard.greeting(${displayName})}">Hello.</p>
+    <!--
+      th:text, not th:utext. The display name is whatever the athlete typed at registration, and
+      th:utext writes the *whole* message unescaped - the parameter included - so a name containing
+      an image tag with an error handler landed in the DOM as live markup. The CSP stopped the
+      handler from running, which is exactly the wrong thing to be relying on: the policy is the
+      second line of defence, and escaping is the first.
+
+      No example payload in this comment on purpose: it would be served to every browser that loads
+      the dashboard, and a scanner cannot tell a comment from a hole.
+    -->
+    <p class="greet" th:text="#{dashboard.greeting(${displayName})}">Hello.</p>
 
     <div class="readiness" th:if="${summary.readiness() != null}">
         <div class="gauge gauge-hero">

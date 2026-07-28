@@ -66,12 +66,15 @@
       wrote and stored in memory. Generating one per visit would be a billed call for a page that is
       only being looked at, which is the same mistake the Tracker's cached summary avoids.
 
-      th:utext because the note was sanitised when it was stored (CoachReplyRenderer); th:text would
-      show the markup as characters.
+      th:text, and the comment that used to sit here said the opposite. A nightly insight is stored
+      exactly as the model wrote it - NightlyJobs does not put it through CoachReplyRenderer, unlike
+      a chat reply - so this was rendering unsanitised model output as live HTML. The memory list
+      renders the same field with th:text and always did, which is what made the disagreement
+      visible. One sentence needs no markup, so escaping costs nothing here.
     -->
     <div class="ai-feedback" th:if="${lastSessionInsight != null}">
         <span class="set-label" th:text="#{lastSession.aiHeading}">AI assessment</span>
-        <div class="ai-feedback-body" th:utext="${lastSessionInsight}">
+        <div class="ai-feedback-body" th:text="${lastSessionInsight}">
             Solid aerobic session.
         </div>
     </div>
