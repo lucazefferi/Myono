@@ -9,6 +9,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
@@ -19,17 +20,28 @@ import app.koraei.service.WorkoutSessionService;
 /**
  * The Tracker: a workout in progress, and its finished recap.
  *
- * <p>Plain form posts and redirects, no JavaScript required — the same choice
- * {@link TrainingPlanController} makes, and for a stronger reason here: this is the page open on
- * an athlete's phone mid-set, on whatever Wi-Fi the gym has, and a control that stops working the
- * moment a script fails to load would be a poor trade for a smoother edit.
+ * <p>Every action answers twice. A plain form post replies with a redirect; a request from HTMX
+ * gets the tracker fragment alone, swapped in place. That difference is the whole feature here:
+ * this page is open on a phone mid-set, and a full reload after every tick sent the athlete back
+ * to the top of the workout to find their place again. Without JavaScript the redirect still
+ * works, every button included — which matters in a gym, on whatever connection the gym has.
  *
  * <p>No method takes a user id from the request; it always comes from the security context, and
  * {@link WorkoutSessionService} reaches exercise logs and set logs only through the caller's own
  * session (spec §7.6).
+ *
+ * <p>The model attribute is called {@code workout}, not {@code session}. Thymeleaf reserves
+ * {@code session}, {@code param} and {@code application} for the servlet's own context objects, and
+ * a model attribute by one of those names is silently shadowed: {@code ${session}} resolves to the
+ * HTTP session's attribute map, so the page fails at render time with "method not found on
+ * SessionAttributeMap" — a 500 on the very page "Esegui Scheda" redirects to.
+ * {@code ReservedTemplateVariableTest} fails the build if the name comes back.
  */
 @Controller
 public class WorkoutSessionController {
+
+    /** The fragment every in-place action answers with. */
+    private static final String TRACKER = "fragments/workout-tracker :: tracker";
 
     private final WorkoutSessionService sessions;
     private final CurrentUserProvider currentUser;
@@ -42,8 +54,8 @@ public class WorkoutSessionController {
     @GetMapping("/sessions/{sessionId}")
     public String open(@PathVariable UUID sessionId, Model model) {
         return sessions.find(currentUser.get().id(), sessionId)
-                .map(session -> {
-                    model.addAttribute("session", session);
+                .map(workout -> {
+                    model.addAttribute("workout", workout);
                     return "session/index";
                 })
                 .orElse("redirect:/plans");
@@ -54,9 +66,10 @@ public class WorkoutSessionController {
             @PathVariable UUID setId,
             @RequestParam(required = false) String reps,
             @RequestParam(required = false) BigDecimal weightKg,
-            @RequestParam(required = false) Short restSeconds) {
+            @RequestParam(required = false) Short restSeconds,
+            @RequestHeader(value = "HX-Request", required = false) String htmx, Model model) {
         sessions.updateSet(currentUser.get().id(), sessionId, exerciseId, setId, reps, weightKg, restSeconds);
-        return exercise(sessionId, exerciseId);
+        return answer(sessionId, exerciseId, null, htmx, model);
     }
 
     /**
@@ -67,16 +80,18 @@ public class WorkoutSessionController {
      */
     @PostMapping("/sessions/{sessionId}/exercises/{exerciseId}/sets/{setId}/toggle")
     public String toggleSet(@PathVariable UUID sessionId, @PathVariable UUID exerciseId,
-            @PathVariable UUID setId) {
+            @PathVariable UUID setId,
+            @RequestHeader(value = "HX-Request", required = false) String htmx, Model model) {
         sessions.toggleSet(currentUser.get().id(), sessionId, exerciseId, setId);
-        return exercise(sessionId, exerciseId);
+        return answer(sessionId, exerciseId, null, htmx, model);
     }
 
     @PostMapping("/sessions/{sessionId}/exercises/{exerciseId}/note")
     public String updateNote(@PathVariable UUID sessionId, @PathVariable UUID exerciseId,
-            @RequestParam(required = false) String note) {
+            @RequestParam(required = false) String note,
+            @RequestHeader(value = "HX-Request", required = false) String htmx, Model model) {
         sessions.updateExerciseNote(currentUser.get().id(), sessionId, exerciseId, note);
-        return exercise(sessionId, exerciseId);
+        return answer(sessionId, exerciseId, null, htmx, model);
     }
 
     /**
@@ -88,38 +103,70 @@ public class WorkoutSessionController {
      */
     @PostMapping("/sessions/{sessionId}/exercises/{exerciseId}/feedback")
     public String requestFeedback(@PathVariable UUID sessionId, @PathVariable UUID exerciseId,
-            RedirectAttributes redirect) {
-        flashIfRefused(sessions.requestExerciseFeedback(currentUser.get().id(), sessionId, exerciseId), redirect);
-        return exercise(sessionId, exerciseId);
+            @RequestHeader(value = "HX-Request", required = false) String htmx,
+            Model model, RedirectAttributes redirect) {
+        Optional<GymCoachReply> reply = sessions.requestExerciseFeedback(
+                currentUser.get().id(), sessionId, exerciseId);
+        return answer(sessionId, exerciseId, refusal(reply, htmx, redirect), htmx, model);
     }
 
     @PostMapping("/sessions/{sessionId}/notes")
-    public String updateSessionNote(@PathVariable UUID sessionId, @RequestParam(required = false) String notes) {
+    public String updateSessionNote(@PathVariable UUID sessionId,
+            @RequestParam(required = false) String notes,
+            @RequestHeader(value = "HX-Request", required = false) String htmx, Model model) {
         sessions.updateSessionNote(currentUser.get().id(), sessionId, notes);
-        return "redirect:/sessions/" + sessionId;
+        return answer(sessionId, null, null, htmx, model);
     }
 
     /** "Termina Allenamento": closes the workout and asks the coach for one closing analysis. */
     @PostMapping("/sessions/{sessionId}/finish")
     public String finish(@PathVariable UUID sessionId, @RequestParam(required = false) String notes,
-            RedirectAttributes redirect) {
-        flashIfRefused(sessions.finish(currentUser.get().id(), sessionId, notes), redirect);
-        return "redirect:/sessions/" + sessionId;
+            @RequestHeader(value = "HX-Request", required = false) String htmx,
+            Model model, RedirectAttributes redirect) {
+        Optional<GymCoachReply> reply = sessions.finish(currentUser.get().id(), sessionId, notes);
+        return answer(sessionId, null, refusal(reply, htmx, redirect), htmx, model);
     }
 
     /**
-     * Surfaces why the coach did not answer, for the one redirect that follows.
+     * Surfaces why the coach did not answer.
      *
-     * <p>A refusal is not an error the athlete caused — a busy provider or a reached cap — so it
-     * is shown once as a plain notice rather than silently leaving the "ask the coach" button in
-     * place with no explanation.
+     * <p>A refusal is not an error the athlete caused — a busy provider or a reached cap — so it is
+     * shown once as a plain notice rather than silently leaving the "ask the coach" button in place
+     * with no explanation.
+     *
+     * @return the message key for the swapped fragment; null when there is nothing to say, or when
+     *         the answer is a redirect and the key has been put in the flash instead
      */
-    private void flashIfRefused(Optional<GymCoachReply> reply, RedirectAttributes redirect) {
-        reply.filter(r -> !r.isAnswered()).ifPresent(r -> redirect.addFlashAttribute("gymError", r.messageKey()));
+    private String refusal(Optional<GymCoachReply> reply, String htmx, RedirectAttributes redirect) {
+        String key = reply.filter(r -> !r.isAnswered()).map(GymCoachReply::messageKey).orElse(null);
+        if (key != null && htmx == null) {
+            // Survives the redirect, and lands in the model under the same name the fragment
+            // reads - so the template has one expression, not two.
+            redirect.addFlashAttribute("gymError", key);
+            return null;
+        }
+        return key;
     }
 
-    /** Back to the exercise just worked on, rather than the top of a long workout. */
-    private String exercise(UUID sessionId, UUID exerciseId) {
-        return "redirect:/sessions/" + sessionId + "#session-exercise-" + exerciseId;
+    /**
+     * The tracker in place for HTMX, a redirect for everyone else.
+     *
+     * @param exerciseId the exercise just worked on, so the redirect lands there rather than at the
+     *                   top of a long workout; null when the action was not about one
+     * @param errorKey   i18n key to show above the tracker, or null
+     * @param htmx       set by HTMX on requests it makes; absent for a plain form post
+     */
+    private String answer(UUID sessionId, UUID exerciseId, String errorKey, String htmx, Model model) {
+        if (htmx != null) {
+            // A session that is not the caller's has no fragment to render. Ask the browser for
+            // the library rather than swapping in an empty tracker.
+            return sessions.find(currentUser.get().id(), sessionId).map(workout -> {
+                model.addAttribute("workout", workout);
+                model.addAttribute("gymError", errorKey);
+                return TRACKER;
+            }).orElse("redirect:/plans");
+        }
+        String anchor = exerciseId == null ? "" : "#session-exercise-" + exerciseId;
+        return "redirect:/sessions/" + sessionId + anchor;
     }
 }

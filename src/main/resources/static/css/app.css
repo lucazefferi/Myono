@@ -551,20 +551,30 @@ input[type="file"] {
   text-decoration: none;
 }
 .plan-card-link:hover { border-color: var(--pink-line); text-decoration: none; }
+/* Name over count, not side by side. On the same line the uppercase "4 ESERCIZI - 13 SERIE"
+   took whatever width it needed and squeezed the name against it, with a long name running
+   into it outright. Stacked, both have the full width of the card. */
 .plan-card-head {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 10px;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
 }
-.plan-card-name { font-weight: 600; }
+.plan-card-name {
+  font-weight: 600;
+  /* A schedule can be called anything; one line, cut with an ellipsis, never wrapped
+     into a card twice the height of its neighbours. */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .plan-card-count {
-  flex: 0 0 auto;
   font-family: var(--cond);
   font-size: 11.5px;
   letter-spacing: 1.4px;
   text-transform: uppercase;
   color: var(--mut2);
+  line-height: 1.4;
 }
 .btn-run { align-self: center; }
 .plan-more { margin-top: 14px; font-size: 13px; }
@@ -642,10 +652,10 @@ input[type="file"] {
 .plan-inline input { margin: 0; flex: 1 1 180px; min-width: 0; }
 .plan-inline label { margin: 0; flex: 0 0 auto; }
 
-/* ---------- Magic Fill ----------
-   A simulated read of an uploaded photo - see TrainingPlanService#magicFill. The
-   drop area is a <label> wrapping a hidden file input, so tapping anywhere on it
-   opens the file picker without any script. */
+/* ---------- Schedule scan ----------
+   Reads photos of an existing schedule - see ScheduleVisionService. The drop area
+   is a <label> wrapping a hidden file input, so tapping anywhere on it opens the
+   file picker without any script. */
 .magic-fill-form { margin-top: 4px; }
 .magic-fill-drop {
   display: flex;
@@ -675,6 +685,15 @@ input[type="file"] {
   font-size: 13px;
   color: var(--pink);
 }
+/* The names of the files actually chosen: "3 files" in the native control is no help
+   when a model call is about to be spent on the wrong three. */
+.magic-fill-chosen {
+  margin: 10px 0 0;
+  font-size: 13px;
+  color: var(--ink);
+  word-break: break-word;
+}
+.magic-fill-hint { margin: 6px 0 12px; font-size: 12.5px; }
 
 /* ---------- Tracker (workout sessions) ----------
    Reuses the builder's .plan-set row: same tick, same index, same rest. What is

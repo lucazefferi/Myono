@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<!--
+  The Tracker: a workout in progress, and its finished recap.
+
+  One fragment rather than markup in the page, for the same reason as the builder: every action
+  here answers twice - a swap for HTMX, a redirect for a plain form post - and both have to render
+  the same thing.
+
+  The swap matters more here than anywhere else in the application. This page is open on a phone,
+  propped against a rack, mid-set. Ticking the fourth set of the sixth exercise used to reload the
+  whole page and scroll it back to the top, so the athlete found their place again after every
+  single set. Now the page does not move.
+-->
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<body>
+
+<div th:fragment="tracker" id="workout-tracker">
+
+    <div class="alert alert-error" th:if="${gymError}" th:text="#{${gymError}}">
+        The coach could not answer.
+    </div>
+
+    <div class="card">
+        <div class="card-top">
+            <h2 th:text="${workout.planName()}">Push Day</h2>
+            <span class="status"
+                  th:text="#{plan.setsDone(${workout.completedSets()}, ${workout.totalSets()})}">3 / 12</span>
+        </div>
+        <p class="muted" th:if="${workout.isFinished()}" th:text="#{session.finishedBadge}">
+            Workout finished.
+        </p>
+        <p class="muted" th:unless="${workout.isFinished()}" th:text="#{session.inProgress}">
+            In progress — edit anything that differs from the plan as you go.
+        </p>
+    </div>
+
+    <!-- One card per exercise: its logged sets, then the note and the coach's comment. -->
+    <section class="card session-exercise" th:each="exercise : ${workout.exercises()}"
+              th:id="'session-exercise-' + ${exercise.id()}">
+        <div class="card-top">
+            <h3 th:text="${exercise.exerciseName()}">Panca piana</h3>
+            <span class="badge-deviated" th:if="${exercise.hasDeviation()}"
+                  th:text="#{session.exercise.deviated}">Changed from plan</span>
+        </div>
+
+        <ul class="plan-sets session-sets">
+            <li th:each="set : ${exercise.sets()}" class="plan-set session-set"
+                th:classappend="${set.completed() ? 'is-done' : (set.isDeviated() ? 'is-deviated' : '')}">
+
+                <!-- The tick is a submit button, not a checkbox: a checkbox that submits itself
+                     needs an inline handler, and script-src 'self' blocks those. -->
+                <form th:if="${!workout.isFinished()}"
+                      th:action="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()}
+                                   + '/sets/' + ${set.id()} + '/toggle'}" method="post"
+                      th:hx-post="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()}
+                                    + '/sets/' + ${set.id()} + '/toggle'}"
+                      hx-target="#workout-tracker" hx-swap="outerHTML">
+                    <button class="plan-tick" type="submit"
+                            th:attr="aria-pressed=${set.completed()},
+                                     aria-label=#{plan.set.toggle(${set.position()})}"
+                            th:text="${set.completed()} ? '✓' : ''"></button>
+                </form>
+                <span class="plan-tick plan-tick-static" th:if="${workout.isFinished()}"
+                      th:text="${set.completed()} ? '✓' : ''" aria-hidden="true"></span>
+
+                <span class="plan-set-index" th:text="${set.position()}">1</span>
+                <span class="session-set-plan muted" th:text="${set.describePlanned()}">8 × 10 kg</span>
+
+                <form th:if="${!workout.isFinished()}" class="session-set-edit"
+                      th:action="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()}
+                                   + '/sets/' + ${set.id()} + '/update'}" method="post"
+                      th:hx-post="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()}
+                                    + '/sets/' + ${set.id()} + '/update'}"
+                      hx-target="#workout-tracker" hx-swap="outerHTML">
+                    <input type="text" name="reps" maxlength="20" th:value="${set.reps()}"
+                           th:attr="aria-label=#{plan.field.reps}">
+                    <input type="number" name="weightKg" min="0" max="1000" step="0.5"
+                           th:value="${set.weightKg()}" th:attr="aria-label=#{plan.field.weight}">
+                    <input type="number" name="restSeconds" min="0" max="3600" step="15"
+                           th:value="${set.restSeconds()}" th:attr="aria-label=#{plan.field.rest}">
+                    <button class="btn btn-secondary btn-small" type="submit"
+                            th:text="#{session.set.save}">Save</button>
+                </form>
+                <span class="session-set-actual" th:if="${workout.isFinished()}"
+                      th:text="${set.describeActual()}">8 × 10 kg</span>
+            </li>
+        </ul>
+
+        <form th:if="${!workout.isFinished()}" class="session-note"
+              th:action="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/note'}"
+              method="post"
+              th:hx-post="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/note'}"
+              hx-target="#workout-tracker" hx-swap="outerHTML">
+            <label th:for="'note-' + ${exercise.id()}" th:text="#{session.exercise.noteLabel}">Note</label>
+            <textarea th:id="'note-' + ${exercise.id()}" name="note" maxlength="500" rows="2"
+                      th:text="${exercise.note()}"
+                      th:attr="placeholder=#{session.exercise.notePlaceholder}"></textarea>
+            <button class="btn btn-secondary btn-small" type="submit"
+                    th:text="#{session.note.save}">Save note</button>
+        </form>
+        <p class="muted session-note-readonly" th:if="${workout.isFinished() and exercise.note() != null}"
+           th:text="${exercise.note()}">Felt strong today.</p>
+
+        <!-- The AI comment: only worth asking for once something actually differs from the plan,
+             and only ever asked for once - the cached answer is shown from then on rather than
+             spending another call to say the same thing again. -->
+        <div class="ai-feedback" th:if="${exercise.hasDeviation()}">
+            <div class="ai-feedback-body" th:if="${exercise.aiFeedback() != null}"
+                 th:utext="${exercise.aiFeedback()}">Coach's comment.</div>
+            <form th:if="${exercise.aiFeedback() == null and !workout.isFinished()}"
+                  th:action="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/feedback'}"
+                  method="post"
+                  th:hx-post="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/feedback'}"
+                  hx-target="#workout-tracker" hx-swap="outerHTML"
+                  hx-indicator="find .ai-feedback-wait" hx-disabled-elt="find button">
+                <button class="btn btn-secondary btn-small" type="submit"
+                        th:text="#{session.exercise.askCoach}">Ask the coach</button>
+                <span class="htmx-indicator ai-feedback-wait muted"
+                      th:text="#{session.exercise.asking}">Asking the coach…</span>
+            </form>
+        </div>
+    </section>
+
+    <div class="card">
+        <!--
+          Two buttons, one form: "Save note" posts to the action, "Termina Allenamento" overrides
+          it with formaction. Only the form carries hx-post; the button must not, or the click and
+          the submit would each fire a request and the workout would be closed twice. HTMX reads
+          formaction off the button that was pressed, so one hx-post covers both destinations.
+        -->
+        <form th:action="@{'/sessions/' + ${workout.id()} + '/notes'}" method="post"
+              th:hx-post="@{'/sessions/' + ${workout.id()} + '/notes'}"
+              hx-target="#workout-tracker" hx-swap="outerHTML"
+              hx-indicator="#session-wait" hx-disabled-elt="find button">
+            <label for="session-notes" th:text="#{session.notes.label}">Session note</label>
+            <textarea id="session-notes" name="notes" maxlength="2000" rows="3"
+                      th:text="${workout.notes()}" th:readonly="${workout.isFinished()}"
+                      th:attr="placeholder=#{session.notes.placeholder}"></textarea>
+
+            <div class="plan-actions" th:unless="${workout.isFinished()}">
+                <button class="btn btn-secondary" type="submit" th:text="#{session.notes.save}">Save note</button>
+                <button class="btn btn-primary" type="submit"
+                        th:formaction="@{'/sessions/' + ${workout.id()} + '/finish'}"
+                        th:attr="data-confirm=#{session.finishConfirm}"
+                        th:text="#{session.finish}">Termina Allenamento</button>
+                <span class="htmx-indicator muted" id="session-wait"
+                      th:text="#{session.working}">One moment…</span>
+            </div>
+        </form>
+
+        <!-- The final analysis: generated once at "Termina Allenamento" and cached on the
+             session, so re-opening this page later never spends another call to show it again. -->
+        <div class="ai-feedback ai-summary" th:if="${workout.isFinished()}">
+            <h3 th:text="#{session.summary.heading}">Coach's summary</h3>
+            <div class="ai-feedback-body" th:if="${workout.aiSummary() != null}"
+                 th:utext="${workout.aiSummary()}">Overall analysis.</div>
+            <p class="muted" th:if="${workout.aiSummary() == null}"
+               th:text="#{session.summary.unavailable}">
+                No comment available for this workout.
+            </p>
+        </div>
+    </div>
+
+</div>
+
+</body>
+</html>

@@ -2,132 +2,19 @@
 <html xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
 <head>
-    <title th:text="${session.planName()}">Push Day</title>
+    <title th:text="${workout.planName()}">Push Day</title>
 </head>
 <body>
 <main class="app-shell">
     <h1 class="brand">Koræi</h1>
 
-    <div class="alert alert-error" th:if="${gymError}" th:text="#{${gymError}}">
-        The coach could not answer.
-    </div>
-
-    <div class="card">
-        <div class="card-top">
-            <h2 th:text="${session.planName()}">Push Day</h2>
-            <span class="status"
-                  th:text="#{plan.setsDone(${session.completedSets()}, ${session.totalSets()})}">3 / 12</span>
-        </div>
-        <p class="muted" th:if="${session.isFinished()}" th:text="#{session.finishedBadge}">
-            Workout finished.
-        </p>
-        <p class="muted" th:unless="${session.isFinished()}" th:text="#{session.inProgress}">
-            In progress — edit anything that differs from the plan as you go.
-        </p>
-    </div>
-
-    <!-- One card per exercise: its logged sets, then the note and the coach's comment. -->
-    <section class="card session-exercise" th:each="exercise : ${session.exercises()}"
-              th:id="'session-exercise-' + ${exercise.id()}">
-        <div class="card-top">
-            <h3 th:text="${exercise.exerciseName()}">Panca piana</h3>
-            <span class="badge-deviated" th:if="${exercise.hasDeviation()}"
-                  th:text="#{session.exercise.deviated}">Changed from plan</span>
-        </div>
-
-        <ul class="plan-sets session-sets">
-            <li th:each="set : ${exercise.sets()}" class="plan-set session-set"
-                th:classappend="${set.completed() ? 'is-done' : (set.isDeviated() ? 'is-deviated' : '')}">
-
-                <!-- The tick is a submit button, not a checkbox: a checkbox that submits itself
-                     needs an inline handler, and script-src 'self' blocks those. -->
-                <form th:if="${!session.isFinished()}"
-                      th:action="@{'/sessions/' + ${session.id()} + '/exercises/' + ${exercise.id()}
-                                   + '/sets/' + ${set.id()} + '/toggle'}" method="post">
-                    <button class="plan-tick" type="submit"
-                            th:attr="aria-pressed=${set.completed()},
-                                     aria-label=#{plan.set.toggle(${set.position()})}"
-                            th:text="${set.completed()} ? '✓' : ''"></button>
-                </form>
-                <span class="plan-tick plan-tick-static" th:if="${session.isFinished()}"
-                      th:text="${set.completed()} ? '✓' : ''" aria-hidden="true"></span>
-
-                <span class="plan-set-index" th:text="${set.position()}">1</span>
-                <span class="session-set-plan muted" th:text="${set.describePlanned()}">8 × 10 kg</span>
-
-                <form th:if="${!session.isFinished()}" class="session-set-edit"
-                      th:action="@{'/sessions/' + ${session.id()} + '/exercises/' + ${exercise.id()}
-                                   + '/sets/' + ${set.id()} + '/update'}" method="post">
-                    <input type="text" name="reps" maxlength="20" th:value="${set.reps()}"
-                           th:attr="aria-label=#{plan.field.reps}">
-                    <input type="number" name="weightKg" min="0" max="1000" step="0.5"
-                           th:value="${set.weightKg()}" th:attr="aria-label=#{plan.field.weight}">
-                    <input type="number" name="restSeconds" min="0" max="3600" step="15"
-                           th:value="${set.restSeconds()}" th:attr="aria-label=#{plan.field.rest}">
-                    <button class="btn btn-secondary btn-small" type="submit"
-                            th:text="#{session.set.save}">Save</button>
-                </form>
-                <span class="session-set-actual" th:if="${session.isFinished()}"
-                      th:text="${set.describeActual()}">8 × 10 kg</span>
-            </li>
-        </ul>
-
-        <form th:if="${!session.isFinished()}" class="session-note"
-              th:action="@{'/sessions/' + ${session.id()} + '/exercises/' + ${exercise.id()} + '/note'}"
-              method="post">
-            <label th:for="'note-' + ${exercise.id()}" th:text="#{session.exercise.noteLabel}">Note</label>
-            <textarea th:id="'note-' + ${exercise.id()}" name="note" maxlength="500" rows="2"
-                      th:text="${exercise.note()}"
-                      th:attr="placeholder=#{session.exercise.notePlaceholder}"></textarea>
-            <button class="btn btn-secondary btn-small" type="submit"
-                    th:text="#{session.note.save}">Save note</button>
-        </form>
-        <p class="muted session-note-readonly" th:if="${session.isFinished() and exercise.note() != null}"
-           th:text="${exercise.note()}">Felt strong today.</p>
-
-        <!-- The AI comment: only worth asking for once something actually differs from the plan,
-             and only ever asked for once - the cached answer is shown from then on rather than
-             spending another call to say the same thing again. -->
-        <div class="ai-feedback" th:if="${exercise.hasDeviation()}">
-            <div class="ai-feedback-body" th:if="${exercise.aiFeedback() != null}"
-                 th:utext="${exercise.aiFeedback()}">Coach's comment.</div>
-            <form th:if="${exercise.aiFeedback() == null and !session.isFinished()}"
-                  th:action="@{'/sessions/' + ${session.id()} + '/exercises/' + ${exercise.id()} + '/feedback'}"
-                  method="post">
-                <button class="btn btn-secondary btn-small" type="submit"
-                        th:text="#{session.exercise.askCoach}">Ask the coach</button>
-            </form>
-        </div>
-    </section>
-
-    <div class="card">
-        <form th:action="@{'/sessions/' + ${session.id()} + '/notes'}" method="post">
-            <label for="session-notes" th:text="#{session.notes.label}">Session note</label>
-            <textarea id="session-notes" name="notes" maxlength="2000" rows="3"
-                      th:text="${session.notes()}" th:readonly="${session.isFinished()}"
-                      th:attr="placeholder=#{session.notes.placeholder}"></textarea>
-
-            <div class="plan-actions" th:unless="${session.isFinished()}">
-                <button class="btn btn-secondary" type="submit" th:text="#{session.notes.save}">Save note</button>
-                <button class="btn btn-primary" type="submit"
-                        th:formaction="@{'/sessions/' + ${session.id()} + '/finish'}"
-                        th:attr="data-confirm=#{session.finishConfirm}"
-                        th:text="#{session.finish}">Termina Allenamento</button>
-            </div>
-        </form>
-
-        <!-- The final analysis: generated once at "Termina Allenamento" and cached on the
-             session, so re-opening this page later never spends another call to show it again. -->
-        <div class="ai-feedback ai-summary" th:if="${session.isFinished()}">
-            <h3 th:text="#{session.summary.heading}">Coach's summary</h3>
-            <div class="ai-feedback-body" th:if="${session.aiSummary() != null}"
-                 th:utext="${session.aiSummary()}">Overall analysis.</div>
-            <p class="muted" th:if="${session.aiSummary() == null}"
-               th:text="#{session.summary.unavailable}">
-                No comment available for this workout.
-            </p>
-        </div>
-    </div>
+    <!--
+      The model attribute is "workout", not "session". Thymeleaf reserves "session" for the servlet
+      session's attribute map, so ${session.planName()} resolves to that map and the page dies at
+      render time - which is exactly how this page shipped, and exactly what an athlete pressing
+      "Esegui Scheda" saw. ReservedTemplateVariableTest fails the build if the name comes back.
+    -->
+    <div th:replace="~{fragments/workout-tracker :: tracker}">Tracker.</div>
 </main>
 </body>
 </html>

@@ -23,15 +23,34 @@ import org.springframework.ai.chat.client.ChatClient;
 public final class CoachClient {
 
     private final ChatClient client;
+    private final ChatClient toolFree;
 
-    /** @param client the configured client, or {@code null} when no model is available */
-    public CoachClient(ChatClient client) {
+    /**
+     * @param client   the conversational client, tools attached, or {@code null} when no model is
+     *                 available
+     * @param toolFree the same model with no tools attached, or {@code null} for the same reason
+     */
+    public CoachClient(ChatClient client, ChatClient toolFree) {
         this.client = client;
+        this.toolFree = toolFree;
     }
 
     /** The client, or empty when the application is running without an AI provider. */
     public Optional<ChatClient> get() {
         return Optional.ofNullable(client);
+    }
+
+    /**
+     * The same model with the tool catalogue deliberately left off.
+     *
+     * <p>For one-shot analyses that have a single input and want a single answer — reading a
+     * photograph of a schedule, for one. Tools are worth their cost in a conversation, where the
+     * athlete may ask about anything; on a call whose entire input is already in the prompt they
+     * are a way for the model to decide, unpredictably, to make several more billed round trips
+     * before answering. Cheaper, faster, and one fewer thing that can go wrong mid-request.
+     */
+    public Optional<ChatClient> withoutTools() {
+        return Optional.ofNullable(toolFree);
     }
 
     public boolean isAvailable() {

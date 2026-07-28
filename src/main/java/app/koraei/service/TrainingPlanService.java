@@ -2,6 +2,8 @@ package app.koraei.service;
 
 import app.koraei.dto.PlanExerciseView;
 import app.koraei.dto.PlanSetView;
+import app.koraei.dto.ScannedSchedule.ScannedExercise;
+import app.koraei.dto.ScannedSchedule.ScannedSet;
 import app.koraei.dto.TrainingPlanView;
 import app.koraei.model.TrainingPlan;
 import app.koraei.model.TrainingPlanExercise;
@@ -141,24 +143,34 @@ public class TrainingPlanService {
     }
 
     /**
-     * The mock "Magic Fill": appends a canned, realistic push-day template to the schedule.
+     * Appends what was read off a photograph of a schedule.
      *
-     * <p>The upload area asks for a photo of an existing schedule, but nothing here reads one —
-     * that is the point of it being simulated rather than real vision. Doing OCR or calling a
-     * vision model was deliberately left for later (the choice between the two is still open), and
-     * a mock that fills the same fields with plausible content lets the rest of the builder — free
-     * text, granular sets — be built and used today without waiting on that choice.
+     * <p>Appends rather than replaces: the athlete may be photographing the second page of a
+     * printout, and a scan that silently wiped the exercises they had already typed would be
+     * unforgivable for something as fallible as reading a phone photo. Anything wrong is then
+     * fixed with the same Remove buttons as everything else.
+     *
+     * <p>Reading the image is {@link ScheduleVisionService}'s job, and it happens outside this
+     * transaction on purpose: a call to an external model takes seconds, and holding one of the
+     * ten database connections open for the duration would let a handful of athletes scanning at
+     * once starve every other page in the application.
+     *
+     * @return how many exercises were added
      */
     @Transactional
-    public void magicFill(UUID userId, UUID planId) {
-        plans.findByIdAndUserId(planId, userId).ifPresent(plan -> {
-            for (CannedExercise exercise : CANNED_TEMPLATE) {
-                TrainingPlanExercise added = plan.addExercise(ids.newId(), exercise.name(), null);
-                for (CannedSet set : exercise.sets()) {
-                    added.addSet(ids.newId(), set.reps(), set.weightKg(), set.restSeconds());
+    public int appendScanned(UUID userId, UUID planId, List<ScannedExercise> scanned) {
+        return plans.findByIdAndUserId(planId, userId).map(plan -> {
+            for (ScannedExercise exercise : scanned) {
+                TrainingPlanExercise added =
+                        plan.addExercise(ids.newId(), clean(exercise.name(), "Esercizio", 120), null);
+                for (ScannedSet set : exercise.sets()) {
+                    added.addSet(ids.newId(), clean(set.reps(), null, 20),
+                            set.weightKg(), set.restSeconds());
                 }
             }
-        });
+            log.info("Scan added {} exercises to plan {} for user {}", scanned.size(), planId, userId);
+            return scanned.size();
+        }).orElse(0);
     }
 
     /**
@@ -190,35 +202,4 @@ public class TrainingPlanService {
                         .toList());
     }
 
-    /** One exercise of the canned Magic Fill template. */
-    private record CannedExercise(String name, List<CannedSet> sets) {
-    }
-
-    /** One set of a canned exercise. */
-    private record CannedSet(String reps, BigDecimal weightKg, Short restSeconds) {
-    }
-
-    /**
-     * A plausible push-day schedule, standing in for what a real photo would have contained.
-     * Values are typical rather than personal — the athlete is expected to adjust them, the same
-     * way they would correct an OCR misread.
-     */
-    private static final List<CannedExercise> CANNED_TEMPLATE = List.of(
-            new CannedExercise("Panca piana", List.of(
-                    new CannedSet("8", new BigDecimal("40"), (short) 90),
-                    new CannedSet("8", new BigDecimal("40"), (short) 90),
-                    new CannedSet("6", new BigDecimal("45"), (short) 120),
-                    new CannedSet("6", new BigDecimal("45"), (short) 120))),
-            new CannedExercise("Military press", List.of(
-                    new CannedSet("10", new BigDecimal("20"), (short) 90),
-                    new CannedSet("10", new BigDecimal("20"), (short) 90),
-                    new CannedSet("8", new BigDecimal("22.5"), (short) 90))),
-            new CannedExercise("Croci ai cavi", List.of(
-                    new CannedSet("12", new BigDecimal("8"), (short) 60),
-                    new CannedSet("12", new BigDecimal("8"), (short) 60),
-                    new CannedSet("12", new BigDecimal("8"), (short) 60))),
-            new CannedExercise("Push-up", List.of(
-                    new CannedSet("max", null, (short) 60),
-                    new CannedSet("max", null, (short) 60),
-                    new CannedSet("max", null, (short) 60))));
 }

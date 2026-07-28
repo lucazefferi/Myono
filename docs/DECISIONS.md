@@ -421,6 +421,57 @@ anybody except the browser console.
   training load. Putting it there would have meant a column saying "this one is not real", and
   every query in the application having to remember it.
 
+- **A model attribute is never called `session`, `param` or `application`.** Thymeleaf reserves
+  those names for the servlet's own context objects, and a model attribute by one of them is
+  silently shadowed. The Tracker shipped with `model.addAttribute("session", workout)`: it compiled,
+  every test passed, and the page died the moment a browser asked for it — `${session.planName()}`
+  resolved to the HTTP session's attribute map, so pressing "Esegui Scheda" produced a 500. Nothing
+  in the compiler or the Spring context can see this, so `ReservedTemplateVariableTest` reads the
+  controllers and fails the build on the name.
+
+- **Every edit in the builder and the Tracker answers twice: a swapped fragment for HTMX, a
+  redirect for a plain form post.** Not for smoothness. The Tracker is open on a phone propped
+  against a rack, and a redirect after every tick reloaded the page and scrolled it back to the top,
+  so the athlete hunted for their place after every set. Each page's mutable part is therefore one
+  fragment, rendered by both paths, so the two can never drift. Every form keeps its `th:action`:
+  `hx-post` is the enhancement, and with scripts unavailable — in a gym, on gym Wi-Fi — every button
+  still works.
+
+- **The whole builder is swapped, not the row that changed.** Adding a set changes the set list, the
+  "3 esercizi · 12 serie" count and whether "Esegui" is still disabled. Deciding which of those to
+  update separately would be three chances to leave the page showing something untrue, to save a few
+  hundred bytes.
+
+- **The destructive-confirmation handler runs in the capture phase.** HTMX binds its listener on the
+  form element; a document-level listener bubbles afterwards, so by the time it asked "are you
+  sure?" the request had already gone. It captures instead, and cancelling calls `stopPropagation` —
+  `preventDefault` alone only stops the browser's native submit, which for an `hx-post` form is not
+  the thing that would have deleted anything.
+
+- **"Analizza" reads the photograph. It used to invent one.** The mock appended a canned push-day
+  template and never looked at the image, behind a 1.4-second fake delay whose only job was to make
+  that believable. It is a real vision call now, and three constraints define it: **nothing is
+  stored** (the bytes go to the model on the request and are gone when it ends — no file, no column,
+  nothing to delete afterwards); **several images are one call**, because a schedule is routinely
+  two sheets or four screenshots and reading them together is both cheaper and more accurate than a
+  call each; and **the reply is untrusted input**. That last one is not ceremony — the string was
+  written by whoever printed the schedule, photographed by the athlete, retyped by a language model,
+  and is later read back to the coach as part of their history, so it is capped, stripped of angle
+  brackets and control characters, and reduced to one line before it is offered to the database.
+
+- **The scan uses a tool-free client.** `CoachClient` now holds two clients over the same model, one
+  with the tool catalogue and one without. Tools earn their cost in a conversation, where the
+  athlete may ask about anything; on a one-shot analysis whose entire input is already in the prompt
+  they are a way for the model to decide, unpredictably, to make several more billed round trips
+  before answering.
+
+- **A scan appends; it never replaces.** The athlete may be photographing the second page of a
+  printout, and something as fallible as reading a phone photo must not be able to wipe exercises
+  they typed by hand. Anything wrong is corrected with the same Remove buttons as everything else.
+
+- **Reading the photo happens outside the transaction.** The call takes seconds, and the pool holds
+  ten connections. One held open for the length of a model call is one no other page can have.
+
 - **A deletion on Strava is applied immediately and locally; an import is queued.** The two are
   treated differently on purpose. Creating or updating a workout needs a fetch from the API, so it
   goes to the import queue and may be dropped when that queue is full — the workout is delayed, and

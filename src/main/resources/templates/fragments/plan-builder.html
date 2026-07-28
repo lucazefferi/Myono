@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<!--
+  The schedule builder: everything on /plans/{id} that an edit can change.
+
+  One fragment rather than markup in the page, because every edit here answers twice - a swap for
+  HTMX, a redirect for a plain form post - and both have to render the same thing. Two copies would
+  drift, and the copy nobody looks at is the one that breaks (spec §10.3).
+
+  The whole builder is swapped, not the one row that changed. Adding a set changes the set list,
+  the "3 esercizi - 12 serie" count and whether "Esegui" is still disabled, all at once; working out
+  which of those to update separately would be three chances to leave the page showing something
+  that is no longer true, to save a few hundred bytes.
+
+  Every form keeps its th:action. hx-post is the enhancement; the action is what happens without
+  scripts, and it works.
+-->
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<body>
+
+<div th:fragment="builder" id="plan-builder">
+
+    <div class="alert alert-error" th:if="${scanError}" th:text="#{${scanError}}">
+        The photo could not be read.
+    </div>
+
+    <div class="card">
+        <div class="card-top">
+            <h2 th:text="${plan.name()}">Push Day</h2>
+            <span class="status"
+                  th:text="#{plan.exerciseSets(${plan.exercises().size()}, ${plan.totalSets()})}">3 esercizi · 12 serie</span>
+        </div>
+
+        <form class="plan-inline" th:action="@{'/plans/' + ${plan.id()} + '/rename'}" method="post"
+              th:hx-post="@{'/plans/' + ${plan.id()} + '/rename'}"
+              hx-target="#plan-builder" hx-swap="outerHTML">
+            <label for="plan-name" th:text="#{plan.field.name}">Name</label>
+            <input type="text" id="plan-name" name="name" maxlength="120" required
+                   th:value="${plan.name()}">
+            <button class="btn btn-secondary" type="submit" th:text="#{plan.save}">Save</button>
+        </form>
+
+        <!-- No hx-post: this one leaves for the Tracker, which is a navigation, not a swap. -->
+        <div class="plan-actions">
+            <form th:action="@{'/plans/' + ${plan.id()} + '/execute'}" method="post">
+                <button class="btn btn-primary" type="submit"
+                        th:disabled="${plan.isEmpty()}" th:text="#{plan.execute}">Esegui Scheda</button>
+            </form>
+        </div>
+    </div>
+
+    <!--
+      Reads a photo of an existing schedule and appends what it says - a real read by the model,
+      see ScheduleVisionService. The image is sent with the request and never stored: no file, no
+      column, nothing to delete afterwards.
+
+      hx-encoding is required for the file to travel at all; without it HTMX would url-encode the
+      form and send the filename instead of the photo.
+    -->
+    <section class="card magic-fill" id="magic-fill" th:if="${scanAvailable}">
+        <div class="card-top">
+            <h3 th:text="#{plan.scan.heading}">Read a schedule</h3>
+        </div>
+        <p class="muted" th:text="#{plan.scan.explain}">
+            Photograph an existing schedule and its exercises are added here.
+        </p>
+        <form th:action="@{'/plans/' + ${plan.id()} + '/scan'}" method="post"
+              enctype="multipart/form-data" class="magic-fill-form"
+              th:hx-post="@{'/plans/' + ${plan.id()} + '/scan'}"
+              hx-encoding="multipart/form-data"
+              hx-target="#plan-builder" hx-swap="outerHTML"
+              hx-indicator="#scan-status" hx-disabled-elt="find button">
+            <!-- multiple: a schedule is routinely two sheets, or a few screenshots of an app.
+                 They are read together as pages of one document, not as separate scans. -->
+            <label class="magic-fill-drop" for="magic-fill-photo">
+                <input type="file" id="magic-fill-photo" name="photo" accept="image/*" multiple required>
+                <span th:text="#{plan.scan.upload}">Choose one or more photos</span>
+            </label>
+            <p class="magic-fill-chosen" hidden></p>
+            <p class="magic-fill-hint muted" th:text="#{plan.scan.hint}">
+                Up to 4 images, never stored.
+            </p>
+            <!-- Shown by HTMX for exactly as long as the request is in flight. It says the model
+                 is reading, and it stops saying so when the model has answered - unlike the timed
+                 message it replaces, which was a fixed pause in front of a form that read nothing. -->
+            <p class="magic-fill-status htmx-indicator" id="scan-status"
+               th:text="#{plan.scan.analyzing}">Reading the photo…</p>
+            <button class="btn btn-secondary" type="submit" th:text="#{plan.scan.submit}">Read it</button>
+        </form>
+    </section>
+
+    <!-- One card per exercise: its sets, then the row that adds another. -->
+    <section class="card" th:each="exercise : ${plan.exercises()}" th:id="'exercise-' + ${exercise.id()}">
+        <div class="card-top">
+            <h3 th:text="${exercise.name()}">Panca piana</h3>
+            <form th:action="@{'/plans/' + ${plan.id()} + '/exercises/' + ${exercise.id()} + '/delete'}"
+                  method="post" th:attr="data-confirm=#{plan.exercise.deleteConfirm}"
+                  th:hx-post="@{'/plans/' + ${plan.id()} + '/exercises/' + ${exercise.id()} + '/delete'}"
+                  hx-target="#plan-builder" hx-swap="outerHTML">
+                <button class="btn btn-quiet" type="submit"
+                        th:text="#{plan.exercise.delete}">Remove</button>
+            </form>
+        </div>
+
+        <p class="muted plan-exercise-notes" th:if="${exercise.notes() != null}"
+           th:text="${exercise.notes()}">Slow on the way down</p>
+
+        <p class="muted" th:if="${exercise.sets().isEmpty()}" th:text="#{plan.set.empty}">
+            No sets yet.
+        </p>
+
+        <ul class="plan-sets" th:unless="${exercise.sets().isEmpty()}">
+            <li th:each="set : ${exercise.sets()}" class="plan-set">
+                <span class="plan-set-index" th:text="${set.position()}">1</span>
+                <span class="plan-set-load" th:if="${set.describe() != null}"
+                      th:text="${set.describe()}">8 × 10 kg</span>
+                <span class="plan-set-rest" th:if="${set.restSeconds() != null}"
+                      th:text="${set.restSeconds()} + 's'">90s</span>
+
+                <form class="plan-set-remove"
+                      th:action="@{'/plans/' + ${plan.id()} + '/exercises/' + ${exercise.id()}
+                                   + '/sets/' + ${set.id()} + '/delete'}" method="post"
+                      th:hx-post="@{'/plans/' + ${plan.id()} + '/exercises/' + ${exercise.id()}
+                                    + '/sets/' + ${set.id()} + '/delete'}"
+                      hx-target="#plan-builder" hx-swap="outerHTML">
+                    <button class="rbtn" type="submit"
+                            th:attr="aria-label=#{plan.set.delete}">×</button>
+                </form>
+            </li>
+        </ul>
+
+        <!-- Every field optional: writing down "Panca piana" before deciding the weights is normal. -->
+        <form class="plan-add"
+              th:action="@{'/plans/' + ${plan.id()} + '/exercises/' + ${exercise.id()} + '/sets'}"
+              method="post"
+              th:hx-post="@{'/plans/' + ${plan.id()} + '/exercises/' + ${exercise.id()} + '/sets'}"
+              hx-target="#plan-builder" hx-swap="outerHTML">
+            <input type="text" name="reps" maxlength="20"
+                   th:attr="placeholder=#{plan.field.reps},aria-label=#{plan.field.reps}">
+            <input type="number" name="weightKg" min="0" max="1000" step="0.5"
+                   th:attr="placeholder=#{plan.field.weight},aria-label=#{plan.field.weight}">
+            <input type="number" name="restSeconds" min="0" max="3600" step="15"
+                   th:attr="placeholder=#{plan.field.rest},aria-label=#{plan.field.rest}">
+            <button class="btn btn-primary" type="submit" th:text="#{plan.set.add}">Add set</button>
+        </form>
+    </section>
+
+    <div class="card">
+        <form class="plan-add" th:action="@{'/plans/' + ${plan.id()} + '/exercises'}" method="post"
+              th:hx-post="@{'/plans/' + ${plan.id()} + '/exercises'}"
+              hx-target="#plan-builder" hx-swap="outerHTML">
+            <input type="text" name="name" maxlength="120" required
+                   th:attr="placeholder=#{plan.field.exercise},aria-label=#{plan.field.exercise}">
+            <input type="text" name="notes" maxlength="300"
+                   th:attr="placeholder=#{plan.field.notes},aria-label=#{plan.field.notes}">
+            <button class="btn btn-primary" type="submit"
+                    th:text="#{plan.exercise.add}">Add exercise</button>
+        </form>
+
+        <!-- No hx-post: deleting the schedule leaves this page for the library. -->
+        <form class="mt-24" th:action="@{'/plans/' + ${plan.id()} + '/delete'}" method="post"
+              th:attr="data-confirm=#{plan.deleteConfirm}">
+            <button class="btn btn-quiet" type="submit" th:text="#{plan.delete}">Delete schedule</button>
+        </form>
+    </div>
+
+</div>
+
+</body>
+</html>

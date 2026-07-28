@@ -33,13 +33,19 @@ public class AiConfig {
      * produced a coach that answered "not available right now" — see {@link CoachClient}. An
      * ObjectProvider is resolved when this method runs, by which point every bean definition
      * exists, so the answer is simply correct.
+     *
+     * <p>Two clients over the same model: one with the tools, one without. See
+     * {@link CoachClient#withoutTools()} for why a one-shot analysis should not be offered a tool
+     * catalogue it can spend money exploring.
      */
     @Bean
     CoachClient coachClient(ObjectProvider<ChatModel> chatModel, CoachTools coachTools) {
         ChatModel model = chatModel.getIfAvailable();
         if (model == null) {
-            return new CoachClient(null);
+            return new CoachClient(null, null);
         }
-        return new CoachClient(ChatClient.builder(model).defaultTools(coachTools).build());
+        return new CoachClient(
+                ChatClient.builder(model).defaultTools(coachTools).build(),
+                ChatClient.builder(model).build());
     }
 }

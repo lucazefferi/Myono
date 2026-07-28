@@ -1,29 +1,42 @@
 package app.koraei.controller;
 
+import app.koraei.dto.SchedulePhoto;
+import app.koraei.dto.ScannedSchedule;
 import app.koraei.security.CurrentUserProvider;
+import app.koraei.service.ScheduleVisionService;
 import app.koraei.service.TrainingPlanService;
 import app.koraei.service.WorkoutSessionService;
+import java.io.IOException;
 import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 /**
  * The gym schedules: the library, the builder, and every edit to a template.
  *
- * <p>Plain form posts and redirects, no JavaScript required. The Content-Security-Policy allows no
- * inline handlers, and a builder that stops being editable when a script fails to load — in a gym,
- * on a bad connection — would be a poor trade for an animation. Magic Fill is the one enhancement
- * that uses script, and only to add a fake "analysing" pause in front of a plain form post that
- * already works without it.
+ * <p>Every edit answers in two ways, and the reason is the athlete's place on the page. A plain
+ * form post replies with a redirect, which reloads the whole builder and jumps back to the top —
+ * fine for a page with one form, wrong for a schedule where removing the third set of the fifth
+ * exercise threw the athlete back to the plan's title. When the request comes from HTMX the
+ * builder fragment alone comes back and is swapped in place, so the page does not move. Without
+ * JavaScript the redirect is still the only sane answer to a form post, and every button keeps
+ * working — which matters in a gym, on whatever connection the gym has.
  *
- * <p>No method takes a user id from the request. It always comes from the security context, and the
- * service reaches exercises and sets through the caller's own plan, so an id from somebody else's
- * schedule is simply not found (spec §7.6).
+ * <p>No method takes a user id from the request. It always comes from the security context, and
+ * the service reaches exercises and sets through the caller's own plan, so an id from somebody
+ * else's schedule is simply not found (spec §7.6).
  *
  * <p>Running a schedule (Tracker) is a different aggregate with its own controller: once "Esegui"
  * copies the template into a session, this controller has nothing left to do with it.
@@ -31,14 +44,22 @@ import org.springframework.web.bind.annotation.RequestParam;
 @Controller
 public class TrainingPlanController {
 
+    private static final Logger log = LoggerFactory.getLogger(TrainingPlanController.class);
+
+    /** The fragment every in-place edit answers with. */
+    private static final String BUILDER = "fragments/plan-builder :: builder";
+
     private final TrainingPlanService plans;
     private final WorkoutSessionService sessions;
+    private final ScheduleVisionService vision;
     private final CurrentUserProvider currentUser;
 
     public TrainingPlanController(
-            TrainingPlanService plans, WorkoutSessionService sessions, CurrentUserProvider currentUser) {
+            TrainingPlanService plans, WorkoutSessionService sessions,
+            ScheduleVisionService vision, CurrentUserProvider currentUser) {
         this.plans = plans;
         this.sessions = sessions;
+        this.vision = vision;
         this.currentUser = currentUser;
     }
 
@@ -59,6 +80,7 @@ public class TrainingPlanController {
         return plans.find(currentUser.get().id(), planId)
                 .map(plan -> {
                     model.addAttribute("plan", plan);
+                    model.addAttribute("scanAvailable", vision.isAvailable());
                     return "plan/index";
                 })
                 .orElse("redirect:/plans");
@@ -72,9 +94,10 @@ public class TrainingPlanController {
     }
 
     @PostMapping("/plans/{planId}/rename")
-    public String rename(@PathVariable UUID planId, @RequestParam String name) {
+    public String rename(@PathVariable UUID planId, @RequestParam String name,
+            @RequestHeader(value = "HX-Request", required = false) String htmx, Model model) {
         plans.rename(currentUser.get().id(), planId, name);
-        return "redirect:/plans/" + planId;
+        return answer(planId, null, htmx, model);
     }
 
     @PostMapping("/plans/{planId}/delete")
@@ -84,26 +107,79 @@ public class TrainingPlanController {
     }
 
     /**
-     * The mock "Magic Fill". The uploaded photo, if any arrived, is never read — see
-     * {@link TrainingPlanService#magicFill}.
+     * "Analizza": reads photographs of an existing schedule and appends what they say.
+     *
+     * <p>Several at once, because a schedule is routinely two sheets or four screenshots — see
+     * {@link ScheduleVisionService}, which sends them as pages of one document rather than as
+     * separate scans.
+     *
+     * <p>The images are passed straight through as bytes and never stored. Reading them happens
+     * before any transaction is opened, because the call to the model takes seconds and a database
+     * connection held that long is one another athlete cannot have.
      */
-    @PostMapping("/plans/{planId}/magic-fill")
-    public String magicFill(@PathVariable UUID planId) {
-        plans.magicFill(currentUser.get().id(), planId);
-        return "redirect:/plans/" + planId;
+    @PostMapping("/plans/{planId}/scan")
+    public String scan(@PathVariable UUID planId,
+            @RequestParam(value = "photo", required = false) List<MultipartFile> photos,
+            @RequestHeader(value = "HX-Request", required = false) String htmx,
+            Model model, RedirectAttributes redirect) {
+
+        UUID userId = currentUser.get().id();
+        ScannedSchedule scanned = read(userId, photos);
+        if (scanned.isRead()) {
+            plans.appendScanned(userId, planId, scanned.exercises());
+        }
+        if (htmx == null && scanned.messageKey() != null) {
+            // Survives the redirect, and lands in the model under the same name the swapped
+            // fragment uses - so the template has one expression, not two.
+            redirect.addFlashAttribute("scanError", scanned.messageKey());
+        }
+        return answer(planId, scanned.messageKey(), htmx, model);
+    }
+
+    /**
+     * Reads the uploads into memory, once.
+     *
+     * <p>{@code getBytes()} rather than a stream because every image has to be base64-encoded into
+     * the request to the model anyway, and the size is already capped twice: Spring rejects
+     * anything over {@code spring.servlet.multipart.max-file-size} before this method is reached,
+     * and the service refuses anything over its own, smaller limit — and refuses more than
+     * {@link ScheduleVisionService#MAX_PHOTOS} of them.
+     *
+     * <p>Empty parts are dropped rather than rejected: a browser sends an empty file part for a
+     * file input the athlete did not fill in, and that is not an error worth a message.
+     */
+    private ScannedSchedule read(UUID userId, List<MultipartFile> photos) {
+        if (photos == null || photos.isEmpty()) {
+            return ScannedSchedule.unavailable("plan.scan.error.noPhoto");
+        }
+        List<SchedulePhoto> images = new ArrayList<>();
+        for (MultipartFile photo : photos) {
+            if (photo == null || photo.isEmpty()) {
+                continue;
+            }
+            try {
+                images.add(new SchedulePhoto(photo.getContentType(), photo.getBytes()));
+            } catch (IOException e) {
+                log.warn("Could not read an uploaded schedule photo: {}", e.toString());
+                return ScannedSchedule.unavailable("plan.scan.error.noPhoto");
+            }
+        }
+        return vision.read(userId, images);
     }
 
     @PostMapping("/plans/{planId}/exercises")
     public String addExercise(@PathVariable UUID planId, @RequestParam String name,
-            @RequestParam(required = false) String notes) {
+            @RequestParam(required = false) String notes,
+            @RequestHeader(value = "HX-Request", required = false) String htmx, Model model) {
         plans.addExercise(currentUser.get().id(), planId, name, notes);
-        return "redirect:/plans/" + planId;
+        return answer(planId, null, htmx, model);
     }
 
     @PostMapping("/plans/{planId}/exercises/{exerciseId}/delete")
-    public String removeExercise(@PathVariable UUID planId, @PathVariable UUID exerciseId) {
+    public String removeExercise(@PathVariable UUID planId, @PathVariable UUID exerciseId,
+            @RequestHeader(value = "HX-Request", required = false) String htmx, Model model) {
         plans.removeExercise(currentUser.get().id(), planId, exerciseId);
-        return "redirect:/plans/" + planId;
+        return answer(planId, null, htmx, model);
     }
 
     /**
@@ -117,20 +193,25 @@ public class TrainingPlanController {
     public String addSet(@PathVariable UUID planId, @PathVariable UUID exerciseId,
             @RequestParam(required = false) String reps,
             @RequestParam(required = false) BigDecimal weightKg,
-            @RequestParam(required = false) Short restSeconds) {
+            @RequestParam(required = false) Short restSeconds,
+            @RequestHeader(value = "HX-Request", required = false) String htmx, Model model) {
         plans.addSet(currentUser.get().id(), planId, exerciseId, reps, weightKg, restSeconds);
-        return exercise(planId, exerciseId);
+        return answer(planId, exerciseId, null, htmx, model);
     }
 
     @PostMapping("/plans/{planId}/exercises/{exerciseId}/sets/{setId}/delete")
     public String removeSet(@PathVariable UUID planId, @PathVariable UUID exerciseId,
-            @PathVariable UUID setId) {
+            @PathVariable UUID setId,
+            @RequestHeader(value = "HX-Request", required = false) String htmx, Model model) {
         plans.removeSet(currentUser.get().id(), planId, exerciseId, setId);
-        return exercise(planId, exerciseId);
+        return answer(planId, exerciseId, null, htmx, model);
     }
 
     /**
      * "Esegui Scheda": copies the template into a fresh session and opens the Tracker on it.
+     *
+     * <p>Always a full navigation, even from HTMX: this one leaves the builder for a different
+     * page, which is a redirect's job and not a swap's.
      *
      * <p>A schedule that is not the caller's, or one the service refuses for some other reason,
      * sends the athlete back to the library rather than into a broken tracker page.
@@ -142,8 +223,30 @@ public class TrainingPlanController {
                 .orElse("redirect:/plans");
     }
 
-    /** Back to the exercise just worked on, rather than the top of a long schedule. */
-    private String exercise(UUID planId, UUID exerciseId) {
-        return "redirect:/plans/" + planId + "#exercise-" + exerciseId;
+    private String answer(UUID planId, String errorKey, String htmx, Model model) {
+        return answer(planId, null, errorKey, htmx, model);
+    }
+
+    /**
+     * The builder in place for HTMX, a redirect for everyone else.
+     *
+     * @param exerciseId the exercise just worked on, so the redirect lands there rather than at
+     *                   the top of a long schedule; null when the edit was not about one
+     * @param errorKey   i18n key to show above the builder, or null
+     * @param htmx       set by HTMX on requests it makes; absent for a plain form post
+     */
+    private String answer(UUID planId, UUID exerciseId, String errorKey, String htmx, Model model) {
+        if (htmx != null) {
+            // A plan that has just been deleted, or was never the caller's, has no fragment to
+            // render. Ask the browser for the library instead of swapping in an empty builder.
+            return plans.find(currentUser.get().id(), planId).map(plan -> {
+                model.addAttribute("plan", plan);
+                model.addAttribute("scanAvailable", vision.isAvailable());
+                model.addAttribute("scanError", errorKey);
+                return BUILDER;
+            }).orElse("redirect:/plans");
+        }
+        String anchor = exerciseId == null ? "" : "#exercise-" + exerciseId;
+        return "redirect:/plans/" + planId + anchor;
     }
 }

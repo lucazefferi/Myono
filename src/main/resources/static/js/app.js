@@ -353,6 +353,14 @@
  * button actually pressed, standard on the submit event in every supported
  * browser; a form-level data-confirm is still honoured for every single-button
  * form that carried it before this existed.
+ *
+ * Registered in the CAPTURE phase, for the same reason the validation below is.
+ * HTMX binds its own listener on the form element; a listener on the document
+ * bubbles afterwards, so by the time it asked "are you sure?" the request would
+ * already have gone. Capturing runs first, and stopPropagation on "cancel" is
+ * what stops HTMX seeing the event at all - preventDefault alone only stops the
+ * browser's native submit, which for an hx-post form is not the thing that
+ * would have deleted anything.
  * ------------------------------------------------------------------------ */
 (function () {
   document.addEventListener('submit', function (event) {
@@ -364,8 +372,9 @@
     var question = (button && button.dataset && button.dataset.confirm) || form.dataset.confirm;
     if (question && !window.confirm(question)) {
       event.preventDefault();
+      event.stopPropagation();
     }
-  });
+  }, true);
 })();
 
 /* ---------------------------------------------------------------------------
@@ -504,35 +513,36 @@
 })();
 
 /* ---------------------------------------------------------------------------
- * Magic Fill's fake delay (RF gym, schedule builder).
+ * Schedule scan: say which files were chosen.
  *
- * The upload is simulated end to end: TrainingPlanService#magicFill never reads the
- * photo, it just appends a canned template. Submitting the instant a file is chosen
- * would make that obvious - a form that responds before the browser could plausibly
- * have picked anything out of an image reads as broken, not as fast. This buys the
- * few seconds the illusion needs, nothing more.
+ * A file input shows "3 files" and nothing else, which is no help when the athlete
+ * is about to spend a model call on the wrong three. The names go under the drop
+ * area instead.
  *
- * Progressive enhancement only: the submit button above still works immediately with
- * scripts disabled, since nothing here does anything the form could not already do on
- * its own - it only delays the same submit and shows why.
+ * This replaces a timed fake: the button used to wait 1.4 seconds before submitting,
+ * to make a canned template look like it had been read out of the photo. The photo
+ * is genuinely read now, so the wait is the real one - HTMX shows it through
+ * hx-indicator, for exactly as long as the model takes.
+ *
+ * Delegated from the document, so a form swapped in by HTMX is covered without
+ * rebinding anything.
  * ------------------------------------------------------------------------ */
 (function () {
-  var form = document.querySelector('.magic-fill-form');
-  var input = form ? form.querySelector('input[type="file"]') : null;
-  var status = form ? form.querySelector('.magic-fill-status') : null;
-  if (!form || !input || !status) {
-    return;
-  }
-
-  input.addEventListener('change', function () {
-    if (!input.files || !input.files.length) {
+  document.addEventListener('change', function (event) {
+    var input = event.target;
+    if (!(input instanceof HTMLInputElement) || input.type !== 'file') {
       return;
     }
-    status.textContent = status.dataset.analyzing || '';
-    status.hidden = false;
-    input.disabled = true;
-    window.setTimeout(function () {
-      form.submit();
-    }, 1400);
+    var form = input.closest('.magic-fill-form');
+    var chosen = form ? form.querySelector('.magic-fill-chosen') : null;
+    if (!chosen) {
+      return;
+    }
+    var names = Array.prototype.map.call(input.files || [], function (file) {
+      return file.name;
+    });
+    // textContent, never innerHTML: a filename is whatever the athlete's phone called it.
+    chosen.textContent = names.join(', ');
+    chosen.hidden = names.length === 0;
   });
 })();
