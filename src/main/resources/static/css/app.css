@@ -2148,3 +2148,169 @@ input, select, textarea { color-scheme: inherit; }
 .plan-card-reps { color: var(--pink); font-size: 13.5px; font-variant-numeric: tabular-nums; }
 .plan-card-rest { color: var(--mut2); font-size: 11.5px; }
 .plan-card-more { display: block; margin-top: 4px; font-size: 12px; }
+
+
+/* ---------- nutrition monitor ----------
+   The one place in the application where an icon is not monochrome. Carbohydrate, protein,
+   fat and hydration are four quantities read at a glance, and a colour tells them apart
+   faster than a word does. Defined here and nowhere else: the template carries a class per
+   row and names no colour at all. */
+.macro-carbs  { --macro: var(--pink); }
+.macro-protein { --macro: #2ee6ff; }
+.macro-fat     { --macro: #ffc233; }
+.macro-water   { --macro: #7fe3ff; }
+
+.nutrition-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 12px;
+}
+.nutrition-title { font-size: 16px; font-weight: 600; }
+.nutrition-kcal { flex: 0 0 auto; font-variant-numeric: tabular-nums; }
+.nutrition-kcal-value { color: var(--pink); font-size: 20px; font-weight: 600; }
+.nutrition-kcal-target {
+  font-family: var(--cond);
+  font-size: 11.5px;
+  letter-spacing: 1.3px;
+  color: var(--mut2);
+}
+.nutrition-no-target { margin: 8px 0 0; font-size: 12.5px; }
+
+.macro-list { list-style: none; margin: 16px 0 0; padding: 0; }
+/* Two rows in a three-column grid: icon, name, amount on the first; the track spans all
+   three on the second. A bar under its own label is easier to scan down a column than one
+   squeezed to the right of it. */
+.macro {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 6px 10px;
+  padding: 9px 0;
+}
+.macro + .macro { border-top: 1px solid var(--line-soft); }
+.macro-icon {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--macro);
+}
+.macro-name { font-size: 14px; min-width: 0; }
+.macro-amount {
+  font-family: var(--cond);
+  font-size: 12px;
+  letter-spacing: 1.1px;
+  color: var(--mut);
+  font-variant-numeric: tabular-nums;
+}
+.macro-track {
+  grid-column: 1 / -1;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--field);
+  overflow: hidden;
+}
+.macro-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--macro);
+}
+/* Width from a class, never a style attribute: script-src/style-src 'self' with no
+   'unsafe-inline' blocks an inline style, and every bar would sit at zero. Five per cent
+   steps are finer than the eye reads on a 4px bar. */
+.macro-fill.fill-0 { width: 0%; }
+.macro-fill.fill-5 { width: 5%; }
+.macro-fill.fill-10 { width: 10%; }
+.macro-fill.fill-15 { width: 15%; }
+.macro-fill.fill-20 { width: 20%; }
+.macro-fill.fill-25 { width: 25%; }
+.macro-fill.fill-30 { width: 30%; }
+.macro-fill.fill-35 { width: 35%; }
+.macro-fill.fill-40 { width: 40%; }
+.macro-fill.fill-45 { width: 45%; }
+.macro-fill.fill-50 { width: 50%; }
+.macro-fill.fill-55 { width: 55%; }
+.macro-fill.fill-60 { width: 60%; }
+.macro-fill.fill-65 { width: 65%; }
+.macro-fill.fill-70 { width: 70%; }
+.macro-fill.fill-75 { width: 75%; }
+.macro-fill.fill-80 { width: 80%; }
+.macro-fill.fill-85 { width: 85%; }
+.macro-fill.fill-90 { width: 90%; }
+.macro-fill.fill-95 { width: 95%; }
+.macro-fill.fill-100 { width: 100%; }
+
+/* ---------- log a meal ----------
+   One row: camera, description, send. The camera is a label wrapping a hidden file input,
+   so tapping the square opens it with no script at all. */
+.meal-log { margin-top: 18px; }
+.meal-form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+.meal-photo {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  border: 1px solid var(--pink-line);
+  border-radius: 12px;
+  color: var(--pink);
+  cursor: pointer;
+}
+.meal-photo:hover { background: var(--pink-soft); }
+.meal-photo input[type="file"] {
+  /* Not display:none: a hidden input is not focusable, which would drop keyboard access to
+     the camera entirely. Visually hidden, still reachable by tab. */
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+.meal-form input[type="text"] { flex: 1 1 auto; min-width: 0; margin: 0; }
+.meal-send {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: 999px;
+  background: var(--pink);
+  color: #12000a;
+  cursor: pointer;
+}
+.meal-send:hover { filter: brightness(1.08); }
+
+.meal-list { list-style: none; margin: 14px 0 0; padding: 0; }
+.meal-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 0;
+  border-top: 1px solid var(--line-soft);
+}
+.meal-row-main { min-width: 0; }
+.meal-row-text { display: block; font-size: 14px; }
+.meal-row-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 3px;
+  font-family: var(--cond);
+  font-size: 11px;
+  letter-spacing: 1.1px;
+  text-transform: uppercase;
+  color: var(--mut2);
+}
+.meal-row-source { color: var(--mut); }

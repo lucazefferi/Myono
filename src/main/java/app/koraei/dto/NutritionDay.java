@@ -1,0 +1,107 @@
+package app.koraei.dto;
+
+import app.koraei.model.NutritionSource;
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.UUID;
+
+/**
+ * One day of eating, as the card reads it.
+ *
+ * <p>Totals are summed here rather than in SQL because every one of them has to treat null as
+ * "unknown" and not as zero, and because the card needs both the total and the rows it came from —
+ * a number an athlete cannot break down is a number they cannot correct.
+ *
+ * @param targets the day's targets, which may be {@link Targets#exist()} false when the profile has
+ *                no weight; the card then shows amounts without a ceiling rather than progress
+ *                against a figure invented from nothing
+ */
+public record NutritionDay(LocalDate day, List<Entry> entries, Targets targets) {
+
+    /** One logged meal or drink. */
+    public record Entry(UUID id, String description, Integer kcal, BigDecimal carbsG,
+            BigDecimal proteinG, BigDecimal fatG, Integer waterMl, NutritionSource source,
+            Instant loggedAt) {
+    }
+
+    /** The day's targets, or nothing at all when the profile cannot support an estimate. */
+    public record Targets(Integer kcal, Integer carbsG, Integer proteinG, Integer fatG,
+            Integer waterMl) {
+
+        public boolean exist() {
+            return kcal != null;
+        }
+    }
+
+    public int totalKcal() {
+        return entries.stream().filter(e -> e.kcal() != null).mapToInt(Entry::kcal).sum();
+    }
+
+    public BigDecimal totalCarbsG() {
+        return sum(Entry::carbsG);
+    }
+
+    public BigDecimal totalProteinG() {
+        return sum(Entry::proteinG);
+    }
+
+    public BigDecimal totalFatG() {
+        return sum(Entry::fatG);
+    }
+
+    public int totalWaterMl() {
+        return entries.stream().filter(e -> e.waterMl() != null).mapToInt(Entry::waterMl).sum();
+    }
+
+    private BigDecimal sum(java.util.function.Function<Entry, BigDecimal> field) {
+        return entries.stream().map(field).filter(java.util.Objects::nonNull)
+                .reduce(BigDecimal.ZERO, BigDecimal::add).setScale(0, java.math.RoundingMode.HALF_UP);
+    }
+
+    public boolean isEmpty() {
+        return entries.isEmpty();
+    }
+
+    /**
+     * How full a bar should be, 0 to 100.
+     *
+     * <p>Capped at 100 rather than allowed to overflow: a bar wider than its track is a rendering
+     * bug, and the number beside it already says the athlete went over. Zero when there is no target,
+     * so a bar with nothing to measure against stays empty instead of looking complete.
+     */
+    public static int percent(Number amount, Integer target) {
+        if (target == null || target <= 0 || amount == null) {
+            return 0;
+        }
+        return (int) Math.min(100, Math.round(amount.doubleValue() * 100.0 / target));
+    }
+
+    /** The four bars, in the order the card draws them, so the template holds no list of its own. */
+    public List<Macro> macros() {
+        return List.of(
+                new Macro("carbs", totalCarbsG(), targets.carbsG(), "g"),
+                new Macro("protein", totalProteinG(), targets.proteinG(), "g"),
+                new Macro("fat", totalFatG(), targets.fatG(), "g"),
+                new Macro("water", totalWaterMl(), targets.waterMl(), "ml"));
+    }
+
+    /**
+     * One bar.
+     *
+     * @param id the CSS and message-key suffix — carbs, protein, fat, water — which is what gives
+     *           each row its own colour without the template naming any colour itself
+     */
+    public record Macro(String id, Number amount, Integer target, String unit) {
+
+        public int percent() {
+            return NutritionDay.percent(amount, target);
+        }
+
+        /** Rounded for display: nobody logs a third of a gram. */
+        public long rounded() {
+            return Math.round(amount.doubleValue());
+        }
+    }
+}

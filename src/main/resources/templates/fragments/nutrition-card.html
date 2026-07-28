@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<!--
+  The nutrition monitor: today's total, four bars, and the row that logs a meal.
+
+  A fragment because logging and deleting both answer twice - the card alone for HTMX, swapped in
+  place, and a redirect for a plain form post - and both have to render the same thing.
+
+  The four macro colours are the one place in the application where an icon is not monochrome.
+  Carbohydrate, protein, fat and hydration are four quantities read at a glance, and a colour tells
+  them apart faster than a label does. Each row carries only a class - .macro-carbs and friends - so
+  the colours live in the stylesheet and this template names none of them.
+-->
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<body>
+
+<section th:fragment="nutritionCard" class="card" id="nutrition" hx-disabled-elt="find button">
+    <div class="card-top">
+        <details class="explain">
+            <summary>
+                <h3 th:text="#{nutrition.heading}">Nutrition monitor</h3>
+                <span class="explain-mark" aria-hidden="true">?</span>
+            </summary>
+            <p class="explain-body" th:text="#{explain.nutrition}">Explanation.</p>
+        </details>
+    </div>
+
+    <div class="alert alert-error" th:if="${nutritionError}" th:text="#{${nutritionError}}">
+        That could not be read.
+    </div>
+
+    <div class="nutrition-head">
+        <span class="nutrition-title" th:text="#{nutrition.today}">Today's nutrition</span>
+        <!-- The total in the accent colour, the target beside it in grey: the first is the number
+             the athlete came to see, the second is what it means. -->
+        <span class="nutrition-kcal">
+            <span class="nutrition-kcal-value" th:text="${nutrition.totalKcal()}">0</span>
+            <span class="nutrition-kcal-target" th:if="${nutrition.targets().exist()}"
+                  th:text="' / ' + ${nutrition.targets().kcal()} + ' KCAL'"> / 2400 KCAL</span>
+            <span class="nutrition-kcal-target" th:unless="${nutrition.targets().exist()}"
+                  th:text="' ' + #{nutrition.kcal}"> KCAL</span>
+        </span>
+    </div>
+
+    <!-- No target is a real state, not an error: without a weight on the profile there is nothing
+         honest to measure against, so the card says so once and shows the amounts anyway. -->
+    <p class="muted nutrition-no-target" th:unless="${nutrition.targets().exist()}">
+        <span th:text="#{nutrition.noTarget}">Add your weight to see targets.</span>
+        <a th:href="@{/profile}" th:text="#{nutrition.noTarget.link}">Open profile</a>
+    </p>
+
+    <ul class="macro-list">
+        <li th:each="macro : ${nutrition.macros()}" class="macro"
+            th:classappend="'macro-' + ${macro.id()}">
+            <span class="macro-icon" aria-hidden="true"></span>
+            <span class="macro-name" th:text="#{'nutrition.macro.' + ${macro.id()}}">Carbohydrate</span>
+            <span class="macro-amount">
+                <span th:text="${macro.rounded()}">0</span>
+                <span th:if="${macro.target() != null}"
+                      th:text="' / ' + ${macro.target()} + ' ' + ${macro.unit()}"> / 300 g</span>
+                <span th:if="${macro.target() == null}" th:text="' ' + ${macro.unit()}"> g</span>
+            </span>
+            <!--
+              The bar's width comes from a class, not a style attribute: the CSP has no
+              'unsafe-inline', so an inline style would be blocked and every bar would sit at zero.
+              Twenty steps of five per cent is finer than the eye reads on a 4px bar.
+            -->
+            <span class="macro-track">
+                <span class="macro-fill"
+                      th:classappend="'fill-' + ${macro.percent() / 5 * 5}"></span>
+            </span>
+        </li>
+    </ul>
+
+    <!-- ---------- log a meal ---------- -->
+    <div class="meal-log" th:if="${nutritionEstimateAvailable}">
+        <span class="set-label" th:text="#{nutrition.log.heading}">Log a meal</span>
+
+        <!--
+          One row, three controls: the camera on the left, the description in the middle, send on the
+          right. hx-encoding is required for the photo to travel at all; without it HTMX would
+          url-encode the form and send the filename instead of the image.
+        -->
+        <form class="meal-form" th:action="@{/nutrition}" method="post"
+              enctype="multipart/form-data"
+              th:hx-post="@{/nutrition}" hx-encoding="multipart/form-data"
+              hx-target="#nutrition" hx-swap="outerHTML"
+              hx-indicator="#meal-status">
+            <!-- A label wrapping a visually-hidden file input, so tapping the square opens the
+                 camera with no script at all. -->
+            <label class="meal-photo" for="meal-photo" th:attr="aria-label=#{nutrition.log.photo}">
+                <input type="file" id="meal-photo" name="photo" accept="image/*" multiple>
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
+                     stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+                     aria-hidden="true">
+                    <path d="M3 8.5A2 2 0 0 1 5 6.5h1.6l1-1.6h4.8l1 1.6H15a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                    <circle cx="10" cy="12.5" r="3"/><path d="M19 9h2M20 8v2"/>
+                </svg>
+            </label>
+
+            <input type="text" name="meal" maxlength="300" autocomplete="off"
+                   th:attr="placeholder=#{nutrition.log.placeholder},aria-label=#{nutrition.log.placeholder}">
+
+            <button class="meal-send" type="submit" th:attr="aria-label=#{nutrition.log.send}">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                     aria-hidden="true">
+                    <path d="M5 12h13M12 5.5 18.5 12 12 18.5"/>
+                </svg>
+            </button>
+        </form>
+        <p class="magic-fill-chosen" hidden></p>
+        <p class="magic-fill-status htmx-indicator" id="meal-status"
+           th:text="#{nutrition.log.estimating}">Estimating…</p>
+    </div>
+
+    <!-- ---------- what was logged ---------- -->
+    <ul class="meal-list" th:unless="${nutrition.isEmpty()}">
+        <li th:each="entry : ${nutrition.entries()}" class="meal-row">
+            <span class="meal-row-main">
+                <span class="meal-row-text" th:text="${entry.description()}">150 g pollo</span>
+                <span class="meal-row-meta">
+                    <span th:if="${entry.kcal() != null}"
+                          th:text="${entry.kcal()} + ' kcal'">420 kcal</span>
+                    <!-- Says where the numbers came from: an estimate off a photograph deserves
+                         more scepticism than one the athlete typed, and only they can judge. -->
+                    <span class="meal-row-source"
+                          th:text="#{'nutrition.source.' + ${entry.source().messageSuffix()}}">Photo</span>
+                    <span th:text="${#temporals.format(entry.loggedAt(), 'HH:mm')}">13:20</span>
+                </span>
+            </span>
+            <!-- An entry is never edited, so removing and logging again is how a mistake is fixed. -->
+            <form th:action="@{'/nutrition/' + ${entry.id()} + '/delete'}" method="post"
+                  th:hx-post="@{'/nutrition/' + ${entry.id()} + '/delete'}"
+                  hx-target="#nutrition" hx-swap="outerHTML">
+                <button class="rbtn" type="submit" th:attr="aria-label=#{nutrition.entry.delete}">×</button>
+            </form>
+        </li>
+    </ul>
+</section>
+
+</body>
+</html>

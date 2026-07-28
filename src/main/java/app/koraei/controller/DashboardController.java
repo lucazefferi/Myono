@@ -19,6 +19,7 @@ import app.koraei.service.ChatHistoryService;
 import app.koraei.service.DashboardService;
 import app.koraei.service.HeartRateZoneCalculator;
 import app.koraei.service.MemoryService;
+import app.koraei.service.NutritionService;
 import app.koraei.service.UserService;
 import app.koraei.service.TrainingPlanService;
 import app.koraei.service.WorkoutSessionService;
@@ -38,6 +39,7 @@ public class DashboardController {
     private final ChatHistoryService chatHistory;
     private final MemoryService memory;
     private final HeartRateZoneCalculator zones;
+    private final NutritionService nutrition;
     private final UserService users;
     private final TrainingPlanService plans;
     private final WorkoutSessionService workouts;
@@ -53,6 +55,7 @@ public class DashboardController {
             ChatHistoryService chatHistory,
             MemoryService memory,
             HeartRateZoneCalculator zones,
+            NutritionService nutrition,
             UserService users,
             TrainingPlanService plans,
             WorkoutSessionService workouts,
@@ -63,6 +66,7 @@ public class DashboardController {
         this.chatHistory = chatHistory;
         this.memory = memory;
         this.zones = zones;
+        this.nutrition = nutrition;
         this.users = users;
         this.plans = plans;
         this.workouts = workouts;
@@ -131,6 +135,11 @@ public class DashboardController {
         long workoutCount = workouts.count(user.id());
         model.addAttribute("workoutCount", workoutCount);
         model.addAttribute("showPlan", trainsInGym || !recentPlans.isEmpty() || workoutCount > 0);
+
+        // Nutrition monitor. Targets come from the profile rather than a stored setting, so the
+        // card works the day it ships and cannot disagree with a weight the athlete just corrected.
+        model.addAttribute("nutrition", nutrition.today(user.id()));
+        model.addAttribute("nutritionEstimateAvailable", nutrition.isEstimateAvailable());
 
         // Strava card. It was reachable only from /import, and nothing in the interface
         // links to /import - the hamburger points at /dashboard#import - so the only way to

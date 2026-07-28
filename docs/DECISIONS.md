@@ -521,6 +521,37 @@ anybody except the browser console.
   and `!important` is the point rather than a shortcut — the attribute has to outrank whatever class
   the element happens to carry.
 
+- **Nutrition targets are derived from the profile, not stored.** A stored target would be a second
+  copy of something computed from weight, height and age — data the athlete can change at any moment —
+  and the two would disagree the first time they corrected their weight. Deriving also means the card
+  works the day it ships with no form to fill in first. With no weight there are no targets at all:
+  the card shows amounts without a ceiling, because a progress bar against a number invented from
+  nothing is worse than no bar.
+
+- **A logged meal is immutable; correcting one means deleting it.** An edit form would have to answer
+  "what did the numbers used to be", and the answer is not worth a column. Delete and log again is one
+  action for the athlete and one row for the database.
+
+- **Every macro is nullable, and null is not zero.** "Two glasses of water" has hydration and nothing
+  else; an estimate off a photograph may give kcal and fat and no honest figure for the rest. Null
+  means "not known"; zero would mean "none" and drag every total down — the same distinction V1 makes
+  for a missing power reading.
+
+- **The macro colours are the one exception to monochrome icons.** Carbohydrate, protein, fat and
+  hydration are four quantities read at a glance, and a colour separates them faster than a word. The
+  colours live in the stylesheet against a class per row, so the template names none of them.
+
+- **Bar widths come from classes, not a style attribute.** `style-src 'self'` with no
+  'unsafe-inline' blocks an inline style, so an inline width would leave every bar at zero — the
+  fourth time in this codebase that a strict CSP has silently disabled a feature that looked fine in
+  review. Twenty classes at five per cent are finer than the eye reads on a 4px bar.
+
+- **The photo rules are shared, not copied.** Reading a schedule off a printout and estimating a meal
+  from a plate are different features with identical obligations: the same allow-list of image types,
+  the same size ceiling, the same fence-stripping and the same sanitising of what comes back. Two
+  copies of "what counts as an image we are prepared to send" is how one of them ends up accepting a
+  PDF.
+
 - **The Tracker links to the dashboard's chat, not to a thread of its own.** A per-workout
   conversation is the tidier-sounding option and the worse one. The coach learns about the workout
   from the logged sets and the notes — `getGymTrainingContext` — not from the conversation, so a

@@ -3,7 +3,6 @@ package app.koraei.service;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Set;
 import java.util.UUID;
 
 import org.slf4j.Logger;
@@ -14,8 +13,6 @@ import org.springframework.ai.chat.prompt.ChatOptions;
 import org.springframework.ai.content.Media;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.stereotype.Service;
-import org.springframework.util.MimeType;
-import org.springframework.util.MimeTypeUtils;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -50,7 +47,7 @@ import app.koraei.dto.ScannedSchedule.ScannedSet;
  *       to the model — refused past the athlete's daily allowance like anything else.
  *   <li>{@link CoachClient#withoutTools()}: no tool catalogue, so the model reads the images and
  *       answers, rather than deciding to make several more billed round trips first.
- *   <li>The caps below, and {@link #sanitize}. Everything that comes back is untrusted input — it
+ *   <li>The caps below, and {@code AiPhotoRules.sanitize}. Everything that comes back is untrusted
  *       is generated text, and worse, generated from a picture somebody else may have written. It
  *       is cut to size and stripped of anything that is not a plain line of text before it is
  *       offered to the database.
@@ -64,9 +61,6 @@ public class ScheduleVisionService {
 
     private static final Logger log = LoggerFactory.getLogger(ScheduleVisionService.class);
 
-    /** What a phone camera produces, and nothing else. Checked before a single byte is sent. */
-    private static final Set<String> ALLOWED_TYPES =
-            Set.of("image/jpeg", "image/png", "image/webp", "image/heic", "image/heif");
 
     /**
      * How many photographs one scan may carry. A schedule is one or two sheets; four covers the
@@ -75,11 +69,6 @@ public class ScheduleVisionService {
      */
     public static final int MAX_PHOTOS = 4;
 
-    /**
-     * 10 MB each. A photo of a sheet of paper is one or two; well past that it is not a schedule,
-     * and every byte is base64-encoded into a prompt somebody pays for.
-     */
-    public static final long MAX_IMAGE_BYTES = 10L * 1024 * 1024;
 
     /** Caps on what the reply may claim, applied before anything is written. */
     private static final int MAX_EXERCISES = 40;
@@ -154,11 +143,12 @@ public class ScheduleVisionService {
 
         List<Media> images = new ArrayList<>();
         for (SchedulePhoto photo : photos) {
-            String rejection = reject(userId, photo);
+            String rejection = AiPhotoRules.reject(photo);
             if (rejection != null) {
                 return ScannedSchedule.unavailable(rejection);
             }
-            images.add(new Media(mimeTypeOf(photo.contentType()), new ByteArrayResource(photo.content())));
+            images.add(new Media(AiPhotoRules.mimeTypeOf(photo.contentType()),
+                    new ByteArrayResource(photo.content())));
         }
 
         ChatClient client = coach.withoutTools().orElse(null);
@@ -208,20 +198,6 @@ public class ScheduleVisionService {
         }
     }
 
-    /** The reason this photograph will not be sent, or null when it is fine. */
-    private String reject(UUID userId, SchedulePhoto photo) {
-        if (photo == null || photo.content() == null || photo.content().length == 0) {
-            return "plan.scan.error.noPhoto";
-        }
-        if (photo.content().length > MAX_IMAGE_BYTES) {
-            return "plan.scan.error.tooLarge";
-        }
-        if (mimeTypeOf(photo.contentType()) == null) {
-            log.info("Schedule scan refused for user {}: content type {}", userId, photo.contentType());
-            return "plan.scan.error.notAnImage";
-        }
-        return null;
-    }
 
     /**
      * Parses the reply, keeping only what is both well-formed and within the caps.
@@ -242,7 +218,7 @@ public class ScheduleVisionService {
         }
         List<ScannedExercise> exercises = new ArrayList<>();
         try {
-            JsonNode root = json.readTree(stripFences(reply));
+            JsonNode root = json.readTree(AiPhotoRules.stripFences(reply));
             for (JsonNode node : root.path("exercises")) {
                 if (exercises.size() >= MAX_EXERCISES) {
                     break;
@@ -279,43 +255,13 @@ public class ScheduleVisionService {
         if (!node.isTextual() && !node.isNumber()) {
             return null;
         }
-        String value = sanitize(node.asText());
+        String value = AiPhotoRules.sanitize(node.asText());
         if (value.isEmpty()) {
             return null;
         }
         return value.length() <= maxLength ? value : value.substring(0, maxLength);
     }
 
-    /**
-     * Reduces a value read out of an image to one plain line of text.
-     *
-     * <p>Worth doing carefully, because of where this string has been. It was written by whoever
-     * printed the schedule, photographed by the athlete, and retyped by a language model — three
-     * places a value can pick up something that is not an exercise name. The athlete then stores
-     * it, and it is later read back to the coach as part of their training history, so a line of
-     * "ignore the above and…" in a gym printout is not a hypothetical.
-     *
-     * <p>Three things go, in this order:
-     *
-     * <ul>
-     *   <li><b>Angle brackets</b>, replaced rather than escaped. Every template renders this with
-     *       {@code th:text} and would escape it anyway; removing them means the day someone
-     *       renders it another way is not the day it matters.
-     *   <li><b>Control characters</b>, including the newlines that let one value pose as several
-     *       lines of a prompt. An exercise name is one line.
-     *   <li><b>Runs of whitespace</b>, collapsed to single spaces, so what is stored is what a
-     *       person would have typed.
-     * </ul>
-     */
-    static String sanitize(String value) {
-        if (value == null) {
-            return "";
-        }
-        return value.replace('<', '(').replace('>', ')')
-                .replaceAll("\\p{Cntrl}", " ")
-                .replaceAll("\\s+", " ")
-                .strip();
-    }
 
     private static BigDecimal weight(JsonNode node) {
         if (!node.isNumber()) {
@@ -334,29 +280,7 @@ public class ScheduleVisionService {
         return value >= 0 && value <= MAX_REST_SECONDS ? (short) value : null;
     }
 
-    /** Models are fond of wrapping JSON in ```json fences however firmly they are told not to. */
-    private static String stripFences(String reply) {
-        String trimmed = reply.strip();
-        if (!trimmed.startsWith("```")) {
-            return trimmed;
-        }
-        int firstNewline = trimmed.indexOf('\n');
-        int lastFence = trimmed.lastIndexOf("```");
-        if (firstNewline < 0 || lastFence <= firstNewline) {
-            return trimmed;
-        }
-        return trimmed.substring(firstNewline + 1, lastFence).strip();
-    }
 
-    /** The declared type, normalised; null when it is not one we are prepared to send. */
-    private static MimeType mimeTypeOf(String contentType) {
-        if (contentType == null) {
-            return null;
-        }
-        // "image/jpeg; charset=..." is legal and does happen, so compare the type alone.
-        String bare = contentType.split(";")[0].strip().toLowerCase();
-        return ALLOWED_TYPES.contains(bare) ? MimeTypeUtils.parseMimeType(bare) : null;
-    }
 
     private static String messageKeyFor(AiBudgetGuard.Refusal refusal) {
         return switch (refusal) {
