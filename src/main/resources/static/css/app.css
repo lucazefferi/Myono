@@ -1555,12 +1555,13 @@ input[type="file"]:hover { border-color: var(--pink-line); }
   max-width: 480px;
   border-radius: 999px;
   box-shadow: 0 8px 28px rgb(0 0 0 / .45);
-  /* Four slots now that the coach has one: home, coach, the microphone, profile. The
-     microphone keeps the "auto" column because it is a floating button of its own size,
-     and it is hidden entirely on browsers without speech recognition - the other three
-     stay evenly spaced either way. */
+  /* Two icons, the microphone, two icons. Symmetry is the requirement, not the aesthetic:
+     the microphone is the one control that has to be hittable without aiming, so it sits
+     dead centre, and an odd number of icons around it puts it off centre. It keeps the
+     "auto" column because it is a floating button of its own size, and it is hidden entirely
+     on browsers without speech recognition - the four icons stay evenly spaced either way. */
   display: grid;
-  grid-template-columns: 1fr 1fr auto 1fr;
+  grid-template-columns: 1fr 1fr auto 1fr 1fr;
   align-items: center;
   justify-items: center;
   padding: 10px 22px;
