@@ -829,12 +829,13 @@ input[type="file"] {
    target keeps its place whether or not the sport is ticked, so ticking one does
    not make the whole list jump. */
 .discipline-list { list-style: none; margin: 4px 0 18px; padding: 0; }
+/* Two lines, always: the name and its checkbox, then the weekly target underneath.
+   As one flex row it wrapped only when the label was long, so "Corsa" kept its box on the
+   first line at x=128 while "Escursionismo" pushed its box onto a second line at x=37 -
+   seven rows, four of them out of line with the other three, and which ones depended on
+   how long the word happened to be in the current language. Fixed rows cannot do that. */
 .discipline {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-  padding: 9px 0;
+  padding: 10px 0;
   border-bottom: 1px solid var(--line-soft);
 }
 .discipline:last-child { border-bottom: none; }
@@ -848,11 +849,13 @@ input[type="file"] {
   cursor: pointer;
 }
 .discipline-pick input { width: auto; margin: 0; }
+/* Indented to sit under the label rather than under the checkbox, so the column of boxes
+   reads as belonging to the names above them. */
 .discipline-target {
   display: flex;
   align-items: center;
   gap: 8px;
-  flex: 0 0 auto;
+  margin: 8px 0 0 30px;
 }
 /* Narrow on purpose: a full-width box for "3" invites someone to type a sentence. */
 .discipline-target input { width: 84px; margin: 0; text-align: right; }

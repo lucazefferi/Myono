@@ -2,6 +2,7 @@ package app.koraei.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 
@@ -60,7 +61,9 @@ class AiBudgetGuardTest {
     @DisplayName("the daily cap is counted from the shared ai_calls ledger, not from memory")
     void refusesBeyondDailyCap() {
         // Counting in the database is what stops a restart handing out a fresh allowance.
-        when(calls.countByUserIdAndCreatedAtAfter(eq(athlete), any(Instant.class))).thenReturn(5L);
+        // countCappedFor, not the plain count: embeddings are billed and recorded but do not
+        // consume the athlete's allowance, so the cap has to ask the question that excludes them.
+        when(calls.countCappedFor(eq(athlete), any(Instant.class), anyString())).thenReturn(5L);
 
         assertThat(guard.checkAllowance(athlete)).isEqualTo(AiBudgetGuard.Refusal.DAILY_CAP_REACHED);
     }

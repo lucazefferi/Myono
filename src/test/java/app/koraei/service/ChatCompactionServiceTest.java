@@ -37,12 +37,16 @@ class ChatCompactionServiceTest {
     private final ChatMessageRepository messages = mock(ChatMessageRepository.class);
     private final MemoryService memory = mock(MemoryService.class);
     private final ChatClient client = mock(ChatClient.class, RETURNS_DEEP_STUBS);
+    private final AiBudgetGuard budget = mock(AiBudgetGuard.class);
 
     private ChatCompactionService service;
 
     @BeforeEach
     void setUp() {
-        service = new ChatCompactionService(messages, memory);
+        service = new ChatCompactionService(messages, memory, budget);
+        // The summary is a billed call and now goes through the ledger; allowed unless a test
+        // says otherwise.
+        when(budget.reserve(any(), anyString())).thenReturn(null);
         when(memory.remember(any(), anyString(), any())).thenReturn(true);
     }
 

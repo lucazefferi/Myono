@@ -84,10 +84,13 @@ public class ChatCompactionService {
 
     private final ChatMessageRepository messages;
     private final MemoryService memory;
+    private final AiBudgetGuard budget;
 
-    public ChatCompactionService(ChatMessageRepository messages, MemoryService memory) {
+    public ChatCompactionService(
+            ChatMessageRepository messages, MemoryService memory, AiBudgetGuard budget) {
         this.messages = messages;
         this.memory = memory;
+        this.budget = budget;
     }
 
     /** Athletes with enough history to be worth compacting. */
@@ -115,6 +118,14 @@ public class ChatCompactionService {
         List<ChatMessage> oldest =
                 messages.findByUserIdOrderByCreatedAt(userId, PageRequest.of(0, batch));
         if (oldest.isEmpty()) {
+            return 0;
+        }
+
+        // The summary is a billed completion, and it used to be made without telling the ledger:
+        // an athlete at their daily cap still paid for one every night. Refused, the messages stay
+        // and tomorrow's run tries again - the only cost of waiting a day is a longer transcript.
+        if (budget.reserve(userId, "chat-compaction") != null) {
+            log.debug("Chat compaction skipped for user {}: AI budget refused", userId);
             return 0;
         }
 

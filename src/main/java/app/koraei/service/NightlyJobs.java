@@ -50,18 +50,21 @@ public class NightlyJobs {
     private final MemoryService memory;
     private final CoachClient coach;
     private final ChatCompactionService compaction;
+    private final AiBudgetGuard budget;
 
     public NightlyJobs(
             UserActivitySummaryRepository activeUsers,
             DashboardService dashboard,
             MemoryService memory,
             CoachClient coach,
-            ChatCompactionService compaction) {
+            ChatCompactionService compaction,
+            AiBudgetGuard budget) {
         this.activeUsers = activeUsers;
         this.dashboard = dashboard;
         this.memory = memory;
         this.coach = coach;
         this.compaction = compaction;
+        this.budget = budget;
     }
 
     /**
@@ -141,6 +144,15 @@ public class NightlyJobs {
         try {
             DashboardSummary summary = dashboard.summaryFor(athlete);
             if (!summary.hasData()) {
+                return false;
+            }
+            // Reserved before the call, not after: this is a billed completion, and it used to be
+            // made without the ledger hearing about it - so an athlete who had spent their whole
+            // daily allowance still got one more call every night, and the cap that was supposed
+            // to bound their spend could not see it. Checked after hasData() so a quiet week
+            // costs nothing at all, not even a row.
+            if (budget.reserve(athlete, "insight") != null) {
+                log.debug("Nightly insight skipped for user {}: AI budget refused", athlete);
                 return false;
             }
 

@@ -68,6 +68,20 @@ public class AiBudgetGuard {
         this.concurrentCalls = new Semaphore(maxConcurrentCalls);
     }
 
+    /**
+     * Prefix marking a call that is billed but does not consume the athlete's daily allowance.
+     *
+     * <p>Only embeddings. One costs about a five-hundredth of a completion and is part of a single
+     * interaction rather than an interaction of its own — an athlete asking one question makes one
+     * completion and one embedding to recall their notes. Counting the embedding against the cap
+     * would halve the questions they can ask in order to control 0.2% of the bill.
+     *
+     * <p>They are still written to the ledger. "Not capped" is not "not measured": the total in
+     * {@link AiCallRepository#countByUserIdAndCreatedAtAfter} is the real spend, and the day
+     * embeddings stop being negligible, the number is already there to see it.
+     */
+    public static final String UNCAPPED_PREFIX = "embed:";
+
     /** Why a request was refused, so the caller can show the right message. */
     public enum Refusal {
         /** Too many calls in the last minute. */
@@ -88,12 +102,45 @@ public class AiBudgetGuard {
             securityLog.info("AI rate limit hit userId={}", userId);
             return Refusal.TOO_FAST;
         }
-        long today = calls.countByUserIdAndCreatedAtAfter(userId, Instant.now().minus(Duration.ofDays(1)));
+        return dailyCap(userId);
+    }
+
+    /**
+     * The daily cap alone, without spending a token of the per-minute limit.
+     *
+     * <p>For calls the athlete did not initiate one at a time: a nightly insight, a compaction at
+     * 03:30, an embedding that belongs to a request already counted. A per-minute limit is a
+     * defence against someone hammering an endpoint, and a batch job walking a list of athletes is
+     * not that — subjecting it to the same limit would make it refuse work for no reason. The daily
+     * cap still applies, which is the limit that actually bounds the bill.
+     */
+    public Refusal dailyCap(UUID userId) {
+        long today = calls.countCappedFor(
+                userId, Instant.now().minus(Duration.ofDays(1)), UNCAPPED_PREFIX + "%");
         if (today >= callsPerDay) {
             securityLog.info("AI daily cap reached userId={} count={}", userId, today);
             return Refusal.DAILY_CAP_REACHED;
         }
         return null;
+    }
+
+    /**
+     * Checks the daily cap and, when there is room, records the call in one step.
+     *
+     * <p>For the callers that make exactly one model call and have nothing to do between deciding
+     * and doing. Three of them used to make that call without touching this class at all — the
+     * nightly insight, the nightly compaction, and every embedding — so an athlete's real daily
+     * total could exceed the cap that was supposed to bound it, silently, because nothing was
+     * counting.
+     *
+     * @return the reason to refuse, or null when the call may proceed and has been recorded
+     */
+    public Refusal reserve(UUID userId, String feature) {
+        Refusal refusal = dailyCap(userId);
+        if (refusal == null) {
+            recordCall(userId, feature);
+        }
+        return refusal;
     }
 
     /**

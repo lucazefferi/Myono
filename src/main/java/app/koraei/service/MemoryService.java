@@ -66,18 +66,21 @@ public class MemoryService {
 
     private final AiMemoryRepository memories;
     private final ObjectProvider<EmbeddingModel> embeddingModel;
+    private final AiBudgetGuard budget;
     private final IdGenerator idGenerator;
     private final double maxDistance;
 
     public MemoryService(
             AiMemoryRepository memories,
             ObjectProvider<EmbeddingModel> embeddingModel,
+            AiBudgetGuard budget,
             IdGenerator idGenerator,
             @Value("${app.ai.memory.similarity-threshold:0.70}") double similarityThreshold) {
         this.memories = memories;
         // Injected lazily: with no API key configured there is no embedding model, and the rest of
         // the application must still start and work (spec §9.10).
         this.embeddingModel = embeddingModel;
+        this.budget = budget;
         this.idGenerator = idGenerator;
         // Callers think in similarity (1 = identical); pgvector measures distance (0 = identical).
         this.maxDistance = 1.0 - similarityThreshold;
@@ -126,6 +129,14 @@ public class MemoryService {
         if (model == null || question == null || question.isBlank()) {
             return List.of();
         }
+        // An embedding is a billed call. It went to the provider unmetered until now, so an
+        // athlete's real daily total was the ledger's plus one per question - the cap could not
+        // bound what it could not see. Refused, the coach answers without their notes rather
+        // than not at all.
+        if (budget.reserve(userId, AiBudgetGuard.UNCAPPED_PREFIX + "recall") != null) {
+            log.debug("Memory recall skipped for user {}: AI budget refused", userId);
+            return List.of();
+        }
         try {
             return memories.findSimilar(userId, model.embed(question), maxDistance, RETRIEVE_LIMIT);
         } catch (RuntimeException e) {
@@ -149,6 +160,10 @@ public class MemoryService {
         }
         String cleaned = content == null ? "" : content.strip();
         if (cleaned.isBlank() || cleaned.length() > MAX_CONTENT_LENGTH) {
+            return false;
+        }
+        if (budget.reserve(userId, AiBudgetGuard.UNCAPPED_PREFIX + "write") != null) {
+            log.debug("Memory write skipped for user {}: AI budget refused", userId);
             return false;
         }
 

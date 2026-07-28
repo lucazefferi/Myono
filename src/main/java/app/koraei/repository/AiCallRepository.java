@@ -4,6 +4,8 @@ import app.koraei.model.AiCall;
 import java.time.Instant;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 /** The shared ledger of billed model calls, across every feature that makes one. */
 public interface AiCallRepository extends JpaRepository<AiCall, UUID> {
@@ -11,9 +13,29 @@ public interface AiCallRepository extends JpaRepository<AiCall, UUID> {
     /**
      * How many calls this athlete has made since a given moment, whichever feature made them.
      *
+     * <p>Every billed call is in here, embeddings included, so this is the honest total spend and
+     * what the metrics should report.
+     */
+    long countByUserIdAndCreatedAtAfter(UUID userId, Instant since);
+
+    /**
+     * The same count, minus the calls that do not consume the athlete's daily allowance.
+     *
      * <p>This is {@link app.koraei.service.AiBudgetGuard}'s daily cap (spec §9.9), counted from
      * stored data rather than an in-memory counter, so a restart does not hand anyone a fresh
      * allowance.
+     *
+     * <p>The exclusion is a prefix, not a list, because it has to keep working when a feature is
+     * added: anything tagged {@code embed:*} is an embedding — a hundredth of the price of a
+     * completion and an integral part of one interaction, never an interaction of its own. Counting
+     * one against the cap would halve an athlete's useful allowance to control 0.2% of the bill.
+     * They are still written to the ledger, so nothing is invisible.
      */
-    long countByUserIdAndCreatedAtAfter(UUID userId, Instant since);
+    @Query("""
+            SELECT count(c) FROM AiCall c
+            WHERE c.userId = :userId AND c.createdAt > :since
+              AND c.feature NOT LIKE :excludedPrefix
+            """)
+    long countCappedFor(@Param("userId") UUID userId, @Param("since") Instant since,
+            @Param("excludedPrefix") String excludedPrefix);
 }
