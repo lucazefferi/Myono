@@ -1,0 +1,94 @@
+package app.koraei.controller;
+
+import app.koraei.dto.GoalsForm;
+import app.koraei.model.AthleteGoal;
+import app.koraei.security.CurrentUserProvider;
+import app.koraei.service.UserService;
+import app.koraei.service.WeightGuardrail;
+import java.util.UUID;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+/**
+ * What the athlete is training for.
+ *
+ * <p>No method takes a user id from the request. It comes from the security context every time, and
+ * every read and write below is scoped by it — {@code UserGoalRepository} has no query that does not
+ * carry the tenant id, so there is no path here that could return or change another athlete's goals
+ * (spec §7.6). {@code GoalIsolationTest} holds that property.
+ *
+ * <p>A page rather than a modal. The section holds a dozen checkboxes, three numbers, a refusal that
+ * has to be readable and a disclaimer that has to be read — that is a page, and a modal would put all
+ * of it in a box the athlete has to dismiss to see anything else. It is reachable from the drawer, and
+ * it has its own URL, which a modal would not.
+ */
+@Controller
+public class GoalsController {
+
+    private final UserService users;
+    private final WeightGuardrail guardrail;
+    private final CurrentUserProvider currentUser;
+
+    public GoalsController(UserService users, WeightGuardrail guardrail,
+            CurrentUserProvider currentUser) {
+        this.users = users;
+        this.guardrail = guardrail;
+        this.currentUser = currentUser;
+    }
+
+    @GetMapping("/goals")
+    public String open(Model model) {
+        UUID userId = currentUser.get().id();
+        model.addAttribute("form", users.getGoalsForm(userId));
+        addContext(model, userId);
+        return "user/goals";
+    }
+
+    /**
+     * Saves the selection.
+     *
+     * <p>A refusal re-renders the page with the athlete's own input still in the fields, rather than
+     * redirecting: a guardrail that discards what you typed while telling you it was wrong makes the
+     * correction harder than the mistake.
+     */
+    @PostMapping("/goals")
+    public String save(@ModelAttribute("form") GoalsForm form, Model model,
+            RedirectAttributes redirect) {
+
+        UUID userId = currentUser.get().id();
+        String refusal = users.updateGoals(userId, form);
+        if (refusal != null) {
+            // Rebuilt so the page has every goal in the vocabulary, whatever the request contained,
+            // with the athlete's own ticks still on. Spring grows the posted list to reach whichever
+            // indices it names, so re-rendering the object as it arrived can draw a form with holes
+            // in it - which is exactly how this path first produced a 500 instead of a message.
+            model.addAttribute("form", form.complete());
+            model.addAttribute("errorKey", refusal);
+            addContext(model, userId);
+            return "user/goals";
+        }
+        redirect.addFlashAttribute("successKey", "goals.saved");
+        return "redirect:/goals";
+    }
+
+    /**
+     * What the page needs besides the form.
+     *
+     * <p>The safe floor is computed here so a refusal can name a number: "that is too low" without one
+     * is an argument the athlete cannot act on. It is null when the profile has no height, and the
+     * page then says so and points at the profile instead.
+     */
+    private void addContext(Model model, UUID userId) {
+        var profile = users.getProfile(userId);
+        model.addAttribute("categories", AthleteGoal.Category.values());
+        model.addAttribute("minimumSafeWeightKg", guardrail.minimumSafeWeightKg(profile.heightCm()));
+        model.addAttribute("currentWeightKg", profile.weightKg());
+        // Drives the discreet reminder: the goals only mean something next to these three.
+        model.addAttribute("profileIncomplete", profile.heightCm() == null
+                || profile.weightKg() == null || profile.birthDate() == null);
+    }
+}

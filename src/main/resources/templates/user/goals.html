@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
+<head>
+    <title th:text="#{goals.title}">Goals</title>
+</head>
+<body>
+<main class="app-shell">
+    <h1 class="brand">Koræi</h1>
+
+    <div class="card">
+        <h2 th:text="#{goals.heading}">Goals</h2>
+        <p class="muted" th:text="#{goals.intro}">
+            What you are training for. The coach reads these, and the dashboard shows the matching
+            sections.
+        </p>
+
+        <div class="alert alert-error" th:if="${errorKey}"
+             th:text="#{${errorKey}(${minimumSafeWeightKg})}">That target is too low.</div>
+        <div class="alert alert-success" th:if="${successKey}" th:text="#{${successKey}}">Saved.</div>
+
+        <!--
+          A discreet reminder, not a blocking one: goals are worth setting before the profile is
+          complete, and refusing to show them until it is would be the wrong order. It disappears on
+          its own once the three fields are there.
+        -->
+        <p class="muted goals-reminder" th:if="${profileIncomplete}">
+            <span th:text="#{goals.profileReminder}">Add your height, weight and age.</span>
+            <a th:href="@{/profile}" th:text="#{goals.profileReminder.link}">Open profile</a>
+        </p>
+    </div>
+
+    <form th:action="@{/goals}" th:object="${form}" method="post">
+
+        <!-- One card per category. The categories come from the enum, and each card renders the
+             goals belonging to it, so adding a goal is a change in one Java file and nowhere else. -->
+        <div class="card" th:each="category : ${categories}">
+            <h3 th:text="#{'goals.category.' + ${category.messageSuffix()}}">Running</h3>
+
+            <ul class="goal-list">
+                <li th:each="row, i : *{goals}" th:if="${row.category == category.messageSuffix()}"
+                    class="goal">
+                    <label class="goal-pick">
+                        <input type="checkbox" th:field="*{goals[__${i.index}__].selected}">
+                        <input type="hidden" th:field="*{goals[__${i.index}__].goal}">
+                        <span th:text="#{'goals.goal.' + ${row.messageSuffix}}">5k</span>
+                    </label>
+
+                    <!--
+                      The only goal that carries a number, so the only one with a field beside it.
+                      Kept in the flow rather than revealed by script: a field that appears only when
+                      a box is ticked is a field that does not exist without JavaScript, and this one
+                      is the whole point of the goal it belongs to.
+                    -->
+                    <span class="goal-target" th:if="${row.needsTargetWeight}">
+                        <label for="targetWeightKg" th:text="#{goals.targetWeight}">Target weight</label>
+                        <input type="number" id="targetWeightKg" step="0.1" min="30" max="400"
+                               th:field="*{targetWeightKg}"
+                               th:attr="placeholder=#{goals.targetWeight.placeholder}">
+                        <span class="goal-unit">kg</span>
+                        <!-- The floor, stated up front. A guardrail the athlete can see coming is
+                             one they can work with; one that only speaks when refusing is not. -->
+                        <span class="muted goal-hint" th:if="${minimumSafeWeightKg != null}"
+                              th:text="#{goals.targetWeight.floor(${minimumSafeWeightKg})}">
+                            Not below 58.4 kg for your height.
+                        </span>
+                        <span class="muted goal-hint" th:if="${minimumSafeWeightKg == null}"
+                              th:text="#{goals.targetWeight.noHeight}">
+                            Add your height so the safe range can be worked out.
+                        </span>
+                    </span>
+                </li>
+            </ul>
+        </div>
+
+        <!-- ---------- optional measurements ---------- -->
+        <div class="card">
+            <h3 th:text="#{goals.measurements.heading}">Measurements</h3>
+            <p class="muted" th:text="#{goals.measurements.intro}">
+                Optional. Kept so you can watch them change.
+            </p>
+
+            <label for="waistCm" th:text="#{goals.waist}">Waist (cm)</label>
+            <input type="number" id="waistCm" step="0.5" min="40" max="250" th:field="*{waistCm}">
+
+            <label for="wristCm" th:text="#{goals.wrist}">Wrist (cm)</label>
+            <input type="number" id="wristCm" step="0.5" min="10" max="30" th:field="*{wristCm}">
+
+            <button class="btn btn-primary mt-24" type="submit" th:text="#{goals.save}">Save</button>
+        </div>
+    </form>
+
+    <!--
+      Fixed, and last, where somebody who has just typed a weight target will read it. Not a
+      dismissable notice: the sentence is the boundary of what this application does, and a boundary
+      that can be clicked away is one the product has decided not to mean.
+    -->
+    <div class="card disclaimer">
+        <p th:text="#{goals.disclaimer}">
+            Koræi offers no medical advice.
+        </p>
+    </div>
+</main>
+</body>
+</html>

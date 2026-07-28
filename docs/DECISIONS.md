@@ -521,6 +521,34 @@ anybody except the browser console.
   and `!important` is the point rather than a shortcut — the attribute has to outrank whatever class
   the element happens to carry.
 
+- **Goals are a table, and they are not disciplines.** A discipline is what the athlete *does* —
+  running, weights — and decides which figures the dashboard can compute at all. A goal is what they
+  are doing it *for*: two athletes who both tick "running" want different things from the coach if one
+  is training for a marathon and the other runs to clear their head. One row per goal, like
+  `user_disciplines`, so the eleventh goal is a value in an enum rather than a migration plus a column
+  plus a form field plus a query.
+
+- **The target weight has a floor at BMI 18.5, and it blocks rather than warns.** This is the one
+  place the application refuses something an athlete typed about their own body, so it is worth being
+  precise. A tool whose job is to nudge daily behaviour towards a number should not accept a number
+  below the underweight threshold. There is deliberately **no ceiling**: BMI cannot tell muscle from
+  fat, and a lean heavily-muscled athlete sits above 25 with nothing to lose — refusing their target
+  would be the guardrail pretending to know something it does not. Without a height there is no floor
+  and nothing is refused, because guessing a height in order to refuse somebody would be arbitrary and
+  impossible to satisfy. A warning that can be clicked past is a warning the product has decided not
+  to mean, so it blocks.
+
+- **Waist and wrist are stored; body fat is not derived from them.** The measurements are useful on
+  their own — a waist that shrinks while weight holds is exactly what recomposition looks like, and
+  that needs no inference. A percentage does: circumference methods carry an error of four to five
+  points on an individual and need inputs this profile does not ask for. Printing "BF 18.4%" two
+  centimetres from a banner saying we give no health advice is a contradiction the athlete would
+  notice.
+
+- **The medical disclaimer has no dismiss button.** The sentence is the boundary of what this
+  application does. A boundary that can be clicked away is one the product has decided not to mean, so
+  it is styled as a statement — no accent colour, nothing that looks interactive.
+
 - **Nutrition targets are derived from the profile, not stored.** A stored target would be a second
   copy of something computed from weight, height and age — data the athlete can change at any moment —
   and the two would disagree the first time they corrected their weight. Deriving also means the card

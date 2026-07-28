@@ -1,0 +1,97 @@
+package app.koraei.model;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.Properties;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
+
+/**
+ * Every goal can be shown to a person, in both languages.
+ *
+ * <p>The same guard {@code SportTypeTest} exists for, and for the same reason: an athlete once saw
+ * {@code ??SPORT.WEIGHTTRAINING_IT??} where the name of their workout should have been, because a
+ * message key was derived from an enum value that no bundle defined. Adding a goal without a label is
+ * the identical mistake, and this walks every value so the build catches it instead of the athlete.
+ */
+class AthleteGoalTest {
+
+    @ParameterizedTest
+    @DisplayName("every goal has an English label")
+    @EnumSource(AthleteGoal.class)
+    void hasEnglishLabel(AthleteGoal goal) {
+        assertThat(bundle("/messages.properties"))
+                .containsKey("goals.goal." + goal.messageSuffix());
+    }
+
+    @ParameterizedTest
+    @DisplayName("every goal has an Italian label")
+    @EnumSource(AthleteGoal.class)
+    void hasItalianLabel(AthleteGoal goal) {
+        assertThat(bundle("/messages_it.properties"))
+                .containsKey("goals.goal." + goal.messageSuffix());
+    }
+
+    @ParameterizedTest
+    @DisplayName("every category has a heading in both languages")
+    @EnumSource(AthleteGoal.Category.class)
+    void hasCategoryHeading(AthleteGoal.Category category) {
+        assertThat(bundle("/messages.properties"))
+                .containsKey("goals.category." + category.messageSuffix());
+        assertThat(bundle("/messages_it.properties"))
+                .containsKey("goals.category." + category.messageSuffix());
+    }
+
+    @Test
+    @DisplayName("every goal belongs to exactly one category, and no category is empty")
+    void categoriesPartitionTheGoals() {
+        int grouped = 0;
+        for (AthleteGoal.Category category : AthleteGoal.Category.values()) {
+            assertThat(AthleteGoal.of(category)).isNotEmpty();
+            grouped += AthleteGoal.of(category).size();
+        }
+        // Every value appears once and only once, so the page cannot silently hide one.
+        assertThat(grouped).isEqualTo(AthleteGoal.values().length);
+    }
+
+    /** Only the weight target carries a number; a field beside any other goal would mean nothing. */
+    @Test
+    @DisplayName("exactly one goal needs a target weight")
+    void onlyTheWeightTargetNeedsANumber() {
+        assertThat(java.util.Arrays.stream(AthleteGoal.values())
+                .filter(AthleteGoal::needsTargetWeight).toList())
+                .containsExactly(AthleteGoal.WEIGHT_TARGET);
+    }
+
+    /**
+     * An unknown id is a stale page or a hand-edited form. Ignoring that checkbox is right; failing
+     * the whole save because of it is not.
+     */
+    @Test
+    @DisplayName("an unknown id is ignored rather than throwing")
+    void unknownIdIsIgnored() {
+        assertThat(AthleteGoal.fromId("MARATHON")).isEqualTo(AthleteGoal.MARATHON);
+        assertThat(AthleteGoal.fromId("marathon")).isEqualTo(AthleteGoal.MARATHON);
+        assertThat(AthleteGoal.fromId(" marathon ")).isEqualTo(AthleteGoal.MARATHON);
+        assertThat(AthleteGoal.fromId("TRIATHLON")).isNull();
+        assertThat(AthleteGoal.fromId("")).isNull();
+        assertThat(AthleteGoal.fromId(null)).isNull();
+    }
+
+    private static Properties bundle(String resource) {
+        Properties properties = new Properties();
+        try (InputStream stream = AthleteGoalTest.class.getResourceAsStream(resource)) {
+            assertThat(stream).as("bundle %s must exist", resource).isNotNull();
+            properties.load(new InputStreamReader(stream, StandardCharsets.UTF_8));
+        } catch (IOException e) {
+            throw new AssertionError("Cannot read " + resource, e);
+        }
+        return properties;
+    }
+}

@@ -3,6 +3,8 @@ package app.koraei.service;
 
 
 import app.koraei.dto.AthleteDiscipline;
+import app.koraei.dto.GoalsForm;
+import app.koraei.model.AthleteGoal;
 import app.koraei.dto.AthleteProfile;
 import app.koraei.dto.AuthenticationView;
 import app.koraei.dto.ProfileForm;
@@ -12,10 +14,12 @@ import app.koraei.model.Theme;
 import app.koraei.model.UserAccount;
 import app.koraei.repository.UserAccountRepository;
 import app.koraei.repository.UserDisciplineRepository;
+import app.koraei.repository.UserGoalRepository;
 import app.koraei.util.IdGenerator;
 
 import java.time.Instant;
 import java.util.Locale;
+import java.math.BigDecimal;
 import java.util.Optional;
 import java.util.List;
 import java.util.UUID;
@@ -42,13 +46,18 @@ public class UserService {
 
     private final UserAccountRepository users;
     private final UserDisciplineRepository disciplines;
+    private final UserGoalRepository goals;
+    private final WeightGuardrail guardrail;
     private final PasswordEncoder passwordEncoder;
     private final IdGenerator idGenerator;
 
     public UserService(UserAccountRepository users, UserDisciplineRepository disciplines,
+            UserGoalRepository goals, WeightGuardrail guardrail,
             PasswordEncoder passwordEncoder, IdGenerator idGenerator) {
         this.users = users;
         this.disciplines = disciplines;
+        this.goals = goals;
+        this.guardrail = guardrail;
         this.passwordEncoder = passwordEncoder;
         this.idGenerator = idGenerator;
     }
@@ -126,6 +135,49 @@ public class UserService {
         disciplines.replaceAll(userId, form.selectedDisciplines());
         // No explicit save() for the account: the entity is managed inside this transaction, so
         // JPA flushes the changes on commit.
+    }
+
+    /** The goals this athlete has selected, in the vocabulary's order. */
+    @Transactional(readOnly = true)
+    public List<AthleteGoal> getGoals(UUID userId) {
+        return goals.findFor(userId);
+    }
+
+    /** The page's current state: the ticked goals, the target weight and the measurements. */
+    @Transactional(readOnly = true)
+    public GoalsForm getGoalsForm(UUID userId) {
+        UserAccount account = require(userId);
+        return GoalsForm.of(goals.findFor(userId), account.getTargetWeightKg(),
+                account.getWaistCm(), account.getWristCm());
+    }
+
+    /**
+     * Saves the goals page.
+     *
+     * <p>The guardrail runs before anything is written, and a refusal writes nothing at all — not the
+     * goals, not the measurements. Storing half a form because one field was refused would leave the
+     * athlete looking at a page that disagrees with what they submitted.
+     *
+     * <p>The target weight is cleared when the goal that needs one is not ticked: a number nothing
+     * refers to would keep influencing the coach's context long after the athlete stopped aiming at it.
+     *
+     * @return null when it was saved, or a message key explaining the refusal
+     */
+    @Transactional
+    public String updateGoals(UUID userId, GoalsForm form) {
+        UserAccount account = require(userId);
+        BigDecimal target = form.wantsWeightTarget() ? form.getTargetWeightKg() : null;
+
+        String refusal = guardrail.reject(target, account.getHeightCm(), account.getWeightKg());
+        if (refusal != null) {
+            return refusal;
+        }
+
+        account.setTargetWeightKg(target);
+        account.setWaistCm(form.getWaistCm());
+        account.setWristCm(form.getWristCm());
+        goals.replaceAll(userId, form.selected());
+        return null;
     }
 
     /**

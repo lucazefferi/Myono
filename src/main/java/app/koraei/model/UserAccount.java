@@ -67,6 +67,31 @@ public class UserAccount {
     private String goals;
 
     /**
+     * The weight the athlete is aiming for, up or down.
+     *
+     * <p>On the account rather than on the WEIGHT_TARGET goal row, so it survives the goal being
+     * unticked and comes back when they change their mind — which is what somebody toggling a
+     * checkbox expects, and what a value stored against the row would not do.
+     */
+    @Column(name = "target_weight_kg", precision = 5, scale = 2)
+    private BigDecimal targetWeightKg;
+
+    /**
+     * Waist and wrist, in centimetres, both optional.
+     *
+     * <p>Kept as measurements and nothing more. No body-fat percentage is derived from them:
+     * circumference methods carry an error of four to five percentage points on an individual and
+     * need inputs this profile does not ask for, and printing a figure like that beside a banner
+     * saying we give no health advice would be a contradiction the athlete would notice. A waist
+     * that shrinks while weight holds is already the interesting signal, and it needs no inference.
+     */
+    @Column(name = "waist_cm", precision = 5, scale = 1)
+    private BigDecimal waistCm;
+
+    @Column(name = "wrist_cm", precision = 5, scale = 1)
+    private BigDecimal wristCm;
+
+    /**
      * When the athlete explicitly consented to processing health data (GDPR art. 9). Required at
      * registration: no consent, no account.
      */
@@ -180,6 +205,30 @@ public class UserAccount {
 
     public void setGoals(String goals) {
         this.goals = goals;
+    }
+
+    public BigDecimal getTargetWeightKg() {
+        return targetWeightKg;
+    }
+
+    public void setTargetWeightKg(BigDecimal targetWeightKg) {
+        this.targetWeightKg = targetWeightKg;
+    }
+
+    public BigDecimal getWaistCm() {
+        return waistCm;
+    }
+
+    public void setWaistCm(BigDecimal waistCm) {
+        this.waistCm = waistCm;
+    }
+
+    public BigDecimal getWristCm() {
+        return wristCm;
+    }
+
+    public void setWristCm(BigDecimal wristCm) {
+        this.wristCm = wristCm;
     }
 
     public Instant getHealthConsentAt() {
