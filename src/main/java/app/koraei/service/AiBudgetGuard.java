@@ -29,7 +29,11 @@ import app.koraei.util.RateLimiter;
  *       does not hand anyone a fresh allowance.
  *   <li><b>20 concurrent calls across the process</b> — bounds what the provider can bill at any
  *       one instant, and stops a traffic spike turning into a queue of paid requests.
- *   <li><b>A daily cap for the whole platform</b>, handled by the caller reading token totals.
+ *   <li><b>A daily cap for the whole platform</b> — the same ledger, counted across every athlete.
+ *       This one bounds the deployment rather than the person: the per-athlete cap does nothing
+ *       about a hundred accounts, or about a bug that walks a list of athletes calling the model for
+ *       each, which is the shape of every nightly job here. It used to say "handled by the caller
+ *       reading token totals", and no caller did.
  * </ol>
  *
  * <p>The chat used to be the only caller, so the daily cap was counted from stored chat messages —
@@ -52,6 +56,7 @@ public class AiBudgetGuard {
     private final AiMetrics metrics;
     private final long callsPerMinute;
     private final long callsPerDay;
+    private final long platformCallsPerDay;
     private final Semaphore concurrentCalls;
 
     public AiBudgetGuard(
@@ -61,6 +66,7 @@ public class AiBudgetGuard {
             AiMetrics metrics,
             @Value("${app.ratelimit.ai-per-minute:10}") long callsPerMinute,
             @Value("${app.ai.daily-user-call-cap:100}") long callsPerDay,
+            @Value("${app.ai.daily-platform-call-cap:2000}") long platformCallsPerDay,
             @Value("${app.ai.max-concurrent-calls:20}") int maxConcurrentCalls) {
         this.calls = calls;
         this.rateLimiter = rateLimiter;
@@ -68,6 +74,7 @@ public class AiBudgetGuard {
         this.metrics = metrics;
         this.callsPerMinute = callsPerMinute;
         this.callsPerDay = callsPerDay;
+        this.platformCallsPerDay = platformCallsPerDay;
         this.concurrentCalls = new Semaphore(maxConcurrentCalls);
     }
 
@@ -131,12 +138,33 @@ public class AiBudgetGuard {
      * that followed — the exact shape of the hole this class was written to close.
      */
     private Refusal dailyCap(UUID userId) {
-        long today = calls.countCappedFor(
-                userId, Instant.now().minus(Duration.ofDays(1)), UNCAPPED_PREFIX + "%");
+        Instant since = Instant.now().minus(Duration.ofDays(1));
+        long today = calls.countCappedFor(userId, since, UNCAPPED_PREFIX + "%");
         if (today >= callsPerDay) {
             securityLog.info("AI daily cap reached userId={} count={}", userId, today);
             metrics.recordRefusal("daily_cap");
             return Refusal.DAILY_CAP_REACHED;
+        }
+
+        // The platform ceiling, which the list at the top of this class has always claimed and
+        // nothing implemented. The per-athlete cap bounds one person; it does nothing about a
+        // hundred people, or about a bug that walks a list of athletes calling the model for each -
+        // and the nightly jobs are exactly that shape. This is the number that cannot be exceeded
+        // however many accounts exist.
+        //
+        // The athlete sees the same message as their own cap, deliberately. "The platform is out of
+        // budget" tells them something they cannot act on and that is nobody's business but the
+        // operator's; the experience is identical either way, no AI until it resets. The log line
+        // and the metric tag are distinct, so whoever runs this can tell the two apart in the one
+        // place where the difference matters.
+        if (platformCallsPerDay > 0) {
+            long platformToday = calls.countCappedAcrossAllUsers(since, UNCAPPED_PREFIX + "%");
+            if (platformToday >= platformCallsPerDay) {
+                securityLog.warn("AI platform daily cap reached: {} calls in 24h, limit {}",
+                        platformToday, platformCallsPerDay);
+                metrics.recordRefusal("platform_cap");
+                return Refusal.DAILY_CAP_REACHED;
+            }
         }
         return null;
     }

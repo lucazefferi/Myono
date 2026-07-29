@@ -38,4 +38,19 @@ public interface AiCallRepository extends JpaRepository<AiCall, UUID> {
             """)
     long countCappedFor(@Param("userId") UUID userId, @Param("since") Instant since,
             @Param("excludedPrefix") String excludedPrefix);
+
+    /**
+     * The same count across every athlete, for the platform-wide ceiling.
+     *
+     * <p>The one query in this application that is deliberately not scoped to a tenant, because the
+     * question it answers is about the whole deployment's spending rather than one person's. It
+     * returns a number and nothing else — no ids, no rows — so it cannot leak anything about who
+     * spent it.
+     */
+    @Query("""
+            SELECT count(c) FROM AiCall c
+            WHERE c.createdAt > :since AND c.feature NOT LIKE :excludedPrefix
+            """)
+    long countCappedAcrossAllUsers(@Param("since") Instant since,
+            @Param("excludedPrefix") String excludedPrefix);
 }

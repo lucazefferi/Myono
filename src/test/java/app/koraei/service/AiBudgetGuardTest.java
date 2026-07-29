@@ -40,8 +40,9 @@ class AiBudgetGuardTest {
         calls = Mockito.mock(AiCallRepository.class);
         when(calls.countByUserIdAndCreatedAtAfter(any(), any(Instant.class))).thenReturn(0L);
         registry = new SimpleMeterRegistry();
+        // 3 a minute, 5 a day each, 50 across the platform, 2 at once.
         guard = new AiBudgetGuard(
-                calls, new RateLimiter(), new IdGenerator(), new AiMetrics(registry), 3, 5, 2);
+                calls, new RateLimiter(), new IdGenerator(), new AiMetrics(registry), 3, 5, 50, 2);
     }
 
     @Test
@@ -149,5 +150,46 @@ class AiBudgetGuardTest {
     private double counter(String reason) {
         Counter counter = registry.find("ai.refusals").tag("reason", reason).counter();
         return counter == null ? 0 : counter.count();
+    }
+
+    /**
+     * The limit the class documented for months and nothing implemented. The per-athlete cap bounds
+     * one person and says nothing about a hundred of them, or about a job that walks every athlete
+     * calling the model for each - so this is the one that cannot be exceeded however many accounts
+     * exist.
+     */
+    @Test
+    @DisplayName("the platform ceiling refuses an athlete who is well inside their own allowance")
+    void refusesBeyondThePlatformCap() {
+        when(calls.countCappedFor(any(), any(Instant.class), anyString())).thenReturn(0L);
+        when(calls.countCappedAcrossAllUsers(any(Instant.class), anyString())).thenReturn(50L);
+
+        assertThat(guard.checkAllowance(athlete)).isEqualTo(AiBudgetGuard.Refusal.DAILY_CAP_REACHED);
+        // Distinguishable from a personal cap where it matters: in the metric, not in the message.
+        assertThat(counter("platform_cap")).isEqualTo(1);
+        assertThat(counter("daily_cap")).isZero();
+    }
+
+    @Test
+    @DisplayName("below the platform ceiling nothing is refused")
+    void allowsBelowThePlatformCap() {
+        when(calls.countCappedFor(any(), any(Instant.class), anyString())).thenReturn(0L);
+        when(calls.countCappedAcrossAllUsers(any(Instant.class), anyString())).thenReturn(49L);
+
+        assertThat(guard.checkAllowance(athlete)).isNull();
+    }
+
+    /** Zero switches it off, for a deployment that would rather rely on the per-athlete cap alone. */
+    @Test
+    @DisplayName("a platform cap of zero means no platform cap")
+    void zeroDisablesThePlatformCap() {
+        var unlimited = new AiBudgetGuard(calls, new RateLimiter(), new IdGenerator(),
+                new AiMetrics(new SimpleMeterRegistry()), 3, 5, 0, 2);
+        when(calls.countCappedFor(any(), any(Instant.class), anyString())).thenReturn(0L);
+        when(calls.countCappedAcrossAllUsers(any(Instant.class), anyString())).thenReturn(999_999L);
+
+        assertThat(unlimited.checkAllowance(athlete)).isNull();
+        Mockito.verify(calls, Mockito.never())
+                .countCappedAcrossAllUsers(any(Instant.class), anyString());
     }
 }
