@@ -79,7 +79,7 @@
 <nav class="top" th:if="${#authorization.expression('isAuthenticated()')}">
     <a class="logo" th:href="@{/dashboard}">
         <span class="logo-ring" aria-hidden="true"></span>
-        <span class="logo-word">Kor<span class="logo-accent">æi</span></span>
+        <span class="logo-word">KOR<span class="logo-accent">ÆI</span></span>
     </a>
 
     <!--
@@ -101,11 +101,16 @@
         <summary th:attr="aria-label=#{appearance.open},title=#{appearance.open}">
             <span class="swatch is-current" aria-hidden="true"
                   th:classappend="'swatch-' + ${accent}"></span>
-            <svg th:if="${theme == 'dark'}" viewBox="0 0 24 24" width="15" height="15" fill="none"
+            <!--
+              Both icons are rendered and CSS shows the one that matches data-theme. That is what lets
+              the switch be instant: app.js flips one attribute on <html> and the icon, the labels and
+              every colour follow with no second request and nothing to swap.
+            -->
+            <svg class="icon-dark" viewBox="0 0 24 24" width="15" height="15" fill="none"
                  stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
                 <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a7 7 0 1 0 10.5 10.5z"/>
             </svg>
-            <svg th:unless="${theme == 'dark'}" viewBox="0 0 24 24" width="15" height="15" fill="none"
+            <svg class="icon-light" viewBox="0 0 24 24" width="15" height="15" fill="none"
                  stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
                 <circle cx="12" cy="12" r="4.2"/>
                 <path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/>
@@ -125,11 +130,20 @@
                                  title=#{'accent.' + ${choice.messageSuffix()}}"></button>
             </span>
 
-            <!-- One button, not two: it names the mode you would get, which is the only thing a
-                 toggle can honestly be labelled with. -->
+            <!--
+              One button, and it names the mode you would get - the only thing a toggle can honestly
+              be labelled with. Both labels are rendered and CSS shows the right one, for the same
+              reason as the icons above: after an instant switch there is no new page to render them.
+
+              The posted value is correct on load for the no-script path; app.js recomputes it from
+              the attribute it just set, so a second press in the same page sends the opposite value
+              rather than repeating the first.
+            -->
             <button type="submit" name="theme" class="mode-toggle"
-                    th:value="${theme == 'dark'} ? 'light' : 'dark'"
-                    th:text="${theme == 'dark'} ? #{theme.light} : #{theme.dark}">Light</button>
+                    th:value="${theme == 'dark'} ? 'light' : 'dark'">
+                <span class="icon-dark" th:text="#{theme.light}">Light</span>
+                <span class="icon-light" th:text="#{theme.dark}">Dark</span>
+            </button>
         </form>
     </details>
 

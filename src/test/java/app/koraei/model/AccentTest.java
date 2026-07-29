@@ -69,12 +69,27 @@ class AccentTest {
         }
     }
 
-    /** The light mode derives from the base, which is what makes the switch work for all four. */
+    /**
+     * The accent is the same colour in both modes, glow included.
+     *
+     * <p>It was darkened by half in light mode and its glows dropped, for contrast reasons that are
+     * still written down beside the light palette. The athlete asked for the opposite - one colour
+     * that does not change when the surfaces do - so the only thing light mode may override is the
+     * ink written on top of the accent, never the accent itself.
+     */
     @Test
-    @DisplayName("light mode darkens whichever base is in force")
-    void lightModeDerivesFromTheBase() throws IOException {
-        assertThat(Files.readString(STYLESHEET, StandardCharsets.UTF_8))
-                .contains("color-mix(in srgb, var(--accent-base) 50%, black)");
+    @DisplayName("light mode does not redefine the accent or switch the glow off")
+    void lightModeKeepsTheAccent() throws IOException {
+        String css = Files.readString(STYLESHEET, StandardCharsets.UTF_8);
+        int light = css.indexOf(":root[data-theme=\"light\"] {");
+        assertThat(light).as("the light palette").isGreaterThan(0);
+        String block = css.substring(light, css.indexOf("\n}", light));
+
+        assertThat(block).as("the accent must not be recoloured for light mode")
+                .doesNotContain("--accent:")
+                .doesNotContain("--accent-base:");
+        assertThat(block).as("the glow must not be switched off for light mode")
+                .doesNotContain("--glow-accent: none");
     }
 
     @ParameterizedTest

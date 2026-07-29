@@ -651,3 +651,81 @@
     chosen.hidden = names.length === 0;
   });
 })();
+
+/* ---------------------------------------------------------------------------
+ * The colour selector, applied instantly.
+ *
+ * Without this the selector is a form post and a redirect: a full round trip and
+ * a whole dashboard re-rendered to change two CSS variables. On a phone that is
+ * most of a second of blank page for what should be immediate, which is exactly
+ * what "changing the theme is very slow" was made of.
+ *
+ * So the click sets the attribute on <html> straight away - every colour, icon
+ * and label in the stylesheet keys off it, so the page repaints in one frame -
+ * and the choice is persisted in the background. The form is still a real form:
+ * with scripts blocked the submit happens normally and the redirect brings the
+ * athlete back to the same page, so nothing here is load-bearing.
+ *
+ * The CSRF token comes from the meta tags the layout already renders for HTMX.
+ * If either is missing this bails out and leaves the plain form working, because
+ * a POST without the token would be refused and the choice silently lost.
+ * ------------------------------------------------------------------------ */
+(function () {
+  var panel = document.querySelector('.appearance');
+  var form = panel ? panel.querySelector('form.appearance-panel') : null;
+  var token = document.querySelector('meta[name="_csrf"]');
+  var header = document.querySelector('meta[name="_csrf_header"]');
+  if (!form || !token || !token.content || !header || !header.content) {
+    return;
+  }
+  var root = document.documentElement;
+
+  form.addEventListener('click', function (event) {
+    var button = event.target.closest('button[name]');
+    if (!button) {
+      return;
+    }
+    event.preventDefault();
+
+    // Recomputed from the attribute rather than read off the button: after one instant switch the
+    // rendered value is a page old, and pressing the toggle twice would otherwise send "light"
+    // both times.
+    var field = button.name;
+    var value = field === 'theme'
+      ? (root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark')
+      : button.value;
+
+    root.setAttribute(field === 'theme' ? 'data-theme' : 'data-accent', value);
+    if (field === 'accent') {
+      markCurrentAccent(value);
+    }
+    panel.open = false;
+
+    var body = new URLSearchParams();
+    body.set(field, value);
+    var headers = { 'Content-Type': 'application/x-www-form-urlencoded' };
+    headers[header.content] = token.content;
+    // Nothing is done with the answer: the page is already showing the new colour, and a failed
+    // save means it is not remembered - not that it should be undone under the athlete's fingers.
+    fetch(form.action, {
+      method: 'POST', headers: headers, body: body.toString(), credentials: 'same-origin',
+    }).catch(function () { /* offline: applied for this visit, not stored */ });
+  });
+
+  /** Moves the ring, and repaints the dot in the closed pill. */
+  function markCurrentAccent(accent) {
+    form.querySelectorAll('.swatch').forEach(function (dot) {
+      var mine = dot.classList.contains('swatch-' + accent);
+      dot.classList.toggle('is-current', mine);
+      if (mine) {
+        dot.setAttribute('aria-current', 'true');
+      } else {
+        dot.removeAttribute('aria-current');
+      }
+    });
+    var pill = panel.querySelector('summary .swatch');
+    if (pill) {
+      pill.className = 'swatch is-current swatch-' + accent;
+    }
+  }
+})();

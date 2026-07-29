@@ -1,6 +1,7 @@
 package app.koraei.dto;
 
 import java.time.Duration;
+import app.koraei.util.RelativeTime;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.UUID;
@@ -46,5 +47,16 @@ public record StravaConnection(
         return "SYNCING".equals(status)
                 && lastManualSyncAt != null
                 && lastManualSyncAt.isAfter(Instant.now().minus(MANUAL_SYNC_COOLDOWN));
+    }
+
+    /**
+     * How long ago the last synchronisation was, as a message key and its argument.
+     *
+     * <p>A timestamp answers "when exactly", which is not what somebody checking a connector wants
+     * to know - they want to know whether it just ran. Past a week it turns back into a date, because
+     * "nine days ago" is vaguer than 29-07-2026 and nobody counts in weeks.
+     */
+    public RelativeTime.Ago lastSyncedAgo() {
+        return RelativeTime.since(lastSyncedAt);
     }
 }

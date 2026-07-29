@@ -142,6 +142,10 @@
   --on-accent: #0a0006;
   /* Accent-coloured text on the page background, lifted towards white so it stays legible at 13px. */
   --accent-ink: color-mix(in srgb, var(--accent) 55%, white);
+  /* Accent-coloured text, as its own token so it can be darkened without touching the colour
+     itself. Identical to the accent today, in both modes: the athlete asked for one colour that does
+     not change, and this is the seam to pull if a neon on white turns out to be too pale to read. */
+  --accent-text: var(--accent);
 
   /* Fluorescent means the colour bleeds past its own edge: a tight core that keeps the glyph
      readable, and a wide wash that lights the page. */
@@ -199,21 +203,25 @@
   --shadow-panel: 0 18px 44px rgba(16, 16, 28, .18);
 
   /*
-    The same four colours, darkened rather than redefined. 50% of the base against #f6f6f8 measures
-    9.4 : 1 for pink, 4.6 for green, 7.5 for orange and 5.2 for Tiffany - every one clears WCAG AA
-    for body text, which neon green at full strength does not (it scores 1.4 and is unreadable).
+    THE ACCENT DOES NOT CHANGE BETWEEN MODES. One coded value per colour, and light mode uses the
+    same one at the same strength, glow included - the surfaces change, the accent does not. That is
+    the point of having two independent axes.
 
-    So the switch is a real switch: all four accents work in both modes, from one coded value each.
+    It used to darken the accent by half here and drop the glows. The reasoning was contrast, and the
+    numbers are worth keeping written down: neon green at full strength on #f6f6f8 measures 1.4 : 1,
+    where body text wants 4.5 : 1. It is fine for a filled button (dark ink on a bright fill), fine
+    for a border, fine for a ring, and hard to read as small text.
+
+    So if accent-coloured *text* on the light background ever needs help, the knob is --accent-text
+    below: it is the accent everywhere it is a colour, and the one place to darken if it has to be
+    read at 13px. Nothing else needs touching, and no colour has to be picked twice.
   */
-  --accent: color-mix(in srgb, var(--accent-base) 50%, black);
-  --accent-soft: color-mix(in srgb, var(--accent) 7%, transparent);
-  --accent-line: color-mix(in srgb, var(--accent) 38%, transparent);
-  --on-accent: #ffffff;
-  --accent-ink: color-mix(in srgb, var(--accent) 80%, black);
-
-  /* A glow on a white background reads as a printing error. */
-  --glow-accent: none;
-  --glow-accent-strong: none;
+  --accent-soft: color-mix(in srgb, var(--accent) 12%, transparent);
+  --accent-line: color-mix(in srgb, var(--accent) 55%, transparent);
+  /* Dark ink on a bright fill: measured 5.7 to 15.5 against all four bases, where white scores
+     1.3 to 3.6. The same value serves both modes for the same reason. */
+  --on-accent: #0a0006;
+  --accent-ink: color-mix(in srgb, var(--accent) 70%, black);
 
   --danger: #c62828;
   --danger-ink: #8c1d1d;
@@ -1686,6 +1694,12 @@ input[type="file"]:hover { border-color: var(--accent-line); }
   cursor: pointer;
 }
 .appearance .mode-toggle:hover { border-color: var(--accent-line); color: var(--accent); }
+
+/* One of each pair is shown, decided by the attribute on <html> - so flipping that attribute flips
+   the icon and the label with it, which is what makes the switch instant instead of a page load. */
+.appearance .icon-dark, .appearance .icon-light { display: none; }
+:root[data-theme="dark"] .appearance .icon-dark { display: inline; }
+:root[data-theme="light"] .appearance .icon-light { display: inline; }
 
 @media (max-width: 380px) {
   .appearance > summary { padding: 4px 8px; gap: 5px; }

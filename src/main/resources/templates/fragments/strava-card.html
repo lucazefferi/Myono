@@ -77,8 +77,18 @@
     </div>
 
     <div class="strava-body" th:if="${stravaConnection != null}">
+        <!--
+          "3 ore fa" rather than a timestamp: the question behind this line is whether the connector
+          just ran, and 2026-07-29 14:03 UTC makes the athlete do the arithmetic. Past a week it
+          becomes a UTC date, because "nine days ago" is vaguer than 29-07-2026.
+
+          Two nested messages, resolved with #messages.msg: the outer one is the sentence, the inner
+          one the phrase, and both have to exist in each language. RelativeTime picks the key so the
+          singular and the plural are separate strings a translator can read.
+        -->
         <p class="muted strava-line" th:if="${stravaConnection.lastSyncedAt() != null}"
-           th:text="#{strava.last-sync(${#temporals.format(stravaConnection.lastSyncedAt(), 'yyyy-MM-dd HH:mm')})}">
+           th:with="ago=${stravaConnection.lastSyncedAgo()}"
+           th:text="#{strava.last-sync(${#messages.msg(ago.key(), ago.value())})}">
             Last sync
         </p>
         <p class="alert alert-error" th:if="${stravaConnection.lastError() != null}"
