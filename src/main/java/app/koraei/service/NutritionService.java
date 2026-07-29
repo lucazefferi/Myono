@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import app.koraei.dto.MealEstimate;
+import app.koraei.dto.MacroTargetForm;
 import app.koraei.dto.NutritionDay;
 import app.koraei.dto.SchedulePhoto;
 import app.koraei.model.NutritionEntry;
@@ -75,14 +76,32 @@ public class NutritionService {
     @Transactional(readOnly = true)
     public NutritionDay today(UUID userId) {
         LocalDate day = LocalDate.now(ZoneOffset.UTC);
-        var targetsForDay = targets.forProfile(users.getProfile(userId));
+        // The estimate first, then the athlete's own figures over the top of it, field by field.
+        // Both reads land in the same transaction, so they are one statement: the second finds the
+        // account already in the persistence context.
+        MacroTargetForm own = users.getMacroTargets(userId);
+        var targetsForDay = targets.forProfile(users.getProfile(userId)).overriddenBy(own);
         List<NutritionDay.Entry> rows =
                 entries.findByUserIdAndLoggedOnOrderByCreatedAtDesc(userId, day).stream()
                         .map(NutritionService::toEntry)
                         .toList();
         return new NutritionDay(day, rows, new NutritionDay.Targets(targetsForDay.kcal(),
                 targetsForDay.carbsG(), targetsForDay.proteinG(), targetsForDay.fatG(),
-                targetsForDay.waterMl()));
+                targetsForDay.waterMl(), own.hasAny()));
+    }
+
+    /**
+     * The estimate alone, with no overrides applied.
+     *
+     * <p>For the edit form, whose placeholders show what each number would be if the athlete left
+     * the field empty. Without this they would see their own value as the placeholder and have no way
+     * to know what they were replacing.
+     */
+    @Transactional(readOnly = true)
+    public NutritionDay.Targets estimatedTargets(UUID userId) {
+        var estimate = targets.forProfile(users.getProfile(userId));
+        return new NutritionDay.Targets(estimate.kcal(), estimate.carbsG(), estimate.proteinG(),
+                estimate.fatG(), estimate.waterMl(), false);
     }
 
     /**

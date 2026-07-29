@@ -143,6 +143,10 @@ public class DashboardController {
         // card works the day it ships and cannot disagree with a weight the athlete just corrected.
         model.addAttribute("nutrition", nutrition.today(user.id()));
         model.addAttribute("nutritionEstimateAvailable", nutrition.isEstimateAvailable());
+        // What the card's edit form needs: the athlete's own ceilings to fill the boxes, and the
+        // untouched estimate to show as each placeholder - so they can see what they are replacing.
+        model.addAttribute("nutritionEstimate", nutrition.estimatedTargets(user.id()));
+        model.addAttribute("macroTargets", users.getMacroTargets(user.id()));
 
         // Strava card. It was reachable only from /import, and nothing in the interface
         // links to /import - the hamburger points at /dashboard#import - so the only way to

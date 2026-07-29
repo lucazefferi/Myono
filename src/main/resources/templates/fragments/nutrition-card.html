@@ -71,6 +71,61 @@
         </li>
     </ul>
 
+    <!--
+      ---------- the athlete's own ceilings ----------
+
+      Folded into a <details> rather than shown open: the estimate is right for most people most of
+      the time, and four number boxes above the bars would make a card about today's eating look like
+      a settings page. Whoever wants 200 g of protein instead of the computed 150 opens it once.
+
+      Every box is optional, and every placeholder is the derived value - so an empty field visibly
+      means "keep working this one out", and the athlete can see the number they are replacing.
+    -->
+    <details class="macro-edit">
+        <summary>
+            <span th:text="#{nutrition.targets.edit}">Edit my targets</span>
+            <span class="macro-edit-custom" th:if="${nutrition.targets().custom()}"
+                  th:text="#{nutrition.targets.custom}">custom</span>
+        </summary>
+
+        <form class="macro-edit-form" th:action="@{/nutrition/targets}" method="post"
+              th:object="${macroTargets}"
+              th:hx-post="@{/nutrition/targets}" hx-target="#nutrition" hx-swap="outerHTML">
+
+            <label for="target-kcal" th:text="#{nutrition.macro.kcal}">Calories</label>
+            <input type="number" id="target-kcal" min="800" max="8000" step="10"
+                   th:field="*{kcal}"
+                   th:attr="placeholder=${nutritionEstimate.kcal()}">
+
+            <label for="target-protein" th:text="#{nutrition.macro.protein}">Protein (g)</label>
+            <input type="number" id="target-protein" min="0" max="500" step="1"
+                   th:field="*{proteinG}"
+                   th:attr="placeholder=${nutritionEstimate.proteinG()}">
+
+            <label for="target-carbs" th:text="#{nutrition.macro.carbs}">Carbohydrate (g)</label>
+            <input type="number" id="target-carbs" min="0" max="1500" step="1"
+                   th:field="*{carbsG}"
+                   th:attr="placeholder=${nutritionEstimate.carbsG()}">
+
+            <label for="target-fat" th:text="#{nutrition.macro.fat}">Fat (g)</label>
+            <input type="number" id="target-fat" min="0" max="400" step="1"
+                   th:field="*{fatG}"
+                   th:attr="placeholder=${nutritionEstimate.fatG()}">
+
+            <label for="target-water" th:text="#{nutrition.macro.water}">Water (ml)</label>
+            <input type="number" id="target-water" min="0" max="10000" step="50"
+                   th:field="*{waterMl}"
+                   th:attr="placeholder=${nutritionEstimate.waterMl()}">
+
+            <p class="muted macro-edit-hint" th:text="#{nutrition.targets.hint}">
+                Leave a box empty to have it worked out from your profile.
+            </p>
+
+            <button class="btn btn-primary" type="submit"
+                    th:text="#{nutrition.targets.save}">Save targets</button>
+        </form>
+    </details>
+
     <!-- ---------- log a meal ---------- -->
     <div class="meal-log" th:if="${nutritionEstimateAvailable}">
         <span class="set-label" th:text="#{nutrition.log.heading}">Log a meal</span>

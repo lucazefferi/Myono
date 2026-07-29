@@ -2180,6 +2180,35 @@ input, select, textarea { color-scheme: inherit; }
 }
 .nutrition-no-target { margin: 8px 0 0; font-size: 12.5px; }
 
+/* ---------- the athlete's own ceilings ---------- */
+/* Closed by default and styled like the other explainers, so the card still reads as "today's
+   eating" rather than a settings screen. The badge appears only once a figure has been overridden -
+   the athlete should be able to tell at a glance whether a bar is measuring their number or ours. */
+.macro-edit { margin-top: 14px; }
+.macro-edit > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-family: var(--cond);
+  font-size: 13px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--mut);
+}
+.macro-edit > summary:hover { color: var(--pink); }
+.macro-edit-custom {
+  border: 1px solid var(--pink-line);
+  border-radius: 999px;
+  padding: 1px 8px;
+  font-size: 11px;
+  letter-spacing: 1px;
+  color: var(--pink);
+}
+.macro-edit-form { margin-top: 12px; }
+.macro-edit-form input { margin-bottom: 10px; }
+.macro-edit-hint { margin: 2px 0 14px; font-size: 12.5px; line-height: 1.5; }
+
 .macro-list { list-style: none; margin: 16px 0 0; padding: 0; }
 /* Two rows in a three-column grid: icon, name, amount on the first; the track spans all
    three on the second. A bar under its own label is easier to scan down a column than one

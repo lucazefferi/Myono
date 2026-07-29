@@ -3,6 +3,7 @@ package app.koraei.service;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import app.koraei.dto.AthleteProfile;
+import app.koraei.dto.MacroTargetForm;
 import app.koraei.model.SupportedLanguage;
 import app.koraei.model.Theme;
 import java.math.BigDecimal;
@@ -83,5 +84,76 @@ class NutritionTargetsTest {
     void carbohydrateNeverGoesNegative() {
         assertThat(targets.forProfile(profile("35", "140", LocalDate.of(2010, 1, 1))).carbsG())
                 .isNotNegative();
+    }
+
+    // ---------- the athlete's own ceilings ----------
+
+    /**
+     * The point of the whole feature: the estimate is a starting point, not a verdict. Somebody
+     * eating 2 g/kg of protein knows something about themselves the formula does not.
+     */
+    @Test
+    @DisplayName("one overridden field replaces only itself")
+    void overrideReplacesOneFieldAtATime() {
+        var derived = targets.forProfile(profile("80", "180", LocalDate.of(1990, 5, 1)));
+
+        var own = new MacroTargetForm(null, 200, null, null, null);
+        var result = derived.overriddenBy(own);
+
+        assertThat(result.proteinG()).isEqualTo(200);
+        assertThat(result.kcal()).isEqualTo(derived.kcal());
+        assertThat(result.carbsG()).isEqualTo(derived.carbsG());
+        assertThat(result.fatG()).isEqualTo(derived.fatG());
+        assertThat(result.waterMl()).isEqualTo(derived.waterMl());
+    }
+
+    /**
+     * Clearing a box has to mean "work it out for me" and not "set it to nothing" - that is the
+     * state an athlete lands in the first time they change their mind.
+     */
+    @Test
+    @DisplayName("an empty override changes nothing")
+    void emptyOverrideKeepsEveryDerivedFigure() {
+        var derived = targets.forProfile(profile("80", "180", LocalDate.of(1990, 5, 1)));
+
+        assertThat(derived.overriddenBy(new MacroTargetForm())).isEqualTo(derived);
+        assertThat(derived.overriddenBy(null)).isEqualTo(derived);
+    }
+
+    /**
+     * With no weight there is no estimate, but an athlete who types their own energy target still
+     * gets a bar for it - better than telling them to fill in a profile field to see a number they
+     * already know.
+     */
+    @Test
+    @DisplayName("an override stands on its own when there is no estimate to override")
+    void overrideWorksWithoutAProfile() {
+        var none = targets.forProfile(profile(null, "180", LocalDate.of(1990, 5, 1)));
+        assertThat(none.exist()).isFalse();
+
+        var result = none.overriddenBy(new MacroTargetForm(2500, null, null, null, null));
+
+        assertThat(result.exist()).isTrue();
+        assertThat(result.kcal()).isEqualTo(2500);
+        assertThat(result.proteinG()).isNull();
+    }
+
+    /**
+     * The bounds are sanity, not advice: they exist to catch a typed extra zero, which is why 200 g
+     * of protein passes and 2000 g does not.
+     */
+    @Test
+    @DisplayName("plausible ceilings are accepted and a typed extra zero is not")
+    void rejectsOnlyTheImplausible() {
+        assertThat(NutritionTargets.reject(new MacroTargetForm(3000, 200, 450, 90, 3500))).isNull();
+        assertThat(NutritionTargets.reject(new MacroTargetForm())).isNull();
+
+        assertThat(NutritionTargets.reject(new MacroTargetForm(null, 2000, null, null, null)))
+                .isEqualTo("nutrition.targets.error.range");
+        assertThat(NutritionTargets.reject(new MacroTargetForm(80_000, null, null, null, null)))
+                .isEqualTo("nutrition.targets.error.range");
+        // Below the floor as well as above the ceiling: 100 kcal a day is a typo, not a diet.
+        assertThat(NutritionTargets.reject(new MacroTargetForm(100, null, null, null, null)))
+                .isEqualTo("nutrition.targets.error.range");
     }
 }

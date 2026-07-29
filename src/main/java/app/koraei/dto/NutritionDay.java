@@ -26,9 +26,15 @@ public record NutritionDay(LocalDate day, List<Entry> entries, Targets targets) 
             Instant loggedAt) {
     }
 
-    /** The day's targets, or nothing at all when the profile cannot support an estimate. */
+    /**
+     * The day's targets, or nothing at all when the profile cannot support an estimate.
+     *
+     * @param custom true when at least one of these is a figure the athlete set themselves rather
+     *               than one derived from their profile - the card says so, because a number you
+     *               typed and a number we guessed deserve different amounts of trust
+     */
     public record Targets(Integer kcal, Integer carbsG, Integer proteinG, Integer fatG,
-            Integer waterMl) {
+            Integer waterMl, boolean custom) {
 
         public boolean exist() {
             return kcal != null;

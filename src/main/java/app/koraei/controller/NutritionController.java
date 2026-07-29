@@ -1,8 +1,10 @@
 package app.koraei.controller;
 
+import app.koraei.dto.MacroTargetForm;
 import app.koraei.dto.SchedulePhoto;
 import app.koraei.security.CurrentUserProvider;
 import app.koraei.service.NutritionService;
+import app.koraei.service.UserService;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
@@ -11,6 +13,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestHeader;
@@ -37,10 +40,13 @@ public class NutritionController {
     private static final String CARD = "fragments/nutrition-card :: nutritionCard";
 
     private final NutritionService nutrition;
+    private final UserService users;
     private final CurrentUserProvider currentUser;
 
-    public NutritionController(NutritionService nutrition, CurrentUserProvider currentUser) {
+    public NutritionController(NutritionService nutrition, UserService users,
+            CurrentUserProvider currentUser) {
         this.nutrition = nutrition;
+        this.users = users;
         this.currentUser = currentUser;
     }
 
@@ -61,6 +67,26 @@ public class NutritionController {
 
         UUID userId = currentUser.get().id();
         String errorKey = nutrition.log(userId, meal, read(photos));
+        return answer(errorKey, htmx, model, redirect);
+    }
+
+    /**
+     * The athlete's own ceilings, replacing the estimate.
+     *
+     * <p>Each field is optional and an empty one is not "zero" but "work it out for me", which is why
+     * nothing here defaults a missing parameter. Somebody who wants 200 g of protein types 200 into
+     * one box and leaves the rest alone; clearing it later hands that number back to the formula.
+     *
+     * <p>The refusal is a range check and nothing more. This application gives no dietary advice, so
+     * it has no opinion on whether 200 g of protein is wise — only on whether the athlete typed an
+     * extra zero.
+     */
+    @PostMapping("/nutrition/targets")
+    public String saveTargets(@ModelAttribute MacroTargetForm form,
+            @RequestHeader(value = "HX-Request", required = false) String htmx,
+            Model model, RedirectAttributes redirect) {
+
+        String errorKey = users.updateMacroTargets(currentUser.get().id(), form);
         return answer(errorKey, htmx, model, redirect);
     }
 
@@ -106,8 +132,11 @@ public class NutritionController {
     /** The card in place for HTMX, a redirect to the dashboard for everyone else. */
     private String answer(String errorKey, String htmx, Model model, RedirectAttributes redirect) {
         if (htmx != null) {
-            model.addAttribute("nutrition", nutrition.today(currentUser.get().id()));
+            UUID userId = currentUser.get().id();
+            model.addAttribute("nutrition", nutrition.today(userId));
             model.addAttribute("nutritionEstimateAvailable", nutrition.isEstimateAvailable());
+            model.addAttribute("nutritionEstimate", nutrition.estimatedTargets(userId));
+            model.addAttribute("macroTargets", users.getMacroTargets(userId));
             model.addAttribute("nutritionError", errorKey);
             return CARD;
         }

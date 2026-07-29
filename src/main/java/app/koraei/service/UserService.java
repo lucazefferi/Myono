@@ -4,6 +4,7 @@ package app.koraei.service;
 
 import app.koraei.dto.AthleteDiscipline;
 import app.koraei.dto.GoalsForm;
+import app.koraei.dto.MacroTargetForm;
 import app.koraei.model.AthleteGoal;
 import app.koraei.dto.AthleteProfile;
 import app.koraei.dto.AuthenticationView;
@@ -178,6 +179,48 @@ public class UserService {
         account.setWristCm(form.getWristCm());
         goals.replaceAll(userId, form.selected());
         return null;
+    }
+
+    /** The athlete's own nutrition ceilings; a null field means "use the estimate". */
+    @Transactional(readOnly = true)
+    public MacroTargetForm getMacroTargets(UUID userId) {
+        UserAccount account = require(userId);
+        return new MacroTargetForm(
+                account.getTargetKcal(),
+                account.getTargetProteinG() == null ? null : account.getTargetProteinG().intValue(),
+                account.getTargetCarbsG() == null ? null : account.getTargetCarbsG().intValue(),
+                account.getTargetFatG() == null ? null : account.getTargetFatG().intValue(),
+                account.getTargetWaterMl());
+    }
+
+    /**
+     * Saves the athlete's own nutrition ceilings.
+     *
+     * <p>All five are written, including the ones left empty: clearing a field is how the athlete
+     * hands that number back to the estimate, so an empty field has to store null rather than be
+     * skipped. Nothing is written at all when a value is out of range — the same rule as the goals
+     * page, because a form that saved four fields and refused the fifth would leave the athlete
+     * looking at a page that disagrees with what they submitted.
+     *
+     * @return null when saved, or a message key explaining the refusal
+     */
+    @Transactional
+    public String updateMacroTargets(UUID userId, MacroTargetForm form) {
+        String refusal = NutritionTargets.reject(form);
+        if (refusal != null) {
+            return refusal;
+        }
+        UserAccount account = require(userId);
+        account.setTargetKcal(form.getKcal());
+        account.setTargetProteinG(shortOrNull(form.getProteinG()));
+        account.setTargetCarbsG(shortOrNull(form.getCarbsG()));
+        account.setTargetFatG(shortOrNull(form.getFatG()));
+        account.setTargetWaterMl(form.getWaterMl());
+        return null;
+    }
+
+    private static Short shortOrNull(Integer value) {
+        return value == null ? null : value.shortValue();
     }
 
     /**

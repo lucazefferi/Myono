@@ -92,6 +92,30 @@ public class UserAccount {
     private BigDecimal wristCm;
 
     /**
+     * The athlete's own daily ceilings for the nutrition monitor. Null means "use the estimate".
+     *
+     * <p>Five independent fields rather than one object, because they are consulted independently:
+     * somebody who wants 200 g of protein has said nothing about their fat target, and deriving the
+     * other three is still the right answer for them. Null is the ordinary state, and it has to stay
+     * distinguishable from zero — clearing the field must go back to the estimate, not set a ceiling
+     * of nothing.
+     */
+    @Column(name = "target_kcal")
+    private Integer targetKcal;
+
+    @Column(name = "target_protein_g")
+    private Short targetProteinG;
+
+    @Column(name = "target_carbs_g")
+    private Short targetCarbsG;
+
+    @Column(name = "target_fat_g")
+    private Short targetFatG;
+
+    @Column(name = "target_water_ml")
+    private Integer targetWaterMl;
+
+    /**
      * When the athlete explicitly consented to processing health data (GDPR art. 9). Required at
      * registration: no consent, no account.
      */
@@ -229,6 +253,46 @@ public class UserAccount {
 
     public void setWristCm(BigDecimal wristCm) {
         this.wristCm = wristCm;
+    }
+
+    public Integer getTargetKcal() {
+        return targetKcal;
+    }
+
+    public void setTargetKcal(Integer targetKcal) {
+        this.targetKcal = targetKcal;
+    }
+
+    public Short getTargetProteinG() {
+        return targetProteinG;
+    }
+
+    public void setTargetProteinG(Short targetProteinG) {
+        this.targetProteinG = targetProteinG;
+    }
+
+    public Short getTargetCarbsG() {
+        return targetCarbsG;
+    }
+
+    public void setTargetCarbsG(Short targetCarbsG) {
+        this.targetCarbsG = targetCarbsG;
+    }
+
+    public Short getTargetFatG() {
+        return targetFatG;
+    }
+
+    public void setTargetFatG(Short targetFatG) {
+        this.targetFatG = targetFatG;
+    }
+
+    public Integer getTargetWaterMl() {
+        return targetWaterMl;
+    }
+
+    public void setTargetWaterMl(Integer targetWaterMl) {
+        this.targetWaterMl = targetWaterMl;
     }
 
     public Instant getHealthConsentAt() {

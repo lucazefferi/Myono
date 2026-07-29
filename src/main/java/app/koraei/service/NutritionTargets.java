@@ -1,6 +1,7 @@
 package app.koraei.service;
 
 import app.koraei.dto.AthleteProfile;
+import app.koraei.dto.MacroTargetForm;
 import java.time.LocalDate;
 import java.time.Period;
 import org.springframework.stereotype.Service;
@@ -22,6 +23,13 @@ import org.springframework.stereotype.Service;
  * <p>With no weight on the profile there are no targets at all. The card then shows what was eaten
  * without a ceiling, which is honest — a progress bar against a number invented from nothing would
  * not be.
+ *
+ * <p><b>The athlete has the last word.</b> Each of the four figures can be replaced with their own,
+ * one at a time, and {@link Targets#overriddenBy} is where that happens. The estimate is a starting
+ * point, not a verdict: somebody eating 2 g/kg of protein wants 180 g on the bar rather than the
+ * 150 g this formula computes, and they know something about themselves that a formula does not. The
+ * derived numbers stay derived for every field they leave alone, so correcting their weight still
+ * moves everything they have not pinned.
  */
 @Service
 public class NutritionTargets {
@@ -88,6 +96,46 @@ public class NutritionTargets {
         return new Targets(kcal, carbs, protein, fat, waterMl);
     }
 
+    /**
+     * The widest values the athlete may type, matching the CHECK constraints in V15.
+     *
+     * <p>Sanity, not advice. This application offers no dietary guidance and says so on the page, so
+     * these bounds exist for one purpose: catching a typed extra zero. 8000 kcal is a Tour de France
+     * stage and 500 g of protein is not a diet anyone follows — both are still cheaper to allow than
+     * to argue about, and the athlete is the one who knows what they are doing.
+     */
+    private static final int MAX_KCAL = 8000;
+    private static final int MIN_KCAL = 800;
+    private static final int MAX_PROTEIN_G = 500;
+    private static final int MAX_CARBS_G = 1500;
+    private static final int MAX_FAT_G = 400;
+    private static final int MAX_WATER_ML = 10_000;
+
+    /**
+     * Checks a set of athlete-set ceilings before anything is stored.
+     *
+     * <p>Static because it is a statement about the numbers themselves and is needed by
+     * {@code UserService} while it saves them; keeping it here means the form, the service and the
+     * V15 constraints cannot drift into three different opinions about what is acceptable.
+     *
+     * @return null when every value is acceptable, or the message key to show
+     */
+    public static String reject(MacroTargetForm form) {
+        if (outside(form.getKcal(), MIN_KCAL, MAX_KCAL)
+                || outside(form.getProteinG(), 0, MAX_PROTEIN_G)
+                || outside(form.getCarbsG(), 0, MAX_CARBS_G)
+                || outside(form.getFatG(), 0, MAX_FAT_G)
+                || outside(form.getWaterMl(), 0, MAX_WATER_ML)) {
+            return "nutrition.targets.error.range";
+        }
+        return null;
+    }
+
+    /** Null passes: an empty field is the athlete handing that number back to the estimate. */
+    private static boolean outside(Integer value, int min, int max) {
+        return value != null && (value < min || value > max);
+    }
+
     private static int ageOf(LocalDate birthDate) {
         if (birthDate == null) {
             return DEFAULT_AGE;
@@ -112,6 +160,27 @@ public class NutritionTargets {
         /** True when the profile supported an estimate, so the card can draw progress bars. */
         public boolean exist() {
             return kcal != null;
+        }
+
+        /**
+         * These targets with the athlete's own figures in place of the derived ones.
+         *
+         * <p>Field by field, so overriding protein alone leaves the rest derived. It also works when
+         * there was no estimate at all: an athlete with no weight on their profile who types their
+         * own energy target gets a bar for it, and null bars for everything they did not type —
+         * which is better than telling them to fill in a profile field to see a number they already
+         * know.
+         */
+        public Targets overriddenBy(MacroTargetForm own) {
+            if (own == null || !own.hasAny()) {
+                return this;
+            }
+            return new Targets(
+                    own.getKcal() != null ? own.getKcal() : kcal,
+                    own.getCarbsG() != null ? own.getCarbsG() : carbsG,
+                    own.getProteinG() != null ? own.getProteinG() : proteinG,
+                    own.getFatG() != null ? own.getFatG() : fatG,
+                    own.getWaterMl() != null ? own.getWaterMl() : waterMl);
         }
     }
 }

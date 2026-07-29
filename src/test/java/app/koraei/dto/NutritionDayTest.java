@@ -34,7 +34,7 @@ class NutritionDayTest {
 
     private static NutritionDay day(List<NutritionDay.Entry> entries) {
         return new NutritionDay(LocalDate.now(), entries,
-                new NutritionDay.Targets(2400, 300, 140, 70, 2700));
+                new NutritionDay.Targets(2400, 300, 140, 70, 2700, false));
     }
 
     @Test
