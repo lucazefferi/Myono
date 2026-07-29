@@ -1,0 +1,115 @@
+package app.koraei.model;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Properties;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
+
+/**
+ * Every accent can be named to a person, painted by the stylesheet, and stored by the database.
+ *
+ * <p>Three separate places have to agree about the same four ids, and none of them is Java: the
+ * message bundles hold the labels, the stylesheet holds the palettes keyed by {@code data-accent},
+ * and V16 holds a CHECK constraint. A fifth colour added to the enum and nowhere else compiles
+ * perfectly and ships an athlete a swatch labelled {@code ??accent.purple_it??} that paints nothing
+ * and is refused on save. That is what these tests are for.
+ */
+class AccentTest {
+
+    private static final Path STYLESHEET = Path.of("src/main/resources/static/css/app.css");
+    private static final Path MIGRATION =
+            Path.of("src/main/resources/db/migration/V16__accent_colour.sql");
+
+    @ParameterizedTest
+    @DisplayName("every accent has an English label")
+    @EnumSource(Accent.class)
+    void hasEnglishLabel(Accent accent) {
+        assertThat(bundle("/messages.properties")).containsKey("accent." + accent.messageSuffix());
+    }
+
+    @ParameterizedTest
+    @DisplayName("every accent has an Italian label")
+    @EnumSource(Accent.class)
+    void hasItalianLabel(Accent accent) {
+        assertThat(bundle("/messages_it.properties")).containsKey("accent." + accent.messageSuffix());
+    }
+
+    /**
+     * One coded value per colour, and the stylesheet derives everything else from it.
+     *
+     * <p>This used to require two hand-written palettes per accent, dark and light. That is exactly
+     * the duplication that drifts: the first time somebody tunes the dark green and forgets the light
+     * one, the application has two different greens and nobody notices for a month. So each accent is
+     * now a single {@code --accent-base}, and the light block darkens whichever base is in force —
+     * which is what the last assertion here pins, because "one value per colour" is only true while
+     * nothing else redefines the derived tokens per accent.
+     */
+    @ParameterizedTest
+    @DisplayName("every accent is one coded value, and only one")
+    @EnumSource(Accent.class)
+    void isPaintedFromASingleValue(Accent accent) throws IOException {
+        String css = Files.readString(STYLESHEET, StandardCharsets.UTF_8);
+        if (accent == Accent.DEFAULT) {
+            assertThat(css).as("the default base lives in :root").contains("--accent-base: #ff1e8e");
+        } else {
+            assertThat(css).as("a base for " + accent)
+                    .containsPattern(":root\\[data-accent=\"" + accent.id() + "\"\\]\\s*\\{\\s*"
+                            + "--accent-base: #[0-9a-fA-F]{6};\\s*\\}");
+            assertThat(css).as(accent + " must not hand-write a second, light-mode colour")
+                    .doesNotContain(":root[data-theme=\"light\"][data-accent=\"" + accent.id() + "\"]");
+        }
+    }
+
+    /** The light mode derives from the base, which is what makes the switch work for all four. */
+    @Test
+    @DisplayName("light mode darkens whichever base is in force")
+    void lightModeDerivesFromTheBase() throws IOException {
+        assertThat(Files.readString(STYLESHEET, StandardCharsets.UTF_8))
+                .contains("color-mix(in srgb, var(--accent-base) 50%, black)");
+    }
+
+    @ParameterizedTest
+    @DisplayName("every accent is allowed by the CHECK constraint")
+    @EnumSource(Accent.class)
+    void isStorable(Accent accent) throws IOException {
+        assertThat(Files.readString(MIGRATION, StandardCharsets.UTF_8))
+                .as("V16 would refuse to store " + accent)
+                .contains("'" + accent.id() + "'");
+    }
+
+    /**
+     * The reason both this and {@link Theme} are enums: the id is written into an attribute on the
+     * {@code <html>} element, so anything unrecognised has to become the default rather than reach
+     * the page.
+     */
+    @Test
+    @DisplayName("an unrecognised value falls back to the brand colour")
+    void unknownValuesFallBack() {
+        assertThat(Accent.fromIdOrDefault("purple")).isEqualTo(Accent.PINK);
+        assertThat(Accent.fromIdOrDefault(null)).isEqualTo(Accent.PINK);
+        assertThat(Accent.fromIdOrDefault("\" onload=alert(1) x=\"")).isEqualTo(Accent.PINK);
+        assertThat(Accent.fromId("nonsense")).isEmpty();
+        // Case and padding are the athlete's browser, not an attack.
+        assertThat(Accent.fromIdOrDefault(" TIFFANY ")).isEqualTo(Accent.TIFFANY);
+    }
+
+    private static Properties bundle(String resource) {
+        Properties properties = new Properties();
+        try (InputStream stream = AccentTest.class.getResourceAsStream(resource)) {
+            assertThat(stream).as("bundle " + resource + " is on the classpath").isNotNull();
+            properties.load(new InputStreamReader(stream, StandardCharsets.UTF_8));
+        } catch (IOException e) {
+            throw new AssertionError("could not read " + resource, e);
+        }
+        return properties;
+    }
+}

@@ -17,6 +17,7 @@ import org.junit.jupiter.api.Test;
 import app.koraei.dto.AthleteProfile;
 import app.koraei.dto.GymCoachReply;
 import app.koraei.model.SupportedLanguage;
+import app.koraei.model.Accent;
 import app.koraei.model.Theme;
 import app.koraei.model.WorkoutExerciseLog;
 import app.koraei.model.WorkoutSession;
@@ -45,7 +46,7 @@ class GymCoachServiceTest {
 
         when(users.getProfile(any())).thenReturn(new AthleteProfile(
                 "Luca", "luca@example.com", null, null, null, null, null,
-                SupportedLanguage.ITALIAN, Theme.DARK));
+                SupportedLanguage.ITALIAN, Theme.DARK, Accent.PINK));
     }
 
     private WorkoutExerciseLog exerciseWithoutDeviation() {

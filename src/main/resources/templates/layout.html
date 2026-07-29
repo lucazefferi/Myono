@@ -16,14 +16,17 @@
   Italian into an English recogniser returns nothing usable, which looked like
   broken dictation rather than a wrong attribute.
 
-  data-theme carries the athlete's colour choice. Rendered here, in the opening
-  tag, so the page paints in the right colours immediately - a theme applied by
-  script always flashes the wrong one first. ThemeAdvice supplies the value, and
-  it can only ever be "dark" or "light" because it comes from an enum.
+  data-theme and data-accent carry the athlete's two colour choices: the first
+  decides the surfaces (black or white), the second the one colour that marks
+  everything that matters. Rendered here, in the opening tag, so the page paints
+  in the right colours immediately - anything applied by script flashes the wrong
+  colours first. ThemeAdvice supplies both, and each can only be one id out of a
+  fixed set because both come from enums, so neither can be reflected into the
+  page as arbitrary text.
 -->
 <html xmlns:th="http://www.thymeleaf.org"
       th:fragment="page(title, content)"
-      th:attr="data-theme=${theme}, lang=${#locale.language}"
+      th:attr="data-theme=${theme}, data-accent=${accent}, lang=${#locale.language}"
       lang="en">
 <head>
     <meta charset="utf-8">
@@ -78,6 +81,57 @@
         <span class="logo-ring" aria-hidden="true"></span>
         <span class="logo-word">Kor<span class="logo-accent">æi</span></span>
     </a>
+
+    <!--
+      Colour selector, top right: closed it shows only what is in force - the accent you picked and
+      the mode you are in - and opens to the four colours and the switch.
+
+      A <details>, so it opens and closes with no JavaScript and no inline handler, the same trick
+      the drawer uses. Inside, every choice is a submit button in one form: four accents and one
+      mode. That is why it survives a blocked script and needs no CSP exception.
+
+      "from" is the path to come back to, so changing colour does not also change page. The
+      controller accepts it only when it is a path on this application - a redirect target taken
+      from a request is an open redirect otherwise.
+
+      The active swatch carries aria-current as well as a ring, so it is not colour alone that says
+      which one is on: that matters most for exactly the athlete who cares about the colours.
+    -->
+    <details class="appearance">
+        <summary th:attr="aria-label=#{appearance.open},title=#{appearance.open}">
+            <span class="swatch is-current" aria-hidden="true"
+                  th:classappend="'swatch-' + ${accent}"></span>
+            <svg th:if="${theme == 'dark'}" viewBox="0 0 24 24" width="15" height="15" fill="none"
+                 stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a7 7 0 1 0 10.5 10.5z"/>
+            </svg>
+            <svg th:unless="${theme == 'dark'}" viewBox="0 0 24 24" width="15" height="15" fill="none"
+                 stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="4.2"/>
+                <path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/>
+            </svg>
+        </summary>
+
+        <form class="appearance-panel" method="post" th:action="@{/appearance}">
+            <input type="hidden" name="from" th:value="${currentPath}">
+
+            <span class="appearance-row">
+                <button th:each="choice : ${accents}" type="submit" name="accent"
+                        th:value="${choice.id()}" class="swatch"
+                        th:classappend="'swatch-' + ${choice.id()}
+                                + (${choice.id() == accent} ? ' is-current' : '')"
+                        th:attr="aria-current=${choice.id() == accent} ? 'true' : null,
+                                 aria-label=#{'accent.' + ${choice.messageSuffix()}},
+                                 title=#{'accent.' + ${choice.messageSuffix()}}"></button>
+            </span>
+
+            <!-- One button, not two: it names the mode you would get, which is the only thing a
+                 toggle can honestly be labelled with. -->
+            <button type="submit" name="theme" class="mode-toggle"
+                    th:value="${theme == 'dark'} ? 'light' : 'dark'"
+                    th:text="${theme == 'dark'} ? #{theme.light} : #{theme.dark}">Light</button>
+        </form>
+    </details>
 
     <label for="menu-toggle" class="rbtn burger" th:attr="aria-label=#{nav.menu}">
         <span></span><span></span><span></span>

@@ -71,8 +71,17 @@
 
   Every colour in this stylesheet comes from here, which is the whole reason a
   light theme is a dozen overrides rather than a rewrite. :root is the dark
-  theme; [data-theme="light"] on <html> swaps the surfaces and the text, and
-  leaves the pink alone - the accent is the brand and does not change.
+  theme; [data-theme="light"] on <html> swaps the surfaces and the text.
+
+  Two independent axes, and keeping them independent is what makes four accents
+  cost eight small blocks instead of eight stylesheets:
+
+    data-theme  = dark | light          -> surfaces, text, shadows
+    data-accent = pink | green | orange | tiffany -> the accent tokens only
+
+  The accent tokens used to be called --pink, which stopped being true the day
+  the athlete could choose Tiffany. They are --accent* now: same values, honest
+  name, and every rule in this file already went through them.
 
   The light theme exists for a real situation, not for taste: outdoors in
   sunlight a black screen is close to unreadable, and an athlete checking their
@@ -82,10 +91,20 @@
   color-scheme: dark;
 
   --bg: #08080b;
+  /*
+    Four steps of grey, and the two quiet ones were too quiet. Measured against #08080b: --mut was
+    6.2 : 1 and --mut2 only 3.2 : 1, which is under the 4.5 : 1 that body text needs - and those two
+    carry the hints, the units and the tile captions, the small print that explains what every number
+    on the dashboard means. On a phone in daylight it read as dark grey on black.
+
+    Lifted to 8.8 : 1 and 6.2 : 1, and deliberately still grey: --ink is the white one, and if every
+    step were white there would be no hierarchy left to read. Each remains distinctly quieter than
+    the one above it.
+  */
   --ink: #f2f3f7;
-  --ink-2: #cfd2da;
-  --mut: #8b8f9c;
-  --mut2: #5d616d;
+  --ink-2: #dcdfe7;
+  --mut: #a8acba;
+  --mut2: #8b8f9c;
 
   --line: rgba(255, 255, 255, .09);
   --line-soft: rgba(255, 255, 255, .06);
@@ -105,12 +124,32 @@
   --shadow-card: 0 10px 34px rgba(0, 0, 0, .35);
   --shadow-panel: 0 18px 44px rgba(0, 0, 0, .6);
 
-  /* The accent. Anything that matters is this colour, in both themes. */
-  --pink: #ff1e8e;
-  --pink-soft: rgba(255, 30, 142, .09);
-  --pink-line: rgba(255, 30, 142, .5);
-  --on-pink: #14000a;
-  --accent-ink: #ffc2d8;
+  /*
+    THE ACCENT: ONE VALUE PER COLOUR, and it is --accent-base. Everything else on this page is
+    derived from it, in both modes, which is why adding a fifth colour is a single line.
+
+    Derived rather than hand-picked twice because two hand-written variants drift: the first time
+    somebody tunes the dark pink and forgets the light one, the app has two different pinks and
+    nobody notices for a month. color-mix() does the tuning, and the percentages below were chosen
+    by measuring contrast, not by eye - see the light block.
+  */
+  --accent-base: #ff1e8e;
+  --accent: var(--accent-base);
+  --accent-soft: color-mix(in srgb, var(--accent) 9%, transparent);
+  --accent-line: color-mix(in srgb, var(--accent) 50%, transparent);
+  /* Near-black ink on a filled accent button. Measured against all four bases: dark ink scores
+     5.7 to 15.5, white ink 1.3 to 3.6 - so one value serves every colour on dark surfaces. */
+  --on-accent: #0a0006;
+  /* Accent-coloured text on the page background, lifted towards white so it stays legible at 13px. */
+  --accent-ink: color-mix(in srgb, var(--accent) 55%, white);
+
+  /* Fluorescent means the colour bleeds past its own edge: a tight core that keeps the glyph
+     readable, and a wide wash that lights the page. */
+  --glow-accent: 0 0 10px color-mix(in srgb, var(--accent) 55%, transparent),
+                 0 0 26px color-mix(in srgb, var(--accent) 35%, transparent);
+  --glow-accent-strong: 0 0 14px color-mix(in srgb, var(--accent) 80%, transparent),
+                        0 0 44px color-mix(in srgb, var(--accent) 45%, transparent),
+                        0 0 110px color-mix(in srgb, var(--accent) 20%, transparent);
 
   --danger: #ff5c5c;
   --danger-ink: #ffb3b3;
@@ -118,9 +157,9 @@
 
   /* Fluorescent means the colour bleeds past its own edge. Two layers: a tight
      core that keeps the glyph readable, and a wide wash that lights the page. */
-  --glow-pink: 0 0 10px rgba(255, 30, 142, .55), 0 0 26px rgba(255, 30, 142, .35);
-  --glow-pink-strong: 0 0 14px rgba(255, 30, 142, .8), 0 0 44px rgba(255, 30, 142, .45),
-                      0 0 110px rgba(255, 30, 142, .2);
+  --glow-accent: 0 0 10px color-mix(in srgb, var(--accent) 55%, transparent), 0 0 26px color-mix(in srgb, var(--accent) 35%, transparent);
+  --glow-accent-strong: 0 0 14px color-mix(in srgb, var(--accent) 80%, transparent), 0 0 44px color-mix(in srgb, var(--accent) 45%, transparent),
+                      0 0 110px color-mix(in srgb, var(--accent) 20%, transparent);
   --r: 22px;
   --r-sm: 16px;
   --bar-h: 70px;
@@ -159,20 +198,42 @@
   --shadow-card: 0 6px 20px rgba(16, 16, 28, .07);
   --shadow-panel: 0 18px 44px rgba(16, 16, 28, .18);
 
-  /* Darker than --pink so body text on white clears WCAG AA. */
-  --pink: #d1004f;
-  --pink-soft: rgba(209, 0, 79, .07);
-  --pink-line: rgba(209, 0, 79, .38);
-  --on-pink: #ffffff;
-  --accent-ink: #a10040;
+  /*
+    The same four colours, darkened rather than redefined. 50% of the base against #f6f6f8 measures
+    9.4 : 1 for pink, 4.6 for green, 7.5 for orange and 5.2 for Tiffany - every one clears WCAG AA
+    for body text, which neon green at full strength does not (it scores 1.4 and is unreadable).
+
+    So the switch is a real switch: all four accents work in both modes, from one coded value each.
+  */
+  --accent: color-mix(in srgb, var(--accent-base) 50%, black);
+  --accent-soft: color-mix(in srgb, var(--accent) 7%, transparent);
+  --accent-line: color-mix(in srgb, var(--accent) 38%, transparent);
+  --on-accent: #ffffff;
+  --accent-ink: color-mix(in srgb, var(--accent) 80%, black);
+
+  /* A glow on a white background reads as a printing error. */
+  --glow-accent: none;
+  --glow-accent-strong: none;
 
   --danger: #c62828;
   --danger-ink: #8c1d1d;
   --ok: #1a7f37;
 
-  --glow-pink: none;
-  --glow-pink-strong: none;
 }
+
+/*
+  ---------- accents ----------
+
+  One line per colour. Nothing else: the tokens above derive the soft fills, the lines, the ink and
+  the glows from whichever base is in force, and the light block darkens that same base by half. A
+  fifth colour is a value here, a constant in the Accent enum and a label in the two bundles.
+
+  Tiffany is the one named after a colour that already exists in the world: #0ABAB5, brightened here
+  because the original goes muddy on black.
+*/
+:root[data-accent="green"] { --accent-base: #2bff88; }
+:root[data-accent="orange"] { --accent-base: #ff7a1a; }
+:root[data-accent="tiffany"] { --accent-base: #2ee6df; }
 
 * {
   box-sizing: border-box;
@@ -198,14 +259,14 @@ body::before {
   z-index: 0;
   background:
     radial-gradient(620px 420px at 88% -4%, rgba(255, 31, 110, .16), transparent 65%),
-    radial-gradient(520px 380px at 0% 12%, rgba(255, 30, 142, .08), transparent 65%),
+    radial-gradient(520px 380px at 0% 12%, color-mix(in srgb, var(--accent) 8%, transparent), transparent 65%),
     radial-gradient(760px 540px at 50% 108%, rgba(124, 58, 237, .10), transparent 65%);
 }
 /* The neon wash belongs to the dark theme; on a light page it just looks like a
    stain. Kept at a whisper so the light theme is not completely flat. */
 :root[data-theme="light"] body::before {
   background:
-    radial-gradient(620px 420px at 88% -4%, rgba(209, 0, 79, .05), transparent 65%),
+    radial-gradient(620px 420px at 88% -4%, color-mix(in srgb, var(--accent) 5%, transparent), transparent 65%),
     radial-gradient(760px 540px at 50% 108%, rgba(124, 58, 237, .04), transparent 65%);
 }
 
@@ -226,11 +287,11 @@ button, input, select, textarea {
 button { cursor: pointer; }
 input::placeholder { color: var(--mut2); }
 
-a { color: var(--pink); text-decoration: none; }
+a { color: var(--accent); text-decoration: none; }
 a:hover { text-decoration: underline; }
 
 :focus-visible {
-  outline: 2px solid var(--pink);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
@@ -256,8 +317,8 @@ nav.top .logo {
   font-size: 20px;
   letter-spacing: 0;
   text-transform: none;
-  color: var(--pink);
-  text-shadow: var(--glow-pink);
+  color: var(--accent);
+  text-shadow: var(--glow-accent);
 }
 nav.top a { color: var(--mut); }
 nav.top a:hover { color: var(--ink); text-decoration: none; }
@@ -272,7 +333,7 @@ nav.top button {
   letter-spacing: 1.6px;
   text-transform: uppercase;
 }
-nav.top button:hover { border-color: var(--pink-line); color: var(--pink); }
+nav.top button:hover { border-color: var(--accent-line); color: var(--accent); }
 
 /* ---------- hero ---------- */
 .brand {
@@ -281,12 +342,14 @@ nav.top button:hover { border-color: var(--pink-line); color: var(--pink); }
   font-weight: 800;
   letter-spacing: .5px;
   line-height: 1.05;
-  color: var(--pink);
-  text-shadow: var(--glow-pink-strong);
+  color: var(--accent);
+  text-shadow: var(--glow-accent-strong);
   margin: 18px 0 2px;
 }
 /* The ligature is the mark; it gets the brightest core. */
-.brand-accent { color: #ff4da6; text-shadow: 0 0 12px rgba(255, 77, 166, .9), 0 0 40px rgba(255, 30, 142, .5); }
+/* The glow comes from the token, so it disappears by itself in light mode - a halo around the brand
+   on a white page reads as a printing error, which is the same reason --glow-accent is none there. */
+.brand-accent { color: var(--accent); text-shadow: var(--glow-accent); }
 .hero { padding-top: 8px; }
 /*
   The greeting opens the page, above the ring and against the left margin: it is
@@ -303,9 +366,9 @@ nav.top button:hover { border-color: var(--pink-line); color: var(--pink); }
   color: var(--ink);
 }
 .greet b {
-  color: var(--pink);
+  color: var(--accent);
   font-weight: 700;
-  text-shadow: var(--glow-pink);
+  text-shadow: var(--glow-accent);
 }
 
 /* ---------- cards ---------- */
@@ -350,7 +413,7 @@ input[type="date"], input[type="number"], textarea, select {
   appearance: none;
 }
 textarea { border-radius: var(--r-sm); }
-input:focus, textarea:focus, select:focus { border-color: var(--pink-line); }
+input:focus, textarea:focus, select:focus { border-color: var(--accent-line); }
 
 input[type="file"] {
   width: 100%;
@@ -370,7 +433,7 @@ input[type="file"] {
   font-size: 14px;
   color: var(--ink-2);
 }
-.checkbox-row input { width: auto; margin-top: 3px; accent-color: var(--pink); }
+.checkbox-row input { width: auto; margin-top: 3px; accent-color: var(--accent); }
 .checkbox-row label {
   margin: 0;
   font-family: 'Manrope', sans-serif;
@@ -402,16 +465,16 @@ input[type="file"] {
 .btn:active { transform: scale(.985); }
 
 .btn-primary {
-  background: var(--pink);
-  color: var(--on-pink);
-  box-shadow: var(--glow-pink-strong);
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow: var(--glow-accent-strong);
 }
 .btn-secondary {
   background: var(--field);
   color: var(--ink);
   border: 1px solid var(--line);
 }
-.btn-secondary:hover { border-color: var(--pink-line); color: var(--pink); }
+.btn-secondary:hover { border-color: var(--accent-line); color: var(--accent); }
 .btn-danger {
   background: rgba(255, 92, 92, .1);
   border: 1px solid rgba(255, 92, 92, .5);
@@ -450,8 +513,8 @@ input[type="file"] {
   color: var(--danger-ink);
 }
 .alert-success {
-  background: var(--pink-soft);
-  border: 1px solid var(--pink-line);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-line);
   color: var(--accent-ink);
 }
 /* Always under the field, never beside it. The margin does that in a normal block form;
@@ -528,8 +591,8 @@ input[type="file"] {
   height: 12px;
   flex: 0 0 auto;
   border-radius: 50%;
-  border: 2px solid var(--pink-line);
-  border-top-color: var(--pink);
+  border: 2px solid var(--accent-line);
+  border-top-color: var(--accent);
   animation: spin .7s linear infinite;
 }
 @keyframes spin { to { transform: rotate(360deg); } }
@@ -579,7 +642,7 @@ input[type="file"] {
   color: var(--ink);
   text-decoration: none;
 }
-.plan-card-link:hover { border-color: var(--pink-line); text-decoration: none; }
+.plan-card-link:hover { border-color: var(--accent-line); text-decoration: none; }
 /* Name over count, not side by side. On the same line the uppercase "4 ESERCIZI - 13 SERIE"
    took whatever width it needed and squeezed the name against it, with a long name running
    into it outright. Stacked, both have the full width of the card. */
@@ -630,7 +693,7 @@ input[type="file"] {
   font-size: 11.5px;
   letter-spacing: 1.2px;
   text-transform: uppercase;
-  color: var(--pink);
+  color: var(--accent);
 }
 .history-pager {
   display: flex;
@@ -671,15 +734,15 @@ input[type="file"] {
   border: 1px solid var(--line);
   border-radius: 9px;
   background: none;
-  color: var(--pink);
+  color: var(--accent);
   font-size: 16px;
   line-height: 1;
   cursor: pointer;
 }
-.plan-tick:hover { border-color: var(--pink-line); }
+.plan-tick:hover { border-color: var(--accent-line); }
 .plan-set.is-done .plan-tick {
-  border-color: var(--pink-line);
-  background: var(--pink-soft);
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
 }
 
 .plan-set-index {
@@ -735,7 +798,7 @@ input[type="file"] {
   text-align: center;
   cursor: pointer;
 }
-.magic-fill-drop:hover { border-color: var(--pink-line); color: var(--pink); }
+.magic-fill-drop:hover { border-color: var(--accent-line); color: var(--accent); }
 .magic-fill-drop input[type="file"] {
   /* Not display:none: a hidden input is not focusable, which would drop keyboard
      access to the picker entirely. Visually hidden, still reachable by tab. */
@@ -748,7 +811,7 @@ input[type="file"] {
 .magic-fill-status {
   margin: 10px 0 0;
   font-size: 13px;
-  color: var(--pink);
+  color: var(--accent);
 }
 /* The names of the files actually chosen: "3 files" in the native control is no help
    when a model call is about to be spent on the wrong three. */
@@ -795,9 +858,9 @@ input[type="file"] {
   flex: 0 0 auto;
   border-radius: 999px;
   padding: 4px 11px;
-  border: 1px solid var(--pink-line);
-  background: var(--pink-soft);
-  color: var(--pink);
+  border: 1px solid var(--accent-line);
+  background: var(--accent-soft);
+  color: var(--accent);
   font-family: var(--cond);
   font-size: 11px;
   letter-spacing: 1.4px;
@@ -815,8 +878,8 @@ input[type="file"] {
   margin-top: 8px;
   padding: 13px 16px;
   border-radius: 14px;
-  background: var(--pink-soft);
-  border: 1px solid rgba(255, 30, 142, .26);
+  background: var(--accent-soft);
+  border: 1px solid color-mix(in srgb, var(--accent) 26%, transparent);
   font-size: 14px;
   line-height: 1.55;
 }
@@ -888,19 +951,19 @@ input[type="file"] {
   width: 100%;
   margin: 0 auto;
   padding: 12px 16px;
-  border: 1px solid var(--pink-line);
+  border: 1px solid var(--accent-line);
   border-radius: 14px;
-  background: var(--pink-soft);
+  background: var(--accent-soft);
   color: var(--ink);
   text-decoration: none;
 }
-.setup-banner:hover { border-color: var(--pink); text-decoration: none; }
+.setup-banner:hover { border-color: var(--accent); text-decoration: none; }
 .setup-banner-text { font-size: 14px; line-height: 1.4; }
 .setup-banner-cta {
   flex: none;
   font-size: 13px;
   font-weight: 600;
-  color: var(--pink);
+  color: var(--accent);
   white-space: nowrap;
 }
 .center-text { text-align: center; }
@@ -920,7 +983,7 @@ input[type="file"] {
   border-radius: var(--r-sm);
   padding: 14px 16px;
 }
-.tile-warn { border-color: var(--pink-line); box-shadow: 0 0 18px rgba(255, 30, 142, .14); }
+.tile-warn { border-color: var(--accent-line); box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 14%, transparent); }
 /*
   A tile reads as three lines: what it measures, the figure with its unit, then a
   plain-language hint. The figure and the unit sit on one baseline - the unit at
@@ -939,8 +1002,8 @@ input[type="file"] {
   font-weight: 800;
   letter-spacing: -.3px;
   line-height: 1.1;
-  color: var(--pink);
-  text-shadow: var(--glow-pink);
+  color: var(--accent);
+  text-shadow: var(--glow-accent);
 }
 .tile-value em {
   font-family: var(--cond);
@@ -982,8 +1045,8 @@ input[type="file"] {
   width: 100%;
   min-height: 3px;
   border-radius: 8px 8px 0 0;
-  background: linear-gradient(180deg, var(--pink), rgba(255, 20, 102, .35));
-  box-shadow: 0 0 14px rgba(255, 30, 142, .25);
+  background: linear-gradient(180deg, var(--accent), rgba(255, 20, 102, .35));
+  box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 25%, transparent);
 }
 
 /* A single week has no other week to be compared against, so a bar spanning the
@@ -1033,7 +1096,7 @@ input[type="file"] {
 .activity-row:last-child { border-bottom: none; }
 .activity-link { display: block; padding: 15px 0; color: var(--ink); }
 .activity-link:hover { text-decoration: none; }
-.activity-link:hover .activity-sport { color: var(--pink); }
+.activity-link:hover .activity-sport { color: var(--accent); }
 .activity-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
 .activity-sport {
   font-family: var(--cond);
@@ -1095,8 +1158,8 @@ input[type="file"] {
 .zone-fill {
   display: block;
   height: 100%;
-  background: linear-gradient(90deg, rgba(255, 30, 142, .35), var(--pink));
-  box-shadow: 0 0 12px rgba(255, 30, 142, .35);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 35%, transparent), var(--accent));
+  box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 35%, transparent);
 }
 .zone-pct { font-size: 13px; color: var(--mut); }
 
@@ -1120,7 +1183,7 @@ input[type="file"] {
   text-transform: uppercase;
   color: var(--mut);
 }
-.badge-pending, .badge-running { color: var(--pink); border-color: var(--pink-line); background: var(--pink-soft); }
+.badge-pending, .badge-running { color: var(--accent); border-color: var(--accent-line); background: var(--accent-soft); }
 .badge-completed { color: var(--ok); border-color: rgba(126, 231, 135, .4); }
 .badge-failed { color: var(--danger); border-color: rgba(255, 92, 92, .4); }
 .badge-duplicate { color: var(--mut2); }
@@ -1145,8 +1208,8 @@ input[type="file"] {
 }
 .bubble-coach {
   align-self: flex-start;
-  background: var(--pink-soft);
-  border-color: rgba(255, 30, 142, .26);
+  background: var(--accent-soft);
+  border-color: color-mix(in srgb, var(--accent) 26%, transparent);
 }
 /*
   The athlete's own messages sit on the right, the coach's on the left, which is
@@ -1167,7 +1230,7 @@ input[type="file"] {
    left-aligned, because centred or right-aligned prose is harder to read. */
 .bubble-athlete .bubble-who { justify-content: flex-end; }
 .bubble-who { margin-bottom: 5px; letter-spacing: 2px; font-size: 11.5px; }
-.bubble-coach .bubble-who { color: var(--pink); }
+.bubble-coach .bubble-who { color: var(--accent); }
 .bubble-text { font-size: 16.5px; color: var(--ink-2); }
 .bubble-text p { margin: 0 0 8px; }
 .bubble-text p:last-child { margin-bottom: 0; }
@@ -1191,7 +1254,7 @@ input[type="file"] {
   background: var(--field);
   font-size: 18px;
 }
-.mic-button.listening { border-color: var(--pink); box-shadow: 0 0 18px rgba(255, 30, 142, .4); }
+.mic-button.listening { border-color: var(--accent); box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 40%, transparent); }
 
 .htmx-indicator { display: none; margin-top: 12px; font-size: 13.5px; }
 .htmx-request .htmx-indicator, .htmx-request.htmx-indicator { display: block; }
@@ -1278,8 +1341,8 @@ form.htmx-request button, button.htmx-request { animation: pending 1s ease-in-ou
 .footer-logo {
   font-weight: 800;
   font-size: 17px;
-  color: var(--pink);
-  text-shadow: 0 0 12px rgba(255, 30, 142, .4);
+  color: var(--accent);
+  text-shadow: 0 0 12px color-mix(in srgb, var(--accent) 40%, transparent);
 }
 .footer-tagline {
   font-family: var(--cond);
@@ -1299,7 +1362,7 @@ form.htmx-request button, button.htmx-request { animation: pending 1s ease-in-ou
   text-transform: uppercase;
 }
 .footer-links a { color: var(--mut); }
-.footer-links a:hover { color: var(--pink); text-decoration: none; }
+.footer-links a:hover { color: var(--accent); text-decoration: none; }
 .footer-note { margin-top: 14px; font-size: 12.5px; color: var(--mut2); line-height: 1.6; }
 .footer-copy { margin-top: 10px; font-size: 12px; color: var(--mut2); }
 
@@ -1338,7 +1401,7 @@ nav.top {
   justify-content: center;
   cursor: pointer;
 }
-.rbtn:hover { border-color: var(--pink-line); color: var(--pink); }
+.rbtn:hover { border-color: var(--accent-line); color: var(--accent); }
 
 .burger { margin-left: auto; flex-direction: column; gap: 4px; }
 .burger span {
@@ -1350,7 +1413,7 @@ nav.top {
   transition: transform .18s ease, opacity .18s ease;
 }
 /* Checkbox-driven, so the menu needs no JavaScript at all. */
-.menu-toggle:checked + .burger { border-color: var(--pink-line); color: var(--pink); }
+.menu-toggle:checked + .burger { border-color: var(--accent-line); color: var(--accent); }
 .menu-toggle:checked + .burger span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
 .menu-toggle:checked + .burger span:nth-child(2) { opacity: 0; }
 .menu-toggle:checked + .burger span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
@@ -1380,7 +1443,7 @@ nav.top {
 /* Focusing the hidden checkbox must still show on the button the user sees. */
 .menu-toggle:focus-visible + nav.top .burger,
 .menu-toggle:focus-visible ~ nav.top .burger {
-  outline: 2px solid var(--pink);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
@@ -1455,8 +1518,8 @@ nav.top {
 }
 .menu-panel a:hover, .menu-logout:hover,
 .menu-panel a:focus-visible {
-  background: var(--pink-soft);
-  color: var(--pink);
+  background: var(--accent-soft);
+  color: var(--accent);
   text-decoration: none;
 }
 .menu-sep { display: block; height: 1px; margin: 10px 4px; background: var(--line-soft); }
@@ -1476,14 +1539,14 @@ nav.top {
   font-size: 12.5px;
   letter-spacing: 2px;
   text-transform: uppercase;
-  color: var(--pink);
+  color: var(--accent);
 }
 .status .dot {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--pink);
-  box-shadow: 0 0 8px var(--pink);
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent);
 }
 .link-more {
   font-family: var(--cond);
@@ -1502,7 +1565,7 @@ nav.top {
   font-size: 14px;
   text-align: left;
 }
-.chip:hover { border-color: var(--pink-line); color: var(--pink); }
+.chip:hover { border-color: var(--accent-line); color: var(--accent); }
 
 /* The native file input renders a grey system button that ignores the theme.
    ::file-selector-button is the standards-track way to restyle it - no wrapper
@@ -1516,10 +1579,10 @@ input[type="file"] {
 input[type="file"]::file-selector-button {
   margin-right: 14px;
   padding: 10px 18px;
-  border: 1px solid var(--pink-line);
+  border: 1px solid var(--accent-line);
   border-radius: 999px;
-  background: var(--pink-soft);
-  color: var(--pink);
+  background: var(--accent-soft);
+  color: var(--accent);
   font-family: var(--cond);
   font-size: 13.5px;
   font-weight: 600;
@@ -1528,10 +1591,106 @@ input[type="file"]::file-selector-button {
   cursor: pointer;
 }
 input[type="file"]::file-selector-button:hover {
-  background: rgba(255, 30, 142, .16);
-  box-shadow: 0 0 16px rgba(255, 30, 142, .2);
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  box-shadow: 0 0 16px color-mix(in srgb, var(--accent) 20%, transparent);
 }
-input[type="file"]:hover { border-color: var(--pink-line); }
+input[type="file"]:hover { border-color: var(--accent-line); }
+
+/* ---------- colour selector, top right ---------- */
+/*
+  Closed it is one small pill: the accent in force and the mode in force, which is all the athlete
+  needs to see from the top bar. Open it holds the four colours and the switch.
+
+  A <details>, so it opens with no JavaScript. The panel is absolutely positioned and the <details>
+  is the containing block, which is what keeps the bar from growing taller when it opens - a top bar
+  that changes height pushes the whole page down.
+
+  Every rule here is nested under .appearance, and that is not tidiness: these are buttons inside
+  nav.top, and "nav.top button" scores one class plus two elements, which beats a bare ".swatch" of
+  one class. Measured the hard way - the swatches first rendered as the bar's dark pills with no
+  colour at all, because the generic rule won.
+*/
+.appearance {
+  position: relative;
+  margin: 0 4px 0 auto;
+}
+.appearance > summary {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--field);
+  color: var(--mut);
+  cursor: pointer;
+  list-style: none;
+}
+.appearance > summary::-webkit-details-marker { display: none; }
+.appearance > summary:hover { border-color: var(--accent-line); color: var(--accent); }
+.appearance[open] > summary { border-color: var(--accent-line); color: var(--accent); }
+
+.appearance .appearance-panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--panel);
+  box-shadow: var(--shadow-panel);
+}
+.appearance .appearance-row { display: flex; align-items: center; gap: 9px; }
+
+/* The dots carry their colour as a literal hex rather than var(--accent): each one has to show the
+   colour it *would* switch to, and reading them from the current accent would paint four identical
+   dots. They are the only place in the stylesheet that names a colour outside the palette. */
+.appearance .swatch {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  cursor: pointer;
+}
+.appearance .swatch:hover { transform: scale(1.12); }
+/* The active one keeps a ring in the page's own ink, which reads on both surfaces - a ring in the
+   accent itself would vanish against the dot it surrounds. */
+.appearance .swatch.is-current {
+  box-shadow: 0 0 0 2px var(--panel), 0 0 0 3.5px var(--ink-2);
+}
+/* In the closed pill the ring would collide with the border, and there is nothing to distinguish it
+   from anyway: it is the only dot there. */
+.appearance > summary .swatch.is-current { box-shadow: none; cursor: inherit; }
+.appearance .swatch-pink { background: #ff1e8e; }
+.appearance .swatch-green { background: #2bff88; }
+.appearance .swatch-orange { background: #ff7a1a; }
+.appearance .swatch-tiffany { background: #2ee6df; }
+
+/* Named, not an icon: inside an open panel there is room for a word, and "Light" says what pressing
+   it does in a way a sun cannot. */
+.appearance .mode-toggle {
+  padding: 7px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--field);
+  color: var(--ink-2);
+  font-family: var(--cond);
+  font-size: 13px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.appearance .mode-toggle:hover { border-color: var(--accent-line); color: var(--accent); }
+
+@media (max-width: 380px) {
+  .appearance > summary { padding: 4px 8px; gap: 5px; }
+  .appearance .swatch { width: 16px; height: 16px; }
+}
 
 /* ---------- bottom bar with central microphone ---------- */
 /*
@@ -1579,7 +1738,7 @@ input[type="file"]:hover { border-color: var(--pink-line); }
   border-radius: 50%;
   color: var(--mut);
 }
-.bar-icon:hover { color: var(--pink); text-decoration: none; }
+.bar-icon:hover { color: var(--accent); text-decoration: none; }
 
 .mic-fab {
   position: relative;
@@ -1589,32 +1748,32 @@ input[type="file"]:hover { border-color: var(--pink-line); }
   margin-top: -26px;
   border-radius: 50%;
   border: none;
-  background: var(--pink);
-  color: var(--on-pink);
+  background: var(--accent);
+  color: var(--on-accent);
   display: flex;
   align-items: center;
   justify-content: center;
   /* The fluorescent look comes from stacked glows, not from the fill. */
   box-shadow:
     0 0 0 6px var(--bar),
-    0 0 26px rgba(255, 30, 142, .8),
-    0 0 70px rgba(255, 30, 142, .4);
+    0 0 26px color-mix(in srgb, var(--accent) 80%, transparent),
+    0 0 70px color-mix(in srgb, var(--accent) 40%, transparent);
 }
 .mic-fab:active { transform: scale(.94); }
 /* It is an <a> in the markup - a link to the coach that script upgrades into a dictation
    control - so it needs the link decorations turned off. */
-.mic-fab, .mic-fab:hover { color: var(--on-pink); text-decoration: none; }
+.mic-fab, .mic-fab:hover { color: var(--on-accent); text-decoration: none; }
 
 /* Recording state. Movement, not just colour: a ring that keeps expanding is
    what actually reads as "it is listening right now". */
 .mic-fab.listening {
   background: #fff;
-  color: var(--pink);
-  box-shadow: 0 0 0 6px var(--bar), 0 0 38px rgba(255, 30, 142, 1), 0 0 100px rgba(255, 30, 142, .55);
+  color: var(--accent);
+  box-shadow: 0 0 0 6px var(--bar), 0 0 38px color-mix(in srgb, var(--accent) 100%, transparent), 0 0 100px color-mix(in srgb, var(--accent) 55%, transparent);
 }
 .mic-pulse { position: absolute; inset: 0; border-radius: 50%; pointer-events: none; }
 .mic-fab.listening .mic-pulse {
-  border: 2px solid var(--pink);
+  border: 2px solid var(--accent);
   animation: mic-ring 1.4s ease-out infinite;
 }
 @keyframes mic-ring {
@@ -1622,7 +1781,7 @@ input[type="file"]:hover { border-color: var(--pink-line); }
   100% { transform: scale(2); opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .mic-fab.listening .mic-pulse { animation: none; border-color: var(--pink); }
+  .mic-fab.listening .mic-pulse { animation: none; border-color: var(--accent); }
   html { scroll-behavior: auto; }
 }
 
@@ -1635,12 +1794,12 @@ input[type="file"]:hover { border-color: var(--pink-line); }
   padding: 6px 14px;
   border-radius: 999px;
   background: var(--bar);
-  border: 1px solid var(--pink-line);
+  border: 1px solid var(--accent-line);
   font-family: var(--cond);
   font-size: 12.5px;
   letter-spacing: 2px;
   text-transform: uppercase;
-  color: var(--pink);
+  color: var(--accent);
 }
 
 /*
@@ -1660,11 +1819,11 @@ input[type="file"]:hover { border-color: var(--pink-line); }
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  border: 2px solid var(--pink);
-  box-shadow: 0 0 14px rgba(255, 30, 142, .7), inset 0 0 8px rgba(255, 30, 142, .35);
+  border: 2px solid var(--accent);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 70%, transparent), inset 0 0 8px color-mix(in srgb, var(--accent) 35%, transparent);
 }
 .logo-word { color: var(--ink); font-weight: 800; font-size: 20px; text-shadow: none; }
-.logo-accent { color: var(--pink); text-shadow: var(--glow-pink); }
+.logo-accent { color: var(--accent); text-shadow: var(--glow-accent); }
 
 /* ---------- text must never overflow its card ---------- */
 body { overflow-x: hidden; }
@@ -1696,7 +1855,7 @@ body { overflow-x: hidden; }
   color: var(--mut);
   white-space: nowrap;
 }
-.pager a:hover { border-color: var(--pink-line); color: var(--pink); text-decoration: none; }
+.pager a:hover { border-color: var(--accent-line); color: var(--accent); text-decoration: none; }
 /* First link sits left, second right, and the counter stays centred even when
    one of the two is missing on the first or last page. */
 .pager a:first-of-type { justify-self: start; }
@@ -1746,10 +1905,10 @@ body { overflow-x: hidden; }
 }
 .gauge-arc {
   fill: none;
-  stroke: var(--pink);
+  stroke: var(--accent);
   stroke-width: 10;
   stroke-linecap: round;
-  filter: drop-shadow(0 0 10px rgba(255, 30, 142, .75));
+  filter: drop-shadow(0 0 10px color-mix(in srgb, var(--accent) 75%, transparent));
   transition: stroke-dashoffset .6s ease;
 }
 /*
@@ -1772,8 +1931,8 @@ body { overflow-x: hidden; }
   font-size: 46px;
   font-weight: 800;
   line-height: 1;
-  color: var(--pink);
-  text-shadow: var(--glow-pink);
+  color: var(--accent);
+  text-shadow: var(--glow-accent);
 }
 .gauge-outof { font-size: 17px; font-weight: 600; color: var(--mut); }
 .gauge-state {
@@ -1813,7 +1972,7 @@ body { overflow-x: hidden; }
   cursor: pointer;
 }
 .explain > summary::-webkit-details-marker { display: none; }
-.explain > summary:focus-visible { outline: 2px solid var(--pink); outline-offset: 3px; }
+.explain > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
 .explain-mark {
   display: inline-flex;
@@ -1833,7 +1992,7 @@ body { overflow-x: hidden; }
   user-select: none;
 }
 .explain > summary:hover .explain-mark,
-.explain[open] .explain-mark { border-color: var(--pink-line); color: var(--pink); }
+.explain[open] .explain-mark { border-color: var(--accent-line); color: var(--accent); }
 
 .explain-body {
   margin: 12px 0 2px;
@@ -1877,9 +2036,9 @@ body { overflow-x: hidden; }
 }
 /* The radio itself stays in the accessibility tree and stays keyboard-operable;
    the label around it is what the athlete actually sees and taps. */
-.theme-option input { width: auto; margin: 0; accent-color: var(--pink); }
-.theme-option:has(input:checked) { border-color: var(--pink-line); background: var(--pink-soft); }
-.theme-option:has(input:focus-visible) { outline: 2px solid var(--pink); outline-offset: 2px; }
+.theme-option input { width: auto; margin: 0; accent-color: var(--accent); }
+.theme-option:has(input:checked) { border-color: var(--accent-line); background: var(--accent-soft); }
+.theme-option:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
 .theme-name { font-family: 'Manrope', sans-serif; font-size: 14.5px; color: var(--ink); }
 
 /* Fixed colours on purpose: the swatch has to show what each theme looks like,
@@ -1891,7 +2050,7 @@ body { overflow-x: hidden; }
   border-radius: 6px;
   border: 1px solid var(--line);
 }
-.theme-swatch-dark { background: linear-gradient(135deg, #08080b 55%, #ff1e8e 55%); }
+.theme-swatch-dark { background: linear-gradient(135deg, #08080b 55%, var(--accent) 55%); }
 .theme-swatch-light { background: linear-gradient(135deg, #ffffff 55%, #d1004f 55%); }
 
 /* ---------- load figures under the hero ring ---------- */
@@ -2043,7 +2202,7 @@ input, select, textarea { color-scheme: inherit; }
 .session-set-plan { display: inline-flex; align-items: baseline; gap: 6px; }
 .session-set-actual { display: inline-flex; align-items: baseline; gap: 6px; }
 /* Full width so the row of three inputs sits underneath its own heading. */
-.set-label-done { flex: 0 0 100%; color: var(--pink); margin-bottom: 2px; }
+.set-label-done { flex: 0 0 100%; color: var(--accent); margin-bottom: 2px; }
 
 /* "Salvata", for the second or two after a note saves itself. Nothing else on the
    page changes on blur, so without this the athlete has no way to know it worked. */
@@ -2054,7 +2213,7 @@ input, select, textarea { color-scheme: inherit; }
   font-size: 11px;
   letter-spacing: 1.4px;
   text-transform: uppercase;
-  color: var(--pink);
+  color: var(--accent);
 }
 
 /* Exercise names already stored in lower case keep displaying with a capital, without a
@@ -2077,8 +2236,8 @@ input, select, textarea { color-scheme: inherit; }
   font-size: 10.5px;
   letter-spacing: 1.4px;
   text-transform: uppercase;
-  color: var(--pink);
-  border: 1px solid var(--pink-line);
+  color: var(--accent);
+  border: 1px solid var(--accent-line);
   border-radius: 999px;
   padding: 4px 10px;
 }
@@ -2147,7 +2306,7 @@ input, select, textarea { color-scheme: inherit; }
 }
 /* The prescription in the accent colour, the rest under it in grey: the first is what the
    athlete is looking for, the second is context. */
-.plan-card-reps { color: var(--pink); font-size: 13.5px; font-variant-numeric: tabular-nums; }
+.plan-card-reps { color: var(--accent); font-size: 13.5px; font-variant-numeric: tabular-nums; }
 .plan-card-rest { color: var(--mut2); font-size: 11.5px; }
 .plan-card-more { display: block; margin-top: 4px; font-size: 12px; }
 
@@ -2157,7 +2316,7 @@ input, select, textarea { color-scheme: inherit; }
    fat and hydration are four quantities read at a glance, and a colour tells them apart
    faster than a word does. Defined here and nowhere else: the template carries a class per
    row and names no colour at all. */
-.macro-carbs  { --macro: var(--pink); }
+.macro-carbs  { --macro: var(--accent); }
 .macro-protein { --macro: #2ee6ff; }
 .macro-fat     { --macro: #ffc233; }
 .macro-water   { --macro: #7fe3ff; }
@@ -2171,7 +2330,7 @@ input, select, textarea { color-scheme: inherit; }
 }
 .nutrition-title { font-size: 16px; font-weight: 600; }
 .nutrition-kcal { flex: 0 0 auto; font-variant-numeric: tabular-nums; }
-.nutrition-kcal-value { color: var(--pink); font-size: 20px; font-weight: 600; }
+.nutrition-kcal-value { color: var(--accent); font-size: 20px; font-weight: 600; }
 .nutrition-kcal-target {
   font-family: var(--cond);
   font-size: 11.5px;
@@ -2203,14 +2362,14 @@ input, select, textarea { color-scheme: inherit; }
   transform: translateY(3px);
 }
 .nutrition-accordion[open] > summary h3::after {
-  border-top-color: var(--pink);
+  border-top-color: var(--accent);
   transform: translateY(-1px) rotate(180deg);
 }
 .nutrition-collapsed {
   font-family: var(--cond);
   font-size: 15px;
   letter-spacing: 1px;
-  color: var(--pink);
+  color: var(--accent);
 }
 /* Inside the accordion the explainer is a row, not a card heading. */
 .nutrition-explain > summary { display: flex; align-items: center; gap: 8px; cursor: pointer; }
@@ -2231,14 +2390,14 @@ input, select, textarea { color-scheme: inherit; }
   text-transform: uppercase;
   color: var(--mut);
 }
-.macro-edit > summary:hover { color: var(--pink); }
+.macro-edit > summary:hover { color: var(--accent); }
 .macro-edit-custom {
-  border: 1px solid var(--pink-line);
+  border: 1px solid var(--accent-line);
   border-radius: 999px;
   padding: 1px 8px;
   font-size: 11px;
   letter-spacing: 1px;
-  color: var(--pink);
+  color: var(--accent);
 }
 .macro-edit-form { margin-top: 12px; }
 .macro-edit-form input { margin-bottom: 10px; }
@@ -2326,12 +2485,12 @@ input, select, textarea { color-scheme: inherit; }
   width: 44px;
   height: 44px;
   margin: 0;
-  border: 1px solid var(--pink-line);
+  border: 1px solid var(--accent-line);
   border-radius: 12px;
-  color: var(--pink);
+  color: var(--accent);
   cursor: pointer;
 }
-.meal-photo:hover { background: var(--pink-soft); }
+.meal-photo:hover { background: var(--accent-soft); }
 .meal-photo input[type="file"] {
   /* Not display:none: a hidden input is not focusable, which would drop keyboard access to
      the camera entirely. Visually hidden, still reachable by tab. */
@@ -2351,7 +2510,7 @@ input, select, textarea { color-scheme: inherit; }
   height: 44px;
   border: none;
   border-radius: 999px;
-  background: var(--pink);
+  background: var(--accent);
   color: #12000a;
   cursor: pointer;
 }
@@ -2397,7 +2556,7 @@ input, select, textarea { color-scheme: inherit; }
   color: var(--ink);
   cursor: pointer;
 }
-.goal-pick input { width: auto; margin: 0; accent-color: var(--pink); }
+.goal-pick input { width: auto; margin: 0; accent-color: var(--accent); }
 /* Indented under the label it belongs to, and in the flow rather than revealed by script: a
    field that only exists when JavaScript runs is a field that does not exist for everybody. */
 .goal-target { display: block; margin: 10px 0 0 30px; }

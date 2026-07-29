@@ -2,6 +2,7 @@ package app.koraei.dto;
 
 
 
+import app.koraei.model.Accent;
 import app.koraei.model.SupportedLanguage;
 import app.koraei.model.Theme;
 import app.koraei.model.UserAccount;
@@ -27,7 +28,8 @@ public record AthleteProfile(
         Short declaredMaxHr,
         String goals,
         SupportedLanguage preferredLanguage,
-        Theme preferredTheme) {
+        Theme preferredTheme,
+        Accent preferredAccent) {
 
     /** Default resting heart rate assumed when the athlete has not declared one (spec §9.4). */
     public static final int ASSUMED_RESTING_HR = 60;
@@ -42,7 +44,8 @@ public record AthleteProfile(
                 account.getMaxHr(),
                 account.getGoals(),
                 account.getPreferredLanguage(),
-                account.getPreferredTheme());
+                account.getPreferredTheme(),
+                account.getPreferredAccent());
     }
 
     /**

@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import app.koraei.model.SportType;
 import app.koraei.model.SupportedLanguage;
+import app.koraei.model.Accent;
 import app.koraei.model.Theme;
 import java.math.BigDecimal;
 import java.util.List;
@@ -21,7 +22,7 @@ class ProfileFormDisciplinesTest {
 
     private static AthleteProfile profile() {
         return new AthleteProfile("Athlete", "a@b.c", null, null, null, null, null,
-                SupportedLanguage.ENGLISH, Theme.DARK);
+                SupportedLanguage.ENGLISH, Theme.DARK, Accent.PINK);
     }
 
     @Test

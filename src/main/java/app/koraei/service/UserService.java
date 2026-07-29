@@ -10,6 +10,7 @@ import app.koraei.dto.AthleteProfile;
 import app.koraei.dto.AuthenticationView;
 import app.koraei.dto.ProfileForm;
 import app.koraei.exception.NotFoundException;
+import app.koraei.model.Accent;
 import app.koraei.model.SupportedLanguage;
 import app.koraei.model.Theme;
 import app.koraei.model.UserAccount;
@@ -130,7 +131,13 @@ public class UserService {
         account.setMaxHr(form.getMaxHr());
         account.setGoals(form.getGoals());
         account.setPreferredLanguage(SupportedLanguage.fromTagOrDefault(form.getPreferredLanguage()));
-        account.setPreferredTheme(Theme.fromIdOrDefault(form.getPreferredTheme()));
+        // Only when the form carried one. The appearance controls live in the top bar now, so this
+        // form no longer submits a theme - and fromIdOrDefault(null) would answer DARK, which would
+        // mean saving your weight quietly reset your appearance. A field the form does not own is a
+        // field it must not overwrite.
+        if (form.getPreferredTheme() != null && !form.getPreferredTheme().isBlank()) {
+            account.setPreferredTheme(Theme.fromIdOrDefault(form.getPreferredTheme()));
+        }
         // Disciplines live in their own table, so unlike the fields above they need a write. Same
         // transaction, so the profile and the sports it claims can never disagree.
         disciplines.replaceAll(userId, form.selectedDisciplines());
@@ -179,6 +186,24 @@ public class UserService {
         account.setWristCm(form.getWristCm());
         goals.replaceAll(userId, form.selected());
         return null;
+    }
+
+    /**
+     * Saves the appearance chosen from the top bar.
+     *
+     * <p>Either argument may be null, meaning "leave that one as it is": the selector sends one
+     * accent or one mode per press, and a form that also submitted the value it was not changing
+     * would overwrite a preference the athlete just set from the other control.
+     */
+    @Transactional
+    public void updateAppearance(UUID userId, Accent accent, Theme theme) {
+        UserAccount account = require(userId);
+        if (accent != null) {
+            account.setPreferredAccent(accent);
+        }
+        if (theme != null) {
+            account.setPreferredTheme(theme);
+        }
     }
 
     /** The athlete's own nutrition ceilings; a null field means "use the estimate". */

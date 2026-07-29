@@ -136,6 +136,13 @@ public class UserAccount {
     @Column(name = "preferred_theme", nullable = false, length = 8)
     private String preferredTheme = Theme.DEFAULT.id();
 
+    /**
+     * Preferred accent colour, stored as its id to match the CHECK constraint in V16 and to stay
+     * readable in the database. Separate from the theme: see {@link Accent}.
+     */
+    @Column(name = "preferred_accent", nullable = false, length = 16)
+    private String preferredAccent = Accent.DEFAULT.id();
+
     /** Reserved for future email verification / bans; always true in the MVP. */
     @Column(name = "enabled", nullable = false)
     private boolean enabled = true;
@@ -317,6 +324,16 @@ public class UserAccount {
 
     public void setPreferredTheme(Theme theme) {
         this.preferredTheme = theme.id();
+    }
+
+    public Accent getPreferredAccent() {
+        // Parsed defensively, like the theme and the language: an unexpected value in the column
+        // falls back to the brand colour rather than reaching the page.
+        return Accent.fromIdOrDefault(preferredAccent);
+    }
+
+    public void setPreferredAccent(Accent accent) {
+        this.preferredAccent = accent.id();
     }
 
     public boolean isEnabled() {

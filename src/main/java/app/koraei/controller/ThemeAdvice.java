@@ -1,9 +1,11 @@
 package app.koraei.controller;
 
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
+import app.koraei.model.Accent;
 import app.koraei.model.Theme;
 
 /**
@@ -42,5 +44,39 @@ public class ThemeAdvice {
         return athlete.profile()
                 .map(profile -> profile.preferredTheme().id())
                 .orElseGet(Theme.DEFAULT::id);
+    }
+
+    /**
+     * The accent colour, from the same one-per-request read as the theme.
+     *
+     * <p>A second attribute rather than a combined one because they are two independent axes: the
+     * layout writes {@code data-theme} and {@code data-accent} separately, and the stylesheet
+     * overrides surfaces in one place and the accent tokens in another.
+     */
+    @ModelAttribute("accent")
+    public String currentAccent() {
+        return athlete.profile()
+                .map(profile -> profile.preferredAccent().id())
+                .orElseGet(Accent.DEFAULT::id);
+    }
+
+    /** The four swatches the selector draws, in declaration order. */
+    @ModelAttribute("accents")
+    public Accent[] accents() {
+        return Accent.values();
+    }
+
+    /**
+     * Where the athlete is, so the selector can send them back to the same page.
+     *
+     * <p>Read here rather than in the template because Thymeleaf 3.1 removed {@code #request}: the
+     * expression that used to do this in a template no longer exists, and reaching for the servlet
+     * API from a view was never a good idea anyway. The controller validates the value again before
+     * redirecting to it — see {@code AppearanceController#safeReturnPath} — because a path that made
+     * a round trip through the browser is request input, whoever put it there.
+     */
+    @ModelAttribute("currentPath")
+    public String currentPath(HttpServletRequest request) {
+        return request.getRequestURI();
     }
 }

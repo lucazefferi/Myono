@@ -14,6 +14,7 @@ import app.koraei.dto.AthleteProfile;
 import app.koraei.dto.MemoryEntry;
 import app.koraei.model.MemorySource;
 import app.koraei.model.SupportedLanguage;
+import app.koraei.model.Accent;
 import app.koraei.model.Theme;
 
 /**
@@ -31,7 +32,7 @@ class CoachPromptTest {
         return new AthleteProfile(
                 name, "athlete@example.com", birthDate, null, null,
                 maxHr == null ? null : maxHr.shortValue(), goals,
-                SupportedLanguage.ENGLISH, Theme.DARK);
+                SupportedLanguage.ENGLISH, Theme.DARK, Accent.PINK);
     }
 
     @Test

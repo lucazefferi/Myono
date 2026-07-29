@@ -1,0 +1,77 @@
+package app.koraei.model;
+
+import java.util.Arrays;
+import java.util.Locale;
+import java.util.Optional;
+
+/**
+ * The accent colour, chosen by the athlete and independent of light or dark.
+ *
+ * <p>Two separate settings on purpose. {@link Theme} decides the surfaces — whether the page is black
+ * or white, which is a decision about the light you are standing in. This decides the one colour that
+ * marks everything that matters, which is a decision about taste. Folding them into a single
+ * "eight themes" enum would mean an athlete who steps outdoors and switches to light has also
+ * silently agreed to change their colour.
+ *
+ * <p>A closed enum rather than a free string for the same reason as {@link Theme} and
+ * {@link SupportedLanguage}: the value arrives from a form, is written into the {@code data-accent}
+ * attribute of the {@code <html>} element, and is stored. Validating against a fixed set means an
+ * unexpected value can only fall back to the default — it can never be reflected into the page, which
+ * is the whole attack this closes.
+ *
+ * <p>Each id is also a CSS selector: {@code :root[data-accent="tiffany"]} in the stylesheet defines
+ * the seven accent tokens twice, once for dark surfaces and once for light. Adding a fifth colour is
+ * a value here plus two blocks there, and nothing else.
+ */
+public enum Accent {
+
+    /** The brand colour, and the default: neon pink. */
+    PINK("pink"),
+
+    /** Neon green. */
+    GREEN("green"),
+
+    /** Neon orange. */
+    ORANGE("orange"),
+
+    /** Tiffany — the one accent named after a colour that already exists, #0ABAB5. */
+    TIFFANY("tiffany");
+
+    /** Used whenever no valid preference is available. */
+    public static final Accent DEFAULT = PINK;
+
+    private final String id;
+
+    Accent(String id) {
+        this.id = id;
+    }
+
+    /** The value stored in the database and written into {@code <html data-accent="…">}. */
+    public String id() {
+        return id;
+    }
+
+    /**
+     * The message key suffix for this accent's name.
+     *
+     * <p>Derived from the constant rather than typed twice, so a new accent cannot ship with a
+     * missing label — {@code AccentTest} holds that every one of these resolves in both bundles.
+     */
+    public String messageSuffix() {
+        return id;
+    }
+
+    /** Parses a value coming from untrusted input; empty when unrecognised. */
+    public static Optional<Accent> fromId(String id) {
+        if (id == null || id.isBlank()) {
+            return Optional.empty();
+        }
+        String trimmed = id.trim().toLowerCase(Locale.ROOT);
+        return Arrays.stream(values()).filter(accent -> accent.id.equals(trimmed)).findFirst();
+    }
+
+    /** Same as {@link #fromId(String)} but falling back to {@link #DEFAULT}. */
+    public static Accent fromIdOrDefault(String id) {
+        return fromId(id).orElse(DEFAULT);
+    }
+}

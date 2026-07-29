@@ -3,6 +3,7 @@ package app.koraei.dto;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import app.koraei.model.SupportedLanguage;
+import app.koraei.model.Accent;
 import app.koraei.model.Theme;
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -21,7 +22,7 @@ class AthleteProfileTest {
     private static AthleteProfile profile(LocalDate birthDate, BigDecimal weight, BigDecimal height,
             Short maxHr, String goals) {
         return new AthleteProfile("Athlete", "a@b.c", birthDate, weight, height, maxHr, goals,
-                SupportedLanguage.ENGLISH, Theme.DARK);
+                SupportedLanguage.ENGLISH, Theme.DARK, Accent.PINK);
     }
 
     private static AthleteProfile complete() {
