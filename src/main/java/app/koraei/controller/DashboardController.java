@@ -1,7 +1,12 @@
 package app.koraei.controller;
 
+import java.time.LocalDate;
+import java.time.ZoneOffset;
+import java.util.EnumSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -15,12 +20,14 @@ import app.koraei.dto.AthleteProfile;
 import app.koraei.dto.AthleteDiscipline;
 import app.koraei.dto.DashboardSummary;
 import app.koraei.dto.MemoryEntry;
+import app.koraei.model.AthleteGoal;
 import app.koraei.model.SportType;
 import app.koraei.service.ChatHistoryService;
 import app.koraei.service.DashboardService;
 import app.koraei.service.HeartRateZoneCalculator;
 import app.koraei.service.MemoryService;
 import app.koraei.service.NutritionService;
+import app.koraei.service.NutritionTargets;
 import app.koraei.service.UserService;
 import app.koraei.service.TrainingPlanService;
 import app.koraei.service.WorkoutSessionService;
@@ -40,6 +47,7 @@ public class DashboardController {
     private final MemoryService memory;
     private final HeartRateZoneCalculator zones;
     private final NutritionService nutrition;
+    private final NutritionTargets nutritionTargets;
     private final UserService users;
     private final TrainingPlanService plans;
     private final WorkoutSessionService workouts;
@@ -56,6 +64,7 @@ public class DashboardController {
             MemoryService memory,
             HeartRateZoneCalculator zones,
             NutritionService nutrition,
+            NutritionTargets nutritionTargets,
             UserService users,
             TrainingPlanService plans,
             WorkoutSessionService workouts,
@@ -67,6 +76,7 @@ public class DashboardController {
         this.memory = memory;
         this.zones = zones;
         this.nutrition = nutrition;
+        this.nutritionTargets = nutritionTargets;
         this.users = users;
         this.plans = plans;
         this.workouts = workouts;
@@ -116,6 +126,25 @@ public class DashboardController {
         model.addAttribute("lastSessionInsight",
                 memory.latestInsightIn(memories).map(MemoryEntry::content).orElse(null));
 
+        // The fourth tile in the load grid: what today actually cost, as base + training rather
+        // than one opaque number. The grid had three tiles and a hole where this one belongs, and an
+        // athlete cannot act on "2480 kcal" without knowing which part of it they earned.
+        //
+        // Resting metabolism, not the energy target, so the training is not counted twice: the
+        // target already has an activity factor folded into it. Today's training comes from the
+        // activities themselves - the watch's own figure, never an estimate of ours - so a day with
+        // no imported workout shows the base alone, which is the truth.
+        Integer baseKcal = athlete.profile().map(nutritionTargets::restingKcal).orElse(null);
+        int trainedKcal = summary.recentActivities().stream()
+                .filter(activity -> activity.calories() != null
+                        && activity.startTime() != null
+                        && activity.startTime().atZone(ZoneOffset.UTC).toLocalDate()
+                                .equals(LocalDate.now(ZoneOffset.UTC)))
+                .mapToInt(ActivitySummary::calories)
+                .sum();
+        model.addAttribute("baseKcal", baseKcal);
+        model.addAttribute("trainedKcal", trainedKcal);
+
         // Coach section.
         model.addAttribute("conversationId", conversation);
         model.addAttribute("messages",
@@ -131,18 +160,40 @@ public class DashboardController {
         var recentPlans = plans.recent(user.id());
         boolean trainsInGym = disciplines.stream()
                 .anyMatch(d -> d.sport() == SportType.STRENGTH || d.sport() == SportType.TRAINING);
+
+        // The goals page decides which areas of the dashboard are switched on. Ticking "bodybuilding"
+        // is how an athlete says the gym card is for them, and leaving the weight group empty is how
+        // they say the nutrition monitor is not.
+        //
+        // Two rules keep that from being annoying. An athlete who has set no goals at all sees
+        // everything - they have not chosen yet, and an empty dashboard is a worse first impression
+        // than a busy one. And nothing already in use is ever hidden: a schedule they built or a meal
+        // they logged today keeps its card whatever the checkboxes say, because hiding something
+        // somebody made looks exactly like deleting it.
+        Set<AthleteGoal.Category> chosen = users.getGoals(user.id()).stream()
+                .map(AthleteGoal::category)
+                .collect(Collectors.toCollection(() -> EnumSet.noneOf(AthleteGoal.Category.class)));
+        boolean nothingChosenYet = chosen.isEmpty();
+
         model.addAttribute("plans", recentPlans);
         model.addAttribute("planCount", plans.count(user.id()));
         // How many workouts have actually been logged, so the card can offer the history -
         // the only route to the notes an athlete writes mid-workout and the coach's analysis.
         long workoutCount = workouts.count(user.id());
         model.addAttribute("workoutCount", workoutCount);
-        model.addAttribute("showPlan", trainsInGym || !recentPlans.isEmpty() || workoutCount > 0);
+        model.addAttribute("showPlan", nothingChosenYet || chosen.contains(AthleteGoal.Category.GYM)
+                || trainsInGym || !recentPlans.isEmpty() || workoutCount > 0);
 
         // Nutrition monitor. Targets come from the profile rather than a stored setting, so the
         // card works the day it ships and cannot disagree with a weight the athlete just corrected.
-        model.addAttribute("nutrition", nutrition.today(user.id()));
+        var today = nutrition.today(user.id());
+        model.addAttribute("nutrition", today);
         model.addAttribute("nutritionEstimateAvailable", nutrition.isEstimateAvailable());
+        // On when a weight goal is ticked, or when the athlete is already using it - a meal logged
+        // today or ceilings they set themselves both say the card is theirs.
+        model.addAttribute("showNutrition", nothingChosenYet
+                || chosen.contains(AthleteGoal.Category.WEIGHT)
+                || !today.entries().isEmpty() || today.targets().custom());
         // What the card's edit form needs: the athlete's own ceilings to fill the boxes, and the
         // untouched estimate to show as each placeholder - so they can see what they are replacing.
         model.addAttribute("nutritionEstimate", nutrition.estimatedTargets(user.id()));

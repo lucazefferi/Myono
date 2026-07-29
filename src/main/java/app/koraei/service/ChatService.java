@@ -65,6 +65,7 @@ public class ChatService {
     private final CoachReplyRenderer renderer;
     private final AiBudgetGuard budget;
     private final UserService users;
+    private final NutritionService nutrition;
     private final IdGenerator idGenerator;
 
     public ChatService(
@@ -76,6 +77,7 @@ public class ChatService {
             CoachReplyRenderer renderer,
             AiBudgetGuard budget,
             UserService users,
+            NutritionService nutrition,
             IdGenerator idGenerator) {
         // Lazy: with no API key there is no ChatClient bean, and the application must still start.
         this.coach = coach;
@@ -86,6 +88,7 @@ public class ChatService {
         this.renderer = renderer;
         this.budget = budget;
         this.users = users;
+        this.nutrition = nutrition;
         this.idGenerator = idGenerator;
     }
 
@@ -157,10 +160,18 @@ public class ChatService {
 
         var profile = users.getProfile(userId);
         var recalled = memory.recall(userId, question);
+        // Goals and today's eating, on every question. Advice that ignores the goal it is meant to
+        // serve is the main way a coach stops being useful: "should I run long today?" has different
+        // answers for a marathon target and for body recomposition, and the model cannot know which
+        // unless it is told each time. Both are cheap - one small block of text, no extra AI call.
+        var day = nutrition.today(userId);
+        var goalsBlock = prompt.goalsAndNutrition(users.getGoals(userId),
+                users.getGoalsForm(userId).getTargetWeightKg(), day, day.targets().custom());
 
         return client.prompt()
                 .system(prompt.systemPrompt()
-                        + prompt.athleteContext(profile, recalled, users.getDisciplines(userId)))
+                        + prompt.athleteContext(profile, recalled, users.getDisciplines(userId))
+                        + goalsBlock)
                 .messages(recentHistory(conversation, userId))
                 .user(question)
                 .toolContext(Map.of(CoachTools.USER_ID_KEY, userId))

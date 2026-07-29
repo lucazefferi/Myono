@@ -24,6 +24,28 @@
          athlete with no workouts yet. -->
     <div th:replace="~{fragments/last-session :: lastSession}"></div>
 
+    <!-- ---------- recent activities ---------- -->
+    <!--
+      Straight after the tiles, which is where it was asked for and where it belongs: the boxes say
+      how much load this week carried, and this is the list that load is made of. It used to sit
+      below the coach and the volume chart, so the answer to "what have I been doing" was three
+      scrolls from the numbers describing it.
+
+      It carries its own hasData() condition now that it has left the wrapper that used to provide
+      one - a new athlete gets the empty-state card above instead of an empty list.
+    -->
+    <!-- ---------- recent sessions ---------- -->
+    <section class="card" id="sessions" th:if="${summary.hasData()}">
+        <div class="card-top">
+            <details class="explain">
+                <summary>
+                    <h3 th:text="#{dashboard.recent.heading}">Recent activities</h3>
+                    <span class="explain-mark" aria-hidden="true">?</span>
+                </summary>
+                <p class="explain-body" th:text="#{explain.sessions}">Explanation.</p>
+            </details>
+            <a class="link-more" th:href="@{/activities}" th:text="#{dashboard.recent.all}">All</a>
+
     <!-- ---------- coach ---------- -->
     <section class="card" id="coach">
         <div class="card-top">
@@ -96,18 +118,7 @@
             </ul>
         </section>
 
-        <!-- ---------- recent sessions ---------- -->
-        <section class="card" id="sessions">
-            <div class="card-top">
-                <details class="explain">
-                    <summary>
-                        <h3 th:text="#{dashboard.recent.heading}">Recent activities</h3>
-                        <span class="explain-mark" aria-hidden="true">?</span>
-                    </summary>
-                    <p class="explain-body" th:text="#{explain.sessions}">Explanation.</p>
-                </details>
-                <a class="link-more" th:href="@{/activities}" th:text="#{dashboard.recent.all}">All</a>
-            </div>
+    </div>
             <ul class="activity-list">
                 <li th:each="row : ${summary.recentActivities()}" class="activity-row">
                     <a th:href="@{'/activities/' + ${row.id()}}" class="activity-link">
@@ -135,7 +146,12 @@
     <!-- ---------- nutrition ---------- -->
     <!-- Above the notes and below the gym: eating is a thing the athlete does several times a day,
          which is more often than they look at anything else on this page. -->
-    <div th:replace="~{fragments/nutrition-card :: nutritionCard}"></div>
+    <!-- Switched on by the weight goals, or by the athlete already using it. The condition is on a
+         wrapping th:block, not beside th:replace: th:replace wins the precedence fight and the th:if
+         next to it would never be evaluated. -->
+    <th:block th:if="${showNutrition}">
+        <div th:replace="~{fragments/nutrition-card :: nutritionCard}"></div>
+    </th:block>
 
     <!-- ---------- what Koræi remembers ---------- -->
     <section class="card" id="memory">

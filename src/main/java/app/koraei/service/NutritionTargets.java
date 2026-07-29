@@ -97,6 +97,27 @@ public class NutritionTargets {
     }
 
     /**
+     * What the athlete spends existing, before any training: resting metabolism, rounded.
+     *
+     * <p>Deliberately the resting figure and not the {@link #forProfile} energy target, which already
+     * has the activity factor folded in. The fourth tile on the dashboard shows expenditure as
+     * "base + training", and it can only do that honestly if the base excludes the training —
+     * otherwise the day's workout would be counted twice, once inside the multiplier and once beside
+     * it.
+     *
+     * @return kcal a day at rest, or null when the profile has no weight to compute it from
+     */
+    public Integer restingKcal(AthleteProfile profile) {
+        if (profile == null || profile.weightKg() == null || profile.weightKg().signum() <= 0) {
+            return null;
+        }
+        double weight = profile.weightKg().doubleValue();
+        double height = profile.heightCm() == null
+                ? DEFAULT_HEIGHT_CM : profile.heightCm().doubleValue();
+        return (int) Math.round(10 * weight + 6.25 * height - 5 * ageOf(profile.birthDate()) - 78);
+    }
+
+    /**
      * The widest values the athlete may type, matching the CHECK constraints in V15.
      *
      * <p>Sanity, not advice. This application offers no dietary guidance and says so on the page, so

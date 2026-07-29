@@ -2180,6 +2180,41 @@ input, select, textarea { color-scheme: inherit; }
 }
 .nutrition-no-target { margin: 8px 0 0; font-size: 12.5px; }
 
+/* ---------- nutrition as an accordion ---------- */
+/* The tallest card on the dashboard, and most visits are not about eating - so it collapses to one
+   line. The summary carries the heading and today's energy, which is the figure somebody opening the
+   app wants without expanding anything. */
+.nutrition-accordion > summary {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  cursor: pointer;
+  list-style: none;
+}
+.nutrition-accordion > summary::-webkit-details-marker { display: none; }
+/* A triangle drawn in CSS rather than the UA marker, so it can sit after the heading and rotate. */
+.nutrition-accordion > summary h3::after {
+  content: '';
+  display: inline-block;
+  margin-left: 8px;
+  border: 5px solid transparent;
+  border-top-color: var(--mut);
+  transform: translateY(3px);
+}
+.nutrition-accordion[open] > summary h3::after {
+  border-top-color: var(--pink);
+  transform: translateY(-1px) rotate(180deg);
+}
+.nutrition-collapsed {
+  font-family: var(--cond);
+  font-size: 15px;
+  letter-spacing: 1px;
+  color: var(--pink);
+}
+/* Inside the accordion the explainer is a row, not a card heading. */
+.nutrition-explain > summary { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+
 /* ---------- the athlete's own ceilings ---------- */
 /* Closed by default and styled like the other explainers, so the card still reads as "today's
    eating" rather than a settings screen. The badge appears only once a figure has been overridden -

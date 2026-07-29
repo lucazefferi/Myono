@@ -14,22 +14,40 @@
 <body>
 
 <section th:fragment="nutritionCard" class="card" id="nutrition" hx-disabled-elt="find button">
-    <div class="card-top">
-        <details class="explain">
-            <summary>
-                <h3 th:text="#{nutrition.heading}">Nutrition monitor</h3>
-                <span class="explain-mark" aria-hidden="true">?</span>
-            </summary>
-            <p class="explain-body" th:text="#{explain.nutrition}">Explanation.</p>
-        </details>
-    </div>
+    <!--
+      An accordion, because this card is the tallest thing on the dashboard - bars, a form, the
+      day's meals - and most visits are not about eating. Collapsed it is one line: the heading and
+      today's energy, which is the number somebody opening the app actually wants.
+
+      Open when there is something to see or something went wrong: a day with meals logged, or a
+      refused estimate whose message would otherwise be hidden inside a closed drawer. That also
+      keeps it open across an HTMX swap, since logging a meal is exactly what makes the day non-empty.
+      The explainer that used to sit in the heading moved inside; two nested <details> with one
+      summary each would give the athlete two triangles to guess between.
+    -->
+    <details class="nutrition-accordion"
+             th:attr="open=${!nutrition.isEmpty() or nutritionError != null} ? 'open' : null">
+        <summary>
+            <h3 th:text="#{nutrition.heading}">Nutrition monitor</h3>
+            <span class="nutrition-collapsed" th:if="${nutrition.totalKcal() > 0}"
+                  th:text="${nutrition.totalKcal()} + ' kcal'">1 800 kcal</span>
+        </summary>
+
 
     <div class="alert alert-error" th:if="${nutritionError}" th:text="#{${nutritionError}}">
         That could not be read.
     </div>
 
     <div class="nutrition-head">
-        <span class="nutrition-title" th:text="#{nutrition.today}">Today's nutrition</span>
+        <!-- The explainer keeps its "?" but drops its heading: the accordion's own summary already
+             names the card, and two titles one under the other read as a rendering mistake. -->
+        <details class="explain nutrition-explain">
+            <summary>
+                <span class="nutrition-title" th:text="#{nutrition.today}">Today's nutrition</span>
+                <span class="explain-mark" aria-hidden="true">?</span>
+            </summary>
+            <p class="explain-body" th:text="#{explain.nutrition}">Explanation.</p>
+        </details>
         <!-- The total in the accent colour, the target beside it in grey: the first is the number
              the athlete came to see, the second is what it means. -->
         <span class="nutrition-kcal">
@@ -191,6 +209,7 @@
             </form>
         </li>
     </ul>
+    </details>
 </section>
 
 </body>

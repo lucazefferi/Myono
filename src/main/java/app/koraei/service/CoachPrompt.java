@@ -1,5 +1,6 @@
 package app.koraei.service;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.Period;
 import java.util.List;
@@ -10,6 +11,8 @@ import org.springframework.stereotype.Service;
 import app.koraei.dto.AthleteDiscipline;
 import app.koraei.dto.AthleteProfile;
 import app.koraei.dto.MemoryEntry;
+import app.koraei.dto.NutritionDay;
+import app.koraei.model.AthleteGoal;
 
 /**
  * Builds the instructions and context sent with every question (spec §9.3, Appendix E).
@@ -63,6 +66,22 @@ public class CoachPrompt {
             - If the athlete asks about their gym training, or you are suggesting what to train
               next and they have logged gym workouts, use getGymTrainingContext and weigh it
               alongside their goals — a heavy leg day yesterday changes what today's run should be.
+
+            GOALS AND NUTRITION
+            6. The GOALS block below is what the athlete has chosen to train for. Every
+               recommendation must serve those goals, and you must say which one it serves. When
+               something they ask for works against a goal they have selected, say so plainly
+               instead of agreeing.
+            7. The NUTRITION block below is today's log against their daily targets. Use it when it
+               is present: comparing what they ate with the target is allowed and useful, and so is
+               naming the gap. Absent blocks mean the athlete has not set that up - say so rather
+               than assuming a number.
+            8. You are not a dietitian and you do not prescribe diets, meal plans or supplements.
+               You may compare intake with the targets shown and point out a difference. For
+               anything further - a plan, an intolerance, a clinical question - tell the athlete to
+               consult a qualified nutrition professional.
+            9. The targets may be the athlete's own figures rather than the estimate. Where the
+               block says so, treat them as the athlete's decision and do not argue them down.
             """;
 
     /** @return the fixed part of the prompt, identical for every athlete and every turn */
@@ -134,5 +153,61 @@ public class CoachPrompt {
         }
 
         return context.toString();
+    }
+
+    /**
+     * What the athlete is training for, and what they have eaten today against their targets.
+     *
+     * <p>A second block rather than more parameters on the one above, so each stays short enough to
+     * read and to test. It is appended to every question for one reason: advice that ignores the goal
+     * it is meant to serve is the main way a coach becomes useless. "Should I run long today?" has
+     * different answers for someone training for a marathon and someone who has ticked body
+     * recomposition, and the model cannot know which unless it is told every time.
+     *
+     * <p>Kept deliberately compact — a dozen short lines at most. This travels with every message,
+     * so it is paid for on every question, and the daily cap is what that spending runs into.
+     *
+     * <p>Nothing here identifies the athlete: goals are from a fixed vocabulary, the weights are
+     * numbers, and the food descriptions are the athlete's own words about their own lunch.
+     *
+     * @param goals            the goals selected on the goals page, possibly empty
+     * @param targetWeightKg   the weight they are aiming for, or null when they have not set one
+     * @param today            today's log and targets, or null when nutrition is not set up
+     * @param targetsAreTheirs whether the daily targets are the athlete's own figures rather than
+     *                         the estimate derived from their profile
+     */
+    public String goalsAndNutrition(List<AthleteGoal> goals, BigDecimal targetWeightKg,
+            NutritionDay today, boolean targetsAreTheirs) {
+
+        StringBuilder block = new StringBuilder();
+
+        if (goals != null && !goals.isEmpty()) {
+            block.append("\nGOALS (chosen by the athlete; every recommendation must serve these)\n");
+            for (AthleteGoal goal : goals) {
+                block.append("- ").append(goal.id()).append('\n');
+            }
+            if (targetWeightKg != null) {
+                block.append("- Target weight: ").append(targetWeightKg).append(" kg\n");
+            }
+        }
+
+        if (today != null && !today.entries().isEmpty()) {
+            block.append("\nNUTRITION TODAY (logged by the athlete)\n");
+            block.append("- Eaten: ").append(today.totalKcal()).append(" kcal, ")
+                    .append(today.totalProteinG()).append(" g protein, ")
+                    .append(today.totalCarbsG()).append(" g carbohydrate, ")
+                    .append(today.totalFatG()).append(" g fat\n");
+        }
+        if (today != null && today.targets().exist()) {
+            block.append(today.entries().isEmpty() ? "\nNUTRITION TODAY (nothing logged yet)\n" : "");
+            block.append("- Daily targets")
+                    .append(targetsAreTheirs ? " (set by the athlete, not estimated)" : " (estimated from the profile)")
+                    .append(": ").append(today.targets().kcal()).append(" kcal, ")
+                    .append(today.targets().proteinG()).append(" g protein, ")
+                    .append(today.targets().carbsG()).append(" g carbohydrate, ")
+                    .append(today.targets().fatG()).append(" g fat\n");
+        }
+
+        return block.toString();
     }
 }

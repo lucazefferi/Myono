@@ -145,6 +145,29 @@
                 </span>
                 <span class="tile-hint" th:text="#{dashboard.load.ratioHint}">this week vs usual</span>
             </div>
+
+            <!--
+              The fourth tile, and the reason it is split: "2480 kcal" is a number an athlete cannot
+              act on, while "1780 base + 700 training" tells them what they earned today. The base is
+              resting metabolism from their profile, and the training figure is the watch's own
+              number from the imported activities - never an estimate of ours, which is why a day
+              with nothing imported shows the base alone.
+
+              Only with a weight on the profile: resting metabolism cannot be computed without one,
+              and a confident total derived from a default would be a made-up number on a card whose
+              whole point is that the numbers are real.
+            -->
+            <div class="tile" th:if="${baseKcal != null}">
+                <span class="tile-label" th:text="#{dashboard.load.spend}">Energy out today</span>
+                <span class="tile-value">
+                    <b th:text="${baseKcal + trainedKcal}">2480</b>
+                    <em th:text="#{dashboard.load.spendUnit}">kcal</em>
+                </span>
+                <span class="tile-hint"
+                      th:text="#{dashboard.load.spendHint(${baseKcal},${trainedKcal})}">
+                    1780 base + 700 training
+                </span>
+            </div>
         </div>
 
         <p class="muted load-explain" th:text="#{dashboard.load.explain}">
