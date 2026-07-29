@@ -4,6 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import app.koraei.model.SupportedLanguage;
 import app.koraei.model.Accent;
+import app.koraei.model.Lifestyle;
+import app.koraei.model.Sex;
 import app.koraei.model.Theme;
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -21,13 +23,24 @@ class AthleteProfileTest {
 
     private static AthleteProfile profile(LocalDate birthDate, BigDecimal weight, BigDecimal height,
             Short maxHr, String goals) {
-        return new AthleteProfile("Athlete", "a@b.c", birthDate, weight, height, maxHr, goals,
-                SupportedLanguage.ENGLISH, Theme.DARK, Accent.PINK);
+        return profile(birthDate, weight, height, maxHr, goals, null, null);
     }
 
+    private static AthleteProfile profile(LocalDate birthDate, BigDecimal weight, BigDecimal height,
+            Short maxHr, String goals, Sex sex, Lifestyle lifestyle) {
+        return new AthleteProfile("Athlete", "a@b.c", birthDate, weight, height, maxHr, goals,
+                SupportedLanguage.ENGLISH, Theme.DARK, Accent.PINK, sex, lifestyle,
+                null, null, null);
+    }
+
+    /**
+     * Complete now means five fields, not three: sex and the weekly activity level joined the list
+     * when the estimates started reading them. An account missing either still works - the formulas
+     * fall back to the midpoint - which is why they are part of "incomplete" and not of a hard gate.
+     */
     private static AthleteProfile complete() {
         return profile(LocalDate.of(1990, 5, 1), new BigDecimal("72.0"), new BigDecimal("178.0"),
-                null, "Sub-40 10k");
+                null, "Sub-40 10k", Sex.MALE, Lifestyle.ACTIVE);
     }
 
     @Test

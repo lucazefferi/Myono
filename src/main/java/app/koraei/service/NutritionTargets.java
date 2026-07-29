@@ -2,6 +2,7 @@ package app.koraei.service;
 
 import app.koraei.dto.AthleteProfile;
 import app.koraei.dto.MacroTargetForm;
+import app.koraei.model.Sex;
 import java.time.LocalDate;
 import java.time.Period;
 import org.springframework.stereotype.Service;
@@ -15,10 +16,11 @@ import org.springframework.stereotype.Service;
  * weight. Deriving also means the feature works the day it ships, with no form to fill in first.
  *
  * <p>Every number here is an estimate and the interface says so. Mifflin-St Jeor is the standard
- * resting-metabolism formula and is accurate to within about 10% for most people; the activity
- * factor is a single fixed multiplier rather than a questionnaire, because an athlete who trains is
- * not going to be characterised better by asking them to pick from five words. None of it is medical
- * advice, and none of it is worth more precision than the input deserves.
+ * resting-metabolism formula and is accurate to within about 10% for most people. The activity factor
+ * used to be one constant for everybody, justified by that error bar; it is the athlete's declared
+ * lifestyle now, because sedentary to six sessions a week is 1.2 to 1.725 and no error bar covers
+ * nearly 900 kcal a day. None of it is medical advice, and none of it is worth more precision than
+ * the input deserves.
  *
  * <p>With no weight on the profile there are no targets at all. The card then shows what was eaten
  * without a ceiling, which is honest — a progress bar against a number invented from nothing would
@@ -34,14 +36,6 @@ import org.springframework.stereotype.Service;
 @Service
 public class NutritionTargets {
 
-    /**
-     * Sedentary resting metabolism multiplied for someone who trains most days.
-     *
-     * <p>1.55 is the conventional "moderately active" factor. One number rather than a setting: the
-     * error in the formula it multiplies is larger than the difference between the neighbouring
-     * factors, so offering the choice would imply a precision that is not there.
-     */
-    private static final double ACTIVITY_FACTOR = 1.55;
 
     /** Grams of protein per kilogram, the usual range for someone training with weights. */
     private static final double PROTEIN_G_PER_KG = 1.8;
@@ -78,11 +72,14 @@ public class NutritionTargets {
                 ? DEFAULT_HEIGHT_CM : profile.heightCm().doubleValue();
         int age = ageOf(profile.birthDate());
 
-        // Mifflin-St Jeor, the sex-neutral midpoint: the profile does not ask for sex, and the
-        // difference between the male and female constants (+5 / -161) is smaller than the formula's
-        // own error. Splitting it is more honest than picking one and being wrong for half the users.
-        double restingKcal = 10 * weight + 6.25 * height - 5 * age - 78;
-        int kcal = (int) Math.round(restingKcal * ACTIVITY_FACTOR);
+        // Mifflin-St Jeor, with the athlete's own constant when they have told us: +5 for men, -161
+        // for women, and the midpoint of the two when they have not. That gap is 166 kcal a day -
+        // more than the meal somebody would skip to hit a target - which is why the question is asked
+        // rather than averaged away.
+        double restingKcal = 10 * weight + 6.25 * height - 5 * age + sexConstant(profile);
+        // And their own activity factor rather than one constant for everybody: sedentary to six
+        // sessions a week is 1.2 to 1.725, which on a 1700 kcal resting rate is nearly 900 kcal.
+        int kcal = (int) Math.round(restingKcal * profile.activityFactor());
 
         int protein = (int) Math.round(weight * PROTEIN_G_PER_KG);
         int fat = (int) Math.round(kcal * FAT_ENERGY_SHARE / KCAL_PER_G_FAT);
@@ -114,7 +111,8 @@ public class NutritionTargets {
         double weight = profile.weightKg().doubleValue();
         double height = profile.heightCm() == null
                 ? DEFAULT_HEIGHT_CM : profile.heightCm().doubleValue();
-        return (int) Math.round(10 * weight + 6.25 * height - 5 * ageOf(profile.birthDate()) - 78);
+        return (int) Math.round(10 * weight + 6.25 * height - 5 * ageOf(profile.birthDate())
+                + sexConstant(profile));
     }
 
     /**
@@ -155,6 +153,20 @@ public class NutritionTargets {
     /** Null passes: an empty field is the athlete handing that number back to the estimate. */
     private static boolean outside(Integer value, int min, int max) {
         return value != null && (value < min || value > max);
+    }
+
+    /**
+     * The Mifflin-St Jeor constant for this athlete: +5 for men, -161 for women.
+     *
+     * <p>The midpoint when sex is unstated, which is what this application used for everybody before
+     * the question existed. The gap is 166 kcal a day - more than the meal somebody would skip to hit
+     * a target - which is why it is asked rather than averaged away.
+     */
+    private static double sexConstant(AthleteProfile profile) {
+        if (profile.sex() == null) {
+            return -78;
+        }
+        return profile.sex() == Sex.MALE ? 5 : -161;
     }
 
     private static int ageOf(LocalDate birthDate) {

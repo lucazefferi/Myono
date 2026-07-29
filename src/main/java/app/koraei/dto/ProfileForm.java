@@ -72,6 +72,24 @@ public class ProfileForm {
     private String preferredTheme;
 
     /**
+     * Sex and lifestyle: required, because every estimate in the application reads them.
+     *
+     * <p>Plain strings rather than the enums, so an unrecognised value from a hand-made request
+     * becomes "unset" instead of a binding error the athlete cannot act on. The service validates
+     * them on the way in.
+     */
+    private String sex;
+
+    private String lifestyle;
+
+    /** The three circumferences the Navy body-fat estimate needs. All optional. */
+    private BigDecimal waistCm;
+
+    private BigDecimal neckCm;
+
+    private BigDecimal hipCm;
+
+    /**
      * One row per selectable sport, ticked or not.
      *
      * <p>Every sport is present even when the athlete trains none of them, because a checkbox that
@@ -122,6 +140,11 @@ public class ProfileForm {
         form.goals = profile.goals();
         form.preferredLanguage = profile.preferredLanguage().tag();
         form.preferredTheme = profile.preferredTheme().id();
+        form.sex = profile.sex() == null ? null : profile.sex().id();
+        form.lifestyle = profile.lifestyle() == null ? null : profile.lifestyle().id();
+        form.waistCm = profile.waistCm();
+        form.neckCm = profile.neckCm();
+        form.hipCm = profile.hipCm();
         return form;
     }
 
@@ -187,6 +210,46 @@ public class ProfileForm {
 
     public void setPreferredTheme(String preferredTheme) {
         this.preferredTheme = preferredTheme;
+    }
+
+    public String getSex() {
+        return sex;
+    }
+
+    public void setSex(String sex) {
+        this.sex = sex;
+    }
+
+    public String getLifestyle() {
+        return lifestyle;
+    }
+
+    public void setLifestyle(String lifestyle) {
+        this.lifestyle = lifestyle;
+    }
+
+    public BigDecimal getWaistCm() {
+        return waistCm;
+    }
+
+    public void setWaistCm(BigDecimal waistCm) {
+        this.waistCm = waistCm;
+    }
+
+    public BigDecimal getNeckCm() {
+        return neckCm;
+    }
+
+    public void setNeckCm(BigDecimal neckCm) {
+        this.neckCm = neckCm;
+    }
+
+    public BigDecimal getHipCm() {
+        return hipCm;
+    }
+
+    public void setHipCm(BigDecimal hipCm) {
+        this.hipCm = hipCm;
     }
 
     public List<DisciplineChoice> getDisciplines() {

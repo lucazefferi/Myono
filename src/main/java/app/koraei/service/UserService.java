@@ -11,6 +11,8 @@ import app.koraei.dto.AuthenticationView;
 import app.koraei.dto.ProfileForm;
 import app.koraei.exception.NotFoundException;
 import app.koraei.model.Accent;
+import app.koraei.model.Lifestyle;
+import app.koraei.model.Sex;
 import app.koraei.model.SupportedLanguage;
 import app.koraei.model.Theme;
 import app.koraei.model.UserAccount;
@@ -130,6 +132,13 @@ public class UserService {
         account.setHeightCm(form.getHeightCm());
         account.setMaxHr(form.getMaxHr());
         account.setGoals(form.getGoals());
+        // Validated against the enums here, so a hand-made request can only ever clear them: an
+        // unrecognised value becomes "unset", never a stored string the formulas would trip over.
+        account.setSex(Sex.fromId(form.getSex()).orElse(null));
+        account.setLifestyle(Lifestyle.fromId(form.getLifestyle()).orElse(null));
+        account.setWaistCm(form.getWaistCm());
+        account.setNeckCm(form.getNeckCm());
+        account.setHipCm(form.getHipCm());
         account.setPreferredLanguage(SupportedLanguage.fromTagOrDefault(form.getPreferredLanguage()));
         // Only when the form carried one. The appearance controls live in the top bar now, so this
         // form no longer submits a theme - and fromIdOrDefault(null) would answer DARK, which would
@@ -155,8 +164,7 @@ public class UserService {
     @Transactional(readOnly = true)
     public GoalsForm getGoalsForm(UUID userId) {
         UserAccount account = require(userId);
-        return GoalsForm.of(goals.findFor(userId), account.getTargetWeightKg(),
-                account.getWaistCm(), account.getWristCm());
+        return GoalsForm.of(goals.findFor(userId), account.getTargetWeightKg());
     }
 
     /**
@@ -182,8 +190,6 @@ public class UserService {
         }
 
         account.setTargetWeightKg(target);
-        account.setWaistCm(form.getWaistCm());
-        account.setWristCm(form.getWristCm());
         goals.replaceAll(userId, form.selected());
         return null;
     }

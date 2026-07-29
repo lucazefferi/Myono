@@ -7,7 +7,10 @@ import app.koraei.dto.ChangePasswordForm;
 import app.koraei.dto.ProfileForm;
 import app.koraei.security.CurrentUser;
 import app.koraei.security.CurrentUserProvider;
+import app.koraei.model.Lifestyle;
+import app.koraei.model.Sex;
 import app.koraei.security.PasswordPolicy;
+import app.koraei.service.BodyComposition;
 import app.koraei.service.UserService;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -38,18 +41,21 @@ public class ProfileController {
     private final PasswordPolicy passwordPolicy;
     private final LocaleResolver localeResolver;
     private final CurrentAthlete athlete;
+    private final BodyComposition body;
 
     public ProfileController(
             UserService userService,
             CurrentUserProvider currentUserProvider,
             PasswordPolicy passwordPolicy,
             LocaleResolver localeResolver,
-            CurrentAthlete athlete) {
+            CurrentAthlete athlete,
+            BodyComposition body) {
         this.userService = userService;
         this.currentUserProvider = currentUserProvider;
         this.passwordPolicy = passwordPolicy;
         this.localeResolver = localeResolver;
         this.athlete = athlete;
+        this.body = body;
     }
 
     /**
@@ -60,6 +66,21 @@ public class ProfileController {
      * password change write nothing, and a successful save redirects - so nothing renders a value
      * this snapshot could be older than.
      */
+    /**
+     * The vocabularies the biometric block renders, and what the athlete's own numbers work out to.
+     *
+     * <p>Derived here rather than in the template because the template's job is to lay them out, and
+     * because {@code BodyComposition} is where the formulas and their limits are documented.
+     */
+    private void addBiometrics(Model model, AthleteProfile profile) {
+        model.addAttribute("sexes", Sex.values());
+        model.addAttribute("lifestyles", Lifestyle.values());
+        model.addAttribute("bmi", body.bmi(profile));
+        model.addAttribute("bodyFat", body.bodyFatPercent(profile));
+        model.addAttribute("bodyFatMargin", BodyComposition.BODY_FAT_ERROR_POINTS);
+        model.addAttribute("missingForBodyFat", body.missingForBodyFat(profile));
+    }
+
     private AthleteProfile profileOf(CurrentUser user) {
         return athlete.profile().orElseGet(() -> userService.getProfile(user.id()));
     }
@@ -73,6 +94,7 @@ public class ProfileController {
         model.addAttribute("form", ProfileForm.from(profile, userService.getDisciplines(user.id())));
         model.addAttribute("passwordForm", new ChangePasswordForm());
         model.addAttribute("passwordMinLength", passwordPolicy.minLength());
+        addBiometrics(model, profile);
         return "user/profile";
     }
 
@@ -89,6 +111,7 @@ public class ProfileController {
 
         if (bindingResult.hasErrors()) {
             model.addAttribute("profile", profileOf(user));
+            addBiometrics(model, profileOf(user));
             model.addAttribute("passwordForm", new ChangePasswordForm());
             model.addAttribute("passwordMinLength", passwordPolicy.minLength());
             return "user/profile";
@@ -143,6 +166,7 @@ public class ProfileController {
     private String renderWithPasswordError(Model model, CurrentUser user, String errorKey) {
         AthleteProfile profile = profileOf(user);
         model.addAttribute("profile", profile);
+        addBiometrics(model, profile);
         model.addAttribute("form", ProfileForm.from(profile, userService.getDisciplines(user.id())));
         model.addAttribute("passwordErrorKey", errorKey);
         model.addAttribute("passwordMinLength", passwordPolicy.minLength());

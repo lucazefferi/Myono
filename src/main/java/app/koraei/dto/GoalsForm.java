@@ -23,21 +23,19 @@ public class GoalsForm {
     /** The weight they are aiming for. Validated by {@code WeightGuardrail}, not by an annotation. */
     private BigDecimal targetWeightKg;
 
-    /** Optional, and kept as a measurement — no body-fat percentage is derived from it. */
-    private BigDecimal waistCm;
-
-    private BigDecimal wristCm;
-
-    /** Every goal in the vocabulary, ticked or not, in the order the page draws them. */
-    public static GoalsForm of(List<AthleteGoal> selected, BigDecimal targetWeightKg,
-            BigDecimal waistCm, BigDecimal wristCm) {
+    /**
+     * Every goal in the vocabulary, ticked or not, in the order the page draws them.
+     *
+     * <p>The circumferences used to be here too. They live on the profile now, with the height and
+     * the weight: the body-fat estimate needs the waist, the neck and sometimes the hip, and three
+     * fields split across two pages is how one of them stays empty forever.
+     */
+    public static GoalsForm of(List<AthleteGoal> selected, BigDecimal targetWeightKg) {
         GoalsForm form = new GoalsForm();
         for (AthleteGoal goal : AthleteGoal.values()) {
             form.goals.add(new Row(goal, selected.contains(goal)));
         }
         form.targetWeightKg = targetWeightKg;
-        form.waistCm = waistCm;
-        form.wristCm = wristCm;
         return form;
     }
 
@@ -64,7 +62,7 @@ public class GoalsForm {
      * their own ticks still there. Rebuilding from {@link #selected()} gives both.
      */
     public GoalsForm complete() {
-        return of(selected(), targetWeightKg, waistCm, wristCm);
+        return of(selected(), targetWeightKg);
     }
 
     /** Whether a target weight is worth keeping: only when the goal that needs one is ticked. */
@@ -88,21 +86,9 @@ public class GoalsForm {
         this.targetWeightKg = targetWeightKg;
     }
 
-    public BigDecimal getWaistCm() {
-        return waistCm;
-    }
 
-    public void setWaistCm(BigDecimal waistCm) {
-        this.waistCm = waistCm;
-    }
 
-    public BigDecimal getWristCm() {
-        return wristCm;
-    }
 
-    public void setWristCm(BigDecimal wristCm) {
-        this.wristCm = wristCm;
-    }
 
     /** One checkbox. Mutable because Spring binds into it field by field. */
     public static class Row {

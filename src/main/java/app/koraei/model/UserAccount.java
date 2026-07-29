@@ -92,6 +92,25 @@ public class UserAccount {
     private BigDecimal wristCm;
 
     /**
+     * Sex and weekly activity level: inputs to the formulas, not decoration.
+     *
+     * <p>Stored as ids to match the CHECK constraints in V17 and to stay readable in the database,
+     * and parsed defensively on the way out like every other enum-backed column here.
+     */
+    @Column(name = "sex", length = 8)
+    private String sex;
+
+    @Column(name = "lifestyle", length = 16)
+    private String lifestyle;
+
+    /** Neck and hip, for the Navy body-fat estimate. Optional, like the waist they go with. */
+    @Column(name = "neck_cm", precision = 4, scale = 1)
+    private BigDecimal neckCm;
+
+    @Column(name = "hip_cm", precision = 5, scale = 1)
+    private BigDecimal hipCm;
+
+    /**
      * The athlete's own daily ceilings for the nutrition monitor. Null means "use the estimate".
      *
      * <p>Five independent fields rather than one object, because they are consulted independently:
@@ -260,6 +279,39 @@ public class UserAccount {
 
     public void setWristCm(BigDecimal wristCm) {
         this.wristCm = wristCm;
+    }
+
+    public Sex getSex() {
+        return Sex.fromId(sex).orElse(null);
+    }
+
+    public void setSex(Sex value) {
+        this.sex = value == null ? null : value.id();
+    }
+
+    /** Null when the athlete has not answered; callers apply {@link Lifestyle#DEFAULT} themselves. */
+    public Lifestyle getLifestyle() {
+        return Lifestyle.fromId(lifestyle).orElse(null);
+    }
+
+    public void setLifestyle(Lifestyle value) {
+        this.lifestyle = value == null ? null : value.id();
+    }
+
+    public BigDecimal getNeckCm() {
+        return neckCm;
+    }
+
+    public void setNeckCm(BigDecimal neckCm) {
+        this.neckCm = neckCm;
+    }
+
+    public BigDecimal getHipCm() {
+        return hipCm;
+    }
+
+    public void setHipCm(BigDecimal hipCm) {
+        this.hipCm = hipCm;
     }
 
     public Integer getTargetKcal() {

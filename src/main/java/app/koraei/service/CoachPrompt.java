@@ -108,6 +108,17 @@ public class CoachPrompt {
      */
     public String athleteContext(AthleteProfile profile, List<MemoryEntry> memories,
             List<AthleteDiscipline> disciplines) {
+        return athleteContext(profile, memories, disciplines, null, null);
+    }
+
+    /**
+     * The same, plus what the athlete's own measurements work out to.
+     *
+     * @param bmi             body mass index, or null when height or weight is missing
+     * @param bodyFatPercent  the tape estimate, or null when its inputs are not all there
+     */
+    public String athleteContext(AthleteProfile profile, List<MemoryEntry> memories,
+            List<AthleteDiscipline> disciplines, Object bmi, Object bodyFatPercent) {
         StringBuilder context = new StringBuilder("\nATHLETE\n");
         context.append("- Name: ").append(profile.displayName()).append('\n');
 
@@ -129,6 +140,26 @@ public class CoachPrompt {
         }
         if (profile.effectiveMaxHr() != null) {
             context.append("- Max heart rate: ").append(profile.effectiveMaxHr()).append(" bpm\n");
+        }
+        // Sex and lifestyle, because the coach is asked for plans and every plan depends on them: the
+        // same weekly volume is a taper for one athlete and a jump for another. Body composition when
+        // the athlete supplied the measurements, always with its error margin - a model handed "17.2%"
+        // will reason as if it were measured, and it is a tape estimate.
+        if (profile.sex() != null) {
+            context.append("- Sex: ").append(profile.sex().id()).append('\n');
+        }
+        if (profile.lifestyle() != null) {
+            context.append("- Weekly activity: ").append(profile.lifestyle().id())
+                    .append(" (activity factor ").append(profile.lifestyle().activityFactor())
+                    .append(")\n");
+        }
+        if (bmi != null) {
+            context.append("- BMI: ").append(bmi).append('\n');
+        }
+        if (bodyFatPercent != null) {
+            context.append("- Body fat: about ").append(bodyFatPercent)
+                    .append("% (tape estimate, +/- 4 points - use it as a trend, never as a "
+                            + "measurement, and do not build advice on small changes in it)\n");
         }
         if (profile.goals() != null && !profile.goals().isBlank()) {
             context.append("- Goals: ").append(profile.goals().strip()).append('\n');

@@ -66,6 +66,7 @@ public class ChatService {
     private final AiBudgetGuard budget;
     private final UserService users;
     private final NutritionService nutrition;
+    private final BodyComposition body;
     private final IdGenerator idGenerator;
 
     public ChatService(
@@ -78,6 +79,7 @@ public class ChatService {
             AiBudgetGuard budget,
             UserService users,
             NutritionService nutrition,
+            BodyComposition body,
             IdGenerator idGenerator) {
         // Lazy: with no API key there is no ChatClient bean, and the application must still start.
         this.coach = coach;
@@ -89,6 +91,7 @@ public class ChatService {
         this.budget = budget;
         this.users = users;
         this.nutrition = nutrition;
+        this.body = body;
         this.idGenerator = idGenerator;
     }
 
@@ -170,7 +173,8 @@ public class ChatService {
 
         return client.prompt()
                 .system(prompt.systemPrompt()
-                        + prompt.athleteContext(profile, recalled, users.getDisciplines(userId))
+                        + prompt.athleteContext(profile, recalled, users.getDisciplines(userId),
+                                body.bmi(profile), body.bodyFatPercent(profile))
                         + goalsBlock)
                 .messages(recentHistory(conversation, userId))
                 .user(question)

@@ -28,14 +28,92 @@
             <input type="number" step="0.1" id="weightKg" th:field="*{weightKg}">
             <div class="field-error" th:if="${#fields.hasErrors('weightKg')}" th:errors="*{weightKg}"></div>
 
+            <!--
+              What the numbers above add up to. Read-only, because they are derived: correcting the
+              weight corrects them, and an editable copy would be a second version of the truth.
+
+              BMI carries no category. "Overweight" for a bodybuilder at 95 kg and 12% fat is not
+              information, and this application gives no health advice - the number is the number.
+            -->
+            <div class="derived" th:if="${bmi != null or bodyFat != null}">
+                <span class="derived-item" th:if="${bmi != null}">
+                    <span class="derived-label" th:text="#{field.bmi}">BMI</span>
+                    <span class="derived-value" th:text="${bmi}">22.4</span>
+                </span>
+                <span class="derived-item" th:if="${bodyFat != null}">
+                    <span class="derived-label" th:text="#{field.bodyFat}">Body fat</span>
+                    <span class="derived-value" th:text="${bodyFat} + '%'">17.2%</span>
+                    <span class="derived-note" th:text="#{profile.bodyFat.margin(${bodyFatMargin})}">
+                        ± 4 points
+                    </span>
+                </span>
+            </div>
+            <p class="muted derived-missing" th:if="${bodyFat == null and missingForBodyFat != null}"
+               th:text="#{'profile.bodyFat.missing.' + ${missingForBodyFat}}">
+                Add your neck measurement to estimate body fat.
+            </p>
+
             <label for="heightCm" th:text="#{field.height}">Height (cm)</label>
             <input type="number" step="0.1" id="heightCm" th:field="*{heightCm}">
             <div class="field-error" th:if="${#fields.hasErrors('heightCm')}" th:errors="*{heightCm}"></div>
+
+            <!--
+              Sex and lifestyle, and they are here rather than in an "advanced" corner because every
+              estimate in the application reads them: the energy target uses a different Mifflin
+              constant per sex (166 kcal a day apart) and multiplies by the lifestyle factor (1.2 to
+              1.725). Left unset they fall back to the midpoint, which is what the application did for
+              everybody before it asked - so nothing breaks, it just gets less accurate.
+
+              Radios, not a select, for the same reason as the old theme control: two options both
+              worth seeing, and a group that is operable without opening anything.
+            -->
+            <label th:text="#{field.sex}">Sex</label>
+            <div class="pick-row">
+                <label class="pick" th:each="option : ${sexes}">
+                    <input type="radio" th:field="*{sex}" th:value="${option.id()}">
+                    <span th:text="#{'sex.' + ${option.messageSuffix()}}">Male</span>
+                </label>
+            </div>
+            <p class="muted" th:text="#{profile.sexHint}">Used by the formulas, nothing else.</p>
+
+            <label for="lifestyle" th:text="#{field.lifestyle}">Lifestyle</label>
+            <select id="lifestyle" th:field="*{lifestyle}">
+                <option value="" th:text="#{field.lifestyle.unset}">Not stated</option>
+                <option th:each="option : ${lifestyles}" th:value="${option.id()}"
+                        th:text="#{'lifestyle.' + ${option.messageSuffix()}}">Active</option>
+            </select>
+            <p class="muted" th:text="#{profile.lifestyleHint}">How much you move in a normal week.</p>
 
             <label for="maxHr" th:text="#{field.maxHr}">Max heart rate (bpm)</label>
             <input type="number" id="maxHr" th:field="*{maxHr}">
             <p class="muted" th:text="#{profile.maxHrHint}">Leave empty to estimate it as 220 − age.</p>
             <div class="field-error" th:if="${#fields.hasErrors('maxHr')}" th:errors="*{maxHr}"></div>
+
+            <!--
+              ---------- optional measurements ----------
+
+              The three circumferences the Navy body-fat method needs: waist and neck for men, plus
+              the hip for women, because those are two different equations rather than one with a
+              switch. All optional, and without them no percentage is shown - which is the honest
+              outcome and the reason this application derived nothing from a waist alone before.
+
+              The result and its error margin are rendered together, just below. A body-fat figure
+              without "± 4 points" beside it invites somebody to read a two-point change as progress.
+            -->
+            <label th:text="#{field.measurements}">Measurements</label>
+            <p class="muted" th:text="#{profile.measurementsHint}">
+                Optional. With the waist and the neck we can estimate body fat.
+            </p>
+
+            <label for="waistCm" th:text="#{field.waist}">Waist (cm)</label>
+            <input type="number" step="0.5" min="40" max="250" id="waistCm" th:field="*{waistCm}">
+
+            <label for="neckCm" th:text="#{field.neck}">Neck (cm)</label>
+            <input type="number" step="0.5" min="20" max="80" id="neckCm" th:field="*{neckCm}">
+
+            <label for="hipCm" th:text="#{field.hip}">Hip (cm)</label>
+            <input type="number" step="0.5" min="50" max="250" id="hipCm" th:field="*{hipCm}">
+            <p class="muted" th:text="#{profile.hipHint}">Needed for the estimate if you are female.</p>
 
             <label for="goals" th:text="#{field.goals}">Goals</label>
             <textarea id="goals" rows="4" th:field="*{goals}"></textarea>

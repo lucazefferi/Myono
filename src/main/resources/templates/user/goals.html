@@ -73,19 +73,13 @@
             </ul>
         </div>
 
-        <!-- ---------- optional measurements ---------- -->
+        <!--
+          The waist and wrist inputs used to be here. They moved to the profile, next to the height
+          and the weight, because that is where the rest of the biometric data is and because the
+          body-fat estimate needs the neck as well - three fields split across two pages is how one
+          of them ends up empty forever. This page keeps what it is about: what you are training for.
+        -->
         <div class="card">
-            <h3 th:text="#{goals.measurements.heading}">Measurements</h3>
-            <p class="muted" th:text="#{goals.measurements.intro}">
-                Optional. Kept so you can watch them change.
-            </p>
-
-            <label for="waistCm" th:text="#{goals.waist}">Waist (cm)</label>
-            <input type="number" id="waistCm" step="0.5" min="40" max="250" th:field="*{waistCm}">
-
-            <label for="wristCm" th:text="#{goals.wrist}">Wrist (cm)</label>
-            <input type="number" id="wristCm" step="0.5" min="10" max="30" th:field="*{wristCm}">
-
             <button class="btn btn-primary mt-24" type="submit" th:text="#{goals.save}">Save</button>
         </div>
     </form>

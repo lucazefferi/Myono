@@ -32,7 +32,7 @@ class CoachPromptTest {
         return new AthleteProfile(
                 name, "athlete@example.com", birthDate, null, null,
                 maxHr == null ? null : maxHr.shortValue(), goals,
-                SupportedLanguage.ENGLISH, Theme.DARK, Accent.PINK);
+                SupportedLanguage.ENGLISH, Theme.DARK, Accent.PINK, null, null, null, null, null);
     }
 
     @Test

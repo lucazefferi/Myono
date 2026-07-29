@@ -147,8 +147,11 @@
      not change, and this is the seam to pull if a neon on white turns out to be too pale to read. */
   --accent-text: var(--accent);
 
-  /* Fluorescent means the colour bleeds past its own edge: a tight core that keeps the glyph
-     readable, and a wide wash that lights the page. */
+  /* Fluorescent means the colour bleeds past its own edge: a tight core and a wide wash.
+     GRAPHICS ONLY. These went on headings, values and the brand word as a text-shadow, and a glow
+     on a glyph eats the very edge that makes it a letter - at 13px a number stops being crisp and
+     starts being a smudge in the accent colour. Rings, bars, the gauge and the microphone keep it;
+     nothing with text in it does. */
   --glow-accent: 0 0 10px color-mix(in srgb, var(--accent) 55%, transparent),
                  0 0 26px color-mix(in srgb, var(--accent) 35%, transparent);
   --glow-accent-strong: 0 0 14px color-mix(in srgb, var(--accent) 80%, transparent),
@@ -326,7 +329,6 @@ nav.top .logo {
   letter-spacing: 0;
   text-transform: none;
   color: var(--accent);
-  text-shadow: var(--glow-accent);
 }
 nav.top a { color: var(--mut); }
 nav.top a:hover { color: var(--ink); text-decoration: none; }
@@ -351,13 +353,12 @@ nav.top button:hover { border-color: var(--accent-line); color: var(--accent); }
   letter-spacing: .5px;
   line-height: 1.05;
   color: var(--accent);
-  text-shadow: var(--glow-accent-strong);
   margin: 18px 0 2px;
 }
-/* The ligature is the mark; it gets the brightest core. */
-/* The glow comes from the token, so it disappears by itself in light mode - a halo around the brand
-   on a white page reads as a printing error, which is the same reason --glow-accent is none there. */
-.brand-accent { color: var(--accent); text-shadow: var(--glow-accent); }
+/* The ligature is the mark, and it carries the accent - but flat. It used to glow: a text-shadow on
+   a 44px glyph looked like the brand and on the numbers below it looked like a smudge, and one rule
+   for both is easier to trust than an exception. */
+.brand-accent { color: var(--accent); }
 .hero { padding-top: 8px; }
 /*
   The greeting opens the page, above the ring and against the left margin: it is
@@ -376,7 +377,6 @@ nav.top button:hover { border-color: var(--accent-line); color: var(--accent); }
 .greet b {
   color: var(--accent);
   font-weight: 700;
-  text-shadow: var(--glow-accent);
 }
 
 /* ---------- cards ---------- */
@@ -472,6 +472,8 @@ input[type="file"] {
 .btn:hover { text-decoration: none; }
 .btn:active { transform: scale(.985); }
 
+/* A filled button is a shape, so it keeps the glow: box-shadow lights the rectangle around the
+   label without touching the letters, which stay flat --on-accent ink. */
 .btn-primary {
   background: var(--accent);
   color: var(--on-accent);
@@ -1011,7 +1013,6 @@ input[type="file"] {
   letter-spacing: -.3px;
   line-height: 1.1;
   color: var(--accent);
-  text-shadow: var(--glow-accent);
 }
 .tile-value em {
   font-family: var(--cond);
@@ -1350,7 +1351,6 @@ form.htmx-request button, button.htmx-request { animation: pending 1s ease-in-ou
   font-weight: 800;
   font-size: 17px;
   color: var(--accent);
-  text-shadow: 0 0 12px color-mix(in srgb, var(--accent) 40%, transparent);
 }
 .footer-tagline {
   font-family: var(--cond);
@@ -1837,7 +1837,7 @@ input[type="file"]:hover { border-color: var(--accent-line); }
   box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 70%, transparent), inset 0 0 8px color-mix(in srgb, var(--accent) 35%, transparent);
 }
 .logo-word { color: var(--ink); font-weight: 800; font-size: 20px; text-shadow: none; }
-.logo-accent { color: var(--accent); text-shadow: var(--glow-accent); }
+.logo-accent { color: var(--accent); }
 
 /* ---------- text must never overflow its card ---------- */
 body { overflow-x: hidden; }
@@ -1946,7 +1946,6 @@ body { overflow-x: hidden; }
   font-weight: 800;
   line-height: 1;
   color: var(--accent);
-  text-shadow: var(--glow-accent);
 }
 .gauge-outof { font-size: 17px; font-weight: 600; color: var(--mut); }
 .gauge-state {

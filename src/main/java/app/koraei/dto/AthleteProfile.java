@@ -3,6 +3,8 @@ package app.koraei.dto;
 
 
 import app.koraei.model.Accent;
+import app.koraei.model.Lifestyle;
+import app.koraei.model.Sex;
 import app.koraei.model.SupportedLanguage;
 import app.koraei.model.Theme;
 import app.koraei.model.UserAccount;
@@ -29,7 +31,12 @@ public record AthleteProfile(
         String goals,
         SupportedLanguage preferredLanguage,
         Theme preferredTheme,
-        Accent preferredAccent) {
+        Accent preferredAccent,
+        Sex sex,
+        Lifestyle lifestyle,
+        BigDecimal waistCm,
+        BigDecimal neckCm,
+        BigDecimal hipCm) {
 
     /** Default resting heart rate assumed when the athlete has not declared one (spec §9.4). */
     public static final int ASSUMED_RESTING_HR = 60;
@@ -45,7 +52,12 @@ public record AthleteProfile(
                 account.getGoals(),
                 account.getPreferredLanguage(),
                 account.getPreferredTheme(),
-                account.getPreferredAccent());
+                account.getPreferredAccent(),
+                account.getSex(),
+                account.getLifestyle(),
+                account.getWaistCm(),
+                account.getNeckCm(),
+                account.getHipCm());
     }
 
     /**
@@ -80,8 +92,21 @@ public record AthleteProfile(
         return effectiveMaxHr() == null
                 || weightKg == null
                 || heightCm == null
+                || sex == null
+                || lifestyle == null
                 || goals == null
                 || goals.isBlank();
+    }
+
+    /**
+     * The activity factor to multiply resting metabolism by.
+     *
+     * <p>Here rather than at each caller so "not answered yet" has one meaning in one place: the
+     * middle of the range, which is the constant this application applied to everybody before the
+     * question existed.
+     */
+    public double activityFactor() {
+        return (lifestyle == null ? Lifestyle.DEFAULT : lifestyle).activityFactor();
     }
 
     /**
