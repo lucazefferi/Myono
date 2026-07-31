@@ -27,6 +27,22 @@
         The photo could not be read.
     </div>
 
+    <!--
+      "Modifica scheda". A checkbox and CSS, like the drawer and the colour selector: pressing it
+      turns every exercise and every set into its own small form, and pressing it again turns them
+      back. No script, so it works on the gym's connection and needs no exception in the
+      Content-Security-Policy.
+
+      It sits here, ahead of the cards, because the CSS that reveals the forms uses the sibling
+      combinator - inside the first card it could not reach the exercises below it.
+
+      The forms exist in the page either way and each posts on its own. That is the point of the
+      whole thing: before this there was no route that could change an exercise or a set, only add
+      and remove, so correcting a weight meant deleting the set and adding another - and the edit
+      either vanished or reordered the schedule.
+    -->
+    <input type="checkbox" id="plan-edit" class="plan-edit-toggle">
+
     <div class="card">
         <div class="card-top">
             <h2 th:text="${plan.name()}">Push Day</h2>
@@ -49,6 +65,12 @@
                 <button class="btn btn-primary" type="submit"
                         th:disabled="${plan.isEmpty()}" th:text="#{plan.execute}">Esegui Scheda</button>
             </form>
+            <!-- Both labels are rendered and CSS shows the one that matches the toggle's state,
+                 so the button says what pressing it will do without a script to relabel it. -->
+            <label for="plan-edit" class="btn btn-secondary plan-edit-btn">
+                <span class="when-reading" th:text="#{plan.edit}">Edit schedule</span>
+                <span class="when-editing" th:text="#{plan.edit.done}">Done</span>
+            </label>
         </div>
     </div>
 
@@ -109,6 +131,18 @@
         <p class="muted plan-exercise-notes" th:if="${exercise.notes() != null}"
            th:text="${exercise.notes()}">Slow on the way down</p>
 
+        <!-- Edit mode: the exercise's own name and note. Shown by the toggle above. -->
+        <form class="plan-add plan-edit-form"
+              th:action="@{'/plans/' + ${plan.id()} + '/exercises/' + ${exercise.id()}}" method="post"
+              th:hx-post="@{'/plans/' + ${plan.id()} + '/exercises/' + ${exercise.id()}}"
+              hx-target="#plan-builder" hx-swap="outerHTML">
+            <input type="text" name="name" maxlength="120" required th:value="${exercise.name()}"
+                   th:attr="aria-label=#{plan.field.exercise}">
+            <input type="text" name="notes" maxlength="300" th:value="${exercise.notes()}"
+                   th:attr="placeholder=#{plan.field.notes},aria-label=#{plan.field.notes}">
+            <button class="btn btn-secondary" type="submit" th:text="#{plan.save}">Save</button>
+        </form>
+
         <p class="muted" th:if="${exercise.sets().isEmpty()}" th:text="#{plan.set.empty}">
             No sets yet.
         </p>
@@ -116,10 +150,35 @@
         <ul class="plan-sets" th:unless="${exercise.sets().isEmpty()}">
             <li th:each="set : ${exercise.sets()}" class="plan-set">
                 <span class="plan-set-index" th:text="${set.position()}">1</span>
-                <span class="plan-set-load" th:if="${set.describe() != null}"
-                      th:text="${set.describe()}">8 × 10 kg</span>
-                <span class="plan-set-rest" th:if="${set.restSeconds() != null}"
-                      th:text="${set.restSeconds()} + 's'">90s</span>
+
+                <span class="plan-set-read">
+                    <span class="plan-set-load" th:if="${set.describe() != null}"
+                          th:text="${set.describe()}">8 × 10 kg</span>
+                    <span class="plan-set-rest" th:if="${set.restSeconds() != null}"
+                          th:text="${set.restSeconds()} + 's'">90s</span>
+                </span>
+
+                <!--
+                  The same three fields the set was created with, filled in with what it says now.
+                  Posting to the set's own address rather than to a create-and-delete pair is what
+                  keeps its place in the exercise: a set edited stays the third set.
+                -->
+                <form class="plan-set-edit"
+                      th:action="@{'/plans/' + ${plan.id()} + '/exercises/' + ${exercise.id()}
+                                   + '/sets/' + ${set.id()}}" method="post"
+                      th:hx-post="@{'/plans/' + ${plan.id()} + '/exercises/' + ${exercise.id()}
+                                    + '/sets/' + ${set.id()}}"
+                      hx-target="#plan-builder" hx-swap="outerHTML">
+                    <input type="text" name="reps" maxlength="20" th:value="${set.reps()}"
+                           th:attr="placeholder=#{plan.field.reps},aria-label=#{plan.field.reps}">
+                    <input type="number" name="weightKg" min="0" max="1000" step="0.5"
+                           th:value="${set.weightKg()}"
+                           th:attr="placeholder=#{plan.field.weight},aria-label=#{plan.field.weight}">
+                    <input type="number" name="restSeconds" min="0" max="3600" step="15"
+                           th:value="${set.restSeconds()}"
+                           th:attr="placeholder=#{plan.field.rest},aria-label=#{plan.field.rest}">
+                    <button class="btn btn-secondary" type="submit" th:text="#{plan.save}">Save</button>
+                </form>
 
                 <form class="plan-set-remove"
                       th:action="@{'/plans/' + ${plan.id()} + '/exercises/' + ${exercise.id()}

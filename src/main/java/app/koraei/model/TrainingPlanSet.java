@@ -65,6 +65,25 @@ public class TrainingPlanSet {
         this.restSeconds = restSeconds;
     }
 
+    /**
+     * Changes what this set asks for.
+     *
+     * <p>Its absence is the reason "the changes I make to a schedule are not saved" was a real
+     * complaint rather than a misunderstanding: the only way to correct a weight was to delete the
+     * set and add another, which sends it to the bottom of the exercise and loses its place in the
+     * order the athlete works through.
+     *
+     * <p>Every field is optional, here as in the constructor — a schedule half written down is
+     * still a schedule, and clearing a weight has to be possible for someone who has decided to go
+     * by feel.
+     */
+    public void update(String reps, BigDecimal weightKg, Short restSeconds) {
+        this.reps = reps;
+        this.weightKg = weightKg;
+        this.restSeconds = restSeconds;
+        exercise.touchPlan();
+    }
+
     public UUID getId() {
         return id;
     }

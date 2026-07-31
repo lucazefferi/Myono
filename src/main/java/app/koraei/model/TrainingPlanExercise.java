@@ -94,6 +94,34 @@ public class TrainingPlanExercise {
         return removed;
     }
 
+    /**
+     * One of this exercise's sets, by id.
+     *
+     * <p>Looking it up inside this list is the ownership check, the same one {@link #removeSet}
+     * relies on: an id belonging to another athlete's schedule is not in here.
+     */
+    public java.util.Optional<TrainingPlanSet> set(UUID setId) {
+        return sets.stream().filter(set -> set.getId().equals(setId)).findFirst();
+    }
+
+    /** Renames the exercise and rewrites its note. Both may be blank; neither may be dropped. */
+    public void update(String name, String notes) {
+        this.name = name;
+        this.notes = notes;
+        plan.touch();
+    }
+
+    /**
+     * Marks the schedule as changed on behalf of one of this exercise's sets.
+     *
+     * <p>A set has no route to the plan of its own, and the list page orders by the time a schedule
+     * was last touched — so without this, correcting a weight would leave the schedule looking
+     * untouched since last month.
+     */
+    void touchPlan() {
+        plan.touch();
+    }
+
     private short nextPosition() {
         // Parenthesised: the cast binds tighter than the addition.
         return (short) (sets.stream().mapToInt(TrainingPlanSet::getPosition).max().orElse(0) + 1);

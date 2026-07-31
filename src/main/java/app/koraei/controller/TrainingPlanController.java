@@ -175,6 +175,20 @@ public class TrainingPlanController {
         return answer(planId, null, htmx, model);
     }
 
+    /**
+     * "Modifica scheda", for an exercise: its name and its note.
+     *
+     * <p>There was no such route before, which is why edits to a schedule appeared not to save.
+     * Correcting a misread name meant deleting the exercise, and that took its sets with it.
+     */
+    @PostMapping("/plans/{planId}/exercises/{exerciseId}")
+    public String updateExercise(@PathVariable UUID planId, @PathVariable UUID exerciseId,
+            @RequestParam String name, @RequestParam(required = false) String notes,
+            @RequestHeader(value = "HX-Request", required = false) String htmx, Model model) {
+        plans.updateExercise(currentUser.get().id(), planId, exerciseId, name, notes);
+        return answer(planId, exerciseId, null, htmx, model);
+    }
+
     @PostMapping("/plans/{planId}/exercises/{exerciseId}/delete")
     public String removeExercise(@PathVariable UUID planId, @PathVariable UUID exerciseId,
             @RequestHeader(value = "HX-Request", required = false) String htmx, Model model) {
@@ -196,6 +210,24 @@ public class TrainingPlanController {
             @RequestParam(required = false) Short restSeconds,
             @RequestHeader(value = "HX-Request", required = false) String htmx, Model model) {
         plans.addSet(currentUser.get().id(), planId, exerciseId, reps, weightKg, restSeconds);
+        return answer(planId, exerciseId, null, htmx, model);
+    }
+
+    /**
+     * "Modifica scheda", for one set: reps, load, rest.
+     *
+     * <p>The other missing route. Without it the only way to correct a weight was to delete the set
+     * and add another, which sends it to the bottom of the exercise — so an edit either did not
+     * save or reordered the schedule, and both look like the same bug from the outside.
+     */
+    @PostMapping("/plans/{planId}/exercises/{exerciseId}/sets/{setId}")
+    public String updateSet(@PathVariable UUID planId, @PathVariable UUID exerciseId,
+            @PathVariable UUID setId,
+            @RequestParam(required = false) String reps,
+            @RequestParam(required = false) BigDecimal weightKg,
+            @RequestParam(required = false) Short restSeconds,
+            @RequestHeader(value = "HX-Request", required = false) String htmx, Model model) {
+        plans.updateSet(currentUser.get().id(), planId, exerciseId, setId, reps, weightKg, restSeconds);
         return answer(planId, exerciseId, null, htmx, model);
     }
 

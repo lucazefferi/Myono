@@ -48,10 +48,12 @@ public class TrainingPlanService {
 
     private final TrainingPlanRepository plans;
     private final IdGenerator ids;
+    private final RestPeriod rest;
 
-    public TrainingPlanService(TrainingPlanRepository plans, IdGenerator ids) {
+    public TrainingPlanService(TrainingPlanRepository plans, IdGenerator ids, RestPeriod rest) {
         this.plans = plans;
         this.ids = ids;
+        this.rest = rest;
     }
 
     /**
@@ -121,6 +123,19 @@ public class TrainingPlanService {
                         exerciseName(name), clean(notes, null, 300)));
     }
 
+    /**
+     * Renames an exercise and rewrites its note.
+     *
+     * <p>Part of "Modifica scheda", and the half of it nothing could do before: correcting a
+     * misread exercise name meant deleting the exercise, which took its sets with it.
+     */
+    @Transactional
+    public void updateExercise(UUID userId, UUID planId, UUID exerciseId, String name, String notes) {
+        plans.findByIdAndUserId(planId, userId)
+                .flatMap(plan -> plan.exercise(exerciseId))
+                .ifPresent(exercise -> exercise.update(exerciseName(name), clean(notes, null, 300)));
+    }
+
     @Transactional
     public void removeExercise(UUID userId, UUID planId, UUID exerciseId) {
         plans.findByIdAndUserId(planId, userId).ifPresent(plan -> plan.removeExercise(exerciseId));
@@ -129,10 +144,32 @@ public class TrainingPlanService {
     @Transactional
     public void addSet(UUID userId, UUID planId, UUID exerciseId, String reps,
             BigDecimal weightKg, Short restSeconds) {
+        String cleanedReps = clean(reps, null, 20);
         plans.findByIdAndUserId(planId, userId)
                 .flatMap(plan -> plan.exercise(exerciseId))
-                .ifPresent(exercise ->
-                        exercise.addSet(ids.newId(), clean(reps, null, 20), weightKg, restSeconds));
+                .ifPresent(exercise -> exercise.addSet(ids.newId(), cleanedReps, weightKg,
+                        rest.fillIfMissing(cleanedReps, restSeconds)));
+    }
+
+    /**
+     * Changes what one set asks for: reps, load, rest.
+     *
+     * <p>The other half of "Modifica scheda", and the reason edits appeared not to save. There was
+     * no update path at all — only add and remove — so correcting a weight meant deleting the set
+     * and adding another, which sends it to the bottom of the exercise.
+     *
+     * <p>A blank rest is filled in from the rep count rather than stored empty, for the same reason
+     * it is on the way in: the tracker's countdown is the one thing it is standing there to do.
+     */
+    @Transactional
+    public void updateSet(UUID userId, UUID planId, UUID exerciseId, UUID setId, String reps,
+            BigDecimal weightKg, Short restSeconds) {
+        String cleanedReps = clean(reps, null, 20);
+        plans.findByIdAndUserId(planId, userId)
+                .flatMap(plan -> plan.exercise(exerciseId))
+                .flatMap(exercise -> exercise.set(setId))
+                .ifPresent(set -> set.update(cleanedReps, weightKg,
+                        rest.fillIfMissing(cleanedReps, restSeconds)));
     }
 
     @Transactional
@@ -164,8 +201,11 @@ public class TrainingPlanService {
                 TrainingPlanExercise added =
                         plan.addExercise(ids.newId(), exerciseName(exercise.name()), null);
                 for (ScannedSet set : exercise.sets()) {
-                    added.addSet(ids.newId(), clean(set.reps(), null, 20),
-                            set.weightKg(), set.restSeconds());
+                    // A photographed schedule almost never states the rest. Filling it in from the
+                    // rep count is what makes the tracker's countdown work on a scanned card at all.
+                    String reps = clean(set.reps(), null, 20);
+                    added.addSet(ids.newId(), reps, set.weightKg(),
+                            rest.fillIfMissing(reps, set.restSeconds()));
                 }
             }
             log.info("Scan added {} exercises to plan {} for user {}", scanned.size(), planId, userId);
