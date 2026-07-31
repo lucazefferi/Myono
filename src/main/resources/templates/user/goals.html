@@ -34,12 +34,16 @@
 
         <!-- One card per category. The categories come from the enum, and each card renders the
              goals belonging to it, so adding a goal is a change in one Java file and nowhere else. -->
-        <div class="card" th:each="category : ${categories}">
+        <!-- The ids are what the burger menu links to: a menu entry for "Running" that lands on the
+             page and leaves the athlete to find the group is a menu entry that has not finished its
+             job. One per category, one per goal. -->
+        <div class="card" th:each="category : ${categories}"
+             th:id="'goals-' + ${category.messageSuffix()}">
             <h3 th:text="#{'goals.category.' + ${category.messageSuffix()}}">Running</h3>
 
             <ul class="goal-list">
                 <li th:each="row, i : *{goals}" th:if="${row.category == category.messageSuffix()}"
-                    class="goal">
+                    class="goal" th:id="'goal-' + ${row.messageSuffix}">
                     <label class="goal-pick">
                         <input type="checkbox" th:field="*{goals[__${i.index}__].selected}">
                         <input type="hidden" th:field="*{goals[__${i.index}__].goal}">

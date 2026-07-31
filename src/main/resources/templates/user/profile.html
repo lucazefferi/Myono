@@ -11,7 +11,7 @@
 
     <div class="alert alert-success" th:if="${successKey}" th:text="#{${successKey}}">Saved.</div>
 
-    <div class="card">
+    <div class="card" id="identity">
         <h2 th:text="#{profile.heading}">Athlete profile</h2>
         <p class="muted" th:text="${profile.email()}">athlete@example.com</p>
 
@@ -19,6 +19,15 @@
             <label for="displayName" th:text="#{field.displayName}">Display name</label>
             <input type="text" id="displayName" th:field="*{displayName}" required>
             <div class="field-error" th:if="${#fields.hasErrors('displayName')}" th:errors="*{displayName}"></div>
+
+            <!--
+              Required and optional, said out loud and in that order. Every estimate in the
+              application - the energy target, BMI, the coach's context - reads the first group, and
+              an athlete who does not know which fields those are fills in whichever ones look
+              interesting. The headings are also what the menu links to.
+            -->
+            <h3 class="form-section" id="biometrics-required"
+                th:text="#{profile.section.required}">Required data</h3>
 
             <label for="birthDate" th:text="#{field.birthDate}">Date of birth</label>
             <input type="date" id="birthDate" th:field="*{birthDate}">
@@ -84,6 +93,9 @@
             </select>
             <p class="muted" th:text="#{profile.lifestyleHint}">How much you move in a normal week.</p>
 
+            <h3 class="form-section" id="biometrics-optional"
+                th:text="#{profile.section.optional}">Optional data</h3>
+
             <label for="maxHr" th:text="#{field.maxHr}">Max heart rate (bpm)</label>
             <input type="number" id="maxHr" th:field="*{maxHr}">
             <p class="muted" th:text="#{profile.maxHrHint}">Leave empty to estimate it as 220 − age.</p>
@@ -100,7 +112,7 @@
               The result and its error margin are rendered together, just below. A body-fat figure
               without "± 4 points" beside it invites somebody to read a two-point change as progress.
             -->
-            <label th:text="#{field.measurements}">Measurements</label>
+            <label id="measurements" th:text="#{field.measurements}">Measurements</label>
             <p class="muted" th:text="#{profile.measurementsHint}">
                 Optional. With the waist and the neck we can estimate body fat.
             </p>
@@ -177,7 +189,7 @@
         </form>
     </div>
 
-    <div class="card">
+    <div class="card" id="password">
         <h3 th:text="#{password.heading}">Change password</h3>
 
         <div class="alert alert-error" th:if="${passwordErrorKey}" th:text="#{${passwordErrorKey}}">
