@@ -63,16 +63,19 @@ public class WorkoutSessionService {
     private final TrainingPlanRepository plans;
     private final IdGenerator ids;
     private final GymCoachService coach;
+    private final InAppWorkoutHistory history;
 
     public WorkoutSessionService(
             WorkoutSessionRepository sessions,
             TrainingPlanRepository plans,
             IdGenerator ids,
-            GymCoachService coach) {
+            GymCoachService coach,
+            InAppWorkoutHistory history) {
         this.sessions = sessions;
         this.plans = plans;
         this.ids = ids;
         this.coach = coach;
+        this.history = history;
     }
 
     /**
@@ -114,6 +117,9 @@ public class WorkoutSessionService {
         List<WorkoutSession> oldest =
                 sessions.findByUserIdOrderByStartedAtAsc(userId, PageRequest.of(0, excess));
         sessions.deleteAll(oldest);
+        // Their rows in the activity history go too, for the same reason a hand deletion takes
+        // one: a history entry whose workout has been retired links to nothing.
+        oldest.forEach(session -> history.forget(userId, session.getId()));
         log.info("User {} is at the workout ceiling ({}); retired the {} oldest",
                 userId, MAX_SESSIONS_PER_USER, oldest.size());
     }
@@ -180,6 +186,9 @@ public class WorkoutSessionService {
     public boolean delete(UUID userId, UUID sessionId) {
         return sessions.findByIdAndUserId(sessionId, userId).map(session -> {
             sessions.delete(session);
+            // And its row in the activity history, which would otherwise be a link to a workout
+            // that no longer exists.
+            history.forget(userId, sessionId);
             log.info("Workout session {} deleted for user {}", sessionId, userId);
             return true;
         }).orElse(false);
@@ -248,6 +257,10 @@ public class WorkoutSessionService {
             }
             session.updateNotes(clean(notes, 2000));
             session.finish();
+            // Into the one history, before the coach is asked anything. The workout must reach the
+            // dashboard whether or not the provider answers - a workout that only appears when the
+            // AI is available is a workout the athlete cannot rely on having recorded.
+            history.record(userId, session);
 
             GymCoachReply reply = coach.sessionSummary(userId, session);
             if (reply.isAnswered()) {

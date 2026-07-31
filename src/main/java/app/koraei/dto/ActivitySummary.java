@@ -18,6 +18,14 @@ public record ActivitySummary(
         UUID id,
         Instant startTime,
         String sportType,
+        /**
+         * What the athlete called this workout, or null.
+         *
+         * <p>Set for workouts performed in the application, where it is the name of the schedule
+         * followed. An imported run is identified well enough by its sport and its date; four
+         * "Strength training" rows in a week are not.
+         */
+        String title,
         Integer durationSeconds,
         Double distanceMeters,
         Double paceSecondsPerKm,
@@ -32,7 +40,15 @@ public record ActivitySummary(
          * without content — an athlete who uses both wants to know which of the two brought this
          * one in, because that is what tells them whether the connector is working.
          */
-        String source) {
+        String source,
+        /**
+         * The workout session behind this row, for the ones performed in the application.
+         *
+         * <p>Null for imports. It is what lets the history link an in-app workout to its tracker
+         * page — the sets, the notes, the coach's analysis — rather than to the telemetry page,
+         * which for a gym session has nothing on it.
+         */
+        UUID inAppSessionId) {
 
     /**
      * Which heart-rate zone the average sat in, 1 to 5, or null when it cannot be said.

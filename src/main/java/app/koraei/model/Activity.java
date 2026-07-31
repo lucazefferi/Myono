@@ -29,6 +29,15 @@ public class Activity {
     /** Marks activities created by an athlete uploading a file by hand. */
     public static final String SOURCE_FIT_UPLOAD = "FIT_UPLOAD";
 
+    /**
+     * Marks the companion row written when a workout is finished inside the application.
+     *
+     * <p>Its {@code externalId} is the workout session's id, which is what makes the write
+     * idempotent against the unique index on {@code (user_id, source, external_id)}: finishing
+     * twice, or a retry after a lost response, cannot produce the same workout twice.
+     */
+    public static final String SOURCE_IN_APP = "IN_APP";
+
     @Id
     @Column(name = "id", nullable = false, updatable = false)
     private UUID id;
@@ -49,6 +58,15 @@ public class Activity {
 
     @Column(name = "sport_type", nullable = false, length = 30)
     private String sportType;
+
+    /**
+     * What the athlete called this workout; for in-app sessions, the schedule that was followed.
+     *
+     * <p>Null for imports, which are identified perfectly well by their sport and their date. A
+     * history that says "Strength training" four times in a week is not.
+     */
+    @Column(name = "title", length = 120)
+    private String title;
 
     @Column(name = "duration_s")
     private Integer durationSeconds;
@@ -135,6 +153,14 @@ public class Activity {
 
     public String getSportType() {
         return sportType;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public void setTitle(String title) {
+        this.title = title;
     }
 
     public Integer getDurationSeconds() {

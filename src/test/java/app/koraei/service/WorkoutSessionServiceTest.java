@@ -38,6 +38,7 @@ class WorkoutSessionServiceTest {
     private WorkoutSessionRepository sessions;
     private TrainingPlanRepository plans;
     private WorkoutSessionService service;
+    private InAppWorkoutHistory history;
 
     private final UUID athlete = UUID.randomUUID();
     private final UUID planId = UUID.randomUUID();
@@ -49,7 +50,8 @@ class WorkoutSessionServiceTest {
         IdGenerator ids = mock(IdGenerator.class);
         when(ids.newId()).thenAnswer(call -> UUID.randomUUID());
 
-        service = new WorkoutSessionService(sessions, plans, ids, mock(GymCoachService.class));
+        history = mock(InAppWorkoutHistory.class);
+        service = new WorkoutSessionService(sessions, plans, ids, mock(GymCoachService.class), history);
 
         TrainingPlan plan = new TrainingPlan(planId, athlete, "Push Day");
         plan.addExercise(UUID.randomUUID(), "Panca piana", null)

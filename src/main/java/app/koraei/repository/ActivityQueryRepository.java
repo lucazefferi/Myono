@@ -13,6 +13,7 @@ import org.springframework.stereotype.Repository;
 
 import app.koraei.dto.ActivityFilter;
 import app.koraei.dto.ActivitySummary;
+import app.koraei.model.Activity;
 
 /**
  * Read queries for activity lists and dashboard figures.
@@ -45,8 +46,8 @@ public class ActivityQueryRepository {
      */
     public List<ActivitySummary> findPage(UUID userId, ActivityFilter filter, int limit, int offset) {
         StringBuilder sql = new StringBuilder("""
-                SELECT id, start_time, sport_type, duration_s, distance_m,
-                       avg_pace_s_km, avg_hr, max_hr, training_load, calories, source
+                SELECT id, start_time, sport_type, title, duration_s, distance_m,
+                       avg_pace_s_km, avg_hr, max_hr, training_load, calories, source, external_id
                 FROM activities
                 WHERE user_id = ?
                 """);
@@ -147,10 +148,12 @@ public class ActivityQueryRepository {
     }
 
     private ActivitySummary mapSummary(ResultSet rs, int rowNum) throws SQLException {
+        String source = rs.getString("source");
         return new ActivitySummary(
                 rs.getObject("id", UUID.class),
                 rs.getTimestamp("start_time").toInstant(),
                 rs.getString("sport_type"),
+                rs.getString("title"),
                 nullableInt(rs, "duration_s"),
                 nullableDouble(rs, "distance_m"),
                 nullableDouble(rs, "avg_pace_s_km"),
@@ -158,7 +161,27 @@ public class ActivityQueryRepository {
                 nullableInt(rs, "max_hr"),
                 nullableDouble(rs, "training_load"),
                 nullableInt(rs, "calories"),
-                rs.getString("source"));
+                source,
+                inAppSessionId(source, rs.getString("external_id")));
+    }
+
+    /**
+     * The workout session behind an in-app row.
+     *
+     * <p>Only for {@code IN_APP}, and parsed rather than trusted: {@code external_id} holds a
+     * Strava id for one source and a file hash for another, so reading it as a session id anywhere
+     * else would be wrong. A value that is not a UUID yields null rather than an exception — a
+     * malformed row must not be able to take the whole history page down.
+     */
+    private static UUID inAppSessionId(String source, String externalId) {
+        if (!Activity.SOURCE_IN_APP.equals(source) || externalId == null) {
+            return null;
+        }
+        try {
+            return UUID.fromString(externalId);
+        } catch (IllegalArgumentException notAUuid) {
+            return null;
+        }
     }
 
     /** {@code getInt} turns SQL NULL into 0, which would look like a real measurement. */

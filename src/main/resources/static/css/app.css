@@ -1124,6 +1124,18 @@ input[type="file"] {
   font-size: 14px;
 }
 
+/* Where the workout came from. Pushed to the end of the row, quieter than the numbers beside it:
+   it answers "is my watch still syncing?" and is not something anybody reads first. */
+.activity-origin {
+  margin-left: auto;
+  font-family: var(--cond);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: var(--mut2);
+}
+
 .filter-form { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 14px; align-items: end; }
 .filter-form label { margin: 12px 0 8px; }
 .filter-form button { grid-column: 1 / -1; }

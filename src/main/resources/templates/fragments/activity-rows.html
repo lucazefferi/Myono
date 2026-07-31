@@ -15,11 +15,19 @@
     </p>
 
     <ul class="activity-list" th:unless="${activities.isEmpty()}">
+        <!--
+          One list, two origins. A workout performed in the application links to its tracker page -
+          the sets, the notes, the coach's analysis - because the telemetry page behind an imported
+          row has nothing on it for a gym session. The name of the schedule is shown where there is
+          one, since four "Strength training" rows in a week are otherwise indistinguishable.
+        -->
         <li th:each="row : ${activities.rows()}" class="activity-row">
-            <a th:href="@{'/activities/' + ${row.id()}}" class="activity-link">
+            <a th:href="${row.inAppSessionId() != null}
+                        ? @{'/sessions/' + ${row.inAppSessionId()}}
+                        : @{'/activities/' + ${row.id()}}" class="activity-link">
                 <div class="activity-head">
                     <span class="activity-sport"
-                          th:text="#{'sport.' + ${#strings.toLowerCase(row.sportType())}}">Running</span>
+                          th:text="${row.title()} ?: #{'sport.' + ${#strings.toLowerCase(row.sportType())}}">Running</span>
                     <span class="activity-date"
                           th:text="${#temporals.format(row.startTime(), 'dd/MM/yyyy HH:mm')}">01/01 10:00</span>
                 </div>
@@ -32,6 +40,8 @@
                           th:text="${row.avgHeartRate()} + ' bpm'">155 bpm</span>
                     <span th:if="${row.trainingLoad() != null}"
                           th:text="'TL ' + ${#numbers.formatDecimal(row.trainingLoad(), 1, 0)}">TL 120</span>
+                    <span class="activity-origin"
+                          th:text="#{'source.' + ${#strings.toLowerCase(row.source())}}">Strava</span>
                 </div>
             </a>
         </li>
