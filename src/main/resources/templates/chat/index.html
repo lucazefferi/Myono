@@ -8,7 +8,12 @@
 <main class="app-shell">
     <h1 class="brand">Koræi</h1>
 
-    <div class="card">
+    <!--
+      The chat, on its own screen. It is the same thread and the same endpoint the dashboard card
+      used to embed; what it has that the card could not is room - .chat-page gives the thread the
+      height of the viewport instead of a slot under a bar chart.
+    -->
+    <div class="card chat-page">
         <h2 th:text="#{chat.heading}">Your coach</h2>
 
         <div th:replace="~{fragments/chat-messages :: thread}"></div>
@@ -23,9 +28,13 @@
 
             <input type="hidden" id="conversationId" name="conversationId" th:value="${conversationId}">
 
+            <!-- "ask" arrives from a suggestion on the dashboard: typed in, never sent. Rendered
+                 with th:value, so it is escaped like any other request parameter, and the
+                 controller has already cut it to the length this field accepts. -->
+            <label class="sr-only" for="chat-input" th:text="#{chat.label}">Your question</label>
             <input type="text" name="message" id="chat-input"
                    maxlength="2000" required autocomplete="off"
-                   th:placeholder="#{chat.placeholder}">
+                   th:value="${ask}" th:placeholder="#{chat.placeholder}">
 
             <!-- Dictation lives in the bottom bar, not here. There used to be a
                  second microphone button next to Send, which duplicated the id

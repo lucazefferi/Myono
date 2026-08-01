@@ -1208,6 +1208,24 @@ input[type="file"] {
 .last-session-more > summary:hover { color: var(--accent); }
 .last-session-more .btn { margin-top: 10px; }
 
+/* The dashboard's way into the chat: one line of what was said, a button, and the suggestions.
+   Not a thread - the thread is on /chat, where it has the screen to itself. */
+.coach-entry-last {
+  margin: 10px 0 14px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.coach-entry .chips { margin-top: 14px; }
+/* The suggestions are links now rather than buttons, so they need the chip's shape stated for an
+   anchor too - a <button> brings its own box, an <a> does not. */
+a.chip { display: inline-block; text-decoration: none; }
+
+/* The chat page gives the thread the screen. On the dashboard it had whatever was left under a bar
+   chart, which is not a place to read six sentences. */
+.chat-page .thread { min-height: 55vh; max-height: none; }
+
 /* ---------- profile picture ---------- */
 .avatar-row { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; margin: 14px 0 4px; }
 .avatar {

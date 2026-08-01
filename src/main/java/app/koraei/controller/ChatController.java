@@ -36,10 +36,25 @@ public class ChatController {
         this.currentUserProvider = currentUserProvider;
     }
 
+    /** As long as a question this page would accept, so a link cannot smuggle in more. */
+    private static final int MAX_PREFILLED_QUESTION = 2000;
+
+    /**
+     * The chat, on its own screen.
+     *
+     * @param ask a question carried in from a suggestion on the dashboard. It lands in the input
+     *            already typed, for the athlete to send or edit - never sent for them. Arriving on
+     *            a page that has already spent a billed call on a question nobody has read is not
+     *            something a link should be able to do. Rendered with {@code th:value}, so it is
+     *            escaped like any other request parameter, and cut here to the length the field
+     *            itself accepts.
+     */
     @GetMapping("/chat")
-    public String chatPage(Model model) {
+    public String chatPage(@RequestParam(name = "ask", required = false) String ask, Model model) {
         CurrentUser user = currentUserProvider.get();
         UUID latest = history.mostRecentConversationId(user.id()).orElse(null);
+        model.addAttribute("ask", ask == null ? null
+                : ask.strip().substring(0, Math.min(ask.strip().length(), MAX_PREFILLED_QUESTION)));
         return renderThread(model, user.id(), latest);
     }
 

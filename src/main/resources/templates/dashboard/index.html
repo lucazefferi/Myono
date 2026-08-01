@@ -70,8 +70,23 @@
         <p class="muted" th:text="#{dashboard.empty.body}">Import your .FIT files to get started.</p>
     </section>
 
-    <!-- ---------- coach ---------- -->
-    <section class="card" id="coach">
+    <!-- ---------- ask Koraei ---------- -->
+    <!--
+      A way in, not a chat.
+
+      This card used to be the whole conversation: the thread, the input, the send button, on a
+      page that already carries the readiness ring, four tiles, a bar chart, the last session and
+      the nutrition monitor. A miniature chat squeezed under all of that is a bad place to have a
+      conversation - the thread has no room, every answer pushes the rest of the page around, and
+      the athlete is reading a reply through a letterbox.
+
+      So the box shows the last thing the coach said and gets out of the way. Tapping it opens the
+      chat on its own screen, where there is room for it. The suggestions carry their question
+      across, so a tap still costs one tap - the chat page reads "ask" and puts it in the input for
+      the athlete to send, never sending it for them: arriving on a page that has already spent a
+      billed call on a question nobody has read is not something a link should be able to do.
+    -->
+    <section class="card coach-entry" id="coach">
         <div class="card-top">
             <details class="explain">
                 <summary>
@@ -83,28 +98,26 @@
             <span class="status"><span class="dot"></span><span th:text="#{chat.status}">Ready</span></span>
         </div>
 
-        <div th:replace="~{fragments/chat-messages :: thread}"></div>
+        <!-- The last exchange, so the card says something even before it is opened. th:text, like
+             everywhere the model's own words are rendered outside the chat thread. -->
+        <p class="coach-entry-last muted" th:if="${lastCoachLine != null}"
+           th:text="${lastCoachLine}">Solid session. Keep the easy days easy.</p>
+        <p class="coach-entry-last muted" th:if="${lastCoachLine == null}"
+           th:text="#{chat.entry.empty}">Ask about your training, your week, your last session.</p>
 
-        <!-- Suggested questions. An empty input asks the athlete to invent a use
-             for the feature; these show what it is for in one tap. -->
-        <div class="chips" th:if="${#lists.isEmpty(messages)}">
-            <button type="button" class="chip" th:text="#{chat.suggestion1}">How did today go?</button>
-            <button type="button" class="chip" th:text="#{chat.suggestion2}">Am I improving?</button>
-            <button type="button" class="chip" th:text="#{chat.suggestion3}">Plan my week</button>
+        <a class="btn btn-primary" th:href="@{/chat}" th:text="#{chat.entry.open}">Open the chat</a>
+
+        <!-- Suggested questions. An empty input asks the athlete to invent a use for the feature;
+             these show what it is for in one tap. Links now rather than buttons: they open the
+             chat with the question already typed. -->
+        <div class="chips">
+            <a class="chip" th:href="@{/chat(ask=#{chat.suggestion1})}"
+               th:text="#{chat.suggestion1}">How did today go?</a>
+            <a class="chip" th:href="@{/chat(ask=#{chat.suggestion2})}"
+               th:text="#{chat.suggestion2}">Am I improving?</a>
+            <a class="chip" th:href="@{/chat(ask=#{chat.suggestion3})}"
+               th:text="#{chat.suggestion3}">Plan my week</a>
         </div>
-
-        <form class="chat-form"
-              th:hx-post="@{/chat/messages}"
-              hx-target="#chat-thread" hx-swap="outerHTML"
-              hx-indicator="#typing"
-              th:action="@{/chat/messages}" method="post">
-            <input type="hidden" id="conversationId" name="conversationId" th:value="${conversationId}">
-            <label class="sr-only" for="chat-input" th:text="#{chat.label}">Your question</label>
-            <input type="text" name="message" id="chat-input" maxlength="2000" required
-                   th:value="${ask}" th:attr="placeholder=#{chat.placeholder}" autocomplete="off">
-            <button class="btn btn-primary" type="submit" th:text="#{chat.send}">Send</button>
-        </form>
-        <p id="typing" class="muted htmx-indicator" th:text="#{chat.typing}">The coach is writing…</p>
     </section>
 
     <!-- ---------- nutrition ---------- -->

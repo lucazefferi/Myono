@@ -11,7 +11,6 @@ import java.util.stream.Collectors;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 
 import app.koraei.security.CurrentUser;
 import app.koraei.security.CurrentUserProvider;
@@ -57,9 +56,6 @@ public class DashboardController {
     private final CurrentUserProvider currentUserProvider;
     private final CurrentAthlete athlete;
 
-    /** As long as a question the chat would accept, so a link cannot smuggle in more. */
-    private static final int MAX_PREFILLED_QUESTION = 2000;
-
     public DashboardController(
             DashboardService dashboard,
             ChatHistoryService chatHistory,
@@ -95,18 +91,9 @@ public class DashboardController {
      * cached call; the chat thread and job list are cheap reads.
      */
     @GetMapping({"/", "/dashboard"})
-    public String dashboard(
-            @RequestParam(name = "ask", required = false) String ask, Model model) {
+    public String dashboard(Model model) {
         CurrentUser user = currentUserProvider.get();
 
-        // A question carried in from another page - the Tracker's "ask the coach about this
-        // workout" - lands in the input already typed, for the athlete to send or edit. Not sent
-        // automatically: arriving on a page that has already spent a billed call on your behalf,
-        // for a question you have not read, is not something a link should be able to do.
-        // Rendered with th:value, so it is escaped like any other request parameter, and cut to
-        // the same length the chat itself accepts.
-        model.addAttribute("ask", ask == null ? null
-                : ask.strip().substring(0, Math.min(ask.strip().length(), MAX_PREFILLED_QUESTION)));
         UUID conversation = chatHistory.mostRecentConversationId(user.id()).orElse(null);
 
         model.addAttribute("displayName", user.displayName());
@@ -144,12 +131,15 @@ public class DashboardController {
         model.addAttribute("baseKcal", energy.restingKcal());
         model.addAttribute("trainedKcal", energy.trainedKcal());
 
-        // Coach section.
-        model.addAttribute("conversationId", conversation);
-        model.addAttribute("messages",
-                conversation == null ? List.of() : chatHistory.messagesOf(conversation, user.id()));
-        model.addAttribute("chatDays",
-                conversation == null ? List.of() : chatHistory.daysOf(conversation, user.id()));
+        // The card is a way into the chat rather than the chat, so the page needs one line of it:
+        // the last thing the coach said. The thread itself, the input and the send button live on
+        // /chat, where there is room for them.
+        model.addAttribute("lastCoachLine", conversation == null ? null
+                : chatHistory.messagesOf(conversation, user.id()).stream()
+                        .filter(message -> message.fromCoach())
+                        .reduce((first, second) -> second)
+                        .map(message -> message.plainText())
+                        .orElse(null));
 
         // Gym routine. Shown only to athletes who said they train it: that is what the
         // disciplines on the profile decide, and a card about weights is noise to a swimmer.
