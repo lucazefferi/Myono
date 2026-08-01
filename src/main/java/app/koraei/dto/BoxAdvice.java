@@ -29,7 +29,13 @@ public record BoxAdvice(String html, Instant writtenAt, LocalDate day, boolean s
     public boolean needsRewriting(DashboardBox box, LocalDate today) {
         return switch (box.refresh()) {
             case ON_EVENT -> stale;
-            case DAILY -> !day.equals(today);
+            // Stale means the same thing everywhere: this is out of date, rewrite it. It used to
+            // be ignored here, on the reasoning that one workout should not rewrite a seven-day
+            // rolling figure - which is true, and is enforced where it belongs, in the listener
+            // that decides which boxes a workout invalidates (it does not name this one). A flag
+            // some boxes quietly disregard is a trap: V26 marked everything stale after the rules
+            // changed, this box alone ignored it, and nobody would have known why.
+            case DAILY -> stale || !day.equals(today);
             case WEEKLY -> stale || !sameWeek(day, today);
             // Only the button writes this one, and the button does not consult staleness.
             case ON_REQUEST -> false;

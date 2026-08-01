@@ -42,12 +42,27 @@ class BoxAdviceTest {
     }
 
     @Test
-    @DisplayName("the load tiles turn over daily, and a workout alone does not rewrite them")
-    void dailyIgnoresEvents() {
-        // Seven-day rolling load: one run moves it a little, and rewriting per workout would spend
-        // two completions per session between this box and the last-session one.
-        assertThat(written(MONDAY, true, 1).needsRewriting(DashboardBox.LOAD, MONDAY)).isFalse();
+    @DisplayName("the load tiles turn over daily")
+    void dailyTurnsOverWithTheDay() {
+        assertThat(written(MONDAY, false, 1).needsRewriting(DashboardBox.LOAD, MONDAY)).isFalse();
         assertThat(written(MONDAY, false, 1).needsRewriting(DashboardBox.LOAD, TUESDAY)).isTrue();
+    }
+
+    @Test
+    @DisplayName("stale means out of date for every box, including the ones on a clock")
+    void staleAlwaysMeansRewrite() {
+        // A seven-day rolling figure should not be rewritten because one run landed - and that is
+        // enforced by BoxAdviceFreshness, which does not name this box among the ones a workout
+        // invalidates. It is not enforced by making the flag inert here, which would leave a
+        // "rewrite everything" instruction silently skipping one box.
+        for (DashboardBox box : DashboardBox.values()) {
+            if (box.isOnRequest()) {
+                continue;
+            }
+            assertThat(written(MONDAY, true, 0).needsRewriting(box, MONDAY))
+                    .as("%s must honour stale", box)
+                    .isTrue();
+        }
     }
 
     @Test
