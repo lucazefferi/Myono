@@ -163,6 +163,19 @@ public class UserAccount {
     private String preferredAccent = Accent.DEFAULT.id();
 
     /**
+     * How direct the coach is, and how direct the nutrition side is, stored as ids to match the
+     * CHECK constraints in V20.
+     *
+     * <p>Two settings, because somebody who wants to be pushed in the gym does not necessarily want
+     * to be pushed about what they ate. Wording only: see {@link CoachTone}.
+     */
+    @Column(name = "coach_tone", nullable = false, length = 10)
+    private String coachTone = CoachTone.DEFAULT.id();
+
+    @Column(name = "nutrition_tone", nullable = false, length = 10)
+    private String nutritionTone = CoachTone.DEFAULT.id();
+
+    /**
      * The athlete's IANA time zone, reported by their browser, or null when it is not known yet.
      *
      * <p>Decides where their midnight falls, which is what the nutrition day and the daily
@@ -395,6 +408,23 @@ public class UserAccount {
 
     public void setPreferredAccent(Accent accent) {
         this.preferredAccent = accent.id();
+    }
+
+    /** Parsed defensively, like every other enum-backed column: an odd value reads as balanced. */
+    public CoachTone getCoachTone() {
+        return CoachTone.fromIdOrDefault(coachTone);
+    }
+
+    public void setCoachTone(CoachTone tone) {
+        this.coachTone = tone.id();
+    }
+
+    public CoachTone getNutritionTone() {
+        return CoachTone.fromIdOrDefault(nutritionTone);
+    }
+
+    public void setNutritionTone(CoachTone tone) {
+        this.nutritionTone = tone.id();
     }
 
     /** The stored zone id, or null. Validated before it is written; see {@code AthleteClock}. */

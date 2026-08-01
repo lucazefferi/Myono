@@ -172,7 +172,7 @@ public class ChatService {
                 users.getGoalsForm(userId).getTargetWeightKg(), day, day.targets().custom());
 
         return client.prompt()
-                .system(prompt.systemPrompt()
+                .system(prompt.systemPrompt(users.getCoachTones(userId))
                         + prompt.athleteContext(profile, recalled, users.getDisciplines(userId),
                                 body.bmi(profile), body.bodyFatPercent(profile))
                         + goalsBlock)

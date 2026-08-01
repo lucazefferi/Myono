@@ -1,0 +1,160 @@
+package app.koraei.service;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import app.koraei.model.MemorySource;
+import app.koraei.repository.AiMemoryRepository;
+import app.koraei.util.IdGenerator;
+import app.koraei.util.RateLimiter;
+import java.util.UUID;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+import org.springframework.ai.embedding.EmbeddingModel;
+import org.springframework.beans.factory.ObjectProvider;
+
+/**
+ * Notes the athlete writes and corrects themselves.
+ *
+ * <p>Three things are worth pinning down. A note is stored as the athlete's own, so it sits outside
+ * the pruning that keeps machine-written insights bounded — nothing a person deliberately typed is
+ * ever deleted to make room. Editing recomputes the vector along with the text, because the vector
+ * is what the coach searches by and a corrected note that still surfaces for the old question is
+ * worse than no edit at all. And the write is bounded: it is athlete-initiated, so a loop has to
+ * meet a limiter and a ceiling.
+ */
+class MemoryNotesTest {
+
+    private final UUID athlete = UUID.randomUUID();
+
+    private AiMemoryRepository memories;
+    private EmbeddingModel embeddings;
+    private MemoryService service;
+
+    @SuppressWarnings("unchecked")
+    @BeforeEach
+    void setUp() {
+        memories = mock(AiMemoryRepository.class);
+        embeddings = mock(EmbeddingModel.class);
+        when(embeddings.embed(anyString())).thenReturn(new float[] {0.1f, 0.2f});
+
+        ObjectProvider<EmbeddingModel> provider = mock(ObjectProvider.class);
+        when(provider.getIfAvailable()).thenReturn(embeddings);
+
+        IdGenerator ids = mock(IdGenerator.class);
+        when(ids.newId()).thenAnswer(call -> UUID.randomUUID());
+
+        service = new MemoryService(memories, provider, mock(AiBudgetGuard.class),
+                new RateLimiter(), ids, 0.70);
+    }
+
+    @Test
+    @DisplayName("a note the athlete writes is stored as theirs, not as an observation")
+    void storesTheNoteAsTheAthletesOwn() {
+        assertThat(service.addNote(athlete, "  Il ginocchio destro fa male sulle scale  ")).isNull();
+
+        ArgumentCaptor<String> content = ArgumentCaptor.forClass(String.class);
+        verify(memories).save(any(), eq(athlete), content.capture(), any(),
+                eq(MemorySource.CHAT_NOTE));
+        // Trimmed, because trailing whitespace from a phone keyboard is not part of the note.
+        assertThat(content.getValue()).isEqualTo("Il ginocchio destro fa male sulle scale");
+    }
+
+    @Test
+    @DisplayName("an empty note is refused before anything is embedded")
+    void refusesAnEmptyNote() {
+        assertThat(service.addNote(athlete, "   ")).isEqualTo("memory.error.empty");
+        assertThat(service.addNote(athlete, null)).isEqualTo("memory.error.empty");
+
+        verify(memories, never()).save(any(), any(), any(), any(), any());
+        verify(embeddings, never()).embed(anyString());
+    }
+
+    /** Rejected rather than truncated: half a sentence can mean something else entirely. */
+    @Test
+    @DisplayName("an over-long note is refused, not cut in half")
+    void refusesAnOverLongNote() {
+        String tooLong = "x".repeat(MemoryService.MAX_CONTENT_LENGTH + 1);
+
+        assertThat(service.addNote(athlete, tooLong)).isEqualTo("memory.error.tooLong");
+        verify(memories, never()).save(any(), any(), any(), any(), any());
+    }
+
+    @Test
+    @DisplayName("at the ceiling, a note is refused rather than something being deleted")
+    void refusesPastTheCeiling() {
+        when(memories.countBySourceFor(athlete, MemorySource.CHAT_NOTE)).thenReturn(200);
+
+        assertThat(service.addNote(athlete, "one more")).isEqualTo("memory.error.tooMany");
+        verify(memories, never()).save(any(), any(), any(), any(), any());
+    }
+
+    /** A loop is what the limiter is for; a person writing notes never reaches it. */
+    @Test
+    @DisplayName("a burst of writes is throttled")
+    void throttlesABurst() {
+        String lastAnswer = null;
+        for (int i = 0; i < 30; i++) {
+            lastAnswer = service.addNote(athlete, "note " + i);
+        }
+
+        assertThat(lastAnswer).isEqualTo("memory.error.tooFast");
+    }
+
+    /**
+     * The important one about editing. The vector is what the coach searches by, so text and vector
+     * have to move together — otherwise a corrected note keeps surfacing for the question the
+     * original answered and never for the one the correction is about.
+     */
+    @Test
+    @DisplayName("editing rewrites the vector along with the text")
+    void editRecomputesTheEmbedding() {
+        UUID noteId = UUID.randomUUID();
+
+        assertThat(service.editNote(athlete, noteId, "Il ginocchio sta bene ora")).isNull();
+
+        verify(embeddings).embed("Il ginocchio sta bene ora");
+        verify(memories).updateContent(eq(noteId), eq(athlete),
+                eq("Il ginocchio sta bene ora"), any());
+    }
+
+    @Test
+    @DisplayName("an edit is scoped to the athlete, so a guessed id changes nothing")
+    void editIsScopedToTheAthlete() {
+        UUID somebodyElses = UUID.randomUUID();
+        when(memories.updateContent(any(), any(), any(), any())).thenReturn(false);
+
+        // No error: there is nothing to tell somebody about an id that is not theirs.
+        assertThat(service.editNote(athlete, somebodyElses, "mine now")).isNull();
+        verify(memories).updateContent(eq(somebodyElses), eq(athlete), anyString(), any());
+    }
+
+    @Test
+    @DisplayName("an empty edit is refused, so a note cannot be blanked by accident")
+    void refusesAnEmptyEdit() {
+        assertThat(service.editNote(athlete, UUID.randomUUID(), "")).isEqualTo("memory.error.empty");
+        verify(memories, never()).updateContent(any(), any(), any(), any());
+    }
+
+    /** With no embedding model the vector column has nothing to put in it. Say so. */
+    @SuppressWarnings("unchecked")
+    @Test
+    @DisplayName("with no provider the note is refused rather than silently lost")
+    void refusesWhenThereIsNoModel() {
+        ObjectProvider<EmbeddingModel> none = mock(ObjectProvider.class);
+        when(none.getIfAvailable()).thenReturn(null);
+        MemoryService offline = new MemoryService(memories, none, mock(AiBudgetGuard.class),
+                new RateLimiter(), mock(IdGenerator.class), 0.70);
+
+        assertThat(offline.addNote(athlete, "something")).isEqualTo("memory.error.unavailable");
+        verify(memories, never()).save(any(), any(), any(), any(), any());
+    }
+}

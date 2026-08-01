@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import app.koraei.security.CurrentUser;
@@ -38,6 +39,64 @@ public class MemoryController {
         CurrentUser user = currentUserProvider.get();
         model.addAttribute("memories", memory.listAll(user.id()));
         return "ai/memory";
+    }
+
+    /**
+     * Writes a note by hand.
+     *
+     * <p>The coach records what it notices; the athlete knows things it never will — a knee that
+     * complains on stairs, a shift pattern, a race in June. Until now the only way to get one of
+     * those in here was to mention it in conversation and hope the coach chose to keep it.
+     *
+     * <p>Answers the same two ways as every other action on this list: the list alone for HTMX, a
+     * redirect for a plain form post. A refusal comes back as a message above the list rather than
+     * as an error page — being at the note ceiling is not an exception, it is an answer.
+     */
+    @PostMapping("/memory")
+    public String add(@RequestParam(required = false) String content,
+            @RequestHeader(value = "HX-Request", required = false) String htmxRequest,
+            Model model, RedirectAttributes redirectAttributes) {
+
+        CurrentUser user = currentUserProvider.get();
+        String errorKey = memory.addNote(user.id(), content);
+        return answer(user, errorKey, "memory.added", htmxRequest, model, redirectAttributes);
+    }
+
+    /**
+     * Corrects one, including one the coach wrote.
+     *
+     * <p>That is deliberate. An athlete reading "tends to fade after 60 minutes" and knowing it was
+     * one bad week should be able to fix it; a record you can only delete is one people delete
+     * instead of correcting, and then the coach knows less than it did.
+     *
+     * <p>An id that is not theirs changes nothing and reports nothing — the list simply comes back
+     * as it was. There is nothing to learn by guessing.
+     */
+    @PostMapping("/memory/{id}")
+    public String edit(@PathVariable UUID id, @RequestParam(required = false) String content,
+            @RequestHeader(value = "HX-Request", required = false) String htmxRequest,
+            Model model, RedirectAttributes redirectAttributes) {
+
+        CurrentUser user = currentUserProvider.get();
+        String errorKey = memory.editNote(user.id(), id, content);
+        return answer(user, errorKey, "memory.saved", htmxRequest, model, redirectAttributes);
+    }
+
+    /** The list in place for HTMX, a redirect for everyone else. */
+    private String answer(CurrentUser user, String errorKey, String successKey,
+            String htmxRequest, Model model, RedirectAttributes redirectAttributes) {
+
+        if (htmxRequest != null) {
+            model.addAttribute("memories", memory.listAll(user.id()));
+            model.addAttribute("memoryError", errorKey);
+            return "fragments/memory-list :: memoryList";
+        }
+        if (errorKey != null) {
+            redirectAttributes.addFlashAttribute("memoryError", errorKey);
+        } else {
+            redirectAttributes.addFlashAttribute("successKey", successKey);
+        }
+        return "redirect:/memory";
     }
 
     /**

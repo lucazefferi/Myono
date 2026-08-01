@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
+<head>
+    <title th:text="#{coach.tone.title}">Your coach</title>
+</head>
+<body>
+<main class="app-shell">
+    <h1 class="brand">Koræi</h1>
+
+    <div class="alert alert-success" th:if="${successKey}" th:text="#{${successKey}}">Saved.</div>
+
+    <div class="card">
+        <h2 th:text="#{coach.tone.heading}">Your coach</h2>
+        <p class="muted" th:text="#{coach.tone.intro}">
+            How direct you want the coach to be. It changes the wording, not the advice.
+        </p>
+
+        <!--
+          Two groups, one form. Radios rather than a select for the same reason as the sex control on
+          the profile: three options all worth reading, and a group that works without opening
+          anything. Each carries its own description, because "Strict" alone does not tell anybody
+          what they are about to get.
+        -->
+        <form th:action="@{/coach}" method="post">
+            <fieldset class="tone-group">
+                <legend th:text="#{coach.tone.general}">Coach</legend>
+                <label class="tone" th:each="choice : ${choices}">
+                    <input type="radio" name="coachTone" th:value="${choice.id()}"
+                           th:checked="${choice == tones.coach()}">
+                    <span class="tone-name"
+                          th:text="#{'coach.tone.' + ${choice.messageSuffix()}}">Balanced</span>
+                    <span class="tone-what"
+                          th:text="#{'coach.tone.' + ${choice.messageSuffix()} + '.what'}">
+                        Direct and practical.
+                    </span>
+                </label>
+            </fieldset>
+
+            <fieldset class="tone-group">
+                <legend th:text="#{coach.tone.nutrition}">Nutrition</legend>
+                <p class="muted" th:text="#{coach.tone.nutrition.why}">
+                    A separate choice: being pushed in the gym is not the same as being pushed about
+                    what you eat.
+                </p>
+                <label class="tone" th:each="choice : ${choices}">
+                    <input type="radio" name="nutritionTone" th:value="${choice.id()}"
+                           th:checked="${choice == tones.nutrition()}">
+                    <span class="tone-name"
+                          th:text="#{'coach.tone.' + ${choice.messageSuffix()}}">Balanced</span>
+                    <span class="tone-what"
+                          th:text="#{'coach.tone.' + ${choice.messageSuffix()} + '.nutrition'}">
+                        States the gap and leaves it there.
+                    </span>
+                </label>
+            </fieldset>
+
+            <button class="btn btn-primary" type="submit" th:text="#{coach.tone.save}">Save</button>
+        </form>
+    </div>
+
+    <!--
+      Stated plainly, and last. A tone setting that could change what the coach is willing to
+      recommend would be a way of talking the application out of its own limits, and an athlete
+      choosing "strict" is entitled to know that is not what they are buying.
+    -->
+    <div class="card disclaimer">
+        <p th:text="#{coach.tone.limits}">
+            No setting changes the advice itself, only how it is worded.
+        </p>
+    </div>
+</main>
+</body>
+</html>

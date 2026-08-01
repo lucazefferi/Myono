@@ -8,9 +8,11 @@ import app.koraei.dto.MacroTargetForm;
 import app.koraei.model.AthleteGoal;
 import app.koraei.dto.AthleteProfile;
 import app.koraei.dto.AuthenticationView;
+import app.koraei.dto.CoachTones;
 import app.koraei.dto.ProfileForm;
 import app.koraei.exception.NotFoundException;
 import app.koraei.model.Accent;
+import app.koraei.model.CoachTone;
 import app.koraei.model.Lifestyle;
 import app.koraei.model.Sex;
 import app.koraei.model.SupportedLanguage;
@@ -210,6 +212,28 @@ public class UserService {
         if (theme != null) {
             account.setPreferredTheme(theme);
         }
+    }
+
+    /** How direct this athlete has asked the coach to be, on training and on eating. */
+    @Transactional(readOnly = true)
+    public CoachTones getCoachTones(UUID userId) {
+        UserAccount account = require(userId);
+        return new CoachTones(account.getCoachTone(), account.getNutritionTone());
+    }
+
+    /**
+     * Saves the two tone settings.
+     *
+     * <p>Both are validated against the enum before they are stored, so a hand-made request can
+     * only ever set one of the three — and an unrecognised value becomes the middle setting rather
+     * than being written. A tone is not a free-text instruction to the model and must never become
+     * one: that would be a way of editing the system prompt from a form field.
+     */
+    @Transactional
+    public void updateCoachTones(UUID userId, String coachTone, String nutritionTone) {
+        UserAccount account = require(userId);
+        account.setCoachTone(CoachTone.fromIdOrDefault(coachTone));
+        account.setNutritionTone(CoachTone.fromIdOrDefault(nutritionTone));
     }
 
     /** The athlete's own nutrition ceilings; a null field means "use the estimate". */

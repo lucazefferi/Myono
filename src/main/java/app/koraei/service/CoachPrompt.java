@@ -10,9 +10,11 @@ import org.springframework.stereotype.Service;
 
 import app.koraei.dto.AthleteDiscipline;
 import app.koraei.dto.AthleteProfile;
+import app.koraei.dto.CoachTones;
 import app.koraei.dto.MemoryEntry;
 import app.koraei.dto.NutritionDay;
 import app.koraei.model.AthleteGoal;
+import app.koraei.model.CoachTone;
 
 /**
  * Builds the instructions and context sent with every question (spec §9.3, Appendix E).
@@ -87,6 +89,30 @@ public class CoachPrompt {
     /** @return the fixed part of the prompt, identical for every athlete and every turn */
     public String systemPrompt() {
         return SYSTEM_PROMPT;
+    }
+
+    /**
+     * The same rules, plus how direct this athlete has asked the coach to be.
+     *
+     * <p>The tone is appended after the rules and never woven into them, which is the safety
+     * property worth stating: everything above is identical on all three settings, and what follows
+     * can only change wording. "Strict" does not unlock advice the coach would otherwise refuse to
+     * give, and "easy" does not license leaving out a load ratio of 1.8 because it might discourage
+     * somebody. The three texts live in {@link CoachTone} and are chosen from a closed set, so this
+     * is never a free-text instruction the athlete can write into the prompt.
+     *
+     * @param tones the athlete's two settings; null means the middle one, which is the behaviour
+     *              the application had before the setting existed
+     */
+    public String systemPrompt(CoachTones tones) {
+        CoachTones chosen = tones == null ? CoachTones.balanced() : tones;
+        return SYSTEM_PROMPT
+                + "\nHOW TO SPEAK TO THIS ATHLETE\n"
+                + chosen.coach().instruction()
+                + "\n\nWHEN THE SUBJECT IS FOOD\n"
+                + chosen.nutrition().instruction()
+                + "\nThis second tone applies only to what they eat. It does not relax rule 8: you\n"
+                + "are still not a dietitian at any setting.\n";
     }
 
     /**

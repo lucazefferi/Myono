@@ -107,6 +107,34 @@ public class AiMemoryRepository {
     }
 
     /**
+     * Rewrites one memory, text and vector together.
+     *
+     * <p>Both, always. The embedding is what the coach searches by, so leaving the old one in place
+     * would mean a note that reads one way and is recalled by another — corrected text that still
+     * surfaces for the question the original answered, and never for the question the correction is
+     * about. That is worse than not being able to edit at all, because nothing on screen would
+     * suggest it.
+     *
+     * <p>Scoped by user id as well as memory id, so a guessed identifier rewrites nothing.
+     *
+     * @return true when a row was actually changed
+     */
+    public boolean updateContent(UUID id, UUID userId, String content, float[] embedding) {
+        return jdbc.update("""
+                UPDATE ai_memory SET content = ?, embedding = ?::vector
+                WHERE id = ? AND user_id = ?
+                """, content, toVectorLiteral(embedding), id, userId) > 0;
+    }
+
+    /** How many memories this athlete wrote themselves, for the ceiling on manual notes. */
+    public int countBySourceFor(UUID userId, MemorySource source) {
+        Integer count = jdbc.queryForObject(
+                "SELECT count(*) FROM ai_memory WHERE user_id = ? AND source = ?",
+                Integer.class, userId, source.name());
+        return count == null ? 0 : count;
+    }
+
+    /**
      * Drops the oldest machine-written memories beyond a cap, leaving the athlete's own untouched.
      *
      * <p>It used to delete only {@code INSIGHT}, which had two consequences. Summaries written by

@@ -1,6 +1,7 @@
 package app.koraei.service;
 
 import java.util.LinkedHashMap;
+import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -17,6 +18,7 @@ import app.koraei.dto.MemoryEntry;
 import app.koraei.model.MemorySource;
 import app.koraei.repository.AiMemoryRepository;
 import app.koraei.util.IdGenerator;
+import app.koraei.util.RateLimiter;
 
 /**
  * The only way in or out of the coach's memory (RF-11, spec §9.5).
@@ -73,9 +75,28 @@ public class MemoryService {
      */
     private static final int MAX_GENERATED_PER_USER = 300;
 
+    /**
+     * How many notes an athlete may write by hand.
+     *
+     * <p>Well above what a person accumulates deliberately, and it is not a rationing decision: it
+     * is what stops a stuck form-resubmit, or a script with a valid session, from filling a table
+     * nobody is watching. Unlike the generated ceiling above, reaching this one refuses the write
+     * rather than deleting anything - nothing a person typed is discarded to make room.
+     */
+    private static final int MAX_ATHLETE_NOTES = 200;
+
+    /**
+     * Notes a minute. The per-question limiter is separate and stricter; this one exists because a
+     * note is athlete-initiated and therefore loopable, while costing an embedding rather than a
+     * completion - a five-hundredth of the price, which is why it does not consume the daily
+     * allowance of questions.
+     */
+    private static final int NOTE_WRITES_PER_MINUTE = 10;
+
     private final AiMemoryRepository memories;
     private final ObjectProvider<EmbeddingModel> embeddingModel;
     private final AiBudgetGuard budget;
+    private final RateLimiter rateLimiter;
     private final IdGenerator idGenerator;
     private final double maxDistance;
 
@@ -83,6 +104,7 @@ public class MemoryService {
             AiMemoryRepository memories,
             ObjectProvider<EmbeddingModel> embeddingModel,
             AiBudgetGuard budget,
+            RateLimiter rateLimiter,
             IdGenerator idGenerator,
             @Value("${app.ai.memory.similarity-threshold:0.70}") double similarityThreshold) {
         this.memories = memories;
@@ -90,6 +112,7 @@ public class MemoryService {
         // the application must still start and work (spec §9.10).
         this.embeddingModel = embeddingModel;
         this.budget = budget;
+        this.rateLimiter = rateLimiter;
         this.idGenerator = idGenerator;
         // Callers think in similarity (1 = identical); pgvector measures distance (0 = identical).
         this.maxDistance = 1.0 - similarityThreshold;
@@ -185,6 +208,97 @@ public class MemoryService {
         } catch (RuntimeException e) {
             log.warn("Could not store memory for user {}: {}", userId, e.toString());
             return false;
+        }
+    }
+
+    /**
+     * A note the athlete wrote themselves, from the notes page.
+     *
+     * <p>Stored as {@code CHAT_NOTE}, which is the source for "something the athlete asked the coach
+     * to keep" — so it sits outside the pruning that bounds machine-written insights. Nothing an
+     * athlete deliberately typed is ever deleted to make room.
+     *
+     * <p>Two limits, and they are different from the ones on a question. Writing a note costs an
+     * embedding, about a five-hundredth of a completion, so charging it against the daily allowance
+     * of questions would be wrong by a factor of five hundred — but it is athlete-initiated and
+     * therefore loopable, so the per-minute limiter applies and the table has a ceiling of its own.
+     * The call is written to the ledger either way: not capped is not the same as not measured.
+     *
+     * @return null when it was stored, or a message key explaining why it was not
+     */
+    public String addNote(UUID userId, String content) {
+        String cleaned = content == null ? "" : content.strip();
+        if (cleaned.isBlank()) {
+            return "memory.error.empty";
+        }
+        if (cleaned.length() > MAX_CONTENT_LENGTH) {
+            return "memory.error.tooLong";
+        }
+        if (!rateLimiter.tryConsume("memory:write:" + userId, NOTE_WRITES_PER_MINUTE,
+                Duration.ofMinutes(1))) {
+            return "memory.error.tooFast";
+        }
+        if (memories.countBySourceFor(userId, MemorySource.CHAT_NOTE) >= MAX_ATHLETE_NOTES) {
+            return "memory.error.tooMany";
+        }
+
+        EmbeddingModel model = embeddingModel.getIfAvailable();
+        if (model == null) {
+            // The vector column is NOT NULL, so with no model there is genuinely nowhere to put the
+            // note. Saying so is better than accepting it and losing it.
+            return "memory.error.unavailable";
+        }
+        budget.recordCall(userId, AiBudgetGuard.UNCAPPED_PREFIX + "note");
+
+        try {
+            memories.save(idGenerator.newId(), userId, cleaned, model.embed(cleaned),
+                    MemorySource.CHAT_NOTE);
+            return null;
+        } catch (RuntimeException e) {
+            log.warn("Could not store a note for user {}: {}", userId, e.toString());
+            return "memory.error.unavailable";
+        }
+    }
+
+    /**
+     * Rewrites a note the athlete is correcting.
+     *
+     * <p>Any memory may be edited, including one the coach wrote about them. That is the point of
+     * the page: an athlete reading "tends to fade after 60 minutes" and knowing it was a bad week is
+     * entitled to fix it, and a record you can only delete is one people delete rather than correct.
+     *
+     * <p>The vector is recomputed with the text — see {@code AiMemoryRepository.updateContent} for
+     * why leaving the old one would be worse than refusing the edit.
+     *
+     * @return null when it was saved, or a message key explaining why it was not
+     */
+    public String editNote(UUID userId, UUID memoryId, String content) {
+        String cleaned = content == null ? "" : content.strip();
+        if (cleaned.isBlank()) {
+            return "memory.error.empty";
+        }
+        if (cleaned.length() > MAX_CONTENT_LENGTH) {
+            return "memory.error.tooLong";
+        }
+        if (!rateLimiter.tryConsume("memory:write:" + userId, NOTE_WRITES_PER_MINUTE,
+                Duration.ofMinutes(1))) {
+            return "memory.error.tooFast";
+        }
+
+        EmbeddingModel model = embeddingModel.getIfAvailable();
+        if (model == null) {
+            return "memory.error.unavailable";
+        }
+        budget.recordCall(userId, AiBudgetGuard.UNCAPPED_PREFIX + "note");
+
+        try {
+            // A false return is an id that is not this athlete's, which is not an error worth
+            // explaining: the list simply comes back unchanged.
+            memories.updateContent(memoryId, userId, cleaned, model.embed(cleaned));
+            return null;
+        } catch (RuntimeException e) {
+            log.warn("Could not edit a note for user {}: {}", userId, e.toString());
+            return "memory.error.unavailable";
         }
     }
 

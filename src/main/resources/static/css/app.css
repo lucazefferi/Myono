@@ -1193,6 +1193,60 @@ input[type="file"] {
 .load-estimate-note { margin-top: 10px; font-size: 13px; }
 .load-estimate-note a { margin-left: 6px; }
 
+/* ---------- coach tone ---------- */
+.tone-group { border: none; margin: 0 0 18px; padding: 0; }
+.tone-group legend {
+  padding: 0;
+  font-family: var(--cond);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--mut2);
+}
+/* Each option is the whole row, so there is no small radio to aim at on a phone. */
+.tone {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 12px;
+  align-items: baseline;
+  margin-top: 8px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  cursor: pointer;
+}
+.tone:hover { border-color: var(--accent-line); }
+.tone:has(input:checked) { border-color: var(--accent-line); background: var(--accent-soft); }
+.tone input { margin: 0; grid-row: span 2; }
+.tone-name {
+  font-family: var(--cond);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+}
+.tone:has(input:checked) .tone-name { color: var(--accent); }
+.tone-what { grid-column: 2; font-size: 13px; color: var(--mut); }
+
+/* ---------- notes the athlete writes ----------
+
+   The edit form is a <details> so the list is not a wall of textareas, and the add form is pushed
+   below the list behind a rule: reading what is already remembered comes before writing more. */
+.memory-edit { margin: 6px 0 2px; }
+.memory-edit > summary {
+  display: inline-block;
+  font-family: var(--cond);
+  font-size: 12px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--mut2);
+  cursor: pointer;
+}
+.memory-edit > summary:hover { color: var(--accent); }
+.memory-edit textarea { margin: 8px 0; }
+.memory-add { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line-soft); }
+
 .filter-form { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 14px; align-items: end; }
 .filter-form label { margin: 12px 0 8px; }
 .filter-form button { grid-column: 1 / -1; }

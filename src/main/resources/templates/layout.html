@@ -262,10 +262,8 @@
     <details class="menu-group">
         <summary><span class="menu-num">4</span><span th:text="#{menu.coach}">Your coach</span></summary>
         <div class="menu-sub">
-            <span class="menu-soon"><span th:text="#{menu.coach.general}">Coach tone</span>
-                <em th:text="#{menu.soon}">soon</em></span>
-            <span class="menu-soon"><span th:text="#{menu.coach.nutrition}">Nutritionist tone</span>
-                <em th:text="#{menu.soon}">soon</em></span>
+            <a th:href="@{/coach}" th:text="#{menu.coach.general}">Coach tone</a>
+            <a th:href="@{/coach}" th:text="#{menu.coach.nutrition}">Nutritionist tone</a>
         </div>
     </details>
 
