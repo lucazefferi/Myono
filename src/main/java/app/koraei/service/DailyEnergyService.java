@@ -37,12 +37,14 @@ public class DailyEnergyService {
 
     private final ActivityQueryRepository activities;
     private final NutritionTargets targets;
+    private final WorkoutEnergyEstimate estimate;
     private final AthleteClock clock;
 
     public DailyEnergyService(ActivityQueryRepository activities, NutritionTargets targets,
-            AthleteClock clock) {
+            WorkoutEnergyEstimate estimate, AthleteClock clock) {
         this.activities = activities;
         this.targets = targets;
+        this.estimate = estimate;
         this.clock = clock;
     }
 
@@ -57,8 +59,35 @@ public class DailyEnergyService {
         // Resting metabolism, not the energy target: the target already has an activity factor
         // folded into it, so adding training to it would count the training twice.
         Integer restingKcal = profile == null ? null : targets.restingKcal(profile);
-        int trainedKcal = activities.caloriesSince(userId, midnight);
-        boolean measured = activities.hasMeasuredCaloriesSince(userId, midnight);
+
+        // Each of today's workouts, priced by the provider where the provider said, and by us where
+        // it did not. That second half is the fix for a tile that would not move: Strava's bulk
+        // endpoint returns summary objects with no calories field at all, so an athlete who synced
+        // a watch had a full week of training stored as costing nothing, and the tile showed their
+        // resting metabolism every single day. A run that happened did not cost zero calories, and
+        // a zero here is not caution — it is a wrong number presented as a measured one.
+        int trainedKcal = 0;
+        boolean anyMeasured = false;
+        boolean anyGuessedByUs = false;
+        for (var workout : activities.energySince(userId, midnight)) {
+            if (workout.isMeasured()) {
+                trainedKcal += workout.providerKcal();
+                anyMeasured = true;
+                continue;
+            }
+            Integer ours = estimate.estimateKcal(
+                    workout.sport(), workout.durationSeconds(),
+                    profile == null ? null : profile.weightKg());
+            if (ours != null) {
+                trainedKcal += ours;
+                anyGuessedByUs = true;
+            }
+        }
+
+        // "Measured" has to mean all of it. A day with one synced ride and one gym session we
+        // priced ourselves is a day whose total is part guess, and the tile says so — telling the
+        // athlete a half-estimated figure was measured is worse than telling them nothing was.
+        boolean measured = anyMeasured && !anyGuessedByUs;
 
         return new DailyEnergy(restingKcal, trainedKcal, measured, deviceConnected);
     }

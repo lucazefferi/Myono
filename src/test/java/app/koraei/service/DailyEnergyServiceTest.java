@@ -1,0 +1,151 @@
+package app.koraei.service;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.UUID;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+import app.koraei.dto.AthleteProfile;
+import app.koraei.dto.DailyEnergy;
+import app.koraei.model.SportType;
+import app.koraei.repository.ActivityQueryRepository;
+import app.koraei.repository.ActivityQueryRepository.TrainedEnergy;
+
+/**
+ * The "energy out today" tile, and the reason it used to be stuck.
+ *
+ * <p>The complaint was a number that never moved: an athlete who syncs Strava saw their resting
+ * metabolism, and only their resting metabolism, every day however much they trained. The cause was
+ * not in the arithmetic. Strava's bulk endpoint, {@code /athlete/activities}, returns summary
+ * objects, and a summary object has no {@code calories} field — only the per-activity detail
+ * endpoint does. So every synced workout was stored with a null calorie figure and summed, in SQL,
+ * as nothing at all.
+ *
+ * <p>A run that happened did not cost zero calories. What follows is the rule that replaced it: use
+ * the provider's figure wherever there is one, estimate the rest from the sport and the athlete's
+ * weight, and never call a part-estimated total measured.
+ */
+class DailyEnergyServiceTest {
+
+    private static final UUID ATHLETE = UUID.randomUUID();
+
+    private ActivityQueryRepository activities;
+    private NutritionTargets targets;
+    private AthleteClock clock;
+    private DailyEnergyService service;
+
+    /** 80 kg, so the arithmetic below is easy to check by hand. */
+    private static final AthleteProfile PROFILE = new AthleteProfile(
+            "Tester", "tester@example.com", LocalDate.of(1990, 1, 1),
+            new BigDecimal("80"), new BigDecimal("180"), null, null,
+            null, null, null, null, null, null, null, null, null);
+
+    @BeforeEach
+    void setUp() {
+        activities = mock(ActivityQueryRepository.class);
+        targets = mock(NutritionTargets.class);
+        clock = mock(AthleteClock.class);
+        when(clock.startOfToday(any())).thenReturn(Instant.parse("2026-08-01T00:00:00Z"));
+        when(targets.restingKcal(any())).thenReturn(1789);
+        service = new DailyEnergyService(activities, targets, new WorkoutEnergyEstimate(), clock);
+    }
+
+    @Test
+    @DisplayName("a workout the provider priced is counted at the provider's figure")
+    void aMeasuredWorkoutIsUsedAsIs() {
+        given(new TrainedEnergy(SportType.RUNNING, 3600, 700));
+
+        DailyEnergy energy = service.today(ATHLETE, PROFILE, true);
+
+        assertThat(energy.trainedKcal()).isEqualTo(700);
+        assertThat(energy.totalKcal()).isEqualTo(1789 + 700);
+        assertThat(energy.isApproximate()).isFalse();
+    }
+
+    @Test
+    @DisplayName("a workout Strava returned without calories is estimated, not counted as zero")
+    void aWorkoutWithoutCaloriesIsEstimated() {
+        given(new TrainedEnergy(SportType.RUNNING, 3600, null));
+
+        DailyEnergy energy = service.today(ATHLETE, PROFILE, true);
+
+        // 8.3 MET x 3.5 x 80 kg / 200 = 11.62 kcal/min, one hour.
+        assertThat(energy.trainedKcal()).isEqualTo(697);
+        assertThat(energy.totalKcal()).isEqualTo(1789 + 697);
+    }
+
+    @Test
+    @DisplayName("and it is labelled an estimate, because it is one")
+    void anEstimatedWorkoutMakesTheTotalApproximate() {
+        given(new TrainedEnergy(SportType.RUNNING, 3600, null));
+
+        assertThat(service.today(ATHLETE, PROFILE, true).isApproximate()).isTrue();
+    }
+
+    @Test
+    @DisplayName("one measured workout does not launder an estimated one beside it")
+    void aPartlyEstimatedDayIsStillApproximate() {
+        given(new TrainedEnergy(SportType.CYCLING, 3600, 500),
+              new TrainedEnergy(SportType.STRENGTH, 3600, null));
+
+        DailyEnergy energy = service.today(ATHLETE, PROFILE, true);
+
+        // 500 measured on the bike, plus 3.5 MET x 3.5 x 80 / 200 x 60 minutes in the gym.
+        assertThat(energy.trainedKcal()).isEqualTo(500 + 294);
+        assertThat(energy.isApproximate())
+                .as("half of this total is our own guess and the athlete eats against it")
+                .isTrue();
+    }
+
+    @Test
+    @DisplayName("running is not priced as an hour of curls")
+    void theSportDecidesTheRate() {
+        given(new TrainedEnergy(SportType.RUNNING, 3600, null));
+        int running = service.today(ATHLETE, PROFILE, true).trainedKcal();
+
+        given(new TrainedEnergy(SportType.STRENGTH, 3600, null));
+        int lifting = service.today(ATHLETE, PROFILE, true).trainedKcal();
+
+        assertThat(running).isGreaterThan(lifting);
+    }
+
+    @Test
+    @DisplayName("without a weight there is no estimate and no invented total")
+    void noWeightMeansNoEstimate() {
+        given(new TrainedEnergy(SportType.RUNNING, 3600, null));
+
+        DailyEnergy energy = service.today(ATHLETE, null, false);
+
+        assertThat(energy.trainedKcal()).isZero();
+        assertThat(energy.totalKcal()).isNull();
+    }
+
+    @Test
+    @DisplayName("a day with no training is the resting figure, and still an estimate")
+    void anEmptyDayIsTheRestingFigure() {
+        given();
+
+        DailyEnergy energy = service.today(ATHLETE, PROFILE, true);
+
+        assertThat(energy.trainedKcal()).isZero();
+        assertThat(energy.totalKcal()).isEqualTo(1789);
+        assertThat(energy.isApproximate())
+                .as("resting metabolism always comes from a formula")
+                .isTrue();
+    }
+
+    private void given(TrainedEnergy... rows) {
+        when(activities.energySince(eq(ATHLETE), any())).thenReturn(List.of(rows));
+    }
+}

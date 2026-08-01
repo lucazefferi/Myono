@@ -5,32 +5,66 @@ import java.math.RoundingMode;
 
 import org.springframework.stereotype.Component;
 
+import app.koraei.model.SportType;
+
 /**
- * What a gym session cost, when nothing measured it.
+ * What a workout cost, when nothing measured it.
  *
- * <p>A workout imported from a watch carries the watch's own calorie figure, and that is always
- * preferred: it was computed from a heart rate this application never saw. A workout performed in
- * the application has no such figure, and the choice is between showing nothing and showing an
- * estimate. This class is the estimate, and it exists as its own class so that the assumptions
- * behind it are written down in one place and can be argued with.
+ * <p>A workout that carries a provider's own calorie figure is always preferred: it was computed
+ * from a heart rate this application never saw. Two common cases have no such figure, and for both
+ * the choice is between showing nothing and showing an estimate.
+ *
+ * <ul>
+ *   <li>A workout performed in the application. There is no device involved at all.
+ *   <li>A workout synced from Strava. Its bulk endpoint, {@code /athlete/activities}, returns
+ *       summary objects, and a summary object has no {@code calories} field — only the per-activity
+ *       detail endpoint does. So a backfill of thirty days of running stored thirty activities with
+ *       no calorie figure whatsoever, and the athlete's "energy out today" tile showed the resting
+ *       base and nothing else, every day, no matter how much they trained.
+ * </ul>
  *
  * <p>The formula is the standard MET equation from the Compendium of Physical Activities:
  *
  * <pre>kcal per minute = MET × 3.5 × body mass in kg / 200</pre>
  *
- * <p>The MET value is the debatable part. The Compendium lists resistance training at 3.5 for light
- * or moderate effort and 6.0 for vigorous effort, and this application cannot tell which one it is
- * watching. It uses the lower figure deliberately. The duration it is multiplied by is wall-clock
- * time from "Esegui" to "Termina", which includes every rest between sets and every minute spent
- * queueing for a rack — treating all of that as vigorous effort is how a fitness app ends up telling
- * someone they burned 800 calories doing eight sets of curls, and an over-estimate here becomes a
- * real eating decision on the nutrition page.
+ * <p>The MET value is the debatable part, and every one of them here is the Compendium's
+ * <em>moderate</em> entry rather than its vigorous one. The application cannot tell how hard a
+ * session was — that is what the heart rate it does not have would have told it — and the duration
+ * being multiplied is wall-clock time, which for a gym session includes every rest between sets and
+ * every minute spent queueing for a rack. Treating all of that as vigorous effort is how a fitness
+ * app ends up telling someone they burned 800 calories doing eight sets of curls, and an
+ * over-estimate here becomes a real eating decision on the nutrition page.
  *
  * <p>No weight on the profile means no estimate. There is no default body mass that is not somebody
  * else's.
  */
 @Component
 public class WorkoutEnergyEstimate {
+
+    /**
+     * Compendium of Physical Activities, moderate entry for each sport.
+     *
+     * <p>Running 8 km/h is 8.3 (code 12030), cycling 16-19 km/h is 6.8 (01040), swimming leisurely
+     * is 6.0 (18310), walking briskly is 3.5 (17200), hiking is 6.0 (17080), resistance training is
+     * 3.5 (02054). Anything unrecognised is priced as general conditioning, 4.0.
+     *
+     * <p>One table, not one number: pricing an hour's running as an hour's gym work was the other
+     * half of the same wrong answer, and it under-counts by more than half.
+     */
+    private static BigDecimal metFor(SportType sport) {
+        if (sport == null) {
+            return new BigDecimal("4.0");
+        }
+        return switch (sport) {
+            case RUNNING -> new BigDecimal("8.3");
+            case CYCLING -> new BigDecimal("6.8");
+            case SWIMMING -> new BigDecimal("6.0");
+            case HIKING -> new BigDecimal("6.0");
+            case WALKING -> new BigDecimal("3.5");
+            case STRENGTH -> MET_RESISTANCE_TRAINING;
+            case TRAINING, OTHER -> new BigDecimal("4.0");
+        };
+    }
 
     /** Compendium of Physical Activities, code 02054: resistance training, moderate effort. */
     private static final BigDecimal MET_RESISTANCE_TRAINING = new BigDecimal("3.5");
@@ -50,11 +84,24 @@ public class WorkoutEnergyEstimate {
     static final int MAX_CREDITED_MINUTES = 180;
 
     /**
+     * A gym session, which is what the in-app tracker records.
+     *
      * @param durationSeconds wall-clock length of the session
      * @param bodyMassKg      the athlete's weight, or null when they have not entered one
      * @return the estimate in kilocalories, or null when it cannot honestly be made
      */
     public Integer estimateKcal(Integer durationSeconds, BigDecimal bodyMassKg) {
+        return estimateKcal(SportType.STRENGTH, durationSeconds, bodyMassKg);
+    }
+
+    /**
+     * @param sport           what was done, which decides the MET; unrecognised is priced as
+     *                        general conditioning
+     * @param durationSeconds wall-clock length of the session
+     * @param bodyMassKg      the athlete's weight, or null when they have not entered one
+     * @return the estimate in kilocalories, or null when it cannot honestly be made
+     */
+    public Integer estimateKcal(SportType sport, Integer durationSeconds, BigDecimal bodyMassKg) {
         if (durationSeconds == null || durationSeconds <= 0
                 || bodyMassKg == null || bodyMassKg.signum() <= 0) {
             return null;
@@ -64,7 +111,7 @@ public class WorkoutEnergyEstimate {
                 .divide(BigDecimal.valueOf(60), 2, RoundingMode.HALF_UP)
                 .min(BigDecimal.valueOf(MAX_CREDITED_MINUTES));
 
-        BigDecimal kcal = MET_RESISTANCE_TRAINING
+        BigDecimal kcal = metFor(sport)
                 .multiply(ML_OXYGEN_PER_KG_MINUTE)
                 .multiply(bodyMassKg)
                 .divide(KCAL_DIVISOR, 6, RoundingMode.HALF_UP)

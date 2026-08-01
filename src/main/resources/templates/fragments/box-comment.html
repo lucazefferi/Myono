@@ -29,7 +29,9 @@
           th:hx-post="@{'/dashboard/comment/' + ${box.id()}}"
           th:hx-target="'#comment-' + ${box.id()}" hx-swap="outerHTML"
           th:hx-indicator="'#thinking-' + ${box.id()}">
-        <button class="btn btn-quiet" type="submit"
+        <!-- Secondary and small, not btn-quiet: quiet is this stylesheet's destructive variant and
+             it turns red on hover, which is the wrong promise on a button that asks a question. -->
+        <button class="btn btn-secondary btn-small" type="submit"
                 th:text="${boxComment} ? #{dashboard.comment.again} : #{dashboard.comment.ask}">
             Ask Koræi
         </button>

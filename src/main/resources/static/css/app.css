@@ -157,16 +157,15 @@
   --glow-accent-strong: 0 0 14px color-mix(in srgb, var(--accent) 80%, transparent),
                         0 0 44px color-mix(in srgb, var(--accent) 45%, transparent),
                         0 0 110px color-mix(in srgb, var(--accent) 20%, transparent);
+  /* The quiet one: enough for an outlined button to look lit rather than drawn, and not enough to
+     compete with the filled button beside it. A single tight layer, no wide wash - four of these on
+     one card with the strong glow's 110px halo would be a page-wide smear in the accent colour. */
+  --glow-accent-soft: 0 0 12px color-mix(in srgb, var(--accent) 22%, transparent);
 
   --danger: #ff5c5c;
   --danger-ink: #ffb3b3;
   --ok: #7ee787;
 
-  /* Fluorescent means the colour bleeds past its own edge. Two layers: a tight
-     core that keeps the glyph readable, and a wide wash that lights the page. */
-  --glow-accent: 0 0 10px color-mix(in srgb, var(--accent) 55%, transparent), 0 0 26px color-mix(in srgb, var(--accent) 35%, transparent);
-  --glow-accent-strong: 0 0 14px color-mix(in srgb, var(--accent) 80%, transparent), 0 0 44px color-mix(in srgb, var(--accent) 45%, transparent),
-                      0 0 110px color-mix(in srgb, var(--accent) 20%, transparent);
   --r: 22px;
   --r-sm: 16px;
   --bar-h: 70px;
@@ -269,7 +268,10 @@ body::before {
   pointer-events: none;
   z-index: 0;
   background:
-    radial-gradient(620px 420px at 88% -4%, rgba(255, 31, 110, .16), transparent 65%),
+    /* Both accent washes derive from the accent. The top-right one was a literal pink, so on any
+       other colour the page kept a pink corner - the same defect as the volume bars, in the one
+       place that covers the whole screen. */
+    radial-gradient(620px 420px at 88% -4%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 65%),
     radial-gradient(520px 380px at 0% 12%, color-mix(in srgb, var(--accent) 8%, transparent), transparent 65%),
     radial-gradient(760px 540px at 50% 108%, rgba(124, 58, 237, .10), transparent 65%);
 }
@@ -468,12 +470,17 @@ input[type="file"] {
   letter-spacing: 2.2px;
   text-transform: uppercase;
   text-decoration: none;
+  /* Every button is lit, not only the filled one.
+     A box-shadow lights the shape around the label without touching the letters, which is the
+     whole distinction this stylesheet draws: glow belongs to graphics, never to type. The soft
+     token is deliberately one tight layer - an outlined button should read as lit, and a page of
+     them should not read as a light show. The filled and destructive variants override it below. */
+  box-shadow: var(--glow-accent-soft);
 }
 .btn:hover { text-decoration: none; }
 .btn:active { transform: scale(.985); }
 
-/* A filled button is a shape, so it keeps the glow: box-shadow lights the rectangle around the
-   label without touching the letters, which stay flat --on-accent ink. */
+/* The filled button is the loudest thing on its card, so it keeps the wide wash. */
 .btn-primary {
   background: var(--accent);
   color: var(--on-accent);
@@ -485,10 +492,12 @@ input[type="file"] {
   border: 1px solid var(--line);
 }
 .btn-secondary:hover { border-color: var(--accent-line); color: var(--accent); }
+/* Its own colour, not the accent's: a delete button that glows in the brand colour is inviting. */
 .btn-danger {
   background: rgba(255, 92, 92, .1);
   border: 1px solid rgba(255, 92, 92, .5);
   color: var(--danger-ink);
+  box-shadow: 0 0 12px rgba(255, 92, 92, .18);
 }
 
 /* Compact, inline variant: sits next to a set's inputs or under one exercise's
@@ -1093,7 +1102,11 @@ input[type="file"] {
   width: 100%;
   min-height: 3px;
   border-radius: 8px 8px 0 0;
-  background: linear-gradient(180deg, var(--accent), rgba(255, 20, 102, .35));
+  /* Both stops derive from the accent. The foot of the gradient used to be a literal pink, so a
+     bar switched to green, orange or Tiffany kept a pink base and the chart was the one place on
+     the page that did not follow the colour the athlete had chosen. */
+  background: linear-gradient(180deg, var(--accent),
+                              color-mix(in srgb, var(--accent) 35%, transparent));
   box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 25%, transparent);
 }
 
@@ -1818,6 +1831,7 @@ nav.top {
   padding: 9px 15px;
   font-size: 14px;
   text-align: left;
+  box-shadow: var(--glow-accent-soft);
 }
 .chip:hover { border-color: var(--accent-line); color: var(--accent); }
 
@@ -2139,6 +2153,24 @@ body { overflow-x: hidden; }
 .gauge { position: relative; width: 156px; height: 156px; flex: 0 0 auto; }
 
 /*
+  A soft halo behind the whole ring, not just the arc.
+
+  The arc has always carried its own drop-shadow, but on a low score the arc is a stub and the rest
+  of the circle is unlit grey - so the one graphic the page is built around read as flat, which is
+  what "put the glow back on the rest circle" was describing. This lights the circle itself: one
+  wide, weak layer at 14%, behind everything, hit-testing nothing. Weak on purpose. The reading in
+  the middle sits on top of it and has to stay crisp.
+*/
+.gauge::before {
+  content: "";
+  position: absolute;
+  inset: 4%;
+  border-radius: 50%;
+  box-shadow: 0 0 26px color-mix(in srgb, var(--accent) 14%, transparent);
+  pointer-events: none;
+}
+
+/*
   The hero ring. Bigger than a card gauge because it is the first thing on the
   page and carries the brand inside it, but capped against the viewport so it
   never crowds out the greeting on a small phone.
@@ -2168,7 +2200,8 @@ body { overflow-x: hidden; }
   stroke: var(--accent);
   stroke-width: 10;
   stroke-linecap: round;
-  filter: drop-shadow(0 0 10px color-mix(in srgb, var(--accent) 75%, transparent));
+  filter: drop-shadow(0 0 12px color-mix(in srgb, var(--accent) 70%, transparent))
+          drop-shadow(0 0 30px color-mix(in srgb, var(--accent) 28%, transparent));
   transition: stroke-dashoffset .6s ease;
 }
 /*
@@ -2310,7 +2343,9 @@ body { overflow-x: hidden; }
   border: 1px solid var(--line);
 }
 .theme-swatch-dark { background: linear-gradient(135deg, #08080b 55%, var(--accent) 55%); }
-.theme-swatch-light { background: linear-gradient(135deg, #ffffff 55%, #d1004f 55%); }
+/* The accent half follows the chosen accent, like the dark swatch beside it. It was a fixed dark
+   pink, which showed the light theme as pink whatever colour the athlete was actually on. */
+.theme-swatch-light { background: linear-gradient(135deg, #ffffff 55%, var(--accent) 55%); }
 
 /* ---------- load figures under the hero ring ---------- */
 /*

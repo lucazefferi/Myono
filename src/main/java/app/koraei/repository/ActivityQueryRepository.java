@@ -14,6 +14,7 @@ import org.springframework.stereotype.Repository;
 import app.koraei.dto.ActivityFilter;
 import app.koraei.dto.ActivitySummary;
 import app.koraei.model.Activity;
+import app.koraei.model.SportType;
 
 /**
  * Read queries for activity lists and dashboard figures.
@@ -96,7 +97,7 @@ public class ActivityQueryRepository {
     }
 
     /**
-     * What the athlete's training has cost since a given instant, in kilocalories.
+     * Everything trained since a given instant, reduced to what the energy tile needs.
      *
      * <p>For the expenditure tile, which is asked for "today" — and today begins at the athlete's
      * own midnight, so the caller passes the instant rather than this method assuming one.
@@ -107,32 +108,49 @@ public class ActivityQueryRepository {
      * sometimes came from activities that were no longer today's at all. Both faults look identical
      * from the outside: a number that will not move.
      *
-     * @return the total, or 0 when nothing recorded a calorie figure
+     * <p>Rows rather than a {@code sum()}, because a null calorie figure is not a zero. Strava's
+     * bulk endpoint does not return calories at all, so summing in SQL counted a synced athlete's
+     * entire training week as costing nothing. The caller estimates what the provider left out —
+     * see {@link app.koraei.service.DailyEnergyService}. There are only ever a handful of rows in a
+     * day, which is what makes reading them affordable.
+     *
+     * @return one row per workout, in no particular order
      */
-    public int caloriesSince(UUID userId, Instant since) {
-        Integer total = jdbc.queryForObject("""
-                SELECT COALESCE(sum(calories), 0)
+    public List<TrainedEnergy> energySince(UUID userId, Instant since) {
+        return jdbc.query("""
+                SELECT sport_type, duration_s, moving_time_s, calories
                 FROM activities
                 WHERE user_id = ? AND start_time >= ?
-                """, Integer.class, userId, java.sql.Timestamp.from(since));
-        return total != null ? total : 0;
+                """,
+                (rs, row) -> new TrainedEnergy(
+                        SportType.normalize(rs.getString("sport_type")),
+                        firstPositive(rs.getObject("moving_time_s", Integer.class),
+                                rs.getObject("duration_s", Integer.class)),
+                        rs.getObject("calories", Integer.class)),
+                userId, java.sql.Timestamp.from(since));
     }
 
     /**
-     * Whether any workout since that instant carried a measured calorie figure.
+     * One workout, as the energy tile sees it.
      *
-     * <p>The difference between "you burned 2400 kcal today" and "we estimated 2400 kcal today",
-     * which the athlete is entitled to know before eating against it.
+     * @param sport           what was done, for the MET when there is no measured figure
+     * @param durationSeconds moving time where the provider recorded one, elapsed otherwise
+     * @param providerKcal    the figure the device or provider reported, or null when there is none
      */
-    public boolean hasMeasuredCaloriesSince(UUID userId, Instant since) {
-        Boolean any = jdbc.queryForObject("""
-                SELECT EXISTS (
-                    SELECT 1 FROM activities
-                    WHERE user_id = ? AND start_time >= ? AND calories IS NOT NULL
-                          AND source <> ?
-                )
-                """, Boolean.class, userId, java.sql.Timestamp.from(since), Activity.SOURCE_IN_APP);
-        return Boolean.TRUE.equals(any);
+    public record TrainedEnergy(SportType sport, Integer durationSeconds, Integer providerKcal) {
+
+        /** Whether this figure was measured by something other than us. */
+        public boolean isMeasured() {
+            return providerKcal != null;
+        }
+    }
+
+    /** Moving time when there is one, elapsed time otherwise; null when neither is usable. */
+    private static Integer firstPositive(Integer preferred, Integer fallback) {
+        if (preferred != null && preferred > 0) {
+            return preferred;
+        }
+        return fallback != null && fallback > 0 ? fallback : null;
     }
 
     /**
