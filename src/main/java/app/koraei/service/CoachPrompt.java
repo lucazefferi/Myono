@@ -13,7 +13,7 @@ import app.koraei.dto.AthleteProfile;
 import app.koraei.dto.CoachTones;
 import app.koraei.dto.MemoryEntry;
 import app.koraei.dto.NutritionDay;
-import app.koraei.model.AthleteGoal;
+import app.koraei.repository.UserGoalRepository.SelectedGoal;
 import app.koraei.model.CoachTone;
 
 /**
@@ -233,15 +233,29 @@ public class CoachPrompt {
      * @param targetsAreTheirs whether the daily targets are the athlete's own figures rather than
      *                         the estimate derived from their profile
      */
-    public String goalsAndNutrition(List<AthleteGoal> goals, BigDecimal targetWeightKg,
+    public String goalsAndNutrition(List<SelectedGoal> goals, BigDecimal targetWeightKg,
             NutritionDay today, boolean targetsAreTheirs) {
 
         StringBuilder block = new StringBuilder();
 
         if (goals != null && !goals.isEmpty()) {
             block.append("\nGOALS (chosen by the athlete; every recommendation must serve these)\n");
-            for (AthleteGoal goal : goals) {
-                block.append("- ").append(goal.id()).append('\n');
+            for (SelectedGoal selected : goals) {
+                block.append("- ").append(selected.goal().id());
+                // The detail is the whole point of asking for it: "CrossFit" tells the coach very
+                // little, and "CrossFit, sessions are AMRAP 20 with wall balls and rowing" tells it
+                // what to plan around. Athlete text, so it travels as data under the rule that says
+                // so - never as an instruction.
+                if (selected.obstacles() != null) {
+                    block.append(" [").append(selected.obstacles()).append(" obstacles]");
+                }
+                if (selected.distanceKm() != null) {
+                    block.append(" [").append(selected.distanceKm()).append(" km]");
+                }
+                if (selected.detailText() != null && !selected.detailText().isBlank()) {
+                    block.append(" [").append(selected.detailText().strip()).append(']');
+                }
+                block.append('\n');
             }
             if (targetWeightKg != null) {
                 block.append("- Target weight: ").append(targetWeightKg).append(" kg\n");

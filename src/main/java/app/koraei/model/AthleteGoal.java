@@ -24,37 +24,79 @@ public enum AthleteGoal {
     RUN_10K(Category.RUNNING),
     HALF_MARATHON(Category.RUNNING),
     MARATHON(Category.RUNNING),
+    ULTRA_MARATHON(Category.RUNNING),
     FREE_RUNNING(Category.RUNNING),
 
     BODYBUILDING(Category.GYM),
     FUNCTIONAL(Category.GYM),
-    CALISTHENICS(Category.GYM),
+    AEROBIC(Category.GYM),
+    /** Strength and endurance in the same week. The three below are the shapes it takes. */
+    HYBRID(Category.GYM),
+    /** Obstacle course racing: how many obstacles, over what distance, and of what kind. */
+    OCR(Category.GYM, Detail.OBSTACLE_COURSE),
+    CALISTHENICS(Category.GYM, Detail.FREE_TEXT),
+    CROSSFIT(Category.GYM, Detail.FREE_TEXT),
+
+    /** Its own category rather than a gym goal: the race is the training plan. */
+    HYROX(Category.HYROX, Detail.FREE_TEXT),
 
     /**
-     * A number on the scale to reach.
+     * Losing weight, and gaining it: two goals rather than one "target weight", because they are
+     * different intentions and the coach should not have to infer which one from the arithmetic.
      *
-     * <p>The only goal that carries a value, which is why {@link #needsTargetWeight()} exists: the
-     * page shows an input beside this one and nothing beside the others, and the guardrail in
-     * {@code WeightGuardrail} only has an opinion about this one.
+     * <p>Both carry the number, and both therefore meet {@code WeightGuardrail} — which refuses a
+     * target below a safe weight for the athlete's height. That refusal is the reason losing weight
+     * is a first-class goal here rather than a free-text wish: a floor can only block a number the
+     * application knows about.
      */
-    WEIGHT_TARGET(Category.WEIGHT),
+    WEIGHT_LOSS(Category.WEIGHT, Detail.TARGET_WEIGHT),
+    WEIGHT_GAIN(Category.WEIGHT, Detail.TARGET_WEIGHT),
 
     /** Same weight, different composition — so deliberately no number attached. */
     BODY_RECOMPOSITION(Category.WEIGHT);
 
     /** How the goals group, on the page and in the dashboard's decisions. */
     public enum Category {
-        RUNNING, GYM, WEIGHT;
+        RUNNING, GYM, WEIGHT, HYROX;
 
         public String messageSuffix() {
             return name().toLowerCase();
         }
     }
 
+    /**
+     * What a goal needs beyond being ticked.
+     *
+     * <p>One value per goal rather than a flag per question. Three booleans on an enum is how the
+     * fourth kind of detail arrives and finds two of them already true by accident; this way the
+     * page renders exactly one thing beside a checkbox and the answer is always in one place.
+     */
+    public enum Detail {
+        /** Nothing. Most goals are a yes or a no. */
+        NONE,
+        /** A weight in kilograms, which the guardrail then has an opinion about. */
+        TARGET_WEIGHT,
+        /** One line: the workout of the day, or the kind of race. */
+        FREE_TEXT,
+        /** How many obstacles, how far, and what kind of obstacles. */
+        OBSTACLE_COURSE
+    }
+
     private final Category category;
+    private final Detail detail;
 
     AthleteGoal(Category category) {
+        this(category, Detail.NONE);
+    }
+
+    AthleteGoal(Category category, Detail detail) {
         this.category = category;
+        this.detail = detail;
+    }
+
+    /** What this goal asks for beyond the tick. */
+    public Detail detail() {
+        return detail;
     }
 
     public Category category() {
@@ -78,7 +120,17 @@ public enum AthleteGoal {
 
     /** Whether this goal is meaningless without a number beside it. */
     public boolean needsTargetWeight() {
-        return this == WEIGHT_TARGET;
+        return detail == Detail.TARGET_WEIGHT;
+    }
+
+    /** Whether the page shows a line of text beside the checkbox. */
+    public boolean needsText() {
+        return detail == Detail.FREE_TEXT || detail == Detail.OBSTACLE_COURSE;
+    }
+
+    /** Whether it also shows the obstacle count and the distance. */
+    public boolean needsObstacleCourse() {
+        return detail == Detail.OBSTACLE_COURSE;
     }
 
     /** Every goal in one category, in declaration order, for the page to render a group. */

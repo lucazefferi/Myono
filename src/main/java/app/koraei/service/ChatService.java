@@ -168,7 +168,7 @@ public class ChatService {
         // answers for a marathon target and for body recomposition, and the model cannot know which
         // unless it is told each time. Both are cheap - one small block of text, no extra AI call.
         var day = nutrition.today(userId);
-        var goalsBlock = prompt.goalsAndNutrition(users.getGoals(userId),
+        var goalsBlock = prompt.goalsAndNutrition(users.getDetailedGoals(userId),
                 users.getGoalsForm(userId).getTargetWeightKg(), day, day.targets().custom());
 
         return client.prompt()

@@ -162,11 +162,23 @@ public class UserService {
         return goals.findFor(userId);
     }
 
+    /**
+     * The same selection with whatever each goal carries, for the coach's context.
+     *
+     * <p>Separate from {@link #getGoals}: the dashboard only needs to know which categories are
+     * ticked, and making every one of those reads carry three more columns would be paid for by all
+     * of them to serve one caller.
+     */
+    @Transactional(readOnly = true)
+    public List<UserGoalRepository.SelectedGoal> getDetailedGoals(UUID userId) {
+        return goals.findDetailedFor(userId);
+    }
+
     /** The page's current state: the ticked goals, the target weight and the measurements. */
     @Transactional(readOnly = true)
     public GoalsForm getGoalsForm(UUID userId) {
         UserAccount account = require(userId);
-        return GoalsForm.of(goals.findFor(userId), account.getTargetWeightKg());
+        return GoalsForm.of(goals.findDetailedFor(userId), account.getTargetWeightKg());
     }
 
     /**
@@ -192,7 +204,7 @@ public class UserService {
         }
 
         account.setTargetWeightKg(target);
-        goals.replaceAll(userId, form.selected());
+        goals.replaceAll(userId, form.selectedWithDetails());
         return null;
     }
 

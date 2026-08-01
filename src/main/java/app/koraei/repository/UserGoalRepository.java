@@ -38,6 +38,43 @@ public class UserGoalRepository {
     }
 
     /**
+     * The same selection, with whatever each goal was asked for beside the tick.
+     *
+     * <p>A second method rather than making {@link #findFor} return these: most callers - the
+     * dashboard deciding which cards to show, the goal categories - want the list and nothing more,
+     * and three extra columns on every one of those reads would be paid for by all of them.
+     */
+    public List<SelectedGoal> findDetailedFor(UUID userId) {
+        return jdbc.query("""
+                SELECT goal, detail_text, detail_count, detail_km
+                FROM user_goals WHERE user_id = ?
+                """, (rs, row) -> {
+                    AthleteGoal goal = AthleteGoal.fromId(rs.getString("goal"));
+                    if (goal == null) {
+                        return null;
+                    }
+                    Integer count = (Integer) rs.getObject("detail_count", Integer.class);
+                    Integer km = (Integer) rs.getObject("detail_km", Integer.class);
+                    return new SelectedGoal(goal, rs.getString("detail_text"), count, km);
+                }, userId)
+                .stream()
+                .filter(row -> row != null)
+                .sorted(java.util.Comparator.comparing(SelectedGoal::goal))
+                .toList();
+    }
+
+    /**
+     * A ticked goal and what it carries.
+     *
+     * @param detailText  the line of text the goal asked for, or null
+     * @param obstacles   how many obstacles, for an obstacle race
+     * @param distanceKm  how far that race is
+     */
+    public record SelectedGoal(AthleteGoal goal, String detailText, Integer obstacles,
+            Integer distanceKm) {
+    }
+
+    /**
      * Replaces the whole selection in one transaction.
      *
      * <p>Delete-then-insert rather than a diff: the form always posts the complete set, the row count
@@ -46,10 +83,21 @@ public class UserGoalRepository {
      * leave an athlete with no goals at all rather than their previous ones.
      */
     @Transactional
-    public void replaceAll(UUID userId, List<AthleteGoal> goals) {
+    public void replaceAll(UUID userId, List<SelectedGoal> goals) {
         jdbc.update("DELETE FROM user_goals WHERE user_id = ?", userId);
-        for (AthleteGoal goal : goals) {
-            jdbc.update("INSERT INTO user_goals (user_id, goal) VALUES (?, ?)", userId, goal.id());
+        for (SelectedGoal selected : goals) {
+            // Only the fields the goal actually asked for are written. Text typed against a goal
+            // and then swapped for another would otherwise be stored against the new one, where
+            // nothing renders it and the coach reads it as if it belonged there.
+            AthleteGoal goal = selected.goal();
+            jdbc.update("""
+                    INSERT INTO user_goals (user_id, goal, detail_text, detail_count, detail_km)
+                    VALUES (?, ?, ?, ?, ?)
+                    """,
+                    userId, goal.id(),
+                    goal.needsText() ? selected.detailText() : null,
+                    goal.needsObstacleCourse() ? selected.obstacles() : null,
+                    goal.needsObstacleCourse() ? selected.distanceKm() : null);
         }
     }
 }

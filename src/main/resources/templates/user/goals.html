@@ -56,6 +56,39 @@
                       a box is ticked is a field that does not exist without JavaScript, and this one
                       is the whole point of the goal it belongs to.
                     -->
+                    <!--
+                      What the goal asks for beyond the tick. Always in the flow, never revealed by
+                      script: a field that appears only when a box is ticked is a field that does not
+                      exist without JavaScript, and for OCR and the WODs it is the whole point of the
+                      goal it belongs to.
+                    -->
+                    <span class="goal-detail" th:if="${row.needsObstacleCourse}">
+                        <label th:for="'obstacles-' + ${row.messageSuffix}"
+                               th:text="#{goals.detail.obstacles}">Obstacles</label>
+                        <input type="number" min="0" max="200"
+                               th:id="'obstacles-' + ${row.messageSuffix}"
+                               th:field="*{goals[__${i.index}__].obstacles}">
+
+                        <label th:for="'distance-' + ${row.messageSuffix}"
+                               th:text="#{goals.detail.distance}">Distance</label>
+                        <select th:id="'distance-' + ${row.messageSuffix}"
+                                th:field="*{goals[__${i.index}__].distanceKm}">
+                            <option value="" th:text="#{goals.detail.distance.unset}">Not decided</option>
+                            <option value="5">5 km</option>
+                            <option value="10">10 km</option>
+                            <option value="20">20 km</option>
+                        </select>
+                    </span>
+
+                    <span class="goal-detail" th:if="${row.needsText}">
+                        <label th:for="'detail-' + ${row.messageSuffix}"
+                               th:text="#{'goals.detail.text.' + ${row.messageSuffix}}">Details</label>
+                        <input type="text" maxlength="300"
+                               th:id="'detail-' + ${row.messageSuffix}"
+                               th:field="*{goals[__${i.index}__].detailText}"
+                               th:attr="placeholder=#{'goals.detail.placeholder.' + ${row.messageSuffix}}">
+                    </span>
+
                     <span class="goal-target" th:if="${row.needsTargetWeight}">
                         <label for="targetWeightKg" th:text="#{goals.targetWeight}">Target weight</label>
                         <input type="number" id="targetWeightKg" step="0.1" min="30" max="400"
@@ -83,6 +116,22 @@
           body-fat estimate needs the neck as well - three fields split across two pages is how one
           of them ends up empty forever. This page keeps what it is about: what you are training for.
         -->
+        <!--
+          Body recomposition is the one goal that cannot be judged by the scale: the weight holds
+          while the composition moves. Without a body-fat figure there is nothing to watch it with,
+          so the page says which measurement is missing and where to put it - rather than accepting
+          the goal and quietly having no way to report on it.
+        -->
+        <div class="card" th:if="${recompositionNeedsMeasurements}">
+            <p class="muted">
+                <span th:text="#{goals.recomposition.needsMeasurements}">
+                    Body fat cannot be estimated yet.
+                </span>
+                <a th:href="@{'/profile#biometrics-optional'}"
+                   th:text="#{goals.recomposition.link}">Add your measurements</a>
+            </p>
+        </div>
+
         <div class="card">
             <button class="btn btn-primary mt-24" type="submit" th:text="#{goals.save}">Save</button>
         </div>

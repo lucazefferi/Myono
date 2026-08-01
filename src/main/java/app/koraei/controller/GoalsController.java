@@ -4,6 +4,7 @@ import app.koraei.dto.GoalsForm;
 import app.koraei.model.AthleteGoal;
 import app.koraei.security.CurrentUserProvider;
 import app.koraei.service.UserService;
+import app.koraei.service.BodyComposition;
 import app.koraei.service.WeightGuardrail;
 import java.util.UUID;
 import org.springframework.stereotype.Controller;
@@ -31,13 +32,15 @@ public class GoalsController {
 
     private final UserService users;
     private final WeightGuardrail guardrail;
+    private final BodyComposition body;
     private final CurrentUserProvider currentUser;
     private final CurrentAthlete athlete;
 
-    public GoalsController(UserService users, WeightGuardrail guardrail,
+    public GoalsController(UserService users, WeightGuardrail guardrail, BodyComposition body,
             CurrentUserProvider currentUser, CurrentAthlete athlete) {
         this.users = users;
         this.guardrail = guardrail;
+        this.body = body;
         this.currentUser = currentUser;
         this.athlete = athlete;
     }
@@ -95,5 +98,12 @@ public class GoalsController {
         // Drives the discreet reminder: the goals only mean something next to these three.
         model.addAttribute("profileIncomplete", profile.heightCm() == null
                 || profile.weightKg() == null || profile.birthDate() == null);
+        // Body recomposition is the one goal the scale cannot judge - the weight holds while the
+        // composition moves - so it needs a body-fat figure to be reported on at all. When the
+        // measurements for one are missing the page says which, rather than accepting the goal and
+        // quietly having nothing to show against it.
+        model.addAttribute("recompositionNeedsMeasurements",
+                users.getGoals(userId).contains(AthleteGoal.BODY_RECOMPOSITION)
+                        && body.bodyFatPercent(profile) == null);
     }
 }

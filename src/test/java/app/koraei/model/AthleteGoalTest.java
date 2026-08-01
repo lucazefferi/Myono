@@ -64,9 +64,55 @@ class AthleteGoalTest {
     @Test
     @DisplayName("exactly one goal needs a target weight")
     void onlyTheWeightTargetNeedsANumber() {
+        // Both directions carry the number, and only those two. That is what puts them both behind
+        // WeightGuardrail: a floor can only refuse a target the application was given.
         assertThat(java.util.Arrays.stream(AthleteGoal.values())
                 .filter(AthleteGoal::needsTargetWeight).toList())
-                .containsExactly(AthleteGoal.WEIGHT_TARGET);
+                .containsExactly(AthleteGoal.WEIGHT_LOSS, AthleteGoal.WEIGHT_GAIN);
+    }
+
+    /**
+     * Each goal asks for exactly one kind of extra, and the two questions the page renders from it
+     * agree with that. Three independent booleans is how a goal ends up drawing a WOD field and a
+     * weight field at once.
+     */
+    @Test
+    @org.junit.jupiter.api.DisplayName("every goal asks for one kind of detail, consistently")
+    void detailsAreConsistent() {
+        for (AthleteGoal goal : AthleteGoal.values()) {
+            assertThat(goal.detail()).as("%s has no detail declared", goal).isNotNull();
+            assertThat(goal.needsTargetWeight())
+                    .isEqualTo(goal.detail() == AthleteGoal.Detail.TARGET_WEIGHT);
+            assertThat(goal.needsObstacleCourse())
+                    .isEqualTo(goal.detail() == AthleteGoal.Detail.OBSTACLE_COURSE);
+            // An obstacle course also takes the line of text; nothing takes text and a weight.
+            assertThat(goal.needsText() && goal.needsTargetWeight())
+                    .as("%s asks for both text and a weight", goal).isFalse();
+        }
+    }
+
+    /** A goal that asks for a line of text needs a label and a placeholder in both languages. */
+    @Test
+    @org.junit.jupiter.api.DisplayName("every detail field is labelled in both languages")
+    void detailFieldsAreTranslated() throws java.io.IOException {
+        for (String bundle : new String[] {"messages.properties", "messages_it.properties"}) {
+            java.util.Properties messages = new java.util.Properties();
+            try (var in = java.nio.file.Files.newBufferedReader(
+                    java.nio.file.Path.of("src/main/resources/" + bundle),
+                    java.nio.charset.StandardCharsets.UTF_8)) {
+                messages.load(in);
+            }
+            for (AthleteGoal goal : AthleteGoal.values()) {
+                if (!goal.needsText()) {
+                    continue;
+                }
+                for (String prefix : new String[] {"goals.detail.text.", "goals.detail.placeholder."}) {
+                    assertThat(messages.getProperty(prefix + goal.messageSuffix()))
+                            .as("%s%s missing from %s", prefix, goal.messageSuffix(), bundle)
+                            .isNotBlank();
+                }
+            }
+        }
     }
 
     /**
