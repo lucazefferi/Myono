@@ -80,13 +80,19 @@ class DashboardBoxesTest {
     }
 
     @Test
-    @DisplayName("an exchange can be folded away, and only exists once there is an answer")
-    void anExchangeFoldsAway() throws IOException {
+    @DisplayName("one answer is shown, not the day's transcript, and it can be folded away")
+    void oneExchangeIsShownAndFolds() throws IOException {
         String fragment = read(COMMENT);
 
-        // The <details> is written per stored exchange, and an exchange is only stored when the
-        // coach answered - so the control the athlete asked for cannot appear before the reply.
-        assertThat(fragment).contains("th:each=\"exchange : ${boxExchanges}\"");
+        // Singular and conditional, never a loop. Drawing every question of the day grew the card
+        // by about a hundred pixels each time one was asked, and after four the figures it exists
+        // to comment on had scrolled off the screen.
+        assertThat(fragment).contains("th:if=\"${boxExchange != null}\"");
+        assertThat(fragment)
+                .as("the day's questions must not be drawn as a list")
+                .doesNotContain("boxExchanges");
+        // A <details>, and one only because there IS an answer - so the control the athlete asked
+        // for cannot appear before the reply.
         assertThat(fragment).contains("<details class=\"box-exchange\"");
         assertThat(fragment)
                 .as("open by default: an answer you have to click to read is one you will not read")

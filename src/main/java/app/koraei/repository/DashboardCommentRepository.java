@@ -1,10 +1,10 @@
 package app.koraei.repository;
 
 import java.time.LocalDate;
-import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -68,37 +68,44 @@ public class DashboardCommentRepository {
     }
 
     /**
-     * The day's exchanges under every box, oldest first, in one read.
+     * The newest exchange under each box today, in one read.
      *
-     * <p>Grouped in Java rather than queried per box, for the same reason as the comments above:
-     * the page draws all of them and one round trip is enough.
+     * <p>The newest, not all of them. A box drawing every question of the day grew by about a
+     * hundred pixels each time one was asked, and after four the numbers it was supposed to be
+     * commenting on were off the screen. The rest are not lost — they are in the table for the
+     * day, and the card is a place to ask one thing and read the answer, not a transcript.
+     *
+     * <p>{@code DISTINCT ON} does the picking in the database: one row per box, the latest by
+     * creation, in a single index scan rather than a query per box or a list filtered in Java.
      */
-    public Map<DashboardBox, List<BoxExchange>> exchanges(UUID userId, LocalDate day) {
-        Map<DashboardBox, List<BoxExchange>> byBox = new EnumMap<>(DashboardBox.class);
+    public Map<DashboardBox, BoxExchange> latestExchanges(UUID userId, LocalDate day) {
+        Map<DashboardBox, BoxExchange> byBox = new EnumMap<>(DashboardBox.class);
         jdbc.query("""
-                SELECT box, question, answer FROM box_questions
+                SELECT DISTINCT ON (box) box, question, answer
+                FROM box_questions
                 WHERE user_id = ? AND day = ?
-                ORDER BY created_at
+                ORDER BY box, created_at DESC
                 """,
                 (java.sql.ResultSet rs) -> {
                     String question = rs.getString("question");
                     String answer = rs.getString("answer");
                     DashboardBox.fromId(rs.getString("box")).ifPresent(box ->
-                            byBox.computeIfAbsent(box, key -> new ArrayList<>())
-                                    .add(new BoxExchange(question, answer)));
+                            byBox.put(box, new BoxExchange(question, answer)));
                 }, userId, day);
         return byBox;
     }
 
-    /** The day's exchanges under one box, oldest first. */
-    public List<BoxExchange> exchanges(UUID userId, DashboardBox box, LocalDate day) {
-        return jdbc.query("""
+    /** The newest exchange under one box today, or empty when nothing was asked. */
+    public Optional<BoxExchange> latestExchange(UUID userId, DashboardBox box, LocalDate day) {
+        List<BoxExchange> found = jdbc.query("""
                 SELECT question, answer FROM box_questions
                 WHERE user_id = ? AND box = ? AND day = ?
-                ORDER BY created_at
+                ORDER BY created_at DESC
+                LIMIT 1
                 """,
                 (rs, row) -> new BoxExchange(rs.getString("question"), rs.getString("answer")),
                 userId, box.id(), day);
+        return found.isEmpty() ? Optional.empty() : Optional.of(found.get(0));
     }
 
     /** How many questions this athlete has already asked under this box today. */

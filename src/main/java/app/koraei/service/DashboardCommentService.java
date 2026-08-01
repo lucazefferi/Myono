@@ -136,9 +136,20 @@ public class DashboardCommentService {
         return comments.findAll(userId, clock.today(userId));
     }
 
-    /** Today's questions and answers under each box. Never generates anything. */
-    public Map<DashboardBox, List<BoxExchange>> exchangesToday(UUID userId) {
-        return comments.exchanges(userId, clock.today(userId));
+    /**
+     * The newest question and answer under each box today. Never generates anything.
+     *
+     * <p>The newest and no more. Drawing the whole day's conversation grew each card by about a
+     * hundred pixels per question, and after four of them the figures the card exists to comment on
+     * were off the bottom of the screen.
+     */
+    public Map<DashboardBox, BoxExchange> exchangesToday(UUID userId) {
+        return comments.latestExchanges(userId, clock.today(userId));
+    }
+
+    /** The newest exchange under one box today, for the fragment that has just answered. */
+    public BoxExchange latestExchange(UUID userId, DashboardBox box) {
+        return comments.latestExchange(userId, box, clock.today(userId)).orElse(null);
     }
 
     /**
@@ -156,7 +167,10 @@ public class DashboardCommentService {
             return GymCoachReply.answered(existing);
         }
 
-        GymCoachReply reply = oneShot.ask(userId, "box-" + box.id(),
+        // Unprompted: the page asked, not the athlete. Off the per-minute limiter so five boxes
+        // filling themselves in on load cannot make the athlete's first question wait, on the
+        // daily allowance like everything else.
+        GymCoachReply reply = oneShot.askUnprompted(userId, "box-" + box.id(),
                 COMMENT_RULES + toneFor(userId, box), contextFor(userId, box), ERRORS);
         if (reply.isAnswered()) {
             comments.replace(userId, box, today, reply.safeHtml());

@@ -298,6 +298,27 @@ On the **application** service, set:
 | `OPENAI_API_KEY` | your key |
 | `SPRING_PROFILES_ACTIVE` | `prod` |
 | `SUPPORT_EMAIL` | an address that answers; the footer shows a Support link only when it is set |
+| `AI_UNLIMITED_ACCOUNTS` | optional; comma-separated emails exempt from the 25-a-day AI cap |
+
+`AI_UNLIMITED_ACCOUNTS` is for the people building the application. Testing a
+coach means asking it things, and twenty-five interactions is an afternoon. Set
+it to your own address and the daily cap stops applying to that account:
+
+```
+AI_UNLIMITED_ACCOUNTS=founder@example.com,tester@example.com
+```
+
+Matched case-insensitively against the account's email, spaces around the commas
+are ignored, and an address that has no account yet simply matches nothing until
+it does. Leave it unset and nobody is exempt.
+
+It removes the **daily cap** and nothing else. The ten-a-minute limiter, the
+concurrency slots and the platform-wide ceiling still apply, because those bound
+abuse and stability rather than one person's spending — and every call an exempt
+account makes is still written to the `ai_calls` ledger, so its real cost is as
+visible as anyone else's. It is deliberately configuration rather than a column
+on the account: no code path in the application can grant it, and no compromised
+session can either.
 
 `${{Postgres.…}}` is Railway's own reference syntax — replace `Postgres` with the
 name your database service actually has. Referencing rather than copying means a

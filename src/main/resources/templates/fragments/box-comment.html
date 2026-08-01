@@ -14,10 +14,12 @@
      it as the page finishes painting - hx-trigger="load", exactly once, on a POST the service
      makes idempotent for the day. Never a GET: this can spend a completion.
 
-  2. Today's exchanges. Each is a <details> so it can be folded away, and it is a <details> only
-     because there IS an answer - the control the athlete asked for appears with the reply and not
-     before, and there is nothing to collapse until then. They last the day; tomorrow the table has
-     dropped them.
+  2. The answer to the last question asked here, and only that one. Drawing the whole day's
+     conversation grew the card by about a hundred pixels per question, and after four of them the
+     figures the card exists to comment on had scrolled off the screen. Nothing is lost - the
+     others are in the table for the day - but a box is a place to ask one thing and read the
+     answer, not a transcript. It is a <details> so it can be folded away, and it is a <details>
+     only because there IS an answer: the control appears with the reply and not before.
 
   3. The ask line. One row deep, growing a row at a time as the text wraps (see app.js), with the
      placeholder as its only label. No JavaScript is required for it to work - it is a form with a
@@ -38,7 +40,7 @@
 <th:block th:fragment="forBox(boxName)"
           th:with="box=${T(app.koraei.model.DashboardBox).valueOf(boxName)},
                    boxComment=${boxComments == null ? null : boxComments.get(box)},
-                   boxExchanges=${boxConversations == null ? null : boxConversations.get(box)},
+                   boxExchange=${boxConversations == null ? null : boxConversations.get(box)},
                    boxCommentPending=${boxComment == null}">
     <div th:replace="~{fragments/box-comment :: comment}"></div>
 </th:block>
@@ -65,18 +67,20 @@
         <div class="ai-feedback-body" th:utext="${boxComment}">Solid week.</div>
     </div>
 
-    <!-- The day's questions. open by default: an answer the athlete has to click to read is an
-         answer they will not read. Folding is theirs to do, once it is there. -->
-    <details class="box-exchange" th:each="exchange : ${boxExchanges}" open>
+    <!-- The last answer, open by default: an answer the athlete has to click to read is an answer
+         they will not read. Folding is theirs to do, once it is there. The question is the summary
+         rather than a line of its own, so a folded row still says what it answered without costing
+         a line when open. -->
+    <details class="box-exchange" th:if="${boxExchange != null}" open>
         <summary>
             <!-- th:text: this is the athlete's own sentence. -->
-            <span class="box-question" th:text="${exchange.shortQuestion()}">Why is my load high?</span>
+            <span class="box-question" th:text="${boxExchange.shortQuestion()}">Why is my load high?</span>
         </summary>
         <!-- Only when the summary above cut something off. Most questions fit whole, and the same
              sentence printed twice one line apart reads as a rendering fault. -->
-        <p class="box-question-full" th:if="${exchange.isTruncated()}"
-           th:text="${exchange.question()}">Why is my load high?</p>
-        <div class="ai-feedback-body" th:utext="${exchange.answer()}">Because…</div>
+        <p class="box-question-full" th:if="${boxExchange.isTruncated()}"
+           th:text="${boxExchange.question()}">Why is my load high?</p>
+        <div class="ai-feedback-body" th:utext="${boxExchange.answer()}">Because…</div>
     </details>
 
     <form class="box-ask" th:action="@{'/dashboard/ask/' + ${box.id()}}" method="post"

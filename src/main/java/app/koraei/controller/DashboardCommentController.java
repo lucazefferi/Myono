@@ -1,6 +1,5 @@
 package app.koraei.controller;
 
-import java.util.List;
 import java.util.UUID;
 
 import org.springframework.stereotype.Controller;
@@ -50,7 +49,7 @@ public class DashboardCommentController {
 
         UUID userId = currentUser.get().id();
         GymCoachReply reply = comments.generate(userId, section);
-        return render(model, section, reply, comments.exchangesToday(userId).get(section),
+        return render(model, section, reply, comments.latestExchange(userId, section),
                 reply.isAnswered() ? null : reply.messageKey());
     }
 
@@ -65,11 +64,12 @@ public class DashboardCommentController {
 
         UUID userId = currentUser.get().id();
         GymCoachReply reply = comments.ask(userId, section, question);
-        // The whole block comes back, so the new exchange lands under the ones already there and
-        // the input is empty again. The exchanges are re-read rather than appended in the template:
-        // the answer has just been stored, and the store is the one description of the day.
+        // The whole block comes back: today's advice, the answer that was just written, and an
+        // empty input for the next question. The answer is re-read from the store rather than
+        // taken from the reply, so there is one description of what the box is showing and the
+        // page after a reload cannot disagree with the page after a swap.
         return render(model, section, storedComment(userId, section),
-                comments.exchangesToday(userId).get(section),
+                comments.latestExchange(userId, section),
                 reply.isAnswered() ? null : reply.messageKey());
     }
 
@@ -80,10 +80,10 @@ public class DashboardCommentController {
     }
 
     private String render(Model model, DashboardBox section, GymCoachReply comment,
-            List<BoxExchange> exchanges, String errorKey) {
+            BoxExchange exchange, String errorKey) {
         model.addAttribute("box", section);
         model.addAttribute("boxComment", comment.isAnswered() ? comment.safeHtml() : null);
-        model.addAttribute("boxExchanges", exchanges == null ? List.of() : exchanges);
+        model.addAttribute("boxExchange", exchange);
         model.addAttribute("boxCommentError", errorKey);
         // Already resolved, so the fragment must not ask for it again on load — that is what would
         // turn one call into a loop.

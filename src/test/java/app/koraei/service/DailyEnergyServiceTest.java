@@ -56,7 +56,8 @@ class DailyEnergyServiceTest {
         activities = mock(ActivityQueryRepository.class);
         targets = mock(NutritionTargets.class);
         clock = mock(AthleteClock.class);
-        when(clock.startOfToday(any())).thenReturn(Instant.parse("2026-08-01T00:00:00Z"));
+        when(clock.startOfToday(any(AthleteProfile.class)))
+                .thenReturn(Instant.parse("2026-08-01T00:00:00Z"));
         when(targets.restingKcal(any())).thenReturn(1789);
         service = new DailyEnergyService(activities, targets, new WorkoutEnergyEstimate(), clock);
     }

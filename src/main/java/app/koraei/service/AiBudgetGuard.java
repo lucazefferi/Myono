@@ -1,6 +1,12 @@
 package app.koraei.service;
 
 import java.time.Duration;
+import java.util.Arrays;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.Collectors;
 import java.time.Instant;
 import java.util.UUID;
 import java.util.concurrent.Semaphore;
@@ -12,6 +18,7 @@ import org.springframework.stereotype.Service;
 
 import app.koraei.model.AiCall;
 import app.koraei.repository.AiCallRepository;
+import app.koraei.repository.UserAccountRepository;
 import app.koraei.util.IdGenerator;
 import app.koraei.util.RateLimiter;
 
@@ -25,8 +32,9 @@ import app.koraei.util.RateLimiter;
  *
  * <ol>
  *   <li><b>10 calls a minute per athlete</b> — stops a script hammering an endpoint.
- *   <li><b>25 interactions a day per athlete</b> — counted from {@link AiCallRepository}, so a
- *       restart does not hand anyone a fresh allowance. One interaction is one completion, whatever
+ *   <li><b>25 interactions a day per athlete</b> — counted from {@link AiCallRepository} since the
+ *       athlete's own local midnight, so a restart does not hand anyone a fresh allowance and the
+ *       day resets when their day does. One interaction is one completion, whatever
  *       it produced: a question, a note, a meal read from a photograph, a schedule read from ten of
  *       them. The photo cases count once and not once per image, because every picture in an upload
  *       travels in the same request — which is both what the athlete means by "an upload" and what
@@ -58,6 +66,11 @@ public class AiBudgetGuard {
     private final RateLimiter rateLimiter;
     private final IdGenerator ids;
     private final AiMetrics metrics;
+    private final AthleteClock clock;
+    private final UserAccountRepository accounts;
+    private final Set<String> unlimitedEmails;
+    /** Resolved once per account per process: the lookup below is a read we do not want per call. */
+    private final Map<UUID, Boolean> unlimitedByUser = new ConcurrentHashMap<>();
     private final long callsPerMinute;
     private final long callsPerDay;
     private final long platformCallsPerDay;
@@ -68,6 +81,9 @@ public class AiBudgetGuard {
             RateLimiter rateLimiter,
             IdGenerator ids,
             AiMetrics metrics,
+            AthleteClock clock,
+            UserAccountRepository accounts,
+            @Value("${app.ai.unlimited-accounts:}") String unlimitedAccounts,
             @Value("${app.ratelimit.ai-per-minute:10}") long callsPerMinute,
             @Value("${app.ai.daily-user-call-cap:25}") long callsPerDay,
             @Value("${app.ai.daily-platform-call-cap:2000}") long platformCallsPerDay,
@@ -76,7 +92,17 @@ public class AiBudgetGuard {
         this.rateLimiter = rateLimiter;
         this.ids = ids;
         this.metrics = metrics;
+        this.clock = clock;
+        this.accounts = accounts;
+        this.unlimitedEmails = parseEmails(unlimitedAccounts);
         this.callsPerMinute = callsPerMinute;
+        if (!unlimitedEmails.isEmpty()) {
+            // The count, never the addresses: this log goes wherever logs go, and an email is a
+            // person. An operator who needs to check which accounts they listed can read their own
+            // configuration.
+            securityLog.warn("AI daily cap disabled for {} configured account(s)",
+                    unlimitedEmails.size());
+        }
         this.callsPerDay = callsPerDay;
         this.platformCallsPerDay = platformCallsPerDay;
         this.concurrentCalls = new Semaphore(maxConcurrentCalls);
@@ -136,13 +162,28 @@ public class AiBudgetGuard {
      * not that — subjecting it to the same limit would make it refuse work for no reason. The daily
      * cap still applies, which is the limit that actually bounds the bill.
      *
-     * <p>Private: batch callers reach it through {@link #reserve}, which checks and records in one
-     * step, and interactive ones through {@link #checkAllowance}. Nothing outside this class called
-     * it, and leaving it public advertised a way to consult the cap without ever recording the call
-     * that followed — the exact shape of the hole this class was written to close.
+     * <p>Reachable from outside only through {@link #dailyAllowance}, whose contract is that the
+     * caller records the call it is about to make. Batch callers use {@link #reserve}, which checks
+     * and records in one step, and interactive ones {@link #checkAllowance}. This was private, on
+     * the grounds that a way to consult the cap without recording the call is the exact hole this
+     * class was written to close — which is still true, and is why the public door says so in its
+     * name and its documentation rather than being another unexplained method.
      */
     private Refusal dailyCap(UUID userId) {
-        Instant since = Instant.now().minus(Duration.ofDays(1));
+        if (isUnlimited(userId)) {
+            return null;
+        }
+        // The athlete's own midnight, not a rolling twenty-four hours.
+        //
+        // A rolling window means the allowance never resets: somebody who spent it over an evening
+        // gets one interaction back at a time, at whatever o'clock they spent each of them, and
+        // there is no moment at which they have a fresh day. "Resets at midnight" is what a daily
+        // limit means to the person subject to it.
+        //
+        // Their midnight, from their time zone, for the same reason the expenditure tile uses it:
+        // in Rome the server's midnight is one or two in the morning, so a UTC day would hand out
+        // the new allowance in the middle of the night and cut the evening short.
+        Instant since = clock.startOfToday(userId);
         long today = calls.countCappedFor(userId, since, UNCAPPED_PREFIX + "%");
         if (today >= callsPerDay) {
             securityLog.info("AI daily cap reached userId={} count={}", userId, today);
@@ -161,8 +202,12 @@ public class AiBudgetGuard {
         // operator's; the experience is identical either way, no AI until it resets. The log line
         // and the metric tag are distinct, so whoever runs this can tell the two apart in the one
         // place where the difference matters.
+        // The platform ceiling stays a rolling twenty-four hours. It protects the operator's bill
+        // rather than anybody's expectations, athletes are spread across time zones, and there is
+        // no one midnight that is theirs.
         if (platformCallsPerDay > 0) {
-            long platformToday = calls.countCappedAcrossAllUsers(since, UNCAPPED_PREFIX + "%");
+            long platformToday = calls.countCappedAcrossAllUsers(
+                    Instant.now().minus(Duration.ofDays(1)), UNCAPPED_PREFIX + "%");
             if (platformToday >= platformCallsPerDay) {
                 securityLog.warn("AI platform daily cap reached: {} calls in 24h, limit {}",
                         platformToday, platformCallsPerDay);
@@ -171,6 +216,17 @@ public class AiBudgetGuard {
             }
         }
         return null;
+    }
+
+    /**
+     * The daily cap alone, for a call the athlete did not type.
+     *
+     * <p>For work a page initiates on their behalf — the five dashboard boxes fetching their advice
+     * as the page paints. It is spending their allowance, so the daily cap applies; it is not them
+     * hammering a button, so the per-minute limiter does not. The caller must record the call.
+     */
+    public Refusal dailyAllowance(UUID userId) {
+        return dailyCap(userId);
     }
 
     /**
@@ -204,6 +260,48 @@ public class AiBudgetGuard {
      */
     public void recordCall(UUID userId, String feature) {
         calls.save(new AiCall(ids.newId(), userId, feature));
+    }
+
+    /**
+     * Whether this account is exempt from the daily cap.
+     *
+     * <p>For the people building the application. Testing a coach means asking it things, and
+     * twenty-five interactions is an afternoon — a founder who cannot exercise their own product
+     * without waiting for midnight will end up testing it less than they should.
+     *
+     * <p>Configured by email, in {@code AI_UNLIMITED_ACCOUNTS}, comma separated. Configuration
+     * rather than a column, deliberately: this is a property of the deployment, not of the person,
+     * and an operator can see the whole list in one place instead of querying for it. It also
+     * cannot be granted by anything the application itself does — there is no code path, and no
+     * compromised session, that adds an account to it.
+     *
+     * <p>Exempt from the <em>cap</em> and nothing else. The per-minute limiter and the concurrency
+     * slots still apply, because those bound abuse and stability rather than spending, and the
+     * platform-wide ceiling still applies, because that is the number protecting the bill however
+     * many accounts exist. Every call is still written to the ledger, so an exempt account's real
+     * spend is as visible as anyone else's.
+     */
+    private boolean isUnlimited(UUID userId) {
+        if (unlimitedEmails.isEmpty()) {
+            // The common case, and it costs nothing: no configuration, no lookup.
+            return false;
+        }
+        return unlimitedByUser.computeIfAbsent(userId, id -> accounts.findById(id)
+                .map(account -> unlimitedEmails.contains(
+                        account.getEmail().toLowerCase(Locale.ROOT)))
+                .orElse(false));
+    }
+
+    /** Lower-cased, blanks dropped — emails are stored lower-cased and typed by hand here. */
+    private static Set<String> parseEmails(String configured) {
+        if (configured == null || configured.isBlank()) {
+            return Set.of();
+        }
+        return Arrays.stream(configured.split(","))
+                .map(String::strip)
+                .filter(entry -> !entry.isEmpty())
+                .map(entry -> entry.toLowerCase(Locale.ROOT))
+                .collect(Collectors.toUnmodifiableSet());
     }
 
     /**

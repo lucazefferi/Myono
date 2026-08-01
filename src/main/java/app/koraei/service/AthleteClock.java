@@ -90,6 +90,17 @@ public class AthleteClock {
     }
 
     /**
+     * The same instant for an athlete whose profile the caller does not already hold.
+     *
+     * <p>For {@link AiBudgetGuard}, which needs the athlete's midnight to know when their daily
+     * allowance resets and has no reason to read a whole profile for it.
+     */
+    public Instant startOfToday(UUID userId) {
+        ZoneId zone = zoneOf(userId);
+        return LocalDate.now(zone).atStartOfDay(zone).toInstant();
+    }
+
+    /**
      * Stores a zone reported by a browser.
      *
      * <p>Validated against the JVM's own list before anything is written: the value arrives from a

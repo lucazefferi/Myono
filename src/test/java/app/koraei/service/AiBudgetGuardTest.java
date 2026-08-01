@@ -4,20 +4,28 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
+import java.util.Optional;
 import java.util.UUID;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
 
 import app.koraei.model.AiCall;
+import app.koraei.model.UserAccount;
 import app.koraei.repository.AiCallRepository;
+import app.koraei.repository.UserAccountRepository;
 import app.koraei.util.IdGenerator;
 import app.koraei.util.RateLimiter;
 
@@ -31,6 +39,7 @@ import app.koraei.util.RateLimiter;
 class AiBudgetGuardTest {
 
     private AiCallRepository calls;
+    private final UserAccountRepository accounts = Mockito.mock(UserAccountRepository.class);
     private AiBudgetGuard guard;
     private SimpleMeterRegistry registry;
     private final UUID athlete = UUID.randomUUID();
@@ -42,7 +51,8 @@ class AiBudgetGuardTest {
         registry = new SimpleMeterRegistry();
         // 3 a minute, 5 a day each, 50 across the platform, 2 at once.
         guard = new AiBudgetGuard(
-                calls, new RateLimiter(), new IdGenerator(), new AiMetrics(registry), 3, 5, 50, 2);
+                calls, new RateLimiter(), new IdGenerator(), new AiMetrics(registry),
+                TestClocks.utc(), accounts, "", 3, 5, 50, 2);
     }
 
     @Test
@@ -181,10 +191,76 @@ class AiBudgetGuardTest {
 
     /** Zero switches it off, for a deployment that would rather rely on the per-athlete cap alone. */
     @Test
+    @DisplayName("the day is counted from the athlete's own midnight, not a rolling 24 hours")
+    void theDayStartsAtMidnight() {
+        UUID athlete = UUID.randomUUID();
+        Instant midnight = LocalDate.now(ZoneOffset.UTC).atStartOfDay(ZoneOffset.UTC).toInstant();
+        when(calls.countCappedFor(any(), any(Instant.class), anyString())).thenReturn(0L);
+
+        guard.checkAllowance(athlete);
+
+        // A rolling window means the allowance never resets: somebody who spent it over an evening
+        // gets one interaction back at a time, at whatever o'clock they spent each of them, and
+        // never has a fresh day. "Resets at midnight" is what a daily limit means to the person
+        // subject to it, so that instant is what the count starts from.
+        ArgumentCaptor<Instant> since = ArgumentCaptor.forClass(Instant.class);
+        verify(calls).countCappedFor(eq(athlete), since.capture(), anyString());
+        assertThat(since.getValue()).isEqualTo(midnight);
+    }
+
+    @Test
+    @DisplayName("a configured account is exempt from the cap")
+    void aConfiguredAccountIsExempt() {
+        UUID founder = UUID.randomUUID();
+        UserAccount account = Mockito.mock(UserAccount.class);
+        when(account.getEmail()).thenReturn("Founder@Example.com");
+        when(accounts.findById(founder)).thenReturn(Optional.of(account));
+        // Far past any cap.
+        when(calls.countCappedFor(any(), any(Instant.class), anyString())).thenReturn(9_999L);
+
+        var exempt = new AiBudgetGuard(calls, new RateLimiter(), new IdGenerator(),
+                new AiMetrics(new SimpleMeterRegistry()), TestClocks.utc(), accounts,
+                " founder@example.com , tester@example.com ", 3, 5, 0, 2);
+
+        assertThat(exempt.checkAllowance(founder))
+                .as("the address is matched case-insensitively and trimmed")
+                .isNull();
+    }
+
+    @Test
+    @DisplayName("everybody else still hits the cap when one account is exempt")
+    void othersStillHitTheCap() {
+        UUID other = UUID.randomUUID();
+        UserAccount account = Mockito.mock(UserAccount.class);
+        when(account.getEmail()).thenReturn("someone@example.com");
+        when(accounts.findById(other)).thenReturn(Optional.of(account));
+        when(calls.countCappedFor(any(), any(Instant.class), anyString())).thenReturn(9_999L);
+
+        var exempt = new AiBudgetGuard(calls, new RateLimiter(), new IdGenerator(),
+                new AiMetrics(new SimpleMeterRegistry()), TestClocks.utc(), accounts,
+                "founder@example.com", 3, 5, 0, 2);
+
+        assertThat(exempt.checkAllowance(other)).isEqualTo(AiBudgetGuard.Refusal.DAILY_CAP_REACHED);
+    }
+
+    @Test
+    @DisplayName("with nothing configured, no account is looked up at all")
+    void noConfigurationMeansNoLookup() {
+        when(calls.countCappedFor(any(), any(Instant.class), anyString())).thenReturn(0L);
+
+        guard.checkAllowance(UUID.randomUUID());
+
+        // The common case in production, and it must cost nothing: an extra read of the users
+        // table before every model call, to support a feature nobody has switched on, is the kind
+        // of thing that is invisible until it is the reason a page is slow.
+        verifyNoInteractions(accounts);
+    }
+
+    @Test
     @DisplayName("a platform cap of zero means no platform cap")
     void zeroDisablesThePlatformCap() {
         var unlimited = new AiBudgetGuard(calls, new RateLimiter(), new IdGenerator(),
-                new AiMetrics(new SimpleMeterRegistry()), 3, 5, 0, 2);
+                new AiMetrics(new SimpleMeterRegistry()), TestClocks.utc(), accounts, "", 3, 5, 0, 2);
         when(calls.countCappedFor(any(), any(Instant.class), anyString())).thenReturn(0L);
         when(calls.countCappedAcrossAllUsers(any(Instant.class), anyString())).thenReturn(999_999L);
 

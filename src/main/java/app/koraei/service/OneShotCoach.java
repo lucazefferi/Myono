@@ -61,8 +61,31 @@ public class OneShotCoach {
      */
     public GymCoachReply ask(UUID userId, String feature, String systemPrompt, String context,
             ErrorKeys errorKeys) {
+        return ask(userId, feature, systemPrompt, context, errorKeys, true);
+    }
 
-        AiBudgetGuard.Refusal refusal = budget.checkAllowance(userId);
+    /**
+     * The same, for a comment the page asked for rather than the athlete.
+     *
+     * <p>{@code athleteInitiated = false} skips the per-minute limiter and leaves the daily cap in
+     * force. The distinction matters because of what happens when a dashboard is opened: five boxes
+     * each fetch their advice at once, which is five of the ten calls a minute allows, in one burst
+     * - and the athlete's first question, typed seconds later, then competes with work they did not
+     * ask for and can be told to slow down. The per-minute limit exists to stop somebody hammering
+     * an endpoint; a page filling five panels on load is not that. The daily allowance is the limit
+     * that actually bounds the bill, and these calls are counted against it like everything else.
+     */
+    public GymCoachReply askUnprompted(UUID userId, String feature, String systemPrompt,
+            String context, ErrorKeys errorKeys) {
+        return ask(userId, feature, systemPrompt, context, errorKeys, false);
+    }
+
+    private GymCoachReply ask(UUID userId, String feature, String systemPrompt, String context,
+            ErrorKeys errorKeys, boolean athleteInitiated) {
+
+        AiBudgetGuard.Refusal refusal = athleteInitiated
+                ? budget.checkAllowance(userId)
+                : budget.dailyAllowance(userId);
         if (refusal != null) {
             return GymCoachReply.unavailable(errorKeys.forRefusal(refusal));
         }
