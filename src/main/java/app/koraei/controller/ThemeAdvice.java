@@ -6,6 +6,7 @@ import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
 import app.koraei.model.Accent;
+import app.koraei.service.AthleteClock;
 import app.koraei.model.Theme;
 
 /**
@@ -34,9 +35,11 @@ import app.koraei.model.Theme;
 public class ThemeAdvice {
 
     private final CurrentAthlete athlete;
+    private final AthleteClock clock;
 
-    public ThemeAdvice(CurrentAthlete athlete) {
+    public ThemeAdvice(CurrentAthlete athlete, AthleteClock clock) {
         this.athlete = athlete;
+        this.clock = clock;
     }
 
     @ModelAttribute("theme")
@@ -58,6 +61,18 @@ public class ThemeAdvice {
         return athlete.profile()
                 .map(profile -> profile.preferredAccent().id())
                 .orElseGet(Accent.DEFAULT::id);
+    }
+
+    /**
+     * The zone this page's dates were computed in.
+     *
+     * <p>Written into {@code <body data-zone="…">} so app.js can notice when the browser disagrees
+     * and report the athlete's real zone once. From the same one-per-request profile read as the
+     * theme, so it costs nothing.
+     */
+    @ModelAttribute("timeZone")
+    public String timeZone() {
+        return clock.zoneOf(athlete.profile().orElse(null)).getId();
     }
 
     /** The four swatches the selector draws, in declaration order. */

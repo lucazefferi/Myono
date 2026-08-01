@@ -1,7 +1,6 @@
 package app.koraei.service;
 
 import java.time.LocalDate;
-import java.time.ZoneOffset;
 import java.util.List;
 import java.util.UUID;
 
@@ -49,14 +48,16 @@ public class NutritionService {
     private final MealEstimateService estimates;
     private final NutritionTargets targets;
     private final UserService users;
+    private final AthleteClock clock;
     private final IdGenerator ids;
 
     public NutritionService(NutritionEntryRepository entries, MealEstimateService estimates,
-            NutritionTargets targets, UserService users, IdGenerator ids) {
+            NutritionTargets targets, UserService users, AthleteClock clock, IdGenerator ids) {
         this.entries = entries;
         this.estimates = estimates;
         this.targets = targets;
         this.users = users;
+        this.clock = clock;
         this.ids = ids;
     }
 
@@ -68,19 +69,25 @@ public class NutritionService {
     /**
      * Today's log and the targets to measure it against.
      *
-     * <p>Today in UTC, matching every other date in the application. A meal logged at 01:00 local
-     * time in Rome lands on the previous UTC day, which is a real wrinkle and the wrong one to fix
-     * here: guessing a timezone per athlete would be a change to every date the app shows, not just
-     * this card.
+     * <p>Today where the athlete is, not in UTC. It used to be UTC "matching every other date in the
+     * application", with a comment calling the consequence a wrinkle to fix elsewhere. The
+     * consequence was that in Rome the day turned over at one or two in the morning: somebody who
+     * looked at this card just after midnight saw yesterday's meals still counted against today's
+     * targets, and yesterday's expenditure not yet back to zero. Reported as counters that were
+     * stuck. {@code AthleteClock} is the elsewhere, and this is one of its callers.
+     *
+     * <p>The zone comes off the profile this method already reads, so knowing which day it is costs
+     * no extra query.
      */
     @Transactional(readOnly = true)
     public NutritionDay today(UUID userId) {
-        LocalDate day = LocalDate.now(ZoneOffset.UTC);
         // The estimate first, then the athlete's own figures over the top of it, field by field.
         // Both reads land in the same transaction, so they are one statement: the second finds the
         // account already in the persistence context.
         MacroTargetForm own = users.getMacroTargets(userId);
-        var targetsForDay = targets.forProfile(users.getProfile(userId)).overriddenBy(own);
+        var profile = users.getProfile(userId);
+        LocalDate day = clock.today(profile);
+        var targetsForDay = targets.forProfile(profile).overriddenBy(own);
         List<NutritionDay.Entry> rows =
                 entries.findByUserIdAndLoggedOnOrderByCreatedAtDesc(userId, day).stream()
                         .map(NutritionService::toEntry)
@@ -140,11 +147,11 @@ public class NutritionService {
      * twice already. Neither needs one: a single repository call carries its own.
      */
     private long countToday(UUID userId) {
-        return entries.countByUserIdAndLoggedOn(userId, LocalDate.now(ZoneOffset.UTC));
+        return entries.countByUserIdAndLoggedOn(userId, clock.today(userId));
     }
 
     private void store(UUID userId, MealEstimate estimate, NutritionSource source) {
-        entries.save(new NutritionEntry(ids.newId(), userId, LocalDate.now(ZoneOffset.UTC),
+        entries.save(new NutritionEntry(ids.newId(), userId, clock.today(userId),
                 estimate.description(), estimate.kcal(), estimate.carbsG(), estimate.proteinG(),
                 estimate.fatG(), estimate.waterMl(), source));
         log.info("Nutrition entry logged for user {} from {}", userId, source);

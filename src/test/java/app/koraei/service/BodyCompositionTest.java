@@ -36,7 +36,7 @@ class BodyCompositionTest {
                 Lifestyle.ACTIVE,
                 waistCm == null ? null : new BigDecimal(waistCm),
                 neckCm == null ? null : new BigDecimal(neckCm),
-                hipCm == null ? null : new BigDecimal(hipCm));
+                hipCm == null ? null : new BigDecimal(hipCm), null);
     }
 
     @Test

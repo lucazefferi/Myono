@@ -22,7 +22,7 @@ class ProfileFormDisciplinesTest {
 
     private static AthleteProfile profile() {
         return new AthleteProfile("Athlete", "a@b.c", null, null, null, null, null,
-                SupportedLanguage.ENGLISH, Theme.DARK, Accent.PINK, null, null, null, null, null);
+                SupportedLanguage.ENGLISH, Theme.DARK, Accent.PINK, null, null, null, null, null, null);
     }
 
     @Test

@@ -167,8 +167,28 @@
                       th:text="#{dashboard.load.spendHint(${baseKcal},${trainedKcal})}">
                     1780 base + 700 training
                 </span>
+                <!-- Said on the tile, not in a footnote. This number sits beside what the athlete
+                     has eaten, so it is read as permission, and the resting half of it always comes
+                     from a formula. When nothing measured today's training the whole figure did. -->
+                <span class="tile-warn" th:if="${energy != null and energy.isApproximate()}"
+                      th:text="#{dashboard.load.spendEstimated}">Estimate</span>
             </div>
         </div>
+
+        <!--
+          And the reason, once, under the grid: an estimate the athlete can improve is worth telling
+          them how to improve. Only when nothing is connected - repeating it to somebody who already
+          synced a watch that simply has not recorded anything today would be noise.
+        -->
+        <p class="muted load-estimate-note"
+           th:if="${energy != null and energy.isApproximate() and energy.shouldSuggestConnecting()}">
+            <span th:text="#{dashboard.load.spendEstimated.explain}">
+                This is an algorithmic estimate. Connect a device for a measured figure.
+            </span>
+            <a th:href="@{'/dashboard#strava-card'}" th:text="#{dashboard.load.spendEstimated.link}">
+                Connect an account
+            </a>
+        </p>
 
         <p class="muted load-explain" th:text="#{dashboard.load.explain}">
             A load point is a minute of training weighted by effort.

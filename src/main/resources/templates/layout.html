@@ -53,7 +53,14 @@
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" th:href="@{/css/app.css}">
 </head>
-<body>
+<!--
+  data-zone is the zone the server used to decide what "today" means on this page. app.js compares
+  it with the browser's own and reports a difference once, so the nutrition day and the expenditure
+  reset at the athlete's midnight rather than at UTC's. Rendered only for signed-in athletes: there
+  is no account to record it against otherwise, and the attribute's absence is what tells the script
+  not to try.
+-->
+<body th:attr="data-zone=${#authorization.expression('isAuthenticated()')} ? ${timeZone} : null">
 <!--
   The menu's open/closed state.
 

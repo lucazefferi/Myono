@@ -1175,6 +1175,24 @@ input[type="file"] {
   color: var(--mut2);
 }
 
+/* "estimate", on the expenditure tile. Quiet, but present on the number itself rather than only in
+   the note below - somebody reading the tile alone must still see it. */
+.tile-warn {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 1px 7px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-family: var(--cond);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--mut2);
+}
+.load-estimate-note { margin-top: 10px; font-size: 13px; }
+.load-estimate-note a { margin-left: 6px; }
+
 .filter-form { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 14px; align-items: end; }
 .filter-form label { margin: 12px 0 8px; }
 .filter-form button { grid-column: 1 / -1; }

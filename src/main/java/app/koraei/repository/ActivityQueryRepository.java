@@ -96,6 +96,46 @@ public class ActivityQueryRepository {
     }
 
     /**
+     * What the athlete's training has cost since a given instant, in kilocalories.
+     *
+     * <p>For the expenditure tile, which is asked for "today" — and today begins at the athlete's
+     * own midnight, so the caller passes the instant rather than this method assuming one.
+     *
+     * <p>A query rather than a sum over the recent-activities list, which is what the dashboard used
+     * to do. That list is capped at a handful of rows for the card that draws it, so a fourth
+     * workout in a day was silently not counted, and after a few days of not training the figure
+     * sometimes came from activities that were no longer today's at all. Both faults look identical
+     * from the outside: a number that will not move.
+     *
+     * @return the total, or 0 when nothing recorded a calorie figure
+     */
+    public int caloriesSince(UUID userId, Instant since) {
+        Integer total = jdbc.queryForObject("""
+                SELECT COALESCE(sum(calories), 0)
+                FROM activities
+                WHERE user_id = ? AND start_time >= ?
+                """, Integer.class, userId, java.sql.Timestamp.from(since));
+        return total != null ? total : 0;
+    }
+
+    /**
+     * Whether any workout since that instant carried a measured calorie figure.
+     *
+     * <p>The difference between "you burned 2400 kcal today" and "we estimated 2400 kcal today",
+     * which the athlete is entitled to know before eating against it.
+     */
+    public boolean hasMeasuredCaloriesSince(UUID userId, Instant since) {
+        Boolean any = jdbc.queryForObject("""
+                SELECT EXISTS (
+                    SELECT 1 FROM activities
+                    WHERE user_id = ? AND start_time >= ? AND calories IS NOT NULL
+                          AND source <> ?
+                )
+                """, Boolean.class, userId, java.sql.Timestamp.from(since), Activity.SOURCE_IN_APP);
+        return Boolean.TRUE.equals(any);
+    }
+
+    /**
      * Weekly distance totals for the bar chart on the dashboard.
      *
      * <p>Grouped in the database rather than in Java: returning 8 rows instead of every activity

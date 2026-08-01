@@ -36,7 +36,16 @@ public record AthleteProfile(
         Lifestyle lifestyle,
         BigDecimal waistCm,
         BigDecimal neckCm,
-        BigDecimal hipCm) {
+        BigDecimal hipCm,
+        /**
+         * IANA zone id reported by the athlete's browser, or null when it is not known.
+         *
+         * <p>Here rather than fetched separately because every page already reads this row once,
+         * and the day boundary is needed on the pages that read it - the nutrition monitor, the
+         * expenditure tile. A second lookup for one string would have undone the work that got a
+         * page render from four reads of the users table down to one.
+         */
+        String timeZone) {
 
     /** Default resting heart rate assumed when the athlete has not declared one (spec §9.4). */
     public static final int ASSUMED_RESTING_HR = 60;
@@ -57,7 +66,8 @@ public record AthleteProfile(
                 account.getLifestyle(),
                 account.getWaistCm(),
                 account.getNeckCm(),
-                account.getHipCm());
+                account.getHipCm(),
+                account.getTimeZone());
     }
 
     /**

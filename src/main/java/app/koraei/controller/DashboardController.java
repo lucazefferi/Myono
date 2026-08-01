@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import app.koraei.security.CurrentUser;
 import app.koraei.security.CurrentUserProvider;
 import app.koraei.dto.ActivitySummary;
+import app.koraei.dto.DailyEnergy;
 import app.koraei.dto.AthleteProfile;
 import app.koraei.dto.AthleteDiscipline;
 import app.koraei.dto.DashboardSummary;
@@ -23,6 +24,7 @@ import app.koraei.dto.MemoryEntry;
 import app.koraei.model.AthleteGoal;
 import app.koraei.model.SportType;
 import app.koraei.service.ChatHistoryService;
+import app.koraei.service.DailyEnergyService;
 import app.koraei.service.DashboardService;
 import app.koraei.service.HeartRateZoneCalculator;
 import app.koraei.service.MemoryService;
@@ -47,7 +49,7 @@ public class DashboardController {
     private final MemoryService memory;
     private final HeartRateZoneCalculator zones;
     private final NutritionService nutrition;
-    private final NutritionTargets nutritionTargets;
+    private final DailyEnergyService dailyEnergy;
     private final UserService users;
     private final TrainingPlanService plans;
     private final WorkoutSessionService workouts;
@@ -64,7 +66,7 @@ public class DashboardController {
             MemoryService memory,
             HeartRateZoneCalculator zones,
             NutritionService nutrition,
-            NutritionTargets nutritionTargets,
+            DailyEnergyService dailyEnergy,
             UserService users,
             TrainingPlanService plans,
             WorkoutSessionService workouts,
@@ -76,7 +78,7 @@ public class DashboardController {
         this.memory = memory;
         this.zones = zones;
         this.nutrition = nutrition;
-        this.nutritionTargets = nutritionTargets;
+        this.dailyEnergy = dailyEnergy;
         this.users = users;
         this.plans = plans;
         this.workouts = workouts;
@@ -127,23 +129,17 @@ public class DashboardController {
                 memory.latestInsightIn(memories).map(MemoryEntry::content).orElse(null));
 
         // The fourth tile in the load grid: what today actually cost, as base + training rather
-        // than one opaque number. The grid had three tiles and a hole where this one belongs, and an
-        // athlete cannot act on "2480 kcal" without knowing which part of it they earned.
+        // than one opaque number. An athlete cannot act on "2480 kcal" without knowing which part
+        // of it they earned - or which part of it was measured at all.
         //
-        // Resting metabolism, not the energy target, so the training is not counted twice: the
-        // target already has an activity factor folded into it. Today's training comes from the
-        // activities themselves - the watch's own figure, never an estimate of ours - so a day with
-        // no imported workout shows the base alone, which is the truth.
-        Integer baseKcal = athlete.profile().map(nutritionTargets::restingKcal).orElse(null);
-        int trainedKcal = summary.recentActivities().stream()
-                .filter(activity -> activity.calories() != null
-                        && activity.startTime() != null
-                        && activity.startTime().atZone(ZoneOffset.UTC).toLocalDate()
-                                .equals(LocalDate.now(ZoneOffset.UTC)))
-                .mapToInt(ActivitySummary::calories)
-                .sum();
-        model.addAttribute("baseKcal", baseKcal);
-        model.addAttribute("trainedKcal", trainedKcal);
+        // This used to be computed here, from the recent-activities list and a UTC day. Both were
+        // wrong in ways that looked the same from outside - a figure that would not move - and the
+        // reasoning now lives in DailyEnergyService with the queries that fixed it.
+        DailyEnergy energy = dailyEnergy.today(
+                user.id(), athlete.profile().orElse(null), athlete.stravaConnection() != null);
+        model.addAttribute("energy", energy);
+        model.addAttribute("baseKcal", energy.restingKcal());
+        model.addAttribute("trainedKcal", energy.trainedKcal());
 
         // Coach section.
         model.addAttribute("conversationId", conversation);

@@ -30,7 +30,7 @@ class AthleteProfileTest {
             Short maxHr, String goals, Sex sex, Lifestyle lifestyle) {
         return new AthleteProfile("Athlete", "a@b.c", birthDate, weight, height, maxHr, goals,
                 SupportedLanguage.ENGLISH, Theme.DARK, Accent.PINK, sex, lifestyle,
-                null, null, null);
+                null, null, null, null);
     }
 
     /**

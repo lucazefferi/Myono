@@ -162,6 +162,15 @@ public class UserAccount {
     @Column(name = "preferred_accent", nullable = false, length = 16)
     private String preferredAccent = Accent.DEFAULT.id();
 
+    /**
+     * The athlete's IANA time zone, reported by their browser, or null when it is not known yet.
+     *
+     * <p>Decides where their midnight falls, which is what the nutrition day and the daily
+     * expenditure reset on. Null falls back to the configured default; see {@code AthleteClock}.
+     */
+    @Column(name = "time_zone", length = 64)
+    private String timeZone;
+
     /** Reserved for future email verification / bans; always true in the MVP. */
     @Column(name = "enabled", nullable = false)
     private boolean enabled = true;
@@ -386,6 +395,15 @@ public class UserAccount {
 
     public void setPreferredAccent(Accent accent) {
         this.preferredAccent = accent.id();
+    }
+
+    /** The stored zone id, or null. Validated before it is written; see {@code AthleteClock}. */
+    public String getTimeZone() {
+        return timeZone;
+    }
+
+    public void setTimeZone(String timeZone) {
+        this.timeZone = timeZone;
     }
 
     public boolean isEnabled() {

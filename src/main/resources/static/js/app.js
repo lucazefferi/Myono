@@ -28,6 +28,45 @@
   });
 
   /*
+   * Tell the server which midnight is ours.
+   *
+   * Every daily figure - the nutrition day, the energy expenditure - resets on the athlete's own
+   * midnight, and the server cannot know where that falls. The alternative was a dropdown of six
+   * hundred time zones on the profile page that nobody would fill in. The browser already knows.
+   *
+   * Sent once per page load only when it differs from what the server used to render this page, so
+   * the ordinary case costs nothing at all. Failure is silent and harmless: the server falls back
+   * to the configured default, which is what it did before this existed.
+   */
+  (function reportTimeZone() {
+    var body = document.body;
+    if (!body || !body.dataset || body.dataset.zone === undefined) {
+      return; // signed out, or a page without the marker
+    }
+    var here;
+    try {
+      here = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    } catch (e) {
+      return;
+    }
+    if (!here || here === body.dataset.zone) {
+      return;
+    }
+    var c = csrf();
+    if (!c) {
+      return;
+    }
+    var headers = { "Content-Type": "application/x-www-form-urlencoded" };
+    headers[c.header] = c.token;
+    fetch("/timezone", {
+      method: "POST",
+      headers: headers,
+      body: "zone=" + encodeURIComponent(here),
+      credentials: "same-origin"
+    }).catch(function () { /* offline: the default still applies */ });
+  })();
+
+  /*
    * Show the question immediately, and empty the box immediately.
    *
    * The coach takes a few seconds to answer. Waiting for the response to do both
