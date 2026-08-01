@@ -1698,97 +1698,38 @@ nav.top {
   color: var(--accent);
   text-decoration: none;
 }
-/* ---------- the eleven numbered sections ----------
+/* ---------- the drawer's eleven entries ----------
 
-   A <details> per section, so the tree opens with no script. The summary is styled like a menu
-   entry rather than like a disclosure widget: the number is the affordance, and the caret is
-   removed because the panel is narrow enough that it competed with the label. */
-.menu-group { border-radius: 10px; }
-.menu-group > summary,
-a.menu-top,
-span.menu-top {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  padding: 11px 12px;
-  border-radius: 10px;
-  color: var(--mut);
-  font-family: var(--cond);
-  font-size: 15px;
-  font-weight: 600;
-  letter-spacing: 1.6px;
-  text-transform: uppercase;
-  cursor: pointer;
-  list-style: none;
-}
-.menu-group > summary::-webkit-details-marker { display: none; }
-.menu-group > summary:hover,
-.menu-group > summary:focus-visible,
-a.menu-top:hover,
-a.menu-top:focus-visible {
-  background: var(--accent-soft);
-  color: var(--accent);
-  text-decoration: none;
-}
-.menu-group[open] > summary { color: var(--accent); }
+   One line each, and each of them a link out of the menu. This was briefly a tree of <details>
+   with numbers down the side; it read as a table of contents, the longer labels wrapped, and
+   opening a section shifted everything below it while the athlete was reaching for something else.
 
-/* The number, which is what the athlete counts down. Fixed width so eleven labels line up. */
-.menu-num {
-  flex: none;
-  width: 22px;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0;
-  text-align: right;
-  color: var(--mut2);
-}
-.menu-group[open] > summary .menu-num,
-.menu-group > summary:hover .menu-num { color: var(--accent); }
-
-/* Sub-entries: indented to the numbers' right edge and hung off a hairline, so the depth is
-   visible without a second colour. */
-.menu-sub {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  margin: 2px 0 6px 22px;
-  padding-left: 10px;
-  border-left: 1px solid var(--line-soft);
-}
-.menu-panel .menu-sub a,
-.menu-sub .menu-soon {
-  padding: 9px 10px;
-  font-size: 13px;
+   Nothing here wraps. The two longest labels - "Piano di allenamento AI", "I tuoi dati e
+   abbonamento" - are what the sizing is set against: slightly tighter letter-spacing than the rest
+   of the interface, and the badge on an unbuilt entry is allowed to shrink before the label is.
+   nowrap rather than an ellipsis, because a menu entry that has been cut off is not a menu entry. */
+.menu-panel a,
+.menu-soon {
+  white-space: nowrap;
   letter-spacing: 1.2px;
-  text-transform: none;
-}
-/* The sub-sub-points (OCR, Calisthenics, CrossFit under Hybrid) get one more step. */
-.menu-sub .menu-deep { margin-left: 14px; }
-
-/* A group header inside a section - Nutrition, Running, Gym - which is not a destination. */
-.menu-subhead {
-  padding: 10px 10px 4px;
-  font-family: var(--cond);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 2px;
-  text-transform: uppercase;
-  color: var(--mut2);
+  font-size: 14px;
 }
 
-/* Not built yet. Deliberately not a link and not focusable: there is nowhere to go. */
+/* Not built yet: text with a badge rather than a link, because there is nowhere to go. */
 .menu-soon {
   display: flex;
   align-items: center;
   gap: 8px;
+  padding: 12px 12px;
   color: var(--mut2);
   font-family: var(--cond);
   font-weight: 600;
+  text-transform: uppercase;
   cursor: default;
 }
 .menu-soon em {
-  flex: none;
+  flex: 0 1 auto;
+  min-width: 0;
   margin-left: auto;
   padding: 1px 6px;
   border: 1px solid var(--line);
@@ -1799,6 +1740,7 @@ a.menu-top:focus-visible {
   letter-spacing: 1px;
   text-transform: uppercase;
   color: var(--mut2);
+  overflow: hidden;
 }
 
 .menu-sep { display: block; height: 1px; margin: 10px 4px; background: var(--line-soft); }

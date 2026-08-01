@@ -51,19 +51,37 @@ class SideMenuTest {
     }
 
     @Test
-    @DisplayName("the eleven sections are all there, numbered in order")
-    void listsElevenNumberedSections() throws IOException {
-        Matcher number = Pattern.compile("<span class=\"menu-num\">(\\d+)</span>")
-                .matcher(drawer());
+    @DisplayName("eleven entries, and every one of them leaves the menu")
+    void listsElevenFlatEntries() throws IOException {
+        String drawer = drawer();
 
-        List<String> found = new ArrayList<>();
-        while (number.find()) {
-            found.add(number.group(1));
-        }
+        // Only the entries: everything above the separator. Below it are the language switch and
+        // the logout, which are the drawer's footer rather than destinations in the list.
+        String entries = drawer.substring(0, drawer.indexOf("<span class=\"menu-sep\">"));
+        long links = Pattern.compile("<a th:href=\"@\\{[^}]+}\"").matcher(entries).results().count();
+        long soon = Pattern.compile("class=\"menu-soon\"").matcher(entries).results().count();
 
-        assertThat(found)
-                .as("the menu is the eleven sections of the specification, in their order")
-                .containsExactly("1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11");
+        assertThat(links + soon)
+                .as("the menu is eleven destinations, one line each")
+                .isEqualTo(11);
+    }
+
+    /**
+     * The property this test exists for, after the tree was tried and rejected.
+     *
+     * <p>The drawer briefly nested {@code <details>} inside itself: numbered sections that expanded
+     * onto sub-entries. It read as a table of contents rather than a menu, and opening a section
+     * shifted everything below it while the athlete was reaching for something else. A menu's job is
+     * to get you out of the menu, so nothing in here expands.
+     */
+    @Test
+    @DisplayName("nothing in the drawer expands in place")
+    void nothingExpandsInsideTheDrawer() throws IOException {
+        assertThat(drawer())
+                .as("an entry that opens inside the menu is the thing this replaced")
+                .doesNotContain("<details")
+                .doesNotContain("menu-num")
+                .doesNotContain("menu-sub");
     }
 
     /**

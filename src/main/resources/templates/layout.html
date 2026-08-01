@@ -181,159 +181,37 @@
     </div>
 
     <!--
-      Eleven numbered sections, each opening onto its own sub-entries.
+      Eleven destinations, one line each, every one of them a link.
 
-      They are <details> elements, so the whole tree opens and closes with no JavaScript and no
-      inline handler - the same reason the drawer itself is a checkbox. Only the section you are
-      looking at is open, which is what keeps forty entries usable in a 300px panel.
+      It was briefly a tree: numbered sections that expanded inside the drawer onto their
+      sub-entries and sub-sub-entries. That is a table of contents, not a menu - it read as a
+      specification, the numbers down the side made it look like a form, the longer labels wrapped
+      onto two lines, and opening a section moved everything below it while the athlete was trying
+      to reach something else. A menu's job is to get you out of the menu.
 
-      Entries whose destination does not exist yet are rendered as text with a "soon" badge rather
-      than as links. A menu item that leads to a 404, or to a page that quietly ignores it, is worse
-      than one that says plainly it is not built - and each of these becomes a real link as the
-      section behind it lands.
+      So each entry now goes straight to the page that owns it, and the detail lives on that page
+      where there is room for it: the goals page groups the goals, the profile page splits the
+      required data from the optional. Nothing was lost - it moved to where it is readable.
+
+      Two entries have no page yet. They are rendered as text with a badge rather than as links,
+      because a menu item that leads nowhere is worse than one that says so, and each becomes a
+      link the day its section lands.
     -->
+    <a th:href="@{/profile}" th:text="#{menu.profile}">Your profile</a>
+    <a th:href="@{/dashboard}" th:text="#{menu.dashboard}">Dashboard</a>
+    <a th:href="@{/goals}" th:text="#{menu.goals}">Goals</a>
+    <a th:href="@{/coach}" th:text="#{menu.coach}">Your coach</a>
+    <a th:href="@{/memory}" th:text="#{menu.memory}">AI notes</a>
 
-    <!-- 1. The athlete: who they are and the numbers every estimate reads. -->
-    <details class="menu-group">
-        <summary><span class="menu-num">1</span><span th:text="#{menu.profile}">Profile</span></summary>
-        <div class="menu-sub">
-            <span class="menu-soon"><span th:text="#{menu.profile.photo}">Profile photo</span>
-                <em th:text="#{menu.soon}">soon</em></span>
-            <a th:href="@{'/profile#identity'}" th:text="#{menu.profile.name}">Display name</a>
-            <a th:href="@{'/profile#password'}" th:text="#{menu.profile.password}">Password</a>
-            <a th:href="@{'/profile#biometrics-required'}"
-               th:text="#{menu.profile.required}">Required data</a>
-            <a th:href="@{'/profile#biometrics-optional'}"
-               th:text="#{menu.profile.optional}">Optional data</a>
-        </div>
-    </details>
+    <span class="menu-soon"><span th:text="#{menu.aiPlan}">AI training plan</span>
+        <em th:text="#{menu.soon}">soon</em></span>
+    <span class="menu-soon"><span th:text="#{menu.scheduled}">Scheduled</span>
+        <em th:text="#{menu.soon}">soon</em></span>
 
-    <!-- 2. Home. No sub-entries: it is one destination, and burying it would be perverse. -->
-    <a class="menu-top" th:href="@{/dashboard}">
-        <span class="menu-num">2</span><span th:text="#{menu.dashboard}">Dashboard</span>
-    </a>
-
-    <!-- 3. What they are training for; the goals page groups the checkboxes the same way. -->
-    <details class="menu-group">
-        <summary><span class="menu-num">3</span><span th:text="#{menu.goals}">Goals</span></summary>
-        <div class="menu-sub">
-            <span class="menu-subhead" th:text="#{menu.goals.nutrition}">Nutrition</span>
-            <span class="menu-soon"><span th:text="#{menu.goals.cut}">Weight loss</span>
-                <em th:text="#{menu.soon}">soon</em></span>
-            <span class="menu-soon"><span th:text="#{menu.goals.gain}">Weight gain</span>
-                <em th:text="#{menu.soon}">soon</em></span>
-            <a th:href="@{'/goals#goal-body_recomposition'}"
-               th:text="#{goals.goal.body_recomposition}">Body recomposition</a>
-            <a th:href="@{'/goals#goal-weight_target'}"
-               th:text="#{goals.goal.weight_target}">A target weight</a>
-
-            <span class="menu-subhead" th:text="#{menu.goals.running}">Running</span>
-            <a th:href="@{'/goals#goal-run_5k'}" th:text="#{goals.goal.run_5k}">5k</a>
-            <a th:href="@{'/goals#goal-run_10k'}" th:text="#{goals.goal.run_10k}">10k</a>
-            <a th:href="@{'/goals#goal-half_marathon'}"
-               th:text="#{goals.goal.half_marathon}">Half marathon</a>
-            <a th:href="@{'/goals#goal-marathon'}" th:text="#{goals.goal.marathon}">Marathon</a>
-            <span class="menu-soon"><span th:text="#{menu.goals.ultra}">Ultramarathon</span>
-                <em th:text="#{menu.soon}">soon</em></span>
-
-            <span class="menu-subhead" th:text="#{menu.goals.gym}">Gym</span>
-            <a th:href="@{'/goals#goal-bodybuilding'}"
-               th:text="#{goals.goal.bodybuilding}">Bodybuilding</a>
-            <a th:href="@{'/goals#goal-functional'}" th:text="#{goals.goal.functional}">Functional</a>
-            <span class="menu-soon"><span th:text="#{menu.goals.aerobic}">Aerobic</span>
-                <em th:text="#{menu.soon}">soon</em></span>
-            <span class="menu-soon"><span th:text="#{menu.goals.hybrid}">Hybrid</span>
-                <em th:text="#{menu.soon}">soon</em></span>
-            <!-- The sub-sub-points under Hybrid, indented one step further. -->
-            <span class="menu-soon menu-deep"><span th:text="#{menu.goals.ocr}">OCR</span>
-                <em th:text="#{menu.soon}">soon</em></span>
-            <a class="menu-deep" th:href="@{'/goals#goal-calisthenics'}"
-               th:text="#{goals.goal.calisthenics}">Calisthenics</a>
-            <span class="menu-soon menu-deep"><span th:text="#{menu.goals.crossfit}">CrossFit</span>
-                <em th:text="#{menu.soon}">soon</em></span>
-
-            <span class="menu-subhead" th:text="#{menu.goals.hyrox}">HYROX</span>
-            <span class="menu-soon"><span th:text="#{menu.goals.hyrox.race}">Race type</span>
-                <em th:text="#{menu.soon}">soon</em></span>
-        </div>
-    </details>
-
-    <!-- 4. How the coach talks. -->
-    <details class="menu-group">
-        <summary><span class="menu-num">4</span><span th:text="#{menu.coach}">Your coach</span></summary>
-        <div class="menu-sub">
-            <a th:href="@{/coach}" th:text="#{menu.coach.general}">Coach tone</a>
-            <a th:href="@{/coach}" th:text="#{menu.coach.nutrition}">Nutritionist tone</a>
-        </div>
-    </details>
-
-    <!-- 5. What the coach has written down about this athlete. -->
-    <a class="menu-top" th:href="@{/memory}">
-        <span class="menu-num">5</span><span th:text="#{menu.memory}">AI notes</span>
-    </a>
-
-    <!-- 6-7. Generated training and what is on the calendar. -->
-    <span class="menu-top menu-soon">
-        <span class="menu-num">6</span><span th:text="#{menu.aiPlan}">AI training plan</span>
-        <em th:text="#{menu.soon}">soon</em>
-    </span>
-    <span class="menu-top menu-soon">
-        <span class="menu-num">7</span><span th:text="#{menu.scheduled}">Scheduled sessions</span>
-        <em th:text="#{menu.soon}">soon</em>
-    </span>
-
-    <!-- 8. The plans themselves. Gym schedules exist; running and nutrition do not yet. -->
-    <details class="menu-group">
-        <summary><span class="menu-num">8</span><span th:text="#{menu.plans}">Training plans</span></summary>
-        <div class="menu-sub">
-            <a th:href="@{/plans}" th:text="#{nav.plan}">Gym schedules</a>
-            <span class="menu-soon"><span th:text="#{menu.plans.running}">Running plans</span>
-                <em th:text="#{menu.soon}">soon</em></span>
-            <span class="menu-soon"><span th:text="#{menu.plans.nutrition}">Nutrition plans</span>
-                <em th:text="#{menu.soon}">soon</em></span>
-        </div>
-    </details>
-
-    <!-- 9. Everything already done, whether imported or performed in the app. -->
-    <details class="menu-group">
-        <summary><span class="menu-num">9</span><span th:text="#{menu.history}">Workout history</span></summary>
-        <div class="menu-sub">
-            <a th:href="@{/sessions}" th:text="#{menu.history.gym}">In-app workouts</a>
-            <a th:href="@{/activities}" th:text="#{menu.history.activities}">Imported activities</a>
-            <a th:href="@{'/dashboard#sessions'}" th:text="#{nav.activities}">Recent activity</a>
-        </div>
-    </details>
-
-    <!-- 10. Where the data comes from. -->
-    <details class="menu-group">
-        <summary><span class="menu-num">10</span><span th:text="#{menu.sync}">Connections</span></summary>
-        <div class="menu-sub">
-            <a th:href="@{'/dashboard#strava-card'}" th:text="#{nav.strava}">Strava</a>
-            <span class="menu-soon"><span th:text="#{menu.sync.garmin}">Garmin</span>
-                <em th:text="#{menu.soon}">soon</em></span>
-            <span class="menu-soon"><span th:text="#{menu.sync.apple}">Apple Health</span>
-                <em th:text="#{menu.soon}">soon</em></span>
-            <span class="menu-soon"><span th:text="#{menu.sync.google}">Google Fit</span>
-                <em th:text="#{menu.soon}">soon</em></span>
-            <!-- A real page, not an in-page anchor: the .FIT upload left the dashboard, because it
-                 is the fallback for athletes who do not sync an account and does not belong on the
-                 screen everybody sees every day. -->
-            <a th:href="@{/import}" th:text="#{nav.import}">Import</a>
-        </div>
-    </details>
-
-    <!-- 11. The account. -->
-    <details class="menu-group">
-        <summary><span class="menu-num">11</span><span th:text="#{menu.account}">Your data</span></summary>
-        <div class="menu-sub">
-            <a th:href="@{/privacy}" th:text="#{nav.privacy}">Your data</a>
-            <a th:href="@{'/profile#password'}" th:text="#{menu.profile.password}">Password</a>
-            <span class="menu-soon"><span th:text="#{menu.account.payment}">Payment method</span>
-                <em th:text="#{menu.soon}">soon</em></span>
-            <span class="menu-soon"><span th:text="#{menu.account.plan}">Subscription</span>
-                <em th:text="#{menu.soon}">soon</em></span>
-        </div>
-    </details>
+    <a th:href="@{/plans}" th:text="#{menu.plans}">Training plans</a>
+    <a th:href="@{/sessions}" th:text="#{menu.history}">Workout history</a>
+    <a th:href="@{'/dashboard#strava-card'}" th:text="#{menu.sync}">Connections</a>
+    <a th:href="@{/privacy}" th:text="#{menu.account}">Your data</a>
 
     <span class="menu-sep"></span>
 
