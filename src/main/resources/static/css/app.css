@@ -1237,7 +1237,46 @@ a.chip { display: inline-block; text-decoration: none; }
 
 /* The chat page gives the thread the screen. On the dashboard it had whatever was left under a bar
    chart, which is not a place to read six sentences. */
-.chat-page .thread { min-height: 55vh; max-height: none; }
+/*
+  The chat page scrolls the thread, not the page.
+
+  It used to do the opposite: max-height: none turned the thread into an ordinary block that grew
+  with the conversation, so the page itself was the scroller. Opening the chat landed on the first
+  message ever sent, the input was somewhere below the fold, and every visit began by scrolling
+  past months of history to reach the thing you came to read.
+
+  A fixed height makes it a scroll container again, which is what lets app.js put it at the bottom
+  on arrival and what gives the jump button something to scroll. Taller than the card version -
+  this page has the room, that is why it exists - and in dvh, because vh on a mobile browser
+  ignores the address bar and measures space the athlete has not got.
+*/
+.chat-page .thread-wrap { position: relative; }
+.chat-page .thread { height: min(58dvh, 620px); max-height: none; }
+
+/*
+  "Back to the latest", floating over the bottom of the thread.
+
+  Hidden while the thread is already at the bottom, which is most of the time - a control that is
+  always there is a control that is in the way. app.js unhides it once the athlete has scrolled up
+  far enough for the newest message to be off screen.
+*/
+.chat-jump {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid var(--accent-line);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 17px;
+  line-height: 1;
+  box-shadow: var(--glow-accent-soft);
+  z-index: 2;
+}
+.chat-jump[hidden] { display: none; }
+.chat-jump:hover { filter: brightness(1.06); }
 
 /* ---------- the coach under each box ----------
    Advice, the day's questions about it, and the line the next one is typed into. Quiet throughout:

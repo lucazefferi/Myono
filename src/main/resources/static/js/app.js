@@ -842,3 +842,89 @@
     });
   });
 })();
+
+/*
+  ---------- the chat thread ----------
+
+  Two things, both about the same problem: a conversation months old opens at its beginning.
+
+  1. Arrive at the end. The thread is a scroll container (see .chat-page .thread), and a scroll
+     container starts at the top - so "Apri la chat" landed on the first message ever sent and the
+     athlete scrolled past the whole history to reach the answer they came for. This puts it at the
+     bottom on load, and again after every swap, because the swap is a new element with a fresh
+     scroll position and the message that arrived is the one at the end of it.
+
+     Instantly, not smoothly: an animated scroll through months of history on arrival is a second
+     of the page moving under somebody who has not asked for anything.
+
+  2. A way back down. Reading something from last week and then wanting the latest reply is
+     otherwise a long flick. The button appears only once the newest message is off screen, since a
+     control that is always there is a control that is in the way.
+
+  Nothing here is required. With scripting off the thread still scrolls, by hand, and the button
+  never appears at all - it ships hidden and this is the only thing that unhides it.
+*/
+(function () {
+  /* How far from the bottom still counts as "at the bottom". Rounding in scroll positions and a
+     part-visible last bubble both land inside this. */
+  var AT_BOTTOM_PX = 40;
+
+  function thread() {
+    return document.getElementById('thread');
+  }
+
+  function jumpButton() {
+    return document.getElementById('chat-jump');
+  }
+
+  function distanceFromBottom(el) {
+    return el.scrollHeight - el.scrollTop - el.clientHeight;
+  }
+
+  function toBottom(smooth) {
+    var el = thread();
+    if (!el) {
+      return;
+    }
+    el.scrollTo({ top: el.scrollHeight, behavior: smooth ? 'smooth' : 'auto' });
+    showJump(false);
+  }
+
+  function showJump(visible) {
+    var button = jumpButton();
+    if (button) {
+      button.hidden = !visible;
+    }
+  }
+
+  function watch() {
+    var el = thread();
+    if (!el || el.dataset.jumpWired === '1') {
+      return;
+    }
+    el.dataset.jumpWired = '1';
+    el.addEventListener('scroll', function () {
+      showJump(distanceFromBottom(el) > AT_BOTTOM_PX);
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    toBottom(false);
+    watch();
+  });
+
+  document.addEventListener('click', function (event) {
+    if (event.target.closest && event.target.closest('#chat-jump')) {
+      toBottom(true);
+    }
+  });
+
+  // The thread is replaced wholesale by the reply, so the listener goes with it and the new
+  // element starts at the top. Both are re-established here.
+  document.addEventListener('htmx:afterSwap', function (event) {
+    if (event.target && event.target.id === 'thread') {
+      toBottom(false);
+      watch();
+    }
+  });
+})();

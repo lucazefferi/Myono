@@ -16,7 +16,21 @@
     <div class="card chat-page">
         <h2 th:text="#{chat.heading}">Your coach</h2>
 
-        <div th:replace="~{fragments/chat-messages :: thread}"></div>
+        <!--
+          The thread and the button that returns to the end of it, in one positioned wrapper so the
+          button can sit over the bottom-right corner of the thread rather than of the whole card.
+
+          The button is a plain <button type="button"> with nothing behind it: with scripting off it
+          never appears, because app.js is what unhides it, and nothing is lost - a thread that
+          cannot be scrolled programmatically is a thread the athlete scrolls themselves.
+        -->
+        <div class="thread-wrap">
+            <div th:replace="~{fragments/chat-messages :: thread}"></div>
+            <button type="button" class="chat-jump" id="chat-jump" hidden
+                    th:attr="aria-label=#{chat.jumpToLatest}" th:title="#{chat.jumpToLatest}">
+                <span aria-hidden="true">&#8595;</span>
+            </button>
+        </div>
 
         <!-- hx-post swaps only the thread; hx-indicator shows the "typing" hint
              while the model works, which can take a few seconds. -->
