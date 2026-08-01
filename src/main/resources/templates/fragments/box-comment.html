@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<!--
+  The coach's reading of one dashboard section, and the button that asks for it.
+
+  One fragment for every section, because they differ only in which id they post to: four copies of
+  this markup would be four places for the "counts against your daily allowance" wording to drift.
+
+  Nothing here runs on its own. The comment shown on page load is the stored one from the last time
+  the athlete pressed the button; pressing it again is a billed call and the button says so.
+-->
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<body>
+
+<div th:fragment="comment" class="box-comment" th:id="'comment-' + ${box.id()}">
+
+    <div class="alert alert-error" th:if="${boxCommentError}" th:text="#{${boxCommentError}}">
+        The coach could not answer.
+    </div>
+
+    <!-- th:utext, and it is safe for one reason: every path that puts a value here has run it
+         through CoachReplyRenderer, which is what turns model output into the small set of tags
+         this is allowed to contain. Nothing else writes to this field. -->
+    <div class="ai-feedback" th:if="${boxComment}">
+        <span class="set-label" th:text="#{dashboard.comment.heading}">Koræi says</span>
+        <div class="ai-feedback-body" th:utext="${boxComment}">Solid week.</div>
+    </div>
+
+    <form th:action="@{'/dashboard/comment/' + ${box.id()}}" method="post"
+          th:hx-post="@{'/dashboard/comment/' + ${box.id()}}"
+          th:hx-target="'#comment-' + ${box.id()}" hx-swap="outerHTML"
+          th:hx-indicator="'#thinking-' + ${box.id()}">
+        <button class="btn btn-quiet" type="submit"
+                th:text="${boxComment} ? #{dashboard.comment.again} : #{dashboard.comment.ask}">
+            Ask Koræi
+        </button>
+        <span class="muted htmx-indicator" th:id="'thinking-' + ${box.id()}"
+              th:text="#{chat.typing}">The coach is writing…</span>
+    </form>
+</div>
+
+</body>
+</html>

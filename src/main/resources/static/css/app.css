@@ -1226,6 +1226,21 @@ a.chip { display: inline-block; text-decoration: none; }
    chart, which is not a place to read six sentences. */
 .chat-page .thread { min-height: 55vh; max-height: none; }
 
+/* The coach's comment at the bottom of a box, and the button that asks for it. Quiet: it is a
+   footnote to the numbers above, not a second heading competing with them. */
+.box-comment { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line-soft); }
+.box-comment form { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 8px 0 0; }
+.box-comment .ai-feedback { margin: 0 0 4px; }
+
+/* The dashboard's notes card: one note, dated, and how many others there are. The whole list, with
+   its edit forms, is the subject of /memory - here it was most of the page. The card is itself the
+   link, so it needs the anchor reset a card does not normally carry. */
+a.memory-card { display: block; color: inherit; }
+a.memory-card:hover { text-decoration: none; border-color: var(--accent-line); }
+a.memory-card:hover .memory-more { color: var(--accent-text); }
+.memory-more { font-family: var(--cond); font-size: 12.5px; letter-spacing: 1.2px; color: var(--mut); }
+.memory-when { display: block; margin-top: 3px; font-size: 11px; }
+
 /* ---------- profile picture ---------- */
 .avatar-row { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; margin: 14px 0 4px; }
 .avatar {

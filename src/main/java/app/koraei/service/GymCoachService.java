@@ -2,10 +2,6 @@ package app.koraei.service;
 
 import java.util.UUID;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.ai.chat.client.ChatClient;
-import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.stereotype.Service;
 
 import app.koraei.dto.GymCoachReply;
@@ -28,26 +24,12 @@ import app.koraei.model.WorkoutSession;
 @Service
 public class GymCoachService {
 
-    private static final Logger log = LoggerFactory.getLogger(GymCoachService.class);
-
-    private final CoachClient coach;
-    private final AiBudgetGuard budget;
-    private final AiMetrics metrics;
-    private final CoachReplyRenderer renderer;
+    private final OneShotCoach oneShot;
     private final GymCoachPrompt prompt;
     private final UserService users;
 
-    public GymCoachService(
-            CoachClient coach,
-            AiBudgetGuard budget,
-            AiMetrics metrics,
-            CoachReplyRenderer renderer,
-            GymCoachPrompt prompt,
-            UserService users) {
-        this.coach = coach;
-        this.budget = budget;
-        this.metrics = metrics;
-        this.renderer = renderer;
+    public GymCoachService(OneShotCoach oneShot, GymCoachPrompt prompt, UserService users) {
+        this.oneShot = oneShot;
         this.prompt = prompt;
         this.users = users;
     }
@@ -71,53 +53,18 @@ public class GymCoachService {
         return ask(userId, "gym-summary", prompt.sessionContext(session));
     }
 
+    /**
+     * The shared one-shot call, with the gym's own system prompt and its own error wording.
+     *
+     * <p>The budget check, the ledger entry, the concurrency slot, the metrics and the sanitising
+     * used to be written out here. They are in {@link OneShotCoach} now, because the dashboard's
+     * box comments need exactly the same forty lines and two copies of that is two places to get a
+     * released slot or an unsanitised reply wrong.
+     */
     private GymCoachReply ask(UUID userId, String feature, String context) {
-        AiBudgetGuard.Refusal refusal = budget.checkAllowance(userId);
-        if (refusal != null) {
-            return GymCoachReply.unavailable(messageKeyFor(refusal));
-        }
-
-        ChatClient client = coach.get().orElse(null);
-        if (client == null) {
-            log.debug("Gym coach feedback requested but no AI provider is configured");
-            return GymCoachReply.unavailable("gym.error.unavailable");
-        }
-
-        if (!budget.tryAcquireCallSlot()) {
-            return GymCoachReply.unavailable("gym.error.busy");
-        }
-        budget.recordCall(userId, feature);
-        long start = System.currentTimeMillis();
-        try {
-            var language = users.getProfile(userId).preferredLanguage();
-            ChatResponse response = client.prompt()
-                    .system(prompt.systemPrompt(language))
-                    .user(context)
-                    .call()
-                    .chatResponse();
-
-            String answer = response.getResult().getOutput().getText();
-            var usage = response.getMetadata() == null ? null : response.getMetadata().getUsage();
-            metrics.recordChat(System.currentTimeMillis() - start, true,
-                    usage == null ? null : usage.getPromptTokens(),
-                    usage == null ? null : usage.getCompletionTokens());
-
-            return GymCoachReply.answered(renderer.toSafeHtml(answer));
-
-        } catch (RuntimeException e) {
-            log.warn("Gym coach reply failed for user {}: {}", userId, e.toString());
-            metrics.recordChat(System.currentTimeMillis() - start, false, null, null);
-            return GymCoachReply.unavailable("gym.error.providerDown");
-        } finally {
-            budget.releaseCallSlot();
-        }
+        var language = users.getProfile(userId).preferredLanguage();
+        return oneShot.ask(userId, feature, prompt.systemPrompt(language), context, ERRORS);
     }
 
-    private String messageKeyFor(AiBudgetGuard.Refusal refusal) {
-        return switch (refusal) {
-            case TOO_FAST -> "gym.error.tooFast";
-            case DAILY_CAP_REACHED -> "gym.error.dailyCap";
-            case SYSTEM_BUSY -> "gym.error.busy";
-        };
-    }
+    private static final OneShotCoach.ErrorKeys ERRORS = OneShotCoach.ErrorKeys.under("gym.error");
 }

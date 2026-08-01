@@ -1,7 +1,7 @@
 package app.koraei.controller;
 
-import java.time.LocalDate;
-import java.time.ZoneOffset;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
@@ -24,6 +24,8 @@ import app.koraei.model.AthleteGoal;
 import app.koraei.model.SportType;
 import app.koraei.service.ChatHistoryService;
 import app.koraei.service.DailyEnergyService;
+import app.koraei.model.DashboardBox;
+import app.koraei.service.DashboardCommentService;
 import app.koraei.service.DashboardService;
 import app.koraei.service.HeartRateZoneCalculator;
 import app.koraei.service.MemoryService;
@@ -49,12 +51,22 @@ public class DashboardController {
     private final HeartRateZoneCalculator zones;
     private final NutritionService nutrition;
     private final DailyEnergyService dailyEnergy;
+    private final DashboardCommentService boxComments;
     private final UserService users;
     private final TrainingPlanService plans;
     private final WorkoutSessionService workouts;
     private final StravaProperties stravaProperties;
     private final CurrentUserProvider currentUserProvider;
     private final CurrentAthlete athlete;
+
+    /**
+     * How recent a note has to be for the dashboard to call it new.
+     *
+     * <p>There is no "seen" marker on a note and this is not the place to invent one: a column that
+     * has to be written on every visit to /memory, to decide the wording of one line, costs more
+     * than it is worth. A week is what the card means by lately, and the count says so.
+     */
+    private static final Duration NEW_NOTES_WINDOW = Duration.ofDays(7);
 
     public DashboardController(
             DashboardService dashboard,
@@ -63,6 +75,7 @@ public class DashboardController {
             HeartRateZoneCalculator zones,
             NutritionService nutrition,
             DailyEnergyService dailyEnergy,
+            DashboardCommentService boxComments,
             UserService users,
             TrainingPlanService plans,
             WorkoutSessionService workouts,
@@ -75,6 +88,7 @@ public class DashboardController {
         this.zones = zones;
         this.nutrition = nutrition;
         this.dailyEnergy = dailyEnergy;
+        this.boxComments = boxComments;
         this.users = users;
         this.plans = plans;
         this.workouts = workouts;
@@ -128,6 +142,10 @@ public class DashboardController {
         DailyEnergy energy = dailyEnergy.today(
                 user.id(), athlete.profile().orElse(null), athlete.stravaConnection() != null);
         model.addAttribute("energy", energy);
+        // Only what has already been asked for. Nothing on this page generates a comment because
+        // the page was rendered - that would be four billed calls per visit.
+        model.addAttribute("boxComments", boxComments.stored(user.id()));
+        model.addAttribute("boxes", DashboardBox.values());
         model.addAttribute("baseKcal", energy.restingKcal());
         model.addAttribute("trainedKcal", energy.trainedKcal());
 
@@ -188,10 +206,20 @@ public class DashboardController {
         // find the one button that connects an account was to type the URL by hand.
         model.addAttribute("stravaEnabled", stravaProperties.enabled());
         model.addAttribute("stravaConnection", athlete.stravaConnection());
-        // The dashboard embeds the memory fragment, so it has to supply what that
-        // fragment reads. Kept here rather than in the fragment because a fragment
-        // that fetches its own data is a fragment you cannot reuse.
-        model.addAttribute("memories", memories);
+        // The notes card: one note and a count, not a list.
+        //
+        // Rendering the whole memory here - every note ever written, each with its edit form - is
+        // what made this card most of the page on an account a few months old. Nothing is dropped;
+        // /memory still holds all of it. Here the question is only "has the coach noticed anything
+        // lately", and one answer plus "2 more" is the whole of it.
+        //
+        // Reuses the list already read above for the last-session insight, so this costs no query.
+        Instant newSince = Instant.now().minus(NEW_NOTES_WINDOW);
+        List<MemoryEntry> newNotes = memories.stream()
+                .filter(entry -> entry.createdAt().isAfter(newSince))
+                .toList();
+        model.addAttribute("newestNote", newNotes.isEmpty() ? null : newNotes.get(0));
+        model.addAttribute("otherNewNotes", Math.max(0, newNotes.size() - 1));
 
         return "dashboard/index";
     }

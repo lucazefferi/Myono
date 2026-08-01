@@ -42,7 +42,12 @@ class GymCoachServiceTest {
         budget = mock(AiBudgetGuard.class);
         metrics = mock(AiMetrics.class);
         users = mock(UserService.class);
-        service = new GymCoachService(coach, budget, metrics, new CoachReplyRenderer(), new GymCoachPrompt(), users);
+        // A real OneShotCoach around the mocked collaborators: the budget, the client and the
+        // metrics are exactly the things these tests are about, and mocking the class that uses
+        // them would test nothing.
+        service = new GymCoachService(
+                new OneShotCoach(coach, budget, metrics, new CoachReplyRenderer()),
+                new GymCoachPrompt(), users);
 
         when(users.getProfile(any())).thenReturn(new AthleteProfile(
                 "Luca", "luca@example.com", null, null, null, null, null,
