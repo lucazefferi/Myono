@@ -148,6 +148,10 @@ public class DashboardController {
         model.addAttribute("boxComments", boxComments.stored(user.id()));
         model.addAttribute("boxPending", boxComments.needingAdvice(user.id()));
         model.addAttribute("boxConversations", boxComments.exchangesToday(user.id()));
+        // The volume card's second view: one bar per session rather than per week. Same card, same
+        // question, finer resolution - a weekly total cannot show that four of the five runs were
+        // easy and one was long.
+        model.addAttribute("sessionVolumes", dashboard.recentSessionVolumes(user.id()));
         model.addAttribute("baseKcal", energy.restingKcal());
         model.addAttribute("trainedKcal", energy.trainedKcal());
 

@@ -1149,7 +1149,22 @@ input[type="file"] {
 /* The zone bar is sized by width; its height comes from the track. */
 .zone-fill[class*="bar-"] { height: 100%; }
 .volume-label { font-family: var(--cond); color: var(--mut2); font-size: 12px; letter-spacing: 1px; margin-top: 8px; }
-.volume-value { font-family: var(--cond); color: var(--mut); font-size: 12.5px; letter-spacing: 1px; }
+/* The effort figure is the headline now, so it reads as one - the kilometres under it are the
+   working, kept because a bar labelled only "82%" cannot be checked against anything. */
+.volume-value { font-family: var(--cond); color: var(--ink-2); font-size: 14px; letter-spacing: 1px; }
+.volume-km { font-family: var(--cond); font-size: 11.5px; letter-spacing: 1px; }
+.volume-basis { margin: 12px 0 0; font-size: 12.5px; }
+
+/* The per-session view, folded away inside the same card: same question, finer resolution. */
+.session-bars { margin-top: 14px; border-top: 1px solid var(--line-soft); padding-top: 10px; }
+.session-bars > summary {
+  cursor: pointer;
+  font-family: var(--cond);
+  letter-spacing: 1.2px;
+  font-size: 13px;
+  color: var(--mut);
+}
+.session-bars .volume-bars { height: 120px; }
 
 /* ---------- activity list ---------- */
 .activity-list { list-style: none; padding: 0; margin: 0; }

@@ -21,7 +21,8 @@ class DashboardSummaryTest {
     /** A summary with only the two figures readiness depends on. */
     private static DashboardSummary withLoad(double acute, double chronic) {
         Double ratio = chronic > 0 ? acute / chronic : null;
-        return new DashboardSummary(acute, chronic, ratio, List.of(), List.of());
+        return new DashboardSummary(acute, chronic, ratio, List.of(),
+                new DashboardSummary.VolumeBasis(0, false), List.of());
     }
 
     @Test
@@ -120,6 +121,6 @@ class DashboardSummaryTest {
     }
 
     private static DashboardSummary.WeeklyVolumePoint point(double percentOfMax) {
-        return new DashboardSummary.WeeklyVolumePoint("01/01", 10, 3600, 1, percentOfMax);
+        return new DashboardSummary.WeeklyVolumePoint("01/01", 10, 3600, 1, percentOfMax, null);
     }
 }

@@ -184,6 +184,41 @@ public class ActivityQueryRepository {
     public record WeeklyVolume(Instant weekStart, double distanceMeters, int durationSeconds, int sessions) {
     }
 
+    /**
+     * The athlete's most recent sessions in the sport they train most, newest first reversed to
+     * oldest first for drawing.
+     *
+     * <p>The weekly chart hides the shape of a week: four easy runs and one long one add up to the
+     * same bar as five identical ones. This is the same question at a different resolution.
+     *
+     * <p>One sport, because a bar chart mixing eight kilometres of running with forty of cycling is
+     * a chart about nothing. Which sport is not a setting: it is whichever they have recorded most
+     * over the window, worked out in the same statement.
+     */
+    public List<SessionDistance> recentSessionDistances(UUID userId, int sessions, int overDays) {
+        return jdbc.query("""
+                WITH main_sport AS (
+                    SELECT sport_type FROM activities
+                    WHERE user_id = ? AND start_time >= now() - make_interval(days => ?)
+                      AND distance_m > 0
+                    GROUP BY sport_type ORDER BY count(*) DESC, sport_type LIMIT 1
+                )
+                SELECT start_time, distance_m FROM activities
+                WHERE user_id = ? AND distance_m > 0
+                  AND sport_type = (SELECT sport_type FROM main_sport)
+                ORDER BY start_time DESC
+                LIMIT ?
+                """,
+                (rs, row) -> new SessionDistance(
+                        rs.getTimestamp("start_time").toInstant(),
+                        rs.getDouble("distance_m")),
+                userId, overDays, userId, sessions);
+    }
+
+    /** One session, reduced to when it happened and how far it went. */
+    public record SessionDistance(Instant startedAt, double distanceMeters) {
+    }
+
     /** Appends optional filters as bound parameters. */
     private void appendFilters(StringBuilder sql, List<Object> params, ActivityFilter filter) {
         if (filter == null) {

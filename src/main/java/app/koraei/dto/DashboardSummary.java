@@ -16,7 +16,34 @@ public record DashboardSummary(
         double chronicLoad,
         Double acuteChronicRatio,
         List<WeeklyVolumePoint> weeklyVolumes,
+        VolumeBasis volumeBasis,
         List<ActivitySummary> recentActivities) {
+
+    /**
+     * What a week's volume is being measured against, so the chart can say "82%" and mean it.
+     *
+     * <p>Kilometres alone do not tell an athlete whether a week was good. Eighty is a light week
+     * for one person and a personal best for another, and neither of them can read that off a bar
+     * labelled "80 km".
+     *
+     * <p>Two possible yardsticks and both are the athlete's own. Their declared weekly target, when
+     * they have set one on the profile — that is what they are aiming at, so it is the right
+     * denominator. Otherwise the median of their completed weeks, which is what they actually do.
+     *
+     * <p>What there is not, deliberately, is a "percentage of your potential". This application has
+     * no measurement of anybody's potential; inventing one would be the same class of number as
+     * the calorie figures it refuses to make up, dressed as sports science.
+     *
+     * @param weeklyKm the denominator
+     * @param fromTarget true when it is the athlete's declared target, false when it is their usual
+     */
+    public record VolumeBasis(double weeklyKm, boolean fromTarget) {
+
+        /** Whether there is anything to measure against at all. */
+        public boolean exists() {
+            return weeklyKm > 0;
+        }
+    }
 
     /**
      * A single 0-100 figure for "how ready does your training load suggest you are?".
@@ -125,7 +152,19 @@ public record DashboardSummary(
      *     rather than in the template: a view should place values, not derive them
      */
     public record WeeklyVolumePoint(
-            String weekLabel, double distanceKm, int durationSeconds, int sessions, double percentOfMax) {
+            String weekLabel, double distanceKm, int durationSeconds, int sessions,
+            double percentOfMax, Integer percentOfBasis) {
+
+        /**
+         * The effort figure the bar is labelled with, or null when there is nothing to compare to.
+         *
+         * <p>The bar's height still comes from {@link #percentOfMax} — scaled against the busiest
+         * week on screen, so the shape of a training block reads the same whatever the numbers are,
+         * and a week over target is visibly over rather than clipped at the top.
+         */
+        public boolean hasEffort() {
+            return percentOfBasis != null;
+        }
 
         /**
          * The CSS class that gives this bar its height, e.g. {@code bar-85}.
