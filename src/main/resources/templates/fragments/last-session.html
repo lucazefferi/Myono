@@ -78,6 +78,50 @@
             Solid aerobic session.
         </div>
     </div>
+
+    <!--
+      Expanded, the card becomes the recent list: the last five workouts, from wherever they came.
+      One list rather than two cards, because "what did I just do" and "what have I been doing" are
+      the same question at two depths - and because this list used to be a second card whose markup
+      had come apart, its heading at the top of the page and its rows orphaned below the volume
+      chart with the whole of the rest of the dashboard nested inside the card between them.
+
+      In-app workouts appear here alongside imported ones without anything here knowing: finishing a
+      session writes its companion row in the same table, so this list has been unified since that
+      change. The name is the schedule's where there is one.
+    -->
+    <details class="last-session-more" th:if="${!#lists.isEmpty(recentActivities)}">
+        <summary th:text="#{lastSession.more}">Recent workouts</summary>
+
+        <ul class="activity-list">
+            <li th:each="row : ${recentActivities}" class="activity-row">
+                <a th:href="${row.inAppSessionId() != null}
+                            ? @{'/sessions/' + ${row.inAppSessionId()}}
+                            : @{'/activities/' + ${row.id()}}" class="activity-link">
+                    <div class="activity-head">
+                        <span class="activity-sport"
+                              th:text="${row.title()} ?: #{'sport.' + ${#strings.toLowerCase(row.sportType())}}">Running</span>
+                        <span class="activity-date"
+                              th:text="${#temporals.format(row.startTime(), 'dd/MM HH:mm')}">01/01 10:00</span>
+                    </div>
+                    <div class="activity-metrics">
+                        <span th:if="${row.distanceMeters() != null}"
+                              th:text="${#numbers.formatDecimal(row.distanceMeters() / 1000.0, 1, 2)} + ' km'">6.00 km</span>
+                        <span th:if="${row.durationSeconds() != null}"
+                              th:text="${#numbers.formatInteger(row.durationSeconds() / 60, 1)} + ' min'">30 min</span>
+                        <span th:if="${row.avgHeartRate() != null}"
+                              th:text="${row.avgHeartRate()} + ' bpm'">155 bpm</span>
+                        <span class="activity-origin"
+                              th:text="#{'source.' + ${#strings.toLowerCase(row.source())}}">Strava</span>
+                    </div>
+                </a>
+            </li>
+        </ul>
+
+        <!-- Straight to the full history, which is where the rest of them are. -->
+        <a class="btn btn-secondary" th:href="@{/sessions}"
+           th:text="#{lastSession.allHistory}">All workouts</a>
+    </details>
 </section>
 
 </body>

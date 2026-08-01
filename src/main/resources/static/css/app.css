@@ -1193,6 +1193,21 @@ input[type="file"] {
 .load-estimate-note { margin-top: 10px; font-size: 13px; }
 .load-estimate-note a { margin-left: 6px; }
 
+/* The last-session card opens onto the recent list. A summary styled like the section links
+   elsewhere, and the button to the full history at the bottom of it. */
+.last-session-more { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line-soft); }
+.last-session-more > summary {
+  font-family: var(--cond);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--mut2);
+  cursor: pointer;
+}
+.last-session-more > summary:hover { color: var(--accent); }
+.last-session-more .btn { margin-top: 10px; }
+
 /* ---------- profile picture ---------- */
 .avatar-row { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; margin: 14px 0 4px; }
 .avatar {

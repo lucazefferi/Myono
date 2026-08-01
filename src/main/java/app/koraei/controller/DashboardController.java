@@ -119,6 +119,9 @@ public class DashboardController {
         ActivitySummary last = summary.recentActivities().isEmpty()
                 ? null : summary.recentActivities().get(0);
         model.addAttribute("lastSession", last);
+        // The same five rows the card expands to show. Already unified: finishing a workout in the
+        // app writes its companion row into the activity table, so one list covers both origins.
+        model.addAttribute("recentActivities", summary.recentActivities());
         model.addAttribute("lastSessionZone", last == null ? null : zoneFor(last));
         // The memory list, read once. The page shows all of it lower down and needs the newest
         // insight for the card above, and those used to be two queries over the same rows.
@@ -185,11 +188,6 @@ public class DashboardController {
         var today = nutrition.today(user.id());
         model.addAttribute("nutrition", today);
         model.addAttribute("nutritionEstimateAvailable", nutrition.isEstimateAvailable());
-        // On when a weight goal is ticked, or when the athlete is already using it - a meal logged
-        // today or ceilings they set themselves both say the card is theirs.
-        model.addAttribute("showNutrition", nothingChosenYet
-                || chosen.contains(AthleteGoal.Category.WEIGHT)
-                || !today.entries().isEmpty() || today.targets().custom());
         // What the card's edit form needs: the athlete's own ceilings to fill the boxes, and the
         // untouched estimate to show as each placeholder - so they can see what they are replacing.
         model.addAttribute("nutritionEstimate", nutrition.estimatedTargets(user.id()));

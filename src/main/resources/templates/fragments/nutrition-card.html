@@ -15,18 +15,16 @@
 
 <section th:fragment="nutritionCard" class="card" id="nutrition" hx-disabled-elt="find button">
     <!--
-      An accordion, because this card is the tallest thing on the dashboard - bars, a form, the
-      day's meals - and most visits are not about eating. Collapsed it is one line: the heading and
-      today's energy, which is the number somebody opening the app actually wants.
+      Open, always. It was an accordion that started closed unless there was something in it, on
+      the reasoning that this is the tallest card on the page and most visits are not about eating -
+      and the effect was that the bars and the macros, which are the whole point, were behind a tap
+      that a lot of people never made. It stays a <details> so it can still be folded away by
+      whoever wants to, but it opens with the day visible.
 
-      Open when there is something to see or something went wrong: a day with meals logged, or a
-      refused estimate whose message would otherwise be hidden inside a closed drawer. That also
-      keeps it open across an HTMX swap, since logging a meal is exactly what makes the day non-empty.
       The explainer that used to sit in the heading moved inside; two nested <details> with one
       summary each would give the athlete two triangles to guess between.
     -->
-    <details class="nutrition-accordion"
-             th:attr="open=${!nutrition.isEmpty() or nutritionError != null} ? 'open' : null">
+    <details class="nutrition-accordion" open>
         <summary>
             <h3 th:text="#{nutrition.heading}">Nutrition monitor</h3>
             <span class="nutrition-collapsed" th:if="${nutrition.totalKcal() > 0}"

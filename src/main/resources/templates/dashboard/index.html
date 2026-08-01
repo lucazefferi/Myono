@@ -18,33 +18,57 @@
 
     <div th:replace="~{fragments/readiness-hero :: hero(false)}"></div>
 
-    <!-- ---------- last session ---------- -->
-    <!-- Above the coach: the first question on opening the app is "what did I just do", and the
-         answer to it is what makes the next question worth asking. Renders nothing at all for an
-         athlete with no workouts yet. -->
-    <div th:replace="~{fragments/last-session :: lastSession}"></div>
-
-    <!-- ---------- recent activities ---------- -->
     <!--
-      Straight after the tiles, which is where it was asked for and where it belongs: the boxes say
-      how much load this week carried, and this is the list that load is made of. It used to sit
-      below the coach and the volume chart, so the answer to "what have I been doing" was three
-      scrolls from the numbers describing it.
+      ---------- the order of this page ----------
 
-      It carries its own hasData() condition now that it has left the wrapper that used to provide
-      one - a new athlete gets the empty-state card above instead of an empty list.
+      Readiness and the load tiles first (in the hero above), then the weekly volume, then the last
+      session, then the coach, then eating. That is the order the athlete asks the questions in: can
+      I train today, how much have I been doing, what did I just do, what should I do about it, and
+      what have I eaten.
+
+      This block used to be structurally broken rather than merely out of order. The "recent
+      activities" card opened, its heading rendered, and it never closed - so the coach, the volume
+      chart, the nutrition monitor and everything below them were nested inside it, while the list of
+      activities that card existed for sat orphaned underneath the chart. The browser closed the tags
+      for us, which is why it looked almost right and behaved oddly. The list now lives inside the
+      last-session card, which is where the same question is already being answered.
     -->
-    <!-- ---------- recent sessions ---------- -->
-    <section class="card" id="sessions" th:if="${summary.hasData()}">
+
+    <!-- ---------- weekly volume: the bars, and nothing else ---------- -->
+    <section class="card" id="volume"
+             th:if="${summary.hasData() and !summary.weeklyVolumes().isEmpty()}">
         <div class="card-top">
             <details class="explain">
                 <summary>
-                    <h3 th:text="#{dashboard.recent.heading}">Recent activities</h3>
+                    <h3 th:text="#{dashboard.volume.heading}">Weekly volume</h3>
                     <span class="explain-mark" aria-hidden="true">?</span>
                 </summary>
-                <p class="explain-body" th:text="#{explain.sessions}">Explanation.</p>
+                <p class="explain-body" th:text="#{explain.volume}">Explanation.</p>
             </details>
-            <a class="link-more" th:href="@{/activities}" th:text="#{dashboard.recent.all}">All</a>
+        </div>
+        <ul class="volume-bars">
+            <li th:each="week : ${summary.weeklyVolumes()}" class="volume-week">
+                <!-- Height comes from a class, not a style attribute: see
+                     WeeklyVolumePoint#heightClass. -->
+                <span class="volume-bar">
+                    <span class="volume-fill" th:classappend="${week.heightClass()}"></span>
+                </span>
+                <span class="volume-label" th:text="${week.weekLabel()}">01/01</span>
+                <span class="volume-value"
+                      th:text="${#numbers.formatDecimal(week.distanceKm(), 1, 0)} + ' km'">42 km</span>
+            </li>
+        </ul>
+    </section>
+
+    <!-- ---------- last session, and the recent list inside it ---------- -->
+    <!-- Directly under the volume, as asked. Renders nothing at all for an athlete with no
+         workouts yet; the empty-state card below covers that case. -->
+    <div th:replace="~{fragments/last-session :: lastSession}"></div>
+
+    <section class="card" th:unless="${summary.hasData()}">
+        <h2 th:text="#{dashboard.empty.heading}">No training data yet</h2>
+        <p class="muted" th:text="#{dashboard.empty.body}">Import your .FIT files to get started.</p>
+    </section>
 
     <!-- ---------- coach ---------- -->
     <section class="card" id="coach">
@@ -71,87 +95,26 @@
 
         <form class="chat-form"
               th:hx-post="@{/chat/messages}"
-              hx-target="#thread"
-              hx-swap="outerHTML"
-              hx-indicator="#typing">
+              hx-target="#chat-thread" hx-swap="outerHTML"
+              hx-indicator="#typing"
+              th:action="@{/chat/messages}" method="post">
             <input type="hidden" id="conversationId" name="conversationId" th:value="${conversationId}">
-            <!-- th:value, so a question carried in from the Tracker arrives typed and waiting.
-                 Escaped like any request parameter, and never sent on its own. -->
+            <label class="sr-only" for="chat-input" th:text="#{chat.label}">Your question</label>
             <input type="text" name="message" id="chat-input" maxlength="2000" required
-                   autocomplete="off" th:value="${ask}" th:placeholder="#{chat.placeholder}">
-            <button class="btn btn-primary chat-send" type="submit" th:text="#{chat.send}">Send</button>
+                   th:value="${ask}" th:attr="placeholder=#{chat.placeholder}" autocomplete="off">
+            <button class="btn btn-primary" type="submit" th:text="#{chat.send}">Send</button>
         </form>
         <p id="typing" class="muted htmx-indicator" th:text="#{chat.typing}">The coach is writing…</p>
     </section>
 
-
-    <section class="card" th:unless="${summary.hasData()}">
-        <h2 th:text="#{dashboard.empty.heading}">No training data yet</h2>
-        <p class="muted" th:text="#{dashboard.empty.body}">Import your .FIT files to get started.</p>
-    </section>
-
-    <div th:if="${summary.hasData()}">
-
-
-        <!-- ---------- weekly volume ---------- -->
-        <section class="card" id="volume" th:if="${!summary.weeklyVolumes().isEmpty()}">
-            <div class="card-top">
-                <details class="explain">
-                    <summary>
-                        <h3 th:text="#{dashboard.volume.heading}">Weekly volume</h3>
-                        <span class="explain-mark" aria-hidden="true">?</span>
-                    </summary>
-                    <p class="explain-body" th:text="#{explain.volume}">Explanation.</p>
-                </details>
-            </div>
-            <ul class="volume-bars">
-                <li th:each="week : ${summary.weeklyVolumes()}" class="volume-week">
-                    <!-- Height comes from a class, not a style attribute: see
-                         WeeklyVolumePoint#heightClass. -->
-                    <span class="volume-bar">
-                        <span class="volume-fill" th:classappend="${week.heightClass()}"></span>
-                    </span>
-                    <span class="volume-label" th:text="${week.weekLabel()}">01/01</span>
-                    <span class="volume-value"
-                          th:text="${#numbers.formatDecimal(week.distanceKm(), 1, 0)} + ' km'">42 km</span>
-                </li>
-            </ul>
-        </section>
-
-    </div>
-            <ul class="activity-list">
-                <li th:each="row : ${summary.recentActivities()}" class="activity-row">
-                    <a th:href="@{'/activities/' + ${row.id()}}" class="activity-link">
-                        <div class="activity-head">
-                            <span class="activity-sport"
-                                  th:text="#{'sport.' + ${#strings.toLowerCase(row.sportType())}}">Running</span>
-                            <span class="activity-date"
-                                  th:text="${#temporals.format(row.startTime(), 'dd/MM HH:mm')}">01/01 10:00</span>
-                        </div>
-                        <div class="activity-metrics">
-                            <span th:if="${row.distanceMeters() != null}"
-                                  th:text="${#numbers.formatDecimal(row.distanceMeters() / 1000.0, 1, 2)} + ' km'">6.00 km</span>
-                            <span th:if="${row.durationSeconds() != null}"
-                                  th:text="${#numbers.formatInteger(row.durationSeconds() / 60, 1)} + ' min'">30 min</span>
-                            <span th:if="${row.avgHeartRate() != null}"
-                                  th:text="${row.avgHeartRate()} + ' bpm'">155 bpm</span>
-                        </div>
-                    </a>
-                </li>
-            </ul>
-        </section>
-    </div>
-
-
     <!-- ---------- nutrition ---------- -->
-    <!-- Above the notes and below the gym: eating is a thing the athlete does several times a day,
-         which is more often than they look at anything else on this page. -->
-    <!-- Switched on by the weight goals, or by the athlete already using it. The condition is on a
-         wrapping th:block, not beside th:replace: th:replace wins the precedence fight and the th:if
-         next to it would never be evaluated. -->
-    <th:block th:if="${showNutrition}">
-        <div th:replace="~{fragments/nutrition-card :: nutritionCard}"></div>
-    </th:block>
+    <!--
+      Always here, for everybody. It used to be switched on by the weight goals or by the athlete
+      already having logged something, which meant the one card that answers a question people ask
+      several times a day was hidden from anybody who had not first found it somewhere else.
+      Eating is not an advanced feature.
+    -->
+    <div th:replace="~{fragments/nutrition-card :: nutritionCard}"></div>
 
     <!-- ---------- what Koræi remembers ---------- -->
     <section class="card" id="memory">
