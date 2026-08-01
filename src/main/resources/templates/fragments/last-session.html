@@ -49,15 +49,28 @@
             <span class="metric-value" th:if="${lastSessionZone == null}"
                   th:text="${lastSession.avgHeartRate()} + ' bpm'">158 bpm</span>
         </li>
-        <li class="metric" th:if="${lastSession.trainingLoad() != null or lastSession.calories() != null}">
+        <!--
+          Two tiles, because they are two quantities.
+
+          They used to share one, labelled "Load", showing the training load and the calories side
+          by side - and a gym session logged in the application has no training load at all, by
+          design: TRIMP needs a heart rate and there is none, and inventing one would land in the
+          acute:chronic ratio. So the tile fell back to the calories alone and read "CARICO — 4
+          kcal": a label in load points over a figure in kilocalories.
+        -->
+        <li class="metric" th:if="${lastSession.trainingLoad() != null}">
             <span class="metric-label" th:text="#{lastSession.load}">Load</span>
-            <span class="metric-value">
-                <span th:if="${lastSession.trainingLoad() != null}"
-                      th:text="${#numbers.formatInteger(lastSession.trainingLoad(), 1)}">82</span>
-                <span th:if="${lastSession.calories() != null}"
-                      th:text="(${lastSession.trainingLoad() != null} ? ' · ' : '')
-                               + ${lastSession.calories()} + ' kcal'">720 kcal</span>
-            </span>
+            <span class="metric-value"
+                  th:text="${#numbers.formatInteger(lastSession.trainingLoad(), 1)}">82</span>
+        </li>
+        <li class="metric" th:if="${lastSession.calories() != null}">
+            <span class="metric-label" th:text="#{lastSession.energy}">Energy</span>
+            <span class="metric-value" th:text="${lastSession.calories()} + ' kcal'">720 kcal</span>
+            <!-- A workout tracked in the application was never measured by anything: the figure is
+                 our own MET estimate from its duration and the athlete's weight, and it says so
+                 here for the same reason the dashboard's tile does. -->
+            <span class="metric-note muted" th:if="${lastSession.isFromApp()}"
+                  th:text="#{lastSession.energyEstimated}">estimated</span>
         </li>
     </ul>
 

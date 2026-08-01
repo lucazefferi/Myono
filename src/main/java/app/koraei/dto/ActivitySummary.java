@@ -86,4 +86,16 @@ public record ActivitySummary(
         int total = (int) Math.round(paceSecondsPerKm);
         return total / 60 + ":" + String.format("%02d", total % 60);
     }
+    /**
+     * Whether this workout was tracked in the application rather than measured by a device.
+     *
+     * <p>Which decides whether its calorie figure is a measurement or ours. A gym session logged
+     * here has no heart rate and no device behind it: the number comes from the MET equation in
+     * {@link app.koraei.service.WorkoutEnergyEstimate}, and the card says so rather than printing
+     * it beside figures that were measured.
+     */
+    public boolean isFromApp() {
+        return app.koraei.model.Activity.SOURCE_IN_APP.equals(source);
+    }
+
 }

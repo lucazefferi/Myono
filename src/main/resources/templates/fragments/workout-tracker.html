@@ -49,7 +49,9 @@
 
         <ul class="plan-sets session-sets">
             <li th:each="set : ${exercise.sets()}" class="plan-set session-set"
-                th:classappend="${set.completed() ? 'is-done' : (set.isDeviated() ? 'is-deviated' : '')}">
+                th:classappend="${set.completed() ? 'is-done'
+                                 : (workout.isFinished() ? 'is-skipped'
+                                    : (set.isDeviated() ? 'is-deviated' : ''))}">
 
                 <!-- The tick is a submit button, not a checkbox: a checkbox that submits itself
                      needs an inline handler, and script-src 'self' blocks those. -->
@@ -95,9 +97,22 @@
                     <button class="btn btn-secondary btn-small" type="submit"
                             th:text="#{session.set.save}">Save</button>
                 </form>
+                <!--
+                  A finished workout, and only the sets that were actually performed carry figures.
+
+                  This printed "Fatto 12 × 65 kg" under every set, ticked or not, because the logged
+                  columns are seeded from the plan when the workout starts - so a set nobody touched
+                  reads back as a perfect copy of what was planned. A session with six sets done out
+                  of thirty-one looked, line by line, exactly like one done to the letter. It fooled
+                  the coach too, which is the version of this bug that got reported.
+                -->
                 <span class="session-set-actual" th:if="${workout.isFinished()}">
-                    <span class="set-label" th:text="#{session.set.actual}">Done</span>
-                    <span th:text="${set.describeActual()}">8 × 10 kg</span>
+                    <th:block th:if="${set.completed()}">
+                        <span class="set-label" th:text="#{session.set.actual}">Done</span>
+                        <span th:text="${set.describeActual()}">8 × 10 kg</span>
+                    </th:block>
+                    <span class="set-skipped" th:unless="${set.completed()}"
+                          th:text="#{session.set.notDone}">Not done</span>
                 </span>
             </li>
         </ul>
