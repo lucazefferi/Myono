@@ -90,7 +90,21 @@ public class OneShotCoach {
             return GymCoachReply.unavailable(errorKeys.forRefusal(refusal));
         }
 
-        ChatClient client = coach.get().orElse(null);
+        // withoutTools, and this is the fix for "the coach could not answer" appearing under some
+        // boxes and not others on the same page load.
+        //
+        // This used to take coach.get(), which is the client with the whole tool catalogue
+        // attached - while passing no toolContext, because a one-shot comment has no conversation
+        // to carry one. So the moment the model chose to call a tool, the tool reached for the
+        // athlete in the context, found nothing, and threw "Tool executed without an athlete in
+        // the context". Caught here, reported as a provider failure. Intermittent because whether
+        // a tool gets called is the model's decision and differs per box: the load box answered,
+        // the volume box did not, on the same page.
+        //
+        // Tools were never wanted here anyway, and CoachClient says so where withoutTools is
+        // defined: everything this call needs is already in the prompt, and a tool is a way for
+        // the model to decide, unpredictably, to make several more billed round trips first.
+        ChatClient client = coach.withoutTools().orElse(null);
         if (client == null) {
             log.debug("A one-shot comment was requested but no AI provider is configured");
             return GymCoachReply.unavailable(errorKeys.unavailable());

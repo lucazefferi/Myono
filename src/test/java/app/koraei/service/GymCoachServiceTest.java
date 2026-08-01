@@ -94,7 +94,7 @@ class GymCoachServiceTest {
     @DisplayName("no configured provider is reported without touching the concurrency slot")
     void reportsNoProvider() {
         when(budget.checkAllowance(athlete)).thenReturn(null);
-        when(coach.get()).thenReturn(java.util.Optional.empty());
+        when(coach.withoutTools()).thenReturn(java.util.Optional.empty());
 
         GymCoachReply reply = service.exerciseFeedback(athlete, exerciseWithDeviation());
 
@@ -107,7 +107,9 @@ class GymCoachServiceTest {
     @DisplayName("a busy process is reported and the athlete's daily allowance is not spent")
     void reportsBusyProcess() {
         when(budget.checkAllowance(athlete)).thenReturn(null);
-        when(coach.get()).thenReturn(java.util.Optional.of(mock(org.springframework.ai.chat.client.ChatClient.class)));
+        // withoutTools, not get: a one-shot comment must never be handed the tool catalogue.
+        when(coach.withoutTools())
+                .thenReturn(java.util.Optional.of(mock(org.springframework.ai.chat.client.ChatClient.class)));
         when(budget.tryAcquireCallSlot()).thenReturn(false);
 
         GymCoachReply reply = service.exerciseFeedback(athlete, exerciseWithDeviation());

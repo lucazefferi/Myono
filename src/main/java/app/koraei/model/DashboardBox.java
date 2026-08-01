@@ -16,10 +16,10 @@ import java.util.Optional;
 public enum DashboardBox {
 
     /** The readiness ring and the four load tiles: how hard the last week was against the usual. */
-    LOAD("load"),
+    LOAD("load", Refresh.DAILY),
 
     /** The weekly volume bars: the shape of the last two months. */
-    VOLUME("volume"),
+    VOLUME("volume", Refresh.WEEKLY),
 
     /**
      * The last workout.
@@ -28,18 +28,55 @@ public enum DashboardBox {
      * same thing: that one is a reading of what happened, written once for everybody in the same
      * voice, and this is advice about what to do next, in the tone the athlete chose.
      */
-    LAST_SESSION("last_session"),
+    LAST_SESSION("last_session", Refresh.ON_EVENT),
 
     /** Today's eating against the day's targets. */
-    NUTRITION("nutrition"),
+    NUTRITION("nutrition", Refresh.ON_REQUEST),
 
     /** The gym schedules and what has been done with them. */
-    PLANS("plans");
+    PLANS("plans", Refresh.ON_EVENT);
+
+    /**
+     * When a box's advice stops being an answer to the current question.
+     *
+     * <p>Per box, because the boxes measure different things over different spans. Rewriting the
+     * eight-week volume chart's advice because one run landed spends a completion to say the same
+     * sentence; not rewriting the last session's advice when a new session lands leaves the coach
+     * discussing the wrong workout.
+     */
+    public enum Refresh {
+        /** Something happened that this box is about: a workout, a schedule change. */
+        ON_EVENT,
+        /** A rolling figure that barely moves per workout, and is worth one look a day. */
+        DAILY,
+        /** A shape measured in weeks. It is worth rewriting when the week turns, and not before. */
+        WEEKLY,
+        /**
+         * Only when the athlete asks for it.
+         *
+         * <p>The nutrition card. A verdict on what somebody has eaten is meaningless at eleven in
+         * the morning and useful when the day is over, so there is a button that says the day is
+         * over and nothing happens until it is pressed.
+         */
+        ON_REQUEST
+    }
 
     private final String id;
+    private final Refresh refresh;
 
-    DashboardBox(String id) {
+    DashboardBox(String id, Refresh refresh) {
         this.id = id;
+        this.refresh = refresh;
+    }
+
+    /** When this box's advice needs rewriting. */
+    public Refresh refresh() {
+        return refresh;
+    }
+
+    /** Whether the athlete has to ask for this one, rather than the page fetching it. */
+    public boolean isOnRequest() {
+        return refresh == Refresh.ON_REQUEST;
     }
 
     /** The value in the URL, in the column, and the suffix of its message key. */

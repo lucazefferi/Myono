@@ -83,7 +83,7 @@ public class NightlyJobs {
      */
     @Scheduled(cron = "${app.ai.compaction-cron:0 30 3 * * *}", zone = "Europe/Rome")
     public void compactOldConversations() {
-        ChatClient client = coach.get().orElse(null);
+        ChatClient client = coach.withoutTools().orElse(null);
         if (client == null) {
             log.debug("Skipping chat compaction: no AI provider configured");
             return;
@@ -116,7 +116,7 @@ public class NightlyJobs {
      */
     @Scheduled(cron = "${app.ai.insight-cron:0 0 3 * * *}", zone = "Europe/Rome")
     public void generateDailyInsights() {
-        ChatClient client = coach.get().orElse(null);
+        ChatClient client = coach.withoutTools().orElse(null);
         if (client == null) {
             log.debug("Skipping nightly insights: no AI provider configured");
             return;
