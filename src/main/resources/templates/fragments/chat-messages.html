@@ -16,6 +16,26 @@
         Ask your coach anything about your training.
     </p>
 
+    <!--
+      The way back into a long conversation.
+
+      The thread draws the fifty most recent messages, which is the right thing for a page that
+      opens at the end - but until this button there was no way to reach the fifty-first, from
+      anywhere in the interface. It appears only when something older exists.
+
+      It replaces the whole thread rather than prepending a chunk. Day headings are computed over
+      the set being drawn, so a page boundary falling inside a day would print that day's heading
+      twice, once above each chunk. app.js keeps the athlete looking at the same message across the
+      swap: the new content goes on above, so anchoring to the distance from the bottom holds the
+      view still while the scrollbar grows upwards.
+    -->
+    <p class="thread-earlier" th:if="${hasEarlier}">
+        <button type="button" class="btn btn-secondary btn-small" data-earlier="1"
+                th:hx-get="@{'/chat/' + ${conversationId} + '/earlier'(shown=${shownCount})}"
+                hx-target="#thread" hx-swap="outerHTML"
+                th:text="#{chat.earlier}">Show earlier messages</button>
+    </p>
+
     <!-- Grouped by day, with a separator between groups. ChatDay does the date
          work; this only chooses which of the three labels to print. -->
     <div th:each="day : ${chatDays}" class="chat-day">

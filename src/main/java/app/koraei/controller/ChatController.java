@@ -65,6 +65,27 @@ public class ChatController {
     }
 
     /**
+     * The same thread with a page of older messages added, for the button at the top of it.
+     *
+     * <p>The whole thread comes back rather than just the older chunk. Day headings are computed
+     * over the set being drawn, so prepending a chunk would print a day's heading twice whenever
+     * the page boundary fell inside a day — and it keeps one rendering path for the thread instead
+     * of two that have to agree.
+     *
+     * <p>A GET, because it reads. {@code shown} is a hint about what is already on screen and is
+     * clamped in the service: it arrives in a query string, so a number somebody typed must not be
+     * able to ask this application to render a hundred thousand rows.
+     */
+    @GetMapping("/chat/{conversationId}/earlier")
+    public String earlier(@PathVariable UUID conversationId,
+            @RequestParam(name = "shown", defaultValue = "0") int shown, Model model) {
+
+        CurrentUser user = currentUserProvider.get();
+        putThreadOnModel(model, user.id(), conversationId, ChatHistoryService.nextPage(shown));
+        return "fragments/chat-messages :: threadRefresh";
+    }
+
+    /**
      * Sends a question and returns the updated thread — the thread alone.
      *
      * <p>This used to return {@code "chat/index"}, the whole page. The form posts with
@@ -101,11 +122,23 @@ public class ChatController {
     }
 
     private void putThreadOnModel(Model model, UUID userId, UUID conversationId) {
+        putThreadOnModel(model, userId, conversationId, ChatHistoryService.firstPage());
+    }
+
+    private void putThreadOnModel(Model model, UUID userId, UUID conversationId, int limit) {
         model.addAttribute("conversationId", conversationId);
-        model.addAttribute("messages",
-                conversationId == null ? List.of() : history.messagesOf(conversationId, userId));
+        var shown = conversationId == null
+                ? List.<app.koraei.dto.ChatMessageView>of()
+                : history.messagesOf(conversationId, userId, limit);
+        model.addAttribute("messages", shown);
         model.addAttribute("chatDays",
-                conversationId == null ? List.of() : history.daysOf(conversationId, userId));
+                conversationId == null ? List.of() : history.daysOf(conversationId, userId, limit));
+        // What the button needs: whether to appear at all, and what to ask for next. The count of
+        // messages actually drawn, not the limit that was requested - a conversation of sixty asked
+        // for a hundred still has sixty on screen, and the next request must say so.
+        model.addAttribute("shownCount", shown.size());
+        model.addAttribute("hasEarlier", conversationId != null
+                && history.hasEarlierThan(conversationId, userId, shown.size()));
         model.addAttribute("conversations",
                 history.recentConversations(userId, PageRequest.of(0, 10)));
     }

@@ -919,12 +919,41 @@
     }
   });
 
-  // The thread is replaced wholesale by the reply, so the listener goes with it and the new
-  // element starts at the top. Both are re-established here.
+  /*
+    Two swaps replace the thread and they want opposite things.
+
+    A reply arrives: go to the bottom, because the new message is there.
+
+    Older messages arrive: do NOT go to the bottom - the athlete pressed a button at the top of the
+    thread and the whole point is to read what was above. The content grows upwards, so anchoring
+    to the distance from the bottom holds the view on the same message while the scrollbar extends
+    behind it.
+
+    The flag is set from the button's own data attribute rather than from the URL, so the rule
+    lives on the control that means it.
+   */
+  var loadingEarlier = false;
+  var anchorFromBottom = 0;
+
+  document.addEventListener('htmx:beforeRequest', function (event) {
+    var trigger = event.detail && event.detail.elt;
+    loadingEarlier = !!(trigger && trigger.dataset && trigger.dataset.earlier === '1');
+    var el = thread();
+    anchorFromBottom = el ? distanceFromBottom(el) : 0;
+  });
+
   document.addEventListener('htmx:afterSwap', function (event) {
-    if (event.target && event.target.id === 'thread') {
-      toBottom(false);
-      watch();
+    if (!event.target || event.target.id !== 'thread') {
+      return;
     }
+    var el = thread();
+    if (loadingEarlier && el) {
+      el.scrollTop = el.scrollHeight - el.clientHeight - anchorFromBottom;
+      showJump(distanceFromBottom(el) > AT_BOTTOM_PX);
+    } else {
+      toBottom(false);
+    }
+    loadingEarlier = false;
+    watch();
   });
 })();

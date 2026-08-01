@@ -34,6 +34,34 @@ public class ChatHistoryService {
     /** Most recent messages rendered in the thread. A display cap, not a data limit. */
     private static final int DISPLAY_LIMIT = 50;
 
+    /** How many more arrive each time the athlete asks for the earlier ones. */
+    static final int EARLIER_PAGE = 50;
+
+    /**
+     * The most this will ever render into one page.
+     *
+     * <p>A ceiling on the "show earlier" button rather than on the conversation. Pressing it enough
+     * times would otherwise put ten thousand bubbles in one document, which is a page that takes
+     * seconds to lay out and a scrollbar with no useful resolution. Nothing is lost: the whole
+     * history is in the database and in the GDPR export, and this is a reading surface.
+     */
+    static final int MAX_DISPLAY = 500;
+
+    /** The first page: what a visit to /chat draws before anybody asks for more. */
+    public static int firstPage() {
+        return DISPLAY_LIMIT;
+    }
+
+    /** The next page size up from what is already on screen, capped. */
+    public static int nextPage(int shown) {
+        // Clamped before the addition, not after. "shown" comes from a query string, and
+        // Integer.MAX_VALUE + 50 is a large negative number - which Math.min would then happily
+        // accept as the smaller value and hand back as a page size.
+        int floor = Math.max(shown, DISPLAY_LIMIT);
+        int capped = Math.min(floor, MAX_DISPLAY);
+        return Math.min(capped + EARLIER_PAGE, MAX_DISPLAY);
+    }
+
     private final ChatRepository conversations;
     private final ChatMessageRepository messages;
     private final CoachReplyRenderer renderer;
@@ -53,7 +81,28 @@ public class ChatHistoryService {
      */
     @Transactional(readOnly = true)
     public List<ChatDay> daysOf(UUID conversationId, UUID userId) {
-        return ChatDay.group(messagesOf(conversationId, userId));
+        return daysOf(conversationId, userId, DISPLAY_LIMIT);
+    }
+
+    /**
+     * The same, showing the most recent {@code limit} messages.
+     *
+     * <p>Grouped over the whole set rather than per page, which is the reason "show earlier"
+     * re-renders the thread instead of prepending a chunk to it: a page boundary that fell in the
+     * middle of a day would print that day's heading twice, once above each chunk.
+     */
+    @Transactional(readOnly = true)
+    public List<ChatDay> daysOf(UUID conversationId, UUID userId, int limit) {
+        return ChatDay.group(messagesOf(conversationId, userId, limit));
+    }
+
+    /** Whether anything older than the {@code shown} most recent messages exists. */
+    @Transactional(readOnly = true)
+    public boolean hasEarlierThan(UUID conversationId, UUID userId, int shown) {
+        if (shown >= MAX_DISPLAY) {
+            return false;
+        }
+        return messages.countByConversationIdAndUserId(conversationId, userId) > shown;
     }
 
     /**
@@ -74,10 +123,23 @@ public class ChatHistoryService {
      */
     @Transactional(readOnly = true)
     public List<ChatMessageView> messagesOf(UUID conversationId, UUID userId) {
+        return messagesOf(conversationId, userId, DISPLAY_LIMIT);
+    }
+
+    /**
+     * The same, showing the most recent {@code limit} messages.
+     *
+     * <p>What the "show earlier messages" button asks for. The limit is clamped here rather than
+     * trusted: it arrives in a query parameter, and a number chosen by whoever typed the URL must
+     * not be able to ask this application to render a hundred thousand rows.
+     */
+    @Transactional(readOnly = true)
+    public List<ChatMessageView> messagesOf(UUID conversationId, UUID userId, int limit) {
+        int safe = Math.min(Math.max(limit, DISPLAY_LIMIT), MAX_DISPLAY);
         // Newest-first from the database so the LIMIT lands on the right end, then reversed for
         // reading order. Fetching all of them and dropping the head would defeat the point.
         List<ChatMessage> newestFirst = messages.findByConversationIdAndUserIdOrderByCreatedAtDesc(
-                conversationId, userId, PageRequest.of(0, DISPLAY_LIMIT));
+                conversationId, userId, PageRequest.of(0, safe));
 
         List<ChatMessage> chronological = new ArrayList<>(newestFirst);
         Collections.reverse(chronological);

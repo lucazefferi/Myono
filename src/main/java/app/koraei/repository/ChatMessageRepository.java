@@ -45,6 +45,15 @@ public interface ChatMessageRepository extends JpaRepository<ChatMessage, UUID> 
 
     long countByUserId(UUID userId);
 
+    /**
+     * How many messages one conversation holds.
+     *
+     * <p>For the "show earlier messages" control: it appears only when there is something earlier
+     * to show, and a count is the cheapest way to know that — the alternative is fetching one row
+     * past the page and throwing it away on every render.
+     */
+    long countByConversationIdAndUserId(UUID conversationId, UUID userId);
+
     /** The oldest of an athlete's messages, for compacting them into a note. */
     List<ChatMessage> findByUserIdOrderByCreatedAt(UUID userId, Pageable pageable);
 }

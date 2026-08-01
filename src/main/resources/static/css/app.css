@@ -1276,6 +1276,10 @@ a.chip { display: inline-block; text-decoration: none; }
   z-index: 2;
 }
 .chat-jump[hidden] { display: none; }
+
+/* "Show earlier messages", centred at the top of the thread. Scrolls away with the conversation
+   rather than floating: it is a boundary marker, and its place is where the history stops. */
+.thread-earlier { display: flex; justify-content: center; margin: 0 0 4px; }
 .chat-jump:hover { filter: brightness(1.06); }
 
 /* ---------- the coach under each box ----------

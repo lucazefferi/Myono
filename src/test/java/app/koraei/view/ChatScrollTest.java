@@ -49,7 +49,10 @@ class ChatScrollTest {
         assertThat(js).contains("DOMContentLoaded");
         assertThat(js)
                 .as("the swap replaces the thread, so the new element starts at the top")
-                .contains("event.target.id === 'thread'");
+                .contains("event.target.id !== 'thread'");
+        assertThat(js)
+                .as("a reply goes to the bottom; older messages must not")
+                .contains("loadingEarlier");
     }
 
     @Test
