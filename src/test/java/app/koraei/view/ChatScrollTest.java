@@ -32,12 +32,15 @@ class ChatScrollTest {
     @Test
     @DisplayName("the thread is a scroll container on the chat page, not a block that grows")
     void theThreadScrolls() throws IOException {
-        String css = read(CSS);
+        // Comments stripped first. The paragraph above this rule explains what it replaced, in
+        // prose that names the very declaration being asserted absent - and a test that a comment
+        // can fail is a test about its own documentation.
+        String css = withoutComments(read(CSS));
 
-        assertThat(css).containsPattern("\\.chat-page \\.thread \\{[^}]*height: min\\(");
+        assertThat(css).containsPattern("\\.thread \\{\\s*height: min\\(");
         assertThat(css)
-                .as("a min-height with no height makes the page the scroller again")
-                .doesNotContain(".chat-page .thread { min-height:");
+                .as("a max-height that something else has to undo is a height in two places")
+                .doesNotContain("max-height: none");
     }
 
     @Test
@@ -74,5 +77,10 @@ class ChatScrollTest {
 
     private static String read(Path path) throws IOException {
         return Files.readString(path, StandardCharsets.UTF_8);
+    }
+
+    /** The stylesheet without its /* … *\/ blocks. */
+    private static String withoutComments(String css) {
+        return css.replaceAll("(?s)/\\*.*?\\*/", "");
     }
 }

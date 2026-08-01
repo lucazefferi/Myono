@@ -10,6 +10,7 @@ import java.util.UUID;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.context.i18n.LocaleContextHolder;
 
 import app.koraei.model.SupportedLanguage;
 import app.koraei.model.UserAccount;
@@ -47,8 +48,34 @@ class AthleteLanguageTest {
     }
 
     @Test
-    @DisplayName("an athlete's stored preference is what decides it")
+    @DisplayName("the language of the page being served wins over the stored column")
+    void theRequestWins() {
+        // This is the bug the athlete reported as "the texts are still in English": the whole
+        // interface in Italian and the coach answering in English. Both were behaving correctly.
+        // preferred_language defaults to 'en' and is only written when somebody opens the profile
+        // and saves it; the interface language lives in a cookie that ?lang= changes without
+        // writing anything back. So the two disagree on every account that has never touched the
+        // profile - which is every new account.
+        UUID athlete = UUID.randomUUID();
+        UserAccount account = mock(UserAccount.class);
+        when(account.getPreferredLanguage()).thenReturn(SupportedLanguage.ENGLISH);
+        when(users.findById(athlete)).thenReturn(Optional.of(account));
+
+        LocaleContextHolder.setLocale(SupportedLanguage.ITALIAN.toLocale());
+        try {
+            assertThat(language.of(athlete)).isEqualTo(SupportedLanguage.ITALIAN);
+            assertThat(language.instructionFor(athlete)).contains("Italian");
+        } finally {
+            LocaleContextHolder.resetLocaleContext();
+        }
+    }
+
+    @Test
+    @DisplayName("with no page being served, the stored preference decides")
     void theStoredPreferenceDecides() {
+        // A nightly job has no screen to agree with, and LocaleContextHolder would answer with the
+        // JVM's default locale - the server's, which is nobody's.
+        LocaleContextHolder.resetLocaleContext();
         UUID athlete = UUID.randomUUID();
         UserAccount account = mock(UserAccount.class);
         when(account.getPreferredLanguage()).thenReturn(SupportedLanguage.ITALIAN);
@@ -61,6 +88,7 @@ class AthleteLanguageTest {
     @Test
     @DisplayName("an account that cannot be read falls back to English rather than failing a call")
     void anUnreadableAccountFallsBack() {
+        LocaleContextHolder.resetLocaleContext();
         when(users.findById(any())).thenReturn(Optional.empty());
 
         assertThat(language.of(UUID.randomUUID())).isEqualTo(SupportedLanguage.DEFAULT);

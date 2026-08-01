@@ -52,6 +52,23 @@ public enum DashboardBox {
     }
 
     /**
+     * How long this box waits before asking for its advice, as an HTMX trigger delay.
+     *
+     * <p>Five boxes with a plain {@code load} trigger fire five requests in the same instant, and
+     * five completions arriving at a provider together is the shape of request that gets rate
+     * limited — which the athlete then reads as "the coach could not answer", on several boxes at
+     * once, having done nothing wrong. Spreading them by a second and a bit each turns a burst into
+     * a queue, costs the last box six seconds it spends off screen anyway, and asks nothing of the
+     * provider it has not already agreed to.
+     *
+     * <p>Derived from the position in this enum rather than stored per box: the order does not
+     * matter, only that no two are the same.
+     */
+    public String loadDelay() {
+        return (ordinal() * 1400) + "ms";
+    }
+
+    /**
      * The box for an id, or empty.
      *
      * <p>Empty rather than a default: unlike a colour or a tone, there is no harmless box to fall

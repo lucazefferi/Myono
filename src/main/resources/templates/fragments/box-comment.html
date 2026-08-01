@@ -14,6 +14,13 @@
      it as the page finishes painting - hx-trigger="load", exactly once, on a POST the service
      makes idempotent for the day. Never a GET: this can spend a completion.
 
+     Each box waits a little longer than the one above it (see DashboardBox#loadDelay). Five
+     requests leaving together is the shape that gets rate limited at the provider, and the athlete
+     reads that as "the coach could not answer" on several boxes at once.
+
+     When it fails there is a button to try again. A transient failure would otherwise last until
+     tomorrow: the advice is written once a day, and a day with no row is a day with no advice.
+
   2. The answer to the last question asked here, and only that one. Drawing the whole day's
      conversation grew the card by about a hundred pixels per question, and after four of them the
      figures the card exists to comment on had scrolled off the screen. Nothing is lost - the
@@ -47,12 +54,24 @@
 
 <div th:fragment="comment" class="box-comment" th:id="'comment-' + ${box.id()}"
      th:attr="hx-post=${boxCommentPending} ? @{'/dashboard/comment/' + ${box.id()}} : null,
-              hx-trigger=${boxCommentPending} ? 'load' : null,
+              hx-trigger=${boxCommentPending} ? 'load delay:' + ${box.loadDelay()} : null,
               hx-swap=${boxCommentPending} ? 'outerHTML' : null">
 
     <div class="alert alert-error" th:if="${boxCommentError}" th:text="#{${boxCommentError}}">
         The coach could not answer.
     </div>
+
+    <!-- Only after a failure, and only when there is nothing stored: this is the way out of a
+         transient provider error, not a second way to spend the allowance. Pressing it when the
+         advice already exists would return the stored one anyway - the service is idempotent for
+         the day - so there is nothing to guard beyond not offering it. -->
+    <form th:if="${boxCommentError != null and boxComment == null}"
+          th:action="@{'/dashboard/comment/' + ${box.id()}}" method="post"
+          th:hx-post="@{'/dashboard/comment/' + ${box.id()}}"
+          th:hx-target="'#comment-' + ${box.id()}" hx-swap="outerHTML">
+        <button class="btn btn-secondary btn-small" type="submit"
+                th:text="#{dashboard.comment.retry}">Try again</button>
+    </form>
 
     <!-- Waiting for today's advice. A line of text rather than a spinner: the athlete is reading
          the numbers above, and this says what the empty space is going to become. -->

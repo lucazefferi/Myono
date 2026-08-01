@@ -26,8 +26,9 @@ import app.koraei.repository.UserGoalRepository;
  * for: advice waiting under every box, and an application that does not spend a day's allowance on
  * one visit to the page they open most. A comment is generated the first time the dashboard is
  * opened on a given day and read from storage for the rest of it — five completions a day at the
- * very most, against a hundred. The page fetches them after it has painted, so nothing waits on a
- * provider before the numbers appear.
+ * very most, out of the twenty-five an athlete has. The page fetches them after it has painted, and
+ * one box at a time, so nothing waits on a provider before the numbers appear and five requests do
+ * not leave together.
  *
  * <p><b>Advice, not a readout.</b> The earlier version described the figures back to the athlete,
  * which is what "the coach gives no advice" meant: it is not useful to be told your load is 173
@@ -50,10 +51,12 @@ public class DashboardCommentService {
     /**
      * How many questions one box will answer in a day.
      *
-     * <p>The hundred-a-day allowance is the real guard; this stops a single box consuming all of
-     * it before the athlete has looked at the others.
+     * <p>The daily allowance is the real guard; this stops a single box consuming all of it before
+     * the athlete has looked at the others. It was ten, which was a real limit against an allowance
+     * of a hundred and is no limit at all against twenty-five — five boxes at ten each is fifty,
+     * twice a whole day. Four leaves room for every box to be asked something.
      */
-    static final int MAX_QUESTIONS_PER_BOX_PER_DAY = 10;
+    static final int MAX_QUESTIONS_PER_BOX_PER_DAY = 4;
 
     /** The longest question this will forward. Longer is a document, not a question. */
     static final int MAX_QUESTION_CHARS = 500;

@@ -1251,7 +1251,6 @@ a.chip { display: inline-block; text-decoration: none; }
   ignores the address bar and measures space the athlete has not got.
 */
 .chat-page .thread-wrap { position: relative; }
-.chat-page .thread { height: min(58dvh, 620px); max-height: none; }
 
 /*
   "Back to the latest", floating over the bottom of the thread.
@@ -2486,16 +2485,19 @@ body { overflow-x: hidden; }
 
 /* ---------- chat thread: bounded height, day separators ---------- */
 /*
-  The thread scrolls inside itself rather than pushing the page down for ever.
-  A long conversation used to bury the input, the load figures and everything
-  below it; capped, the chat stays a component on the page instead of becoming
-  the page.
+  The thread scrolls inside itself rather than pushing the page down for ever. A long conversation
+  would otherwise bury the input and everything below it, and the athlete would arrive at the
+  oldest message every time.
 
-  dvh, not vh: on mobile browsers vh ignores the address bar, so the thread was
-  taller than the space actually available.
+  One height, here. It used to be a 420px cap for the copy of this thread embedded in the dashboard,
+  overridden on the chat page - and the dashboard stopped embedding it when that card became a link
+  to /chat, so the cap existed only to be undone by the one page that uses it.
+
+  dvh, not vh: on mobile browsers vh ignores the address bar, so the thread was taller than the
+  space actually available.
 */
 .thread {
-  max-height: min(46dvh, 420px);
+  height: min(58dvh, 620px);
   overflow-y: auto;
   overscroll-behavior: contain;
   padding-right: 4px;
