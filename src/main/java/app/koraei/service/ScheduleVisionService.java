@@ -63,11 +63,19 @@ public class ScheduleVisionService {
 
 
     /**
-     * How many photographs one scan may carry. A schedule is one or two sheets; four covers the
-     * athlete screenshotting an app page by page, and stops a single request from turning into an
-     * arbitrarily large bill.
+     * How many photographs one scan may carry.
+     *
+     * <p>Ten. It was four, on the reasoning that a schedule is one or two sheets — which is true of
+     * a printed sheet and not of the thing athletes actually photograph: a training app screenshotted
+     * a day at a time, or a folder of a coach's messages, is routinely six or eight images. Being
+     * refused at the fifth means doing the whole thing twice and getting two schedules.
+     *
+     * <p>Still a hard limit, because every image is base64-encoded into a prompt somebody pays for.
+     * Ten at the 10 MB ceiling in {@link AiPhotoRules} is 100 MB, which is inside the configured
+     * multipart request limit — so the boundary here is the one that refuses, rather than a
+     * connection dropped halfway through an upload.
      */
-    public static final int MAX_PHOTOS = 4;
+    public static final int MAX_PHOTOS = 10;
 
 
     /** Caps on what the reply may claim, applied before anything is written. */

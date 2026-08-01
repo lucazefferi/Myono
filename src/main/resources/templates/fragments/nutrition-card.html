@@ -181,7 +181,7 @@
                 </svg>
             </button>
         </form>
-        <p class="magic-fill-chosen" hidden></p>
+        <p class="magic-fill-chosen" hidden th:attr="data-many=#{photo.chosen.many}"></p>
         <p class="magic-fill-status htmx-indicator" id="meal-status"
            th:text="#{nutrition.log.estimating}">Estimating…</p>
     </div>

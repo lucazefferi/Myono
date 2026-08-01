@@ -101,7 +101,7 @@
                 <input type="file" id="magic-fill-photo" name="photo" accept="image/*" multiple required>
                 <span th:text="#{plan.scan.upload}">Choose one or more photos</span>
             </label>
-            <p class="magic-fill-chosen" hidden></p>
+            <p class="magic-fill-chosen" hidden th:attr="data-many=#{photo.chosen.many}"></p>
             <p class="magic-fill-hint muted" th:text="#{plan.scan.hint}">
                 Up to 4 images, never stored.
             </p>

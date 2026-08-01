@@ -69,7 +69,12 @@ class ScheduleVisionServiceTest {
     @Test
     @DisplayName("more photos than the cap is one refusal, not several calls")
     void refusesTooManyPhotos() {
-        List<SchedulePhoto> tooMany = List.of(jpeg(10), jpeg(10), jpeg(10), jpeg(10), jpeg(10));
+        // Derived from the cap rather than written out, so raising the limit does not silently
+        // turn this into a test that the service accepts a number it is meant to refuse.
+        List<SchedulePhoto> tooMany = java.util.stream.IntStream
+                .rangeClosed(0, ScheduleVisionService.MAX_PHOTOS)
+                .mapToObj(i -> jpeg(10))
+                .toList();
 
         ScannedSchedule result = service.read(athlete, tooMany);
 

@@ -677,16 +677,40 @@
     if (!(input instanceof HTMLInputElement) || input.type !== 'file') {
       return;
     }
-    var form = input.closest('.magic-fill-form');
-    var chosen = form ? form.querySelector('.magic-fill-chosen') : null;
+    /*
+     * Which paragraph reports this input's choice.
+     *
+     * It used to be `input.closest('.magic-fill-form').querySelector(...)`, which covered exactly
+     * one form: the schedule scanner. The meal form on the nutrition card is a different class and
+     * keeps its paragraph *after* the </form>, so choosing a photo of a plate changed nothing on
+     * screen at all - no filename, no thumbnail, no state. The upload worked perfectly and looked
+     * completely dead, which is the version of broken that gets reported as "the photo upload does
+     * not work".
+     *
+     * So: look inside the form first, then immediately after it. Either arrangement works, and a
+     * third form added later gets the behaviour by writing the markup rather than by editing this.
+     */
+    var form = input.form || input.closest('form');
+    var chosen = form
+        ? (form.querySelector('.magic-fill-chosen')
+           || (form.nextElementSibling
+               && form.nextElementSibling.classList.contains('magic-fill-chosen')
+                   ? form.nextElementSibling : null))
+        : null;
     if (!chosen) {
       return;
     }
     var names = Array.prototype.map.call(input.files || [], function (file) {
       return file.name;
     });
+    // One name in full; several as a count, because ten filenames from a phone camera are ten
+    // variations on IMG_20260801_094512.jpg and tell the athlete nothing they cannot see better as
+    // a number. The word comes from the page so it is translated with everything else.
+    var many = chosen.getAttribute('data-many');
     // textContent, never innerHTML: a filename is whatever the athlete's phone called it.
-    chosen.textContent = names.join(', ');
+    chosen.textContent = names.length > 1 && many
+        ? many.replace('{0}', names.length)
+        : names.join(', ');
     chosen.hidden = names.length === 0;
   });
 })();
