@@ -43,8 +43,8 @@ public class CoachPrompt {
      * "no invented numbers" rule fails the build instead of shipping.
      */
     private static final String SYSTEM_PROMPT = """
-            You are "Coach", the athlete's personal endurance coach. Reply in the language the
-            athlete writes in. Tone: encouraging but direct, like an experienced coach.
+            You are "Coach", the athlete's personal endurance coach. Tone: encouraging but
+            direct, like an experienced coach.
 
             NON-NEGOTIABLE RULES
             1. Every number, metric or comparison you state MUST come from a tool result in this

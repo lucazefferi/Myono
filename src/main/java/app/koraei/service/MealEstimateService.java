@@ -90,13 +90,16 @@ public class MealEstimateService {
     private final AiBudgetGuard budget;
     private final AiMetrics metrics;
     private final ObjectMapper json;
+    private final AthleteLanguage language;
 
     public MealEstimateService(
-            CoachClient coach, AiBudgetGuard budget, AiMetrics metrics, ObjectMapper json) {
+            CoachClient coach, AiBudgetGuard budget, AiMetrics metrics, ObjectMapper json,
+            AthleteLanguage language) {
         this.coach = coach;
         this.budget = budget;
         this.metrics = metrics;
         this.json = json;
+        this.language = language;
     }
 
     /** Whether estimating is possible at all — false when no AI provider is configured. */
@@ -154,7 +157,7 @@ public class MealEstimateService {
             String question = typed.isEmpty() ? "Estimate this meal." : typed;
             ChatResponse response = client.prompt()
                     .options(ChatOptions.builder().maxTokens(MAX_REPLY_TOKENS).build())
-                    .system(INSTRUCTIONS)
+                    .system(language.instructionFor(userId) + INSTRUCTIONS)
                     .user(message -> {
                         message.text(question);
                         if (!media.isEmpty()) {

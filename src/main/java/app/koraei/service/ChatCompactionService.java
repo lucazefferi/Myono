@@ -85,12 +85,15 @@ public class ChatCompactionService {
     private final ChatMessageRepository messages;
     private final MemoryService memory;
     private final AiBudgetGuard budget;
+    private final AthleteLanguage language;
 
     public ChatCompactionService(
-            ChatMessageRepository messages, MemoryService memory, AiBudgetGuard budget) {
+            ChatMessageRepository messages, MemoryService memory, AiBudgetGuard budget,
+            AthleteLanguage language) {
         this.messages = messages;
         this.memory = memory;
         this.budget = budget;
+        this.language = language;
     }
 
     /** Athletes with enough history to be worth compacting. */
@@ -129,7 +132,7 @@ public class ChatCompactionService {
             return 0;
         }
 
-        String note = summarise(client, oldest);
+        String note = summarise(userId, client, oldest);
         if (note == null) {
             // Nothing stored, so nothing is deleted. Tomorrow's run tries the same messages again.
             return 0;
@@ -152,12 +155,15 @@ public class ChatCompactionService {
      *     {@code null} when the model could not be asked — which is not the same thing, and is why
      *     the caller must not treat them alike
      */
-    private String summarise(ChatClient client, List<ChatMessage> transcript) {
+    private String summarise(UUID userId, ChatClient client, List<ChatMessage> transcript) {
         String text = transcript.stream()
                 .map(message -> message.getRole() + ": " + message.getContent())
                 .collect(Collectors.joining("\n"));
         try {
-            String answer = client.prompt().system(SYSTEM_PROMPT).user(text).call().content();
+            // Stored as a note and shown in /memory, so it is written in the athlete's language.
+            String answer = client.prompt()
+                    .system(language.instructionFor(userId) + SYSTEM_PROMPT)
+                    .user(text).call().content();
             if (answer == null || answer.isBlank()) {
                 return null;
             }

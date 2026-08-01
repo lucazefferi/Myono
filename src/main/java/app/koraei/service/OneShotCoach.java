@@ -35,13 +35,15 @@ public class OneShotCoach {
     private final AiBudgetGuard budget;
     private final AiMetrics metrics;
     private final CoachReplyRenderer renderer;
+    private final AthleteLanguage language;
 
     public OneShotCoach(CoachClient coach, AiBudgetGuard budget, AiMetrics metrics,
-            CoachReplyRenderer renderer) {
+            CoachReplyRenderer renderer, AthleteLanguage language) {
         this.coach = coach;
         this.budget = budget;
         this.metrics = metrics;
         this.renderer = renderer;
+        this.language = language;
     }
 
     /**
@@ -77,8 +79,16 @@ public class OneShotCoach {
         budget.recordCall(userId, feature);
         long start = System.currentTimeMillis();
         try {
+            // The language instruction is added here rather than by each caller, so no feature can
+            // be written that forgets it. Nothing in a one-shot prompt is a conversation the model
+            // could take the hint from - it is a list of numbers and a rule sheet written in
+            // English, which is exactly why the advice came back in English to Italian athletes.
+            //
+            // Top and bottom, from one read. A single line in the middle of a long prompt is the
+            // one a model quietly drops, and the prompt it is wrapping is several hundred words.
+            String speak = language.instructionFor(language.of(userId));
             ChatResponse response = client.prompt()
-                    .system(systemPrompt)
+                    .system(speak + systemPrompt + speak)
                     .user(context)
                     .call()
                     .chatResponse();

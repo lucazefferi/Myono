@@ -43,7 +43,7 @@ class ChatCompactionServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new ChatCompactionService(messages, memory, budget);
+        service = new ChatCompactionService(messages, memory, budget, CoachLanguages.englishSpeaker());
         // The summary is a billed call and now goes through the ledger; allowed unless a test
         // says otherwise.
         when(budget.reserve(any(), anyString())).thenReturn(null);

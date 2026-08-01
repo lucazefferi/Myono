@@ -57,6 +57,7 @@ public class ChatService {
     /** Longest question accepted, matching the form's maxlength. */
     public static final int MAX_QUESTION_LENGTH = 2_000;
 
+    private final AthleteLanguage language;
     private final CoachClient coach;
     private final ChatRepository conversations;
     private final ChatMessageRepository messages;
@@ -80,8 +81,10 @@ public class ChatService {
             UserService users,
             NutritionService nutrition,
             BodyComposition body,
-            IdGenerator idGenerator) {
+            IdGenerator idGenerator,
+            AthleteLanguage language) {
         // Lazy: with no API key there is no ChatClient bean, and the application must still start.
+        this.language = language;
         this.coach = coach;
         this.conversations = conversations;
         this.messages = messages;
@@ -171,11 +174,18 @@ public class ChatService {
         var goalsBlock = prompt.goalsAndNutrition(users.getDetailedGoals(userId),
                 users.getGoalsForm(userId).getTargetWeightKg(), day, day.targets().custom());
 
+        // The athlete's chosen language, top and bottom. This used to be "reply in the language
+        // the athlete writes in", which is the wrong rule twice over: it answers a one-word
+        // English question in English to somebody using the application in Italian, and it gives
+        // the model nothing at all to go on when the question is "ok" or a number.
+        String speak = language.instructionFor(userId);
         return client.prompt()
-                .system(prompt.systemPrompt(users.getCoachTones(userId))
+                .system(speak
+                        + prompt.systemPrompt(users.getCoachTones(userId))
                         + prompt.athleteContext(profile, recalled, users.getDisciplines(userId),
                                 body.bmi(profile), body.bodyFatPercent(profile))
-                        + goalsBlock)
+                        + goalsBlock
+                        + speak)
                 .messages(recentHistory(conversation, userId))
                 .user(question)
                 .toolContext(Map.of(CoachTools.USER_ID_KEY, userId))

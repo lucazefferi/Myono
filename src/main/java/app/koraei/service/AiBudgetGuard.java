@@ -25,8 +25,12 @@ import app.koraei.util.RateLimiter;
  *
  * <ol>
  *   <li><b>10 calls a minute per athlete</b> — stops a script hammering an endpoint.
- *   <li><b>100 calls a day per athlete</b> — counted from {@link AiCallRepository}, so a restart
- *       does not hand anyone a fresh allowance.
+ *   <li><b>25 interactions a day per athlete</b> — counted from {@link AiCallRepository}, so a
+ *       restart does not hand anyone a fresh allowance. One interaction is one completion, whatever
+ *       it produced: a question, a note, a meal read from a photograph, a schedule read from ten of
+ *       them. The photo cases count once and not once per image, because every picture in an upload
+ *       travels in the same request — which is both what the athlete means by "an upload" and what
+ *       the provider bills.
  *   <li><b>20 concurrent calls across the process</b> — bounds what the provider can bill at any
  *       one instant, and stops a traffic spike turning into a queue of paid requests.
  *   <li><b>A daily cap for the whole platform</b> — the same ledger, counted across every athlete.
@@ -65,7 +69,7 @@ public class AiBudgetGuard {
             IdGenerator ids,
             AiMetrics metrics,
             @Value("${app.ratelimit.ai-per-minute:10}") long callsPerMinute,
-            @Value("${app.ai.daily-user-call-cap:100}") long callsPerDay,
+            @Value("${app.ai.daily-user-call-cap:25}") long callsPerDay,
             @Value("${app.ai.daily-platform-call-cap:2000}") long platformCallsPerDay,
             @Value("${app.ai.max-concurrent-calls:20}") int maxConcurrentCalls) {
         this.calls = calls;

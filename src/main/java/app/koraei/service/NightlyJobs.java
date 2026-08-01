@@ -51,6 +51,7 @@ public class NightlyJobs {
     private final CoachClient coach;
     private final ChatCompactionService compaction;
     private final AiBudgetGuard budget;
+    private final AthleteLanguage language;
 
     public NightlyJobs(
             UserActivitySummaryRepository activeUsers,
@@ -58,13 +59,15 @@ public class NightlyJobs {
             MemoryService memory,
             CoachClient coach,
             ChatCompactionService compaction,
-            AiBudgetGuard budget) {
+            AiBudgetGuard budget,
+            AthleteLanguage language) {
         this.activeUsers = activeUsers;
         this.dashboard = dashboard;
         this.memory = memory;
         this.coach = coach;
         this.compaction = compaction;
         this.budget = budget;
+        this.language = language;
     }
 
     /**
@@ -156,14 +159,18 @@ public class NightlyJobs {
                 return false;
             }
 
+            // In the athlete's own language: this sentence is shown to them on the dashboard and
+            // in their notes, not kept for the machine.
             String observation = client.prompt()
-                    .system("""
+                    .system(language.instructionFor(athlete) + """
                             You write one short observation about an endurance athlete's recent
                             training, for the coach to recall later.
 
                             Rules: one sentence, at most 30 words. State only what the figures
                             below show. No advice, no encouragement, no greeting. If the figures
-                            show nothing noteworthy, reply exactly: NOTHING
+                            show nothing noteworthy, reply exactly: NOTHING. Write NOTHING in
+                            capitals in English, exactly like that, whatever language you are
+                            writing the observation in.
                             """)
                     .user(describe(summary))
                     .call()
