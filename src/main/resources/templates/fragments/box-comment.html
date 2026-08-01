@@ -1,21 +1,61 @@
 <!DOCTYPE html>
 <!--
-  The coach's reading of one dashboard section, and the button that asks for it.
+  The coach's advice under one dashboard section, the day's questions about it, and the line an
+  athlete types the next one into.
 
-  One fragment for every section, because they differ only in which id they post to: four copies of
-  this markup would be four places for the "counts against your daily allowance" wording to drift.
+  One fragment for every section, because they differ only in which id they post to. Five copies of
+  this markup would be five places for the wording, the collapse behaviour and the daily rules to
+  drift apart.
 
-  Nothing here runs on its own. The comment shown on page load is the stored one from the last time
-  the athlete pressed the button; pressing it again is a billed call and the button says so.
+  Three parts, in the order they are read:
+
+  1. The advice. Written once a day per section and stored, so opening the dashboard a second time
+     costs nothing. When today's has not been written yet the block arrives "pending" and asks for
+     it as the page finishes painting - hx-trigger="load", exactly once, on a POST the service
+     makes idempotent for the day. Never a GET: this can spend a completion.
+
+  2. Today's exchanges. Each is a <details> so it can be folded away, and it is a <details> only
+     because there IS an answer - the control the athlete asked for appears with the reply and not
+     before, and there is nothing to collapse until then. They last the day; tomorrow the table has
+     dropped them.
+
+  3. The ask line. One row deep, growing a row at a time as the text wraps (see app.js), with the
+     placeholder as its only label. No JavaScript is required for it to work - it is a form with a
+     submit button, and HTMX swaps the block in place when there is HTMX.
 -->
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <body>
 
-<div th:fragment="comment" class="box-comment" th:id="'comment-' + ${box.id()}">
+<!--
+  What the five call sites use. Each one names its section and nothing else.
+
+  It exists because the alternative was five copies of a th:with block picking three values out of
+  three model maps, which is three chances per card to look up the wrong box - and because the
+  locals cannot go on the same tag as th:replace: th:replace has the higher precedence of the two,
+  so it pulls the fragment in before the values beside it are assigned and the fragment sees a null
+  section. Wrapping is the fix, and having it in one place means it is right in one place.
+-->
+<th:block th:fragment="forBox(boxName)"
+          th:with="box=${T(app.koraei.model.DashboardBox).valueOf(boxName)},
+                   boxComment=${boxComments == null ? null : boxComments.get(box)},
+                   boxExchanges=${boxConversations == null ? null : boxConversations.get(box)},
+                   boxCommentPending=${boxComment == null}">
+    <div th:replace="~{fragments/box-comment :: comment}"></div>
+</th:block>
+
+<div th:fragment="comment" class="box-comment" th:id="'comment-' + ${box.id()}"
+     th:attr="hx-post=${boxCommentPending} ? @{'/dashboard/comment/' + ${box.id()}} : null,
+              hx-trigger=${boxCommentPending} ? 'load' : null,
+              hx-swap=${boxCommentPending} ? 'outerHTML' : null">
 
     <div class="alert alert-error" th:if="${boxCommentError}" th:text="#{${boxCommentError}}">
         The coach could not answer.
     </div>
+
+    <!-- Waiting for today's advice. A line of text rather than a spinner: the athlete is reading
+         the numbers above, and this says what the empty space is going to become. -->
+    <p class="muted box-comment-wait" th:if="${boxCommentPending}"
+       th:text="#{dashboard.comment.thinking}">Koræi is looking at this…</p>
 
     <!-- th:utext, and it is safe for one reason: every path that puts a value here has run it
          through CoachReplyRenderer, which is what turns model output into the small set of tags
@@ -25,17 +65,44 @@
         <div class="ai-feedback-body" th:utext="${boxComment}">Solid week.</div>
     </div>
 
-    <form th:action="@{'/dashboard/comment/' + ${box.id()}}" method="post"
-          th:hx-post="@{'/dashboard/comment/' + ${box.id()}}"
+    <!-- The day's questions. open by default: an answer the athlete has to click to read is an
+         answer they will not read. Folding is theirs to do, once it is there. -->
+    <details class="box-exchange" th:each="exchange : ${boxExchanges}" open>
+        <summary>
+            <!-- th:text: this is the athlete's own sentence. -->
+            <span class="box-question" th:text="${exchange.shortQuestion()}">Why is my load high?</span>
+        </summary>
+        <!-- Only when the summary above cut something off. Most questions fit whole, and the same
+             sentence printed twice one line apart reads as a rendering fault. -->
+        <p class="box-question-full" th:if="${exchange.isTruncated()}"
+           th:text="${exchange.question()}">Why is my load high?</p>
+        <div class="ai-feedback-body" th:utext="${exchange.answer()}">Because…</div>
+    </details>
+
+    <form class="box-ask" th:action="@{'/dashboard/ask/' + ${box.id()}}" method="post"
+          th:hx-post="@{'/dashboard/ask/' + ${box.id()}}"
           th:hx-target="'#comment-' + ${box.id()}" hx-swap="outerHTML"
           th:hx-indicator="'#thinking-' + ${box.id()}">
-        <!-- Secondary and small, not btn-quiet: quiet is this stylesheet's destructive variant and
-             it turns red on hover, which is the wrong promise on a button that asks a question. -->
-        <button class="btn btn-secondary btn-small" type="submit"
-                th:text="${boxComment} ? #{dashboard.comment.again} : #{dashboard.comment.ask}">
-            Ask Koræi
+        <!--
+          A textarea rather than an input, and one row tall.
+
+          It has to grow: an athlete typing three lines into a one-line box is typing into a
+          letterbox. Only a textarea can be more than one line, so it starts as one and app.js adds
+          a row per wrap. With scripting off it stays one row and still submits - the field is a
+          real form control and the button is a real submit.
+
+          The placeholder is the label. A visible <label> above a single line inside a card would
+          be two lines of chrome for one line of input, and the placeholder says the same words.
+        -->
+        <textarea class="box-ask-input" name="question" rows="1" maxlength="500"
+                  data-autogrow="1"
+                  th:attr="aria-label=#{dashboard.ask.placeholder},
+                           placeholder=#{dashboard.ask.placeholder}"></textarea>
+        <button class="box-ask-send" type="submit"
+                th:attr="aria-label=#{dashboard.ask.send}" th:title="#{dashboard.ask.send}">
+            <span aria-hidden="true">&#8593;</span>
         </button>
-        <span class="muted htmx-indicator" th:id="'thinking-' + ${box.id()}"
+        <span class="muted htmx-indicator box-ask-wait" th:id="'thinking-' + ${box.id()}"
               th:text="#{chat.typing}">The coach is writing…</span>
     </form>
 </div>

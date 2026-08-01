@@ -122,6 +122,13 @@
         <a class="btn btn-secondary" th:href="@{/sessions}"
            th:text="#{lastSession.allHistory}">All workouts</a>
     </details>
+
+    <!--
+      The coach on this workout. Not the same thing as the assessment above it: that one is the
+      nightly job's reading of what happened, written for everybody in the same voice, and this is
+      what to do next, in the tone the athlete chose.
+    -->
+    <th:block th:replace="~{fragments/box-comment :: forBox('LAST_SESSION')}"></th:block>
 </section>
 
 </body>

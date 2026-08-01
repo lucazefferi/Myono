@@ -1239,11 +1239,75 @@ a.chip { display: inline-block; text-decoration: none; }
    chart, which is not a place to read six sentences. */
 .chat-page .thread { min-height: 55vh; max-height: none; }
 
-/* The coach's comment at the bottom of a box, and the button that asks for it. Quiet: it is a
-   footnote to the numbers above, not a second heading competing with them. */
+/* ---------- the coach under each box ----------
+   Advice, the day's questions about it, and the line the next one is typed into. Quiet throughout:
+   it is a footnote to the numbers above, not a second heading competing with them. */
 .box-comment { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line-soft); }
-.box-comment form { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 8px 0 0; }
 .box-comment .ai-feedback { margin: 0 0 4px; }
+.box-comment-wait { font-size: 13px; margin: 0; }
+
+/* One exchange, foldable. The marker is the only affordance it needs; the summary carries the
+   athlete's question, truncated, so a folded row still says what it was about. */
+.box-exchange { margin-top: 10px; border-top: 1px solid var(--line-soft); padding-top: 8px; }
+.box-exchange > summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.box-exchange > summary::-webkit-details-marker { display: none; }
+.box-exchange > summary::after {
+  content: "−";
+  margin-left: auto;
+  color: var(--mut2);
+  font-family: var(--cond);
+}
+.box-exchange:not([open]) > summary::after { content: "+"; }
+.box-question { font-family: var(--cond); letter-spacing: 1px; color: var(--mut); font-size: 13.5px; }
+/* The question in full, once open: the summary shows sixty characters and a long question is
+   unanswerable without the rest of it. Hidden while folded, where the summary is showing it. */
+.box-question-full { margin: 8px 0 6px; font-size: 14px; color: var(--mut); }
+.box-exchange:not([open]) .box-question-full { display: none; }
+/* An answer is read in full or not at all. No clamp, no scroll box, no "read more". */
+.box-exchange .ai-feedback-body { margin: 0; }
+
+/* The ask line. One row tall until app.js grows it. */
+.box-ask {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  margin: 12px 0 0;
+  flex-wrap: wrap;
+}
+.box-ask-input {
+  flex: 1 1 200px;
+  min-width: 0;
+  resize: none;
+  overflow-y: hidden;
+  border-radius: 18px;
+  padding: 10px 14px;
+  font-size: 15px;
+  line-height: 20px;
+  margin: 0;
+}
+/* The placeholder is the label here, so it has to read as a prompt rather than as an answer
+   somebody already typed - grey, and never the ink colour. */
+.box-ask-input::placeholder { color: var(--mut2); opacity: 1; }
+.box-ask-send {
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--accent-line);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 17px;
+  line-height: 1;
+  box-shadow: var(--glow-accent-soft);
+}
+.box-ask-send:hover { filter: brightness(1.06); }
+.box-ask-wait { flex: 1 0 100%; font-size: 12.5px; }
 
 /* The dashboard's notes card: one note, dated, and how many others there are. The whole list, with
    its edit forms, is the subject of /memory - here it was most of the page. The card is itself the

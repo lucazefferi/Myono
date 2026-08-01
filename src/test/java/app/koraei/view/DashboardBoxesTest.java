@@ -6,22 +6,28 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Arrays;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import app.koraei.model.DashboardBox;
+
 /**
- * Two rules about the dashboard that live in templates rather than in any Java class.
+ * Rules about the dashboard that live in templates rather than in any Java class.
  *
- * <p>The first is about money. Every box carries a "what do you make of this?" button, and the
- * comment it produces is a billed completion. The dashboard is the page an athlete opens most, so
- * a comment that generated itself on render would spend four completions per visit — a handful of
- * visits a day and a free account is exhausted before the athlete has asked anything. The rule is
- * therefore that the fragment never fetches: it displays what is already stored, and only a POST
- * asks. That is enforced here by reading the markup, because "nobody added an hx-get" is not a
- * property any unit test of the service can see.
+ * <p>The first is about money. Every box carries the coach's advice, and advice is a billed
+ * completion. The dashboard is the page an athlete opens most, so the rule is that a comment is
+ * written once a day per section: the block arrives already filled from storage, and only a block
+ * with nothing for today asks for one — by POST, on load, exactly once. Two things here would break
+ * that and neither is visible from a unit test of the service: an {@code hx-get}, which would let a
+ * link or a prefetch spend a completion, and an ungated {@code hx-trigger="load"}, which would fire
+ * again on the swap carrying the answer it just produced and bill on every turn of the loop.
  *
  * <p>The second is about length. The notes card used to render the entire memory — every note the
  * coach had ever written, each with its edit form — which on an account a few months old was most
@@ -33,8 +39,9 @@ class DashboardBoxesTest {
     private static final Path DASHBOARD = Path.of("src/main/resources/templates/dashboard/index.html");
     private static final Path COMMENT = Path.of("src/main/resources/templates/fragments/box-comment.html");
     private static final List<Path> BOXES = List.of(
-            DASHBOARD,
             Path.of("src/main/resources/templates/fragments/readiness-hero.html"),
+            DASHBOARD,
+            Path.of("src/main/resources/templates/fragments/last-session.html"),
             Path.of("src/main/resources/templates/fragments/nutrition-card.html"),
             Path.of("src/main/resources/templates/fragments/plan-card.html"));
 
@@ -43,32 +50,66 @@ class DashboardBoxesTest {
             Pattern.compile("<a class=\"card memory-card\".*?</a>", Pattern.DOTALL);
 
     @Test
-    @DisplayName("the coach's comment is only ever asked for by a POST, never fetched on render")
-    void theCommentIsNeverFetchedOnRender() throws IOException {
+    @DisplayName("the coach's comment is asked for by a POST, and only when there is none for today")
+    void theCommentIsOnlyFetchedWhenItIsMissing() throws IOException {
         String fragment = read(COMMENT);
 
         assertThat(fragment).contains("hx-post");
         assertThat(fragment)
-                .as("an hx-get or hx-trigger=load here would bill every athlete for opening the page")
-                .doesNotContain("hx-get")
-                .doesNotContain("hx-trigger");
+                .as("a GET must never be able to spend a completion")
+                .doesNotContain("hx-get");
+        // The load trigger is what fills a box that has no advice for today, and it must be gated
+        // on exactly that. Ungated it fires on every swap of the block - including the one that
+        // carries the answer it just produced, which is a loop that bills on every turn.
+        assertThat(fragment).contains("hx-trigger=${boxCommentPending}");
+        assertThat(fragment).contains("hx-post=${boxCommentPending}");
     }
 
     @Test
-    @DisplayName("every box passes its own identity to the shared comment fragment")
+    @DisplayName("the ask line is one row of chat with the placeholder as its label")
+    void theAskLineIsOneRow() throws IOException {
+        String fragment = read(COMMENT);
+
+        assertThat(fragment).contains("rows=\"1\"");
+        assertThat(fragment).contains("data-autogrow=\"1\"");
+        assertThat(fragment).contains("placeholder=#{dashboard.ask.placeholder}");
+        assertThat(fragment)
+                .as("it must submit without JavaScript too")
+                .contains("method=\"post\"")
+                .contains("type=\"submit\"");
+    }
+
+    @Test
+    @DisplayName("an exchange can be folded away, and only exists once there is an answer")
+    void anExchangeFoldsAway() throws IOException {
+        String fragment = read(COMMENT);
+
+        // The <details> is written per stored exchange, and an exchange is only stored when the
+        // coach answered - so the control the athlete asked for cannot appear before the reply.
+        assertThat(fragment).contains("th:each=\"exchange : ${boxExchanges}\"");
+        assertThat(fragment).contains("<details class=\"box-exchange\"");
+        assertThat(fragment)
+                .as("open by default: an answer you have to click to read is one you will not read")
+                .containsPattern("class=\"box-exchange\"[^>]*open");
+    }
+
+    @Test
+    @DisplayName("every commentable box calls the helper, and names a section that exists")
     void everyBoxNamesItself() throws IOException {
+        Set<String> named = new LinkedHashSet<>();
         for (Path box : BOXES) {
-            String markup = read(box);
-            if (!markup.contains("fragments/box-comment")) {
-                continue;
+            Matcher call = Pattern.compile("box-comment :: forBox\\('([A-Z_]+)'\\)")
+                    .matcher(read(box));
+            while (call.find()) {
+                named.add(call.group(1));
             }
-            // th:replace outranks th:with, so locals set on the same tag are assigned after the
-            // fragment has already been pulled in and it sees a null box. The wrapping block is
-            // the fix, and this is the assertion that keeps it wrapped.
-            assertThat(commentCalls(markup))
-                    .as("%s must set box on a wrapping element, not beside th:replace", box)
-                    .allMatch(call -> !call.contains("th:with"));
         }
+        // Every section in the enum has a card that shows it, and every card names a real section.
+        // The helper is what makes that checkable: the locals used to be assembled by hand at each
+        // call site, beside a th:replace that outranks th:with and therefore ran first, so every
+        // box was handing the fragment a null section and the page would not render at all.
+        assertThat(named).isEqualTo(Arrays.stream(DashboardBox.values())
+                .map(Enum::name).collect(Collectors.toCollection(LinkedHashSet::new)));
     }
 
     @Test
@@ -98,12 +139,6 @@ class DashboardBoxesTest {
         assertThat(page.indexOf("memory-card"))
                 .isGreaterThan(page.indexOf("plan-card :: planCard"))
                 .isLessThan(page.indexOf("strava-card :: stravaCard"));
-    }
-
-    /** Each element that pulls in the comment fragment, with its attributes. */
-    private static List<String> commentCalls(String markup) {
-        Matcher m = Pattern.compile("<div[^>]*fragments/box-comment[^>]*>").matcher(markup);
-        return m.results().map(MatchResult -> MatchResult.group()).toList();
     }
 
     private static String read(Path path) throws IOException {

@@ -203,11 +203,7 @@
              th:with on a wrapping block, not beside th:replace: th:replace has the higher
              precedence of the two, so the fragment is pulled in before the locals beside it are
              ever assigned and it sees a null box. Same trap as th:if, one attribute along. -->
-        <th:block th:with="box=${T(app.koraei.model.DashboardBox).LOAD},
-                           boxComment=${boxComments == null} ? null
-                                      : ${boxComments.get(T(app.koraei.model.DashboardBox).LOAD)}">
-            <div th:replace="~{fragments/box-comment :: comment}"></div>
-        </th:block>
+        <th:block th:replace="~{fragments/box-comment :: forBox('LOAD')}"></th:block>
     </div>
 </section>
 </th:block>

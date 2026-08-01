@@ -792,3 +792,53 @@
     }
   }
 })();
+
+/*
+  ---------- the ask line under each dashboard box ----------
+
+  A textarea one row tall that grows a row at a time as the text wraps, and shrinks back when the
+  athlete deletes. Without this, three lines of question are typed through a letterbox.
+
+  A textarea rather than an input because only a textarea can be more than one line, and the
+  growing is measured rather than counted: scrollHeight is what the browser says the content needs,
+  which handles wrapping, pasted text and any font at any zoom. Capped, or a pasted paragraph pushes
+  the rest of the card off the screen.
+
+  Progressive enhancement, not a requirement. With scripting off the field stays one row, the form
+  still posts, and the answer still arrives - it is a real form control with a real submit button.
+
+  Delegated from the document, so a block swapped in by HTMX after an answer is covered too. The
+  same reason the height is reset on htmx:afterSwap: the replacement textarea is empty and a stale
+  height would leave it four rows tall with nothing in it.
+*/
+(function () {
+  var MAX_ROWS = 6;
+
+  function grow(field) {
+    if (!field || field.dataset.autogrow !== '1') {
+      return;
+    }
+    var style = window.getComputedStyle(field);
+    var line = parseFloat(style.lineHeight) || 20;
+    var padding = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
+    // Collapse first: without this the box can only ever get taller, because scrollHeight of an
+    // already-tall element is its own height.
+    field.style.height = 'auto';
+    var wanted = Math.min(field.scrollHeight, line * MAX_ROWS + padding);
+    field.style.height = wanted + 'px';
+    field.style.overflowY = field.scrollHeight > wanted ? 'auto' : 'hidden';
+  }
+
+  document.addEventListener('input', function (event) {
+    grow(event.target);
+  });
+
+  document.addEventListener('htmx:afterSwap', function (event) {
+    var scope = event.target && event.target.querySelectorAll
+      ? event.target : document;
+    scope.querySelectorAll('textarea[data-autogrow="1"]').forEach(function (field) {
+      field.style.height = '';
+      field.style.overflowY = '';
+    });
+  });
+})();

@@ -10,9 +10,8 @@ import java.util.Optional;
  * prompt. An open one would be a way to name a section that does not exist, and — worse — a way to
  * make the application pay for a completion about nothing.
  *
- * <p>The last-session card is deliberately absent. It already carries the observation the nightly
- * job writes, so a second comment there would be two AI opinions about one workout, one of them
- * paid for twice.
+ * <p>The notes card is deliberately absent, and stays absent: it is a link to /memory holding one
+ * line, and a coach's comment on the coach's own notes is a comment about itself.
  */
 public enum DashboardBox {
 
@@ -21,6 +20,15 @@ public enum DashboardBox {
 
     /** The weekly volume bars: the shape of the last two months. */
     VOLUME("volume"),
+
+    /**
+     * The last workout.
+     *
+     * <p>This card also carries the observation the nightly job writes, and the two are not the
+     * same thing: that one is a reading of what happened, written once for everybody in the same
+     * voice, and this is advice about what to do next, in the tone the athlete chose.
+     */
+    LAST_SESSION("last_session"),
 
     /** Today's eating against the day's targets. */
     NUTRITION("nutrition"),

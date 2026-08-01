@@ -24,7 +24,6 @@ import app.koraei.model.AthleteGoal;
 import app.koraei.model.SportType;
 import app.koraei.service.ChatHistoryService;
 import app.koraei.service.DailyEnergyService;
-import app.koraei.model.DashboardBox;
 import app.koraei.service.DashboardCommentService;
 import app.koraei.service.DashboardService;
 import app.koraei.service.HeartRateZoneCalculator;
@@ -142,10 +141,12 @@ public class DashboardController {
         DailyEnergy energy = dailyEnergy.today(
                 user.id(), athlete.profile().orElse(null), athlete.stravaConnection() != null);
         model.addAttribute("energy", energy);
-        // Only what has already been asked for. Nothing on this page generates a comment because
-        // the page was rendered - that would be four billed calls per visit.
-        model.addAttribute("boxComments", boxComments.stored(user.id()));
-        model.addAttribute("boxes", DashboardBox.values());
+        // Today's advice under each box, and the day's questions about it. Read only: a box with
+        // nothing written for today renders a placeholder that asks for it once the page has
+        // painted, so the athlete never waits on a provider to see their numbers, and a dashboard
+        // opened ten times in a day costs the same five completions it cost the first time.
+        model.addAttribute("boxComments", boxComments.storedToday(user.id()));
+        model.addAttribute("boxConversations", boxComments.exchangesToday(user.id()));
         model.addAttribute("baseKcal", energy.restingKcal());
         model.addAttribute("trainedKcal", energy.trainedKcal());
 
