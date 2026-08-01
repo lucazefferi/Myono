@@ -52,7 +52,7 @@ class AiBudgetGuardTest {
         // 3 a minute, 5 a day each, 50 across the platform, 2 at once.
         guard = new AiBudgetGuard(
                 calls, new RateLimiter(), new IdGenerator(), new AiMetrics(registry),
-                TestClocks.utc(), accounts, "", 3, 5, 50, 2);
+                TestClocks.utc(), accounts, "", 3, 5, 4, 50, 2);
     }
 
     @Test
@@ -77,9 +77,11 @@ class AiBudgetGuardTest {
     @DisplayName("the daily cap is counted from the shared ai_calls ledger, not from memory")
     void refusesBeyondDailyCap() {
         // Counting in the database is what stops a restart handing out a fresh allowance.
-        // countCappedFor, not the plain count: embeddings are billed and recorded but do not
-        // consume the athlete's allowance, so the cap has to ask the question that excludes them.
-        when(calls.countCappedFor(eq(athlete), any(Instant.class), anyString())).thenReturn(5L);
+        // countCappedFor, not the plain count, and with two exclusions: embeddings and the advice
+        // under the dashboard boxes are both billed and recorded, and neither consumes the
+        // athlete's allowance - one because it is a five-hundredth of a completion, the other
+        // because they did not ask for it.
+        when(calls.countCappedFor(eq(athlete), any(Instant.class), anyString(), anyString())).thenReturn(5L);
 
         assertThat(guard.checkAllowance(athlete)).isEqualTo(AiBudgetGuard.Refusal.DAILY_CAP_REACHED);
     }
@@ -146,7 +148,7 @@ class AiBudgetGuardTest {
         // A different athlete, because this one's per-minute limit is already spent and would be
         // refused for the wrong reason.
         UUID atTheCap = UUID.randomUUID();
-        when(calls.countCappedFor(eq(atTheCap), any(Instant.class), anyString())).thenReturn(5L);
+        when(calls.countCappedFor(eq(atTheCap), any(Instant.class), anyString(), anyString())).thenReturn(5L);
         guard.checkAllowance(atTheCap);
         assertThat(counter("daily_cap")).isEqualTo(1);
 
@@ -171,7 +173,7 @@ class AiBudgetGuardTest {
     @Test
     @DisplayName("the platform ceiling refuses an athlete who is well inside their own allowance")
     void refusesBeyondThePlatformCap() {
-        when(calls.countCappedFor(any(), any(Instant.class), anyString())).thenReturn(0L);
+        when(calls.countCappedFor(any(), any(Instant.class), anyString(), anyString())).thenReturn(0L);
         when(calls.countCappedAcrossAllUsers(any(Instant.class), anyString())).thenReturn(50L);
 
         assertThat(guard.checkAllowance(athlete)).isEqualTo(AiBudgetGuard.Refusal.DAILY_CAP_REACHED);
@@ -183,7 +185,7 @@ class AiBudgetGuardTest {
     @Test
     @DisplayName("below the platform ceiling nothing is refused")
     void allowsBelowThePlatformCap() {
-        when(calls.countCappedFor(any(), any(Instant.class), anyString())).thenReturn(0L);
+        when(calls.countCappedFor(any(), any(Instant.class), anyString(), anyString())).thenReturn(0L);
         when(calls.countCappedAcrossAllUsers(any(Instant.class), anyString())).thenReturn(49L);
 
         assertThat(guard.checkAllowance(athlete)).isNull();
@@ -195,7 +197,7 @@ class AiBudgetGuardTest {
     void theDayStartsAtMidnight() {
         UUID athlete = UUID.randomUUID();
         Instant midnight = LocalDate.now(ZoneOffset.UTC).atStartOfDay(ZoneOffset.UTC).toInstant();
-        when(calls.countCappedFor(any(), any(Instant.class), anyString())).thenReturn(0L);
+        when(calls.countCappedFor(any(), any(Instant.class), anyString(), anyString())).thenReturn(0L);
 
         guard.checkAllowance(athlete);
 
@@ -204,7 +206,7 @@ class AiBudgetGuardTest {
         // never has a fresh day. "Resets at midnight" is what a daily limit means to the person
         // subject to it, so that instant is what the count starts from.
         ArgumentCaptor<Instant> since = ArgumentCaptor.forClass(Instant.class);
-        verify(calls).countCappedFor(eq(athlete), since.capture(), anyString());
+        verify(calls).countCappedFor(eq(athlete), since.capture(), anyString(), anyString());
         assertThat(since.getValue()).isEqualTo(midnight);
     }
 
@@ -216,11 +218,11 @@ class AiBudgetGuardTest {
         when(account.getEmail()).thenReturn("Founder@Example.com");
         when(accounts.findById(founder)).thenReturn(Optional.of(account));
         // Far past any cap.
-        when(calls.countCappedFor(any(), any(Instant.class), anyString())).thenReturn(9_999L);
+        when(calls.countCappedFor(any(), any(Instant.class), anyString(), anyString())).thenReturn(9_999L);
 
         var exempt = new AiBudgetGuard(calls, new RateLimiter(), new IdGenerator(),
                 new AiMetrics(new SimpleMeterRegistry()), TestClocks.utc(), accounts,
-                " founder@example.com , tester@example.com ", 3, 5, 0, 2);
+                " founder@example.com , tester@example.com ", 3, 5, 4, 0, 2);
 
         assertThat(exempt.checkAllowance(founder))
                 .as("the address is matched case-insensitively and trimmed")
@@ -234,11 +236,11 @@ class AiBudgetGuardTest {
         UserAccount account = Mockito.mock(UserAccount.class);
         when(account.getEmail()).thenReturn("someone@example.com");
         when(accounts.findById(other)).thenReturn(Optional.of(account));
-        when(calls.countCappedFor(any(), any(Instant.class), anyString())).thenReturn(9_999L);
+        when(calls.countCappedFor(any(), any(Instant.class), anyString(), anyString())).thenReturn(9_999L);
 
         var exempt = new AiBudgetGuard(calls, new RateLimiter(), new IdGenerator(),
                 new AiMetrics(new SimpleMeterRegistry()), TestClocks.utc(), accounts,
-                "founder@example.com", 3, 5, 0, 2);
+                "founder@example.com", 3, 5, 4, 0, 2);
 
         assertThat(exempt.checkAllowance(other)).isEqualTo(AiBudgetGuard.Refusal.DAILY_CAP_REACHED);
     }
@@ -246,7 +248,7 @@ class AiBudgetGuardTest {
     @Test
     @DisplayName("with nothing configured, no account is looked up at all")
     void noConfigurationMeansNoLookup() {
-        when(calls.countCappedFor(any(), any(Instant.class), anyString())).thenReturn(0L);
+        when(calls.countCappedFor(any(), any(Instant.class), anyString(), anyString())).thenReturn(0L);
 
         guard.checkAllowance(UUID.randomUUID());
 
@@ -260,8 +262,8 @@ class AiBudgetGuardTest {
     @DisplayName("a platform cap of zero means no platform cap")
     void zeroDisablesThePlatformCap() {
         var unlimited = new AiBudgetGuard(calls, new RateLimiter(), new IdGenerator(),
-                new AiMetrics(new SimpleMeterRegistry()), TestClocks.utc(), accounts, "", 3, 5, 0, 2);
-        when(calls.countCappedFor(any(), any(Instant.class), anyString())).thenReturn(0L);
+                new AiMetrics(new SimpleMeterRegistry()), TestClocks.utc(), accounts, "", 3, 5, 4, 0, 2);
+        when(calls.countCappedFor(any(), any(Instant.class), anyString(), anyString())).thenReturn(0L);
         when(calls.countCappedAcrossAllUsers(any(Instant.class), anyString())).thenReturn(999_999L);
 
         assertThat(unlimited.checkAllowance(athlete)).isNull();

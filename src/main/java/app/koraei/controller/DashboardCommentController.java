@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import app.koraei.dto.BoxAdvice;
 import app.koraei.dto.BoxExchange;
 import app.koraei.dto.GymCoachReply;
 import app.koraei.model.DashboardBox;
@@ -49,7 +50,11 @@ public class DashboardCommentController {
 
         UUID userId = currentUser.get().id();
         GymCoachReply reply = comments.generate(userId, section);
-        return render(model, section, reply, comments.latestExchange(userId, section),
+        // Re-read rather than trusting the reply: the row carries the time it was written, which
+        // the page prints under the advice, and a stored answer returned unchanged has an older
+        // one than now.
+        return render(model, section, storedAdvice(userId, section),
+                comments.latestExchange(userId, section),
                 reply.isAnswered() ? null : reply.messageKey());
     }
 
@@ -68,21 +73,20 @@ public class DashboardCommentController {
         // empty input for the next question. The answer is re-read from the store rather than
         // taken from the reply, so there is one description of what the box is showing and the
         // page after a reload cannot disagree with the page after a swap.
-        return render(model, section, storedComment(userId, section),
+        return render(model, section, storedAdvice(userId, section),
                 comments.latestExchange(userId, section),
                 reply.isAnswered() ? null : reply.messageKey());
     }
 
-    /** The comment already on file for today, so answering a question does not erase it. */
-    private GymCoachReply storedComment(UUID userId, DashboardBox section) {
-        String stored = comments.storedToday(userId).get(section);
-        return stored == null ? GymCoachReply.unavailable(null) : GymCoachReply.answered(stored);
+    /** The advice already on file, so answering a question does not erase it. */
+    private BoxAdvice storedAdvice(UUID userId, DashboardBox section) {
+        return comments.stored(userId).get(section);
     }
 
-    private String render(Model model, DashboardBox section, GymCoachReply comment,
+    private String render(Model model, DashboardBox section, BoxAdvice advice,
             BoxExchange exchange, String errorKey) {
         model.addAttribute("box", section);
-        model.addAttribute("boxComment", comment.isAnswered() ? comment.safeHtml() : null);
+        model.addAttribute("boxAdvice", advice);
         model.addAttribute("boxExchange", exchange);
         model.addAttribute("boxCommentError", errorKey);
         // Already resolved, so the fragment must not ask for it again on load — that is what would

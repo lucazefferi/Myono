@@ -65,19 +65,25 @@ public class OneShotCoach {
     }
 
     /**
-     * The same, for a comment the page asked for rather than the athlete.
+     * The same, for advice the athlete did not ask for.
      *
-     * <p>{@code athleteInitiated = false} skips the per-minute limiter and leaves the daily cap in
-     * force. The distinction matters because of what happens when a dashboard is opened: five boxes
-     * each fetch their advice at once, which is five of the ten calls a minute allows, in one burst
-     * - and the athlete's first question, typed seconds later, then competes with work they did not
-     * ask for and can be told to slow down. The per-minute limit exists to stop somebody hammering
-     * an endpoint; a page filling five panels on load is not that. The daily allowance is the limit
-     * that actually bounds the bill, and these calls are counted against it like everything else.
+     * <p>Two things differ, and both follow from "they did not ask for it".
+     *
+     * <p>It is paid for from the separate advice allowance rather than the twenty-five interactions
+     * an athlete has for their own questions. Charging work nobody requested to the budget they use
+     * for requests means a day spent before they have typed anything.
+     *
+     * <p>And it skips the per-minute limiter, which exists to stop somebody hammering an endpoint —
+     * a page filling several panels on load is not that, and leaving it in place meant the
+     * athlete's first question competed with work they never asked for.
+     *
+     * <p>The feature tag is prefixed here rather than by the caller, so a feature written tomorrow
+     * cannot accidentally spend the athlete's allowance instead.
      */
-    public GymCoachReply askUnprompted(UUID userId, String feature, String systemPrompt,
+    public GymCoachReply askForAdvice(UUID userId, String feature, String systemPrompt,
             String context, ErrorKeys errorKeys) {
-        return ask(userId, feature, systemPrompt, context, errorKeys, false);
+        return ask(userId, AiBudgetGuard.ADVICE_PREFIX + feature, systemPrompt, context,
+                errorKeys, false);
     }
 
     private GymCoachReply ask(UUID userId, String feature, String systemPrompt, String context,
@@ -85,7 +91,7 @@ public class OneShotCoach {
 
         AiBudgetGuard.Refusal refusal = athleteInitiated
                 ? budget.checkAllowance(userId)
-                : budget.dailyAllowance(userId);
+                : budget.adviceAllowance(userId);
         if (refusal != null) {
             return GymCoachReply.unavailable(errorKeys.forRefusal(refusal));
         }

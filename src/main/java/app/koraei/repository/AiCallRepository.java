@@ -35,9 +35,25 @@ public interface AiCallRepository extends JpaRepository<AiCall, UUID> {
             SELECT count(c) FROM AiCall c
             WHERE c.userId = :userId AND c.createdAt > :since
               AND c.feature NOT LIKE :excludedPrefix
+              AND c.feature NOT LIKE :alsoExcluded
             """)
     long countCappedFor(@Param("userId") UUID userId, @Param("since") Instant since,
-            @Param("excludedPrefix") String excludedPrefix);
+            @Param("excludedPrefix") String excludedPrefix,
+            @Param("alsoExcluded") String alsoExcluded);
+
+    /**
+     * Calls of one kind, for a budget of its own.
+     *
+     * <p>The mirror image of the query above: that one counts what the athlete's allowance pays
+     * for, this one counts what a separate allowance pays for. Written as a prefix for the same
+     * reason — a sixth dashboard box must not need a new query.
+     */
+    @Query("""
+            SELECT count(c) FROM AiCall c
+            WHERE c.userId = :userId AND c.createdAt > :since AND c.feature LIKE :prefix
+            """)
+    long countWithPrefixFor(@Param("userId") UUID userId, @Param("since") Instant since,
+            @Param("prefix") String prefix);
 
     /**
      * The same count across every athlete, for the platform-wide ceiling.

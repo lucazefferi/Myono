@@ -57,7 +57,8 @@ class InAppWorkoutHistoryTest {
         when(ids.newId()).thenAnswer(call -> UUID.randomUUID());
         when(users.getProfile(athlete)).thenReturn(profileWeighing("80"));
 
-        history = new InAppWorkoutHistory(activities, users, new WorkoutEnergyEstimate(), ids);
+        history = new InAppWorkoutHistory(activities, users, new WorkoutEnergyEstimate(), ids,
+                mock(org.springframework.context.ApplicationEventPublisher.class));
     }
 
     private static AthleteProfile profileWeighing(String weightKg) {

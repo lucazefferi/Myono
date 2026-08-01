@@ -1,14 +1,17 @@
 package app.koraei.service;
 
 import java.time.LocalDate;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 import org.springframework.stereotype.Service;
 
 import app.koraei.dto.ActivitySummary;
 import app.koraei.dto.AthleteProfile;
+import app.koraei.dto.BoxAdvice;
 import app.koraei.dto.BoxExchange;
 import app.koraei.dto.DailyEnergy;
 import app.koraei.dto.DashboardSummary;
@@ -22,13 +25,23 @@ import app.koraei.repository.UserGoalRepository;
 /**
  * The coach's advice under each dashboard section, and the short conversation about it.
  *
- * <p><b>Once a day, per section.</b> That is the compromise between two things the athlete asked
- * for: advice waiting under every box, and an application that does not spend a day's allowance on
- * one visit to the page they open most. A comment is generated the first time the dashboard is
- * opened on a given day and read from storage for the rest of it — five completions a day at the
- * very most, out of the twenty-five an athlete has. The page fetches them after it has painted, and
- * one box at a time, so nothing waits on a provider before the numbers appear and five requests do
- * not leave together.
+ * <p><b>Written when the answer changes, not on a timetable.</b> Advice about the run you have
+ * just finished is worth reading when you finish it; "once a day, whenever you happen to open the
+ * dashboard" is an arbitrary moment. Each box says when its answer goes out of date
+ * ({@link DashboardBox.Refresh}): the last session and the schedules when something happens, the
+ * seven-day load once a day, the eight-week volume chart when the week turns, and the nutrition
+ * card only when the athlete presses "close the day".
+ *
+ * <p><b>Marked on the event, written on the next visit.</b> An event marks the box stale; the page
+ * is what pays for the rewrite. The athlete's experience is identical — they finish a run, open the
+ * app, and read advice about that run — and a workout logged by somebody who then does not open the
+ * application costs nothing at all.
+ *
+ * <p><b>Twice a day per box, from a separate allowance.</b> They did not ask for this, so it is not
+ * charged to the twenty-five interactions they have for their own questions; see
+ * {@link AiBudgetGuard#ADVICE_PREFIX}. Two a day is what stops an athlete who trains twice, edits
+ * three schedules and re-imports a week from turning a stream of events into a stream of
+ * completions.
  *
  * <p><b>Advice, not a readout.</b> The earlier version described the figures back to the athlete,
  * which is what "the coach gives no advice" meant: it is not useful to be told your load is 173
@@ -57,6 +70,16 @@ public class DashboardCommentService {
      * twice a whole day. Four leaves room for every box to be asked something.
      */
     static final int MAX_QUESTIONS_PER_BOX_PER_DAY = 4;
+
+    /**
+     * How many times one box's advice is rewritten in a day.
+     *
+     * <p>The events that mark a box stale are not rare — an athlete can train twice, sync a week of
+     * history and edit three schedules in an afternoon — and each one would otherwise be a
+     * completion. Two covers the honest cases (a morning session and an evening one) and refuses
+     * the pathological one.
+     */
+    static final int MAX_ADVICE_PER_BOX_PER_DAY = 2;
 
     /** The longest question this will forward. Longer is a document, not a question. */
     static final int MAX_QUESTION_CHARS = 500;
@@ -134,9 +157,45 @@ public class DashboardCommentService {
         this.users = users;
     }
 
-    /** Today's comments, for the page to draw. Never generates anything. */
-    public Map<DashboardBox, String> storedToday(UUID userId) {
-        return comments.findAll(userId, clock.today(userId));
+    /** What is on file for each box, for the page to draw. Never generates anything. */
+    public Map<DashboardBox, BoxAdvice> stored(UUID userId) {
+        return comments.advice(userId);
+    }
+
+    /**
+     * The boxes whose advice the page should fetch as it paints.
+     *
+     * <p>Everything the freshness rules decide, in one place: a box with nothing written, a box
+     * something has happened to, a box whose day or week has turned — minus any that has already
+     * been rewritten twice today, and minus the nutrition card, which waits to be asked.
+     */
+    public Set<DashboardBox> needingAdvice(UUID userId) {
+        LocalDate today = clock.today(userId);
+        Map<DashboardBox, BoxAdvice> stored = comments.advice(userId);
+        Set<DashboardBox> pending = EnumSet.noneOf(DashboardBox.class);
+        for (DashboardBox box : DashboardBox.values()) {
+            if (box.isOnRequest()) {
+                continue;
+            }
+            BoxAdvice advice = stored.get(box);
+            boolean wanted = advice == null || advice.needsRewriting(box, today);
+            boolean affordable = advice == null
+                    || advice.writesLeftToday(today, MAX_ADVICE_PER_BOX_PER_DAY) > 0;
+            if (wanted && affordable) {
+                pending.add(box);
+            }
+        }
+        return pending;
+    }
+
+    /**
+     * Records that something happened which one or more boxes are about.
+     *
+     * <p>Marking, not writing. See the class comment: the page pays for the rewrite, so an event
+     * nobody follows up on costs nothing.
+     */
+    public void markStale(UUID userId, DashboardBox... boxes) {
+        comments.markStale(userId, List.of(boxes));
     }
 
     /**
@@ -165,18 +224,25 @@ public class DashboardCommentService {
      */
     public GymCoachReply generate(UUID userId, DashboardBox box) {
         LocalDate today = clock.today(userId);
-        String existing = comments.findAll(userId, today).get(box);
-        if (existing != null) {
-            return GymCoachReply.answered(existing);
+        BoxAdvice existing = comments.advice(userId).get(box);
+
+        // Nothing to say that has not been said. The page asks for every pending box as it paints,
+        // and a reload asks again - so this is what makes a second visit free rather than a second
+        // set of completions. A box the athlete asked to rewrite (the nutrition button, the retry)
+        // gets here too, and gets the same answer when nothing has changed.
+        if (existing != null && !existing.needsRewriting(box, today) && !box.isOnRequest()) {
+            return GymCoachReply.answered(existing.html());
+        }
+        if (existing != null && existing.writesLeftToday(today, MAX_ADVICE_PER_BOX_PER_DAY) <= 0) {
+            // Out of rewrites for today. The advice on file is stale but it is what there is, and
+            // showing it is better than showing an error about a limit nobody set.
+            return GymCoachReply.answered(existing.html());
         }
 
-        // Unprompted: the page asked, not the athlete. Off the per-minute limiter so five boxes
-        // filling themselves in on load cannot make the athlete's first question wait, on the
-        // daily allowance like everything else.
-        GymCoachReply reply = oneShot.askUnprompted(userId, "box-" + box.id(),
+        GymCoachReply reply = oneShot.askForAdvice(userId, "box-" + box.id(),
                 COMMENT_RULES + toneFor(userId, box), contextFor(userId, box), ERRORS);
         if (reply.isAnswered()) {
-            comments.replace(userId, box, today, reply.safeHtml());
+            comments.write(userId, box, today, reply.safeHtml());
         }
         return reply;
     }

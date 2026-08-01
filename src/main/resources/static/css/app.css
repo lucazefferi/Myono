@@ -1287,6 +1287,9 @@ a.chip { display: inline-block; text-decoration: none; }
 .box-comment { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line-soft); }
 .box-comment .ai-feedback { margin: 0 0 4px; }
 .box-comment-wait { font-size: 13px; margin: 0; }
+/* When the advice was written. Small, under it: advice is rewritten when something happens rather
+   than every day, so a sentence from Tuesday can be correct on Thursday and must say so. */
+.box-advice-when { display: block; margin-top: 4px; font-size: 11px; }
 
 /* One exchange, foldable. The marker is the only affordance it needs; the summary carries the
    athlete's question, truncated, so a folded row still says what it was about. */

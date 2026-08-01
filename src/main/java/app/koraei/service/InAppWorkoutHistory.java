@@ -6,9 +6,11 @@ import java.util.UUID;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import app.koraei.event.ActivityImportedEvent;
 import app.koraei.model.Activity;
 import app.koraei.model.SportType;
 import app.koraei.model.WorkoutSession;
@@ -47,13 +49,15 @@ public class InAppWorkoutHistory {
     private final UserService users;
     private final WorkoutEnergyEstimate energy;
     private final IdGenerator ids;
+    private final ApplicationEventPublisher events;
 
     public InAppWorkoutHistory(ActivityRepository activities, UserService users,
-            WorkoutEnergyEstimate energy, IdGenerator ids) {
+            WorkoutEnergyEstimate energy, IdGenerator ids, ApplicationEventPublisher events) {
         this.activities = activities;
         this.users = users;
         this.energy = energy;
         this.ids = ids;
+        this.events = events;
     }
 
     /**
@@ -94,6 +98,11 @@ public class InAppWorkoutHistory {
         // the one figure on the dashboard an athlete is meant to act on.
 
         activities.save(activity);
+        // The same event the FIT and Strava importers publish. Without it, finishing a workout in
+        // the application updated the history and told nothing else - not the cached dashboard
+        // figures, and not the coach's advice about the last session, which would have gone on
+        // discussing the workout before this one.
+        events.publishEvent(new ActivityImportedEvent(userId, activity.getId()));
         log.info("Recorded in-app workout {} in the activity history for user {}",
                 session.getId(), userId);
     }

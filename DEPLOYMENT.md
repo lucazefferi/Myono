@@ -298,7 +298,23 @@ On the **application** service, set:
 | `OPENAI_API_KEY` | your key |
 | `SPRING_PROFILES_ACTIVE` | `prod` |
 | `SUPPORT_EMAIL` | an address that answers; the footer shows a Support link only when it is set |
+| `AI_DAILY_BOX_ADVICE_CAP` | optional; completions a day for dashboard advice (default 10) |
 | `AI_UNLIMITED_ACCOUNTS` | optional; comma-separated emails exempt from the 25-a-day AI cap |
+
+There are two AI budgets per athlete per day and they are deliberately
+separate. `app.ai.daily-user-call-cap` (25) is what the athlete spends:
+questions to the coach anywhere in the application, and photograph
+uploads, one interaction per upload however many images it carries.
+`AI_DAILY_BOX_ADVICE_CAP` (10) pays for the advice under the dashboard
+boxes, which they never asked for — it appears because they finished a
+run or because the week turned. Charging that to the first budget means
+a day spent before anybody has typed anything.
+
+Ten is five boxes at the two rewrites a day each of them is allowed.
+Lower it if the bill or the provider's rate limits ask you to; nothing
+else has to change. Both budgets sit under the platform-wide ceiling and
+both are written to the `ai_calls` ledger, tagged `advice:*` for the
+second, so the real split is a `GROUP BY` away.
 
 `AI_UNLIMITED_ACCOUNTS` is for the people building the application. Testing a
 coach means asking it things, and twenty-five interactions is an afternoon. Set

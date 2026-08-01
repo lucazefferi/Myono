@@ -58,7 +58,7 @@ class MemoryNotesTest {
         // A real guard rather than a mock, so the tests below measure the allowance that actually
         // runs in production: ten a minute, and the shared daily cap.
         budget = new AiBudgetGuard(mock(app.koraei.repository.AiCallRepository.class),
-                new RateLimiter(), ids, new AiMetrics(new SimpleMeterRegistry()), TestClocks.utc(), mock(app.koraei.repository.UserAccountRepository.class), "", 10, 100, 0, 5);
+                new RateLimiter(), ids, new AiMetrics(new SimpleMeterRegistry()), TestClocks.utc(), mock(app.koraei.repository.UserAccountRepository.class), "", 10, 100, 10, 0, 5);
         service = new MemoryService(memories, provider, budget, ids, 0.70);
     }
 
@@ -126,7 +126,7 @@ class MemoryNotesTest {
         app.koraei.repository.AiCallRepository calls =
                 mock(app.koraei.repository.AiCallRepository.class);
         AiBudgetGuard counted = new AiBudgetGuard(calls, new RateLimiter(), mock(IdGenerator.class),
-                new AiMetrics(new SimpleMeterRegistry()), TestClocks.utc(), mock(app.koraei.repository.UserAccountRepository.class), "", 10, 100, 0, 5);
+                new AiMetrics(new SimpleMeterRegistry()), TestClocks.utc(), mock(app.koraei.repository.UserAccountRepository.class), "", 10, 100, 10, 0, 5);
         MemoryService counting = new MemoryService(memories, provider, counted,
                 mock(IdGenerator.class), 0.70);
 

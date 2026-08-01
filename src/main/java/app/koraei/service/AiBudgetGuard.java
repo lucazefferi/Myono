@@ -73,6 +73,7 @@ public class AiBudgetGuard {
     private final Map<UUID, Boolean> unlimitedByUser = new ConcurrentHashMap<>();
     private final long callsPerMinute;
     private final long callsPerDay;
+    private final long adviceCallsPerDay;
     private final long platformCallsPerDay;
     private final Semaphore concurrentCalls;
 
@@ -86,6 +87,7 @@ public class AiBudgetGuard {
             @Value("${app.ai.unlimited-accounts:}") String unlimitedAccounts,
             @Value("${app.ratelimit.ai-per-minute:10}") long callsPerMinute,
             @Value("${app.ai.daily-user-call-cap:25}") long callsPerDay,
+            @Value("${app.ai.daily-box-advice-cap:10}") long adviceCallsPerDay,
             @Value("${app.ai.daily-platform-call-cap:2000}") long platformCallsPerDay,
             @Value("${app.ai.max-concurrent-calls:20}") int maxConcurrentCalls) {
         this.calls = calls;
@@ -104,6 +106,7 @@ public class AiBudgetGuard {
                     unlimitedEmails.size());
         }
         this.callsPerDay = callsPerDay;
+        this.adviceCallsPerDay = adviceCallsPerDay;
         this.platformCallsPerDay = platformCallsPerDay;
         this.concurrentCalls = new Semaphore(maxConcurrentCalls);
     }
@@ -128,6 +131,22 @@ public class AiBudgetGuard {
      * embedding hangs off one.
      */
     public static final String UNCAPPED_PREFIX = "embed:";
+
+    /**
+     * Prefix marking work the application does on the athlete's behalf, paid for separately.
+     *
+     * <p>The advice under the dashboard boxes. The athlete did not ask for it — it appears because
+     * they finished a run, or because the week turned — and charging it to the twenty-five
+     * interactions they use for questions means a day spent before they have typed anything. It
+     * gets its own daily ceiling, {@code app.ai.daily-box-advice-cap}, and everything else still
+     * applies: the platform-wide limit, the concurrency slots, and a row in the ledger, so its real
+     * cost is as visible as any other.
+     *
+     * <p>Bounded twice over. This ceiling is the deployment's; the per-box limit of two a day is
+     * the one that stops any single section spending it, and five boxes at two each is where the
+     * default of ten comes from.
+     */
+    public static final String ADVICE_PREFIX = "advice:";
 
     /** Why a request was refused, so the caller can show the right message. */
     public enum Refusal {
@@ -184,27 +203,36 @@ public class AiBudgetGuard {
         // in Rome the server's midnight is one or two in the morning, so a UTC day would hand out
         // the new allowance in the middle of the night and cut the evening short.
         Instant since = clock.startOfToday(userId);
-        long today = calls.countCappedFor(userId, since, UNCAPPED_PREFIX + "%");
+        long today = calls.countCappedFor(userId, since, UNCAPPED_PREFIX + "%", ADVICE_PREFIX + "%");
         if (today >= callsPerDay) {
             securityLog.info("AI daily cap reached userId={} count={}", userId, today);
             metrics.recordRefusal("daily_cap");
             return Refusal.DAILY_CAP_REACHED;
         }
 
-        // The platform ceiling, which the list at the top of this class has always claimed and
-        // nothing implemented. The per-athlete cap bounds one person; it does nothing about a
-        // hundred people, or about a bug that walks a list of athletes calling the model for each -
-        // and the nightly jobs are exactly that shape. This is the number that cannot be exceeded
-        // however many accounts exist.
-        //
-        // The athlete sees the same message as their own cap, deliberately. "The platform is out of
-        // budget" tells them something they cannot act on and that is nobody's business but the
-        // operator's; the experience is identical either way, no AI until it resets. The log line
-        // and the metric tag are distinct, so whoever runs this can tell the two apart in the one
-        // place where the difference matters.
-        // The platform ceiling stays a rolling twenty-four hours. It protects the operator's bill
-        // rather than anybody's expectations, athletes are spread across time zones, and there is
-        // no one midnight that is theirs.
+        return platformCeiling();
+    }
+
+    /**
+     * The ceiling for the whole deployment, which every kind of call passes through.
+     *
+     * <p>The per-athlete cap bounds one person; it does nothing about a hundred people, or about a
+     * bug that walks a list of athletes calling the model for each - and the nightly jobs are
+     * exactly that shape. This is the number that cannot be exceeded however many accounts exist,
+     * and it is the reason the advice allowance is separate from the athlete's rather than
+     * unbounded.
+     *
+     * <p>The athlete sees the same message as their own cap, deliberately. "The platform is out of
+     * budget" tells them something they cannot act on and that is nobody's business but the
+     * operator's; the experience is identical either way, no AI until it resets. The log line and
+     * the metric tag are distinct, so whoever runs this can tell the two apart in the one place
+     * where the difference matters.
+     *
+     * <p>A rolling twenty-four hours, unlike the athlete's day. It protects the operator's bill
+     * rather than anybody's expectations, athletes are spread across time zones, and there is no
+     * one midnight that is theirs.
+     */
+    private Refusal platformCeiling() {
         if (platformCallsPerDay > 0) {
             long platformToday = calls.countCappedAcrossAllUsers(
                     Instant.now().minus(Duration.ofDays(1)), UNCAPPED_PREFIX + "%");
@@ -216,6 +244,26 @@ public class AiBudgetGuard {
             }
         }
         return null;
+    }
+
+    /**
+     * The separate allowance for advice the athlete did not ask for.
+     *
+     * <p>Its own ceiling, and then the platform's. Not the athlete's twenty-five, which is for
+     * their questions and their photographs; not the per-minute limiter, because a page filling
+     * five panels on load is not somebody hammering a button. The caller records the call.
+     */
+    public Refusal adviceAllowance(UUID userId) {
+        if (isUnlimited(userId)) {
+            return null;
+        }
+        long spent = calls.countWithPrefixFor(
+                userId, clock.startOfToday(userId), ADVICE_PREFIX + "%");
+        if (spent >= adviceCallsPerDay) {
+            metrics.recordRefusal("advice_cap");
+            return Refusal.DAILY_CAP_REACHED;
+        }
+        return platformCeiling();
     }
 
     /**

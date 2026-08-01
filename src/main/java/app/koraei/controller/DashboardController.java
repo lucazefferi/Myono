@@ -145,7 +145,8 @@ public class DashboardController {
         // nothing written for today renders a placeholder that asks for it once the page has
         // painted, so the athlete never waits on a provider to see their numbers, and a dashboard
         // opened ten times in a day costs the same five completions it cost the first time.
-        model.addAttribute("boxComments", boxComments.storedToday(user.id()));
+        model.addAttribute("boxComments", boxComments.stored(user.id()));
+        model.addAttribute("boxPending", boxComments.needingAdvice(user.id()));
         model.addAttribute("boxConversations", boxComments.exchangesToday(user.id()));
         model.addAttribute("baseKcal", energy.restingKcal());
         model.addAttribute("trainedKcal", energy.trainedKcal());

@@ -9,17 +9,22 @@
 
   Three parts, in the order they are read:
 
-  1. The advice. Written once a day per section and stored, so opening the dashboard a second time
-     costs nothing. When today's has not been written yet the block arrives "pending" and asks for
-     it as the page finishes painting - hx-trigger="load", exactly once, on a POST the service
-     makes idempotent for the day. Never a GET: this can spend a completion.
+  1. The advice, and when it was written. Rewritten when the answer changes rather than on a
+     timetable - a workout landing, the day turning, the week turning - which is decided per box by
+     DashboardBox.Refresh and worked out by DashboardCommentService before the page renders. A box
+     on that list arrives "pending" and fetches its own as the page finishes painting: POST, once,
+     idempotent for as long as the advice stays current. Never a GET, because this can spend a
+     completion.
 
-     Each box waits a little longer than the one above it (see DashboardBox#loadDelay). Five
+     Each box waits a little longer than the one above it (see DashboardBox#loadDelay). Several
      requests leaving together is the shape that gets rate limited at the provider, and the athlete
      reads that as "the coach could not answer" on several boxes at once.
 
-     When it fails there is a button to try again. A transient failure would otherwise last until
-     tomorrow: the advice is written once a day, and a day with no row is a day with no advice.
+     The nutrition card is the exception and has a button instead: a verdict on a day's eating is
+     worth having when the day is over and meaningless before that.
+
+     When it fails there is a button to try again, because a box is only rewritten twice a day and
+     a transient error would otherwise cost the athlete one of the two for nothing.
 
   2. The answer to the last question asked here, and only that one. Drawing the whole day's
      conversation grew the card by about a hundred pixels per question, and after four of them the
@@ -46,9 +51,9 @@
 -->
 <th:block th:fragment="forBox(boxName)"
           th:with="box=${T(app.koraei.model.DashboardBox).valueOf(boxName)},
-                   boxComment=${boxComments == null ? null : boxComments.get(box)},
+                   boxAdvice=${boxComments == null ? null : boxComments.get(box)},
                    boxExchange=${boxConversations == null ? null : boxConversations.get(box)},
-                   boxCommentPending=${boxComment == null}">
+                   boxCommentPending=${boxPending != null and boxPending.contains(box)}">
     <div th:replace="~{fragments/box-comment :: comment}"></div>
 </th:block>
 
@@ -62,10 +67,8 @@
     </div>
 
     <!-- Only after a failure, and only when there is nothing stored: this is the way out of a
-         transient provider error, not a second way to spend the allowance. Pressing it when the
-         advice already exists would return the stored one anyway - the service is idempotent for
-         the day - so there is nothing to guard beyond not offering it. -->
-    <form th:if="${boxCommentError != null and boxComment == null}"
+         transient provider error, not a second way to spend the allowance. -->
+    <form th:if="${boxCommentError != null and boxAdvice == null}"
           th:action="@{'/dashboard/comment/' + ${box.id()}}" method="post"
           th:hx-post="@{'/dashboard/comment/' + ${box.id()}}"
           th:hx-target="'#comment-' + ${box.id()}" hx-swap="outerHTML">
@@ -81,10 +84,37 @@
     <!-- th:utext, and it is safe for one reason: every path that puts a value here has run it
          through CoachReplyRenderer, which is what turns model output into the small set of tags
          this is allowed to contain. Nothing else writes to this field. -->
-    <div class="ai-feedback" th:if="${boxComment}">
+    <div class="ai-feedback" th:if="${boxAdvice != null}">
         <span class="set-label" th:text="#{dashboard.comment.heading}">Koræi says</span>
-        <div class="ai-feedback-body" th:utext="${boxComment}">Solid week.</div>
+        <div class="ai-feedback-body" th:utext="${boxAdvice.html()}">Solid week.</div>
+        <!-- When it was written. Advice is no longer daily - it is rewritten when something
+             happens - so a sentence from Tuesday can sit here on Thursday, correctly, and must not
+             read as though it were about this morning. -->
+        <span class="box-advice-when muted"
+              th:text="${#temporals.format(boxAdvice.writtenAt(), 'dd/MM HH:mm')}">28/07 07:12</span>
     </div>
+
+    <!--
+      The nutrition card's button, and the reason this box works differently.
+
+      A verdict on what somebody has eaten is meaningless at eleven in the morning and useful when
+      the day is over, so nothing is written until the athlete says the day is over. Pressing it
+      again later rewrites it - the second of the two rewrites a box gets in a day - because eating
+      after you thought you had finished is a normal thing to do, and this closes the day rather
+      than locking the diary.
+    -->
+    <form th:if="${box.isOnRequest() and !boxCommentPending}"
+          th:action="@{'/dashboard/comment/' + ${box.id()}}" method="post"
+          th:hx-post="@{'/dashboard/comment/' + ${box.id()}}"
+          th:hx-target="'#comment-' + ${box.id()}" hx-swap="outerHTML"
+          th:hx-indicator="'#closing-' + ${box.id()}">
+        <button class="btn btn-secondary btn-small" type="submit"
+                th:text="${boxAdvice == null} ? #{nutrition.closeDay} : #{nutrition.closeDay.again}">
+            Close the day
+        </button>
+        <span class="muted htmx-indicator" th:id="'closing-' + ${box.id()}"
+              th:text="#{chat.typing}">The coach is writing…</span>
+    </form>
 
     <!-- The last answer, open by default: an answer the athlete has to click to read is an answer
          they will not read. Folding is theirs to do, once it is there. The question is the summary
