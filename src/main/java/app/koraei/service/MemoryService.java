@@ -1,7 +1,6 @@
 package app.koraei.service;
 
 import java.util.LinkedHashMap;
-import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -18,7 +17,6 @@ import app.koraei.dto.MemoryEntry;
 import app.koraei.model.MemorySource;
 import app.koraei.repository.AiMemoryRepository;
 import app.koraei.util.IdGenerator;
-import app.koraei.util.RateLimiter;
 
 /**
  * The only way in or out of the coach's memory (RF-11, spec §9.5).
@@ -85,18 +83,9 @@ public class MemoryService {
      */
     private static final int MAX_ATHLETE_NOTES = 200;
 
-    /**
-     * Notes a minute. The per-question limiter is separate and stricter; this one exists because a
-     * note is athlete-initiated and therefore loopable, while costing an embedding rather than a
-     * completion - a five-hundredth of the price, which is why it does not consume the daily
-     * allowance of questions.
-     */
-    private static final int NOTE_WRITES_PER_MINUTE = 10;
-
     private final AiMemoryRepository memories;
     private final ObjectProvider<EmbeddingModel> embeddingModel;
     private final AiBudgetGuard budget;
-    private final RateLimiter rateLimiter;
     private final IdGenerator idGenerator;
     private final double maxDistance;
 
@@ -104,7 +93,6 @@ public class MemoryService {
             AiMemoryRepository memories,
             ObjectProvider<EmbeddingModel> embeddingModel,
             AiBudgetGuard budget,
-            RateLimiter rateLimiter,
             IdGenerator idGenerator,
             @Value("${app.ai.memory.similarity-threshold:0.70}") double similarityThreshold) {
         this.memories = memories;
@@ -112,7 +100,6 @@ public class MemoryService {
         // the application must still start and work (spec §9.10).
         this.embeddingModel = embeddingModel;
         this.budget = budget;
-        this.rateLimiter = rateLimiter;
         this.idGenerator = idGenerator;
         // Callers think in similarity (1 = identical); pgvector measures distance (0 = identical).
         this.maxDistance = 1.0 - similarityThreshold;
@@ -234,9 +221,9 @@ public class MemoryService {
         if (cleaned.length() > MAX_CONTENT_LENGTH) {
             return "memory.error.tooLong";
         }
-        if (!rateLimiter.tryConsume("memory:write:" + userId, NOTE_WRITES_PER_MINUTE,
-                Duration.ofMinutes(1))) {
-            return "memory.error.tooFast";
+        String refusal = refusalFor(userId);
+        if (refusal != null) {
+            return refusal;
         }
         if (memories.countBySourceFor(userId, MemorySource.CHAT_NOTE) >= MAX_ATHLETE_NOTES) {
             return "memory.error.tooMany";
@@ -248,7 +235,7 @@ public class MemoryService {
             // note. Saying so is better than accepting it and losing it.
             return "memory.error.unavailable";
         }
-        budget.recordCall(userId, AiBudgetGuard.UNCAPPED_PREFIX + "note");
+        budget.recordCall(userId, "note");
 
         try {
             memories.save(idGenerator.newId(), userId, cleaned, model.embed(cleaned),
@@ -280,16 +267,16 @@ public class MemoryService {
         if (cleaned.length() > MAX_CONTENT_LENGTH) {
             return "memory.error.tooLong";
         }
-        if (!rateLimiter.tryConsume("memory:write:" + userId, NOTE_WRITES_PER_MINUTE,
-                Duration.ofMinutes(1))) {
-            return "memory.error.tooFast";
+        String refusal = refusalFor(userId);
+        if (refusal != null) {
+            return refusal;
         }
 
         EmbeddingModel model = embeddingModel.getIfAvailable();
         if (model == null) {
             return "memory.error.unavailable";
         }
-        budget.recordCall(userId, AiBudgetGuard.UNCAPPED_PREFIX + "note");
+        budget.recordCall(userId, "note");
 
         try {
             // A false return is an id that is not this athlete's, which is not an error worth
@@ -300,6 +287,28 @@ public class MemoryService {
             log.warn("Could not edit a note for user {}: {}", userId, e.toString());
             return "memory.error.unavailable";
         }
+    }
+
+    /**
+     * The shared allowance, applied to a note the athlete is writing.
+     *
+     * <p>One counter for everything an athlete asks the application to do with the model — questions,
+     * meal photos, schedule scans and now notes. The alternative was a second limiter here on the
+     * grounds that an embedding costs a five-hundredth of a completion, and that would have been
+     * cheaper and worse: two limiters mean two places to reason about, two to get wrong, and a
+     * feature that can be looped without appearing in the number anybody watches. The daily
+     * allowance is generous enough that charging a note as an interaction costs nobody anything.
+     *
+     * @return a message key when the write should be refused, or null to go ahead
+     */
+    private String refusalFor(UUID userId) {
+        AiBudgetGuard.Refusal refusal = budget.checkAllowance(userId);
+        if (refusal == null) {
+            return null;
+        }
+        return refusal == AiBudgetGuard.Refusal.TOO_FAST
+                ? "memory.error.tooFast"
+                : "memory.error.dailyLimit";
     }
 
     /** Everything the coach remembers, for the athlete to review and delete (RF-11). */

@@ -15,6 +15,46 @@
         <h2 th:text="#{profile.heading}">Athlete profile</h2>
         <p class="muted" th:text="${profile.email()}">athlete@example.com</p>
 
+        <div class="alert alert-error" th:if="${photoError}" th:text="#{${photoError}}">
+            That picture could not be used.
+        </div>
+
+        <!--
+          The profile picture. Its own form, because it is the one upload here and mixing a file
+          into the form beside it would make every save of a weight a multipart request.
+
+          Whatever is uploaded is re-encoded small before it is stored - see ProfilePhotoService,
+          which is also where the reason for that is written down. Nothing is drawn from the
+          uploaded bytes: the img points at a route that serves what this application encoded.
+        -->
+        <div class="avatar-row">
+            <img class="avatar avatar-lg" th:if="${hasPhoto}" th:src="@{/profile/photo}"
+                 th:attr="alt=#{profile.photo.alt}" width="96" height="96">
+            <span class="avatar avatar-lg avatar-initial" th:unless="${hasPhoto}" aria-hidden="true"
+                  th:text="${#strings.substring(profile.displayName(), 0, 1)}">A</span>
+
+            <div class="avatar-actions">
+                <form th:action="@{/profile/photo}" method="post" enctype="multipart/form-data"
+                      class="avatar-form">
+                    <label class="btn btn-secondary" for="profile-photo"
+                           th:text="#{profile.photo.choose}">Choose a picture</label>
+                    <input type="file" id="profile-photo" name="photo" accept="image/*"
+                           class="avatar-input">
+                    <p class="magic-fill-chosen" hidden th:attr="data-many=#{photo.chosen.many}"></p>
+                    <button class="btn btn-primary" type="submit"
+                            th:text="#{profile.photo.save}">Upload</button>
+                </form>
+
+                <form th:action="@{/profile/photo/delete}" method="post" th:if="${hasPhoto}">
+                    <button class="btn btn-quiet" type="submit"
+                            th:text="#{profile.photo.remove}">Remove</button>
+                </form>
+                <p class="muted avatar-hint" th:text="#{profile.photo.hint}">
+                    Stored small; deleted with your account.
+                </p>
+            </div>
+        </div>
+
         <form th:action="@{/profile}" th:object="${form}" method="post">
             <label for="displayName" th:text="#{field.displayName}">Display name</label>
             <input type="text" id="displayName" th:field="*{displayName}" required>

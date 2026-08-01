@@ -11,6 +11,7 @@ import app.koraei.model.Lifestyle;
 import app.koraei.model.Sex;
 import app.koraei.security.PasswordPolicy;
 import app.koraei.service.BodyComposition;
+import app.koraei.service.ProfilePhotoService;
 import app.koraei.service.UserService;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -42,6 +43,7 @@ public class ProfileController {
     private final LocaleResolver localeResolver;
     private final CurrentAthlete athlete;
     private final BodyComposition body;
+    private final ProfilePhotoService photos;
 
     public ProfileController(
             UserService userService,
@@ -49,13 +51,15 @@ public class ProfileController {
             PasswordPolicy passwordPolicy,
             LocaleResolver localeResolver,
             CurrentAthlete athlete,
-            BodyComposition body) {
+            BodyComposition body,
+            ProfilePhotoService photos) {
         this.userService = userService;
         this.currentUserProvider = currentUserProvider;
         this.passwordPolicy = passwordPolicy;
         this.localeResolver = localeResolver;
         this.athlete = athlete;
         this.body = body;
+        this.photos = photos;
     }
 
     /**
@@ -85,6 +89,21 @@ public class ProfileController {
         return athlete.profile().orElseGet(() -> userService.getProfile(user.id()));
     }
 
+    /**
+     * Whether there is a picture to draw, rather than the picture itself.
+     *
+     * <p>An EXISTS, not a fetch: the page needs to choose between an image and an initial, and
+     * pulling fifteen kilobytes of JPEG through the model to answer a yes-or-no question would be
+     * the wrong way round. The bytes are served by their own route when the browser asks for them.
+     *
+     * <p>Only on this page. The picture could sit in the top bar of every page too, and it would
+     * cost one more query on every render to know whether to draw it - which is exactly the kind of
+     * per-page read that made this application feel slow. It belongs here first.
+     */
+    private void addPhoto(Model model, CurrentUser user) {
+        model.addAttribute("hasPhoto", photos.hasPhoto(user.id()));
+    }
+
     @GetMapping("/profile")
     public String profilePage(Model model) {
         CurrentUser user = currentUserProvider.get();
@@ -95,6 +114,7 @@ public class ProfileController {
         model.addAttribute("passwordForm", new ChangePasswordForm());
         model.addAttribute("passwordMinLength", passwordPolicy.minLength());
         addBiometrics(model, profile);
+        addPhoto(model, user);
         return "user/profile";
     }
 
@@ -112,6 +132,7 @@ public class ProfileController {
         if (bindingResult.hasErrors()) {
             model.addAttribute("profile", profileOf(user));
             addBiometrics(model, profileOf(user));
+            addPhoto(model, user);
             model.addAttribute("passwordForm", new ChangePasswordForm());
             model.addAttribute("passwordMinLength", passwordPolicy.minLength());
             return "user/profile";
@@ -170,6 +191,7 @@ public class ProfileController {
         model.addAttribute("form", ProfileForm.from(profile, userService.getDisciplines(user.id())));
         model.addAttribute("passwordErrorKey", errorKey);
         model.addAttribute("passwordMinLength", passwordPolicy.minLength());
+        addPhoto(model, user);
         return "user/profile";
     }
 }

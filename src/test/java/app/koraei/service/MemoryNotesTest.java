@@ -19,6 +19,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.ai.embedding.EmbeddingModel;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import org.springframework.beans.factory.ObjectProvider;
 
 /**
@@ -36,7 +37,9 @@ class MemoryNotesTest {
     private final UUID athlete = UUID.randomUUID();
 
     private AiMemoryRepository memories;
+    private AiBudgetGuard budget;
     private EmbeddingModel embeddings;
+    private ObjectProvider<EmbeddingModel> provider;
     private MemoryService service;
 
     @SuppressWarnings("unchecked")
@@ -46,14 +49,17 @@ class MemoryNotesTest {
         embeddings = mock(EmbeddingModel.class);
         when(embeddings.embed(anyString())).thenReturn(new float[] {0.1f, 0.2f});
 
-        ObjectProvider<EmbeddingModel> provider = mock(ObjectProvider.class);
+        provider = mock(ObjectProvider.class);
         when(provider.getIfAvailable()).thenReturn(embeddings);
 
         IdGenerator ids = mock(IdGenerator.class);
         when(ids.newId()).thenAnswer(call -> UUID.randomUUID());
 
-        service = new MemoryService(memories, provider, mock(AiBudgetGuard.class),
-                new RateLimiter(), ids, 0.70);
+        // A real guard rather than a mock, so the tests below measure the allowance that actually
+        // runs in production: ten a minute, and the shared daily cap.
+        budget = new AiBudgetGuard(mock(app.koraei.repository.AiCallRepository.class),
+                new RateLimiter(), ids, new AiMetrics(new SimpleMeterRegistry()), 10, 100, 0, 5);
+        service = new MemoryService(memories, provider, budget, ids, 0.70);
     }
 
     @Test
@@ -97,9 +103,13 @@ class MemoryNotesTest {
         verify(memories, never()).save(any(), any(), any(), any(), any());
     }
 
-    /** A loop is what the limiter is for; a person writing notes never reaches it. */
+    /**
+     * A loop is what the limiter is for; a person writing notes never reaches it. The limiter is
+     * the shared one - a note is an interaction with the model like any other, and counting it
+     * anywhere else would be a second number nobody watches.
+     */
     @Test
-    @DisplayName("a burst of writes is throttled")
+    @DisplayName("a burst of writes meets the same allowance as a burst of questions")
     void throttlesABurst() {
         String lastAnswer = null;
         for (int i = 0; i < 30; i++) {
@@ -107,6 +117,27 @@ class MemoryNotesTest {
         }
 
         assertThat(lastAnswer).isEqualTo("memory.error.tooFast");
+    }
+
+    /** And the write lands in the ledger the daily cap counts, not beside it. */
+    @Test
+    @DisplayName("a note is recorded as an interaction, not as an uncapped extra")
+    void countsAgainstTheDailyAllowance() {
+        app.koraei.repository.AiCallRepository calls =
+                mock(app.koraei.repository.AiCallRepository.class);
+        AiBudgetGuard counted = new AiBudgetGuard(calls, new RateLimiter(), mock(IdGenerator.class),
+                new AiMetrics(new SimpleMeterRegistry()), 10, 100, 0, 5);
+        MemoryService counting = new MemoryService(memories, provider, counted,
+                mock(IdGenerator.class), 0.70);
+
+        assertThat(counting.addNote(athlete, "una nota")).isNull();
+
+        ArgumentCaptor<app.koraei.model.AiCall> written =
+                ArgumentCaptor.forClass(app.koraei.model.AiCall.class);
+        verify(calls).save(written.capture());
+        assertThat(written.getValue().getFeature())
+                .as("the feature tag must not carry the uncapped prefix")
+                .doesNotStartWith(AiBudgetGuard.UNCAPPED_PREFIX);
     }
 
     /**
@@ -151,8 +182,8 @@ class MemoryNotesTest {
     void refusesWhenThereIsNoModel() {
         ObjectProvider<EmbeddingModel> none = mock(ObjectProvider.class);
         when(none.getIfAvailable()).thenReturn(null);
-        MemoryService offline = new MemoryService(memories, none, mock(AiBudgetGuard.class),
-                new RateLimiter(), mock(IdGenerator.class), 0.70);
+        MemoryService offline = new MemoryService(memories, none, budget,
+                mock(IdGenerator.class), 0.70);
 
         assertThat(offline.addNote(athlete, "something")).isEqualTo("memory.error.unavailable");
         verify(memories, never()).save(any(), any(), any(), any(), any());

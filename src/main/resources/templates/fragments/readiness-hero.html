@@ -160,7 +160,7 @@
             <div class="tile" th:if="${baseKcal != null}">
                 <span class="tile-label" th:text="#{dashboard.load.spend}">Energy out today</span>
                 <span class="tile-value">
-                    <b th:text="${baseKcal + trainedKcal}">2480</b>
+                    <b th:text="${energy.totalKcal()}">2480</b>
                     <em th:text="#{dashboard.load.spendUnit}">kcal</em>
                 </span>
                 <span class="tile-hint"

@@ -1193,6 +1193,36 @@ input[type="file"] {
 .load-estimate-note { margin-top: 10px; font-size: 13px; }
 .load-estimate-note a { margin-left: 6px; }
 
+/* ---------- profile picture ---------- */
+.avatar-row { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; margin: 14px 0 4px; }
+.avatar {
+  flex: 0 0 auto;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid var(--accent-line);
+  background: var(--panel-2, var(--panel));
+}
+.avatar-lg { width: 96px; height: 96px; }
+/* No picture: the first letter of the name, which is better than a grey silhouette and needs no
+   image to load. aria-hidden, because the name is already on the page. */
+.avatar-initial {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--cond);
+  font-size: 38px;
+  font-weight: 700;
+  color: var(--accent);
+}
+.avatar-actions { flex: 1 1 200px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.avatar-actions form { margin: 0; }
+.avatar-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.avatar-form label { margin: 0; cursor: pointer; }
+/* The input is driven by the label above it, and parked off-screen rather than hidden so it stays
+   in the tab order - the same reasoning as the drawer's checkbox. */
+.avatar-input { position: absolute; left: -9999px; }
+.avatar-hint { flex: 1 1 100%; margin: 0; font-size: 12px; }
+
 /* ---------- coach tone ---------- */
 .tone-group { border: none; margin: 0 0 18px; padding: 0; }
 .tone-group legend {

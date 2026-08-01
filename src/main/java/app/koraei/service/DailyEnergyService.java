@@ -60,7 +60,6 @@ public class DailyEnergyService {
         int trainedKcal = activities.caloriesSince(userId, midnight);
         boolean measured = activities.hasMeasuredCaloriesSince(userId, midnight);
 
-        return new DailyEnergy(restingKcal, trainedKcal, measured, deviceConnected,
-                clock.zoneOf(profile).getId());
+        return new DailyEnergy(restingKcal, trainedKcal, measured, deviceConnected);
     }
 }

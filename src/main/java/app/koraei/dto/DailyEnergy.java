@@ -14,14 +14,12 @@ package app.koraei.dto;
  * @param measured         whether any of the training figure came from a device rather than from
  *                         this application's own estimate
  * @param deviceConnected  whether a wearable or provider account is currently syncing
- * @param zoneId           the zone whose midnight this day resets on, for the page to name
  */
 public record DailyEnergy(
         Integer restingKcal,
         int trainedKcal,
         boolean measured,
-        boolean deviceConnected,
-        String zoneId) {
+        boolean deviceConnected) {
 
     /** Base plus training, or null when there is no base to add to. */
     public Integer totalKcal() {
