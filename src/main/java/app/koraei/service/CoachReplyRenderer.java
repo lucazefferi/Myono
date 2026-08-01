@@ -50,6 +50,20 @@ public class CoachReplyRenderer {
      * @param markdown the model's raw answer; treated as hostile input regardless of its source
      * @return HTML containing only permitted elements, safe for {@code th:utext}
      */
+    /**
+     * The same text with the markup taken back off, for putting one answer inside another prompt.
+     *
+     * <p>Used when a box is told what the other boxes have already advised today, so the five
+     * sections read as one plan. The model has no use for the tags and paying for them is paying
+     * for nothing; a static method because it is a string transformation and belongs to nothing.
+     */
+    public static String toPlainText(String html) {
+        if (html == null) {
+            return "";
+        }
+        return html.replaceAll("<[^>]+>", " ").replaceAll("\\s+", " ").strip();
+    }
+
     public String toSafeHtml(String markdown) {
         if (markdown == null || markdown.isBlank()) {
             return "";

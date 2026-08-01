@@ -49,6 +49,12 @@ public class LocaleConfig implements WebMvcConfigurer {
         return resolver;
     }
 
+    private final PersistLanguageInterceptor persistLanguage;
+
+    public LocaleConfig(PersistLanguageInterceptor persistLanguage) {
+        this.persistLanguage = persistLanguage;
+    }
+
     @Bean
     LocaleChangeInterceptor localeChangeInterceptor() {
         LocaleChangeInterceptor interceptor = new LocaleChangeInterceptor();
@@ -62,5 +68,8 @@ public class LocaleConfig implements WebMvcConfigurer {
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(localeChangeInterceptor());
+        // After the one above, deliberately: it reads the language that interceptor settled on,
+        // already clamped to a supported one, rather than the raw query string.
+        registry.addInterceptor(persistLanguage);
     }
 }

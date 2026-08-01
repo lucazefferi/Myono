@@ -312,6 +312,18 @@ public class UserService {
     }
 
     /**
+     * Stores the language the athlete just switched to.
+     *
+     * <p>Because {@code ?lang=} changed a cookie and nothing else, and the column it left behind is
+     * what the nightly jobs read — so an athlete on Italian pages got an English observation at
+     * three in the morning, correctly, from a value nobody had set. A switch is a preference.
+     */
+    @Transactional
+    public void updatePreferredLanguage(UUID userId, SupportedLanguage language) {
+        require(userId).setPreferredLanguage(language);
+    }
+
+    /**
      * Reads the athlete's colour theme. Called on every rendered page, so it is deliberately a
      * single indexed read by primary key and nothing more.
      */
