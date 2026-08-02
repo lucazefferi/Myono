@@ -109,9 +109,24 @@
   --line: rgba(255, 255, 255, .09);
   --line-soft: rgba(255, 255, 255, .06);
 
-  /* Card face, top and bottom of its gradient. */
-  --surface: rgba(255, 255, 255, .045);
-  --surface-2: rgba(255, 255, 255, .02);
+  /*
+    Card face, top and bottom of its gradient. OPAQUE, and that is the whole point of these two
+    values being written as hex rather than as the rgba(255,255,255,.045) they replace.
+
+    A translucent white only looks dark because --bg is painted behind it. Every time the browser
+    composites a card against something else, the card turns white - and the ink on it is white
+    too, so the card empties. That is not hypothetical: it is what a full-page screenshot on iOS
+    does to the two tallest cards on the dashboard, which get their own compositing layer and are
+    rasterised against the blank page rather than against the body. Everything inside them goes with
+    it, because --accent-soft, --field and --track are translucent as well and were compositing
+    against that same white. Printing does the same thing, for the same reason.
+
+    These are the exact colours the old values produced over #08080b, so nothing on screen changes.
+    An opaque card also means the fills inside it composite against the card itself, which is what
+    makes one translucent value work on a card, a panel and a bar alike - so those stay as they are.
+  */
+  --surface: #131316;
+  --surface-2: #0d0d10;
   /* Quieter fills: tiles, inputs, chips. */
   --field: rgba(255, 255, 255, .03);
   --field-soft: rgba(255, 255, 255, .015);
