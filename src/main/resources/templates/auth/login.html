@@ -40,6 +40,11 @@
             <label for="password" th:text="#{field.password}">Password</label>
             <input type="password" id="password" name="password" autocomplete="current-password" required>
 
+            <div class="checkbox-row">
+                <input type="checkbox" id="remember-me" name="remember-me">
+                <label for="remember-me" th:text="#{login.rememberMe}">Remember me</label>
+            </div>
+
             <button class="btn btn-primary" type="submit" th:text="#{login.submit}">Sign in</button>
         </form>
 
