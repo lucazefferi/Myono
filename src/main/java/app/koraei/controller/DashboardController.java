@@ -28,6 +28,7 @@ import app.koraei.service.DashboardCommentService;
 import app.koraei.service.DashboardService;
 import app.koraei.service.HeartRateZoneCalculator;
 import app.koraei.service.MemoryService;
+import app.koraei.service.NextWorkoutService;
 import app.koraei.service.NutritionService;
 import app.koraei.service.NutritionTargets;
 import app.koraei.service.UserService;
@@ -49,6 +50,7 @@ public class DashboardController {
     private final MemoryService memory;
     private final HeartRateZoneCalculator zones;
     private final NutritionService nutrition;
+    private final NextWorkoutService nextWorkout;
     private final DailyEnergyService dailyEnergy;
     private final DashboardCommentService boxComments;
     private final UserService users;
@@ -73,6 +75,7 @@ public class DashboardController {
             MemoryService memory,
             HeartRateZoneCalculator zones,
             NutritionService nutrition,
+            NextWorkoutService nextWorkout,
             DailyEnergyService dailyEnergy,
             DashboardCommentService boxComments,
             UserService users,
@@ -86,6 +89,7 @@ public class DashboardController {
         this.memory = memory;
         this.zones = zones;
         this.nutrition = nutrition;
+        this.nextWorkout = nextWorkout;
         this.dailyEnergy = dailyEnergy;
         this.boxComments = boxComments;
         this.users = users;
@@ -118,6 +122,13 @@ public class DashboardController {
         // maximum there is no zone and the card shows the bpm alone.
         ActivitySummary last = summary.recentActivities().isEmpty()
                 ? null : summary.recentActivities().get(0);
+        // What the week still owes, and the schedule gone cold. First card under the ring: it is
+        // the only one that answers "what do I do now", and until it existed the athlete read four
+        // cards of figures and decided for themselves. Arithmetic over rows we already hold - no
+        // model call, and nothing new stored anywhere.
+        model.addAttribute("nextWorkout",
+                nextWorkout.forAthlete(user.id(), summary.acuteChronicRatio()));
+
         model.addAttribute("lastSession", last);
         // The same five rows the card expands to show. Already unified: finishing a workout in the
         // app writes its companion row into the activity table, so one list covers both origins.
@@ -195,6 +206,10 @@ public class DashboardController {
         boolean nothingChosenYet = chosen.isEmpty();
 
         model.addAttribute("plans", recentPlans);
+        // Which one they did last, so the list can mark it. On a three-day split nobody remembers
+        // whether Tuesday was Push or Pull, and that is the one thing the list can say that decides
+        // what comes next.
+        model.addAttribute("lastRunPlanId", nextWorkout.mostRecentlyRunPlan(user.id()));
         model.addAttribute("planCount", plans.count(user.id()));
         // How many workouts have actually been logged, so the card can offer the history -
         // the only route to the notes an athlete writes mid-workout and the coach's analysis.

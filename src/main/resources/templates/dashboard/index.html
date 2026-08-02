@@ -24,6 +24,7 @@
       Ordered by how soon the athlete has to decide something, nearest first:
 
         hero        can I train today       readiness, and the load figures it is made of
+        next        what do I do now        what the week still owes, and the idle schedule
         last        what did I just do      and the coach's reading of it
         schedules   what am I meant to do   the one card with a button that starts something
         nutrition   what have I eaten       asked several times a day
@@ -51,6 +52,13 @@
       below nested inside it. That list now lives inside the last-session card, which is where the
       same question is already being answered.
     -->
+
+    <!-- ---------- what is left of the week ---------- -->
+    <!-- First card under the ring, because it is the only one that answers "what do I do now".
+         Renders nothing when there is nothing to say: no targets declared, week already met, no
+         schedule waiting. A card that appears every day saying "all done" is a card people learn
+         to scroll past. -->
+    <div th:replace="~{fragments/next-workout :: nextWorkout}"></div>
 
     <!-- ---------- last session, and the recent list inside it ---------- -->
     <!-- First card under the hero: the workout that just happened is the thing most likely to

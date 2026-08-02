@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<!--
+  What is left of the week, directly under the ring.
+
+  This is the answer to the question people open a training app to ask, and until now the dashboard
+  did not have it: it could say what happened, how the month went and what was eaten, and then the
+  athlete decided for themselves.
+
+  Facts, not advice, and the distinction is what makes the card safe to put first. "Two of your
+  three sessions left" is arithmetic over what they declared and what they recorded, and it stays
+  true whether or not their collarbone is dislocated. The coach's own sentence - which reads their
+  notes - is still under the cards below, where it always was.
+
+  Nothing here costs a completion. Subtraction is not an opinion.
+-->
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<body>
+
+<section th:fragment="nextWorkout" class="card next-workout" id="next"
+         th:if="${nextWorkout != null and !nextWorkout.isEmpty()}">
+
+    <div class="card-head">
+        <span class="card-eyebrow" th:text="#{next.eyebrow}">Next</span>
+        <div class="card-title-row">
+            <span th:replace="~{fragments/icons :: icon('session')}"></span>
+            <h3 th:text="#{next.heading}">What is left this week</h3>
+        </div>
+    </div>
+
+    <!--
+      Rest comes first and alone when it applies. A card that said "rest" and then listed three
+      things still to do would be two instructions, and the athlete would follow the one they liked.
+    -->
+    <p class="next-rest" th:if="${nextWorkout.restAdvised()}">
+        <span th:replace="~{fragments/icons :: icon('load')}"></span>
+        <span th:text="#{next.rest}">Your week is well above your usual. The next session is rest.</span>
+    </p>
+
+    <th:block th:unless="${nextWorkout.restAdvised()}">
+
+        <!-- One line per discipline still short of what the athlete asked of themselves. The unit
+             follows the sport, decided in one place: a runner's week is kilometres, an evening in
+             the gym is a session. -->
+        <ul class="next-gaps" th:if="${!#lists.isEmpty(nextWorkout.gaps())}">
+            <li th:each="gap : ${nextWorkout.gaps()}" class="next-gap">
+                <span class="next-gap-sport"
+                      th:text="#{'sport.' + ${gap.messageSuffix()}}">Running</span>
+                <span class="next-gap-left" th:if="${gap.isDistance()}"
+                      th:text="#{next.kmLeft(${#numbers.formatDecimal(gap.kmLeft(), 1, 1)})}">7.0 km to go</span>
+                <span class="next-gap-left" th:unless="${gap.isDistance()}"
+                      th:text="#{next.sessionsLeft(${gap.sessionsLeft()})}">2 sessions to go</span>
+            </li>
+        </ul>
+
+        <p class="muted next-nothing" th:if="${#lists.isEmpty(nextWorkout.gaps())}"
+           th:text="#{next.weekMet}">Your week is done. Anything more is a bonus.</p>
+    </th:block>
+
+    <!--
+      The schedule that has gone longest untouched, with the button that starts it. One, never a
+      list: an athlete with four schedules wants the one they have been avoiding, not all four.
+
+      Hidden when the card is advising rest, which it was not at first - so the card said "the next
+      session is rest" and then offered a button that starts a workout. Two instructions, and the
+      athlete follows the one they like. Same rule as the gaps above it: when the answer is rest,
+      rest is the whole card.
+
+      The button posts to the same endpoint the schedule library uses, so pressing it here opens the
+      Tracker exactly as it does there - one way to begin a workout, not two.
+    -->
+    <div class="next-plan"
+         th:if="${nextWorkout.plan() != null and !nextWorkout.restAdvised()}">
+        <div class="next-plan-text">
+            <span class="next-plan-name" th:text="${nextWorkout.plan().name()}">Hypertrophy</span>
+            <span class="muted next-plan-idle" th:if="${nextWorkout.plan().isUntouched()}"
+                  th:text="#{next.plan.never}">never run</span>
+            <span class="muted next-plan-idle" th:unless="${nextWorkout.plan().isUntouched()}"
+                  th:text="#{next.plan.idle(${nextWorkout.plan().daysIdle()})}">not for 6 days</span>
+        </div>
+        <form th:action="@{'/plans/' + ${nextWorkout.plan().id()} + '/execute'}" method="post">
+            <button class="btn btn-primary" type="submit" th:text="#{plan.execute}">Run it</button>
+        </form>
+    </div>
+</section>
+
+</body>
+</html>

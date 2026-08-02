@@ -3440,3 +3440,129 @@ input, select, textarea { color-scheme: inherit; }
 .macro-name { display: flex; align-items: center; gap: 7px; min-width: 0; }
 .macro-name > .ico { width: 14px; height: 14px; color: var(--mut); }
 .set-label > .ico { width: 13px; height: 13px; color: var(--accent); }
+
+/* ---------- what is left of the week ---------- */
+/*
+  The one card that says what to do, so it is allowed to be plain: a list of
+  shortfalls and, if a schedule has gone cold, its name and the button. No
+  chart, no ring, nothing to interpret.
+*/
+.next-workout .next-gaps { list-style: none; margin: 0; padding: 0; }
+.next-gap {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--line-soft);
+}
+.next-gap:last-child { border-bottom: none; }
+.next-gap-sport { font-size: 15.5px; font-weight: 600; color: var(--ink); }
+.next-gap-left {
+  font-family: var(--cond);
+  font-size: 14px;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--accent-ink);
+  white-space: nowrap;
+}
+.next-nothing { margin: 0; }
+
+/* Rest is the whole card when it applies, so it gets the weight of a statement
+   rather than of a row. */
+.next-rest {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+.next-rest > .ico { flex: 0 0 auto; margin-top: 2px; color: var(--accent); }
+
+/* The idle schedule: name and how long it has been sitting, then the button
+   under it at full width - the same stacking the schedule card uses, and for
+   the same reason, which is that 390px does not fit both side by side. */
+.next-plan { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+.next-plan-text { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; }
+.next-plan-name { font-size: 16px; font-weight: 700; color: var(--ink); }
+.next-plan-idle { font-size: 13px; }
+.next-plan form { margin: 0; }
+.next-plan .btn { margin-top: 12px; }
+
+/* ---------- the schedule library, as a list of titles ---------- */
+/*
+  Names and a count, and the detail behind a tap. The card used to print the
+  first four exercises of every schedule with their reps and rests, which on
+  three schedules was thirty lines of a dashboard that already has six other
+  cards - the athlete scrolled past their whole training week to reach what
+  they had eaten.
+*/
+.plan-list { list-style: none; margin: 12px 0 0; padding: 0; }
+.plan-entry-row + .plan-entry-row { border-top: 1px solid var(--line-soft); }
+.plan-entry > summary {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 52px;
+  padding: 12px 0;
+  cursor: pointer;
+  list-style: none;
+}
+.plan-entry > summary::-webkit-details-marker { display: none; }
+.plan-entry-main { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; min-width: 0; }
+.plan-entry-name { font-size: 16.5px; font-weight: 700; color: var(--ink); }
+/* The word carries the meaning and the accent only emphasises it, so this still
+   reads for somebody who cannot tell the two colours apart. */
+.plan-entry-last {
+  font-family: var(--cond);
+  font-size: 10.5px;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: var(--accent-ink);
+  border: 1px solid var(--accent-line);
+  border-radius: 999px;
+  padding: 1px 8px;
+  white-space: nowrap;
+}
+.plan-entry-count {
+  flex: 0 0 auto;
+  font-family: var(--cond);
+  font-size: 12.5px;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: var(--mut2);
+  white-space: nowrap;
+}
+/* A chevron that turns, so the row reads as openable before it is opened. */
+.plan-entry > summary .plan-entry-count::after {
+  content: " \203A";
+  display: inline-block;
+  color: var(--accent);
+  transition: transform .15s ease;
+}
+.plan-entry[open] > summary .plan-entry-count::after { transform: rotate(90deg); }
+@media (prefers-reduced-motion: reduce) {
+  .plan-entry > summary .plan-entry-count::after { transition: none; }
+}
+
+.plan-entry-exercises { list-style: none; margin: 4px 0 0; padding: 0 0 4px; }
+.plan-entry-exercise {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0 8px 12px;
+  border-left: 2px solid var(--line);
+}
+.plan-entry-exercise-name { min-width: 0; font-size: 15px; color: var(--ink-2); }
+.plan-entry-exercise-sets { flex: 0 0 auto; display: flex; align-items: baseline; gap: 8px; }
+.plan-entry-reps { font-weight: 700; color: var(--accent-text); font-variant-numeric: tabular-nums; }
+.plan-entry-rest { font-size: 12.5px; }
+.plan-entry-empty { margin: 0 0 8px; }
+
+.plan-entry-actions { display: flex; align-items: center; gap: 14px; margin: 6px 0 14px; }
+.plan-entry-actions form { flex: 1 1 auto; margin: 0; }
+.plan-entry-actions .btn { margin-top: 0; }
