@@ -1,6 +1,7 @@
 package app.koraei.controller;
 
 import app.koraei.dto.SchedulePhoto;
+import app.koraei.dto.PlanSaveForm;
 import app.koraei.dto.ScannedSchedule;
 import app.koraei.security.CurrentUserProvider;
 import app.koraei.service.ScheduleVisionService;
@@ -16,6 +17,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestHeader;
@@ -93,11 +95,24 @@ public class TrainingPlanController {
                 .orElse("redirect:/plans");
     }
 
-    @PostMapping("/plans/{planId}/rename")
-    public String rename(@PathVariable UUID planId, @RequestParam String name,
+    /**
+     * The one Save on the page: the schedule's name, every exercise and every set at once.
+     *
+     * <p>It replaces a Save per row. A session of five exercises with four sets each was
+     * twenty-six buttons, and the athlete had to remember which of them they had pressed - so the
+     * complaint was always the same, that edits had not saved. The rename endpoint is gone with
+     * them; there is nothing left that changes one field on its own.
+     *
+     * <p>The fields are not inside this form in the markup. They sit in the rows where they are
+     * read, each carrying {@code form="plan-save"}, which is what lets the add and remove buttons
+     * keep their own forms - a form inside a form is not valid HTML and the browser silently drops
+     * the inner one.
+     */
+    @PostMapping("/plans/{planId}/save")
+    public String save(@PathVariable UUID planId, @ModelAttribute PlanSaveForm form,
             @RequestHeader(value = "HX-Request", required = false) String htmx, Model model) {
-        plans.rename(currentUser.get().id(), planId, name);
-        return answer(planId, null, htmx, model);
+        plans.saveAll(currentUser.get().id(), planId, form);
+        return answer(planId, null, null, htmx, model);
     }
 
     @PostMapping("/plans/{planId}/delete")
@@ -175,20 +190,6 @@ public class TrainingPlanController {
         return answer(planId, null, htmx, model);
     }
 
-    /**
-     * "Modifica scheda", for an exercise: its name and its note.
-     *
-     * <p>There was no such route before, which is why edits to a schedule appeared not to save.
-     * Correcting a misread name meant deleting the exercise, and that took its sets with it.
-     */
-    @PostMapping("/plans/{planId}/exercises/{exerciseId}")
-    public String updateExercise(@PathVariable UUID planId, @PathVariable UUID exerciseId,
-            @RequestParam String name, @RequestParam(required = false) String notes,
-            @RequestHeader(value = "HX-Request", required = false) String htmx, Model model) {
-        plans.updateExercise(currentUser.get().id(), planId, exerciseId, name, notes);
-        return answer(planId, exerciseId, null, htmx, model);
-    }
-
     @PostMapping("/plans/{planId}/exercises/{exerciseId}/delete")
     public String removeExercise(@PathVariable UUID planId, @PathVariable UUID exerciseId,
             @RequestHeader(value = "HX-Request", required = false) String htmx, Model model) {
@@ -210,24 +211,6 @@ public class TrainingPlanController {
             @RequestParam(required = false) Short restSeconds,
             @RequestHeader(value = "HX-Request", required = false) String htmx, Model model) {
         plans.addSet(currentUser.get().id(), planId, exerciseId, reps, weightKg, restSeconds);
-        return answer(planId, exerciseId, null, htmx, model);
-    }
-
-    /**
-     * "Modifica scheda", for one set: reps, load, rest.
-     *
-     * <p>The other missing route. Without it the only way to correct a weight was to delete the set
-     * and add another, which sends it to the bottom of the exercise — so an edit either did not
-     * save or reordered the schedule, and both look like the same bug from the outside.
-     */
-    @PostMapping("/plans/{planId}/exercises/{exerciseId}/sets/{setId}")
-    public String updateSet(@PathVariable UUID planId, @PathVariable UUID exerciseId,
-            @PathVariable UUID setId,
-            @RequestParam(required = false) String reps,
-            @RequestParam(required = false) BigDecimal weightKg,
-            @RequestParam(required = false) Short restSeconds,
-            @RequestHeader(value = "HX-Request", required = false) String htmx, Model model) {
-        plans.updateSet(currentUser.get().id(), planId, exerciseId, setId, reps, weightKg, restSeconds);
         return answer(planId, exerciseId, null, htmx, model);
     }
 

@@ -51,17 +51,49 @@ public class CoachReplyRenderer {
      * @return HTML containing only permitted elements, safe for {@code th:utext}
      */
     /**
-     * The same text with the markup taken back off, for putting one answer inside another prompt.
+     * The same text with the markup taken back off, for putting one answer inside another prompt
+     * and for the one line of it the dashboard prints.
      *
      * <p>Used when a box is told what the other boxes have already advised today, so the five
      * sections read as one plan. The model has no use for the tags and paying for them is paying
      * for nothing; a static method because it is a string transformation and belongs to nothing.
+     *
+     * <p><b>What comes back is text, not HTML, and it must be rendered with {@code th:text}.</b>
+     * The entities are decoded, so the result can contain a literal {@code <} — as a character in a
+     * sentence, since every tag was removed first. Both callers today escape it: the dashboard
+     * through {@code th:text}, and the prompt builder because a prompt is not a document. Anything
+     * putting this through {@code th:utext} would be reintroducing the hole the sanitiser closes.
      */
     public static String toPlainText(String html) {
         if (html == null) {
             return "";
         }
-        return html.replaceAll("<[^>]+>", " ").replaceAll("\\s+", " ").strip();
+        String stripped = html.replaceAll("<[^>]+>", " ").replaceAll("\\s+", " ").strip();
+        return unescape(stripped);
+    }
+
+    /**
+     * Turns the entities back into the characters they stand for.
+     *
+     * <p>Stripping the tags is not enough. The sanitiser escapes an apostrophe to {@code &#39;}
+     * because it is producing HTML, and what comes out of here is not HTML — it is text, and it is
+     * rendered with {@code th:text}, which escapes the ampersand a second time. So the dashboard
+     * showed the coach saying "Ecco un&amp;#39;analisi", and the same string went into the next
+     * prompt with the same rubbish in it. Measured on the live card, not theorised.
+     *
+     * <p>{@code &amp;amp;} last, and that ordering is the whole correctness of it: doing it first
+     * would turn {@code &amp;amp;lt;} into {@code &lt;} and hand a tag back to a caller who has just
+     * been promised there are none.
+     */
+    private static String unescape(String text) {
+        return text
+                .replace("&#39;", "'")
+                .replace("&apos;", "'")
+                .replace("&quot;", "\"")
+                .replace("&nbsp;", " ")
+                .replace("&lt;", "<")
+                .replace("&gt;", ">")
+                .replace("&amp;", "&");
     }
 
     public String toSafeHtml(String markdown) {

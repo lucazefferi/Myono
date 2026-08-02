@@ -50,14 +50,17 @@
                   th:text="#{plan.exerciseSets(${plan.exercises().size()}, ${plan.totalSets()})}">3 esercizi · 12 serie</span>
         </div>
 
-        <form class="plan-inline" th:action="@{'/plans/' + ${plan.id()} + '/rename'}" method="post"
-              th:hx-post="@{'/plans/' + ${plan.id()} + '/rename'}"
-              hx-target="#plan-builder" hx-swap="outerHTML">
+        <!--
+          The name, with no button of its own. form="plan-save" hands this field to the one form at
+          the bottom of the page; it is not inside that form in the markup because the add and
+          remove buttons below have forms of their own, and a form inside a form is not valid HTML -
+          the browser drops the inner one and its button stops working.
+        -->
+        <div class="plan-inline">
             <label for="plan-name" th:text="#{plan.field.name}">Name</label>
             <input type="text" id="plan-name" name="name" maxlength="120" required
-                   th:value="${plan.name()}">
-            <button class="btn btn-secondary" type="submit" th:text="#{plan.save}">Save</button>
-        </form>
+                   form="plan-save" th:value="${plan.name()}">
+        </div>
 
         <!-- No hx-post: this one leaves for the Tracker, which is a navigation, not a swap. -->
         <div class="plan-actions">
@@ -115,7 +118,8 @@
     </section>
 
     <!-- One card per exercise: its sets, then the row that adds another. -->
-    <section class="card plan-builder-exercise" th:each="exercise : ${plan.exercises()}"
+    <section class="card plan-builder-exercise"
+             th:each="exercise, ex : ${plan.exercises()}"
              th:id="'exercise-' + ${exercise.id()}">
         <div class="card-top">
             <h3 th:text="${exercise.name()}">Panca piana</h3>
@@ -131,24 +135,28 @@
         <p class="muted plan-exercise-notes" th:if="${exercise.notes() != null}"
            th:text="${exercise.notes()}">Slow on the way down</p>
 
-        <!-- Edit mode: the exercise's own name and note. Shown by the toggle above. -->
-        <form class="plan-add plan-edit-form"
-              th:action="@{'/plans/' + ${plan.id()} + '/exercises/' + ${exercise.id()}}" method="post"
-              th:hx-post="@{'/plans/' + ${plan.id()} + '/exercises/' + ${exercise.id()}}"
-              hx-target="#plan-builder" hx-swap="outerHTML">
-            <input type="text" name="name" maxlength="120" required th:value="${exercise.name()}"
+        <!--
+          Edit mode: the exercise's own name and note, shown by the toggle above. Three fields
+          belonging to the form at the bottom, the id among them - the server trusts no id off a
+          form and looks every one up under this athlete's own plan before writing anything.
+        -->
+        <div class="plan-add plan-edit-form">
+            <input type="hidden" form="plan-save" th:value="${exercise.id()}"
+                   th:name="'exercises[' + ${ex.index} + '].id'">
+            <input type="text" maxlength="120" required form="plan-save"
+                   th:name="'exercises[' + ${ex.index} + '].name'" th:value="${exercise.name()}"
                    th:attr="aria-label=#{plan.field.exercise}">
-            <input type="text" name="notes" maxlength="300" th:value="${exercise.notes()}"
+            <input type="text" maxlength="300" form="plan-save"
+                   th:name="'exercises[' + ${ex.index} + '].notes'" th:value="${exercise.notes()}"
                    th:attr="placeholder=#{plan.field.notes},aria-label=#{plan.field.notes}">
-            <button class="btn btn-secondary" type="submit" th:text="#{plan.save}">Save</button>
-        </form>
+        </div>
 
         <p class="muted" th:if="${exercise.sets().isEmpty()}" th:text="#{plan.set.empty}">
             No sets yet.
         </p>
 
         <ul class="plan-sets" th:unless="${exercise.sets().isEmpty()}">
-            <li th:each="set : ${exercise.sets()}" class="plan-set">
+            <li th:each="set, st : ${exercise.sets()}" class="plan-set">
                 <span class="plan-set-index" th:text="${set.position()}">1</span>
 
                 <span class="plan-set-read">
@@ -163,22 +171,20 @@
                   Posting to the set's own address rather than to a create-and-delete pair is what
                   keeps its place in the exercise: a set edited stays the third set.
                 -->
-                <form class="plan-set-edit"
-                      th:action="@{'/plans/' + ${plan.id()} + '/exercises/' + ${exercise.id()}
-                                   + '/sets/' + ${set.id()}}" method="post"
-                      th:hx-post="@{'/plans/' + ${plan.id()} + '/exercises/' + ${exercise.id()}
-                                    + '/sets/' + ${set.id()}}"
-                      hx-target="#plan-builder" hx-swap="outerHTML">
-                    <input type="text" name="reps" maxlength="20" th:value="${set.reps()}"
+                <div class="plan-set-edit"
+                     th:with="row='exercises[' + ${ex.index} + '].sets[' + ${st.index} + ']'">
+                    <input type="hidden" form="plan-save" th:name="${row} + '.id'"
+                           th:value="${set.id()}">
+                    <input type="text" maxlength="20" form="plan-save"
+                           th:name="${row} + '.reps'" th:value="${set.reps()}"
                            th:attr="placeholder=#{plan.field.reps},aria-label=#{plan.field.reps}">
-                    <input type="number" name="weightKg" min="0" max="1000" step="0.5"
-                           th:value="${set.weightKg()}"
+                    <input type="number" min="0" max="1000" step="0.5" form="plan-save"
+                           th:name="${row} + '.weightKg'" th:value="${set.weightKg()}"
                            th:attr="placeholder=#{plan.field.weight},aria-label=#{plan.field.weight}">
-                    <input type="number" name="restSeconds" min="0" max="3600" step="15"
-                           th:value="${set.restSeconds()}"
+                    <input type="number" min="0" max="3600" step="15" form="plan-save"
+                           th:name="${row} + '.restSeconds'" th:value="${set.restSeconds()}"
                            th:attr="placeholder=#{plan.field.rest},aria-label=#{plan.field.rest}">
-                    <button class="btn btn-secondary" type="submit" th:text="#{plan.save}">Save</button>
-                </form>
+                </div>
 
                 <form class="plan-set-remove"
                       th:action="@{'/plans/' + ${plan.id()} + '/exercises/' + ${exercise.id()}
@@ -224,6 +230,37 @@
         <form class="mt-24" th:action="@{'/plans/' + ${plan.id()} + '/delete'}" method="post"
               th:attr="data-confirm=#{plan.deleteConfirm}">
             <button class="btn btn-quiet" type="submit" th:text="#{plan.delete}">Delete schedule</button>
+        </form>
+    </div>
+
+    <!--
+      ---------- the one Save ----------
+
+      Every editable field on this page belongs to this form, through form="plan-save" on each
+      input. It carries no fields of its own: they stay in the rows where they are read, which is
+      the only place they make sense, and this is where the athlete says they have finished.
+
+      It replaces a Save per row - one on the name, one under each exercise, one on every set. Five
+      exercises with four sets each was twenty-six buttons and twenty-six round trips, and the
+      athlete had to remember which of them they had pressed. That is why the complaint was always
+      that edits had not saved: often they genuinely had not.
+
+      The form attribute rather than wrapping the page: the add and remove buttons have forms of
+      their own, and a form inside a form is not valid HTML - the browser drops the inner one and
+      its button quietly stops doing anything. Adding a set and removing one still post on their
+      own, because those change what is on the page rather than what is written in a field.
+
+      Sticky, so on a long schedule it is on screen wherever the athlete stops typing rather than
+      four scrolls below the last exercise. Still last in the document, so tab order reaches it
+      after the fields it saves.
+    -->
+    <div class="plan-save-bar">
+        <form id="plan-save" th:action="@{'/plans/' + ${plan.id()} + '/save'}" method="post"
+              th:hx-post="@{'/plans/' + ${plan.id()} + '/save'}"
+              hx-target="#plan-builder" hx-swap="outerHTML"
+              hx-indicator="#plan-saving">
+            <button class="btn btn-primary" type="submit" th:text="#{plan.saveAll}">Save schedule</button>
+            <span class="muted htmx-indicator" id="plan-saving" th:text="#{plan.saving}">Saving…</span>
         </form>
     </div>
 

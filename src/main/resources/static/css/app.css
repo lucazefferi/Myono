@@ -3249,3 +3249,34 @@ input, select, textarea { color-scheme: inherit; }
   bar's 68 plus the room it floats in plus a gap that leaves the button obviously tappable.
 */
 .memory-add { scroll-margin-bottom: 120px; }
+
+/* ---------- the schedule builder's one Save ---------- */
+/*
+  Sticky above the bottom bar. A schedule of five exercises is four or five screens, and a Save
+  that lives at the end of it is a Save the athlete has to go and find after every change - which
+  is most of what "my edits did not save" was actually about.
+
+  bottom is the floating bar's height plus its gap, so the two never overlap; the safe-area inset
+  keeps it clear of the home indicator on a phone without one.
+*/
+.plan-save-bar {
+  position: sticky;
+  bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+  z-index: 5;
+  margin-top: 18px;
+  padding: 10px 0;
+}
+.plan-save-bar form {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 999px;
+  /* Opaque, for the same reason the cards are: content scrolls underneath this. */
+  background: var(--panel);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-panel);
+}
+.plan-save-bar .btn { margin-top: 0; }
+.plan-save-bar .muted { font-size: 13px; }

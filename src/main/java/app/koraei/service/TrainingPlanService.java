@@ -1,5 +1,6 @@
 package app.koraei.service;
 
+import app.koraei.dto.PlanSaveForm;
 import app.koraei.dto.PlanExerciseView;
 import app.koraei.dto.PlanSetView;
 import app.koraei.dto.ScannedSchedule.ScannedExercise;
@@ -104,11 +105,6 @@ public class TrainingPlanService {
     }
 
     @Transactional
-    public void rename(UUID userId, UUID planId, String name) {
-        plans.findByIdAndUserId(planId, userId).ifPresent(plan -> plan.rename(clean(name, "Scheda", 120)));
-    }
-
-    @Transactional
     public void delete(UUID userId, UUID planId) {
         plans.findByIdAndUserId(planId, userId).ifPresent(plan -> {
             plans.delete(plan);
@@ -121,19 +117,6 @@ public class TrainingPlanService {
         plans.findByIdAndUserId(planId, userId)
                 .ifPresent(plan -> plan.addExercise(ids.newId(),
                         exerciseName(name), clean(notes, null, 300)));
-    }
-
-    /**
-     * Renames an exercise and rewrites its note.
-     *
-     * <p>Part of "Modifica scheda", and the half of it nothing could do before: correcting a
-     * misread exercise name meant deleting the exercise, which took its sets with it.
-     */
-    @Transactional
-    public void updateExercise(UUID userId, UUID planId, UUID exerciseId, String name, String notes) {
-        plans.findByIdAndUserId(planId, userId)
-                .flatMap(plan -> plan.exercise(exerciseId))
-                .ifPresent(exercise -> exercise.update(exerciseName(name), clean(notes, null, 300)));
     }
 
     @Transactional
@@ -151,33 +134,102 @@ public class TrainingPlanService {
                         rest.fillIfMissing(cleanedReps, restSeconds)));
     }
 
-    /**
-     * Changes what one set asks for: reps, load, rest.
-     *
-     * <p>The other half of "Modifica scheda", and the reason edits appeared not to save. There was
-     * no update path at all — only add and remove — so correcting a weight meant deleting the set
-     * and adding another, which sends it to the bottom of the exercise.
-     *
-     * <p>A blank rest is filled in from the rep count rather than stored empty, for the same reason
-     * it is on the way in: the tracker's countdown is the one thing it is standing there to do.
-     */
-    @Transactional
-    public void updateSet(UUID userId, UUID planId, UUID exerciseId, UUID setId, String reps,
-            BigDecimal weightKg, Short restSeconds) {
-        String cleanedReps = clean(reps, null, 20);
-        plans.findByIdAndUserId(planId, userId)
-                .flatMap(plan -> plan.exercise(exerciseId))
-                .flatMap(exercise -> exercise.set(setId))
-                .ifPresent(set -> set.update(cleanedReps, weightKg,
-                        rest.fillIfMissing(cleanedReps, restSeconds)));
-    }
-
     @Transactional
     public void removeSet(UUID userId, UUID planId, UUID exerciseId, UUID setId) {
         plans.findByIdAndUserId(planId, userId)
                 .flatMap(plan -> plan.exercise(exerciseId))
                 .ifPresent(exercise -> exercise.removeSet(setId));
     }
+
+    /**
+     * Applies every edit on the builder in one go: the name, the exercises, the sets.
+     *
+     * <p>The page had a Save button per row - one for the schedule's name, one under each exercise,
+     * one on every set. A session of five exercises with four sets each was twenty-six presses and
+     * twenty-six round trips, and three weights corrected in a row was three chances to walk away
+     * having saved two of them. One button at the end, and this is what it calls.
+     *
+     * <p>One transaction, so a schedule cannot be left half-changed, and the plan is loaded once
+     * rather than once per row: the old path re-read it twenty-six times.
+     *
+     * <p><b>Every id is checked against this athlete's own plan.</b> The ids come off the form, so
+     * they are input like any other: an exercise id belonging to somebody else is not found on this
+     * plan and the row is skipped, silently and harmlessly. Nothing here can reach outside the plan
+     * it was given.
+     *
+     * <p>Rows the form does not mention are left alone rather than deleted. Removing a set is what
+     * the × is for, and a save that quietly dropped whatever the browser failed to submit would be
+     * the worst possible reading of a network hiccup.
+     *
+     * @return true when the plan exists and belongs to this athlete
+     */
+    @Transactional
+    public boolean saveAll(UUID userId, UUID planId, PlanSaveForm form) {
+        return plans.findByIdAndUserId(planId, userId).map(plan -> {
+            plan.rename(clean(form.getName(), "Scheda", 120));
+
+            for (PlanSaveForm.ExerciseRow row : form.getExercises()) {
+                if (row == null || row.getId() == null) {
+                    continue;
+                }
+                plan.exercise(row.getId()).ifPresent(exercise -> {
+                    exercise.update(exerciseName(row.getName()), clean(row.getNotes(), null, 300));
+                    for (PlanSaveForm.SetRow setRow : row.getSets()) {
+                        if (setRow == null || setRow.getId() == null) {
+                            continue;
+                        }
+                        String reps = clean(setRow.getReps(), null, 20);
+                        BigDecimal weight = decimalOrNull(setRow.getWeightKg());
+                        Short seconds = shortOrNull(setRow.getRestSeconds());
+                        exercise.set(setRow.getId()).ifPresent(set ->
+                                set.update(reps, weight, rest.fillIfMissing(reps, seconds)));
+                    }
+                });
+            }
+            log.info("Plan {} saved for user {}: {} exercises", planId, userId,
+                    form.getExercises().size());
+            return true;
+        }).orElse(false);
+    }
+
+    /**
+     * A number the athlete typed, or null.
+     *
+     * <p>Null for blank <i>and</i> for unreadable, and the second half is the one that matters.
+     * These arrive as strings precisely so that a half-typed "12," cannot fail the whole save with
+     * a 400 and lose the other twenty-five fields with it. An unreadable value clears that one box,
+     * which is visible on the page that comes back, and everything else is written.
+     */
+    private static BigDecimal decimalOrNull(String value) {
+        if (value == null || value.isBlank()) {
+            return null;
+        }
+        try {
+            BigDecimal parsed = new BigDecimal(value.strip().replace(',', '.'));
+            // The column is NUMERIC(5,1) and the form says 0 to 1000; out of range is a typo.
+            return parsed.signum() < 0 || parsed.compareTo(MAX_WEIGHT_KG) > 0 ? null : parsed;
+        } catch (NumberFormatException notANumber) {
+            return null;
+        }
+    }
+
+    private static Short shortOrNull(String value) {
+        if (value == null || value.isBlank()) {
+            return null;
+        }
+        try {
+            int parsed = Integer.parseInt(value.strip());
+            return parsed < 0 || parsed > MAX_REST_SECONDS ? null : (short) parsed;
+        } catch (NumberFormatException notANumber) {
+            return null;
+        }
+    }
+
+    /** Matches the form's own max, and the column. */
+    private static final BigDecimal MAX_WEIGHT_KG = new BigDecimal("1000");
+
+    /** An hour. Longer than any rest anybody takes between sets, and it fits a smallint. */
+    private static final int MAX_REST_SECONDS = 3600;
 
     /**
      * Appends what was read off a photograph of a schedule.
