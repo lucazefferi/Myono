@@ -345,16 +345,18 @@ public class DashboardCommentService {
         switch (box) {
             case LOAD -> {
                 DashboardSummary summary = dashboard.summaryFor(userId);
-                text.append("SECTION: training load and readiness\n");
-                text.append("- Load in the last 7 days: ")
-                        .append(Math.round(summary.acuteLoad())).append(" points\n");
-                text.append("- Usual weekly load: ")
-                        .append(Math.round(summary.chronicLoad())).append(" points\n");
-                if (summary.acuteChronicRatio() != null) {
-                    text.append("- Acute to chronic ratio: ")
-                            .append(String.format("%.2f", summary.acuteChronicRatio()))
-                            .append(" (above 1.5 is a spike, below 0.8 is detraining)\n");
+                text.append("SECTION: this week against the athlete's usual week\n");
+                // As a percentage, in the words the athlete sees. The prompt used to hand over two
+                // totals "in points" and their ratio, and the coach quoted the points back - which
+                // is a unit nobody on either side of the conversation can interpret, and it is now
+                // nowhere in the interface. Percent is the same fact, said the way the page says it.
+                if (summary.loadPercentOfUsual() != null) {
+                    text.append("- This week is at ").append(summary.loadPercentOfUsual())
+                            .append("% of their usual week")
+                            .append(" (above 150% is a spike, below 80% is detraining)\n");
                 }
+                text.append("- Never mention \"load points\" or a ratio. Speak in percentages of a"
+                        + " usual week, or in sessions and kilometres.\n");
                 if (summary.readiness() != null) {
                     text.append("- Readiness score: ").append(summary.readiness()).append("/100\n");
                 }
@@ -555,10 +557,11 @@ public class DashboardCommentService {
         if (session.avgHeartRate() != null) {
             text.append("- Average heart rate: ").append(session.avgHeartRate()).append(" bpm\n");
         }
-        if (session.trainingLoad() != null) {
-            text.append("- Training load: ").append(Math.round(session.trainingLoad()))
-                    .append(" points\n");
-        }
+        // Training load is deliberately not passed. It is an internal quantity in an arbitrary
+        // unit, and every time it reached a prompt the coach quoted it back at the athlete - who
+        // then read a number that appears nowhere in the interface and means nothing on its own.
+        // The duration, the distance and the heart rate above it say the same thing in units
+        // anybody owns.
     }
 
     /** Today's expenditure, or null when the profile cannot support the figure. */

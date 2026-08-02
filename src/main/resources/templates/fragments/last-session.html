@@ -62,11 +62,6 @@
           acute:chronic ratio. So the tile fell back to the calories alone and read "CARICO — 4
           kcal": a label in load points over a figure in kilocalories.
         -->
-        <li class="metric" th:if="${lastSession.trainingLoad() != null}">
-            <span class="metric-label"><span th:replace="~{fragments/icons :: icon('load')}"></span><span th:text="#{lastSession.load}">Load</span></span>
-            <span class="metric-value"
-                  th:text="${#numbers.formatInteger(lastSession.trainingLoad(), 1)}">82</span>
-        </li>
         <li class="metric" th:if="${lastSession.calories() != null}">
             <span class="metric-label"><span th:replace="~{fragments/icons :: icon('load')}"></span><span th:text="#{lastSession.energy}">Energy</span></span>
             <span class="metric-value" th:text="${lastSession.calories()} + ' kcal'">720 kcal</span>

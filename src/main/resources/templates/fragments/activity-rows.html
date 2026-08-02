@@ -38,8 +38,6 @@
                           th:text="${#numbers.formatInteger(row.durationSeconds() / 60, 1)} + ' min'">30 min</span>
                     <span th:if="${row.avgHeartRate() != null}"
                           th:text="${row.avgHeartRate()} + ' bpm'">155 bpm</span>
-                    <span th:if="${row.trainingLoad() != null}"
-                          th:text="'TL ' + ${#numbers.formatDecimal(row.trainingLoad(), 1, 0)}">TL 120</span>
                     <span class="activity-origin"
                           th:text="#{'source.' + ${#strings.toLowerCase(row.source())}}">Strava</span>
                 </div>

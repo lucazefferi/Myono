@@ -40,11 +40,6 @@
                 <span class="metric-label" th:text="#{metric.avgPower}">Avg power</span>
                 <span class="metric-value" th:text="${activity.avgPowerWatts()} + ' W'">250 W</span>
             </div>
-            <div class="metric" th:if="${activity.trainingLoad() != null}">
-                <span class="metric-label" th:text="#{metric.trainingLoad}">Training load</span>
-                <span class="metric-value"
-                      th:text="${#numbers.formatDecimal(activity.trainingLoad(), 1, 0)}">120</span>
-            </div>
         </div>
 
         <!--

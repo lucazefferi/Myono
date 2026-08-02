@@ -106,10 +106,9 @@
 
 
     <!--
-      The load figures sit directly under the ring, because they are what the
-      ring is made of: 173 against a usual 43 is the reason the score reads
-      "rest". Separating them into their own card lower down meant the score
-      and its justification were never on screen together.
+      The figures sit directly under the ring, because they are what the ring is made of: a week at
+      303% of the usual is the reason the score reads "ease off". Separating them into their own
+      card lower down meant the score and its justification were never on screen together.
     -->
     <div class="load-block" th:if="${summary.hasData()}">
         <details class="explain load-heading">
@@ -118,15 +117,6 @@
                 <span class="explain-mark" aria-hidden="true">?</span>
             </summary>
             <p class="explain-body" th:text="#{explain.load}">Explanation.</p>
-            <!-- The arithmetic, for whoever wants to check it. Behind the "?" rather than on the
-                 page: these are the two load totals the percentage above is the ratio of, in a unit
-                 that is only meaningful next to itself. -->
-            <p class="explain-body muted" th:if="${summary.acuteChronicRatio() != null}"
-               th:text="#{dashboard.load.raw(
-                            ${#numbers.formatDecimal(summary.acuteLoad(), 1, 0)},
-                            ${#numbers.formatDecimal(summary.chronicLoad(), 1, 0)})}">
-                249 load points this week against a usual 279.
-            </p>
         </details>
 
         <!--
@@ -137,9 +127,11 @@
           a load point is an arbitrary quantity. 249 means nothing on its own; neither does 279.
           Only their relationship does, and that is what this says: 88% of your usual week.
 
-          The raw figures are not thrown away, they are demoted. They sit inside the "?" above,
-          where somebody who wants to check the arithmetic can find them and nobody else has to read
-          past them to reach the tile that matters.
+          The raw totals are gone from the page entirely, including from behind the "?". Putting
+          them there was a compromise, and the instruction was to remove the unit, not to hide it:
+          a disclosure is still the page, and an arbitrary number a curious athlete opens is still
+          an arbitrary number they then have to make sense of. Nothing is lost that the percentage
+          does not already say.
 
           It also stops the page saying the same thing three times. The ring, its state word, and
           the ratio were all derived from this one number - readiness IS a curve over it - so three

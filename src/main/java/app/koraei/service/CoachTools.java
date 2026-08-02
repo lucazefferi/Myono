@@ -145,17 +145,26 @@ public class CoachTools {
                 "deltaPacePercent", percentChange(previous.get("avgPaceSecPerKm"), current.get("avgPaceSecPerKm")));
     }
 
-    @Tool(description = "The athlete's current training load: last 7 days, weekly average over 28 days, "
-            + "and the acute-to-chronic ratio. A ratio above 1.5 suggests a sharp increase.")
+    /**
+     * How hard this week has been against the athlete's usual week, as a percentage.
+     *
+     * <p>Not "load points". The tool used to hand back two totals in an internal unit and their
+     * ratio, and the model quoted the points straight back — a quantity that appears nowhere in the
+     * interface and means nothing to anybody reading it. The percentage is the same fact in the
+     * words the page uses, so the coach and the screen say one thing.
+     */
+    @Tool(description = "How hard this week has been for the athlete, as a percentage of their "
+            + "usual week. 100% is the load they are adapted to; above 150% is a sharp increase, "
+            + "below 80% is detraining. Always speak in percentages, sessions or kilometres - "
+            + "never in load points.")
     public Map<String, Object> getTrainingLoad(ToolContext context) {
         UUID userId = userIdFrom(context);
         DashboardSummary summary = dashboard.summaryFor(userId);
 
         return Map.of(
-                "acuteLoadLast7Days", round(summary.acuteLoad()),
-                "chronicWeeklyAverage", round(summary.chronicLoad()),
-                "acuteChronicRatio", summary.acuteChronicRatio() == null ? "unknown" : round(summary.acuteChronicRatio()),
-                "loadIsSpiking", summary.isLoadSpiking());
+                "percentOfUsualWeek",
+                summary.loadPercentOfUsual() == null ? "unknown" : summary.loadPercentOfUsual(),
+                "isSharpIncrease", summary.isLoadSpiking());
     }
 
     @Tool(description = "Weekly training volume over the recent weeks, to show a trend.")
@@ -203,16 +212,18 @@ public class CoachTools {
         return Map.of("stored", stored);
     }
 
-    @Tool(description = "Context for planning the coming week: recent load, recovery status and the athlete's goals.")
+    @Tool(description = "Context for planning the coming week: how hard this week has been as a "
+            + "percentage of the athlete's usual week, how many sessions they have done, and their "
+            + "goals. Speak in percentages, sessions and kilometres - never in load points.")
     public Map<String, Object> getWeeklyPlanContext(ToolContext context) {
         UUID userId = userIdFrom(context);
         DashboardSummary summary = dashboard.summaryFor(userId);
         var profile = users.getProfile(userId);
 
         return Map.of(
-                "acuteLoadLast7Days", round(summary.acuteLoad()),
-                "chronicWeeklyAverage", round(summary.chronicLoad()),
-                "loadIsSpiking", summary.isLoadSpiking(),
+                "percentOfUsualWeek",
+                summary.loadPercentOfUsual() == null ? "unknown" : summary.loadPercentOfUsual(),
+                "isSharpIncrease", summary.isLoadSpiking(),
                 "sessionsLast7Days", summary.recentActivities().size(),
                 "goals", profile.goals() == null ? "" : profile.goals());
     }
@@ -308,10 +319,6 @@ public class CoachTools {
         double distanceKm = rows.stream()
                 .filter(row -> row.distanceMeters() != null)
                 .mapToDouble(ActivitySummary::distanceMeters).sum() / 1000.0;
-        double load = rows.stream()
-                .filter(row -> row.trainingLoad() != null)
-                .mapToDouble(ActivitySummary::trainingLoad).sum();
-
         var paces = rows.stream().filter(row -> row.paceSecondsPerKm() != null)
                 .mapToDouble(ActivitySummary::paceSecondsPerKm).average();
         var heartRates = rows.stream().filter(row -> row.avgHeartRate() != null)
@@ -320,7 +327,6 @@ public class CoachTools {
         return Map.of(
                 "sessions", rows.size(),
                 "distanceKm", round(distanceKm),
-                "trainingLoad", round(load),
                 "avgPaceSecPerKm", paces.isPresent() ? round(paces.getAsDouble()) : "unknown",
                 "avgHeartRateBpm", heartRates.isPresent() ? (int) Math.round(heartRates.getAsDouble()) : "unknown");
     }
@@ -345,8 +351,12 @@ public class CoachTools {
                 "distanceKm", row.distanceMeters() == null ? "unknown" : round(row.distanceMeters() / 1000.0),
                 "durationMin", row.durationSeconds() == null ? "unknown" : row.durationSeconds() / 60,
                 "avgPaceSecPerKm", row.paceSecondsPerKm() == null ? "unknown" : round(row.paceSecondsPerKm()),
-                "avgHeartRateBpm", row.avgHeartRate() == null ? "unknown" : row.avgHeartRate(),
-                "trainingLoad", row.trainingLoad() == null ? "unknown" : round(row.trainingLoad()));
+                // No training load. It is an internal quantity in an arbitrary unit, and every
+                // time it reached the model the model quoted it back - a number the athlete then
+                // reads and cannot interpret, and which appears nowhere in the interface. The
+                // duration, the distance and the heart rate beside it carry the same meaning in
+                // units anybody owns.
+                "avgHeartRateBpm", row.avgHeartRate() == null ? "unknown" : row.avgHeartRate());
     }
 
     private double round(double value) {
