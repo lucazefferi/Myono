@@ -99,7 +99,9 @@
           fitness", and the rested case needs to say both.
         -->
         <p class="muted readiness-note"
-           th:text="#{'dashboard.readiness.note.' + ${summary.readinessLabel()}}">
+           th:text="#{'dashboard.readiness.note.'
+                     + (${summary.isAgainstPlan()} ? 'plan.' : '')
+                     + ${summary.readinessLabel()}}">
             Based on your recent load against your usual weekly volume.
         </p>
     </div>
@@ -116,7 +118,11 @@
                 <span class="microlbl" th:text="#{dashboard.load.heading}">Training load</span>
                 <span class="explain-mark" aria-hidden="true">?</span>
             </summary>
-            <p class="explain-body" th:text="#{explain.load}">Explanation.</p>
+            <!-- Which comparison this is. The two denominators mean genuinely different things,
+                 and an athlete who cannot tell which one they are looking at cannot judge the
+                 number. -->
+            <p class="explain-body"
+               th:text="${summary.isAgainstPlan()} ? #{explain.load.plan} : #{explain.load}">Explanation.</p>
         </details>
 
         <!--
@@ -138,16 +144,21 @@
           tiles were three views of a single fact, none of them in plain language.
         -->
         <div class="tiles">
-            <div class="tile" th:if="${summary.loadPercentOfUsual() != null}"
+            <div class="tile" th:if="${summary.weekPercent() != null}"
                  th:classappend="${summary.isLoadSpiking()} ? ' tile-warn' : ''">
                 <span class="tile-label">
                     <span th:replace="~{fragments/icons :: icon('volume')}"></span>
                     <span th:text="#{dashboard.load.thisWeek}">This week</span>
                 </span>
                 <span class="tile-value">
-                    <b th:text="${summary.loadPercentOfUsual()} + '%'">88%</b>
+                    <b th:text="${summary.weekPercent()} + '%'">88%</b>
                 </span>
-                <span class="tile-hint" th:text="#{dashboard.load.thisWeekHint}">of your usual week</span>
+                <!-- "delle 6 sedute che ti sei dato", not "della tua settimana tipo": the tile is
+                     a fraction and it has to name its own denominator. -->
+                <span class="tile-hint"
+                      th:text="${summary.isAgainstPlan()}
+                               ? #{dashboard.load.thisWeekHint.plan(${summary.plannedWeek().plannedSessions()})}
+                               : #{dashboard.load.thisWeekHint}">of your usual week</span>
             </div>
 
             <!--
@@ -205,7 +216,9 @@
         </p>
 
         <p class="alert alert-error" th:if="${summary.isLoadSpiking()}"
-           th:text="#{dashboard.load.spikeWarning}">Your load rose sharply this week.</p>
+           th:text="${summary.isAgainstPlan()}
+                    ? #{dashboard.load.spikeWarning.plan}
+                    : #{dashboard.load.spikeWarning}">Your load rose sharply this week.</p>
 
         <!-- The coach's reading of these figures, asked for by the athlete and stored until they
              ask again. Nothing here runs because the page was rendered.

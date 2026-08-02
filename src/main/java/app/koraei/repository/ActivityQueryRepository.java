@@ -2,10 +2,13 @@ package app.koraei.repository;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Timestamp;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -94,6 +97,34 @@ public class ActivityQueryRepository {
                 WHERE user_id = ? AND start_time >= now() - make_interval(days => ?)
                 """, Double.class, userId, days);
         return total != null ? total : 0.0;
+    }
+
+    /**
+     * How many sessions of each sport since a given instant.
+     *
+     * <p>For measuring the week against what the athlete said their week would be. A count of
+     * sessions rather than a sum of load, because that is the unit the target is written in — "3
+     * gym, 3 running" — and converting one into the other would invent a conversion nobody asked
+     * for.
+     *
+     * <p>The instant comes from the caller because a week begins at the athlete's own Monday
+     * midnight, and this class has no idea where they are.
+     *
+     * @return sport type to session count, containing only sports actually trained
+     */
+    public Map<String, Integer> sessionsBySportSince(UUID userId, Instant from) {
+        Map<String, Integer> counts = new HashMap<>();
+        jdbc.query("""
+                SELECT sport_type, count(*) AS sessions
+                FROM activities
+                WHERE user_id = ? AND start_time >= ?
+                GROUP BY sport_type
+                """,
+                rs -> {
+                    counts.put(rs.getString("sport_type"), rs.getInt("sessions"));
+                },
+                userId, Timestamp.from(from));
+        return counts;
     }
 
     /**

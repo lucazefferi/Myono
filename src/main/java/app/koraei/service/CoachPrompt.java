@@ -259,10 +259,18 @@ public class CoachPrompt {
         StringBuilder block = new StringBuilder(
                 "\nRECENT TRAINING (already fetched for you - do not call a tool to read it again)\n");
 
-        if (summary.loadPercentOfUsual() != null) {
-            block.append("- This week is at ").append(summary.loadPercentOfUsual())
-                    .append("% of their usual week");
-            block.append(summary.isLoadSpiking() ? " (a sharp increase)\n" : "\n");
+        if (summary.weekPercent() != null) {
+            // Naming the denominator, because the two mean opposite things. "40% of the sessions
+            // they planned" is an athlete who is behind and can train; "40% of their usual week"
+            // is one who has eased off from a habit. Advice that mixes them up is advice that
+            // tells somebody coming back from injury to rest.
+            block.append("- This week is at ").append(summary.weekPercent())
+                    .append(summary.isAgainstPlan()
+                            ? "% of the sessions they planned for this week ("
+                                    + summary.plannedWeek().doneSessions() + " of "
+                                    + summary.plannedWeek().plannedSessions() + " done since Monday)"
+                            : "% of their usual week");
+            block.append(summary.isLoadSpiking() ? " - more than planned\n" : "\n");
         }
 
         if (!summary.weeklyVolumes().isEmpty()) {

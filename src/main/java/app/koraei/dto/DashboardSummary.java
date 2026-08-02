@@ -10,6 +10,7 @@ import java.util.List;
  * @param acuteChronicRatio acute divided by chronic, or null when there is not enough history
  * @param weeklyVolumes  the last weeks of training, oldest first
  * @param recentActivities the five most recent sessions
+ * @param plannedWeek      what the athlete said their week would be, and how much of it is done
  */
 public record DashboardSummary(
         double acuteLoad,
@@ -17,7 +18,8 @@ public record DashboardSummary(
         Double acuteChronicRatio,
         List<WeeklyVolumePoint> weeklyVolumes,
         VolumeBasis volumeBasis,
-        List<ActivitySummary> recentActivities) {
+        List<ActivitySummary> recentActivities,
+        PlannedWeek plannedWeek) {
 
     /**
      * What a week's volume is being measured against, so the chart can say "82%" and mean it.
@@ -70,9 +72,14 @@ public record DashboardSummary(
      * @return 0-100, or {@code null} when there is not enough history to say anything honest
      */
     public Integer readiness() {
-        if (acuteChronicRatio == null) {
+        // The same ratio the tile prints, so the ring and the percentage under it cannot disagree.
+        // When the athlete has a plan that is progress against the plan, which is also the reading
+        // that stops a return from injury being scored 10/100 for having trained twice.
+        Double effective = effectiveRatio();
+        if (effective == null) {
             return null;
         }
+        double acuteChronicRatio = effective;
         // Anything at or below the top of the adapted range is full readiness: rested and
         // well-matched weeks are both states in which an athlete can train hard.
         if (acuteChronicRatio <= ADAPTED_MAX) {
@@ -85,26 +92,84 @@ public record DashboardSummary(
     }
 
     /**
-     * This week's load as a percentage of the athlete's usual week.
+     * The athlete's own answer to "what does a normal week look like for me".
      *
-     * <p>The same acute:chronic ratio, in a unit people already own. The tiles used to print "249
-     * punti carico" beside "279 punti carico" and a third tile reading "0,88 rapporto", and the
-     * athlete's verdict was that it was not understandable - which is fair, because a load point is
-     * an arbitrary quantity. 249 means nothing. Neither does 279. Only their relationship does, and
-     * that is what this returns: <b>88% of your usual week</b>, which needs no explaining.
+     * <p>Taken from the disciplines they filled in: three gym sessions and three runs is a planned
+     * week of six. It is a target, not an observation, which is exactly why it is worth more than
+     * the observation.
      *
-     * <p>The raw figures are not discarded, they are demoted - they live inside the "?" beside the
-     * heading, where whoever wants to check the arithmetic can find them and nobody else has to
-     * read them.
+     * @param plannedSessions how many sessions a week they said they would do, across all sports
+     * @param doneSessions    how many they have done since Monday, in those sports
+     */
+    public record PlannedWeek(int plannedSessions, int doneSessions) {
+
+        /** No declared target means there is nothing to measure against. */
+        public boolean exists() {
+            return plannedSessions > 0;
+        }
+
+        /** Done over planned, as a ratio on the same scale as the acute:chronic one. */
+        public double ratio() {
+            return exists() ? (double) doneSessions / plannedSessions : 0;
+        }
+
+        /** No plan on file, which sends every figure back to the historical basis. */
+        public static PlannedWeek none() {
+            return new PlannedWeek(0, 0);
+        }
+    }
+
+    /**
+     * The ratio the whole page is built on: this week against what a normal week is.
+     *
+     * <p><b>What "normal" means is the athlete's plan when they have written one, and their recent
+     * history only when they have not.</b> That order matters, and getting it the other way round
+     * produced the figure that made this change necessary.
+     *
+     * <p>The acute:chronic ratio — the last seven days of load over the average of the last
+     * twenty-eight — is a real and useful measure with one degenerate case: it divides by the
+     * athlete's recent weeks, so after a layoff it divides by almost nothing. An athlete coming
+     * back from injury did two easy runs and was told they were at <b>162% of their usual week</b>,
+     * with a readiness of 10 and a red warning telling them to ease off. Both numbers were
+     * arithmetically correct. Both were useless, and one of them was actively discouraging exactly
+     * the return to training it should have been supporting.
+     *
+     * <p>They had already told the application what a normal week is: three gym sessions and three
+     * runs. Two sessions out of six is 33%, which is the true and obvious answer, and it needed no
+     * history at all to compute.
+     *
+     * @return the ratio, or null when there is neither a plan nor enough history
+     */
+    public Double effectiveRatio() {
+        if (plannedWeek != null && plannedWeek.exists()) {
+            return plannedWeek.ratio();
+        }
+        return acuteChronicRatio;
+    }
+
+    /** Whether the figures on this page are measured against the athlete's plan or their history. */
+    public boolean isAgainstPlan() {
+        return plannedWeek != null && plannedWeek.exists();
+    }
+
+    /**
+     * This week as a percentage of a normal week.
+     *
+     * <p>The tiles used to print "249 punti carico" beside "279 punti carico" and a third reading
+     * "0,88 rapporto", and the athlete's verdict was that it was not understandable — fair, because
+     * a load point is an arbitrary quantity. 249 means nothing. Neither does 279. Only their
+     * relationship does, and that is what this returns.
      *
      * <p>Percent rather than the 0.88 the ratio already was, because a decimal below one reads as a
      * fraction of something and invites the question "of what". A percentage carries its own
-     * denominator in the way people are used to.
+     * denominator in the way people are used to — and {@link #isAgainstPlan()} says which
+     * denominator it was, so the label beside it can be honest about it.
      *
-     * @return the percentage, or null when there is not enough history for a usual week
+     * @return the percentage, or null when there is neither a plan nor enough history
      */
-    public Integer loadPercentOfUsual() {
-        return acuteChronicRatio == null ? null : (int) Math.round(acuteChronicRatio * 100);
+    public Integer weekPercent() {
+        Double ratio = effectiveRatio();
+        return ratio == null ? null : (int) Math.round(ratio * 100);
     }
 
     /** Top of the range where load matches what the body has adapted to. */
@@ -133,7 +198,10 @@ public record DashboardSummary(
         if (score == null) {
             return "unknown";
         }
-        if (acuteLoad <= 0) {
+        // "Rested" is having done nothing, and what counts as nothing depends on the basis:
+        // no sessions at all against a plan, no load at all against a history.
+        boolean nothingYet = isAgainstPlan() ? plannedWeek.doneSessions() == 0 : acuteLoad <= 0;
+        if (nothingYet) {
             return "rested";
         }
         if (score >= 75) {
@@ -161,7 +229,8 @@ public record DashboardSummary(
      * recent norm is when injuries tend to happen. It is a prompt to look, not a diagnosis.
      */
     public boolean isLoadSpiking() {
-        return acuteChronicRatio != null && acuteChronicRatio > 1.5;
+        Double effective = effectiveRatio();
+        return effective != null && effective > 1.5;
     }
 
     public boolean hasData() {

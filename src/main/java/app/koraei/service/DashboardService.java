@@ -1,5 +1,8 @@
 package app.koraei.service;
 
+import java.time.DayOfWeek;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
@@ -11,6 +14,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import app.koraei.dto.ActivityFilter;
+import app.koraei.dto.AthleteDiscipline;
 import app.koraei.dto.DashboardSummary;
 import app.koraei.repository.ActivityQueryRepository;
 import app.koraei.repository.UserDisciplineRepository;
@@ -40,11 +44,13 @@ public class DashboardService {
 
     private final ActivityQueryRepository activities;
     private final UserDisciplineRepository disciplines;
+    private final AthleteClock clock;
 
     public DashboardService(ActivityQueryRepository activities,
-            UserDisciplineRepository disciplines) {
+            UserDisciplineRepository disciplines, AthleteClock clock) {
         this.activities = activities;
         this.disciplines = disciplines;
+        this.clock = clock;
     }
 
     /**
@@ -87,7 +93,49 @@ public class DashboardService {
 
         var recent = activities.findPage(userId, ActivityFilter.none(), RECENT_ACTIVITIES, 0);
 
-        return new DashboardSummary(acute, chronic, ratio, volumes, basis, recent);
+        return new DashboardSummary(acute, chronic, ratio, volumes, basis, recent,
+                plannedWeek(userId));
+    }
+
+    /**
+     * This week against the week the athlete said they would have.
+     *
+     * <p>The reason this exists is a number an athlete rejected, correctly. The acute:chronic ratio
+     * divides the last seven days by the average of the last twenty-eight, which is a sound measure
+     * until the last twenty-eight are nearly empty. Coming back from an injury layoff, two easy runs
+     * divided by almost nothing read as <b>162% of your usual week</b>, with a readiness of 10 and a
+     * warning to ease off — discouraging precisely the return it should have supported.
+     *
+     * <p>Their disciplines page already said what a normal week is: three gym sessions and three
+     * runs. Two out of six is 33%. No history required, and it is the answer they would give
+     * themselves.
+     *
+     * <p>Counted in sessions, because sessions are the unit the target is written in. Only in the
+     * sports they declared: a bike ride is training, but it is not progress against a plan that
+     * does not mention cycling, and letting it count would make the percentage unfalsifiable.
+     *
+     * <p>From the athlete's own Monday, because a weekly target resets weekly. That does mean
+     * Monday morning reads 0%, which is true — the week has not happened yet.
+     */
+    private DashboardSummary.PlannedWeek plannedWeek(UUID userId) {
+        var declared = disciplines.findFor(userId).stream()
+                .filter(discipline -> discipline.weeklySessions() != null
+                        && discipline.weeklySessions() > 0)
+                .toList();
+        if (declared.isEmpty()) {
+            return DashboardSummary.PlannedWeek.none();
+        }
+
+        ZoneId zone = clock.zoneOf(userId);
+        LocalDate monday = LocalDate.now(zone).with(DayOfWeek.MONDAY);
+        var doneBySport = activities.sessionsBySportSince(
+                userId, monday.atStartOfDay(zone).toInstant());
+
+        int planned = declared.stream().mapToInt(AthleteDiscipline::weeklySessions).sum();
+        int done = declared.stream()
+                .mapToInt(discipline -> doneBySport.getOrDefault(discipline.sport().id(), 0))
+                .sum();
+        return new DashboardSummary.PlannedWeek(planned, done);
     }
 
     /**

@@ -368,8 +368,17 @@ public class DashboardCommentService {
                 // totals "in points" and their ratio, and the coach quoted the points back - which
                 // is a unit nobody on either side of the conversation can interpret, and it is now
                 // nowhere in the interface. Percent is the same fact, said the way the page says it.
-                if (summary.loadPercentOfUsual() != null) {
-                    text.append("- This week is at ").append(summary.loadPercentOfUsual())
+                if (summary.weekPercent() != null && summary.isAgainstPlan()) {
+                    // Against the plan they wrote, not against their recent weeks. After a layoff
+                    // the recent weeks are nearly empty, and dividing by nearly nothing told an
+                    // athlete two easy runs were 162% of normal.
+                    text.append("- They have done ").append(summary.plannedWeek().doneSessions())
+                            .append(" of the ").append(summary.plannedWeek().plannedSessions())
+                            .append(" sessions they planned for this week (")
+                            .append(summary.weekPercent()).append("%). This is measured against")
+                            .append(" their own plan, not against their past weeks.\n");
+                } else if (summary.weekPercent() != null) {
+                    text.append("- This week is at ").append(summary.weekPercent())
                             .append("% of their usual week")
                             .append(" (above 150% is a spike, below 80% is detraining)\n");
                 }

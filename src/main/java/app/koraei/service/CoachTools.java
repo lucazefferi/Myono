@@ -163,7 +163,7 @@ public class CoachTools {
 
         return Map.of(
                 "percentOfUsualWeek",
-                summary.loadPercentOfUsual() == null ? "unknown" : summary.loadPercentOfUsual(),
+                summary.weekPercent() == null ? "unknown" : summary.weekPercent(),
                 "isSharpIncrease", summary.isLoadSpiking());
     }
 
@@ -222,7 +222,7 @@ public class CoachTools {
 
         return Map.of(
                 "percentOfUsualWeek",
-                summary.loadPercentOfUsual() == null ? "unknown" : summary.loadPercentOfUsual(),
+                summary.weekPercent() == null ? "unknown" : summary.weekPercent(),
                 "isSharpIncrease", summary.isLoadSpiking(),
                 "sessionsLast7Days", summary.recentActivities().size(),
                 "goals", profile.goals() == null ? "" : profile.goals());

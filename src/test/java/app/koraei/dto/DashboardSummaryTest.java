@@ -22,7 +22,8 @@ class DashboardSummaryTest {
     private static DashboardSummary withLoad(double acute, double chronic) {
         Double ratio = chronic > 0 ? acute / chronic : null;
         return new DashboardSummary(acute, chronic, ratio, List.of(),
-                new DashboardSummary.VolumeBasis(0, false), List.of());
+                new DashboardSummary.VolumeBasis(0, false), List.of(),
+                DashboardSummary.PlannedWeek.none());
     }
 
     @Test
@@ -122,5 +123,95 @@ class DashboardSummaryTest {
 
     private static DashboardSummary.WeeklyVolumePoint point(double percentOfMax) {
         return new DashboardSummary.WeeklyVolumePoint("01/01", 10, 3600, 1, percentOfMax, null);
+    }
+
+    // ---------- the plan beats the history ----------
+
+    /** The same summary, plus the week the athlete said they would have. */
+    private static DashboardSummary withPlan(double acute, double chronic, int planned, int done) {
+        Double ratio = chronic > 0 ? acute / chronic : null;
+        return new DashboardSummary(acute, chronic, ratio, List.of(),
+                new DashboardSummary.VolumeBasis(0, false), List.of(),
+                new DashboardSummary.PlannedWeek(planned, done));
+    }
+
+    /**
+     * The number this whole basis exists because of.
+     *
+     * <p>An athlete came back from an injury layoff and did two easy runs. The acute:chronic ratio
+     * divides the last seven days by the average of the last twenty-eight, and after weeks off the
+     * denominator is almost nothing — so two runs read as <b>162% of your usual week</b>, scored 10
+     * out of 100, and raised a red warning telling them to ease off. Arithmetically correct, and
+     * the exact opposite of useful.
+     *
+     * <p>They had already said what a normal week is: three gym sessions and three runs. Two of six
+     * is 33%.
+     */
+    @Test
+    @DisplayName("coming back from injury reads against the plan, not against the empty weeks")
+    void theLayoffCaseThatStartedThis() {
+        // Two runs on a chronic baseline flattened by the layoff: the old basis said 162%.
+        DashboardSummary historyOnly = withLoad(162, 100);
+        assertThat(historyOnly.weekPercent()).isEqualTo(162);
+        assertThat(historyOnly.readiness()).isEqualTo(52);
+        assertThat(historyOnly.readinessLabel()).isEqualTo("caution");
+        assertThat(historyOnly.isLoadSpiking()).isTrue();
+
+        // The same athlete, with "3 gym + 3 running" on file and two sessions done.
+        DashboardSummary againstPlan = withPlan(162, 100, 6, 2);
+        assertThat(againstPlan.weekPercent()).isEqualTo(33);
+        assertThat(againstPlan.isAgainstPlan()).isTrue();
+        assertThat(againstPlan.readiness())
+                .as("behind your own plan is the most ready anybody ever is")
+                .isEqualTo(100);
+        assertThat(againstPlan.isLoadSpiking())
+                .as("two of six planned sessions is not a spike")
+                .isFalse();
+    }
+
+    @Test
+    @DisplayName("without a plan the historical basis is untouched")
+    void noPlanKeepsTheOldBehaviour() {
+        DashboardSummary summary = withLoad(88, 100);
+
+        assertThat(summary.isAgainstPlan()).isFalse();
+        assertThat(summary.weekPercent()).isEqualTo(88);
+        assertThat(summary.effectiveRatio()).isEqualTo(0.88);
+    }
+
+    @Test
+    @DisplayName("a finished plan is 100%, and going past it still warns")
+    void thePlanCanStillBeExceeded() {
+        assertThat(withPlan(0, 0, 6, 6).weekPercent()).isEqualTo(100);
+        assertThat(withPlan(0, 0, 6, 6).isLoadSpiking()).isFalse();
+
+        // Ten sessions against six planned is 167%: over the warning line, and it should say so.
+        DashboardSummary overreaching = withPlan(0, 0, 6, 10);
+        assertThat(overreaching.weekPercent()).isEqualTo(167);
+        assertThat(overreaching.isLoadSpiking()).isTrue();
+        assertThat(overreaching.readiness()).isLessThan(75);
+    }
+
+    /**
+     * Monday morning is genuinely zero, and the word for it is "rested" rather than a warning. The
+     * old basis decided this from the training load of the last seven days, which is a different
+     * question once the denominator is a plan.
+     */
+    @Test
+    @DisplayName("nothing done yet this week reads as rested, whatever last week's load was")
+    void mondayMorningIsRested() {
+        DashboardSummary monday = withPlan(300, 100, 6, 0);
+
+        assertThat(monday.weekPercent()).isZero();
+        assertThat(monday.readinessLabel()).isEqualTo("rested");
+    }
+
+    @Test
+    @DisplayName("declaring no sessions a week falls back rather than dividing by zero")
+    void anEmptyPlanIsNoPlan() {
+        DashboardSummary summary = withPlan(88, 100, 0, 0);
+
+        assertThat(summary.isAgainstPlan()).isFalse();
+        assertThat(summary.weekPercent()).isEqualTo(88);
     }
 }
