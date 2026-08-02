@@ -26,9 +26,16 @@
     -->
     <details class="nutrition-accordion" open>
         <summary>
-            <h3 th:text="#{nutrition.heading}">Nutrition monitor</h3>
-            <span class="nutrition-collapsed" th:if="${nutrition.totalKcal() > 0}"
-                  th:text="${nutrition.totalKcal()} + ' kcal'">1 800 kcal</span>
+            <span class="card-head nutrition-summary-head">
+                <span class="card-eyebrow" th:text="#{nutrition.eyebrow}">Nutrition monitor</span>
+                <span class="card-title-row">
+                    <span th:replace="~{fragments/icons :: icon('nutrition')}"></span>
+                    <h3 th:text="#{nutrition.heading}">Nutrition monitor</h3>
+                    <span class="card-head-end nutrition-collapsed"
+                          th:if="${nutrition.totalKcal() > 0}"
+                          th:text="${nutrition.totalKcal()} + ' kcal'">1 800 kcal</span>
+                </span>
+            </span>
         </summary>
 
 
@@ -68,7 +75,10 @@
         <li th:each="macro : ${nutrition.macros()}" class="macro"
             th:classappend="'macro-' + ${macro.id()}">
             <span class="macro-icon" aria-hidden="true"></span>
-            <span class="macro-name" th:text="#{'nutrition.macro.' + ${macro.id()}}">Carbohydrate</span>
+            <span class="macro-name">
+                <span th:replace="~{fragments/icons :: icon(${macro.id()})}"></span>
+                <span th:text="#{'nutrition.macro.' + ${macro.id()}}">Carbohydrate</span>
+            </span>
             <span class="macro-amount">
                 <span th:text="${macro.rounded()}">0</span>
                 <span th:if="${macro.target() != null}"

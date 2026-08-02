@@ -3280,3 +3280,163 @@ input, select, textarea { color-scheme: inherit; }
 }
 .plan-save-bar .btn { margin-top: 0; }
 .plan-save-bar .muted { font-size: 13px; }
+
+/* =========================================================================
+   Card heads, from the Emergent prototype.
+
+   One pattern for every section: a small condensed eyebrow saying what kind of
+   thing this is, then the title with its icon, then anything that belongs on
+   the right - a status, a source badge, a control.
+
+   What the prototype does that the cards did not: it names the *category*
+   above the *subject*. "ULTIMA SESSIONE / Run" reads at a glance where "Ultima
+   sessione — Corsa" is one line to parse, and it lets the title be the thing
+   the athlete actually cares about. The icon is decoration next to a word,
+   never the word itself.
+
+   Two colours, not three. The prototype pairs pink with a cyan; the accent
+   here stays the athlete's single chosen one and the second colour is the
+   page's own grey, which is what keeps four accents working instead of one.
+   ========================================================================= */
+.card-head { margin-bottom: 14px; }
+.card-eyebrow {
+  display: block;
+  font-family: var(--cond);
+  font-size: 10.5px;
+  letter-spacing: 1.8px;
+  text-transform: uppercase;
+  color: var(--mut2);
+  margin-bottom: 2px;
+}
+.card-title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 34px;
+}
+.card-title-row h2,
+.card-title-row h3 {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: -.2px;
+  min-width: 0;
+}
+/* The icon takes the accent; the words stay in the page's ink. Colour on the
+   glyph and not on the text is what stops a wall of accent-coloured headings. */
+.card-title-row > .ico {
+  flex: 0 0 auto;
+  width: 21px;
+  height: 21px;
+  color: var(--accent);
+}
+.card-title-row > .card-head-end { margin-left: auto; flex: 0 0 auto; }
+
+/* Every icon from fragments/icons, wherever it lands. */
+.ico { width: 18px; height: 18px; flex: 0 0 auto; vertical-align: -3px; }
+
+/* ---------- metric tiles with an icon on the label ---------- */
+.metric-grid .metric-label,
+.tile .tile-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.metric-label > .ico,
+.tile-label > .ico {
+  width: 13px;
+  height: 13px;
+  color: var(--accent);
+  opacity: .85;
+}
+
+/* ---------- "online", as the prototype has it ---------- */
+.pill-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--cond);
+  font-size: 10.5px;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  color: var(--accent-ink);
+}
+.pill-live::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent);
+}
+
+/* ---------- the coach card, as the prototype draws it ---------- */
+/*
+  A chat entry point should look like a chat. It used to be a heading, a grey
+  paragraph and a button, which told the athlete nothing about what tapping it
+  would get them; now the last thing the coach said is an utterance, the
+  suggestions are under it, and there is a line to type in.
+
+  The line is not a second chat. It is a GET to /chat carrying the question,
+  which the chat page puts in its input for the athlete to send - the same
+  contract the chips have, and for the same reason: a link must never be able
+  to spend a completion.
+*/
+.coach-bubble {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--field);
+  padding: 12px 14px;
+}
+.coach-bubble-who {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--cond);
+  font-size: 10.5px;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  color: var(--accent-ink);
+  margin-bottom: 6px;
+}
+.coach-bubble-who .ico { width: 13px; height: 13px; }
+.coach-bubble-text { margin: 0; font-size: 15px; line-height: 1.55; color: var(--ink-2); }
+
+/* Stacked, not wrapped into a row: they are three different questions, and a
+   row of three half-visible chips reads as one control cut off. */
+.coach-suggestions { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin-top: 14px; }
+.coach-suggestions .chip { width: auto; max-width: 100%; }
+
+.coach-ask { display: flex; align-items: center; gap: 8px; margin: 14px 0 0; }
+.coach-ask input {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  border-radius: 999px;
+  padding: 12px 16px;
+  font-size: 15px;
+}
+.coach-ask input::placeholder { color: var(--mut2); opacity: 1; }
+.coach-ask-send {
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--accent-line);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 18px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.coach-ask-send:hover { background: var(--accent); color: var(--on-accent); }
+.coach-open { margin-top: 14px; }
+
+/* The head inside a <summary> has to be a block, or the eyebrow and the title
+   sit on one line beside the disclosure triangle. */
+.nutrition-summary-head { display: block; flex: 1 1 auto; min-width: 0; margin-bottom: 0; }
+.macro-name { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.macro-name > .ico { width: 14px; height: 14px; color: var(--mut); }
+.set-label > .ico { width: 13px; height: 13px; color: var(--accent); }

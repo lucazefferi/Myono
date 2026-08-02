@@ -15,15 +15,19 @@
 
 <section th:fragment="lastSession" class="card last-session" id="last-session"
          th:if="${lastSession != null}">
-    <div class="card-top">
-        <h3 th:text="#{lastSession.heading}">Last session</h3>
-        <span class="badge-synced"
-              th:text="#{'source.' + ${#strings.toLowerCase(lastSession.source())}}">Strava</span>
-    </div>
-
-    <div class="last-session-head">
-        <span class="last-session-sport"
-              th:text="#{'sport.' + ${#strings.toLowerCase(lastSession.sportType())}}">Run</span>
+    <!--
+      Category above subject: "LAST SESSION" says what kind of card this is, and the title is the
+      thing the athlete cares about - the sport they did. One line to read instead of two to parse,
+      and it puts the badge that names the source where a status belongs, on the right.
+    -->
+    <div class="card-head">
+        <span class="card-eyebrow" th:text="#{lastSession.heading}">Last session</span>
+        <div class="card-title-row">
+            <span th:replace="~{fragments/icons :: icon('session')}"></span>
+            <h3 th:text="#{'sport.' + ${#strings.toLowerCase(lastSession.sportType())}}">Run</h3>
+            <span class="card-head-end badge-synced"
+                  th:text="#{'source.' + ${#strings.toLowerCase(lastSession.source())}}">Strava</span>
+        </div>
         <span class="muted last-session-when"
               th:text="${#temporals.format(lastSession.startTime(), 'dd/MM HH:mm')}">28/07 07:12</span>
     </div>
@@ -33,16 +37,16 @@
          watch without a strap has no heart rate. -->
     <ul class="metric-grid">
         <li class="metric" th:if="${lastSession.distanceMeters() != null}">
-            <span class="metric-label" th:text="#{lastSession.distance}">Distance</span>
+            <span class="metric-label"><span th:replace="~{fragments/icons :: icon('distance')}"></span><span th:text="#{lastSession.distance}">Distance</span></span>
             <span class="metric-value"
                   th:text="${#numbers.formatDecimal(lastSession.distanceMeters() / 1000.0, 1, 1)} + ' km'">10.2 km</span>
         </li>
         <li class="metric" th:if="${lastSession.describePace() != null}">
-            <span class="metric-label" th:text="#{lastSession.pace}">Average pace</span>
+            <span class="metric-label"><span th:replace="~{fragments/icons :: icon('pace')}"></span><span th:text="#{lastSession.pace}">Average pace</span></span>
             <span class="metric-value" th:text="${lastSession.describePace()} + '/km'">5:09/km</span>
         </li>
         <li class="metric" th:if="${lastSession.avgHeartRate() != null}">
-            <span class="metric-label" th:text="#{lastSession.hrZone}">Heart-rate zone</span>
+            <span class="metric-label"><span th:replace="~{fragments/icons :: icon('heart')}"></span><span th:text="#{lastSession.hrZone}">Heart-rate zone</span></span>
             <!-- The zone only when the athlete's maximum is known; without it, the bpm alone. -->
             <span class="metric-value" th:if="${lastSessionZone != null}"
                   th:text="#{lastSession.zone(${lastSessionZone})} + ' · ' + ${lastSession.avgHeartRate()} + ' bpm'">Zone 3 · 158 bpm</span>
@@ -59,12 +63,12 @@
           kcal": a label in load points over a figure in kilocalories.
         -->
         <li class="metric" th:if="${lastSession.trainingLoad() != null}">
-            <span class="metric-label" th:text="#{lastSession.load}">Load</span>
+            <span class="metric-label"><span th:replace="~{fragments/icons :: icon('load')}"></span><span th:text="#{lastSession.load}">Load</span></span>
             <span class="metric-value"
                   th:text="${#numbers.formatInteger(lastSession.trainingLoad(), 1)}">82</span>
         </li>
         <li class="metric" th:if="${lastSession.calories() != null}">
-            <span class="metric-label" th:text="#{lastSession.energy}">Energy</span>
+            <span class="metric-label"><span th:replace="~{fragments/icons :: icon('load')}"></span><span th:text="#{lastSession.energy}">Energy</span></span>
             <span class="metric-value" th:text="${lastSession.calories()} + ' kcal'">720 kcal</span>
             <!-- A workout tracked in the application was never measured by anything: the figure is
                  our own MET estimate from its duration and the athlete's weight, and it says so
@@ -86,7 +90,10 @@
       visible. One sentence needs no markup, so escaping costs nothing here.
     -->
     <div class="ai-feedback" th:if="${lastSessionInsight != null}">
-        <span class="set-label" th:text="#{lastSession.aiHeading}">AI assessment</span>
+        <span class="set-label">
+            <span th:replace="~{fragments/icons :: icon('ai')}"></span>
+            <span th:text="#{lastSession.aiHeading}">AI assessment</span>
+        </span>
         <div class="ai-feedback-body" th:text="${lastSessionInsight}">
             Solid aerobic session.
         </div>

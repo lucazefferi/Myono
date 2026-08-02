@@ -14,15 +14,19 @@
 <body>
 
 <section th:fragment="planCard" class="card" id="plan-card">
-    <div class="card-top">
-        <details class="explain">
-            <summary>
-                <h3 th:text="#{plan.heading}">Gym schedules</h3>
-                <span class="explain-mark" aria-hidden="true">?</span>
-            </summary>
-            <p class="explain-body" th:text="#{explain.plan}">Explanation.</p>
-        </details>
-        <a class="link-more" th:href="@{/plans}" th:text="#{plan.seeAll}">All</a>
+    <div class="card-head">
+        <span class="card-eyebrow" th:text="#{plan.eyebrow}">Training plan</span>
+        <div class="card-title-row">
+            <span th:replace="~{fragments/icons :: icon('gym')}"></span>
+            <details class="explain">
+                <summary>
+                    <h3 th:text="#{plan.heading}">Gym schedules</h3>
+                    <span class="explain-mark" aria-hidden="true">?</span>
+                </summary>
+                <p class="explain-body" th:text="#{explain.plan}">Explanation.</p>
+            </details>
+            <a class="card-head-end link-more" th:href="@{/plans}" th:text="#{plan.seeAll}">All</a>
+        </div>
     </div>
 
     <!-- The way back into a finished workout. Without it the notes and the coach's analysis are

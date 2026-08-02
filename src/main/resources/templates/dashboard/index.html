@@ -182,30 +182,47 @@
       billed call on a question nobody has read is not something a link should be able to do.
     -->
     <section class="card coach-entry" id="coach">
-        <div class="card-top">
-            <details class="explain">
-                <summary>
-                    <h2 th:text="#{chat.heading}">Ask Koræi</h2>
-                    <span class="explain-mark" aria-hidden="true">?</span>
-                </summary>
-                <p class="explain-body" th:text="#{explain.coach}">Explanation.</p>
-            </details>
-            <span class="status"><span class="dot"></span><span th:text="#{chat.status}">Ready</span></span>
+        <div class="card-head">
+            <span class="card-eyebrow" th:text="#{chat.eyebrow}">Coach</span>
+            <div class="card-title-row">
+                <span th:replace="~{fragments/icons :: icon('chat')}"></span>
+                <details class="explain">
+                    <summary>
+                        <h2 th:text="#{chat.heading}">Ask Koræi</h2>
+                        <span class="explain-mark" aria-hidden="true">?</span>
+                    </summary>
+                    <p class="explain-body" th:text="#{explain.coach}">Explanation.</p>
+                </details>
+                <span class="card-head-end pill-live" th:text="#{chat.status}">Online</span>
+            </div>
         </div>
 
-        <!-- The last exchange, so the card says something even before it is opened. th:text, like
-             everywhere the model's own words are rendered outside the chat thread. -->
-        <p class="coach-entry-last muted" th:if="${lastCoachLine != null}"
-           th:text="${lastCoachLine}">Solid session. Keep the easy days easy.</p>
-        <p class="coach-entry-last muted" th:if="${lastCoachLine == null}"
-           th:text="#{chat.entry.empty}">Ask about your training, your week, your last session.</p>
+        <!--
+          The last thing the coach said, as a bubble rather than a grey paragraph.
 
-        <a class="btn btn-primary" th:href="@{/chat}" th:text="#{chat.entry.open}">Open the chat</a>
+          It is the model's own words, so it carries the spark that marks every sentence the model
+          wrote, and it is styled as an utterance because that is what it is - the prototype's one
+          real insight about this card: a chat entry point should look like a chat, or the athlete
+          does not know what tapping it gets them.
+
+          th:text, like everywhere the model's words are rendered outside the chat thread.
+        -->
+        <div class="coach-bubble">
+            <span class="coach-bubble-who">
+                <span th:replace="~{fragments/icons :: icon('ai')}"></span>
+                <span th:text="#{chat.bubble.who}">Coach</span>
+            </span>
+            <p class="coach-bubble-text" th:if="${lastCoachLine != null}"
+               th:text="${lastCoachLine}">Solid session. Keep the easy days easy.</p>
+            <p class="coach-bubble-text" th:if="${lastCoachLine == null}"
+               th:text="#{chat.entry.empty}">Ask about your training, your week, your last session.</p>
+        </div>
 
         <!-- Suggested questions. An empty input asks the athlete to invent a use for the feature;
-             these show what it is for in one tap. Links now rather than buttons: they open the
-             chat with the question already typed. -->
-        <div class="chips">
+             these show what it is for in one tap. Links rather than buttons: they open the chat
+             with the question already typed, never sent - arriving on a page that has already
+             spent a billed call on a question nobody has read is not something a link should do. -->
+        <div class="coach-suggestions">
             <a class="chip" th:href="@{/chat(ask=#{chat.suggestion1})}"
                th:text="#{chat.suggestion1}">How did today go?</a>
             <a class="chip" th:href="@{/chat(ask=#{chat.suggestion2})}"
@@ -213,6 +230,26 @@
             <a class="chip" th:href="@{/chat(ask=#{chat.suggestion3})}"
                th:text="#{chat.suggestion3}">Plan my week</a>
         </div>
+
+        <!--
+          Ask from here, in one line, exactly as the prototype draws it. It is not a second chat:
+          the question is carried to /chat and put in the input there, which is the same contract
+          the chips have and for the same reason - a GET must not be able to spend a completion.
+
+          A form with method="get", so it works with no script at all: the browser builds
+          /chat?ask=... by itself.
+        -->
+        <form class="coach-ask" th:action="@{/chat}" method="get">
+            <input type="text" name="ask" maxlength="500"
+                   th:attr="aria-label=#{chat.ask.placeholder},placeholder=#{chat.ask.placeholder}">
+            <button class="coach-ask-send" type="submit"
+                    th:attr="aria-label=#{chat.send}" th:title="#{chat.send}">
+                <span aria-hidden="true">&#8593;</span>
+            </button>
+        </form>
+
+        <a class="btn btn-primary coach-open" th:href="@{/chat}"
+           th:text="#{chat.entry.openFull}">Open the full chat</a>
     </section>
 
     <!-- ---------- what Koræi has just noticed ---------- -->
