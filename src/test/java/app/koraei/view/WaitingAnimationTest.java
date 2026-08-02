@@ -93,14 +93,36 @@ class WaitingAnimationTest {
     }
 
     /**
-     * {@code .htmx-request .htmx-indicator} sets display:block and is two classes deep, so a bare
-     * {@code .waiting-wrap} loses to it at exactly the moment the indicator is visible — which is
-     * the only moment it matters.
+     * A wait is hidden until there is something to wait for. This is the regression that shipped.
+     *
+     * <p>{@code .waiting-wrap { display: flex }} sits below {@code .htmx-indicator { display: none }}
+     * in the stylesheet with the same specificity — one class each — so it won, and every indicator
+     * was permanently on screen. The nutrition card said "sto stimando" beside an animating fork
+     * with nothing uploaded; the chat said the coach was writing with nobody writing. An animation
+     * that never stops is not a loading state.
+     *
+     * <p>Asserted as an ordering rather than as the presence of a rule, because presence was never
+     * the problem: the hidden state has to be restated <em>after</em> the flex, at a specificity
+     * that beats it.
      */
     @Test
-    @DisplayName("the flex row wins against the indicator's own display rule")
-    void layoutSurvivesTheIndicatorRule() throws IOException {
-        assertThat(read(CSS))
-                .contains(".htmx-request .waiting-wrap.htmx-indicator");
+    @DisplayName("a wait is hidden until something is actually in flight")
+    void hiddenWhenIdle() throws IOException {
+        String css = read(CSS);
+
+        int flex = css.indexOf(".waiting-wrap { display: flex;");
+        int hidden = css.indexOf(".htmx-indicator.waiting-wrap { display: none; }");
+        int shown = css.indexOf(".htmx-request .waiting-wrap.htmx-indicator");
+
+        assertThat(flex).as("the flex row should exist").isNotNegative();
+        assertThat(hidden).as("the idle state must be restated at two classes").isNotNegative();
+        assertThat(shown).as("the in-flight state must be restated at three").isNotNegative();
+
+        assertThat(hidden)
+                .as("same specificity as .waiting-wrap would not win; it must also come after")
+                .isGreaterThan(flex);
+        assertThat(shown)
+                .as("and the shown state has to outrank the hidden one")
+                .isGreaterThan(hidden);
     }
 }

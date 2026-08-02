@@ -1818,10 +1818,26 @@ a.memory-card:hover .memory-more { color: var(--accent-text); }
   border: 0;
 }
 
-/* Flex, and it has to win. `.htmx-request .htmx-indicator` sets display:block and is two classes
-   deep, so a bare `.waiting-wrap` loses to it the moment the indicator is actually showing - which
-   is the only moment it matters. Matched specificity rather than !important. */
+/*
+  ---------- when a wait is on screen, and when it is not ----------
+
+  Three rules, and the order of the middle one is the whole thing.
+
+  The first version had only `.waiting-wrap { display: flex }`. It sits below
+  `.htmx-indicator { display: none }` in this file and has exactly the same specificity - one class
+  each - so the later rule won and every indicator was permanently visible. The nutrition card said
+  "sto stimando" with a fork animating beside it on a page where nothing had been uploaded; the
+  chat said "Koræi sta scrivendo" with nobody writing. An animation that is always running is not a
+  loading state, it is a decoration that lies.
+
+  So the hidden state is restated at two classes, which beats the flex, and the shown state at
+  three, which beats them both. Specificity all the way up rather than an !important, because the
+  next person adding a state to this element needs somewhere above it to stand.
+*/
 .waiting-wrap { display: flex; align-items: center; gap: 10px; }
+/* An indicator is hidden until HTMX says otherwise, and .waiting-wrap must not undo that. */
+.htmx-indicator.waiting-wrap { display: none; }
+/* In flight: flex, so the animation and its sentence sit on one line. */
 .htmx-request .waiting-wrap.htmx-indicator,
 .htmx-request.waiting-wrap.htmx-indicator { display: flex; }
 .waiting {
