@@ -14,6 +14,7 @@ import org.springframework.stereotype.Repository;
 
 import app.koraei.dto.BoxAdvice;
 import app.koraei.dto.BoxExchange;
+import app.koraei.dto.BoxRecapEntry;
 import app.koraei.model.DashboardBox;
 import app.koraei.util.IdGenerator;
 
@@ -121,31 +122,34 @@ public class DashboardCommentRepository {
     }
 
     /**
-     * The newest exchange under each box today, in one read.
+     * The athlete's recent questions from under the dashboard boxes, newest first.
      *
-     * <p>The newest, not all of them. A box drawing every question of the day grew by about a
-     * hundred pixels each time one was asked, and after four the numbers it was supposed to be
-     * commenting on were off the screen. The rest are not lost — they are in the table for the
-     * day, and the card is a place to ask one thing and read the answer, not a transcript.
+     * <p>For the chat, which is where these live now. A box shows the coach's advice and nothing
+     * else: the answer to a question asked under it appears once, in the reply to asking, and the
+     * lasting copy is here — with the section it came from, so the chat can say "from Weekly
+     * volume" rather than presenting it as something the athlete typed into the thread.
      *
-     * <p>{@code DISTINCT ON} does the picking in the database: one row per box, the latest by
-     * creation, in a single index scan rather than a query per box or a list filtered in Java.
+     * <p>Across days on purpose. This used to be read one day at a time, because the only reader
+     * was the box itself and a box is about today; a recap of what you asked that is emptied every
+     * midnight is not a recap.
+     *
+     * <p>A row whose box no longer exists is dropped rather than shown unlabelled — the enum is
+     * the closed set, and an id it does not recognise cannot be given a heading.
      */
-    public Map<DashboardBox, BoxExchange> latestExchanges(UUID userId, LocalDate day) {
-        Map<DashboardBox, BoxExchange> byBox = new EnumMap<>(DashboardBox.class);
-        jdbc.query("""
-                SELECT DISTINCT ON (box) box, question, answer
+    public List<BoxRecapEntry> recentExchanges(UUID userId, int limit) {
+        return jdbc.query("""
+                SELECT box, day, question, answer, created_at
                 FROM box_questions
-                WHERE user_id = ? AND day = ?
-                ORDER BY box, created_at DESC
+                WHERE user_id = ?
+                ORDER BY created_at DESC
+                LIMIT ?
                 """,
-                (java.sql.ResultSet rs) -> {
-                    String question = rs.getString("question");
-                    String answer = rs.getString("answer");
-                    DashboardBox.fromId(rs.getString("box")).ifPresent(box ->
-                            byBox.put(box, new BoxExchange(question, answer)));
-                }, userId, day);
-        return byBox;
+                (rs, row) -> new BoxRecapEntry(
+                        DashboardBox.fromId(rs.getString("box")).orElse(null),
+                        rs.getTimestamp("created_at").toInstant(),
+                        rs.getString("question"),
+                        rs.getString("answer")),
+                userId, limit).stream().filter(entry -> entry.box() != null).toList();
     }
 
     /** The newest exchange under one box today, or empty when nothing was asked. */

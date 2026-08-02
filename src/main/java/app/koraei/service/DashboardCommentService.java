@@ -14,6 +14,7 @@ import app.koraei.dto.ActivitySummary;
 import app.koraei.dto.AthleteProfile;
 import app.koraei.dto.BoxAdvice;
 import app.koraei.dto.BoxExchange;
+import app.koraei.dto.BoxRecapEntry;
 import app.koraei.dto.DailyEnergy;
 import app.koraei.dto.DashboardSummary;
 import app.koraei.dto.GymCoachReply;
@@ -72,6 +73,12 @@ public class DashboardCommentService {
      * twice a whole day. Four leaves room for every box to be asked something.
      */
     static final int MAX_QUESTIONS_PER_BOX_PER_DAY = 4;
+
+    /** How many box questions the chat's recap lists. A reminder, not an archive. */
+    static final int RECAP_SIZE = 20;
+
+    /** How long a box question is kept once it has left the box it was asked under. */
+    static final int RECAP_RETENTION_DAYS = 30;
 
     /**
      * How many times one box's advice is rewritten in a day.
@@ -221,14 +228,13 @@ public class DashboardCommentService {
     }
 
     /**
-     * The newest question and answer under each box today. Never generates anything.
+     * The athlete's recent questions from under the boxes, for the chat's recap.
      *
-     * <p>The newest and no more. Drawing the whole day's conversation grew each card by about a
-     * hundred pixels per question, and after four of them the figures the card exists to comment on
-     * were off the bottom of the screen.
+     * <p>Capped, because this is a reminder of what was asked rather than an archive: the chat
+     * thread is the archive, and a list longer than a screen stops being read.
      */
-    public Map<DashboardBox, BoxExchange> exchangesToday(UUID userId) {
-        return comments.latestExchanges(userId, clock.today(userId));
+    public List<BoxRecapEntry> recentBoxQuestions(UUID userId) {
+        return comments.recentExchanges(userId, RECAP_SIZE);
     }
 
     /** The newest exchange under one box today, for the fragment that has just answered. */
@@ -295,9 +301,14 @@ public class DashboardCommentService {
                 ANSWER_RULES + toneFor(userId, box), context, ERRORS);
         if (reply.isAnswered()) {
             comments.addExchange(userId, box, today, asked, reply.safeHtml());
-            // Yesterday's questions go now rather than by a nightly job: there is no sweep to
+            // Swept on the way past rather than by a nightly job: there is no scheduled task to
             // forget to deploy, and an account nobody opens stops accumulating them by definition.
-            comments.forgetBefore(userId, today);
+            //
+            // Thirty days, not one. It used to drop everything before today, which was right while
+            // the only reader was the box - a box is about today. The lasting copy now lives in the
+            // chat's recap, and a recap of what you asked that empties itself every midnight is not
+            // a recap. The rows are two short strings each.
+            comments.forgetBefore(userId, today.minusDays(RECAP_RETENTION_DAYS));
         }
         return reply;
     }

@@ -3161,3 +3161,36 @@ input, select, textarea { color-scheme: inherit; }
   background: none;
 }
 .disclaimer p { margin: 0; font-size: 12.5px; line-height: 1.55; color: var(--mut); }
+
+/* ---------- what was asked from the dashboard, listed in the chat ---------- */
+/*
+  A folded row per question. The section it came from leads, because that is what makes the
+  question make sense out of context: "why is it so low" means nothing until you know it was asked
+  under the weekly volume.
+*/
+.box-recap { list-style: none; margin: 12px 0 0; padding: 0; }
+.box-recap-entry { border-top: 1px solid var(--line-soft); }
+.box-recap-entry:first-child { border-top: none; }
+.box-recap-entry > details > summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  min-height: 44px;
+  padding: 8px 0;
+  cursor: pointer;
+  list-style: none;
+}
+.box-recap-entry > details > summary::-webkit-details-marker { display: none; }
+.box-recap-from {
+  flex: 0 0 auto;
+  font-family: var(--cond);
+  font-size: 11.5px;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: var(--accent-ink);
+}
+.box-recap-question { flex: 1 1 200px; min-width: 0; font-size: 14.5px; color: var(--ink-2); }
+.box-recap-when { flex: 0 0 auto; font-size: 12.5px; }
+.box-recap-entry > details[open] > summary .box-recap-question { color: var(--ink); }
+.box-recap-entry .ai-feedback-body { margin: 0 0 12px; }

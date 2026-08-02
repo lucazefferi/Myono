@@ -16,6 +16,7 @@ import app.koraei.security.CurrentUser;
 import app.koraei.security.CurrentUserProvider;
 import app.koraei.service.ChatHistoryService;
 import app.koraei.service.ChatService;
+import app.koraei.service.DashboardCommentService;
 
 /**
  * The chat screen (RF-10).
@@ -29,11 +30,14 @@ public class ChatController {
     private final ChatService chat;
     private final ChatHistoryService history;
     private final CurrentUserProvider currentUserProvider;
+    private final DashboardCommentService boxComments;
 
-    public ChatController(ChatService chat, ChatHistoryService history, CurrentUserProvider currentUserProvider) {
+    public ChatController(ChatService chat, ChatHistoryService history,
+            CurrentUserProvider currentUserProvider, DashboardCommentService boxComments) {
         this.chat = chat;
         this.history = history;
         this.currentUserProvider = currentUserProvider;
+        this.boxComments = boxComments;
     }
 
     /** As long as a question this page would accept, so a link cannot smuggle in more. */
@@ -118,6 +122,9 @@ public class ChatController {
     /** Puts one conversation on the model and returns the full page that draws it. */
     private String renderThread(Model model, UUID userId, UUID conversationId) {
         putThreadOnModel(model, userId, conversationId);
+        // Questions asked under a dashboard box, which are answered there and kept here. Only on
+        // the full page: the HTMX handlers above swap the thread alone and this sits outside it.
+        model.addAttribute("boxRecap", boxComments.recentBoxQuestions(userId));
         return "chat/index";
     }
 

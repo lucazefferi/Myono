@@ -141,13 +141,19 @@ public class DashboardController {
         DailyEnergy energy = dailyEnergy.today(
                 user.id(), athlete.profile().orElse(null), athlete.stravaConnection() != null);
         model.addAttribute("energy", energy);
-        // Today's advice under each box, and the day's questions about it. Read only: a box with
-        // nothing written for today renders a placeholder that asks for it once the page has
-        // painted, so the athlete never waits on a provider to see their numbers, and a dashboard
-        // opened ten times in a day costs the same five completions it cost the first time.
+        // Today's advice under each box. Read only: a box with nothing written for today renders a
+        // placeholder that asks for it once the page has painted, so the athlete never waits on a
+        // provider to see their numbers, and a dashboard opened ten times in a day costs the same
+        // five completions it cost the first time.
+        //
+        // The advice, and nothing else. The questions asked under a box used to be put on the model
+        // here too, so every card carried its last exchange for the rest of the day: a card about
+        // one workout ended up holding a question from the night before and its whole answer, and
+        // the figures it exists to comment on were pushed off the screen. An answer is shown once,
+        // in the reply to asking for it, and lives afterwards in the chat's recap - where the
+        // section it came from is a label rather than a location. See ChatController.
         model.addAttribute("boxComments", boxComments.stored(user.id()));
         model.addAttribute("boxPending", boxComments.needingAdvice(user.id()));
-        model.addAttribute("boxConversations", boxComments.exchangesToday(user.id()));
         // The volume card's second view: one bar per session rather than per week. Same card, same
         // question, finer resolution - a weekly total cannot show that four of the five runs were
         // easy and one was long.
