@@ -2557,7 +2557,6 @@ body { overflow-x: hidden; }
   text-transform: uppercase;
   color: var(--ink);
 }
-.load-explain { margin: 14px 2px 0; font-size: 12.5px; line-height: 1.55; }
 
 /* ---------- section explainers ---------- */
 /*
@@ -2645,7 +2644,6 @@ body { overflow-x: hidden; }
 .load-heading > summary { justify-content: center; }
 .load-heading .microlbl { display: inline; }
 .load-block .tiles { margin-top: 12px; }
-.load-block .load-explain { text-align: center; margin: 14px auto 0; max-width: 46ch; }
 .load-block .alert { text-align: left; }
 
 /* The greeting closes the hero, so it needs air above it now. */
@@ -3566,3 +3564,9 @@ input, select, textarea { color-scheme: inherit; }
 .plan-entry-actions { display: flex; align-items: center; gap: 14px; margin: 6px 0 14px; }
 .plan-entry-actions form { flex: 1 1 auto; margin: 0; }
 .plan-entry-actions .btn { margin-top: 0; }
+
+/* Two tiles now, not four, so they share the row the way the four used to share
+   two. Full width for the percentage was tried and rejected: it pushed the
+   energy tile into a single 130px column beside it, where "bruciate in
+   allenamento" wraps onto two lines and the pair stops looking like a pair. */
+.load-block .tile-label { align-items: flex-start; }

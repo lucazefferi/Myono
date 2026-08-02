@@ -84,6 +84,29 @@ public record DashboardSummary(
         return (int) Math.round(Math.max(10, Math.min(100, score)));
     }
 
+    /**
+     * This week's load as a percentage of the athlete's usual week.
+     *
+     * <p>The same acute:chronic ratio, in a unit people already own. The tiles used to print "249
+     * punti carico" beside "279 punti carico" and a third tile reading "0,88 rapporto", and the
+     * athlete's verdict was that it was not understandable - which is fair, because a load point is
+     * an arbitrary quantity. 249 means nothing. Neither does 279. Only their relationship does, and
+     * that is what this returns: <b>88% of your usual week</b>, which needs no explaining.
+     *
+     * <p>The raw figures are not discarded, they are demoted - they live inside the "?" beside the
+     * heading, where whoever wants to check the arithmetic can find them and nobody else has to
+     * read them.
+     *
+     * <p>Percent rather than the 0.88 the ratio already was, because a decimal below one reads as a
+     * fraction of something and invites the question "of what". A percentage carries its own
+     * denominator in the way people are used to.
+     *
+     * @return the percentage, or null when there is not enough history for a usual week
+     */
+    public Integer loadPercentOfUsual() {
+        return acuteChronicRatio == null ? null : (int) Math.round(acuteChronicRatio * 100);
+    }
+
     /** Top of the range where load matches what the body has adapted to. */
     private static final double ADAPTED_MAX = 1.3;
 

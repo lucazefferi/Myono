@@ -118,38 +118,44 @@
                 <span class="explain-mark" aria-hidden="true">?</span>
             </summary>
             <p class="explain-body" th:text="#{explain.load}">Explanation.</p>
+            <!-- The arithmetic, for whoever wants to check it. Behind the "?" rather than on the
+                 page: these are the two load totals the percentage above is the ratio of, in a unit
+                 that is only meaningful next to itself. -->
+            <p class="explain-body muted" th:if="${summary.acuteChronicRatio() != null}"
+               th:text="#{dashboard.load.raw(
+                            ${#numbers.formatDecimal(summary.acuteLoad(), 1, 0)},
+                            ${#numbers.formatDecimal(summary.chronicLoad(), 1, 0)})}">
+                249 load points this week against a usual 279.
+            </p>
         </details>
 
         <!--
-          Each tile carries a unit and a plain-language hint. "173" on its own is
-          not readable: load points are an arbitrary scale, and the figure only
-          means anything next to the athlete's usual week.
+          ---------- one figure, in a unit people already own ----------
+
+          There used to be three tiles here: "249 punti carico", "279 punti carico" and "0,88
+          rapporto". The athlete's verdict was that it was not understandable, and they were right -
+          a load point is an arbitrary quantity. 249 means nothing on its own; neither does 279.
+          Only their relationship does, and that is what this says: 88% of your usual week.
+
+          The raw figures are not thrown away, they are demoted. They sit inside the "?" above,
+          where somebody who wants to check the arithmetic can find them and nobody else has to read
+          past them to reach the tile that matters.
+
+          It also stops the page saying the same thing three times. The ring, its state word, and
+          the ratio were all derived from this one number - readiness IS a curve over it - so three
+          tiles were three views of a single fact, none of them in plain language.
         -->
         <div class="tiles">
-            <div class="tile">
-                <span class="tile-label" th:text="#{dashboard.load.acute}">Last 7 days</span>
-                <span class="tile-value">
-                    <b th:text="${#numbers.formatDecimal(summary.acuteLoad(), 1, 0)}">320</b>
-                    <em th:text="#{dashboard.load.unit}">load pts</em>
-                </span>
-                <span class="tile-hint" th:text="#{dashboard.load.acuteHint}">this week's total</span>
-            </div>
-            <div class="tile">
-                <span class="tile-label" th:text="#{dashboard.load.chronic}">Weekly average</span>
-                <span class="tile-value">
-                    <b th:text="${#numbers.formatDecimal(summary.chronicLoad(), 1, 0)}">280</b>
-                    <em th:text="#{dashboard.load.unit}">load pts</em>
-                </span>
-                <span class="tile-hint" th:text="#{dashboard.load.chronicHint}">your usual week</span>
-            </div>
-            <div class="tile" th:if="${summary.acuteChronicRatio() != null}"
+            <div class="tile" th:if="${summary.loadPercentOfUsual() != null}"
                  th:classappend="${summary.isLoadSpiking()} ? ' tile-warn' : ''">
-                <span class="tile-label" th:text="#{dashboard.load.ratio}">Acute : chronic</span>
-                <span class="tile-value">
-                    <b th:text="${#numbers.formatDecimal(summary.acuteChronicRatio(), 1, 2)}">1.14</b>
-                    <em th:text="#{dashboard.load.ratioUnit}">ratio</em>
+                <span class="tile-label">
+                    <span th:replace="~{fragments/icons :: icon('volume')}"></span>
+                    <span th:text="#{dashboard.load.thisWeek}">This week</span>
                 </span>
-                <span class="tile-hint" th:text="#{dashboard.load.ratioHint}">this week vs usual</span>
+                <span class="tile-value">
+                    <b th:text="${summary.loadPercentOfUsual()} + '%'">88%</b>
+                </span>
+                <span class="tile-hint" th:text="#{dashboard.load.thisWeekHint}">of your usual week</span>
             </div>
 
             <!--
@@ -204,10 +210,6 @@
             <a th:href="@{'/dashboard#strava-card'}" th:text="#{dashboard.load.spendEstimated.link}">
                 Connect an account
             </a>
-        </p>
-
-        <p class="muted load-explain" th:text="#{dashboard.load.explain}">
-            A load point is a minute of training weighted by effort.
         </p>
 
         <p class="alert alert-error" th:if="${summary.isLoadSpiking()}"
