@@ -7,6 +7,7 @@ import static org.mockito.Mockito.verifyNoInteractions;
 
 import app.koraei.service.strava.StravaProperties;
 import app.koraei.service.strava.StravaSyncService;
+import app.koraei.service.strava.StravaSubscription;
 import app.koraei.util.RateLimiter;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
@@ -16,6 +17,7 @@ class StravaWebhookControllerTest {
     private final StravaSyncService sync = mock(StravaSyncService.class);
     private final StravaWebhookController controller = new StravaWebhookController(
             new StravaProperties("client", "secret", "verify", "key", 42, "https://www.strava.com"),
+            new StravaSubscription(new StravaProperties("client", "secret", "verify", "key", 42, "https://www.strava.com")),
             sync, new RateLimiter());
 
     /** Every event in these tests belongs to subscription 42 unless a test says otherwise. */
@@ -75,6 +77,7 @@ class StravaWebhookControllerTest {
     void refusesEveryEventWhileNoSubscriptionIsRegistered() {
         var noSubscription = new StravaWebhookController(
                 new StravaProperties("client", "secret", "verify", "key", 0, "https://www.strava.com"),
+                new StravaSubscription(new StravaProperties("client", "secret", "verify", "key", 0, "https://www.strava.com")),
                 sync, new RateLimiter());
         var event = new StravaWebhookController.WebhookEvent(10, 20, "activity", "create", 0, 30, null);
 
@@ -87,6 +90,7 @@ class StravaWebhookControllerTest {
     void confirmsTheSubscriptionHandshakeWithTheRightToken() {
         var beforeSubscription = new StravaWebhookController(
                 new StravaProperties("client", "secret", "verify", "key", 0, "https://www.strava.com"),
+                new StravaSubscription(new StravaProperties("client", "secret", "verify", "key", 0, "https://www.strava.com")),
                 sync, new RateLimiter());
 
         var accepted = beforeSubscription.verify("subscribe", "verify", "challenge-123");
@@ -102,6 +106,7 @@ class StravaWebhookControllerTest {
     void refusesTheHandshakeWhenNoVerifyTokenIsConfigured() {
         var unconfigured = new StravaWebhookController(
                 new StravaProperties("client", "secret", "  ", "key", 0, "https://www.strava.com"),
+                new StravaSubscription(new StravaProperties("client", "secret", "  ", "key", 0, "https://www.strava.com")),
                 sync, new RateLimiter());
 
         assertThat(unconfigured.verify("subscribe", "", "c").getStatusCode().value()).isEqualTo(403);

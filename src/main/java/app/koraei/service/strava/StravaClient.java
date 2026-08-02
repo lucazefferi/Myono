@@ -62,6 +62,60 @@ public class StravaClient {
                 .retrieve().toBodilessEntity();
     }
 
+    /**
+     * The push subscriptions this application has registered with Strava.
+     *
+     * <p>Client credentials, not an athlete token: a subscription belongs to the application, and
+     * there is exactly one of them however many athletes have connected.
+     *
+     * <p>Asked before creating one, because Strava refuses a second and answers with a 400 that
+     * reads like a configuration error. Listing first turns a redeploy into a no-op.
+     */
+    public List<JsonNode> pushSubscriptions() {
+        JsonNode response = http.get()
+                .uri(uri -> uri.path("/api/v3/push_subscriptions")
+                        .queryParam("client_id", properties.clientId())
+                        .queryParam("client_secret", properties.clientSecret())
+                        .build())
+                .retrieve().body(JsonNode.class);
+        List<JsonNode> result = new ArrayList<>();
+        if (response != null && response.isArray()) {
+            response.forEach(result::add);
+        }
+        return result;
+    }
+
+    /**
+     * Registers the callback, and returns the id Strava assigns it.
+     *
+     * <p>Strava verifies the callback synchronously inside this call: it issues a GET to
+     * {@code callbackUrl} carrying the verify token and a challenge, and only answers this POST
+     * once our own handshake has replied correctly. So a failure here usually means the callback is
+     * not reachable from the internet, not that the credentials are wrong — which is worth knowing
+     * before reading the error.
+     */
+    public long createPushSubscription(String callbackUrl, String verifyToken) {
+        var form = new LinkedMultiValueMap<String, String>();
+        form.add("client_id", properties.clientId());
+        form.add("client_secret", properties.clientSecret());
+        form.add("callback_url", callbackUrl);
+        form.add("verify_token", verifyToken);
+        JsonNode json = http.post().uri("/api/v3/push_subscriptions")
+                .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+                .body(form).retrieve().body(JsonNode.class);
+        return json == null ? 0 : json.path("id").asLong(0);
+    }
+
+    /** Removes a subscription, so a callback that has moved can be registered at its new address. */
+    public void deletePushSubscription(long subscriptionId) {
+        http.delete()
+                .uri(uri -> uri.path("/api/v3/push_subscriptions/{id}")
+                        .queryParam("client_id", properties.clientId())
+                        .queryParam("client_secret", properties.clientSecret())
+                        .build(subscriptionId))
+                .retrieve().toBodilessEntity();
+    }
+
     private Tokens tokenRequest(String grantType, String credential) {
         var form = new LinkedMultiValueMap<String, String>();
         form.add("client_id", properties.clientId());

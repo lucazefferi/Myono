@@ -39,14 +39,6 @@ class StravaPropertiesTest {
     }
 
     @Test
-    @DisplayName("the webhook stays off until a subscription is actually registered")
-    void webhookNeedsTokenAndSubscriptionId() {
-        assertThat(with("id", "secret", "verify", "key", 0).webhookEnabled()).isFalse();
-        assertThat(with("id", "secret", null, "key", 7).webhookEnabled()).isFalse();
-        assertThat(with("id", "secret", "verify", "key", 7).webhookEnabled()).isTrue();
-    }
-
-    @Test
     @DisplayName("an unconfigured verify token matches nothing, not even an empty challenge")
     void verifyTokenNeverMatchesWhenUnset() {
         StravaProperties unset = with("id", "secret", null, "key", 0);

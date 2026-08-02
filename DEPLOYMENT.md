@@ -402,7 +402,8 @@ the moment the athlete presses *Connect*, not at deploy time.
 | `STRAVA_CLIENT_SECRET` | from the same page | connecting |
 | `STRAVA_TOKEN_ENCRYPTION_KEY` | `openssl rand -base64 32` — 32 bytes, base64-encoded | connecting |
 | `STRAVA_WEBHOOK_VERIFY_TOKEN` | any string you choose; Strava echoes it back to prove the callback is yours | webhook |
-| `STRAVA_SUBSCRIPTION_ID` | see below; leave unset until you have it | webhook |
+| `APP_PUBLIC_BASE_URL` | the public origin, no trailing path, e.g. `https://koraei-production.up.railway.app` | webhook |
+| `STRAVA_SUBSCRIPTION_ID` | **normally leave unset.** Only to pin an id you registered by hand | webhook |
 
 `STRAVA_TOKEN_ENCRYPTION_KEY` encrypts the OAuth tokens in the database. **Losing
 it means every connected athlete has to reconnect** — the ciphertext is
@@ -410,8 +411,36 @@ unreadable without it, by design. Changing it has the same effect, so treat it
 like a database password: back it up somewhere, and rotate it only deliberately.
 
 **The webhook** is what makes the sync automatic; without it the athlete has to
-press *Sync now*. Strava requires you to register the subscription yourself, once,
-with the application already deployed and answering:
+press *Sync now*. **The application registers it for you.** Set
+`STRAVA_WEBHOOK_VERIFY_TOKEN` and `APP_PUBLIC_BASE_URL`, deploy, and on startup it
+asks Strava what is registered, adopts a subscription that already points at this
+address, replaces one pointing somewhere else, and creates one when there is none.
+The log line says which happened:
+
+```
+Strava push subscription 4242 created for https://.../webhooks/strava.
+Workouts will now arrive as they are recorded.
+```
+
+This used to be a manual `curl` whose response you pasted into
+`STRAVA_SUBSCRIPTION_ID`, and it was the step that never got done: a subscription
+can only be created against a deployment that is already answering, so the id does
+not exist when the environment is written. The result was that push notifications
+shipped switched off and looked like a feature that did not work.
+
+`APP_PUBLIC_BASE_URL` has to be set because the application cannot work it out:
+behind a proxy the server sees an internal host, and at startup there is no request
+to read it from. Without it, registration is skipped and the log says so — workouts
+still arrive on a manual sync, which is a working state.
+
+If Strava is unreachable the application still starts, logs a warning naming the
+callback it tried, and retries on the next boot. Until a subscription is registered
+the callback answers **403 to every event**, deliberately: an unsigned public
+endpoint with nothing to match against is not something to trust.
+
+To register by hand instead — a locked-down environment, a shared Strava
+application — the old path still works, and `STRAVA_SUBSCRIPTION_ID` pins the
+result so startup leaves it alone:
 
 ```bash
 curl -X POST https://www.strava.com/api/v3/push_subscriptions \
@@ -420,12 +449,6 @@ curl -X POST https://www.strava.com/api/v3/push_subscriptions \
   -F callback_url=https://YOUR-DOMAIN/webhooks/strava \
   -F verify_token=YOUR_VERIFY_TOKEN
 ```
-
-Strava immediately calls `GET /webhooks/strava` to verify, so the deploy must be
-live before you run this — the call fails otherwise. The response contains an
-`id`: put it in `STRAVA_SUBSCRIPTION_ID` and redeploy. Until that variable is set
-the application answers **403 to every webhook event**, deliberately: an unsigned
-public callback with no subscription to match against is not something to trust.
 
 **Before real athletes use it.** Two obligations from the API Agreement are only
 partly met. The attribution and the links back to Strava are in place as text,

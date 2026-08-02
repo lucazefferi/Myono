@@ -1,6 +1,7 @@
 package app.koraei.controller;
 
 import app.koraei.service.strava.StravaProperties;
+import app.koraei.service.strava.StravaSubscription;
 import app.koraei.service.strava.StravaSyncService;
 import app.koraei.util.RateLimiter;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -18,12 +19,15 @@ import org.springframework.web.bind.annotation.RestController;
 public class StravaWebhookController {
 
     private final StravaProperties properties;
+    private final StravaSubscription subscription;
     private final StravaSyncService sync;
     private final RateLimiter rateLimiter;
 
     public StravaWebhookController(
-            StravaProperties properties, StravaSyncService sync, RateLimiter rateLimiter) {
+            StravaProperties properties, StravaSubscription subscription,
+            StravaSyncService sync, RateLimiter rateLimiter) {
         this.properties = properties;
+        this.subscription = subscription;
         this.sync = sync;
         this.rateLimiter = rateLimiter;
     }
@@ -49,9 +53,14 @@ public class StravaWebhookController {
         }
         // Strava does not sign event bodies. Checking the subscription id is the strongest
         // documented routing check; the worker still fetches authoritative data with the token.
-        // webhookEnabled() covers the unconfigured case: with no subscription registered there is
-        // nothing to match against, so every event is refused rather than half-trusted.
-        if (!properties.webhookEnabled() || event.subscriptionId() != properties.subscriptionId()) {
+        //
+        // Read from StravaSubscription rather than from the configuration, because the id cannot be
+        // configured before it exists: a subscription is created against a deployment that is
+        // already answering, so the value only becomes known at runtime. Until one is registered
+        // this is zero and every event is refused, which is the same safe default as before - the
+        // difference is that the application now goes and registers one instead of waiting for
+        // somebody to notice.
+        if (!subscription.registered() || event.subscriptionId() != subscription.id()) {
             return ResponseEntity.status(403).build();
         }
         if (event.ownerId() <= 0 || event.objectId() <= 0
