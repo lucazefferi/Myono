@@ -40,6 +40,27 @@
             <label for="password" th:text="#{field.password}">Password</label>
             <input type="password" id="password" name="password" autocomplete="current-password" required>
 
+            <!--
+              Stay signed in: the control, ahead of the thing it controls.
+
+              Deliberately disabled, and that is the whole design of it. There is no server side
+              yet - no configurer, nothing that reads a parameter - so an enabled box would be
+              answered by signing the athlete out at the end of the session exactly as if they had
+              left it clear. A control that promises something and does not deliver it is worse
+              than no control, because the athlete stops looking for the setting; disabled with
+              "presto" next to it says the same thing honestly and keeps the place ready.
+
+              Disabled, so the browser submits nothing: there is no parameter arriving at a server
+              that would not read it either way.
+            -->
+            <div class="checkbox-row is-upcoming">
+                <input type="checkbox" id="remember-me" name="remember-me" disabled>
+                <label for="remember-me">
+                    <span th:text="#{login.rememberMe}">Keep me signed in</span>
+                    <span class="upcoming-tag" th:text="#{login.rememberMe.soon}">soon</span>
+                </label>
+            </div>
+
             <button class="btn btn-primary" type="submit" th:text="#{login.submit}">Sign in</button>
         </form>
 
