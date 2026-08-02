@@ -30,18 +30,35 @@ public class BoxAdviceFreshness {
     private static final Logger log = LoggerFactory.getLogger(BoxAdviceFreshness.class);
 
     /**
-     * What a new workout makes out of date.
+     * What a new workout makes out of date: everything the page writes on its own.
      *
-     * <p>The last session, obviously. The schedules too, because "workouts logged in the app" is
-     * one of the figures that card's advice is built on.
+     * <p>It used to be the last session and the schedules only. The load tiles and the volume chart
+     * were left out deliberately, on the reasoning that a seven-day average and an eight-week shape
+     * barely move for one run, so rewriting them per workout would spend two completions to say the
+     * same sentence.
      *
-     * <p>Not the load tiles and not the volume chart, on purpose. Those are a seven-day average and
-     * an eight-week shape: one run barely moves either, and rewriting them per workout would spend
-     * two more completions to say the same sentence. They refresh on their own clock — daily and
-     * weekly — which is what {@link DashboardBox.Refresh} is for.
+     * <p>That reasoning was wrong about this application, in two ways.
+     *
+     * <p>It is wrong about the arithmetic. The load tile is not an average of eight weeks, it is
+     * this week against the usual one, and a week at 162% is one session away from 190% — the
+     * figure moves more per workout than almost anything else on the page. The volume chart's last
+     * bar is the current week, and the workout that just landed is in it.
+     *
+     * <p>And it is wrong about what the advice is now made of. Every box is given the same seven
+     * days of real training before its own figures, so that the sections stop contradicting each
+     * other. That shared block changes the moment a workout lands, which means <em>every</em> box's
+     * advice was written against a picture that no longer holds — including the two that were
+     * refreshing on a daily and weekly clock and would have carried a stale week for hours.
+     *
+     * <p>So a workout invalidates all four. It is advice about a moment; when the moment changes,
+     * so does the advice.
+     *
+     * <p>The nutrition card is not here and is not an oversight: it is {@code ON_REQUEST}, written
+     * only when the athlete presses "close the day", and {@code BoxAdvice.needsRewriting} returns
+     * false for it whatever the flag says. Marking it would set a column nothing reads.
      */
     private static final DashboardBox[] INVALIDATED_BY_A_WORKOUT = {
-        DashboardBox.LAST_SESSION, DashboardBox.PLANS
+        DashboardBox.LOAD, DashboardBox.VOLUME, DashboardBox.LAST_SESSION, DashboardBox.PLANS
     };
 
     private final DashboardCommentService advice;

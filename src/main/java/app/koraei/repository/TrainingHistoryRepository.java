@@ -31,6 +31,32 @@ import app.koraei.dto.HistoryRow;
 public class TrainingHistoryRepository {
 
     /**
+     * The activity rows that are a gym session wearing a second hat.
+     *
+     * <p>Finishing a workout in the app writes a companion row into {@code activities}, so that an
+     * hour of barbell work counts towards the weekly volume and the load figures like any other
+     * training. It is the same workout twice, in two tables, on purpose.
+     *
+     * <p>Which the union happily listed twice. "Petto e tricipiti" appeared as a gym session and
+     * again as a strength activity, on the history page and — worse — in the seven days of training
+     * every coach prompt is now given, where it inflated what the athlete had actually done.
+     *
+     * <p>The session row wins: it has the set log, the notes and the coach's reading of them, and
+     * its detail page is the one worth linking to. The companion is dropped.
+     *
+     * <p>Matched by existence rather than by {@code source = 'IN_APP'} alone, so a companion whose
+     * session has been deleted still appears instead of vanishing from the history. Comparing
+     * {@code s2.id::text} to the column, never the column cast to uuid: {@code external_id} also
+     * holds Strava ids like "en-3", and casting those would fail the whole query.
+     */
+    private static final String HAS_A_SESSION_BEHIND_IT = """
+            SELECT 1 FROM workout_sessions s2
+                     WHERE s2.user_id = a.user_id
+                       AND a.source = 'IN_APP'
+                       AND s2.id::text = a.external_id
+            """;
+
+    /**
      * Both kinds of workout, newest first.
      *
      * <p>Gym sets are counted in a correlated subquery per session. That is one small index scan a
@@ -74,15 +100,17 @@ public class TrainingHistoryRepository {
                        false AS in_progress
                   FROM activities a
                  WHERE a.user_id = ?
+                   AND NOT EXISTS (%s)
             ) history
             ORDER BY started_at DESC
             LIMIT ? OFFSET ?
-            """;
+            """.formatted(HAS_A_SESSION_BEHIND_IT);
 
     private static final String COUNT = """
             SELECT (SELECT count(*) FROM workout_sessions WHERE user_id = ?)
-                 + (SELECT count(*) FROM activities WHERE user_id = ?)
-            """;
+                 + (SELECT count(*) FROM activities a
+                     WHERE a.user_id = ? AND NOT EXISTS (%s))
+            """.formatted(HAS_A_SESSION_BEHIND_IT);
 
     private final JdbcTemplate jdbc;
 

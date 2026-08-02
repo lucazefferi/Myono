@@ -87,7 +87,7 @@ public class AiBudgetGuard {
             @Value("${app.ai.unlimited-accounts:}") String unlimitedAccounts,
             @Value("${app.ratelimit.ai-per-minute:10}") long callsPerMinute,
             @Value("${app.ai.daily-user-call-cap:25}") long callsPerDay,
-            @Value("${app.ai.daily-box-advice-cap:10}") long adviceCallsPerDay,
+            @Value("${app.ai.daily-box-advice-cap:16}") long adviceCallsPerDay,
             @Value("${app.ai.daily-platform-call-cap:2000}") long platformCallsPerDay,
             @Value("${app.ai.max-concurrent-calls:20}") int maxConcurrentCalls) {
         this.calls = calls;
@@ -143,8 +143,10 @@ public class AiBudgetGuard {
      * cost is as visible as any other.
      *
      * <p>Bounded twice over. This ceiling is the deployment's; the per-box limit of two a day is
-     * the one that stops any single section spending it, and five boxes at two each is where the
-     * default of ten comes from.
+     * the one that stops any single section spending it. The default of sixteen comes from four
+     * boxes that rewrite unasked, twice each, plus the four the first visit of the day writes:
+     * an athlete who runs in the morning and lifts in the evening needs twelve, and a ceiling that
+     * cut them off mid-day would read as a broken page rather than as a budget.
      */
     public static final String ADVICE_PREFIX = "advice:";
 
