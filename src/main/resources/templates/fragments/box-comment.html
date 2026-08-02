@@ -103,7 +103,19 @@
       after you thought you had finished is a normal thing to do, and this closes the day rather
       than locking the diary.
     -->
-    <form th:if="${box.isOnRequest() and !boxCommentPending}"
+    <!--
+      Not offered on a day with nothing in it. Pressing it with no meals logged spent a completion
+      to have the coach assess "Eaten: 0 kcal, meals logged today: 0" - a bill for an opinion about
+      nothing, and a card that offers an action which cannot say anything.
+
+      The condition reads oddly on purpose. `nutrition` is on the model when the dashboard renders
+      the card and absent when this fragment comes back on its own after the button was pressed, so
+      "absent" has to mean shown - otherwise the button would vanish the moment it was used and
+      there would be no way to close the day again after a late meal. Advice already on file means
+      shown too, for the same reason.
+    -->
+    <form th:if="${box.isOnRequest() and !boxCommentPending
+                   and (nutrition == null or boxAdvice != null or nutrition.totalKcal() > 0)}"
           th:action="@{'/dashboard/comment/' + ${box.id()}}" method="post"
           th:hx-post="@{'/dashboard/comment/' + ${box.id()}}"
           th:hx-target="'#comment-' + ${box.id()}" hx-swap="outerHTML"
@@ -132,6 +144,22 @@
         <div class="ai-feedback-body" th:utext="${boxExchange.answer()}">Because…</div>
     </details>
 
+    <!--
+      Folded until it is wanted.
+
+      Five cards, five of these, and open they are five bordered pills each with a pink send button
+      beside it - so scrolling the dashboard read as scrolling a form rather than reading a page.
+      The saving is visual weight rather than pixels: closed, each one is a quiet line with a
+      chevron, and the page has five lines instead of five inputs.
+
+      A <details>, like every other disclosure here, so it costs no JavaScript and survives a
+      blocked script. The form inside is untouched and still submits with HTMX or without it.
+    -->
+    <details class="box-ask-fold">
+        <summary>
+            <span class="box-ask-open" th:text="#{dashboard.ask.placeholder}">Ask Koræi</span>
+        </summary>
+
     <form class="box-ask" th:action="@{'/dashboard/ask/' + ${box.id()}}" method="post"
           th:hx-post="@{'/dashboard/ask/' + ${box.id()}}"
           th:hx-target="'#comment-' + ${box.id()}" hx-swap="outerHTML"
@@ -158,6 +186,7 @@
         <span class="muted htmx-indicator box-ask-wait" th:id="'thinking-' + ${box.id()}"
               th:text="#{chat.typing}">The coach is writing…</span>
     </form>
+    </details>
 </div>
 
 </body>

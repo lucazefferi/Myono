@@ -79,8 +79,14 @@
               The bar's width comes from a class, not a style attribute: the CSP has no
               'unsafe-inline', so an inline style would be blocked and every bar would sit at zero.
               Twenty steps of five per cent is finer than the eye reads on a 4px bar.
+
+              Not drawn before the first meal of the day. Four empty tracks say nothing that the
+              four zeros above them have not already said, and this is the tallest card on the
+              dashboard: on a morning visit it was half a screen of nought-out-of-something. The
+              numbers stay, because "0 / 366 g" before breakfast is the day's budget and that is
+              worth reading; the bars are the progress, and there is none yet.
             -->
-            <span class="macro-track">
+            <span class="macro-track" th:if="${nutrition.totalKcal() > 0}">
                 <span class="macro-fill"
                       th:classappend="'fill-' + ${macro.percent() / 5 * 5}"></span>
             </span>

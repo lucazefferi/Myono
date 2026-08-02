@@ -21,18 +21,69 @@
     <!--
       ---------- the order of this page ----------
 
-      Readiness and the load tiles first (in the hero above), then the weekly volume, then the last
-      session, then the coach, then eating. That is the order the athlete asks the questions in: can
-      I train today, how much have I been doing, what did I just do, what should I do about it, and
-      what have I eaten.
+      Ordered by how soon the athlete has to decide something, nearest first:
 
-      This block used to be structurally broken rather than merely out of order. The "recent
-      activities" card opened, its heading rendered, and it never closed - so the coach, the volume
-      chart, the nutrition monitor and everything below them were nested inside it, while the list of
-      activities that card existed for sat orphaned underneath the chart. The browser closed the tags
-      for us, which is why it looked almost right and behaved oddly. The list now lives inside the
-      last-session card, which is where the same question is already being answered.
+        hero        can I train today       readiness, and the load figures it is made of
+        last        what did I just do      and the coach's reading of it
+        schedules   what am I meant to do   the one card with a button that starts something
+        nutrition   what have I eaten       asked several times a day
+        volume      how has the month gone  a consultation, not a decision
+        coach       the way into the chat   a door, not a daily need
+        notes       what has it noticed
+        sync        set up once
+
+      It used to open with the weekly volume, which meant a statistic about the last eight weeks
+      came before the workout finished an hour ago: measured on a phone, "last session" started at
+      1900px - the third screen - and the volume chart, which nobody acts on, was the first thing
+      under the ring. The gym schedule was fifth, below eating, although it is the only card here
+      with a button that begins a workout.
+
+      The hero stays first even though "what do I do next" will outrank it: the ring is the page's
+      anchor and the load tiles are its justification, and those two have to stay on screen
+      together - which is the whole reason the ring came down to 156px.
+
+      The coach card drops to seventh on purpose. Every card above it already carries its own line
+      to Koræi; this one is the doorway to the full thread, and a doorway does not belong in the
+      middle of the room.
+
+      An earlier version of this page was structurally broken rather than merely out of order: the
+      "recent activities" card opened, its heading rendered, and it never closed, so everything
+      below nested inside it. That list now lives inside the last-session card, which is where the
+      same question is already being answered.
     -->
+
+    <!-- ---------- last session, and the recent list inside it ---------- -->
+    <!-- First card under the hero: the workout that just happened is the thing most likely to
+         change what the athlete does next. Renders nothing at all for an athlete with no workouts
+         yet; the empty-state card below covers that case. -->
+    <div th:replace="~{fragments/last-session :: lastSession}"></div>
+
+    <section class="card" th:unless="${summary.hasData()}">
+        <h2 th:text="#{dashboard.empty.heading}">No training data yet</h2>
+        <p class="muted" th:text="#{dashboard.empty.body}">Import your .FIT files to get started.</p>
+    </section>
+
+    <!-- ---------- gym routine ---------- -->
+    <!--
+      Only for athletes who said they train it, or who already made one.
+
+      The condition is on a wrapping th:block, not on the same tag as th:replace: th:replace has
+      the higher precedence of the two, so it runs first and the th:if beside it never gets
+      evaluated at all. The card would have appeared for everyone, and the bug would have looked
+      like the condition being wrong rather than being ignored.
+    -->
+    <th:block th:if="${showPlan}">
+        <div th:replace="~{fragments/plan-card :: planCard}"></div>
+    </th:block>
+
+    <!-- ---------- nutrition ---------- -->
+    <!--
+      Always here, for everybody. It used to be switched on by the weight goals or by the athlete
+      already having logged something, which meant the one card that answers a question people ask
+      several times a day was hidden from anybody who had not first found it somewhere else.
+      Eating is not an advanced feature.
+    -->
+    <div th:replace="~{fragments/nutrition-card :: nutritionCard}"></div>
 
     <!-- ---------- weekly volume: the bars, and nothing else ---------- -->
     <section class="card" id="volume"
@@ -114,16 +165,6 @@
         <th:block th:replace="~{fragments/box-comment :: forBox('VOLUME')}"></th:block>
     </section>
 
-    <!-- ---------- last session, and the recent list inside it ---------- -->
-    <!-- Directly under the volume, as asked. Renders nothing at all for an athlete with no
-         workouts yet; the empty-state card below covers that case. -->
-    <div th:replace="~{fragments/last-session :: lastSession}"></div>
-
-    <section class="card" th:unless="${summary.hasData()}">
-        <h2 th:text="#{dashboard.empty.heading}">No training data yet</h2>
-        <p class="muted" th:text="#{dashboard.empty.body}">Import your .FIT files to get started.</p>
-    </section>
-
     <!-- ---------- ask Koraei ---------- -->
     <!--
       A way in, not a chat.
@@ -173,28 +214,6 @@
                th:text="#{chat.suggestion3}">Plan my week</a>
         </div>
     </section>
-
-    <!-- ---------- nutrition ---------- -->
-    <!--
-      Always here, for everybody. It used to be switched on by the weight goals or by the athlete
-      already having logged something, which meant the one card that answers a question people ask
-      several times a day was hidden from anybody who had not first found it somewhere else.
-      Eating is not an advanced feature.
-    -->
-    <div th:replace="~{fragments/nutrition-card :: nutritionCard}"></div>
-
-    <!-- ---------- gym routine ---------- -->
-    <!--
-      Only for athletes who said they train it, or who already made one.
-
-      The condition is on a wrapping th:block, not on the same tag as th:replace: th:replace has
-      the higher precedence of the two, so it runs first and the th:if beside it never gets
-      evaluated at all. The card would have appeared for everyone, and the bug would have looked
-      like the condition being wrong rather than being ignored.
-    -->
-    <th:block th:if="${showPlan}">
-        <div th:replace="~{fragments/plan-card :: planCard}"></div>
-    </th:block>
 
     <!-- ---------- what Koræi has just noticed ---------- -->
     <!--

@@ -37,10 +37,16 @@
 <section class="hero" id="load"
          th:attr="hx-swap-oob=${oob} ? 'true' : null">
 
-    <!-- The brand opens the page in neon, the athlete's name under it, and the
-         ring comes second. -->
-    <h1 class="brand">Kor<span class="brand-accent">æi</span></h1>
     <!--
+      The greeting is the page's heading, and the wordmark is gone from here.
+
+      It used to open with <h1 class="brand">Koræi</h1> at 53px - measured 200px below the KORÆI in
+      the top bar, on the same screen. The brand was being said twice before anything about the
+      athlete's training was said once, and the first screen of a phone is 844px: every pixel spent
+      on it is a pixel the load tiles do not get. The header keeps the mark; this keeps the person.
+
+      Still exactly one h1 on the page, now on the sentence addressed to them.
+
       th:text, not th:utext. The display name is whatever the athlete typed at registration, and
       th:utext writes the *whole* message unescaped - the parameter included - so a name containing
       an image tag with an error handler landed in the DOM as live markup. The CSP stopped the
@@ -50,7 +56,7 @@
       No example payload in this comment on purpose: it would be served to every browser that loads
       the dashboard, and a scanner cannot tell a comment from a hole.
     -->
-    <p class="greet" th:text="#{dashboard.greeting(${displayName})}">Hello.</p>
+    <h1 class="greet" th:text="#{dashboard.greeting(${displayName})}">Hello.</h1>
 
     <div class="readiness" th:if="${summary.readiness() != null}">
         <div class="gauge gauge-hero">
