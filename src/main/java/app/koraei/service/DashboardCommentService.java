@@ -1,6 +1,5 @@
 package app.koraei.service;
 
-import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
@@ -139,7 +138,7 @@ public class DashboardCommentService {
                Recommend around the limitation or say plainly that this section has no useful
                advice while it lasts.
             9. YOU ARE ONE COACH, NOT ONE PER SECTION. The athlete has a single body and a single
-               week. Before recommending anything, read THIS WEEK SO FAR below and the advice
+               week. Before recommending anything, read THE LAST 7 DAYS below and the advice
                already given today under the other sections:
                - Never recommend training the athlete has already done today. If they have run
                  today, do not tell them to run today.
@@ -167,8 +166,8 @@ public class DashboardCommentService {
             7. WHAT THE ATHLETE HAS TOLD YOU OVERRIDES EVERYTHING ELSE. If the notes below say
                they are injured, recovering, or cannot do something, no answer may recommend
                anything that contradicts it.
-            8. You are one coach for the whole athlete, not the coach of this section. Read THIS
-               WEEK SO FAR below before recommending anything, and never suggest training they
+            8. You are one coach for the whole athlete, not the coach of this section. Read THE
+               LAST 7 DAYS below before recommending anything, and never suggest training they
                have already done today.
             """;
 
@@ -486,27 +485,35 @@ public class DashboardCommentService {
      * a third was planning both for tomorrow. Each was defensible from what it could see. None of
      * them could see the run.
      *
-     * <p>So this is the same paragraph for every box: what was done today, what has been done since
-     * Monday, and how that compares with a usual week. Both kinds of training, from one query —
-     * an athlete who lifts and runs is one athlete, and a coach that reads only one of the two
-     * tables is the reason the advice contradicted itself.
+     * <p>So this is the same paragraph for every box: everything trained in the last seven days,
+     * both kinds, from one query. An athlete who lifts and runs is one athlete, and a coach that
+     * reads only one of the two tables is the reason the advice contradicted itself.
+     *
+     * <p><b>Seven rolling days, not the calendar week, and that is not a detail.</b> The first
+     * version counted from Monday and produced a prompt that said "nothing recorded since Monday"
+     * four lines above "this week is at 303% of their usual week" — on a Monday morning, after a
+     * weekend of training. Both were true. The percentage is an acute:chronic ratio over a rolling
+     * seven days, and calling a different window by the same words "this week" is precisely how the
+     * sections came to contradict each other in the athlete's own words. One window, named
+     * explicitly, so the facts and the figure cannot disagree.
      *
      * <p>Costs nothing extra against the athlete's daily allowance: it is a database read that
      * happens while a prompt is being assembled, not another call to the provider.
      */
     private void appendThisWeek(StringBuilder text, UUID userId) {
         LocalDate today = clock.today(userId);
-        LocalDate monday = today.with(DayOfWeek.MONDAY);
+        LocalDate from = today.minusDays(6);
         ZoneId zone = clock.zoneOf(userId);
 
         List<HistoryRow> recent = history.page(userId, 0).stream()
-                .filter(row -> !row.when().atZone(zone).toLocalDate().isBefore(monday))
+                .filter(row -> !row.when().atZone(zone).toLocalDate().isBefore(from))
                 .toList();
 
-        text.append("\nTHIS WEEK SO FAR (every workout, gym and imported alike; today is ")
-                .append(today).append(")\n");
+        text.append("\nTHE LAST 7 DAYS (every workout, gym and imported alike; ")
+                .append(from).append(" to ").append(today)
+                .append(", the same window the percentage above is measured over)\n");
         if (recent.isEmpty()) {
-            text.append("- Nothing recorded since Monday.\n");
+            text.append("- Nothing recorded in the last 7 days.\n");
             return;
         }
         for (HistoryRow row : recent) {

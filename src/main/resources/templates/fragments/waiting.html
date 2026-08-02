@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<!--
+  The animations shown while the coach is thinking.
+
+  Four of them, one per wait that is actually long enough to need one: the coach writing a reply,
+  a meal photo being read, a schedule photo being read, and a finished session being analysed.
+  Every other pending state in the application is a swap that takes a fifth of a second and stays
+  as it was - an animation there would draw attention to a wait nobody had noticed.
+
+  Each is themed to the thing being waited for rather than being one house mascot repeated. Shoes
+  for the run the coach is reading, a barbell for the gym, a fork for the meal. That is what makes
+  it read as care rather than decoration: the animation is telling you what is happening.
+
+  Built exactly like `icons.html` and for the same reasons - inline SVG, monochrome,
+  `currentColor`, no network request and nothing for the CSP to allow. The motion is entirely in
+  `app.css` under `@keyframes`, because `script-src 'self'` means no inline anything and there is
+  no JavaScript here at all.
+
+  aria-hidden, with the wording beside them left to say what is happening. A screen reader
+  announcing a bouncing shoe is worse than silence; the sentence next to it already says "the coach
+  is writing".
+
+  Usage: <span th:replace="~{fragments/waiting :: spinner('shoes')}"></span>
+-->
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<body>
+
+<th:block th:fragment="spinner(name)" th:switch="${name}">
+
+    <!--
+      Running shoes, alternating, for the coach reading your training.
+
+      Two shoes on one baseline, each lifting and settling half a cycle apart, so the pair reads as
+      a stride rather than as two things bouncing. The little tick behind each is the ground going
+      past.
+    -->
+    <svg th:case="'shoes'" class="waiting waiting-shoes" viewBox="0 0 64 32" fill="none"
+         stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"
+         aria-hidden="true">
+        <g class="shoe shoe-back">
+            <path d="M6 21c0-3 1-5 3-6l3 3 4-1c2 2 4 2 6 3 2 1 2 3 0 3H8c-1 0-2-1-2-2z"/>
+            <path class="ground" d="M2 27h18"/>
+        </g>
+        <g class="shoe shoe-front">
+            <path d="M38 21c0-3 1-5 3-6l3 3 4-1c2 2 4 2 6 3 2 1 2 3 0 3H40c-1 0-2-1-2-2z"/>
+            <path class="ground" d="M34 27h18"/>
+        </g>
+    </svg>
+
+    <!--
+      A barbell being pressed, for the gym.
+
+      The bar travels up and down and the plates flex a little at the ends, which is what a loaded
+      bar does and what makes the weight legible without drawing a person holding it.
+    -->
+    <svg th:case="'barbell'" class="waiting waiting-barbell" viewBox="0 0 64 32" fill="none"
+         stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"
+         aria-hidden="true">
+        <g class="bar">
+            <path d="M14 16h36"/>
+            <path class="plate" d="M12 9v14M18 11v10"/>
+            <path class="plate" d="M52 9v14M46 11v10"/>
+        </g>
+        <path class="rack" d="M8 28h48"/>
+    </svg>
+
+    <!--
+      A fork over a plate, for a meal being read from a photo.
+
+      The plate is the still part and the fork is what moves, which is the right way round: the
+      food is the subject and the reading is the activity.
+    -->
+    <svg th:case="'fork'" class="waiting waiting-fork" viewBox="0 0 64 32" fill="none"
+         stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"
+         aria-hidden="true">
+        <circle class="plate-rim" cx="32" cy="17" r="11"/>
+        <circle class="plate-inner" cx="32" cy="17" r="6"/>
+        <g class="fork">
+            <path d="M50 4v7c0 2 1 3 2 3v14"/>
+            <path d="M54 4v7c0 2-1 3-2 3"/>
+        </g>
+    </svg>
+
+    <!--
+      Three dots, for a wait with no subject of its own.
+
+      The fallback, and the quietest of the four. A generic wait gets a generic animation rather
+      than a shoe that would be claiming to be about running.
+    -->
+    <th:block th:case="*">
+        <svg class="waiting waiting-dots" viewBox="0 0 64 32" fill="currentColor"
+             aria-hidden="true">
+            <circle class="dot dot-1" cx="22" cy="16" r="3"/>
+            <circle class="dot dot-2" cx="32" cy="16" r="3"/>
+            <circle class="dot dot-3" cx="42" cy="16" r="3"/>
+        </svg>
+    </th:block>
+
+</th:block>
+
+<!--
+  The whole pending state: the animation and the sentence beside it.
+
+  One fragment rather than two elements at each of the call sites, so the layout of a wait is
+  written once. `label` is already-resolved text, because the caller knows which message key it
+  wants and half of them are conditional.
+-->
+<th:block th:fragment="wait(name, label)">
+    <span th:replace="~{fragments/waiting :: spinner(${name})}"></span>
+    <span class="waiting-label" th:text="${label}">Working…</span>
+</th:block>
+
+</body>
+</html>

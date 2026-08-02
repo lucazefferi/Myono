@@ -8,6 +8,7 @@ import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import app.koraei.model.CoachRegister;
 import app.koraei.model.SupportedLanguage;
 import app.koraei.repository.UserAccountRepository;
 
@@ -104,6 +105,19 @@ public class AthleteLanguage {
         return "\nLANGUAGE: write your entire answer in " + nameOf(language)
                 + ". This is the language the athlete chose for the application. Use it even when"
                 + " the figures, the labels or the athlete's own words are in another language.\n";
+    }
+
+    /**
+     * The register that goes with this athlete's language, ready to append to a system prompt.
+     *
+     * <p>Here because this is the class every prose feature already asks "which language?", and the
+     * register is a consequence of that answer. A second lookup somewhere else is how the chat and
+     * the dashboard end up speaking differently to the same person on the same screen.
+     *
+     * @see CoachRegister for why the register follows the language rather than a setting
+     */
+    public String registerFor(SupportedLanguage language) {
+        return CoachRegister.forLanguage(language).instruction();
     }
 
     /** The language's English name, which is how a model is reliably told which one to use. */

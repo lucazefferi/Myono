@@ -53,7 +53,7 @@ class OneCoachMindTest {
         String source = source();
 
         assertThat(source).contains("appendThisWeek(text, userId)");
-        assertThat(source).contains("THIS WEEK SO FAR");
+        assertThat(source).contains("THE LAST 7 DAYS");
         assertThat(source)
                 .as("gym and imported activities together: an athlete who lifts and runs is one athlete")
                 .contains("history.page(userId, 0)");

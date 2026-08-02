@@ -9,6 +9,7 @@ import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.stereotype.Service;
 
 import app.koraei.dto.GymCoachReply;
+import app.koraei.model.SupportedLanguage;
 
 /**
  * One question, one answer, no conversation.
@@ -129,9 +130,14 @@ public class OneShotCoach {
             //
             // Top and bottom, from one read. A single line in the middle of a long prompt is the
             // one a model quietly drops, and the prompt it is wrapping is several hundred words.
-            String speak = language.instructionFor(language.of(userId));
+            // And the register that goes with that language, for the same reason and in the same
+            // place: the advice under the boxes and the reading of a finished session are the coach
+            // speaking, and a coach that sounds like one person in the chat and like a manual on the
+            // dashboard is two coaches. Empty for every language that has no register of its own.
+            SupportedLanguage speaks = language.of(userId);
+            String speak = language.instructionFor(speaks);
             ChatResponse response = client.prompt()
-                    .system(speak + systemPrompt + speak)
+                    .system(speak + systemPrompt + language.registerFor(speaks) + speak)
                     .user(context)
                     .call()
                     .chatResponse();

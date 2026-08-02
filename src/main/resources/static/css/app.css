@@ -1778,6 +1778,127 @@ a.memory-card:hover .memory-more { color: var(--accent-text); }
 .htmx-indicator { display: none; margin-top: 12px; font-size: 13.5px; }
 .htmx-request .htmx-indicator, .htmx-request.htmx-indicator { display: block; }
 
+/*
+  ---------- the waits that are long enough to be worth drawing ----------
+
+  Four animations, one per wait that genuinely takes seconds: the coach writing, a meal photo being
+  read, a schedule photo being read, a finished session being analysed. Everything else in the
+  application that shows a pending state is a swap of a fifth of a second, and it keeps its plain
+  sentence - an animation there would advertise a wait nobody had noticed, which makes the app feel
+  slower rather than friendlier.
+
+  Themed rather than generic on purpose. Shoes while the coach reads your running, a barbell while
+  it reads your gym, a fork while it reads your lunch: the animation is saying what is happening,
+  which is the difference between craft and decoration.
+
+  All motion is here, none of it is JavaScript, and there is not a byte of network in it - the
+  content security policy allows no inline script or style, and these need neither.
+*/
+/*
+  A label for a screen reader and for nobody else.
+
+  It was already being used - the chat input's label carries `class="sr-only"` - and the class had
+  never been written. So the label was fully visible above the composer, in the styling of a form
+  label, reading "??chat.label_it??" because the message key did not exist either. Two halves of
+  the same omission, on the page people use most.
+
+  Not display:none and not visibility:hidden: both remove the element from the accessibility tree,
+  which is exactly the thing this class exists to keep. Same technique as the hidden file inputs
+  above, for the same reason.
+*/
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Flex, and it has to win. `.htmx-request .htmx-indicator` sets display:block and is two classes
+   deep, so a bare `.waiting-wrap` loses to it the moment the indicator is actually showing - which
+   is the only moment it matters. Matched specificity rather than !important. */
+.waiting-wrap { display: flex; align-items: center; gap: 10px; }
+.htmx-request .waiting-wrap.htmx-indicator,
+.htmx-request.waiting-wrap.htmx-indicator { display: flex; }
+.waiting {
+  width: 52px;
+  height: 26px;
+  flex: 0 0 auto;
+  overflow: visible;
+  color: var(--accent);
+}
+.waiting-label { font-size: 13.5px; color: var(--mut); }
+
+/* The stride. Each shoe lifts and settles, half a cycle apart, so the pair reads as running
+   rather than as two things bouncing together. */
+.waiting-shoes .shoe { animation: shoe-step 620ms ease-in-out infinite; }
+.waiting-shoes .shoe-front { animation-delay: 310ms; }
+.waiting-shoes .ground { opacity: .35; animation: ground-pass 620ms linear infinite; }
+.waiting-shoes .shoe-front .ground { animation-delay: 310ms; }
+@keyframes shoe-step {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  35% { transform: translateY(-5px) rotate(-8deg); }
+  70% { transform: translateY(-1px) rotate(2deg); }
+}
+@keyframes ground-pass {
+  0% { opacity: .05; transform: translateX(3px); }
+  50% { opacity: .4; }
+  100% { opacity: .05; transform: translateX(-3px); }
+}
+
+/* The press. The bar travels and the plates flex a little at the ends, which is what a loaded bar
+   does - it is what makes the weight legible without drawing somebody holding it. */
+.waiting-barbell .bar { animation: bar-press 1.15s ease-in-out infinite; }
+.waiting-barbell .plate { animation: plate-flex 1.15s ease-in-out infinite; }
+.waiting-barbell .rack { opacity: .28; }
+@keyframes bar-press {
+  0%, 100% { transform: translateY(3px); }
+  45% { transform: translateY(-4px); }
+}
+@keyframes plate-flex {
+  0%, 100% { transform: scaleY(1); }
+  45% { transform: scaleY(.88); }
+}
+
+/* The fork moves and the plate does not: the food is the subject, the reading is the activity. */
+.waiting-fork .fork { animation: fork-dip 1.1s ease-in-out infinite; transform-origin: 52px 6px; }
+.waiting-fork .plate-rim { opacity: .5; }
+.waiting-fork .plate-inner { opacity: .25; animation: plate-pulse 1.8s ease-in-out infinite; }
+@keyframes fork-dip {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  40% { transform: translate(-13px, 4px) rotate(-14deg); }
+  60% { transform: translate(-13px, 2px) rotate(-14deg); }
+}
+@keyframes plate-pulse {
+  0%, 100% { opacity: .18; }
+  50% { opacity: .4; }
+}
+
+/* The fallback, for a wait with no subject of its own. Quietest of the four by design. */
+.waiting-dots .dot { animation: dot-rise 1.05s ease-in-out infinite; }
+.waiting-dots .dot-2 { animation-delay: 150ms; }
+.waiting-dots .dot-3 { animation-delay: 300ms; }
+@keyframes dot-rise {
+  0%, 100% { transform: translateY(0); opacity: .35; }
+  40% { transform: translateY(-5px); opacity: 1; }
+}
+
+/*
+  Motion off, animation still there.
+
+  Not display:none. Somebody who has asked their system for less movement still needs to know the
+  coach is working, and the shape beside the sentence is what says so - it just stops moving. The
+  wording next to it carries the meaning either way, which is why none of these is the only thing
+  telling the athlete anything.
+*/
+@media (prefers-reduced-motion: reduce) {
+  .waiting *, .waiting { animation: none !important; }
+}
+
 /* A request in flight has to be visible even where no indicator element exists.
    Without this, pressing Remove on a schedule did nothing at all for as long as the
    round trip took: no spinner, no dimming, no disabled button. On a phone that reads

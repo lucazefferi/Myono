@@ -124,8 +124,11 @@
                 th:text="${boxAdvice == null} ? #{nutrition.closeDay} : #{nutrition.closeDay.again}">
             Close the day
         </button>
-        <span class="muted htmx-indicator" th:id="'closing-' + ${box.id()}"
-              th:text="#{chat.typing}">The coach is writing…</span>
+        <!-- The nutrition box: a fork, because closing the day is the coach reading what was
+             eaten. Every one of these waits is a real model call of several seconds. -->
+        <span class="muted htmx-indicator waiting-wrap" th:id="'closing-' + ${box.id()}">
+            <th:block th:replace="~{fragments/waiting :: wait('fork', #{chat.typing})}"></th:block>
+        </span>
     </form>
 
     <!-- The last answer, open by default: an answer the athlete has to click to read is an answer
@@ -183,8 +186,11 @@
                 th:attr="aria-label=#{dashboard.ask.send}" th:title="#{dashboard.ask.send}">
             <span aria-hidden="true">&#8593;</span>
         </button>
-        <span class="muted htmx-indicator box-ask-wait" th:id="'thinking-' + ${box.id()}"
-              th:text="#{chat.typing}">The coach is writing…</span>
+        <!-- A question typed under any box goes to the same coach the chat talks to, so it
+             waits the same way the chat does. -->
+        <span class="muted htmx-indicator box-ask-wait waiting-wrap" th:id="'thinking-' + ${box.id()}">
+            <th:block th:replace="~{fragments/waiting :: wait('shoes', #{chat.typing})}"></th:block>
+        </span>
     </form>
     </details>
 </div>

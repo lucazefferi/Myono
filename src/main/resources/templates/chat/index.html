@@ -61,7 +61,11 @@
             <button class="btn btn-primary chat-send" type="submit" th:text="#{chat.send}">Send</button>
         </form>
 
-        <p id="typing" class="muted htmx-indicator" th:text="#{chat.typing}">The coach is writing…</p>
+        <!-- Shoes, because what the coach is reading while you wait is your running. The
+             sentence beside them still carries the meaning on its own. -->
+        <p id="typing" class="muted htmx-indicator waiting-wrap">
+            <th:block th:replace="~{fragments/waiting :: wait('shoes', #{chat.typing})}"></th:block>
+        </p>
     </div>
 
     <!--

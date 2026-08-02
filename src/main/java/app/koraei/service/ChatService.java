@@ -193,10 +193,15 @@ public class ChatService {
         // the athlete writes in", which is the wrong rule twice over: it answers a one-word
         // English question in English to somebody using the application in Italian, and it gives
         // the model nothing at all to go on when the question is "ok" or a number.
-        String speak = language.instructionFor(userId);
+        // The language, and the register that comes with it. The register sits with the tone rather
+        // than with the data: they are both instructions about voice, and reading them together is
+        // how anybody maintaining this can see that one modifies the other.
+        var speaks = language.of(userId);
+        String speak = language.instructionFor(speaks);
         return client.prompt()
                 .system(speak
                         + prompt.systemPrompt(users.getCoachTones(userId))
+                        + language.registerFor(speaks)
                         + prompt.athleteContext(profile, recalled, users.getDisciplines(userId),
                                 body.bmi(profile), body.bodyFatPercent(profile))
                         + training

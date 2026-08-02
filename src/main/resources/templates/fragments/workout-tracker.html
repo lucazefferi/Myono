@@ -161,8 +161,9 @@
                   hx-indicator="find .ai-feedback-wait">
                 <button class="btn btn-secondary btn-small" type="submit"
                         th:text="#{session.exercise.askCoach}">Ask the coach</button>
-                <span class="htmx-indicator ai-feedback-wait muted"
-                      th:text="#{session.exercise.asking}">Asking the coach…</span>
+                <span class="htmx-indicator ai-feedback-wait muted waiting-wrap">
+                    <th:block th:replace="~{fragments/waiting :: wait('barbell', #{session.exercise.asking})}"></th:block>
+                </span>
             </form>
         </div>
     </section>

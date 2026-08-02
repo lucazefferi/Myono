@@ -111,8 +111,9 @@
             <!-- Shown by HTMX for exactly as long as the request is in flight. It says the model
                  is reading, and it stops saying so when the model has answered - unlike the timed
                  message it replaces, which was a fixed pause in front of a form that read nothing. -->
-            <p class="magic-fill-status htmx-indicator" id="scan-status"
-               th:text="#{plan.scan.analyzing}">Reading the photo…</p>
+            <p class="magic-fill-status htmx-indicator waiting-wrap" id="scan-status">
+                <th:block th:replace="~{fragments/waiting :: wait('barbell', #{plan.scan.analyzing})}"></th:block>
+            </p>
             <button class="btn btn-secondary" type="submit" th:text="#{plan.scan.submit}">Read it</button>
         </form>
     </section>

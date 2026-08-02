@@ -196,8 +196,9 @@
             </button>
         </form>
         <p class="magic-fill-chosen" hidden th:attr="data-many=#{photo.chosen.many}"></p>
-        <p class="magic-fill-status htmx-indicator" id="meal-status"
-           th:text="#{nutrition.log.estimating}">Estimating…</p>
+        <p class="magic-fill-status htmx-indicator waiting-wrap" id="meal-status">
+            <th:block th:replace="~{fragments/waiting :: wait('fork', #{nutrition.log.estimating})}"></th:block>
+        </p>
     </div>
 
     <!-- ---------- what was logged ---------- -->

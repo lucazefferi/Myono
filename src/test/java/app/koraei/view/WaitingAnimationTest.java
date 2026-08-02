@@ -1,0 +1,106 @@
+package app.koraei.view;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+/**
+ * The animations shown while the coach is thinking, and the three rules they live under.
+ *
+ * <p>They are decoration, so most of what they look like is taste. What is not taste: they must
+ * work with the content security policy, they must stop for somebody who has asked their system to
+ * stop motion, and they must not appear on waits that are over before anybody notices them.
+ */
+class WaitingAnimationTest {
+
+    private static final Path CSS = Path.of("src/main/resources/static/css/app.css");
+    private static final Path FRAGMENT = Path.of("src/main/resources/templates/fragments/waiting.html");
+
+    private static String read(Path path) throws IOException {
+        return Files.readString(path, StandardCharsets.UTF_8);
+    }
+
+    /**
+     * {@code script-src 'self'} and {@code style-src 'self'} with no unsafe-inline. An animation
+     * driven by a style attribute or a script tag would be blocked in production and work perfectly
+     * in every test that does not load a browser.
+     */
+    @Test
+    @DisplayName("nothing is animated by inline style or script, which the CSP would block")
+    void survivesTheContentSecurityPolicy() throws IOException {
+        String fragment = read(FRAGMENT);
+
+        assertThat(fragment).doesNotContain("<script").doesNotContain("style=");
+        // SMIL too: <animate> inside SVG is a different mechanism that cannot be turned off by
+        // prefers-reduced-motion, which is the next rule down.
+        assertThat(fragment).doesNotContain("<animate");
+        assertThat(fragment)
+                .as("monochrome, so each wait inherits the colour of the card it sits in")
+                .contains("stroke=\"currentColor\"");
+        assertThat(fragment)
+                .as("decoration beside a sentence that already says what is happening")
+                .contains("aria-hidden=\"true\"");
+    }
+
+    @Test
+    @DisplayName("motion stops for anyone who has asked for less of it, without hiding the shape")
+    void respectsReducedMotion() throws IOException {
+        String css = read(CSS);
+
+        int rule = css.indexOf(".waiting *, .waiting { animation: none !important; }");
+        assertThat(rule).as("the reduced-motion override should exist").isNotNegative();
+
+        String preceding = css.substring(Math.max(0, rule - 400), rule);
+        assertThat(preceding).contains("prefers-reduced-motion: reduce");
+        // Not display:none. Somebody who dislikes movement still needs to know the coach is working.
+        assertThat(css.substring(rule - 400, rule + 200)).doesNotContain("display: none");
+    }
+
+    /**
+     * The waits that get an animation are the ones measured in seconds: a model call. Every other
+     * pending state in the application is a swap of a fifth of a second, and drawing attention to a
+     * wait nobody noticed makes an application feel slower, not friendlier.
+     */
+    @Test
+    @DisplayName("only the model calls get an animation; fast swaps keep their sentence")
+    void onlyTheSlowWaits() throws IOException {
+        assertThat(read(Path.of("src/main/resources/templates/fragments/plan-builder.html")))
+                .as("reading a photo is a model call and gets one")
+                .contains("waiting :: wait('barbell'")
+                .as("saving a schedule is a form post and does not")
+                .contains("id=\"plan-saving\" th:text=\"#{plan.saving}\"");
+    }
+
+    /**
+     * Themed rather than one mascot everywhere: the animation says what is being read. That is the
+     * difference between craft and decoration, and it is easy to lose by copying a call site.
+     */
+    @Test
+    @DisplayName("each wait is themed to what is being read")
+    void eachWaitIsThemed() throws IOException {
+        assertThat(read(Path.of("src/main/resources/templates/chat/index.html")))
+                .contains("wait('shoes'");
+        assertThat(read(Path.of("src/main/resources/templates/fragments/nutrition-card.html")))
+                .contains("wait('fork'");
+        assertThat(read(Path.of("src/main/resources/templates/fragments/workout-tracker.html")))
+                .contains("wait('barbell'");
+    }
+
+    /**
+     * {@code .htmx-request .htmx-indicator} sets display:block and is two classes deep, so a bare
+     * {@code .waiting-wrap} loses to it at exactly the moment the indicator is visible — which is
+     * the only moment it matters.
+     */
+    @Test
+    @DisplayName("the flex row wins against the indicator's own display rule")
+    void layoutSurvivesTheIndicatorRule() throws IOException {
+        assertThat(read(CSS))
+                .contains(".htmx-request .waiting-wrap.htmx-indicator");
+    }
+}
