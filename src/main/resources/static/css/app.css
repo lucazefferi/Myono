@@ -1289,8 +1289,15 @@ input[type="file"] {
 }
 
 /* "estimate", on the expenditure tile. Quiet, but present on the number itself rather than only in
-   the note below - somebody reading the tile alone must still see it. */
-.tile-warn {
+   the note below - somebody reading the tile alone must still see it.
+
+   Called .tile-flag and not .tile-warn, which is what it was. That name already belonged to the
+   modifier forty lines above - the border and glow a tile gets when the week is spiking - and this
+   rule, being later, won. So on exactly the weeks the warning was meant for, the "this week"
+   tile stopped being a tile: it took display:inline-block, border-radius:999px, 9px type and 1px
+   of padding, shrank to fit its own text and rendered as a pill. Two unrelated things, one class
+   name, and the collision only showed above 150%. */
+.tile-flag {
   display: inline-block;
   margin-top: 4px;
   padding: 1px 7px;
@@ -1351,6 +1358,50 @@ a.chip { display: inline-block; text-decoration: none; }
   ignores the address bar and measures space the athlete has not got.
 */
 .chat-page .thread-wrap { position: relative; }
+
+/*
+  ---------- the chat gets the screen ----------
+
+  Measured at 390x844 before this rule: the coach's text was 228px wide. Twenty-six characters a
+  line, on a 390px phone - 58% of the display - and nobody can read six sentences of coaching in a
+  column that narrow.
+
+  Nothing was wrong with any single rule. It was four paddings stacked: the shell's 16 a side, the
+  card's 20 a side, the bubble's max-width of 84%, and then the bubble's own 16 a side. Each is
+  reasonable for a dashboard tile beside eleven others; on the one page whose entire content is
+  prose, together they left the prose a third of the screen.
+
+  So the chat page - and only the chat page - undoes them. The shell narrows its gutter, the card
+  pulls out past what is left of it, and the bubbles take almost the full width of what remains.
+  The card keeps its border: it is still recognisably the same surface as everywhere else, just not
+  holding the text away from the edge.
+
+  Wider than 520px on a desktop rather than "the whole window", and that is the "or nearly" part.
+  Prose is read fastest at roughly 60-80 characters a line; 860px of shell works out at about 80,
+  and a chat stretched across a 27-inch monitor would be harder to read than the phone was.
+*/
+.chat-shell { max-width: 860px; }
+/* The card's own heading, promoted to the page's h1 now the wordmark above it is gone. Sized like
+   the h2 it replaced, because nothing about the page changed except which tag carries the name. */
+.chat-heading { font-size: 24px; font-weight: 800; letter-spacing: -.2px; }
+/* The bar has to move with it or the wordmark sits in the middle of the page above content that
+   starts at the edge. :has on the body because nav.top is the layout's, outside this main. */
+body:has(.chat-shell) nav.top { max-width: 860px; }
+
+/* 88%, not 84%: at this width the difference is 30 characters a line, and the bubbles still read
+   as bubbles - the gap on the far side is what says who is speaking. */
+.chat-page .bubble { max-width: 88%; }
+
+/* And a taller thread, since the page has nothing else to show. */
+.chat-page .thread { height: min(66dvh, 700px); }
+
+@media (max-width: 560px) {
+  .chat-shell { padding-left: 8px; padding-right: 8px; }
+  /* Out past the shell's remaining gutter: 4px of margin either side is enough to see the card is
+     a card, and not enough to cost a word per line. */
+  .chat-shell > .chat-page { margin-left: -4px; margin-right: -4px; padding-left: 10px; padding-right: 10px; }
+  .chat-page .bubble { max-width: 96%; padding: 12px 13px; }
+}
 
 /*
   "Back to the latest", floating over the bottom of the thread.
@@ -2958,18 +3009,33 @@ input, select, textarea { color-scheme: inherit; }
    eating" rather than a settings screen. The badge appears only once a figure has been overridden -
    the athlete should be able to tell at a glance whether a bar is measuring their number or ours. */
 .macro-edit { margin-top: 14px; }
+/*
+  This is a control, so it looks like one.
+
+  It was grey uppercase 13px on a dark card - the same treatment as the section labels around it -
+  and the athlete who wanted 180 g of protein instead of the computed 160 reported that they could
+  not change it. They could: this opens four number boxes that accept up to 500 g, and have done
+  since the card was built. It simply did not read as something you could press, sitting under five
+  progress bars in the styling of a caption.
+
+  Accent text inside a bordered pill, at the same height as every other tap target. Nothing behind
+  it changed; the athlete can now see it is there.
+*/
 .macro-edit > summary {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 8px;
   cursor: pointer;
+  padding: 0 14px;
+  border: 1px solid var(--accent-line);
+  border-radius: 999px;
   font-family: var(--cond);
   font-size: 13px;
   letter-spacing: 1.5px;
   text-transform: uppercase;
-  color: var(--mut);
+  color: var(--accent);
 }
-.macro-edit > summary:hover { color: var(--accent); }
+.macro-edit > summary:hover { background: var(--accent-soft); }
 .macro-edit-custom {
   border: 1px solid var(--accent-line);
   border-radius: 999px;

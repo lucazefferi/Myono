@@ -49,7 +49,7 @@
                 <span class="badge"
                       th:text="#{'memory.source.' + ${#strings.toLowerCase(entry.source().name())}}">Observed</span>
                 <span class="muted"
-                      th:text="${#temporals.format(entry.createdAt(), 'dd/MM/yyyy')}">01/01/2026</span>
+                      th:text="${when.format(entry.createdAt(), 'dd/MM/yyyy')}">01/01/2026</span>
                 <!-- Swaps the list in place, so forgetting a note leaves the athlete exactly
                      where they were. th:action stays as the no-JavaScript fallback. -->
                 <form th:action="@{'/memory/' + ${entry.id()} + '/delete'}" method="post"

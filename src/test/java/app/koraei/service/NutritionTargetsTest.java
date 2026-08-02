@@ -4,11 +4,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import app.koraei.dto.AthleteProfile;
 import app.koraei.dto.MacroTargetForm;
+import app.koraei.model.AthleteGoal;
 import app.koraei.model.SupportedLanguage;
 import app.koraei.model.Accent;
 import app.koraei.model.Theme;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -156,5 +158,82 @@ class NutritionTargetsTest {
         // Below the floor as well as above the ceiling: 100 kcal a day is a typo, not a diet.
         assertThat(NutritionTargets.reject(new MacroTargetForm(100, null, null, null, null)))
                 .isEqualTo("nutrition.targets.error.range");
+    }
+
+    /**
+     * The estimate has to know what the athlete is training for.
+     *
+     * <p>It did not, and handed maintenance to everybody. An athlete who had ticked "lose weight"
+     * was shown 2,773 kcal — precisely the figure that keeps them where they are — and said, quite
+     * correctly, that it made no sense. The goal is on the goals page; there is no excuse for the
+     * nutrition card not to have read it.
+     */
+    @Test
+    @DisplayName("the weight-loss goal takes the energy target below maintenance, and lifts protein")
+    void aCutIsACut() {
+        AthleteProfile athlete = profile("78", "178", LocalDate.of(1995, 4, 12));
+
+        var maintenance = targets.forProfile(athlete);
+        var cutting = targets.forProfile(athlete, List.of(AthleteGoal.WEIGHT_LOSS));
+
+        assertThat(cutting.kcal()).isLessThan(maintenance.kcal());
+        // 15%, which is roughly half a kilo a week: a deficit is a rate, and the sustainable one is
+        // small enough to keep the sessions this application exists to support.
+        assertThat(cutting.kcal()).isEqualTo(Math.round(maintenance.kcal() * 0.85f));
+        // And more protein, not less. Eating under maintenance is exactly when the body takes the
+        // difference out of muscle unless there is enough protein for it not to.
+        assertThat(cutting.proteinG()).isGreaterThan(maintenance.proteinG());
+    }
+
+    @Test
+    @DisplayName("the weight-gain goal goes the other way, by less")
+    void aSurplusIsSmaller() {
+        AthleteProfile athlete = profile("78", "178", LocalDate.of(1995, 4, 12));
+
+        var maintenance = targets.forProfile(athlete);
+        var building = targets.forProfile(athlete, List.of(AthleteGoal.WEIGHT_GAIN));
+
+        assertThat(building.kcal()).isGreaterThan(maintenance.kcal());
+        assertThat(building.proteinG()).isEqualTo(maintenance.proteinG());
+    }
+
+    /**
+     * Goals are ticked on a page with a dozen of them and people change their minds. Both directions
+     * at once is not an error to reject; it is a person who has not decided, and the honest reading
+     * of "lose weight and gain weight" is maintenance.
+     */
+    @Test
+    @DisplayName("both directions at once means maintenance rather than a contradiction")
+    void contradictoryGoalsMeanMaintenance() {
+        AthleteProfile athlete = profile("78", "178", LocalDate.of(1995, 4, 12));
+
+        assertThat(targets.forProfile(athlete,
+                        List.of(AthleteGoal.WEIGHT_LOSS, AthleteGoal.WEIGHT_GAIN)).kcal())
+                .isEqualTo(targets.forProfile(athlete).kcal());
+    }
+
+    /**
+     * A deficit is a percentage of maintenance, and maintenance falls with the activity factor. For
+     * a sedentary athlete the arithmetic can land under resting metabolism, which is not a target
+     * this application should print on a progress bar whatever the goal says.
+     */
+    @Test
+    @DisplayName("a cut never goes below resting metabolism")
+    void neverBelowResting() {
+        AthleteProfile athlete = profile("55", "160", LocalDate.of(1960, 1, 1));
+
+        var cutting = targets.forProfile(athlete, List.of(AthleteGoal.WEIGHT_LOSS));
+
+        assertThat(cutting.kcal()).isGreaterThanOrEqualTo(targets.restingKcal(athlete));
+    }
+
+    /** No goals at all is the behaviour every existing caller had, and it must not have moved. */
+    @Test
+    @DisplayName("without goals the estimate is exactly what it always was")
+    void noGoalsChangesNothing() {
+        AthleteProfile athlete = profile("78", "178", LocalDate.of(1995, 4, 12));
+
+        assertThat(targets.forProfile(athlete, List.of()).kcal())
+                .isEqualTo(targets.forProfile(athlete).kcal());
     }
 }

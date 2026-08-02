@@ -285,7 +285,7 @@
         <!-- th:text: a note is whatever the athlete or the model wrote. -->
         <p class="memory-text" th:text="${newestNote.content()}">Note.</p>
         <span class="memory-when muted"
-              th:text="${#temporals.format(newestNote.createdAt(), 'dd/MM/yyyy HH:mm')}">01/01/2026 07:20</span>
+              th:text="${when.format(newestNote.createdAt(), 'dd/MM/yyyy HH:mm')}">01/01/2026 07:20</span>
     </a>
 
     <!-- ---------- automatic sync ---------- -->

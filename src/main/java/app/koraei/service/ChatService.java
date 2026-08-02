@@ -67,6 +67,7 @@ public class ChatService {
     private final AiBudgetGuard budget;
     private final UserService users;
     private final NutritionService nutrition;
+    private final DashboardService dashboard;
     private final BodyComposition body;
     private final IdGenerator idGenerator;
 
@@ -80,6 +81,7 @@ public class ChatService {
             AiBudgetGuard budget,
             UserService users,
             NutritionService nutrition,
+            DashboardService dashboard,
             BodyComposition body,
             IdGenerator idGenerator,
             AthleteLanguage language) {
@@ -94,6 +96,7 @@ public class ChatService {
         this.budget = budget;
         this.users = users;
         this.nutrition = nutrition;
+        this.dashboard = dashboard;
         this.body = body;
         this.idGenerator = idGenerator;
     }
@@ -127,6 +130,13 @@ public class ChatService {
         }
 
         ChatConversation conversation = resolveConversation(userId, conversationId, cleaned);
+
+        // History first, then store. The other order sent the question twice: it was written to
+        // the database, the history was then read back from the database with the new row in it,
+        // and the question was appended again as the final user turn. A capture of a real request
+        // showed the same 42 characters as messages[1] and messages[2] - paid for twice, and a
+        // model reading a repeated question as emphasis.
+        List<Message> history = recentHistory(conversation, userId);
         ChatMessage stored = storeMessage(conversation, userId, ChatMessage.Role.USER, cleaned);
 
         // From here on the thread exists and holds the athlete's question, so every failure has
@@ -136,7 +146,7 @@ public class ChatService {
         }
         budget.recordCall(userId, "chat");
         try {
-            ChatResponse response = callModel(client, userId, conversation, cleaned);
+            ChatResponse response = callModel(client, userId, history, cleaned);
             String answer = response.getResult().getOutput().getText();
 
             ChatMessage reply = storeMessage(conversation, userId, ChatMessage.Role.ASSISTANT, answer);
@@ -162,10 +172,15 @@ public class ChatService {
      * data" impossible to express (spec §7.8).
      */
     private ChatResponse callModel(
-            ChatClient client, UUID userId, ChatConversation conversation, String question) {
+            ChatClient client, UUID userId, List<Message> history, String question) {
 
         var profile = users.getProfile(userId);
         var recalled = memory.recall(userId, question);
+        // How they have actually been training, in the prompt rather than behind a tool. Without it
+        // the coach knew this athlete's height and their goals and nothing whatsoever about their
+        // running, so "how do I improve?" had no honest answer except a general one. A cached read
+        // of rows we already hold: no provider call, nothing charged against the daily cap.
+        var training = prompt.recentTraining(dashboard.summaryFor(userId));
         // Goals and today's eating, on every question. Advice that ignores the goal it is meant to
         // serve is the main way a coach stops being useful: "should I run long today?" has different
         // answers for a marathon target and for body recomposition, and the model cannot know which
@@ -184,9 +199,10 @@ public class ChatService {
                         + prompt.systemPrompt(users.getCoachTones(userId))
                         + prompt.athleteContext(profile, recalled, users.getDisciplines(userId),
                                 body.bmi(profile), body.bodyFatPercent(profile))
+                        + training
                         + goalsBlock
                         + speak)
-                .messages(recentHistory(conversation, userId))
+                .messages(history)
                 .user(question)
                 .toolContext(Map.of(CoachTools.USER_ID_KEY, userId))
                 .call()

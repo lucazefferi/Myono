@@ -75,6 +75,25 @@ public class ThemeAdvice {
         return clock.zoneOf(athlete.profile().orElse(null)).getId();
     }
 
+    /**
+     * The formatter every template uses to print a clock time.
+     *
+     * <p>{@code #temporals.format} cannot do it: it resolves an {@code Instant} against
+     * {@code ZoneId.systemDefault()}, which is UTC in a container, and it re-zones a
+     * {@code ZonedDateTime} to that same default rather than honouring the one attached. Either way
+     * a run finished at 23:36 in Rome printed as 21:36 — on the chat, the history, the meal log and
+     * the last session, two hours behind all summer.
+     *
+     * <p>The zone was never missing. {@link AthleteClock} has known it all along and the day
+     * boundaries were already drawn with it; there was simply no way for a template to say "print
+     * this one there". See {@link AthleteTimeFormat} for why it has to be a Java object rather than
+     * a Thymeleaf dialect setting.
+     */
+    @ModelAttribute("when")
+    public AthleteTimeFormat when() {
+        return new AthleteTimeFormat(clock.zoneOf(athlete.profile().orElse(null)));
+    }
+
     /** The four swatches the selector draws, in declaration order. */
     @ModelAttribute("accents")
     public Accent[] accents() {

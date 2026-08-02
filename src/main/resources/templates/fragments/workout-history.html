@@ -17,23 +17,41 @@
         No workouts yet.
     </p>
 
+    <!--
+      Both kinds of workout in one list: gym sessions logged here, and everything imported from a
+      watch or a connected account. They were two pages, and only one of them was in the menu, so
+      an athlete who ran five times a week opened their history and saw only the barbell work.
+
+      The row branches on the kind for the three things that genuinely differ - the link, the
+      facts, and whether it can be deleted here - and shares everything else. The alternative,
+      two loops one after the other, would put this week's runs below last month's gym sessions.
+    -->
     <ul class="plan-cards" th:unless="${#lists.isEmpty(workouts)}">
         <li th:each="workout : ${workouts}" class="plan-card-row">
-            <a class="plan-card-link" th:href="@{'/sessions/' + ${workout.id()}}">
+            <a class="plan-card-link" th:href="@{${workout.href()}}">
                 <span class="plan-card-head">
-                    <span class="plan-card-name" th:text="${workout.planName()}">Push Day</span>
+                    <span class="plan-card-name">
+                        <span th:replace="~{fragments/icons :: icon(${workout.isGym()} ? 'gym' : 'session')}"></span>
+                        <!-- The athlete's own title for the activity when they gave it one, and
+                             the sport's name when they did not. Lower-cased for the key, because
+                             the column stores RUNNING and the bundle is keyed sport.running. -->
+                        <span th:text="${workout.label()}
+                                       ?: #{'sport.' + ${#strings.toLowerCase(workout.sport())}}">Push Day</span>
+                    </span>
                     <span class="plan-card-count"
-                          th:text="${#temporals.format(workout.startedAt(), 'dd/MM/yyyy HH:mm')}">01/01/2026 18:30</span>
+                          th:text="${when.format(workout.when(), 'dd/MM/yyyy HH:mm')}">01/01/2026 18:30</span>
                 </span>
                 <span class="history-facts">
-                    <span class="history-fact"
-                          th:text="#{plan.setsDone(${workout.completedSets()}, ${workout.totalSets()})}">3 / 12</span>
-                    <span class="badge-deviated" th:if="${workout.deviatedCount() > 0}"
-                          th:text="#{history.changed(${workout.deviatedCount()})}">2 changed</span>
-                    <span class="history-open" th:unless="${workout.isFinished()}"
+                    <!-- Gym: sets. Everything else: distance and duration, which is what the row
+                         has. Neither kind gets a placeholder for a figure it cannot have. -->
+                    <span class="history-fact" th:if="${workout.isGym() and workout.setsTotal() != null}"
+                          th:text="#{plan.setsDone(${workout.setsDone()}, ${workout.setsTotal()})}">3 / 12</span>
+                    <span class="history-fact" th:if="${workout.distanceKm() != null}"
+                          th:text="${#numbers.formatDecimal(workout.distanceKm(), 1, 1)} + ' km'">8,0 km</span>
+                    <span class="history-fact" th:if="${workout.durationMin() != null}"
+                          th:text="${workout.durationMin()} + ' min'">44 min</span>
+                    <span class="history-open" th:if="${workout.inProgress()}"
                           th:text="#{history.inProgress}">In progress</span>
-                    <span class="history-fact" th:if="${workout.hasNotes()}"
-                          th:text="#{history.hasNotes}">Has a note</span>
                 </span>
             </a>
 
@@ -42,10 +60,14 @@
               irreversible, so data-confirm says what goes with it: the sets, the notes and the
               coach's analysis, not just the row.
 
+              Gym sessions only. An imported activity is deleted where it was imported - deleting
+              it here would leave the import job that produced it pointing at nothing, and the next
+              sync would bring it straight back.
+
               The page number rides along so the swap comes back showing the page the athlete was
               reading rather than the first one.
             -->
-            <form class="history-delete"
+            <form class="history-delete" th:if="${workout.isGym()}"
                   th:action="@{'/sessions/' + ${workout.id()} + '/delete'(page=${page})}" method="post"
                   th:attr="data-confirm=#{history.deleteConfirm}"
                   th:hx-post="@{'/sessions/' + ${workout.id()} + '/delete'(page=${page})}"

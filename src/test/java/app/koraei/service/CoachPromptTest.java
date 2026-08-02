@@ -10,9 +10,12 @@ import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import app.koraei.dto.ActivitySummary;
 import app.koraei.dto.AthleteProfile;
+import app.koraei.dto.DashboardSummary;
 import app.koraei.dto.MemoryEntry;
 import app.koraei.model.MemorySource;
+import app.koraei.model.SportType;
 import app.koraei.model.SupportedLanguage;
 import app.koraei.model.Accent;
 import app.koraei.model.Theme;
@@ -91,5 +94,96 @@ class CoachPromptTest {
 
         assertThat(context).contains("Sam");
         assertThat(context).doesNotContain("null");
+    }
+
+    // ---------- the block that stopped the answers being generic ----------
+
+    /**
+     * The measurement this block exists because of.
+     *
+     * <p>A capture of a real request showed the coach asked "I am a mediocre runner, how do I
+     * improve?" with a 4,300-character prompt holding the athlete's name, age, weight, height,
+     * goals and nutrition targets — and not one number about their running. Rule 1 forbids stating
+     * a figure that did not come from a tool, and rule 4 used to say to use tools sparingly. The
+     * only answer the model was permitted to give was advice that would fit anybody, which is
+     * exactly what the athlete reported. No change of model fixes a prompt with no facts in it.
+     */
+    @Test
+    @DisplayName("recent training reaches the model as sessions, distances and paces")
+    void recentTrainingCarriesTheNumbers() {
+        String block = prompt.recentTraining(summaryWith(
+                run("2026-08-02T06:10:00Z", 10_200, 3_240, 317.6, 152),
+                run("2026-07-31T06:00:00Z", 8_000, 2_640, 330.0, null)));
+
+        assertThat(block).contains("2026-08-02", "10.2 km", "54 min", "avg HR 152 bpm");
+        // "5:18 min/km", not "318". A pace handed over in seconds is a pace the model divides by
+        // sixty itself, and a coach that quotes 318 min/km is worse than one that quotes nothing.
+        assertThat(block).contains("5:18 min/km");
+        // Nothing invented for the session that had no heart-rate monitor.
+        assertThat(block).contains("5:30 min/km").doesNotContain("avg HR null");
+    }
+
+    @Test
+    @DisplayName("this week's percentage travels with it, in the words the page uses")
+    void carriesThePercentage() {
+        assertThat(prompt.recentTraining(summaryWith(run("2026-08-02T06:10:00Z", 10_000, 3_000, 300.0, 150))))
+                .contains("% of their usual week")
+                .doesNotContain("load point");
+    }
+
+    /**
+     * With nothing imported the honest answer is that there is nothing to see, said in the prompt
+     * so the coach says it too rather than reaching for general principles.
+     */
+    @Test
+    @DisplayName("with no training at all it says so instead of leaving a gap")
+    void saysWhenThereIsNothing() {
+        String block = prompt.recentTraining(new DashboardSummary(0, 0, null, List.of(),
+                new DashboardSummary.VolumeBasis(0, false), List.of()));
+
+        assertThat(block).contains("Nothing imported yet");
+        assertThat(prompt.recentTraining(null)).contains("Nothing imported yet");
+    }
+
+    /** It is paid for on every single message, so it has a size and the size is small. */
+    @Test
+    @DisplayName("the block stays short enough to send with every question")
+    void staysShort() {
+        String block = prompt.recentTraining(summaryWith(
+                run("2026-08-02T06:10:00Z", 10_200, 3_240, 317.6, 152),
+                run("2026-08-01T06:10:00Z", 10_200, 3_240, 317.6, 152),
+                run("2026-07-31T06:10:00Z", 10_200, 3_240, 317.6, 152),
+                run("2026-07-30T06:10:00Z", 10_200, 3_240, 317.6, 152),
+                run("2026-07-29T06:10:00Z", 10_200, 3_240, 317.6, 152)));
+
+        assertThat(block.length()).isLessThan(1_200);
+    }
+
+    /** The instruction that stops the model spending a tool call to re-read what it already has. */
+    @Test
+    @DisplayName("the coach is told this is already fetched")
+    void saysItIsAlreadyFetched() {
+        assertThat(prompt.recentTraining(summaryWith(run("2026-08-02T06:10:00Z", 5_000, 1_500, 300.0, 140))))
+                .contains("do not call a tool");
+    }
+
+    @Test
+    @DisplayName("the answer style forbids the generic answer and the list of tips")
+    void refusesTheListicle() {
+        assertThat(prompt.systemPrompt())
+                .contains("Never give an answer that would fit any athlete")
+                .contains("No numbered lists of tips");
+    }
+
+    private static DashboardSummary summaryWith(ActivitySummary... rows) {
+        return new DashboardSummary(300, 280, 1.07, List.of(),
+                new DashboardSummary.VolumeBasis(40, false), List.of(rows));
+    }
+
+    private static ActivitySummary run(String startedAt, double metres, int seconds,
+            Double paceSecondsPerKm, Integer avgHr) {
+        return new ActivitySummary(UUID.randomUUID(), Instant.parse(startedAt),
+                SportType.RUNNING.name(), null, seconds, metres, paceSecondsPerKm,
+                avgHr, null, null, null, "FIT_UPLOAD", null);
     }
 }

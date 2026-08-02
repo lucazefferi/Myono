@@ -29,7 +29,7 @@
                     <span class="activity-sport"
                           th:text="${row.title()} ?: #{'sport.' + ${#strings.toLowerCase(row.sportType())}}">Running</span>
                     <span class="activity-date"
-                          th:text="${#temporals.format(row.startTime(), 'dd/MM/yyyy HH:mm')}">01/01 10:00</span>
+                          th:text="${when.format(row.startTime(), 'dd/MM/yyyy HH:mm')}">01/01 10:00</span>
                 </div>
                 <div class="activity-metrics">
                     <span th:if="${row.distanceMeters() != null}"

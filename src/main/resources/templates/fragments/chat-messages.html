@@ -57,7 +57,7 @@
                 <span th:text="${message.fromCoach()} ? #{chat.coach} : #{chat.you}">Coach</span>
                 <time class="bubble-time"
                       th:datetime="${message.createdAt()}"
-                      th:text="${#temporals.format(message.createdAt(), 'HH:mm')}">10:24</time>
+                      th:text="${when.format(message.createdAt(), 'HH:mm')}">10:24</time>
             </span>
 
             <div class="bubble-text" th:if="${message.fromCoach()}" th:utext="${message.content()}">

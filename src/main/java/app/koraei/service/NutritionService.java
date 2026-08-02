@@ -16,6 +16,7 @@ import app.koraei.dto.SchedulePhoto;
 import app.koraei.model.NutritionEntry;
 import app.koraei.model.NutritionSource;
 import app.koraei.repository.NutritionEntryRepository;
+import app.koraei.repository.UserGoalRepository;
 import app.koraei.util.IdGenerator;
 
 /**
@@ -50,14 +51,17 @@ public class NutritionService {
     private final UserService users;
     private final AthleteClock clock;
     private final IdGenerator ids;
+    private final UserGoalRepository goals;
 
     public NutritionService(NutritionEntryRepository entries, MealEstimateService estimates,
-            NutritionTargets targets, UserService users, AthleteClock clock, IdGenerator ids) {
+            NutritionTargets targets, UserService users, AthleteClock clock, IdGenerator ids,
+            UserGoalRepository goals) {
         this.entries = entries;
         this.estimates = estimates;
         this.targets = targets;
         this.users = users;
         this.clock = clock;
+        this.goals = goals;
         this.ids = ids;
     }
 
@@ -87,7 +91,7 @@ public class NutritionService {
         MacroTargetForm own = users.getMacroTargets(userId);
         var profile = users.getProfile(userId);
         LocalDate day = clock.today(profile);
-        var targetsForDay = targets.forProfile(profile).overriddenBy(own);
+        var targetsForDay = targets.forProfile(profile, goals.findFor(userId)).overriddenBy(own);
         List<NutritionDay.Entry> rows =
                 entries.findByUserIdAndLoggedOnOrderByCreatedAtDesc(userId, day).stream()
                         .map(NutritionService::toEntry)
@@ -106,7 +110,7 @@ public class NutritionService {
      */
     @Transactional(readOnly = true)
     public NutritionDay.Targets estimatedTargets(UUID userId) {
-        var estimate = targets.forProfile(users.getProfile(userId));
+        var estimate = targets.forProfile(users.getProfile(userId), goals.findFor(userId));
         return new NutritionDay.Targets(estimate.kcal(), estimate.carbsG(), estimate.proteinG(),
                 estimate.fatG(), estimate.waterMl(), false);
     }

@@ -183,7 +183,7 @@
                 <!-- Said on the tile, not in a footnote: this number sits beside what the athlete
                      has eaten, so it is read as permission. Only when there is something to
                      qualify - marking a zero as an estimate is noise. -->
-                <span class="tile-warn" th:if="${energy.isApproximate()}"
+                <span class="tile-flag" th:if="${energy.isApproximate()}"
                       th:text="#{dashboard.load.spendEstimated}">Estimate</span>
             </div>
         </div>

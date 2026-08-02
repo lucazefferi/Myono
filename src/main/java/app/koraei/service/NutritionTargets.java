@@ -2,9 +2,11 @@ package app.koraei.service;
 
 import app.koraei.dto.AthleteProfile;
 import app.koraei.dto.MacroTargetForm;
+import app.koraei.model.AthleteGoal;
 import app.koraei.model.Sex;
 import java.time.LocalDate;
 import java.time.Period;
+import java.util.List;
 import org.springframework.stereotype.Service;
 
 /**
@@ -40,6 +42,32 @@ public class NutritionTargets {
     /** Grams of protein per kilogram, the usual range for someone training with weights. */
     private static final double PROTEIN_G_PER_KG = 1.8;
 
+    /**
+     * Grams per kilogram while losing weight, which is higher rather than lower.
+     *
+     * <p>Eating below maintenance is the situation in which the body will take the difference out of
+     * muscle unless there is enough protein not to. Cutting the energy target and leaving protein
+     * where it was is the common way to lose the wrong tissue.
+     */
+    private static final double PROTEIN_G_PER_KG_CUTTING = 2.0;
+
+    /**
+     * What the energy target becomes when the athlete has chosen to lose weight.
+     *
+     * <p>The estimate used to be maintenance for everybody, whatever they had said they were
+     * training for. An athlete who had ticked "lose weight" was handed 2,773 kcal — the number they
+     * need to stay exactly as they are — and reported, correctly, that it made no sense.
+     *
+     * <p>Fifteen per cent, because a deficit is a rate and the sustainable one is small. It works
+     * out at roughly half a kilo a week, which is the range most guidance settles on for keeping
+     * training quality while losing fat. A quarter off would show faster on the scale and cost the
+     * sessions this application exists to support.
+     */
+    private static final double DEFICIT_FOR_WEIGHT_LOSS = 0.85;
+
+    /** And a surplus for the athlete building: small, for the same reason the deficit is small. */
+    private static final double SURPLUS_FOR_WEIGHT_GAIN = 1.10;
+
     /** Share of the day's energy from fat, at the lower end of the healthy range. */
     private static final double FAT_ENERGY_SHARE = 0.25;
 
@@ -64,6 +92,24 @@ public class NutritionTargets {
      * the energy figure, so a missing one falls back rather than voiding the estimate.
      */
     public Targets forProfile(AthleteProfile profile) {
+        return forProfile(profile, List.of());
+    }
+
+    /**
+     * The same, adjusted for what the athlete has said they are training for.
+     *
+     * <p>Maintenance is the right answer only for an athlete whose goal is to stay the same size.
+     * Handing it to somebody who has ticked "lose weight" is handing them the number that guarantees
+     * they will not — and that was the estimate for every athlete, whatever they had chosen, until
+     * this overload existed.
+     *
+     * <p>Selecting both directions at once is not an error to reject: goals are ticked on a page
+     * with a dozen of them and people change their minds. It means maintenance, which is the honest
+     * reading of "I want to lose weight and gain weight".
+     *
+     * @param goals the goals from the goals page; empty means no adjustment
+     */
+    public Targets forProfile(AthleteProfile profile, List<AthleteGoal> goals) {
         if (profile == null || profile.weightKg() == null || profile.weightKg().signum() <= 0) {
             return Targets.none();
         }
@@ -79,9 +125,26 @@ public class NutritionTargets {
         double restingKcal = 10 * weight + 6.25 * height - 5 * age + sexConstant(profile);
         // And their own activity factor rather than one constant for everybody: sedentary to six
         // sessions a week is 1.2 to 1.725, which on a 1700 kcal resting rate is nearly 900 kcal.
-        int kcal = (int) Math.round(restingKcal * profile.activityFactor());
+        double maintenance = restingKcal * profile.activityFactor();
 
-        int protein = (int) Math.round(weight * PROTEIN_G_PER_KG);
+        // And then the goal, which is the whole point of having asked for one. Never below resting
+        // metabolism, whatever the arithmetic says: a target under what the body spends lying still
+        // is not a diet this application should print on a progress bar.
+        boolean cutting = goals != null && goals.contains(AthleteGoal.WEIGHT_LOSS)
+                && !goals.contains(AthleteGoal.WEIGHT_GAIN);
+        boolean building = goals != null && goals.contains(AthleteGoal.WEIGHT_GAIN)
+                && !goals.contains(AthleteGoal.WEIGHT_LOSS);
+
+        double adjusted = maintenance;
+        if (cutting) {
+            adjusted = Math.max(restingKcal, maintenance * DEFICIT_FOR_WEIGHT_LOSS);
+        } else if (building) {
+            adjusted = maintenance * SURPLUS_FOR_WEIGHT_GAIN;
+        }
+        int kcal = (int) Math.round(adjusted);
+
+        int protein = (int) Math.round(
+                weight * (cutting ? PROTEIN_G_PER_KG_CUTTING : PROTEIN_G_PER_KG));
         int fat = (int) Math.round(kcal * FAT_ENERGY_SHARE / KCAL_PER_G_FAT);
         // Carbohydrate takes what energy is left, which is why it is computed last and floored at
         // zero: a very light athlete on a high protein target can mathematically leave nothing over,

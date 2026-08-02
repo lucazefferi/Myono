@@ -12,7 +12,7 @@
         <div class="detail-head">
             <h2 th:text="#{'sport.' + ${#strings.toLowerCase(activity.sportType())}}">Running</h2>
             <span class="muted"
-                  th:text="${#temporals.format(activity.startTime(), 'dd/MM/yyyy HH:mm')}">01/01 10:00</span>
+                  th:text="${when.format(activity.startTime(), 'dd/MM/yyyy HH:mm')}">01/01 10:00</span>
         </div>
 
         <div class="metric-grid">

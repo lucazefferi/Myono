@@ -29,7 +29,7 @@
                   th:text="#{'source.' + ${#strings.toLowerCase(lastSession.source())}}">Strava</span>
         </div>
         <span class="muted last-session-when"
-              th:text="${#temporals.format(lastSession.startTime(), 'dd/MM HH:mm')}">28/07 07:12</span>
+              th:text="${when.format(lastSession.startTime(), 'dd/MM HH:mm')}">28/07 07:12</span>
     </div>
 
     <!-- Two by two, so each figure has room to be read at arm's length. A metric with no reading
@@ -117,7 +117,7 @@
                         <span class="activity-sport"
                               th:text="${row.title()} ?: #{'sport.' + ${#strings.toLowerCase(row.sportType())}}">Running</span>
                         <span class="activity-date"
-                              th:text="${#temporals.format(row.startTime(), 'dd/MM HH:mm')}">01/01 10:00</span>
+                              th:text="${when.format(row.startTime(), 'dd/MM HH:mm')}">01/01 10:00</span>
                     </div>
                     <div class="activity-metrics">
                         <span th:if="${row.distanceMeters() != null}"

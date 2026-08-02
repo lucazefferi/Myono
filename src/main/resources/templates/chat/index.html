@@ -5,16 +5,20 @@
     <title th:text="#{chat.title}">Coach</title>
 </head>
 <body>
-<main class="app-shell">
-    <h1 class="brand">Koræi</h1>
-
+<main class="app-shell chat-shell">
     <!--
       The chat, on its own screen. It is the same thread and the same endpoint the dashboard card
       used to embed; what it has that the card could not is room - .chat-page gives the thread the
       height of the viewport instead of a slot under a bar chart.
     -->
     <div class="card chat-page">
-        <h2 th:text="#{chat.heading}">Your coach</h2>
+        <!--
+          The page's heading, and the only one. It was an <h2> under an <h1 class="brand">Koræi</h1>
+          at 53px - measured 330px of a 844px phone spent saying the product's name a second time,
+          directly below the KORÆI already in the bar, on the one page that exists to hold as much
+          conversation as it can. The dashboard lost the same duplicate for the same reason.
+        -->
+        <h1 class="chat-heading" th:text="#{chat.heading}">Your coach</h1>
 
         <!--
           The thread and the button that returns to the end of it, in one positioned wrapper so the
@@ -89,7 +93,7 @@
                         <!-- th:text: this is the athlete's own sentence. -->
                         <span class="box-recap-question" th:text="${entry.question()}">Why is my load high?</span>
                         <span class="box-recap-when muted"
-                              th:text="${#temporals.format(entry.askedAt(), 'dd/MM HH:mm')}">28/07 07:12</span>
+                              th:text="${when.format(entry.askedAt(), 'dd/MM HH:mm')}">28/07 07:12</span>
                     </summary>
                     <!-- th:utext, and safe for the same one reason it is safe under a box: every
                          path that writes this field has put it through CoachReplyRenderer. -->
@@ -105,7 +109,7 @@
             <li th:each="conversation : ${conversations}">
                 <a th:href="@{'/chat/' + ${conversation.id()}}" th:text="${conversation.title()}">Question</a>
                 <span class="muted"
-                      th:text="${#temporals.format(conversation.createdAt(), 'dd/MM')}">01/01</span>
+                      th:text="${when.format(conversation.createdAt(), 'dd/MM')}">01/01</span>
             </li>
         </ul>
         <a class="btn btn-secondary" th:href="@{/chat}" th:text="#{chat.new}">New conversation</a>

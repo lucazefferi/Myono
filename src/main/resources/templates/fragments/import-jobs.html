@@ -42,7 +42,7 @@
                     <!-- When it was imported. Uploading a year of history in batches makes
                          "which of these did I already do?" a real question. -->
                     <span class="job-time"
-                          th:text="${#temporals.format(job.createdAt(), 'dd/MM/yyyy HH:mm')}">01/01 10:00</span>
+                          th:text="${when.format(job.createdAt(), 'dd/MM/yyyy HH:mm')}">01/01 10:00</span>
                 </div>
 
                 <span th:class="'badge badge-' + ${#strings.toLowerCase(job.status())}"

@@ -91,7 +91,7 @@
              happens - so a sentence from Tuesday can sit here on Thursday, correctly, and must not
              read as though it were about this morning. -->
         <span class="box-advice-when muted"
-              th:text="${#temporals.format(boxAdvice.writtenAt(), 'dd/MM HH:mm')}">28/07 07:12</span>
+              th:text="${when.format(boxAdvice.writtenAt(), 'dd/MM HH:mm')}">28/07 07:12</span>
     </div>
 
     <!--

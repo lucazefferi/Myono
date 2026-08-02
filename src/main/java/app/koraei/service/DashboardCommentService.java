@@ -1,9 +1,12 @@
 package app.koraei.service;
 
+import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -18,6 +21,7 @@ import app.koraei.dto.BoxRecapEntry;
 import app.koraei.dto.DailyEnergy;
 import app.koraei.dto.DashboardSummary;
 import app.koraei.dto.GymCoachReply;
+import app.koraei.dto.HistoryRow;
 import app.koraei.dto.MemoryEntry;
 import app.koraei.dto.NutritionDay;
 import app.koraei.model.CoachTone;
@@ -134,8 +138,16 @@ public class DashboardCommentService {
                contradict that - not to hit a goal, not to fix a figure, not for any reason.
                Recommend around the limitation or say plainly that this section has no useful
                advice while it lasts.
-            9. Do not contradict the advice already given today under the other sections, listed
-               below. The athlete reads them one under the other and they are one plan.
+            9. YOU ARE ONE COACH, NOT ONE PER SECTION. The athlete has a single body and a single
+               week. Before recommending anything, read THIS WEEK SO FAR below and the advice
+               already given today under the other sections:
+               - Never recommend training the athlete has already done today. If they have run
+                 today, do not tell them to run today.
+               - Never propose a session that only makes sense if the other sections stay silent.
+                 A run and a gym session on the same day is a decision, not two coincidences, and
+                 if you propose one you must say how it sits with the other.
+               - Do not contradict what the other sections already said. The athlete reads them
+                 one under the other and they are one plan.
             """;
 
     /** The rules for an answer to something the athlete typed under a box. */
@@ -155,6 +167,9 @@ public class DashboardCommentService {
             7. WHAT THE ATHLETE HAS TOLD YOU OVERRIDES EVERYTHING ELSE. If the notes below say
                they are injured, recovering, or cannot do something, no answer may recommend
                anything that contradicts it.
+            8. You are one coach for the whole athlete, not the coach of this section. Read THIS
+               WEEK SO FAR below before recommending anything, and never suggest training they
+               have already done today.
             """;
 
     private final DashboardCommentRepository comments;
@@ -168,11 +183,13 @@ public class DashboardCommentService {
     private final MemoryService memory;
     private final AthleteClock clock;
     private final UserService users;
+    private final TrainingHistoryService history;
 
     public DashboardCommentService(DashboardCommentRepository comments, OneShotCoach oneShot,
             DashboardService dashboard, NutritionService nutrition, DailyEnergyService energy,
             TrainingPlanService plans, WorkoutSessionService workouts, UserGoalRepository goals,
-            MemoryService memory, AthleteClock clock, UserService users) {
+            MemoryService memory, AthleteClock clock, UserService users,
+            TrainingHistoryService history) {
         this.comments = comments;
         this.oneShot = oneShot;
         this.dashboard = dashboard;
@@ -184,6 +201,7 @@ public class DashboardCommentService {
         this.memory = memory;
         this.clock = clock;
         this.users = users;
+        this.history = history;
     }
 
     /** What is on file for each box, for the page to draw. Never generates anything. */
@@ -339,6 +357,7 @@ public class DashboardCommentService {
         appendAthlete(text, userId);
         appendGoals(text, userId);
         appendNotes(text, userId);
+        appendThisWeek(text, userId);
         appendOtherBoxes(text, userId, box);
         text.append('\n');
 
@@ -452,8 +471,60 @@ public class DashboardCommentService {
                 + " These override every recommendation.\n");
         notes.forEach(note -> text.append("- ")
                 .append(DateTimeFormatter.ISO_LOCAL_DATE.format(
-                        note.createdAt().atZone(java.time.ZoneOffset.UTC)))
+                        note.createdAt().atZone(clock.zoneOf(userId))))
                 .append(": ").append(note.content()).append('\n'));
+    }
+
+    /**
+     * Everything the athlete has actually trained this week, in front of every section at once.
+     *
+     * <p>The sections used to share their <em>conclusions</em> — {@link #appendOtherBoxes} passes
+     * each box the sentences the others wrote — and that was not enough, because a conclusion is
+     * not a fact. Five sections each looking at its own slice produced advice that read like five
+     * different coaches who had not met: the athlete ran eight kilometres in the morning, and by
+     * the evening one card was proposing a gym session, another was proposing five kilometres, and
+     * a third was planning both for tomorrow. Each was defensible from what it could see. None of
+     * them could see the run.
+     *
+     * <p>So this is the same paragraph for every box: what was done today, what has been done since
+     * Monday, and how that compares with a usual week. Both kinds of training, from one query —
+     * an athlete who lifts and runs is one athlete, and a coach that reads only one of the two
+     * tables is the reason the advice contradicted itself.
+     *
+     * <p>Costs nothing extra against the athlete's daily allowance: it is a database read that
+     * happens while a prompt is being assembled, not another call to the provider.
+     */
+    private void appendThisWeek(StringBuilder text, UUID userId) {
+        LocalDate today = clock.today(userId);
+        LocalDate monday = today.with(DayOfWeek.MONDAY);
+        ZoneId zone = clock.zoneOf(userId);
+
+        List<HistoryRow> recent = history.page(userId, 0).stream()
+                .filter(row -> !row.when().atZone(zone).toLocalDate().isBefore(monday))
+                .toList();
+
+        text.append("\nTHIS WEEK SO FAR (every workout, gym and imported alike; today is ")
+                .append(today).append(")\n");
+        if (recent.isEmpty()) {
+            text.append("- Nothing recorded since Monday.\n");
+            return;
+        }
+        for (HistoryRow row : recent) {
+            LocalDate day = row.when().atZone(zone).toLocalDate();
+            text.append("- ").append(day.equals(today) ? "TODAY" : day.toString()).append(": ")
+                    .append(row.isGym() ? "gym" : row.sport().toLowerCase(Locale.ROOT));
+            if (row.label() != null && !row.label().isBlank()) {
+                text.append(" \"").append(row.label()).append('"');
+            }
+            if (row.distanceKm() != null) {
+                text.append(", ").append(String.format(Locale.ROOT, "%.1f", row.distanceKm()))
+                        .append(" km");
+            }
+            if (row.durationMin() != null) {
+                text.append(", ").append(row.durationMin()).append(" min");
+            }
+            text.append('\n');
+        }
     }
 
     /**

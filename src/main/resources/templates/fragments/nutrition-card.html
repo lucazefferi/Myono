@@ -212,7 +212,7 @@
                          more scepticism than one the athlete typed, and only they can judge. -->
                     <span class="meal-row-source"
                           th:text="#{'nutrition.source.' + ${entry.source().messageSuffix()}}">Photo</span>
-                    <span th:text="${#temporals.format(entry.loggedAt(), 'HH:mm')}">13:20</span>
+                    <span th:text="${when.format(entry.loggedAt(), 'HH:mm')}">13:20</span>
                 </span>
             </span>
             <!-- An entry is never edited, so removing and logging again is how a mistake is fixed. -->

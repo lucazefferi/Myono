@@ -15,6 +15,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import app.koraei.dto.GymCoachReply;
 import app.koraei.security.CurrentUserProvider;
+import app.koraei.service.TrainingHistoryService;
 import app.koraei.service.WorkoutSessionService;
 
 /**
@@ -44,20 +45,29 @@ public class WorkoutSessionController {
     private static final String TRACKER = "fragments/workout-tracker :: tracker";
 
     private final WorkoutSessionService sessions;
+    private final TrainingHistoryService history;
     private final CurrentUserProvider currentUser;
 
-    public WorkoutSessionController(WorkoutSessionService sessions, CurrentUserProvider currentUser) {
+    public WorkoutSessionController(WorkoutSessionService sessions, TrainingHistoryService history,
+            CurrentUserProvider currentUser) {
         this.sessions = sessions;
+        this.history = history;
         this.currentUser = currentUser;
     }
 
     /**
-     * The history: every workout logged from a schedule, newest first.
+     * The history: every workout, newest first.
      *
      * <p>Until this existed the notes an athlete wrote mid-workout, and the coach's closing
      * analysis, were reachable only from the redirect that followed "Termina Allenamento". Nothing
      * linked to {@code /sessions/{id}} and there was no list, so leaving that page lost the URL —
      * stored, never shown again. This is where they live now.
+     *
+     * <p>And it is every workout, not only the gym ones. This page listed {@code workout_sessions}
+     * and nothing else, so an athlete who had run five times that week opened their history, saw
+     * three barbell sessions and reasonably concluded the runs had not been recorded. They had
+     * been; they were on a page the menu did not link to. {@link TrainingHistoryService} now
+     * returns both kinds in one chronological list.
      */
     @GetMapping("/sessions")
     public String history(@RequestParam(defaultValue = "0") int page, Model model) {
@@ -94,10 +104,10 @@ public class WorkoutSessionController {
     private void addHistory(Model model, int page) {
         UUID userId = currentUser.get().id();
         int wanted = Math.max(page, 0);
-        model.addAttribute("workouts", sessions.history(userId, wanted));
+        model.addAttribute("workouts", history.page(userId, wanted));
         model.addAttribute("page", wanted);
-        model.addAttribute("total", sessions.count(userId));
-        model.addAttribute("pageSize", WorkoutSessionService.PAGE_SIZE);
+        model.addAttribute("total", history.count(userId));
+        model.addAttribute("pageSize", TrainingHistoryService.PAGE_SIZE);
     }
 
     @GetMapping("/sessions/{sessionId}")
