@@ -600,7 +600,7 @@
 
     // After the field, or after its wrapper when the field is inside one - so the
     // message lands under the control the athlete is looking at.
-    var anchor = field.closest('.checkbox-row, .theme-option') || field;
+    var anchor = field.closest('.checkbox-row') || field;
     anchor.parentNode.insertBefore(note, anchor.nextSibling);
   }
 })();

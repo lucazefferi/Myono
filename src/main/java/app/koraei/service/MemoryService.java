@@ -326,20 +326,10 @@ public class MemoryService {
      * <p>Only {@code INSIGHT}: a note the athlete typed, or a summary of an old conversation, is not
      * a reading of their last workout and would be confusing under that heading.
      *
-     * @return the observation, or empty when the athlete has none yet
-     */
-    public Optional<MemoryEntry> latestInsight(UUID userId) {
-        return latestInsightIn(memories.findAll(userId, INSIGHT_SEARCH_DEPTH));
-    }
-
-    /**
-     * The same answer, from a list the caller has already loaded.
-     *
-     * <p>For the dashboard, which shows the whole memory list anyway: asking the table twice for
-     * overlapping rows is one avoidable round trip on the page an athlete opens most. The depth
-     * limit is applied here rather than in the query so both routes mean the same thing — an
-     * insight older than the last {@value #INSIGHT_SEARCH_DEPTH} memories is not a reading of the
-     * last session and does not belong under that heading.
+     * <p>Takes the list rather than the athlete, because the dashboard shows the whole memory list
+     * anyway: asking the table twice for overlapping rows is one avoidable round trip on the page an
+     * athlete opens most. An insight older than the last {@value #INSIGHT_SEARCH_DEPTH} memories is
+     * not a reading of the last session and does not belong under that heading.
      *
      * @param newestFirst memories in the order {@link #listAll} returns them
      */

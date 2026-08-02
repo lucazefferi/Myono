@@ -33,7 +33,14 @@ public class ImportJob {
         COMPLETED,
         /** Gave up after repeated failures; {@code errorMessage} explains why, in plain language. */
         FAILED,
-        /** The same file had already been imported by this athlete, so nothing was re-imported. */
+        /**
+         * The same file had already been imported by this athlete, so nothing was re-imported.
+         *
+         * <p>Nothing sets this today: a duplicate is recognised by its hash at upload time and
+         * never becomes a job at all — see {@code UploadResult.Outcome.DUPLICATE}, which is what
+         * the athlete is actually shown. Kept because the CHECK constraint in the migration lists
+         * it and this enum mirrors that constraint.
+         */
         DUPLICATE
     }
 
@@ -122,11 +129,6 @@ public class ImportJob {
         this.status = Status.PENDING;
         this.errorMessage = userSafeMessage;
         this.startedAt = null;
-    }
-
-    public void markDuplicate() {
-        this.status = Status.DUPLICATE;
-        this.finishedAt = Instant.now();
     }
 
     /** True while the UI should keep polling for updates. */

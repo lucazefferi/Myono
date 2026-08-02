@@ -259,6 +259,31 @@ class AiBudgetGuardTest {
     }
 
     @Test
+    @DisplayName("an exempt account is still bounded by the platform ceiling")
+    void exemptAccountsStillHitThePlatformCeiling() {
+        UUID founder = UUID.randomUUID();
+        UserAccount account = Mockito.mock(UserAccount.class);
+        when(account.getEmail()).thenReturn("founder@example.com");
+        when(accounts.findById(founder)).thenReturn(Optional.of(account));
+        // Their own allowance is irrelevant - they are exempt from it. The deployment's is not.
+        when(calls.countCappedFor(any(), any(Instant.class), anyString(), anyString())).thenReturn(0L);
+        when(calls.countCappedAcrossAllUsers(any(Instant.class), anyString())).thenReturn(50L);
+
+        var exempt = new AiBudgetGuard(calls, new RateLimiter(), new IdGenerator(),
+                new AiMetrics(new SimpleMeterRegistry()), TestClocks.utc(), accounts,
+                "founder@example.com", 3, 5, 4, 50, 2);
+
+        // Exemption used to return early and skip the ceiling with it, so the one limit that bounds
+        // the bill however many accounts exist did not apply to the accounts allowed to call freely.
+        assertThat(exempt.checkAllowance(founder))
+                .as("exempt from their own cap, never from the deployment's")
+                .isEqualTo(AiBudgetGuard.Refusal.DAILY_CAP_REACHED);
+        assertThat(exempt.adviceAllowance(founder))
+                .as("and the same on the separate advice budget")
+                .isEqualTo(AiBudgetGuard.Refusal.DAILY_CAP_REACHED);
+    }
+
+    @Test
     @DisplayName("a platform cap of zero means no platform cap")
     void zeroDisablesThePlatformCap() {
         var unlimited = new AiBudgetGuard(calls, new RateLimiter(), new IdGenerator(),

@@ -181,16 +181,20 @@ public class AiBudgetGuard {
      * not that — subjecting it to the same limit would make it refuse work for no reason. The daily
      * cap still applies, which is the limit that actually bounds the bill.
      *
-     * <p>Reachable from outside only through {@link #dailyAllowance}, whose contract is that the
-     * caller records the call it is about to make. Batch callers use {@link #reserve}, which checks
-     * and records in one step, and interactive ones {@link #checkAllowance}. This was private, on
-     * the grounds that a way to consult the cap without recording the call is the exact hole this
-     * class was written to close — which is still true, and is why the public door says so in its
-     * name and its documentation rather than being another unexplained method.
+     * <p>Private, and it stays private: a way to consult the cap without recording the call is the
+     * exact hole this class exists to close. Batch callers use {@link #reserve}, which checks and
+     * records in one step; interactive ones use {@link #checkAllowance}. There used to be a public
+     * {@code dailyAllowance} door onto this method, for the dashboard boxes — they went to
+     * {@link #adviceAllowance} instead and nothing ever called it.
      */
     private Refusal dailyCap(UUID userId) {
         if (isUnlimited(userId)) {
-            return null;
+            // Exempt from their own cap, never from the deployment's. This used to return null
+            // here, which skipped the platform ceiling below with it - so the one limit that
+            // bounds the operator's bill however many accounts exist did not apply to the very
+            // accounts allowed to call without counting. Both the configuration comment and the
+            // paragraph above promised otherwise.
+            return platformCeiling();
         }
         // The athlete's own midnight, not a rolling twenty-four hours.
         //
@@ -255,7 +259,7 @@ public class AiBudgetGuard {
      */
     public Refusal adviceAllowance(UUID userId) {
         if (isUnlimited(userId)) {
-            return null;
+            return platformCeiling();
         }
         long spent = calls.countWithPrefixFor(
                 userId, clock.startOfToday(userId), ADVICE_PREFIX + "%");
@@ -264,17 +268,6 @@ public class AiBudgetGuard {
             return Refusal.DAILY_CAP_REACHED;
         }
         return platformCeiling();
-    }
-
-    /**
-     * The daily cap alone, for a call the athlete did not type.
-     *
-     * <p>For work a page initiates on their behalf — the five dashboard boxes fetching their advice
-     * as the page paints. It is spending their allowance, so the daily cap applies; it is not them
-     * hammering a button, so the per-minute limiter does not. The caller must record the call.
-     */
-    public Refusal dailyAllowance(UUID userId) {
-        return dailyCap(userId);
     }
 
     /**

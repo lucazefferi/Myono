@@ -1,7 +1,6 @@
 package app.koraei.model;
 
 import java.util.Arrays;
-import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 
@@ -33,10 +32,6 @@ public enum SupportedLanguage {
 
     public Locale toLocale() {
         return Locale.forLanguageTag(tag);
-    }
-
-    public static List<Locale> supportedLocales() {
-        return Arrays.stream(values()).map(SupportedLanguage::toLocale).toList();
     }
 
     /**

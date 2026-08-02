@@ -2463,43 +2463,6 @@ body { overflow-x: hidden; }
 .card-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .card-top > .status, .card-top > .microlbl, .card-top > .link-more { margin-left: auto; }
 
-/* ---------- theme picker ---------- */
-.theme-choice { display: flex; gap: 12px; margin-top: 4px; }
-.theme-option {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 0;
-  padding: 12px 14px;
-  border: 1px solid var(--line);
-  border-radius: var(--r-sm);
-  background: var(--field-soft);
-  cursor: pointer;
-  text-transform: none;
-  letter-spacing: 0;
-}
-/* The radio itself stays in the accessibility tree and stays keyboard-operable;
-   the label around it is what the athlete actually sees and taps. */
-.theme-option input { width: auto; margin: 0; accent-color: var(--accent); }
-.theme-option:has(input:checked) { border-color: var(--accent-line); background: var(--accent-soft); }
-.theme-option:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
-.theme-name { font-family: 'Manrope', sans-serif; font-size: 14.5px; color: var(--ink); }
-
-/* Fixed colours on purpose: the swatch has to show what each theme looks like,
-   so it must not follow the theme currently in effect. */
-.theme-swatch {
-  width: 22px;
-  height: 22px;
-  flex: 0 0 auto;
-  border-radius: 6px;
-  border: 1px solid var(--line);
-}
-.theme-swatch-dark { background: linear-gradient(135deg, #08080b 55%, var(--accent) 55%); }
-/* The accent half follows the chosen accent, like the dark swatch beside it. It was a fixed dark
-   pink, which showed the light theme as pink whatever colour the athlete was actually on. */
-.theme-swatch-light { background: linear-gradient(135deg, #ffffff 55%, var(--accent) 55%); }
-
 /* ---------- load figures under the hero ring ---------- */
 /*
   The tiles now sit in the hero rather than in their own card further down. They
