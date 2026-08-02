@@ -957,3 +957,42 @@
     watch();
   });
 })();
+
+/* ---------------------------------------------------------------------------
+ * The notes page opens at the bottom, where you write.
+ *
+ * The list reads oldest to newest, like a conversation, so the box you type
+ * into is at the end of it and on an account with a few months of notes that
+ * is several screens down. Arriving at the top means scrolling past everything
+ * you already know to reach the one control on the page.
+ *
+ * Instant, not smooth: the stylesheet turns smooth scrolling on for in-page
+ * anchors, and a smooth scroll across four screens on load looks like the page
+ * is running away. And the same jump after a note is added, because HTMX swaps
+ * the list and the browser keeps the old offset - which after adding a note is
+ * a few hundred pixels above the note you just wrote.
+ * ------------------------------------------------------------------------- */
+(function () {
+  function composer() {
+    return document.querySelector('.memory-add');
+  }
+
+  function toComposer() {
+    var el = composer();
+    if (el) {
+      el.scrollIntoView({ block: 'end', behavior: 'auto' });
+    }
+  }
+
+  if (composer()) {
+    // After paint: the fonts and the cards decide the real height, and scrolling
+    // before they have is scrolling to the wrong place.
+    window.requestAnimationFrame(toComposer);
+  }
+
+  document.body.addEventListener('htmx:afterSwap', function (event) {
+    if (event.target && event.target.id === 'memory-list') {
+      window.requestAnimationFrame(toComposer);
+    }
+  });
+})();

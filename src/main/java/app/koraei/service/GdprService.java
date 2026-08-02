@@ -20,6 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 import app.koraei.dto.ActivityFilter;
 import app.koraei.dto.AthleteProfile;
 import app.koraei.exception.NotFoundException;
+import app.koraei.repository.AccountResetRepository;
 import app.koraei.repository.ActivityQueryRepository;
 import app.koraei.repository.ChatRepository;
 
@@ -40,6 +41,8 @@ public class GdprService {
 
     private final UserService users;
     private final ActivityQueryRepository activities;
+    private final AccountResetRepository reset;
+    private final DashboardService dashboard;
     private final ChatRepository conversations;
     private final MemoryService memory;
     private final FitFileStorage storage;
@@ -49,6 +52,8 @@ public class GdprService {
     public GdprService(
             UserService users,
             ActivityQueryRepository activities,
+            AccountResetRepository reset,
+            DashboardService dashboard,
             ChatRepository conversations,
             MemoryService memory,
             FitFileStorage storage,
@@ -56,6 +61,8 @@ public class GdprService {
             ObjectMapper json) {
         this.users = users;
         this.activities = activities;
+        this.reset = reset;
+        this.dashboard = dashboard;
         this.conversations = conversations;
         this.memory = memory;
         this.storage = storage;
@@ -93,6 +100,51 @@ public class GdprService {
         }
 
         securityLog.info("GDPR export produced userId={}", userId);
+    }
+
+    /**
+     * Erases everything the athlete has recorded, and keeps their account.
+     *
+     * <p>Between "delete one activity" and "delete my account" there was nothing, and the gap is a
+     * real place to be: a season that ended, a test account full of rubbish, six months of somebody
+     * else's watch data imported by mistake. Starting again meant deleting the account and building
+     * the profile a second time.
+     *
+     * <p>Gone: activities and their telemetry, imported files and the jobs that imported them,
+     * workouts, gym schedules, meals, the chat, everything the coach remembers, and the advice under
+     * the dashboard boxes. Kept: the account, the profile, the goals, the disciplines, the profile
+     * photograph, any connected provider - and the AI ledger, which is not the athlete's data but
+     * the record of what was billed, and clearing it would turn this into a way of buying a fresh
+     * daily allowance whenever the old one ran out.
+     *
+     * <p>Password-confirmed, exactly like deletion and for the same reason: a borrowed unlocked
+     * phone must not be enough to erase somebody's training history. Irreversible - there is no
+     * copy, which is the point of the feature; the page says to export first.
+     *
+     * @param rawPassword the athlete's current password, re-entered to confirm
+     * @return true when the data was erased; false when the password did not match
+     */
+    @Transactional
+    public boolean resetRecordedData(UUID userId, String rawPassword) {
+        var account = users.findForAuthentication(users.getProfile(userId).email())
+                .orElseThrow(() -> new NotFoundException("No account " + userId));
+
+        if (!passwordEncoder.matches(rawPassword, account.passwordHash())) {
+            securityLog.info("Data reset refused, wrong password userId={}", userId);
+            return false;
+        }
+
+        // Files first, for the same reason as deletion: rows gone with files left behind would
+        // leave health data on disk belonging to a history that no longer exists. Failing here
+        // rolls the transaction back, which is the recoverable direction.
+        storage.deleteAllFor(userId);
+        int rows = reset.deleteRecordedDataOf(userId);
+        // The dashboard summary is cached for fifteen minutes, so without this the athlete erases
+        // their data and the page keeps showing the week that has just gone.
+        dashboard.invalidate(userId);
+
+        securityLog.warn("Recorded data reset userId={} rows={}", userId, rows);
+        return true;
     }
 
     /**

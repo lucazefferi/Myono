@@ -37,7 +37,7 @@ public class MemoryController {
     @GetMapping("/memory")
     public String memoryPage(Model model) {
         CurrentUser user = currentUserProvider.get();
-        model.addAttribute("memories", memory.listAll(user.id()));
+        model.addAttribute("memories", memory.listOldestFirst(user.id()));
         return "ai/memory";
     }
 
@@ -87,7 +87,7 @@ public class MemoryController {
             String htmxRequest, Model model, RedirectAttributes redirectAttributes) {
 
         if (htmxRequest != null) {
-            model.addAttribute("memories", memory.listAll(user.id()));
+            model.addAttribute("memories", memory.listOldestFirst(user.id()));
             model.addAttribute("memoryError", errorKey);
             return "fragments/memory-list :: memoryList";
         }
@@ -124,7 +124,7 @@ public class MemoryController {
         boolean forgotten = memory.forget(id, user.id());
 
         if (htmxRequest != null) {
-            model.addAttribute("memories", memory.listAll(user.id()));
+            model.addAttribute("memories", memory.listOldestFirst(user.id()));
             return "fragments/memory-list :: memoryList";
         }
 

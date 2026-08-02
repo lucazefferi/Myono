@@ -311,9 +311,27 @@ public class MemoryService {
                 : "memory.error.dailyLimit";
     }
 
-    /** Everything the coach remembers, for the athlete to review and delete (RF-11). */
+    /** Everything the coach remembers, newest first, for the cards that show one of them (RF-11). */
     public List<MemoryEntry> listAll(UUID userId) {
         return memories.findAll(userId, MAX_MEMORIES_PER_USER);
+    }
+
+    /**
+     * The same notes, oldest first, for the page where they are written.
+     *
+     * <p>/memory reads like a conversation: you arrive at the bottom, where the box you type into
+     * is, and the note you added a moment ago is the one just above it. Newest-first put the
+     * composer at the end of a list whose top was the thing you had only just written, so the page
+     * scrolled away from itself every time you used it.
+     *
+     * <p>Reversed here rather than in a second query: the cap is applied by the repository as
+     * "the {@value #MAX_MEMORIES_PER_USER} newest", and asking for the oldest instead would quietly
+     * mean a different set of notes on a full account.
+     */
+    public List<MemoryEntry> listOldestFirst(UUID userId) {
+        List<MemoryEntry> newestFirst = new java.util.ArrayList<>(listAll(userId));
+        java.util.Collections.reverse(newestFirst);
+        return newestFirst;
     }
 
     /**

@@ -3194,3 +3194,58 @@ input, select, textarea { color-scheme: inherit; }
 .box-recap-when { flex: 0 0 auto; font-size: 12.5px; }
 .box-recap-entry > details[open] > summary .box-recap-question { color: var(--ink); }
 .box-recap-entry .ai-feedback-body { margin: 0 0 12px; }
+
+/* ---------- start again ---------- */
+/*
+  Folded, and it looks folded. The one irreversible control on the profile page should take a
+  deliberate tap to reveal, and should not be the loudest thing on a page whose other two sections
+  are "your weight" and "change your password".
+*/
+.danger-zone > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  cursor: pointer;
+  list-style: none;
+  font-family: var(--cond);
+  font-size: 15px;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: var(--danger-ink);
+}
+.danger-zone > summary::-webkit-details-marker { display: none; }
+.danger-zone > summary::before {
+  content: "\203A";
+  font-size: 17px;
+  line-height: 1;
+  transition: transform .15s ease;
+}
+.danger-zone[open] > summary::before { transform: rotate(90deg); }
+.danger-zone > summary:focus-visible { outline: 2px solid var(--danger); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  .danger-zone > summary::before { transition: none; }
+}
+/* What goes and what stays, as two lines rather than a paragraph: this is the part somebody
+   actually reads before pressing the button, and a list is read where prose is skimmed. */
+.reset-list { list-style: none; margin: 12px 0; padding: 0; font-size: 14px; }
+.reset-list li {
+  padding: 8px 0 8px 14px;
+  border-left: 2px solid var(--line);
+  color: var(--ink-2);
+  line-height: 1.5;
+}
+.reset-list li + li { margin-top: 6px; }
+
+/*
+  The note composer keeps clear of the bottom bar when the page scrolls to it.
+
+  app.js brings this into view on load with block:'end', which aligns the bottom of the element
+  with the bottom of the viewport - and the bottom of the viewport is where the floating bar is.
+  Measured: the textarea sat half under it and the "remember this" button was off the screen
+  entirely, so the page scrolled to the composer and then hid it.
+
+  scroll-margin-bottom is the native answer and needs no arithmetic in the script: 120px is the
+  bar's 68 plus the room it floats in plus a gap that leaves the button obviously tappable.
+*/
+.memory-add { scroll-margin-bottom: 120px; }

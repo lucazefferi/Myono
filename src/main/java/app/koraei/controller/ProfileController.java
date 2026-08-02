@@ -11,6 +11,7 @@ import app.koraei.model.Lifestyle;
 import app.koraei.model.Sex;
 import app.koraei.security.PasswordPolicy;
 import app.koraei.service.BodyComposition;
+import app.koraei.service.GdprService;
 import app.koraei.service.ProfilePhotoService;
 import app.koraei.service.UserService;
 
@@ -23,6 +24,7 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.LocaleResolver;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
@@ -44,6 +46,7 @@ public class ProfileController {
     private final CurrentAthlete athlete;
     private final BodyComposition body;
     private final ProfilePhotoService photos;
+    private final GdprService gdpr;
 
     public ProfileController(
             UserService userService,
@@ -52,7 +55,8 @@ public class ProfileController {
             LocaleResolver localeResolver,
             CurrentAthlete athlete,
             BodyComposition body,
-            ProfilePhotoService photos) {
+            ProfilePhotoService photos,
+            GdprService gdpr) {
         this.userService = userService;
         this.currentUserProvider = currentUserProvider;
         this.passwordPolicy = passwordPolicy;
@@ -60,6 +64,7 @@ public class ProfileController {
         this.athlete = athlete;
         this.body = body;
         this.photos = photos;
+        this.gdpr = gdpr;
     }
 
     /**
@@ -170,6 +175,39 @@ public class ProfileController {
 
         redirectAttributes.addFlashAttribute("successKey", "password.changed");
         return "redirect:/profile";
+    }
+
+    /**
+     * Erases everything the athlete has recorded, and keeps the account.
+     *
+     * <p>The password is re-entered here rather than trusted from the session, exactly as for
+     * deleting the account: this is irreversible and there is no copy.
+     *
+     * <p>A redirect on success, not a rendered page. Half of what this page draws comes from the
+     * data that has just gone, and the honest way to show that is to fetch it again.
+     */
+    @PostMapping("/profile/reset")
+    public String resetData(
+            @RequestParam String password,
+            Model model,
+            RedirectAttributes redirectAttributes) {
+
+        CurrentUser user = currentUserProvider.get();
+
+        if (!gdpr.resetRecordedData(user.id(), password)) {
+            AthleteProfile profile = profileOf(user);
+            model.addAttribute("profile", profile);
+            addBiometrics(model, profile);
+            model.addAttribute("form", ProfileForm.from(profile, userService.getDisciplines(user.id())));
+            model.addAttribute("passwordForm", new ChangePasswordForm());
+            model.addAttribute("passwordMinLength", passwordPolicy.minLength());
+            addPhoto(model, user);
+            model.addAttribute("resetErrorKey", "reset.wrongPassword");
+            return "user/profile";
+        }
+
+        redirectAttributes.addFlashAttribute("successKey", "reset.done");
+        return "redirect:/profile#reset";
     }
 
     /** @return the message key of the first problem found, or {@code null} when the form is fine */

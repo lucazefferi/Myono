@@ -253,6 +253,51 @@
             <button class="btn btn-secondary" type="submit" th:text="#{password.submit}">Change password</button>
         </form>
     </div>
+
+    <!--
+      ---------- start again ----------
+
+      Between deleting one activity and deleting the whole account there was nothing, and the gap
+      is a real place to be: a season that ended, an account full of test data, six months of
+      somebody else's watch imported by mistake. Starting again meant deleting the account and
+      typing the profile in a second time.
+
+      Last on the page, behind a fold, with the password. Everything about this control says what
+      it is: the fold means it is not pressed by accident, the list says exactly what goes and what
+      stays rather than "all your data", the export link is offered before the button because the
+      copy this makes is none, and data-confirm puts a browser dialogue in the way (see app.js).
+    -->
+    <div class="card" id="reset">
+        <details class="danger-zone">
+            <summary th:text="#{reset.heading}">Start again</summary>
+
+            <p class="muted" th:text="#{reset.body}">
+                Erases everything you have recorded and keeps your account.
+            </p>
+
+            <ul class="reset-list">
+                <li th:text="#{reset.goes}">Goes: activities, workouts, schedules, meals, chat, notes.</li>
+                <li th:text="#{reset.stays}">Stays: your account, profile, goals and connections.</li>
+            </ul>
+
+            <p class="muted">
+                <span th:text="#{reset.exportFirst}">There is no copy. Export your data first if you want one.</span>
+                <a th:href="@{/privacy}" th:text="#{reset.exportLink}">Export</a>
+            </p>
+
+            <div class="alert alert-error" th:if="${resetErrorKey}" th:text="#{${resetErrorKey}}">
+                Wrong password.
+            </div>
+
+            <form th:action="@{/profile/reset}" method="post"
+                  th:attr="data-confirm=#{reset.confirm}">
+                <label for="resetPassword" th:text="#{reset.password}">Confirm your password</label>
+                <input type="password" id="resetPassword" name="password" required
+                       autocomplete="current-password">
+                <button class="btn btn-danger" type="submit" th:text="#{reset.button}">Erase my data</button>
+            </form>
+        </details>
+    </div>
 </main>
 </body>
 </html>
