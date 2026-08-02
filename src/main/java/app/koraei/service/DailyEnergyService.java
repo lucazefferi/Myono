@@ -11,10 +11,16 @@ import app.koraei.dto.DailyEnergy;
 import app.koraei.repository.ActivityQueryRepository;
 
 /**
- * What today has cost: resting metabolism plus what was trained, since the athlete's own midnight.
+ * What today's training cost, since the athlete's own midnight.
  *
- * <p>This replaces a calculation done inline on the dashboard that had three faults, all of which
- * showed up as the same complaint — a number that would not move.
+ * <p><b>Training only.</b> It used to add resting metabolism on top, and the athlete's complaint was
+ * that the tile had been stuck for days - which it had, because the resting half is a formula over
+ * weight, height, age and sex and is the same every day. See {@link DailyEnergy} for why the total
+ * was not merely frozen but dishonest: real daily expenditure needs everything a person does off
+ * the training field, and this application can see none of it.
+ *
+ * <p>This also replaces a calculation done inline on the dashboard that had three faults, all of
+ * which showed up as the same complaint — a number that would not move.
  *
  * <ol>
  *   <li><b>The day started in UTC.</b> In Rome that is one or two in the morning, so for the first
@@ -36,14 +42,12 @@ import app.koraei.repository.ActivityQueryRepository;
 public class DailyEnergyService {
 
     private final ActivityQueryRepository activities;
-    private final NutritionTargets targets;
     private final WorkoutEnergyEstimate estimate;
     private final AthleteClock clock;
 
-    public DailyEnergyService(ActivityQueryRepository activities, NutritionTargets targets,
+    public DailyEnergyService(ActivityQueryRepository activities,
             WorkoutEnergyEstimate estimate, AthleteClock clock) {
         this.activities = activities;
-        this.targets = targets;
         this.estimate = estimate;
         this.clock = clock;
     }
@@ -55,10 +59,6 @@ public class DailyEnergyService {
     @Transactional(readOnly = true)
     public DailyEnergy today(UUID userId, AthleteProfile profile, boolean deviceConnected) {
         Instant midnight = clock.startOfToday(profile);
-
-        // Resting metabolism, not the energy target: the target already has an activity factor
-        // folded into it, so adding training to it would count the training twice.
-        Integer restingKcal = profile == null ? null : targets.restingKcal(profile);
 
         // Each of today's workouts, priced by the provider where the provider said, and by us where
         // it did not. That second half is the fix for a tile that would not move: Strava's bulk
@@ -89,6 +89,6 @@ public class DailyEnergyService {
         // athlete a half-estimated figure was measured is worse than telling them nothing was.
         boolean measured = anyMeasured && !anyGuessedByUs;
 
-        return new DailyEnergy(restingKcal, trainedKcal, measured, deviceConnected);
+        return new DailyEnergy(trainedKcal, measured, deviceConnected);
     }
 }

@@ -359,12 +359,16 @@ public class DashboardCommentService {
                     text.append("- Readiness score: ").append(summary.readiness()).append("/100\n");
                 }
                 DailyEnergy today = energyToday(userId);
-                if (today != null && today.totalKcal() != null) {
-                    text.append("- Energy out today: ").append(today.totalKcal())
-                            .append(" kcal, of which ").append(today.trainedKcal())
-                            .append(" from training")
-                            .append(today.isApproximate() ? " (estimated)" : " (measured)")
-                            .append('\n');
+                if (today != null && today.hasTraining()) {
+                    // Training only, and the prompt says so. It used to read "energy out today"
+                    // over a figure that was mostly a resting-metabolism formula, so the coach
+                    // reasoned about a daily total this application cannot see - no steps, no
+                    // all-day heart rate, no biometrics at all.
+                    text.append("- Burned in training today: ").append(today.trainedKcal())
+                            .append(" kcal")
+                            .append(today.isApproximate() ? " (our estimate)" : " (measured)")
+                            .append("\n- We cannot see resting or daily-life expenditure. Never")
+                            .append(" present this as the athlete's total for the day.\n");
                 }
             }
             case VOLUME -> {
@@ -400,10 +404,14 @@ public class DashboardCommentService {
                 }
                 text.append("- Meals logged today: ").append(today.entries().size()).append('\n');
                 DailyEnergy out = energyToday(userId);
-                if (out != null && out.totalKcal() != null) {
-                    text.append("- Energy out today: ").append(out.totalKcal()).append(" kcal")
-                            .append(out.isApproximate() ? " (estimated)" : " (measured)")
-                            .append('\n');
+                if (out != null && out.hasTraining()) {
+                    // The nutrition box is the one that most needs this stated: a figure beside
+                    // what somebody has eaten is read as permission to eat it.
+                    text.append("- Burned in training today: ").append(out.trainedKcal())
+                            .append(" kcal")
+                            .append(out.isApproximate() ? " (our estimate)" : " (measured)")
+                            .append("\n- This is training only. Resting and daily-life expenditure")
+                            .append(" are not visible to us, so do not add them or imply a total.\n");
                 }
             }
             case PLANS -> {

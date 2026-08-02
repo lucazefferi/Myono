@@ -169,7 +169,6 @@ public class DashboardController {
         // question, finer resolution - a weekly total cannot show that four of the five runs were
         // easy and one was long.
         model.addAttribute("sessionVolumes", dashboard.recentSessionVolumes(user.id()));
-        model.addAttribute("baseKcal", energy.restingKcal());
         model.addAttribute("trainedKcal", energy.trainedKcal());
 
         // The card is a way into the chat rather than the chat, so the page needs one line of it:

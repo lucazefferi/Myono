@@ -153,32 +153,42 @@
             </div>
 
             <!--
-              The fourth tile, and the reason it is split: "2480 kcal" is a number an athlete cannot
-              act on, while "1780 base + 700 training" tells them what they earned today. The base is
-              resting metabolism from their profile, and the training figure is the watch's own
-              number from the imported activities - never an estimate of ours, which is why a day
-              with nothing imported shows the base alone.
+              The fourth tile: what training cost today, and nothing else.
 
-              Only with a weight on the profile: resting metabolism cannot be computed without one,
-              and a confident total derived from a default would be a made-up number on a card whose
-              whole point is that the numbers are real.
+              It read "today's expenditure" over resting metabolism plus training, and the athlete's
+              report was that it had been stuck for days. It had: the resting half is Mifflin-St
+              Jeor over weight, height, age and sex, which is the same number every morning, so on
+              any day without a workout the tile showed a constant.
+
+              And the constant was wrong for them. Their Garmin puts their basal at 2200-2300; the
+              formula said 1789, a quarter under - which is what a formula that cannot see body
+              composition does to a muscular person. Real daily expenditure also needs everything
+              they do away from training, and we have no step count, no all-day heart rate, no
+              biometrics at all.
+
+              So: training only, which is the part we can honestly account for. Zero before the
+              first session is true, and it moves the moment one lands.
             -->
-            <div class="tile" th:if="${baseKcal != null}">
-                <span class="tile-label" th:text="#{dashboard.load.spend}">Energy out today</span>
+            <div class="tile">
+                <span class="tile-label">
+                    <span th:replace="~{fragments/icons :: icon('load')}"></span>
+                    <span th:text="#{dashboard.load.spend}">Burned in training</span>
+                </span>
                 <span class="tile-value">
-                    <b th:text="${energy.totalKcal()}">2480</b>
+                    <b th:text="${energy.trainedKcal()}">720</b>
                     <em th:text="#{dashboard.load.spendUnit}">kcal</em>
                 </span>
-                <span class="tile-hint"
-                      th:text="#{dashboard.load.spendHint(${baseKcal},${trainedKcal})}">
-                    1780 base + 700 training
-                </span>
-                <!-- Said on the tile, not in a footnote. This number sits beside what the athlete
-                     has eaten, so it is read as permission, and the resting half of it always comes
-                     from a formula. When nothing measured today's training the whole figure did. -->
-                <span class="tile-warn" th:if="${energy != null and energy.isApproximate()}"
+                <span class="tile-hint" th:if="${energy.hasTraining()}"
+                      th:text="#{dashboard.load.spendHint}">from today's sessions</span>
+                <span class="tile-hint" th:unless="${energy.hasTraining()}"
+                      th:text="#{dashboard.load.spendNone}">nothing recorded yet today</span>
+                <!-- Said on the tile, not in a footnote: this number sits beside what the athlete
+                     has eaten, so it is read as permission. Only when there is something to
+                     qualify - marking a zero as an estimate is noise. -->
+                <span class="tile-warn" th:if="${energy.isApproximate()}"
                       th:text="#{dashboard.load.spendEstimated}">Estimate</span>
             </div>
+        </div>
         </div>
 
         <!--

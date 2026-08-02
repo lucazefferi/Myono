@@ -41,7 +41,6 @@ class DailyEnergyServiceTest {
     private static final UUID ATHLETE = UUID.randomUUID();
 
     private ActivityQueryRepository activities;
-    private NutritionTargets targets;
     private AthleteClock clock;
     private DailyEnergyService service;
 
@@ -54,12 +53,10 @@ class DailyEnergyServiceTest {
     @BeforeEach
     void setUp() {
         activities = mock(ActivityQueryRepository.class);
-        targets = mock(NutritionTargets.class);
         clock = mock(AthleteClock.class);
         when(clock.startOfToday(any(AthleteProfile.class)))
                 .thenReturn(Instant.parse("2026-08-01T00:00:00Z"));
-        when(targets.restingKcal(any())).thenReturn(1789);
-        service = new DailyEnergyService(activities, targets, new WorkoutEnergyEstimate(), clock);
+        service = new DailyEnergyService(activities, new WorkoutEnergyEstimate(), clock);
     }
 
     @Test
@@ -70,7 +67,6 @@ class DailyEnergyServiceTest {
         DailyEnergy energy = service.today(ATHLETE, PROFILE, true);
 
         assertThat(energy.trainedKcal()).isEqualTo(700);
-        assertThat(energy.totalKcal()).isEqualTo(1789 + 700);
         assertThat(energy.isApproximate()).isFalse();
     }
 
@@ -83,7 +79,6 @@ class DailyEnergyServiceTest {
 
         // 8.3 MET x 3.5 x 80 kg / 200 = 11.62 kcal/min, one hour.
         assertThat(energy.trainedKcal()).isEqualTo(697);
-        assertThat(energy.totalKcal()).isEqualTo(1789 + 697);
     }
 
     @Test
@@ -129,21 +124,37 @@ class DailyEnergyServiceTest {
         DailyEnergy energy = service.today(ATHLETE, null, false);
 
         assertThat(energy.trainedKcal()).isZero();
-        assertThat(energy.totalKcal()).isNull();
+        assertThat(energy.hasTraining()).isFalse();
     }
 
     @Test
-    @DisplayName("a day with no training is the resting figure, and still an estimate")
-    void anEmptyDayIsTheRestingFigure() {
+    @DisplayName("a day with no training is zero, and zero is not an estimate")
+    void anEmptyDayIsZero() {
         given();
 
         DailyEnergy energy = service.today(ATHLETE, PROFILE, true);
 
         assertThat(energy.trainedKcal()).isZero();
-        assertThat(energy.totalKcal()).isEqualTo(1789);
+        assertThat(energy.hasTraining()).isFalse();
         assertThat(energy.isApproximate())
-                .as("resting metabolism always comes from a formula")
-                .isTrue();
+                .as("nothing was recorded, so there is nothing to qualify - marking a zero as an "
+                        + "estimate is noise on a tile people read every morning")
+                .isFalse();
+    }
+
+    @Test
+    @DisplayName("resting metabolism is not in the figure at all")
+    void restingMetabolismIsNotIncluded() {
+        given(new TrainedEnergy(SportType.RUNNING, 3600, 700));
+
+        // The tile read 1789 for days on end, and the reason was that 1789 was Mifflin-St Jeor over
+        // this athlete's weight, height, age and sex - a constant. It was also wrong for them:
+        // their own watch puts their basal at 2200-2300, a quarter higher, which is what a formula
+        // that cannot see body composition does. Real daily expenditure needs everything they do
+        // away from training too, and none of that is visible here.
+        assertThat(service.today(ATHLETE, PROFILE, true).trainedKcal())
+                .as("training only: nothing resting, nothing from daily life")
+                .isEqualTo(700);
     }
 
     private void given(TrainedEnergy... rows) {

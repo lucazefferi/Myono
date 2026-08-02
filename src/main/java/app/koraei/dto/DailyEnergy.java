@@ -1,40 +1,48 @@
 package app.koraei.dto;
 
 /**
- * Today's energy expenditure, and how much of it was measured rather than worked out.
+ * What today's training cost, and whether anything actually measured it.
  *
- * <p>The second part is not a detail. This number appears next to what the athlete has eaten, so it
- * is read as permission — and the resting half of it is always an estimate from a formula, while the
- * training half is a real measurement only when something was actually measuring. Presenting the two
- * as one confident total is how a fitness app talks somebody into eating four hundred calories they
- * did not earn.
+ * <p><b>Training only. Not a daily total, and that is the point.</b> This tile used to read resting
+ * metabolism plus training, and the athlete's complaint was that it had been stuck for days: of
+ * course it had. The resting half is Mifflin-St Jeor over weight, height, age and sex — the same
+ * number tomorrow and the day after — so on any day without a workout the tile showed a constant and
+ * looked broken. It was not broken. It was mostly a formula.
  *
- * @param restingKcal      resting metabolism for the day, or null when the profile lacks the inputs
- * @param trainedKcal      what today's workouts cost, summed since the athlete's local midnight
- * @param measured         whether any of the training figure came from a device rather than from
- *                         this application's own estimate
- * @param deviceConnected  whether a wearable or provider account is currently syncing
+ * <p>Worse than looking frozen, it was a promise the application cannot keep. Real daily expenditure
+ * is resting metabolism plus everything a person does: walking to work, standing, carrying shopping,
+ * being cold. None of that is visible here — no step count, no all-day heart rate, no biometrics of
+ * any kind. Adding a formula to a workout and calling the sum "today's expenditure" puts a confident
+ * number beside what somebody has eaten and invites them to eat against it.
+ *
+ * <p>So the figure is what the workouts cost, which is the one part we can honestly account for:
+ * measured where the device reported it, estimated from MET, duration and body weight where it did
+ * not. Zero before the first session of the day is a true statement, and it moves the moment one
+ * lands — which is exactly what the athlete expected the tile to do.
+ *
+ * @param trainedKcal     what today's workouts cost, summed since the athlete's local midnight
+ * @param measured        whether all of the figure came from a device rather than from our estimate
+ * @param deviceConnected whether a wearable or provider account is currently syncing
  */
-public record DailyEnergy(
-        Integer restingKcal,
-        int trainedKcal,
-        boolean measured,
-        boolean deviceConnected) {
+public record DailyEnergy(int trainedKcal, boolean measured, boolean deviceConnected) {
 
-    /** Base plus training, or null when there is no base to add to. */
-    public Integer totalKcal() {
-        return restingKcal == null ? null : restingKcal + trainedKcal;
+    /** Whether anything has been recorded today at all. */
+    public boolean hasTraining() {
+        return trainedKcal > 0;
     }
 
     /**
      * Whether the athlete should be told this is an approximation.
      *
-     * <p>Shown when nothing measured today's training — either because no device is connected at
-     * all, or because one is and it has not recorded anything with a calorie figure today. Both
-     * cases mean the same thing for someone reading the number: it came from a formula.
+     * <p>Shown when nothing measured today's training — either because no device is connected, or
+     * because one is and it recorded nothing carrying a calorie figure. Both mean the same thing to
+     * somebody reading the number: it came from a formula.
+     *
+     * <p>A day with nothing recorded is not approximate, it is empty, and marking a zero as an
+     * estimate is noise.
      */
     public boolean isApproximate() {
-        return !measured;
+        return hasTraining() && !measured;
     }
 
     /** Whether to suggest connecting something, which is only useful when nothing is connected. */
