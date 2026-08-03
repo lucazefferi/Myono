@@ -71,10 +71,67 @@
     <form class="memory-add" th:action="@{/memory}" method="post"
           th:hx-post="@{/memory}" hx-target="#memory-list" hx-swap="outerHTML">
         <label for="memory-content" th:text="#{memory.add}">Add a note</label>
+        <!--
+          Pre-filled from a photograph when there is one to propose, and empty otherwise. The same
+          field either way: what the coach read out of an image is a draft of the same sentence the
+          athlete would have typed, so it belongs in the box they were already going to press the
+          button under - not in a second form that saves without being read.
+        -->
         <textarea id="memory-content" name="content" rows="2" maxlength="500" required
+                  th:text="${photoReading != null} ? ${photoReading.note()} : null"
                   th:attr="placeholder=#{memory.add.placeholder}"></textarea>
         <button class="btn btn-primary" type="submit" th:text="#{memory.add.submit}">Remember this</button>
     </form>
+
+    <!--
+      ---------- a photograph, read and offered as a note ----------
+
+      What athletes actually have to hand is a picture: the physiotherapist's sheet, the race entry
+      screenshot, the knee after a fall, the label on the tub. Typing that out is the reason it never
+      reaches the coach at all.
+
+      The reading is shown once and thrown away with the request. Only the note survives, and only if
+      they press the button above - see MemoryController#readPhoto for why nothing is saved for them.
+      The image itself is never stored anywhere.
+
+      A separate form because it posts somewhere else, and it comes second because it fills the field
+      above it: the order on screen is the order the two things happen in.
+    -->
+    <form class="memory-photo" th:if="${canReadPhotos}" th:action="@{/memory/photo}" method="post"
+          enctype="multipart/form-data"
+          th:hx-post="@{/memory/photo}" hx-encoding="multipart/form-data"
+          hx-target="#memory-list" hx-swap="outerHTML" hx-indicator="#memory-photo-wait"
+          hx-include="#memory-content">
+
+        <label for="memory-photo" th:text="#{memory.photo.label}">Or send a photo</label>
+        <!--
+          accept="image/*" and nothing else. On a phone that is what makes the sheet offer the camera
+          and the library together, which is the whole request: scattare o caricare. multiple, capped
+          at three by the service, because two angles of the same document is normal and ten is a
+          schedule scan - a different feature, on the schedules page.
+        -->
+        <input type="file" id="memory-photo" name="photo" accept="image/*" multiple>
+        <p class="muted memory-photo-hint" th:text="#{memory.photo.hint}">
+            Koræi reads it and proposes a note. The photo is not saved.
+        </p>
+        <button class="btn btn-secondary" type="submit" th:text="#{memory.photo.submit}">Read the photo</button>
+        <span class="muted htmx-indicator waiting-wrap" id="memory-photo-wait">
+            <th:block th:replace="~{fragments/waiting :: wait('fork', #{memory.photo.reading})}"></th:block>
+        </span>
+    </form>
+
+    <!-- What the coach saw. Not stored, and said in its own words rather than dressed up as a note:
+         the note is in the box above, and this is the reason it says what it says. -->
+    <div class="ai-feedback memory-photo-reading" th:if="${photoReading != null and photoReading.isRead()}">
+        <span class="set-label">
+            <span th:replace="~{fragments/icons :: icon('ai')}"></span>
+            <span th:text="#{memory.photo.read}">Koræi read</span>
+        </span>
+        <!-- th:text: this sentence came from a model reading an image somebody else printed. -->
+        <div class="ai-feedback-body" th:text="${photoReading.reading()}">A shoulder scan.</div>
+        <p class="muted memory-photo-nothing" th:unless="${photoReading.worthRemembering()}"
+           th:text="#{memory.photo.nothingToKeep}">Nothing here is worth remembering.</p>
+    </div>
 </div>
 
 </body>

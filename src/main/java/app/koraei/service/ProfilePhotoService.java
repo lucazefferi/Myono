@@ -16,7 +16,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import app.koraei.dto.ProfilePhoto;
-import app.koraei.dto.SchedulePhoto;
+import app.koraei.dto.UploadedImage;
 import app.koraei.repository.ProfilePhotoRepository;
 
 /**
@@ -86,7 +86,7 @@ public class ProfilePhotoService {
         // The same gate every other upload passes: present, under 10 MB, and a type a phone camera
         // actually produces. Written once in AiPhotoRules rather than copied here - two definitions
         // of "an image we will accept" is how one of them ends up accepting a PDF.
-        String rejection = AiPhotoRules.reject(new SchedulePhoto(contentType, upload));
+        String rejection = AiPhotoRules.reject(new UploadedImage(contentType, upload));
         if (rejection != null) {
             return rejection;
         }

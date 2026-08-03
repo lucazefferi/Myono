@@ -1,6 +1,6 @@
 package app.koraei.service;
 
-import app.koraei.dto.SchedulePhoto;
+import app.koraei.dto.UploadedImage;
 import java.util.Set;
 import org.springframework.util.MimeType;
 import org.springframework.util.MimeTypeUtils;
@@ -36,7 +36,7 @@ final class AiPhotoRules {
      * <p>Checked before anything reaches the provider: a rejection here costs nothing, and the same
      * rejection after the upload has been encoded into a prompt costs money.
      */
-    static String reject(SchedulePhoto photo) {
+    static String reject(UploadedImage photo) {
         if (photo == null || photo.content() == null || photo.content().length == 0) {
             return "photo.error.missing";
         }

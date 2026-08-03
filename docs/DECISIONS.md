@@ -683,3 +683,25 @@ anybody except the browser console.
 - **Missing metrics stored as NULL, never 0.** A watch without a power meter has
   no power reading; recording zero would look like real data and drag every
   average downwards.
+
+- **A photograph the athlete sends is read once and never stored — in the chat and
+  under the notes alike.** The image travels as bytes for the length of one
+  request: no file, no column, no job. What can survive is one line of text the
+  athlete has confirmed. That is also why the notes page *proposes* a note instead
+  of saving one: a memory is read back into every later prompt and is about their
+  body, so a sentence written from a picture by a machine and stored unseen is the
+  one kind of memory nobody would want.
+
+- **In the chat the image goes on the ordinary chat call, not through a second
+  reader.** The obvious implementation reads the photograph with
+  `PhotoReadingService` and pastes the reading into the question, which is a
+  second billed completion to tell the coach something it could have seen itself —
+  and a game of telephone where it answers a description instead of the picture.
+  Attached to the user turn, the coach reads it with the conversation, the
+  athlete's history and its own tools in hand, `saveAthleteNote` among them: for a
+  photograph, "remember this" needed no new machinery.
+
+- **`SchedulePhoto` renamed to `UploadedImage`.** By the time four features shared
+  it the name was describing one of them. A type named after its first caller is a
+  type the fifth caller either duplicates or uses while wondering what a
+  screenshot has to do with a gym schedule.

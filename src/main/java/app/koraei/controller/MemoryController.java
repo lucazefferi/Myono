@@ -1,5 +1,7 @@
 package app.koraei.controller;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 import org.springframework.stereotype.Controller;
@@ -9,11 +11,18 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import app.koraei.dto.PhotoReading;
+import app.koraei.dto.UploadedImage;
 import app.koraei.security.CurrentUser;
 import app.koraei.security.CurrentUserProvider;
 import app.koraei.service.MemoryService;
+import app.koraei.service.PhotoReadingService;
 
 /**
  * Lets an athlete see and delete what the coach remembers about them (RF-11).
@@ -26,19 +35,103 @@ import app.koraei.service.MemoryService;
 @Controller
 public class MemoryController {
 
+    private static final Logger log = LoggerFactory.getLogger(MemoryController.class);
+
     private final MemoryService memory;
     private final CurrentUserProvider currentUserProvider;
+    private final PhotoReadingService photos;
 
-    public MemoryController(MemoryService memory, CurrentUserProvider currentUserProvider) {
+    public MemoryController(MemoryService memory, CurrentUserProvider currentUserProvider,
+            PhotoReadingService photos) {
         this.memory = memory;
         this.currentUserProvider = currentUserProvider;
+        this.photos = photos;
     }
 
     @GetMapping("/memory")
     public String memoryPage(Model model) {
-        CurrentUser user = currentUserProvider.get();
-        model.addAttribute("memories", memory.listOldestFirst(user.id()));
+        putListOnModel(model, currentUserProvider.get(), null);
         return "ai/memory";
+    }
+
+    /**
+     * Everything the notes list draws, in one place.
+     *
+     * <p>One place because the list is rendered from five routes and one of the values is easy to
+     * forget. It was: {@code canReadPhotos} was set on the page load alone, so the photograph control
+     * appeared on arrival and then vanished the first time anything swapped the list — including the
+     * swap that came back from reading a photograph. Found by using it, which is the only way a value
+     * that is merely absent ever gets found.
+     */
+    private void putListOnModel(Model model, CurrentUser user, String errorKey) {
+        model.addAttribute("memories", memory.listOldestFirst(user.id()));
+        model.addAttribute("memoryError", errorKey);
+        // Whether to draw the photograph control at all. There is nothing to press when no provider
+        // is configured, and a button that can only fail is worse than no button.
+        model.addAttribute("canReadPhotos", photos.isAvailable());
+    }
+
+    /**
+     * Reads a photograph or a screenshot, and proposes a note from it.
+     *
+     * <p><b>Proposes.</b> The reading comes back with the athlete's own note box filled in, and
+     * nothing is stored until they press the button that was already there. That is deliberate: a
+     * note is read back into every future prompt, it is capped at 500 characters, and it is about
+     * their body — a line written from a photograph by a machine and saved without being seen is the
+     * one kind of memory nobody would want. They can edit it, or ignore it.
+     *
+     * <p>The image is not stored anywhere, at any point. It exists for the length of this request.
+     *
+     * <p>The text already in the note box travels as the caption, which is why there is no second
+     * field: "this is my shoulder scan" written above the upload is exactly the context the coach
+     * needs, and asking for it twice would be asking the same question twice.
+     */
+    @PostMapping("/memory/photo")
+    public String readPhoto(@RequestParam(name = "photo", required = false) List<MultipartFile> uploads,
+            @RequestParam(required = false) String content,
+            @RequestHeader(value = "HX-Request", required = false) String htmxRequest,
+            Model model, RedirectAttributes redirectAttributes) {
+
+        CurrentUser user = currentUserProvider.get();
+        PhotoReading reading = photos.read(user.id(), content, imagesIn(uploads));
+
+        if (htmxRequest == null) {
+            // Without HTMX there is nowhere to put a proposal that is not stored yet, so the reading
+            // is carried across the redirect and the note box comes back pre-filled from it.
+            if (reading.messageKey() != null) {
+                redirectAttributes.addFlashAttribute("memoryError", reading.messageKey());
+            } else {
+                redirectAttributes.addFlashAttribute("photoReading", reading);
+            }
+            return "redirect:/memory";
+        }
+        putListOnModel(model, user, reading.messageKey());
+        model.addAttribute("photoReading", reading.isRead() ? reading : null);
+        return "fragments/memory-list :: memoryList";
+    }
+
+    /**
+     * The uploads, read into memory once — the same shape every other image endpoint here uses.
+     *
+     * <p>Empty parts are dropped rather than rejected: a browser sends an empty file part for a file
+     * input nobody filled in, and that is not an error worth a message.
+     */
+    private List<UploadedImage> imagesIn(List<MultipartFile> uploads) {
+        if (uploads == null || uploads.isEmpty()) {
+            return List.of();
+        }
+        List<UploadedImage> images = new ArrayList<>();
+        for (MultipartFile upload : uploads) {
+            if (upload == null || upload.isEmpty()) {
+                continue;
+            }
+            try {
+                images.add(new UploadedImage(upload.getContentType(), upload.getBytes()));
+            } catch (java.io.IOException unreadable) {
+                log.warn("Could not read an uploaded image for a note: {}", unreadable.toString());
+            }
+        }
+        return images;
     }
 
     /**
@@ -87,8 +180,7 @@ public class MemoryController {
             String htmxRequest, Model model, RedirectAttributes redirectAttributes) {
 
         if (htmxRequest != null) {
-            model.addAttribute("memories", memory.listOldestFirst(user.id()));
-            model.addAttribute("memoryError", errorKey);
+            putListOnModel(model, user, errorKey);
             return "fragments/memory-list :: memoryList";
         }
         if (errorKey != null) {

@@ -1,6 +1,6 @@
 package app.koraei.controller;
 
-import app.koraei.dto.SchedulePhoto;
+import app.koraei.dto.UploadedImage;
 import app.koraei.dto.PlanSaveForm;
 import app.koraei.dto.ScannedSchedule;
 import app.koraei.security.CurrentUserProvider;
@@ -167,13 +167,13 @@ public class TrainingPlanController {
         if (photos == null || photos.isEmpty()) {
             return ScannedSchedule.unavailable("plan.scan.error.noPhoto");
         }
-        List<SchedulePhoto> images = new ArrayList<>();
+        List<UploadedImage> images = new ArrayList<>();
         for (MultipartFile photo : photos) {
             if (photo == null || photo.isEmpty()) {
                 continue;
             }
             try {
-                images.add(new SchedulePhoto(photo.getContentType(), photo.getBytes()));
+                images.add(new UploadedImage(photo.getContentType(), photo.getBytes()));
             } catch (IOException e) {
                 log.warn("Could not read an uploaded schedule photo: {}", e.toString());
                 return ScannedSchedule.unavailable("plan.scan.error.noPhoto");

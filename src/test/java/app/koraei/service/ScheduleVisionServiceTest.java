@@ -19,7 +19,7 @@ import org.springframework.ai.chat.client.ChatClient;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import app.koraei.dto.SchedulePhoto;
+import app.koraei.dto.UploadedImage;
 import app.koraei.dto.ScannedSchedule;
 import app.koraei.dto.ScannedSchedule.ScannedExercise;
 
@@ -51,8 +51,8 @@ class ScheduleVisionServiceTest {
         when(coach.withoutTools()).thenReturn(Optional.of(mock(ChatClient.class)));
     }
 
-    private static SchedulePhoto jpeg(int bytes) {
-        return new SchedulePhoto("image/jpeg", new byte[bytes]);
+    private static UploadedImage jpeg(int bytes) {
+        return new UploadedImage("image/jpeg", new byte[bytes]);
     }
 
     // ---------- what never reaches the provider ----------
@@ -71,7 +71,7 @@ class ScheduleVisionServiceTest {
     void refusesTooManyPhotos() {
         // Derived from the cap rather than written out, so raising the limit does not silently
         // turn this into a test that the service accepts a number it is meant to refuse.
-        List<SchedulePhoto> tooMany = java.util.stream.IntStream
+        List<UploadedImage> tooMany = java.util.stream.IntStream
                 .rangeClosed(0, ScheduleVisionService.MAX_PHOTOS)
                 .mapToObj(i -> jpeg(10))
                 .toList();
@@ -85,7 +85,7 @@ class ScheduleVisionServiceTest {
     @Test
     @DisplayName("an oversized image is refused before it is encoded into a prompt")
     void refusesOversizedImages() {
-        SchedulePhoto huge = new SchedulePhoto(
+        UploadedImage huge = new UploadedImage(
                 "image/jpeg", new byte[(int) AiPhotoRules.MAX_IMAGE_BYTES + 1]);
 
         assertThat(service.read(athlete, List.of(huge)).messageKey())
@@ -97,9 +97,9 @@ class ScheduleVisionServiceTest {
     @Test
     @DisplayName("anything that is not an allowed image type is refused")
     void refusesNonImages() {
-        assertThat(service.read(athlete, List.of(new SchedulePhoto("application/pdf", new byte[10])))
+        assertThat(service.read(athlete, List.of(new UploadedImage("application/pdf", new byte[10])))
                 .messageKey()).isEqualTo("photo.error.notAnImage");
-        assertThat(service.read(athlete, List.of(new SchedulePhoto(null, new byte[10])))
+        assertThat(service.read(athlete, List.of(new UploadedImage(null, new byte[10])))
                 .messageKey()).isEqualTo("photo.error.notAnImage");
     }
 
@@ -110,7 +110,7 @@ class ScheduleVisionServiceTest {
         when(budget.checkAllowance(athlete)).thenReturn(AiBudgetGuard.Refusal.DAILY_CAP_REACHED);
 
         // Reaching the budget check at all proves the type was accepted.
-        assertThat(service.read(athlete, List.of(new SchedulePhoto("image/JPEG; charset=binary", new byte[10])))
+        assertThat(service.read(athlete, List.of(new UploadedImage("image/JPEG; charset=binary", new byte[10])))
                 .messageKey()).isEqualTo("plan.scan.error.dailyCap");
     }
 

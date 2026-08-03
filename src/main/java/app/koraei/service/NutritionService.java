@@ -12,7 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 import app.koraei.dto.MealEstimate;
 import app.koraei.dto.MacroTargetForm;
 import app.koraei.dto.NutritionDay;
-import app.koraei.dto.SchedulePhoto;
+import app.koraei.dto.UploadedImage;
 import app.koraei.model.NutritionEntry;
 import app.koraei.model.NutritionSource;
 import app.koraei.repository.NutritionEntryRepository;
@@ -125,7 +125,7 @@ public class NutritionService {
      * @param photos the plate, never stored — read on this request and gone when it ends
      * @return null when it was logged, or a message key explaining why it was not
      */
-    public String log(UUID userId, String text, List<SchedulePhoto> photos) {
+    public String log(UUID userId, String text, List<UploadedImage> photos) {
         if (countToday(userId) >= MAX_ENTRIES_PER_DAY) {
             log.info("Nutrition log refused for user {}: at the daily entry ceiling", userId);
             return "nutrition.error.tooManyEntries";

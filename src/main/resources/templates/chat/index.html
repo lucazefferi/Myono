@@ -38,11 +38,19 @@
 
         <!-- hx-post swaps only the thread; hx-indicator shows the "typing" hint
              while the model works, which can take a few seconds. -->
+        <!--
+          enctype and hx-encoding both, because the form has to work twice: as a plain browser submit
+          with scripting off, and as an HTMX request. HTMX does not read enctype off the form - it
+          needs telling - and the browser does not read hx-encoding. One without the other is a photo
+          that silently never arrives in one of the two paths.
+        -->
         <form class="chat-form"
               th:hx-post="@{/chat/messages}"
               hx-target="#thread"
               hx-swap="outerHTML"
-              hx-indicator="#typing">
+              hx-indicator="#typing"
+              th:action="@{/chat/messages}" method="post"
+              enctype="multipart/form-data" hx-encoding="multipart/form-data">
 
             <input type="hidden" id="conversationId" name="conversationId" th:value="${conversationId}">
 
@@ -50,9 +58,30 @@
                  with th:value, so it is escaped like any other request parameter, and the
                  controller has already cut it to the length this field accepts. -->
             <label class="sr-only" for="chat-input" th:text="#{chat.label}">Your question</label>
+            <!--
+              No longer `required`. A photograph with nothing written is a whole turn - "guarda qui" is
+              what people do with a camera - and the controller supplies the line that stands in for it
+              in the thread. The pair is still validated server-side: nothing at all is refused.
+            -->
             <input type="text" name="message" id="chat-input"
-                   maxlength="2000" required autocomplete="off"
+                   maxlength="2000" autocomplete="off"
                    th:value="${ask}" th:placeholder="#{chat.placeholder}">
+
+            <!--
+              The clip. A label styled as a button with the file input inside it, because a bare file
+              input cannot be made to look like anything and this row is already tight: on a phone the
+              sheet it opens offers the camera and the library together, which is exactly the ask -
+              scattare una foto o caricare uno screenshot.
+
+              accept="image/*" is what makes that sheet appear rather than a file browser. Up to three,
+              capped again by the service; ten pages of a schedule belong to the scan on the schedules
+              page, which is a different question with a different answer.
+            -->
+            <label class="chat-clip" th:if="${canSendPhotos}" th:title="#{chat.photo.attach}">
+                <span th:replace="~{fragments/icons :: icon('camera')}"></span>
+                <span class="sr-only" th:text="#{chat.photo.attach}">Attach a photo</span>
+                <input type="file" name="photo" accept="image/*" multiple>
+            </label>
 
             <!-- Dictation lives in the bottom bar, not here. There used to be a
                  second microphone button next to Send, which duplicated the id

@@ -1,8 +1,13 @@
 package app.koraei.controller;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -10,13 +15,16 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
 
 import app.koraei.dto.ChatReply;
+import app.koraei.dto.UploadedImage;
 import app.koraei.security.CurrentUser;
 import app.koraei.security.CurrentUserProvider;
 import app.koraei.service.ChatHistoryService;
 import app.koraei.service.ChatService;
 import app.koraei.service.DashboardCommentService;
+import app.koraei.service.PhotoReadingService;
 
 /**
  * The chat screen (RF-10).
@@ -27,17 +35,24 @@ import app.koraei.service.DashboardCommentService;
 @Controller
 public class ChatController {
 
+    private static final Logger log = LoggerFactory.getLogger(ChatController.class);
+
     private final ChatService chat;
     private final ChatHistoryService history;
     private final CurrentUserProvider currentUserProvider;
     private final DashboardCommentService boxComments;
+    private final MessageSource messages;
+    private final PhotoReadingService photos;
 
     public ChatController(ChatService chat, ChatHistoryService history,
-            CurrentUserProvider currentUserProvider, DashboardCommentService boxComments) {
+            CurrentUserProvider currentUserProvider, DashboardCommentService boxComments,
+            MessageSource messages, PhotoReadingService photos) {
         this.chat = chat;
         this.history = history;
         this.currentUserProvider = currentUserProvider;
         this.boxComments = boxComments;
+        this.messages = messages;
+        this.photos = photos;
     }
 
     /** As long as a question this page would accept, so a link cannot smuggle in more. */
@@ -103,12 +118,23 @@ public class ChatController {
      */
     @PostMapping("/chat/messages")
     public String sendMessage(
-            @RequestParam String message,
+            @RequestParam(required = false) String message,
+            @RequestParam(name = "photo", required = false) List<MultipartFile> photos,
             @RequestParam(required = false) UUID conversationId,
             Model model) {
 
         CurrentUser user = currentUserProvider.get();
-        ChatReply reply = chat.ask(user.id(), conversationId, message);
+        List<UploadedImage> images = imagesIn(photos);
+        // A photograph with nothing written is a whole turn: "look at this" is what people do with a
+        // camera. The thread still needs a line of text under the athlete's name, because the image
+        // is not kept - so one is supplied here, in their language, from the bundle. Doing it in the
+        // controller rather than in the service keeps interface wording out of the service layer and
+        // out of the database's only copy of what they said.
+        String said = message == null || message.isBlank()
+                ? (images.isEmpty() ? message : messages.getMessage(
+                        "chat.photo.sent", null, LocaleContextHolder.getLocale()))
+                : message;
+        ChatReply reply = chat.ask(user.id(), conversationId, said, images);
 
         // The reply's own id when it has one - it is authoritative, including on failures that
         // happened after the thread was created. Falling back to the incoming id lost the thread
@@ -117,6 +143,34 @@ public class ChatController {
         model.addAttribute("errorKey", reply.messageKey());
         putThreadOnModel(model, user.id(), thread);
         return "fragments/chat-messages :: threadRefresh";
+    }
+
+    /**
+     * The uploads, read into memory once.
+     *
+     * <p>{@code getBytes()} rather than a stream because every image is base64-encoded into the
+     * request to the model anyway, and the size is capped twice before this: by Spring's multipart
+     * limit, and by the image rules the service applies before a byte is sent.
+     *
+     * <p>Empty parts are dropped rather than rejected: a browser sends an empty file part for a file
+     * input nobody filled in, and that is not an error worth a message.
+     */
+    private List<UploadedImage> imagesIn(List<MultipartFile> photos) {
+        if (photos == null || photos.isEmpty()) {
+            return List.of();
+        }
+        List<UploadedImage> images = new ArrayList<>();
+        for (MultipartFile photo : photos) {
+            if (photo == null || photo.isEmpty()) {
+                continue;
+            }
+            try {
+                images.add(new UploadedImage(photo.getContentType(), photo.getBytes()));
+            } catch (java.io.IOException unreadable) {
+                log.warn("Could not read an image attached to a chat message: {}", unreadable.toString());
+            }
+        }
+        return images;
     }
 
     /** Puts one conversation on the model and returns the full page that draws it. */
@@ -148,5 +202,8 @@ public class ChatController {
                 && history.hasEarlierThan(conversationId, userId, shown.size()));
         model.addAttribute("conversations",
                 history.recentConversations(userId, PageRequest.of(0, 10)));
+        // Whether to draw the clip. Nothing to attach a photograph to when no provider is
+        // configured, and a control that can only fail is worse than no control.
+        model.addAttribute("canSendPhotos", photos.isAvailable());
     }
 }

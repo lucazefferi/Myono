@@ -17,7 +17,7 @@ import org.springframework.stereotype.Service;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import app.koraei.dto.SchedulePhoto;
+import app.koraei.dto.UploadedImage;
 import app.koraei.dto.ScannedSchedule;
 import app.koraei.dto.ScannedSchedule.ScannedExercise;
 import app.koraei.dto.ScannedSchedule.ScannedSet;
@@ -141,7 +141,7 @@ public class ScheduleVisionService {
      * @param photos the uploads, held only for the length of this call
      * @return the exercises read, or the reason there are none
      */
-    public ScannedSchedule read(UUID userId, List<SchedulePhoto> photos) {
+    public ScannedSchedule read(UUID userId, List<UploadedImage> photos) {
         if (photos == null || photos.isEmpty()) {
             return ScannedSchedule.unavailable("plan.scan.error.noPhoto");
         }
@@ -150,7 +150,7 @@ public class ScheduleVisionService {
         }
 
         List<Media> images = new ArrayList<>();
-        for (SchedulePhoto photo : photos) {
+        for (UploadedImage photo : photos) {
             String rejection = AiPhotoRules.reject(photo);
             if (rejection != null) {
                 return ScannedSchedule.unavailable(rejection);

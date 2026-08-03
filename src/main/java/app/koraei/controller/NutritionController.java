@@ -1,7 +1,7 @@
 package app.koraei.controller;
 
 import app.koraei.dto.MacroTargetForm;
-import app.koraei.dto.SchedulePhoto;
+import app.koraei.dto.UploadedImage;
 import app.koraei.security.CurrentUserProvider;
 import app.koraei.service.NutritionService;
 import app.koraei.service.UserService;
@@ -111,8 +111,8 @@ public class NutritionController {
      * <p>Empty parts are dropped rather than rejected: a browser sends an empty file part for a file
      * input the athlete did not fill in, and that is not an error worth a message.
      */
-    private List<SchedulePhoto> read(List<MultipartFile> photos) {
-        List<SchedulePhoto> images = new ArrayList<>();
+    private List<UploadedImage> read(List<MultipartFile> photos) {
+        List<UploadedImage> images = new ArrayList<>();
         if (photos == null) {
             return images;
         }
@@ -121,7 +121,7 @@ public class NutritionController {
                 continue;
             }
             try {
-                images.add(new SchedulePhoto(photo.getContentType(), photo.getBytes()));
+                images.add(new UploadedImage(photo.getContentType(), photo.getBytes()));
             } catch (IOException e) {
                 log.warn("Could not read an uploaded meal photo: {}", e.toString());
             }

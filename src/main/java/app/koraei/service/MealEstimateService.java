@@ -18,7 +18,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import app.koraei.dto.MealEstimate;
-import app.koraei.dto.SchedulePhoto;
+import app.koraei.dto.UploadedImage;
 
 /**
  * Turns "60g orzo, 150g pollo" — or a photograph of the plate — into calories and macros.
@@ -113,9 +113,9 @@ public class MealEstimateService {
      * @param text   a description such as "60g orzo, 150g pollo"; may be blank when photos are given
      * @param photos the plate, held only for the length of this call; may be empty
      */
-    public MealEstimate estimate(UUID userId, String text, List<SchedulePhoto> photos) {
+    public MealEstimate estimate(UUID userId, String text, List<UploadedImage> photos) {
         String typed = text == null ? "" : text.strip();
-        List<SchedulePhoto> images = photos == null ? List.of() : photos;
+        List<UploadedImage> images = photos == null ? List.of() : photos;
 
         if (typed.isEmpty() && images.isEmpty()) {
             return MealEstimate.unavailable("nutrition.error.nothingGiven");
@@ -128,7 +128,7 @@ public class MealEstimateService {
         }
 
         List<Media> media = new ArrayList<>();
-        for (SchedulePhoto photo : images) {
+        for (UploadedImage photo : images) {
             String rejection = AiPhotoRules.reject(photo);
             if (rejection != null) {
                 log.info("Meal photo refused for user {}: {}", userId, rejection);

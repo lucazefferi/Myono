@@ -1888,6 +1888,56 @@ a.memory-card:hover .memory-more { color: var(--accent-text); }
 .chat-form { display: flex; align-items: center; gap: 10px; margin-top: 16px; }
 .chat-form input[type="text"] { flex: 1; }
 .chat-send { width: auto; margin-top: 0; padding: 14px 22px; font-size: 14.5px; }
+
+/*
+  ---------- the clip in the chat composer ----------
+
+  A <label> holding a hidden file input, because a file input cannot be styled into a 44px round
+  control and this row is already three items wide on a 390px screen. The label IS the button: a click
+  anywhere on it opens the sheet, which on a phone offers the camera and the library together.
+
+  The input is moved out of sight rather than display:none - a hidden input is still focusable and
+  still announced, and display:none takes it out of the tab order entirely.
+*/
+.chat-clip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--field);
+  color: var(--mut);
+  cursor: pointer;
+}
+.chat-clip:hover, .chat-clip:focus-within { color: var(--accent); border-color: var(--accent); }
+.chat-clip input[type="file"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+/*
+  ---------- a photograph offered as a note ----------
+
+  Under the note box, because it fills it: the reading comes back with the sentence already in the
+  field above and the athlete presses the button that was already there. Bordered off from the form
+  above it so the two are visibly separate actions rather than one long form.
+*/
+.memory-photo {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line-soft);
+}
+.memory-photo input[type="file"] { margin-top: 8px; }
+.memory-photo-hint { font-size: 12.5px; margin-top: 8px; }
+.memory-photo .btn { margin-top: 12px; }
+.memory-photo-reading { margin-top: 14px; }
+.memory-photo-nothing { font-size: 12.5px; margin-top: 8px; }
 .mic-button {
   width: 52px;
   height: 52px;

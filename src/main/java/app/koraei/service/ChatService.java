@@ -13,12 +13,15 @@ import org.springframework.ai.chat.messages.AssistantMessage;
 import org.springframework.ai.chat.messages.Message;
 import org.springframework.ai.chat.messages.UserMessage;
 import org.springframework.ai.chat.model.ChatResponse;
+import org.springframework.ai.content.Media;
+import org.springframework.core.io.ByteArrayResource;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import app.koraei.dto.ChatReply;
+import app.koraei.dto.UploadedImage;
 import app.koraei.exception.NotFoundException;
 import app.koraei.model.ChatConversation;
 import app.koraei.model.ChatMessage;
@@ -110,12 +113,47 @@ public class ChatService {
      */
     @Transactional
     public ChatReply ask(UUID userId, UUID conversationId, String question) {
+        return ask(userId, conversationId, question, List.of());
+    }
+
+    /**
+     * The same, with images the athlete attached.
+     *
+     * <p>One call, not two. The obvious implementation reads the image with
+     * {@link PhotoReadingService} and pastes the reading into the question, which is a second billed
+     * completion to tell the coach something it could have seen itself — and a game of telephone
+     * where the coach answers a description instead of the photograph. The images go on the user turn
+     * of the ordinary chat call, so the coach reads them with the whole conversation, the athlete's
+     * history and its tools in hand. Including {@code saveAthleteNote}: "remember this" for a
+     * photograph needs no new machinery, because remembering is already something the coach can do.
+     *
+     * <p><b>The image is not stored.</b> What goes into the thread is the athlete's own words — or,
+     * when they sent a photograph with nothing written, the line the caller supplies in their
+     * language. The coach's reply below it is what says what was in the picture, which is also what
+     * carries the meaning into the next turns, since the picture itself will not be there.
+     *
+     * @param images at most {@link PhotoReadingService#MAX_PHOTOS}, each checked against the same
+     *               type and size rules every other image in the application passes
+     */
+    @Transactional
+    public ChatReply ask(UUID userId, UUID conversationId, String question,
+            List<UploadedImage> images) {
         String cleaned = question == null ? "" : question.strip();
+        List<UploadedImage> photos = images == null ? List.of() : images;
         if (cleaned.isBlank()) {
             return ChatReply.unavailable("chat.error.empty");
         }
         if (cleaned.length() > MAX_QUESTION_LENGTH) {
             return ChatReply.unavailable("chat.error.tooLong");
+        }
+        if (photos.size() > PhotoReadingService.MAX_PHOTOS) {
+            return ChatReply.unavailable("photo.read.error.tooMany");
+        }
+        for (UploadedImage photo : photos) {
+            String rejection = AiPhotoRules.reject(photo);
+            if (rejection != null) {
+                return ChatReply.unavailable(rejection);
+            }
         }
 
         AiBudgetGuard.Refusal refusal = budget.checkAllowance(userId);
@@ -146,7 +184,7 @@ public class ChatService {
         }
         budget.recordCall(userId, "chat");
         try {
-            ChatResponse response = callModel(client, userId, history, cleaned);
+            ChatResponse response = callModel(client, userId, history, cleaned, photos);
             String answer = response.getResult().getOutput().getText();
 
             ChatMessage reply = storeMessage(conversation, userId, ChatMessage.Role.ASSISTANT, answer);
@@ -171,8 +209,8 @@ public class ChatService {
      * whose data to read, and keeping it out of the model's reach is what makes "fetch user X's
      * data" impossible to express (spec §7.8).
      */
-    private ChatResponse callModel(
-            ChatClient client, UUID userId, List<Message> history, String question) {
+    private ChatResponse callModel(ChatClient client, UUID userId, List<Message> history,
+            String question, List<UploadedImage> images) {
 
         var profile = users.getProfile(userId);
         var recalled = memory.recall(userId, question);
@@ -208,7 +246,19 @@ public class ChatService {
                         + goalsBlock
                         + speak)
                 .messages(history)
-                .user(question)
+                // The question, with the photographs attached to it when there are any. Media on the
+                // user turn rather than in the system prompt: it is what the athlete just sent, not
+                // a standing instruction, and the distinction is what stops an image being carried
+                // into every later turn of the conversation at full token price.
+                .user(message -> {
+                    message.text(question);
+                    if (!images.isEmpty()) {
+                        message.media(images.stream()
+                                .map(image -> new Media(AiPhotoRules.mimeTypeOf(image.contentType()),
+                                        new ByteArrayResource(image.content())))
+                                .toArray(Media[]::new));
+                    }
+                })
                 .toolContext(Map.of(CoachTools.USER_ID_KEY, userId))
                 .call()
                 .chatResponse();
