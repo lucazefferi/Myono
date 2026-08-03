@@ -15,38 +15,38 @@ import org.junit.jupiter.api.Test;
 class StravaPropertiesTest {
 
     private static StravaProperties with(String clientId, String secret, String verifyToken,
-            String encryptionKey, long subscriptionId) {
-        return new StravaProperties(clientId, secret, verifyToken, encryptionKey, subscriptionId,
+            String encryptionKey) {
+        return new StravaProperties(clientId, secret, verifyToken, encryptionKey,
                 "https://www.strava.com");
     }
 
     @Test
     @DisplayName("connecting an account needs OAuth only, not the webhook token")
     void manualSyncNeedsOnlyOauthSecrets() {
-        assertThat(with("id", "secret", null, "key", 0).enabled()).isTrue();
-        assertThat(with("id", "secret", "", "key", 0).enabled()).isTrue();
+        assertThat(with("id", "secret", null, "key").enabled()).isTrue();
+        assertThat(with("id", "secret", "", "key").enabled()).isTrue();
     }
 
     @Test
     @DisplayName("no OAuth secret, no connect button")
     void everyOauthSecretIsRequired() {
-        assertThat(with(null, "secret", "verify", "key", 1).enabled()).isFalse();
-        assertThat(with("id", null, "verify", "key", 1).enabled()).isFalse();
+        assertThat(with(null, "secret", "verify", "key").enabled()).isFalse();
+        assertThat(with("id", null, "verify", "key").enabled()).isFalse();
         // Without the encryption key the tokens cannot be stored, so offering the button would
         // send the athlete through Strava's consent screen only to fail on the way back.
-        assertThat(with("id", "secret", "verify", null, 1).enabled()).isFalse();
-        assertThat(with("id", "secret", "verify", "  ", 1).enabled()).isFalse();
+        assertThat(with("id", "secret", "verify", null).enabled()).isFalse();
+        assertThat(with("id", "secret", "verify", "  ").enabled()).isFalse();
     }
 
     @Test
     @DisplayName("an unconfigured verify token matches nothing, not even an empty challenge")
     void verifyTokenNeverMatchesWhenUnset() {
-        StravaProperties unset = with("id", "secret", null, "key", 0);
+        StravaProperties unset = with("id", "secret", null, "key");
         assertThat(unset.verifyTokenMatches(null)).isFalse();
         assertThat(unset.verifyTokenMatches("")).isFalse();
         assertThat(unset.verifyTokenMatches("anything")).isFalse();
 
-        StravaProperties set = with("id", "secret", "verify", "key", 0);
+        StravaProperties set = with("id", "secret", "verify", "key");
         assertThat(set.verifyTokenMatches("verify")).isTrue();
         assertThat(set.verifyTokenMatches("Verify")).isFalse();
         assertThat(set.verifyTokenMatches(null)).isFalse();

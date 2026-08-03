@@ -42,7 +42,7 @@ class StravaConnectionControllerTest {
     void setUp() {
         when(currentUser.get()).thenReturn(new CurrentUser(USER, "a@b.c", "Athlete", Role.USER));
         controller = new StravaConnectionController(
-                new StravaProperties("id", "secret", "verify", "key", 0, "https://www.strava.com"),
+                new StravaProperties("id", "secret", "verify", "key", "https://www.strava.com"),
                 sync, currentUser);
         session = new MockHttpSession();
         flash = new RedirectAttributesModelMap();

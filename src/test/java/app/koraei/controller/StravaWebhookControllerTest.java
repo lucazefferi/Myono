@@ -18,8 +18,8 @@ class StravaWebhookControllerTest {
 
     private final StravaSyncService sync = mock(StravaSyncService.class);
     private final StravaWebhookController controller = new StravaWebhookController(
-            new StravaProperties("client", "secret", "verify", "key", 42, "https://www.strava.com"),
-            new StravaSubscription(new StravaProperties("client", "secret", "verify", "key", 42, "https://www.strava.com"), noStoredSubscription()),
+            new StravaProperties("client", "secret", "verify", "key", "https://www.strava.com"),
+            registeredSubscription(42L),
             sync, new RateLimiter());
 
     /** Every event in these tests belongs to subscription 42 unless a test says otherwise. */
@@ -78,8 +78,8 @@ class StravaWebhookControllerTest {
     @Test
     void refusesEveryEventWhileNoSubscriptionIsRegistered() {
         var noSubscription = new StravaWebhookController(
-                new StravaProperties("client", "secret", "verify", "key", 0, "https://www.strava.com"),
-                new StravaSubscription(new StravaProperties("client", "secret", "verify", "key", 0, "https://www.strava.com"), noStoredSubscription()),
+                new StravaProperties("client", "secret", "verify", "key", "https://www.strava.com"),
+                registeredSubscription(null),
                 sync, new RateLimiter());
         var event = new StravaWebhookController.WebhookEvent(10, 20, "activity", "create", 0, 30, null);
 
@@ -91,8 +91,8 @@ class StravaWebhookControllerTest {
     @Test
     void confirmsTheSubscriptionHandshakeWithTheRightToken() {
         var beforeSubscription = new StravaWebhookController(
-                new StravaProperties("client", "secret", "verify", "key", 0, "https://www.strava.com"),
-                new StravaSubscription(new StravaProperties("client", "secret", "verify", "key", 0, "https://www.strava.com"), noStoredSubscription()),
+                new StravaProperties("client", "secret", "verify", "key", "https://www.strava.com"),
+                registeredSubscription(null),
                 sync, new RateLimiter());
 
         var accepted = beforeSubscription.verify("subscribe", "verify", "challenge-123");
@@ -107,8 +107,8 @@ class StravaWebhookControllerTest {
     @Test
     void refusesTheHandshakeWhenNoVerifyTokenIsConfigured() {
         var unconfigured = new StravaWebhookController(
-                new StravaProperties("client", "secret", "  ", "key", 0, "https://www.strava.com"),
-                new StravaSubscription(new StravaProperties("client", "secret", "  ", "key", 0, "https://www.strava.com"), noStoredSubscription()),
+                new StravaProperties("client", "secret", "  ", "key", "https://www.strava.com"),
+                registeredSubscription(null),
                 sync, new RateLimiter());
 
         assertThat(unconfigured.verify("subscribe", "", "c").getStatusCode().value()).isEqualTo(403);
@@ -116,16 +116,16 @@ class StravaWebhookControllerTest {
     }
 
     /**
-     * A deployment that has never registered one.
+     * A subscription holder backed by a stored row, or by nothing at all.
      *
-     * <p>The subscription id lives in the database now, so the holder consults a repository the
-     * first time it is asked. These tests are about the callback's own rules — the verify token,
-     * the subscription check, the tenant isolation — and every one of them supplies the id through
-     * the configured override instead, which is exactly the path an operator uses.
+     * <p>The subscription id lives in the database and nowhere else — the environment variable that
+     * used to seed it is gone — so the holder consults the repository the first time it is asked.
+     * A null id is a deployment that has never registered one, which is the state every event must
+     * be refused in.
      */
-    private static StravaSubscriptionRepository noStoredSubscription() {
+    private static StravaSubscription registeredSubscription(Long id) {
         StravaSubscriptionRepository stored = mock(StravaSubscriptionRepository.class);
-        when(stored.find()).thenReturn(java.util.Optional.empty());
-        return stored;
+        when(stored.find()).thenReturn(java.util.Optional.ofNullable(id));
+        return new StravaSubscription(stored);
     }
 }

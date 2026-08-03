@@ -19,7 +19,7 @@ limiti e condizioni.
 > unico flag avrebbe reso la prima dipendente dalla seconda. Senza credenziali la
 > card dice «non configurato» e resta l'upload `.FIT`.
 >
-> L'id della subscription non è più una variabile d'ambiente: l'applicazione lo
+> L'id della subscription non è una variabile d'ambiente: l'applicazione lo
 > scopre all'avvio e lo scrive nella tabella `strava_subscription`, così sopravvive
 > ai riavvii. La riconciliazione con Strava avviene **una volta per avvio**, senza
 > polling, e il valore memorizzato cambia solo alla prima registrazione o quando

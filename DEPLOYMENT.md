@@ -403,7 +403,6 @@ the moment the athlete presses *Connect*, not at deploy time.
 | `STRAVA_TOKEN_ENCRYPTION_KEY` | `openssl rand -base64 32` — 32 bytes, base64-encoded | connecting |
 | `STRAVA_WEBHOOK_VERIFY_TOKEN` | any string you choose; Strava echoes it back to prove the callback is yours | webhook |
 | `APP_PUBLIC_BASE_URL` | the public origin, no trailing path, e.g. `https://koraei-production.up.railway.app` | webhook |
-| `STRAVA_SUBSCRIPTION_ID` | **leave unset.** The id is discovered at startup and kept in the `strava_subscription` table; this only seeds it for an operator who registered by hand | optional |
 
 `STRAVA_TOKEN_ENCRYPTION_KEY` encrypts the OAuth tokens in the database. **Losing
 it means every connected athlete has to reconnect** — the ciphertext is
@@ -422,11 +421,13 @@ Strava push subscription 4242 created for https://.../webhooks/strava.
 Workouts will now arrive as they are recorded.
 ```
 
-This used to be a manual `curl` whose response you pasted into
-`STRAVA_SUBSCRIPTION_ID`, and it was the step that never got done: a subscription
-can only be created against a deployment that is already answering, so the id does
-not exist when the environment is written. The result was that push notifications
-shipped switched off and looked like a feature that did not work.
+This used to be a manual `curl` whose response you pasted into a
+`STRAVA_SUBSCRIPTION_ID` variable, and it was the step that never got done: a
+subscription can only be created against a deployment that is already answering, so
+the id does not exist when the environment is written. The result was that push
+notifications shipped switched off and looked like a feature that did not work. There
+is no such variable any more — the id is discovered here and kept in the
+`strava_subscription` table.
 
 `APP_PUBLIC_BASE_URL` has to be set because the application cannot work it out:
 behind a proxy the server sees an internal host, and at startup there is no request
@@ -449,8 +450,8 @@ confirmed against Strava and left alone, and the row is not even rewritten. It m
 on the first registration, and on an address change that forces a new subscription.
 
 To register by hand instead — a locked-down environment, a shared Strava
-application — the old path still works, and `STRAVA_SUBSCRIPTION_ID` seeds the
-result so the callback honours it from the first request:
+application — the old path still works. Insert the id Strava returns into the
+`strava_subscription` table and the callback honours it from the next request:
 
 ```bash
 curl -X POST https://www.strava.com/api/v3/push_subscriptions \
@@ -458,6 +459,16 @@ curl -X POST https://www.strava.com/api/v3/push_subscriptions \
   -F client_secret=YOUR_CLIENT_SECRET \
   -F callback_url=https://YOUR-DOMAIN/webhooks/strava \
   -F verify_token=YOUR_VERIFY_TOKEN
+```
+
+The response contains `{"id": N}`. Put it in the table, and note that the next start
+will still reconcile with Strava and correct the row if it disagrees:
+
+```sql
+INSERT INTO strava_subscription (only_row, id, callback_url)
+VALUES (true, N, 'https://YOUR-DOMAIN/webhooks/strava')
+ON CONFLICT (only_row) DO UPDATE
+   SET id = excluded.id, callback_url = excluded.callback_url, updated_at = now();
 ```
 
 **Before real athletes use it.** Two obligations from the API Agreement are only

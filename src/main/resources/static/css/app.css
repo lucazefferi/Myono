@@ -2794,6 +2794,34 @@ body { overflow-x: hidden; }
 .explain > summary:hover .explain-mark,
 .explain[open] .explain-mark { border-color: var(--accent-line); color: var(--accent); }
 
+/*
+  ---------- whether Strava is pushing, on the connections card ----------
+
+  A small dot and two words, with the same "?" disclosure as the readiness ring. Not a hover
+  tooltip: this is a phone, there is no hover, and a title attribute is an explanation nobody can
+  reach with a thumb.
+
+  The dot is decoration and says nothing on its own - the words beside it carry the state, which is
+  why it is aria-hidden. It is not green/red either: neither state is an error. Push off means
+  workouts arrive when the athlete presses the button, which is slower and perfectly fine, so "off"
+  takes the muted colour the card uses for quiet facts and "on" borrows the accent.
+*/
+.strava-push { margin: 10px 0 2px; }
+.strava-push > summary { gap: 8px; min-height: 32px; }
+.push-state { font-size: 13.5px; color: var(--mut); }
+.strava-push.is-live .push-state { color: var(--ink-2); }
+.push-dot {
+  width: 8px;
+  height: 8px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: var(--mut2);
+}
+.strava-push.is-live .push-dot {
+  background: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+
 .explain-body {
   margin: 12px 0 2px;
   padding: 12px 14px;

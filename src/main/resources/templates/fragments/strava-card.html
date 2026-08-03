@@ -95,6 +95,37 @@
            th:text="#{strava.sync-error}">The last sync failed.</p>
 
         <!--
+          ---------- is Strava pushing, or are you the one pressing the button? ----------
+
+          This was known only to the server log. An athlete whose workouts arrived only when they
+          pressed "Sincronizza ora" could not tell that from a quiet week, and the setting that
+          turns pushing on is the operator's, not theirs - so from inside the application the
+          feature looked broken rather than switched off.
+
+          A <details> and not a title= tooltip. This is a phone: there is no hover, so a title
+          attribute is an explanation nobody can reach. The same disclosure pattern as the "?" on
+          the readiness ring and the load heading, which taps open and reads at full width.
+
+          The dot carries no meaning on its own - the words beside it say the same thing, and the
+          state is not colour-coded green/red for the same reason: "on" and "off" are both fine
+          states here, one is just slower.
+        -->
+        <details class="explain strava-push" th:classappend="${stravaPushActive} ? ' is-live' : ''">
+            <summary>
+                <span class="push-dot" aria-hidden="true"></span>
+                <span class="push-state"
+                      th:text="${stravaPushActive}
+                               ? #{strava.push.on} : #{strava.push.off}">Automatic</span>
+                <span class="explain-mark" aria-hidden="true">?</span>
+            </summary>
+            <p class="explain-body"
+               th:text="${stravaPushActive}
+                        ? #{strava.push.on.explain} : #{strava.push.off.explain}">
+                What this means.
+            </p>
+        </details>
+
+        <!--
           Both actions on one row, and not equally weighted: syncing is the everyday one, so it
           keeps the filled button; disconnecting destroys history, so it is quiet and sits at the
           far end, away from the thumb that just pressed Sync.

@@ -36,6 +36,6 @@ class TokenCipherTest {
 
     private StravaProperties properties(byte[] key) {
         return new StravaProperties("client", "secret", "verify",
-                Base64.getEncoder().encodeToString(key), 123, "https://www.strava.com");
+                Base64.getEncoder().encodeToString(key), "https://www.strava.com");
     }
 }

@@ -35,6 +35,7 @@ import app.koraei.service.UserService;
 import app.koraei.service.TrainingPlanService;
 import app.koraei.service.WorkoutSessionService;
 import app.koraei.service.strava.StravaProperties;
+import app.koraei.service.strava.StravaSubscription;
 
 /**
  * The landing page after sign-in (RF-09).
@@ -57,6 +58,7 @@ public class DashboardController {
     private final TrainingPlanService plans;
     private final WorkoutSessionService workouts;
     private final StravaProperties stravaProperties;
+    private final StravaSubscription stravaSubscription;
     private final CurrentUserProvider currentUserProvider;
     private final CurrentAthlete athlete;
 
@@ -82,6 +84,7 @@ public class DashboardController {
             TrainingPlanService plans,
             WorkoutSessionService workouts,
             StravaProperties stravaProperties,
+            StravaSubscription stravaSubscription,
             CurrentUserProvider currentUserProvider,
             CurrentAthlete athlete) {
         this.dashboard = dashboard;
@@ -96,6 +99,7 @@ public class DashboardController {
         this.plans = plans;
         this.workouts = workouts;
         this.stravaProperties = stravaProperties;
+        this.stravaSubscription = stravaSubscription;
         this.currentUserProvider = currentUserProvider;
         this.athlete = athlete;
     }
@@ -232,6 +236,10 @@ public class DashboardController {
         // find the one button that connects an account was to type the URL by hand.
         model.addAttribute("stravaEnabled", stravaProperties.enabled());
         model.addAttribute("stravaConnection", athlete.stravaConnection());
+        // Whether Strava is pushing, which until now only the server log knew. An athlete whose
+        // workouts were only arriving when they pressed a button had no way to tell that from a
+        // quiet week, and the setting that turns it on is the operator's, not theirs.
+        model.addAttribute("stravaPushActive", stravaSubscription.registered());
         // The notes card: one note and a count, not a list.
         //
         // Rendering the whole memory here - every note ever written, each with its edit form - is

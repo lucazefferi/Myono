@@ -42,7 +42,7 @@ class StravaWebhookRegistrarTest {
         client = mock(StravaClient.class);
         storedSubscription = mock(StravaSubscriptionRepository.class);
         when(storedSubscription.find()).thenReturn(Optional.empty());
-        subscription = new StravaSubscription(props(0), storedSubscription);
+        subscription = new StravaSubscription(storedSubscription);
     }
 
     @Test
@@ -118,22 +118,12 @@ class StravaWebhookRegistrarTest {
         assertThat(subscription.registered()).isFalse();
     }
 
-    @Test
-    @DisplayName("an id set by hand is kept and never overwritten")
-    void aPinnedIdWins() {
-        StravaSubscription pinned = new StravaSubscription(props(555), storedSubscription);
-
-        assertThat(pinned.id()).isEqualTo(555L);
-        assertThat(pinned.registered()).isTrue();
-    }
-
     private StravaWebhookRegistrar registrar(String baseUrl) {
-        return new StravaWebhookRegistrar(client, props(0), subscription, baseUrl);
+        return new StravaWebhookRegistrar(client, props(), subscription, baseUrl);
     }
 
-    private static StravaProperties props(long subscriptionId) {
-        return new StravaProperties("id", "secret", "verify", "key", subscriptionId,
-                "https://www.strava.com");
+    private static StravaProperties props() {
+        return new StravaProperties("id", "secret", "verify", "key", "https://www.strava.com");
     }
 
     private JsonNode node(long id, String callbackUrl) {

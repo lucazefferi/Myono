@@ -32,15 +32,19 @@ import app.koraei.repository.StravaSubscriptionRepository;
  * changed and forced a new subscription. On every ordinary restart it is read back from the row,
  * confirmed, and left alone.
  *
- * <p>Three layers, in order of trust, and each covers the one below:
+ * <p>Two sources, in order of trust:
  *
  * <ol>
  *   <li>What Strava says right now, which is the truth and wins whenever we can reach it.
  *   <li>The stored row, which is what Strava said last time. It carries the value across restarts
  *       and is what keeps push notifications working through an outage at exactly the wrong moment.
- *   <li>{@code STRAVA_SUBSCRIPTION_ID}, now genuinely optional: an override for an operator who
- *       registered by hand and wants the value honoured without waiting for a boot to discover it.
  * </ol>
+ *
+ * <p>There is no third. An environment variable used to sit underneath these and it is gone on
+ * purpose: it could only ever be filled in by hand after the first registration, and it went stale
+ * without a sound the day the public address changed, because a new address means a new
+ * subscription and a new id. A setting that is wrong more often than it is right is worse than no
+ * setting, and everything it did the row does better.
  *
  * <p>Read lazily rather than in the constructor, because this bean can be built before Flyway has
  * created the table and a query at construction time would then fail the whole context. First use
@@ -57,13 +61,8 @@ public class StravaSubscription {
 
     private final StravaSubscriptionRepository stored;
 
-    public StravaSubscription(StravaProperties properties, StravaSubscriptionRepository stored) {
+    public StravaSubscription(StravaSubscriptionRepository stored) {
         this.stored = stored;
-        // A configured value seeds the holder without a database read, so an operator who set it by
-        // hand gets it honoured from the first request. Strava's own answer still overrides it at
-        // boot, which is right: what is actually registered beats what somebody typed.
-        id.set(Math.max(0, properties.subscriptionId()));
-        loaded.set(id.get() > 0);
     }
 
     /** The subscription Strava is delivering to, or 0 when there is none. */

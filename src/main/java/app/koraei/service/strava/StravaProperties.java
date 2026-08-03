@@ -16,10 +16,11 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  * <p>Requiring all five values for either half would have made the manual path wait on the
  * automatic one, and hidden the connect button behind a token it does not use.
  *
- * <p>{@code subscriptionId} is an override and no longer a prerequisite. Whether push notifications
- * are on is a runtime question now, answered by {@link StravaSubscription}: the id cannot be
- * configured before it exists, because a subscription is registered against a deployment that is
- * already answering. Treating it as configuration is what kept the feature switched off.
+ * <p>There is no subscription id here, and that is the point. It cannot be configuration: a
+ * subscription is registered against a deployment that is already answering, so the id does not
+ * exist at the time an environment file is written. Treating it as a setting is what kept push
+ * notifications switched off - a required value that could never be filled in. It is discovered at
+ * startup and stored in {@code strava_subscription}; see {@link StravaSubscription}.
  */
 @ConfigurationProperties("app.strava")
 public record StravaProperties(
@@ -27,7 +28,6 @@ public record StravaProperties(
         String clientSecret,
         String webhookVerifyToken,
         String tokenEncryptionKey,
-        long subscriptionId,
         String baseUrl) {
 
     /**

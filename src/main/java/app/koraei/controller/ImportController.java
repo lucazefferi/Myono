@@ -11,6 +11,7 @@ import app.koraei.service.DashboardService;
 import app.koraei.service.ImportJobService;
 import app.koraei.service.UploadService;
 import app.koraei.service.strava.StravaProperties;
+import app.koraei.service.strava.StravaSubscription;
 import app.koraei.service.strava.StravaSyncService;
 import app.koraei.util.RateLimiter;
 
@@ -51,6 +52,7 @@ public class ImportController {
     private final long uploadsPerHour;
     private final StravaSyncService stravaSync;
     private final StravaProperties stravaProperties;
+    private final StravaSubscription stravaSubscription;
     private final CurrentAthlete athlete;
 
     public ImportController(
@@ -61,6 +63,7 @@ public class ImportController {
             RateLimiter rateLimiter,
             StravaSyncService stravaSync,
             StravaProperties stravaProperties,
+            StravaSubscription stravaSubscription,
             CurrentAthlete athlete,
             @Value("${app.ratelimit.uploads-per-hour:10}") long uploadsPerHour) {
         this.uploadService = uploadService;
@@ -71,6 +74,7 @@ public class ImportController {
         this.uploadsPerHour = uploadsPerHour;
         this.stravaSync = stravaSync;
         this.stravaProperties = stravaProperties;
+        this.stravaSubscription = stravaSubscription;
         this.athlete = athlete;
     }
 
@@ -81,6 +85,10 @@ public class ImportController {
         model.addAttribute("maxFiles", MAX_FILES_PER_REQUEST);
         model.addAttribute("stravaEnabled", stravaProperties.enabled());
         model.addAttribute("stravaConnection", athlete.stravaConnection());
+        // Whether Strava is pushing, which until now only the server log knew. An athlete whose
+        // workouts were only arriving when they pressed a button had no way to tell that from a
+        // quiet week, and the setting that turns it on is the operator's, not theirs.
+        model.addAttribute("stravaPushActive", stravaSubscription.registered());
         return "importer/index";
     }
 
@@ -187,6 +195,10 @@ public class ImportController {
         CurrentUser user = currentUserProvider.get();
         model.addAttribute("stravaEnabled", stravaProperties.enabled());
         model.addAttribute("stravaConnection", athlete.stravaConnection());
+        // Whether Strava is pushing, which until now only the server log knew. An athlete whose
+        // workouts were only arriving when they pressed a button had no way to tell that from a
+        // quiet week, and the setting that turns it on is the operator's, not theirs.
+        model.addAttribute("stravaPushActive", stravaSubscription.registered());
         return "fragments/strava-card :: stravaCard";
     }
 
