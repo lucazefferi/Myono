@@ -16,7 +16,6 @@ import app.koraei.security.CurrentUser;
 import app.koraei.security.CurrentUserProvider;
 import app.koraei.dto.ActivitySummary;
 import app.koraei.dto.DailyEnergy;
-import app.koraei.dto.AthleteProfile;
 import app.koraei.dto.AthleteDiscipline;
 import app.koraei.dto.DashboardSummary;
 import app.koraei.dto.MemoryEntry;
@@ -26,14 +25,13 @@ import app.koraei.service.ChatHistoryService;
 import app.koraei.service.DailyEnergyService;
 import app.koraei.service.DashboardCommentService;
 import app.koraei.service.DashboardService;
-import app.koraei.service.HeartRateZoneCalculator;
+import app.koraei.service.LastSessionsService;
 import app.koraei.service.MemoryService;
 import app.koraei.service.NextWorkoutService;
 import app.koraei.service.NutritionService;
 import app.koraei.service.NutritionTargets;
 import app.koraei.service.UserService;
 import app.koraei.service.TrainingPlanService;
-import app.koraei.service.WorkoutEffectivenessService;
 import app.koraei.service.WorkoutSessionService;
 import app.koraei.service.strava.StravaProperties;
 import app.koraei.service.strava.StravaSubscription;
@@ -50,11 +48,10 @@ public class DashboardController {
     private final DashboardService dashboard;
     private final ChatHistoryService chatHistory;
     private final MemoryService memory;
-    private final HeartRateZoneCalculator zones;
     private final NutritionService nutrition;
     private final NextWorkoutService nextWorkout;
     private final DailyEnergyService dailyEnergy;
-    private final WorkoutEffectivenessService effectiveness;
+    private final LastSessionsService lastSessions;
     private final DashboardCommentService boxComments;
     private final UserService users;
     private final TrainingPlanService plans;
@@ -77,11 +74,10 @@ public class DashboardController {
             DashboardService dashboard,
             ChatHistoryService chatHistory,
             MemoryService memory,
-            HeartRateZoneCalculator zones,
             NutritionService nutrition,
             NextWorkoutService nextWorkout,
             DailyEnergyService dailyEnergy,
-            WorkoutEffectivenessService effectiveness,
+            LastSessionsService lastSessions,
             DashboardCommentService boxComments,
             UserService users,
             TrainingPlanService plans,
@@ -93,11 +89,10 @@ public class DashboardController {
         this.dashboard = dashboard;
         this.chatHistory = chatHistory;
         this.memory = memory;
-        this.zones = zones;
         this.nutrition = nutrition;
         this.nextWorkout = nextWorkout;
         this.dailyEnergy = dailyEnergy;
-        this.effectiveness = effectiveness;
+        this.lastSessions = lastSessions;
         this.boxComments = boxComments;
         this.users = users;
         this.plans = plans;
@@ -146,14 +141,14 @@ public class DashboardController {
         // The same five rows the card expands to show. Already unified: finishing a workout in the
         // app writes its companion row into the activity table, so one list covers both origins.
         model.addAttribute("recentActivities", summary.recentActivities());
-        model.addAttribute("lastSessionZone", last == null ? null : zoneFor(last));
-        // The fourth figure on that card: how effective the session was, for this athlete. Read
-        // only - the grade is written once, by the card asking for it after the page has painted,
-        // so opening the dashboard never costs a completion. This also decides whether asking is
-        // worth it at all: a session with too little comparable history behind it can never be
-        // graded, and the tile must not spend a request on every visit finding that out again.
-        model.addAttribute("lastSessionRating",
-                last == null ? null : effectiveness.ratingFor(user.id(), last.id()));
+        // One block per discipline, not one for the newest workout of all. An athlete who lifts and
+        // runs saw only the gym session the morning after it, and their last run - the thing their
+        // weekly kilometres are judged against - was inside a fold. Each block carries its own
+        // zone, its own grade and, for a session tracked here, the sets that were ticked off.
+        //
+        // The grades are read, never generated: a block with none carries the request that asks for
+        // one after the page has painted, so opening the dashboard never costs a completion.
+        model.addAttribute("lastSessions", lastSessions.forAthlete(user.id()));
         // The memory list, read once. The page shows all of it lower down and needs the newest
         // insight for the card above, and those used to be two queries over the same rows.
         List<MemoryEntry> memories = memory.listAll(user.id());
@@ -281,8 +276,4 @@ public class DashboardController {
      * With neither, there is no honest answer and the card shows the bpm without a zone rather than
      * a zone computed from a guess.
      */
-    private Integer zoneFor(ActivitySummary session) {
-        Integer maxHr = athlete.profile().map(AthleteProfile::effectiveMaxHr).orElse(null);
-        return maxHr == null ? null : session.zoneOf(zones.zoneBounds(maxHr));
-    }
 }

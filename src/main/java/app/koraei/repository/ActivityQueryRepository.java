@@ -270,6 +270,40 @@ public class ActivityQueryRepository {
     public record SessionDistance(Instant startedAt, double distanceMeters) {
     }
 
+    /**
+     * The newest workout in each sport the athlete has trained lately, newest first.
+     *
+     * <p>Because "last session" is one question per discipline, not one question. An athlete who
+     * lifts and runs opened the dashboard the morning after a gym session and saw only the gym
+     * session; their last run — the thing the running half of their week is judged by — was two taps
+     * away in a list. Their words: they want to see both.
+     *
+     * <p>{@code DISTINCT ON (sport_type)} with the matching {@code ORDER BY} does it in one pass over
+     * the {@code (user_id, start_time DESC)} index, and the window is what keeps it current: a single
+     * hike in April is a discipline for a month, not for ever.
+     *
+     * @param since     the oldest start time worth showing, so a sport that has been dropped drops
+     *                  off the card by itself
+     * @param maxSports how many disciplines to draw, newest-trained first
+     */
+    public List<ActivitySummary> latestPerSport(UUID userId, Instant since, int maxSports) {
+        return jdbc.query("""
+                SELECT * FROM (
+                    SELECT DISTINCT ON (sport_type)
+                           id, start_time, sport_type, title, duration_s, distance_m,
+                           avg_pace_s_km, avg_hr, max_hr, training_load, calories, source,
+                           external_id
+                    FROM activities
+                    WHERE user_id = ? AND start_time >= ?
+                    ORDER BY sport_type, start_time DESC
+                ) newest_per_sport
+                ORDER BY start_time DESC
+                LIMIT ?
+                """,
+                this::mapSummary,
+                userId, java.sql.Timestamp.from(since), maxSports);
+    }
+
     /** Appends optional filters as bound parameters. */
     private void appendFilters(StringBuilder sql, List<Object> params, ActivityFilter filter) {
         if (filter == null) {

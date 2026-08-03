@@ -1091,7 +1091,9 @@ input[type="file"] {
 .nutrition-accordion > summary,
 .box-exchange > summary,
 .macro-edit > summary,
-.last-session-more > summary,
+/* The recent-workouts fold used to be in this rule too. It is styled in one place further down now,
+   with its chevron and its colour: two rules 300 lines apart setting the same row is how a control
+   ends up half-restyled. */
 .session-bars > summary {
   display: flex;
   align-items: center;
@@ -1392,17 +1394,62 @@ input[type="file"] {
 
 /* The last-session card opens onto the recent list. A summary styled like the section links
    elsewhere, and the button to the full history at the bottom of it. */
+/*
+  ---------- the recent list, and the fact that it opens ----------
+
+  It was an uppercase line in muted type with no marker, and the athlete read it as a heading. Fair:
+  nothing about it said there was anything behind it, and a disclosure nobody can see is a disclosure
+  nobody opens.
+
+  Three things fix it, and they are the same three the rest of the interface already uses: the chevron
+  from the ask fold, drawn in text so it needs no asset and turns with the state; the accent colour,
+  which in this interface means "you can press this"; and a label that counts what it hides.
+*/
 .last-session-more { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line-soft); }
 .last-session-more > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
   font-family: var(--cond);
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 2px;
   text-transform: uppercase;
-  color: var(--mut2);
+  color: var(--accent);
   cursor: pointer;
+  list-style: none;
 }
-.last-session-more > summary:hover { color: var(--accent); }
+.last-session-more > summary::-webkit-details-marker { display: none; }
+.last-session-more > summary::before {
+  content: "\203A";
+  display: inline-block;
+  font-size: 17px;
+  line-height: 1;
+  transition: transform .15s ease;
+}
+.last-session-more[open] > summary::before { transform: rotate(90deg); }
+.last-session-more > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  .last-session-more > summary::before { transition: none; }
+}
+
+/*
+  ---------- one block per discipline ----------
+
+  The card draws the newest workout in each sport the athlete trains, so from the second block on it
+  needs a line saying where the previous one ended. A rule and space rather than a nested card: they
+  are the same kind of thing at the same level, and boxing each one would put two borders round every
+  set of figures.
+*/
+.last-session-block-more {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line-soft);
+}
+/* The eyebrow belongs to the card, not to the block, so the first block's own heading sits directly
+   under it without the gap a second card head would carry. */
+.last-session > .card-eyebrow { display: block; margin-bottom: 2px; }
 .last-session-more .btn { margin-top: 10px; }
 
 /* The dashboard's way into the chat: one line of what was said, a button, and the suggestions.

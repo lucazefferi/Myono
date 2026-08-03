@@ -1,10 +1,14 @@
 <!DOCTYPE html>
 <!--
-  The last workout that arrived from a watch, at the top of the dashboard.
+  The most recent workout in each discipline the athlete trains.
 
-  Separate from the "recent activities" list below it, which answers a different question: that one
-  is "what have I been doing", this one is "what did I just do, and what should I do about it".
-  Hence the four figures and the coach's reading of them, rather than one more row.
+  It used to be one workout: the newest of all of them. For somebody who lifts and runs that is half
+  an answer - the morning after a gym session the card showed the gym session, and their last run, the
+  thing their weekly kilometres are judged against, was folded away inside the list below. So there is
+  one block per discipline now, newest-trained first, from LastSessionsService.
+
+  Separate from "recent workouts" underneath, which answers a different question: that one is "what
+  have I been doing", these are "what did I just do, and what should I do about it".
 
   The badge names the source rather than saying "synced". An athlete who uses both Strava and file
   uploads wants to know which of the two brought this one in - that is what tells them whether the
@@ -14,77 +18,80 @@
 <body>
 
 <section th:fragment="lastSession" class="card last-session" id="last-session"
-         th:if="${lastSession != null}">
+         th:if="${!#lists.isEmpty(lastSessions)}">
+
+    <span class="card-eyebrow" th:text="#{lastSession.heading}">Last session</span>
+
     <!--
-      Category above subject: "LAST SESSION" says what kind of card this is, and the title is the
-      thing the athlete cares about - the sport they did. One line to read instead of two to parse,
-      and it puts the badge that names the source where a status belongs, on the right.
+      One block per discipline. The sport is the block's own heading, because with two of them on the
+      card "Corsa" and "Pesi" are what tell the athlete which figures they are looking at.
     -->
-    <div class="card-head">
-        <span class="card-eyebrow" th:text="#{lastSession.heading}">Last session</span>
-        <div class="card-title-row">
-            <span th:replace="~{fragments/icons :: icon('session')}"></span>
-            <h3 th:text="#{'sport.' + ${#strings.toLowerCase(lastSession.sportType())}}">Run</h3>
-            <span class="card-head-end badge-synced"
-                  th:text="#{'source.' + ${#strings.toLowerCase(lastSession.source())}}">Strava</span>
+    <div class="last-session-block" th:each="block, pos : ${lastSessions}"
+         th:classappend="${pos.index > 0} ? ' last-session-block-more' : ''">
+
+        <div class="card-head">
+            <div class="card-title-row">
+                <span th:replace="~{fragments/icons :: icon('session')}"></span>
+                <h3 th:text="#{'sport.' + ${#strings.toLowerCase(block.activity().sportType())}}">Run</h3>
+                <span class="card-head-end badge-synced"
+                      th:text="#{'source.' + ${#strings.toLowerCase(block.activity().source())}}">Strava</span>
+            </div>
+            <span class="muted last-session-when"
+                  th:text="${when.format(block.activity().startTime(), 'dd/MM HH:mm')}">28/07 07:12</span>
         </div>
-        <span class="muted last-session-when"
-              th:text="${when.format(lastSession.startTime(), 'dd/MM HH:mm')}">28/07 07:12</span>
+
+        <!--
+          Four tiles, two by two, and which four depends on what was done.
+
+          A run reads distance, pace, zone, quality. A session in the weights room has no distance and
+          no pace at all, so it reads sets, duration, zone, quality - the athlete's own order, top left
+          to bottom right. The sets come first because that is the question somebody asks about a gym
+          workout: not how far, how many sets did I get through.
+
+          Duration and distance are alternatives rather than additions, which is what keeps the grid at
+          four for both kinds: a run's duration is its distance divided by its pace, and printing all
+          three would be printing the same fact twice and pushing the grade onto a third row.
+
+          A metric with no reading behind it is left out rather than shown as a dash: a treadmill
+          session has no pace, and a watch worn without a strap has no heart rate.
+        -->
+        <ul class="metric-grid">
+            <li class="metric" th:if="${block.hasSets()}">
+                <span class="metric-label"><span th:replace="~{fragments/icons :: icon('gym')}"></span><span th:text="#{lastSession.sets}">Sets</span></span>
+                <span class="metric-value" th:text="${block.completedSets()}">18</span>
+            </li>
+            <li class="metric" th:if="${block.activity().distanceMeters() != null}">
+                <span class="metric-label"><span th:replace="~{fragments/icons :: icon('distance')}"></span><span th:text="#{lastSession.distance}">Distance</span></span>
+                <span class="metric-value"
+                      th:text="${#numbers.formatDecimal(block.activity().distanceMeters() / 1000.0, 1, 1)} + ' km'">10.2 km</span>
+            </li>
+            <li class="metric" th:if="${block.showsDuration()}">
+                <span class="metric-label"><span th:replace="~{fragments/icons :: icon('pace')}"></span><span th:text="#{lastSession.duration}">Duration</span></span>
+                <span class="metric-value" th:text="${block.describeDuration()}">1h 12min</span>
+            </li>
+            <li class="metric" th:if="${block.activity().describePace() != null}">
+                <span class="metric-label"><span th:replace="~{fragments/icons :: icon('pace')}"></span><span th:text="#{lastSession.pace}">Average pace</span></span>
+                <span class="metric-value" th:text="${block.activity().describePace()} + '/km'">5:09/km</span>
+            </li>
+            <li class="metric" th:if="${block.activity().avgHeartRate() != null}">
+                <span class="metric-label"><span th:replace="~{fragments/icons :: icon('heart')}"></span><span th:text="#{lastSession.hrZone}">Heart-rate zone</span></span>
+                <!-- The zone only when the athlete's maximum is known; without it, the bpm alone. -->
+                <span class="metric-value" th:if="${block.zone() != null}"
+                      th:text="#{lastSession.zone(${block.zone()})} + ' · ' + ${block.activity().avgHeartRate()} + ' bpm'">Zone 3 · 158 bpm</span>
+                <span class="metric-value" th:if="${block.zone() == null}"
+                      th:text="${block.activity().avgHeartRate()} + ' bpm'">158 bpm</span>
+            </li>
+
+            <!--
+              The fourth figure, and the only one that is a judgement. The locals are assigned on a
+              wrapper, not on the tag that pulls the fragment in: th:replace outranks th:with and
+              would run first, handing the fragment nothing.
+            -->
+            <th:block th:with="rating=${block.rating()}, ratingActivityId=${block.activity().id()}">
+                <th:block th:replace="~{fragments/effectiveness :: tile}"></th:block>
+            </th:block>
+        </ul>
     </div>
-
-    <!-- Two by two, so each figure has room to be read at arm's length. A metric with no reading
-         behind it is left out rather than shown as a dash: a treadmill session has no pace, and a
-         watch without a strap has no heart rate. -->
-    <ul class="metric-grid">
-        <li class="metric" th:if="${lastSession.distanceMeters() != null}">
-            <span class="metric-label"><span th:replace="~{fragments/icons :: icon('distance')}"></span><span th:text="#{lastSession.distance}">Distance</span></span>
-            <span class="metric-value"
-                  th:text="${#numbers.formatDecimal(lastSession.distanceMeters() / 1000.0, 1, 1)} + ' km'">10.2 km</span>
-        </li>
-        <li class="metric" th:if="${lastSession.describePace() != null}">
-            <span class="metric-label"><span th:replace="~{fragments/icons :: icon('pace')}"></span><span th:text="#{lastSession.pace}">Average pace</span></span>
-            <span class="metric-value" th:text="${lastSession.describePace()} + '/km'">5:09/km</span>
-        </li>
-        <li class="metric" th:if="${lastSession.avgHeartRate() != null}">
-            <span class="metric-label"><span th:replace="~{fragments/icons :: icon('heart')}"></span><span th:text="#{lastSession.hrZone}">Heart-rate zone</span></span>
-            <!-- The zone only when the athlete's maximum is known; without it, the bpm alone. -->
-            <span class="metric-value" th:if="${lastSessionZone != null}"
-                  th:text="#{lastSession.zone(${lastSessionZone})} + ' · ' + ${lastSession.avgHeartRate()} + ' bpm'">Zone 3 · 158 bpm</span>
-            <span class="metric-value" th:if="${lastSessionZone == null}"
-                  th:text="${lastSession.avgHeartRate()} + ' bpm'">158 bpm</span>
-        </li>
-        <!--
-          Two tiles, because they are two quantities.
-
-          They used to share one, labelled "Load", showing the training load and the calories side
-          by side - and a gym session logged in the application has no training load at all, by
-          design: TRIMP needs a heart rate and there is none, and inventing one would land in the
-          acute:chronic ratio. So the tile fell back to the calories alone and read "CARICO — 4
-          kcal": a label in load points over a figure in kilocalories.
-        -->
-        <li class="metric" th:if="${lastSession.calories() != null}">
-            <span class="metric-label"><span th:replace="~{fragments/icons :: icon('load')}"></span><span th:text="#{lastSession.energy}">Energy</span></span>
-            <span class="metric-value" th:text="${lastSession.calories()} + ' kcal'">720 kcal</span>
-            <!-- A workout tracked in the application was never measured by anything: the figure is
-                 our own MET estimate from its duration and the athlete's weight, and it says so
-                 here for the same reason the dashboard's tile does. -->
-            <span class="metric-note muted" th:if="${lastSession.isFromApp()}"
-                  th:text="#{lastSession.energyEstimated}">estimated</span>
-        </li>
-
-        <!--
-          The fourth figure, and the only one that is a judgement: how effective the session was for
-          this athlete. Three measurements and no verdict was the gap - 6 km at 6:32/km is a good
-          session or a poor one depending entirely on what this athlete usually does, and the card
-          was leaving that to them to work out.
-
-          The locals are assigned on a wrapper, not on the tag that pulls the fragment in: th:replace
-          outranks th:with and would run first, handing the fragment nothing.
-        -->
-        <th:block th:with="rating=${lastSessionRating}, ratingActivityId=${lastSession.id()}">
-            <th:block th:replace="~{fragments/effectiveness :: tile}"></th:block>
-        </th:block>
-    </ul>
 
     <!--
       The coach's reading, and it costs nothing: this is the observation the nightly job already
@@ -110,16 +117,21 @@
     <!--
       Expanded, the card becomes the recent list: the last five workouts, from wherever they came.
       One list rather than two cards, because "what did I just do" and "what have I been doing" are
-      the same question at two depths - and because this list used to be a second card whose markup
-      had come apart, its heading at the top of the page and its rows orphaned below the volume
-      chart with the whole of the rest of the dashboard nested inside the card between them.
+      the same question at two depths.
+
+      It has to *look* like it opens. It was a bare uppercase line and the athlete read it as a
+      heading, which is fair: nothing about it said there was anything behind it. It now carries the
+      same chevron every other disclosure in the interface uses, and it says how many workouts are in
+      there - a control whose label counts what it hides cannot be mistaken for a title.
 
       In-app workouts appear here alongside imported ones without anything here knowing: finishing a
       session writes its companion row in the same table, so this list has been unified since that
       change. The name is the schedule's where there is one.
     -->
     <details class="last-session-more" th:if="${!#lists.isEmpty(recentActivities)}">
-        <summary th:text="#{lastSession.more}">Recent workouts</summary>
+        <summary>
+            <span th:text="#{lastSession.more(${#lists.size(recentActivities)})}">Recent workouts</span>
+        </summary>
 
         <ul class="activity-list">
             <li th:each="row : ${recentActivities}" class="activity-row">

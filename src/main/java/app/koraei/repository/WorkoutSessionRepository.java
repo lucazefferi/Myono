@@ -6,6 +6,8 @@ import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 /**
  * An athlete's logged workouts.
@@ -29,4 +31,25 @@ public interface WorkoutSessionRepository extends JpaRepository<WorkoutSession, 
     List<WorkoutSession> findByUserIdOrderByStartedAtAsc(UUID userId, Pageable pageable);
 
     long countByUserId(UUID userId);
+
+    /**
+     * How many sets were actually ticked off in one session.
+     *
+     * <p>The first figure on the card for a gym workout, because it is the one an athlete asks about
+     * a session in the weights room: not how far, not how fast — how many sets did I get through.
+     *
+     * <p>Counted rather than stored on the activity row. The sets are the truth and they can be
+     * corrected after the fact from the session page, so a copy taken at the moment the workout was
+     * finished would start disagreeing with the tracker the first time somebody fixed a typo.
+     *
+     * <p>Scoped by user as well as session, like every other finder here: sets are reached through
+     * the session precisely so that nothing can load one without having proved who is asking.
+     */
+    @Query("""
+            SELECT count(l) FROM WorkoutSetLog l
+            WHERE l.exerciseLog.session.id = :sessionId
+              AND l.exerciseLog.session.userId = :userId
+              AND l.completed = true
+            """)
+    long countCompletedSets(@Param("sessionId") UUID sessionId, @Param("userId") UUID userId);
 }
