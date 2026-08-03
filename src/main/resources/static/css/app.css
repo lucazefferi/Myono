@@ -3151,9 +3151,14 @@ input, select, textarea { color-scheme: inherit; }
 /*
   The one figure on this card that is an opinion: BUONA, OTTIMA, SCARSA.
 
-  Larger than the measurements beside it and in the athlete's accent, because it is the card's
-  verdict rather than one more reading - the label above it stays the same small grey as every other
-  metric label, which is what makes the word read as an answer to it.
+  In the same ink as the three figures beside it, not in the accent. It was accent-coloured, and the
+  athlete's verdict was that it broke the continuity of the row: four tiles side by side are four
+  readings of one session, and colouring one of them makes it read as a badge or a link rather than
+  as the fourth thing to read. The size and the weight are what mark it out; the colour is what tied
+  it back to the rest.
+
+  No colour declaration at all, deliberately, so it inherits the card's ink and follows the light and
+  dark themes the way every other value does.
 
   Condensed and letter-spaced like the other display type in the interface, so a five-letter word
   and a nine-letter one both look deliberate in a tile 45% of a phone wide.
@@ -3163,7 +3168,6 @@ input, select, textarea { color-scheme: inherit; }
   font-size: 19px;
   font-weight: 700;
   letter-spacing: 1.4px;
-  color: var(--accent);
 }
 /* While the coach is deciding. Small and quiet: it sits beside three figures that are already
    readable, and it is replaced by the word itself a moment later. */
