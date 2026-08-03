@@ -365,7 +365,28 @@ public class DashboardCommentService {
         switch (box) {
             case LOAD -> {
                 DashboardSummary summary = dashboard.summaryFor(userId);
-                text.append("SECTION: this week against the athlete's usual week\n");
+                // This one sentence is the first thing on the page, directly under the readiness
+                // ring, where a fixed per-state string used to be - "you are fresh, start when you
+                // like", the same for everybody in that state, which the athlete fairly called too
+                // generic. So it is asked for a reading of the whole picture rather than a comment
+                // on one tile: what they are training for, how the week is going against it, what
+                // they have told the coach, and what those three mean together.
+                text.append("SECTION: the coach's overall reading, shown at the very top of the "
+                        + "dashboard under the readiness ring.\n"
+                        + "- This is the athlete's headline sentence for today. Weigh their goals,"
+                        + " the week so far, the rest they have had and what they have told you,"
+                        + " and say what it adds up to and what to do next.\n"
+                        + "- Name the specific thing that decides it: a discipline they are behind"
+                        + " on, a note about an injury, a goal the week is not serving. A sentence"
+                        + " that would fit any athlete in the same state is the one thing this must"
+                        + " not be.\n"
+                        // Two depths in one completion, because the card shows three lines and
+                        // hides the rest behind "Espandi". A single flat paragraph would be
+                        // clamped mid-sentence, and asking twice would cost a second call.
+                        + "- SHAPE: open with ONE short sentence that is the verdict and can stand"
+                        + " alone - it is all the athlete sees until they expand. Then a blank"
+                        + " line, then three to five sentences of reasoning: which figure decided"
+                        + " it, which goal it serves, what to do next and what to watch.\n");
                 // As a percentage, in the words the athlete sees. The prompt used to hand over two
                 // totals "in points" and their ratio, and the coach quoted the points back - which
                 // is a unit nobody on either side of the conversation can interpret, and it is now
@@ -374,11 +395,20 @@ public class DashboardCommentService {
                     // Against the plan they wrote, not against their recent weeks. After a layoff
                     // the recent weeks are nearly empty, and dividing by nearly nothing told an
                     // athlete two easy runs were 162% of normal.
-                    text.append("- They have done ").append(summary.plannedWeek().doneSessions())
-                            .append(" of the ").append(summary.plannedWeek().plannedSessions())
-                            .append(" sessions they planned for this week (")
-                            .append(summary.weekPercent()).append("%). This is measured against")
-                            .append(" their own plan, not against their past weeks.\n");
+                    text.append("- Their week is ").append(summary.weekPercent())
+                            .append("% done, measured against the week they planned rather than")
+                            .append(" against their past weeks:\n");
+                    for (var row : summary.plannedWeek().counters()) {
+                        text.append("  - ")
+                                .append(row.sport().id().toLowerCase(java.util.Locale.ROOT))
+                                .append(": ").append(String.format(Locale.ROOT, "%.1f", row.done()))
+                                .append(" of ")
+                                .append(String.format(Locale.ROOT, "%.1f", row.planned()))
+                                .append(row.unit()
+                                        == DashboardSummary.DisciplineProgress.Unit.KILOMETRES
+                                        ? " km" : " sessions")
+                                .append('\n');
+                    }
                 } else if (summary.weekPercent() != null) {
                     text.append("- This week is at ").append(summary.weekPercent())
                             .append("% of their usual week")

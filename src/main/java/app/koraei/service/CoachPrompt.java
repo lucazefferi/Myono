@@ -262,11 +262,19 @@ public class CoachPrompt {
             // tells somebody coming back from injury to rest.
             block.append("- This week is at ").append(summary.weekPercent())
                     .append(summary.isAgainstPlan()
-                            ? "% of the sessions they planned for this week ("
-                                    + summary.plannedWeek().doneSessions() + " of "
-                                    + summary.plannedWeek().plannedSessions() + " done since Monday)"
-                            : "% of their usual week");
+                            ? "% of the week they planned" : "% of their usual week");
             block.append(summary.isLoadSpiking() ? " - more than planned\n" : "\n");
+            // Discipline by discipline, in the unit each target was written in. One percentage
+            // cannot say "one of three gym sessions and seven of twelve kilometres", and that is
+            // the sentence a coach needs in order to say which half is behind.
+            for (var row : summary.plannedWeek().counters()) {
+                block.append("  - ").append(row.sport().id().toLowerCase(java.util.Locale.ROOT))
+                        .append(": ").append(round1(row.done())).append(" of ")
+                        .append(round1(row.planned()))
+                        .append(row.unit() == DashboardSummary.DisciplineProgress.Unit.KILOMETRES
+                                ? " km" : " sessions")
+                        .append(" (").append(row.percent()).append("%)\n");
+            }
         }
 
         if (!summary.weeklyVolumes().isEmpty()) {

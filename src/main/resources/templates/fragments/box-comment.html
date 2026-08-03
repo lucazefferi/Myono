@@ -84,9 +84,31 @@
     <!-- th:utext, and it is safe for one reason: every path that puts a value here has run it
          through CoachReplyRenderer, which is what turns model output into the small set of tags
          this is allowed to contain. Nothing else writes to this field. -->
-    <div class="ai-feedback" th:if="${boxAdvice != null}">
+    <div class="ai-feedback" th:if="${boxAdvice != null}"
+         th:classappend="${box.name() == 'LOAD'} ? ' advice-fold' : ''">
         <span class="set-label" th:text="#{dashboard.comment.heading}">Koræi says</span>
+        <!--
+          Three lines, then "Espandi".
+
+          The overall reading is the first thing on the page and it is asked to say more than a
+          headline - goals, the week, the rest, what the athlete has told the coach - which is a
+          paragraph, and a paragraph at the top pushes the figures it is about off the screen. So
+          the verdict is what shows and the reasoning is one tap away.
+
+          Clamped in CSS rather than truncated in Java: the whole text is in the DOM, so it is
+          selectable, searchable and read in full by a screen reader whatever the toggle says. A
+          server-side cut would have to guess where three lines end at a font size it cannot see.
+
+          Only the LOAD box folds. The others are three sentences by their own prompt and have
+          nothing to hide behind a control.
+        -->
         <div class="ai-feedback-body" th:utext="${boxAdvice.html()}">Solid week.</div>
+        <details class="advice-more" th:if="${box.name() == 'LOAD'}">
+            <summary>
+                <span class="advice-more-open" th:text="#{dashboard.comment.expand}">Expand</span>
+                <span class="advice-more-close" th:text="#{dashboard.comment.collapse}">Collapse</span>
+            </summary>
+        </details>
         <!-- When it was written. Advice is no longer daily - it is rewritten when something
              happens - so a sentence from Tuesday can sit here on Thursday, correctly, and must not
              read as though it were about this morning. -->

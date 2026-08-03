@@ -100,31 +100,39 @@ public class ActivityQueryRepository {
     }
 
     /**
-     * How many sessions of each sport since a given instant.
+     * How much of each sport since a given instant: sessions and distance.
      *
-     * <p>For measuring the week against what the athlete said their week would be. A count of
-     * sessions rather than a sum of load, because that is the unit the target is written in — "3
-     * gym, 3 running" — and converting one into the other would invent a conversion nobody asked
-     * for.
+     * <p>For measuring the week against what the athlete said their week would be. Sessions and
+     * distance, because those are the two units a target is written in — "three gym sessions" and
+     * "fifteen kilometres of running" — and converting one into the other would invent a
+     * conversion nobody asked for. Returning only the count is what made a running target
+     * expressed in kilometres invisible.
      *
      * <p>The instant comes from the caller because a week begins at the athlete's own Monday
      * midnight, and this class has no idea where they are.
      *
-     * @return sport type to session count, containing only sports actually trained
+     * @return sport type to its totals, containing only sports actually trained
      */
-    public Map<String, Integer> sessionsBySportSince(UUID userId, Instant from) {
-        Map<String, Integer> counts = new HashMap<>();
+    public Map<String, WeekTotals> weekTotalsBySportSince(UUID userId, Instant from) {
+        Map<String, WeekTotals> totals = new HashMap<>();
         jdbc.query("""
-                SELECT sport_type, count(*) AS sessions
+                SELECT sport_type,
+                       count(*)                     AS sessions,
+                       COALESCE(sum(distance_m), 0) AS meters
                 FROM activities
                 WHERE user_id = ? AND start_time >= ?
                 GROUP BY sport_type
                 """,
                 rs -> {
-                    counts.put(rs.getString("sport_type"), rs.getInt("sessions"));
+                    totals.put(rs.getString("sport_type"),
+                            new WeekTotals(rs.getInt("sessions"), rs.getDouble("meters")));
                 },
                 userId, Timestamp.from(from));
-        return counts;
+        return totals;
+    }
+
+    /** What one sport added up to in a week: how many times, and how far. */
+    public record WeekTotals(int sessions, double distanceMeters) {
     }
 
     /**

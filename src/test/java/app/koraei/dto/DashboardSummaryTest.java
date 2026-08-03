@@ -4,6 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.List;
 
+import app.koraei.model.SportType;
+
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -132,7 +134,9 @@ class DashboardSummaryTest {
         Double ratio = chronic > 0 ? acute / chronic : null;
         return new DashboardSummary(acute, chronic, ratio, List.of(),
                 new DashboardSummary.VolumeBasis(0, false), List.of(),
-                new DashboardSummary.PlannedWeek(planned, done));
+                new DashboardSummary.PlannedWeek(List.of(
+                        new DashboardSummary.DisciplineProgress(SportType.STRENGTH,
+                                DashboardSummary.DisciplineProgress.Unit.SESSIONS, done, planned))));
     }
 
     /**

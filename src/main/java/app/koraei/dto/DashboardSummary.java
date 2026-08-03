@@ -2,6 +2,8 @@ package app.koraei.dto;
 
 import java.util.List;
 
+import app.koraei.model.SportType;
+
 /**
  * The figures shown on the dashboard (RF-09).
  *
@@ -92,30 +94,118 @@ public record DashboardSummary(
     }
 
     /**
-     * The athlete's own answer to "what does a normal week look like for me".
+     * One declared discipline, what was planned for it this week and what has been done.
      *
-     * <p>Taken from the disciplines they filled in: three gym sessions and three runs is a planned
-     * week of six. It is a target, not an observation, which is exactly why it is worth more than
-     * the observation.
+     * <p>Per discipline and in its own unit, because an athlete who trains two sports has two
+     * different questions. "Three gym sessions" is answered in sessions and "fifteen kilometres of
+     * running" is answered in kilometres, and a single figure covering both had to drop one of them
+     * — which it did, silently: the tile counted the gym target and ignored the running distance, so
+     * a week of running showed as nothing done.
      *
-     * @param plannedSessions how many sessions a week they said they would do, across all sports
-     * @param doneSessions    how many they have done since Monday, in those sports
+     * @param sport     the discipline
+     * @param unit      what its target is counted in
+     * @param done      how much has been done since Monday, in that unit
+     * @param planned   how much was planned, in that unit
      */
-    public record PlannedWeek(int plannedSessions, int doneSessions) {
+    public record DisciplineProgress(SportType sport, Unit unit, double done, double planned) {
 
-        /** No declared target means there is nothing to measure against. */
-        public boolean exists() {
-            return plannedSessions > 0;
+        /** What a target is measured in. There is no honest single unit for both. */
+        public enum Unit {
+            /** A count of workouts: "1 / 3". */
+            SESSIONS,
+            /** A distance: "7,5 / 12 km". */
+            KILOMETRES
         }
 
-        /** Done over planned, as a ratio on the same scale as the acute:chronic one. */
+        public boolean exists() {
+            return planned > 0;
+        }
+
+        /** How much of this discipline's week is done, uncapped so overreaching still shows. */
         public double ratio() {
-            return exists() ? (double) doneSessions / plannedSessions : 0;
+            return exists() ? done / planned : 0;
+        }
+
+        public int percent() {
+            return (int) Math.round(ratio() * 100);
+        }
+
+        /** The i18n key suffix for the unit, so the template does not decide wording. */
+        /**
+         * Whether this counter is whole numbers.
+         *
+         * <p>Sessions are: half a gym session is not a thing, and "1,0 / 3,0 palestra" reads as a
+         * measurement rather than a count. Kilometres are not, and 7,5 km is 7,5 km.
+         *
+         * <p>The formatting itself stays in the template, where the athlete's locale is - a comma
+         * in Italian, a point in English. Doing it here produced "7.5 / 12.0 km" on an Italian page,
+         * which is two mistakes: the wrong separator, and a decimal on a target that has none.
+         */
+        public boolean isWholeUnit() {
+            return unit == Unit.SESSIONS;
+        }
+
+        public String unitSuffix() {
+            return unit == Unit.SESSIONS ? "sessions" : "km";
+        }
+
+        public String sportSuffix() {
+            return sport.id().toLowerCase(java.util.Locale.ROOT);
+        }
+    }
+
+    /**
+     * The athlete's own answer to "what does a normal week look like for me", discipline by
+     * discipline.
+     *
+     * <p>Taken from the disciplines they filled in on the goals page. It is a target, not an
+     * observation, which is exactly why it is worth more than the observation.
+     *
+     * @param disciplines one row per declared discipline that carries a target, in the order shown
+     */
+    public record PlannedWeek(List<DisciplineProgress> disciplines) {
+
+        /** No declared target anywhere means there is nothing to measure against. */
+        public boolean exists() {
+            return disciplines.stream().anyMatch(DisciplineProgress::exists);
+        }
+
+        /**
+         * How much of the planned week is done, over the whole plan.
+         *
+         * <p>The mean of the per-discipline ratios rather than a sum, because the units do not add
+         * up: three sessions and twelve kilometres have no common total. The mean is what "how much
+         * of my week have I done" means when the week is made of two different kinds of thing, and
+         * it is explainable in one sentence — which a weighted contrivance would not be.
+         */
+        public double ratio() {
+            var counted = disciplines.stream().filter(DisciplineProgress::exists).toList();
+            if (counted.isEmpty()) {
+                return 0;
+            }
+            return counted.stream().mapToDouble(DisciplineProgress::ratio).sum() / counted.size();
+        }
+
+        /** The rows to draw, targets only: a discipline with no number has nothing to show. */
+        public List<DisciplineProgress> counters() {
+            return disciplines.stream().filter(DisciplineProgress::exists).toList();
+        }
+
+        /** How many workouts the whole week asks for, for the sentence under the tile. */
+        public int plannedSessions() {
+            return (int) Math.round(disciplines.stream()
+                    .filter(row -> row.unit() == DisciplineProgress.Unit.SESSIONS)
+                    .mapToDouble(DisciplineProgress::planned).sum());
+        }
+
+        /** Whether any declared discipline was left without a target, so the tile can say so. */
+        public boolean hasUntargetedDiscipline() {
+            return disciplines.stream().anyMatch(row -> !row.exists());
         }
 
         /** No plan on file, which sends every figure back to the historical basis. */
         public static PlannedWeek none() {
-            return new PlannedWeek(0, 0);
+            return new PlannedWeek(List.of());
         }
     }
 
@@ -170,7 +260,7 @@ public record DashboardSummary(
     public String factsFingerprint() {
         return weekPercent() + "/" + (isAgainstPlan() ? "plan" : "usual")
                 + "/" + readiness()
-                + "/" + (plannedWeek == null ? 0 : plannedWeek.doneSessions())
+                + "/" + (plannedWeek == null ? "-" : plannedWeek.counters().toString())
                 + "/" + (recentActivities.isEmpty() ? "none" : recentActivities.get(0).id());
     }
 
@@ -227,7 +317,9 @@ public record DashboardSummary(
         }
         // "Rested" is having done nothing, and what counts as nothing depends on the basis:
         // no sessions at all against a plan, no load at all against a history.
-        boolean nothingYet = isAgainstPlan() ? plannedWeek.doneSessions() == 0 : acuteLoad <= 0;
+        boolean nothingYet = isAgainstPlan()
+                ? plannedWeek.counters().stream().allMatch(row -> row.done() <= 0)
+                : acuteLoad <= 0;
         if (nothingYet) {
             return "rested";
         }

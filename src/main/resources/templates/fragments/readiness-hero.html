@@ -94,11 +94,27 @@
         </details>
 
         <!--
-          One sentence per state, not one sentence for all of them. A single
-          0-100 number cannot say both "you are fresh" and "a long gap costs
-          fitness", and the rested case needs to say both.
+          ---------- the coach's reading of all of it, where the athlete looks first ----------
+
+          This was a fixed sentence per state: "you have not done any of what you set yourself yet,
+          you are fresh". True, and the same for everybody in that state - which is what the athlete
+          called too generic. What belongs here is a consideration: their goals, the week so far,
+          what they have told the coach, and what to make of the three together.
+
+          It is the LOAD box's advice, moved up rather than a sixth AI voice added. That box is the
+          one allowed to prescribe, and it was sitting below the tiles saying the same kind of thing
+          two screens further down. One coach, one place, at the top where the question "what should
+          I do today" is actually asked.
+
+          The fixed sentence stays as the fallback. On a first visit, or when the day's allowance is
+          spent, a ring with no explanation under it is worse than a general one - and it is what
+          keeps the page working with the provider down.
         -->
+        <th:block th:if="${boxAdvice != null and boxAdvice.get(T(app.koraei.model.DashboardBox).LOAD) != null}">
+            <th:block th:replace="~{fragments/box-comment :: forBox('LOAD')}"></th:block>
+        </th:block>
         <p class="muted readiness-note"
+           th:unless="${boxAdvice != null and boxAdvice.get(T(app.koraei.model.DashboardBox).LOAD) != null}"
            th:text="#{'dashboard.readiness.note.'
                      + (${summary.isAgainstPlan()} ? 'plan.' : '')
                      + ${summary.readinessLabel()}}">
@@ -155,10 +171,25 @@
                 </span>
                 <!-- "delle 6 sedute che ti sei dato", not "della tua settimana tipo": the tile is
                      a fraction and it has to name its own denominator. -->
-                <span class="tile-hint"
-                      th:text="${summary.isAgainstPlan()}
-                               ? #{dashboard.load.thisWeekHint.plan(${summary.plannedWeek().plannedSessions()})}
-                               : #{dashboard.load.thisWeekHint}">of your usual week</span>
+                <span class="tile-hint" th:unless="${summary.isAgainstPlan()}"
+                      th:text="#{dashboard.load.thisWeekHint}">of your usual week</span>
+                <!--
+                  One line per discipline, in the unit its target was written in. A single
+                  percentage cannot say "one of three gym sessions and 7,5 of twelve kilometres",
+                  and that is the sentence the athlete asked for: the percentage says how the week
+                  is going, these say which half is behind.
+                -->
+                <span class="week-counters" th:if="${summary.isAgainstPlan()}">
+                    <span class="week-counter" th:each="row : ${summary.plannedWeek().counters()}"
+                          th:text="#{'dashboard.load.counter.' + ${row.unitSuffix()}(
+                                       ${row.isWholeUnit()}
+                                         ? ${#numbers.formatInteger(row.done(), 1)}
+                                         : ${#numbers.formatDecimal(row.done(), 1, 'DEFAULT', 1, 'DEFAULT')},
+                                       ${row.isWholeUnit()}
+                                         ? ${#numbers.formatInteger(row.planned(), 1)}
+                                         : ${#numbers.formatDecimal(row.planned(), 1, 'DEFAULT', 1, 'DEFAULT')},
+                                       #{'sport.' + ${row.sportSuffix()}})}">1 / 3 gym</span>
+                </span>
             </div>
 
             <!--
@@ -220,13 +251,6 @@
                     ? #{dashboard.load.spikeWarning.plan}
                     : #{dashboard.load.spikeWarning}">Your load rose sharply this week.</p>
 
-        <!-- The coach's reading of these figures, asked for by the athlete and stored until they
-             ask again. Nothing here runs because the page was rendered.
-
-             th:with on a wrapping block, not beside th:replace: th:replace has the higher
-             precedence of the two, so the fragment is pulled in before the locals beside it are
-             ever assigned and it sees a null box. Same trap as th:if, one attribute along. -->
-        <th:block th:replace="~{fragments/box-comment :: forBox('LOAD')}"></th:block>
     </div>
 </section>
 </th:block>

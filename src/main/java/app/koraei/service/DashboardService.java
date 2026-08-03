@@ -5,6 +5,7 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -118,9 +119,7 @@ public class DashboardService {
      * Monday morning reads 0%, which is true — the week has not happened yet.
      */
     private DashboardSummary.PlannedWeek plannedWeek(UUID userId) {
-        var declared = disciplines.findFor(userId).stream()
-                .filter(discipline -> discipline.weeklySessions() != null
-                        && discipline.weeklySessions() > 0)
+        var declared = disciplines.findFor(userId).stream().filter(AthleteDiscipline::hasTarget)
                 .toList();
         if (declared.isEmpty()) {
             return DashboardSummary.PlannedWeek.none();
@@ -128,14 +127,29 @@ public class DashboardService {
 
         ZoneId zone = clock.zoneOf(userId);
         LocalDate monday = LocalDate.now(zone).with(DayOfWeek.MONDAY);
-        var doneBySport = activities.sessionsBySportSince(
+        var doneBySport = activities.weekTotalsBySportSince(
                 userId, monday.atStartOfDay(zone).toInstant());
 
-        int planned = declared.stream().mapToInt(AthleteDiscipline::weeklySessions).sum();
-        int done = declared.stream()
-                .mapToInt(discipline -> doneBySport.getOrDefault(discipline.sport().id(), 0))
-                .sum();
-        return new DashboardSummary.PlannedWeek(planned, done);
+        List<DashboardSummary.DisciplineProgress> rows = new ArrayList<>();
+        for (AthleteDiscipline discipline : declared) {
+            var done = doneBySport.get(discipline.sport().id());
+            // Sessions when they named a number of them, kilometres when they named a distance.
+            // Both when they named both, because a runner who says "three runs, fifteen kilometres"
+            // has said two things and the tile used to keep only one of them - the sessions, so the
+            // distance vanished, and for a runner with no session count the whole sport did.
+            if (discipline.weeklySessions() != null && discipline.weeklySessions() > 0) {
+                rows.add(new DashboardSummary.DisciplineProgress(
+                        discipline.sport(), DashboardSummary.DisciplineProgress.Unit.SESSIONS,
+                        done == null ? 0 : done.sessions(), discipline.weeklySessions()));
+            }
+            if (discipline.weeklyKm() != null && discipline.weeklyKm().signum() > 0) {
+                rows.add(new DashboardSummary.DisciplineProgress(
+                        discipline.sport(), DashboardSummary.DisciplineProgress.Unit.KILOMETRES,
+                        done == null ? 0 : done.distanceMeters() / 1000.0,
+                        discipline.weeklyKm().doubleValue()));
+            }
+        }
+        return new DashboardSummary.PlannedWeek(rows);
     }
 
     /**
