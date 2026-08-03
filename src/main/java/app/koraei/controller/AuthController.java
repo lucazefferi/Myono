@@ -20,6 +20,7 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 
@@ -56,6 +57,23 @@ public class AuthController {
 
     @GetMapping("/login")
     public String loginPage() {
+        return "auth/login";
+    }
+
+    /**
+     * The sign-in page, saying that too many attempts have been made.
+     *
+     * <p>Only reached by a forward from {@link app.koraei.security.LoginThrottleFilter}, which is why
+     * it is mapped for every method rather than for GET: the request being forwarded is the POST that
+     * was refused, and a dispatcher forward keeps the method.
+     *
+     * <p>The flag is a model attribute rather than a query parameter on purpose. A parameter would
+     * survive a bookmark and a reload, and show somebody a warning about a minute that passed long
+     * ago.
+     */
+    @RequestMapping("/login/throttled")
+    public String throttledLoginPage(Model model) {
+        model.addAttribute("throttled", true);
         return "auth/login";
     }
 

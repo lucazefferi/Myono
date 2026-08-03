@@ -17,6 +17,17 @@
         <div class="alert alert-error" th:if="${param.error}" th:text="#{login.error}">
             Invalid credentials.
         </div>
+        <!--
+          Too many attempts in a minute. The form stays on the page under it: whoever is reading this
+          is almost always the owner of the account mistyping a password, and the useful thing to
+          give them is the form again plus the reason, not a dead end.
+
+          A model attribute rather than a query parameter, so it cannot be bookmarked or reloaded
+          into a warning about a minute that has already passed.
+        -->
+        <div class="alert alert-error" th:if="${throttled}" th:text="#{login.throttled}">
+            Too many attempts. Wait a minute and try again.
+        </div>
         <div class="alert alert-success" th:if="${param.loggedOut}" th:text="#{login.loggedOut}">
             You have been signed out.
         </div>

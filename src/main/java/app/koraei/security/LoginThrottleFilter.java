@@ -37,6 +37,9 @@ public class LoginThrottleFilter extends OncePerRequestFilter {
 
     private static final Logger securityLog = LoggerFactory.getLogger("SECURITY");
     private static final String LOGIN_PATH = "/login";
+
+    /** Where a refused attempt is forwarded, to be drawn as the sign-in page. See {@code refuse}. */
+    private static final String THROTTLED_VIEW = "/login/throttled";
     private static final Duration WINDOW = Duration.ofMinutes(1);
 
     private final RateLimiter rateLimiter;
@@ -75,13 +78,39 @@ public class LoginThrottleFilter extends OncePerRequestFilter {
         if (!allowed) {
             // Audit trail carries the IP but never the submitted password (spec §7.10).
             securityLog.warn("Login rate limit exceeded ip={} emailHash={}", ip, email.hashCode());
-            response.setStatus(HttpStatus.TOO_MANY_REQUESTS.value());
-            response.setContentType("text/plain;charset=UTF-8");
-            response.getWriter().write("Too many login attempts. Please wait a minute and try again.");
+            refuse(request, response);
             return;
         }
 
         chain.doFilter(request, response);
+    }
+
+    /**
+     * Refuses the attempt, and gives the person something they can read.
+     *
+     * <p>This used to write one line of {@code text/plain}: an unstyled English sentence on a white
+     * page, in an application whose athlete had chosen Italian, with no way back to the form except
+     * the browser's back button. Somebody who mistypes their password four times is overwhelmingly
+     * likely to be the account's owner having a bad morning, and what they got looked like the site
+     * was broken. It was reported as exactly that.
+     *
+     * <p>Still a 429, and still refused before authentication: the status is what monitoring and the
+     * security log key on, and none of that changes. Only what the browser draws does — the sign-in
+     * page, in their language, with the reason on it.
+     *
+     * <p>A forward rather than a redirect, for two reasons. A redirect would turn the refusal into a
+     * 302 and lose the status; and the reason for the refusal would have to travel in the URL, where
+     * it would survive bookmarking and reload into a message about something that is no longer true.
+     *
+     * <p>The forward goes to its own path because the dispatcher keeps the method: this is a POST,
+     * and the sign-in page is a {@code @GetMapping}. {@code Retry-After} says how long in the one
+     * place a machine will look for it.
+     */
+    private void refuse(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+        response.setStatus(HttpStatus.TOO_MANY_REQUESTS.value());
+        response.setHeader("Retry-After", String.valueOf(WINDOW.toSeconds()));
+        request.getRequestDispatcher(THROTTLED_VIEW).forward(request, response);
     }
 
     private boolean isLoginSubmission(HttpServletRequest request) {

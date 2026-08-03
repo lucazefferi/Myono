@@ -111,7 +111,7 @@ public class SecurityConfig {
                         // redirected to the login page returns HTML, the browser rejects it as a
                         // malformed font, and the sign-in page silently falls back to system type.
                         .requestMatchers(
-                                "/login", "/register",
+                                "/login", "/login/throttled", "/register",
                                 "/webhooks/strava",
                                 "/css/**", "/js/**", "/vendor/**", "/fonts/**",
                                 "/favicon.ico", "/error/**")
