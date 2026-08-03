@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<!--
+  The fourth figure on the last-session card: how effective that workout was, for this athlete.
+
+  A word rather than a number, because the question has no unit. The athlete's own example: their
+  5 km best is under 6:00/km, the run on the card averaged 6:32/km, and it covered 6 km - one more
+  than they usually run. Slower, and a good session. Only their own recent sessions and the direction
+  those are heading can say that, so the coach says it and the ladder has five steps.
+
+  A fragment of its own because two callers render it: the card, and the POST that fills it in.
+
+  It is fetched after the page has painted, exactly like the advice under each box - a model call
+  belongs behind the figures, never in front of them - and only when the server has said it is worth
+  asking. A session with too little history behind it can never be graded, and a tile that posted on
+  every page load to be told that again would be a request every time the athlete opens the app.
+  That decision is WorkoutRating.pending(), made once, server-side.
+-->
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<body>
+
+<th:block th:fragment="tile">
+
+    <!--
+      The grade. Label small and grey like every other metric label, the word itself large and in the
+      accent the athlete chose - it is the only figure on this card that is an opinion, and it reads
+      as the card's verdict rather than as one more measurement.
+    -->
+    <li class="metric" th:if="${rating != null and rating.exists()}"
+        th:id="'grade-' + ${ratingActivityId}">
+        <span class="metric-label">
+            <span th:replace="~{fragments/icons :: icon('ai')}"></span>
+            <span th:text="#{lastSession.effectiveness}">Session quality</span>
+        </span>
+        <span class="metric-grade"
+              th:text="#{'lastSession.effectiveness.' + ${rating.suffix()}}">GOOD</span>
+    </li>
+
+    <!--
+      Waiting for it. A line of text rather than a spinner, and the same wording the boxes use while
+      the coach is thinking: the athlete is reading the figures beside it, and this says what the
+      empty space is about to become.
+
+      POST, never GET: this can spend a completion, and a link a browser prefetches must not. Once
+      only - the reply is the tile itself, and it carries no trigger.
+    -->
+    <li class="metric" th:if="${rating != null and rating.pending()}"
+        th:id="'grade-' + ${ratingActivityId}"
+        th:attr="hx-post=@{'/dashboard/effectiveness/' + ${ratingActivityId}},
+                 hx-trigger='load delay:900ms',
+                 hx-swap='outerHTML'">
+        <span class="metric-label">
+            <span th:replace="~{fragments/icons :: icon('ai')}"></span>
+            <span th:text="#{lastSession.effectiveness}">Session quality</span>
+        </span>
+        <span class="metric-grade-wait muted" th:text="#{dashboard.comment.thinking}">
+            Koræi is looking at this…
+        </span>
+    </li>
+
+</th:block>
+
+</body>
+</html>

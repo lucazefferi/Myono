@@ -3,11 +3,16 @@ package app.koraei.repository;
 
 
 import app.koraei.model.Activity;
+import app.koraei.model.WorkoutEffectiveness;
 
 import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Repository for {@link Activity}.
@@ -21,6 +26,25 @@ import org.springframework.data.jpa.repository.JpaRepository;
 public interface ActivityRepository extends JpaRepository<Activity, UUID> {
 
     Optional<Activity> findByIdAndUserId(UUID id, UUID userId);
+
+    /**
+     * Writes the coach's grade for one workout.
+     *
+     * <p>One column, by id and user. The alternative was loading the row, setting the field and
+     * saving it back, which for a detached entity writes every column — so a Strava re-sync that
+     * corrected the distance a moment earlier would be quietly undone by a grade arriving late.
+     *
+     * <p>Transactional here rather than at the caller: the caller deliberately does not hold a
+     * transaction across the model call, and a self-invoked {@code @Transactional} method would not
+     * be proxied at all.
+     *
+     * @return 1 when the row was this athlete's and was updated, 0 otherwise
+     */
+    @Transactional
+    @Modifying
+    @Query("update Activity a set a.effectiveness = :grade where a.id = :id and a.userId = :userId")
+    int recordEffectiveness(@Param("id") UUID id, @Param("userId") UUID userId,
+            @Param("grade") WorkoutEffectiveness grade);
 
     boolean existsByUserIdAndSourceAndExternalId(UUID userId, String source, String externalId);
 

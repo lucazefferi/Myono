@@ -157,7 +157,7 @@ public class ActivityQueryRepository {
      */
     public List<TrainedEnergy> energySince(UUID userId, Instant since) {
         return jdbc.query("""
-                SELECT sport_type, duration_s, moving_time_s, calories
+                SELECT sport_type, duration_s, moving_time_s, calories, source
                 FROM activities
                 WHERE user_id = ? AND start_time >= ?
                 """,
@@ -165,7 +165,8 @@ public class ActivityQueryRepository {
                         SportType.normalize(rs.getString("sport_type")),
                         firstPositive(rs.getObject("moving_time_s", Integer.class),
                                 rs.getObject("duration_s", Integer.class)),
-                        rs.getObject("calories", Integer.class)),
+                        rs.getObject("calories", Integer.class),
+                        rs.getString("source")),
                 userId, java.sql.Timestamp.from(since));
     }
 
@@ -174,13 +175,24 @@ public class ActivityQueryRepository {
      *
      * @param sport           what was done, for the MET when there is no measured figure
      * @param durationSeconds moving time where the provider recorded one, elapsed otherwise
-     * @param providerKcal    the figure the device or provider reported, or null when there is none
+     * @param providerKcal    the figure stored for this workout, or null when there is none
+     * @param source          where the row came from, which decides whether that figure was
+     *                        measured by anything
      */
-    public record TrainedEnergy(SportType sport, Integer durationSeconds, Integer providerKcal) {
+    public record TrainedEnergy(SportType sport, Integer durationSeconds, Integer providerKcal,
+            String source) {
 
-        /** Whether this figure was measured by something other than us. */
+        /**
+         * Whether this figure was measured by something other than us.
+         *
+         * <p>The source has to be part of the answer. A workout tracked in the application stores a
+         * calorie figure too — our own MET estimate, written when the session is saved — so "there
+         * is a number in the column" was reading as "a device measured it", and a day of nothing but
+         * gym sessions was presented as measured without the estimate marker. The stored figure is
+         * only somebody else's when somebody else produced it.
+         */
         public boolean isMeasured() {
-            return providerKcal != null;
+            return providerKcal != null && !app.koraei.model.Activity.SOURCE_IN_APP.equals(source);
         }
     }
 

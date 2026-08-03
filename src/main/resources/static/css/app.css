@@ -1345,10 +1345,13 @@ input[type="file"] {
 .advice-fold:has(.advice-more[open]) .ai-feedback-body > :first-child {
   -webkit-line-clamp: unset;
   overflow: visible;
-  /* And the blank line comes back. Zeroing the margin is only there to keep the folded height to
-     the three lines it says; open, the verdict has to sit apart from the reasoning under it. */
-  margin: revert;
 }
+/* Paragraphs of advice, told apart. The reset zeroes every margin in the document, so the coach's
+   verdict and the reasoning under it were printed as one wall of text - which for the reading under
+   the ring is the difference between a sentence anyone can take in and a paragraph nobody reads.
+   Between paragraphs only: nothing above the first one, which would push the text off its own
+   card. */
+.ai-feedback-body > p + p { margin-top: 10px; }
 /* Left, inside a centred hero. The ring, its state word and the "Koræi dice" label are centred and
    should be; a paragraph of six lines is text to read, and centred text to read has a ragged left
    edge for the eye to find on every line. */
@@ -3144,6 +3147,27 @@ input, select, textarea { color-scheme: inherit; }
   color: var(--mut2);
 }
 .metric-value { font-size: 15px; font-variant-numeric: tabular-nums; }
+
+/*
+  The one figure on this card that is an opinion: BUONA, OTTIMA, SCARSA.
+
+  Larger than the measurements beside it and in the athlete's accent, because it is the card's
+  verdict rather than one more reading - the label above it stays the same small grey as every other
+  metric label, which is what makes the word read as an answer to it.
+
+  Condensed and letter-spaced like the other display type in the interface, so a five-letter word
+  and a nine-letter one both look deliberate in a tile 45% of a phone wide.
+*/
+.metric-grade {
+  font-family: var(--cond);
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  color: var(--accent);
+}
+/* While the coach is deciding. Small and quiet: it sits beside three figures that are already
+   readable, and it is replaced by the word itself a moment later. */
+.metric-grade-wait { font-size: 11.5px; line-height: 1.35; }
 
 /* ---------- schedule card: what today actually is ---------- */
 .plan-card-exercises {

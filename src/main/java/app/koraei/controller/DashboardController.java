@@ -33,6 +33,7 @@ import app.koraei.service.NutritionService;
 import app.koraei.service.NutritionTargets;
 import app.koraei.service.UserService;
 import app.koraei.service.TrainingPlanService;
+import app.koraei.service.WorkoutEffectivenessService;
 import app.koraei.service.WorkoutSessionService;
 import app.koraei.service.strava.StravaProperties;
 import app.koraei.service.strava.StravaSubscription;
@@ -53,6 +54,7 @@ public class DashboardController {
     private final NutritionService nutrition;
     private final NextWorkoutService nextWorkout;
     private final DailyEnergyService dailyEnergy;
+    private final WorkoutEffectivenessService effectiveness;
     private final DashboardCommentService boxComments;
     private final UserService users;
     private final TrainingPlanService plans;
@@ -79,6 +81,7 @@ public class DashboardController {
             NutritionService nutrition,
             NextWorkoutService nextWorkout,
             DailyEnergyService dailyEnergy,
+            WorkoutEffectivenessService effectiveness,
             DashboardCommentService boxComments,
             UserService users,
             TrainingPlanService plans,
@@ -94,6 +97,7 @@ public class DashboardController {
         this.nutrition = nutrition;
         this.nextWorkout = nextWorkout;
         this.dailyEnergy = dailyEnergy;
+        this.effectiveness = effectiveness;
         this.boxComments = boxComments;
         this.users = users;
         this.plans = plans;
@@ -143,6 +147,13 @@ public class DashboardController {
         // app writes its companion row into the activity table, so one list covers both origins.
         model.addAttribute("recentActivities", summary.recentActivities());
         model.addAttribute("lastSessionZone", last == null ? null : zoneFor(last));
+        // The fourth figure on that card: how effective the session was, for this athlete. Read
+        // only - the grade is written once, by the card asking for it after the page has painted,
+        // so opening the dashboard never costs a completion. This also decides whether asking is
+        // worth it at all: a session with too little comparable history behind it can never be
+        // graded, and the tile must not spend a request on every visit finding that out again.
+        model.addAttribute("lastSessionRating",
+                last == null ? null : effectiveness.ratingFor(user.id(), last.id()));
         // The memory list, read once. The page shows all of it lower down and needs the newest
         // insight for the card above, and those used to be two queries over the same rows.
         List<MemoryEntry> memories = memory.listAll(user.id());

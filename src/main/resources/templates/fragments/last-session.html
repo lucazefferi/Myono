@@ -71,6 +71,19 @@
             <span class="metric-note muted" th:if="${lastSession.isFromApp()}"
                   th:text="#{lastSession.energyEstimated}">estimated</span>
         </li>
+
+        <!--
+          The fourth figure, and the only one that is a judgement: how effective the session was for
+          this athlete. Three measurements and no verdict was the gap - 6 km at 6:32/km is a good
+          session or a poor one depending entirely on what this athlete usually does, and the card
+          was leaving that to them to work out.
+
+          The locals are assigned on a wrapper, not on the tag that pulls the fragment in: th:replace
+          outranks th:with and would run first, handing the fragment nothing.
+        -->
+        <th:block th:with="rating=${lastSessionRating}, ratingActivityId=${lastSession.id()}">
+            <th:block th:replace="~{fragments/effectiveness :: tile}"></th:block>
+        </th:block>
     </ul>
 
     <!--

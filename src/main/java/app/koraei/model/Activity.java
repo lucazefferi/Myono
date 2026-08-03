@@ -6,6 +6,8 @@ import java.util.UUID;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
@@ -104,6 +106,22 @@ public class Activity {
     /** Banister TRIMP, computed once at import because its inputs never change (spec §9.4). */
     @Column(name = "training_load", precision = 6, scale = 1)
     private BigDecimal trainingLoad;
+
+    /**
+     * The coach's grade for this session, one of {@link WorkoutEffectiveness}, or null.
+     *
+     * <p>Written once, when the card for this workout is first looked at, and never rewritten: it is
+     * a reading of a session that is over, so nothing about it can change afterwards, and a grade
+     * that moved on every page refresh would be worth nothing to read. Null until then, and null
+     * for good on a session with too little comparable history behind it to be judged at all.
+     *
+     * <p>Stored as the enum name rather than an ordinal. An ordinal in a column is a number whose
+     * meaning lives in the order of a Java file, and inserting a step in the ladder would silently
+     * re-grade every workout on file.
+     */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "effectiveness", length = 12)
+    private WorkoutEffectiveness effectiveness;
 
     /** Path relative to the storage root; never built from user input (spec §7.7). */
     @Column(name = "fit_file_path", length = 255)
@@ -257,6 +275,14 @@ public class Activity {
 
     public void setTrainingLoad(BigDecimal trainingLoad) {
         this.trainingLoad = trainingLoad;
+    }
+
+    public WorkoutEffectiveness getEffectiveness() {
+        return effectiveness;
+    }
+
+    public void setEffectiveness(WorkoutEffectiveness effectiveness) {
+        this.effectiveness = effectiveness;
     }
 
     public String getFitFilePath() {

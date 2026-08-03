@@ -40,6 +40,9 @@ class DailyEnergyServiceTest {
 
     private static final UUID ATHLETE = UUID.randomUUID();
 
+    /** What a synced workout's source column says: something outside this application measured it. */
+    private static final String STRAVA = "STRAVA";
+
     private ActivityQueryRepository activities;
     private AthleteClock clock;
     private DailyEnergyService service;
@@ -62,7 +65,7 @@ class DailyEnergyServiceTest {
     @Test
     @DisplayName("a workout the provider priced is counted at the provider's figure")
     void aMeasuredWorkoutIsUsedAsIs() {
-        given(new TrainedEnergy(SportType.RUNNING, 3600, 700));
+        given(new TrainedEnergy(SportType.RUNNING, 3600, 700, STRAVA));
 
         DailyEnergy energy = service.today(ATHLETE, PROFILE, true);
 
@@ -73,7 +76,7 @@ class DailyEnergyServiceTest {
     @Test
     @DisplayName("a workout Strava returned without calories is estimated, not counted as zero")
     void aWorkoutWithoutCaloriesIsEstimated() {
-        given(new TrainedEnergy(SportType.RUNNING, 3600, null));
+        given(new TrainedEnergy(SportType.RUNNING, 3600, null, STRAVA));
 
         DailyEnergy energy = service.today(ATHLETE, PROFILE, true);
 
@@ -84,7 +87,7 @@ class DailyEnergyServiceTest {
     @Test
     @DisplayName("and it is labelled an estimate, because it is one")
     void anEstimatedWorkoutMakesTheTotalApproximate() {
-        given(new TrainedEnergy(SportType.RUNNING, 3600, null));
+        given(new TrainedEnergy(SportType.RUNNING, 3600, null, STRAVA));
 
         assertThat(service.today(ATHLETE, PROFILE, true).isApproximate()).isTrue();
     }
@@ -92,8 +95,8 @@ class DailyEnergyServiceTest {
     @Test
     @DisplayName("one measured workout does not launder an estimated one beside it")
     void aPartlyEstimatedDayIsStillApproximate() {
-        given(new TrainedEnergy(SportType.CYCLING, 3600, 500),
-              new TrainedEnergy(SportType.STRENGTH, 3600, null));
+        given(new TrainedEnergy(SportType.CYCLING, 3600, 500, STRAVA),
+              new TrainedEnergy(SportType.STRENGTH, 3600, null, STRAVA));
 
         DailyEnergy energy = service.today(ATHLETE, PROFILE, true);
 
@@ -107,10 +110,10 @@ class DailyEnergyServiceTest {
     @Test
     @DisplayName("running is not priced as an hour of curls")
     void theSportDecidesTheRate() {
-        given(new TrainedEnergy(SportType.RUNNING, 3600, null));
+        given(new TrainedEnergy(SportType.RUNNING, 3600, null, STRAVA));
         int running = service.today(ATHLETE, PROFILE, true).trainedKcal();
 
-        given(new TrainedEnergy(SportType.STRENGTH, 3600, null));
+        given(new TrainedEnergy(SportType.STRENGTH, 3600, null, STRAVA));
         int lifting = service.today(ATHLETE, PROFILE, true).trainedKcal();
 
         assertThat(running).isGreaterThan(lifting);
@@ -119,7 +122,7 @@ class DailyEnergyServiceTest {
     @Test
     @DisplayName("without a weight there is no estimate and no invented total")
     void noWeightMeansNoEstimate() {
-        given(new TrainedEnergy(SportType.RUNNING, 3600, null));
+        given(new TrainedEnergy(SportType.RUNNING, 3600, null, STRAVA));
 
         DailyEnergy energy = service.today(ATHLETE, null, false);
 
@@ -145,7 +148,7 @@ class DailyEnergyServiceTest {
     @Test
     @DisplayName("resting metabolism is not in the figure at all")
     void restingMetabolismIsNotIncluded() {
-        given(new TrainedEnergy(SportType.RUNNING, 3600, 700));
+        given(new TrainedEnergy(SportType.RUNNING, 3600, 700, STRAVA));
 
         // The tile read 1789 for days on end, and the reason was that 1789 was Mifflin-St Jeor over
         // this athlete's weight, height, age and sex - a constant. It was also wrong for them:
@@ -155,6 +158,25 @@ class DailyEnergyServiceTest {
         assertThat(service.today(ATHLETE, PROFILE, true).trainedKcal())
                 .as("training only: nothing resting, nothing from daily life")
                 .isEqualTo(700);
+    }
+
+    /**
+     * A gym session tracked here carries a calorie figure too, and that figure is ours: the tracker
+     * writes the same MET estimate when the session is saved. Reading "there is a number in the
+     * column" as "a device measured it" meant a day of nothing but gym work was presented as
+     * measured, with no estimate marker, on the tile the athlete eats against.
+     */
+    @Test
+    @DisplayName("our own stored figure is still our own figure")
+    void anInAppWorkoutIsNeverMeasured() {
+        given(new TrainedEnergy(SportType.STRENGTH, 3600, 294, "IN_APP"));
+
+        DailyEnergy energy = service.today(ATHLETE, PROFILE, false);
+
+        assertThat(energy.trainedKcal()).isEqualTo(294);
+        assertThat(energy.isApproximate())
+                .as("the tracker wrote that number from this same equation")
+                .isTrue();
     }
 
     private void given(TrainedEnergy... rows) {
