@@ -95,9 +95,11 @@
           paragraph, and a paragraph at the top pushes the figures it is about off the screen. So
           the verdict is what shows and the reasoning is one tap away.
 
-          Clamped in CSS rather than truncated in Java: the whole text is in the DOM, so it is
-          selectable, searchable and read in full by a screen reader whatever the toggle says. A
-          server-side cut would have to guess where three lines end at a font size it cannot see.
+          Folded in CSS rather than cut in Java: the whole text is in the DOM either way, so
+          expanding it costs nothing and asks nothing of the server, and no server-side cut has to
+          guess where three lines end at a font size it cannot see. What shows folded is the first
+          paragraph alone - see app.css, where the reason it is the paragraph and not the block is
+          written down.
 
           Only the LOAD box folds. The others are three sentences by their own prompt and have
           nothing to hide behind a control.

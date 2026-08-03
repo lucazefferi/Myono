@@ -110,16 +110,20 @@
           spent, a ring with no explanation under it is worse than a general one - and it is what
           keeps the page working with the provider down.
         -->
-        <th:block th:if="${boxAdvice != null and boxAdvice.get(T(app.koraei.model.DashboardBox).LOAD) != null}">
-            <th:block th:replace="~{fragments/box-comment :: forBox('LOAD')}"></th:block>
+        <th:block th:with="loadBox=${T(app.koraei.model.DashboardBox).LOAD},
+                           hasLoadAdvice=${boxComments != null and boxComments.get(loadBox) != null},
+                           loadAdvicePending=${boxPending != null and boxPending.contains(loadBox)}">
+            <th:block th:if="${hasLoadAdvice or loadAdvicePending}">
+                <th:block th:replace="~{fragments/box-comment :: forBox('LOAD')}"></th:block>
+            </th:block>
+            <p class="muted readiness-note"
+               th:unless="${hasLoadAdvice or loadAdvicePending}"
+               th:text="#{'dashboard.readiness.note.'
+                         + (${summary.isAgainstPlan()} ? 'plan.' : '')
+                         + ${summary.readinessLabel()}}">
+                Based on your recent load against your usual weekly volume.
+            </p>
         </th:block>
-        <p class="muted readiness-note"
-           th:unless="${boxAdvice != null and boxAdvice.get(T(app.koraei.model.DashboardBox).LOAD) != null}"
-           th:text="#{'dashboard.readiness.note.'
-                     + (${summary.isAgainstPlan()} ? 'plan.' : '')
-                     + ${summary.readinessLabel()}}">
-            Based on your recent load against your usual weekly volume.
-        </p>
     </div>
 
 

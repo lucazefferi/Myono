@@ -1313,26 +1313,46 @@ input[type="file"] {
 /* One line per discipline under the percentage: "1 / 3 palestra", "7,5 / 12 km corsa". The
    percentage says how the week is going; these say which half of it is behind. */
 /*
-  ---------- three lines, then "Espandi" ----------
+  ---------- the verdict, then "Espandi" ----------
 
   The overall reading sits above the figures it is about, so it shows its verdict and keeps the
-  reasoning one tap away. Clamped, not truncated: the full text is in the DOM, selectable and read
-  out in full by a screen reader, and nothing had to guess where three lines end.
+  reasoning one tap away.
+
+  The clamp is on the first paragraph, not on the block that holds them all. Clamping the block was
+  the obvious version and it did not work: the coach's reading is a verdict, a blank line and then
+  the reasoning, so what the athlete got was two lines of verdict, a gap, and the reasoning cut
+  in the middle of a word - four lines, measured, where three were asked for. -webkit-line-clamp
+  counts line boxes and the paragraph margin between them is not one.
+
+  So the fold shows one thing: the sentence the prompt asks the coach to make able to stand alone.
+  Three lines is its ceiling rather than its target - it is usually one or two - and the reasoning
+  is what the control reveals. Folded, that reasoning is hidden from assistive technology as well as
+  from the screen, which is what a disclosure is: the control is announced, and opening it is one
+  press for everybody.
 
   :has on the wrapper because the toggle comes after the text it controls - which is the right
   reading order and the wrong sibling order for a plain ~ selector.
 */
-.advice-fold .ai-feedback-body {
+.advice-fold .ai-feedback-body > * { display: none; }
+.advice-fold .ai-feedback-body > :first-child {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
   overflow: hidden;
+  margin: 0;
 }
-.advice-fold:has(.advice-more[open]) .ai-feedback-body {
-  display: block;
+.advice-fold:has(.advice-more[open]) .ai-feedback-body > * { display: block; }
+.advice-fold:has(.advice-more[open]) .ai-feedback-body > :first-child {
   -webkit-line-clamp: unset;
   overflow: visible;
+  /* And the blank line comes back. Zeroing the margin is only there to keep the folded height to
+     the three lines it says; open, the verdict has to sit apart from the reasoning under it. */
+  margin: revert;
 }
+/* Left, inside a centred hero. The ring, its state word and the "Koræi dice" label are centred and
+   should be; a paragraph of six lines is text to read, and centred text to read has a ragged left
+   edge for the eye to find on every line. */
+.readiness .ai-feedback-body { text-align: left; }
 .advice-more > summary {
   display: inline-flex;
   align-items: center;

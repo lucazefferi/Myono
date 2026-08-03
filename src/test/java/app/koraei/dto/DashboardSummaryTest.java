@@ -2,6 +2,7 @@ package app.koraei.dto;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.Arrays;
 import java.util.List;
 
 import app.koraei.model.SportType;
@@ -208,6 +209,43 @@ class DashboardSummaryTest {
 
         assertThat(monday.weekPercent()).isZero();
         assertThat(monday.readinessLabel()).isEqualTo("rested");
+    }
+
+    /**
+     * The fingerprint has to fit the column it is stored in.
+     *
+     * <p>It did not. Spelled out, it was the figures joined with slashes — the per-discipline rows
+     * and an activity id among them — which for an athlete with two disciplines came to roughly 130
+     * characters going into {@code varchar(64)}. Every write of advice failed with "value too long",
+     * so the coach's reading of the week could never be stored: the athlete got a 500 where the
+     * paragraph belonged and the dashboard showed its generic fallback sentence instead, on every
+     * visit, permanently.
+     *
+     * <p>The bound is asserted with the widest plan the disciplines allow, because that is the case
+     * that broke it. A digest of a fixed width cannot be outgrown, and a length assertion is what
+     * says so from outside.
+     */
+    @Test
+    @DisplayName("the fingerprint fits its column however many disciplines are declared")
+    void theFingerprintFitsTheColumn() {
+        List<DashboardSummary.DisciplineProgress> everyDiscipline =
+                Arrays.stream(SportType.values())
+                        .map(sport -> new DashboardSummary.DisciplineProgress(sport,
+                                DashboardSummary.DisciplineProgress.Unit.KILOMETRES, 7.5, 12))
+                        .toList();
+        DashboardSummary crowded = new DashboardSummary(0, 0, null, List.of(),
+                new DashboardSummary.VolumeBasis(0, false), List.of(),
+                new DashboardSummary.PlannedWeek(everyDiscipline));
+
+        assertThat(crowded.factsFingerprint().length())
+                .as("dashboard_comments.facts_fingerprint is varchar(64)")
+                .isLessThanOrEqualTo(64);
+        // Still a fingerprint: figures that differ must not hash the same, or advice outlives them.
+        assertThat(withPlan(0, 0, 6, 2).factsFingerprint())
+                .isNotEqualTo(withPlan(0, 0, 6, 3).factsFingerprint());
+        assertThat(withPlan(0, 0, 6, 2).factsFingerprint())
+                .as("and the same figures must hash the same, or every render rewrites the advice")
+                .isEqualTo(withPlan(0, 0, 6, 2).factsFingerprint());
     }
 
     @Test

@@ -38,8 +38,9 @@ class DashboardBoxesTest {
 
     private static final Path DASHBOARD = Path.of("src/main/resources/templates/dashboard/index.html");
     private static final Path COMMENT = Path.of("src/main/resources/templates/fragments/box-comment.html");
+    private static final Path HERO = Path.of("src/main/resources/templates/fragments/readiness-hero.html");
     private static final List<Path> BOXES = List.of(
-            Path.of("src/main/resources/templates/fragments/readiness-hero.html"),
+            HERO,
             DASHBOARD,
             Path.of("src/main/resources/templates/fragments/last-session.html"),
             Path.of("src/main/resources/templates/fragments/nutrition-card.html"),
@@ -118,6 +119,57 @@ class DashboardBoxesTest {
                 .map(Enum::name).collect(Collectors.toCollection(LinkedHashSet::new)));
     }
 
+    /**
+     * The coach's reading of the week, under the ring.
+     *
+     * <p>This is a scope rule, and it is here because getting it wrong is invisible: the page still
+     * renders, and it renders the generic fallback sentence for ever. {@code boxAdvice} is a local
+     * that {@code box-comment :: forBox} defines for itself out of the model's map — inside the
+     * hero it does not exist, so a condition asking it anything is quietly false and the fallback
+     * always wins. The hero has to read the map, {@code boxComments}, by name.
+     *
+     * <p>And the two branches must be exact complements. Written as two independent expressions
+     * they drifted apart once already; if they ever both say yes the athlete gets the paragraph and
+     * the generic sentence together, and if both say no there is a ring with nothing under it.
+     */
+    @Test
+    @DisplayName("the reading under the ring comes from the model's advice map, with one branch")
+    void theReadingUnderTheRingReadsTheAdviceMap() throws IOException {
+        String hero = read(HERO);
+
+        assertThat(hero)
+                .as("boxAdvice belongs to the fragment, not to the hero: it is null here")
+                .doesNotContain("boxAdvice");
+        assertThat(hero).contains("boxComments.get(loadBox)");
+        // Pending counts as having something to say. Without it, the first paint of a dashboard
+        // whose advice is being rewritten shows the fallback, and the fragment that would have
+        // asked for the rewrite is not on the page to ask.
+        assertThat(hero).contains("boxPending != null and boxPending.contains(loadBox)");
+
+        assertThat(count(hero, "${hasLoadAdvice or loadAdvicePending}"))
+                .as("one condition, used by the fragment's th:if and the fallback's th:unless")
+                .isEqualTo(2);
+        assertThat(hero).contains("th:unless=\"${hasLoadAdvice or loadAdvicePending}\"");
+    }
+
+    @Test
+    @DisplayName("only the overall reading folds, and its control says what pressing it does")
+    void theOverallReadingFolds() throws IOException {
+        String fragment = read(COMMENT);
+
+        // The fold is the LOAD box's alone. The other four are three sentences by their own prompt
+        // and would hide nothing behind a control.
+        assertThat(fragment).contains("${box.name() == 'LOAD'} ? ' advice-fold' : ''");
+        assertThat(fragment).contains("<details class=\"advice-more\" th:if=\"${box.name() == 'LOAD'}\"");
+        // Two labels, one shown at a time, both from the bundle - "Espandi" until it is open and
+        // "Riduci" after.
+        assertThat(fragment).contains("#{dashboard.comment.expand}");
+        assertThat(fragment).contains("#{dashboard.comment.collapse}");
+        assertThat(fragment)
+                .as("the whole text stays in the DOM: the clamp is CSS, never a cut in Java")
+                .contains("th:utext=\"${boxAdvice.html()}\"");
+    }
+
     @Test
     @DisplayName("the notes card shows one note, counts the rest, and links out")
     void theNotesCardIsOneNoteAndALink() throws IOException {
@@ -149,5 +201,13 @@ class DashboardBoxesTest {
 
     private static String read(Path path) throws IOException {
         return Files.readString(path, StandardCharsets.UTF_8);
+    }
+
+    private static int count(String haystack, String needle) {
+        int found = 0;
+        for (int at = haystack.indexOf(needle); at >= 0; at = haystack.indexOf(needle, at + 1)) {
+            found++;
+        }
+        return found;
     }
 }

@@ -7,6 +7,8 @@ import app.koraei.dto.UploadedFile;
 import app.koraei.security.CurrentUser;
 import app.koraei.security.CurrentUserProvider;
 import app.koraei.dto.ImportJobView;
+import app.koraei.service.DailyEnergyService;
+import app.koraei.service.DashboardCommentService;
 import app.koraei.service.DashboardService;
 import app.koraei.service.ImportJobService;
 import app.koraei.service.UploadService;
@@ -54,6 +56,8 @@ public class ImportController {
     private final StravaProperties stravaProperties;
     private final StravaSubscription stravaSubscription;
     private final CurrentAthlete athlete;
+    private final DailyEnergyService dailyEnergy;
+    private final DashboardCommentService boxComments;
 
     public ImportController(
             UploadService uploadService,
@@ -65,6 +69,8 @@ public class ImportController {
             StravaProperties stravaProperties,
             StravaSubscription stravaSubscription,
             CurrentAthlete athlete,
+            DailyEnergyService dailyEnergy,
+            DashboardCommentService boxComments,
             @Value("${app.ratelimit.uploads-per-hour:10}") long uploadsPerHour) {
         this.uploadService = uploadService;
         this.importJobs = importJobs;
@@ -76,6 +82,8 @@ public class ImportController {
         this.stravaProperties = stravaProperties;
         this.stravaSubscription = stravaSubscription;
         this.athlete = athlete;
+        this.dailyEnergy = dailyEnergy;
+        this.boxComments = boxComments;
     }
 
     @GetMapping("/import")
@@ -177,6 +185,18 @@ public class ImportController {
             // The importer already evicted this athlete's cached figures, so this recomputes.
             model.addAttribute("summary", dashboard.summaryFor(user.id()));
             model.addAttribute("displayName", user.displayName());
+            // Everything else the hero reads. It is not decoration: the ring now carries the
+            // coach's reading of the week under it and the training-spend tile beside it, and a
+            // fragment rendered without them either throws on a null or - worse, because it looks
+            // deliberate - swaps the personalised paragraph out for the generic fallback sentence
+            // at the exact moment an import made it wrong.
+            model.addAttribute("energy", dailyEnergy.today(
+                    user.id(), athlete.profile().orElse(null), athlete.stravaConnection() != null));
+            model.addAttribute("boxComments", boxComments.stored(user.id()));
+            // The import just changed the figures the advice was written about, so LOAD comes back
+            // on this list and the swapped-in fragment asks for a rewrite itself - which is the
+            // behaviour asked for: a new workout lands, the coach speaks about that workout.
+            model.addAttribute("boxPending", boxComments.needingAdvice(user.id()));
         }
         return "fragments/import-jobs :: jobListRefresh";
     }

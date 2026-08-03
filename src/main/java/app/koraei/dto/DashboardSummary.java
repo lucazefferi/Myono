@@ -256,12 +256,36 @@ public record DashboardSummary(
      * <p>Cheap on purpose. It is read from a summary the page has already computed and cached, so
      * checking freshness costs no query at all — which is what makes it affordable to check on
      * every render rather than only when something obvious happened.
+     *
+     * <p>And it is hashed rather than spelled out, which is not tidiness. The readable version was
+     * the figures joined with slashes, including the per-discipline rows and an activity id: about
+     * 130 characters for an athlete with two disciplines, into a column declared varchar(64). Every
+     * attempt to store advice failed with "value too long", the athlete got a 500 where the coach's
+     * paragraph should have been, and the dashboard fell back to its generic sentence — for ever,
+     * because nothing could ever be written. A digest cannot outgrow its column no matter how many
+     * disciplines somebody declares.
+     *
+     * <p>The percentage and the basis stay in front of it. They are the two things worth being able
+     * to read straight off a row when working out why a sentence was rewritten, and they cost eight
+     * characters.
      */
     public String factsFingerprint() {
-        return weekPercent() + "/" + (isAgainstPlan() ? "plan" : "usual")
+        String facts = weekPercent() + "/" + (isAgainstPlan() ? "plan" : "usual")
                 + "/" + readiness()
                 + "/" + (plannedWeek == null ? "-" : plannedWeek.counters().toString())
                 + "/" + (recentActivities.isEmpty() ? "none" : recentActivities.get(0).id());
+        return weekPercent() + (isAgainstPlan() ? "p" : "u") + "-" + digestOf(facts);
+    }
+
+    /** The first 24 hex characters of the SHA-256: short enough to store, wide enough to differ. */
+    private static String digestOf(String facts) {
+        try {
+            byte[] hash = java.security.MessageDigest.getInstance("SHA-256")
+                    .digest(facts.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            return java.util.HexFormat.of().formatHex(hash).substring(0, 24);
+        } catch (java.security.NoSuchAlgorithmException e) {
+            throw new IllegalStateException("SHA-256 is required by every JVM", e);
+        }
     }
 
     /** Whether the figures on this page are measured against the athlete's plan or their history. */
