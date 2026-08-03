@@ -14,10 +14,16 @@ limiti e condizioni.
 > Le due metà si attivano separatamente. **Collegamento + «Sincronizza ora»**
 > richiedono `STRAVA_CLIENT_ID`, `STRAVA_CLIENT_SECRET` e
 > `STRAVA_TOKEN_ENCRYPTION_KEY`. **L'import automatico** richiede in più
-> `STRAVA_WEBHOOK_VERIFY_TOKEN` e `STRAVA_SUBSCRIPTION_ID`, e la subscription si
+> `STRAVA_WEBHOOK_VERIFY_TOKEN` e `APP_PUBLIC_BASE_URL`, e la subscription si
 > può registrare solo quando l'applicazione è già online: legare le due metà a un
 > unico flag avrebbe reso la prima dipendente dalla seconda. Senza credenziali la
 > card dice «non configurato» e resta l'upload `.FIT`.
+>
+> L'id della subscription non è più una variabile d'ambiente: l'applicazione lo
+> scopre all'avvio e lo scrive nella tabella `strava_subscription`, così sopravvive
+> ai riavvii. La riconciliazione con Strava avviene **una volta per avvio**, senza
+> polling, e il valore memorizzato cambia solo alla prima registrazione o quando
+> l'indirizzo pubblico cambia e obbliga a crearne una nuova.
 >
 > **Disconnessione:** revoca il token su Strava, cancella le attività importate da
 > Strava, i loro eventi webhook e la connessione. È distruttiva e la card lo dice

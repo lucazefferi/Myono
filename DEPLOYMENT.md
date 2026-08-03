@@ -382,7 +382,7 @@ one cannot be configured until the first is already deployed:
 | Half | Needs | What the athlete gets |
 | --- | --- | --- |
 | **Connect + "Sync now"** | `STRAVA_CLIENT_ID`, `STRAVA_CLIENT_SECRET`, `STRAVA_TOKEN_ENCRYPTION_KEY` | Links their Strava account, imports the last 30 days, and pulls new activities whenever they press the button — max 4 times a day, 15 minutes apart |
-| **Automatic import** | additionally `STRAVA_WEBHOOK_VERIFY_TOKEN` and `STRAVA_SUBSCRIPTION_ID` | Strava calls us the moment a workout is saved; no button |
+| **Automatic import** | additionally `STRAVA_WEBHOOK_VERIFY_TOKEN` and `APP_PUBLIC_BASE_URL` | Strava calls us the moment a workout is saved; no button |
 
 With none of them set, the card says "not configured" and only `.FIT` upload works.
 Stopping after the first half is a perfectly reasonable place to stop: the athlete
@@ -403,7 +403,7 @@ the moment the athlete presses *Connect*, not at deploy time.
 | `STRAVA_TOKEN_ENCRYPTION_KEY` | `openssl rand -base64 32` — 32 bytes, base64-encoded | connecting |
 | `STRAVA_WEBHOOK_VERIFY_TOKEN` | any string you choose; Strava echoes it back to prove the callback is yours | webhook |
 | `APP_PUBLIC_BASE_URL` | the public origin, no trailing path, e.g. `https://koraei-production.up.railway.app` | webhook |
-| `STRAVA_SUBSCRIPTION_ID` | **normally leave unset.** Only to pin an id you registered by hand | webhook |
+| `STRAVA_SUBSCRIPTION_ID` | **leave unset.** The id is discovered at startup and kept in the `strava_subscription` table; this only seeds it for an operator who registered by hand | optional |
 
 `STRAVA_TOKEN_ENCRYPTION_KEY` encrypts the OAuth tokens in the database. **Losing
 it means every connected athlete has to reconnect** — the ciphertext is
@@ -434,13 +434,23 @@ to read it from. Without it, registration is skipped and the log says so — wor
 still arrive on a manual sync, which is a working state.
 
 If Strava is unreachable the application still starts, logs a warning naming the
-callback it tried, and retries on the next boot. Until a subscription is registered
-the callback answers **403 to every event**, deliberately: an unsigned public
-endpoint with nothing to match against is not something to trust.
+callback it tried, and retries on the next boot. The id it registered last time is
+read back from the `strava_subscription` table, so an outage that happens to coincide
+with a restart does not stop workouts arriving — that used to leave the callback
+refusing every event, silently, until somebody restarted again. Only a deployment
+that has *never* registered one answers **403 to every event**, deliberately: an
+unsigned public endpoint with nothing to match against is not something to trust.
+
+**How often does any of this run?** Once per boot. There is no schedule and no
+polling: a subscription does not drift, and a restart is the only moment the answer
+can have changed for a reason of ours — a new public address is a new deployment,
+and a new deployment has just started. On an ordinary restart the stored id is
+confirmed against Strava and left alone, and the row is not even rewritten. It moves
+on the first registration, and on an address change that forces a new subscription.
 
 To register by hand instead — a locked-down environment, a shared Strava
-application — the old path still works, and `STRAVA_SUBSCRIPTION_ID` pins the
-result so startup leaves it alone:
+application — the old path still works, and `STRAVA_SUBSCRIPTION_ID` seeds the
+result so the callback honours it from the first request:
 
 ```bash
 curl -X POST https://www.strava.com/api/v3/push_subscriptions \

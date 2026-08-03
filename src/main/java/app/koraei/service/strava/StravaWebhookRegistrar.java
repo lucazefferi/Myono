@@ -27,6 +27,16 @@ import org.springframework.stereotype.Component;
  * <p>So the application does it itself, on the one occasion it can: after startup, when it is
  * answering requests.
  *
+ * <p><b>Once per boot, and no more.</b> There is no schedule and no polling here — a subscription
+ * is not something that drifts, and asking Strava on a timer would be paying for a request to be
+ * told what we already know. A restart is also the only moment the answer can have changed for a
+ * reason of ours: a new public address is a new deployment, and a new deployment has just booted.
+ *
+ * <p>What that reconciliation costs is one call to Strava per start, and what it changes is
+ * usually nothing: the id is read back from {@code strava_subscription}, confirmed against what
+ * Strava reports, and left alone. The stored row only moves on a first registration or on an
+ * address that has changed.
+ *
  * <ol>
  *   <li>Ask Strava what is already registered. There is at most one subscription per application,
  *       and creating a second is a 400 that reads like a credentials problem.
@@ -94,10 +104,20 @@ public class StravaWebhookRegistrar {
         } catch (RuntimeException failed) {
             // Deliberately swallowed. A provider that will not talk to us is not a reason to refuse
             // to start; manual sync still works and the next boot tries again.
-            log.warn("Could not register the Strava push subscription for {}. Workouts will still "
-                    + "arrive on a manual sync. Check that this address is reachable from the "
-                    + "internet and that STRAVA_WEBHOOK_VERIFY_TOKEN is set. Cause: {}",
-                    callback, failed.toString());
+            //
+            // And since the id is stored, this is no longer the disaster it was. The subscription
+            // we registered last time is read back from the database, so push notifications keep
+            // arriving through a Strava outage that happens to coincide with our restart - which
+            // used to leave the callback refusing every workout, silently, until the next deploy.
+            log.warn("Could not reconcile the Strava push subscription for {}. {} Check that this "
+                    + "address is reachable from the internet and that "
+                    + "STRAVA_WEBHOOK_VERIFY_TOKEN is set. Cause: {}",
+                    callback,
+                    subscription.registered()
+                            ? "Continuing with stored subscription " + subscription.id() + "."
+                            : "Nothing is stored either, so workouts will only arrive on a manual "
+                                    + "sync until the next restart.",
+                    failed.toString());
         }
     }
 
@@ -106,7 +126,7 @@ public class StravaWebhookRegistrar {
             long id = existing.path("id").asLong(0);
             String url = existing.path("callback_url").asText("");
             if (callback.equals(url)) {
-                if (subscription.remember(id)) {
+                if (subscription.remember(id, callback)) {
                     log.info("Strava push subscription {} already registered for {}", id, callback);
                 }
                 return;
@@ -120,7 +140,7 @@ public class StravaWebhookRegistrar {
 
         long created = client.createPushSubscription(callback, properties.webhookVerifyToken());
         if (created > 0) {
-            subscription.remember(created);
+            subscription.remember(created, callback);
             log.info("Strava push subscription {} created for {}. Workouts will now arrive as they "
                     + "are recorded.", created, callback);
         } else {

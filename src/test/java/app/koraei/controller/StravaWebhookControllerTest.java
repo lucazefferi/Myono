@@ -4,7 +4,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
 
+import app.koraei.repository.StravaSubscriptionRepository;
 import app.koraei.service.strava.StravaProperties;
 import app.koraei.service.strava.StravaSyncService;
 import app.koraei.service.strava.StravaSubscription;
@@ -17,7 +19,7 @@ class StravaWebhookControllerTest {
     private final StravaSyncService sync = mock(StravaSyncService.class);
     private final StravaWebhookController controller = new StravaWebhookController(
             new StravaProperties("client", "secret", "verify", "key", 42, "https://www.strava.com"),
-            new StravaSubscription(new StravaProperties("client", "secret", "verify", "key", 42, "https://www.strava.com")),
+            new StravaSubscription(new StravaProperties("client", "secret", "verify", "key", 42, "https://www.strava.com"), noStoredSubscription()),
             sync, new RateLimiter());
 
     /** Every event in these tests belongs to subscription 42 unless a test says otherwise. */
@@ -77,7 +79,7 @@ class StravaWebhookControllerTest {
     void refusesEveryEventWhileNoSubscriptionIsRegistered() {
         var noSubscription = new StravaWebhookController(
                 new StravaProperties("client", "secret", "verify", "key", 0, "https://www.strava.com"),
-                new StravaSubscription(new StravaProperties("client", "secret", "verify", "key", 0, "https://www.strava.com")),
+                new StravaSubscription(new StravaProperties("client", "secret", "verify", "key", 0, "https://www.strava.com"), noStoredSubscription()),
                 sync, new RateLimiter());
         var event = new StravaWebhookController.WebhookEvent(10, 20, "activity", "create", 0, 30, null);
 
@@ -90,7 +92,7 @@ class StravaWebhookControllerTest {
     void confirmsTheSubscriptionHandshakeWithTheRightToken() {
         var beforeSubscription = new StravaWebhookController(
                 new StravaProperties("client", "secret", "verify", "key", 0, "https://www.strava.com"),
-                new StravaSubscription(new StravaProperties("client", "secret", "verify", "key", 0, "https://www.strava.com")),
+                new StravaSubscription(new StravaProperties("client", "secret", "verify", "key", 0, "https://www.strava.com"), noStoredSubscription()),
                 sync, new RateLimiter());
 
         var accepted = beforeSubscription.verify("subscribe", "verify", "challenge-123");
@@ -106,10 +108,24 @@ class StravaWebhookControllerTest {
     void refusesTheHandshakeWhenNoVerifyTokenIsConfigured() {
         var unconfigured = new StravaWebhookController(
                 new StravaProperties("client", "secret", "  ", "key", 0, "https://www.strava.com"),
-                new StravaSubscription(new StravaProperties("client", "secret", "  ", "key", 0, "https://www.strava.com")),
+                new StravaSubscription(new StravaProperties("client", "secret", "  ", "key", 0, "https://www.strava.com"), noStoredSubscription()),
                 sync, new RateLimiter());
 
         assertThat(unconfigured.verify("subscribe", "", "c").getStatusCode().value()).isEqualTo(403);
         assertThat(unconfigured.verify("subscribe", "  ", "c").getStatusCode().value()).isEqualTo(403);
+    }
+
+    /**
+     * A deployment that has never registered one.
+     *
+     * <p>The subscription id lives in the database now, so the holder consults a repository the
+     * first time it is asked. These tests are about the callback's own rules — the verify token,
+     * the subscription check, the tenant isolation — and every one of them supplies the id through
+     * the configured override instead, which is exactly the path an operator uses.
+     */
+    private static StravaSubscriptionRepository noStoredSubscription() {
+        StravaSubscriptionRepository stored = mock(StravaSubscriptionRepository.class);
+        when(stored.find()).thenReturn(java.util.Optional.empty());
+        return stored;
     }
 }

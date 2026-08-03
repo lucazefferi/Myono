@@ -10,7 +10,9 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.List;
+import java.util.Optional;
 
+import app.koraei.repository.StravaSubscriptionRepository;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
@@ -33,11 +35,14 @@ class StravaWebhookRegistrarTest {
     private final ObjectMapper json = new ObjectMapper();
     private StravaClient client;
     private StravaSubscription subscription;
+    private StravaSubscriptionRepository storedSubscription;
 
     @BeforeEach
     void setUp() {
         client = mock(StravaClient.class);
-        subscription = new StravaSubscription(props(0));
+        storedSubscription = mock(StravaSubscriptionRepository.class);
+        when(storedSubscription.find()).thenReturn(Optional.empty());
+        subscription = new StravaSubscription(props(0), storedSubscription);
     }
 
     @Test
@@ -116,7 +121,7 @@ class StravaWebhookRegistrarTest {
     @Test
     @DisplayName("an id set by hand is kept and never overwritten")
     void aPinnedIdWins() {
-        StravaSubscription pinned = new StravaSubscription(props(555));
+        StravaSubscription pinned = new StravaSubscription(props(555), storedSubscription);
 
         assertThat(pinned.id()).isEqualTo(555L);
         assertThat(pinned.registered()).isTrue();
@@ -133,5 +138,90 @@ class StravaWebhookRegistrarTest {
 
     private JsonNode node(long id, String callbackUrl) {
         return json.createObjectNode().put("id", id).put("callback_url", callbackUrl);
+    }
+
+    // ---------- the id survives a restart ----------
+
+    /**
+     * The whole reason the id moved into the database.
+     *
+     * <p>It used to live only in memory, so every deploy began at zero and had to ask Strava again
+     * before a single workout could be accepted. When Strava was unreachable during that one
+     * request the id stayed at zero for the entire life of the process, and the callback refused
+     * every event, silently, until somebody restarted. The environment variable existed to paper
+     * over exactly this.
+     */
+    @Test
+    @DisplayName("a restart while Strava is down keeps delivering to the stored subscription")
+    void theStoredIdSurvivesAnOutage() {
+        when(storedSubscription.find()).thenReturn(Optional.of(4242L));
+        when(client.pushSubscriptions()).thenThrow(new IllegalStateException("connection refused"));
+
+        registrar(BASE).registerOnStartup();
+
+        assertThat(subscription.registered())
+                .as("the row is what carries push notifications through their outage")
+                .isTrue();
+        assertThat(subscription.id()).isEqualTo(4242L);
+    }
+
+    @Test
+    @DisplayName("a newly created subscription is written down, with the address it was made for")
+    void creatingOneStoresIt() {
+        when(client.pushSubscriptions()).thenReturn(List.of());
+        when(client.createPushSubscription(CALLBACK, "verify")).thenReturn(4242L);
+
+        registrar(BASE).registerOnStartup();
+
+        verify(storedSubscription).save(4242L, CALLBACK);
+    }
+
+    /**
+     * The reconciliation runs once per boot, and on an ordinary boot it agrees with what is already
+     * on file. Writing the same value back every start would be a pointless write and would move
+     * {@code updated_at}, which is the one column an operator reads to see when anything last
+     * actually changed.
+     */
+    @Test
+    @DisplayName("an ordinary restart confirms the stored id without rewriting the row")
+    void confirmingChangesNothing() {
+        when(storedSubscription.find()).thenReturn(Optional.of(99L));
+        when(client.pushSubscriptions()).thenReturn(List.of(node(99, CALLBACK)));
+
+        registrar(BASE).registerOnStartup();
+
+        assertThat(subscription.id()).isEqualTo(99L);
+        verify(storedSubscription, never()).save(anyLong(), anyString());
+    }
+
+    /**
+     * A domain change is the one case where the stored value is genuinely wrong, and it is the case
+     * the environment variable could never handle: the old id keeps sitting in the configuration
+     * while Strava delivers to a subscription that no longer exists.
+     */
+    @Test
+    @DisplayName("moving to a new address replaces the subscription and updates the row")
+    void aNewAddressUpdatesTheRow() {
+        when(storedSubscription.find()).thenReturn(Optional.of(7L));
+        when(client.pushSubscriptions())
+                .thenReturn(List.of(node(7, "https://old-preview.example.app/webhooks/strava")));
+        when(client.createPushSubscription(CALLBACK, "verify")).thenReturn(8L);
+
+        registrar(BASE).registerOnStartup();
+
+        verify(client).deletePushSubscription(7L);
+        verify(storedSubscription).save(8L, CALLBACK);
+        assertThat(subscription.id()).isEqualTo(8L);
+    }
+
+    /** Nothing stored and nothing reachable is the only state where events are genuinely refused. */
+    @Test
+    @DisplayName("with neither a row nor a reachable provider, nothing is registered")
+    void nothingStoredAndNothingReachable() {
+        when(client.pushSubscriptions()).thenThrow(new IllegalStateException("connection refused"));
+
+        registrar(BASE).registerOnStartup();
+
+        assertThat(subscription.registered()).isFalse();
     }
 }
