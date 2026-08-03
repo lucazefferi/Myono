@@ -49,7 +49,7 @@ class AthleteClockTest {
 
     private static AthleteProfile profileIn(String zone) {
         return new AthleteProfile("Athlete", "a@b.c", LocalDate.of(1990, 5, 1), null, null,
-                null, null, SupportedLanguage.ENGLISH, Theme.DARK, Accent.PINK,
+                null, SupportedLanguage.ENGLISH, Theme.DARK, Accent.PINK,
                 Sex.MALE, Lifestyle.ACTIVE, null, null, null, zone);
     }
 

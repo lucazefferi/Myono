@@ -50,7 +50,7 @@ class GymCoachServiceTest {
                 new GymCoachPrompt(), users);
 
         when(users.getProfile(any())).thenReturn(new AthleteProfile(
-                "Luca", "luca@example.com", null, null, null, null, null,
+                "Luca", "luca@example.com", null, null, null, null,
                 SupportedLanguage.ITALIAN, Theme.DARK, Accent.PINK, null, null, null, null, null, null));
     }
 

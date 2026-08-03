@@ -62,10 +62,6 @@ public class UserAccount {
     @Column(name = "max_hr")
     private Short maxHr;
 
-    /** Free-text goals, used by the AI coach as prompt context (spec §9.3). */
-    @Column(name = "goals")
-    private String goals;
-
     /**
      * The weight the athlete is aiming for, up or down.
      *
@@ -269,14 +265,6 @@ public class UserAccount {
 
     public void setMaxHr(Short maxHr) {
         this.maxHr = maxHr;
-    }
-
-    public String getGoals() {
-        return goals;
-    }
-
-    public void setGoals(String goals) {
-        this.goals = goals;
     }
 
     public BigDecimal getTargetWeightKg() {

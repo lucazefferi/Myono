@@ -1,0 +1,15 @@
+-- The free-text goals column, superseded and removed.
+--
+-- There were two places to say what you were training for. `users.goals` was a paragraph on the
+-- profile page, added before the goals page existed and never retired when it arrived; `user_goals`
+-- is the structured set the athlete ticks, with a distance for a marathon and a target weight beside
+-- it. The coach was handed both, which meant an athlete could say "voglio dimagrire" in the box and
+-- tick MARATHON on the other page, and nothing anywhere decided which one was true.
+--
+-- The structured one wins because it can be counted. The nutrition target reads WEIGHT_LOSS off it,
+-- the dashboard reads the weekly session targets, and a paragraph supports none of that.
+--
+-- Nothing is migrated into user_goals. The column holds prose in whatever words each athlete chose,
+-- and a rule that turns sentences into enum values would be a guess written into their account.
+-- What it said is still in the coach's memory notes, which is where free text belongs.
+ALTER TABLE users DROP COLUMN goals;

@@ -133,7 +133,6 @@ public class UserService {
         account.setWeightKg(form.getWeightKg());
         account.setHeightCm(form.getHeightCm());
         account.setMaxHr(form.getMaxHr());
-        account.setGoals(form.getGoals());
         // Validated against the enums here, so a hand-made request can only ever clear them: an
         // unrecognised value becomes "unset", never a stored string the formulas would trip over.
         account.setSex(Sex.fromId(form.getSex()).orElse(null));
@@ -151,7 +150,6 @@ public class UserService {
         }
         // Disciplines live in their own table, so unlike the fields above they need a write. Same
         // transaction, so the profile and the sports it claims can never disagree.
-        disciplines.replaceAll(userId, form.selectedDisciplines());
         // No explicit save() for the account: the entity is managed inside this transaction, so
         // JPA flushes the changes on commit.
     }
@@ -178,7 +176,8 @@ public class UserService {
     @Transactional(readOnly = true)
     public GoalsForm getGoalsForm(UUID userId) {
         UserAccount account = require(userId);
-        return GoalsForm.of(goals.findDetailedFor(userId), account.getTargetWeightKg());
+        return GoalsForm.of(goals.findDetailedFor(userId), account.getTargetWeightKg(),
+                disciplines.findFor(userId));
     }
 
     /**
@@ -205,6 +204,9 @@ public class UserService {
 
         account.setTargetWeightKg(target);
         goals.replaceAll(userId, form.selectedWithDetails());
+        // The weekly targets moved here from the profile: they are intentions, they belong with the
+        // goals they serve, and they are the denominator of the dashboard's percentage.
+        disciplines.replaceAll(userId, form.selectedDisciplines());
         return null;
     }
 

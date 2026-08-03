@@ -218,14 +218,17 @@ public class CoachTools {
     public Map<String, Object> getWeeklyPlanContext(ToolContext context) {
         UUID userId = userIdFrom(context);
         DashboardSummary summary = dashboard.summaryFor(userId);
-        var profile = users.getProfile(userId);
 
+        // No goals here any more. They used to come from a free-text box on the profile, which is
+        // gone: the athlete's goals are the structured set on /goals and they already travel in
+        // every prompt, so returning a second, contradictory answer from a tool was a way for the
+        // coach to plan around the wrong one.
         return Map.of(
                 "percentOfUsualWeek",
                 summary.weekPercent() == null ? "unknown" : summary.weekPercent(),
+                "measuredAgainst", summary.isAgainstPlan() ? "their planned sessions" : "their usual week",
                 "isSharpIncrease", summary.isLoadSpiking(),
-                "sessionsLast7Days", summary.recentActivities().size(),
-                "goals", profile.goals() == null ? "" : profile.goals());
+                "sessionsLast7Days", summary.recentActivities().size());
     }
 
     @Tool(description = "The athlete's recent gym workouts logged in this app from the schedule "

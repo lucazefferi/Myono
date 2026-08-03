@@ -31,10 +31,10 @@ class CoachPromptTest {
 
     private final CoachPrompt prompt = new CoachPrompt();
 
-    private static AthleteProfile profile(String name, LocalDate birthDate, Integer maxHr, String goals) {
+    private static AthleteProfile profile(String name, LocalDate birthDate, Integer maxHr) {
         return new AthleteProfile(
                 name, "athlete@example.com", birthDate, null, null,
-                maxHr == null ? null : maxHr.shortValue(), goals,
+                maxHr == null ? null : maxHr.shortValue(),
                 SupportedLanguage.ENGLISH, Theme.DARK, Accent.PINK, null, null, null, null, null, null);
     }
 
@@ -64,13 +64,14 @@ class CoachPromptTest {
     @Test
     @DisplayName("the prompt does not leak identifiers to the provider")
     void sendsNoIdentifiers() {
-        AthleteProfile athlete = profile("Luca", LocalDate.now().minusYears(35), 185, "Marathon under 4h");
+        AthleteProfile athlete = profile("Luca", LocalDate.now().minusYears(35), 185);
 
         String context = prompt.athleteContext(athlete, List.of());
 
-        // What goes to the provider is a first name, an age and goals - never an email or an
-        // internal id (spec §7.8).
-        assertThat(context).contains("Luca").contains("35").contains("Marathon under 4h");
+        // What goes to the provider is a first name and an age - never an email or an internal
+        // id (spec §7.8). The goals are no longer here: they used to be a free-text box on the
+        // profile, and they are the structured set from /goals now, which travels in its own block.
+        assertThat(context).contains("Luca").contains("35");
         assertThat(context).doesNotContain("athlete@example.com");
     }
 
@@ -81,7 +82,7 @@ class CoachPromptTest {
                 UUID.randomUUID(), "Achilles pain on the left side",
                 MemorySource.CHAT_NOTE, Instant.parse("2026-05-12T10:00:00Z"), 0.2);
 
-        String context = prompt.athleteContext(profile("Luca", null, null, null), List.of(entry));
+        String context = prompt.athleteContext(profile("Luca", null, null), List.of(entry));
 
         // "Had Achilles pain" means something different last week and last year.
         assertThat(context).contains("2026-05-12").contains("Achilles pain");
@@ -90,7 +91,7 @@ class CoachPromptTest {
     @Test
     @DisplayName("an athlete with no profile details still produces a valid context")
     void handlesEmptyProfile() {
-        String context = prompt.athleteContext(profile("Sam", null, null, null), List.of());
+        String context = prompt.athleteContext(profile("Sam", null, null), List.of());
 
         assertThat(context).contains("Sam");
         assertThat(context).doesNotContain("null");

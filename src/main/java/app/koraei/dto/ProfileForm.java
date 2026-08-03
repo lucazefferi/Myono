@@ -54,8 +54,6 @@ public class ProfileForm {
     @Max(value = 230, message = "{validation.maxHr.range}")
     private Short maxHr;
 
-    @Size(max = 2000, message = "{validation.goals.tooLong}")
-    private String goals;
 
     /**
      * UI language tag ("en" or "it"). Kept as a String because it is bound straight from a select
@@ -90,54 +88,19 @@ public class ProfileForm {
     private BigDecimal hipCm;
 
     /**
-     * One row per selectable sport, ticked or not.
+     * Builds a pre-filled form from the stored profile, for the GET request.
      *
-     * <p>Every sport is present even when the athlete trains none of them, because a checkbox that
-     * is off still has to render — and because indexed binding needs the same list on the way out
-     * and the way back in. Filtering to the selected ones happens on save, not here.
+     * <p>No disciplines and no free-text goals any more. Both were intentions rather than
+     * measurements and both now live on the goals page, next to the goals they serve - which is
+     * also where the athlete looked for them.
      */
-    @Valid
-    private List<DisciplineChoice> disciplines = new ArrayList<>();
-
-    /** Builds a pre-filled form from the stored profile, for the GET request. */
     public static ProfileForm from(AthleteProfile profile) {
-        return from(profile, List.of());
-    }
-
-    /** The same, with the athlete's disciplines ticked and their targets filled in. */
-    public static ProfileForm from(AthleteProfile profile, List<AthleteDiscipline> chosen) {
-        ProfileForm form = fromProfileOnly(profile);
-        Map<SportType, AthleteDiscipline> bySport = chosen.stream()
-                .collect(Collectors.toMap(AthleteDiscipline::sport, Function.identity()));
-        for (SportType sport : SportType.selectable()) {
-            DisciplineChoice row = new DisciplineChoice(sport);
-            AthleteDiscipline stored = bySport.get(sport);
-            if (stored != null) {
-                row.setSelected(true);
-                row.setWeeklyKm(stored.weeklyKm());
-                row.setWeeklySessions(stored.weeklySessions());
-            }
-            form.disciplines.add(row);
-        }
-        return form;
-    }
-
-    /** The disciplines the athlete ticked, ready to store. */
-    public List<AthleteDiscipline> selectedDisciplines() {
-        return disciplines.stream()
-                .map(DisciplineChoice::toDiscipline)
-                .filter(java.util.Objects::nonNull)
-                .toList();
-    }
-
-    private static ProfileForm fromProfileOnly(AthleteProfile profile) {
         ProfileForm form = new ProfileForm();
         form.displayName = profile.displayName();
         form.birthDate = profile.birthDate();
         form.weightKg = profile.weightKg();
         form.heightCm = profile.heightCm();
         form.maxHr = profile.declaredMaxHr();
-        form.goals = profile.goals();
         form.preferredLanguage = profile.preferredLanguage().tag();
         form.preferredTheme = profile.preferredTheme().id();
         form.sex = profile.sex() == null ? null : profile.sex().id();
@@ -186,14 +149,6 @@ public class ProfileForm {
 
     public void setMaxHr(Short maxHr) {
         this.maxHr = maxHr;
-    }
-
-    public String getGoals() {
-        return goals;
-    }
-
-    public void setGoals(String goals) {
-        this.goals = goals;
     }
 
     public String getPreferredLanguage() {
@@ -252,11 +207,4 @@ public class ProfileForm {
         this.hipCm = hipCm;
     }
 
-    public List<DisciplineChoice> getDisciplines() {
-        return disciplines;
-    }
-
-    public void setDisciplines(List<DisciplineChoice> disciplines) {
-        this.disciplines = disciplines;
-    }
 }

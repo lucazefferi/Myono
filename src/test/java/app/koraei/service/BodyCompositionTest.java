@@ -32,7 +32,7 @@ class BodyCompositionTest {
         return new AthleteProfile("Athlete", "a@b.c", LocalDate.of(1990, 5, 1),
                 weightKg == null ? null : new BigDecimal(weightKg),
                 heightCm == null ? null : new BigDecimal(heightCm),
-                null, null, SupportedLanguage.ENGLISH, Theme.DARK, Accent.PINK, sex,
+                null, SupportedLanguage.ENGLISH, Theme.DARK, Accent.PINK, sex,
                 Lifestyle.ACTIVE,
                 waistCm == null ? null : new BigDecimal(waistCm),
                 neckCm == null ? null : new BigDecimal(neckCm),

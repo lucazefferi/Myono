@@ -115,7 +115,7 @@ public class ProfileController {
         AthleteProfile profile = profileOf(user);
 
         model.addAttribute("profile", profile);
-        model.addAttribute("form", ProfileForm.from(profile, userService.getDisciplines(user.id())));
+        model.addAttribute("form", ProfileForm.from(profile));
         model.addAttribute("passwordForm", new ChangePasswordForm());
         model.addAttribute("passwordMinLength", passwordPolicy.minLength());
         addBiometrics(model, profile);
@@ -198,7 +198,7 @@ public class ProfileController {
             AthleteProfile profile = profileOf(user);
             model.addAttribute("profile", profile);
             addBiometrics(model, profile);
-            model.addAttribute("form", ProfileForm.from(profile, userService.getDisciplines(user.id())));
+            model.addAttribute("form", ProfileForm.from(profile));
             model.addAttribute("passwordForm", new ChangePasswordForm());
             model.addAttribute("passwordMinLength", passwordPolicy.minLength());
             addPhoto(model, user);
@@ -226,7 +226,7 @@ public class ProfileController {
         AthleteProfile profile = profileOf(user);
         model.addAttribute("profile", profile);
         addBiometrics(model, profile);
-        model.addAttribute("form", ProfileForm.from(profile, userService.getDisciplines(user.id())));
+        model.addAttribute("form", ProfileForm.from(profile));
         model.addAttribute("passwordErrorKey", errorKey);
         model.addAttribute("passwordMinLength", passwordPolicy.minLength());
         addPhoto(model, user);

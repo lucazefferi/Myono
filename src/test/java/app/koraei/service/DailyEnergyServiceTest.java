@@ -47,7 +47,7 @@ class DailyEnergyServiceTest {
     /** 80 kg, so the arithmetic below is easy to check by hand. */
     private static final AthleteProfile PROFILE = new AthleteProfile(
             "Tester", "tester@example.com", LocalDate.of(1990, 1, 1),
-            new BigDecimal("80"), new BigDecimal("180"), null, null,
+            new BigDecimal("80"), new BigDecimal("180"), null,
             null, null, null, null, null, null, null, null, null);
 
     @BeforeEach

@@ -167,46 +167,13 @@
             <input type="number" step="0.5" min="50" max="250" id="hipCm" th:field="*{hipCm}">
             <p class="muted" th:text="#{profile.hipHint}">Needed for the estimate if you are female.</p>
 
-            <label for="goals" th:text="#{field.goals}">Goals</label>
-            <textarea id="goals" rows="4" th:field="*{goals}"></textarea>
-            <p class="muted" th:text="#{profile.goalsHint}">Used by the coach as context.</p>
-            <div class="field-error" th:if="${#fields.hasErrors('goals')}" th:errors="*{goals}"></div>
-
             <!--
-              What the athlete trains. Every selectable sport is listed, ticked or not: a checkbox
-              that is off still has to render, and indexed binding needs the same rows on the way
-              out and the way back in. The hidden sport field is what survives that round trip.
-
-              The target input is shown only for a ticked sport, and it asks for kilometres or for
-              sessions depending on the sport - there is no honest single number covering both.
+              The goals and the weekly targets are not here any more, and this is not an oversight.
+              A free-text "goals" box sat beside a structured goals page that stores the same
+              intentions properly, and the weekly targets per sport sat between a height and a
+              heart rate. Both were intentions rather than measurements; both are on /goals now,
+              which is also where the athlete went looking for them.
             -->
-            <label th:text="#{field.disciplines}">What do you train?</label>
-            <p class="muted" th:text="#{profile.disciplinesHint}">
-                Pick everything that applies. The dashboard shows the sections that match.
-            </p>
-            <ul class="discipline-list">
-                <li class="discipline" th:each="row, i : *{disciplines}">
-                    <label class="discipline-pick">
-                        <input type="checkbox" th:field="*{disciplines[__${i.index}__].selected}">
-                        <input type="hidden" th:field="*{disciplines[__${i.index}__].sport}">
-                        <span th:text="#{'sport.' + ${row.messageSuffix}}">Running</span>
-                    </label>
-
-                    <span class="discipline-target" th:if="${row.distanceBased}">
-                        <input type="number" step="0.5" min="0" max="2000"
-                               th:field="*{disciplines[__${i.index}__].weeklyKm}"
-                               th:attr="aria-label=#{field.weeklyKm}">
-                        <span class="discipline-unit" th:text="#{unit.kmPerWeek}">km / week</span>
-                    </span>
-                    <span class="discipline-target" th:unless="${row.distanceBased}">
-                        <input type="number" step="1" min="0" max="21"
-                               th:field="*{disciplines[__${i.index}__].weeklySessions}"
-                               th:attr="aria-label=#{field.weeklySessions}">
-                        <span class="discipline-unit" th:text="#{unit.sessionsPerWeek}">sessions / week</span>
-                    </span>
-                </li>
-            </ul>
-
             <label for="preferredLanguage" th:text="#{field.language}">Language</label>
             <select id="preferredLanguage" th:field="*{preferredLanguage}">
                 <option value="en" th:text="#{language.english}">English</option>

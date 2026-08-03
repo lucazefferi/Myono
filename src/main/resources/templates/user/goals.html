@@ -132,6 +132,61 @@
             </p>
         </div>
 
+        <!--
+          ---------- what you train, and how much of it a week ----------
+
+          This lived on the profile page, between the athlete's height and their resting heart rate,
+          and it did not belong there. "Three gym sessions and three runs a week" is an intention,
+          not a measurement: it is a goal, it is edited when the other goals are, and it is the
+          denominator of the percentage the dashboard shows. Having it on one page and read on
+          another made a figure nobody could trace.
+
+          Every selectable sport is listed, ticked or not: a checkbox that is off still has to
+          render, and indexed binding needs the same rows on the way out and the way back in. The
+          hidden sport field is what survives that round trip.
+        -->
+        <div class="card">
+            <h3 th:text="#{field.disciplines}">What do you train?</h3>
+            <p class="muted" th:text="#{goals.disciplinesHint}">
+                Pick everything that applies, and say how many sessions a week you are aiming for.
+            </p>
+            <ul class="discipline-list">
+                <li class="discipline" th:each="row, i : *{disciplines}">
+                    <label class="discipline-pick">
+                        <input type="checkbox" th:field="*{disciplines[__${i.index}__].selected}">
+                        <input type="hidden" th:field="*{disciplines[__${i.index}__].sport}">
+                        <span th:text="#{'sport.' + ${row.messageSuffix}}">Running</span>
+                    </label>
+
+                    <!--
+                      Sessions for every sport, kilometres only where they mean something.
+
+                      It used to be one or the other: kilometres for the distance sports, sessions
+                      for the rest. Which meant a runner who had written "15 km a week" had declared
+                      no sessions at all, and the dashboard's percentage - which counts sessions -
+                      silently left their running out of both the numerator and the denominator. An
+                      athlete training six times a week saw "0% of the 3 sessions you set yourself"
+                      and was counted as doing nothing.
+
+                      So sessions are asked of everyone, because a week is a number of sessions
+                      whatever the sport, and distance is the extra a runner or a cyclist can add.
+                    -->
+                    <span class="discipline-target">
+                        <input type="number" step="1" min="0" max="21"
+                               th:field="*{disciplines[__${i.index}__].weeklySessions}"
+                               th:attr="aria-label=#{field.weeklySessions}">
+                        <span class="discipline-unit" th:text="#{unit.sessionsPerWeek}">sessions / week</span>
+                    </span>
+                    <span class="discipline-target" th:if="${row.distanceBased}">
+                        <input type="number" step="0.5" min="0" max="2000"
+                               th:field="*{disciplines[__${i.index}__].weeklyKm}"
+                               th:attr="aria-label=#{field.weeklyKm}">
+                        <span class="discipline-unit" th:text="#{unit.kmPerWeek}">km / week</span>
+                    </span>
+                </li>
+            </ul>
+        </div>
+
         <div class="card">
             <button class="btn btn-primary mt-24" type="submit" th:text="#{goals.save}">Save</button>
         </div>

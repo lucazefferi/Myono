@@ -1,10 +1,15 @@
 package app.koraei.dto;
 
 import app.koraei.model.AthleteGoal;
+import app.koraei.model.SportType;
 import app.koraei.repository.UserGoalRepository.SelectedGoal;
+import jakarta.validation.Valid;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 /**
  * The goals page, as it arrives back from the browser.
@@ -25,12 +30,62 @@ public class GoalsForm {
     private BigDecimal targetWeightKg;
 
     /**
+     * The sports they train and how much of each they mean to do in a week.
+     *
+     * <p>Here rather than on the profile, where it used to live. "Three gym sessions and three runs
+     * a week" is an intention, not a measurement: it belongs with the goals it serves, next to the
+     * marathon and the target weight, and not between the athlete's height and their resting heart
+     * rate. It is also the denominator of the percentage on the dashboard, which made a target
+     * edited on one page and read on another harder to reason about than it needed to be.
+     *
+     * <p>Every sport is present even when none is ticked, because a checkbox that is off still has
+     * to render and indexed binding needs the same list out and back. Filtering happens on save.
+     */
+    @Valid
+    private List<DisciplineChoice> disciplines = new ArrayList<>();
+
+    /**
      * Every goal in the vocabulary, ticked or not, in the order the page draws them.
      *
      * <p>The circumferences used to be here too. They live on the profile now, with the height and
      * the weight: the body-fat estimate needs the waist, the neck and sometimes the hip, and three
      * fields split across two pages is how one of them stays empty forever.
      */
+    /** The same, with the athlete's disciplines ticked and their weekly targets filled in. */
+    public static GoalsForm of(List<SelectedGoal> selected, BigDecimal targetWeightKg,
+            List<AthleteDiscipline> chosen) {
+        GoalsForm form = of(selected, targetWeightKg);
+        Map<SportType, AthleteDiscipline> bySport = chosen.stream()
+                .collect(Collectors.toMap(AthleteDiscipline::sport, Function.identity()));
+        for (SportType sport : SportType.selectable()) {
+            DisciplineChoice row = new DisciplineChoice(sport);
+            AthleteDiscipline stored = bySport.get(sport);
+            if (stored != null) {
+                row.setSelected(true);
+                row.setWeeklyKm(stored.weeklyKm());
+                row.setWeeklySessions(stored.weeklySessions());
+            }
+            form.disciplines.add(row);
+        }
+        return form;
+    }
+
+    /** The disciplines the athlete ticked, ready to store. */
+    public List<AthleteDiscipline> selectedDisciplines() {
+        return disciplines.stream()
+                .map(DisciplineChoice::toDiscipline)
+                .filter(java.util.Objects::nonNull)
+                .toList();
+    }
+
+    public List<DisciplineChoice> getDisciplines() {
+        return disciplines;
+    }
+
+    public void setDisciplines(List<DisciplineChoice> disciplines) {
+        this.disciplines = disciplines;
+    }
+
     public static GoalsForm of(List<SelectedGoal> selected, BigDecimal targetWeightKg) {
         GoalsForm form = new GoalsForm();
         for (AthleteGoal goal : AthleteGoal.values()) {
@@ -95,7 +150,9 @@ public class GoalsForm {
      * their own ticks still there. Rebuilding from {@link #selected()} gives both.
      */
     public GoalsForm complete() {
-        return of(selectedWithDetails(), targetWeightKg);
+        // The disciplines travel too, or a refused save silently unticks every sport the athlete
+        // had chosen - they would fix the one field the message complained about and lose the rest.
+        return of(selectedWithDetails(), targetWeightKg, selectedDisciplines());
     }
 
     /** Whether a target weight is worth keeping: only when the goal that needs one is ticked. */

@@ -51,12 +51,18 @@ public class DisciplineChoice {
             return null;
         }
         SportType type = SportType.normalize(sport);
-        return type.isDistanceBased()
-                ? new AthleteDiscipline(type, weeklyKm, null)
-                : new AthleteDiscipline(type, null, weeklySessions);
+        // Both, not one or the other. This used to keep only the kilometres for a distance sport
+        // and only the sessions for the rest, which meant a runner who wrote "15 km a week" had
+        // declared no sessions at all - and the dashboard's percentage counts sessions, so their
+        // running was left out of both the numerator and the denominator. An athlete training six
+        // times a week read "0% of the 3 sessions you set yourself" and was counted as doing
+        // nothing. A week is a number of sessions whatever the sport; distance is the extra a
+        // runner or a cyclist can add, and dropping it for a gym session is right because there
+        // is no distance to drop.
+        return new AthleteDiscipline(type, type.isDistanceBased() ? weeklyKm : null, weeklySessions);
     }
 
-    /** True when this row asks for a distance; the template shows one field or the other. */
+    /** True when a distance means something for this sport; the template adds a km field for it. */
     public boolean isDistanceBased() {
         return SportType.normalize(sport).isDistanceBased();
     }

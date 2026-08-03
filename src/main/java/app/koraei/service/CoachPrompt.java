@@ -202,10 +202,6 @@ public class CoachPrompt {
                     .append("% (tape estimate, +/- 4 points - use it as a trend, never as a "
                             + "measurement, and do not build advice on small changes in it)\n");
         }
-        if (profile.goals() != null && !profile.goals().isBlank()) {
-            context.append("- Goals: ").append(profile.goals().strip()).append('\n');
-        }
-
         if (!disciplines.isEmpty()) {
             context.append("- Trains: ").append(disciplines.stream()
                     .map(discipline -> discipline.hasTarget()

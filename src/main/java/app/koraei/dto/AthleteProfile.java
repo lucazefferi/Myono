@@ -28,7 +28,6 @@ public record AthleteProfile(
         BigDecimal weightKg,
         BigDecimal heightCm,
         Short declaredMaxHr,
-        String goals,
         SupportedLanguage preferredLanguage,
         Theme preferredTheme,
         Accent preferredAccent,
@@ -58,7 +57,6 @@ public record AthleteProfile(
                 account.getWeightKg(),
                 account.getHeightCm(),
                 account.getMaxHr(),
-                account.getGoals(),
                 account.getPreferredLanguage(),
                 account.getPreferredTheme(),
                 account.getPreferredAccent(),
@@ -103,9 +101,12 @@ public record AthleteProfile(
                 || weightKg == null
                 || heightCm == null
                 || sex == null
-                || lifestyle == null
-                || goals == null
-                || goals.isBlank();
+                // No goals in this list any more. They are not part of the profile: they live on
+                // /goals, they are a structured set rather than a paragraph, and a profile is
+                // complete when it can support the estimates - weight, height, sex, lifestyle,
+                // heart rate. Nagging about goals from the profile banner sent athletes to a page
+                // that no longer had a goals field on it.
+                || lifestyle == null;
     }
 
     /**
