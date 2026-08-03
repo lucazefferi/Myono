@@ -217,14 +217,15 @@ public class DashboardCommentService {
      */
     public Set<DashboardBox> needingAdvice(UUID userId) {
         LocalDate today = clock.today(userId);
+        String facts = dashboard.summaryFor(userId).factsFingerprint();
         Map<DashboardBox, BoxAdvice> stored = comments.advice(userId);
         Set<DashboardBox> pending = EnumSet.noneOf(DashboardBox.class);
         for (DashboardBox box : DashboardBox.values()) {
-            if (box.isOnRequest()) {
+            if (!box.writesUnprompted()) {
                 continue;
             }
             BoxAdvice advice = stored.get(box);
-            boolean wanted = advice == null || advice.needsRewriting(box, today);
+            boolean wanted = advice == null || advice.needsRewriting(box, today, facts);
             boolean affordable = advice == null
                     || advice.writesLeftToday(today, MAX_ADVICE_PER_BOX_PER_DAY) > 0;
             if (wanted && affordable) {
@@ -269,13 +270,14 @@ public class DashboardCommentService {
      */
     public GymCoachReply generate(UUID userId, DashboardBox box) {
         LocalDate today = clock.today(userId);
+        String facts = dashboard.summaryFor(userId).factsFingerprint();
         BoxAdvice existing = comments.advice(userId).get(box);
 
         // Nothing to say that has not been said. The page asks for every pending box as it paints,
         // and a reload asks again - so this is what makes a second visit free rather than a second
         // set of completions. A box the athlete asked to rewrite (the nutrition button, the retry)
         // gets here too, and gets the same answer when nothing has changed.
-        if (existing != null && !existing.needsRewriting(box, today) && !box.isOnRequest()) {
+        if (existing != null && !existing.needsRewriting(box, today, facts) && !box.isOnRequest()) {
             return GymCoachReply.answered(existing.html());
         }
         if (existing != null && existing.writesLeftToday(today, MAX_ADVICE_PER_BOX_PER_DAY) <= 0) {
@@ -287,7 +289,7 @@ public class DashboardCommentService {
         GymCoachReply reply = oneShot.askForAdvice(userId, "box-" + box.id(),
                 COMMENT_RULES + toneFor(userId, box), contextFor(userId, box), ERRORS);
         if (reply.isAnswered()) {
-            comments.write(userId, box, today, reply.safeHtml());
+            comments.write(userId, box, today, reply.safeHtml(), facts);
         }
         return reply;
     }

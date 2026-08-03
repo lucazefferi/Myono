@@ -147,6 +147,33 @@ public record DashboardSummary(
         return acuteChronicRatio;
     }
 
+    /**
+     * A short signature of the figures this page is showing.
+     *
+     * <p>Advice is a sentence about numbers, written once and stored. Everything that used to
+     * invalidate it was an <em>event</em> — a workout arrived, the day turned, the week turned — and
+     * the case that kept being reported is none of those. On Monday at 00:19 the coach wrote "your
+     * week is at 162% of your usual, an excessive load". At 02:06 the tile directly above it read
+     * "0% of the 3 sessions you set yourself". No workout had arrived, the day had not turned: by
+     * every rule there was, that advice was fresh. What had changed was the arithmetic underneath
+     * the percentage.
+     *
+     * <p>So the rule is stated once instead of enumerated: <b>if the figures moved, the sentence
+     * about them is out of date.</b> A deploy that changes how a number is computed, a corrected
+     * weight, a new weekly target, an activity deleted — all of them move this string, and none of
+     * them is an event anybody would have remembered to add to a list.
+     *
+     * <p>Cheap on purpose. It is read from a summary the page has already computed and cached, so
+     * checking freshness costs no query at all — which is what makes it affordable to check on
+     * every render rather than only when something obvious happened.
+     */
+    public String factsFingerprint() {
+        return weekPercent() + "/" + (isAgainstPlan() ? "plan" : "usual")
+                + "/" + readiness()
+                + "/" + (plannedWeek == null ? 0 : plannedWeek.doneSessions())
+                + "/" + (recentActivities.isEmpty() ? "none" : recentActivities.get(0).id());
+    }
+
     /** Whether the figures on this page are measured against the athlete's plan or their history. */
     public boolean isAgainstPlan() {
         return plannedWeek != null && plannedWeek.exists();

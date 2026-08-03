@@ -194,11 +194,16 @@ public class NightlyJobs {
      */
     private String describe(DashboardSummary summary) {
         StringBuilder text = new StringBuilder();
-        text.append("Training load last 7 days: ").append(Math.round(summary.acuteLoad())).append('\n');
-        text.append("Usual weekly load (28-day average): ").append(Math.round(summary.chronicLoad())).append('\n');
-        if (summary.acuteChronicRatio() != null) {
-            text.append("Acute:chronic ratio: ")
-                    .append(String.format("%.2f", summary.acuteChronicRatio())).append('\n');
+        // No load points, and no acute:chronic ratio either. This block used to hand over "training
+        // load last 7 days: 70" and "usual weekly load: 79", and the observation quoted them
+        // straight back at the athlete - a unit that appears nowhere in the interface, in a
+        // sentence sitting under a tile that said 0% of the sessions they planned. The same figure
+        // the page shows, in the same words, or nothing.
+        if (summary.weekPercent() != null) {
+            text.append(summary.isAgainstPlan()
+                            ? "Sessions done this week against the ones they planned: "
+                            : "This week against their usual week: ")
+                    .append(summary.weekPercent()).append("%\n");
         }
         text.append("Recent weekly distances (km): ");
         text.append(summary.weeklyVolumes().stream()

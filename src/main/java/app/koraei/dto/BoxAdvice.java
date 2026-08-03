@@ -2,8 +2,6 @@ package app.koraei.dto;
 
 import java.time.Instant;
 import java.time.LocalDate;
-import java.time.temporal.WeekFields;
-import java.util.Locale;
 
 import app.koraei.model.DashboardBox;
 
@@ -16,9 +14,11 @@ import app.koraei.model.DashboardBox;
  * @param day       the athlete's local date it was written on
  * @param stale     whether something the box is about has happened since
  * @param writesToday completions spent on this box on {@code day}
+ * @param factsFingerprint the figures it was written from, or null for advice written before the
+ *                         column existed - which counts as out of date
  */
 public record BoxAdvice(String html, Instant writtenAt, LocalDate day, boolean stale,
-        int writesToday) {
+        int writesToday, String factsFingerprint) {
 
     /**
      * Whether this needs rewriting, given what the box measures.
@@ -26,7 +26,17 @@ public record BoxAdvice(String html, Instant writtenAt, LocalDate day, boolean s
      * <p>The whole point of the per-box policy: a run landing makes the last session's advice wrong
      * and leaves the eight-week volume chart's advice exactly as right as it was.
      */
-    public boolean needsRewriting(DashboardBox box, LocalDate today) {
+    public boolean needsRewriting(DashboardBox box, LocalDate today, String currentFacts) {
+        // Before anything else: if the figures moved, the sentence about them is wrong, whatever
+        // the box's own policy says. Every other rule here is an occasion somebody thought of in
+        // advance - a workout, a new day, a new week - and the failure that kept being reported was
+        // none of them. The percentage was recomputed on a different basis, the tile changed from
+        // 162% to 0%, and the advice underneath went on quoting 162% because no event had happened.
+        //
+        // A null fingerprint is advice written before this existed. Out of date by definition.
+        if (!java.util.Objects.equals(factsFingerprint, currentFacts)) {
+            return box.writesUnprompted();
+        }
         return switch (box.refresh()) {
             case ON_EVENT -> stale;
             // Stale means the same thing everywhere: this is out of date, rewrite it. It used to
@@ -36,9 +46,10 @@ public record BoxAdvice(String html, Instant writtenAt, LocalDate day, boolean s
             // some boxes quietly disregard is a trap: V26 marked everything stale after the rules
             // changed, this box alone ignored it, and nobody would have known why.
             case DAILY -> stale || !day.equals(today);
-            case WEEKLY -> stale || !sameWeek(day, today);
             // Only the button writes this one, and the button does not consult staleness.
             case ON_REQUEST -> false;
+            // No unprompted advice at all. The athlete can still ask a question under the box.
+            case NEVER -> false;
         };
     }
 
@@ -47,10 +58,4 @@ public record BoxAdvice(String html, Instant writtenAt, LocalDate day, boolean s
         return day.equals(today) ? Math.max(0, perDay - writesToday) : perDay;
     }
 
-    /** ISO weeks, so Monday starts the week wherever the athlete is. */
-    private static boolean sameWeek(LocalDate a, LocalDate b) {
-        WeekFields iso = WeekFields.of(Locale.ROOT).ISO;
-        return a.get(iso.weekBasedYear()) == b.get(iso.weekBasedYear())
-                && a.get(iso.weekOfWeekBasedYear()) == b.get(iso.weekOfWeekBasedYear());
-    }
 }

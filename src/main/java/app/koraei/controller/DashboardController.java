@@ -130,8 +130,13 @@ public class DashboardController {
         // the only one that answers "what do I do now", and until it existed the athlete read four
         // cards of figures and decided for themselves. Arithmetic over rows we already hold - no
         // model call, and nothing new stored anywhere.
+        //
+        // effectiveRatio, not acuteChronicRatio. This card was left on the old figure when the
+        // tile moved onto the athlete's declared plan, so on the same screen the tile read "0% of
+        // the 3 sessions you set yourself" and this card read "the week is well above your average,
+        // the honest next session is rest". Both from the same summary, four centimetres apart.
         model.addAttribute("nextWorkout",
-                nextWorkout.forAthlete(user.id(), summary.acuteChronicRatio()));
+                nextWorkout.forAthlete(user.id(), summary.effectiveRatio()));
 
         model.addAttribute("lastSession", last);
         // The same five rows the card expands to show. Already unified: finishing a workout in the

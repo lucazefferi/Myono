@@ -19,7 +19,7 @@ public enum DashboardBox {
     LOAD("load", Refresh.DAILY),
 
     /** The weekly volume bars: the shape of the last two months. */
-    VOLUME("volume", Refresh.WEEKLY),
+    VOLUME("volume", Refresh.NEVER),
 
     /**
      * The last workout.
@@ -34,7 +34,7 @@ public enum DashboardBox {
     NUTRITION("nutrition", Refresh.ON_REQUEST),
 
     /** The gym schedules and what has been done with them. */
-    PLANS("plans", Refresh.ON_EVENT);
+    PLANS("plans", Refresh.NEVER);
 
     /**
      * When a box's advice stops being an answer to the current question.
@@ -49,8 +49,6 @@ public enum DashboardBox {
         ON_EVENT,
         /** A rolling figure that barely moves per workout, and is worth one look a day. */
         DAILY,
-        /** A shape measured in weeks. It is worth rewriting when the week turns, and not before. */
-        WEEKLY,
         /**
          * Only when the athlete asks for it.
          *
@@ -58,7 +56,23 @@ public enum DashboardBox {
          * the morning and useful when the day is over, so there is a button that says the day is
          * over and nothing happens until it is pressed.
          */
-        ON_REQUEST
+        ON_REQUEST,
+        /**
+         * No unprompted advice at all; the athlete can still type a question under the box.
+         *
+         * <p>Four sections each writing three sentences of advice, from four separate calls, is
+         * four coaches who have not met. Sharing their facts and telling them they are one coach
+         * narrowed the gap and could not close it — on one screen the volume chart advised catching
+         * up, the schedule card called a missed week unacceptable, and the load card advised rest.
+         * Each was defensible; together they were noise the athlete had to arbitrate.
+         *
+         * <p>So two of them stopped talking unless asked. The load card keeps the recommendation,
+         * because it sits under the ring and is where "what do I do now" belongs, and the last
+         * session keeps its reading of the workout just finished, which is what an athlete opens
+         * the app for afterwards. The volume chart and the schedule list are reference: they show
+         * their figures, and the "Chiedi a Koræi" line under them still works.
+         */
+        NEVER
     }
 
     private final String id;
@@ -77,6 +91,11 @@ public enum DashboardBox {
     /** Whether the athlete has to ask for this one, rather than the page fetching it. */
     public boolean isOnRequest() {
         return refresh == Refresh.ON_REQUEST;
+    }
+
+    /** Whether the page writes advice for this box without being asked. */
+    public boolean writesUnprompted() {
+        return refresh != Refresh.ON_REQUEST && refresh != Refresh.NEVER;
     }
 
     /** The value in the URL, in the column, and the suffix of its message key. */
