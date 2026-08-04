@@ -99,10 +99,19 @@ class ActivityIsolationIT extends DatabaseIntegrationTestBase {
     void telemetryRefusesOtherAthletes() {
         assertThat(telemetry.series(aliceActivity, alice, TelemetryMetric.HEART_RATE).values()).isNotEmpty();
 
-        assertThatThrownBy(() -> telemetry.series(aliceActivity, bob, TelemetryMetric.HEART_RATE))
-                // Named, because when this fails the useful question is which athlete asked for
-                // whose workout, and a bare "expecting code to raise a throwable" answers neither.
-                .as("bob=%s reading alice=%s activity=%s", bob, alice, aliceActivity)
+        // The description goes in the call rather than in a chained .as(): assertThatThrownBy runs
+        // the callable and fails on the spot when nothing is raised, so a description chained
+        // afterwards is never reached - which is exactly what happened the first time this was
+        // instrumented, and why the run that finally explained it printed no names.
+        assertThatThrownBy(() -> telemetry.series(aliceActivity, bob, TelemetryMetric.HEART_RATE),
+                "bob=%s must not read alice=%s activity=%s", bob, alice, aliceActivity)
+                .isInstanceOf(NotFoundException.class);
+
+        // And again, because the first call above put Alice's series in the cache. That is the whole
+        // bug this test was reporting: a cache hit does not run the method, so the ownership check
+        // on its first line never executed and Bob was served Alice's chart from memory.
+        assertThatThrownBy(() -> telemetry.series(aliceActivity, bob, TelemetryMetric.HEART_RATE),
+                "not even on a second attempt, with the series already cached")
                 .isInstanceOf(NotFoundException.class);
     }
 

@@ -56,13 +56,30 @@ public class TelemetryQueryService {
     /**
      * Reads and thins one metric.
      *
-     * <p>Ownership is checked first: an athlete asking for someone else's activity id gets the
-     * same "not found" as for one that does not exist (spec §7.6). The cache key includes the
-     * activity id, so one athlete's cached series can never be served to another.
+     * <p>Ownership is checked first: an athlete asking for someone else's activity id gets the same
+     * "not found" as for one that does not exist (spec §7.6).
+     *
+     * <p><b>The athlete is part of the cache key, and that is the whole of the isolation on a cache
+     * hit.</b> The key used to be the activity and the metric, with a comment claiming that naming
+     * the activity was enough to keep one athlete's series away from another. It is not, and the
+     * mistake is worth spelling out because it looks reasonable: a cache hit does not run the method,
+     * so {@code requireOwned} above never executes. Once the owner had drawn their chart, anybody
+     * presenting that activity id was served the series straight out of the cache — the guard
+     * bypassed, and the "not found" that is supposed to be indistinguishable from "not yours"
+     * replaced by the data itself.
+     *
+     * <p>Exploiting it needed somebody else's activity id, which is a UUIDv7 and is never shown
+     * across accounts, so this was a bypassed check rather than an open door. It is still the exact
+     * hole {@code ActivityIsolationIT.telemetryRefusesOtherAthletes} exists to catch, and that test
+     * has been reporting it for as long as the integration suite has been able to run.
+     *
+     * <p>With the athlete in the key the cache still does its job — the same person coming back to
+     * the same chart — and a request for a series that is not theirs misses the cache, runs the
+     * method, and is refused.
      *
      * @throws app.koraei.exception.NotFoundException if the activity is not the caller's
      */
-    @Cacheable(value = "activityTelemetry", key = "#activityId + ':' + #metric")
+    @Cacheable(value = "activityTelemetry", key = "#userId + ':' + #activityId + ':' + #metric")
     @Transactional(readOnly = true)
     public TelemetrySeries series(UUID activityId, UUID userId, TelemetryMetric metric) {
         activities.requireOwned(activityId, userId);
