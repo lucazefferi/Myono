@@ -21,7 +21,7 @@ import org.junit.jupiter.api.Test;
  *
  * <p>Two ways it can lie. It can point somewhere that does not exist — a menu entry that 404s costs
  * the athlete a page load to learn nothing — and it can pretend something is ready when it is not.
- * The menu lists eleven sections, several of which are still being built, so the entries behind
+ * The menu lists twelve sections, several of which are still being built, so the entries behind
  * those are rendered as plain text with a badge instead of as links. Both properties live in a
  * template rather than in any Java class, which is why this test reads the template.
  *
@@ -51,8 +51,8 @@ class SideMenuTest {
     }
 
     @Test
-    @DisplayName("eleven entries, and every one of them leaves the menu")
-    void listsElevenFlatEntries() throws IOException {
+    @DisplayName("twelve entries, and every one of them leaves the menu")
+    void listsTwelveFlatEntries() throws IOException {
         String drawer = drawer();
 
         // Only the entries: everything above the separator. Below it are the language switch and
@@ -62,8 +62,30 @@ class SideMenuTest {
         long soon = Pattern.compile("class=\"menu-soon\"").matcher(entries).results().count();
 
         assertThat(links + soon)
-                .as("the menu is eleven destinations, one line each")
-                .isEqualTo(11);
+                .as("the menu is twelve destinations, one line each")
+                .isEqualTo(12);
+    }
+
+    /**
+     * The .FIT import is in the menu, because for a while it was in nothing at all.
+     *
+     * <p>The count above is a style rule — one line per entry, nothing nested — and a count is happy
+     * to be satisfied by the wrong twelve. What actually went wrong was the other direction, and no
+     * test here could see it: the upload page, its queue, its parser and their own tests were all
+     * present and working, and the only way to reach any of it was to type {@code /import} into the
+     * address bar. It left the dashboard when the upload moved off it, and it left this menu when the
+     * menu was flattened — two sensible commits that between them removed the last door to a feature.
+     *
+     * <p>So a route that the athlete has no other way of reaching gets named here rather than counted.
+     * If the menu is reorganised again, this fails instead of quietly orphaning the page a second
+     * time.
+     */
+    @Test
+    @DisplayName("the .FIT import has a way in")
+    void theImportPageIsReachable() throws IOException {
+        assertThat(drawer())
+                .as("nothing else in the interface links to /import: if the menu drops it, it is gone")
+                .contains("th:href=\"@{/import}\"");
     }
 
     /**

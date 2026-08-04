@@ -1358,6 +1358,22 @@ input[type="file"] {
    should be; a paragraph of six lines is text to read, and centred text to read has a ragged left
    edge for the eye to find on every line. */
 .readiness .ai-feedback-body { text-align: left; }
+
+/*
+  ---------- the coach's block keeps its width, open or closed ----------
+
+  The hero is a centred flex column, so every child of it is sized to its own content: the reading
+  was as wide as its widest line. Folded that is one sentence and the box drew itself narrow; expanded
+  it is a paragraph and the box filled the card. Same with the ask line under it - the input and its
+  send button moved outwards as the text above them grew.
+
+  So the block was changing shape rather than only its height, and the athlete read that as the card
+  being broken. Stretching it takes the width off the content: one width, decided by the card, in both
+  states. It is the block that stretches rather than the box inside it, because the ask line and the
+  timestamp belong to the same column and would otherwise still swing.
+*/
+.readiness .box-comment,
+.readiness .readiness-note { align-self: stretch; }
 .advice-more > summary {
   display: inline-flex;
   align-items: center;

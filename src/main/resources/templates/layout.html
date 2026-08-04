@@ -210,6 +210,16 @@
 
     <a th:href="@{/plans}" th:text="#{menu.plans}">Training plans</a>
     <a th:href="@{/sessions}" th:text="#{menu.history}">Workout history</a>
+    <!--
+      The .FIT upload. It had no entry point anywhere in the interface: the page, the queue, the
+      parser and their tests were all in place and working, and the only way to reach them was to
+      type /import into the address bar. It left the dashboard when the upload moved off it, and it
+      left this menu when the menu was flattened to eleven one-line destinations — two reasonable
+      changes that between them removed the last door to a whole feature.
+
+      Next to the connections, because they are the same question: how does a workout get in here.
+    -->
+    <a th:href="@{/import}" th:text="#{menu.import}">Upload .FIT files</a>
     <a th:href="@{'/dashboard#strava-card'}" th:text="#{menu.sync}">Connections</a>
     <a th:href="@{/privacy}" th:text="#{menu.account}">Your data</a>
 
