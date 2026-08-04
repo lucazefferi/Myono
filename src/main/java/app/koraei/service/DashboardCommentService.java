@@ -203,9 +203,20 @@ public class DashboardCommentService {
         this.history = history;
     }
 
-    /** What is on file for each box, for the page to draw. Never generates anything. */
+    /**
+     * What is on file for each box, for the page to draw. Never generates anything.
+     *
+     * <p>Minus anything that has outlived the day it was about — see {@link BoxAdvice#isAbout}. The
+     * filter is here, in the one method every surface reads through, rather than in the three
+     * controllers that call it: the dashboard, the import page and the fragment that comes back
+     * after a box is asked a question all have to agree about what a box is showing, and a rule
+     * applied in two of the three places is the version an athlete finds.
+     */
     public Map<DashboardBox, BoxAdvice> stored(UUID userId) {
-        return comments.advice(userId);
+        LocalDate today = clock.today(userId);
+        Map<DashboardBox, BoxAdvice> stored = comments.advice(userId);
+        stored.entrySet().removeIf(entry -> !entry.getValue().isAbout(entry.getKey(), today));
+        return stored;
     }
 
     /**

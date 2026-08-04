@@ -133,6 +133,55 @@ class BoxAdviceTest {
                 .needsRewriting(DashboardBox.NUTRITION, NEXT_MONDAY, SAME_FACTS)).isFalse();
     }
 
+    // ---------- and whether what is on file may be shown at all ----------
+
+    /**
+     * The failure this pair of tests exists for, found by two people comparing their phones.
+     *
+     * <p>One had closed the day and had the verdict on his nutrition card with the button reading
+     * "update the verdict"; the other had not and had a button reading "close the day". That part was
+     * correct — one button, two labels. What it exposed is what happens to the first phone at
+     * midnight: the verdict is stored per box, not per day, and the page reads every row whatever day
+     * it was written on. So a sentence about last night's 250 kcal survives into a morning whose
+     * tiles read 0, and the card offers to <em>update</em> a verdict on a day nothing has been eaten
+     * in yet.
+     *
+     * <p>None of the freshness rules could catch it, which is why the rule is a separate one:
+     * {@code needsRewriting} is false for this box by design, and the page skips boxes that do not
+     * write unprompted when deciding what to fetch. Being current and being showable are two
+     * questions, and only the first one had an answer.
+     */
+    @Test
+    @DisplayName("last night's verdict on the eating is not shown against today's figures")
+    void theNutritionVerdictDoesNotSurviveMidnight() {
+        BoxAdvice lastNight = written(MONDAY, false, 1);
+
+        assertThat(lastNight.isAbout(DashboardBox.NUTRITION, MONDAY))
+                .as("the same day it was written: this is the verdict the athlete asked for")
+                .isTrue();
+        assertThat(lastNight.isAbout(DashboardBox.NUTRITION, TUESDAY))
+                .as("its subject is one day's eating, and that day is over")
+                .isFalse();
+    }
+
+    /**
+     * The other four are the opposite case, and stay the opposite case. Their subjects outlive a
+     * date: the last session is the last session until another one lands, the volume chart covers
+     * eight weeks, and the timestamp under each one says which day the sentence belongs to.
+     */
+    @Test
+    @DisplayName("every other box's advice keeps showing, whatever day it was written on")
+    void theOtherBoxesAreNotDated() {
+        for (DashboardBox box : DashboardBox.values()) {
+            if (box.isOnRequest()) {
+                continue;
+            }
+            assertThat(written(MONDAY, false, 1).isAbout(box, NEXT_MONDAY))
+                    .as("%s does not measure a single day, so a week later is still its answer", box)
+                    .isTrue();
+        }
+    }
+
     @Test
     @DisplayName("two rewrites a day, and the count resets when the day does")
     void twoADay() {

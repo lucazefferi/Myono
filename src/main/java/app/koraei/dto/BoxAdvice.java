@@ -53,6 +53,31 @@ public record BoxAdvice(String html, Instant writtenAt, LocalDate day, boolean s
         };
     }
 
+    /**
+     * Whether this advice is still about the day the card is showing.
+     *
+     * <p>Separate from {@link #needsRewriting} on purpose, because it answers a different question.
+     * That one asks "should we spend a completion on this"; this one asks "may the athlete see what
+     * we already have". For four of the five boxes the answer is always yes — Tuesday's reading of
+     * the last session is still the right reading on Wednesday if nothing has been trained since,
+     * and the timestamp under it says which day it belongs to.
+     *
+     * <p>The nutrition card is the exception, and it took a second pair of eyes on two phones to see
+     * it. Its subject is not a rolling figure that spans days: it is <em>today's eating</em>, the
+     * same day the tiles above it count. A verdict from last night therefore survived midnight and
+     * sat under a card reading 0 kcal, still quoting yesterday's dinner, with the button already
+     * offering to "update the verdict" on a day where nothing had been eaten yet. The freshness
+     * rules could not catch it — {@code ON_REQUEST} advice never needs rewriting by definition, and
+     * the page skips those boxes entirely when deciding what to fetch — so the fix belongs here, on
+     * the way out of the store rather than on the way in.
+     *
+     * <p>Nothing is deleted and nothing is spent: the row stays, the card goes back to offering to
+     * close the day, and pressing it writes today's verdict over yesterday's.
+     */
+    public boolean isAbout(DashboardBox box, LocalDate today) {
+        return !box.isOnRequest() || day.equals(today);
+    }
+
     /** How many more times this box may be written today. */
     public int writesLeftToday(LocalDate today, int perDay) {
         return day.equals(today) ? Math.max(0, perDay - writesToday) : perDay;
