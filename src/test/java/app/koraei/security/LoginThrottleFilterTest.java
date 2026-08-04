@@ -111,6 +111,33 @@ class LoginThrottleFilterTest {
         verify(rateLimiter).tryConsume(startsWith("login:ip-email:"), anyLong(), any(Duration.class));
     }
 
+    /**
+     * The shape a MockMvc request has: a request URI and an empty servlet path.
+     *
+     * <p>This is why the integration test has been failing. A real container sets the servlet path
+     * to "/login"; {@code MockMvcRequestBuilders.post("/login")} leaves it empty and puts the path in
+     * the request URI. The filter compared the servlet path, so under MockMvc it decided this was not
+     * a login submission at all and waved every attempt through — the sixth included, which is the
+     * one {@code RegistrationIT} asserts is refused.
+     *
+     * <p>The throttle was working in production the whole time. What was broken was the only test
+     * that could have told us so.
+     */
+    @Test
+    @DisplayName("a request the way MockMvc builds it is throttled too")
+    void theServletPathIsNotTheOnlyShapeOfARequest() throws Exception {
+        allow(false);
+        MockHttpServletRequest asMockMvcBuildsIt = new MockHttpServletRequest("POST", "/login");
+        asMockMvcBuildsIt.setServletPath("");
+        asMockMvcBuildsIt.setParameter("username", "atleta@example.com");
+        MockHttpServletResponse response = new MockHttpServletResponse();
+
+        filter.doFilter(asMockMvcBuildsIt, response, chain);
+
+        assertThat(response.getStatus()).isEqualTo(429);
+        verify(chain, never()).doFilter(any(), any());
+    }
+
     @Test
     @DisplayName("anything that is not a login submission is left alone")
     void onlyLoginPostsAreThrottled() throws Exception {

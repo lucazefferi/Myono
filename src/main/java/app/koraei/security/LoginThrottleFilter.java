@@ -20,6 +20,7 @@ import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
+import org.springframework.web.util.UrlPathHelper;
 
 
 /**
@@ -113,8 +114,23 @@ public class LoginThrottleFilter extends OncePerRequestFilter {
         request.getRequestDispatcher(THROTTLED_VIEW).forward(request, response);
     }
 
+    /**
+     * Whether this is the sign-in form being submitted.
+     *
+     * <p>The path is taken as the path <em>within the application</em> rather than from
+     * {@code getServletPath()}, and that is not a tidy-up: the old comparison worked in a container
+     * and silently did nothing under MockMvc, which sets the request URI and leaves the servlet path
+     * empty. So the throttle protected production while the one test that could have proved it —
+     * {@code RegistrationIT.throttlesRepeatedLoginFailures} — watched every attempt sail past and
+     * reported the sixth as allowed.
+     *
+     * <p>A filter that behaves differently depending on who is calling it cannot be tested, and a
+     * security control that cannot be tested is one nobody can say is still working. This shape is
+     * the same in both, and it keeps working under a context path, which the servlet path also did.
+     */
     private boolean isLoginSubmission(HttpServletRequest request) {
-        return HttpMethod.POST.matches(request.getMethod()) && LOGIN_PATH.equals(request.getServletPath());
+        return HttpMethod.POST.matches(request.getMethod())
+                && LOGIN_PATH.equals(UrlPathHelper.defaultInstance.getPathWithinApplication(request));
     }
 
     private String normalizedEmail(String raw) {
