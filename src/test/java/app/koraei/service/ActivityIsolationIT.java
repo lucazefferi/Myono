@@ -67,6 +67,13 @@ class ActivityIsolationIT extends DatabaseIntegrationTestBase {
         runPipeline(alice);
 
         aliceActivity = activityQueries.list(alice, ActivityFilter.none(), 0).rows().get(0).id();
+
+        // Preconditions, not ceremony. Every test below asks "does this refuse Bob?", and all of
+        // them would pass for the wrong reason - or fail for one that has nothing to do with
+        // isolation - if the two athletes turned out to be one, or if the workout under test were
+        // not Alice's. Asserting it here means a failure lower down is about the guard being tested.
+        assertThat(bob).as("two distinct athletes").isNotEqualTo(alice);
+        assertThat(activityQueries.detail(aliceActivity, alice)).as("the workout is Alice's").isNotNull();
     }
 
     @Test
@@ -93,6 +100,9 @@ class ActivityIsolationIT extends DatabaseIntegrationTestBase {
         assertThat(telemetry.series(aliceActivity, alice, TelemetryMetric.HEART_RATE).values()).isNotEmpty();
 
         assertThatThrownBy(() -> telemetry.series(aliceActivity, bob, TelemetryMetric.HEART_RATE))
+                // Named, because when this fails the useful question is which athlete asked for
+                // whose workout, and a bare "expecting code to raise a throwable" answers neither.
+                .as("bob=%s reading alice=%s activity=%s", bob, alice, aliceActivity)
                 .isInstanceOf(NotFoundException.class);
     }
 
