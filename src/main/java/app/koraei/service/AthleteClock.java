@@ -138,16 +138,6 @@ public class AthleteClock {
     }
 
     /**
-     * When the current day of eating turns over, so a page can say how long is left of it.
-     *
-     * <p>Through the zone rather than by adding 24 hours, because on the night the clocks change the
-     * next 05:00 is 23 or 25 hours away and a fixed day is silently an hour out.
-     */
-    public ZonedDateTime nextDayOfEating(ZoneId zone) {
-        return dayOfEating(zone).plusDays(1).atTime(DAY_OF_EATING_BEGINS).atZone(zone);
-    }
-
-    /**
      * The instant their day began: local midnight, as a point on the timeline.
      *
      * <p>What a query comparing against {@code start_time} needs. Computed through the zone rather

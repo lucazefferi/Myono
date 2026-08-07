@@ -285,10 +285,6 @@ public class Activity {
         this.effectiveness = effectiveness;
     }
 
-    public String getFitFilePath() {
-        return fitFilePath;
-    }
-
     public void setFitFilePath(String fitFilePath) {
         this.fitFilePath = fitFilePath;
     }

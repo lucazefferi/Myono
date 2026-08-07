@@ -191,18 +191,6 @@ public record DashboardSummary(
             return disciplines.stream().filter(DisciplineProgress::exists).toList();
         }
 
-        /** How many workouts the whole week asks for, for the sentence under the tile. */
-        public int plannedSessions() {
-            return (int) Math.round(disciplines.stream()
-                    .filter(row -> row.unit() == DisciplineProgress.Unit.SESSIONS)
-                    .mapToDouble(DisciplineProgress::planned).sum());
-        }
-
-        /** Whether any declared discipline was left without a target, so the tile can say so. */
-        public boolean hasUntargetedDiscipline() {
-            return disciplines.stream().anyMatch(row -> !row.exists());
-        }
-
         /** No plan on file, which sends every figure back to the historical basis. */
         public static PlannedWeek none() {
             return new PlannedWeek(List.of());

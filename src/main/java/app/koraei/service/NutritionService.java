@@ -217,12 +217,6 @@ public class NutritionService {
         }).orElse(false);
     }
 
-    /** One entry as the correction form needs it, or null when it is not this athlete's. */
-    @Transactional(readOnly = true)
-    public NutritionDay.Entry entryFor(UUID userId, UUID entryId) {
-        return entries.findByIdAndUserId(entryId, userId).map(NutritionService::toEntry).orElse(null);
-    }
-
     /**
      * The key a typed meal is remembered under, or null when there is nothing to remember it by.
      *

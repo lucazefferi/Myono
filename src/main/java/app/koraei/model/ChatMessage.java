@@ -76,10 +76,6 @@ public class ChatMessage {
         return id;
     }
 
-    public UUID getConversationId() {
-        return conversationId;
-    }
-
     public UUID getUserId() {
         return userId;
     }

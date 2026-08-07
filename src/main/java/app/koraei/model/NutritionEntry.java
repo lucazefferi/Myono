@@ -157,10 +157,6 @@ public class NutritionEntry {
         return description;
     }
 
-    public String getDescriptionKey() {
-        return descriptionKey;
-    }
-
     public Integer getKcal() {
         return kcal;
     }

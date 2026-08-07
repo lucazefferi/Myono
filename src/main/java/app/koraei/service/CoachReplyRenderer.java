@@ -47,9 +47,22 @@ public class CoachReplyRenderer {
     /**
      * Renders one reply.
      *
+     * <p>The method the rest of the application depends on for the promise in this class's name:
+     * everything written to a page with {@code th:utext} — the advice under every dashboard box, the
+     * chat, the workout tracker's comments — passes through here first, and nothing else may produce
+     * a value for those fields.
+     *
      * @param markdown the model's raw answer; treated as hostile input regardless of its source
      * @return HTML containing only permitted elements, safe for {@code th:utext}
      */
+    public String toSafeHtml(String markdown) {
+        if (markdown == null || markdown.isBlank()) {
+            return "";
+        }
+        String html = htmlRenderer.render(markdownParser.parse(markdown));
+        return SAFE_HTML.sanitize(html);
+    }
+
     /**
      * The same text with the markup taken back off, for putting one answer inside another prompt
      * and for the one line of it the dashboard prints.
@@ -94,13 +107,5 @@ public class CoachReplyRenderer {
                 .replace("&lt;", "<")
                 .replace("&gt;", ">")
                 .replace("&amp;", "&");
-    }
-
-    public String toSafeHtml(String markdown) {
-        if (markdown == null || markdown.isBlank()) {
-            return "";
-        }
-        String html = htmlRenderer.render(markdownParser.parse(markdown));
-        return SAFE_HTML.sanitize(html);
     }
 }

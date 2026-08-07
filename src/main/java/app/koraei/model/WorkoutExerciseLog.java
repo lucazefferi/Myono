@@ -125,10 +125,6 @@ public class WorkoutExerciseLog {
         return id;
     }
 
-    public UUID getPlanExerciseId() {
-        return planExerciseId;
-    }
-
     public short getPosition() {
         return position;
     }

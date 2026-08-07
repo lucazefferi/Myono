@@ -84,6 +84,19 @@ public class UserAccount {
     @Column(name = "waist_cm", precision = 5, scale = 1)
     private BigDecimal waistCm;
 
+    /*
+     * The wrist is mapped and unreachable, and this note is here until a migration removes it.
+     *
+     * V14 added wrist_cm beside waist_cm for a frame-size estimate that was never built. The waist is
+     * fully wired - a field on the profile form, an input on the profile page, a service that writes
+     * it - and the wrist has none of that: no input anywhere in the interface, and, until this audit,
+     * a getter and a setter that nothing called. So the column has been NULL for every athlete since
+     * the day it was created and would have stayed that way.
+     *
+     * The accessors are gone. The field stays mapped only because dropping the column is a schema
+     * change and belongs in a migration of its own rather than as a side effect of deleting two
+     * methods - there is no data to lose, so it is safe whenever somebody wants to do it.
+     */
     @Column(name = "wrist_cm", precision = 5, scale = 1)
     private BigDecimal wristCm;
 
@@ -283,14 +296,6 @@ public class UserAccount {
         this.waistCm = waistCm;
     }
 
-    public BigDecimal getWristCm() {
-        return wristCm;
-    }
-
-    public void setWristCm(BigDecimal wristCm) {
-        this.wristCm = wristCm;
-    }
-
     public Sex getSex() {
         return Sex.fromId(sex).orElse(null);
     }
@@ -362,10 +367,6 @@ public class UserAccount {
 
     public void setTargetWaterMl(Integer targetWaterMl) {
         this.targetWaterMl = targetWaterMl;
-    }
-
-    public Instant getHealthConsentAt() {
-        return healthConsentAt;
     }
 
     public SupportedLanguage getPreferredLanguage() {
