@@ -30,8 +30,20 @@ public enum DashboardBox {
      */
     LAST_SESSION("last_session", Refresh.ON_EVENT),
 
-    /** Today's eating against the day's targets. */
-    NUTRITION("nutrition", Refresh.ON_REQUEST),
+    /**
+     * The day's eating against the day's targets.
+     *
+     * <p>The one box that is about a single day and can also be asked again inside it. It used to
+     * wait for a button and write nothing until the athlete pressed it, on the reasoning that a
+     * verdict on a day's eating is meaningless at eleven in the morning. That was half right: a
+     * <em>verdict</em> is, but advice is not. What an athlete wants before breakfast is how to eat
+     * today, and being told at eight in the evening how they should have eaten is the one time it is
+     * too late to act on.
+     *
+     * <p>So it now writes once when the day of eating turns, reading how yesterday closed and saying
+     * what today needs, and the button stays for asking again once the day is under way.
+     */
+    NUTRITION("nutrition", Refresh.DAILY),
 
     /** The gym schedules and what has been done with them. */
     PLANS("plans", Refresh.NEVER);
@@ -49,14 +61,6 @@ public enum DashboardBox {
         ON_EVENT,
         /** A rolling figure that barely moves per workout, and is worth one look a day. */
         DAILY,
-        /**
-         * Only when the athlete asks for it.
-         *
-         * <p>The nutrition card. A verdict on what somebody has eaten is meaningless at eleven in
-         * the morning and useful when the day is over, so there is a button that says the day is
-         * over and nothing happens until it is pressed.
-         */
-        ON_REQUEST,
         /**
          * No unprompted advice at all; the athlete can still type a question under the box.
          *
@@ -88,14 +92,59 @@ public enum DashboardBox {
         return refresh;
     }
 
-    /** Whether the athlete has to ask for this one, rather than the page fetching it. */
-    public boolean isOnRequest() {
-        return refresh == Refresh.ON_REQUEST;
-    }
-
     /** Whether the page writes advice for this box without being asked. */
     public boolean writesUnprompted() {
-        return refresh != Refresh.ON_REQUEST && refresh != Refresh.NEVER;
+        return refresh != Refresh.NEVER;
+    }
+
+    /**
+     * Whether this box's advice is about one particular day, and no other.
+     *
+     * <p>Eating is; nothing else on the dashboard is. The last session's reading is about a workout
+     * and is still the right reading a week later if nothing has been trained since; the volume bars
+     * cover eight weeks. Those carry a date so the athlete can see how old they are, and that is
+     * enough. A sentence about what somebody ate is different in kind: shown on the wrong day it is
+     * not merely old, it is about food that is not on the screen. So it is dated by the day of eating
+     * and not shown outside it.
+     *
+     * <p>Written as a test against the constant rather than as a flag in the constructor because
+     * that is the truth of it — there is one such box, and the sentence above is its reason. If a
+     * second one ever arrives this becomes a set, and it will still be one place.
+     */
+    public boolean isAboutOneDay() {
+        return this == NUTRITION;
+    }
+
+    /**
+     * Whether the athlete can ask this box to think again, with a button of its own.
+     *
+     * <p>Only the eating card, and only because the answer genuinely changes during the day: at
+     * eleven the advice is about the day ahead, at four it is about what is left of it. Every other
+     * box changes when its figures change, which the page already notices without being asked.
+     *
+     * <p>Separate from {@link #refresh} on purpose. The two were one value — {@code ON_REQUEST} —
+     * and conflating them is what kept the morning advice from existing: the box could not both have
+     * a button and write on its own, because having a button was expressed as never writing.
+     */
+    public boolean isAskable() {
+        return this == NUTRITION;
+    }
+
+    /**
+     * How many times a day this box's advice may be written.
+     *
+     * <p>Two for a box that writes on its own: one when the day turns and one spare for when the
+     * figures move under it. The events that mark a box stale are not rare — an athlete can train
+     * twice, sync a week of history and edit three schedules in an afternoon — and without a ceiling
+     * each one would be a completion.
+     *
+     * <p>The eating card gets more because pressing its button is a write, and a cap of two would
+     * mean the athlete's first press was also their last. Four is the morning plus three asks: a
+     * day's worth of "how am I doing" without being a way to spend an afternoon's allowance on one
+     * card.
+     */
+    public int maxWritesPerDay() {
+        return isAskable() ? 4 : 2;
     }
 
     /** The value in the URL, in the column, and the suffix of its message key. */

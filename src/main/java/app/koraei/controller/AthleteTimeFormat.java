@@ -51,6 +51,31 @@ public final class AthleteTimeFormat {
                 .format(moment);
     }
 
+    /**
+     * Formats a date that is already a date, in the language the page is being read in.
+     *
+     * <p>The one place a locale belongs, and the exception the note above anticipated. A
+     * {@code LocalDate} needs no zone — it is not an instant, it is a day somebody already decided
+     * — so the hazard that made {@link Locale#ROOT} the right answer for instants does not apply.
+     * What these patterns do contain is a weekday name, and a weekday is the whole reason the caller
+     * is asking: a seven-row history reading "Mon Tue Wed" to somebody using the application in
+     * Italian is worse than no history, because it looks like a page half translated.
+     *
+     * <p>The locale is the one Spring resolved for this request, so it follows the athlete's own
+     * choice rather than the server's default — which in a container is the language of nobody.
+     *
+     * @param day     the date to print, or null when there is nothing to print
+     * @param pattern a {@link DateTimeFormatter} pattern, from the template
+     */
+    public String formatDate(java.time.LocalDate day, String pattern) {
+        if (day == null) {
+            return "";
+        }
+        return DateTimeFormatter.ofPattern(pattern,
+                        org.springframework.context.i18n.LocaleContextHolder.getLocale())
+                .format(day);
+    }
+
     /** The zone being used, so a template or a test can say which one it was. */
     public ZoneId zone() {
         return zone;

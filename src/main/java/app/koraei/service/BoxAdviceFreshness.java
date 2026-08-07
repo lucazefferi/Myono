@@ -53,9 +53,11 @@ public class BoxAdviceFreshness {
      * <p>So a workout invalidates all four. It is advice about a moment; when the moment changes,
      * so does the advice.
      *
-     * <p>The nutrition card is not here and is not an oversight: it is {@code ON_REQUEST}, written
-     * only when the athlete presses "close the day", and {@code BoxAdvice.needsRewriting} returns
-     * false for it whatever the flag says. Marking it would set a column nothing reads.
+     * <p>The eating card is not here, and it is a choice rather than an oversight. It would honour
+     * the flag now — it writes on its own since the morning advice landed — and that is exactly why
+     * it is left out: a workout would spend a completion rewriting the day's eating advice without
+     * anybody asking for it, several times over on a day with two sessions. The athlete has a button
+     * for that, one tap away, and pressing it after training is a decision rather than a bill.
      */
     private static final DashboardBox[] INVALIDATED_BY_A_WORKOUT = {
         DashboardBox.LOAD, DashboardBox.VOLUME, DashboardBox.LAST_SESSION, DashboardBox.PLANS

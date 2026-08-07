@@ -65,13 +65,24 @@ class BoxAdviceTest {
         assertThat(old.needsRewriting(DashboardBox.LAST_SESSION, MONDAY, SAME_FACTS)).isTrue();
     }
 
-    /** Except for the box nothing rewrites unasked — the button is still the only author there. */
+    /**
+     * The boxes that moved figures must not wake, and one of them is a near miss worth keeping.
+     *
+     * <p>VOLUME and PLANS are here because they say nothing unless asked. The eating card is here for
+     * a different and sharper reason: the fingerprint is of the <em>training</em> figures, and not one
+     * of the eating card's numbers is in it. When that card started writing on its own, this
+     * assertion failed — a run landing would have rewritten the day's food advice, unasked, and twice
+     * on a day with two sessions. That is the cost the workout listener deliberately avoids, and it
+     * would have been walked into by a different door on the same afternoon.
+     */
     @Test
-    @DisplayName("moved figures do not trigger the boxes that only speak when spoken to")
+    @DisplayName("moved training figures do not wake the boxes they are not about")
     void theQuietBoxesStayQuiet() {
         BoxAdvice old = new BoxAdvice("Anything.", Instant.now(), MONDAY, false, 1, "old");
 
-        assertThat(old.needsRewriting(DashboardBox.NUTRITION, MONDAY, SAME_FACTS)).isFalse();
+        assertThat(old.needsRewriting(DashboardBox.NUTRITION, MONDAY, SAME_FACTS))
+                .as("the fingerprint holds no figure this box is about")
+                .isFalse();
         assertThat(old.needsRewriting(DashboardBox.VOLUME, MONDAY, SAME_FACTS)).isFalse();
         assertThat(old.needsRewriting(DashboardBox.PLANS, MONDAY, SAME_FACTS)).isFalse();
     }
@@ -112,25 +123,44 @@ class BoxAdviceTest {
     }
 
     /**
-     * Four cards each writing three sentences of advice, from four separate calls, is four coaches
-     * who have not met. Two of them stopped talking unless asked.
+     * Five cards each writing three sentences of advice, from five separate calls, is five coaches
+     * who have not met. Two of them stay quiet unless asked.
+     *
+     * <p>The eating card is now a third voice, and it is the exception that proves the rule rather
+     * than a breach of it: the others were silenced because they repeated each other about training,
+     * and this one talks about food, which none of them does. It also speaks once a day at most.
      */
     @Test
-    @DisplayName("only the load tile and the last session write without being asked")
-    void twoVoicesRatherThanFour() {
+    @DisplayName("three voices, and the two reference cards stay quiet")
+    void threeVoicesRatherThanFive() {
         assertThat(DashboardBox.LOAD.writesUnprompted()).isTrue();
         assertThat(DashboardBox.LAST_SESSION.writesUnprompted()).isTrue();
+        assertThat(DashboardBox.NUTRITION.writesUnprompted()).isTrue();
 
         assertThat(DashboardBox.VOLUME.writesUnprompted()).isFalse();
         assertThat(DashboardBox.PLANS.writesUnprompted()).isFalse();
-        assertThat(DashboardBox.NUTRITION.writesUnprompted()).isFalse();
     }
 
+    /**
+     * The morning advice, as the rule that produces it.
+     *
+     * <p>This is the whole mechanism, and it is deliberately not a scheduled job. The card's advice is
+     * dated by the day of eating, so at 05:00 the stored day stops being the current one, this returns
+     * true, and the first visit after that writes it. An athlete who does not open the application
+     * that day is charged nothing — which a 05:00 job over every account would have charged for all of
+     * them, every day, read or not.
+     */
     @Test
-    @DisplayName("the nutrition card is never rewritten except by the button")
-    void onRequestNeverRewritesItself() {
-        assertThat(written(MONDAY, true, 0)
-                .needsRewriting(DashboardBox.NUTRITION, NEXT_MONDAY, SAME_FACTS)).isFalse();
+    @DisplayName("the eating card wants rewriting once the day of eating has turned")
+    void theEatingCardTurnsOverWithItsDay() {
+        assertThat(written(MONDAY, false, 1)
+                .needsRewriting(DashboardBox.NUTRITION, MONDAY, SAME_FACTS))
+                .as("same day of eating, already written: nothing to do and nothing to spend")
+                .isFalse();
+        assertThat(written(MONDAY, false, 1)
+                .needsRewriting(DashboardBox.NUTRITION, TUESDAY, SAME_FACTS))
+                .as("the day of eating has turned, so the advice is about a day that is over")
+                .isTrue();
     }
 
     // ---------- and whether what is on file may be shown at all ----------
@@ -173,7 +203,7 @@ class BoxAdviceTest {
     @DisplayName("every other box's advice keeps showing, whatever day it was written on")
     void theOtherBoxesAreNotDated() {
         for (DashboardBox box : DashboardBox.values()) {
-            if (box.isOnRequest()) {
+            if (box.isAboutOneDay()) {
                 continue;
             }
             assertThat(written(MONDAY, false, 1).isAbout(box, NEXT_MONDAY))

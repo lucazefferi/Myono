@@ -1,17 +1,22 @@
 package app.koraei.service;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import app.koraei.dto.MealEstimate;
 import app.koraei.dto.MacroTargetForm;
+import app.koraei.dto.MealCorrectionForm;
+import app.koraei.dto.MealEstimate;
 import app.koraei.dto.NutritionDay;
+import app.koraei.dto.NutritionHistoryDay;
 import app.koraei.dto.UploadedImage;
 import app.koraei.model.NutritionEntry;
 import app.koraei.model.NutritionSource;
@@ -131,6 +136,19 @@ public class NutritionService {
             return "nutrition.error.tooManyEntries";
         }
 
+        // Before spending anything: has this athlete already told us what these words are worth?
+        // The cheapest interaction is the one that does not happen, and a training diary is full of
+        // repeats - the same breakfast, the same shake, the same 100 g of pasta.
+        String key = reuseKey(text, photos);
+        NutritionEntry known = key == null ? null : entries.lastMatching(userId, key).orElse(null);
+        if (known != null) {
+            store(userId, new MealEstimate(known.getDescription(), known.getKcal(),
+                    known.getCarbsG(), known.getProteinG(), known.getFatG(), known.getWaterMl(),
+                    null), key, known.getSource(), true);
+            log.info("Nutrition entry reused for user {}, no interaction spent", userId);
+            return null;
+        }
+
         // Outside any transaction: this is an HTTP call to a model and takes seconds.
         MealEstimate estimate = estimates.estimate(userId, text, photos);
         if (!estimate.isEstimated()) {
@@ -139,9 +157,103 @@ public class NutritionService {
 
         NutritionSource source = photos == null || photos.isEmpty()
                 ? NutritionSource.TEXT : NutritionSource.PHOTO;
-        store(userId, estimate, source);
+        store(userId, estimate, key, source, false);
         return null;
     }
+
+    /**
+     * The seven days of eating before this one, newest first.
+     *
+     * <p>One query for the whole span, grouped here. Every day in the window appears even when
+     * nothing was logged on it: a gap in the list would read as a day the application lost, and a day
+     * with nothing eaten is a fact about the week worth seeing.
+     *
+     * <p>Targets are the ones in force now rather than the ones in force then — this is a history of
+     * what was eaten, and re-deriving each past day's targets from a profile that has since changed
+     * would be an invention. The list carries amounts only, for that reason.
+     */
+    @Transactional(readOnly = true)
+    public List<NutritionHistoryDay> recentDays(UUID userId) {
+        LocalDate today = clock.dayOfEating(users.getProfile(userId));
+        LocalDate from = today.minusDays(HISTORY_DAYS);
+        Map<LocalDate, List<NutritionDay.Entry>> byDay =
+                entries.findByUserIdAndLoggedOnBetweenOrderByLoggedOnDesc(
+                                userId, from, today.minusDays(1))
+                        .stream()
+                        .collect(Collectors.groupingBy(NutritionEntry::getLoggedOn,
+                                Collectors.mapping(NutritionService::toEntry, Collectors.toList())));
+
+        List<NutritionHistoryDay> days = new ArrayList<>();
+        for (int back = 1; back <= HISTORY_DAYS; back++) {
+            LocalDate day = today.minusDays(back);
+            days.add(NutritionHistoryDay.of(day, byDay.getOrDefault(day, List.of())));
+        }
+        return days;
+    }
+
+    /** How many days back the history reaches. A week: enough to see a pattern, short enough to read. */
+    public static final int HISTORY_DAYS = 7;
+
+    /**
+     * Corrects one entry's figures, with no model involved and nothing spent.
+     *
+     * <p>The reason this exists rather than "delete it and log it again": logging spends an AI
+     * interaction, so the old advice charged the athlete twice — once for the wrong estimate and once
+     * for the right one. A photograph read as 150 g of pasta when it was 100 is the ordinary case.
+     *
+     * <p>Found by {@code (id, userId)}, so an id from another athlete's log is simply not there and
+     * this does nothing. What the athlete may change is the reading; the day it belongs to is not
+     * theirs to move, or a correction could quietly carry a meal into another day's totals.
+     *
+     * @return whether anything was corrected
+     */
+    @Transactional
+    public boolean correct(UUID userId, UUID entryId, MealCorrectionForm form) {
+        return entries.findByIdAndUserId(entryId, userId).map(entry -> {
+            entry.correctTo(form.cleanDescription(entry.getDescription()), form.kcal(),
+                    form.carbsG(), form.proteinG(), form.fatG(), form.waterMl());
+            log.info("Nutrition entry corrected by hand for user {}", userId);
+            return true;
+        }).orElse(false);
+    }
+
+    /** One entry as the correction form needs it, or null when it is not this athlete's. */
+    @Transactional(readOnly = true)
+    public NutritionDay.Entry entryFor(UUID userId, UUID entryId) {
+        return entries.findByIdAndUserId(entryId, userId).map(NutritionService::toEntry).orElse(null);
+    }
+
+    /**
+     * The key a typed meal is remembered under, or null when there is nothing to remember it by.
+     *
+     * <p>Null for a photograph: two plates that photograph alike are not the same meal, and there are
+     * no words to compare. Null for blank text. Otherwise lower case, one space between words, and
+     * accents folded away — so "100g di pasta al ragù", "100G DI PASTA AL RAGU" and the same thing
+     * with a double space are one question asked three times.
+     *
+     * <p>Folding accents is worth the two lines: this is an application used in Italian, where the
+     * same word is routinely typed with and without them, and a cache that misses on "ragù" versus
+     * "ragu" would miss on a large share of real repeats.
+     *
+     * <p>This is the only implementation of the rule. Nothing in SQL recomputes it — see V32, which
+     * deliberately does not backfill — so it can be changed here without two definitions drifting.
+     */
+    static String reuseKey(String text, List<UploadedImage> photos) {
+        if (photos != null && !photos.isEmpty()) {
+            return null;
+        }
+        String typed = text == null ? "" : text.strip();
+        if (typed.isEmpty()) {
+            return null;
+        }
+        String folded = java.text.Normalizer.normalize(typed, java.text.Normalizer.Form.NFD)
+                .replaceAll("\\p{InCombiningDiacriticalMarks}+", "");
+        String key = folded.toLowerCase(java.util.Locale.ROOT).replaceAll("\\s+", " ");
+        return key.length() > MAX_KEY_LENGTH ? key.substring(0, MAX_KEY_LENGTH) : key;
+    }
+
+    /** As long as the column, so a long description cannot fail the insert on the key alone. */
+    private static final int MAX_KEY_LENGTH = 300;
 
     /**
      * Deliberately not {@code @Transactional}, and neither is {@link #store}.
@@ -151,13 +263,14 @@ public class NutritionService {
      * twice already. Neither needs one: a single repository call carries its own.
      */
     private long countToday(UUID userId) {
-        return entries.countByUserIdAndLoggedOn(userId, clock.today(userId));
+        return entries.countByUserIdAndLoggedOn(userId, clock.dayOfEating(userId));
     }
 
-    private void store(UUID userId, MealEstimate estimate, NutritionSource source) {
-        entries.save(new NutritionEntry(ids.newId(), userId, clock.today(userId),
-                estimate.description(), estimate.kcal(), estimate.carbsG(), estimate.proteinG(),
-                estimate.fatG(), estimate.waterMl(), source));
+    private void store(UUID userId, MealEstimate estimate, String key, NutritionSource source,
+            boolean reused) {
+        entries.save(new NutritionEntry(ids.newId(), userId, clock.dayOfEating(userId),
+                estimate.description(), key, estimate.kcal(), estimate.carbsG(),
+                estimate.proteinG(), estimate.fatG(), estimate.waterMl(), source, reused));
         log.info("Nutrition entry logged for user {} from {}", userId, source);
     }
 
@@ -181,6 +294,6 @@ public class NutritionService {
     private static NutritionDay.Entry toEntry(NutritionEntry entry) {
         return new NutritionDay.Entry(entry.getId(), entry.getDescription(), entry.getKcal(),
                 entry.getCarbsG(), entry.getProteinG(), entry.getFatG(), entry.getWaterMl(),
-                entry.getSource(), entry.getCreatedAt());
+                entry.getSource(), entry.isReused(), entry.getCreatedAt());
     }
 }

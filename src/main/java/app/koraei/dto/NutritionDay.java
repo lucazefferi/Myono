@@ -20,10 +20,16 @@ import java.util.UUID;
  */
 public record NutritionDay(LocalDate day, List<Entry> entries, Targets targets) {
 
-    /** One logged meal or drink. */
+    /**
+     * One logged meal or drink.
+     *
+     * @param reused true when these figures were copied from an earlier entry of the athlete's own
+     *               instead of being estimated again — shown on the row, because the athlete is asked
+     *               to economise on interactions and this is where economising is visible
+     */
     public record Entry(UUID id, String description, Integer kcal, BigDecimal carbsG,
             BigDecimal proteinG, BigDecimal fatG, Integer waterMl, NutritionSource source,
-            Instant loggedAt) {
+            boolean reused, Instant loggedAt) {
     }
 
     /**

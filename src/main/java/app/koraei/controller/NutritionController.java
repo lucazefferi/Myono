@@ -1,6 +1,7 @@
 package app.koraei.controller;
 
 import app.koraei.dto.MacroTargetForm;
+import app.koraei.dto.MealCorrectionForm;
 import app.koraei.dto.UploadedImage;
 import app.koraei.security.CurrentUserProvider;
 import app.koraei.service.NutritionService;
@@ -41,12 +42,14 @@ public class NutritionController {
 
     private final NutritionService nutrition;
     private final UserService users;
+    private final NutritionCardModel cardModel;
     private final CurrentUserProvider currentUser;
 
     public NutritionController(NutritionService nutrition, UserService users,
-            CurrentUserProvider currentUser) {
+            NutritionCardModel cardModel, CurrentUserProvider currentUser) {
         this.nutrition = nutrition;
         this.users = users;
+        this.cardModel = cardModel;
         this.currentUser = currentUser;
     }
 
@@ -90,13 +93,34 @@ public class NutritionController {
         return answer(errorKey, htmx, model, redirect);
     }
 
-    /** Removes one entry: the way to correct a meal, since an entry is never edited. */
+    /** Removes one entry, for something logged that should not have been. */
     @PostMapping("/nutrition/{entryId}/delete")
     public String delete(@PathVariable UUID entryId,
             @RequestHeader(value = "HX-Request", required = false) String htmx,
             Model model, RedirectAttributes redirect) {
 
         nutrition.delete(currentUser.get().id(), entryId);
+        return answer(null, htmx, model, redirect);
+    }
+
+    /**
+     * Corrects one entry's figures by hand.
+     *
+     * <p>The pencil beside a row, and the reason it exists is a bill. Deleting and logging again was
+     * the documented way to fix a wrong estimate, and logging spends an AI interaction — so an athlete
+     * whose photograph was read as 150 g of pasta instead of 100 paid twice: once for the misreading
+     * and once for the correction. This path calls no model and spends nothing.
+     *
+     * <p>No range refusal to report. Out-of-range figures are dropped to null by the form rather than
+     * rejected, the same way the estimator drops a reply claiming 40 000 kcal: the athlete is
+     * correcting a guess, and an error page about a typo would cost more than the typo.
+     */
+    @PostMapping("/nutrition/{entryId}/correct")
+    public String correct(@PathVariable UUID entryId, @ModelAttribute MealCorrectionForm form,
+            @RequestHeader(value = "HX-Request", required = false) String htmx,
+            Model model, RedirectAttributes redirect) {
+
+        nutrition.correct(currentUser.get().id(), entryId, form);
         return answer(null, htmx, model, redirect);
     }
 
@@ -132,12 +156,9 @@ public class NutritionController {
     /** The card in place for HTMX, a redirect to the dashboard for everyone else. */
     private String answer(String errorKey, String htmx, Model model, RedirectAttributes redirect) {
         if (htmx != null) {
-            UUID userId = currentUser.get().id();
-            model.addAttribute("nutrition", nutrition.today(userId));
-            model.addAttribute("nutritionEstimateAvailable", nutrition.isEstimateAvailable());
-            model.addAttribute("nutritionEstimate", nutrition.estimatedTargets(userId));
-            model.addAttribute("macroTargets", users.getMacroTargets(userId));
-            model.addAttribute("nutritionError", errorKey);
+            // Through the shared filler, not by listing attributes here. Listing them here is what
+            // made the photo control vanish after the first swap - see NutritionCardModel.
+            cardModel.putOn(model, currentUser.get().id(), errorKey);
             return CARD;
         }
         if (errorKey != null) {

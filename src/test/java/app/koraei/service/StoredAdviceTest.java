@@ -6,6 +6,7 @@ import static org.mockito.Mockito.when;
 
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.EnumMap;
 import java.util.Map;
 import java.util.UUID;
@@ -23,19 +24,22 @@ import app.koraei.repository.UserGoalRepository;
  * What the page is allowed to draw out of the store.
  *
  * <p>{@code stored} looked like the method with nothing in it to get wrong — one line, straight
- * through to a query — and it is where a real defect lived for as long as the nutrition card has
- * existed. The verdict on a day's eating is stored per box, not per day, and the query reads every
- * row whatever day it was written on, deliberately: four of the five boxes want exactly that.
+ * through to a query — and it is where a real defect lived for as long as the eating card has
+ * existed. Advice is stored per box, not per day, and the query reads every row whatever day it was
+ * written on, deliberately: four of the five boxes want exactly that.
  *
- * <p>So last night's verdict came back this morning and was drawn under tiles reading 0 kcal, still
- * quoting yesterday's dinner, with the button offering to update a verdict rather than to close a day
- * that had not started. Nothing in the freshness rules could see it — that machinery decides when to
- * spend a completion, and this box never spends one unasked — so the question "may this be shown"
- * had no answer anywhere.
+ * <p>So last night's reading of the eating came back this morning and was drawn under tiles reading
+ * 0 kcal, still quoting yesterday's dinner. Nothing in the freshness rules could see it: that
+ * machinery decides when to spend a completion, and being current is not the same question as being
+ * showable. Only the first one had an answer anywhere.
  *
  * <p>The rule is asserted here rather than only on {@code BoxAdvice} because the filter has to be on
  * the way out of the service: three controllers read through this one method, and a rule applied in
  * two of the three is the version an athlete finds.
+ *
+ * <p>The day the eating card is measured against is the day of eating, which begins at 05:00 — so
+ * these tests also pin the boundary itself, and the fact that both boundaries come off a single
+ * reading of the athlete's zone.
  */
 class StoredAdviceTest {
 
@@ -63,27 +67,56 @@ class StoredAdviceTest {
                 mock(MemoryService.class),
                 clock,
                 mock(UserService.class),
-                mock(TrainingHistoryService.class));
+                mock(TrainingHistoryService.class),
+                mock(NextWorkoutService.class));
     }
 
     @Test
-    @DisplayName("the verdict on the eating is shown on the day it was asked for")
-    void todaysVerdictIsShown() {
+    @DisplayName("the eating advice is shown throughout the day of eating it is about")
+    void todaysAdviceIsShown() {
         onFile(MONDAY, DashboardBox.NUTRITION);
-        when(clock.today(ATHLETE)).thenReturn(MONDAY);
+        inDayOfEating(MONDAY);
 
         assertThat(service.stored(ATHLETE)).containsKey(DashboardBox.NUTRITION);
     }
 
     @Test
-    @DisplayName("and is gone the next morning, without being deleted or rewritten")
-    void yesterdaysVerdictIsNotShown() {
+    @DisplayName("and is gone once that day has turned, without being deleted or rewritten")
+    void yesterdaysAdviceIsNotShown() {
         onFile(MONDAY, DashboardBox.NUTRITION);
-        when(clock.today(ATHLETE)).thenReturn(TUESDAY);
+        inDayOfEating(TUESDAY);
 
         assertThat(service.stored(ATHLETE))
-                .as("the card goes back to offering to close the day, at no cost")
+                .as("the row stays on file; the morning's advice is written over it at no extra cost")
                 .doesNotContainKey(DashboardBox.NUTRITION);
+    }
+
+    /**
+     * The boundary itself, at the hours it matters, through the real arithmetic.
+     *
+     * <p>04:30 is still the day before's eating — somebody finishing a late dinner has not started
+     * tomorrow — and 05:30 is not. These two are the only interesting cases the rule has, and the
+     * reason {@code dayOfEatingAt} is a function of a named moment rather than of {@code now()}: mixed
+     * with the wall clock, the one case the boundary exists for could only be asserted by running the
+     * suite at half past four in the morning.
+     */
+    @Test
+    @DisplayName("half past four in the morning still belongs to yesterday's eating")
+    void theBoundaryIsFiveInTheMorning() {
+        ZoneId rome = ZoneId.of("Europe/Rome");
+
+        assertThat(AthleteClock.dayOfEatingAt(
+                        LocalDate.of(2026, 8, 4).atTime(4, 30).atZone(rome)))
+                .as("a late dinner belongs to the evening it is part of")
+                .isEqualTo(LocalDate.of(2026, 8, 3));
+        assertThat(AthleteClock.dayOfEatingAt(
+                        LocalDate.of(2026, 8, 4).atTime(5, 30).atZone(rome)))
+                .as("breakfast starts the new one")
+                .isEqualTo(LocalDate.of(2026, 8, 4));
+        assertThat(AthleteClock.dayOfEatingAt(
+                        LocalDate.of(2026, 8, 4).atTime(5, 0).atZone(rome)))
+                .as("05:00 exactly is the new day, not the old one")
+                .isEqualTo(LocalDate.of(2026, 8, 4));
     }
 
     /**
@@ -100,7 +133,7 @@ class StoredAdviceTest {
             everyBox.put(box, advice(MONDAY));
         }
         when(comments.advice(ATHLETE)).thenReturn(everyBox);
-        when(clock.today(ATHLETE)).thenReturn(TUESDAY);
+        inDayOfEating(TUESDAY);
 
         assertThat(service.stored(ATHLETE).keySet())
                 .containsExactlyInAnyOrder(
@@ -110,21 +143,40 @@ class StoredAdviceTest {
                         DashboardBox.PLANS);
     }
 
-    /** Each athlete's own day, not the server's: the filter turns over at their midnight. */
+    /**
+     * Each athlete's own day, not the server's.
+     *
+     * <p>Both boundaries come off one zone lookup, which is the point of the assertion: asking the
+     * clock per box would be five reads of the same row and — worse — a page that straddles 05:00
+     * mid-render, showing a counter for one day under advice about another.
+     */
     @Test
-    @DisplayName("the day that counts is the athlete's own")
-    void theAthletesOwnMidnight() {
-        onFile(MONDAY, DashboardBox.NUTRITION);
-        when(clock.today(ATHLETE)).thenReturn(MONDAY);
+    @DisplayName("both day boundaries come from one reading of the athlete's zone")
+    void oneZoneLookupForTheWholePage() {
+        Map<DashboardBox, BoxAdvice> everyBox = new EnumMap<>(DashboardBox.class);
+        for (DashboardBox box : DashboardBox.values()) {
+            everyBox.put(box, advice(MONDAY));
+        }
+        when(comments.advice(ATHLETE)).thenReturn(everyBox);
+        inDayOfEating(MONDAY);
 
-        assertThat(service.stored(ATHLETE)).containsKey(DashboardBox.NUTRITION);
-        org.mockito.Mockito.verify(clock).today(ATHLETE);
+        service.stored(ATHLETE);
+
+        org.mockito.Mockito.verify(clock).zoneOf(ATHLETE);
+        org.mockito.Mockito.verify(clock, org.mockito.Mockito.never()).today(ATHLETE);
     }
 
     private void onFile(LocalDate day, DashboardBox box) {
         Map<DashboardBox, BoxAdvice> stored = new EnumMap<>(DashboardBox.class);
         stored.put(box, advice(day));
         when(comments.advice(ATHLETE)).thenReturn(stored);
+    }
+
+    /** Puts the athlete inside a given day of eating, whatever the wall clock says. */
+    private void inDayOfEating(LocalDate day) {
+        ZoneId rome = ZoneId.of("Europe/Rome");
+        when(clock.zoneOf(ATHLETE)).thenReturn(rome);
+        when(clock.dayOfEating(rome)).thenReturn(day);
     }
 
     private static BoxAdvice advice(LocalDate day) {

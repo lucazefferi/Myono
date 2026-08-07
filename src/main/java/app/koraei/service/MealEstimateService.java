@@ -51,16 +51,20 @@ public class MealEstimateService {
     /** How many photographs one meal may carry — a plate and its label is two. */
     public static final int MAX_PHOTOS = 2;
 
-    /** As long as the column, so a description is cut here rather than failing an insert. */
-    private static final int MAX_DESCRIPTION = 300;
-
     /** As long as the chat accepts, so one field cannot be used to smuggle a prompt. */
     public static final int MAX_TEXT_LENGTH = 300;
 
-    /** Ceilings on what the reply may claim. A meal past these is a misread, not a meal. */
-    private static final int MAX_KCAL = 10_000;
-    private static final BigDecimal MAX_MACRO_G = new BigDecimal("2000");
-    private static final int MAX_WATER_ML = 20_000;
+    /**
+     * Ceilings on what the reply may claim, and on what a correction may set.
+     *
+     * <p>They live on {@link MealEstimate} because they are facts about these figures rather than
+     * about this service — and because the athlete can now type them by hand, which would otherwise
+     * be a second, looser gate onto the same columns.
+     */
+    private static final int MAX_DESCRIPTION = MealEstimate.MAX_DESCRIPTION;
+    private static final int MAX_KCAL = MealEstimate.MAX_KCAL;
+    private static final BigDecimal MAX_MACRO_G = MealEstimate.MAX_MACRO_G;
+    private static final int MAX_WATER_ML = MealEstimate.MAX_WATER_ML;
 
     /** Enough for the small JSON object below and nothing else. */
     private static final int MAX_REPLY_TOKENS = 400;

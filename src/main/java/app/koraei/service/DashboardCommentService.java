@@ -22,7 +22,9 @@ import app.koraei.dto.DashboardSummary;
 import app.koraei.dto.GymCoachReply;
 import app.koraei.dto.HistoryRow;
 import app.koraei.dto.MemoryEntry;
+import app.koraei.dto.NextWorkout;
 import app.koraei.dto.NutritionDay;
+import app.koraei.dto.NutritionHistoryDay;
 import app.koraei.model.CoachTone;
 import app.koraei.model.DashboardBox;
 import app.koraei.repository.DashboardCommentRepository;
@@ -35,8 +37,9 @@ import app.koraei.repository.UserGoalRepository;
  * just finished is worth reading when you finish it; "once a day, whenever you happen to open the
  * dashboard" is an arbitrary moment. Each box says when its answer goes out of date
  * ({@link DashboardBox.Refresh}): the last session and the schedules when something happens, the
- * seven-day load once a day, the eight-week volume chart when the week turns, and the nutrition
- * card only when the athlete presses "close the day".
+ * seven-day load once a day, the eight-week volume chart when the week turns, and the eating card
+ * when the day of eating turns at 05:00 — which is what makes the morning's food advice appear
+ * without a scheduled job and without a button.
  *
  * <p><b>Marked on the event, written on the next visit.</b> An event marks the box stale; the page
  * is what pays for the rewrite. The athlete's experience is identical — they finish a run, open the
@@ -82,16 +85,6 @@ public class DashboardCommentService {
 
     /** How long a box question is kept once it has left the box it was asked under. */
     static final int RECAP_RETENTION_DAYS = 30;
-
-    /**
-     * How many times one box's advice is rewritten in a day.
-     *
-     * <p>The events that mark a box stale are not rare — an athlete can train twice, sync a week of
-     * history and edit three schedules in an afternoon — and each one would otherwise be a
-     * completion. Two covers the honest cases (a morning session and an evening one) and refuses
-     * the pathological one.
-     */
-    static final int MAX_ADVICE_PER_BOX_PER_DAY = 2;
 
     /** The longest question this will forward. Longer is a document, not a question. */
     static final int MAX_QUESTION_CHARS = 500;
@@ -183,12 +176,13 @@ public class DashboardCommentService {
     private final AthleteClock clock;
     private final UserService users;
     private final TrainingHistoryService history;
+    private final NextWorkoutService nextWorkout;
 
     public DashboardCommentService(DashboardCommentRepository comments, OneShotCoach oneShot,
             DashboardService dashboard, NutritionService nutrition, DailyEnergyService energy,
             TrainingPlanService plans, WorkoutSessionService workouts, UserGoalRepository goals,
             MemoryService memory, AthleteClock clock, UserService users,
-            TrainingHistoryService history) {
+            TrainingHistoryService history, NextWorkoutService nextWorkout) {
         this.comments = comments;
         this.oneShot = oneShot;
         this.dashboard = dashboard;
@@ -201,6 +195,7 @@ public class DashboardCommentService {
         this.clock = clock;
         this.users = users;
         this.history = history;
+        this.nextWorkout = nextWorkout;
     }
 
     /**
@@ -213,9 +208,10 @@ public class DashboardCommentService {
      * applied in two of the three places is the version an athlete finds.
      */
     public Map<DashboardBox, BoxAdvice> stored(UUID userId) {
-        LocalDate today = clock.today(userId);
+        Days days = daysFor(userId);
         Map<DashboardBox, BoxAdvice> stored = comments.advice(userId);
-        stored.entrySet().removeIf(entry -> !entry.getValue().isAbout(entry.getKey(), today));
+        stored.entrySet().removeIf(entry ->
+                !entry.getValue().isAbout(entry.getKey(), days.of(entry.getKey())));
         return stored;
     }
 
@@ -223,11 +219,17 @@ public class DashboardCommentService {
      * The boxes whose advice the page should fetch as it paints.
      *
      * <p>Everything the freshness rules decide, in one place: a box with nothing written, a box
-     * something has happened to, a box whose day or week has turned — minus any that has already
-     * been rewritten twice today, and minus the nutrition card, which waits to be asked.
+     * something has happened to, a box whose day or week has turned — minus any that has spent its
+     * writes for the day.
+     *
+     * <p>The eating card is here now, and it is the whole of the morning advice. It is dated by the
+     * day of eating, so at 05:00 what is on file stops being about the current day, this method says
+     * so, and the first athlete to open the dashboard after that has it written. No scheduled job, and
+     * nothing at all spent for somebody who does not open the application that day — which a 05:00
+     * cron over every account would have spent on all of them.
      */
     public Set<DashboardBox> needingAdvice(UUID userId) {
-        LocalDate today = clock.today(userId);
+        Days days = daysFor(userId);
         String facts = dashboard.summaryFor(userId).factsFingerprint();
         Map<DashboardBox, BoxAdvice> stored = comments.advice(userId);
         Set<DashboardBox> pending = EnumSet.noneOf(DashboardBox.class);
@@ -235,15 +237,36 @@ public class DashboardCommentService {
             if (!box.writesUnprompted()) {
                 continue;
             }
+            LocalDate day = days.of(box);
             BoxAdvice advice = stored.get(box);
-            boolean wanted = advice == null || advice.needsRewriting(box, today, facts);
+            boolean wanted = advice == null || advice.needsRewriting(box, day, facts);
             boolean affordable = advice == null
-                    || advice.writesLeftToday(today, MAX_ADVICE_PER_BOX_PER_DAY) > 0;
+                    || advice.writesLeftToday(day, box.maxWritesPerDay()) > 0;
             if (wanted && affordable) {
                 pending.add(box);
             }
         }
         return pending;
+    }
+
+    /**
+     * The athlete's two day boundaries, read once.
+     *
+     * <p>Both come off one zone lookup. Asking the clock per box would be five reads of the same
+     * account row to answer a question with two possible answers, and — worse — five chances for the
+     * page to straddle 05:00 mid-render and disagree with itself about which day the eating card is
+     * showing.
+     */
+    private record Days(LocalDate calendar, LocalDate eating) {
+
+        LocalDate of(DashboardBox box) {
+            return box.isAboutOneDay() ? eating : calendar;
+        }
+    }
+
+    private Days daysFor(UUID userId) {
+        ZoneId zone = clock.zoneOf(userId);
+        return new Days(LocalDate.now(zone), clock.dayOfEating(zone));
     }
 
     /**
@@ -280,18 +303,20 @@ public class DashboardCommentService {
      * @return the sanitised HTML, or the reason there is none
      */
     public GymCoachReply generate(UUID userId, DashboardBox box) {
-        LocalDate today = clock.today(userId);
+        LocalDate day = daysFor(userId).of(box);
         String facts = dashboard.summaryFor(userId).factsFingerprint();
         BoxAdvice existing = comments.advice(userId).get(box);
 
         // Nothing to say that has not been said. The page asks for every pending box as it paints,
         // and a reload asks again - so this is what makes a second visit free rather than a second
-        // set of completions. A box the athlete asked to rewrite (the nutrition button, the retry)
-        // gets here too, and gets the same answer when nothing has changed.
-        if (existing != null && !existing.needsRewriting(box, today, facts) && !box.isOnRequest()) {
+        // set of completions. An askable box is exempt because pressing its button is a request for
+        // a fresh look at figures that have not necessarily moved: "how am I doing so far" at four in
+        // the afternoon is a different question from the same words at eleven, and answering it with
+        // the morning's sentence would make the button look broken.
+        if (existing != null && !existing.needsRewriting(box, day, facts) && !box.isAskable()) {
             return GymCoachReply.answered(existing.html());
         }
-        if (existing != null && existing.writesLeftToday(today, MAX_ADVICE_PER_BOX_PER_DAY) <= 0) {
+        if (existing != null && existing.writesLeftToday(day, box.maxWritesPerDay()) <= 0) {
             // Out of rewrites for today. The advice on file is stale but it is what there is, and
             // showing it is better than showing an error about a limit nobody set.
             return GymCoachReply.answered(existing.html());
@@ -300,7 +325,7 @@ public class DashboardCommentService {
         GymCoachReply reply = oneShot.askForAdvice(userId, "box-" + box.id(),
                 COMMENT_RULES + toneFor(userId, box), contextFor(userId, box), ERRORS);
         if (reply.isAnswered()) {
-            comments.write(userId, box, today, reply.safeHtml(), facts);
+            comments.write(userId, box, day, reply.safeHtml(), facts);
         }
         return reply;
     }
@@ -463,8 +488,17 @@ public class DashboardCommentService {
             }
             case NUTRITION -> {
                 NutritionDay today = nutrition.today(userId);
-                text.append("SECTION: what the athlete has eaten today\n");
-                text.append("- Eaten: ").append(today.totalKcal()).append(" kcal, ")
+                text.append("SECTION: the athlete's eating\n");
+                //
+                // Two shapes of answer come out of this one section, and which one is wanted is
+                // decided by the figures rather than by a second prompt. Before the first meal there
+                // is nothing to assess and the useful thing is the day ahead; once something is
+                // logged the useful thing is what is left of it. Saying that here, rather than
+                // branching in Java, keeps one prompt to maintain and one voice to read.
+                //
+                text.append("- The day being discussed is ").append(today.day())
+                        .append(", and a day of eating here runs from 05:00 to 05:00.\n");
+                text.append("- Eaten so far today: ").append(today.totalKcal()).append(" kcal, ")
                         .append(today.totalProteinG()).append(" g protein, ")
                         .append(today.totalCarbsG()).append(" g carbohydrate, ")
                         .append(today.totalFatG()).append(" g fat\n");
@@ -475,6 +509,14 @@ public class DashboardCommentService {
                             .append(today.targets().fatG()).append(" g fat\n");
                 }
                 text.append("- Meals logged today: ").append(today.entries().size()).append('\n');
+                appendYesterdaysEating(text, userId, today.day());
+                appendTrainingStillPlanned(text, userId);
+                text.append(today.isEmpty()
+                        ? "- Nothing has been eaten yet today. Advise how to eat the day ahead:"
+                                + " what to aim for and where yesterday leaves them. Do not assess a"
+                                + " day that has not happened.\n"
+                        : "- The day is under way. Say where they stand against the targets and what"
+                                + " is left to eat, not what they should have done.\n");
                 DailyEnergy out = energyToday(userId);
                 if (out != null && out.hasTraining()) {
                     // The nutrition box is the one that most needs this stated: a figure beside
@@ -584,6 +626,89 @@ public class DashboardCommentService {
             }
             text.append('\n');
         }
+    }
+
+    /**
+     * The training the athlete still has in front of them, for the eating advice.
+     *
+     * <p>Requested, and it is the difference between a calorie target and a coach: what somebody should
+     * eat this morning depends on whether they are running twenty kilometres this afternoon. Advice
+     * that ignores the plan is advice about an average day, and there is no such day.
+     *
+     * <p>It is also required to be <em>said</em>. An athlete told to eat 2 800 kcal with no reason
+     * given has been handed a number; the same athlete told it is because two sessions are still owed
+     * this week has been given something they can check, disagree with, and act on. So the prompt is
+     * instructed to name the planned training when there is any — the reasoning is the part worth
+     * reading.
+     *
+     * <p>What "planned" means here is deliberately only what this application actually knows: the
+     * week's declared targets and how much of them is unmet, plus the gym schedule going longest
+     * untouched, plus whether the week's load already argues for rest. Dated future sessions do not
+     * exist yet, and inventing a sentence about "your session at six" from a weekly gap would be the
+     * coach telling the athlete something nobody told it.
+     *
+     * <p>Free: the figures come from the same summary the page has already computed.
+     */
+    private void appendTrainingStillPlanned(StringBuilder text, UUID userId) {
+        NextWorkout planned = nextWorkout.forAthlete(userId,
+                dashboard.summaryFor(userId).effectiveRatio());
+        if (planned.isEmpty()) {
+            text.append("- Nothing is planned or outstanding for the rest of this week, so do not"
+                    + " imply a session is coming.\n");
+            return;
+        }
+
+        text.append("- TRAINING STILL PLANNED THIS WEEK, which the day's eating has to cover:\n");
+        planned.gaps().forEach(gap -> text.append("  - ").append(gap.sport().name().toLowerCase())
+                .append(": ")
+                .append(gap.isDistance() ? gap.kmLeft() + " km still to run"
+                        : gap.sessionsLeft() + " session(s) still to do")
+                .append('\n'));
+        if (planned.plan() != null) {
+            text.append("  - a gym schedule waiting, \"").append(planned.plan().name()).append("\", ")
+                    .append(planned.plan().isUntouched() ? "never run yet"
+                            : "untouched for " + planned.plan().daysIdle() + " days")
+                    .append('\n');
+        }
+        if (planned.restAdvised()) {
+            text.append("  - the week is already well above their usual load, so rest is the honest"
+                    + " recommendation and the eating should support recovery rather than a session.\n");
+        }
+        text.append("- SAY which of these you are taking into account, in the same sentence as the"
+                + " recommendation. A figure with no reason is a number; a figure because two sessions"
+                + " are still owed is something the athlete can act on. Never name a day or a time for"
+                + " a session: you are told what is outstanding this week, not when it is booked.\n");
+    }
+
+    /**
+     * How yesterday's eating finished.
+     *
+     * <p>This is what replaced the "close the day" button. Asking for a verdict in the evening put the
+     * useful information at the one time of day it was too late to act on, and it needed the athlete
+     * to remember to ask. Handing yesterday's totals to the morning's advice gets the same reading
+     * into the same sentence that says what to do about today — one completion instead of two, and
+     * nothing to remember.
+     *
+     * <p>Free: the figures are rows already in the table, read in the same query the history uses.
+     */
+    private void appendYesterdaysEating(StringBuilder text, UUID userId, LocalDate today) {
+        NutritionHistoryDay yesterday = nutrition.recentDays(userId).stream()
+                .filter(day -> day.day().equals(today.minusDays(1)))
+                .findFirst()
+                .orElse(null);
+        if (yesterday == null) {
+            return;
+        }
+        if (yesterday.isEmpty()) {
+            text.append("- Yesterday: nothing was logged. Do not assume they did not eat — assume it"
+                    + " was not recorded, and do not scold them for it.\n");
+            return;
+        }
+        text.append("- Yesterday they finished on ").append(yesterday.kcal()).append(" kcal, ")
+                .append(yesterday.proteinG()).append(" g protein, ")
+                .append(yesterday.carbsG()).append(" g carbohydrate, ")
+                .append(yesterday.fatG()).append(" g fat, over ").append(yesterday.meals())
+                .append(" entries. Read it in one clause at most, then talk about today.\n");
     }
 
     /**

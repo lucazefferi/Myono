@@ -43,6 +43,16 @@
         That could not be read.
     </div>
 
+    <!--
+      The day these figures belong to, named.
+
+      A day of eating runs from 05:00 to 05:00, so somebody looking at this card at one in the
+      morning sees what they would call yesterday - correctly, because they are still finishing
+      yesterday's eating. Without the day named above the counter that is indistinguishable from a
+      counter that failed to reset, which is exactly how it would be reported.
+    -->
+    <p class="nutrition-dayname" th:text="${nutritionDayName}">Tuesday</p>
+
     <div class="nutrition-head">
         <!-- The explainer keeps its "?" but drops its heading: the accordion's own summary already
              names the card, and two titles one under the other read as a rendering mistake. -->
@@ -51,7 +61,13 @@
                 <span class="nutrition-title" th:text="#{nutrition.today}">Today's nutrition</span>
                 <span class="explain-mark" aria-hidden="true">?</span>
             </summary>
+            <!-- Four paragraphs rather than one: this now explains a day that does not start at
+                 midnight, advice that arrives on its own, a button that costs something, and when
+                 nothing is charged. One block of prose covering all four is a block nobody reads. -->
             <p class="explain-body" th:text="#{explain.nutrition}">Explanation.</p>
+            <p class="explain-body" th:text="#{explain.nutrition.day}">The day runs 05:00 to 05:00.</p>
+            <p class="explain-body" th:text="#{explain.nutrition.advice}">Advice arrives in the morning.</p>
+            <p class="explain-body" th:text="#{explain.nutrition.cost}">What costs an interaction.</p>
         </details>
         <!-- The total in the accent colour, the target beside it in grey: the first is the number
              the athlete came to see, the second is what it means. -->
@@ -199,6 +215,21 @@
         <p class="magic-fill-status htmx-indicator waiting-wrap" id="meal-status">
             <th:block th:replace="~{fragments/waiting :: wait('fork', #{nutrition.log.estimating})}"></th:block>
         </p>
+        <!--
+          What logging a meal costs, said where the cost is incurred.
+
+          The calories and macros are estimated by a model, so every meal added here is one of the
+          athlete's daily interactions. They are the only person who can spend that budget well, and
+          they can only do it if they know it is being spent - a limit somebody meets without warning
+          reads as the application breaking.
+
+          It says the two ways to spend less in the same breath, because a warning with no remedy is
+          just a worry: several foods on one line is one interaction instead of four, and typing
+          something already logged costs nothing at all.
+        -->
+        <p class="muted nutrition-cost" th:text="#{nutrition.log.cost}">
+            Each meal logged uses one AI interaction.
+        </p>
     </div>
 
     <!-- ---------- what was logged ---------- -->
@@ -210,20 +241,129 @@
                     <span th:if="${entry.kcal() != null}"
                           th:text="${entry.kcal()} + ' kcal'">420 kcal</span>
                     <!-- Says where the numbers came from: an estimate off a photograph deserves
-                         more scepticism than one the athlete typed, and only they can judge. -->
+                         more scepticism than one the athlete typed, and only they can judge. An
+                         entry that has been corrected says MANUAL, which is the strongest of the
+                         three - those figures are the athlete's own. -->
                     <span class="meal-row-source"
                           th:text="#{'nutrition.source.' + ${entry.source().messageSuffix()}}">Photo</span>
+                    <!-- Free. Shown because the athlete is being asked to economise on interactions,
+                         and this is the one place the application can show what that looks like. -->
+                    <span class="meal-row-reused" th:if="${entry.reused()}"
+                          th:text="#{nutrition.entry.reused}">reused</span>
                     <span th:text="${when.format(entry.loggedAt(), 'HH:mm')}">13:20</span>
                 </span>
             </span>
-            <!-- An entry is never edited, so removing and logging again is how a mistake is fixed. -->
-            <form th:action="@{'/nutrition/' + ${entry.id()} + '/delete'}" method="post"
-                  th:hx-post="@{'/nutrition/' + ${entry.id()} + '/delete'}"
-                  hx-target="#nutrition" hx-swap="outerHTML">
-                <button class="rbtn" type="submit" th:attr="aria-label=#{nutrition.entry.delete}">×</button>
-            </form>
+
+            <!--
+              The pencil, and then the cross.
+
+              In that order because correcting is the common act and deleting is the rare one: the
+              estimate off a photograph is usually nearly right and wrong in one number. Fixing it
+              used to mean deleting the row and logging it again, which spends a second interaction
+              to undo the first one's mistake.
+
+              A <details> so it costs no JavaScript, and one per row: the form inside is a plain form
+              with a submit button, and it works with HTMX or without it.
+            -->
+            <span class="meal-row-actions">
+                <details class="meal-edit">
+                    <summary th:attr="aria-label=#{nutrition.entry.edit}"
+                             th:title="#{nutrition.entry.edit}">
+                        <svg viewBox="0 0 24 24" width="15" height="15" fill="none"
+                             stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+                             stroke-linejoin="round" aria-hidden="true">
+                            <path d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17z"/>
+                            <path d="M14.5 6.5 17.5 9.5"/>
+                        </svg>
+                    </summary>
+
+                    <form class="meal-edit-form"
+                          th:action="@{'/nutrition/' + ${entry.id()} + '/correct'}" method="post"
+                          th:hx-post="@{'/nutrition/' + ${entry.id()} + '/correct'}"
+                          hx-target="#nutrition" hx-swap="outerHTML">
+
+                        <!-- The description is editable too: "150 g" in the words is half the
+                             correction, and leaving it saying 150 while the number says 100 is a row
+                             that contradicts itself. -->
+                        <label th:for="'meal-desc-' + ${entry.id()}"
+                               th:text="#{nutrition.entry.description}">What it was</label>
+                        <input type="text" name="description" maxlength="300"
+                               th:id="'meal-desc-' + ${entry.id()}"
+                               th:value="${entry.description()}">
+
+                        <label th:for="'meal-kcal-' + ${entry.id()}"
+                               th:text="#{nutrition.macro.kcal}">Calories</label>
+                        <input type="number" name="kcal" min="0" max="10000" step="1"
+                               th:id="'meal-kcal-' + ${entry.id()}" th:value="${entry.kcal()}">
+
+                        <label th:for="'meal-protein-' + ${entry.id()}"
+                               th:text="#{nutrition.macro.protein}">Protein (g)</label>
+                        <input type="number" name="proteinG" min="0" max="2000" step="0.1"
+                               th:id="'meal-protein-' + ${entry.id()}" th:value="${entry.proteinG()}">
+
+                        <label th:for="'meal-carbs-' + ${entry.id()}"
+                               th:text="#{nutrition.macro.carbs}">Carbohydrate (g)</label>
+                        <input type="number" name="carbsG" min="0" max="2000" step="0.1"
+                               th:id="'meal-carbs-' + ${entry.id()}" th:value="${entry.carbsG()}">
+
+                        <label th:for="'meal-fat-' + ${entry.id()}"
+                               th:text="#{nutrition.macro.fat}">Fat (g)</label>
+                        <input type="number" name="fatG" min="0" max="2000" step="0.1"
+                               th:id="'meal-fat-' + ${entry.id()}" th:value="${entry.fatG()}">
+
+                        <label th:for="'meal-water-' + ${entry.id()}"
+                               th:text="#{nutrition.macro.water}">Water (ml)</label>
+                        <input type="number" name="waterMl" min="0" max="20000" step="10"
+                               th:id="'meal-water-' + ${entry.id()}" th:value="${entry.waterMl()}">
+
+                        <p class="muted meal-edit-hint" th:text="#{nutrition.entry.edit.hint}">
+                            Correcting these costs no AI interaction.
+                        </p>
+                        <button class="btn btn-primary btn-small" type="submit"
+                                th:text="#{nutrition.entry.edit.save}">Save</button>
+                    </form>
+                </details>
+
+                <form th:action="@{'/nutrition/' + ${entry.id()} + '/delete'}" method="post"
+                      th:hx-post="@{'/nutrition/' + ${entry.id()} + '/delete'}"
+                      hx-target="#nutrition" hx-swap="outerHTML">
+                    <button class="rbtn" type="submit"
+                            th:attr="aria-label=#{nutrition.entry.delete}">×</button>
+                </form>
+            </span>
         </li>
     </ul>
+
+    <!--
+      ---------- the week behind ----------
+
+      Folded, because it is context rather than the thing the card is for, and because it is seven
+      rows on the tallest card of the page.
+
+      Amounts only, no targets and no bars. The targets in force today are not the ones that were in
+      force on Tuesday - a corrected weight moves them - so a percentage here would compare this
+      week's ceiling against last week's eating and call the difference progress.
+    -->
+    <details class="nutrition-history" th:if="${nutritionHistory != null}">
+        <summary>
+            <span th:text="#{nutrition.history}">The last seven days</span>
+        </summary>
+        <ul class="nutrition-history-list">
+            <li th:each="past : ${nutritionHistory}" class="nutrition-history-row">
+                <span class="nutrition-history-day"
+                      th:text="${when.formatDate(past.day(), 'EEE dd/MM')}">Mon 03/08</span>
+                <span class="nutrition-history-empty" th:if="${past.isEmpty()}"
+                      th:text="#{nutrition.history.nothing}">nothing logged</span>
+                <span class="nutrition-history-figures" th:unless="${past.isEmpty()}">
+                    <span class="nutrition-history-kcal"
+                          th:text="${past.kcal()} + ' kcal'">2100 kcal</span>
+                    <span class="macro-carbs" th:text="${past.carbsG()} + ' C'">250 C</span>
+                    <span class="macro-protein" th:text="${past.proteinG()} + ' P'">150 P</span>
+                    <span class="macro-fat" th:text="${past.fatG()} + ' G'">60 G</span>
+                </span>
+            </li>
+        </ul>
+    </details>
 
     <!-- The coach on this section, on request and stored. Never generated by a page load.
          The locals go on a wrapping block: th:replace outranks th:with on the same tag. -->

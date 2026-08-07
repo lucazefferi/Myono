@@ -34,8 +34,19 @@ public record BoxAdvice(String html, Instant writtenAt, LocalDate day, boolean s
         // 162% to 0%, and the advice underneath went on quoting 162% because no event had happened.
         //
         // A null fingerprint is advice written before this existed. Out of date by definition.
+        //
+        // Not for a box about one day of eating, and a test caught this the hour it became possible.
+        // The fingerprint is of the *training* figures - the week against the usual week, the ratio,
+        // the last workout - and none of the eating card's numbers are in it. So a run landing changes
+        // the fingerprint, which would have made this return true for the eating card and spent a
+        // completion rewriting the day's food advice that nobody asked for, twice over on a day with
+        // two sessions. That is the exact cost the workout listener was careful not to incur, avoided
+        // there and then walked straight into here.
+        //
+        // The eating card has one occasion (its day turning) and one request (its button), and neither
+        // of them is somebody else's figures moving.
         if (!java.util.Objects.equals(factsFingerprint, currentFacts)) {
-            return box.writesUnprompted();
+            return box.writesUnprompted() && !box.isAboutOneDay();
         }
         return switch (box.refresh()) {
             case ON_EVENT -> stale;
@@ -45,9 +56,10 @@ public record BoxAdvice(String html, Instant writtenAt, LocalDate day, boolean s
             // that decides which boxes a workout invalidates (it does not name this one). A flag
             // some boxes quietly disregard is a trap: V26 marked everything stale after the rules
             // changed, this box alone ignored it, and nobody would have known why.
+            // For the eating card, "today" is the day of eating rather than the calendar day, so
+            // this is what makes the morning advice happen: at 05:00 the stored day stops being the
+            // current one and the box becomes something the page fetches.
             case DAILY -> stale || !day.equals(today);
-            // Only the button writes this one, and the button does not consult staleness.
-            case ON_REQUEST -> false;
             // No unprompted advice at all. The athlete can still ask a question under the box.
             case NEVER -> false;
         };
@@ -62,20 +74,21 @@ public record BoxAdvice(String html, Instant writtenAt, LocalDate day, boolean s
      * the last session is still the right reading on Wednesday if nothing has been trained since,
      * and the timestamp under it says which day it belongs to.
      *
-     * <p>The nutrition card is the exception, and it took a second pair of eyes on two phones to see
-     * it. Its subject is not a rolling figure that spans days: it is <em>today's eating</em>, the
-     * same day the tiles above it count. A verdict from last night therefore survived midnight and
-     * sat under a card reading 0 kcal, still quoting yesterday's dinner, with the button already
-     * offering to "update the verdict" on a day where nothing had been eaten yet. The freshness
-     * rules could not catch it — {@code ON_REQUEST} advice never needs rewriting by definition, and
-     * the page skips those boxes entirely when deciding what to fetch — so the fix belongs here, on
-     * the way out of the store rather than on the way in.
+     * <p>The eating card is the exception, and it took a second pair of eyes on two phones to see it.
+     * Its subject is not a rolling figure that spans days: it is <em>one day's eating</em>, the same
+     * day the tiles above it count. A verdict from last night therefore survived the turn of the day
+     * and sat under a card reading 0 kcal, still quoting yesterday's dinner. Being current and being
+     * showable turn out to be two questions, and only the first one had an answer — so this is the
+     * second, asked on the way out of the store rather than on the way in.
      *
-     * <p>Nothing is deleted and nothing is spent: the row stays, the card goes back to offering to
-     * close the day, and pressing it writes today's verdict over yesterday's.
+     * <p>Nothing is deleted and nothing is spent by answering no: the row stays where it is until the
+     * morning's advice is written over it.
+     *
+     * @param today for a box about one day, the day of eating rather than the calendar day — the
+     *              caller picks, because it is the caller that knows which boundary the box uses
      */
     public boolean isAbout(DashboardBox box, LocalDate today) {
-        return !box.isOnRequest() || day.equals(today);
+        return !box.isAboutOneDay() || day.equals(today);
     }
 
     /** How many more times this box may be written today. */

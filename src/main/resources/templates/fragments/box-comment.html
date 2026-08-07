@@ -20,8 +20,10 @@
      requests leaving together is the shape that gets rate limited at the provider, and the athlete
      reads that as "the coach could not answer" on several boxes at once.
 
-     The nutrition card is the exception and has a button instead: a verdict on a day's eating is
-     worth having when the day is over and meaningless before that.
+     The eating card is dated by the day of eating rather than the calendar day, so its advice
+     arrives when that day turns at 05:00 - written on the first visit after it, like every other
+     box, and never by a scheduled job. It also keeps a button, for asking again once the day is
+     under way.
 
      When it fails there is a button to try again, because a box is only rewritten twice a day and
      a transient error would otherwise cost the athlete one of the two for nothing.
@@ -119,37 +121,43 @@
     </div>
 
     <!--
-      The nutrition card's button, and the reason this box works differently.
+      The eating card's button: "how am I doing so far".
 
-      A verdict on what somebody has eaten is meaningless at eleven in the morning and useful when
-      the day is over, so nothing is written until the athlete says the day is over. Pressing it
-      again later rewrites it - the second of the two rewrites a box gets in a day - because eating
-      after you thought you had finished is a normal thing to do, and this closes the day rather
-      than locking the diary.
-    -->
-    <!--
-      Not offered on a day with nothing in it. Pressing it with no meals logged spent a completion
-      to have the coach assess "Eaten: 0 kcal, meals logged today: 0" - a bill for an opinion about
-      nothing, and a card that offers an action which cannot say anything.
+      It replaced "close the day", and the reason is when each one was useful. Closing the day asked
+      for a verdict in the evening, which put the one piece of actionable information at the only
+      time of day it was too late to act on - and it needed the athlete to remember to ask, or the
+      card said nothing at all. The reading of how a day finished now arrives inside the next
+      morning's advice, which is written when the day of eating turns, costs one completion instead
+      of two, and needs nobody to remember anything.
 
-      The condition reads oddly on purpose. `nutrition` is on the model when the dashboard renders
-      the card and absent when this fragment comes back on its own after the button was pressed, so
-      "absent" has to mean shown - otherwise the button would vanish the moment it was used and
-      there would be no way to close the day again after a late meal. Advice already on file means
-      shown too, for the same reason.
+      What is left for a button is the question that genuinely changes during a day: at eleven the
+      advice is about the day ahead, at four it is about what is left of it. That one has to be asked,
+      because only the athlete knows when they want it.
+
+      Not offered on a day with nothing in it. Pressing it with no meals logged spent a completion to
+      have the coach assess "Eaten: 0 kcal, meals logged today: 0" - a bill for an opinion about
+      nothing. With nothing eaten the morning's advice is already the right answer and it is already
+      on the card.
+
+      The condition reads oddly on purpose. `nutrition` is on the model when the dashboard renders the
+      card and absent when this fragment comes back on its own after the button was pressed, so
+      "absent" has to mean shown - otherwise the button would vanish the moment it was used.
     -->
-    <form th:if="${box.isOnRequest() and !boxCommentPending
-                   and (nutrition == null or boxAdvice != null or nutrition.totalKcal() > 0)}"
+    <form th:if="${box.isAskable() and !boxCommentPending
+                   and (nutrition == null or nutrition.totalKcal() > 0)}"
           th:action="@{'/dashboard/comment/' + ${box.id()}}" method="post"
           th:hx-post="@{'/dashboard/comment/' + ${box.id()}}"
           th:hx-target="'#comment-' + ${box.id()}" hx-swap="outerHTML"
           th:hx-indicator="'#closing-' + ${box.id()}">
         <button class="btn btn-secondary btn-small" type="submit"
-                th:text="${boxAdvice == null} ? #{nutrition.closeDay} : #{nutrition.closeDay.again}">
-            Close the day
-        </button>
-        <!-- The nutrition box: a fork, because closing the day is the coach reading what was
-             eaten. Every one of these waits is a real model call of several seconds. -->
+                th:text="#{nutrition.assessSoFar}">How am I doing so far?</button>
+        <!-- Said next to the button that spends it. The athlete is asked to economise on
+             interactions, so the one control here that costs one has to say so. -->
+        <span class="muted box-ask-cost" th:text="#{nutrition.assessSoFar.cost}">
+            uses one AI interaction
+        </span>
+        <!-- A fork, because this is the coach reading what was eaten. Every one of these waits is a
+             real model call of several seconds. -->
         <span class="muted htmx-indicator waiting-wrap" th:id="'closing-' + ${box.id()}">
             <th:block th:replace="~{fragments/waiting :: wait('fork', #{chat.typing})}"></th:block>
         </span>

@@ -29,7 +29,7 @@ class NutritionDayTest {
                 carbs == null ? null : new BigDecimal(carbs),
                 protein == null ? null : new BigDecimal(protein),
                 fat == null ? null : new BigDecimal(fat),
-                waterMl, NutritionSource.TEXT, Instant.now());
+                waterMl, NutritionSource.TEXT, false, Instant.now());
     }
 
     private static NutritionDay day(List<NutritionDay.Entry> entries) {

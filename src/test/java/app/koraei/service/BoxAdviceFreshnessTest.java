@@ -67,28 +67,49 @@ class BoxAdviceFreshnessTest {
     }
 
     /**
-     * Not an omission. The nutrition card is written only when the athlete presses "close the day",
-     * and {@code BoxAdvice.needsRewriting} answers false for it whatever the flag says — so marking
-     * it would write a column nothing reads.
+     * The eating card is still left out, and the reason has changed.
+     *
+     * <p>It used to be left out because it could not act on the flag: it wrote nothing until the
+     * athlete pressed "close the day", so marking it set a column nothing read. It writes on its own
+     * now — the morning advice — which means marking it <em>would</em> work, and that is exactly why
+     * it must not be marked. A workout would silently spend a completion rewriting the day's eating
+     * advice, twice over on a day with two sessions, without anybody asking.
+     *
+     * <p>So this assertion has gone from "it cannot" to "we choose not to", and the test is worth
+     * more than it was: nothing in the code stops somebody adding it now, and this is what would
+     * object.
      */
     @Test
-    @DisplayName("the nutrition card is left alone, because its button is what writes it")
-    void nutritionWaitsForItsButton() {
+    @DisplayName("the eating card is not rewritten by a workout, though it now could be")
+    void nutritionIsNotRewrittenByAWorkout() {
         assertThat(invalidatedByAWorkout()).doesNotContain(DashboardBox.NUTRITION);
-        assertThat(DashboardBox.NUTRITION.isOnRequest()).isTrue();
+        assertThat(DashboardBox.NUTRITION.writesUnprompted())
+                .as("it does write on its own, so leaving it out is a decision about cost")
+                .isTrue();
+        assertThat(DashboardBox.NUTRITION.isAskable())
+                .as("and the athlete has a button for it, which is the cheap way to get the same thing")
+                .isTrue();
     }
 
     /**
-     * Every box named here has to actually honour the flag. {@code DAILY} and {@code WEEKLY} check
-     * it alongside their own clock; a box that quietly disregarded it would be marked, look
-     * refreshed in the database, and go on printing yesterday's sentence.
+     * No box that would spend a completion on its own is marked by a workout.
+     *
+     * <p>This assertion used to read "every box marked stale is one that acts on being marked", and it
+     * was never quite true: VOLUME and PLANS are {@code Refresh.NEVER}, so marking them sets a column
+     * that nothing consults. It passed because it was written in terms of a method that happened to be
+     * false for them as well. Harmless, and left as it is rather than quietly widened here — but worth
+     * saying out loud, because two of the four names in that array do nothing.
+     *
+     * <p>What is worth asserting is the property that costs money if it breaks: the one box with a
+     * button of its own is not on the list, so training never triggers an unrequested rewrite of the
+     * day's eating advice.
      */
     @Test
-    @DisplayName("every box marked stale is one that acts on being marked")
-    void theyAllActOnTheFlag() {
+    @DisplayName("no box a workout marks is one the athlete would rather ask for themselves")
+    void nothingAskableIsMarked() {
         assertThat(invalidatedByAWorkout())
-                .allSatisfy(box -> assertThat(box.isOnRequest())
-                        .as("%s ignores staleness, so marking it does nothing", box)
+                .allSatisfy(box -> assertThat(box.isAskable())
+                        .as("%s has its own button; marking it spends a completion unasked", box)
                         .isFalse());
     }
 }

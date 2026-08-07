@@ -3564,6 +3564,121 @@ input, select, textarea { color-scheme: inherit; }
   color: var(--mut2);
 }
 .meal-row-source { color: var(--mut); }
+/* Free, and said in the accent so it reads as a small win rather than another grey label. The
+   athlete is being asked to economise on AI interactions; this is the only place the application
+   can show them what economising looked like. */
+.meal-row-reused { color: var(--accent); }
+
+/* The pencil and the cross, side by side. The pencil first: correcting is the common act and
+   deleting the rare one, because an estimate off a photograph is usually wrong in one number. */
+.meal-row-actions { display: flex; align-items: flex-start; gap: 2px; flex: 0 0 auto; }
+.meal-edit > summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* 44px of target around a 15px icon: this sits beside a delete button, and a mis-tap here costs
+     the athlete the entry they were trying to fix. */
+  min-width: 44px;
+  min-height: 44px;
+  color: var(--mut);
+  cursor: pointer;
+  list-style: none;
+}
+.meal-edit > summary::-webkit-details-marker { display: none; }
+.meal-edit > summary:hover { color: var(--accent); }
+.meal-edit[open] > summary { color: var(--accent); }
+/* Out of the row and across the card once open: six labelled boxes cannot live in a column beside
+   a description, and squeezing them there is how a correction form becomes unusable on a phone. */
+.meal-edit[open] {
+  position: relative;
+  z-index: 1;
+}
+.meal-edit-form {
+  position: absolute;
+  right: 0;
+  top: 44px;
+  width: min(300px, calc(100vw - 64px));
+  display: grid;
+  gap: 6px;
+  padding: 12px;
+  border: 1px solid var(--accent-line);
+  border-radius: 12px;
+  background: var(--card);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, .35);
+  text-align: left;
+}
+.meal-edit-form label {
+  font-family: var(--cond);
+  font-size: 11px;
+  letter-spacing: 1.1px;
+  text-transform: uppercase;
+  color: var(--mut2);
+}
+.meal-edit-form input { width: 100%; }
+.meal-edit-hint { margin: 2px 0 0; font-size: 11.5px; }
+
+/* What logging costs, under the input that spends it. Small and grey: it is a standing fact about
+   the control above, not a warning about what just happened. */
+.nutrition-cost { margin: 6px 0 0; font-size: 11.5px; line-height: 1.45; }
+.box-ask-cost {
+  margin-left: 8px;
+  font-family: var(--cond);
+  font-size: 11px;
+  letter-spacing: 1.1px;
+  text-transform: uppercase;
+}
+
+/* The day the counter is about. Above the figures and in the conditional face, because it is a
+   label for everything under it rather than a line of prose - and because a day of eating that runs
+   05:00 to 05:00 needs naming, or at one in the morning the card looks stuck. */
+.nutrition-dayname {
+  margin: 12px 0 0;
+  font-family: var(--cond);
+  font-size: 12px;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  color: var(--mut2);
+}
+
+/* ---------- the week behind ---------- */
+.nutrition-history { margin-top: 14px; }
+.nutrition-history > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  font-family: var(--cond);
+  font-size: 12px;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: var(--mut);
+  cursor: pointer;
+}
+.nutrition-history-list { list-style: none; margin: 4px 0 0; padding: 0; }
+.nutrition-history-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 0;
+  border-top: 1px solid var(--line-soft);
+  font-variant-numeric: tabular-nums;
+}
+.nutrition-history-day {
+  font-family: var(--cond);
+  font-size: 11.5px;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--mut2);
+}
+.nutrition-history-empty { font-size: 12px; color: var(--mut2); }
+.nutrition-history-figures { display: flex; flex-wrap: wrap; gap: 10px; font-size: 12.5px; }
+.nutrition-history-kcal { font-weight: 600; }
+/* The three macros keep the colours they have on the bars above, so a column of numbers reads as
+   the same three quantities without repeating their names seven times. */
+.nutrition-history-figures .macro-carbs,
+.nutrition-history-figures .macro-protein,
+.nutrition-history-figures .macro-fat { color: var(--macro); }
 
 /* ---------- goals ---------- */
 .goal-list { list-style: none; margin: 4px 0 0; padding: 0; }

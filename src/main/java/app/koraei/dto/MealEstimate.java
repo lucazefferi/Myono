@@ -21,6 +21,22 @@ import java.math.BigDecimal;
 public record MealEstimate(String description, Integer kcal, BigDecimal carbsG, BigDecimal proteinG,
         BigDecimal fatG, Integer waterMl, String messageKey) {
 
+    /**
+     * What a plausible meal may contain, past which a figure is a misread rather than a meal.
+     *
+     * <p>Here rather than in the service that estimates, because they are facts about these numbers
+     * and there are now two ways to set them: a model reading a photograph, and an athlete correcting
+     * what it read. Two sets of ceilings would mean the form accepted a figure the estimator would
+     * have thrown away, and every total for the day is only as trustworthy as the loosest path into
+     * it.
+     */
+    public static final int MAX_KCAL = 10_000;
+    public static final BigDecimal MAX_MACRO_G = new BigDecimal("2000");
+    public static final int MAX_WATER_ML = 20_000;
+
+    /** As long as the column, so a description is cut rather than failing an insert. */
+    public static final int MAX_DESCRIPTION = 300;
+
     public static MealEstimate unavailable(String messageKey) {
         return new MealEstimate(null, null, null, null, null, null, messageKey);
     }

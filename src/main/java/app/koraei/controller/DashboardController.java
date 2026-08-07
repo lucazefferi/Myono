@@ -28,8 +28,6 @@ import app.koraei.service.DashboardService;
 import app.koraei.service.LastSessionsService;
 import app.koraei.service.MemoryService;
 import app.koraei.service.NextWorkoutService;
-import app.koraei.service.NutritionService;
-import app.koraei.service.NutritionTargets;
 import app.koraei.service.UserService;
 import app.koraei.service.TrainingPlanService;
 import app.koraei.service.WorkoutSessionService;
@@ -48,7 +46,7 @@ public class DashboardController {
     private final DashboardService dashboard;
     private final ChatHistoryService chatHistory;
     private final MemoryService memory;
-    private final NutritionService nutrition;
+    private final NutritionCardModel cardModel;
     private final NextWorkoutService nextWorkout;
     private final DailyEnergyService dailyEnergy;
     private final LastSessionsService lastSessions;
@@ -74,7 +72,7 @@ public class DashboardController {
             DashboardService dashboard,
             ChatHistoryService chatHistory,
             MemoryService memory,
-            NutritionService nutrition,
+            NutritionCardModel cardModel,
             NextWorkoutService nextWorkout,
             DailyEnergyService dailyEnergy,
             LastSessionsService lastSessions,
@@ -89,7 +87,7 @@ public class DashboardController {
         this.dashboard = dashboard;
         this.chatHistory = chatHistory;
         this.memory = memory;
-        this.nutrition = nutrition;
+        this.cardModel = cardModel;
         this.nextWorkout = nextWorkout;
         this.dailyEnergy = dailyEnergy;
         this.lastSessions = lastSessions;
@@ -234,13 +232,10 @@ public class DashboardController {
 
         // Nutrition monitor. Targets come from the profile rather than a stored setting, so the
         // card works the day it ships and cannot disagree with a weight the athlete just corrected.
-        var today = nutrition.today(user.id());
-        model.addAttribute("nutrition", today);
-        model.addAttribute("nutritionEstimateAvailable", nutrition.isEstimateAvailable());
-        // What the card's edit form needs: the athlete's own ceilings to fill the boxes, and the
-        // untouched estimate to show as each placeholder - so they can see what they are replacing.
-        model.addAttribute("nutritionEstimate", nutrition.estimatedTargets(user.id()));
-        model.addAttribute("macroTargets", users.getMacroTargets(user.id()));
+        //
+        // One filler shared with NutritionController, so that this page and the fragment every action
+        // on the card swaps back cannot disagree about what the card needs.
+        cardModel.putOn(model, user.id(), null);
 
         // Strava card. It was reachable only from /import, and nothing in the interface
         // links to /import - the hamburger points at /dashboard#import - so the only way to

@@ -2,7 +2,9 @@ package app.koraei.service;
 
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.util.UUID;
 
 import org.slf4j.Logger;
@@ -23,9 +25,15 @@ import app.koraei.repository.UserAccountRepository;
  * gone back to zero — reported, understandably, as "the counters are stuck". Nothing was stuck. The
  * boundary was in the wrong place.
  *
- * <p>So there is now one place that answers the question, and every daily figure asks it: the
- * nutrition day, the entry ceiling, today's energy expenditure. A second implementation of "today"
- * is how two numbers on the same screen come to disagree about which day it is.
+ * <p>So there is now one place that answers the question, and every daily figure asks it: the entry
+ * ceilings, today's energy expenditure, the day of eating. A second implementation of "today" is how
+ * two numbers on the same screen come to disagree about which day it is.
+ *
+ * <p>Two boundaries, not one, and both live here for that reason. The calendar day turns at local
+ * midnight and dates almost everything. A day of <em>eating</em> turns at 05:00, because the plate
+ * somebody finishes at half past midnight belongs to the evening they are still having — see
+ * {@link #dayOfEating}. Keeping the second one in this class is what stops it being reimplemented as
+ * "today minus a few hours" somewhere further down.
  *
  * <p>The zone comes from the athlete's own account, reported by their browser. When it is not known
  * the configured default applies — a stated approximation rather than a guess dressed up as
@@ -75,6 +83,68 @@ public class AthleteClock {
     /** The same, from a profile already read. */
     public LocalDate today(AthleteProfile profile) {
         return LocalDate.now(zoneOf(profile));
+    }
+
+    /**
+     * When a day of eating begins: five in the morning, where the athlete is.
+     *
+     * <p>Not midnight, and the difference is the whole point. Somebody who finishes dinner at half
+     * past midnight has not started tomorrow's eating — they are still finishing today's, and a
+     * counter that resets underneath them at 00:00 throws the last plate of the evening onto a day
+     * they have not lived yet. It also decided the shape of the coach's morning advice: the day it is
+     * asked to talk about has to be the same day the counter is showing, or the two disagree on the
+     * one screen they share.
+     *
+     * <p>Five is late enough to be after the latest realistic meal and early enough to be before the
+     * earliest realistic breakfast. Anyone eating at 04:30 is having a late night, not an early
+     * morning, and anyone eating at 05:30 is having breakfast.
+     */
+    public static final LocalTime DAY_OF_EATING_BEGINS = LocalTime.of(5, 0);
+
+    /**
+     * Which day of eating the athlete is currently in.
+     *
+     * <p>Deliberately separate from {@link #today}, which stays the calendar day and still answers
+     * for everything else: the AI allowance, the entry ceilings on other cards, today's training
+     * expenditure. One boundary moved for one reason is a decision; every boundary moved because one
+     * of them needed to be is how a birthday lands on the wrong date.
+     */
+    public LocalDate dayOfEating(ZoneId zone) {
+        return dayOfEatingAt(ZonedDateTime.now(zone));
+    }
+
+    /**
+     * The arithmetic on its own, for a moment somebody names.
+     *
+     * <p>Separated from {@link #dayOfEating(ZoneId)} so that the rule can be tested at the hour it
+     * matters. Mixed in with {@code now()} the only way to check what happens at 04:30 is to run the
+     * suite at 04:30, so the one case the boundary exists for is the one case that never gets an
+     * assertion.
+     */
+    static LocalDate dayOfEatingAt(ZonedDateTime moment) {
+        return moment.toLocalTime().isBefore(DAY_OF_EATING_BEGINS)
+                ? moment.toLocalDate().minusDays(1)
+                : moment.toLocalDate();
+    }
+
+    /** The same, for an athlete whose zone is not already in hand. */
+    public LocalDate dayOfEating(UUID userId) {
+        return dayOfEating(zoneOf(userId));
+    }
+
+    /** The same, from a profile already read — the form a rendering page should use. */
+    public LocalDate dayOfEating(AthleteProfile profile) {
+        return dayOfEating(zoneOf(profile));
+    }
+
+    /**
+     * When the current day of eating turns over, so a page can say how long is left of it.
+     *
+     * <p>Through the zone rather than by adding 24 hours, because on the night the clocks change the
+     * next 05:00 is 23 or 25 hours away and a fixed day is silently an hour out.
+     */
+    public ZonedDateTime nextDayOfEating(ZoneId zone) {
+        return dayOfEating(zone).plusDays(1).atTime(DAY_OF_EATING_BEGINS).atZone(zone);
     }
 
     /**
