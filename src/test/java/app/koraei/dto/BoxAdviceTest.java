@@ -83,8 +83,9 @@ class BoxAdviceTest {
         assertThat(old.needsRewriting(DashboardBox.NUTRITION, MONDAY, SAME_FACTS))
                 .as("the fingerprint holds no figure this box is about")
                 .isFalse();
-        assertThat(old.needsRewriting(DashboardBox.VOLUME, MONDAY, SAME_FACTS)).isFalse();
-        assertThat(old.needsRewriting(DashboardBox.PLANS, MONDAY, SAME_FACTS)).isFalse();
+        assertThat(old.needsRewriting(DashboardBox.VOLUME, MONDAY, SAME_FACTS))
+                .as("the volume chart gives no unprompted advice at all any more")
+                .isFalse();
     }
 
     // ---------- the event rules underneath ----------
@@ -123,22 +124,29 @@ class BoxAdviceTest {
     }
 
     /**
-     * Five cards each writing three sentences of advice, from five separate calls, is five coaches
-     * who have not met. Two of them stay quiet unless asked.
+     * Who speaks unasked, and who does not.
      *
-     * <p>The eating card is now a third voice, and it is the exception that proves the rule rather
-     * than a breach of it: the others were silenced because they repeated each other about training,
-     * and this one talks about food, which none of them does. It also speaks once a day at most.
+     * <p>The volume chart is the one card with nothing to say on its own, and that is the whole of
+     * the decision: it draws eight weeks, and the sentence under it kept being about this week —
+     * which is the load card's subject, from a card whose figures span two months. Reported as two
+     * coaches disagreeing about the timescale on one screen. The bars stay; the opinion goes.
+     *
+     * <p>The schedules card moved the other way, from silent to speaking when a workout lands. It
+     * was silent by policy and loud in practice: {@code NEVER} meant the first sentence ever written
+     * under it was the one it showed forever, so an athlete read "the light run planned for
+     * tomorrow" four days after that tomorrow.
      */
     @Test
-    @DisplayName("three voices, and the two reference cards stay quiet")
-    void threeVoicesRatherThanFive() {
+    @DisplayName("four cards speak when something changes, and the volume chart never does")
+    void onlyTheVolumeChartStaysSilent() {
         assertThat(DashboardBox.LOAD.writesUnprompted()).isTrue();
         assertThat(DashboardBox.LAST_SESSION.writesUnprompted()).isTrue();
         assertThat(DashboardBox.NUTRITION.writesUnprompted()).isTrue();
+        assertThat(DashboardBox.PLANS.writesUnprompted())
+                .as("a workout landing is the event this card is about")
+                .isTrue();
 
         assertThat(DashboardBox.VOLUME.writesUnprompted()).isFalse();
-        assertThat(DashboardBox.PLANS.writesUnprompted()).isFalse();
     }
 
     /**

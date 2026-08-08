@@ -119,6 +119,13 @@ public class DashboardCommentService {
             3. Three sentences at most, and no lists. This is a line inside a small card.
             4. Quote a figure only when it is the reason for the recommendation, and quote it with
                its unit.
+            4b. NEVER say "tomorrow", "today", "this evening" or name a weekday. Say "the next
+               session", "the next easy run", "before the next hard day". Your sentence is stored
+               and shown until something changes it, and a card that says "tomorrow, run 30
+               minutes" is read on a day that is not the one you wrote it on - which is how this
+               application came to tell an athlete on the 7th about a run planned for "tomorrow"
+               that had been the 4th. A recommendation with no day in it stays true; one with a
+               day in it starts lying the moment the clock moves.
             5. Use only what you are given below. Never estimate a number you were not shown,
                never refer to data you do not have. If there is genuinely too little to advise on,
                say so in one sentence and say what to record to change that.
@@ -210,6 +217,18 @@ public class DashboardCommentService {
     public Map<DashboardBox, BoxAdvice> stored(UUID userId) {
         Days days = daysFor(userId);
         Map<DashboardBox, BoxAdvice> stored = comments.advice(userId);
+        // A box that never writes has nothing current to show, and what it does show is a fossil.
+        //
+        // Reported from a live screen: the volume card carried a sentence stamped 03/08 00:19 on the
+        // evening of the 7th, and the schedules card carried one from the same minute telling the
+        // athlete about a run "tomorrow" that had been four days ago. Both boxes were Refresh.NEVER,
+        // which does not mean "rarely" - it means the first sentence ever written under that card is
+        // the sentence it shows for the life of the account.
+        //
+        // Writing and showing are the same permission. A box excluded from the rewrite rules has to
+        // be excluded from the display too, or "we do not keep this up to date" quietly becomes "we
+        // show you something four days old as though it were current".
+        stored.entrySet().removeIf(entry -> !entry.getKey().writesUnprompted());
         stored.entrySet().removeIf(entry ->
                 !entry.getValue().isAbout(entry.getKey(), days.of(entry.getKey())));
         return stored;

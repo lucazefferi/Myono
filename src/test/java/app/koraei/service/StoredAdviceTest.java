@@ -120,14 +120,23 @@ class StoredAdviceTest {
     }
 
     /**
-     * The other four are why the query has no date filter in the first place, and they must keep
-     * behaving that way. The last session's advice is about the last session until another one
-     * lands; the volume chart's covers eight weeks. Dating those would blank half the dashboard
-     * every midnight and spend four completions to write back what was already true.
+     * The boxes whose advice outlives a date, and the one whose stored text must never be drawn.
+     *
+     * <p>The last session's reading is about the last session until another one lands, and the
+     * schedules card's is about the schedules; both carry a timestamp and stay true. Dating those
+     * would blank half the dashboard every midnight and spend completions rewriting what was already
+     * right.
+     *
+     * <p>The volume chart is dropped for a different reason, and it is the bug this assertion now
+     * exists for. It gives no unprompted advice, so anything on file under it was written once —
+     * months ago, in the first minute the card was ever drawn — and shown ever since as though it
+     * were current. On a real screen that was a sentence stamped 03/08 00:19 still being read on the
+     * evening of the 7th. Writing and showing are one permission: a box that does not write has
+     * nothing to show.
      */
     @Test
-    @DisplayName("nothing else is dropped for being written yesterday")
-    void theOtherBoxesSurviveTheNight() {
+    @DisplayName("a box that never writes shows nothing, and the rest survive the night")
+    void onlyBoxesThatWriteAreShown() {
         Map<DashboardBox, BoxAdvice> everyBox = new EnumMap<>(DashboardBox.class);
         for (DashboardBox box : DashboardBox.values()) {
             everyBox.put(box, advice(MONDAY));
@@ -136,9 +145,9 @@ class StoredAdviceTest {
         inDayOfEating(TUESDAY);
 
         assertThat(service.stored(ATHLETE).keySet())
+                .as("the eating card is dated and gone; the volume chart never had a voice")
                 .containsExactlyInAnyOrder(
                         DashboardBox.LOAD,
-                        DashboardBox.VOLUME,
                         DashboardBox.LAST_SESSION,
                         DashboardBox.PLANS);
     }

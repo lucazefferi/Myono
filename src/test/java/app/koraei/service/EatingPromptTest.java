@@ -115,4 +115,31 @@ class EatingPromptTest {
     void theDayIsStated() throws IOException {
         assertThat(source()).contains("a day of eating here runs from 05:00 to 05:00");
     }
+
+    /**
+     * No box may write a day into its advice, and this one is not about eating at all.
+     *
+     * <p>Reported from a screenshot: the schedules card, stamped 03/08 00:19, telling the athlete on
+     * the evening of the 7th to "concentrate on the light run planned for tomorrow". The stale
+     * timestamp was one bug and is fixed elsewhere; this is the other half, and it is the half that
+     * survives every refresh policy. Advice is stored and read later by definition, so a sentence
+     * containing "tomorrow" is a sentence with an expiry date on it — and nothing in the system knows
+     * to take it down.
+     *
+     * <p>"The next easy run" is true whenever it is read. "Tomorrow, an easy run" is true for a few
+     * hours and wrong afterwards, in a way the athlete notices immediately and the application never
+     * does.
+     */
+    @Test
+    @DisplayName("no advice may name a day, because it is read on a day it was not written")
+    void adviceNeverNamesADay() throws IOException {
+        String source = source();
+
+        assertThat(source)
+                .as("the rule has to be in the shared rules, not in one section's own block")
+                .contains("NEVER say \"tomorrow\", \"today\", \"this evening\" or name a weekday");
+        assertThat(source)
+                .as("and it has to say what to write instead, or it is a prohibition with no door")
+                .contains("Say \"the next");
+    }
 }

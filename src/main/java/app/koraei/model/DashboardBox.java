@@ -18,7 +18,17 @@ public enum DashboardBox {
     /** The readiness ring and the four load tiles: how hard the last week was against the usual. */
     LOAD("load", Refresh.DAILY),
 
-    /** The weekly volume bars: the shape of the last two months. */
+    /**
+     * The weekly volume bars: the shape of the last two months.
+     *
+     * <p>No advice at all under this one, by request, and the request was right. The card is a chart
+     * of eight weeks and the sentence under it kept being about this week — "you have not trained
+     * since Monday, which is unacceptable" — which is the load card's job, said twice, from a card
+     * whose own figures span two months. Two coaches disagreeing about the timescale on one screen.
+     *
+     * <p>The bars stay, the "ask Koræi" line stays: the athlete can still ask about what they see.
+     * What is gone is an unprompted opinion this card was never the right place for.
+     */
     VOLUME("volume", Refresh.NEVER),
 
     /**
@@ -45,8 +55,18 @@ public enum DashboardBox {
      */
     NUTRITION("nutrition", Refresh.DAILY),
 
-    /** The gym schedules and what has been done with them. */
-    PLANS("plans", Refresh.NEVER);
+    /**
+     * The gym schedules and what has been done with them.
+     *
+     * <p>{@code ON_EVENT}, and it used to be {@code NEVER}. That was reported from a live screen and
+     * the screenshot is the argument: the advice under this card was stamped 03/08 00:19 and read
+     * "concentrati sulla corsa leggera programmata per domani" on the evening of the 7th. Four days
+     * later, still calling the 4th "tomorrow". {@code NEVER} does not mean "rarely" — it means the
+     * sentence written the first time the card was ever drawn is the sentence it shows forever.
+     *
+     * <p>A workout landing is exactly the event this card is about, so it is what rewrites it.
+     */
+    PLANS("plans", Refresh.ON_EVENT);
 
     /**
      * When a box's advice stops being an answer to the current question.
