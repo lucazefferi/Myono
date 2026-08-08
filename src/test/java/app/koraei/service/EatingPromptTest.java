@@ -117,6 +117,33 @@ class EatingPromptTest {
     }
 
     /**
+     * The two windows, named, because the application genuinely has two.
+     *
+     * <p>A target of three sessions a week is a calendar week — over a rolling window it would be
+     * nearly full at every moment and mean nothing — so plan percentages count from Monday. The load
+     * ratio is an acute:chronic figure and counts back seven days. Both are right, and for a while
+     * the prompt claimed they were the same window.
+     *
+     * <p>Reported as the volume card saying "you have not trained since Monday" beside a list that
+     * contained a Sunday run: two true sentences about two different weeks, read as the application
+     * contradicting itself. The fix is to name both rather than pick one, and to tell the model which
+     * figure belongs to which.
+     */
+    @Test
+    @DisplayName("the prompt names both week boundaries and forbids mixing them")
+    void bothWindowsAreNamed() throws IOException {
+        String source = source();
+
+        assertThat(source).contains("TWO WINDOWS, AND THEY ARE NOT THE SAME");
+        assertThat(source)
+                .as("a target is a calendar week; saying so is what stops the two being conflated")
+                .contains("means the calendar week");
+        assertThat(source)
+                .as("and the model is told the apparent contradiction is not one")
+                .contains("can both be true");
+    }
+
+    /**
      * No box may write a day into its advice, and this one is not about eating at all.
      *
      * <p>Reported from a screenshot: the schedules card, stamped 03/08 00:19, telling the athlete on

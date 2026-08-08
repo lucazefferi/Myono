@@ -605,10 +605,22 @@ public class DashboardCommentService {
      * <p><b>Seven rolling days, not the calendar week, and that is not a detail.</b> The first
      * version counted from Monday and produced a prompt that said "nothing recorded since Monday"
      * four lines above "this week is at 303% of their usual week" — on a Monday morning, after a
-     * weekend of training. Both were true. The percentage is an acute:chronic ratio over a rolling
+     * weekend of training. Both were true. The load ratio is an acute:chronic figure over a rolling
      * seven days, and calling a different window by the same words "this week" is precisely how the
-     * sections came to contradict each other in the athlete's own words. One window, named
-     * explicitly, so the facts and the figure cannot disagree.
+     * sections came to contradict each other in the athlete's own words.
+     *
+     * <p><b>There are two windows in this application, and pretending otherwise was the bug.</b>
+     * This block used to end by calling itself "the same window the percentage above is measured
+     * over". That stopped being true when the tiles moved onto the athlete's declared plan: a target
+     * of three sessions a week is a <em>calendar</em> week — measured over a rolling window it would
+     * be nearly full at every moment and mean nothing — so the plan percentage counts from Monday
+     * while the load ratio counts back seven days. Reported as the volume advice saying "you have not
+     * trained since Monday" beside a list containing a Sunday run: two true sentences about two
+     * different weeks, which the athlete read as the application contradicting itself.
+     *
+     * <p>Both are now named, with their boundaries and which figure each belongs to, so the model can
+     * quote either one without conflating them. Naming them is the fix rather than picking one,
+     * because both are genuinely needed and the athlete is owed the difference in words.
      *
      * <p>Costs nothing extra against the athlete's daily allowance: it is a database read that
      * happens while a prompt is being assembled, not another call to the provider.
@@ -616,15 +628,25 @@ public class DashboardCommentService {
     private void appendThisWeek(StringBuilder text, UUID userId) {
         LocalDate today = clock.today(userId);
         LocalDate from = today.minusDays(6);
+        LocalDate monday = today.with(java.time.DayOfWeek.MONDAY);
         ZoneId zone = clock.zoneOf(userId);
 
         List<HistoryRow> recent = history.page(userId, 0).stream()
                 .filter(row -> !row.when().atZone(zone).toLocalDate().isBefore(from))
                 .toList();
 
+        text.append("\nTWO WINDOWS, AND THEY ARE NOT THE SAME. Do not mix them in one sentence:\n")
+                .append("- \"this week\" for a TARGET or a PLAN percentage means the calendar week,")
+                .append(" from Monday ").append(monday).append(" to ").append(today).append(".\n")
+                .append("- the LOAD ratio and the readiness figure are measured over the rolling")
+                .append(" seven days, ").append(from).append(" to ").append(today).append(".\n")
+                .append("- so \"nothing since Monday\" and \"a busy seven days\" can both be true.")
+                .append(" If you say one, do not contradict it with the other.\n");
+
         text.append("\nTHE LAST 7 DAYS (every workout, gym and imported alike; ")
                 .append(from).append(" to ").append(today)
-                .append(", the same window the percentage above is measured over)\n");
+                .append("). Workouts before Monday ").append(monday)
+                .append(" belong to last week and do not count towards this week's targets.\n");
         if (recent.isEmpty()) {
             text.append("- Nothing recorded in the last 7 days.\n");
             return;
