@@ -5,6 +5,8 @@ package app.koraei.repository;
 import app.koraei.model.Activity;
 import app.koraei.model.WorkoutEffectiveness;
 
+import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -47,6 +49,30 @@ public interface ActivityRepository extends JpaRepository<Activity, UUID> {
             @Param("grade") WorkoutEffectiveness grade);
 
     boolean existsByUserIdAndSourceAndExternalId(UUID userId, String source, String externalId);
+
+    /**
+     * Whether this provider record has already been folded into an activity on file.
+     *
+     * <p>The other half of the merge. A workout recorded twice leaves one row, carrying the first
+     * source's {@code external_id}; the second source's id lives in {@code merged_external_id}, and
+     * this is what a re-sync asks so that it does not import the same workout again under a new row.
+     */
+    boolean existsByUserIdAndMergedExternalId(UUID userId, String mergedExternalId);
+
+    /**
+     * An activity of this athlete's that started close enough to be the same workout.
+     *
+     * <p>Nearest first, so a genuine back-to-back pair cannot have the further one chosen. The window
+     * is the caller's, because how close counts as "the same session" is a judgement about workouts,
+     * not about storage.
+     */
+    @Query("""
+            select a from Activity a
+            where a.userId = :userId and a.startTime between :from and :to
+            order by abs(extract(epoch from (a.startTime - :around)))
+            """)
+    List<Activity> startingNear(@Param("userId") UUID userId, @Param("around") Instant around,
+            @Param("from") Instant from, @Param("to") Instant to);
 
     void deleteByIdAndUserId(UUID id, UUID userId);
 

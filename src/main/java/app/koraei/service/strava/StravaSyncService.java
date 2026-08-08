@@ -285,7 +285,14 @@ public class StravaSyncService {
             throw new IllegalStateException("Strava activity owner does not match the OAuth connection");
         }
         String externalId = Long.toString(json.path("id").asLong());
-        if ("0".equals(externalId) || activities.existsByUserIdAndSourceAndExternalId(userId, SOURCE, externalId)) {
+        // Two ways this activity can already be here. Under its own row, which the first check
+        // catches - and folded into a row written by another source, which the second one does.
+        // A gym session finished in the application and then synced from here is one workout in one
+        // row, and that row's external_id belongs to the session, not to Strava; without asking about
+        // the merged id as well, every sync would import it again as a fresh duplicate.
+        if ("0".equals(externalId)
+                || activities.existsByUserIdAndSourceAndExternalId(userId, SOURCE, externalId)
+                || activities.existsByUserIdAndMergedExternalId(userId, externalId)) {
             return;
         }
         int moving = integer(json, "moving_time");

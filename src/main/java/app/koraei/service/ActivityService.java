@@ -32,10 +32,13 @@ public class ActivityService {
 
     private final ActivityRepository activities;
     private final IdGenerator idGenerator;
+    private final DuplicateWorkoutMerge merge;
 
-    public ActivityService(ActivityRepository activities, IdGenerator idGenerator) {
+    public ActivityService(ActivityRepository activities, IdGenerator idGenerator,
+            DuplicateWorkoutMerge merge) {
         this.activities = activities;
         this.idGenerator = idGenerator;
+        this.merge = merge;
     }
 
     /**
@@ -46,6 +49,16 @@ public class ActivityService {
      */
     @Transactional
     public UUID create(UUID userId, NewActivity source) {
+        // The same workout can reach us twice: finished in the application, then synced from a
+        // provider that also recorded it. Merging here rather than filtering on every read is what
+        // keeps the week's totals honest without touching fourteen queries - see DuplicateWorkoutMerge.
+        UUID merged = merge.mergeInto(userId, source);
+        if (merged != null) {
+            // The importer attaches telemetry to whatever id comes back, so it lands on the surviving
+            // activity and the merged workout keeps its detail.
+            return merged;
+        }
+
         Activity activity = new Activity(
                 idGenerator.newId(), userId, source.startTime(), source.sportType());
 
@@ -129,11 +142,19 @@ public class ActivityService {
     }
 
     /** Guards against a value too large for the column, which would fail the insert. */
-    private BigDecimal scale(Double value, int decimals) {
+    /**
+     * Loose provider numbers into the columns' own types.
+     *
+     * <p>Package-private and static because there are two writers now: this one, and
+     * {@link DuplicateWorkoutMerge} when a second recording of the same workout is folded into a row
+     * already on file. A second copy of the rounding would be two definitions of what a stored
+     * distance is, and they would agree until the day one of them was tuned.
+     */
+    static BigDecimal scale(Double value, int decimals) {
         return value == null ? null : BigDecimal.valueOf(value).setScale(decimals, RoundingMode.HALF_UP);
     }
 
-    private Short toShort(Integer value) {
+    static Short toShort(Integer value) {
         if (value == null) {
             return null;
         }
