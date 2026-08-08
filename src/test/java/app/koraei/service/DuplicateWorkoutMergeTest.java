@@ -125,7 +125,7 @@ class DuplicateWorkoutMergeTest {
     @DisplayName("two workouts far enough apart stay two workouts")
     void aLaterSessionIsNotTheSameSession() {
         // Nothing inside the window, which is what the repository would return.
-        when(activities.startingNear(any(), any(), any(), any())).thenReturn(List.of());
+        when(activities.findByUserIdAndStartTimeBetweenOrderByStartTimeAsc(any(), any(), any())).thenReturn(List.of());
 
         assertThat(merge.mergeInto(ATHLETE, fromStrava(EIGHT_AM.plusSeconds(3 * 3600)))).isNull();
     }
@@ -154,13 +154,14 @@ class DuplicateWorkoutMergeTest {
                 new NewActivity(null, SportType.STRENGTH.id(), 3600, null, null, null, null, null,
                         null, null, null, null, null, null, "strava-991", "strava", null)))
                 .isNull();
-        verify(activities, never()).startingNear(any(), any(), any(), any());
+        verify(activities, never())
+                .findByUserIdAndStartTimeBetweenOrderByStartTimeAsc(any(), any(), any());
     }
 
     // ---------- fixtures ----------
 
     private void onFile(Activity existing) {
-        when(activities.startingNear(any(), any(), any(), any())).thenReturn(List.of(existing));
+        when(activities.findByUserIdAndStartTimeBetweenOrderByStartTimeAsc(any(), any(), any())).thenReturn(List.of(existing));
     }
 
     private static Activity inApp(Instant start) {

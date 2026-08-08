@@ -77,12 +77,17 @@ public class DuplicateWorkoutMerge {
             return null;
         }
 
+        // Nearest first, chosen here rather than in an ORDER BY. The query that sorted by distance
+        // from this instant was SQL wearing JPQL's clothes, Hibernate rejected it while building the
+        // context, and the application stopped starting - in production, where it was found. This is
+        // arithmetic over a handful of rows and it belongs where it can be tested without a database.
         Activity existing = activities
-                .startingNear(userId, start, start.minus(SAME_WORKOUT_WINDOW),
-                        start.plus(SAME_WORKOUT_WINDOW))
+                .findByUserIdAndStartTimeBetweenOrderByStartTimeAsc(userId,
+                        start.minus(SAME_WORKOUT_WINDOW), start.plus(SAME_WORKOUT_WINDOW))
                 .stream()
                 .filter(candidate -> isSameWorkoutAs(candidate, incoming))
-                .findFirst()
+                .min(java.util.Comparator.comparingLong(candidate ->
+                        Math.abs(Duration.between(candidate.getStartTime(), start).toSeconds())))
                 .orElse(null);
         if (existing == null) {
             return null;

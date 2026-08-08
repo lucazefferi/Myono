@@ -60,19 +60,22 @@ public interface ActivityRepository extends JpaRepository<Activity, UUID> {
     boolean existsByUserIdAndMergedExternalId(UUID userId, String mergedExternalId);
 
     /**
-     * An activity of this athlete's that started close enough to be the same workout.
+     * The athlete's activities that started inside a window, oldest first.
      *
-     * <p>Nearest first, so a genuine back-to-back pair cannot have the further one chosen. The window
-     * is the caller's, because how close counts as "the same session" is a judgement about workouts,
-     * not about storage.
+     * <p>For the merge that folds two recordings of one workout into a single row. The window is the
+     * caller's, because how close counts as "the same session" is a judgement about training, not
+     * about storage.
+     *
+     * <p>Ordered by start time and <em>not</em> by distance from the target instant, which is what
+     * this tried to do first: {@code order by abs(extract(epoch from (a.startTime - :around)))} is
+     * SQL, not JPQL. Hibernate validates every {@code @Query} while the context is being built, so an
+     * invalid one is not a failing query at runtime — it is an application that does not start. It
+     * did not start, in production, and no unit test could have said so because they all mock this
+     * interface. Picking the nearest candidate is arithmetic and belongs in Java, where it is
+     * testable without a database.
      */
-    @Query("""
-            select a from Activity a
-            where a.userId = :userId and a.startTime between :from and :to
-            order by abs(extract(epoch from (a.startTime - :around)))
-            """)
-    List<Activity> startingNear(@Param("userId") UUID userId, @Param("around") Instant around,
-            @Param("from") Instant from, @Param("to") Instant to);
+    List<Activity> findByUserIdAndStartTimeBetweenOrderByStartTimeAsc(
+            UUID userId, Instant from, Instant to);
 
     void deleteByIdAndUserId(UUID id, UUID userId);
 
