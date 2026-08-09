@@ -94,25 +94,19 @@
     </div>
 
     <!--
-      The coach's reading, and it costs nothing: this is the observation the nightly job already
-      wrote and stored in memory. Generating one per visit would be a billed call for a page that is
-      only being looked at, which is the same mistake the Tracker's cached summary avoids.
+      The nightly observation used to be drawn here as "AI assessment", and it is gone.
 
-      th:text, and the comment that used to sit here said the opposite. A nightly insight is stored
-      exactly as the model wrote it - NightlyJobs does not put it through CoachReplyRenderer, unlike
-      a chat reply - so this was rendering unsanitised model output as live HTML. The memory list
-      renders the same field with th:text and always did, which is what made the disagreement
-      visible. One sentence needs no markup, so escaping costs nothing here.
+      It was never an assessment of this workout. The nightly job writes one sentence about the
+      athlete's recent training - "one sentence, at most 30 words, state only what the figures show,
+      no advice" - in the third person, for the coach to recall later. Printed under a single session
+      it read "the athlete has completed 59% of the sessions planned this week, with recent distances
+      of 3, 3, 5, 11 and 11 km": about the week, not this session, addressed to nobody, and unchanged
+      for days because the job writes it once a day and the card showed whatever was newest.
+
+      Everything it offered is on this page already and better: the grade tile says what this session
+      was worth, and "Koræi dice" below gives advice about it in the second person. The observation
+      keeps doing its real job, which is being memory the coach reads when it writes those.
     -->
-    <div class="ai-feedback" th:if="${lastSessionInsight != null}">
-        <span class="set-label">
-            <span th:replace="~{fragments/icons :: icon('ai')}"></span>
-            <span th:text="#{lastSession.aiHeading}">AI assessment</span>
-        </span>
-        <div class="ai-feedback-body" th:text="${lastSessionInsight}">
-            Solid aerobic session.
-        </div>
-    </div>
 
     <!--
       Expanded, the card becomes the recent list: the last five workouts, from wherever they came.

@@ -134,9 +134,15 @@ public class DashboardCommentService {
                is the usual target, approached a few per cent at a time, not in one jump. Treat
                that as the pattern for every other pairing you find, not as the only one that
                exists.
-               Two limits on this. Only from figures you were actually given, never from ones you
-               assume are typical. And you are not diagnosing: you are pointing at a mechanical
-               factor and a training change, and anything clinical still goes to a professional.
+               Three limits on this. Only from figures you were actually given, never from ones you
+               assume are typical. You are not diagnosing: you are pointing at a mechanical factor
+               and a training change, and anything clinical still goes to a professional.
+               And DO NOT LET THE RICH DATA DECIDE WHAT YOU TALK ABOUT. Running arrives with pace,
+               cadence, stride and heart rate; gym training arrives with a duration and a list of
+               sets, and lifting is not less important because a watch says less about it. An
+               athlete who runs and lifts is one athlete. If your last several comments have all
+               been about running form, that is a fault in you and not a fact about them - the
+               figures you have most of are not the training that matters most.
             2. Exactly one recommendation, for the next day or two, concrete enough to act on
                tonight. "Train smart" is not a recommendation. "Keep tomorrow's run under 40
                minutes at conversational pace" is.
@@ -591,10 +597,44 @@ public class DashboardCommentService {
                                 .append(plan.exercises().size()).append(" exercises, ")
                                 .append(plan.totalSets()).append(" sets as written\n"));
 
+                //
+                // Two ways a gym session reaches this application and only one of them is a
+                // "tracked session". Following a schedule here writes one, with every set ticked
+                // off; lifting and letting a watch record it arrives as an ordinary activity with a
+                // duration and nothing else. Both are gym training the athlete did.
+                //
+                // Reported, and fairly: the card told an athlete no gym session had ever been
+                // recorded on a day his own screen showed one, because the sentence was written from
+                // the tracked sessions alone and his had come from Strava. Literally true - it was
+                // not tracked here - and useless, because he had not asked about our data model.
+                //
+                List<ActivitySummary> liftedAnywhere = dashboard.summaryFor(userId).recentActivities()
+                        .stream()
+                        .filter(workout -> SportType.STRENGTH.id().equals(workout.sportType()))
+                        .toList();
+                if (!liftedAnywhere.isEmpty()) {
+                    text.append("- Gym sessions recorded from a watch or a provider, which carry no"
+                            + " set-by-set detail:\n");
+                    liftedAnywhere.forEach(workout -> {
+                        text.append("  - ").append(workout.startTime().atZone(clock.zoneOf(userId))
+                                .toLocalDate());
+                        if (workout.durationSeconds() != null) {
+                            text.append(", ").append(workout.durationSeconds() / 60).append(" min");
+                        }
+                        text.append(", from ").append(workout.source()).append('\n');
+                    });
+                }
+
                 List<WorkoutSessionSummary> done = workouts.recent(userId);
                 if (done.isEmpty()) {
-                    text.append("- No gym session has ever been tracked here. Say what one tracked"
-                            + " session would let you tell them, rather than giving generic advice.\n");
+                    text.append(liftedAnywhere.isEmpty()
+                            ? "- No gym training of any kind on file. Say what recording one session"
+                                    + " would let you tell them, rather than giving generic advice.\n"
+                            : "- They lift, but never following a schedule inside the application, so"
+                                    + " there is no set-by-set record. Never tell them they have not"
+                                    + " trained in the gym - they have, and it is listed above. If you"
+                                    + " want the detail, say what following one schedule here would"
+                                    + " let you see that a duration cannot show.\n");
                     break;
                 }
                 text.append("- Sessions actually tracked, newest first:\n");
@@ -783,6 +823,24 @@ public class DashboardCommentService {
                 + " recommendation. A figure with no reason is a number; a figure because two sessions"
                 + " are still owed is something the athlete can act on. Never name a day or a time for"
                 + " a session: you are told what is outstanding this week, not when it is booked.\n");
+        // The correction that had to be made within hours of adding this block, because it went
+        // straight out and did the damage it was warned about.
+        //
+        // The list above is what the athlete SET THEMSELVES, weeks ago, and nothing recomputes it
+        // when their body changes. An athlete with a dislocated collarbone in their notes was told
+        // to fuel up for "the two strength sessions and the 2.7 km you still have to complete this
+        // week" - the block asserting the sessions as facts, the notes saying plainly he could not
+        // do them, and the block winning because it was concrete and the note was prose.
+        //
+        // Stating the precedence is not enough on its own; it has to say what to do instead, or the
+        // model simply omits the discipline and the athlete learns nothing about why.
+        text.append("- THESE ARE TARGETS THE ATHLETE SET, NOT COMMITMENTS THEIR BODY CAN STILL MEET."
+                + " Before using any line above, check it against their notes. If a note reports an"
+                + " injury, a limitation or a recovery that affects that discipline, the outstanding"
+                + " target for it DOES NOT APPLY: do not tell them to prepare for it, do not count it"
+                + " towards what they need, and do not treat catching up as a goal. Say instead that"
+                + " it is set aside while they recover, and give the recommendation from what they"
+                + " CAN do. An outstanding target is never a reason to work around an injury.\n");
     }
 
     /**

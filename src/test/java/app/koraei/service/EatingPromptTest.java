@@ -154,8 +154,73 @@ class EatingPromptTest {
         assertThat(source).contains("sets completed");
         assertThat(source).contains("changed from what the schedule prescribes");
         assertThat(source)
-                .as("an account with nothing tracked is told what to record, not given filler")
-                .contains("No gym session has ever been tracked here");
+                .as("an account with nothing at all is told what to record, not given filler")
+                .contains("No gym training of any kind on file");
+    }
+
+    /**
+     * The correction that had to be made hours after the planned-training block shipped.
+     *
+     * <p>An athlete with a dislocated collarbone in his notes was told to fuel up for "the two
+     * strength sessions and the 2.7 km you still have to complete this week". Rule 8 already said the
+     * notes override everything; it lost anyway, because the block stated the sessions as concrete
+     * outstanding facts and the note was a sentence of prose. Concrete beats prose in a prompt unless
+     * you say otherwise in the same place.
+     *
+     * <p>So the precedence is stated where the targets are listed, not only in the rules — and it has
+     * to say what to do <em>instead</em>, or the model quietly drops the discipline and the athlete
+     * is left wondering why half their week vanished.
+     */
+    @Test
+    @DisplayName("an outstanding target is never a reason to train around an injury")
+    void notesOverrideTheOutstandingTargets() throws IOException {
+        String source = source();
+
+        assertThat(source)
+                .contains("THESE ARE TARGETS THE ATHLETE SET, NOT COMMITMENTS THEIR BODY CAN STILL MEET");
+        assertThat(source)
+                .as("the target has to be set aside, not merely mentioned more gently")
+                .contains("DOES NOT APPLY");
+        assertThat(source)
+                .as("and the athlete told why, or they just see a discipline disappear")
+                .contains("it is set aside while they recover");
+    }
+
+    /**
+     * Gym training counts even when it arrived without set-by-set detail.
+     *
+     * <p>The card told an athlete no gym session had ever been recorded on a day his screen listed
+     * one. It was literally true — nothing had been tracked inside the application — and useless,
+     * because he had not asked about our data model. A session from a watch is gym training.
+     */
+    @Test
+    @DisplayName("a gym session from a provider is still gym training")
+    void liftingCountsWhereverItCameFrom() throws IOException {
+        String source = source();
+
+        assertThat(source).contains("Gym sessions recorded from a watch or a provider");
+        assertThat(source)
+                .as("the sentence that was wrong on a real screen must be impossible to reach")
+                .contains("Never tell them they have not");
+    }
+
+    /**
+     * Breadth, against the pull of the data.
+     *
+     * <p>Adding cadence, stride and pace made the comments drift onto running form within a day —
+     * predictably, because running is the discipline that arrives with figures and lifting arrives
+     * with a duration. Having more data about something is not the same as it mattering more, and
+     * nothing in the prompt said so.
+     */
+    @Test
+    @DisplayName("the coach is told not to let the richer data choose the subject")
+    void dataDensityDoesNotSetThePriority() throws IOException {
+        String source = source();
+
+        assertThat(source).contains("DO NOT LET THE RICH DATA DECIDE WHAT YOU TALK ABOUT");
+        assertThat(source)
+                .as("named as the coach's fault rather than left as a preference")
+                .contains("that is a fault in you and not a fact about them");
     }
 
     /** The boundary is stated, so the coach and the counter agree about which day they mean. */

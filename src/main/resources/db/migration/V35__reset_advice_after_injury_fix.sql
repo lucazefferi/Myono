@@ -1,0 +1,23 @@
+-- The stored advice is thrown away again, because three of the reasons it is wrong were shipped
+-- this morning.
+--
+--   * The planned-training block told an athlete with a dislocated collarbone in his notes to fuel
+--     up for "the two strength sessions you still have to complete this week". The block asserted
+--     the targets as facts; the note said plainly he could not do them; the block won because it was
+--     concrete and the note was prose. Every sentence written against it is suspect.
+--   * The schedules card told an athlete no gym session had ever been recorded, on a day his own
+--     screen listed one, because it counted only sessions tracked set-by-set inside the application
+--     and his had arrived from Strava.
+--   * The comments had drifted onto running form, because running is the discipline that arrives
+--     with the most figures and nothing said that having more data about something is not the same
+--     as it mattering more.
+--
+-- Same reasoning as V34, and the same cost: one completion per box per athlete, on their next visit
+-- and only if they visit. Nothing the athlete wrote is touched.
+--
+-- Two resets in one day is not a pattern to be comfortable with. It is here because advice built on
+-- a wrong premise does not decay - it sits on the card looking authoritative until something
+-- overwrites it, and an athlete reading "prepare for two strength sessions" while injured is worse
+-- than an empty card.
+
+DELETE FROM dashboard_comments;

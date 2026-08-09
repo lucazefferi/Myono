@@ -110,6 +110,6 @@ class RunningFormPromptTest {
                 .contains("Treat\n               that as the pattern");
         assertThat(source)
                 .as("still not a diagnosis, and still only from figures actually supplied")
-                .contains("you are not diagnosing");
+                .contains("You are not diagnosing");
     }
 }
