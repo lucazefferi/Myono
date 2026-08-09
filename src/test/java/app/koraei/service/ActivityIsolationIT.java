@@ -49,7 +49,6 @@ class ActivityIsolationIT extends DatabaseIntegrationTestBase {
     @Autowired private DashboardService dashboard;
     @Autowired private ActivityService activities;
     @Autowired private UserService users;
-    @Autowired private ChatService chat;
     @Autowired private ChatHistoryService chatHistory;
     @Autowired private PasswordEncoder passwordEncoder;
     @Autowired private JdbcTemplate jdbc;
@@ -151,12 +150,19 @@ class ActivityIsolationIT extends DatabaseIntegrationTestBase {
      *
      * <p>The assertion is on the refusal rather than on the emptiness, because emptiness is what it
      * looked like when it was wrong.
+     *
+     * <p>The row is inserted rather than created through {@code ChatService}, and that is not
+     * shortcutting: asking the coach a question needs a model, CI has no provider configured, and
+     * the first version of this test duly started from a null id and failed for a reason that had
+     * nothing to do with isolation. What is under test is whether a stranger can reach a row, so
+     * the row is what the test needs.
      */
     @Test
     @DisplayName("a conversation cannot be opened by an athlete who does not own it")
     void conversationsRefuseOtherAthletes() {
-        UUID aliceConversation = chat.ask(alice, null, "Come sto andando?", List.of()).conversationId();
-        assertThat(aliceConversation).as("Alice has a thread to steal").isNotNull();
+        UUID aliceConversation = UUID.randomUUID();
+        jdbc.update("INSERT INTO chat_conversations (id, user_id, title, created_at)"
+                + " VALUES (?, ?, ?, now())", aliceConversation, alice, "Come sto andando?");
 
         assertThatThrownBy(() -> chatHistory.requireOwned(aliceConversation, bob))
                 .isInstanceOf(NotFoundException.class);
