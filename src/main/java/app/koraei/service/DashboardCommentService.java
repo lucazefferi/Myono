@@ -279,7 +279,7 @@ public class DashboardCommentService {
      */
     public Set<DashboardBox> needingAdvice(UUID userId) {
         Days days = daysFor(userId);
-        String facts = dashboard.summaryFor(userId).factsFingerprint();
+        String summaryFacts = dashboard.summaryFor(userId).factsFingerprint();
         Map<DashboardBox, BoxAdvice> stored = comments.advice(userId);
         Set<DashboardBox> pending = EnumSet.noneOf(DashboardBox.class);
         for (DashboardBox box : DashboardBox.values()) {
@@ -288,6 +288,7 @@ public class DashboardCommentService {
             }
             LocalDate day = days.of(box);
             BoxAdvice advice = stored.get(box);
+            String facts = factsFor(userId, box, summaryFacts);
             boolean wanted = advice == null || advice.needsRewriting(box, day, facts);
             boolean affordable = advice == null
                     || advice.writesLeftToday(day, box.maxWritesPerDay()) > 0;
@@ -316,6 +317,57 @@ public class DashboardCommentService {
     private Days daysFor(UUID userId) {
         ZoneId zone = clock.zoneOf(userId);
         return new Days(LocalDate.now(zone), clock.dayOfEating(zone));
+    }
+
+    /**
+     * The fingerprint for one box: the shared figures, plus whatever else that box was told.
+     *
+     * <p>Reported from a screenshot: the schedules card was still recommending a programme the
+     * athlete had deleted. The shared fingerprint covers the week, readiness, the plan counters and
+     * the newest activity - everything the numbers at the top of the page are made of - and knows
+     * nothing about which schedules exist. Deleting one moved no figure, so nothing looked stale,
+     * and a sentence naming a programme that was gone sat on the card until something else happened
+     * to shift the week.
+     *
+     * <p>The rule this follows is the one that makes fingerprints work at all: <b>a box's
+     * fingerprint has to cover exactly the facts its prompt was built from.</b> So this covers what
+     * the schedules block actually states - how many schedules there are, and for the handful it
+     * names, their names and their sizes. Renaming one, editing its exercises, adding or deleting
+     * one all move it. A schedule too far down the list to be named cannot make the advice wrong by
+     * itself, but deleting it changes the count, which is in here too.
+     *
+     * <p>Only for that box. Putting this in the shared fingerprint would drag the eating card and
+     * the last-session card into a rewrite every time somebody renamed a gym programme - a
+     * completion spent on a card whose subject did not move, which is the mistake
+     * {@code StoredAdviceTest} exists to catch.
+     */
+    private String factsFor(UUID userId, DashboardBox box, String summaryFacts) {
+        if (box != DashboardBox.PLANS) {
+            return summaryFacts;
+        }
+        StringBuilder given = new StringBuilder().append(plans.count(userId));
+        plans.recent(userId).forEach(plan -> given.append('|').append(plan.name())
+                .append(':').append(plan.exercises().size())
+                .append(':').append(plan.totalSets()));
+        return summaryFacts + "-" + shortDigest(given.toString());
+    }
+
+    /**
+     * Eight hex characters of SHA-256.
+     *
+     * <p>Hashed rather than spelled out, for the reason the shared fingerprint is: the column is
+     * {@code varchar(64)}, schedule names are free text, and a few long ones would overflow it -
+     * which does not fail visibly. It fails as "value too long" on every attempt to store advice,
+     * leaving the card empty for ever.
+     */
+    private static String shortDigest(String facts) {
+        try {
+            byte[] hash = java.security.MessageDigest.getInstance("SHA-256")
+                    .digest(facts.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            return java.util.HexFormat.of().formatHex(hash).substring(0, 8);
+        } catch (java.security.NoSuchAlgorithmException e) {
+            throw new IllegalStateException("SHA-256 is required by every JVM", e);
+        }
     }
 
     /**
@@ -353,7 +405,7 @@ public class DashboardCommentService {
      */
     public GymCoachReply generate(UUID userId, DashboardBox box) {
         LocalDate day = daysFor(userId).of(box);
-        String facts = dashboard.summaryFor(userId).factsFingerprint();
+        String facts = factsFor(userId, box, dashboard.summaryFor(userId).factsFingerprint());
         BoxAdvice existing = comments.advice(userId).get(box);
 
         // Nothing to say that has not been said. The page asks for every pending box as it paints,
