@@ -33,7 +33,7 @@ class ReadinessFatigueTest {
 
     private static ActivitySummary session(Duration ago, Double trainingLoad, Integer seconds) {
         return new ActivitySummary(UUID.randomUUID(), Instant.now().minus(ago), "RUNNING", null,
-                seconds, null, null, null, null, trainingLoad, null, null, null);
+                seconds, null, null, null, null, trainingLoad, null, null, null, null, null);
     }
 
     @Test

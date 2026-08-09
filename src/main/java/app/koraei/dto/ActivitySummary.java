@@ -32,6 +32,16 @@ public record ActivitySummary(
         Integer avgHeartRate,
         Integer maxHeartRate,
         Double trainingLoad,
+        /**
+         * Cadence as the source reports it, and for running that is <b>per leg</b>.
+         *
+         * <p>Strava and a Garmin FIT session both store a runner turning over at 176 steps a minute
+         * as 88. It is carried here exactly as it arrived and doubled once, where it is described to
+         * the coach — converting on the way in would leave a column whose meaning depends on which
+         * sport the row happens to be.
+         */
+        Integer avgCadence,
+        Integer avgPowerWatts,
         Integer calories,
         /**
          * Where the workout came from: {@code STRAVA} or {@code FIT_UPLOAD}.

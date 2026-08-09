@@ -212,7 +212,7 @@ class WorkoutEffectivenessServiceTest {
     private static ActivitySummary earlierRun(int daysBefore) {
         return new ActivitySummary(UUID.randomUUID(),
                 WHEN.minus(daysBefore, ChronoUnit.DAYS), SportType.RUNNING.id(), null,
-                1800, 5000.0, 360.0, 155, 170, null, null, "STRAVA", null);
+                1800, 5000.0, 360.0, 155, 170, null, null, null, null, "STRAVA", null);
     }
 
     private void givenTheCoachAnswers(String answer) {

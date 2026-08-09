@@ -83,7 +83,7 @@ class LastSessionCardTest {
     @DisplayName("a session that recorded no duration shows no duration tile")
     void noDurationNoTile() {
         ActivitySummary noDuration = new ActivitySummary(UUID.randomUUID(), Instant.now(),
-                SportType.STRENGTH.id(), "Push day", null, null, null, null, null, null, null,
+                SportType.STRENGTH.id(), "Push day", null, null, null, null, null, null, null, null, null,
                 "IN_APP", UUID.randomUUID());
 
         assertThat(card(noDuration, null, 8).showsDuration()).isFalse();
@@ -97,13 +97,13 @@ class LastSessionCardTest {
     /** A workout tracked in the application: a duration, no distance, no pace. */
     private static ActivitySummary inAppGym(int seconds) {
         return new ActivitySummary(UUID.randomUUID(), Instant.now(), SportType.STRENGTH.id(),
-                "Push day", seconds, null, null, null, null, null, null,
+                "Push day", seconds, null, null, null, null, null, null, null, null,
                 "IN_APP", UUID.randomUUID());
     }
 
     /** 6 km at 6:32/km, the run from the athlete's own screenshot. */
     private static ActivitySummary syncedRun() {
         return new ActivitySummary(UUID.randomUUID(), Instant.now(), SportType.RUNNING.id(), null,
-                2352, 6000.0, 392.0, 161, 174, null, null, "STRAVA", null);
+                2352, 6000.0, 392.0, 161, 174, null, null, null, null, "STRAVA", null);
     }
 }

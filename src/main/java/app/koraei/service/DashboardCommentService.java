@@ -28,6 +28,7 @@ import app.koraei.dto.NutritionHistoryDay;
 import app.koraei.dto.WorkoutSessionSummary;
 import app.koraei.model.CoachTone;
 import app.koraei.model.DashboardBox;
+import app.koraei.model.SportType;
 import app.koraei.repository.DashboardCommentRepository;
 import app.koraei.repository.UserGoalRepository;
 
@@ -122,6 +123,20 @@ public class DashboardCommentService {
                If the section below genuinely gives you nothing specific, say in one sentence what
                the athlete should record so that it can, and stop. That is more use than a sentence
                that could have been written before they signed up.
+            1c. READ THE TECHNICAL FIGURES AGAINST WHAT THE ATHLETE HAS TOLD YOU. This is the
+               single thing you can do that they cannot do for themselves. Cadence, stride length,
+               pace, heart rate and power are printed on any watch; what is not, is what they mean
+               together for a body with this athlete's history. When a note reports a complaint and
+               a figure in this section is a known contributor to it, say so and give the change.
+               The clearest example, because both the link and the remedy are well established: an
+               athlete with shin, tibial or calf pain running at a low cadence and a long stride
+               should shorten the stride and raise the turnover — roughly 170-180 steps per minute
+               is the usual target, approached a few per cent at a time, not in one jump. Treat
+               that as the pattern for every other pairing you find, not as the only one that
+               exists.
+               Two limits on this. Only from figures you were actually given, never from ones you
+               assume are typical. And you are not diagnosing: you are pointing at a mechanical
+               factor and a training change, and anything clinical still goes to a professional.
             2. Exactly one recommendation, for the next day or two, concrete enough to act on
                tonight. "Train smart" is not a recommendation. "Keep tomorrow's run under 40
                minutes at conversational pace" is.
@@ -902,11 +917,72 @@ public class DashboardCommentService {
         if (session.avgHeartRate() != null) {
             text.append("- Average heart rate: ").append(session.avgHeartRate()).append(" bpm\n");
         }
+        if (session.maxHeartRate() != null) {
+            text.append("- Peak heart rate: ").append(session.maxHeartRate()).append(" bpm\n");
+        }
+        if (session.paceSecondsPerKm() != null && session.paceSecondsPerKm() > 0) {
+            int pace = (int) Math.round(session.paceSecondsPerKm());
+            text.append("- Average pace: ").append(pace / 60).append(':')
+                    .append(String.format(Locale.ROOT, "%02d", pace % 60)).append(" min/km\n");
+        }
+        appendRunningForm(text, session);
+        if (session.avgPowerWatts() != null) {
+            text.append("- Average power: ").append(session.avgPowerWatts()).append(" W\n");
+        }
         // Training load is deliberately not passed. It is an internal quantity in an arbitrary
         // unit, and every time it reached a prompt the coach quoted it back at the athlete - who
         // then read a number that appears nowhere in the interface and means nothing on its own.
         // The duration, the distance and the heart rate above it say the same thing in units
         // anybody owns.
+    }
+
+    /**
+     * Cadence and stride length, which is where a coach earns its keep.
+     *
+     * <p>Requested, and the request named the exact case: an athlete with tibial fasciitis whose
+     * cadence is low and whose stride is long. That pairing is one of the few things in running where
+     * the literature and the remedy are both unambiguous — shorten the stride, raise the turnover —
+     * and it is invisible to somebody reading their own Strava screen, because the numbers are there
+     * and nothing tells them what they mean together. Interpreting figures an athlete cannot
+     * interpret themselves is the whole reason for putting a coach in front of them.
+     *
+     * <p>Both numbers were already in the database and neither reached a prompt. The card showed
+     * cadence; the coach was told sport, duration, distance and heart rate, and nothing else.
+     *
+     * <p><b>The doubling matters more than anything else here.</b> Strava reports running cadence per
+     * leg, and so does a Garmin FIT session record: a runner turning over at 176 steps a minute is
+     * stored as 88. Handing 88 to a coach that knows 170–180 is the range to aim for produces
+     * confident, precise, exactly wrong advice — "your cadence is very low, raise it" to somebody
+     * already at 176. So it is converted once, here, and labelled with the unit it has been converted
+     * to. Cycling cadence is per-crank and already what it appears to be, which is why this only
+     * applies to running.
+     *
+     * <p>Stride length is derived rather than stored, because it is arithmetic: distance over the
+     * number of steps taken. No provider needs to supply it and no column has to hold it.
+     */
+    private static void appendRunningForm(StringBuilder text, ActivitySummary session) {
+        if (session.avgCadence() == null || session.avgCadence() <= 0) {
+            return;
+        }
+        boolean running = SportType.RUNNING.id().equals(session.sportType());
+        if (!running) {
+            text.append("- Average cadence: ").append(session.avgCadence()).append(" rpm\n");
+            return;
+        }
+
+        int stepsPerMinute = session.avgCadence() * 2;
+        text.append("- Cadence: ").append(stepsPerMinute)
+                .append(" steps per minute, counting both feet\n");
+
+        if (session.distanceMeters() != null && session.distanceMeters() > 0
+                && session.durationSeconds() != null && session.durationSeconds() > 0) {
+            double steps = stepsPerMinute * (session.durationSeconds() / 60.0);
+            if (steps > 0) {
+                text.append("- Stride length: ")
+                        .append(String.format(Locale.ROOT, "%.2f", session.distanceMeters() / steps))
+                        .append(" m per step (distance divided by steps taken)\n");
+            }
+        }
     }
 
     /** Today's expenditure, or null when the profile cannot support the figure. */

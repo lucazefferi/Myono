@@ -51,7 +51,8 @@ public class ActivityQueryRepository {
     public List<ActivitySummary> findPage(UUID userId, ActivityFilter filter, int limit, int offset) {
         StringBuilder sql = new StringBuilder("""
                 SELECT id, start_time, sport_type, title, duration_s, distance_m,
-                       avg_pace_s_km, avg_hr, max_hr, training_load, calories, source, external_id
+                       avg_pace_s_km, avg_hr, max_hr, training_load, avg_cadence, avg_power_w,
+                       calories, source, external_id
                 FROM activities
                 WHERE user_id = ?
                 """);
@@ -338,6 +339,8 @@ public class ActivityQueryRepository {
                 nullableInt(rs, "avg_hr"),
                 nullableInt(rs, "max_hr"),
                 nullableDouble(rs, "training_load"),
+                nullableInt(rs, "avg_cadence"),
+                nullableInt(rs, "avg_power_w"),
                 nullableInt(rs, "calories"),
                 source,
                 inAppSessionId(source, rs.getString("external_id")));
