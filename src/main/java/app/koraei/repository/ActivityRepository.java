@@ -51,6 +51,17 @@ public interface ActivityRepository extends JpaRepository<Activity, UUID> {
     boolean existsByUserIdAndSourceAndExternalId(UUID userId, String source, String externalId);
 
     /**
+     * The companion row for one in-app session, when there is one.
+     *
+     * <p>Needed to move it: correcting when a session happened has to move the activity built from
+     * it, or the workout history and the gym history disagree about the same training. Derived
+     * rather than written by hand, so Hibernate validates it at startup instead of at the moment an
+     * athlete presses the button.
+     */
+    java.util.Optional<Activity> findByUserIdAndSourceAndExternalId(
+            UUID userId, String source, String externalId);
+
+    /**
      * Whether this provider record has already been folded into an activity on file.
      *
      * <p>The other half of the merge. A workout recorded twice leaves one row, carrying the first

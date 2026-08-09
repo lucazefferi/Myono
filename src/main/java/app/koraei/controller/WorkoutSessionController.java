@@ -177,6 +177,29 @@ public class WorkoutSessionController {
         return answer(sessionId, null, null, htmx, model);
     }
 
+    /**
+     * Corrects when the session happened.
+     *
+     * <p>The date and time arrive as a wall clock from an {@code <input type="datetime-local">} and
+     * are read in the athlete's own zone by the service: "venerdì 18:30" is a different instant in
+     * Rome and in Denver, and only the athlete's zone makes it the one they meant.
+     *
+     * <p>A moment in the future, or further back than the service allows, is refused rather than
+     * clamped, and the athlete is told - storing a date nobody chose in the field every other figure
+     * is computed from would be worse than the mistake being corrected.
+     */
+    @PostMapping("/sessions/{sessionId}/when")
+    public String moveSession(@PathVariable UUID sessionId,
+            @RequestParam(name = "when", required = false)
+            @org.springframework.format.annotation.DateTimeFormat(iso =
+                    org.springframework.format.annotation.DateTimeFormat.ISO.DATE_TIME)
+            java.time.LocalDateTime when,
+            @RequestHeader(value = "HX-Request", required = false) String htmx, Model model) {
+
+        boolean moved = sessions.moveTo(currentUser.get().id(), sessionId, when);
+        return answer(sessionId, null, moved ? null : "session.when.refused", htmx, model);
+    }
+
     /** "Termina Allenamento": closes the workout and asks the coach for one closing analysis. */
     @PostMapping("/sessions/{sessionId}/finish")
     public String finish(@PathVariable UUID sessionId, @RequestParam(required = false) String notes,

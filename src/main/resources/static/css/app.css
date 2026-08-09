@@ -972,6 +972,29 @@ input[type="file"] {
   text-transform: uppercase;
 }
 
+/* ---------- when a session happened ----------
+   Folded away under the workout's heading: the default is right for anyone tracking at the gym,
+   and only somebody writing up a past session needs to open it. Quiet when closed - a line with
+   the date on it - so the card still reads as a workout rather than as a form. */
+.session-when { margin-top: 10px; }
+.session-when > summary { cursor: pointer; list-style: none; }
+.session-when > summary::-webkit-details-marker { display: none; }
+.session-when-open {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  font-family: var(--cond);
+  font-size: 11.5px;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  color: var(--mut2);
+}
+.session-when-value { color: var(--ink-2); letter-spacing: .6px; }
+.session-when form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0 0; }
+.session-when input[type="datetime-local"] { flex: 1 1 auto; min-width: 0; margin: 0; }
+.session-when .btn { margin-top: 0; }
+.session-when-hint { margin: 8px 0 0; font-size: 12.5px; }
+
 .session-note { margin-top: 14px; }
 .session-note label, .session-note-readonly { display: block; margin-bottom: 6px; font-size: 13px; color: var(--mut); }
 .session-note textarea { width: 100%; resize: vertical; }

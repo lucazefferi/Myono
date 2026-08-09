@@ -52,6 +52,26 @@ public final class AthleteTimeFormat {
     }
 
     /**
+     * The value an {@code <input type="datetime-local">} expects: {@code 2026-08-07T18:30}.
+     *
+     * <p>Its own method rather than a pattern passed in from the template, because the pattern
+     * needs a literal {@code T} between the date and the time, and quoting that inside a Thymeleaf
+     * expression is the kind of line nobody can read or safely change. The format is fixed by the
+     * HTML specification, not by us, so there is nothing to parameterise.
+     *
+     * <p>In the athlete's zone, like everything else this class prints: the control shows a wall
+     * clock, and the wall clock that means anything is theirs.
+     */
+    public String forDateTimeInput(Instant moment) {
+        if (moment == null) {
+            return "";
+        }
+        return DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm", Locale.ROOT)
+                .withZone(zone)
+                .format(moment);
+    }
+
+    /**
      * Formats a date that is already a date, in the language the page is being read in.
      *
      * <p>The one place a locale belongs, and the exception the note above anticipated. A

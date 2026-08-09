@@ -188,6 +188,18 @@ public class Activity {
         return startTime;
     }
 
+    /**
+     * Moves this activity to when the training really happened.
+     *
+     * <p>Only for the companion row of an in-app session, whose time the athlete can correct. An
+     * imported activity carries the time its device recorded and is never moved: that timestamp is
+     * evidence, and editing it would make the deduplication window compare a corrected time against
+     * a real one.
+     */
+    public void setStartTime(Instant startTime) {
+        this.startTime = startTime;
+    }
+
     public String getSportType() {
         return sportType;
     }

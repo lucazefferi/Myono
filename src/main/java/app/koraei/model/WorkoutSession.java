@@ -47,7 +47,18 @@ public class WorkoutSession {
     @Column(name = "plan_name", nullable = false, length = 120, updatable = false)
     private String planName;
 
-    @Column(name = "started_at", nullable = false, updatable = false)
+    /**
+     * When the training actually happened.
+     *
+     * <p>Defaulted to now, because most sessions are tracked while they are being done, and no
+     * longer {@code updatable = false}. Reported: a Friday gym session logged on the Sunday was
+     * recorded as Sunday's, because the only thing this could ever mean was "when the athlete
+     * pressed start". There was no way to say otherwise, so the week, the volume, the readiness
+     * figure and every sentence the coach wrote about them were all wrong together.
+     *
+     * <p>See {@link #moveTo(Instant)} for why moving it moves the finish with it.
+     */
+    @Column(name = "started_at", nullable = false)
     private Instant startedAt = Instant.now();
 
     @Column(name = "finished_at")
@@ -122,6 +133,28 @@ public class WorkoutSession {
 
     public boolean isFinished() {
         return finishedAt != null;
+    }
+
+    /**
+     * Moves this session to when it really happened, keeping how long it lasted.
+     *
+     * <p>The finish moves by the same amount as the start, and that is the whole design decision.
+     * An athlete correcting the date is saying "this training happened on Friday", not "this
+     * training lasted two days" - and duration is derived from the two timestamps, so moving only
+     * the start would turn a ninety-minute session into a forty-eight-hour one, in the activity
+     * history, in the calories, and in every figure built on them.
+     *
+     * <p>An unfinished session has no finish to move, which is correct: it is still running, and
+     * it will be stamped when it ends.
+     */
+    public void moveTo(Instant newStart) {
+        if (newStart == null) {
+            return;
+        }
+        if (finishedAt != null) {
+            finishedAt = finishedAt.plus(java.time.Duration.between(startedAt, newStart));
+        }
+        startedAt = newStart;
     }
 
     public long completedSets() {

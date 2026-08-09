@@ -42,6 +42,7 @@ class WorkoutSessionServiceTest {
 
     private final UUID athlete = UUID.randomUUID();
     private final UUID planId = UUID.randomUUID();
+    private AthleteClock clock;
 
     @BeforeEach
     void setUp() {
@@ -51,7 +52,13 @@ class WorkoutSessionServiceTest {
         when(ids.newId()).thenAnswer(call -> UUID.randomUUID());
 
         history = mock(InAppWorkoutHistory.class);
-        service = new WorkoutSessionService(sessions, plans, ids, mock(GymCoachService.class), history);
+        // A session can now be moved to when it really happened, and "when" is a wall clock in the
+        // athlete's zone. Pinned here so these tests do not start depending on where they run.
+        clock = mock(AthleteClock.class);
+        when(clock.zoneOf(org.mockito.ArgumentMatchers.any(UUID.class)))
+                .thenReturn(java.time.ZoneId.of("Europe/Rome"));
+        service = new WorkoutSessionService(
+                sessions, plans, ids, mock(GymCoachService.class), history, clock);
 
         TrainingPlan plan = new TrainingPlan(planId, athlete, "Push Day");
         plan.addExercise(UUID.randomUUID(), "Panca piana", null)

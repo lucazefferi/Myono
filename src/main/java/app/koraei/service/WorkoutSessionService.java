@@ -64,18 +64,76 @@ public class WorkoutSessionService {
     private final IdGenerator ids;
     private final GymCoachService coach;
     private final InAppWorkoutHistory history;
+    private final AthleteClock clock;
 
     public WorkoutSessionService(
             WorkoutSessionRepository sessions,
             TrainingPlanRepository plans,
             IdGenerator ids,
             GymCoachService coach,
-            InAppWorkoutHistory history) {
+            InAppWorkoutHistory history,
+            AthleteClock clock) {
         this.sessions = sessions;
         this.plans = plans;
         this.ids = ids;
         this.coach = coach;
         this.history = history;
+        this.clock = clock;
+    }
+
+    /**
+     * How far back a session may be moved.
+     *
+     * <p>Correcting yesterday's date is the case this exists for; a session moved two years back is
+     * either a typo or an attempt to rewrite a history the figures are built on. A year is generous
+     * for the first and refuses the second, and the number is here rather than in the controller
+     * because it is a rule about training, not about a form.
+     */
+    private static final java.time.Period FURTHEST_BACK = java.time.Period.ofYears(1);
+
+    /** Whether a corrected moment is one this application will store. */
+    private static boolean isPlausible(java.time.LocalDateTime when, java.time.ZoneId zone) {
+        java.time.ZonedDateTime moment = when.atZone(zone);
+        java.time.ZonedDateTime now = java.time.ZonedDateTime.now(zone);
+        return !moment.isAfter(now) && !moment.isBefore(now.minus(FURTHEST_BACK));
+    }
+
+    /**
+     * Corrects when a session happened.
+     *
+     * <p>The gap that made this necessary: the start was stamped when the athlete pressed the
+     * button, which is right for training tracked live and wrong for training written up
+     * afterwards. A Friday gym session logged on the Sunday landed in Sunday's week, Sunday's
+     * volume, Sunday's readiness figure and every sentence the coach built on them.
+     *
+     * <p>Interpreted in the athlete's own zone: they type "venerdì alle 18:30", which is a wall
+     * clock, and the same wall clock is a different instant in Rome and in Denver.
+     *
+     * <p>Refused rather than clamped when the moment is in the future or further back than
+     * {@link #FURTHEST_BACK}. Clamping would silently store a date nobody chose, and this is the
+     * field everything else is computed from.
+     *
+     * @return true when the session moved; false when it is not this athlete's, or the moment is
+     *     one this refuses
+     */
+    @Transactional
+    public boolean moveTo(UUID userId, UUID sessionId, java.time.LocalDateTime when) {
+        if (when == null) {
+            return false;
+        }
+        java.time.ZoneId zone = clock.zoneOf(userId);
+        if (!isPlausible(when, zone)) {
+            return false;
+        }
+        java.time.Instant moment = when.atZone(zone).toInstant();
+        return sessions.findByIdAndUserId(sessionId, userId).map(session -> {
+            session.moveTo(moment);
+            // The activity built from this session has to move with it, or the same training shows
+            // two different dates on two screens - which reads as two workouts.
+            history.moveTo(userId, session);
+            log.info("Moved workout session {} for user {}", sessionId, userId);
+            return true;
+        }).orElse(false);
     }
 
     /**

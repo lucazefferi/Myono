@@ -107,6 +107,32 @@ public class InAppWorkoutHistory {
                 session.getId(), userId);
     }
 
+    /**
+     * Moves the companion row when the session behind it is moved.
+     *
+     * <p>Without this, correcting a Friday session logged on Sunday would fix the gym history and
+     * leave the activity history saying Sunday - the same training on two screens with two dates,
+     * which is worse than the original mistake because it looks like two workouts.
+     *
+     * <p>Silent when there is no companion. An unfinished session has none yet: it gets one when it
+     * ends, built from the corrected times, so nothing is lost by there being nothing to move.
+     */
+    @Transactional
+    public void moveTo(UUID userId, WorkoutSession session) {
+        activities.findByUserIdAndSourceAndExternalId(
+                        userId, Activity.SOURCE_IN_APP, session.getId().toString())
+                .ifPresent(activity -> {
+                    activity.setStartTime(session.getStartedAt());
+                    activities.save(activity);
+                    // The same event an import publishes. The cached dashboard figures and the
+                    // coach's advice are both built from when training happened, so moving one
+                    // without saying so leaves the page showing the week it used to be in.
+                    events.publishEvent(new ActivityImportedEvent(userId, activity.getId()));
+                    log.info("Moved the activity for in-app workout {} to {}",
+                            session.getId(), session.getStartedAt());
+                });
+    }
+
     /** Removes the companion row when the session behind it is deleted. */
     @Transactional
     public void forget(UUID userId, UUID sessionId) {

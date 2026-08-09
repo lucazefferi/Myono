@@ -36,6 +36,44 @@
         <p class="muted" th:unless="${workout.isFinished()}" th:text="#{session.inProgress}">
             In progress — edit anything that differs from the plan as you go.
         </p>
+
+        <!--
+          When the training happened, and the ability to correct it.
+
+          The start used to be stamped the moment the athlete pressed the button, which is right for
+          a workout tracked at the gym and wrong for one written up afterwards: a Friday session
+          logged on the Sunday landed in Sunday's week, Sunday's volume and Sunday's readiness, and
+          every sentence the coach wrote about them was about the wrong day.
+
+          Folded away, because for most sessions the default is already correct and an always-open
+          date field on top of a workout is a form where a workout should be. A <details>, like every
+          other disclosure here, so it needs no JavaScript.
+
+          datetime-local: the athlete types a wall clock and the server reads it in their own zone.
+          Moving a finished session moves its end by the same amount, so correcting the day never
+          changes how long the workout lasted.
+        -->
+        <details class="session-when">
+            <summary>
+                <span class="session-when-open">
+                    <span th:text="#{session.when.label}">When</span>
+                    <span class="session-when-value"
+                          th:text="${when.format(workout.startedAt(), 'EEE dd/MM HH:mm')}">Fri 07/08 18:30</span>
+                </span>
+            </summary>
+            <form th:action="@{'/sessions/' + ${workout.id()} + '/when'}" method="post"
+                  th:hx-post="@{'/sessions/' + ${workout.id()} + '/when'}"
+                  hx-target="#workout-tracker" hx-swap="outerHTML">
+                <label class="sr-only" for="session-when" th:text="#{session.when.label}">When</label>
+                <input type="datetime-local" id="session-when" name="when"
+                       th:value="${when.forDateTimeInput(workout.startedAt())}">
+                <button class="btn btn-secondary btn-small" type="submit"
+                        th:text="#{session.when.save}">Save</button>
+            </form>
+            <p class="muted session-when-hint" th:text="#{session.when.hint}">
+                Correcting the day moves the whole session; it does not change how long it lasted.
+            </p>
+        </details>
     </div>
 
     <!-- One card per exercise: its logged sets, then the note and the coach's comment. -->
