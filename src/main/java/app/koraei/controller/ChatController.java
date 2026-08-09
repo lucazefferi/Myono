@@ -127,9 +127,19 @@ public class ChatController {
         return thread == null ? "redirect:/chat" : "redirect:/chat/" + thread;
     }
 
+    /**
+     * One conversation by its id.
+     *
+     * <p>Ownership is checked before anything is read. Every query below already filters by user,
+     * so a stranger's id produced an empty thread rather than a leak — but it produced it with a
+     * 200 and with that id in the hidden field the form posts back, which made one check at the
+     * far end of the write path the only thing standing between the two athletes. Refusing here
+     * matches how every other addressable thing in the application behaves.
+     */
     @GetMapping("/chat/{conversationId}")
     public String conversation(@PathVariable UUID conversationId, Model model) {
         CurrentUser user = currentUserProvider.get();
+        history.requireOwned(conversationId, user.id());
         return renderThread(model, user.id(), conversationId);
     }
 
@@ -150,6 +160,7 @@ public class ChatController {
             @RequestParam(name = "shown", defaultValue = "0") int shown, Model model) {
 
         CurrentUser user = currentUserProvider.get();
+        history.requireOwned(conversationId, user.id());
         putThreadOnModel(model, user.id(), conversationId, ChatHistoryService.nextPage(shown));
         return "fragments/chat-messages :: threadRefresh";
     }

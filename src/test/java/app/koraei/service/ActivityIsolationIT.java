@@ -49,6 +49,8 @@ class ActivityIsolationIT extends DatabaseIntegrationTestBase {
     @Autowired private DashboardService dashboard;
     @Autowired private ActivityService activities;
     @Autowired private UserService users;
+    @Autowired private ChatService chat;
+    @Autowired private ChatHistoryService chatHistory;
     @Autowired private PasswordEncoder passwordEncoder;
     @Autowired private JdbcTemplate jdbc;
 
@@ -136,6 +138,34 @@ class ActivityIsolationIT extends DatabaseIntegrationTestBase {
         assertThat(bobSummary.hasData()).isFalse();
         assertThat(bobSummary.acuteLoad()).isZero();
         assertThat(dashboard.summaryFor(alice).recentActivities()).hasSize(1);
+    }
+
+    /**
+     * A conversation is refused to a stranger at the read, not only at the write.
+     *
+     * <p>Found by pointing two accounts at each other's ids on a running instance. Nothing leaked:
+     * every query in the history service filters by user, so Bob got an empty thread. But he got it
+     * with a 200 and with Alice's conversation id rendered into the hidden field the page posts
+     * back — so the only thing between the two athletes was one ownership check at the far end of
+     * the write path, where everything else in the application has two.
+     *
+     * <p>The assertion is on the refusal rather than on the emptiness, because emptiness is what it
+     * looked like when it was wrong.
+     */
+    @Test
+    @DisplayName("a conversation cannot be opened by an athlete who does not own it")
+    void conversationsRefuseOtherAthletes() {
+        UUID aliceConversation = chat.ask(alice, null, "Come sto andando?", List.of()).conversationId();
+        assertThat(aliceConversation).as("Alice has a thread to steal").isNotNull();
+
+        assertThatThrownBy(() -> chatHistory.requireOwned(aliceConversation, bob))
+                .isInstanceOf(NotFoundException.class);
+        // And the same answer for an id that never existed, so the difference between "not yours"
+        // and "no such thing" cannot be used to ask whether something exists.
+        assertThatThrownBy(() -> chatHistory.requireOwned(UUID.randomUUID(), bob))
+                .isInstanceOf(NotFoundException.class);
+
+        chatHistory.requireOwned(aliceConversation, alice);
     }
 
     @Test

@@ -12,6 +12,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.transaction.annotation.Transactional;
 
 import app.koraei.dto.ChatDay;
+import app.koraei.exception.NotFoundException;
 import app.koraei.dto.ChatMessageView;
 import app.koraei.dto.ConversationSummary;
 import app.koraei.model.ChatMessage;
@@ -71,6 +72,31 @@ public class ChatHistoryService {
         this.conversations = conversations;
         this.messages = messages;
         this.renderer = renderer;
+    }
+
+    /**
+     * Refuses a conversation that is not the caller's, before anything is read or rendered.
+     *
+     * <p>Found in an audit that pointed two athletes at each other's ids. Nothing leaked — every
+     * read below is already filtered by user, so the stranger got an empty thread — but the page
+     * answered 200 and put the other athlete's conversation id into the hidden field its form
+     * posts back. The post was refused too, by {@code ChatService}, so the only defence in the
+     * whole path was one check at the far end of it.
+     *
+     * <p>That is one layer where every other addressable thing in the application has two: ask for
+     * a workout that is not yours and the read itself throws. This makes the chat behave the same
+     * way — fail at the door, and stop echoing an id that is not the reader's back into their page.
+     *
+     * <p>{@link NotFoundException}, not a refusal: "no such conversation" and "not yours" must be
+     * the same answer, or the difference between them is a way to ask whether an id exists.
+     */
+    @Transactional(readOnly = true)
+    public void requireOwned(UUID conversationId, UUID userId) {
+        if (conversationId == null) {
+            return;
+        }
+        conversations.findByIdAndUserId(conversationId, userId).orElseThrow(
+                () -> new NotFoundException("No conversation " + conversationId + " for this user"));
     }
 
     /**

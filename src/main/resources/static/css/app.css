@@ -1250,8 +1250,6 @@ input[type="file"] {
   color: var(--mut2);
   text-transform: uppercase;
 }
-/* "estimated", under a figure nothing measured. */
-.metric-note { display: block; margin-top: 2px; font-size: 11px; }
 
 /* ---------- activity list ---------- */
 .activity-list { list-style: none; padding: 0; margin: 0; }
@@ -2475,7 +2473,6 @@ nav.top {
   text-transform: uppercase;
 }
 
-.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .chip {
   display: inline-flex;
   align-items: center;
@@ -3226,14 +3223,6 @@ input, select, textarea { color-scheme: inherit; }
   border-radius: 999px;
   padding: 4px 10px;
 }
-.last-session-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 10px;
-  margin-top: 12px;
-}
-.last-session-sport { font-size: 20px; font-weight: 600; }
 .last-session-when { font-size: 13px; }
 .metric-grid {
   list-style: none;
@@ -3285,40 +3274,6 @@ input, select, textarea { color-scheme: inherit; }
 /* While the coach is deciding. Small and quiet: it sits beside three figures that are already
    readable, and it is replaced by the word itself a moment later. */
 .metric-grade-wait { font-size: 11.5px; line-height: 1.35; }
-
-/* ---------- schedule card: what today actually is ---------- */
-.plan-card-exercises {
-  display: block;
-  margin-top: 10px;
-  padding-top: 10px;
-  border-top: 1px solid var(--line-soft);
-}
-.plan-card-exercise {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 3px 0;
-  min-width: 0;
-}
-.plan-card-exercise-name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 14px;
-}
-.plan-card-exercise-sets {
-  flex: 0 0 auto;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 1px;
-}
-/* The prescription in the accent colour, the rest under it in grey: the first is what the
-   athlete is looking for, the second is context. */
-.plan-card-reps { color: var(--accent); font-size: 13.5px; font-variant-numeric: tabular-nums; }
-.plan-card-rest { color: var(--mut2); font-size: 11.5px; }
-.plan-card-more { display: block; margin-top: 4px; font-size: 12px; }
 
 
 /* ---------- nutrition monitor ----------
