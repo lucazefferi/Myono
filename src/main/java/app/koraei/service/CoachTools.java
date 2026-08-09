@@ -3,7 +3,6 @@ package app.koraei.service;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
-import java.time.ZoneOffset;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -80,13 +79,16 @@ public class CoachTools {
     private final MemoryService memory;
     private final UserService users;
     private final WorkoutSessionRepository workoutSessions;
+    private final AthleteClock clock;
 
     public CoachTools(
             ActivityQueryService activities,
             DashboardService dashboard,
             MemoryService memory,
             UserService users,
-            WorkoutSessionRepository workoutSessions) {
+            WorkoutSessionRepository workoutSessions,
+            AthleteClock clock) {
+        this.clock = clock;
         this.activities = activities;
         this.dashboard = dashboard;
         this.memory = memory;
@@ -94,17 +96,33 @@ public class CoachTools {
         this.workoutSessions = workoutSessions;
     }
 
+    /**
+     * Today, in the athlete's own day.
+     *
+     * <p>This asked UTC what day it was. For an athlete in Rome that is the previous date for the
+     * first two hours of every morning, and the first hour in winter - so a run at seven, logged at
+     * half past midnight, was yesterday's as far as the coach was concerned, and a session at one in
+     * the morning did not exist at all. Reported as the coach saying nothing had been recorded on a
+     * day the dashboard was listing training, which is the shape this bug takes: two parts of the
+     * same screen disagreeing about what day it is.
+     *
+     * <p>{@link AthleteClock} is the one place that answers this question, and every other surface
+     * already uses it - the nutrition counter, the daily energy figure, the morning advice. This was
+     * the last caller still asking the server what time it was.
+     */
     @Tool(description = "Today's workouts for the athlete. Returns an empty list if they have not trained today.")
     public Map<String, Object> getTodayWorkout(ToolContext context) {
         UUID userId = userIdFrom(context);
-        LocalDate today = LocalDate.now(ZoneOffset.UTC);
+        LocalDate today = clock.today(userId);
 
         List<ActivitySummary> todays = activities
                 .list(userId, new ActivityFilter(null, today, today), 0)
                 .rows();
 
         log.debug("Tool getTodayWorkout for user {} returned {} rows", userId, todays.size());
-        return Map.of("workouts", todays.stream().map(this::toToolShape).toList());
+        java.time.ZoneId zone = clock.zoneOf(userId);
+        return Map.of("workouts",
+                todays.stream().map(row -> toToolShape(row, zone)).toList());
     }
 
     @Tool(description = "The athlete's most recent workouts, newest first. Use to answer questions about recent training.")
@@ -118,7 +136,9 @@ public class CoachTools {
         List<ActivitySummary> recent = activities.list(userId, ActivityFilter.none(), 0).rows()
                 .stream().limit(safeLimit).toList();
 
-        return Map.of("workouts", recent.stream().map(this::toToolShape).toList());
+        java.time.ZoneId zone = clock.zoneOf(userId);
+        return Map.of("workouts",
+                recent.stream().map(row -> toToolShape(row, zone)).toList());
     }
 
     @Tool(description = "Compare the last N days of training with the N days before that. "
@@ -189,10 +209,11 @@ public class CoachTools {
 
         UUID userId = userIdFrom(context);
         List<MemoryEntry> found = memory.recall(userId, query);
+        java.time.ZoneId zone = clock.zoneOf(userId);
 
         return Map.of("memories", found.stream()
                 .map(entry -> Map.of(
-                        "date", entry.createdAt().atZone(ZoneOffset.UTC).toLocalDate().toString(),
+                        "date", dayOf(entry.createdAt(), zone),
                         "note", entry.content()))
                 .toList());
     }
@@ -243,7 +264,9 @@ public class CoachTools {
                 userId, PageRequest.of(0, MAX_RECENT_GYM_SESSIONS));
 
         log.debug("Tool getGymTrainingContext for user {} returned {} rows", userId, recent.size());
-        return Map.of("gymSessions", recent.stream().map(this::toToolShape).toList());
+        java.time.ZoneId zone = clock.zoneOf(userId);
+        return Map.of("gymSessions",
+                recent.stream().map(session -> toToolShape(session, zone)).toList());
     }
 
     /**
@@ -261,7 +284,7 @@ public class CoachTools {
      * <p>The coach's own cached summary is deliberately not here: it is the model's words, so
      * feeding them back costs tokens to tell it what it already said.
      */
-    private Map<String, Object> toToolShape(WorkoutSession session) {
+    private Map<String, Object> toToolShape(WorkoutSession session, java.time.ZoneId zone) {
         List<String> deviatedExercises = session.getExercises().stream()
                 .filter(WorkoutExerciseLog::hasDeviation)
                 .map(WorkoutExerciseLog::getExerciseName)
@@ -274,7 +297,7 @@ public class CoachTools {
                 .toList();
 
         Map<String, Object> shape = new LinkedHashMap<>();
-        shape.put("date", session.getStartedAt().atZone(ZoneOffset.UTC).toLocalDate().toString());
+        shape.put("date", dayOf(session.getStartedAt(), zone));
         shape.put("schedule", session.getPlanName());
         shape.put("finished", session.isFinished());
         shape.put("setsCompleted", session.completedSets());
@@ -309,13 +332,20 @@ public class CoachTools {
         return id;
     }
 
-    /** Totals for one time window, in the units the model should quote. */
+    /**
+     * Totals for one time window, in the units the model should quote.
+     *
+     * <p>The window's ends are turned into dates in the athlete's zone, like every other date here:
+     * a period that starts "seven days ago" must start at their midnight, not at UTC's, or the two
+     * periods being compared are each shifted by a couple of hours against the days they name.
+     */
     private Map<String, Object> summarise(UUID userId, Instant from, Instant to) {
+        java.time.ZoneId zone = clock.zoneOf(userId);
         List<ActivitySummary> rows = activities.list(
                         userId,
                         new ActivityFilter(null,
-                                from.atZone(ZoneOffset.UTC).toLocalDate(),
-                                to.atZone(ZoneOffset.UTC).toLocalDate()),
+                                from.atZone(zone).toLocalDate(),
+                                to.atZone(zone).toLocalDate()),
                         0)
                 .rows();
 
@@ -347,9 +377,22 @@ public class CoachTools {
         return round((to.doubleValue() - from.doubleValue()) / from.doubleValue() * 100.0);
     }
 
-    private Map<String, Object> toToolShape(ActivitySummary row) {
+    /**
+     * The day a moment fell on, for the athlete who lived it.
+     *
+     * <p>Every date handed to the coach used to be the UTC one. For an athlete in Rome that is the
+     * previous date until two in the morning, so an evening run could be reported as yesterday's and
+     * a late session as one that never happened - while the dashboard, which has always used the
+     * athlete's own zone, showed it correctly. Two parts of the same screen disagreeing about what
+     * day it is, which is what was reported.
+     */
+    private static String dayOf(java.time.Instant moment, java.time.ZoneId zone) {
+        return moment.atZone(zone).toLocalDate().toString();
+    }
+
+    private Map<String, Object> toToolShape(ActivitySummary row, java.time.ZoneId zone) {
         return Map.of(
-                "date", row.startTime().atZone(ZoneOffset.UTC).toLocalDate().toString(),
+                "date", dayOf(row.startTime(), zone),
                 "sport", row.sportType(),
                 "distanceKm", row.distanceMeters() == null ? "unknown" : round(row.distanceMeters() / 1000.0),
                 "durationMin", row.durationSeconds() == null ? "unknown" : row.durationSeconds() / 60,

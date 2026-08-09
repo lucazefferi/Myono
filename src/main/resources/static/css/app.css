@@ -2927,6 +2927,19 @@ body { overflow-x: hidden; }
   color: var(--accent);
 }
 .gauge-outof { font-size: 17px; font-weight: 600; color: var(--mut); }
+/* What the ring measures, under the ring. Quieter than the state below it: it names the
+   measurement once and should not compete with the reading, which is the part that changes. */
+.gauge-caption {
+  margin: 10px 0 2px;
+  font-family: var(--cond);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 2.4px;
+  text-transform: uppercase;
+  color: var(--mut2);
+  text-align: center;
+}
+
 .gauge-state {
   margin: 0;
   font-family: var(--cond);

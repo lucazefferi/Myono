@@ -77,6 +77,16 @@
         </div>
 
         <!--
+          What the number is, said in one word under it.
+
+          Reported after use: a ring with "45/100" and "ATTENZIONE" under it does not say what is
+          being scored out of a hundred - it could be the week, the plan, the last session. It is
+          physical condition, so the ring now says so, above the state rather than instead of it:
+          the word names the measurement, the state is the reading.
+        -->
+        <p class="gauge-caption" th:text="#{dashboard.readiness.label}">Condition</p>
+
+        <!--
           The state label and its "?" are the summary, exactly like the section
           headings elsewhere. They were a flex row with the <details> as one item,
           which sized the element to the width of the "?" - so the explanation

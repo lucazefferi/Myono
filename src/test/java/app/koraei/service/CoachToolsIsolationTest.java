@@ -42,6 +42,7 @@ class CoachToolsIsolationTest {
     private MemoryService memory;
     private UserService users;
     private WorkoutSessionRepository workoutSessions;
+    private AthleteClock clock;
     private CoachTools tools;
 
     private final UUID athlete = UUID.randomUUID();
@@ -54,7 +55,14 @@ class CoachToolsIsolationTest {
         memory = mock(MemoryService.class);
         users = mock(UserService.class);
         workoutSessions = mock(WorkoutSessionRepository.class);
-        tools = new CoachTools(activities, dashboard, memory, users, workoutSessions);
+        // Every date the coach is given is now the athlete's own, not UTC. A fixed zone here keeps
+        // these isolation tests about isolation: what they assert is which user id reaches the
+        // query, and that must not start depending on where the machine running them is.
+        clock = mock(AthleteClock.class);
+        when(clock.zoneOf(any(UUID.class))).thenReturn(java.time.ZoneId.of("Europe/Rome"));
+        when(clock.today(any(UUID.class)))
+                .thenReturn(java.time.LocalDate.now(java.time.ZoneId.of("Europe/Rome")));
+        tools = new CoachTools(activities, dashboard, memory, users, workoutSessions, clock);
 
         when(activities.list(any(), any(), org.mockito.ArgumentMatchers.anyInt()))
                 .thenReturn(new ActivityPage(List.of(), 0, 0, 0, List.of()));
