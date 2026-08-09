@@ -97,8 +97,12 @@
       return;
     }
     if (thread) {
-      thread.appendChild(pendingBubble(input.value.trim(), thread));
-      thread.scrollTop = thread.scrollHeight;
+      var provisional = pendingBubble(input.value.trim(), thread);
+      thread.appendChild(provisional);
+      // scrollIntoView rather than setting scrollTop, because which element scrolls depends on the
+      // page: the thread is a scroll container where it is embedded in a card, and on /chat it is
+      // not - there the page itself scrolls. This brings the bubble into view either way.
+      provisional.scrollIntoView({ block: "end" });
     }
     input.value = "";
   });
@@ -471,25 +475,6 @@
 })();
 
 /* ---------------------------------------------------------------------------
- * Keep the newest message in view.
- *
- * The thread has a bounded height and scrolls internally, so a reply arriving at
- * the bottom would otherwise land out of sight - the athlete would send a
- * question and appear to get nothing back. Runs on load and after every HTMX
- * swap, since the swap replaces the element the scroll position belonged to.
- * ------------------------------------------------------------------------ */
-(function () {
-  function toBottom() {
-    var thread = document.getElementById('thread');
-    if (thread) {
-      thread.scrollTop = thread.scrollHeight;
-    }
-  }
-  toBottom();
-  document.body.addEventListener('htmx:afterSwap', toBottom);
-})();
-
-/* ---------------------------------------------------------------------------
  * Form validation shown in the page, not in a browser bubble.
  *
  * `required` on its own produces the browser's native tooltip - "Compila questo
@@ -848,11 +833,16 @@
 
   Two things, both about the same problem: a conversation months old opens at its beginning.
 
-  1. Arrive at the end. The thread is a scroll container (see .chat-page .thread), and a scroll
-     container starts at the top - so "Apri la chat" landed on the first message ever sent and the
-     athlete scrolled past the whole history to reach the answer they came for. This puts it at the
-     bottom on load, and again after every swap, because the swap is a new element with a fresh
-     scroll position and the message that arrived is the one at the end of it.
+  1. Arrive at the end. A scroll container starts at the top - so "Apri la chat" landed on the
+     first message ever sent and the athlete scrolled past the whole history to reach the answer
+     they came for. This puts it at the bottom on load, and again after every swap, because the
+     swap is a new element with a fresh scroll position and the message that arrived is the one at
+     the end of it.
+
+     Which element scrolls is measured, not assumed. On /chat the thread has no height of its own
+     and the page is the scroller (see "the page scrolls, not the thread" in app.css); embedded in
+     a card it is a scroll container itself. Everything below asks scroller() rather than reaching
+     for #thread, so both arrangements behave the same and neither has its own code path.
 
      Instantly, not smoothly: an animated scroll through months of history on arrival is a second
      of the page moving under somebody who has not asked for anything.
@@ -873,6 +863,22 @@
     return document.getElementById('thread');
   }
 
+  /*
+    The element that scrolls the conversation: the page.
+
+    It used to be the thread, which had a height and an overflow of its own. That was removed
+    because a scroller inside a page is an unpleasant thing to drag on a phone - see "chat thread"
+    in app.css. Everything here goes through this one function so the change is in one place.
+
+    Null when there is no thread on the page at all, which is every page except /chat.
+  */
+  function scroller() {
+    if (!thread()) {
+      return null;
+    }
+    return document.scrollingElement || document.documentElement;
+  }
+
   function jumpButton() {
     return document.getElementById('chat-jump');
   }
@@ -881,12 +887,42 @@
     return el.scrollHeight - el.scrollTop - el.clientHeight;
   }
 
+  /*
+    Where "the end of the conversation" is.
+
+    Not the bottom of the page: below the composer sit the recap of what was asked from the
+    dashboard and the list of earlier conversations, so scrolling to the page's own end lands the
+    athlete on a list of links with the newest message two screens above them. Measured at 390x844
+    the miss was 162 pixels, and it was the whole reason the thread used to have a height of its
+    own - the input has to be the last thing on screen.
+
+    So the target is the composer. It carries scroll-margin-bottom in the stylesheet to clear the
+    floating bottom bar, which is what stops the browser tucking it exactly behind one.
+  */
+  function composer() {
+    return document.querySelector('.chat-form');
+  }
+
+  /* True when the composer, and therefore the newest message above it, is on screen. */
+  function endIsVisible() {
+    var form = composer();
+    if (!form) {
+      return true;
+    }
+    return form.getBoundingClientRect().bottom <= window.innerHeight + AT_BOTTOM_PX;
+  }
+
   function toBottom(smooth) {
-    var el = thread();
+    var el = scroller();
     if (!el) {
       return;
     }
-    el.scrollTo({ top: el.scrollHeight, behavior: smooth ? 'smooth' : 'auto' });
+    var form = composer();
+    if (form) {
+      form.scrollIntoView({ block: 'end', behavior: smooth ? 'smooth' : 'auto' });
+    } else {
+      el.scrollTo({ top: el.scrollHeight, behavior: smooth ? 'smooth' : 'auto' });
+    }
     showJump(false);
   }
 
@@ -897,20 +933,42 @@
     }
   }
 
+  /*
+    Watches the page scroll, once.
+
+    On window, not on document.scrollingElement: an element scrolled by the viewport receives no
+    scroll event of its own, so listening on it would silently never fire and the jump button would
+    never appear. The guard is on <body> rather than on the thread because the window is wired for
+    the life of the page - the thread is replaced by every swap, and hanging the flag there would
+    add a listener per reply.
+  */
   function watch() {
-    var el = thread();
-    if (!el || el.dataset.jumpWired === '1') {
+    if (!scroller() || document.body.dataset.jumpWired === '1') {
       return;
     }
-    el.dataset.jumpWired = '1';
-    el.addEventListener('scroll', function () {
-      showJump(distanceFromBottom(el) > AT_BOTTOM_PX);
+    document.body.dataset.jumpWired = '1';
+    window.addEventListener('scroll', function () {
+      showJump(!endIsVisible());
     });
   }
 
+  /*
+    On load, and again once everything has finished laying out.
+
+    DOMContentLoaded fires before web fonts and images have settled, and a thread that grows after
+    the scroll leaves the athlete short of the end - measured at 162 pixels the first time this
+    was tried. The second pass at 'load' costs nothing and lands it exactly.
+  */
   document.addEventListener('DOMContentLoaded', function () {
     toBottom(false);
     watch();
+  });
+
+  window.addEventListener('load', function () {
+    if (endIsVisible()) {
+      return;
+    }
+    toBottom(false);
   });
 
   document.addEventListener('click', function (event) {
@@ -938,7 +996,7 @@
   document.addEventListener('htmx:beforeRequest', function (event) {
     var trigger = event.detail && event.detail.elt;
     loadingEarlier = !!(trigger && trigger.dataset && trigger.dataset.earlier === '1');
-    var el = thread();
+    var el = scroller();
     anchorFromBottom = el ? distanceFromBottom(el) : 0;
   });
 
@@ -946,10 +1004,10 @@
     if (!event.target || event.target.id !== 'thread') {
       return;
     }
-    var el = thread();
+    var el = scroller();
     if (loadingEarlier && el) {
       el.scrollTop = el.scrollHeight - el.clientHeight - anchorFromBottom;
-      showJump(distanceFromBottom(el) > AT_BOTTOM_PX);
+      showJump(!endIsVisible());
     } else {
       toBottom(false);
     }

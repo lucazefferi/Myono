@@ -8,8 +8,8 @@
 <main class="app-shell chat-shell">
     <!--
       The chat, on its own screen. It is the same thread and the same endpoint the dashboard card
-      used to embed; what it has that the card could not is room - .chat-page gives the thread the
-      height of the viewport instead of a slot under a bar chart.
+      used to embed; what it has that the card could not is room - the whole page, with the thread
+      as tall as the conversation and the page itself doing the scrolling.
     -->
     <div class="card chat-page">
         <!--
@@ -20,21 +20,21 @@
         -->
         <h1 class="chat-heading" th:text="#{chat.heading}">Your coach</h1>
 
-        <!--
-          The thread and the button that returns to the end of it, in one positioned wrapper so the
-          button can sit over the bottom-right corner of the thread rather than of the whole card.
+        <div th:replace="~{fragments/chat-messages :: thread}"></div>
 
-          The button is a plain <button type="button"> with nothing behind it: with scripting off it
-          never appears, because app.js is what unhides it, and nothing is lost - a thread that
-          cannot be scrolled programmatically is a thread the athlete scrolls themselves.
+        <!--
+          The button that returns to the end of the conversation. Fixed to the corner of the screen
+          rather than to the corner of the thread - the thread has no bottom edge on screen any more,
+          it is as tall as the conversation - so it no longer needs a positioned wrapper around it.
+
+          A plain <button type="button"> with nothing behind it: with scripting off it never appears,
+          because app.js is what unhides it, and nothing is lost - a page that cannot be scrolled
+          programmatically is a page the athlete scrolls themselves.
         -->
-        <div class="thread-wrap">
-            <div th:replace="~{fragments/chat-messages :: thread}"></div>
-            <button type="button" class="chat-jump" id="chat-jump" hidden
-                    th:attr="aria-label=#{chat.jumpToLatest}" th:title="#{chat.jumpToLatest}">
-                <span aria-hidden="true">&#8595;</span>
-            </button>
-        </div>
+        <button type="button" class="chat-jump" id="chat-jump" hidden
+                th:attr="aria-label=#{chat.jumpToLatest}" th:title="#{chat.jumpToLatest}">
+            <span aria-hidden="true">&#8595;</span>
+        </button>
 
         <!-- hx-post swaps only the thread; hx-indicator shows the "typing" hint
              while the model works, which can take a few seconds. -->

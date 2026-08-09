@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import app.koraei.dto.ChatReply;
 import app.koraei.dto.UploadedImage;
@@ -75,6 +76,55 @@ public class ChatController {
         model.addAttribute("ask", ask == null ? null
                 : ask.strip().substring(0, Math.min(ask.strip().length(), MAX_PREFILLED_QUESTION)));
         return renderThread(model, user.id(), latest);
+    }
+
+    /**
+     * A question asked from the dashboard: sent here, read on the chat page.
+     *
+     * <p>The card on the dashboard used to carry the question across without sending it — the
+     * athlete typed, arrived on /chat with their own words sitting in the input, and had to press
+     * send a second time. Reported as the card not doing anything. This sends it.
+     *
+     * <p>A POST, and that is what makes sending it allowed at all: the rule the old links obeyed is
+     * that a GET must never spend a billed call, because a browser may follow one nobody asked for
+     * — a prefetch, a scanner, a restored tab. A POST happens because somebody pressed something.
+     *
+     * <p>Redirect rather than a rendered page, so the answer lives at the conversation's own URL.
+     * Refreshing it re-reads the thread instead of asking the question again, and the back button
+     * goes to the dashboard rather than to a resubmission warning.
+     *
+     * <p>It continues the most recent conversation, exactly as typing the same words on the chat
+     * page would. A question asked from the dashboard is not a different kind of question, and
+     * starting a thread for each one would leave the athlete with a list of one-line conversations
+     * and no way to follow anything up.
+     */
+    @PostMapping("/chat/ask")
+    public String askFromDashboard(@RequestParam(name = "ask", required = false) String ask,
+            RedirectAttributes redirect) {
+
+        CurrentUser user = currentUserProvider.get();
+        String question = ask == null ? "" : ask.strip();
+        if (question.isEmpty()) {
+            // An empty send is a slip, not a request. Open the chat and charge nothing for it.
+            return "redirect:/chat";
+        }
+        if (question.length() > MAX_PREFILLED_QUESTION) {
+            question = question.substring(0, MAX_PREFILLED_QUESTION);
+        }
+
+        UUID latest = history.mostRecentConversationId(user.id()).orElse(null);
+        ChatReply reply = chat.ask(user.id(), latest, question, List.of());
+
+        // The reply's own id when it has one, for the same reason sendMessage prefers it: a
+        // provider error after the thread was created still has to land on that thread, or the
+        // question is stored where the athlete cannot reach it.
+        UUID thread = reply.conversationId() != null ? reply.conversationId() : latest;
+        if (!reply.isAnswered()) {
+            // Carried across the redirect so the failure is explained on the page that shows the
+            // question, rather than the athlete arriving at their own words and silence.
+            redirect.addFlashAttribute("errorKey", reply.messageKey());
+        }
+        return thread == null ? "redirect:/chat" : "redirect:/chat/" + thread;
     }
 
     @GetMapping("/chat/{conversationId}")

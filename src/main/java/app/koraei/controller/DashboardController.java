@@ -21,7 +21,6 @@ import app.koraei.dto.DashboardSummary;
 import app.koraei.dto.MemoryEntry;
 import app.koraei.model.AthleteGoal;
 import app.koraei.model.SportType;
-import app.koraei.service.ChatHistoryService;
 import app.koraei.service.DailyEnergyService;
 import app.koraei.service.DashboardCommentService;
 import app.koraei.service.DashboardService;
@@ -44,7 +43,6 @@ import app.koraei.service.strava.StravaSubscription;
 public class DashboardController {
 
     private final DashboardService dashboard;
-    private final ChatHistoryService chatHistory;
     private final MemoryService memory;
     private final NutritionCardModel cardModel;
     private final NextWorkoutService nextWorkout;
@@ -70,7 +68,6 @@ public class DashboardController {
 
     public DashboardController(
             DashboardService dashboard,
-            ChatHistoryService chatHistory,
             MemoryService memory,
             NutritionCardModel cardModel,
             NextWorkoutService nextWorkout,
@@ -85,7 +82,6 @@ public class DashboardController {
             CurrentUserProvider currentUserProvider,
             CurrentAthlete athlete) {
         this.dashboard = dashboard;
-        this.chatHistory = chatHistory;
         this.memory = memory;
         this.cardModel = cardModel;
         this.nextWorkout = nextWorkout;
@@ -111,8 +107,6 @@ public class DashboardController {
     @GetMapping({"/", "/dashboard"})
     public String dashboard(Model model) {
         CurrentUser user = currentUserProvider.get();
-
-        UUID conversation = chatHistory.mostRecentConversationId(user.id()).orElse(null);
 
         model.addAttribute("displayName", user.displayName());
         DashboardSummary summary = dashboard.summaryFor(user.id());
@@ -183,16 +177,6 @@ public class DashboardController {
         // easy and one was long.
         model.addAttribute("sessionVolumes", dashboard.recentSessionVolumes(user.id()));
         model.addAttribute("trainedKcal", energy.trainedKcal());
-
-        // The card is a way into the chat rather than the chat, so the page needs one line of it:
-        // the last thing the coach said. The thread itself, the input and the send button live on
-        // /chat, where there is room for them.
-        model.addAttribute("lastCoachLine", conversation == null ? null
-                : chatHistory.messagesOf(conversation, user.id()).stream()
-                        .filter(message -> message.fromCoach())
-                        .reduce((first, second) -> second)
-                        .map(message -> message.plainText())
-                        .orElse(null));
 
         // Gym routine. Shown only to athletes who said they train it: that is what the
         // disciplines on the profile decide, and a card about weights is noise to a swimmer.

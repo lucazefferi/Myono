@@ -1468,36 +1468,8 @@ input[type="file"] {
 .last-session > .card-eyebrow { display: block; margin-bottom: 2px; }
 .last-session-more .btn { margin-top: 10px; }
 
-/* The dashboard's way into the chat: one line of what was said, a button, and the suggestions.
-   Not a thread - the thread is on /chat, where it has the screen to itself. */
-.coach-entry-last {
-  margin: 10px 0 14px;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-.coach-entry .chips { margin-top: 14px; }
-/* The suggestions are links now rather than buttons, so they need the chip's shape stated for an
-   anchor too - a <button> brings its own box, an <a> does not. */
-a.chip { display: inline-block; text-decoration: none; }
-
 /* The chat page gives the thread the screen. On the dashboard it had whatever was left under a bar
    chart, which is not a place to read six sentences. */
-/*
-  The chat page scrolls the thread, not the page.
-
-  It used to do the opposite: max-height: none turned the thread into an ordinary block that grew
-  with the conversation, so the page itself was the scroller. Opening the chat landed on the first
-  message ever sent, the input was somewhere below the fold, and every visit began by scrolling
-  past months of history to reach the thing you came to read.
-
-  A fixed height makes it a scroll container again, which is what lets app.js put it at the bottom
-  on arrival and what gives the jump button something to scroll. Taller than the card version -
-  this page has the room, that is why it exists - and in dvh, because vh on a mobile browser
-  ignores the address bar and measures space the athlete has not got.
-*/
-.chat-page .thread-wrap { position: relative; }
 
 /*
   ---------- the chat gets the screen ----------
@@ -1532,28 +1504,41 @@ body:has(.chat-shell) nav.top { max-width: 860px; }
    as bubbles - the gap on the far side is what says who is speaking. */
 .chat-page .bubble { max-width: 88%; }
 
-/* And a taller thread, since the page has nothing else to show. */
-.chat-page .thread { height: min(66dvh, 700px); }
-
 @media (max-width: 560px) {
-  .chat-shell { padding-left: 8px; padding-right: 8px; }
-  /* Out past the shell's remaining gutter: 4px of margin either side is enough to see the card is
-     a card, and not enough to cost a word per line. */
-  .chat-shell > .chat-page { margin-left: -4px; margin-right: -4px; padding-left: 10px; padding-right: 10px; }
+  /*
+    A margin either side, restored on report: the card ran to within four pixels of the screen
+    edge and the text looked like it was falling off it.
+
+    The pull-out this replaces existed to win back characters per line - the measurement that
+    started it was 228px of text on a 390px phone, which is unreadable. That is still true, so the
+    gutter is 12px rather than the 16 the rest of the application uses, and the card no longer
+    reaches back out past it.
+
+    Measured at 390px afterwards: a coach's bubble is 326px wide with 300px of text in it. The
+    pull-out gave 321px of text, so a visible margin on both sides costs twenty-one pixels of line -
+    about three characters - and the unreadable version is still seventy pixels behind.
+  */
+  .chat-shell { padding-left: 12px; padding-right: 12px; }
+  .chat-shell > .chat-page { padding-left: 12px; padding-right: 12px; }
   .chat-page .bubble { max-width: 96%; padding: 12px 13px; }
 }
 
 /*
-  "Back to the latest", floating over the bottom of the thread.
+  "Back to the latest", floating over the bottom of the screen.
 
-  Hidden while the thread is already at the bottom, which is most of the time - a control that is
+  Hidden while the page is already at the bottom, which is most of the time - a control that is
   always there is a control that is in the way. app.js unhides it once the athlete has scrolled up
   far enough for the newest message to be off screen.
+
+  Fixed to the viewport rather than absolute inside the thread, which is what it was when the
+  thread had a bottom edge of its own. The thread is now as tall as the conversation, so its
+  bottom-right corner is wherever the last message happens to fall - which on a long thread is
+  several screens below the athlete. Lifted clear of the floating bottom bar.
 */
 .chat-jump {
-  position: absolute;
+  position: fixed;
   right: 14px;
-  bottom: 14px;
+  bottom: calc(var(--bar-h) + 28px);
   width: 38px;
   height: 38px;
   border-radius: 50%;
@@ -1901,7 +1886,21 @@ a.memory-card:hover .memory-more { color: var(--accent-text); }
   font-size: 13.5px;
 }
 
-.chat-form { display: flex; align-items: center; gap: 10px; margin-top: 16px; }
+/*
+  scroll-margin-bottom, and it is load-bearing rather than cosmetic.
+
+  app.js brings the conversation's end into view by scrolling this form to the bottom of the
+  viewport - the page's own bottom is past the recap cards, several screens below the newest
+  message. Without a margin the browser tucks the form exactly against the bottom edge, which is
+  where the floating bottom bar sits, so the input the athlete was sent to would be underneath it.
+*/
+.chat-form {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+  scroll-margin-bottom: calc(var(--bar-h) + 24px);
+}
 .chat-form input[type="text"] { flex: 1; }
 .chat-send { width: auto; margin-top: 0; padding: 14px 22px; font-size: 14.5px; }
 
@@ -2489,6 +2488,11 @@ nav.top {
   font-size: 14px;
   text-align: left;
   box-shadow: var(--glow-accent-soft);
+  /* Some chips are <button>, which inherits neither the page's typeface nor a
+     pointer from anything: without these two the coach card's suggestions came
+     out in the browser's own UI font, beside identical-looking links. */
+  font-family: inherit;
+  cursor: pointer;
 }
 .chip:hover { border-color: var(--accent-line); color: var(--accent); }
 
@@ -3065,30 +3069,26 @@ body { overflow-x: hidden; }
   line-height: 1.6;
 }
 
-/* ---------- chat thread: bounded height, day separators ---------- */
+/* ---------- chat thread: day separators ---------- */
 /*
-  The thread scrolls inside itself rather than pushing the page down for ever. A long conversation
-  would otherwise bury the input and everything below it, and the athlete would arrive at the
-  oldest message every time.
+  The thread has no height and no scrollbar of its own. It is a column of messages as tall as the
+  conversation, and the page is what scrolls.
 
-  One height, here. It used to be a 420px cap for the copy of this thread embedded in the dashboard,
-  overridden on the chat page - and the dashboard stopped embedding it when that card became a link
-  to /chat, so the cap existed only to be undone by the one page that uses it.
+  It used to be a scroll container - a fixed dvh height with overflow-y: auto - and that was
+  reported after using it: reading the chat on a phone meant dragging a small window inside a page
+  that would not move, where a flick starting on a bubble did something different from a flick
+  starting two centimetres lower. A nested scroller on a touch screen is a fault however carefully
+  it is built.
 
-  dvh, not vh: on mobile browsers vh ignores the address bar, so the thread was taller than the
-  space actually available.
+  The height was there for a real reason and the reason still stands: a page scroller starts at the
+  top, so a months-old conversation opens at its first message with the input far below the fold.
+  That is now solved where it belongs, in app.js, which puts the page at the end on load and after
+  every reply - the same thing it already did to the thread, pointed at the window instead.
+
+  Nothing else embeds this fragment, so there is one arrangement rather than a default and an
+  override. If something ever does embed it, it will need a height of its own and app.js will need
+  to be told which element scrolls.
 */
-.thread {
-  height: min(58dvh, 620px);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding-right: 4px;
-  scrollbar-width: thin;
-  scrollbar-color: var(--line) transparent;
-}
-.thread::-webkit-scrollbar { width: 6px; }
-.thread::-webkit-scrollbar-thumb { background: var(--line); border-radius: 999px; }
-
 /* Day separator: a centred label with a rule running through it. */
 .chat-day + .chat-day { margin-top: 4px; }
 .day-sep {
@@ -3929,40 +3929,26 @@ input, select, textarea { color-scheme: inherit; }
   box-shadow: 0 0 8px var(--accent);
 }
 
-/* ---------- the coach card, as the prototype draws it ---------- */
+/* ---------- the coach card ---------- */
 /*
-  A chat entry point should look like a chat. It used to be a heading, a grey
-  paragraph and a button, which told the athlete nothing about what tapping it
-  would get them; now the last thing the coach said is an utterance, the
-  suggestions are under it, and there is a line to type in.
+  Three questions and a line to type a fourth into. Nothing else.
 
-  The line is not a second chat. It is a GET to /chat carrying the question,
-  which the chat page puts in its input for the athlete to send - the same
-  contract the chips have, and for the same reason: a link must never be able
+  It used to open with a bubble holding the last thing the coach said, which
+  was removed on report: a single line torn out of the exchange it belonged to,
+  never rewritten, so a sentence from three days ago sat at the top of the
+  dashboard looking like today's opinion. The rules for it went with it.
+
+  Both controls now POST to /chat/ask, which sends the question and redirects
+  to the thread. They were GETs to /chat that only pre-filled the input, and
+  the athlete had to press send again on arrival. The reason they were GETs
+  still holds and is why the destination is a POST: a link must never be able
   to spend a completion.
 */
-.coach-bubble {
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  background: var(--field);
-  padding: 12px 14px;
-}
-.coach-bubble-who {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-family: var(--cond);
-  font-size: 10.5px;
-  letter-spacing: 1.6px;
-  text-transform: uppercase;
-  color: var(--accent-ink);
-  margin-bottom: 6px;
-}
-.coach-bubble-who .ico { width: 13px; height: 13px; }
-.coach-bubble-text { margin: 0; font-size: 15px; line-height: 1.55; color: var(--ink-2); }
 
 /* Stacked, not wrapped into a row: they are three different questions, and a
-   row of three half-visible chips reads as one control cut off. */
+   row of three half-visible chips reads as one control cut off. A form now,
+   with three submit buttons - the layout is unchanged, which is why the
+   selector is. */
 .coach-suggestions { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin-top: 14px; }
 .coach-suggestions .chip { width: auto; max-width: 100%; }
 

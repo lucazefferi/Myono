@@ -194,11 +194,9 @@
       conversation - the thread has no room, every answer pushes the rest of the page around, and
       the athlete is reading a reply through a letterbox.
 
-      So the box shows the last thing the coach said and gets out of the way. Tapping it opens the
-      chat on its own screen, where there is room for it. The suggestions carry their question
-      across, so a tap still costs one tap - the chat page reads "ask" and puts it in the input for
-      the athlete to send, never sending it for them: arriving on a page that has already spent a
-      billed call on a question nobody has read is not something a link should be able to do.
+      So the card is a door: three questions and a line to type one into. Whichever is used, the
+      question is sent and the athlete lands on the chat with the answer already in the thread -
+      one action, one place to read the reply, and no copy of it up here going stale.
     -->
     <section class="card coach-entry" id="coach">
         <div class="card-head">
@@ -217,48 +215,55 @@
         </div>
 
         <!--
-          The last thing the coach said, as a bubble rather than a grey paragraph.
+          The last thing the coach said used to sit here, as a bubble.
 
-          It is the model's own words, so it carries the spark that marks every sentence the model
-          wrote, and it is styled as an utterance because that is what it is - the prototype's one
-          real insight about this card: a chat entry point should look like a chat, or the athlete
-          does not know what tapping it gets them.
+          It was removed on report, and the reason is worth keeping because it argues against
+          putting it back. A card that prints one line of the coach's last reply is showing an
+          answer torn out of the question it belonged to - and it ages badly, because nothing
+          rewrites it: a sentence from a conversation three days ago sat at the top of the
+          dashboard reading as though it were today's opinion. The whole exchange is one tap away
+          on /chat, with the question above it and a date beside it, which is the only place a
+          reply means what it says.
 
-          th:text, like everywhere the model's words are rendered outside the chat thread.
+          What is left is what the card is for: three questions worth asking and a line to type a
+          fourth into.
         -->
-        <div class="coach-bubble">
-            <span class="coach-bubble-who">
-                <span th:replace="~{fragments/icons :: icon('ai')}"></span>
-                <span th:text="#{chat.bubble.who}">Coach</span>
-            </span>
-            <p class="coach-bubble-text" th:if="${lastCoachLine != null}"
-               th:text="${lastCoachLine}">Solid session. Keep the easy days easy.</p>
-            <p class="coach-bubble-text" th:if="${lastCoachLine == null}"
-               th:text="#{chat.entry.empty}">Ask about your training, your week, your last session.</p>
-        </div>
-
-        <!-- Suggested questions. An empty input asks the athlete to invent a use for the feature;
-             these show what it is for in one tap. Links rather than buttons: they open the chat
-             with the question already typed, never sent - arriving on a page that has already
-             spent a billed call on a question nobody has read is not something a link should do. -->
-        <div class="coach-suggestions">
-            <a class="chip" th:href="@{/chat(ask=#{chat.suggestion1})}"
-               th:text="#{chat.suggestion1}">How did today go?</a>
-            <a class="chip" th:href="@{/chat(ask=#{chat.suggestion2})}"
-               th:text="#{chat.suggestion2}">Am I improving?</a>
-            <a class="chip" th:href="@{/chat(ask=#{chat.suggestion3})}"
-               th:text="#{chat.suggestion3}">Plan my week</a>
-        </div>
 
         <!--
-          Ask from here, in one line, exactly as the prototype draws it. It is not a second chat:
-          the question is carried to /chat and put in the input there, which is the same contract
-          the chips have and for the same reason - a GET must not be able to spend a completion.
+          Suggested questions. An empty input asks the athlete to invent a use for the feature;
+          these show what it is for in one tap.
 
-          A form with method="get", so it works with no script at all: the browser builds
-          /chat?ask=... by itself.
+          Buttons in a form, not links, and the change is the point of this card's rewrite. They
+          used to be links to /chat?ask=..., which put the question in the input and left it there
+          for the athlete to send - one tap to arrive, a second to actually ask. Reported as the
+          card not doing anything. A POST asks it: the completion is spent, and the athlete lands
+          on the thread with the answer in it.
+
+          The rule that made them links is intact and is why these are POSTs rather than GETs
+          somewhere else - a GET must never be able to spend a billed call, because a browser is
+          free to follow one nobody asked for.
         -->
-        <form class="coach-ask" th:action="@{/chat}" method="get">
+        <form class="coach-suggestions" th:action="@{/chat/ask}" method="post">
+            <button class="chip" type="submit" name="ask" th:value="#{chat.suggestion1}"
+                    th:text="#{chat.suggestion1}">How did today go?</button>
+            <button class="chip" type="submit" name="ask" th:value="#{chat.suggestion2}"
+                    th:text="#{chat.suggestion2}">Am I improving?</button>
+            <button class="chip" type="submit" name="ask" th:value="#{chat.suggestion3}"
+                    th:text="#{chat.suggestion3}">Plan my week</button>
+        </form>
+
+        <!--
+          Ask from here, in one line, exactly as the prototype draws it.
+
+          Its own form rather than sharing the suggestions', because both would send a field called
+          "ask" and a chip pressed with something half-typed beside it would submit two values.
+          Which of them arrived would be a detail of how the browser serialises a form, which is
+          not a thing an athlete should be able to notice.
+
+          A plain POST with no HTMX: the answer is not shown here, so there is nothing to swap. The
+          athlete leaves this page and the browser shows its own progress while the coach writes.
+        -->
+        <form class="coach-ask" th:action="@{/chat/ask}" method="post">
             <input type="text" name="ask" maxlength="500"
                    th:attr="aria-label=#{chat.ask.placeholder},placeholder=#{chat.ask.placeholder}">
             <button class="coach-ask-send" type="submit"
