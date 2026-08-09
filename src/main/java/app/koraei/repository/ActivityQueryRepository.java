@@ -49,13 +49,8 @@ public class ActivityQueryRepository {
      * @param offset rows to skip
      */
     public List<ActivitySummary> findPage(UUID userId, ActivityFilter filter, int limit, int offset) {
-        StringBuilder sql = new StringBuilder("""
-                SELECT id, start_time, sport_type, title, duration_s, distance_m,
-                       avg_pace_s_km, avg_hr, max_hr, training_load, avg_cadence, avg_power_w,
-                       calories, source, external_id
-                FROM activities
-                WHERE user_id = ?
-                """);
+        StringBuilder sql = new StringBuilder(
+                "SELECT " + SUMMARY_COLUMNS + " FROM activities WHERE user_id = ?\n");
         List<Object> params = new ArrayList<>();
         params.add(userId);
         appendFilters(sql, params, filter);
@@ -290,10 +285,7 @@ public class ActivityQueryRepository {
     public List<ActivitySummary> latestPerSport(UUID userId, Instant since, int maxSports) {
         return jdbc.query("""
                 SELECT * FROM (
-                    SELECT DISTINCT ON (sport_type)
-                           id, start_time, sport_type, title, duration_s, distance_m,
-                           avg_pace_s_km, avg_hr, max_hr, training_load, calories, source,
-                           external_id
+                    SELECT DISTINCT ON (sport_type) """ + SUMMARY_COLUMNS + """
                     FROM activities
                     WHERE user_id = ? AND start_time >= ?
                     ORDER BY sport_type, start_time DESC
@@ -325,6 +317,24 @@ public class ActivityQueryRepository {
                     filter.to().plusDays(1).atStartOfDay(ZoneOffset.UTC).toInstant()));
         }
     }
+
+    /**
+     * The columns {@link #mapSummary} reads, in one place because two queries feed it.
+     *
+     * <p>They did not share this, and the consequence reached production. A column was added to the
+     * summary, to the mapper and to the paged query, and {@code latestPerSport} — the dashboard's
+     * "last session per discipline" — went on selecting the old list. The mapper then asked a result
+     * set for a column that was not in it, which is not a compile error, not a unit-test failure
+     * (every test here mocks this interface) and not a startup failure. It is one page throwing at
+     * runtime, in front of the athlete.
+     *
+     * <p>Sharing the list makes the next column one edit instead of two, and makes forgetting the
+     * second one impossible rather than merely unlikely.
+     */
+    private static final String SUMMARY_COLUMNS = """
+            id, start_time, sport_type, title, duration_s, distance_m,
+            avg_pace_s_km, avg_hr, max_hr, training_load, avg_cadence, avg_power_w,
+            calories, source, external_id""";
 
     private ActivitySummary mapSummary(ResultSet rs, int rowNum) throws SQLException {
         String source = rs.getString("source");
