@@ -1,5 +1,7 @@
 package app.koraei.dto;
 
+import java.time.Duration;
+import java.time.Instant;
 import java.util.List;
 
 import app.koraei.model.SportType;
@@ -82,16 +84,96 @@ public record DashboardSummary(
             return null;
         }
         double acuteChronicRatio = effective;
-        // Anything at or below the top of the adapted range is full readiness: rested and
-        // well-matched weeks are both states in which an athlete can train hard.
-        if (acuteChronicRatio <= ADAPTED_MAX) {
-            return 100;
-        }
-        // Past it the score falls steeply, so that the conventional warning line (1.5) lands
-        // clearly inside "caution" rather than still reading as "ready".
-        double score = 100 - (acuteChronicRatio - ADAPTED_MAX) * FALL_PER_UNIT_OVER;
-        return (int) Math.round(Math.max(10, Math.min(100, score)));
+
+        // The week's ceiling. Anything at or below the top of the adapted range leaves it at 100:
+        // rested and well-matched weeks are both states in which an athlete can train hard. Past it
+        // the ceiling falls steeply, so the conventional warning line (1.5) lands clearly inside
+        // "caution" rather than still reading as "ready".
+        double ceiling = acuteChronicRatio <= ADAPTED_MAX
+                ? 100
+                : 100 - (acuteChronicRatio - ADAPTED_MAX) * FALL_PER_UNIT_OVER;
+
+        // And then the last three days, which the week could not see.
+        //
+        // This is what was reported: the ring read 100/100 PRONTO the evening after a run and a leg
+        // session on consecutive days. Nothing was broken — the figure was the acute:chronic ratio
+        // alone, a seven-day average, and an average is precisely the instrument that cannot tell
+        // "two hard days back to back" from "two hard days spread over a week". Both are the same
+        // seven-day total. They are not remotely the same thing to train on top of.
+        //
+        // So the week sets the ceiling and recent fatigue pulls it down. An athlete who ran two days
+        // ago and has rested since keeps a high number, which is correct and is what the old curve
+        // got right. One who trained yesterday, and again the day before, does not.
+        return (int) Math.round(Math.max(10, Math.min(100, ceiling - recentFatigue())));
     }
+
+    /**
+     * How much the last three days cost, in readiness points.
+     *
+     * <p>Two ideas, both deliberately crude and both explainable to an athlete in one sentence.
+     *
+     * <p><b>Recency.</b> Yesterday's session is still in the legs; the one three days ago mostly is
+     * not. The weights fall away rather than cutting off at a boundary, so nothing changes character
+     * because a clock passed midnight.
+     *
+     * <p><b>Intensity.</b> The training load (TRIMP) when a heart rate was recorded, because that is
+     * the honest measure. When there is none — every gym session tracked here has no heart rate —
+     * duration stands in for it. An hour of weights and an hour of easy running are not identical,
+     * and this does not pretend otherwise; it says both cost something and a longer session costs
+     * more, which is enough for a number the interface openly calls rough.
+     *
+     * <p>Calibrated so one hard session yesterday takes roughly a third off, and two on consecutive
+     * days take enough to put the ring into the range where the label says recover. That is the
+     * behaviour that was asked for, and the two constants below are where to change it.
+     */
+    private double recentFatigue() {
+        Instant now = Instant.now();
+        double fatigue = 0;
+        for (ActivitySummary workout : recentActivities()) {
+            if (workout.startTime() == null) {
+                continue;
+            }
+            double hoursAgo = Duration.between(workout.startTime(), now).toMinutes() / 60.0;
+            if (hoursAgo < 0 || hoursAgo > FATIGUE_WINDOW_HOURS) {
+                continue;
+            }
+            // 1.0 for something finished in the last day, tailing to 0 at the edge of the window.
+            double recency = 1.0 - (hoursAgo / FATIGUE_WINDOW_HOURS);
+            fatigue += recency * costOf(workout);
+        }
+        return fatigue;
+    }
+
+    /**
+     * What one session costs before recency is applied.
+     *
+     * <p>A TRIMP of 100 is a demanding hour; dividing by that and capping at one session's worth
+     * keeps a single monstrous outing from driving the whole ring to its floor on its own. Without a
+     * heart rate, ninety minutes is treated as that same demanding session.
+     */
+    private static double costOf(ActivitySummary workout) {
+        double share = workout.trainingLoad() != null
+                ? workout.trainingLoad() / 100.0
+                : (workout.durationSeconds() == null ? 0 : workout.durationSeconds() / 5400.0);
+        return Math.min(1.0, share) * FATIGUE_PER_HARD_SESSION;
+    }
+
+    /** How far back a session still costs readiness. Three days, tailing off across them. */
+    private static final double FATIGUE_WINDOW_HOURS = 72;
+
+    /**
+     * What a hard session done in the last day takes off the ring.
+     *
+     * <p>Fifty-five, arrived at by working the two cases backwards rather than by taste. One hard
+     * session yesterday leaves about 57: trained, not wrecked, and the label reads caution. A run two
+     * days ago and legs yesterday leaves about 34, which is inside the range where the label tells
+     * them to ease off — the state the athlete described as the one they want to be warned about.
+     *
+     * <p>Forty-five was tried first and put that second case at 46, one point the wrong side of the
+     * boundary, reading "caution" for an athlete who had trained hard on two consecutive days. A
+     * threshold that a real scenario lands on by a single point is not calibrated, it is lucky.
+     */
+    private static final double FATIGUE_PER_HARD_SESSION = 55;
 
     /**
      * One declared discipline, what was planned for it this week and what has been done.
@@ -327,12 +409,21 @@ public record DashboardSummary(
         if (score == null) {
             return "unknown";
         }
-        // "Rested" is having done nothing, and what counts as nothing depends on the basis:
-        // no sessions at all against a plan, no load at all against a history.
-        boolean nothingYet = isAgainstPlan()
+        // "Rested" is nothing on the week's tally AND nothing in the legs. Both, not either.
+        //
+        // The week's half is the original: no sessions at all against a plan, no load at all against
+        // a history. The three-day half was added with the fatigue term, because an athlete who
+        // trained hard yesterday and has not yet touched this week's targets was being called rested
+        // beside a ring that yesterday's training had just pulled down.
+        //
+        // Adding rather than replacing, and the tests that were already here are why: an athlete on a
+        // 162% week who happens to have taken three days off is not rested, they are a week deep in a
+        // spike that has not caught up with them yet. Answering "rested" from the last three days
+        // alone would have said so.
+        boolean nothingThisWeek = isAgainstPlan()
                 ? plannedWeek.counters().stream().allMatch(row -> row.done() <= 0)
                 : acuteLoad <= 0;
-        if (nothingYet) {
+        if (nothingThisWeek && recentFatigue() <= 0) {
             return "rested";
         }
         if (score >= 75) {

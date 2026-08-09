@@ -25,6 +25,7 @@ import app.koraei.dto.MemoryEntry;
 import app.koraei.dto.NextWorkout;
 import app.koraei.dto.NutritionDay;
 import app.koraei.dto.NutritionHistoryDay;
+import app.koraei.dto.WorkoutSessionSummary;
 import app.koraei.model.CoachTone;
 import app.koraei.model.DashboardBox;
 import app.koraei.repository.DashboardCommentRepository;
@@ -113,6 +114,14 @@ public class DashboardCommentService {
             RULES
             1. Give ADVICE, not a summary. The figures are printed on the screen directly above
                your sentence, so repeating them back is worthless. Say what to DO.
+            1b. NEVER write a sentence that would fit another athlete. Every recommendation must be
+               anchored to something that is true of THIS athlete and no one else: a session they
+               did and when, a weight they lifted, a figure from their week, a goal they chose,
+               something they told you. "Plan your gym sessions", "listen to your body", "stay
+               consistent" are not advice — they are what is left when nothing specific was said.
+               If the section below genuinely gives you nothing specific, say in one sentence what
+               the athlete should record so that it can, and stop. That is more use than a sentence
+               that could have been written before they signed up.
             2. Exactly one recommendation, for the next day or two, concrete enough to act on
                tonight. "Train smart" is not a recommendation. "Keep tomorrow's run under 40
                minutes at conversational pace" is.
@@ -548,13 +557,53 @@ public class DashboardCommentService {
                 }
             }
             case PLANS -> {
-                text.append("SECTION: gym schedules\n");
+                //
+                // This block used to be three counts and a list of schedule names. That is why the
+                // advice under this card was generic, and it was not the model's fault: from
+                // "A-Forza: 9 exercises, 27 sets" there is no specific sentence to write, and the
+                // rules quite rightly forbid inventing one. The card could only produce "plan your
+                // gym sessions", which is what you say when you have been told nothing.
+                //
+                // What was missing was the training itself. The sessions are in the database with
+                // how much of each was actually completed and how far the athlete strayed from the
+                // written schedule - which is the difference between "keep training" and "you have
+                // finished 27 of 30 sets on A-Forza twice running; the schedule is too easy".
+                //
+                text.append("SECTION: gym schedules and what has been done with them\n");
                 text.append("- Schedules saved: ").append(plans.count(userId)).append('\n');
-                text.append("- Workouts logged in the app: ").append(workouts.count(userId)).append('\n');
                 plans.recent(userId).forEach(plan ->
-                        text.append("- \"").append(plan.name()).append("\": ")
+                        text.append("- schedule \"").append(plan.name()).append("\": ")
                                 .append(plan.exercises().size()).append(" exercises, ")
-                                .append(plan.totalSets()).append(" sets\n"));
+                                .append(plan.totalSets()).append(" sets as written\n"));
+
+                List<WorkoutSessionSummary> done = workouts.recent(userId);
+                if (done.isEmpty()) {
+                    text.append("- No gym session has ever been tracked here. Say what one tracked"
+                            + " session would let you tell them, rather than giving generic advice.\n");
+                    break;
+                }
+                text.append("- Sessions actually tracked, newest first:\n");
+                for (WorkoutSessionSummary session : done) {
+                    text.append("  - ").append(session.startedAt().atZone(clock.zoneOf(userId))
+                                    .toLocalDate())
+                            .append(", \"").append(session.planName()).append("\": ")
+                            .append(session.completedSets()).append(" of ")
+                            .append(session.totalSets()).append(" sets completed");
+                    if (!session.isFinished()) {
+                        text.append(", LEFT UNFINISHED");
+                    }
+                    if (session.deviatedCount() > 0) {
+                        // The athlete changed reps or weight away from what the schedule said. It is
+                        // the most informative number here: it says the written plan and the real
+                        // one have drifted apart, and by how much.
+                        text.append(", ").append(session.deviatedCount())
+                                .append(" set(s) changed from what the schedule prescribes");
+                    }
+                    text.append('\n');
+                }
+                text.append("- Use these. Name a schedule, a date, or a completion figure in your"
+                        + " recommendation; advice about gym training that mentions none of them is"
+                        + " advice this athlete has no reason to read.\n");
             }
         }
         return text.toString();

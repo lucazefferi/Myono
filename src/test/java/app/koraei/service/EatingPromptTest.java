@@ -109,6 +109,55 @@ class EatingPromptTest {
                 .contains("not what they should have done");
     }
 
+    /**
+     * The rule against advice that would fit anybody, and the data that makes obeying it possible.
+     *
+     * <p>Reported as "the coaches' answers are too generic", and the diagnosis was not the model. The
+     * schedules card was handed three counts and a list of names — "A-Forza: 9 exercises, 27 sets" —
+     * from which no specific sentence exists to be written, while rule 5 quite rightly forbids
+     * inventing one. What is left is "plan your gym sessions", which is what anyone says when they
+     * have been told nothing.
+     *
+     * <p>Two halves, and both are needed. The chat already carried the anti-generic rule and the
+     * boxes did not, so the rule comes across; and the sessions actually tracked go into the prompt,
+     * so there is something specific to obey it with. A rule without the data would only produce a
+     * coach apologising that it cannot be specific.
+     */
+    @Test
+    @DisplayName("no box may write a sentence that would fit another athlete")
+    void theAntiGenericRuleReachesTheBoxes() throws IOException {
+        String source = source();
+
+        assertThat(source).contains("NEVER write a sentence that would fit another athlete");
+        assertThat(source)
+                .as("naming the actual offenders is what makes the rule enforceable")
+                .contains("\"Plan your gym sessions\"");
+        assertThat(source)
+                .as("and there has to be an honest way out when the data really is thin")
+                .contains("say in one sentence what");
+    }
+
+    /**
+     * The schedules card is given the training, not a count of it.
+     *
+     * <p>Completion and deviation are the two figures that make gym advice specific: how much of the
+     * written session was actually finished, and how far the athlete moved away from what it
+     * prescribed. "27 of 30 sets, 4 changed" supports a real recommendation; "27 sets as written"
+     * supports nothing.
+     */
+    @Test
+    @DisplayName("the gym prompt carries the sessions tracked, with completion and deviations")
+    void theGymPromptCarriesRealSessions() throws IOException {
+        String source = source();
+
+        assertThat(source).contains("workouts.recent(userId)");
+        assertThat(source).contains("sets completed");
+        assertThat(source).contains("changed from what the schedule prescribes");
+        assertThat(source)
+                .as("an account with nothing tracked is told what to record, not given filler")
+                .contains("No gym session has ever been tracked here");
+    }
+
     /** The boundary is stated, so the coach and the counter agree about which day they mean. */
     @Test
     @DisplayName("the prompt names the day of eating and its 05:00 boundary")

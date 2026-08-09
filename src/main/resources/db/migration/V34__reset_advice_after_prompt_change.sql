@@ -1,0 +1,25 @@
+-- Every stored piece of coach advice is thrown away, once, so the next visit rewrites it.
+--
+-- The prompts changed in three ways that make what is on file misleading rather than merely old:
+--
+--   * the readiness ring now falls for training done in the last three days, so a sentence written
+--     against a flat 100/100 is arguing from a figure the athlete no longer sees;
+--   * the schedules card is given the sessions actually tracked - how many sets were completed, how
+--     far the athlete strayed from the written plan - where before it got three counts, which is why
+--     its advice could only ever be "plan your gym sessions";
+--   * no advice may name a day any more, and rows written before that rule are the ones telling
+--     people about a run "tomorrow" that was four days ago.
+--
+-- Deleting rather than marking stale, and that is the point of doing it here. `stale` asks the
+-- freshness rules for permission and several boxes are entitled to say no; an empty table cannot.
+-- Every box is then simply a box with nothing written, which is a state the application already
+-- handles on the first visit of every new account.
+--
+-- Nothing an athlete typed is touched. box_questions - their own questions and the answers to them -
+-- is left alone; this is only the sentences the coach wrote unasked, and every one of them is
+-- reproducible from data we still hold.
+--
+-- It costs one completion per box per athlete, on their next visit and only if they visit. Nobody is
+-- charged for an account that stays closed, which is the same property the advice already had.
+
+DELETE FROM dashboard_comments;
