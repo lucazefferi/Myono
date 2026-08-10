@@ -37,6 +37,68 @@ class WeekBoundaryTest {
     private static final Path DASHBOARD =
             Path.of("src/main/java/app/koraei/service/DashboardService.java");
 
+    /**
+     * Every week in the window is drawn, including the quiet ones.
+     *
+     * <p>They used to be absent, and the chart lied by omission: five bars side by side read as five
+     * consecutive weeks, while the labels went 22/06, 06/07, 13/07 - a fortnight missing between the
+     * first two. A progression drawn that way looks steeper than it was, which is the one thing this
+     * card exists to show honestly.
+     *
+     * <p>Generated first and joined onto, rather than filled in afterwards in Java: the database is
+     * the only place that knows where the athlete's weeks fall, and building the series anywhere
+     * else means two definitions of a week boundary to keep in step.
+     */
+    @Test
+    @DisplayName("weeks with no training are drawn as zero, not skipped")
+    void emptyWeeksAreDrawn() throws IOException {
+        String source = read(REPOSITORY);
+
+        assertThat(source).contains("generate_series(");
+        assertThat(source)
+                .as("the training is joined onto the weeks, so a week with none still has a row")
+                .contains("LEFT JOIN activities a");
+        assertThat(source)
+                .as("count(a.id), not count(*) - the latter counts the empty week's own row as one")
+                .contains("count(a.id)")
+                .doesNotContain("count(*)                       AS sessions");
+    }
+
+    /**
+     * The distance counts only what the target is about.
+     *
+     * <p>Reported: 14 km of running and a 1.5 km walk shown as 16 km against a 12 km running goal. A
+     * walk is training and belongs in the session count and the duration; it is not part of a
+     * running target, and counting it there makes the one figure the card exists for wrong.
+     */
+    @Test
+    @DisplayName("only the sports with a kilometre target count towards the distance")
+    void onlyTheGoalSportsCount() throws IOException {
+        assertThat(read(REPOSITORY))
+                .contains("FILTER (WHERE ? IS NULL OR a.sport_type = ANY(?))");
+        assertThat(read(DASHBOARD))
+                .as("the sports come from the targets the athlete actually declared")
+                .contains("discipline.weeklyKm() != null")
+                .contains("weeklyVolumes(userId, VOLUME_WEEKS, weekZone, countedSports)");
+    }
+
+    /**
+     * And with no target declared, nothing is filtered.
+     *
+     * <p>The fallback basis is the athlete's own median weekly distance. Narrowing what feeds the
+     * bars without narrowing what feeds the median would move the yardstick along with the thing
+     * being measured, and every bar would sit at the same percentage it does now.
+     *
+     * <p>null rather than an empty array, and the difference is the whole bug it avoids: {@code =
+     * ANY('{}')} matches nothing, so an athlete with no declared target would see every bar at zero.
+     */
+    @Test
+    @DisplayName("an athlete with no declared target has nothing filtered out")
+    void noTargetMeansNoFilter() throws IOException {
+        assertThat(read(REPOSITORY))
+                .contains("countedSports == null || countedSports.isEmpty()\n                ? null :");
+    }
+
     private static String read(Path path) throws IOException {
         return Files.readString(path, StandardCharsets.UTF_8);
     }
@@ -55,7 +117,7 @@ class WeekBoundaryTest {
 
         assertThat(source)
                 .as("the grouping: a week is the athlete's Monday to their Sunday")
-                .contains("date_trunc('week', start_time AT TIME ZONE ?)");
+                .contains("date_trunc('week', a.start_time AT TIME ZONE ?)");
         assertThat(source)
                 .as("and the window that decides which weeks are drawn at all")
                 .contains("date_trunc('week', now() AT TIME ZONE ?)");

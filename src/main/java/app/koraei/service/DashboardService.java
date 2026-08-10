@@ -74,7 +74,15 @@ public class DashboardService {
         // it. Read once rather than per row - it is a profile lookup, and the bars would otherwise
         // do one each.
         ZoneId weekZone = clock.zoneOf(userId);
-        var weeks = activities.weeklyVolumes(userId, VOLUME_WEEKS, weekZone);
+        // Only the sports the athlete set a kilometre target for. The bar is compared against that
+        // target, so anything else in it is a figure measured against a yardstick it does not
+        // belong to - which is how 14 km of running plus a 1.5 km walk came to read 16 against a
+        // 12 km running goal.
+        List<String> countedSports = disciplines.findFor(userId).stream()
+                .filter(discipline -> discipline.weeklyKm() != null)
+                .map(discipline -> discipline.sport().id())
+                .toList();
+        var weeks = activities.weeklyVolumes(userId, VOLUME_WEEKS, weekZone, countedSports);
         // Bars are scaled against the busiest week shown, so the shape reads the same whether the
         // athlete covers 10 km or 100 km a week.
         double busiestWeekMeters = weeks.stream()

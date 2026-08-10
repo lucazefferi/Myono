@@ -219,29 +219,55 @@ public class ActivityQueryRepository {
      * perfectly well — there is no reason for a value of that provenance to reach a statement as
      * text.
      *
+     * <p>Every week in the window comes back, including the ones with no training in them. They used
+     * to be absent, which made the chart lie by omission: five bars side by side read as five
+     * consecutive weeks, and the labels 22/06, 06/07, 13/07 skip a fortnight between them. A
+     * progression drawn that way looks steeper than it was. The weeks are generated first and the
+     * training joined onto them, so a quiet week is a bar at zero and says so.
+     *
+     * <p>The distance counts only the sports the athlete set a kilometre target for. Reported: 14 km
+     * of running and a 1.5 km walk shown as 16 km against a 12 km running goal. A walk is training
+     * and belongs in the session count and the duration - it is not part of a running target, and
+     * counting it there makes the one figure the card exists for wrong. With no target declared
+     * nothing is filtered, because the fallback basis is the athlete's own median distance and
+     * narrowing what feeds it would move the yardstick along with the measurement.
+     *
      * @param zone the athlete's own zone, which decides where each week starts and ends
-     * @return one row per week, oldest first; weeks with no training are absent
+     * @param countedSports sport ids whose distance counts towards the target; empty means all
+     * @return one row per week in the window, oldest first, including weeks with nothing in them
      */
-    public List<WeeklyVolume> weeklyVolumes(UUID userId, int weeks, ZoneId zone) {
+    public List<WeeklyVolume> weeklyVolumes(UUID userId, int weeks, ZoneId zone, List<String> countedSports) {
         String athleteZone = zone.getId();
+        // null, not an empty array: the filter below is written to be skipped entirely when there
+        // is nothing to filter by, and an empty array would match no sport at all - every bar zero.
+        String[] sports = countedSports == null || countedSports.isEmpty()
+                ? null : countedSports.toArray(String[]::new);
+
         return jdbc.query("""
-                SELECT (date_trunc('week', start_time AT TIME ZONE ?) AT TIME ZONE ?) AS week_start,
-                       COALESCE(sum(distance_m), 0)   AS meters,
-                       COALESCE(sum(duration_s), 0)   AS seconds,
-                       count(*)                       AS sessions
-                FROM activities
-                WHERE user_id = ?
-                  AND start_time >= (date_trunc('week', now() AT TIME ZONE ?)
-                                     - make_interval(weeks => ?)) AT TIME ZONE ?
-                GROUP BY week_start
-                ORDER BY week_start
+                WITH week_series AS (
+                    SELECT generate_series(
+                             date_trunc('week', now() AT TIME ZONE ?) - make_interval(weeks => ?),
+                             date_trunc('week', now() AT TIME ZONE ?),
+                             interval '1 week') AS week_local
+                )
+                SELECT (w.week_local AT TIME ZONE ?) AS week_start,
+                       COALESCE(sum(a.distance_m)
+                                FILTER (WHERE ? IS NULL OR a.sport_type = ANY(?)), 0) AS meters,
+                       COALESCE(sum(a.duration_s), 0) AS seconds,
+                       count(a.id)                    AS sessions
+                FROM week_series w
+                LEFT JOIN activities a
+                       ON a.user_id = ?
+                      AND date_trunc('week', a.start_time AT TIME ZONE ?) = w.week_local
+                GROUP BY w.week_local
+                ORDER BY w.week_local
                 """,
                 (rs, row) -> new WeeklyVolume(
                         rs.getTimestamp("week_start").toInstant(),
                         rs.getDouble("meters"),
                         rs.getInt("seconds"),
                         rs.getInt("sessions")),
-                athleteZone, athleteZone, userId, athleteZone, weeks, athleteZone);
+                athleteZone, weeks, athleteZone, athleteZone, sports, sports, userId, athleteZone);
     }
 
     /** A single week's totals. */
