@@ -343,8 +343,39 @@ public record DashboardSummary(
         String facts = weekPercent() + "/" + (isAgainstPlan() ? "plan" : "usual")
                 + "/" + readiness()
                 + "/" + (plannedWeek == null ? "-" : plannedWeek.counters().toString())
-                + "/" + (recentActivities.isEmpty() ? "none" : recentActivities.get(0).id());
+                + "/" + trainingFingerprint();
         return weekPercent() + (isAgainstPlan() ? "p" : "u") + "-" + digestOf(facts);
+    }
+
+    /**
+     * Every recent workout, not just the newest one.
+     *
+     * <p>This was the id of the most recent session alone, and that is too narrow in three ways an
+     * athlete notices immediately. Training twice in a day - a gym session and a walk - moved it
+     * once, so the advice was rewritten about the walk and never learnt about the gym. Correcting
+     * the date of an earlier session moved nothing at all, because the newest id was unchanged.
+     * Deleting one moved nothing either.
+     *
+     * <p>So it covers the id, the moment and the length of each recent session. Anything added,
+     * removed, moved or edited changes the string, which is the standing rule: <b>when a workout is
+     * recorded or changed in any way, every piece of advice has to take it into account.</b>
+     *
+     * <p>Still cheap. These rows are already on the summary the page has computed - this walks a
+     * list of five, it opens no query, and the result is hashed with everything else into the
+     * twenty-four characters the column holds.
+     */
+    private String trainingFingerprint() {
+        if (recentActivities.isEmpty()) {
+            return "none";
+        }
+        StringBuilder training = new StringBuilder();
+        for (ActivitySummary workout : recentActivities) {
+            training.append(workout.id())
+                    .append('@').append(workout.startTime())
+                    .append('x').append(workout.durationSeconds())
+                    .append('|');
+        }
+        return digestOf(training.toString());
     }
 
     /** The first 24 hex characters of the SHA-256: short enough to store, wide enough to differ. */

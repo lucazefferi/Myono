@@ -153,18 +153,26 @@ public enum DashboardBox {
     /**
      * How many times a day this box's advice may be written.
      *
-     * <p>Two for a box that writes on its own: one when the day turns and one spare for when the
-     * figures move under it. The events that mark a box stale are not rare — an athlete can train
-     * twice, sync a week of history and edit three schedules in an afternoon — and without a ceiling
-     * each one would be a completion.
+     * <p>This used to be two for every box, and it was the wrong economy in the wrong place.
+     * Reported with a screenshot: advice written at 01:14 and 02:29, then a gym session at 13:59 and
+     * a walk at 15:27 that changed nothing on the page. Nothing was broken - the workouts arrived,
+     * the cache was evicted, the boxes were marked stale - the application simply refused to rewrite
+     * because the day's two were spent before three in the morning. A coach that agrees with you at
+     * dawn and ignores you until midnight.
      *
-     * <p>The eating card gets more because pressing its button is a write, and a cap of two would
-     * mean the athlete's first press was also their last. Four is the morning plus three asks: a
-     * day's worth of "how am I doing" without being a way to spend an afternoon's allowance on one
-     * card.
+     * <p>So a box that writes on its own has no ceiling: <b>when a workout is recorded or changed,
+     * every piece of advice takes it into account.</b> The saving was never supposed to come from
+     * here. It comes from the fingerprint, which is the honest gate - it rewrites when the facts
+     * moved and does nothing when they did not, so opening the application ten times costs one
+     * completion and opening it after training costs one more. A ceiling on top of that only ever
+     * refuses the rewrites that were needed, because the unnecessary ones never got this far.
+     *
+     * <p>The cap stays where the athlete is the one choosing to spend: the eating card's button.
+     * Four is the morning's advice plus three asks - a day's worth of "how am I doing so far"
+     * without one card being able to consume an afternoon of somebody's allowance.
      */
     public int maxWritesPerDay() {
-        return isAskable() ? 4 : 2;
+        return isAskable() ? 4 : Integer.MAX_VALUE;
     }
 
     /** The value in the URL, in the column, and the suffix of its message key. */
