@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<!--
+  The agenda: sessions the athlete intends to do, on days.
+
+  Its own page rather than a form on the dashboard. The dashboard answers "what now" in one line;
+  planning a week is a different activity, done sitting down on a Sunday, and it needs room for the
+  week behind as well as the week ahead.
+
+  The week behind is the point of the page as much as the week ahead. A session nobody did and
+  nobody skipped is the most useful line here, so it is shown, marked, and left for the athlete to
+  resolve - a list that started at today would quietly become a record of successes.
+
+  No inline script and no inline style, as everywhere: the Content-Security-Policy is
+  script-src 'self'; style-src 'self', so both would be dropped without a word. The edit form is a
+  <details>, which needs neither.
+-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
+<head>
+    <title th:text="#{planned.title}">Planned sessions</title>
+</head>
+<body>
+<main class="app-shell">
+    <h1 class="brand">Koræi</h1>
+
+    <div class="card">
+        <h2 th:text="#{planned.heading}">Planned sessions</h2>
+        <p class="muted" th:text="#{planned.intro}">
+            Write down what you mean to do. A workout that lands on the day closes it by itself.
+        </p>
+
+        <div class="alert alert-success" th:if="${successKey}" th:text="#{${successKey}}">Saved.</div>
+        <div class="alert alert-error" th:if="${plannedError}" th:text="#{${plannedError}}">
+            Something was wrong.
+        </div>
+
+        <!--
+          The form. Only the day and the discipline are required: "Thursday, legs" is a real plan and
+          demanding a time or a distance would turn a thirty-second note into a form to fill in.
+
+          The time is optional for a reason that reaches all the way into the coach's mouth - with no
+          time set, nothing anywhere is allowed to quote one, because nobody chose it.
+        -->
+        <form class="planned-form" th:action="@{/planned}" method="post">
+            <div class="planned-row">
+                <span class="planned-field">
+                    <label for="planned-day" th:text="#{planned.field.day}">Day</label>
+                    <input type="date" id="planned-day" name="day" required>
+                </span>
+                <span class="planned-field">
+                    <label for="planned-time" th:text="#{planned.field.time}">Time</label>
+                    <input type="time" id="planned-time" name="time">
+                </span>
+            </div>
+
+            <div class="planned-row">
+                <span class="planned-field">
+                    <label for="planned-sport" th:text="#{planned.field.sport}">Discipline</label>
+                    <select id="planned-sport" name="sport" required>
+                        <option th:each="choice : ${sports}" th:value="${choice.id()}"
+                                th:text="#{'sport.' + ${choice.name().toLowerCase()}}">Running</option>
+                    </select>
+                </span>
+                <span class="planned-field">
+                    <label for="planned-distance" th:text="#{planned.field.distance}">Kilometres</label>
+                    <input type="text" id="planned-distance" name="distanceKm" inputmode="decimal"
+                           maxlength="6" th:attr="placeholder=#{planned.field.distancePlaceholder}">
+                </span>
+                <span class="planned-field">
+                    <label for="planned-duration" th:text="#{planned.field.duration}">Minutes</label>
+                    <input type="text" id="planned-duration" name="durationMin" inputmode="numeric"
+                           maxlength="3" th:attr="placeholder=#{planned.field.durationPlaceholder}">
+                </span>
+            </div>
+
+            <!-- Offered only when the athlete has a routine to point at: an empty select is a
+                 control that can only be left alone. -->
+            <span class="planned-field" th:if="${!#lists.isEmpty(plans)}">
+                <label for="planned-plan" th:text="#{planned.field.plan}">Gym schedule</label>
+                <select id="planned-plan" name="planId">
+                    <option value="" th:text="#{planned.field.noPlan}">None</option>
+                    <option th:each="plan : ${plans}" th:value="${plan.id()}"
+                            th:text="${plan.name()}">Push Day</option>
+                </select>
+            </span>
+
+            <span class="planned-field">
+                <label for="planned-note" th:text="#{planned.field.note}">Note</label>
+                <input type="text" id="planned-note" name="note" maxlength="300"
+                       th:attr="placeholder=#{planned.field.notePlaceholder}">
+            </span>
+
+            <button class="btn btn-primary" type="submit" th:text="#{planned.add}">Plan it</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <p class="muted" th:if="${#lists.isEmpty(planned)}" th:text="#{planned.empty}">
+            Nothing planned yet.
+        </p>
+
+        <ul class="planned-list" th:unless="${#lists.isEmpty(planned)}">
+            <li th:each="entry : ${planned}" class="planned-item"
+                th:classappend="${entry.isDone()} ? 'planned-done'
+                                : (${entry.isOverdue(today)} ? 'planned-missed'
+                                : (${entry.isOpen()} ? '' : 'planned-skipped'))">
+
+                <!--
+                  The day reads as a day. "giovedì 14/08" rather than a bare date, because the
+                  question this page answers is which day of the week is free - and the weekday name
+                  comes from the athlete's own locale rather than from eight message keys per
+                  language.
+                -->
+                <div class="planned-when">
+                    <span class="planned-day" th:text="${entry.dayName(#locale)}">Thursday</span>
+                    <span class="planned-date" th:text="${entry.dayLabel()}">14/08</span>
+                    <span class="planned-time" th:if="${entry.hasTime()}"
+                          th:text="${entry.timeLabel()}">18:30</span>
+                    <span class="planned-near" th:if="${entry.nearnessKey(today) != null}"
+                          th:text="#{${entry.nearnessKey(today)}}">today</span>
+                </div>
+
+                <div class="planned-what">
+                    <span class="planned-sport"
+                          th:text="#{'sport.' + ${entry.sportSuffix()}}">Running</span>
+                    <span class="planned-figure" th:if="${entry.hasDistance()}"
+                          th:text="${entry.distanceLabel()} + ' km'">8 km</span>
+                    <span class="planned-figure" th:if="${entry.hasDuration()}"
+                          th:text="#{planned.minutes(${entry.durationMin()})}">60 min</span>
+                    <span class="planned-plan" th:if="${entry.hasPlan()}"
+                          th:text="${entry.planName()}">Push Day</span>
+                </div>
+
+                <p class="muted planned-note" th:if="${entry.hasNote()}"
+                   th:text="${entry.note()}">Trail shoes.</p>
+
+                <!--
+                  What became of it. Done is set by the application when a matching workout lands, so
+                  it is stated rather than offered; the other two are the athlete's own decisions.
+                -->
+                <p class="planned-status planned-status-done" th:if="${entry.isDone()}"
+                   th:text="#{planned.status.done}">Done</p>
+                <p class="planned-status planned-status-missed" th:if="${entry.isOverdue(today)}"
+                   th:text="#{planned.status.missed}">Not recorded</p>
+                <p class="planned-status" th:if="${!entry.isOpen() and !entry.isDone()}"
+                   th:text="#{planned.status.skipped}">Skipped</p>
+
+                <div class="planned-actions">
+                    <form th:if="${entry.isOpen()}"
+                          th:action="@{'/planned/' + ${entry.id()} + '/skip'}" method="post">
+                        <button class="btn btn-secondary" type="submit"
+                                th:text="#{planned.skip}">Skip</button>
+                    </form>
+                    <form th:if="${!entry.isOpen() and !entry.isDone()}"
+                          th:action="@{'/planned/' + ${entry.id()} + '/reopen'}" method="post">
+                        <button class="btn btn-secondary" type="submit"
+                                th:text="#{planned.reopen}">Put it back</button>
+                    </form>
+                    <form th:action="@{'/planned/' + ${entry.id()} + '/delete'}" method="post">
+                        <button class="btn btn-secondary" type="submit"
+                                th:text="#{planned.delete}">Delete</button>
+                    </form>
+                </div>
+
+                <!--
+                  Correcting one. A <details> rather than a second page or a dialog: it needs no
+                  script, it opens where the athlete is looking, and the whole session is re-sent so
+                  a half-applied change - the new day with the old distance - cannot happen.
+                -->
+                <details class="planned-edit" th:if="${!entry.isDone()}">
+                    <summary th:text="#{planned.editIt}">Change it</summary>
+                    <form th:action="@{'/planned/' + ${entry.id()}}" method="post">
+                        <div class="planned-row">
+                            <span class="planned-field">
+                                <label th:for="'day-' + ${entry.id()}"
+                                       th:text="#{planned.field.day}">Day</label>
+                                <input type="date" th:id="'day-' + ${entry.id()}" name="day"
+                                       required th:value="${entry.plannedOn()}">
+                            </span>
+                            <span class="planned-field">
+                                <label th:for="'time-' + ${entry.id()}"
+                                       th:text="#{planned.field.time}">Time</label>
+                                <input type="time" th:id="'time-' + ${entry.id()}" name="time"
+                                       th:value="${entry.timeLabel()}">
+                            </span>
+                        </div>
+                        <div class="planned-row">
+                            <span class="planned-field">
+                                <label th:for="'sport-' + ${entry.id()}"
+                                       th:text="#{planned.field.sport}">Discipline</label>
+                                <select th:id="'sport-' + ${entry.id()}" name="sport" required>
+                                    <option th:each="choice : ${sports}" th:value="${choice.id()}"
+                                            th:selected="${choice == entry.sport()}"
+                                            th:text="#{'sport.' + ${choice.name().toLowerCase()}}">Running</option>
+                                </select>
+                            </span>
+                            <span class="planned-field">
+                                <label th:for="'km-' + ${entry.id()}"
+                                       th:text="#{planned.field.distance}">Kilometres</label>
+                                <input type="text" th:id="'km-' + ${entry.id()}" name="distanceKm"
+                                       inputmode="decimal" maxlength="6"
+                                       th:value="${entry.distanceLabel()}">
+                            </span>
+                            <span class="planned-field">
+                                <label th:for="'min-' + ${entry.id()}"
+                                       th:text="#{planned.field.duration}">Minutes</label>
+                                <input type="text" th:id="'min-' + ${entry.id()}" name="durationMin"
+                                       inputmode="numeric" maxlength="3"
+                                       th:value="${entry.durationMin()}">
+                            </span>
+                        </div>
+                        <span class="planned-field" th:if="${!#lists.isEmpty(plans)}">
+                            <label th:for="'plan-' + ${entry.id()}"
+                                   th:text="#{planned.field.plan}">Gym schedule</label>
+                            <select th:id="'plan-' + ${entry.id()}" name="planId">
+                                <option value="" th:text="#{planned.field.noPlan}">None</option>
+                                <option th:each="plan : ${plans}" th:value="${plan.id()}"
+                                        th:selected="${plan.id() == entry.planId()}"
+                                        th:text="${plan.name()}">Push Day</option>
+                            </select>
+                        </span>
+                        <span class="planned-field">
+                            <label th:for="'note-' + ${entry.id()}"
+                                   th:text="#{planned.field.note}">Note</label>
+                            <input type="text" th:id="'note-' + ${entry.id()}" name="note"
+                                   maxlength="300" th:value="${entry.note()}">
+                        </span>
+                        <button class="btn btn-primary" type="submit"
+                                th:text="#{planned.save}">Save</button>
+                    </form>
+                </details>
+            </li>
+        </ul>
+    </div>
+</main>
+</body>
+</html>

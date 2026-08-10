@@ -1,0 +1,213 @@
+package app.koraei.model;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.util.UUID;
+
+/**
+ * A session the athlete intends to do, on a day.
+ *
+ * <p>The third kind of training this application stores, and it needed its own table. An
+ * {@link Activity} is a session that happened and was measured. A {@link TrainingPlan} is a gym
+ * routine with no date at all — "Push Day", done whenever. This is dated intent: Thursday, easy
+ * 8 km. It can point at a routine without being one.
+ *
+ * <p>Until this existed, every part of the application that wanted to talk about the future had to
+ * infer it from a weekly target, and the coach was explicitly forbidden from naming a day — a
+ * sentence about "your session at six" assembled out of a weekly subtraction is the coach telling
+ * the athlete something nobody told it. A row here is somebody actually saying it.
+ *
+ * <p><b>A local day, not an instant.</b> {@code plannedOn} is a {@link LocalDate} and
+ * {@code plannedAt} an optional {@link LocalTime}, both in the athlete's own calendar. A plan for
+ * Thursday is Thursday wherever they are; an instant would land on Wednesday or Friday depending on
+ * the zone it was read in. This is the exact opposite of an activity, where the instant is the fact
+ * and the calendar day is derived from it.
+ *
+ * <p><b>The time is optional</b> because "Thursday, long run" is how people plan. A required time
+ * would put an hour nobody chose into the row, and then onto the athlete's screen and into the
+ * coach's mouth.
+ */
+@Entity
+@Table(name = "planned_sessions")
+public class PlannedSession {
+
+    @Id
+    @Column(name = "id", nullable = false, updatable = false)
+    private UUID id;
+
+    /** Tenant key, never updatable: a session cannot change whose week it is in. */
+    @Column(name = "user_id", nullable = false, updatable = false)
+    private UUID userId;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "sport_type", nullable = false, length = 30)
+    private SportType sport;
+
+    @Column(name = "planned_on", nullable = false)
+    private LocalDate plannedOn;
+
+    /** The athlete's own local time, or null when they only committed to a day. */
+    @Column(name = "planned_at")
+    private LocalTime plannedAt;
+
+    /**
+     * What the session is meant to be. Both optional, and at most one is the point of any one
+     * session: kilometres for a run, minutes for an hour in the gym. Neither is still a plan —
+     * "Thursday, legs" is a useful thing to have written down.
+     */
+    @Column(name = "distance_km", precision = 5, scale = 1)
+    private BigDecimal distanceKm;
+
+    @Column(name = "duration_min")
+    private Short durationMin;
+
+    /**
+     * The gym routine to follow, when the session is one.
+     *
+     * <p>The id rather than a {@code @ManyToOne}: the only thing ever wanted from it is the name, one
+     * per row, and an association here would either be lazy — a rendering error with
+     * {@code open-in-view} off — or eager, fetching a whole routine with its exercises and sets to
+     * print a heading.
+     */
+    @Column(name = "plan_id")
+    private UUID planId;
+
+    @Column(name = "note", length = 300)
+    private String note;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status", nullable = false, length = 16)
+    private PlannedStatus status = PlannedStatus.PLANNED;
+
+    /** The workout that fulfilled it, set by matching rather than by the athlete ticking a box. */
+    @Column(name = "done_activity_id")
+    private UUID doneActivityId;
+
+    @Column(name = "created_at", nullable = false, updatable = false)
+    private Instant createdAt = Instant.now();
+
+    @Column(name = "updated_at", nullable = false)
+    private Instant updatedAt = Instant.now();
+
+    protected PlannedSession() {
+        // JPA.
+    }
+
+    /**
+     * A new session belonging to an athlete, described immediately afterwards.
+     *
+     * <p>Only the tenant here, because that is the one field that can never change; everything else
+     * arrives from a form and is set by {@link #describe} — the same method an edit goes through, so
+     * creating and correcting cannot drift into two different sets of rules.
+     */
+    public PlannedSession(UUID userId) {
+        this.id = UUID.randomUUID();
+        this.userId = userId;
+    }
+
+    /**
+     * Moves or re-describes the session.
+     *
+     * <p>One method rather than a setter each, because the update always arrives as a whole form and
+     * a half-applied change — the new day with the old distance — is not a state the athlete asked
+     * for.
+     */
+    public void describe(SportType sport, LocalDate plannedOn, LocalTime plannedAt,
+            BigDecimal distanceKm, Short durationMin, UUID planId, String note) {
+
+        this.sport = sport;
+        this.plannedOn = plannedOn;
+        this.plannedAt = plannedAt;
+        this.distanceKm = distanceKm;
+        this.durationMin = durationMin;
+        this.planId = planId;
+        this.note = note;
+        this.updatedAt = Instant.now();
+    }
+
+    /**
+     * Records that a workout fulfilled this session.
+     *
+     * <p>Idempotent on purpose: the same activity can be announced twice — an import and its
+     * webhook — and the second announcement must not overwrite the link with itself and bump the
+     * timestamp, because that timestamp is part of what tells the coach's advice it has gone stale.
+     */
+    public void fulfilledBy(UUID activityId) {
+        if (status == PlannedStatus.DONE && activityId != null && activityId.equals(doneActivityId)) {
+            return;
+        }
+        this.status = PlannedStatus.DONE;
+        this.doneActivityId = activityId;
+        this.updatedAt = Instant.now();
+    }
+
+    /** The athlete deciding not to do it, which is a decision worth keeping rather than a delete. */
+    public void skip() {
+        this.status = PlannedStatus.SKIPPED;
+        this.doneActivityId = null;
+        this.updatedAt = Instant.now();
+    }
+
+    /** Back to planned: an athlete who skipped by mistake, or who did it after all. */
+    public void reopen() {
+        this.status = PlannedStatus.PLANNED;
+        this.doneActivityId = null;
+        this.updatedAt = Instant.now();
+    }
+
+    public UUID getId() {
+        return id;
+    }
+
+    public UUID getUserId() {
+        return userId;
+    }
+
+    public SportType getSport() {
+        return sport;
+    }
+
+    public LocalDate getPlannedOn() {
+        return plannedOn;
+    }
+
+    public LocalTime getPlannedAt() {
+        return plannedAt;
+    }
+
+    public BigDecimal getDistanceKm() {
+        return distanceKm;
+    }
+
+    public Short getDurationMin() {
+        return durationMin;
+    }
+
+    public UUID getPlanId() {
+        return planId;
+    }
+
+    public String getNote() {
+        return note;
+    }
+
+    public PlannedStatus getStatus() {
+        return status;
+    }
+
+    public UUID getDoneActivityId() {
+        return doneActivityId;
+    }
+
+    public Instant getUpdatedAt() {
+        return updatedAt;
+    }
+}

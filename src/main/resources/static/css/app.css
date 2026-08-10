@@ -4195,3 +4195,124 @@ input, select, textarea { color-scheme: inherit; }
    energy tile into a single 130px column beside it, where "bruciate in
    allenamento" wraps onto two lines and the pair stops looking like a pair. */
 .load-block .tile-label { align-items: flex-start; }
+
+/*
+  ---------- planned sessions ----------
+
+  The agenda page, and the one line the dashboard borrows from it. The third kind of training this
+  application holds: not a session that happened, not a routine with no date, but an intention with
+  a day on it.
+
+  Read as a list of days, not a table of fields. The question the page answers is "which day am I
+  training and what am I doing", so the weekday is the loudest thing in a row and everything else
+  sits under it.
+*/
+.planned-form { display: flex; flex-direction: column; gap: 2px; }
+/* Two or three inputs abreast where they are short - a day beside a time - and wrapping rather than
+   shrinking on the narrowest phones, because a date input squeezed below about 120px hides its own
+   calendar button. */
+.planned-row { display: flex; flex-wrap: wrap; gap: 0 12px; }
+.planned-field { display: block; flex: 1 1 130px; min-width: 130px; }
+.planned-field input, .planned-field select { width: 100%; }
+.planned-form .btn { margin-top: 16px; align-self: flex-start; }
+
+.planned-list { list-style: none; margin: 0; padding: 0; }
+.planned-item {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+.planned-item:last-child { border-bottom: none; }
+
+/* The day line. The weekday carries the weight; the date and the hour are its detail. */
+.planned-when { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; }
+.planned-day {
+  font-family: var(--cond);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+.planned-date, .planned-time { font-family: var(--cond); font-size: 13px; color: var(--mut2); }
+/* "oggi" / "domani". In the accent, because on this page they are the only thing worth spotting
+   from across the room. */
+.planned-near {
+  font-family: var(--cond);
+  font-size: 11.5px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.planned-what { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin-top: 4px; }
+.planned-sport { font-size: 15.5px; font-weight: 600; color: var(--ink); }
+.planned-figure, .planned-plan { font-family: var(--cond); font-size: 13px; color: var(--mut2); }
+.planned-note { font-size: 13px; margin: 4px 0 0; }
+
+/*
+  What became of it. Three states and three different jobs: done is reassurance, skipped is a fact,
+  and "planned and never recorded" is the one the athlete has to do something about - so it is the
+  only one given a colour.
+*/
+.planned-status {
+  font-family: var(--cond);
+  font-size: 11.5px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--mut2);
+  margin: 6px 0 0;
+}
+.planned-status-done { color: var(--ok); }
+/* --danger-ink rather than --danger: an unrecorded session is a nudge, not an error, and the two
+   tokens exist precisely so a warning can be legible without being alarming. Both are redefined for
+   the light theme, so this follows the theme rather than pinning a colour of its own. */
+.planned-status-missed { color: var(--danger-ink); }
+/* A finished session recedes; the ones still to do are what the page is for. */
+.planned-done, .planned-skipped { opacity: .68; }
+
+.planned-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.planned-actions form { margin: 0; }
+.planned-edit { margin-top: 10px; }
+.planned-edit summary {
+  font-family: var(--cond);
+  font-size: 12.5px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--mut2);
+  cursor: pointer;
+}
+.planned-edit form { margin-top: 8px; }
+
+/*
+  The dashboard's one line from all this, above the weekly shortfall: the more specific answer to
+  the same question. A link rather than a card of its own - the agenda is where anything is done
+  about it.
+*/
+.next-planned {
+  display: block;
+  text-decoration: none;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+}
+.next-planned-eyebrow {
+  display: block;
+  font-family: var(--cond);
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.next-planned-when { display: block; font-size: 15.5px; font-weight: 700; color: var(--ink); margin-top: 2px; }
+.next-planned-when .muted { font-weight: 400; font-size: 13.5px; }
+.next-planned-what {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin-top: 2px;
+  font-family: var(--cond);
+  font-size: 13px;
+  color: var(--mut2);
+}

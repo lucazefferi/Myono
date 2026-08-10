@@ -17,7 +17,7 @@
 <body>
 
 <section th:fragment="nextWorkout" class="card next-workout" id="next"
-         th:if="${nextWorkout != null and !nextWorkout.isEmpty()}">
+         th:if="${(nextWorkout != null and !nextWorkout.isEmpty()) or nextPlanned != null}">
 
     <div class="card-head">
         <span class="card-eyebrow" th:text="#{next.eyebrow}">Next</span>
@@ -26,6 +26,39 @@
             <h3 th:text="#{next.heading}">What is left this week</h3>
         </div>
     </div>
+
+    <!--
+      A session the athlete actually wrote down, with a day on it. Above the weekly shortfall
+      because it is the more specific answer to the same question: "tomorrow, 8 km" is what to do,
+      and "7 km left this week" only narrows it down.
+
+      This is the one line on the card that is not arithmetic, and it is the reason this feature
+      exists. Everything else here is inferred from a weekly target - which is why the coach used to
+      be forbidden from naming a day. A row behind this line means somebody named it.
+
+      The time appears only when the athlete set one. A default hour would be a time nobody chose,
+      shown here and then quoted back at them by the coach.
+    -->
+    <a class="next-planned" th:if="${nextPlanned != null}" th:href="@{/planned}">
+        <span class="next-planned-eyebrow" th:text="#{next.planned.eyebrow}">Planned</span>
+        <span class="next-planned-when">
+            <span th:if="${nextPlanned.nearnessKey(today) != null}"
+                  th:text="#{${nextPlanned.nearnessKey(today)}}">tomorrow</span>
+            <span th:unless="${nextPlanned.nearnessKey(today) != null}"
+                  th:text="${nextPlanned.dayName(#locale)} + ' ' + ${nextPlanned.dayLabel()}">Thursday 14/08</span>
+            <span class="muted" th:if="${nextPlanned.hasTime()}"
+                  th:text="#{next.planned.at(${nextPlanned.timeLabel()})}">at 18:30</span>
+        </span>
+        <span class="next-planned-what">
+            <span th:text="#{'sport.' + ${nextPlanned.sportSuffix()}}">Running</span>
+            <span th:if="${nextPlanned.hasDistance()}"
+                  th:text="${nextPlanned.distanceLabel()} + ' km'">8 km</span>
+            <span th:if="${nextPlanned.hasDuration()}"
+                  th:text="#{planned.minutes(${nextPlanned.durationMin()})}">60 min</span>
+            <span th:if="${nextPlanned.hasPlan()}"
+                  th:text="#{next.planned.plan(${nextPlanned.planName()})}">Push Day schedule</span>
+        </span>
+    </a>
 
     <!--
       Rest comes first and alone when it applies. A card that said "rest" and then listed three

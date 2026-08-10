@@ -27,6 +27,7 @@ import app.koraei.service.DashboardService;
 import app.koraei.service.LastSessionsService;
 import app.koraei.service.MemoryService;
 import app.koraei.service.NextWorkoutService;
+import app.koraei.service.PlannedSessionService;
 import app.koraei.service.UserService;
 import app.koraei.service.TrainingPlanService;
 import app.koraei.service.WorkoutSessionService;
@@ -46,6 +47,7 @@ public class DashboardController {
     private final MemoryService memory;
     private final NutritionCardModel cardModel;
     private final NextWorkoutService nextWorkout;
+    private final PlannedSessionService planned;
     private final DailyEnergyService dailyEnergy;
     private final LastSessionsService lastSessions;
     private final DashboardCommentService boxComments;
@@ -71,6 +73,7 @@ public class DashboardController {
             MemoryService memory,
             NutritionCardModel cardModel,
             NextWorkoutService nextWorkout,
+            PlannedSessionService planned,
             DailyEnergyService dailyEnergy,
             LastSessionsService lastSessions,
             DashboardCommentService boxComments,
@@ -85,6 +88,7 @@ public class DashboardController {
         this.memory = memory;
         this.cardModel = cardModel;
         this.nextWorkout = nextWorkout;
+        this.planned = planned;
         this.dailyEnergy = dailyEnergy;
         this.lastSessions = lastSessions;
         this.boxComments = boxComments;
@@ -128,6 +132,10 @@ public class DashboardController {
         // the honest next session is rest". Both from the same summary, four centimetres apart.
         model.addAttribute("nextWorkout",
                 nextWorkout.forAthlete(user.id(), summary.effectiveRatio()));
+        // The one thing on this card that is not arithmetic: a session the athlete actually wrote
+        // down, with a day on it. It goes above the weekly shortfall because it is more specific -
+        // "tomorrow, 8 km" answers "what do I do now" and "7 km left this week" only narrows it.
+        model.addAttribute("nextPlanned", planned.next(user.id()).orElse(null));
 
         model.addAttribute("lastSession", last);
         // The same five rows the card expands to show. Already unified: finishing a workout in the

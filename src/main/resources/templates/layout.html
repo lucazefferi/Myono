@@ -193,9 +193,9 @@
       where there is room for it: the goals page groups the goals, the profile page splits the
       required data from the optional. Nothing was lost - it moved to where it is readable.
 
-      Two entries have no page yet. They are rendered as text with a badge rather than as links,
-      because a menu item that leads nowhere is worse than one that says so, and each becomes a
-      link the day its section lands.
+      One entry has no page yet. It is rendered as text with a badge rather than as a link, because
+      a menu item that leads nowhere is worse than one that says so, and it becomes a link the day
+      its section lands - as the planned sessions below just did.
     -->
     <a th:href="@{/profile}" th:text="#{menu.profile}">Your profile</a>
     <a th:href="@{/dashboard}" th:text="#{menu.dashboard}">Dashboard</a>
@@ -205,8 +205,7 @@
 
     <span class="menu-soon"><span th:text="#{menu.aiPlan}">AI training plan</span>
         <em th:text="#{menu.soon}">soon</em></span>
-    <span class="menu-soon"><span th:text="#{menu.scheduled}">Scheduled</span>
-        <em th:text="#{menu.soon}">soon</em></span>
+    <a th:href="@{/planned}" th:text="#{menu.scheduled}">Scheduled sessions</a>
 
     <a th:href="@{/plans}" th:text="#{menu.plans}">Training plans</a>
     <a th:href="@{/sessions}" th:text="#{menu.history}">Workout history</a>

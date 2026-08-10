@@ -25,6 +25,7 @@ import app.koraei.dto.MemoryEntry;
 import app.koraei.dto.NextWorkout;
 import app.koraei.dto.NutritionDay;
 import app.koraei.dto.NutritionHistoryDay;
+import app.koraei.dto.PlannedSessionView;
 import app.koraei.dto.WorkoutSessionSummary;
 import app.koraei.model.CoachTone;
 import app.koraei.model.DashboardBox;
@@ -214,12 +215,14 @@ public class DashboardCommentService {
     private final UserService users;
     private final TrainingHistoryService history;
     private final NextWorkoutService nextWorkout;
+    private final PlannedSessionService planned;
 
     public DashboardCommentService(DashboardCommentRepository comments, OneShotCoach oneShot,
             DashboardService dashboard, NutritionService nutrition, DailyEnergyService energy,
             TrainingPlanService plans, WorkoutSessionService workouts, UserGoalRepository goals,
             MemoryService memory, AthleteClock clock, UserService users,
-            TrainingHistoryService history, NextWorkoutService nextWorkout) {
+            TrainingHistoryService history, NextWorkoutService nextWorkout,
+            PlannedSessionService planned) {
         this.comments = comments;
         this.oneShot = oneShot;
         this.dashboard = dashboard;
@@ -233,6 +236,7 @@ public class DashboardCommentService {
         this.users = users;
         this.history = history;
         this.nextWorkout = nextWorkout;
+        this.planned = planned;
     }
 
     /**
@@ -342,14 +346,21 @@ public class DashboardCommentService {
      * {@code StoredAdviceTest} exists to catch.
      */
     private String factsFor(UUID userId, DashboardBox box, String summaryFacts) {
+        // The dated sessions are in EVERY box's fingerprint, unlike the schedules above, and the
+        // difference is that every box is told about them. They are shared context: what to do now,
+        // what today's eating has to cover, whether the gym routine is due. So planning Thursday,
+        // moving it, or having it closed by a workout that landed makes all of the advice stale -
+        // which is the standing rule for this application, that a change in training is taken into
+        // account everywhere, not on the one card that happens to mention it.
+        String shared = summaryFacts + "-" + shortDigest(planned.fingerprint(userId));
         if (box != DashboardBox.PLANS) {
-            return summaryFacts;
+            return shared;
         }
         StringBuilder given = new StringBuilder().append(plans.count(userId));
         plans.recent(userId).forEach(plan -> given.append('|').append(plan.name())
                 .append(':').append(plan.exercises().size())
                 .append(':').append(plan.totalSets()));
-        return summaryFacts + "-" + shortDigest(given.toString());
+        return shared + "-" + shortDigest(given.toString());
     }
 
     /**
@@ -895,6 +906,90 @@ public class DashboardCommentService {
             }
             text.append('\n');
         }
+        appendPlannedAhead(text, userId, today);
+    }
+
+    /**
+     * The sessions the athlete has actually written down, with days on them.
+     *
+     * <p>Shared by every card, because a dated session is context for all of them: what to do now,
+     * what to eat today, whether the gym routine is due. It is also the block that lifts a
+     * restriction the coach has been under from the beginning — <b>naming a day</b>. Everything else
+     * the prompt knows about the future is a weekly subtraction, so "your session on Thursday" would
+     * have been the coach inventing a commitment out of arithmetic, and it was told never to do it.
+     * A row here is somebody actually saying Thursday, so the permission is granted for exactly
+     * these lines and for nothing else.
+     *
+     * <p>The same rule applies to the hour. A session with no time set carries none: a default hour
+     * would put a time nobody chose into the row and then into the coach's mouth.
+     *
+     * <p>Missed sessions are stated as their own fact, and deliberately not folded in with the ones
+     * still ahead. "Planned three, recorded none" is a different conversation from "planned nothing",
+     * and it is one the coach can only have if somebody tells it.
+     *
+     * <p>Free: two reads of a small table, no completion.
+     */
+    private void appendPlannedAhead(StringBuilder text, UUID userId, LocalDate today) {
+        List<PlannedSessionView> ahead = planned.weekAhead(userId);
+        List<PlannedSessionView> missed = planned.missed(userId);
+
+        if (ahead.isEmpty() && missed.isEmpty()) {
+            text.append("\nSESSIONS THE ATHLETE HAS WRITTEN DOWN: none for the days ahead.\n")
+                    .append("- So do not name a day or an hour for any session. What you know about")
+                    .append(" the rest of the week is a weekly total still outstanding, not a")
+                    .append(" booking, and a sentence about \"your run on Thursday\" would be you")
+                    .append(" inventing one.\n");
+            return;
+        }
+
+        if (!ahead.isEmpty()) {
+            text.append("\nSESSIONS THE ATHLETE HAS WRITTEN DOWN for the days ahead. These are dated")
+                    .append(" by them, so you MAY name the day - and the hour only where one is")
+                    .append(" given:\n");
+            ahead.forEach(session -> appendPlannedLine(text, session, today));
+            text.append("- Treat these as the plan and talk about them specifically: what to do in")
+                    .append(" the next one, what today's eating has to cover, whether the rest")
+                    .append(" between them is enough.\n")
+                    .append("- Still subject to their notes. A session written down three weeks ago")
+                    .append(" is not a commitment an injured shoulder can meet: if a note says")
+                    .append(" otherwise, say the session is set aside and advise from what they CAN")
+                    .append(" do.\n");
+        }
+
+        if (!missed.isEmpty()) {
+            text.append("\nSESSIONS THEY PLANNED AND DID NOT RECORD (neither done nor deliberately")
+                    .append(" skipped):\n");
+            missed.forEach(session -> appendPlannedLine(text, session, today));
+            text.append("- Worth one clause, not a lecture, and only if it changes your advice.")
+                    .append(" Unrecorded is not the same as not done - they may simply not have")
+                    .append(" logged it.\n");
+        }
+    }
+
+    /** One planned session, in the shape the prompt reads the rest of the training in. */
+    private void appendPlannedLine(StringBuilder text, PlannedSessionView session, LocalDate today) {
+        text.append("- ").append(session.plannedOn().equals(today) ? "TODAY" : session.plannedOn())
+                .append(" (").append(session.plannedOn().getDayOfWeek().name().toLowerCase(Locale.ROOT))
+                .append(')');
+        if (session.hasTime()) {
+            text.append(" at ").append(session.timeLabel());
+        } else {
+            text.append(", no time set - do NOT invent one");
+        }
+        text.append(": ").append(session.sport().name().toLowerCase(Locale.ROOT));
+        if (session.hasDistance()) {
+            text.append(", ").append(session.distanceLabel()).append(" km");
+        }
+        if (session.hasDuration()) {
+            text.append(", ").append(session.durationMin()).append(" min");
+        }
+        if (session.hasPlan()) {
+            text.append(", following the gym schedule \"").append(session.planName()).append('"');
+        }
+        if (session.hasNote()) {
+            text.append(" - their note: \"").append(session.note()).append('"');
+        }
+        text.append('\n');
     }
 
     /**
@@ -912,9 +1007,11 @@ public class DashboardCommentService {
      *
      * <p>What "planned" means here is deliberately only what this application actually knows: the
      * week's declared targets and how much of them is unmet, plus the gym schedule going longest
-     * untouched, plus whether the week's load already argues for rest. Dated future sessions do not
-     * exist yet, and inventing a sentence about "your session at six" from a weekly gap would be the
-     * coach telling the athlete something nobody told it.
+     * untouched, plus whether the week's load already argues for rest. None of it is dated, so none
+     * of it may be spoken about as though it were — a sentence about "your session at six" built out
+     * of a weekly gap is the coach telling the athlete something nobody told it. Dated sessions do
+     * now exist, and they arrive through {@code appendPlannedAhead} in the shared context above,
+     * which is the one place that grants permission to name a day.
      *
      * <p>Free: the figures come from the same summary the page has already computed.
      */
@@ -945,8 +1042,10 @@ public class DashboardCommentService {
         }
         text.append("- SAY which of these you are taking into account, in the same sentence as the"
                 + " recommendation. A figure with no reason is a number; a figure because two sessions"
-                + " are still owed is something the athlete can act on. Never name a day or a time for"
-                + " a session: you are told what is outstanding this week, not when it is booked.\n");
+                + " are still owed is something the athlete can act on. Do not attach a day or a time"
+                + " to any of THESE lines: they are what is outstanding this week, not when it is"
+                + " booked. Days may be named only for the sessions the athlete wrote down, listed"
+                + " further up, and only the ones there that carry an hour may be given one.\n");
         // The correction that had to be made within hours of adding this block, because it went
         // straight out and did the damage it was warned about.
         //

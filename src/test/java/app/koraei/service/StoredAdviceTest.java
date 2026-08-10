@@ -68,7 +68,8 @@ class StoredAdviceTest {
                 clock,
                 mock(UserService.class),
                 mock(TrainingHistoryService.class),
-                mock(NextWorkoutService.class));
+                mock(NextWorkoutService.class),
+                mock(PlannedSessionService.class));
     }
 
     @Test

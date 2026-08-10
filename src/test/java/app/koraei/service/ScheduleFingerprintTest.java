@@ -66,6 +66,12 @@ class ScheduleFingerprintTest {
         when(summary.factsFingerprint()).thenReturn("42p-aaaaaaaaaaaaaaaaaaaaaaaa");
         when(dashboard.summaryFor(any(UUID.class))).thenReturn(summary);
 
+        // The athlete has nothing dated, which is what the real service returns as "none". Stubbed
+        // because a mock answers null for a String, and the fingerprint is hashed - a null there
+        // fails inside the digest rather than where the test could explain it.
+        PlannedSessionService planned = mock(PlannedSessionService.class);
+        when(planned.fingerprint(any(UUID.class))).thenReturn("none");
+
         service = new DashboardCommentService(
                 comments,
                 mock(OneShotCoach.class),
@@ -79,7 +85,8 @@ class ScheduleFingerprintTest {
                 clock,
                 mock(UserService.class),
                 mock(TrainingHistoryService.class),
-                mock(NextWorkoutService.class));
+                mock(NextWorkoutService.class),
+                planned);
     }
 
     /** A schedule as the card lists it: a name and a size, which is all the prompt is given. */
@@ -158,7 +165,10 @@ class ScheduleFingerprintTest {
     @DisplayName("a schedule changing leaves every other card alone")
     void theOtherCardsAreNotDisturbed() {
         athleteHas(schedule("A-Forza", 9, 27));
-        String shared = "42p-aaaaaaaaaaaaaaaaaaaaaaaa";
+        // The shared half now carries the dated sessions as well as the figures, because every card
+        // is told about them - see PlannedSessionTest. Nothing dated has changed here, so this value
+        // stays put while the schedules move.
+        String shared = "42p-aaaaaaaaaaaaaaaaaaaaaaaa-" + digest("none");
 
         when(comments.advice(ATHLETE)).thenReturn(Map.of(
                 DashboardBox.NUTRITION,
@@ -193,13 +203,18 @@ class ScheduleFingerprintTest {
         return candidate;
     }
 
-    /** The schedules half of the fingerprint, mirrored from the service and checked against it. */
+    /**
+     * The schedules half of the fingerprint, mirrored from the service and checked against it.
+     *
+     * <p>Three parts now: the shared figures, the athlete's dated sessions - "none" throughout this
+     * class - and the schedules this class is about.
+     */
     private String candidateFingerprint() {
         StringBuilder given = new StringBuilder().append(plans.count(ATHLETE));
         plans.recent(ATHLETE).forEach(plan -> given.append('|').append(plan.name())
                 .append(':').append(plan.exercises().size())
                 .append(':').append(plan.totalSets()));
-        return "42p-aaaaaaaaaaaaaaaaaaaaaaaa-" + digest(given.toString());
+        return "42p-aaaaaaaaaaaaaaaaaaaaaaaa-" + digest("none") + "-" + digest(given.toString());
     }
 
     private static String digest(String facts) {

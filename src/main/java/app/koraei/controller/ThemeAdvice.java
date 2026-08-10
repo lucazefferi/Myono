@@ -94,6 +94,24 @@ public class ThemeAdvice {
         return new AthleteTimeFormat(clock.zoneOf(athlete.profile().orElse(null)));
     }
 
+    /**
+     * The athlete's own today, for the pages that compare a date against it.
+     *
+     * <p>Here rather than on each controller, from the same one-per-request profile read as the
+     * theme. The planned-sessions card and the agenda both ask whether a session is today, tomorrow
+     * or already behind them, and every one of those answers is wrong if it is decided where the
+     * server is: in Rome the server's day turns two hours early, so between midnight and two a
+     * session planned for today reads as overdue.
+     *
+     * <p>Set for every page, not only the two that use it, because the alternative is the failure
+     * this project has already had twice — a model attribute a fragment reads, present on the route
+     * that was tested and absent on the one that renders the same fragment somewhere else.
+     */
+    @ModelAttribute("today")
+    public java.time.LocalDate today() {
+        return clock.today(athlete.profile().orElse(null));
+    }
+
     /** The four swatches the selector draws, in declaration order. */
     @ModelAttribute("accents")
     public Accent[] accents() {

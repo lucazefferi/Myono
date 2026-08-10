@@ -53,21 +53,28 @@ class EatingPromptTest {
     /**
      * And told not to invent the part it does not have.
      *
-     * <p>The application knows what is outstanding this week. It does not know that the athlete runs
-     * at six on Thursday, because dated sessions do not exist yet — so a coach that said "before your
-     * session tonight" would be telling the athlete something nobody told it, in the confident voice
-     * of something that did know. That is worse than saying less.
+     * <p>A weekly total is not a timetable. The application knows two strength sessions are
+     * outstanding; that does not tell it the athlete lifts at six on Thursday, and a coach saying
+     * "before your session tonight" would be telling them something nobody told it, in the confident
+     * voice of something that did know.
+     *
+     * <p>The rule is now a boundary rather than a ban, because dated sessions do exist: the athlete
+     * can write down Thursday, and when they have, naming it is reporting rather than inventing. What
+     * stays forbidden is attaching a day to <em>these</em> lines — the ones that came from a
+     * subtraction — and attaching an hour to a session the athlete deliberately left timeless.
      */
     @Test
-    @DisplayName("it is forbidden from inventing a day or a time for a session")
+    @DisplayName("a day may be named only for a session the athlete actually wrote down")
     void noInventedSchedule() throws IOException {
-        // Matched in two pieces because the rule spans two string literals in the source. Asserting
+        // Matched in pieces because the rule spans several string literals in the source. Asserting
         // the whole sentence reads better and fails on a line break that changes nothing — which is
         // exactly what it did the first time this ran.
         assertThat(source())
                 .as("weekly totals are not a timetable and must not be spoken of as one")
-                .contains("Never name a day or a time for")
-                .contains("you are told what is outstanding this week, not when it is booked");
+                .contains("Do not attach a day or a time")
+                .contains("they are what is outstanding this week, not when it is")
+                .as("and the exception is narrow: only the sessions somebody actually dated")
+                .contains("Days may be named only for the sessions the athlete wrote down");
     }
 
     /**
