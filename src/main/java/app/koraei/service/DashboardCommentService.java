@@ -578,13 +578,37 @@ public class DashboardCommentService {
                                 .append(week.sessions()).append(" sessions\n"));
             }
             case LAST_SESSION -> {
-                text.append("SECTION: the athlete's most recent workout\n");
-                ActivitySummary last = dashboard.summaryFor(userId).recentActivities().stream()
-                        .findFirst().orElse(null);
-                if (last == null) {
+                // Everything trained today, not the newest row alone. Reported: a gym session and a
+                // walk on the same day, and a card that discussed the walk as though the gym had not
+                // happened. What an athlete wants read back is the day they had, and two sessions in
+                // one day is the case where the reading changes most - it is the difference between
+                // "a gentle walk" and "an hour and a half of lifting, then a walk".
+                List<ActivitySummary> recent = dashboard.summaryFor(userId).recentActivities();
+                LocalDate today = daysFor(userId).calendar();
+                ZoneId zone = clock.zoneOf(userId);
+                List<ActivitySummary> todays = recent.stream()
+                        .filter(session -> session.startTime().atZone(zone).toLocalDate().equals(today))
+                        .toList();
+
+                if (!todays.isEmpty()) {
+                    text.append("SECTION: everything the athlete trained today (")
+                            .append(todays.size()).append(todays.size() == 1 ? " session" : " sessions")
+                            .append(", newest first)\n");
+                    todays.forEach(session -> appendSession(text, session));
+                    // The days before it, so the reading can place today against them rather than
+                    // describing it in isolation - which is the difference between a report and
+                    // coaching.
+                    List<ActivitySummary> earlier = recent.stream().filter(s -> !todays.contains(s)).toList();
+                    if (!earlier.isEmpty()) {
+                        text.append("\nThe sessions before today, for context:\n");
+                        earlier.forEach(session -> appendSession(text, session));
+                    }
+                } else if (recent.isEmpty()) {
+                    text.append("SECTION: the athlete's most recent workout\n");
                     text.append("- Nothing recorded yet.\n");
                 } else {
-                    appendSession(text, last);
+                    text.append("SECTION: the athlete's most recent workout, and the ones before it\n");
+                    recent.forEach(session -> appendSession(text, session));
                 }
             }
             case NUTRITION -> {
@@ -713,7 +737,55 @@ public class DashboardCommentService {
                         + " advice this athlete has no reason to read.\n");
             }
         }
+        text.append(subjectRuleFor(box));
         return text.toString();
+    }
+
+    /**
+     * What this box is about, said last so it is the final thing read before the answer.
+     *
+     * <p>Reported with a screenshot: the gym schedules card explaining running cadence. The cause
+     * was mine and it was structural - the rule telling the coach to read the technical figures
+     * lives in the shared rules, so it applies to every box, and running is the discipline that
+     * arrives with figures. Every card drifted onto it.
+     *
+     * <p>The fix is not to weaken that rule but to bound it. Each box states its own subject beside
+     * its own facts, which is where an instruction about a section belongs and where it cannot leak
+     * into the others. The shared rules say how to think; this says what about.
+     *
+     * <p>The recent-workouts card is the one deliberately given the wide brief: it is where the
+     * balance between disciplines belongs, because it is the only card that sees all of them. The
+     * detail goes under the card it concerns, which is the arrangement that was asked for.
+     */
+    private static String subjectRuleFor(DashboardBox box) {
+        String subject = switch (box) {
+            case LOAD -> """
+                    the whole picture: how hard the last days have been, what is still owed this
+                    week, and whether to push or recover. You may draw on any discipline, because
+                    this is the one reading that looks at all of them at once.""";
+            case LAST_SESSION -> """
+                    the training done today, and how it sits against the rest: the rest taken before
+                    it, the sessions of the days before, and how the week is going. If there were
+                    two sessions today, they are one day's training and you talk about the day, not
+                    about whichever came last. This is also where the BALANCE BETWEEN DISCIPLINES
+                    belongs - too much running and no lifting, or the reverse - because this card is
+                    the only one that sees them all.""";
+            case PLANS -> """
+                    GYM TRAINING and nothing else: the schedules, which to run next, what was
+                    completed and what was skipped, and how the weights are progressing. Do not
+                    discuss running here - not pace, not cadence, not stride length - however
+                    interesting the running figures are. Running has its own card. An athlete
+                    opening the gym schedules wants to know which schedule to do.""";
+            case NUTRITION -> """
+                    eating and drinking: what has been eaten, what is left of the day's targets, and
+                    what the training planned or already done means for it. Training is context
+                    here, never the subject - do not give training advice on this card.""";
+            case VOLUME -> """
+                    the volume trend across the weeks shown, and nothing narrower.""";
+        };
+        return "\nTHIS CARD IS ABOUT\n" + subject
+                + "\nStay inside it. The athlete is reading this card because of what it is about,"
+                + " and every other subject has a card of its own.\n";
     }
 
     /**
