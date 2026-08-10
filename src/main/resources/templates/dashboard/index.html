@@ -118,23 +118,79 @@
           against anything, and the absolute figure is the one the athlete recognises.
         -->
         <ul class="volume-bars">
-            <li th:each="week : ${summary.weeklyVolumes()}" class="volume-week">
+            <!-- volumeChartWeeks(), not weeklyVolumes(): a split chart draws fewer weeks, because
+                 eighteen bars on a 390px phone leave no room for the figures under them. -->
+            <li th:each="week : ${summary.volumeChartWeeks()}" class="volume-week">
                 <!-- Height comes from a class, not a style attribute: see
                      WeeklyVolumePoint#heightClass. Still scaled against the busiest week on screen,
                      so the shape of a block reads the same at any distance and a week over target
                      looks over rather than clipped. -->
-                <span class="volume-bar">
+                <!--
+                  One bar per discipline for an athlete who trains more than one, the single total
+                  for everybody else.
+
+                  The height is each discipline's percentage of its OWN weekly target, because that
+                  is the only thing running and lifting have in common: kilometres beside minutes is
+                  a chart about nothing. The figure underneath is the absolute one, in the unit that
+                  discipline is counted in.
+                -->
+                <span class="volume-bar volume-bar-split" th:if="${week.isSplitByDiscipline()}">
+                    <span th:each="bar : ${week.disciplines()}" class="volume-fill"
+                          th:classappend="${bar.heightClass()} + ' ' + ${bar.colourClass()}"
+                          th:attr="title=#{'sport.' + ${bar.messageSuffix()}}"></span>
+                </span>
+                <span class="volume-bar" th:unless="${week.isSplitByDiscipline()}">
                     <span class="volume-fill" th:classappend="${week.heightClass()}"></span>
                 </span>
+
                 <span class="volume-label" th:text="${week.weekLabel()}">01/01</span>
-                <span class="volume-value" th:if="${week.hasEffort()}"
-                      th:text="${week.percentOfBasis()} + '%'">82%</span>
-                <span class="volume-km muted"
-                      th:text="${#numbers.formatDecimal(week.distanceKm(), 1, 0)} + ' km'">42 km</span>
+
+                <!--
+                  Split: one block per discipline, its percentage beside its swatch and its absolute
+                  amount underneath. Two lines on purpose. Five columns of a 390px phone leave about
+                  sixty pixels each, and "93% 14 km" needs ninety, so the browser was breaking the
+                  amount itself - "14" over "km" over the next discipline - and the block read as
+                  four unrelated fragments. Two deliberate lines cost the same height and say which
+                  figure belongs to which discipline.
+                -->
+                <span class="volume-split-figures" th:if="${week.isSplitByDiscipline()}">
+                    <span th:each="bar : ${week.disciplines()}" class="volume-split-row">
+                        <span class="volume-split-head">
+                            <span class="volume-swatch" aria-hidden="true"
+                                  th:classappend="${bar.colourClass()}"></span>
+                            <span class="volume-value" th:if="${bar.hasTarget()}"
+                                  th:text="${bar.percentOfTarget()} + '%'">117%</span>
+                        </span>
+                        <span class="volume-km muted" th:text="${bar.measuredByDistance()}
+                                ? ${#numbers.formatDecimal(bar.distanceKm(), 1, 0)} + ' km'
+                                : ${bar.sessions()} + ' &#215;'">14 km</span>
+                    </span>
+                </span>
+
+                <th:block th:unless="${week.isSplitByDiscipline()}">
+                    <span class="volume-value" th:if="${week.hasEffort()}"
+                          th:text="${week.percentOfBasis()} + '%'">82%</span>
+                    <span class="volume-km muted"
+                          th:text="${#numbers.formatDecimal(week.distanceKm(), 1, 0)} + ' km'">42 km</span>
+                </th:block>
             </li>
         </ul>
 
-        <p class="muted volume-basis" th:if="${summary.volumeBasis().exists()}"
+        <!--
+          Which colour is which discipline. Necessary rather than decorative: the swatches beside
+          each week's figures tie a number to a bar, and without this nothing says which bar is
+          running. Drawn from the first week, because the query's grid puts every discipline in
+          every week in the same order.
+        -->
+        <ul class="volume-legend" th:if="${!summary.disciplineLegend().isEmpty()}">
+            <li th:each="bar : ${summary.disciplineLegend()}">
+                <span class="volume-swatch" aria-hidden="true"
+                      th:classappend="${bar.colourClass()}"></span>
+                <span th:text="#{'sport.' + ${bar.messageSuffix()}}">Corsa</span>
+            </li>
+        </ul>
+
+        <p class="muted volume-basis" th:if="${summary.volumeBasis().exists() and summary.disciplineLegend().isEmpty()}"
            th:text="${summary.volumeBasis().fromTarget()}
                     ? #{dashboard.volume.ofTarget(${#numbers.formatDecimal(summary.volumeBasis().weeklyKm(), 1, 0)})}
                     : #{dashboard.volume.ofUsual(${#numbers.formatDecimal(summary.volumeBasis().weeklyKm(), 1, 0)})}">

@@ -1,12 +1,17 @@
 package app.koraei.service;
 
 import java.time.DayOfWeek;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 
 import org.springframework.cache.annotation.CacheEvict;
@@ -43,6 +48,9 @@ public class DashboardService {
     private static final int SESSION_BARS = 8;
     private static final int SESSION_BAR_DAYS = 90;
 
+    /** How many fluo bar colours the stylesheet defines. See ".vol-c1" and friends in app.css. */
+    private static final int COLOUR_VARIANTS = 7;
+
     private final ActivityQueryRepository activities;
     private final UserDisciplineRepository disciplines;
     private final AthleteClock clock;
@@ -78,7 +86,10 @@ public class DashboardService {
         // target, so anything else in it is a figure measured against a yardstick it does not
         // belong to - which is how 14 km of running plus a 1.5 km walk came to read 16 against a
         // 12 km running goal.
-        List<String> countedSports = disciplines.findFor(userId).stream()
+        // Read once and reused three times below: the sports whose distance counts, the bars to
+        // draw, and the target each bar is measured against.
+        List<AthleteDiscipline> declared = disciplines.findFor(userId);
+        List<String> countedSports = declared.stream()
                 .filter(discipline -> discipline.weeklyKm() != null)
                 .map(discipline -> discipline.sport().id())
                 .toList();
@@ -92,6 +103,9 @@ public class DashboardService {
 
         DashboardSummary.VolumeBasis basis = volumeBasis(userId, weeks);
 
+        Map<Instant, List<DashboardSummary.DisciplineBar>> perDiscipline =
+                disciplineBars(userId, declared, weekZone);
+
         List<DashboardSummary.WeeklyVolumePoint> volumes = weeks.stream()
                 .map(week -> new DashboardSummary.WeeklyVolumePoint(
                         // In the athlete's zone, like the grouping that produced it. Printed in
@@ -103,7 +117,8 @@ public class DashboardService {
                         busiestWeekMeters > 0 ? week.distanceMeters() * 100.0 / busiestWeekMeters : 0,
                         basis.exists()
                                 ? (int) Math.round(week.distanceMeters() / 10.0 / basis.weeklyKm())
-                                : null))
+                                : null,
+                        perDiscipline.getOrDefault(week.weekStart(), List.of())))
                 .toList();
 
         var recent = activities.findPage(userId, ActivityFilter.none(), RECENT_ACTIVITIES, 0);
@@ -178,6 +193,101 @@ public class DashboardService {
     }
 
     /**
+     * A bar per declared discipline, per week, keyed by the week it belongs to.
+     *
+     * <p>Requested as running beside lifting rather than one total. The height cannot be the raw
+     * amount - kilometres beside minutes is a chart about nothing, which is why this card used to
+     * show a single sport - so each bar is its discipline's percentage of <em>its own</em> weekly
+     * target, and the absolute figure goes underneath in the unit that discipline is counted in.
+     *
+     * <p>Scaled against the tallest bar on the whole chart rather than per week, so the same
+     * percentage is the same height everywhere: a week where running hit 60% and one where it hit
+     * 120% have to look different, and rescaling each week would flatten both to full height.
+     *
+     * <p>The colour index is the discipline's position in the athlete's own list, fixed for as long
+     * as that list is, so running does not change colour between two weeks or two visits. Zero for
+     * an athlete with a single discipline, which the stylesheet reads as "use the chosen accent".
+     *
+     * <p>Empty for an athlete who has declared no discipline: there is nothing to split, and the
+     * single-total bars are what they see.
+     */
+    private Map<Instant, List<DashboardSummary.DisciplineBar>> disciplineBars(
+            UUID userId, List<AthleteDiscipline> declared, ZoneId zone) {
+
+        if (declared.size() < 2) {
+            // One discipline is what the total bars already show, and splitting it would draw the
+            // same chart twice. The request was to compare disciplines with each other.
+            return Map.of();
+        }
+        List<String> sportIds = declared.stream().map(discipline -> discipline.sport().id()).toList();
+        var rows = activities.weeklyVolumesBySport(userId, VOLUME_WEEKS, zone, sportIds);
+        if (rows.isEmpty()) {
+            return Map.of();
+        }
+
+        Map<String, AthleteDiscipline> bySport = new HashMap<>();
+        Map<String, Integer> colourOf = new HashMap<>();
+        for (int i = 0; i < declared.size(); i++) {
+            AthleteDiscipline discipline = declared.get(i);
+            bySport.put(discipline.sport().id(), discipline);
+            // 1..COLOUR_VARIANTS, wrapping: seven fluo variants exist and nobody trains eight
+            // disciplines, but wrapping is cheaper than a chart with a colourless bar in it.
+            colourOf.put(discipline.sport().id(), (i % COLOUR_VARIANTS) + 1);
+        }
+
+        // Every bar's standing first, so the tallest is known before any height is worked out.
+        Map<ActivityQueryRepository.SportWeek, Integer> standing = new LinkedHashMap<>();
+        for (var row : rows) {
+            standing.put(row, percentOfTarget(bySport.get(row.sportType()), row));
+        }
+        double tallest = standing.values().stream()
+                .filter(Objects::nonNull)
+                .mapToInt(Integer::intValue)
+                .max()
+                .orElse(0);
+
+        Map<Instant, List<DashboardSummary.DisciplineBar>> byWeek = new LinkedHashMap<>();
+        standing.forEach((row, percent) -> {
+            AthleteDiscipline discipline = bySport.get(row.sportType());
+            boolean byDistance = discipline != null && discipline.weeklyKm() != null;
+            double height = percent == null || tallest <= 0 ? 0 : percent * 100.0 / tallest;
+            byWeek.computeIfAbsent(row.weekStart(), week -> new ArrayList<>())
+                    .add(new DashboardSummary.DisciplineBar(
+                            row.sportType(),
+                            byDistance,
+                            row.distanceMeters() / 1000.0,
+                            row.sessions(),
+                            percent,
+                            height,
+                            colourOf.getOrDefault(row.sportType(), 1)));
+        });
+        return byWeek;
+    }
+
+    /**
+     * One discipline's week against its own target, or null when it has not set one.
+     *
+     * <p>Kilometres where a distance target exists, sessions where the target is a count. A
+     * discipline with no target at all gets no bar height and no percentage - drawing it against a
+     * denominator we invented would be the same fault as the volume total measuring a walk against
+     * a running goal.
+     */
+    private static Integer percentOfTarget(
+            AthleteDiscipline discipline, ActivityQueryRepository.SportWeek week) {
+
+        if (discipline == null) {
+            return null;
+        }
+        if (discipline.weeklyKm() != null && discipline.weeklyKm().doubleValue() > 0) {
+            return (int) Math.round(week.distanceMeters() / 10.0 / discipline.weeklyKm().doubleValue());
+        }
+        if (discipline.weeklySessions() != null && discipline.weeklySessions() > 0) {
+            return (int) Math.round(week.sessions() * 100.0 / discipline.weeklySessions());
+        }
+        return null;
+    }
+
+    /**
      * What this athlete's weeks are measured against.
      *
      * <p>Their declared weekly distance target when they set one — that is what they are aiming at,
@@ -241,7 +351,10 @@ public class DashboardService {
                     0,
                     1,
                     furthest > 0 ? session.distanceMeters() * 100.0 / furthest : 0,
-                    null));
+                    null,
+                    // One bar per session, never split by discipline: this view is already one
+                    // discipline's sessions, so splitting it again would mean nothing.
+                    List.of()));
         }
         return bars;
     }

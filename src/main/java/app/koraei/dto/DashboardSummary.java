@@ -389,6 +389,51 @@ public record DashboardSummary(
         }
     }
 
+    /**
+     * How many weeks a split chart draws, and why it is fewer than the data holds.
+     *
+     * <p>Measured at 390px: nine weeks with two disciplines each is eighteen bars, which leaves each
+     * week about 38 pixels and wraps "14 km" into three stacked lines - one letter of "km" per row.
+     * Five weeks gives each column about 66 pixels, which fits a percentage and an amount on one
+     * line each, and five weeks is still the month of trend this card exists to show.
+     *
+     * <p>The data is not re-queried. Nine weeks are fetched either way because the coach's prompt and
+     * the load figures use them; this is only how many are drawn.
+     */
+    private static final int SPLIT_CHART_WEEKS = 5;
+
+    /**
+     * The weeks the chart draws: all of them normally, the most recent few when split by discipline.
+     *
+     * <p>Derived here rather than in the template for the reason the rest of this record exists: a
+     * view should place values, not decide which ones there are.
+     */
+    public List<WeeklyVolumePoint> volumeChartWeeks() {
+        boolean split = weeklyVolumes.stream().anyMatch(WeeklyVolumePoint::isSplitByDiscipline);
+        if (!split || weeklyVolumes.size() <= SPLIT_CHART_WEEKS) {
+            return weeklyVolumes;
+        }
+        return weeklyVolumes.subList(weeklyVolumes.size() - SPLIT_CHART_WEEKS, weeklyVolumes.size());
+    }
+
+    /**
+     * The disciplines drawn on the volume chart, once, for the legend.
+     *
+     * <p>Taken from the first week rather than assembled separately: the grid the query builds has
+     * every discipline in every week, so any week carries the full set in the same order and with
+     * the same colours. Deriving it twice would be two places for the order to differ, and the order
+     * is what ties a colour to a name.
+     *
+     * <p>Empty when the chart is not split, which is also what hides the legend.
+     */
+    public List<DisciplineBar> disciplineLegend() {
+        return weeklyVolumes.stream()
+                .filter(WeeklyVolumePoint::isSplitByDiscipline)
+                .findFirst()
+                .map(WeeklyVolumePoint::disciplines)
+                .orElse(List.of());
+    }
+
     /** Whether the figures on this page are measured against the athlete's plan or their history. */
     public boolean isAgainstPlan() {
         return plannedWeek != null && plannedWeek.exists();
@@ -491,6 +536,55 @@ public record DashboardSummary(
     }
 
     /**
+     * One discipline's bar inside one week.
+     *
+     * <p>Requested as a bar per discipline side by side, and the one design decision it forced is
+     * what the height means. Running has kilometres and lifting has not; a 14 km bar beside a
+     * 90-minute bar is a chart about nothing, which is why this card used to show one sport at a
+     * time. What the two have in common is a target - so the height is <b>each discipline's
+     * percentage of its own weekly target</b>, and the absolute figure goes underneath in the unit
+     * the athlete recognises. Percentages of different targets are the only thing that can honestly
+     * be put side by side.
+     *
+     * <p>{@code measuredByDistance} decides which figure that is: kilometres for a discipline with a
+     * distance target, sessions for one counted in sessions. Both are carried, because the template
+     * shows one and the coach may be told the other.
+     *
+     * @param sportId        the discipline, for the colour class and the message key
+     * @param percentOfTarget its standing against its own weekly target, or null when none is set
+     * @param percentOfMax    height relative to the tallest bar on screen, 0-100
+     * @param colourIndex     1-7, fixed per discipline so a colour never moves between weeks or
+     *     between visits; 0 means "the athlete has one discipline, use the chosen accent"
+     */
+    public record DisciplineBar(
+            String sportId, boolean measuredByDistance, double distanceKm, int sessions,
+            Integer percentOfTarget, double percentOfMax, int colourIndex) {
+
+        /** The message-key suffix and the CSS suffix, which are the same string by design. */
+        public String messageSuffix() {
+            return sportId.toLowerCase(java.util.Locale.ROOT);
+        }
+
+        /**
+         * The colour class. {@code vol-accent} for an athlete with one discipline — their chosen
+         * palette colour, as asked — and a fixed fluo variant for each of several.
+         */
+        public String colourClass() {
+            return colourIndex <= 0 ? "vol-accent" : "vol-c" + colourIndex;
+        }
+
+        /** Height in 5% steps, for the same CSP reason as {@link WeeklyVolumePoint#heightClass()}. */
+        public String heightClass() {
+            int clamped = (int) Math.max(0, Math.min(100, Math.round(percentOfMax)));
+            return "bar-" + (Math.round(clamped / 5.0) * 5);
+        }
+
+        public boolean hasTarget() {
+            return percentOfTarget != null;
+        }
+    }
+
+    /**
      * One bar of the weekly volume chart.
      *
      * @param percentOfMax height relative to the tallest week on screen, 0-100. Computed here
@@ -498,7 +592,12 @@ public record DashboardSummary(
      */
     public record WeeklyVolumePoint(
             String weekLabel, double distanceKm, int durationSeconds, int sessions,
-            double percentOfMax, Integer percentOfBasis) {
+            double percentOfMax, Integer percentOfBasis, List<DisciplineBar> disciplines) {
+
+        /** Whether this week is drawn as one bar per discipline rather than a single total. */
+        public boolean isSplitByDiscipline() {
+            return disciplines != null && !disciplines.isEmpty();
+        }
 
         /**
          * The effort figure the bar is labelled with, or null when there is nothing to compare to.

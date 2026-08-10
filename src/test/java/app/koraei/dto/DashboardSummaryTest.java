@@ -125,7 +125,10 @@ class DashboardSummaryTest {
     }
 
     private static DashboardSummary.WeeklyVolumePoint point(double percentOfMax) {
-        return new DashboardSummary.WeeklyVolumePoint("01/01", 10, 3600, 1, percentOfMax, null);
+        // No per-discipline split: this helper is about the height arithmetic, and an athlete with
+        // one discipline is drawn as a single total anyway.
+        return new DashboardSummary.WeeklyVolumePoint(
+                "01/01", 10, 3600, 1, percentOfMax, null, java.util.List.of());
     }
 
     // ---------- the plan beats the history ----------

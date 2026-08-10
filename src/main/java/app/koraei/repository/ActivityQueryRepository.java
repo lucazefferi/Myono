@@ -270,6 +270,67 @@ public class ActivityQueryRepository {
                 athleteZone, weeks, athleteZone, athleteZone, sports, sports, userId, athleteZone);
     }
 
+    /**
+     * The same weeks, split by discipline: one row per week per sport asked for.
+     *
+     * <p>What the card needs to draw a bar per discipline side by side. The grid is built first -
+     * every week crossed with every sport - and the training joined onto it, so a discipline the
+     * athlete did nothing in that week is a row of zeros rather than a gap. Same reason the weekly
+     * series is generated: a missing row and a zero look identical in a list and completely
+     * different in a chart.
+     *
+     * <p>One statement rather than one per discipline. Two sports over nine weeks is eighteen rows;
+     * as eighteen queries it would be eighteen network round trips on a page that has a 300 ms
+     * budget.
+     *
+     * @param sports the disciplines to report, in any order; an empty list returns nothing, which is
+     *     correct - there is no chart to draw for an athlete who has declared no discipline
+     */
+    public List<SportWeek> weeklyVolumesBySport(
+            UUID userId, int weeks, ZoneId zone, List<String> sports) {
+
+        if (sports == null || sports.isEmpty()) {
+            return List.of();
+        }
+        String athleteZone = zone.getId();
+        String[] wanted = sports.toArray(String[]::new);
+
+        return jdbc.query("""
+                WITH week_series AS (
+                    SELECT generate_series(
+                             date_trunc('week', now() AT TIME ZONE ?) - make_interval(weeks => ?),
+                             date_trunc('week', now() AT TIME ZONE ?),
+                             interval '1 week') AS week_local
+                ), grid AS (
+                    SELECT w.week_local, s.sport
+                    FROM week_series w CROSS JOIN unnest(?) AS s(sport)
+                )
+                SELECT (g.week_local AT TIME ZONE ?) AS week_start,
+                       g.sport                        AS sport_type,
+                       COALESCE(sum(a.distance_m), 0) AS meters,
+                       COALESCE(sum(a.duration_s), 0) AS seconds,
+                       count(a.id)                    AS sessions
+                FROM grid g
+                LEFT JOIN activities a
+                       ON a.user_id = ? AND a.sport_type = g.sport
+                      AND date_trunc('week', a.start_time AT TIME ZONE ?) = g.week_local
+                GROUP BY g.week_local, g.sport
+                ORDER BY g.week_local, g.sport
+                """,
+                (rs, row) -> new SportWeek(
+                        rs.getTimestamp("week_start").toInstant(),
+                        rs.getString("sport_type"),
+                        rs.getDouble("meters"),
+                        rs.getInt("seconds"),
+                        rs.getInt("sessions")),
+                athleteZone, weeks, athleteZone, wanted, athleteZone, userId, athleteZone);
+    }
+
+    /** One discipline's totals in one week. */
+    public record SportWeek(Instant weekStart, String sportType, double distanceMeters,
+            int durationSeconds, int sessions) {
+    }
+
     /** A single week's totals. */
     public record WeeklyVolume(Instant weekStart, double distanceMeters, int durationSeconds, int sessions) {
     }

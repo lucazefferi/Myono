@@ -1206,6 +1206,91 @@ input[type="file"] {
   box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 25%, transparent);
 }
 
+/*
+  ---------- a bar per discipline ----------
+
+  Requested as running beside lifting rather than one total. The height of each is that
+  discipline's percentage of its OWN weekly target - the only thing kilometres and sessions have in
+  common - and the figure under it is the absolute one in the unit that discipline is counted in.
+
+  Two or three thin bars in the space one used to have, with a hair of gap between them so they
+  read as separate quantities rather than a stacked total. They are NOT stacked: stacking would
+  imply the percentages add up to something, and 117% of a running target plus 50% of a gym target
+  is not a number.
+*/
+.volume-bar-split { gap: 3px; }
+.volume-bar-split .volume-fill { border-radius: 6px 6px 0 0; }
+
+/*
+  The colours.
+
+  One discipline uses the accent the athlete chose, which is what .vol-accent falls through to -
+  the base .volume-fill gradient already derives from --accent, so it needs no rule of its own and
+  is listed here only so the intent is written down somewhere.
+
+  Several use fixed fluo variants, one per discipline, assigned by the discipline's position in the
+  athlete's own list so a colour never moves between two weeks or two visits. Every one is a
+  saturated neon in the same register as the accent: this palette had to stay recognisably the same
+  family, not become a pastel chart bolted onto a neon page.
+
+  Defined as a --bar colour and consumed once, exactly like the nutrition macros above: the
+  template carries a class per discipline and names no colour at all.
+*/
+.vol-c1 { --bar: #ff2d95; }  /* fluo pink   */
+.vol-c2 { --bar: #2ee6ff; }  /* fluo cyan   */
+.vol-c3 { --bar: #b06cff; }  /* fluo violet */
+.vol-c4 { --bar: #38ff9e; }  /* fluo green  */
+.vol-c5 { --bar: #ffb020; }  /* fluo orange */
+.vol-c6 { --bar: #ffe94d; }  /* fluo yellow */
+.vol-c7 { --bar: #f2f6ff; }  /* near white  */
+
+.volume-fill[class*="vol-c"] {
+  background: linear-gradient(180deg, var(--bar),
+                              color-mix(in srgb, var(--bar) 35%, transparent));
+  box-shadow: 0 0 14px color-mix(in srgb, var(--bar) 25%, transparent);
+}
+
+/*
+  The figures under a split week: one block per discipline, its swatch tying the number to its bar.
+
+  Two lines per discipline, deliberately. Five weeks across a 390px phone is about sixty pixels a
+  column and the percentage beside the amount wants ninety, so on one line the browser broke the
+  amount itself: "14" and "km" on separate lines, directly above the next discipline's swatch, four
+  fragments with nothing saying which belonged together. Percentage on top with the swatch, absolute
+  amount under it, and the amount never breaks.
+*/
+.volume-split-figures { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.volume-split-row { display: flex; flex-direction: column; align-items: center; }
+.volume-split-head { display: flex; align-items: center; gap: 4px; }
+/* Smaller than a single week's headline figure: there are two or three of them in the width one
+   used to have, and they are being compared with each other rather than read from across a room. */
+.volume-split-row .volume-value { font-size: 12.5px; }
+
+.volume-swatch {
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  flex: 0 0 auto;
+  background: var(--bar, var(--accent));
+}
+
+/* Which colour is which discipline, once, under the chart. Without it the swatches tie a figure to
+   a bar and nothing says which bar is running. */
+.volume-legend {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  padding: 0;
+  margin: 12px 0 0;
+  font-family: var(--cond);
+  font-size: 11.5px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--mut2);
+}
+.volume-legend li { display: flex; align-items: center; gap: 5px; }
+
 /* A single week has no other week to be compared against, so a bar spanning the
    whole card reads as "a lot" when it only means "the only one". Cap the width. */
 .volume-week:only-child { max-width: 96px; }
@@ -1248,7 +1333,9 @@ input[type="file"] {
 /* The effort figure is the headline now, so it reads as one - the kilometres under it are the
    working, kept because a bar labelled only "82%" cannot be checked against anything. */
 .volume-value { font-family: var(--cond); color: var(--ink-2); font-size: 14px; letter-spacing: 1px; }
-.volume-km { font-family: var(--cond); font-size: 11.5px; letter-spacing: 1px; }
+/* nowrap: "14 km" is one quantity and a column narrow enough to split it is narrow enough to let
+   the figure overhang instead. */
+.volume-km { font-family: var(--cond); font-size: 11.5px; letter-spacing: 1px; white-space: nowrap; }
 .volume-basis { margin: 12px 0 0; font-size: 12.5px; }
 
 /* The per-session view, folded away inside the same card: same question, finer resolution. */
