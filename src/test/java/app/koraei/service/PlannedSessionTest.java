@@ -107,9 +107,9 @@ class PlannedSessionTest {
     @Test
     @DisplayName("8 km is 8 km, and 8.5 km keeps its half")
     void theDistanceReadsAsWritten() {
-        assertThat(described("8.0").distanceLabel()).isEqualTo("8");
-        assertThat(described("8.5").distanceLabel()).isEqualTo("8.5");
-        assertThat(view(LocalDate.of(2026, 8, 13), null).distanceLabel()).isEmpty();
+        assertThat(described("8.0").distanceLabel(Locale.ENGLISH)).isEqualTo("8");
+        assertThat(described("8.5").distanceLabel(Locale.ENGLISH)).isEqualTo("8.5");
+        assertThat(view(LocalDate.of(2026, 8, 13), null).distanceLabel(Locale.ENGLISH)).isEmpty();
     }
 
     /**

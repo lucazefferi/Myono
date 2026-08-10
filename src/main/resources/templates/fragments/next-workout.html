@@ -52,7 +52,7 @@
         <span class="next-planned-what">
             <span th:text="#{'sport.' + ${nextPlanned.sportSuffix()}}">Running</span>
             <span th:if="${nextPlanned.hasDistance()}"
-                  th:text="${nextPlanned.distanceLabel()} + ' km'">8 km</span>
+                  th:text="${nextPlanned.distanceLabel(#locale)} + ' km'">8 km</span>
             <span th:if="${nextPlanned.hasDuration()}"
                   th:text="#{planned.minutes(${nextPlanned.durationMin()})}">60 min</span>
             <span th:if="${nextPlanned.hasPlan()}"

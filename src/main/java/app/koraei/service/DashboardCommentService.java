@@ -606,6 +606,7 @@ public class DashboardCommentService {
                             .append(todays.size()).append(todays.size() == 1 ? " session" : " sessions")
                             .append(", newest first)\n");
                     todays.forEach(session -> appendSession(text, session));
+                    appendAgainstThePlan(text, userId, today);
                     // The days before it, so the reading can place today against them rather than
                     // describing it in isolation - which is the difference between a report and
                     // coaching.
@@ -966,6 +967,67 @@ public class DashboardCommentService {
         }
     }
 
+    /**
+     * The day's training set against the day's plan: the post-workout assessment.
+     *
+     * <p>Until this block existed, the card could say what the athlete did and could not say whether
+     * it was what they meant to do — which is most of what somebody wants read back after a session.
+     * "Nine kilometres" is a fact they already know; "nine where you had written eight, third day
+     * running, and your easy day is tomorrow" is coaching.
+     *
+     * <p>Only on the card about the last session, and only for today. This is a reading of one day,
+     * and the same comparison on the eating card or the load card would be the same sentence written
+     * three times from three separate completions — the mistake the per-card subjects exist to stop.
+     *
+     * <p>Nothing here scolds. A session shorter than planned is a fact with a dozen honest causes,
+     * and an athlete who is told off for it stops writing plans down, which costs the coach the very
+     * thing this block reads.
+     */
+    private void appendAgainstThePlan(StringBuilder text, UUID userId, LocalDate today) {
+        List<PlannedSessionView> plannedToday = planned.plannedFor(userId, today);
+        if (plannedToday.isEmpty()) {
+            text.append("\n- Nothing was planned for today, so what they did was their own call.")
+                    .append(" Do not imply they departed from a plan; there was none.\n");
+            return;
+        }
+
+        text.append("\nWHAT THEY HAD PLANNED FOR TODAY, to read the above against:\n");
+        for (PlannedSessionView session : plannedToday) {
+            appendPlannedLine(text, session, today);
+            if (session.isDone() && session.hasActual()) {
+                text.append("  -> recorded: ");
+                if (session.actualKm() != null) {
+                    text.append(session.actualDistanceLabel(Locale.ROOT)).append(" km");
+                }
+                if (session.actualMin() != null) {
+                    text.append(session.actualKm() != null ? ", " : "")
+                            .append(session.actualMin()).append(" min");
+                }
+                if (session.percentOfPlan() != null) {
+                    text.append(" — ").append(session.percentOfPlan()).append("% of what was planned");
+                }
+                text.append('\n');
+            } else if (session.isDone()) {
+                text.append("  -> done, with no figures recorded against it\n");
+            } else if (session.isOpen()) {
+                text.append("  -> still open: not recorded yet today\n");
+            } else {
+                text.append("  -> they skipped it deliberately\n");
+            }
+        }
+
+        text.append("- SAY HOW IT WENT AGAINST THE PLAN, in one clause, then move on to what it")
+                .append(" means for the next session. This is the one thing the athlete cannot read")
+                .append(" off the figures above: whether the day was what they set out to do.\n")
+                .append("- Do not scold. Shorter than planned, slower than planned or skipped are")
+                .append(" facts with a dozen honest reasons, and an athlete told off for one stops")
+                .append(" writing plans down at all — which costs you this whole section.\n")
+                .append("- A session still open late in their day is not a failure yet. Mention it")
+                .append(" only as something still to do, never as something missed.\n")
+                .append("- Training they did that was NOT planned is not a mistake either. It counts")
+                .append(" towards their week exactly the same; read it as what it is.\n");
+    }
+
     /** One planned session, in the shape the prompt reads the rest of the training in. */
     private void appendPlannedLine(StringBuilder text, PlannedSessionView session, LocalDate today) {
         text.append("- ").append(session.plannedOn().equals(today) ? "TODAY" : session.plannedOn())
@@ -978,7 +1040,7 @@ public class DashboardCommentService {
         }
         text.append(": ").append(session.sport().name().toLowerCase(Locale.ROOT));
         if (session.hasDistance()) {
-            text.append(", ").append(session.distanceLabel()).append(" km");
+            text.append(", ").append(session.distanceLabel(Locale.ROOT)).append(" km");
         }
         if (session.hasDuration()) {
             text.append(", ").append(session.durationMin()).append(" min");

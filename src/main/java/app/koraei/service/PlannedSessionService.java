@@ -20,6 +20,7 @@ import app.koraei.dto.PlannedSessionForm;
 import app.koraei.dto.PlannedSessionView;
 import app.koraei.dto.TrainingPlanView;
 import app.koraei.event.ActivityImportedEvent;
+import app.koraei.model.Activity;
 import app.koraei.model.PlannedSession;
 import app.koraei.model.PlannedStatus;
 import app.koraei.model.SportType;
@@ -151,6 +152,21 @@ public class PlannedSessionService {
                 .stream()
                 .filter(session -> session.isOverdue(today))
                 .toList();
+    }
+
+    /**
+     * What was planned for today, whatever became of it.
+     *
+     * <p>The other half of the post-workout reading, and the reason it is a separate read from
+     * {@link #weekAhead}: that one is about what is still to come, and this is about the day being
+     * judged. Every status, deliberately — a session done, one skipped and one still open at eight in
+     * the evening are three different things to say about the same day, and a filter here would let
+     * the coach describe a day as unplanned when the athlete had planned three sessions and dropped
+     * them.
+     */
+    @Transactional(readOnly = true)
+    public List<PlannedSessionView> plannedFor(UUID userId, LocalDate day) {
+        return view(userId, sessions.between(userId, day, day));
     }
 
     /**
@@ -310,25 +326,65 @@ public class PlannedSessionService {
     }
 
     /**
-     * The rows as the pages want them, with the gym routines' names filled in.
+     * The rows as the pages want them: the gym routines' names, and what was actually recorded.
      *
-     * <p>One lookup for the whole list rather than one per row: a week of sessions all pointing at
-     * the same routine would otherwise be seven reads of the same record, which is the shape of
-     * slowness that only appears once somebody uses the feature properly.
+     * <p>Two batch lookups for the whole list rather than two per row. A week of sessions all
+     * pointing at the same routine would otherwise be seven reads of the same record, and each
+     * closed session would be another read for the workout that closed it — the shape of slowness
+     * that only appears once somebody uses the feature properly.
+     *
+     * <p>Both lookups are skipped entirely when nothing in the list needs them, which is the common
+     * case: an agenda of sessions still ahead has no routines and no recorded workouts.
      */
     private List<PlannedSessionView> view(UUID userId, List<PlannedSession> rows) {
         Map<UUID, String> names = new HashMap<>();
-        boolean anyPlan = rows.stream().anyMatch(session -> session.getPlanId() != null);
-        if (anyPlan) {
+        if (rows.stream().anyMatch(session -> session.getPlanId() != null)) {
             for (TrainingPlanView plan : plans.all(userId)) {
                 names.put(plan.id(), plan.name());
             }
         }
+
+        List<UUID> recorded = rows.stream()
+                .map(PlannedSession::getDoneActivityId)
+                .filter(java.util.Objects::nonNull)
+                .toList();
+        Map<UUID, Activity> workouts = new HashMap<>();
+        if (!recorded.isEmpty()) {
+            activities.findByUserIdAndIdIn(userId, recorded)
+                    .forEach(workout -> workouts.put(workout.getId(), workout));
+        }
+
         List<PlannedSessionView> views = new ArrayList<>(rows.size());
         for (PlannedSession session : rows) {
-            views.add(PlannedSessionView.of(session, names.get(session.getPlanId())));
+            Activity done = workouts.get(session.getDoneActivityId());
+            views.add(PlannedSessionView.of(session, names.get(session.getPlanId()),
+                    kilometresOf(done), minutesOf(done)));
         }
         return views;
+    }
+
+    /**
+     * The recorded distance in kilometres, to one decimal, or null when there is none.
+     *
+     * <p>A workout without a distance is normal rather than missing data: an hour of lifting has no
+     * kilometres, and a zero here would read as "went out and covered nothing".
+     */
+    private static BigDecimal kilometresOf(Activity workout) {
+        if (workout == null || workout.getDistanceMeters() == null
+                || workout.getDistanceMeters().signum() <= 0) {
+            return null;
+        }
+        return workout.getDistanceMeters()
+                .divide(BigDecimal.valueOf(1000), 1, java.math.RoundingMode.HALF_UP);
+    }
+
+    /** The recorded length in whole minutes, rounded, or null when the workout carries none. */
+    private static Integer minutesOf(Activity workout) {
+        if (workout == null || workout.getDurationSeconds() == null
+                || workout.getDurationSeconds() <= 0) {
+            return null;
+        }
+        return Math.round(workout.getDurationSeconds() / 60f);
     }
 
     /** A form that has been believed, or the reason it was not. */

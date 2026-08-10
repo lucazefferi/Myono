@@ -124,7 +124,7 @@
                     <span class="planned-sport"
                           th:text="#{'sport.' + ${entry.sportSuffix()}}">Running</span>
                     <span class="planned-figure" th:if="${entry.hasDistance()}"
-                          th:text="${entry.distanceLabel()} + ' km'">8 km</span>
+                          th:text="${entry.distanceLabel(#locale)} + ' km'">8 km</span>
                     <span class="planned-figure" th:if="${entry.hasDuration()}"
                           th:text="#{planned.minutes(${entry.durationMin()})}">60 min</span>
                     <span class="planned-plan" th:if="${entry.hasPlan()}"
@@ -138,8 +138,24 @@
                   What became of it. Done is set by the application when a matching workout lands, so
                   it is stated rather than offered; the other two are the athlete's own decisions.
                 -->
-                <p class="planned-status planned-status-done" th:if="${entry.isDone()}"
-                   th:text="#{planned.status.done}">Done</p>
+                <!--
+                  Done, and what was actually recorded beside it. The comparison is the point of the
+                  line: "8 km planned" is what they meant to do and "7.2 km" is what happened, and
+                  only the two together say anything. The percentage appears only where the plan
+                  carried a number to compare against - "100% of a session described as legs" is not
+                  a fact about anything.
+                -->
+                <p class="planned-status planned-status-done" th:if="${entry.isDone()}">
+                    <span th:text="#{planned.status.done}">Done</span>
+                    <span class="planned-actual" th:if="${entry.hasActual()}">
+                        <span th:if="${entry.actualKm() != null}"
+                              th:text="${entry.actualDistanceLabel(#locale)} + ' km'">7.2 km</span>
+                        <span th:if="${entry.actualMin() != null}"
+                              th:text="#{planned.minutes(${entry.actualMin()})}">52 min</span>
+                        <span class="planned-percent" th:if="${entry.percentOfPlan() != null}"
+                              th:text="${entry.percentOfPlan()} + '%'">90%</span>
+                    </span>
+                </p>
                 <p class="planned-status planned-status-missed" th:if="${entry.isOverdue(today)}"
                    th:text="#{planned.status.missed}">Not recorded</p>
                 <p class="planned-status" th:if="${!entry.isOpen() and !entry.isDone()}"
@@ -199,7 +215,7 @@
                                        th:text="#{planned.field.distance}">Kilometres</label>
                                 <input type="text" th:id="'km-' + ${entry.id()}" name="distanceKm"
                                        inputmode="decimal" maxlength="6"
-                                       th:value="${entry.distanceLabel()}">
+                                       th:value="${entry.distanceLabel(#locale)}">
                             </span>
                             <span class="planned-field">
                                 <label th:for="'min-' + ${entry.id()}"

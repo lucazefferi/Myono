@@ -4316,3 +4316,13 @@ input, select, textarea { color-scheme: inherit; }
   font-size: 13px;
   color: var(--mut2);
 }
+
+/*
+  What was actually recorded, beside what was planned. The comparison is the whole line: "8 km
+  planned" is the intention and "7,2 km" is the day, and only the two together say anything.
+
+  Quieter than the status word it follows - the athlete's eye should land on "FATTA" and then read
+  the figures, not arbitrate between two things shouting equally.
+*/
+.planned-actual { display: inline-flex; flex-wrap: wrap; gap: 0 8px; margin-left: 8px; color: var(--mut2); }
+.planned-percent { color: var(--ink-2); }

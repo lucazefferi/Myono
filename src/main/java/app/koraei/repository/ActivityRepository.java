@@ -88,6 +88,19 @@ public interface ActivityRepository extends JpaRepository<Activity, UUID> {
     List<Activity> findByUserIdAndStartTimeBetweenOrderByStartTimeAsc(
             UUID userId, Instant from, Instant to);
 
+    /**
+     * A handful of the athlete's workouts by id, in one read.
+     *
+     * <p>For the agenda, which shows what was actually recorded beside what was planned: a week of
+     * closed sessions each carry the id of the workout that closed them, and looking those up one at
+     * a time is a query per row on a page whose whole job is to be scanned.
+     *
+     * <p>The tenant is in the signature, as everywhere in this package (spec §7.6). {@code
+     * findAllById} would answer the same question and would happily return another athlete's
+     * workout to anyone who could get an id into the list.
+     */
+    List<Activity> findByUserIdAndIdIn(UUID userId, java.util.Collection<UUID> ids);
+
     void deleteByIdAndUserId(UUID id, UUID userId);
 
     /**

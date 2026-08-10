@@ -1,6 +1,8 @@
 package app.koraei.dto;
 
 import java.math.BigDecimal;
+import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
@@ -27,20 +29,28 @@ import app.koraei.model.SportType;
  *
  * @param planName the gym routine's name when the session points at one, else null — resolved by the
  *     service, because a template asking for it row by row is a query per row
+ * @param actualKm what was actually recorded, when a workout closed this session; null otherwise
+ * @param actualMin the same for the length of it, in minutes
  */
 public record PlannedSessionView(
         UUID id, SportType sport, LocalDate plannedOn, LocalTime plannedAt,
         BigDecimal distanceKm, Short durationMin, UUID planId, String planName,
-        String note, PlannedStatus status) {
+        String note, PlannedStatus status, BigDecimal actualKm, Integer actualMin) {
 
     private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("dd/MM", Locale.ROOT);
     private static final DateTimeFormatter CLOCK = DateTimeFormatter.ofPattern("HH:mm", Locale.ROOT);
 
+    /** A session with nothing recorded against it yet, which is most of them. */
     public static PlannedSessionView of(PlannedSession session, String planName) {
+        return of(session, planName, null, null);
+    }
+
+    public static PlannedSessionView of(PlannedSession session, String planName,
+            BigDecimal actualKm, Integer actualMin) {
         return new PlannedSessionView(
                 session.getId(), session.getSport(), session.getPlannedOn(), session.getPlannedAt(),
                 session.getDistanceKm(), session.getDurationMin(), session.getPlanId(), planName,
-                session.getNote(), session.getStatus());
+                session.getNote(), session.getStatus(), actualKm, actualMin);
     }
 
     /** The message-key suffix for the discipline, so no template spells a sport of its own. */
@@ -91,14 +101,22 @@ public record PlannedSessionView(
     }
 
     /**
-     * "8 km", never "8.0 km".
+     * "8 km", never "8.0 km" — and "8,5" for an athlete reading in Italian.
      *
-     * <p>{@code stripTrailingZeros} then {@code toPlainString}: the column is a one-decimal numeric,
-     * so a whole number arrives as {@code 8.0} and would be shown that way. The tenth matters when
-     * somebody plans 8.5 and is noise when they plan 8.
+     * <p>Two decisions in one method. The trailing zero goes because the column is a one-decimal
+     * numeric, so a whole number arrives as {@code 8.0}: the tenth matters when somebody plans 8.5
+     * and is noise when they plan 8. And the separator follows the athlete's language, because the
+     * rest of the application already prints {@code 8,4 km} through Thymeleaf's own number
+     * formatting — a page spelling it {@code 8.4} would be the only one that did.
+     *
+     * <p>It also closes a small dishonesty: the form accepts {@code 8,5} from an Italian keyboard,
+     * so printing it back as {@code 8.5} is answering somebody's own number in a different
+     * language.
+     *
+     * @param locale the request's locale, which is the athlete's chosen language
      */
-    public String distanceLabel() {
-        return distanceKm == null ? "" : distanceKm.stripTrailingZeros().toPlainString();
+    public String distanceLabel(Locale locale) {
+        return format(distanceKm, locale);
     }
 
     public boolean isOpen() {
@@ -119,6 +137,61 @@ public record PlannedSessionView(
      */
     public boolean isOverdue(LocalDate today) {
         return isOpen() && today != null && plannedOn.isBefore(today);
+    }
+
+    // ---------- what actually happened ----------
+
+    /**
+     * Whether there is a recorded workout to set beside the plan.
+     *
+     * <p>A closed session with no figures is normal, not a fault: a gym session is counted in
+     * minutes and a walk from a watch with no GPS has no distance. The page shows what it has.
+     */
+    public boolean hasActual() {
+        return actualKm != null || actualMin != null;
+    }
+
+    public String actualDistanceLabel(Locale locale) {
+        return format(actualKm, locale);
+    }
+
+    /**
+     * A distance the way the athlete writes one: at most one decimal, none when it is whole, and the
+     * separator of their own language.
+     *
+     * <p>A fresh {@link DecimalFormat} each call rather than a shared one: the class is not
+     * thread-safe, and a static instance shared across requests would eventually format one
+     * athlete's kilometres with another's separator — a bug that appears only under load and looks
+     * like nothing at all in a test.
+     */
+    private static String format(BigDecimal km, Locale locale) {
+        if (km == null) {
+            return "";
+        }
+        DecimalFormat oneDecimal = new DecimalFormat("0.#",
+                DecimalFormatSymbols.getInstance(locale == null ? Locale.ROOT : locale));
+        return oneDecimal.format(km);
+    }
+
+    /**
+     * The gap between what was planned and what was done, as a percentage of the plan.
+     *
+     * <p>Only where both figures exist and the plan had a number in it. Null everywhere else, and
+     * the page says nothing rather than inventing a comparison — "you did 100% of a session you
+     * described as 'legs'" is not a fact about anything.
+     *
+     * <p>Distance where the plan was a distance, minutes where it was minutes: comparing a planned
+     * distance against a recorded duration is the same category error the volume chart avoids.
+     */
+    public Integer percentOfPlan() {
+        if (distanceKm != null && actualKm != null && distanceKm.signum() > 0) {
+            return actualKm.multiply(BigDecimal.valueOf(100))
+                    .divide(distanceKm, 0, java.math.RoundingMode.HALF_UP).intValue();
+        }
+        if (durationMin != null && actualMin != null && durationMin > 0) {
+            return Math.round(actualMin * 100f / durationMin);
+        }
+        return null;
     }
 
     /** Today or tomorrow, which read better than a date. Null for anything further out. */
