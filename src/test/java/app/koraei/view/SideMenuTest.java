@@ -139,9 +139,15 @@ class SideMenuTest {
     /**
      * An entry for something not built yet must not be a link.
      *
-     * <p>This is the rule that keeps the menu honest while the remaining sections land: as each one
-     * ships, its {@code menu-soon} span becomes an {@code <a>} and the badge goes. What must never
-     * happen is the reverse — a link left pointing at a section that was never wired up.
+     * <p>This is the rule that kept the menu honest while the remaining sections landed: as each one
+     * shipped, its {@code menu-soon} span became an {@code <a>} and the badge went. What must never
+     * happen is the reverse — a link pointing at a section that was never wired up, which the route
+     * check above catches, or a badge on something that does work.
+     *
+     * <p>There are none left: the last two, the planned sessions and the AI plan, both landed. So
+     * this no longer insists that one exists — that assertion outlived its subject and failed the
+     * build for the good news. It still holds every rule about one, for the next time a section is
+     * listed before it is built.
      */
     @Test
     @DisplayName("an unbuilt entry is text with a badge, never a link")
@@ -158,9 +164,8 @@ class SideMenuTest {
             found.add(soon.group(2));
         }
 
-        assertThat(found).as("no \"soon\" entries at all - has the markup been replaced?")
-                .isNotEmpty();
-        // Each one carries the badge, so the athlete is told why it does not respond to a tap.
+        // Each one carries the badge, so the athlete is told why it does not respond to a tap. With
+        // none left this compares zero with zero, which is the correct reading of an empty rule.
         assertThat(drawer().split("menu-soon", -1).length - 1)
                 .as("every unbuilt entry needs its badge")
                 .isEqualTo(drawer().split("#\\{menu\\.soon}", -1).length - 1);

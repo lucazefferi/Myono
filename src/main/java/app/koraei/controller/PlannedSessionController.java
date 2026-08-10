@@ -1,5 +1,6 @@
 package app.koraei.controller;
 
+import java.util.List;
 import java.util.UUID;
 
 import org.springframework.stereotype.Controller;
@@ -14,6 +15,7 @@ import app.koraei.dto.PlannedSessionForm;
 import app.koraei.model.SportType;
 import app.koraei.security.CurrentUser;
 import app.koraei.security.CurrentUserProvider;
+import app.koraei.service.PlanProposalService;
 import app.koraei.service.PlannedSessionService;
 import app.koraei.service.TrainingPlanService;
 
@@ -29,18 +31,23 @@ import app.koraei.service.TrainingPlanService;
  * them is the page again, freshly read. A partial swap would leave the athlete looking at a list
  * that agreed with itself and with nothing else.
  *
- * <p>Nothing here costs an AI interaction. Writing down Thursday is not a question for a model.
+ * <p>One action here costs an AI interaction and the rest cost nothing. Writing down Thursday is not
+ * a question for a model; asking the coach to propose a week is, and it is charged to the athlete's
+ * own daily allowance because they pressed the button.
  */
 @Controller
 public class PlannedSessionController {
 
     private final PlannedSessionService planned;
+    private final PlanProposalService proposals;
     private final TrainingPlanService plans;
     private final CurrentUserProvider currentUserProvider;
 
-    public PlannedSessionController(PlannedSessionService planned, TrainingPlanService plans,
+    public PlannedSessionController(PlannedSessionService planned,
+            PlanProposalService proposals, TrainingPlanService plans,
             CurrentUserProvider currentUserProvider) {
         this.planned = planned;
+        this.proposals = proposals;
         this.plans = plans;
         this.currentUserProvider = currentUserProvider;
     }
@@ -55,7 +62,46 @@ public class PlannedSessionController {
         model.addAttribute("sports", SportType.selectable());
         // Offered as a choice on the form, so a gym session can point at the routine to follow.
         model.addAttribute("plans", plans.all(user.id()));
+        // The coach's proposed week, when there is one waiting to be agreed to, and whether the
+        // button that asks for one is worth drawing at all — some installations have no provider.
+        model.addAttribute("proposal", proposals.current(user.id()).orElse(null));
+        model.addAttribute("canPropose", proposals.isAvailable());
         return "training/planned";
+    }
+
+    /**
+     * Asks the coach for a week.
+     *
+     * <p>Costs one AI interaction from the athlete's own daily allowance, because they asked for it.
+     * Nothing it returns is in their plan yet: the reply is stored as a proposal and shown for
+     * approval, session by session.
+     */
+    @PostMapping("/planned/propose")
+    public String propose(RedirectAttributes redirect) {
+        String errorKey = proposals.propose(currentUserProvider.get().id());
+        return answer(errorKey, "planned.propose.ready", redirect);
+    }
+
+    /**
+     * Takes the sessions the athlete ticked into their plan, and clears the proposal.
+     *
+     * <p>Only the ticked ones. Unticking everything and pressing accept is the same as discarding
+     * it, which is the honest reading of that gesture rather than an error to complain about.
+     */
+    @PostMapping("/planned/propose/accept")
+    public String acceptProposal(@RequestParam(name = "keep", required = false) List<UUID> keep,
+            RedirectAttributes redirect) {
+
+        int accepted = proposals.accept(currentUserProvider.get().id(), keep);
+        return answer(null, accepted > 0 ? "planned.propose.accepted" : "planned.propose.discarded",
+                redirect);
+    }
+
+    /** Throws the proposal away. It was never the athlete's, so nothing is kept. */
+    @PostMapping("/planned/propose/discard")
+    public String discardProposal(RedirectAttributes redirect) {
+        proposals.discard(currentUserProvider.get().id());
+        return answer(null, "planned.propose.discarded", redirect);
     }
 
     /**

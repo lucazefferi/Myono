@@ -4326,3 +4326,39 @@ input, select, textarea { color-scheme: inherit; }
 */
 .planned-actual { display: inline-flex; flex-wrap: wrap; gap: 0 8px; margin-left: 8px; color: var(--mut2); }
 .planned-percent { color: var(--ink-2); }
+
+/*
+  ---------- the week the coach proposes ----------
+
+  A card that has to read as "not yours yet". Same neon family as everything else, but outlined in
+  the accent rather than filled: it is a suggestion sitting on the page next to the athlete's own
+  plan, and the two must not look like one list.
+*/
+.planned-propose { display: flex; flex-direction: column; gap: 6px; margin-top: 18px; }
+.planned-propose-cost { font-size: 12.5px; }
+
+.proposal { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+.proposal-rationale { font-size: 14.5px; line-height: 1.5; margin: 0 0 4px; }
+
+.proposal-list { list-style: none; margin: 16px 0 0; padding: 0; }
+.proposal-item { border-bottom: 1px solid var(--line); }
+.proposal-item:last-child { border-bottom: none; }
+
+/* The whole row is the tick target. A 20px checkbox on a phone is a miss waiting to happen, and the
+   athlete is being asked to make one decision per row - the row is the decision. */
+.proposal-pick {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 0;
+  padding: 12px 0;
+  min-height: 44px;
+  cursor: pointer;
+}
+.proposal-pick input { width: 20px; height: 20px; margin-top: 2px; flex: 0 0 auto; accent-color: var(--accent); }
+/* An unticked row recedes, so what will actually be added is readable at a glance. */
+.proposal-pick:not(:has(input:checked)) .proposal-body { opacity: .5; }
+.proposal-body { display: flex; flex-direction: column; gap: 2px; }
+
+.proposal-actions { margin-top: 16px; }
+.proposal-discard { margin-top: 10px; }

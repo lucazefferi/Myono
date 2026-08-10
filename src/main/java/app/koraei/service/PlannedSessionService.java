@@ -243,6 +243,29 @@ public class PlannedSessionService {
         return null;
     }
 
+    /**
+     * Writes a session the athlete has accepted from a proposal.
+     *
+     * <p>Separate from {@link #schedule} because the values do not come from a form: they have
+     * already been parsed, bounded and checked against the athlete's own disciplines by the service
+     * that read them out of the coach's reply. Sending them back through the string parser would
+     * mean formatting numbers into text in order to parse them again, and a decimal separator
+     * chosen for a human would decide whether a session was accepted.
+     *
+     * <p>Package-private on purpose: accepting a proposal is the only caller, and a public method
+     * that writes a plan without going through the form's validation is not something a controller
+     * should be able to reach for.
+     */
+    @Transactional
+    void adopt(UUID userId, SportType sport, LocalDate day, LocalTime time,
+            BigDecimal distanceKm, Short durationMin, String note) {
+
+        PlannedSession session = new PlannedSession(userId);
+        session.describe(sport, day, time, distanceKm, durationMin, null, note);
+        sessions.save(session);
+        trainingChanged(userId);
+    }
+
     /** Removes one entirely: the athlete deciding it should never have been written down. */
     @Transactional
     public void remove(UUID userId, UUID sessionId) {

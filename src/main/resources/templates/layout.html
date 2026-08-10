@@ -193,9 +193,10 @@
       where there is room for it: the goals page groups the goals, the profile page splits the
       required data from the optional. Nothing was lost - it moved to where it is readable.
 
-      One entry has no page yet. It is rendered as text with a badge rather than as a link, because
-      a menu item that leads nowhere is worse than one that says so, and it becomes a link the day
-      its section lands - as the planned sessions below just did.
+      Every entry is a link now. Two of them land on the same page, which the flattening rule allows
+      when they are two jobs the athlete thinks of separately: writing your own week, and asking the
+      coach for one. The second anchors to the button that does it rather than to the top of the
+      page, so the entry leads to the thing it names.
     -->
     <a th:href="@{/profile}" th:text="#{menu.profile}">Your profile</a>
     <a th:href="@{/dashboard}" th:text="#{menu.dashboard}">Dashboard</a>
@@ -203,8 +204,7 @@
     <a th:href="@{/coach}" th:text="#{menu.coach}">Your coach</a>
     <a th:href="@{/memory}" th:text="#{menu.memory}">AI notes</a>
 
-    <span class="menu-soon"><span th:text="#{menu.aiPlan}">AI training plan</span>
-        <em th:text="#{menu.soon}">soon</em></span>
+    <a th:href="@{/planned#propose}" th:text="#{menu.aiPlan}">AI training plan</a>
     <a th:href="@{/planned}" th:text="#{menu.scheduled}">Scheduled sessions</a>
 
     <a th:href="@{/plans}" th:text="#{menu.plans}">Training plans</a>
