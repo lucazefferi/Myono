@@ -70,7 +70,11 @@ public class DashboardService {
         // is not "infinitely" harder than nothing.
         Double ratio = chronic > 0 ? acute / chronic : null;
 
-        var weeks = activities.weeklyVolumes(userId, VOLUME_WEEKS);
+        // One zone for the whole card: the weeks are grouped in it and the labels are printed in
+        // it. Read once rather than per row - it is a profile lookup, and the bars would otherwise
+        // do one each.
+        ZoneId weekZone = clock.zoneOf(userId);
+        var weeks = activities.weeklyVolumes(userId, VOLUME_WEEKS, weekZone);
         // Bars are scaled against the busiest week shown, so the shape reads the same whether the
         // athlete covers 10 km or 100 km a week.
         double busiestWeekMeters = weeks.stream()
@@ -82,7 +86,9 @@ public class DashboardService {
 
         List<DashboardSummary.WeeklyVolumePoint> volumes = weeks.stream()
                 .map(week -> new DashboardSummary.WeeklyVolumePoint(
-                        WEEK_LABEL.format(week.weekStart().atZone(ZoneOffset.UTC)),
+                        // In the athlete's zone, like the grouping that produced it. Printed in
+                        // UTC, a week starting at Rome's Monday midnight rendered as the Sunday.
+                        WEEK_LABEL.format(week.weekStart().atZone(weekZone)),
                         week.distanceMeters() / 1000.0,
                         week.durationSeconds(),
                         week.sessions(),

@@ -4,6 +4,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.time.Instant;
+import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -206,16 +207,32 @@ public class ActivityQueryRepository {
      * <p>Grouped in the database rather than in Java: returning 8 rows instead of every activity
      * of the last two months keeps this cheap no matter how much the athlete trains.
      *
+     * <p>Weeks begin on the athlete's Monday, not on UTC's. {@code date_trunc('week', ...)} truncates
+     * in the database session's zone, which is UTC — so between midnight and 02:00 Rome time on a
+     * Monday, UTC is still Sunday and this reported the previous week. Two hours a week during which
+     * the chart, and every percentage taken from it, disagreed with the "this week" tile beside it
+     * (which has always used the athlete's zone). Reported at 01:15 on a Monday: the tile said 0%
+     * and the coach quoted 34%.
+     *
+     * <p>The zone is a bind parameter rather than interpolated. It comes from the athlete's profile,
+     * which is ultimately something a browser told us, and {@code AT TIME ZONE} takes a parameter
+     * perfectly well — there is no reason for a value of that provenance to reach a statement as
+     * text.
+     *
+     * @param zone the athlete's own zone, which decides where each week starts and ends
      * @return one row per week, oldest first; weeks with no training are absent
      */
-    public List<WeeklyVolume> weeklyVolumes(UUID userId, int weeks) {
+    public List<WeeklyVolume> weeklyVolumes(UUID userId, int weeks, ZoneId zone) {
+        String athleteZone = zone.getId();
         return jdbc.query("""
-                SELECT date_trunc('week', start_time) AS week_start,
+                SELECT (date_trunc('week', start_time AT TIME ZONE ?) AT TIME ZONE ?) AS week_start,
                        COALESCE(sum(distance_m), 0)   AS meters,
                        COALESCE(sum(duration_s), 0)   AS seconds,
                        count(*)                       AS sessions
                 FROM activities
-                WHERE user_id = ? AND start_time >= date_trunc('week', now()) - make_interval(weeks => ?)
+                WHERE user_id = ?
+                  AND start_time >= (date_trunc('week', now() AT TIME ZONE ?)
+                                     - make_interval(weeks => ?)) AT TIME ZONE ?
                 GROUP BY week_start
                 ORDER BY week_start
                 """,
@@ -224,7 +241,7 @@ public class ActivityQueryRepository {
                         rs.getDouble("meters"),
                         rs.getInt("seconds"),
                         rs.getInt("sessions")),
-                userId, weeks);
+                athleteZone, athleteZone, userId, athleteZone, weeks, athleteZone);
     }
 
     /** A single week's totals. */
