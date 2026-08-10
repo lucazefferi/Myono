@@ -163,20 +163,43 @@ public class NightlyJobs {
             // in their notes, not kept for the machine.
             String observation = client.prompt()
                     .system(language.instructionFor(athlete) + """
-                            You write one short observation about an endurance athlete's recent
-                            training, for the coach to recall later.
+                            You write one short observation about an endurance athlete's
+                            training, to be remembered for months.
 
-                            Rules: one sentence, at most 30 words. State only what the figures
-                            below show. No advice, no encouragement, no greeting. If the figures
-                            show nothing noteworthy, reply exactly: NOTHING. Write NOTHING in
-                            capitals in English, exactly like that, whatever language you are
-                            writing the observation in.
+                            This goes into the coach's long-term memory, beside things like "has
+                            tibial fasciitis" and "dislocated a collarbone in August". Those are
+                            still true next month. A figure is not: written down, it is quoted back
+                            as though it were current long after it stopped being so.
+
+                            So write a HABIT or a TENDENCY that the weeks below reveal - something
+                            that would still be worth knowing in a month. Never a percentage, never
+                            a count, never a distance, and never "this week" or any other word that
+                            ties the sentence to the day it was written.
+
+                            Good: "tends to skip the second strength session of the week".
+                            Good: "running volume has been climbing steadily for a month".
+                            Bad: "completed 34% of planned sessions this week" - true for a day.
+                            Bad: "ran 16 km" - a fact about one week, not about the athlete.
+
+                            Rules: one sentence, at most 30 words. No advice, no encouragement, no
+                            greeting. If the weeks below show no habit worth remembering - which is
+                            the common case, and costs nothing - reply exactly: NOTHING. Write
+                            NOTHING in capitals in English, exactly like that, whatever language
+                            you are writing the observation in.
                             """)
                     .user(describe(summary))
                     .call()
                     .content();
 
             if (observation == null || observation.isBlank() || observation.strip().equals("NOTHING")) {
+                return false;
+            }
+            if (!isDurable(observation.strip())) {
+                // Refused rather than stored. The prompt asks for a habit; a prompt is guidance and
+                // this is the guarantee, because the cost of one snapshot getting through is months
+                // of the coach quoting it as current.
+                log.info("Nightly insight for user {} discarded: it states a figure, not a habit",
+                        athlete);
                 return false;
             }
             return memory.remember(athlete, observation.strip(), MemorySource.INSIGHT);
@@ -199,18 +222,45 @@ public class NightlyJobs {
         // straight back at the athlete - a unit that appears nowhere in the interface, in a
         // sentence sitting under a tile that said 0% of the sessions they planned. The same figure
         // the page shows, in the same words, or nothing.
-        if (summary.weekPercent() != null) {
-            text.append(summary.isAgainstPlan()
-                            ? "Sessions done this week against the ones they planned: "
-                            : "This week against their usual week: ")
-                    .append(summary.weekPercent()).append("%\n");
-        }
-        text.append("Recent weekly distances (km): ");
+        // No percentage for the current week. Handing over "34% of planned sessions" and asking
+        // for an observation gets "completed 34% of planned sessions" back - a sentence that was
+        // true for a few hours and then sat in the coach's memory for four days, being quoted at
+        // an athlete whose page said 17%. What is durable is the shape of several weeks, which is
+        // below; one week's standing is not a fact about the athlete.
+        text.append("Recent weekly distances (km), oldest first: ");
         text.append(summary.weeklyVolumes().stream()
                 .map(week -> String.format("%.0f", week.distanceKm()))
                 .reduce((a, b) -> a + ", " + b)
                 .orElse("none"));
         return text.toString();
+    }
+
+    /**
+     * Whether an observation is about the athlete rather than about one week.
+     *
+     * <p>The line between the two is whether it survives being read a month later. "Tends to skip
+     * the second strength session" does; "completed 34% of planned sessions this week" does not -
+     * and nothing takes it down, so it is quoted as current for as long as the note exists. That is
+     * how a card reading 17% ended up sitting under a paragraph saying 34%.
+     *
+     * <p>Digits are the tell, and they are refused outright rather than judged: a percentage, a
+     * count and a distance are all snapshots, and a habit worth remembering for months can always
+     * be written without one. The words that pin a sentence to its day are refused for the same
+     * reason, in both languages the application speaks.
+     */
+    static boolean isDurable(String observation) {
+        String text = observation.toLowerCase(java.util.Locale.ROOT);
+        if (text.matches(".*\\d.*")) {
+            return false;
+        }
+        for (String tiedToToday : new String[] {
+                "questa settimana", "this week", "oggi", "today", "ieri", "yesterday",
+                "settimana scorsa", "last week"}) {
+            if (text.contains(tiedToToday)) {
+                return false;
+            }
+        }
+        return true;
     }
 
     private void pause() {
