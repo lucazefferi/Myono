@@ -31,7 +31,7 @@ import org.junit.jupiter.params.provider.EnumSource;
 class BrandLookTest {
 
     private static final Path CSS = Path.of("src/main/resources/static/css/app.css");
-    private static final Path LAYOUT = Path.of("src/main/resources/templates/layout.html");
+    private static final Path LAYOUT = Path.of("src/main/resources/templates/fragments/brand.html");
     private static final Path ICONS = Path.of("src/main/resources/templates/fragments/icons.html");
     private static final Path DARK = Path.of("src/main/resources/static/img/arena-dark.svg");
     private static final Path LIGHT = Path.of("src/main/resources/static/img/arena-light.svg");
@@ -151,29 +151,47 @@ class BrandLookTest {
     }
 
     /**
-     * The name is drawn one way wherever it appears: the mark, the page heading, the footer.
+     * There is one logo, and every page renders the same one.
      *
-     * <p>All three take the gradient, and each one's flat accent has to be declared <em>before</em> the
-     * {@code @supports} block that clears it. That ordering is the whole test. The footer's own rule
-     * sits a thousand lines below the heading's, so bundling both into one block up top left the
-     * footer painting a flat accent with an invisible gradient behind it — same specificity, later
-     * rule wins. Invisible in review; obvious the moment the computed colour is read.
+     * <p>Reported from production with a photograph of the sign-in page. The bar drew the mark inline —
+     * ring, ink "Kor", gradient "æi" — while the five pages that have no bar drew the word alone with a
+     * gradient across all five letters: no ring, and "Kor" in the accent. Two logos for one brand, and
+     * the one every visitor meets first was the wrong one.
+     *
+     * <p>So the markup lives in {@code fragments/brand} and both render it; the stylesheet decides the
+     * size. The assertion that matters most is the last one: the hero must not put a gradient of its own
+     * across the whole lockup, because {@code background-clip: text} needs transparent text and would
+     * take "Kor" with it.
      */
     @Test
-    @DisplayName("the page heading and the footer carry the mark's gradient, in that order")
+    @DisplayName("one logo, rendered by the bar and by every page without a bar")
     void everyWordmarkMatchesTheMark() throws IOException {
-        String css = read(CSS);
+        assertThat(read(Path.of("src/main/resources/templates/layout.html")))
+                .as("the bar renders the fragment rather than a copy of it")
+                .contains("~{fragments/brand :: mark}");
 
-        for (String selector : new String[] {".brand", ".footer-logo"}) {
-            int flat = css.indexOf(selector + " {\n");
-            // Indented by two spaces: the same selector nested inside its @supports block.
-            int clipped = css.indexOf("  " + selector + " {\n");
-            assertThat(flat).as("%s has a flat colour to fall back to", selector).isGreaterThan(0);
-            assertThat(clipped).as("%s has a gradient at all", selector).isGreaterThan(0);
-            assertThat(clipped)
-                    .as("%s: the override must come after the rule it overrides", selector)
-                    .isGreaterThan(flat);
+        for (String page : new String[] {"auth/login", "auth/register",
+                "error/403", "error/404", "error/500"}) {
+            assertThat(read(Path.of("src/main/resources/templates/" + page + ".html")))
+                    .as("%s has no top bar, so the logo goes in its hero", page)
+                    .contains("<h1 class=\"brand\">")
+                    .contains("~{fragments/brand :: mark}");
         }
+
+        String css = read(CSS);
+        int hero = css.indexOf(".brand {");
+        assertThat(hero).isGreaterThan(0);
+        assertThat(css.substring(hero, css.indexOf('}', hero)))
+                .as("a lockup, laid out as one - ring, gap, word")
+                .contains("display: flex")
+                .as("and no gradient across the whole of it, or \"Kor\" goes transparent with it")
+                .doesNotContain("background-clip");
+
+        // The footer keeps its clipped word, and its flat colour still has to come first.
+        int flat = css.indexOf(".footer-logo {\n");
+        int clipped = css.indexOf("  .footer-logo {\n");
+        assertThat(flat).isGreaterThan(0);
+        assertThat(clipped).as("the footer's gradient overrides its own flat colour").isGreaterThan(flat);
     }
 
     /**

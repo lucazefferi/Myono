@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<!--
+  The logo, in one place.
+
+  Ring plus word, as the official mark is drawn: a circle whose stroke runs from the accent at its foot
+  to the second brand colour at its head, and "Koræi" beside it with the same run across the last two
+  letters. Mixed case - the mark is "Koræi", and the application used to shout it.
+
+  ONE DEFINITION, TWO SIZES. It was drawn inline in the top bar and, separately, as a plain gradient
+  word on the sign-in page: two logos for one brand, and the sign-in page - the first thing anybody
+  ever sees - had the one without the ring. Both now render this fragment and the stylesheet decides
+  how big it is.
+
+  An inline SVG rather than a bordered box, because a border cannot carry a gradient without a masking
+  trick that behaves differently in three browsers. The gradient's stops are coloured from the
+  stylesheet rather than from stop-color="var(--accent)": var() inside an SVG presentation attribute is
+  not honoured by every engine, and where it is not the stop falls back to black - a black ring on a
+  black page.
+
+  aria-hidden on the ring: it is the same name the word beside it already says.
+
+  Usage: <span th:replace="~{fragments/brand :: mark}"></span>
+-->
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<body>
+
+<th:block th:fragment="mark">
+    <svg class="logo-ring" viewBox="0 0 24 24" aria-hidden="true">
+        <defs>
+            <!--
+              The id has to be unique in the document, and this fragment can appear twice on one page
+              (the bar and the hero). Two identical gradient ids would be legal-ish and confusing;
+              instead both references point at the same definition, which is exactly what we want -
+              the second copy simply reuses the first one's gradient.
+            -->
+            <linearGradient id="markRing" x1="0" y1="1" x2="1" y2="0">
+                <stop class="mark-stop-foot" offset="0"/>
+                <stop class="mark-stop-head" offset="1"/>
+            </linearGradient>
+        </defs>
+        <circle cx="12" cy="12" r="10" fill="none" stroke="url(#markRing)" stroke-width="2.4"/>
+    </svg>
+    <span class="logo-word">Kor<span class="logo-accent">æi</span></span>
+</th:block>
+
+</body>
+</html>

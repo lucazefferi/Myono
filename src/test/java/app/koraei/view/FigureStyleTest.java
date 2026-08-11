@@ -97,6 +97,38 @@ class FigureStyleTest {
     }
 
     /**
+     * A validation message goes away when the field is right.
+     *
+     * <p>Reported from production with a photograph of the sign-in page: press the button with the form
+     * empty, get "Compila questo campo" under both fields, then type an email and a password — and both
+     * messages are still sitting under two fields that are now perfectly valid. The form appears broken
+     * at the exact moment the athlete has done what it asked, and the only thing that cleared them was
+     * another submit.
+     *
+     * <p>Three details in the fix, all of them load-bearing: it is cleared per field, so filling one of
+     * two does not hide the complaint about the other; it listens for {@code change} as well as
+     * {@code input}, because a checkbox, a select and an autofilled field do not always report input;
+     * and it only removes {@code field-error-live} notes, so a message the server rendered stays.
+     */
+    @Test
+    @DisplayName("a validation message clears as soon as its own field becomes valid")
+    void messagesDoNotLinger() throws IOException {
+        String js = Files.readString(JS, StandardCharsets.UTF_8);
+
+        assertThat(js).contains("['input', 'change'].forEach(function (kind) {");
+        int listener = js.indexOf("['input', 'change'].forEach(function (kind) {");
+        String block = js.substring(listener, js.indexOf("\n  });", listener));
+        assertThat(block)
+                .as("only a field that was marked invalid and is now valid")
+                .contains("aria-invalid")
+                .contains("field.checkValidity()")
+                .as("its own message, found through the link the marker left")
+                .contains("aria-describedby")
+                .as("and only the live one: a server-rendered error is not ours to remove")
+                .contains("note.classList.contains('field-error-live')");
+    }
+
+    /**
      * The count-up is its own module.
      *
      * <p>Not a detail: the module above it returns early on every page without a proposed week, and the

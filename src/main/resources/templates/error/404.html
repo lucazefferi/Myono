@@ -7,7 +7,11 @@
 </head>
 <body>
 <main class="app-shell">
-    <h1 class="brand">Koræi</h1>
+    <!-- The logo, full size: the same fragment the top bar renders small. This page has no bar,
+         so this is the only place the brand appears - and it is the first thing anybody sees. -->
+    <h1 class="brand">
+        <span th:replace="~{fragments/brand :: mark}"></span>
+    </h1>
     <div class="card center-text">
         <h2 th:text="#{error.404.title}">Error 404</h2>
         <p class="muted" th:text="#{error.404.body}">Something went wrong.</p>

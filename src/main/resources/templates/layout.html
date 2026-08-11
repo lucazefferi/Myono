@@ -87,30 +87,12 @@
 -->
 <nav class="top" th:if="${#authorization.expression('isAuthenticated()')}">
     <!--
-      The mark, as the official logo draws it: a ring whose stroke runs from the accent at its foot to
-      the second brand colour at its head, and "Koræi" with the same run across the last two letters.
-
-      An inline SVG rather than a bordered span, because a border cannot carry a gradient without a
-      mask trick that behaves differently in three browsers. The gradient stops read the CSS custom
-      properties, so the mark follows the athlete's palette with nothing repeated per colour.
-
-      Mixed case. The official mark is "Koræi" and the application was shouting it.
+      The logo, from fragments/brand - the same fragment the sign-in page renders large. It used to be
+      drawn here inline and, separately, as a plain gradient word on the sign-in page: two logos for
+      one brand, and the page every visitor sees first had the one without the ring.
     -->
     <a class="logo" th:href="@{/dashboard}">
-        <svg class="logo-ring" viewBox="0 0 24 24" aria-hidden="true">
-            <defs>
-                <!-- The two stops are coloured from the stylesheet, not from a stop-color="var(...)"
-                     attribute: var() inside an SVG presentation attribute is not honoured by every
-                     engine, and where it is not the stop falls back to black - a black ring on a
-                     black bar. As a CSS declaration it is plain custom-property substitution. -->
-                <linearGradient id="markRing" x1="0" y1="1" x2="1" y2="0">
-                    <stop class="mark-stop-foot" offset="0"/>
-                    <stop class="mark-stop-head" offset="1"/>
-                </linearGradient>
-            </defs>
-            <circle cx="12" cy="12" r="10" fill="none" stroke="url(#markRing)" stroke-width="2.4"/>
-        </svg>
-        <span class="logo-word">Kor<span class="logo-accent">æi</span></span>
+        <span th:replace="~{fragments/brand :: mark}"></span>
     </a>
 
     <!--

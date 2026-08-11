@@ -541,6 +541,37 @@
     }
   }, true);
 
+  /*
+   * A message goes away as soon as the field is right.
+   *
+   * Reported from production, on the sign-in page: press ACCEDI with the form empty, get "Compila
+   * questo campo" under both fields, type an email and a password - and both messages are still
+   * there, under two fields that are now perfectly valid. The form looks broken at the exact moment
+   * the athlete has done what it asked, and the only thing that cleared them was another submit.
+   *
+   * Cleared per field rather than for the whole form, so filling one of two does not hide the
+   * complaint about the other. Delegated from the document and listening for change as well as
+   * input: a checkbox, a select and an autofilled field report change and not always input.
+   */
+  ['input', 'change'].forEach(function (kind) {
+    document.addEventListener(kind, function (event) {
+      var field = event.target;
+      if (!field || !field.getAttribute || field.getAttribute('aria-invalid') !== 'true') {
+        return;
+      }
+      if (typeof field.checkValidity !== 'function' || !field.checkValidity()) {
+        return;
+      }
+      var id = field.getAttribute('aria-describedby');
+      var note = id ? document.getElementById(id) : null;
+      if (note && note.classList.contains('field-error-live')) {
+        note.remove();
+      }
+      field.removeAttribute('aria-invalid');
+      field.removeAttribute('aria-describedby');
+    }, true);
+  });
+
   /**
    * Our wording where we have it, the browser's where we do not.
    *

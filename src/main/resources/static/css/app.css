@@ -461,35 +461,35 @@ nav.top button {
 }
 nav.top button:hover { border-color: var(--accent-line); color: var(--accent-text); }
 
-/* ---------- hero ---------- */
+/* ---------- hero: the logo, full size ---------- */
 /*
-  The name at the top of a page, and the one in the footer. Both carry the mark's gradient rather than
-  a flat accent - one brand drawn one way, or the 58px word and the 24px mark six centimetres above it
-  are two different logos on the same screen.
+  The five pages with no top bar - sign in, register, and the three error pages - carry the logo here
+  instead, and it is the same logo: the fragment the bar renders, scaled up.
 
-  Same guard as the mark: the flat accent is declared first and only cleared inside @supports, because
-  transparent text with no clip to fill it is not text at all.
+  It used to be the word alone with a gradient across all five letters. That was a second logo: the
+  ring was missing, and "Kor" took the accent instead of the page's ink. On the one page every visitor
+  sees before anything else. Reported from production with a photograph of it.
+
+  A flex row rather than a line of text, because the mark is a lockup: ring, gap, word. Everything
+  scales with the viewport so it fills a phone without overflowing a narrow one, and the ring's stroke
+  is thinned in viewBox units - at 50px across, the bar's 2.4 would draw a 5px band.
 */
 .brand {
-  text-align: center;
-  font-size: clamp(44px, 13vw, 58px);
-  font-weight: 800;
-  letter-spacing: .5px;
-  line-height: 1.05;
-  color: var(--accent-text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(9px, 2.8vw, 15px);
   margin: 18px 0 2px;
+  line-height: 1.05;
 }
-@supports (background-clip: text) or (-webkit-background-clip: text) {
-  .brand {
-    background: linear-gradient(100deg, var(--accent) 35%, var(--accent-2));
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    /* The gradient box is the text box: without this the run is measured across the full width of a
-       centred block and the visible letters all land in the same part of it. */
-    width: fit-content;
-    margin-inline: auto;
-  }
+.brand .logo-ring {
+  width: clamp(38px, 11vw, 50px);
+  height: clamp(38px, 11vw, 50px);
+}
+.brand .logo-ring circle { stroke-width: 1.7; }
+.brand .logo-word {
+  font-size: clamp(40px, 12vw, 54px);
+  letter-spacing: -1px;
 }
 .hero { padding-top: 8px; }
 /*
