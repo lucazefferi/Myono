@@ -40,6 +40,18 @@ public class ProfileSetupAdvice {
     }
 
     /**
+     * The athlete themselves, for the two things the layout decides rather than a page.
+     *
+     * <p>Today that is one: whether to offer the way back into the guided setup. It rides on the same
+     * per-request read the banners below already do, so the menu costs nothing to draw. Null on the
+     * anonymous pages, which have no menu either.
+     */
+    @ModelAttribute("athlete")
+    public AthleteProfile athlete() {
+        return athlete.profile().orElse(null);
+    }
+
+    /**
      * What is still missing, most consequential first.
      *
      * <p>Order is the message: a missing maximum heart rate means nothing can be calculated at all,
@@ -54,6 +66,14 @@ public class ProfileSetupAdvice {
     public List<SetupBanner> setupBanners(HttpServletRequest request) {
         AthleteProfile profile = athlete.profile().orElse(null);
         if (profile == null) {
+            return List.of();
+        }
+
+        // Never on the guided setup itself. The banner says "your profile is incomplete, open the
+        // profile" on top of a screen that is about to ask for those very fields - two instructions
+        // pointing at two different pages, on the athlete's first minute. Same reasoning as the
+        // profile page below, and the same getRequestURI() detail: it carries the context path.
+        if (request.getRequestURI().startsWith(request.getContextPath() + "/welcome")) {
             return List.of();
         }
         List<SetupBanner> banners = new ArrayList<>(2);

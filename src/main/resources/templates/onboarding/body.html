@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<!--
+  Question one: the figures every estimate reads.
+
+  Fewer fields than the profile page, deliberately. This asks for the five the application cannot work
+  without - a name to greet them by, a birth date, a sex, a weight and a height - plus the maximum heart
+  rate for the athlete who has measured it. The waist, the neck and the hip are not here: they feed one
+  optional estimate, and a first-run screen that asks a stranger for three circumferences is a first-run
+  screen people abandon. They stay on /profile, where somebody looking for them will find them.
+
+  Same form object and same service as that page, so the rules are defined once. The fields not shown
+  here keep the values they already had - see the seeding in OnboardingController, which is what stops a
+  second run through the setup from erasing them.
+-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
+<head>
+    <title th:text="#{onboarding.body.title}">About you</title>
+</head>
+<body>
+<main class="app-shell">
+    <div th:replace="~{fragments/onboarding-shell :: shell(~{::.step-heading}, ~{::.step-body})}">
+        <h1 class="page-title step-heading" th:text="#{onboarding.body.heading}">About you</h1>
+
+        <div class="step-body">
+            <p class="muted" th:text="#{onboarding.body.intro}">
+                Weight and height give the calories; the date of birth gives the heart-rate zones.
+            </p>
+
+            <form th:action="@{/welcome/body}" th:object="${bodyForm}" method="post">
+                <label for="displayName" th:text="#{field.displayName}">Display name</label>
+                <input type="text" id="displayName" th:field="*{displayName}" required>
+                <div class="field-error" th:if="${#fields.hasErrors('displayName')}"
+                     th:errors="*{displayName}"></div>
+
+                <label for="birthDate" th:text="#{field.birthDate}">Date of birth</label>
+                <input type="date" id="birthDate" th:field="*{birthDate}">
+                <div class="field-error" th:if="${#fields.hasErrors('birthDate')}"
+                     th:errors="*{birthDate}"></div>
+
+                <label for="weightKg" th:text="#{field.weight}">Weight (kg)</label>
+                <input type="number" step="0.1" id="weightKg" th:field="*{weightKg}">
+                <div class="field-error" th:if="${#fields.hasErrors('weightKg')}"
+                     th:errors="*{weightKg}"></div>
+
+                <label for="heightCm" th:text="#{field.height}">Height (cm)</label>
+                <input type="number" step="0.1" id="heightCm" th:field="*{heightCm}">
+                <div class="field-error" th:if="${#fields.hasErrors('heightCm')}"
+                     th:errors="*{heightCm}"></div>
+
+                <!-- Radios rather than a select, as on the profile page: two options both worth
+                     seeing, and a group that works without opening anything. -->
+                <label th:text="#{field.sex}">Sex</label>
+                <div class="pick-row">
+                    <label class="pick" th:each="option : ${sexes}">
+                        <input type="radio" th:field="*{sex}" th:value="${option.id()}">
+                        <span th:text="#{'sex.' + ${option.messageSuffix()}}">Male</span>
+                    </label>
+                </div>
+                <p class="muted" th:text="#{profile.sexHint}">Used by the formulas, nothing else.</p>
+
+                <label for="lifestyle" th:text="#{field.lifestyle}">Lifestyle</label>
+                <select id="lifestyle" th:field="*{lifestyle}">
+                    <option value="" th:text="#{field.lifestyle.unset}">Not stated</option>
+                    <option th:each="option : ${lifestyles}" th:value="${option.id()}"
+                            th:text="#{'lifestyle.' + ${option.messageSuffix()}}">Active</option>
+                </select>
+
+                <!-- Optional, and said so: an athlete who has never had it measured should skip this
+                     rather than invent a number the training load would then be computed from. -->
+                <label for="maxHr" th:text="#{field.maxHr}">Max heart rate (bpm)</label>
+                <input type="number" id="maxHr" th:field="*{maxHr}">
+                <p class="muted" th:text="#{profile.maxHrHint}">Leave empty to estimate it as 220 − age.</p>
+                <div class="field-error" th:if="${#fields.hasErrors('maxHr')}" th:errors="*{maxHr}"></div>
+
+                <button class="btn btn-primary btn-block mt-24" type="submit"
+                        th:text="#{onboarding.next}">Continue</button>
+            </form>
+        </div>
+    </div>
+</main>
+</body>
+</html>

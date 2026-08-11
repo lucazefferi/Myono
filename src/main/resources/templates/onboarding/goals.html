@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<!--
+  Question three: what they are training for.
+
+  The coach reads this before it says anything, and it is the difference between "you ran 40 km this
+  week" and "you ran 40 of the 50 your marathon plan wants". Same vocabulary, same rows and same form
+  object as /goals - grouped by category exactly as that page groups them, because a flat list of every
+  goal the application knows is unreadable on a phone.
+
+  The disciplines travel as hidden fields: they are question two's answer, they live in the same form
+  object, and a post without them would arrive as "no disciplines" and wipe it.
+-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
+<head>
+    <title th:text="#{onboarding.goals.title}">Your goals</title>
+</head>
+<body>
+<main class="app-shell">
+    <div th:replace="~{fragments/onboarding-shell :: shell(~{::.step-heading}, ~{::.step-body})}">
+        <h1 class="page-title step-heading" th:text="#{onboarding.goals.heading}">What are you training for?</h1>
+
+        <div class="step-body">
+            <p class="muted" th:text="#{onboarding.goals.intro}">
+                Tick what you are working towards. The coach reads this before it answers.
+            </p>
+
+            <div class="alert alert-error" th:if="${errorKey}" th:text="#{${errorKey}}">Not allowed.</div>
+
+            <form th:action="@{/welcome/goals}" th:object="${goalsForm}" method="post">
+                <th:block th:each="row, i : *{disciplines}">
+                    <input type="hidden" th:field="*{disciplines[__${i.index}__].sport}">
+                    <input type="hidden" th:field="*{disciplines[__${i.index}__].selected}">
+                    <input type="hidden" th:field="*{disciplines[__${i.index}__].weeklySessions}">
+                    <input type="hidden" th:field="*{disciplines[__${i.index}__].weeklyKm}">
+                </th:block>
+
+                <div class="onboarding-goals" th:each="category : ${categories}">
+                    <h3 class="form-section"
+                        th:text="#{'goals.category.' + ${category.messageSuffix()}}">Running</h3>
+                    <ul class="goal-list">
+                        <li th:each="row, i : *{goals}" th:if="${row.category == category.messageSuffix()}"
+                            class="goal">
+                            <label class="goal-pick">
+                                <input type="checkbox" th:field="*{goals[__${i.index}__].selected}">
+                                <input type="hidden" th:field="*{goals[__${i.index}__].goal}">
+                                <span th:text="#{'goals.goal.' + ${row.messageSuffix}}">5k</span>
+                            </label>
+                            <!-- The details a goal carries beyond the tick - an obstacle count, a race
+                                 distance, a free-text note - are asked on /goals. Here they travel
+                                 hidden so ticking a goal in the setup cannot clear what is already
+                                 written against it. -->
+                            <input type="hidden" th:field="*{goals[__${i.index}__].detailText}">
+                            <input type="hidden" th:field="*{goals[__${i.index}__].obstacles}">
+                            <input type="hidden" th:field="*{goals[__${i.index}__].distanceKm}">
+                        </li>
+                    </ul>
+                </div>
+
+                <!--
+                  The target weight, and the one number on this screen with a refusal behind it: the
+                  guardrail will not accept a target below what is safe for the height on record. The
+                  message it returns is shown at the top of this same screen, with the input still in
+                  the field.
+                -->
+                <label for="targetWeightKg" th:text="#{field.targetWeight}">Target weight (kg)</label>
+                <input type="number" step="0.1" id="targetWeightKg" th:field="*{targetWeightKg}">
+                <p class="muted" th:text="#{onboarding.goals.weightHint}">Only if you have one in mind.</p>
+
+                <button class="btn btn-primary btn-block mt-24" type="submit"
+                        th:text="#{onboarding.next}">Continue</button>
+            </form>
+        </div>
+    </div>
+</main>
+</body>
+</html>

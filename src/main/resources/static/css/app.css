@@ -783,6 +783,90 @@ input[type="file"] {
 }
 .btn-quiet:hover { border-color: var(--danger); color: var(--danger); }
 
+/*
+  ---------- the guided setup ----------
+
+  Four questions after the first login, one to a screen. Everything here is in service of one idea:
+  the athlete should be able to see, without reading, how much is left and that they may stop.
+
+  The dots are the progress. Four of them, one per question, filled when the account holds an answer
+  and ringed when it is the screen in front of you - and each carries its name in text, because a row
+  of coloured dots tells somebody using a screen reader nothing at all.
+
+  The "later" button is deliberately not the destructive quiet button used elsewhere: that one turns
+  red on hover, and skipping a question is not a dangerous act.
+*/
+.onboarding { max-width: 560px; margin: 0 auto; }
+.onboarding-mark { display: flex; justify-content: center; margin: 6px 0 18px; }
+.onboarding-mark .logo-ring { width: 26px; height: 26px; }
+.onboarding-mark .logo-word { font-size: 22px; }
+
+.onboarding-progress {
+  display: flex;
+  gap: 6px;
+  list-style: none;
+  padding: 0;
+  margin: 0 0 14px;
+}
+.onboarding-progress li {
+  flex: 1;
+  padding-top: 8px;
+  border-top: 3px solid var(--line);
+  font-family: var(--cond);
+  font-size: 11px;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--mut2);
+}
+/* Answered: the bar is filled. Current: the bar is the accent and the word is the page's ink, so the
+   screen you are on is the one that reads loudest even when it is not the one furthest along. */
+.onboarding-progress li.is-done { border-top-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+.onboarding-progress li.is-current {
+  border-top-color: var(--accent);
+  color: var(--ink);
+}
+
+.onboarding-card { padding-bottom: 22px; }
+.onboarding-card .step-body > p:first-child { margin-bottom: 16px; }
+
+/* What each question is for, on the welcome screen; what a skipped one costs, on the closing one. */
+.onboarding-list { list-style: none; padding: 0; margin: 18px 0; display: grid; gap: 14px; }
+.onboarding-list li { display: grid; gap: 2px; }
+.onboarding-list-what {
+  font-family: var(--cond);
+  font-size: 12px;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: var(--accent-text);
+}
+
+/* The three doors on the data question. Cards rather than a list of links: they are the only thing
+   on that screen, and each one is a decision with a consequence written under it. */
+.onboarding-routes { list-style: none; padding: 0; margin: 18px 0 0; display: grid; gap: 10px; }
+.onboarding-route {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-height: 44px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--field);
+  text-decoration: none;
+  color: var(--ink);
+}
+.onboarding-route:hover { border-color: var(--accent-line); text-decoration: none; }
+.onboarding-route .ico { flex: 0 0 auto; margin-top: 2px; color: var(--accent-2); }
+.onboarding-route-text { display: grid; gap: 2px; min-width: 0; }
+.onboarding-route-name { font-weight: 700; }
+
+.onboarding-skip { display: flex; justify-content: center; margin-top: 14px; }
+/* Not the destructive hover: leaving a question for later is an ordinary choice. */
+.onboarding-skip .btn-quiet:hover { border-color: var(--accent-line); color: var(--accent-text); }
+
+/* A button that owns its line, for a screen with exactly one thing to do next. */
+.btn-block { display: block; width: 100%; text-align: center; }
+
 .strava-hint {
   margin-top: 8px;
   font-size: 12.5px;

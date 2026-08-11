@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<!--
+  Question two: what they train, and how much of it they mean to do in a week.
+
+  This is the denominator of nearly every figure the application prints - the weekly percentage, the
+  bars on the dashboard, the line across them, "what is left this week". Without it there are no
+  percentages at all, only kilometres, and the athlete is left to judge their own week.
+
+  The same rows, the same field names and the same form object as /goals. Only the surroundings are
+  shorter: the goals half of that page is question three, and asking both at once is the wall of form
+  this setup exists to avoid.
+-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
+<head>
+    <title th:text="#{onboarding.sports.title}">What you train</title>
+</head>
+<body>
+<main class="app-shell">
+    <div th:replace="~{fragments/onboarding-shell :: shell(~{::.step-heading}, ~{::.step-body})}">
+        <h1 class="page-title step-heading" th:text="#{onboarding.sports.heading}">What do you train?</h1>
+
+        <div class="step-body">
+            <p class="muted" th:text="#{onboarding.sports.intro}">
+                Pick what applies and say how much you are aiming for each week.
+            </p>
+
+            <div class="alert alert-error" th:if="${errorKey}" th:text="#{${errorKey}}">Not allowed.</div>
+
+            <form th:action="@{/welcome/sports}" th:object="${goalsForm}" method="post">
+                <!--
+                  Every goal row travels as a hidden field even though this screen shows none of them.
+                  The two halves live in one form object because they are stored together, and a post
+                  that carried only the disciplines would arrive with an empty goals list - which the
+                  service would read as "all goals unticked" and write, silently clearing question
+                  three for anybody who came back to change a weekly target.
+                -->
+                <th:block th:each="row, i : *{goals}">
+                    <input type="hidden" th:field="*{goals[__${i.index}__].goal}">
+                    <input type="hidden" th:field="*{goals[__${i.index}__].selected}">
+                    <input type="hidden" th:field="*{goals[__${i.index}__].detailText}">
+                    <input type="hidden" th:field="*{goals[__${i.index}__].obstacles}">
+                    <input type="hidden" th:field="*{goals[__${i.index}__].distanceKm}">
+                </th:block>
+                <input type="hidden" th:field="*{targetWeightKg}">
+
+                <ul class="discipline-list">
+                    <li class="discipline" th:each="row, i : *{disciplines}">
+                        <label class="discipline-pick">
+                            <input type="checkbox" th:field="*{disciplines[__${i.index}__].selected}">
+                            <input type="hidden" th:field="*{disciplines[__${i.index}__].sport}">
+                            <span th:text="#{'sport.' + ${row.messageSuffix}}">Running</span>
+                        </label>
+
+                        <!-- Sessions for every sport, kilometres only where they mean something -
+                             the same rule as /goals, and for the reason written there: a week is a
+                             number of sessions whatever the sport. -->
+                        <span class="discipline-target">
+                            <input type="number" step="1" min="0" max="21"
+                                   th:field="*{disciplines[__${i.index}__].weeklySessions}"
+                                   th:attr="aria-label=#{field.weeklySessions}">
+                            <span class="discipline-unit" th:text="#{unit.sessionsPerWeek}">sessions / week</span>
+                        </span>
+                        <span class="discipline-target" th:if="${row.distanceBased}">
+                            <input type="number" step="0.5" min="0" max="2000"
+                                   th:field="*{disciplines[__${i.index}__].weeklyKm}"
+                                   th:attr="aria-label=#{field.weeklyKm}">
+                            <span class="discipline-unit" th:text="#{unit.kmPerWeek}">km / week</span>
+                        </span>
+                    </li>
+                </ul>
+
+                <button class="btn btn-primary btn-block mt-24" type="submit"
+                        th:text="#{onboarding.next}">Continue</button>
+            </form>
+        </div>
+    </div>
+</main>
+</body>
+</html>

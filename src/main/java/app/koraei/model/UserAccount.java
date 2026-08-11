@@ -179,6 +179,15 @@ public class UserAccount {
     private String preferredBackground = Background.DEFAULT.id();
 
     /**
+     * When the guided setup was finished or waved away; null while it is still open.
+     *
+     * <p>A date rather than a step number: see V40 and {@code OnboardingService} for why the step
+     * itself is derived from the account's contents on every visit instead of being stored here.
+     */
+    @Column(name = "onboarding_done_at")
+    private Instant onboardingDoneAt;
+
+    /**
      * How direct the coach is, and how direct the nutrition side is, stored as ids to match the
      * CHECK constraints in V20.
      *
@@ -414,6 +423,20 @@ public class UserAccount {
 
     public void setPreferredBackground(Background background) {
         this.preferredBackground = background.id();
+    }
+
+    public Instant getOnboardingDoneAt() {
+        return onboardingDoneAt;
+    }
+
+    /** Closes the guided setup. Only ever set from {@code OnboardingService}, which keeps it idempotent. */
+    public void markOnboardingDone() {
+        this.onboardingDoneAt = Instant.now();
+    }
+
+    /** Opens it again, for an athlete who asks to be walked through a second time. */
+    public void reopenOnboarding() {
+        this.onboardingDoneAt = null;
     }
 
     /** Parsed defensively, like every other enum-backed column: an odd value reads as balanced. */

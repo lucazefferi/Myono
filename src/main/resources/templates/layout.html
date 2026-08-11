@@ -226,6 +226,14 @@
       coach for one. The second anchors to the button that does it rather than to the top of the
       page, so the entry leads to the thing it names.
     -->
+    <!--
+      The way back into the guided setup, and only while it is open. An athlete who pressed "later" on
+      question two has no other route back to question two, and the setup banners point at the pages
+      rather than at the walk-through. It disappears for good once the setup is closed, which is why
+      this is the first entry rather than a permanent thirteenth one.
+    -->
+    <a class="menu-onboarding" th:if="${athlete != null and athlete.onboardingPending()}"
+       th:href="@{/welcome}" th:text="#{menu.onboarding}">Finish setting up</a>
     <a th:href="@{/profile}" th:text="#{menu.profile}">Your profile</a>
     <a th:href="@{/dashboard}" th:text="#{menu.dashboard}">Dashboard</a>
     <a th:href="@{/goals}" th:text="#{menu.goals}">Goals</a>

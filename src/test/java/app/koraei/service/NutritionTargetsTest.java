@@ -31,7 +31,7 @@ class NutritionTargetsTest {
         return new AthleteProfile("Luca", "luca@example.com", birthDate,
                 weightKg == null ? null : new BigDecimal(weightKg),
                 heightCm == null ? null : new BigDecimal(heightCm),
-                null, SupportedLanguage.ITALIAN, Theme.DARK, Accent.PINK, Background.FULL, null, null, null, null, null, null);
+                null, SupportedLanguage.ITALIAN, Theme.DARK, Accent.PINK, Background.FULL, null, null, null, null, null, null, false);
     }
 
     @Test

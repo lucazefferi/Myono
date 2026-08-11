@@ -52,7 +52,7 @@ class GymCoachServiceTest {
 
         when(users.getProfile(any())).thenReturn(new AthleteProfile(
                 "Luca", "luca@example.com", null, null, null, null,
-                SupportedLanguage.ITALIAN, Theme.DARK, Accent.PINK, Background.FULL, null, null, null, null, null, null));
+                SupportedLanguage.ITALIAN, Theme.DARK, Accent.PINK, Background.FULL, null, null, null, null, null, null, false));
     }
 
     private WorkoutExerciseLog exerciseWithoutDeviation() {

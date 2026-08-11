@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<!--
+  The frame every step of the guided setup is drawn in: the logo, how far along it is, and the way out.
+
+  One fragment rather than six copies, because the frame is the thing that has to be identical across
+  the steps - a progress indicator that moves by a different amount on one screen is a progress
+  indicator nobody trusts.
+
+  Usage: <div th:replace="~{fragments/onboarding-shell :: shell(~{::title}, ~{::body})}">
+-->
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<body>
+
+<div th:fragment="shell(heading, content)" class="onboarding">
+
+    <!-- The logo, small: this is the first thing after the sign-in page and the brand belongs here,
+         but the athlete came to answer a question, not to look at a mark. -->
+    <div class="onboarding-mark">
+        <span th:replace="~{fragments/brand :: mark}"></span>
+    </div>
+
+    <!--
+      Four dots, one per question, and only the questions: the welcome and the closing screen are not
+      numbered, because "1 of 6" on a screen with nothing to answer makes the setup look longer than it
+      is - and the last screen is a receipt, not a step.
+
+      Each dot says three things and they are all needed: which question it is (the number, for a
+      screen reader), whether it has already been answered, and whether it is the one on screen. Colour
+      alone says none of that, so the state is in the text as well.
+    -->
+    <ol class="onboarding-progress" th:if="${step.asksSomething()}"
+        th:attr="aria-label=#{onboarding.progress(${stepNumber}, ${stepCount})}">
+        <li th:each="dot : ${progress}"
+            th:classappend="(${dot.current()} ? 'is-current ' : '') + (${dot.satisfied()} ? 'is-done' : '')"
+            th:attr="aria-current=${dot.current()} ? 'step' : null">
+            <span th:text="#{'onboarding.' + ${dot.step().id()} + '.tab'}">Corpo</span>
+        </li>
+    </ol>
+
+    <div class="card onboarding-card">
+        <h1 class="page-title" th:replace="${heading}">Heading</h1>
+        <div th:replace="${content}">The step.</div>
+    </div>
+
+    <!--
+      "Later", on every screen that asks something.
+
+      A first-run wizard that will not let go is where people close the tab. Nothing here is required,
+      and the application says what is still missing afterwards through the setup banners - in place,
+      without blocking anything. A POST because it writes: it is the athlete's decision, recorded.
+    -->
+    <form class="onboarding-skip" th:if="${step.asksSomething()}" method="post"
+          th:action="@{/welcome/close}">
+        <button type="submit" class="btn btn-quiet" th:text="#{onboarding.later}">Later</button>
+    </form>
+
+</div>
+
+</body>
+</html>

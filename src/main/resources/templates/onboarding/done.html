@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<!--
+  The way out.
+
+  A receipt, not a step: it says what the application can do now that it could not do ten minutes ago,
+  and it says what is still missing without turning that into a chore list. Somebody who skipped two
+  questions should leave here knowing exactly which two and what they cost - and be able to fix one of
+  them in a tap - rather than discovering it later through a figure that never appears.
+
+  The button is what closes the setup. Reaching this screen is not enough on its own: an athlete who
+  lands here and wanders off should be brought back to the door next time rather than have the guided
+  setup silently marked as finished behind them.
+-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
+<head>
+    <title th:text="#{onboarding.done.title}">All set</title>
+</head>
+<body>
+<main class="app-shell">
+    <div th:replace="~{fragments/onboarding-shell :: shell(~{::.step-heading}, ~{::.step-body})}">
+        <h1 class="page-title step-heading" th:text="#{onboarding.done.heading}">You are set up</h1>
+
+        <div class="step-body">
+            <p th:text="#{onboarding.done.intro}">
+                Koræi can now read your week and answer with your own numbers.
+            </p>
+
+            <!--
+              What is still open, if anything. Each line is the question that went unanswered, what it
+              costs, and a way straight back to it. Nothing here nags: the athlete chose to skip, and
+              this is the receipt for that choice rather than a second attempt at asking.
+            -->
+            <ul class="onboarding-list" th:if="${!missing.isEmpty()}">
+                <li th:each="dot : ${missing}">
+                    <span class="onboarding-list-what"
+                          th:text="#{'onboarding.' + ${dot.step().id()} + '.tab'}">Body</span>
+                    <span class="muted"
+                          th:text="#{'onboarding.done.missing.' + ${dot.step().id()}}">What it costs.</span>
+                    <a class="link-more" th:href="@{'/welcome/' + ${dot.step().id()}}"
+                       th:text="#{onboarding.done.fix}">Do it now</a>
+                </li>
+            </ul>
+
+            <p class="muted" th:if="${missing.isEmpty()}"
+               th:text="#{onboarding.done.complete}">Everything is answered.</p>
+
+            <form method="post" th:action="@{/welcome/close}">
+                <button class="btn btn-primary btn-block mt-24" type="submit"
+                        th:text="#{onboarding.done.go}">Go to the dashboard</button>
+            </form>
+        </div>
+    </div>
+</main>
+</body>
+</html>

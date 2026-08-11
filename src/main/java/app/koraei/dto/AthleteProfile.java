@@ -46,7 +46,17 @@ public record AthleteProfile(
          * expenditure tile. A second lookup for one string would have undone the work that got a
          * page render from four reads of the users table down to one.
          */
-        String timeZone) {
+        String timeZone,
+
+        /**
+         * Whether the guided setup is still open for this athlete.
+         *
+         * <p>Here rather than fetched separately because every page already reads this row once, and
+         * the side menu offers the way back into the setup on every page while it is open. A second
+         * lookup for one boolean would have undone the work that got a page render down to one read of
+         * the users table.
+         */
+        boolean onboardingPending) {
 
     /** Default resting heart rate assumed when the athlete has not declared one (spec §9.4). */
     public static final int ASSUMED_RESTING_HR = 60;
@@ -68,7 +78,8 @@ public record AthleteProfile(
                 account.getWaistCm(),
                 account.getNeckCm(),
                 account.getHipCm(),
-                account.getTimeZone());
+                account.getTimeZone(),
+                account.getOnboardingDoneAt() == null);
     }
 
     /**

@@ -66,7 +66,7 @@ class InAppWorkoutHistoryTest {
         return new AthleteProfile("Athlete", "a@b.c", LocalDate.of(1990, 5, 1),
                 weightKg == null ? null : new BigDecimal(weightKg), new BigDecimal("180"),
                 null, SupportedLanguage.ENGLISH, Theme.DARK, Accent.PINK, Background.FULL,
-                Sex.MALE, Lifestyle.ACTIVE, null, null, null, null);
+                Sex.MALE, Lifestyle.ACTIVE, null, null, null, null, false);
     }
 
     private WorkoutSession finishedSession() {
