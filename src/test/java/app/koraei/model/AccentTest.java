@@ -44,26 +44,33 @@ class AccentTest {
     }
 
     /**
-     * One coded value per colour, and the stylesheet derives everything else from it.
+     * Two coded values per colour, and the stylesheet derives everything else from them.
      *
      * <p>This used to require two hand-written palettes per accent, dark and light. That is exactly
      * the duplication that drifts: the first time somebody tunes the dark green and forgets the light
      * one, the application has two different greens and nobody notices for a month. So each accent is
-     * now a single {@code --accent-base}, and the light block darkens whichever base is in force —
-     * which is what the last assertion here pins, because "one value per colour" is only true while
-     * nothing else redefines the derived tokens per accent.
+     * a base and nothing else per mode — the light block darkens whichever base is in force, which is
+     * what the last assertion here pins.
+     *
+     * <p>It became two values the day the mark was replicated from the official logo, which is a
+     * gradient rather than a colour: {@code --accent-base} is its foot and {@code --accent-2} its
+     * head. Two, and still exactly two — the rule this is really guarding is that a new accent is a
+     * pair of hex codes in one place, not a hunt through the stylesheet.
      */
     @ParameterizedTest
-    @DisplayName("every accent is one coded value, and only one")
+    @DisplayName("every accent is two coded values, and only two")
     @EnumSource(Accent.class)
     void isPaintedFromASingleValue(Accent accent) throws IOException {
         String css = Files.readString(STYLESHEET, StandardCharsets.UTF_8);
         if (accent == Accent.DEFAULT) {
             assertThat(css).as("the default base lives in :root").contains("--accent-base: #ff1e8e");
+            assertThat(css).as("and so does the default head of the gradient")
+                    .contains("--accent-2: #4cc9f0");
         } else {
-            assertThat(css).as("a base for " + accent)
+            assertThat(css).as("a base and a second colour for " + accent)
                     .containsPattern(":root\\[data-accent=\"" + accent.id() + "\"\\]\\s*\\{\\s*"
-                            + "--accent-base: #[0-9a-fA-F]{6};\\s*\\}");
+                            + "--accent-base: #[0-9a-fA-F]{6};\\s*"
+                            + "--accent-2: #[0-9a-fA-F]{6};\\s*\\}");
             assertThat(css).as(accent + " must not hand-write a second, light-mode colour")
                     .doesNotContain(":root[data-theme=\"light\"][data-accent=\"" + accent.id() + "\"]");
         }

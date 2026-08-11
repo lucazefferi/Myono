@@ -110,10 +110,18 @@ public class SecurityConfig {
                         // on this list for a reason worth stating: a font request that gets
                         // redirected to the login page returns HTML, the browser rejects it as a
                         // malformed font, and the sign-in page silently falls back to system type.
+                        //
+                        // /img/** is the same story with a worse ending. The stylesheet paints the
+                        // background artwork on the sign-in page too; left authenticated, that
+                        // request was redirected to /login and became Spring Security's *saved
+                        // request*, so the first thing an athlete saw after typing their password
+                        // was the raw SVG file. Found by logging in. These files are decoration
+                        // shipped in the jar - there is nothing in them to protect. Uploads are not
+                        // here: those are served by their own controller, per owner.
                         .requestMatchers(
                                 "/login", "/login/throttled", "/register",
                                 "/webhooks/strava",
-                                "/css/**", "/js/**", "/vendor/**", "/fonts/**",
+                                "/css/**", "/js/**", "/vendor/**", "/fonts/**", "/img/**",
                                 "/favicon.ico", "/error/**")
                         .permitAll()
                         .anyRequest().authenticated())

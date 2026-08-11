@@ -150,6 +150,18 @@
   */
   --accent-base: #ff1e8e;
   --accent: var(--accent-base);
+
+  /*
+    THE SECOND BRAND COLOUR, and the reason it exists: the official logo is a gradient, not a colour.
+    The ring runs from the accent at its foot to a cooler cousin at its head, and "æi" carries the
+    same run. One value per palette, exactly like --accent-base, so a new accent is two lines rather
+    than a hunt through the stylesheet.
+
+    Every pairing is the accent's own neighbour on the wheel rather than a fixed blue: a cold blue
+    beside orange is two brands arguing. Pink gets the light blue of the logo as drawn, which is
+    where this started.
+  */
+  --accent-2: #4cc9f0;
   --accent-soft: color-mix(in srgb, var(--accent) 9%, transparent);
   --accent-line: color-mix(in srgb, var(--accent) 50%, transparent);
   /* Near-black ink on a filled accent button. Measured against all four bases: dark ink scores
@@ -256,9 +268,9 @@
   Tiffany is the one named after a colour that already exists in the world: #0ABAB5, brightened here
   because the original goes muddy on black.
 */
-:root[data-accent="green"] { --accent-base: #2bff88; }
-:root[data-accent="orange"] { --accent-base: #ff7a1a; }
-:root[data-accent="tiffany"] { --accent-base: #2ee6df; }
+:root[data-accent="green"] { --accent-base: #2bff88; --accent-2: #2ee6df; }
+:root[data-accent="orange"] { --accent-base: #ff7a1a; --accent-2: #ffd23f; }
+:root[data-accent="tiffany"] { --accent-base: #2ee6df; --accent-2: #6ea8ff; }
 
 * {
   box-sizing: border-box;
@@ -273,6 +285,39 @@ body {
   font-size: 16px;
   line-height: 1.5;
   min-height: 100vh;
+}
+
+/*
+  ---------- the room behind the page ----------
+
+  The background was honest and anonymous: one flat colour. This puts the application somewhere - a
+  dark hall with one lamp on it, or a track at the end of the day.
+
+  Drawn, not photographed. The references share a quality of light rather than any photographic
+  detail, and light is what a vector draws well: five kilobytes against three hundred, which on a
+  phone over 4G is the difference between a page that is there and a page that arrives. It is also
+  ours, with nothing in this repository whose licence we would have to be able to prove.
+
+  Below the accent wash and above the flat colour, so the athlete's palette still tints the page and
+  the artwork never competes with it. position: fixed rather than background-attachment: fixed, which
+  janks on iOS during scroll. pointer-events: none, because a decoration that can be tapped is a
+  decoration that swallows a tap meant for a card.
+
+  If it is noticeable, it is too strong: no light in either file is drawn above 9% opacity, and the
+  text on top keeps the contrast it was measured at.
+*/
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: url("/img/arena-dark.svg") center / cover no-repeat;
+  opacity: .85;
+}
+:root[data-theme="light"] body::after {
+  background-image: url("/img/arena-light.svg");
+  opacity: 1;
 }
 
 /* The ambient glow behind everything, straight from the mockup. */
@@ -363,6 +408,14 @@ nav.top button {
 nav.top button:hover { border-color: var(--accent-line); color: var(--accent); }
 
 /* ---------- hero ---------- */
+/*
+  The name at the top of a page, and the one in the footer. Both carry the mark's gradient rather than
+  a flat accent - one brand drawn one way, or the 58px word and the 24px mark six centimetres above it
+  are two different logos on the same screen.
+
+  Same guard as the mark: the flat accent is declared first and only cleared inside @supports, because
+  transparent text with no clip to fill it is not text at all.
+*/
 .brand {
   text-align: center;
   font-size: clamp(44px, 13vw, 58px);
@@ -371,6 +424,18 @@ nav.top button:hover { border-color: var(--accent-line); color: var(--accent); }
   line-height: 1.05;
   color: var(--accent);
   margin: 18px 0 2px;
+}
+@supports (background-clip: text) or (-webkit-background-clip: text) {
+  .brand {
+    background: linear-gradient(100deg, var(--accent) 35%, var(--accent-2));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    /* The gradient box is the text box: without this the run is measured across the full width of a
+       centred block and the visible letters all land in the same part of it. */
+    width: fit-content;
+    margin-inline: auto;
+  }
 }
 .hero { padding-top: 8px; }
 /*
@@ -2296,6 +2361,20 @@ form.htmx-request button, button.htmx-request { animation: pending 1s ease-in-ou
   font-size: 17px;
   color: var(--accent);
 }
+/*
+  The same gradient as the mark and the page heading. Declared here rather than beside them, and that
+  is not tidiness: the rule above is a thousand lines further down the file, so at equal specificity
+  it wins and the footer kept a flat accent while carrying a gradient nobody could see. Caught by
+  reading the computed colour, which said rgb(255, 30, 142) with a linear-gradient sitting behind it.
+*/
+@supports (background-clip: text) or (-webkit-background-clip: text) {
+  .footer-logo {
+    background: linear-gradient(100deg, var(--accent) 35%, var(--accent-2));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+}
 .footer-tagline {
   font-family: var(--cond);
   font-size: 12.5px;
@@ -2888,15 +2967,73 @@ input[type="file"]:hover { border-color: var(--accent-line); }
 
 /* ---------- logo mark ---------- */
 .logo { display: inline-flex; align-items: center; min-height: 44px; gap: 10px; }
-.logo-ring {
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  border: 2px solid var(--accent);
-  box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 70%, transparent), inset 0 0 8px color-mix(in srgb, var(--accent) 35%, transparent);
+/*
+  ---------- the mark ----------
+
+  Replicated from the official logo: a ring whose stroke runs from the accent at its foot to the
+  second brand colour at its head, beside "Koræi" with the same run across the last two letters.
+
+  The ring is an inline SVG rather than a bordered box, because a border cannot hold a gradient
+  without a masking trick that behaves differently in three browsers. The gradient stops read the CSS
+  custom properties, so the mark follows the athlete's palette with nothing duplicated per colour.
+
+  Mixed case, not KORÆI. The official mark is "Koræi", and the application was shouting it.
+*/
+.logo-ring { width: 24px; height: 24px; display: block; overflow: visible; }
+/* The gradient's two ends. Declared here rather than as stop-color="var(--accent)" on the element,
+   because var() in an SVG presentation attribute is not honoured everywhere and the fallback is
+   black - which on this bar is an invisible mark. */
+.logo-ring .mark-stop-foot { stop-color: var(--accent); }
+.logo-ring .mark-stop-head { stop-color: var(--accent-2); }
+.logo-ring circle {
+  /* The glow the mark has in the original, as a filter on the stroke rather than a second ring. */
+  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--accent) 65%, transparent));
 }
-.logo-word { color: var(--ink); font-weight: 800; font-size: 20px; text-shadow: none; }
+.logo-word {
+  color: var(--ink);
+  font-weight: 800;
+  font-size: 21px;
+  letter-spacing: -0.4px;
+  text-shadow: none;
+}
+/*
+  "æi" carries the gradient. background-clip: text needs the text's own colour to be transparent, and
+  that is a one-way door: where the property is unsupported the letters vanish entirely. So the
+  colour is set first and cleared only inside @supports, which leaves the accent as the fallback -
+  the mark this application shipped with.
+*/
 .logo-accent { color: var(--accent); }
+@supports (background-clip: text) or (-webkit-background-clip: text) {
+  .logo-accent {
+    background: linear-gradient(105deg, var(--accent), var(--accent-2));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+}
+
+/*
+  ---------- the training icons ----------
+
+  The two icons that mean "a workout" - the heartbeat and the barbell - take the second brand colour
+  rather than the accent, which is the light blue of the logo on the default palette. Asked for in
+  those words, and it earns its keep beyond taste: on a page where the accent marks everything the
+  athlete can act on, a training icon in a different colour reads as a category rather than as a
+  control. It follows the palette, so it is never a colour the athlete did not choose.
+
+  Two declarations, because an icon's colour is set from several places. Written as colour alone this
+  looked correct and painted nothing: `.card-title-row > .ico` and `.metric-label > .ico` are more
+  specific, so every icon inside a card heading or a tile label stayed the accent - which is most of
+  them. Measured in a browser, not read off the source.
+
+  So it also sets a tint, which the rules that colour an icon read as `var(--ico-tint, var(--accent))`.
+  A custom property set on the element itself wins wherever it is read, with no specificity race and
+  no !important, and a second tinted family later is one line rather than four.
+*/
+.ico-training {
+  --ico-tint: var(--accent-2);
+  color: var(--ico-tint);
+}
 
 /* ---------- text must never overflow its card ---------- */
 body { overflow-x: hidden; }
@@ -3996,7 +4133,7 @@ input, select, textarea { color-scheme: inherit; }
   flex: 0 0 auto;
   width: 21px;
   height: 21px;
-  color: var(--accent);
+  color: var(--ico-tint, var(--accent));
 }
 .card-title-row > .card-head-end { margin-left: auto; flex: 0 0 auto; }
 
@@ -4014,7 +4151,7 @@ input, select, textarea { color-scheme: inherit; }
 .tile-label > .ico {
   width: 13px;
   height: 13px;
-  color: var(--accent);
+  color: var(--ico-tint, var(--accent));
   opacity: .85;
 }
 
@@ -4093,7 +4230,7 @@ input, select, textarea { color-scheme: inherit; }
 .nutrition-summary-head { display: block; flex: 1 1 auto; min-width: 0; margin-bottom: 0; }
 .macro-name { display: flex; align-items: center; gap: 7px; min-width: 0; }
 .macro-name > .ico { width: 14px; height: 14px; color: var(--mut); }
-.set-label > .ico { width: 13px; height: 13px; color: var(--accent); }
+.set-label > .ico { width: 13px; height: 13px; color: var(--ico-tint, var(--accent)); }
 
 /* ---------- what is left of the week ---------- */
 /*
@@ -4133,7 +4270,7 @@ input, select, textarea { color-scheme: inherit; }
   line-height: 1.55;
   color: var(--ink-2);
 }
-.next-rest > .ico { flex: 0 0 auto; margin-top: 2px; color: var(--accent); }
+.next-rest > .ico { flex: 0 0 auto; margin-top: 2px; color: var(--ico-tint, var(--accent)); }
 
 /* The idle schedule: name and how long it has been sitting, then the button
    under it at full width - the same stacking the schedule card uses, and for

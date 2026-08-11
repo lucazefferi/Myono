@@ -75,6 +75,25 @@ class WebSecurityIT extends DatabaseIntegrationTestBase {
                         org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("unsafe-inline"))));
     }
 
+    /**
+     * The background artwork is public, and this is not cosmetic housekeeping.
+     *
+     * <p>The stylesheet paints it on the sign-in page too. Left authenticated, that request was
+     * redirected to /login and Spring Security remembered it as the <em>saved request</em> — so the
+     * first thing an athlete saw after typing their password was the raw SVG file, at
+     * {@code /img/arena-dark.svg?continue}. Found by logging in, not by reading the config.
+     *
+     * <p>There is nothing in these files to protect: they ship inside the jar and are the same for
+     * everybody. Uploaded images are a different matter and are not covered by this rule — they are
+     * served by their own controller, which checks the owner.
+     */
+    @Test
+    @DisplayName("the background artwork is public, so it never becomes the page you land on")
+    void backgroundArtworkIsPublic() throws Exception {
+        mockMvc.perform(get("/img/arena-dark.svg")).andExpect(status().isOk());
+        mockMvc.perform(get("/img/arena-light.svg")).andExpect(status().isOk());
+    }
+
     @Test
     @DisplayName("a POST without a CSRF token is rejected")
     void rejectsPostWithoutCsrfToken() throws Exception {

@@ -1,0 +1,242 @@
+package app.koraei.view;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import app.koraei.model.Accent;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
+
+/**
+ * The application's own face: the mark, the training icons, and the room behind the page.
+ *
+ * <p>Asked for in these words — replicate the official logo with a variant per palette, put the
+ * training icons in the light blue of the logo, and give the background some personality instead of
+ * one flat colour. What follows pins the parts of that which are quietly easy to break.
+ *
+ * <p>Three of them cost real debugging and are the reason this file exists rather than a screenshot
+ * in a chat: a second brand colour that exists on one palette and not the others paints a mark half
+ * in a colour the athlete never chose; {@code background-clip: text} with no fallback deletes the
+ * letters it is applied to where it is unsupported; and {@code stop-color="var(--accent)"} as an SVG
+ * presentation attribute is not honoured by every engine, whose fallback is black — an invisible mark
+ * on a black bar.
+ */
+class BrandLookTest {
+
+    private static final Path CSS = Path.of("src/main/resources/static/css/app.css");
+    private static final Path LAYOUT = Path.of("src/main/resources/templates/layout.html");
+    private static final Path ICONS = Path.of("src/main/resources/templates/fragments/icons.html");
+    private static final Path DARK = Path.of("src/main/resources/static/img/arena-dark.svg");
+    private static final Path LIGHT = Path.of("src/main/resources/static/img/arena-light.svg");
+
+    /**
+     * Every palette declares its own second colour.
+     *
+     * <p>The mark is a gradient from the accent to a cooler cousin of it. One missing value does not
+     * fail anything: {@code var(--accent-2)} simply resolves to whatever the default set, so a green
+     * athlete gets a mark that fades into the pink one — the same defect as the volume bars, in the
+     * one place that is on every single screen.
+     */
+    @ParameterizedTest
+    @DisplayName("every accent declares its own second brand colour")
+    @EnumSource(Accent.class)
+    void everyAccentHasASecondColour(Accent accent) throws IOException {
+        String css = read(CSS);
+
+        if (accent == Accent.PINK) {
+            // The default, so it is declared on :root rather than under a data-accent selector.
+            assertThat(css).contains("--accent-2: #4cc9f0;");
+            return;
+        }
+        int start = css.indexOf(":root[data-accent=\"" + accent.messageSuffix() + "\"]");
+        assertThat(start).as("the palette is declared at all").isGreaterThan(0);
+        assertThat(css.substring(start, css.indexOf('}', start)))
+                .as("and it sets both ends of the gradient, not only the accent")
+                .contains("--accent-base:")
+                .contains("--accent-2:");
+    }
+
+    /**
+     * The ring is one SVG whose gradient reads the palette, coloured from the stylesheet.
+     *
+     * <p>Not from {@code stop-color="var(--accent)"} on the element: var() inside an SVG presentation
+     * attribute is not substituted by every engine, and where it is not the stop falls back to black.
+     * A black ring on a near-black bar is no mark at all.
+     */
+    @Test
+    @DisplayName("the mark's gradient is coloured from the stylesheet, not from a presentation attribute")
+    void theRingReadsThePalette() throws IOException {
+        String layout = read(LAYOUT);
+        String css = read(CSS);
+
+        assertThat(layout)
+                .contains("<linearGradient id=\"markRing\"")
+                .contains("stroke=\"url(#markRing)\"")
+                .as("the stops carry classes and no colour of their own")
+                .contains("class=\"mark-stop-foot\"")
+                .contains("class=\"mark-stop-head\"");
+        // Asserted on the <stop> elements rather than on the whole file: the comment beside them
+        // names the mistake it is avoiding, so a plain doesNotContain("stop-color=\"var(") over the
+        // template matches the explanation and fails on a correct file. Cost a run to notice.
+        assertThat(layout.replaceAll("(?s)<!--.*?-->", ""))
+                .as("a var() in a presentation attribute is the bug this avoids")
+                .doesNotContain("stop-color=\"var(");
+        assertThat(css)
+                .contains(".logo-ring .mark-stop-foot { stop-color: var(--accent); }")
+                .contains(".logo-ring .mark-stop-head { stop-color: var(--accent-2); }");
+    }
+
+    /**
+     * The word is mixed case, and its gradient cannot cost the letters.
+     *
+     * <p>{@code background-clip: text} needs the text's own colour to be transparent, and that is a
+     * one-way door: where the property is unsupported, transparent letters are invisible letters. So
+     * the colour is set first and cleared only inside {@code @supports}, which leaves the flat accent
+     * as the fallback — the mark this application shipped with before today.
+     */
+    @Test
+    @DisplayName("the word reads Koræi and its gradient degrades to a flat accent")
+    void theWordIsSafeToClip() throws IOException {
+        String layout = read(LAYOUT);
+        String css = read(CSS);
+
+        assertThat(layout)
+                .as("the official mark is Koræi; the application was shouting it")
+                .contains("Kor<span class=\"logo-accent\">æi</span>");
+        assertThat(css)
+                .as("the flat colour comes first, outside the guard")
+                .contains(".logo-accent { color: var(--accent); }");
+        int guard = css.indexOf("@supports (background-clip: text)");
+        assertThat(guard).as("the clip is guarded at all").isGreaterThan(0);
+        assertThat(css.substring(guard, css.indexOf("\n}", guard)))
+                .contains("color: transparent");
+    }
+
+    /**
+     * The two icons that mean "a workout" take the second brand colour, as a family.
+     *
+     * <p>Through a tint token rather than a colour alone, and that is the part worth pinning. Written
+     * as {@code .ico-training { color: ... }} it looked right in review and painted nothing: {@code
+     * .card-title-row > .ico} and {@code .metric-label > .ico} are more specific, and between them
+     * they cover most of the icons on the dashboard. Found by reading the computed colour in a
+     * browser — every source-level rule about it was satisfied.
+     */
+    @Test
+    @DisplayName("the training icons take the second brand colour, wherever they land")
+    void trainingIconsAreTinted() throws IOException {
+        String css = read(CSS);
+
+        assertThat(css).contains("--ico-tint: var(--accent-2);");
+        assertThat(css)
+                .as("an icon with no tint set keeps the accent it always had")
+                .contains(".card-title-row > .ico {\n  flex: 0 0 auto;\n  width: 21px;\n"
+                        + "  height: 21px;\n  color: var(--ico-tint, var(--accent));\n}");
+        // Every rule that paints an icon with the accent has to read the tint, or a training icon in
+        // that position silently goes back to the accent. Counted rather than named, so a new one
+        // added tomorrow is noticed here.
+        assertThat(css.split("> \\.ico[ ,{][^}]*?color: var\\(--accent\\)", -1).length - 1)
+                .as("no icon rule paints the raw accent without honouring the tint")
+                .isZero();
+        assertThat(read(ICONS))
+                .as("both of them: the watch heartbeat and the barbell")
+                .contains("th:case=\"'session'\" class=\"ico ico-training\"")
+                .contains("th:case=\"'gym'\" class=\"ico ico-training\"");
+    }
+
+    /**
+     * The name is drawn one way wherever it appears: the mark, the page heading, the footer.
+     *
+     * <p>All three take the gradient, and each one's flat accent has to be declared <em>before</em> the
+     * {@code @supports} block that clears it. That ordering is the whole test. The footer's own rule
+     * sits a thousand lines below the heading's, so bundling both into one block up top left the
+     * footer painting a flat accent with an invisible gradient behind it — same specificity, later
+     * rule wins. Invisible in review; obvious the moment the computed colour is read.
+     */
+    @Test
+    @DisplayName("the page heading and the footer carry the mark's gradient, in that order")
+    void everyWordmarkMatchesTheMark() throws IOException {
+        String css = read(CSS);
+
+        for (String selector : new String[] {".brand", ".footer-logo"}) {
+            int flat = css.indexOf(selector + " {\n");
+            // Indented by two spaces: the same selector nested inside its @supports block.
+            int clipped = css.indexOf("  " + selector + " {\n");
+            assertThat(flat).as("%s has a flat colour to fall back to", selector).isGreaterThan(0);
+            assertThat(clipped).as("%s has a gradient at all", selector).isGreaterThan(0);
+            assertThat(clipped)
+                    .as("%s: the override must come after the rule it overrides", selector)
+                    .isGreaterThan(flat);
+        }
+    }
+
+    /**
+     * The artwork behind the page: present, quiet, and unable to take a tap.
+     *
+     * <p>Drawn rather than photographed — five kilobytes against three hundred on a phone over 4G,
+     * and nothing in the repository whose licence we would have to prove. The size assertion is the
+     * one that keeps that true: the day somebody swaps in a JPEG, this fails.
+     */
+    @Test
+    @DisplayName("both themes have their own artwork, and it stays out of the way")
+    void theRoomBehindThePage() throws IOException {
+        String css = read(CSS);
+
+        assertThat(Files.exists(DARK) && Files.exists(LIGHT)).isTrue();
+        assertThat(Files.size(DARK)).as("vector, and small enough to be free").isLessThan(20_000L);
+        assertThat(Files.size(LIGHT)).isLessThan(20_000L);
+
+        int rule = css.indexOf("body::after {");
+        assertThat(rule).isGreaterThan(0);
+        String body = css.substring(rule, css.indexOf('}', rule));
+        assertThat(body)
+                .contains("url(\"/img/arena-dark.svg\")")
+                .as("a decoration that can be tapped swallows a tap meant for a card")
+                .contains("pointer-events: none")
+                .as("behind the page, not over it")
+                .contains("z-index: -1");
+        assertThat(css)
+                .as("the light theme gets the daylight version, not the dark one lightened")
+                .contains(":root[data-theme=\"light\"] body::after {");
+    }
+
+    /**
+     * Nothing in either drawing is loud.
+     *
+     * <p>The rule the artwork lives by: if you notice it, it is too strong. Held here by reading the
+     * opacities out of the files — every white in them is at or under 10%, so text on top keeps the
+     * contrast it was measured at.
+     */
+    @Test
+    @DisplayName("no shape in the artwork is drawn above a whisper")
+    void theArtworkIsAWhisper() throws IOException {
+        for (Path file : new Path[] {DARK, LIGHT}) {
+            String svg = read(file);
+            java.util.regex.Matcher m =
+                    java.util.regex.Pattern.compile("(?:stop-)?opacity=\"([0-9.]+)\"").matcher(svg);
+            int shapes = 0;
+            while (m.find()) {
+                double value = Double.parseDouble(m.group(1));
+                shapes++;
+                // The black vignette is the one exception and it darkens rather than lights: it
+                // deepens the existing background at the edges, which is what makes the middle read
+                // as lit. Whites are the ones that eat contrast.
+                boolean isBlack = svg.lastIndexOf("#000000", m.start()) > svg.lastIndexOf("#ffffff", m.start());
+                assertThat(value)
+                        .as("%s: %s is above a whisper", file.getFileName(), m.group())
+                        .isLessThanOrEqualTo(isBlack ? 0.6 : 0.10);
+            }
+            assertThat(shapes).as("%s has shapes to check", file.getFileName()).isGreaterThan(4);
+        }
+    }
+
+    private static String read(Path path) throws IOException {
+        return Files.readString(path, StandardCharsets.UTF_8);
+    }
+}

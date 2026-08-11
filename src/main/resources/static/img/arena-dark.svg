@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 1280" preserveAspectRatio="xMidYMid slice"
+     role="presentation">
+  <!--
+    The room the application is standing in, for the dark theme.
+
+    Drawn rather than photographed, and that is a decision with three reasons behind it. The
+    references share one thing and it is not photographic detail: they are dark spaces with a single
+    light source. That is exactly what a vector draws well. It weighs five kilobytes instead of three
+    hundred, which on a phone over 4G is the difference between a page that is there and a page that
+    arrives. And a drawing is ours - there is no photograph in this repository we would have to be
+    able to prove we licensed.
+
+    Every white here is between 2% and 9%, and the one black is the vignette. The theme's own background shows through
+    underneath, so switching accent or theme does not fight the artwork, and no text on top of it
+    loses contrast. If it is noticeable, it is too strong.
+  -->
+  <defs>
+    <!-- The shaft: a hard-edged cone that fades as it falls, the way one overhead lamp behaves in a
+         room with dust in the air. -->
+    <linearGradient id="shaft" x1="0.72" y1="0" x2="0.28" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".075"/>
+      <stop offset=".45" stop-color="#ffffff" stop-opacity=".028"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+
+    <!-- The floor, catching what the shaft leaves. -->
+    <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity=".035"/>
+    </linearGradient>
+
+    <!-- Darkness closing in at the edges, which is what makes the middle read as lit. -->
+    <radialGradient id="vignette" cx=".5" cy=".38" r=".78">
+      <stop offset=".45" stop-color="#000000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000000" stop-opacity=".55"/>
+    </radialGradient>
+
+    <!-- One plate, reused: a rim lit from above rather than a solid black disc, which on a black
+         background would be nothing at all. -->
+    <radialGradient id="rim" cx=".5" cy=".35" r=".65">
+      <stop offset=".62" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset=".88" stop-color="#ffffff" stop-opacity=".055"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity=".02"/>
+    </radialGradient>
+  </defs>
+
+  <!-- The lamp, and the light coming off it. -->
+  <circle cx="520" cy="96" r="26" fill="#ffffff" opacity=".05"/>
+  <circle cx="520" cy="96" r="10" fill="#ffffff" opacity=".09"/>
+  <polygon points="497,104 543,104 300,1000 96,1000" fill="url(#shaft)"/>
+
+  <!-- The floor it lands on, and the lane lines running away from the reader. Four, converging: it
+       is the shape a track and a gym floor have in common. -->
+  <rect x="0" y="880" width="720" height="400" fill="url(#floor)"/>
+  <g stroke="#ffffff" stroke-opacity=".035" stroke-width="1.5" fill="none">
+    <path d="M-60 1280 L250 890"/>
+    <path d="M180 1280 L360 890"/>
+    <path d="M470 1280 L470 890"/>
+    <path d="M760 1280 L580 890"/>
+  </g>
+
+  <!-- A barbell on the floor, lit from the same lamp. Loaded, low, and mostly implied. -->
+  <g transform="translate(150 1120)">
+    <rect x="-16" y="-4" width="420" height="8" rx="4" fill="#ffffff" opacity=".045"/>
+    <circle cx="60" cy="0" r="62" fill="url(#rim)"/>
+    <circle cx="60" cy="0" r="20" fill="#ffffff" opacity=".025"/>
+    <circle cx="330" cy="0" r="62" fill="url(#rim)"/>
+    <circle cx="330" cy="0" r="20" fill="#ffffff" opacity=".025"/>
+  </g>
+
+  <rect width="720" height="1280" fill="url(#vignette)"/>
+</svg>

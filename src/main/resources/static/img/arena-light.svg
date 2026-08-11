@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 1280" preserveAspectRatio="xMidYMid slice"
+     role="presentation">
+  <!--
+    The same room at the other end of the day, for the light theme.
+
+    Not the dark one inverted, which was tried and looks like a mistake: a black shaft on white reads
+    as a stain. Outdoors is the honest counterpart - a bright sky, low sun, and a track surface. So
+    the light comes from above as a warm wash and the ground carries the lane lines, and everything
+    that was white at 4% here is black or warm grey at 4%.
+
+    Same rule as the dark one: if you notice it, it is too strong.
+  -->
+  <defs>
+    <linearGradient id="sky" x1="0.7" y1="0" x2="0.35" y2="1">
+      <stop offset="0" stop-color="#ffb347" stop-opacity=".085"/>
+      <stop offset=".5" stop-color="#ffb347" stop-opacity=".025"/>
+      <stop offset="1" stop-color="#ffb347" stop-opacity="0"/>
+    </linearGradient>
+
+    <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1b1b22" stop-opacity="0"/>
+      <stop offset="1" stop-color="#1b1b22" stop-opacity=".05"/>
+    </linearGradient>
+
+    <radialGradient id="edges" cx=".5" cy=".42" r=".8">
+      <stop offset=".5" stop-color="#1b1b22" stop-opacity="0"/>
+      <stop offset="1" stop-color="#1b1b22" stop-opacity=".07"/>
+    </radialGradient>
+
+    <radialGradient id="plate" cx=".5" cy=".35" r=".65">
+      <stop offset=".62" stop-color="#1b1b22" stop-opacity="0"/>
+      <stop offset=".88" stop-color="#1b1b22" stop-opacity=".06"/>
+      <stop offset="1" stop-color="#1b1b22" stop-opacity=".02"/>
+    </radialGradient>
+  </defs>
+
+  <!-- The sun, low and behind everything. -->
+  <circle cx="540" cy="120" r="120" fill="#ffb347" opacity=".07"/>
+  <circle cx="540" cy="120" r="46" fill="#ffb347" opacity=".07"/>
+  <rect width="720" height="1280" fill="url(#sky)"/>
+
+  <!-- The track, and the lanes. -->
+  <rect x="0" y="880" width="720" height="400" fill="url(#ground)"/>
+  <g stroke="#1b1b22" stroke-opacity=".05" stroke-width="1.5" fill="none">
+    <path d="M-60 1280 L250 890"/>
+    <path d="M180 1280 L360 890"/>
+    <path d="M470 1280 L470 890"/>
+    <path d="M760 1280 L580 890"/>
+  </g>
+
+  <!-- The same barbell, in shadow rather than in light. -->
+  <g transform="translate(150 1120)">
+    <rect x="-16" y="-4" width="420" height="8" rx="4" fill="#1b1b22" opacity=".05"/>
+    <circle cx="60" cy="0" r="62" fill="url(#plate)"/>
+    <circle cx="60" cy="0" r="20" fill="#1b1b22" opacity=".03"/>
+    <circle cx="330" cy="0" r="62" fill="url(#plate)"/>
+    <circle cx="330" cy="0" r="20" fill="#1b1b22" opacity=".03"/>
+  </g>
+
+  <rect width="720" height="1280" fill="url(#edges)"/>
+</svg>

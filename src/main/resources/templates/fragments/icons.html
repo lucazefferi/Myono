@@ -36,14 +36,19 @@
         <path d="M18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/>
     </svg>
 
-    <!-- A session that arrived from a watch: a heartbeat trace. -->
-    <svg th:case="'session'" class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+    <!-- A session that arrived from a watch: a heartbeat trace.
+         ico-training: the two icons that mean "a workout" carry the second brand colour rather than
+         the accent - the light blue of the logo on the default palette. On a page where the accent
+         marks everything the athlete can act on, a training icon in its own colour reads as a
+         category instead of as a control. -->
+    <svg th:case="'session'" class="ico ico-training" viewBox="0 0 24 24" fill="none" stroke="currentColor"
          stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M3 12h4l2.5-6 4 12 2.5-6h5"/>
     </svg>
 
-    <!-- The gym: a bar with plates. -->
-    <svg th:case="'gym'" class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+    <!-- The gym: a bar with plates. Same second brand colour as the heartbeat above: both mean
+         training, and they should look like one family. -->
+    <svg th:case="'gym'" class="ico ico-training" viewBox="0 0 24 24" fill="none" stroke="currentColor"
          stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M4 9v6M7 7v10M17 7v10M20 9v6M7 12h10"/>
     </svg>
