@@ -215,24 +215,47 @@ public class PlanProposalService {
      * honest reading of unticking everything and pressing accept.
      */
     @Transactional
-    public int accept(UUID userId, List<UUID> keptIds) {
+    public int accept(UUID userId, List<UUID> keptIds, java.util.Map<UUID, LocalDate> movedTo) {
         PlanProposal proposal = proposals.findByUserId(userId).orElse(null);
         if (proposal == null) {
             return 0;
         }
         Set<UUID> kept = Set.copyOf(keptIds == null ? List.of() : keptIds);
+        LocalDate today = clock.today(userId);
         int accepted = 0;
         for (PlanProposalSession session : proposal.getSessions()) {
             if (!kept.contains(session.getId())) {
                 continue;
             }
-            planned.adopt(userId, session.getSport(), session.getPlannedOn(),
+            planned.adopt(userId, session.getSport(), dayFor(session, movedTo, today),
                     session.getPlannedAt(), session.getDistanceKm(), session.getDurationMin(),
                     session.getNote());
             accepted++;
         }
         proposals.deleteByUserId(userId);
         return accepted;
+    }
+
+    /**
+     * The day a session is saved on: the one the athlete dragged it to, or the one proposed.
+     *
+     * <p>Dragging a session sends nothing — it rewrites a hidden field, and the whole rearrangement
+     * arrives here in the same post that accepts the week. A round trip per drag made rearranging a
+     * week four page loads long, and each of those posts was provisional anyway: the athlete is still
+     * deciding whether to keep any of it.
+     *
+     * <p>Which means these dates come from a browser, so they are checked like anything else that
+     * does: outside the window the proposal covers, the session keeps the day the coach gave it. Not
+     * refused — the athlete asked for the session and a rejected date is no reason to lose it.
+     */
+    private static LocalDate dayFor(PlanProposalSession session,
+            java.util.Map<UUID, LocalDate> movedTo, LocalDate today) {
+
+        LocalDate asked = movedTo == null ? null : movedTo.get(session.getId());
+        if (asked == null || asked.isBefore(today) || asked.isAfter(today.plusDays(WINDOW_DAYS))) {
+            return session.getPlannedOn();
+        }
+        return asked;
     }
 
     /** Throws the whole thing away. Nothing is kept: it was never the athlete's. */

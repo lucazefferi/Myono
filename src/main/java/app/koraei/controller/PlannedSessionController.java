@@ -90,11 +90,40 @@ public class PlannedSessionController {
      */
     @PostMapping("/planned/propose/accept")
     public String acceptProposal(@RequestParam(name = "keep", required = false) List<UUID> keep,
-            RedirectAttributes redirect) {
+            @RequestParam java.util.Map<String, String> fields, RedirectAttributes redirect) {
 
-        int accepted = proposals.accept(currentUserProvider.get().id(), keep);
+        int accepted = proposals.accept(currentUserProvider.get().id(), keep, daysIn(fields));
         return answer(null, accepted > 0 ? "planned.propose.accepted" : "planned.propose.discarded",
                 redirect);
+    }
+
+    /**
+     * The day each session was dragged to, read out of the form.
+     *
+     * <p>One hidden field per session, named {@code day-<id>}, rewritten by the drag. The whole
+     * rearrangement therefore arrives in this one post rather than one post per drag — which is what
+     * it used to be, and made moving four sessions four page loads.
+     *
+     * <p>A field with an unreadable date is skipped rather than refused: the session then keeps the
+     * day the coach gave it. Losing a session the athlete asked to keep because a hidden field was
+     * malformed would be the wrong trade, and the service checks the date against the week's window
+     * again anyway.
+     */
+    private static java.util.Map<UUID, java.time.LocalDate> daysIn(
+            java.util.Map<String, String> fields) {
+
+        java.util.Map<UUID, java.time.LocalDate> days = new java.util.HashMap<>();
+        fields.forEach((name, value) -> {
+            if (!name.startsWith("day-")) {
+                return;
+            }
+            try {
+                days.put(UUID.fromString(name.substring(4)), java.time.LocalDate.parse(value));
+            } catch (RuntimeException unreadable) {
+                // Not an id, or not a date. Nothing to do: the proposed day stands.
+            }
+        });
+        return days;
     }
 
     /**

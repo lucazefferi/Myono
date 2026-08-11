@@ -158,12 +158,29 @@
                     <span class="proposal-day-head">
                         <span class="planned-day" th:text="${slot.dayName(#locale)}">Thursday</span>
                         <span class="planned-date" th:text="${slot.dayLabel()}">14/08</span>
-                        <span class="proposal-day-free" th:if="${slot.isRest()}"
+                        <!-- Always rendered, shown by CSS when the row carries proposal-day-rest. A
+                             row that becomes empty by dragging its session away has to be able to
+                             say "rest" without the server drawing the page again. -->
+                        <span class="proposal-day-free"
                               th:text="#{planned.propose.restDay}">rest</span>
                     </span>
 
                     <span th:each="suggested : ${slot.sessions()}" class="proposal-item"
                           th:attr="data-session=${suggested.id()}">
+                        <!--
+                          The day this session will be saved on.
+
+                          Dragging rewrites this field and moves the row on screen - it posts nothing.
+                          A round trip per drag made rearranging a week feel like using a website from
+                          2004, and every one of those posts was provisional anyway: the athlete is
+                          still deciding. One form, one submit, at the button that means "do it".
+
+                          Server-rendered, so somebody with scripts off submits the days the coach
+                          proposed, unchanged and correct.
+                        -->
+                        <input type="hidden" class="proposal-day-field"
+                               th:name="'day-' + ${suggested.id()}"
+                               th:value="${suggested.plannedOn()}">
                         <label class="proposal-pick">
                             <input type="checkbox" name="keep" checked th:value="${suggested.id()}">
                             <span class="proposal-body">
@@ -205,29 +222,19 @@
               and when a week has no free day at all it says so, right under a rationale claiming
               otherwise.
             -->
-            <p class="proposal-rest" th:if="${proposal.hasRest()}"
-               th:text="#{planned.propose.rest(${proposal.restLabel(#locale)})}">Rest: Thursday, Sunday</p>
-            <p class="proposal-rest proposal-rest-none" th:unless="${proposal.hasRest()}"
+            <p class="proposal-rest" th:attr="hidden=${proposal.hasRest()} ? null : true">
+                <span th:text="#{planned.propose.restPrefix}">Rest:</span>
+                <span class="proposal-rest-days"
+                      th:text="${proposal.restLabel(#locale)}">Thursday, Sunday</span>
+            </p>
+            <p class="proposal-rest proposal-rest-none"
+               th:attr="hidden=${proposal.hasRest()} ? true : null"
                th:text="#{planned.propose.noRest}">No rest day in this week.</p>
 
             <div class="proposal-actions">
                 <button class="btn btn-primary" type="submit"
                         th:text="#{planned.propose.accept}">Add the ticked ones</button>
             </div>
-        </form>
-
-        <!--
-          Where a dragged session lands.
-
-          One hidden form for the whole card rather than one per session: app.js fills in which
-          session and which day and submits it, and the answer is the page again, freshly read from
-          the database. No fragment to swap and no optimistic redraw - the server stays the only
-          thing that knows where a session is, which is the whole reason a drag cannot leave the
-          screen disagreeing with the plan.
-        -->
-        <form id="proposal-move" th:action="@{/planned/propose/move}" method="post" hidden>
-            <input type="hidden" name="sessionId" value="">
-            <input type="hidden" name="day" value="">
         </form>
 
         <!--

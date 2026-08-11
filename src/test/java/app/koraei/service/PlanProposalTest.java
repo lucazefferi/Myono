@@ -522,21 +522,65 @@ class PlanProposalTest {
     }
 
     /**
-     * The drop is a form post, and the page comes back from the server.
+     * A drop sends nothing. The whole rearrangement travels in the accept.
      *
-     * <p>No optimistic redraw. A screen that showed the session on its new day before the server
-     * agreed would be a screen that can disagree with the plan — and the plan is the thing this
-     * whole feature exists to get right.
+     * <p>The first version posted on every drop, and it was reported as slow — correctly: moving four
+     * sessions was four page loads. It was also the wrong shape. Every one of those posts was
+     * provisional, because the athlete is still deciding whether to keep the week at all, and the
+     * form that says "do it" already existed.
+     *
+     * <p>So a drop rewrites one hidden field per session and moves the row on screen, and the days
+     * arrive with the ticks in one post. Somebody with scripts off submits the days the coach
+     * proposed, server-rendered and unchanged.
      */
     @Test
-    @DisplayName("a drop posts to the server and the page is re-read")
-    void theDropGoesThroughTheServer() throws IOException {
-        assertThat(read(AGENDA))
-                .as("one hidden form for the card, filled in by the script")
-                .contains("<form id=\"proposal-move\"");
-        assertThat(read(Path.of("src/main/resources/static/js/app.js")))
-                .contains("form.elements.sessionId.value = session;")
-                .contains("form.submit();");
+    @DisplayName("dragging sends nothing; the days arrive with the accept")
+    void draggingSendsNothing() throws IOException {
+        String agenda = read(AGENDA);
+        String script = read(Path.of("src/main/resources/static/js/app.js"));
+
+        assertThat(agenda)
+                .as("one field per session, carrying the day it will be saved on")
+                .contains("th:name=\"'day-' + ${suggested.id()}\"")
+                .contains("th:value=\"${suggested.plannedOn()}\"");
+        assertThat(script)
+                .as("the drop moves the row and rewrites the field")
+                .contains("target.appendChild(moving);")
+                .contains("field.value = target.dataset.day;");
+        assertThat(script)
+                .as("and submits nothing: no form is posted from the drag at all")
+                .doesNotContain("form.submit();");
+        assertThat(read(Path.of(
+                "src/main/java/app/koraei/controller/PlannedSessionController.java")))
+                .as("the accept reads the days out of the same form as the ticks")
+                .contains("proposals.accept(currentUserProvider.get().id(), keep, daysIn(fields))")
+                .contains("name.startsWith(\"day-\")");
+        assertThat(read(SERVICE))
+                .as("a date from a browser, checked against the window like any other")
+                .contains("asked.isBefore(today) || asked.isAfter(today.plusDays(WINDOW_DAYS))");
+    }
+
+    /**
+     * And the rest line does not go stale between a drag and the submit.
+     *
+     * <p>Rest being computed rather than claimed is the whole point of that line, so a version of it
+     * that stopped being true the moment somebody dragged something would undo it. The script
+     * re-reads the rows — the same definition the server uses, applied to a screen the server has not
+     * seen yet.
+     */
+    @Test
+    @DisplayName("moving a session locally re-marks the rest days on screen")
+    void restIsRetoldAfterADrag() throws IOException {
+        String script = read(Path.of("src/main/resources/static/js/app.js"));
+
+        assertThat(script).contains("function retellRest()");
+        assertThat(script)
+                .as("from the rows themselves, exactly as the server derives it")
+                .contains("var empty = !day.querySelector('.proposal-item');")
+                .contains("day.classList.toggle('proposal-day-rest', empty);");
+        assertThat(read(Path.of("src/main/resources/static/css/app.css")))
+                .as("the badge is in the markup on every row and shown by the class")
+                .contains(".proposal-day:not(.proposal-day-rest) .proposal-day-free { display: none; }");
     }
 
     /**

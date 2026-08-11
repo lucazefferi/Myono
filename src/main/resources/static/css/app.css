@@ -4354,6 +4354,9 @@ input, select, textarea { color-scheme: inherit; }
 }
 .proposal-day:last-child { border-bottom: none; }
 .proposal-day-head { display: flex; align-items: baseline; gap: 8px; }
+/* The "rest" badge is in the markup on every row and shown only on the empty ones. CSS rather than
+   Thymeleaf, so a row that becomes empty by dragging its session away says so immediately - the
+   script toggles one class on the row and the badge, the dimming and the rest line all follow. */
 .proposal-day-free {
   font-family: var(--cond);
   font-size: 11px;
@@ -4361,6 +4364,7 @@ input, select, textarea { color-scheme: inherit; }
   text-transform: uppercase;
   color: var(--mut2);
 }
+.proposal-day:not(.proposal-day-rest) .proposal-day-free { display: none; }
 /* A day with nothing on it recedes: what the athlete reads is the training. */
 .proposal-day-rest .proposal-day-head { opacity: .6; }
 

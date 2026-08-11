@@ -1062,24 +1062,27 @@
  * wants it on Friday. Doing that by asking for a whole new week costs an AI
  * interaction to move one session, so the week is draggable instead.
  *
- * Pointer Events, not HTML5 drag-and-drop. The native API does not fire on
- * touch at all, and this application is used on a phone - so "drag" there would
- * have been a feature that only worked on the machine it was written on.
- * Pointer events cover mouse, touch and pen with the same three handlers.
+ * NOTHING IS SENT WHILE DRAGGING. The first version posted on every drop and it
+ * felt like using a website from 2004: rearranging four sessions was four page
+ * loads. It was also the wrong shape - every one of those posts was provisional,
+ * because the athlete is still deciding whether to keep the week at all. So a
+ * drop moves the row on screen and rewrites one hidden field, and the whole
+ * rearrangement travels in the one form post that already exists: the button that
+ * means "add the ticked ones".
+ *
+ * Pointer Events, not HTML5 drag-and-drop. The native API does not fire on touch
+ * at all, and this application is used on a phone - so "drag" there would have
+ * been a feature that only worked on the machine it was written on. Pointer
+ * events cover mouse, touch and pen with the same three handlers.
  *
  * The grip is the only thing that starts a drag, and CSS gives that one element
- * touch-action: none. Without it the browser claims the gesture for scrolling
- * and the drag never begins; with it on the whole row, the page could not be
- * scrolled by touching a session.
- *
- * Nothing is redrawn optimistically. On release the hidden form is filled in and
- * submitted, the server moves the row, and the page comes back freshly read. A
- * screen that showed the move before the server agreed would be a screen that
- * can disagree with the plan.
+ * touch-action: none. Without it the browser claims the gesture for scrolling and
+ * the drag never begins; with it on the whole row, the page could not be scrolled
+ * by touching a session.
  * ------------------------------------------------------------------------ */
 (function () {
-  var form = document.getElementById('proposal-move');
-  if (!form) {
+  var week = document.querySelector('.proposal-week');
+  if (!week) {
     return;
   }
 
@@ -1095,7 +1098,7 @@
 
   /** Marks the day the session would land on, and clears any previous mark. */
   function highlight(row) {
-    document.querySelectorAll('.proposal-day.is-target').forEach(function (day) {
+    week.querySelectorAll('.proposal-day.is-target').forEach(function (day) {
       if (day !== row) {
         day.classList.remove('is-target');
       }
@@ -1114,6 +1117,43 @@
     highlight(null);
     dragging = null;
     pointerId = null;
+  }
+
+  /**
+   * Re-reads the week and says which days are rest, from the rows themselves.
+   *
+   * The server draws this the same way when the page loads. Doing it again here is
+   * not a second definition of rest - it is the same one, applied to a screen the
+   * server has not seen yet, and it keeps the line honest between a drag and the
+   * submit. A rest line that went stale the moment somebody dragged something
+   * would undo the whole reason it is computed rather than claimed.
+   */
+  function retellRest() {
+    var free = [];
+    week.querySelectorAll('.proposal-day').forEach(function (day) {
+      var empty = !day.querySelector('.proposal-item');
+      day.classList.toggle('proposal-day-rest', empty);
+      if (empty) {
+        var name = day.querySelector('.planned-day');
+        free.push(name ? name.textContent.trim() : '');
+      }
+    });
+
+    // Two paragraphs, both in the markup: one lists the rest days, the other says
+    // there are none. The wording stays server-rendered - this only chooses which
+    // is showing and rewrites the list of names.
+    var some = document.querySelector('.proposal-rest:not(.proposal-rest-none)');
+    var none = document.querySelector('.proposal-rest-none');
+    var names = document.querySelector('.proposal-rest-days');
+    if (names) {
+      names.textContent = free.join(', ');
+    }
+    if (some) {
+      some.hidden = free.length === 0;
+    }
+    if (none) {
+      none.hidden = free.length > 0;
+    }
   }
 
   document.addEventListener('pointerdown', function (event) {
@@ -1151,28 +1191,33 @@
       return;
     }
     var target = dayUnder(event.clientX, event.clientY);
-    var session = dragging.dataset.session;
-    var from = dragging.closest('.proposal-day');
+    var moving = dragging;
+    var from = moving.closest('.proposal-day');
     reset();
 
-    // Dropped outside the week, or back on the day it came from: nothing happened,
-    // and posting either would spend a round trip to change nothing.
-    if (!target || !session || target === from) {
+    // Dropped outside the week, or back on the day it came from: nothing happened.
+    if (!target || target === from) {
       return;
     }
-    form.elements.sessionId.value = session;
-    form.elements.day.value = target.dataset.day;
-    form.submit();
+
+    // The move, in full: the row goes into the target day and the hidden field that
+    // decides where it will be saved is rewritten to that day. Nothing is sent.
+    target.appendChild(moving);
+    var field = moving.querySelector('.proposal-day-field');
+    if (field) {
+      field.value = target.dataset.day;
+    }
+    retellRest();
   });
 
   // A cancelled pointer is a system interruption - a call arriving, a gesture the
   // browser took over. It is not a drop, so nothing is moved.
   document.addEventListener('pointercancel', reset);
 
-  // With the drag live, the by-hand mover is a second way to do the same thing.
-  // Hidden from JavaScript and never from CSS: with scripts unavailable there is
-  // no drag either, and hiding it in the stylesheet would leave no way to move a
-  // session at all.
+  // With the drag live, the by-hand mover is a second way to do the same thing -
+  // and a slower one, since it is a form post. Hidden from JavaScript and never
+  // from CSS: with scripts unavailable there is no drag either, and hiding it in
+  // the stylesheet would leave no way to move a session at all.
   var byHand = document.querySelector('.proposal-move-by-hand');
   if (byHand) {
     byHand.hidden = true;
