@@ -27,7 +27,7 @@
       two loops one after the other, would put this week's runs below last month's gym sessions.
     -->
     <ul class="plan-cards" th:unless="${#lists.isEmpty(workouts)}">
-        <li th:each="workout : ${workouts}" class="plan-card-row">
+        <li th:each="workout : ${workouts}" class="plan-card-row history-row">
             <a class="plan-card-link" th:href="@{${workout.href()}}">
                 <span class="plan-card-head">
                     <span class="plan-card-name">
@@ -66,6 +66,11 @@
 
               The page number rides along so the swap comes back showing the page the athlete was
               reading rather than the first one.
+
+              Positioned in the card's own top-right corner by the stylesheet, not laid out beside
+              it. As a column next to the card it wrapped onto its own line on a phone, and a lone
+              circle under a card reads as a control belonging to nothing. It stays a sibling of the
+              link rather than a child, because a form inside an anchor is not valid markup.
             -->
             <form class="history-delete" th:if="${workout.isGym()}"
                   th:action="@{'/sessions/' + ${workout.id()} + '/delete'(page=${page})}" method="post"

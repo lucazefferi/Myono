@@ -3331,7 +3331,38 @@ input, select, textarea { color-scheme: inherit; }
 /* The × that removes a logged workout. Deliberately quiet and at the end of the row:
    destructive, so it must be reachable but never the thing the thumb lands on when the
    athlete meant to open the workout. */
+/*
+  Deleting a workout from the history.
+
+  The × belongs in the card's own top-right corner. Laid out as a column beside the card it wrapped
+  below on a phone, and a circle sitting under a card reads as a control belonging to nothing -
+  reported from a live screen, where it looked like a button between two workouts.
+
+  Absolutely positioned rather than moved into the card, because the card is a link and a form inside
+  an anchor is not valid markup. The link gets room on its right so a long title never runs under it.
+*/
 .history-delete { flex: 0 0 auto; margin: 0; align-self: center; }
+.history-row { position: relative; }
+.history-row .history-delete {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  /* The size is stated, not shrink-wrapped. Absolutely positioned it should hug its 44px button, and
+     it did not - it came out as wide as the card, putting the × over the title. Two numbers cost
+     nothing and cannot be argued with. */
+  width: 44px;
+  height: 44px;
+}
+.history-row .plan-card-link { padding-right: 48px; }
+/* Quiet in the corner and still a 44px target: the circle only appears under a finger or a cursor.
+   A bordered button in every card corner competes with the workout for attention, and the workout is
+   what the page is for. */
+.history-row .history-delete .rbtn { border-color: transparent; background: transparent; }
+.history-row .history-delete .rbtn:hover,
+.history-row .history-delete .rbtn:focus-visible {
+  border-color: var(--accent-line);
+  background: var(--surface-2);
+}
 
 /* ---------- last session card ----------
    Four figures in a 2x2 grid: each one has room to be read at arm's length, which a row of
