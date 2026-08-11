@@ -251,8 +251,15 @@ public class ActivityQueryRepository {
                              interval '1 week') AS week_local
                 )
                 SELECT (w.week_local AT TIME ZONE ?) AS week_start,
+                       -- The casts are load-bearing. Written as "? IS NULL" the driver sends an
+                       -- untyped null, Postgres has nothing to infer a type from, and the whole
+                       -- statement is rejected: "could not determine data type of parameter $5".
+                       -- It only happened when the array *was* null - that is, for an athlete who
+                       -- has declared no kilometre target - so it never showed up until a new
+                       -- account opened its dashboard, and then the page was a 500.
                        COALESCE(sum(a.distance_m)
-                                FILTER (WHERE ? IS NULL OR a.sport_type = ANY(?)), 0) AS meters,
+                                FILTER (WHERE ?::text[] IS NULL
+                                        OR a.sport_type = ANY(?::text[])), 0) AS meters,
                        COALESCE(sum(a.duration_s), 0) AS seconds,
                        count(a.id)                    AS sessions
                 FROM week_series w

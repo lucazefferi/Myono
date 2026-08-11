@@ -75,7 +75,8 @@ class WeekBoundaryTest {
     @DisplayName("only the sports with a kilometre target count towards the distance")
     void onlyTheGoalSportsCount() throws IOException {
         assertThat(read(REPOSITORY))
-                .contains("FILTER (WHERE ? IS NULL OR a.sport_type = ANY(?))");
+                .contains("FILTER (WHERE ?::text[] IS NULL")
+                .contains("OR a.sport_type = ANY(?::text[])), 0) AS meters");
         assertThat(read(DASHBOARD))
                 .as("the sports come from the targets the athlete actually declared")
                 .contains("discipline.weeklyKm() != null")
@@ -97,6 +98,34 @@ class WeekBoundaryTest {
     void noTargetMeansNoFilter() throws IOException {
         assertThat(read(REPOSITORY))
                 .contains("countedSports == null || countedSports.isEmpty()\n                ? null :");
+    }
+
+    /**
+     * And the null it passes has to carry a type with it.
+     *
+     * <p>This one reached production. Written {@code WHERE ? IS NULL}, the driver sends a null with no
+     * type attached, PostgreSQL has nothing to infer one from, and it rejects the entire statement:
+     * <em>could not determine data type of parameter $5</em>. The array is only null for an athlete
+     * who has declared no kilometre target — so every existing account was fine and every new one
+     * opened its dashboard to a 500. Confirmed in psql both ways before this was written: without the
+     * cast PREPARE fails, with it PREPARE succeeds.
+     *
+     * <p>Asserted as source text because there is no database in this suite. It is worth an assertion
+     * even so: the cast reads like noise, and the next person to tidy the query is one keystroke from
+     * putting the outage back.
+     */
+    @Test
+    @DisplayName("the sport filter's null is cast, or PostgreSQL rejects the statement")
+    void theNullArrayIsTyped() throws IOException {
+        String source = read(REPOSITORY);
+
+        assertThat(source)
+                .as("both halves of the filter, or the untyped one fails on its own")
+                .contains("?::text[] IS NULL")
+                .contains("ANY(?::text[])");
+        assertThat(source)
+                .as("the reason has to travel with the cast")
+                .contains("could not determine data type of parameter");
     }
 
     private static String read(Path path) throws IOException {
