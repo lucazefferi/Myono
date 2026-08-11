@@ -168,6 +168,20 @@
                 </li>
             </ul>
 
+            <!--
+              The rest days, computed from the sessions above rather than claimed in the paragraph.
+
+              Reported from production: the reasoning said "I have allowed for rest days" and the week
+              underneath had a session on all five days it covered. Prose cannot be checked, so it was
+              believed. This line is derived from the proposal itself, so it cannot disagree with it -
+              and when a week has no free day at all it says so, right under a rationale claiming
+              otherwise.
+            -->
+            <p class="proposal-rest" th:if="${proposal.hasRest()}"
+               th:text="#{planned.propose.rest(${proposal.restLabel(#locale)})}">Rest: Thursday, Sunday</p>
+            <p class="proposal-rest proposal-rest-none" th:unless="${proposal.hasRest()}"
+               th:text="#{planned.propose.noRest}">No rest day in this week.</p>
+
             <div class="proposal-actions">
                 <button class="btn btn-primary" type="submit"
                         th:text="#{planned.propose.accept}">Add the ticked ones</button>

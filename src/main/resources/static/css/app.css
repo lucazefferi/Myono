@@ -4362,3 +4362,16 @@ input, select, textarea { color-scheme: inherit; }
 
 .proposal-actions { margin-top: 16px; }
 .proposal-discard { margin-top: 10px; }
+
+/* The rest days, computed from the proposal rather than claimed in its paragraph. Quiet when there
+   are some; in the warning ink when there are none, because that is a contradiction the athlete
+   should see without counting rows. */
+.proposal-rest {
+  font-family: var(--cond);
+  font-size: 12.5px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--mut2);
+  margin: 14px 0 0;
+}
+.proposal-rest-none { color: var(--danger-ink); }

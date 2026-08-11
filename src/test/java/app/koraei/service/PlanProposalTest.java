@@ -52,8 +52,17 @@ class PlanProposalTest {
             new AthleteDiscipline(SportType.RUNNING, new BigDecimal("40"), null),
             new AthleteDiscipline(SportType.STRENGTH, null, 3));
 
+    /**
+     * Everything null but the JSON mapper.
+     *
+     * <p>{@link PlanProposalService#parse} is the whole subject of this class and it touches nothing
+     * else: no repository, no provider, no clock. Passing nulls says so more clearly than a dozen
+     * mocks that are never called, and a null dereference here would be a test failure naming the
+     * exact collaborator that crept into the parser.
+     */
     private final PlanProposalService service = new PlanProposalService(
-            null, null, null, null, null, null, null, null, null, null, null, new ObjectMapper());
+            null, null, null, null, null, null, null, null, null, null, null, null,
+            new ObjectMapper());
 
     private static String read(Path path) throws IOException {
         return Files.readString(path, StandardCharsets.UTF_8);
@@ -360,6 +369,72 @@ class PlanProposalTest {
         assertThat(service)
                 .as("what they have already planned, so the week adds rather than duplicates")
                 .contains("ALREADY IN THEIR PLAN");
+    }
+
+    // ---------- the two faults reported from production ----------
+
+    /**
+     * The week's remaining target is handed over, not left to be derived.
+     *
+     * <p>Reported live: the athlete had done one of their two strength sessions on the Monday, and
+     * the coach proposed two more. Everything it needed was in the request — the target was stated
+     * and Monday's session was in the fourteen-day list — but "how much of this week is left" had to
+     * be worked out by grouping a flat list into calendar weeks and subtracting, and it was not.
+     * A figure a model has to derive is a figure it gets wrong.
+     *
+     * <p>So the subtraction happens in Java, by the same service that draws it on the dashboard, and
+     * it is stated as a ceiling: the failure was not misreading the number, it was proposing past it.
+     */
+    @Test
+    @DisplayName("what the week still owes is counted here and given as a ceiling")
+    void theWeeksRemainingTargetIsHandedOver() throws IOException {
+        String service = read(SERVICE);
+
+        assertThat(service).contains("WHAT THIS WEEK STILL OWES");
+        assertThat(service)
+                .as("already counted from their Monday, so nothing has to be inferred")
+                // One contiguous fragment: this reads the source file, and the sentence there is
+                // split across two string literals, so the joined form matches nothing.
+                .contains("accounting for everything they have done so far this week");
+        assertThat(service)
+                .as("one definition of what the week owes, shared with the dashboard card")
+                .contains("nextWorkout.forAthlete(userId,");
+        assertThat(service)
+                .as("stated as a limit, because the number was not the part that went wrong")
+                .contains("THIS IS A CEILING, NOT A SUGGESTION")
+                .contains("One session already done this week")
+                .contains("means one fewer to plan");
+    }
+
+    /**
+     * Rest days are computed from the sessions, so the claim cannot lie.
+     *
+     * <p>Reported live in the same proposal: the reasoning said it had allowed for rest days and the
+     * week underneath had a session on all five days it covered. Prose cannot be checked, so it was
+     * believed.
+     *
+     * <p>The card no longer takes the coach's word for it. The free days are derived from the
+     * proposal's own sessions and shown as the rest days — and a week with none says so, in the
+     * warning ink, directly under the paragraph claiming otherwise.
+     */
+    @Test
+    @DisplayName("the rest days shown are the days with no session, derived not claimed")
+    void restDaysAreDerivedFromTheSessions() throws IOException {
+        String service = read(SERVICE);
+
+        assertThat(service)
+                .as("from the sessions themselves, never from a field in the reply")
+                .contains("if (!busy.contains(candidate))");
+        assertThat(service)
+                .as("from tomorrow: what is left of today is not rest the coach planned")
+                .contains("for (int day = 1; day <= WINDOW_DAYS; day++)");
+        assertThat(read(AGENDA))
+                .as("and a week with no free day says so rather than staying silent")
+                .contains("planned.propose.noRest");
+        assertThat(service)
+                .as("the prompt is told the display is derived, so filling every day is visible")
+                .contains("LEAVE AT LEAST TWO DAYS OF THE SEVEN")
+                .contains("computed from the sessions you propose");
     }
 
     /** Wrapped so the assertion above reads as one line; the checked exception is not the point. */

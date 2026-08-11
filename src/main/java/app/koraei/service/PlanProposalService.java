@@ -28,6 +28,7 @@ import app.koraei.dto.AthleteDiscipline;
 import app.koraei.dto.AthleteProfile;
 import app.koraei.dto.HistoryRow;
 import app.koraei.dto.MemoryEntry;
+import app.koraei.dto.NextWorkout;
 import app.koraei.dto.PlannedSessionView;
 import app.koraei.model.AthleteGoal;
 import app.koraei.model.PlanProposal;
@@ -97,6 +98,7 @@ public class PlanProposalService {
 
     private final PlanProposalRepository proposals;
     private final PlannedSessionService planned;
+    private final NextWorkoutService nextWorkout;
     private final CoachClient coach;
     private final AiBudgetGuard budget;
     private final AiMetrics metrics;
@@ -109,11 +111,12 @@ public class PlanProposalService {
     private final ObjectMapper json;
 
     public PlanProposalService(PlanProposalRepository proposals, PlannedSessionService planned,
-            CoachClient coach, AiBudgetGuard budget, AiMetrics metrics, AthleteLanguage language,
+            NextWorkoutService nextWorkout, CoachClient coach, AiBudgetGuard budget, AiMetrics metrics, AthleteLanguage language,
             AthleteClock clock, UserService users, TrainingHistoryService history,
             MemoryService memory, DashboardService dashboard, ObjectMapper json) {
         this.proposals = proposals;
         this.planned = planned;
+        this.nextWorkout = nextWorkout;
         this.coach = coach;
         this.budget = budget;
         this.metrics = metrics;
@@ -134,7 +137,8 @@ public class PlanProposalService {
     /** What is currently being proposed to this athlete, if anything. */
     @Transactional(readOnly = true)
     public Optional<ProposedWeek> current(UUID userId) {
-        return proposals.findByUserId(userId).map(ProposedWeek::of);
+        LocalDate today = clock.today(userId);
+        return proposals.findByUserId(userId).map(proposal -> ProposedWeek.of(proposal, today));
     }
 
     /**
@@ -280,8 +284,17 @@ public class PlanProposalService {
                    harm. If their recent weeks are empty, start small and say why.
                 4. RESPECT THEIR OWN WEEKLY TARGETS where they have set them, as a ceiling rather
                    than a quota: being under is fine, being over is not.
-                5. REST IS A DECISION, not the absence of one. Do not fill seven days. Say in the
-                   rationale which days are rest and why.
+                4b. NEVER PROPOSE MORE THAN THE WEEK STILL OWES. You are given that figure, already
+                   counted from their Monday with everything they have done this week subtracted. One
+                   strength session done means one fewer to plan. Proposing two when one is owed is
+                   the mistake this rule exists for, and it was made.
+                5. REST IS A DECISION, not the absence of one. LEAVE AT LEAST TWO DAYS OF THE SEVEN
+                   WITH NO SESSION AT ALL, unless what they have actually trained shows they train
+                   more often than that. The days you leave empty are shown to the athlete as their
+                   rest days, computed from the sessions you propose - so a week with a session every
+                   day will be displayed as having no rest, whatever the rationale says. Saying you
+                   have allowed for rest and then filling every day is the failure this spells out,
+                   and it was made too.
                 6. NO TIME OF DAY unless you have a reason from what they told you. Leave "time"
                    null. An hour nobody chose is an hour they will be held to.
                 7. ONE NOTE PER SESSION, one short line, saying what it is FOR - "easy, to recover
@@ -335,6 +348,8 @@ public class PlanProposalService {
             }
             text.append('\n');
         }
+
+        appendStillOwedThisWeek(text, userId, today);
 
         List<AthleteGoal> goals = users.getGoals(userId);
         if (!goals.isEmpty()) {
@@ -401,6 +416,51 @@ public class PlanProposalService {
         }
 
         return text.toString();
+    }
+
+    /**
+     * What the week still owes, as a number, and the instruction not to exceed it.
+     *
+     * <p>Reported from the live application, and the cause of two complaints at once. The athlete had
+     * done one of their two strength sessions on the Monday; the coach proposed two more, and filled
+     * five consecutive days doing it. Everything it needed was in the request — the target was there
+     * and yesterday's session was in the fourteen-day list — but it had to work out "how much of this
+     * week is left" by grouping a flat list of workouts into calendar weeks and subtracting, and it
+     * did not. It never does. A figure a model has to derive is a figure it gets wrong.
+     *
+     * <p>So the subtraction is done here, by the same service that draws it on the dashboard: one
+     * definition of "what this week still owes", not two that can disagree. And it is stated as a
+     * <em>ceiling</em> rather than as information, because the failure was not misreading the number
+     * — it was proposing past it.
+     *
+     * <p>Free: arithmetic over rows already held.
+     */
+    private void appendStillOwedThisWeek(StringBuilder text, UUID userId, LocalDate today) {
+        NextWorkout owed = nextWorkout.forAthlete(userId, dashboard.summaryFor(userId).effectiveRatio());
+
+        text.append("\nWHAT THIS WEEK STILL OWES, counted from their own Monday and already"
+                + " accounting for everything they have done so far this week:\n");
+        if (owed.gaps().isEmpty()) {
+            text.append("- Nothing. Every target they set for this calendar week is already met.\n")
+                    .append("- So propose LITTLE: the coming days are the next week's, and anything")
+                    .append(" you add to the days remaining in this one is on top of a week already")
+                    .append(" complete. Rest, or one easy session, is the honest answer.\n");
+        } else {
+            owed.gaps().forEach(gap -> text.append("- ")
+                    .append(gap.sport().name().toLowerCase(Locale.ROOT)).append(": ")
+                    .append(gap.isDistance() ? gap.kmLeft() + " km still to run"
+                            : gap.sessionsLeft() + " session(s) still to do")
+                    .append('\n'));
+            text.append("- THIS IS A CEILING, NOT A SUGGESTION. Do not propose more sessions in a")
+                    .append(" discipline than the number still owed above, and do not propose more")
+                    .append(" kilometres than are still owed. One session already done this week")
+                    .append(" means one fewer to plan — this is the arithmetic that was got wrong")
+                    .append(" before it was handed over.\n");
+        }
+        if (owed.restAdvised()) {
+            text.append("- Their week is already well above their usual load. Propose less than the")
+                    .append(" ceiling above, not more.\n");
+        }
     }
 
     /**
@@ -563,22 +623,65 @@ public class PlanProposalService {
                 note.isEmpty() ? null : note);
     }
 
-    /** A proposal as the page draws it: the reasoning, and the sessions to tick. */
-    public record ProposedWeek(String rationale, List<PlannedSessionView> sessions) {
+    /**
+     * A proposal as the page draws it: the reasoning, the sessions to tick, and the days left free.
+     *
+     * <p>Reported from the live application: the reasoning said "I have allowed for rest days" and
+     * the week underneath had a session on all five days it covered. Prose cannot be checked, so it
+     * was believed.
+     *
+     * <p>{@code restDays} is not asked for and not believed — it is <b>derived</b> from the sessions
+     * themselves: the days in the window that carry none. That makes the claim structural. A coach
+     * that fills every day now says so on the card, in the athlete's own week, next to the sentence
+     * claiming otherwise, and the athlete can see the contradiction without counting.
+     *
+     * @param restDays the days in the window with no session proposed, in order
+     */
+    public record ProposedWeek(String rationale, List<PlannedSessionView> sessions,
+            List<LocalDate> restDays) {
 
-        static ProposedWeek of(PlanProposal proposal) {
+        static ProposedWeek of(PlanProposal proposal, LocalDate today) {
             List<PlannedSessionView> rows = new ArrayList<>();
+            Set<LocalDate> busy = new java.util.HashSet<>();
             for (PlanProposalSession session : proposal.getSessions()) {
                 rows.add(new PlannedSessionView(session.getId(), session.getSport(),
                         session.getPlannedOn(), session.getPlannedAt(), session.getDistanceKm(),
                         session.getDurationMin(), null, null, session.getNote(),
                         app.koraei.model.PlannedStatus.PLANNED, null, null));
+                busy.add(session.getPlannedOn());
             }
-            return new ProposedWeek(proposal.getRationale(), rows);
+
+            // From tomorrow, not from today: whatever is left of today is not a rest day the coach
+            // planned, it is the day the athlete is standing in.
+            List<LocalDate> free = new ArrayList<>();
+            for (int day = 1; day <= WINDOW_DAYS; day++) {
+                LocalDate candidate = today.plusDays(day);
+                if (!busy.contains(candidate)) {
+                    free.add(candidate);
+                }
+            }
+            return new ProposedWeek(proposal.getRationale(), rows, List.copyOf(free));
         }
 
         public boolean hasRationale() {
             return rationale != null && !rationale.isBlank();
+        }
+
+        public boolean hasRest() {
+            return !restDays.isEmpty();
+        }
+
+        /**
+         * The weekday names of the free days, in the athlete's language — "giovedì, domenica".
+         *
+         * <p>Names rather than dates: this line answers "which days am I off", and a list of dates
+         * makes the reader do the conversion the card exists to save them.
+         */
+        public String restLabel(Locale locale) {
+            return restDays.stream()
+                    .map(day -> day.getDayOfWeek().getDisplayName(
+                            java.time.format.TextStyle.FULL, locale))
+                    .collect(java.util.stream.Collectors.joining(", "));
         }
     }
 }
