@@ -4407,7 +4407,28 @@ input, select, textarea { color-scheme: inherit; }
   background: color-mix(in srgb, var(--accent) 7%, transparent);
 }
 
-.proposal-item { display: flex; align-items: flex-start; gap: 6px; }
+/*
+  A proposed session is a thing you move, not text you select.
+
+  Reported from a phone: long-pressing the grip to drag started the browser's own text-selection
+  gesture instead - selection handles across the card and "Copia | Cerca con Google" over the week.
+  The drag worked underneath it, which made it worse: two gestures at once, one of them nobody asked
+  for.
+    - user-select: none on the row, not only on the grip. The browser expands a selection from the
+      touch point into the nearest text, so making the grip unselectable was not enough.
+    - -webkit-touch-callout: none is what suppresses the iOS callout menu specifically; it is not
+      implied by user-select, and without it Safari still offers Copy.
+  The notes and figures stop being selectable, which costs nothing: there is nothing on these rows
+  anybody copies, and the session they belong to does not exist yet.
+*/
+.proposal-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
 /*
   The session being dragged, lifted off the page and following the finger.
 
@@ -4441,9 +4462,27 @@ input, select, textarea { color-scheme: inherit; }
   color: var(--mut2);
   font-size: 18px;
   letter-spacing: -2px;
+  -webkit-user-select: none;
   user-select: none;
+  -webkit-touch-callout: none;
 }
+/* The dots are drawn by the stylesheet rather than written in the markup: the content of a
+   pseudo-element is not part of the document, so there is no text under the finger for a long press
+   to latch onto in the first place. */
+/* U+28FF, the six-dot braille cell: it reads as a grip, which is what the markup used to
+   hold before the dots moved in here. */
+.proposal-grip::before { content: "\28FF"; }
 .proposal-grip:active { cursor: grabbing; }
+
+/* While a drag is running, nothing anywhere is selectable. The row's own rule covers the session
+   being moved; this covers the day rows it passes over, which is where a stray selection appeared
+   after the first fix. Set and removed by app.js, so it lasts exactly as long as the drag. */
+body.is-dragging-session,
+body.is-dragging-session * {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
 
 .proposal-move-by-hand { margin-top: 12px; }
 .proposal-move-by-hand summary {

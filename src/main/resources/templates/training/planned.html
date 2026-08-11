@@ -207,8 +207,12 @@
                           scripts unavailable it is hidden by the same script that would have made it
                           work, and the day picker below is what moves a session instead.
                         -->
+                        <!-- Empty on purpose: the dots come from the stylesheet's ::before, so there
+                             is no text inside the grip for a long press to select. That gesture was
+                             reported from a phone - it opened "Copia | Cerca con Google" over the
+                             week while the drag ran underneath it. -->
                         <span class="proposal-grip" aria-hidden="true"
-                              th:attr="title=#{planned.propose.dragHint}">⠿</span>
+                              th:attr="title=#{planned.propose.dragHint}"></span>
                     </span>
                 </li>
             </ul>

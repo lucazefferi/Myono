@@ -1115,6 +1115,7 @@
       dragging.style.transform = '';
     }
     highlight(null);
+    document.body.classList.remove('is-dragging-session');
     dragging = null;
     pointerId = null;
   }
@@ -1171,6 +1172,17 @@
     grip.setPointerCapture(event.pointerId);
     dragging.classList.add('is-dragging');
     dragging.dataset.startY = String(event.clientY);
+
+    // Two lines against the browser's own long-press gesture, reported from a phone:
+    // it began selecting the card's text while the drag ran underneath, and offered
+    // "Copy / Search with Google" over the week. The class makes everything
+    // unselectable for as long as the drag lasts; clearing the selection deals with
+    // one the browser had already begun before this handler ran.
+    document.body.classList.add('is-dragging-session');
+    var selection = window.getSelection();
+    if (selection) {
+      selection.removeAllRanges();
+    }
     event.preventDefault();
   });
 

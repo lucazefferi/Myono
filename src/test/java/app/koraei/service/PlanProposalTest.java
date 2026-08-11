@@ -601,6 +601,50 @@ class PlanProposalTest {
                 .doesNotContain(".proposal-move-by-hand { display: none");
     }
 
+    /**
+     * A session is a thing you move, never text you select.
+     *
+     * <p>Reported from a phone. Long-pressing the grip to start a drag made the browser begin its own
+     * text-selection gesture instead: selection handles across the card and "Copia | Cerca con
+     * Google" over the week. The drag ran underneath it, which made it worse than a failure — two
+     * gestures at once, one of them nobody asked for.
+     *
+     * <p>Three defences, and all three are needed. {@code user-select: none} on the whole row rather
+     * than only the grip, because the browser expands a selection from the touch point into the
+     * nearest text. {@code -webkit-touch-callout: none}, which is what suppresses Safari's Copy menu
+     * specifically and is not implied by the first. And no text inside the grip at all — the dots come
+     * from a pseudo-element, whose content is not part of the document, so there is nothing under the
+     * finger for a long press to latch onto.
+     */
+    @Test
+    @DisplayName("a long press on a session selects nothing and opens no menu")
+    void aSessionIsNotSelectableText() throws IOException {
+        String css = read(Path.of("src/main/resources/static/css/app.css"));
+
+        assertThat(css)
+                .as("the whole row, not only the grip: selection expands into the nearest text")
+                .contains(".proposal-item {\n  display: flex;\n  align-items: flex-start;\n"
+                        + "  gap: 6px;\n  -webkit-user-select: none;\n  user-select: none;\n"
+                        + "  -webkit-touch-callout: none;\n}");
+        assertThat(css)
+                .as("the dots are drawn, so the grip holds no selectable text")
+                .contains(".proposal-grip::before { content: \"\\28FF\"; }");
+        assertThat(read(AGENDA))
+                .as("and the markup is empty, which is the half a stylesheet cannot enforce")
+                .contains("th:attr=\"title=#{planned.propose.dragHint}\"></span>");
+        assertThat(css)
+                .as("and for the length of a drag, nothing anywhere is selectable")
+                .contains("body.is-dragging-session,")
+                .contains("body.is-dragging-session * {");
+
+        String script = read(Path.of("src/main/resources/static/js/app.js"));
+        assertThat(script)
+                .contains("document.body.classList.add('is-dragging-session');")
+                .contains("document.body.classList.remove('is-dragging-session');")
+                .as("and a selection the browser had already begun is cleared")
+                .contains("selection.removeAllRanges();");
+    }
+
     /** Wrapped so the assertion above reads as one line; the checked exception is not the point. */
     private static String readSource() {
         try {
