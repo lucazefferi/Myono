@@ -78,6 +78,18 @@ public class PlanProposalSession {
         this.position = position;
     }
 
+    /**
+     * Moves the session to another day, before it is anybody's plan.
+     *
+     * <p>Only the day. What the session is stays what the coach proposed — the athlete is
+     * rearranging a week, not rewriting it, and a drag that also changed the distance would be a
+     * gesture with a hidden second effect. Anything else they want different they can change after
+     * accepting, on the session that is then theirs.
+     */
+    void moveTo(LocalDate day) {
+        this.plannedOn = day;
+    }
+
     public UUID getId() {
         return id;
     }

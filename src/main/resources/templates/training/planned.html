@@ -139,32 +139,60 @@
            th:text="${proposal.rationale()}">Because you are three weeks from the race.</p>
 
         <form th:action="@{/planned/propose/accept}" method="post">
-            <ul class="proposal-list">
-                <li th:each="suggested : ${proposal.sessions()}" class="proposal-item">
-                    <label class="proposal-pick">
-                        <input type="checkbox" name="keep" checked
-                               th:value="${suggested.id()}">
-                        <span class="proposal-body">
-                            <span class="planned-when">
-                                <span class="planned-day"
-                                      th:text="${suggested.dayName(#locale)}">Thursday</span>
-                                <span class="planned-date"
-                                      th:text="${suggested.dayLabel()}">14/08</span>
-                                <span class="planned-time" th:if="${suggested.hasTime()}"
-                                      th:text="${suggested.timeLabel()}">18:30</span>
+            <!--
+              Seven day rows, not a list of sessions.
+
+              Two reasons, and the second is why the layout changed. Rest becomes visible by
+              construction: an empty row IS a rest day, and no paragraph can claim otherwise.
+              And a session can be moved by dragging it onto another day - which needs the empty
+              days to exist on the screen, because a target you cannot see is not a target.
+
+              Each row carries data-day so the drag script knows what it is dropping onto. The
+              markup is the source of truth for the date; the script never computes one.
+            -->
+            <ul class="proposal-week">
+                <li th:each="slot : ${proposal.days()}" class="proposal-day"
+                    th:classappend="${slot.isRest()} ? 'proposal-day-rest' : ''"
+                    th:attr="data-day=${slot.day()}">
+
+                    <span class="proposal-day-head">
+                        <span class="planned-day" th:text="${slot.dayName(#locale)}">Thursday</span>
+                        <span class="planned-date" th:text="${slot.dayLabel()}">14/08</span>
+                        <span class="proposal-day-free" th:if="${slot.isRest()}"
+                              th:text="#{planned.propose.restDay}">rest</span>
+                    </span>
+
+                    <span th:each="suggested : ${slot.sessions()}" class="proposal-item"
+                          th:attr="data-session=${suggested.id()}">
+                        <label class="proposal-pick">
+                            <input type="checkbox" name="keep" checked th:value="${suggested.id()}">
+                            <span class="proposal-body">
+                                <span class="planned-what">
+                                    <span class="planned-sport"
+                                          th:text="#{'sport.' + ${suggested.sportSuffix()}}">Running</span>
+                                    <span class="planned-figure" th:if="${suggested.hasDistance()}"
+                                          th:text="${suggested.distanceLabel(#locale)} + ' km'">8 km</span>
+                                    <span class="planned-figure" th:if="${suggested.hasDuration()}"
+                                          th:text="#{planned.minutes(${suggested.durationMin()})}">60 min</span>
+                                    <span class="planned-time" th:if="${suggested.hasTime()}"
+                                          th:text="${suggested.timeLabel()}">18:30</span>
+                                </span>
+                                <span class="muted planned-note" th:if="${suggested.hasNote()}"
+                                      th:text="${suggested.note()}">Easy, to recover.</span>
                             </span>
-                            <span class="planned-what">
-                                <span class="planned-sport"
-                                      th:text="#{'sport.' + ${suggested.sportSuffix()}}">Running</span>
-                                <span class="planned-figure" th:if="${suggested.hasDistance()}"
-                                      th:text="${suggested.distanceLabel(#locale)} + ' km'">8 km</span>
-                                <span class="planned-figure" th:if="${suggested.hasDuration()}"
-                                      th:text="#{planned.minutes(${suggested.durationMin()})}">60 min</span>
-                            </span>
-                            <span class="muted planned-note" th:if="${suggested.hasNote()}"
-                                  th:text="${suggested.note()}">Easy, to recover from Saturday.</span>
-                        </span>
-                    </label>
+                        </label>
+
+                        <!--
+                          The grip. touch-action: none on this and only this, so dragging it does not
+                          scroll the page while the rest of the row still does.
+
+                          It carries no behaviour of its own in the markup: app.js finds it. With
+                          scripts unavailable it is hidden by the same script that would have made it
+                          work, and the day picker below is what moves a session instead.
+                        -->
+                        <span class="proposal-grip" aria-hidden="true"
+                              th:attr="title=#{planned.propose.dragHint}">⠿</span>
+                    </span>
                 </li>
             </ul>
 
@@ -188,7 +216,53 @@
             </div>
         </form>
 
-        <!-- Its own form: a second submit button inside the one above would post the ticks too, and
+        <!--
+          Where a dragged session lands.
+
+          One hidden form for the whole card rather than one per session: app.js fills in which
+          session and which day and submits it, and the answer is the page again, freshly read from
+          the database. No fragment to swap and no optimistic redraw - the server stays the only
+          thing that knows where a session is, which is the whole reason a drag cannot leave the
+          screen disagreeing with the plan.
+        -->
+        <form id="proposal-move" th:action="@{/planned/propose/move}" method="post" hidden>
+            <input type="hidden" name="sessionId" value="">
+            <input type="hidden" name="day" value="">
+        </form>
+
+        <!--
+          The same move, for anyone who cannot drag.
+
+          Two selects and a button, outside the form above because a form cannot contain another. It
+          is one control for the whole card rather than one per row, which keeps the week readable -
+          and app.js hides it once the drag is live, exactly as it hides the redundant "Save note"
+          button on the tracker. With scripts unavailable neither is hidden and both still work.
+        -->
+        <details class="proposal-move-by-hand">
+            <summary th:text="#{planned.propose.moveByHand}">Move a session</summary>
+            <form th:action="@{/planned/propose/move}" method="post">
+                <span class="planned-field">
+                    <label for="move-session" th:text="#{planned.propose.whichSession}">Session</label>
+                    <select id="move-session" name="sessionId" required>
+                        <option th:each="suggested : ${proposal.sessions()}"
+                                th:value="${suggested.id()}"
+                                th:text="${suggested.dayName(#locale)} + ' — '
+                                         + #{'sport.' + ${suggested.sportSuffix()}}">Thursday — Running</option>
+                    </select>
+                </span>
+                <span class="planned-field">
+                    <label for="move-day" th:text="#{planned.propose.whichDay}">To</label>
+                    <select id="move-day" name="day" required>
+                        <option th:each="slot : ${proposal.days()}" th:value="${slot.day()}"
+                                th:text="${slot.dayName(#locale)} + ' ' + ${slot.dayLabel()}">Friday 15/08</option>
+                    </select>
+                </span>
+                <button class="btn btn-secondary" type="submit"
+                        th:text="#{planned.propose.move}">Move it</button>
+            </form>
+        </details>
+
+        <!-- Its own form: a second submit button inside the accept form would post the ticks too, and
              "discard" would then depend on which sessions happened to be ticked. -->
         <form th:action="@{/planned/propose/discard}" method="post" class="proposal-discard">
             <button class="btn btn-secondary" type="submit"

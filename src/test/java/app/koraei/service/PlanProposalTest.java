@@ -424,10 +424,10 @@ class PlanProposalTest {
 
         assertThat(service)
                 .as("from the sessions themselves, never from a field in the reply")
-                .contains("if (!busy.contains(candidate))");
+                .contains("if (onThisDay.isEmpty())");
         assertThat(service)
                 .as("from tomorrow: what is left of today is not rest the coach planned")
-                .contains("for (int day = 1; day <= WINDOW_DAYS; day++)");
+                .contains("for (int offset = 1; offset <= WINDOW_DAYS; offset++)");
         assertThat(read(AGENDA))
                 .as("and a week with no free day says so rather than staying silent")
                 .contains("planned.propose.noRest");
@@ -435,6 +435,126 @@ class PlanProposalTest {
                 .as("the prompt is told the display is derived, so filling every day is visible")
                 .contains("LEAVE AT LEAST TWO DAYS OF THE SEVEN")
                 .contains("computed from the sessions you propose");
+    }
+
+    // ---------- rearranging the week before accepting it ----------
+
+    /**
+     * A proposed session can be moved to another day, and only the day changes.
+     *
+     * <p>Asked for as dragging one session onto another day. The alternative was asking for a whole
+     * new week, which spends an AI interaction to move one session — so the week is rearranged
+     * instead of regenerated. The athlete is reshaping what the coach suggested, which is also why
+     * nothing but the date moves: a drag that quietly changed the distance would be a gesture with a
+     * second effect nobody asked for.
+     */
+    @Test
+    @DisplayName("moving a proposed session changes its day and nothing else")
+    void aProposedSessionCanBeMoved() {
+        PlanProposal proposal = parse("""
+                {"rationale":"x","sessions":[
+                  {"day":"2026-08-14","sport":"RUNNING","km":8,"note":"facile"}
+                ]}""");
+        PlanProposalSession session = proposal.getSessions().get(0);
+
+        assertThat(proposal.moveSession(session.getId(), LocalDate.of(2026, 8, 15))).isTrue();
+        assertThat(proposal.getSessions().get(0).getPlannedOn()).isEqualTo(LocalDate.of(2026, 8, 15));
+        assertThat(proposal.getSessions().get(0).getDistanceKm())
+                .as("the day moved; what the session is did not")
+                .isEqualByComparingTo("8.0");
+        assertThat(proposal.getSessions().get(0).getNote()).isEqualTo("facile");
+    }
+
+    /**
+     * A session id from somebody else's proposal moves nothing.
+     *
+     * <p>And it needs no check of its own to be safe, which is the point of the shape: the proposal
+     * is loaded by the athlete and the session is looked for <em>inside it</em>, so a foreign id is
+     * simply not in the list. There is no lookup by session id anywhere in this feature, so there is
+     * nothing anybody can forget to guard.
+     */
+    @Test
+    @DisplayName("an id that is not in this proposal moves nothing")
+    void aForeignSessionIdMovesNothing() throws IOException {
+        PlanProposal proposal = parse("""
+                {"rationale":"x","sessions":[{"day":"2026-08-14","sport":"RUNNING","km":8}]}""");
+
+        assertThat(proposal.moveSession(UUID.randomUUID(), LocalDate.of(2026, 8, 15))).isFalse();
+        assertThat(proposal.getSessions().get(0).getPlannedOn()).isEqualTo(LocalDate.of(2026, 8, 14));
+        assertThat(read(SERVICE))
+                .as("reached through the athlete's own proposal, never by session id")
+                .contains("proposals.findByUserId(userId).orElse(null)")
+                .contains("proposal.moveSession(sessionId, day)");
+    }
+
+    /**
+     * A day outside the window is refused, wherever the request came from.
+     *
+     * <p>The drag can only drop onto a day drawn on the page, so this is about the request rather
+     * than the gesture — and a request is a request whoever made it.
+     */
+    @Test
+    @DisplayName("a session cannot be moved outside the week the proposal covers")
+    void aMoveOutsideTheWindowIsRefused() throws IOException {
+        assertThat(read(SERVICE))
+                .contains("if (day == null || day.isBefore(today) || day.isAfter(today.plusDays(WINDOW_DAYS)))");
+    }
+
+    /**
+     * The week is drawn as seven day rows, which is what makes the drag possible at all.
+     *
+     * <p>A list of sessions has nothing to drop onto: the day an athlete wants to move a session to
+     * is usually a day with nothing on it, and an empty day has to exist on the screen to be a
+     * target. Seven rows also state rest without a sentence — an empty row is a rest day.
+     */
+    @Test
+    @DisplayName("the proposal is drawn as seven day rows, empty ones included")
+    void theWeekIsDrawnAsDayRows() throws IOException {
+        String agenda = read(AGENDA);
+
+        assertThat(agenda).contains("th:each=\"slot : ${proposal.days()}\"");
+        assertThat(agenda)
+                .as("the date on the row, so the script never computes one")
+                .contains("th:attr=\"data-day=${slot.day()}\"");
+        assertThat(read(SERVICE))
+                .as("a row per day whether anything is on it or not")
+                .contains("week.add(new ProposedDay(day, onThisDay));");
+    }
+
+    /**
+     * The drop is a form post, and the page comes back from the server.
+     *
+     * <p>No optimistic redraw. A screen that showed the session on its new day before the server
+     * agreed would be a screen that can disagree with the plan — and the plan is the thing this
+     * whole feature exists to get right.
+     */
+    @Test
+    @DisplayName("a drop posts to the server and the page is re-read")
+    void theDropGoesThroughTheServer() throws IOException {
+        assertThat(read(AGENDA))
+                .as("one hidden form for the card, filled in by the script")
+                .contains("<form id=\"proposal-move\"");
+        assertThat(read(Path.of("src/main/resources/static/js/app.js")))
+                .contains("form.elements.sessionId.value = session;")
+                .contains("form.submit();");
+    }
+
+    /**
+     * And there is a way to move a session without dragging one.
+     *
+     * <p>Hidden by the script that makes the drag work, never by the stylesheet: with scripts
+     * unavailable there is no drag either, and a control hidden in CSS would leave no way to move a
+     * session at all. The same rule the tracker's redundant "Save note" button follows.
+     */
+    @Test
+    @DisplayName("the by-hand mover exists, and is hidden only by the script")
+    void thereIsAWayToMoveWithoutDragging() throws IOException {
+        assertThat(read(AGENDA)).contains("class=\"proposal-move-by-hand\"");
+        String script = read(Path.of("src/main/resources/static/js/app.js"));
+        assertThat(script).contains("byHand.hidden = true;");
+        assertThat(read(Path.of("src/main/resources/static/css/app.css")))
+                .as("nothing in the stylesheet hides it")
+                .doesNotContain(".proposal-move-by-hand { display: none");
     }
 
     /** Wrapped so the assertion above reads as one line; the checked exception is not the point. */

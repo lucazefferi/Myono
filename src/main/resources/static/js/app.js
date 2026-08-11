@@ -1054,3 +1054,127 @@
     }
   });
 })();
+
+/* ---------------------------------------------------------------------------
+ * Dragging a proposed session from one day to another.
+ *
+ * The coach picks Thursday; the athlete knows Thursday is the school run and
+ * wants it on Friday. Doing that by asking for a whole new week costs an AI
+ * interaction to move one session, so the week is draggable instead.
+ *
+ * Pointer Events, not HTML5 drag-and-drop. The native API does not fire on
+ * touch at all, and this application is used on a phone - so "drag" there would
+ * have been a feature that only worked on the machine it was written on.
+ * Pointer events cover mouse, touch and pen with the same three handlers.
+ *
+ * The grip is the only thing that starts a drag, and CSS gives that one element
+ * touch-action: none. Without it the browser claims the gesture for scrolling
+ * and the drag never begins; with it on the whole row, the page could not be
+ * scrolled by touching a session.
+ *
+ * Nothing is redrawn optimistically. On release the hidden form is filled in and
+ * submitted, the server moves the row, and the page comes back freshly read. A
+ * screen that showed the move before the server agreed would be a screen that
+ * can disagree with the plan.
+ * ------------------------------------------------------------------------ */
+(function () {
+  var form = document.getElementById('proposal-move');
+  if (!form) {
+    return;
+  }
+
+  // The drag in progress: the session being moved, and the pointer that owns it.
+  var dragging = null;
+  var pointerId = null;
+
+  /** The day row under a point on the screen, or null if the pointer is elsewhere. */
+  function dayUnder(x, y) {
+    var element = document.elementFromPoint(x, y);
+    return element ? element.closest('.proposal-day') : null;
+  }
+
+  /** Marks the day the session would land on, and clears any previous mark. */
+  function highlight(row) {
+    document.querySelectorAll('.proposal-day.is-target').forEach(function (day) {
+      if (day !== row) {
+        day.classList.remove('is-target');
+      }
+    });
+    if (row) {
+      row.classList.add('is-target');
+    }
+  }
+
+  /** Puts everything back the way it was: no lift, no highlight, no drag. */
+  function reset() {
+    if (dragging) {
+      dragging.classList.remove('is-dragging');
+      dragging.style.transform = '';
+    }
+    highlight(null);
+    dragging = null;
+    pointerId = null;
+  }
+
+  document.addEventListener('pointerdown', function (event) {
+    var grip = event.target.closest ? event.target.closest('.proposal-grip') : null;
+    if (!grip || pointerId !== null) {
+      return;
+    }
+    dragging = grip.closest('.proposal-item');
+    if (!dragging) {
+      return;
+    }
+    pointerId = event.pointerId;
+    // setPointerCapture: the moves keep arriving here even when the finger leaves
+    // the element, which it does immediately - that is what dragging is.
+    grip.setPointerCapture(event.pointerId);
+    dragging.classList.add('is-dragging');
+    dragging.dataset.startY = String(event.clientY);
+    event.preventDefault();
+  });
+
+  document.addEventListener('pointermove', function (event) {
+    if (!dragging || event.pointerId !== pointerId) {
+      return;
+    }
+    // The session follows the finger vertically only. Sideways movement means
+    // nothing here - the week is a column of days - and allowing it would let a
+    // session be dropped outside the card.
+    var moved = event.clientY - Number(dragging.dataset.startY || 0);
+    dragging.style.transform = 'translateY(' + moved + 'px)';
+    highlight(dayUnder(event.clientX, event.clientY));
+  });
+
+  document.addEventListener('pointerup', function (event) {
+    if (!dragging || event.pointerId !== pointerId) {
+      return;
+    }
+    var target = dayUnder(event.clientX, event.clientY);
+    var session = dragging.dataset.session;
+    var from = dragging.closest('.proposal-day');
+    reset();
+
+    // Dropped outside the week, or back on the day it came from: nothing happened,
+    // and posting either would spend a round trip to change nothing.
+    if (!target || !session || target === from) {
+      return;
+    }
+    form.elements.sessionId.value = session;
+    form.elements.day.value = target.dataset.day;
+    form.submit();
+  });
+
+  // A cancelled pointer is a system interruption - a call arriving, a gesture the
+  // browser took over. It is not a drop, so nothing is moved.
+  document.addEventListener('pointercancel', reset);
+
+  // With the drag live, the by-hand mover is a second way to do the same thing.
+  // Hidden from JavaScript and never from CSS: with scripts unavailable there is
+  // no drag either, and hiding it in the stylesheet would leave no way to move a
+  // session at all.
+  var byHand = document.querySelector('.proposal-move-by-hand');
+  if (byHand) {
+    byHand.hidden = true;
+  }
+})();

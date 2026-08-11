@@ -4340,9 +4340,85 @@ input, select, textarea { color-scheme: inherit; }
 .proposal { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
 .proposal-rationale { font-size: 14.5px; line-height: 1.5; margin: 0 0 4px; }
 
-.proposal-list { list-style: none; margin: 16px 0 0; padding: 0; }
-.proposal-item { border-bottom: 1px solid var(--line); }
-.proposal-item:last-child { border-bottom: none; }
+/*
+  Seven day rows, one per day of the coming week.
+
+  Rest is stated by the layout: an empty row IS a rest day, and no paragraph can claim otherwise.
+  The empty rows are also what a session is dropped onto - a target you cannot see is not a target.
+*/
+.proposal-week { list-style: none; margin: 16px 0 0; padding: 0; }
+.proposal-day {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 10px;
+}
+.proposal-day:last-child { border-bottom: none; }
+.proposal-day-head { display: flex; align-items: baseline; gap: 8px; }
+.proposal-day-free {
+  font-family: var(--cond);
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--mut2);
+}
+/* A day with nothing on it recedes: what the athlete reads is the training. */
+.proposal-day-rest .proposal-day-head { opacity: .6; }
+
+/* The day a dragged session would land on. Outlined rather than filled, so the row's own content
+   stays readable underneath the mark. */
+.proposal-day.is-target {
+  outline: 2px dashed var(--accent);
+  outline-offset: 2px;
+  background: color-mix(in srgb, var(--accent) 7%, transparent);
+}
+
+.proposal-item { display: flex; align-items: flex-start; gap: 6px; }
+/*
+  The session being dragged, lifted off the page and following the finger.
+
+  pointer-events: none is the load-bearing line, and it is not obvious. The dragged element sits
+  under the pointer by definition, so hit-testing to find the day being dropped onto returns the
+  dragged session itself - and therefore the day it came FROM. Every drop landed back where it
+  started until this was added.
+*/
+.proposal-item.is-dragging {
+  position: relative;
+  z-index: 5;
+  opacity: .9;
+  pointer-events: none;
+  box-shadow: 0 6px 18px rgb(0 0 0 / .45);
+}
+
+/*
+  The grip. touch-action: none on this and nothing else: without it the browser claims the gesture
+  for scrolling and the drag never starts, and with it on the whole row the page could not be
+  scrolled by touching a session. 44px tall because it is a tap target on a phone.
+*/
+.proposal-grip {
+  touch-action: none;
+  cursor: grab;
+  align-self: center;
+  min-width: 32px;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--mut2);
+  font-size: 18px;
+  letter-spacing: -2px;
+  user-select: none;
+}
+.proposal-grip:active { cursor: grabbing; }
+
+.proposal-move-by-hand { margin-top: 12px; }
+.proposal-move-by-hand summary {
+  font-family: var(--cond);
+  font-size: 12.5px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--mut2);
+  cursor: pointer;
+}
 
 /* The whole row is the tick target. A 20px checkbox on a phone is a miss waiting to happen, and the
    athlete is being asked to make one decision per row - the row is the decision. */
@@ -4354,6 +4430,7 @@ input, select, textarea { color-scheme: inherit; }
   padding: 12px 0;
   min-height: 44px;
   cursor: pointer;
+  flex: 1;
 }
 .proposal-pick input { width: 20px; height: 20px; margin-top: 2px; flex: 0 0 auto; accent-color: var(--accent); }
 /* An unticked row recedes, so what will actually be added is readable at a glance. */

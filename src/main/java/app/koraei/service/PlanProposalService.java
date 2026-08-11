@@ -241,6 +241,36 @@ public class PlanProposalService {
         proposals.deleteByUserId(userId);
     }
 
+    /**
+     * Moves one proposed session to another day.
+     *
+     * <p>What makes the proposal something the athlete shapes rather than only accepts or refuses.
+     * The coach picks Thursday, they know Thursday is the school run, and they put it on Friday
+     * without spending another interaction — which is the alternative, and the reason this exists.
+     *
+     * <p>Nothing but the day changes: they are rearranging a week, not rewriting it.
+     *
+     * <p>Ownership comes free. The proposal is loaded by the athlete, and the session is then looked
+     * for <em>inside it</em> — so an id belonging to somebody else's proposal simply is not there.
+     * There is no lookup by session id in this service at all, which is why there is nothing to
+     * forget to check.
+     *
+     * @param day the target day, refused if it falls outside the window the proposal covers
+     * @return true when the session moved
+     */
+    @Transactional
+    public boolean moveProposed(UUID userId, UUID sessionId, LocalDate day) {
+        LocalDate today = clock.today(userId);
+        if (day == null || day.isBefore(today) || day.isAfter(today.plusDays(WINDOW_DAYS))) {
+            return false;
+        }
+        PlanProposal proposal = proposals.findByUserId(userId).orElse(null);
+        if (proposal == null) {
+            return false;
+        }
+        return proposal.moveSession(sessionId, day);
+    }
+
     // ---------- what the coach is asked ----------
 
     /**
@@ -638,29 +668,38 @@ public class PlanProposalService {
      * @param restDays the days in the window with no session proposed, in order
      */
     public record ProposedWeek(String rationale, List<PlannedSessionView> sessions,
-            List<LocalDate> restDays) {
+            List<LocalDate> restDays, List<ProposedDay> days) {
 
         static ProposedWeek of(PlanProposal proposal, LocalDate today) {
             List<PlannedSessionView> rows = new ArrayList<>();
-            Set<LocalDate> busy = new java.util.HashSet<>();
             for (PlanProposalSession session : proposal.getSessions()) {
                 rows.add(new PlannedSessionView(session.getId(), session.getSport(),
                         session.getPlannedOn(), session.getPlannedAt(), session.getDistanceKm(),
                         session.getDurationMin(), null, null, session.getNote(),
                         app.koraei.model.PlannedStatus.PLANNED, null, null));
-                busy.add(session.getPlannedOn());
             }
 
+            // Seven rows, one per day, from tomorrow. Every day gets a row whether anything is on
+            // it or not, and that does two jobs at once: rest becomes visible by construction
+            // instead of by counting, and an empty day is somewhere on the screen - which it has to
+            // be for a session to be dragged onto it.
+            //
             // From tomorrow, not from today: whatever is left of today is not a rest day the coach
             // planned, it is the day the athlete is standing in.
+            List<ProposedDay> week = new ArrayList<>();
             List<LocalDate> free = new ArrayList<>();
-            for (int day = 1; day <= WINDOW_DAYS; day++) {
-                LocalDate candidate = today.plusDays(day);
-                if (!busy.contains(candidate)) {
-                    free.add(candidate);
+            for (int offset = 1; offset <= WINDOW_DAYS; offset++) {
+                LocalDate day = today.plusDays(offset);
+                List<PlannedSessionView> onThisDay = rows.stream()
+                        .filter(session -> session.plannedOn().equals(day))
+                        .toList();
+                week.add(new ProposedDay(day, onThisDay));
+                if (onThisDay.isEmpty()) {
+                    free.add(day);
                 }
             }
-            return new ProposedWeek(proposal.getRationale(), rows, List.copyOf(free));
+            return new ProposedWeek(proposal.getRationale(), rows, List.copyOf(free),
+                    List.copyOf(week));
         }
 
         public boolean hasRationale() {
@@ -684,4 +723,34 @@ public class PlanProposalService {
                     .collect(java.util.stream.Collectors.joining(", "));
         }
     }
+
+    /**
+     * One day of the proposed week, and whatever is on it.
+     *
+     * <p>A row per day rather than a row per session, which is what lets the athlete move a session
+     * by dragging it: a day with nothing on it still has to exist on the screen to be a target. It
+     * also states rest without a word — an empty row is a rest day, and there is no sentence that
+     * can disagree with it.
+     *
+     * @param day      the date, in the athlete's own calendar
+     * @param sessions what the coach put on it, usually none or one
+     */
+    public record ProposedDay(LocalDate day, List<PlannedSessionView> sessions) {
+
+        /** "giovedì", in the athlete's language. Java's locale data, not our translation. */
+        public String dayName(Locale locale) {
+            return day.getDayOfWeek().getDisplayName(java.time.format.TextStyle.FULL, locale);
+        }
+
+        /** "14/08", under the weekday. */
+        public String dayLabel() {
+            return java.time.format.DateTimeFormatter.ofPattern("dd/MM", Locale.ROOT).format(day);
+        }
+
+        /** Nothing on it: a rest day, said by the layout rather than by a claim. */
+        public boolean isRest() {
+            return sessions.isEmpty();
+        }
+    }
+
 }

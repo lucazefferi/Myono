@@ -97,6 +97,33 @@ public class PlannedSessionController {
                 redirect);
     }
 
+    /**
+     * Moves a proposed session to another day.
+     *
+     * <p>What makes the proposal something the athlete shapes rather than only accepts or refuses:
+     * the coach picks Thursday, they know Thursday is the school run, and they put it on Friday
+     * without spending another interaction on a whole new week.
+     *
+     * <p>A plain form post, so it works with a dragged session and with the day picker beside it. The
+     * day arrives as a string and is parsed in the service, like every other date on this page: a
+     * malformed one is a refusal, never a 400 page.
+     */
+    @PostMapping("/planned/propose/move")
+    public String moveProposed(@RequestParam(required = false) UUID sessionId,
+            @RequestParam(required = false) String day, RedirectAttributes redirect) {
+
+        java.time.LocalDate target;
+        try {
+            target = java.time.LocalDate.parse(day == null ? "" : day.strip());
+        } catch (RuntimeException notADate) {
+            return answer("planned.error.day", null, redirect);
+        }
+        boolean moved = sessionId != null
+                && proposals.moveProposed(currentUserProvider.get().id(), sessionId, target);
+        return answer(moved ? null : "planned.propose.error.notMoved", "planned.propose.moved",
+                redirect);
+    }
+
     /** Throws the proposal away. It was never the athlete's, so nothing is kept. */
     @PostMapping("/planned/propose/discard")
     public String discardProposal(RedirectAttributes redirect) {

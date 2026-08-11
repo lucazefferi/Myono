@@ -10,6 +10,7 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -90,6 +91,25 @@ public class PlanProposal {
     public void add(PlanProposalSession session) {
         session.placeAt((short) sessions.size());
         sessions.add(session);
+    }
+
+    /**
+     * Moves one of this proposal's sessions to another day.
+     *
+     * <p>Reached through the proposal rather than by session id, and that is the whole security
+     * story: the proposal was loaded by the athlete, so a session found inside it is necessarily
+     * theirs. An id from somebody else's proposal is simply not in this list, and returns false.
+     *
+     * @return true when a session with that id was here and moved
+     */
+    public boolean moveSession(UUID sessionId, LocalDate day) {
+        for (PlanProposalSession session : sessions) {
+            if (session.getId().equals(sessionId)) {
+                session.moveTo(day);
+                return true;
+            }
+        }
+        return false;
     }
 
     public UUID getId() {
