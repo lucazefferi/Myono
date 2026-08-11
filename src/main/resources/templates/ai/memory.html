@@ -6,10 +6,8 @@
 </head>
 <body>
 <main class="app-shell">
-    <h1 class="brand">Koræi</h1>
-
     <div class="card">
-        <h2 th:text="#{memory.heading}">What your coach remembers</h2>
+        <h1 class="page-title" th:text="#{memory.heading}">What your coach remembers</h1>
         <p class="muted" th:text="#{memory.intro}">These notes shape the coach's answers.</p>
 
         <div class="alert alert-success" th:if="${successKey}" th:text="#{${successKey}}">Done.</div>

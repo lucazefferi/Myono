@@ -9,6 +9,7 @@ import static org.mockito.Mockito.when;
 
 import app.koraei.dto.AthleteProfile;
 import app.koraei.model.Accent;
+import app.koraei.model.Background;
 import app.koraei.model.Activity;
 import app.koraei.model.Lifestyle;
 import app.koraei.model.Sex;
@@ -64,7 +65,7 @@ class InAppWorkoutHistoryTest {
     private static AthleteProfile profileWeighing(String weightKg) {
         return new AthleteProfile("Athlete", "a@b.c", LocalDate.of(1990, 5, 1),
                 weightKg == null ? null : new BigDecimal(weightKg), new BigDecimal("180"),
-                null, SupportedLanguage.ENGLISH, Theme.DARK, Accent.PINK,
+                null, SupportedLanguage.ENGLISH, Theme.DARK, Accent.PINK, Background.FULL,
                 Sex.MALE, Lifestyle.ACTIVE, null, null, null, null);
     }
 

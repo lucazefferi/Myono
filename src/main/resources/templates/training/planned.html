@@ -21,10 +21,8 @@
 </head>
 <body>
 <main class="app-shell">
-    <h1 class="brand">Koræi</h1>
-
     <div class="card">
-        <h2 th:text="#{planned.heading}">Planned sessions</h2>
+        <h1 class="page-title" th:text="#{planned.heading}">Planned sessions</h1>
         <p class="muted" th:text="#{planned.intro}">
             Write down what you mean to do. A workout that lands on the day closes it by itself.
         </p>
@@ -287,10 +285,18 @@
         </p>
 
         <ul class="planned-list" th:unless="${#lists.isEmpty(planned)}">
+            <!--
+              planned-is-today draws a coloured edge down the row. Two classes rather than one
+              because they say different things: the state classes below say how the session ended,
+              and this says which row is the one being asked about right now - so an athlete finds
+              today without reading seven dates. It applies to a finished session too: "today, done"
+              is worth seeing at a glance.
+            -->
             <li th:each="entry : ${planned}" class="planned-item"
                 th:classappend="${entry.isDone()} ? 'planned-done'
                                 : (${entry.isOverdue(today)} ? 'planned-missed'
-                                : (${entry.isOpen()} ? '' : 'planned-skipped'))">
+                                : (${entry.isOpen()} ? '' : 'planned-skipped'))
+                                + (${entry.isToday(today)} ? ' planned-is-today' : '')">
 
                 <!--
                   The day reads as a day. "giovedì 14/08" rather than a bare date, because the

@@ -194,6 +194,17 @@ public record PlannedSessionView(
         return null;
     }
 
+    /**
+     * Is this session's day today?
+     *
+     * <p>Its own method rather than comparing {@code nearnessKey} to a message key in a template:
+     * the marker it drives is a coloured edge on the row, and a stripe that appears because a string
+     * matched "planned.today" breaks the day somebody renames the key.
+     */
+    public boolean isToday(LocalDate today) {
+        return today != null && plannedOn.equals(today);
+    }
+
     /** Today or tomorrow, which read better than a date. Null for anything further out. */
     public String nearnessKey(LocalDate today) {
         if (today == null) {

@@ -536,6 +536,70 @@ public record DashboardSummary(
     }
 
     /**
+     * Where the weekly target sits on the total chart, as a height class, or null when there is no
+     * target to draw.
+     *
+     * <p>The bars answer "how did this week compare with the others"; the line answers "was it
+     * enough", which is the question the athlete actually has. Without it, being above or below the
+     * goal is arithmetic they do in their head against a percentage printed underneath.
+     *
+     * <p>Only when the yardstick is a target they declared. When it is the median of their own weeks
+     * — the fallback — a line drawn across the chart would say "goal" about a number nobody chose.
+     *
+     * <p>The chart's scale is recovered from any bar that was drawn: a bar of height h% representing
+     * d km means the top of the chart is d/h*100 km. {@link
+     * app.koraei.service.DashboardService} guarantees that scale includes the target, so the line
+     * always lands inside the chart; the maximum below is what makes that guarantee visible here
+     * rather than assumed. With no week drawn at all the target is the scale, and the line is the
+     * top.
+     */
+    public String volumeTargetLineClass() {
+        if (volumeBasis == null || !volumeBasis.fromTarget() || !volumeBasis.exists()) {
+            return null;
+        }
+        double scaleKm = volumeBasis.weeklyKm();
+        for (WeeklyVolumePoint week : weeklyVolumes) {
+            if (week.percentOfMax() > 0) {
+                scaleKm = Math.max(scaleKm, week.distanceKm() * 100.0 / week.percentOfMax());
+                break;
+            }
+        }
+        return lineClass(volumeBasis.weeklyKm() * 100.0 / scaleKm);
+    }
+
+    /**
+     * The same line for the per-discipline chart, where every bar is already a percentage of its own
+     * target — so the line is simply where 100% falls.
+     *
+     * <p>Null when no discipline has declared a target, which is also when no percentage is printed:
+     * a line and no figures would be a threshold with nothing measured against it.
+     */
+    public String disciplineTargetLineClass() {
+        for (WeeklyVolumePoint week : weeklyVolumes) {
+            for (DisciplineBar bar : week.disciplines()) {
+                if (bar.percentOfTarget() != null && bar.percentOfTarget() > 0
+                        && bar.percentOfMax() > 0) {
+                    double scale = bar.percentOfTarget() * 100.0 / bar.percentOfMax();
+                    return lineClass(100.0 * 100.0 / scale);
+                }
+            }
+        }
+        return null;
+    }
+
+    /**
+     * A height in 5% steps, as a class name.
+     *
+     * <p>A class rather than a style attribute, for the same reason every bar height in this
+     * application is one: the Content-Security-Policy allows no inline styles, and a chart drawn with
+     * style="height: 43%" is a chart that does not render at all.
+     */
+    private static String lineClass(double heightPercent) {
+        int clamped = (int) Math.max(0, Math.min(100, Math.round(heightPercent)));
+        return "line-" + Math.round(clamped / 5.0) * 5;
+    }
+
+    /**
      * One discipline's bar inside one week.
      *
      * <p>Requested as a bar per discipline side by side, and the one design decision it forced is

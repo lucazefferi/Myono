@@ -172,6 +172,13 @@ public class UserAccount {
     private String preferredAccent = Accent.DEFAULT.id();
 
     /**
+     * How strongly the drawn background is painted, stored as its id to match the CHECK constraint in
+     * V39. A third independent choice alongside the theme and the accent: see {@link Background}.
+     */
+    @Column(name = "preferred_background", nullable = false, length = 8)
+    private String preferredBackground = Background.DEFAULT.id();
+
+    /**
      * How direct the coach is, and how direct the nutrition side is, stored as ids to match the
      * CHECK constraints in V20.
      *
@@ -397,6 +404,16 @@ public class UserAccount {
 
     public void setPreferredAccent(Accent accent) {
         this.preferredAccent = accent.id();
+    }
+
+    public Background getPreferredBackground() {
+        // Parsed defensively, like the accent and the theme: an unexpected value in the column falls
+        // back to the artwork as drawn rather than reaching the page.
+        return Background.fromIdOrDefault(preferredBackground);
+    }
+
+    public void setPreferredBackground(Background background) {
+        this.preferredBackground = background.id();
     }
 
     /** Parsed defensively, like every other enum-backed column: an odd value reads as balanced. */

@@ -8,6 +8,7 @@ import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -375,6 +376,64 @@ public class ActivityQueryRepository {
 
     /** One session, reduced to when it happened and how far it went. */
     public record SessionDistance(Instant startedAt, double distanceMeters) {
+    }
+
+    /**
+     * The athlete's best time at each classic distance, as activity id to distance id.
+     *
+     * <p>Four buckets, with a tolerance either side, because nobody's watch stops at exactly 10.00 km:
+     * 5k, 10k, half and marathon. An activity in a bucket is a personal best when no other activity of
+     * the same sport in the same bucket was faster.
+     *
+     * <p>Two rules keep the badge honest, and both are in the SQL rather than in a comment:
+     *
+     * <ul>
+     *   <li><b>partitioned by sport.</b> The fastest 10 km of the athlete's life on a bicycle is not
+     *       their 10 km running record. Mixing them would hand a cyclist a running PB they never ran;
+     *   <li><b>at least two attempts.</b> With one 10 km run in the account, that run is trivially the
+     *       best one and calling it a record means nothing. A record is something you beat.
+     * </ul>
+     *
+     * <p>Ordered by duration then id, so the tie between two identical times resolves the same way on
+     * every read rather than moving the badge between two rows at random.
+     *
+     * <p>Total time, not moving time: it is the figure the history list already prints beside the
+     * distance, and a badge that disagreed with the number next to it would be worse than no badge.
+     * Moving time is also null for most imported activities.
+     *
+     * <p>One statement over the whole account rather than a query per row. An athlete with a thousand
+     * activities has at most four records, and the window functions do the counting in the database.
+     */
+    public Map<UUID, String> personalBests(UUID userId) {
+        Map<UUID, String> bests = new LinkedHashMap<>();
+        jdbc.query("""
+                WITH bucketed AS (
+                    SELECT a.id, a.sport_type, a.duration_s,
+                           CASE WHEN a.distance_m BETWEEN 4700  AND 5500  THEN '5k'
+                                WHEN a.distance_m BETWEEN 9500  AND 10900 THEN '10k'
+                                WHEN a.distance_m BETWEEN 20500 AND 22000 THEN 'half'
+                                WHEN a.distance_m BETWEEN 41500 AND 43500 THEN 'marathon'
+                           END AS bucket
+                      FROM activities a
+                     WHERE a.user_id = ?
+                       AND a.distance_m IS NOT NULL
+                       AND a.duration_s IS NOT NULL
+                       AND a.duration_s > 0
+                ), ranked AS (
+                    SELECT id, bucket,
+                           row_number() OVER (
+                               PARTITION BY sport_type, bucket ORDER BY duration_s, id) AS place,
+                           count(*) OVER (PARTITION BY sport_type, bucket) AS attempts
+                      FROM bucketed
+                     WHERE bucket IS NOT NULL
+                )
+                SELECT id, bucket FROM ranked WHERE place = 1 AND attempts >= 2
+                """,
+                rs -> {
+                    bests.put(rs.getObject("id", UUID.class), rs.getString("bucket"));
+                },
+                userId);
+        return bests;
     }
 
     /**

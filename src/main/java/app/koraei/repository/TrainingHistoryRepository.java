@@ -138,7 +138,10 @@ public class TrainingHistoryRepository {
                 nullableInt(rs, "duration_min"),
                 nullableInt(rs, "sets_done"),
                 nullableInt(rs, "sets_total"),
-                rs.getBoolean("in_progress"));
+                rs.getBoolean("in_progress"),
+                // Records are a fact about a workout's place among all the others, which this row
+                // cannot know. TrainingHistoryService fills them in from one query over the account.
+                null);
     }
 
     private static Double nullableDouble(ResultSet rs, String column) throws SQLException {

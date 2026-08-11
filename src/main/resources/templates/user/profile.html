@@ -7,12 +7,10 @@
 </head>
 <body>
 <main class="app-shell">
-    <h1 class="brand">Koræi</h1>
-
     <div class="alert alert-success" th:if="${successKey}" th:text="#{${successKey}}">Saved.</div>
 
     <div class="card" id="identity">
-        <h2 th:text="#{profile.heading}">Athlete profile</h2>
+        <h1 class="page-title" th:text="#{profile.heading}">Athlete profile</h1>
         <p class="muted" th:text="${profile.email()}">athlete@example.com</p>
 
         <div class="alert alert-error" th:if="${photoError}" th:text="#{${photoError}}">

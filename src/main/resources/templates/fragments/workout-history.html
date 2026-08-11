@@ -41,6 +41,21 @@
                     <span class="plan-card-count"
                           th:text="${when.format(workout.when(), 'dd/MM/yyyy HH:mm')}">01/01/2026 18:30</span>
                 </span>
+                <!--
+                  The athlete's fastest time at a classic distance, marked where they will meet it -
+                  in the list of everything they have done. The distance is named, because "record"
+                  without one raises the question it is meant to answer.
+
+                  It appears only from the second attempt at a distance onwards: with one 10 km run in
+                  the account that run is trivially the best, and a badge on it would mean nothing. The
+                  crown carries the word beside it rather than standing alone, so nothing here depends
+                  on recognising an icon.
+                -->
+                <span class="history-pb" th:if="${workout.isPersonalBest()}"
+                      th:attr="title=#{'pb.title.' + ${workout.personalBest()}}">
+                    <span th:replace="~{fragments/icons :: icon('record')}"></span>
+                    <span th:text="#{'pb.' + ${workout.personalBest()}}">10K</span>
+                </span>
                 <span class="history-facts">
                     <!-- Gym: sets. Everything else: distance and duration, which is what the row
                          has. Neither kind gets a placeholder for a figure it cannot have. -->

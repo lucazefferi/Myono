@@ -1,12 +1,14 @@
 package app.koraei.service;
 
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import app.koraei.dto.HistoryRow;
+import app.koraei.repository.ActivityQueryRepository;
 import app.koraei.repository.TrainingHistoryRepository;
 
 /**
@@ -27,15 +29,38 @@ public class TrainingHistoryService {
     public static final int PAGE_SIZE = 30;
 
     private final TrainingHistoryRepository history;
+    private final ActivityQueryRepository activities;
 
-    public TrainingHistoryService(TrainingHistoryRepository history) {
+    public TrainingHistoryService(
+            TrainingHistoryRepository history, ActivityQueryRepository activities) {
         this.history = history;
+        this.activities = activities;
     }
 
+    /**
+     * One page of history, with the athlete's records marked on it.
+     *
+     * <p>Two queries rather than one, and deliberately: a record is not a property of a workout but of
+     * its place among every other workout, so it cannot be decided by the statement that reads twenty
+     * rows. The second query returns at most four rows for the whole account.
+     *
+     * <p>Marked here rather than in the template, which has no way to know and should not learn: the
+     * page renders what the row says it is.
+     */
     @Transactional(readOnly = true)
     public List<HistoryRow> page(UUID userId, int page) {
         int wanted = Math.max(page, 0);
-        return history.findPage(userId, PAGE_SIZE, wanted * PAGE_SIZE);
+        List<HistoryRow> rows = history.findPage(userId, PAGE_SIZE, wanted * PAGE_SIZE);
+        Map<UUID, String> records = activities.personalBests(userId);
+        if (records.isEmpty()) {
+            return rows;
+        }
+        return rows.stream()
+                .map(row -> {
+                    String best = records.get(row.id());
+                    return best == null ? row : row.withPersonalBest(best);
+                })
+                .toList();
     }
 
     /** How many workouts there are in total, so the pager knows whether there is another page. */

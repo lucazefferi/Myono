@@ -733,19 +733,31 @@
     if (!button) {
       return;
     }
+    // One attribute per field, from a map rather than from a two-way conditional. The conditional
+    // was "theme or else accent", so when the background control was added to this same form its
+    // presses were applied to data-accent: the artwork never changed and the athlete's accent
+    // silently became "soft". Looked up before anything is prevented, so a control this handler does
+    // not know is left to the form - which is a real form and posts it correctly on its own.
+    var ATTRIBUTE = { theme: 'data-theme', accent: 'data-accent', background: 'data-background' };
+    var field = button.name;
+    if (!ATTRIBUTE[field]) {
+      return;
+    }
     event.preventDefault();
 
     // Recomputed from the attribute rather than read off the button: after one instant switch the
     // rendered value is a page old, and pressing the toggle twice would otherwise send "light"
     // both times.
-    var field = button.name;
     var value = field === 'theme'
       ? (root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark')
       : button.value;
 
-    root.setAttribute(field === 'theme' ? 'data-theme' : 'data-accent', value);
+    root.setAttribute(ATTRIBUTE[field], value);
     if (field === 'accent') {
       markCurrentAccent(value);
+    }
+    if (field === 'background') {
+      markCurrentStep(value);
     }
     panel.open = false;
 
@@ -775,6 +787,19 @@
     if (pill) {
       pill.className = 'swatch is-current swatch-' + accent;
     }
+  }
+
+  /** Fills the background step in force, and clears the other two. */
+  function markCurrentStep(step) {
+    form.querySelectorAll('.arena-step').forEach(function (option) {
+      var mine = option.value === step;
+      option.classList.toggle('is-current', mine);
+      if (mine) {
+        option.setAttribute('aria-current', 'true');
+      } else {
+        option.removeAttribute('aria-current');
+      }
+    });
   }
 })();
 
@@ -1234,4 +1259,74 @@
   if (byHand) {
     byHand.hidden = true;
   }
+})();
+
+/* ---------------------------------------------------------------------------
+ * The big figures count up from zero.
+ *
+ * Its own module because the one above returns early on every page without a
+ * proposed week - the first version of this sat inside it and animated nothing
+ * anywhere, which is the sort of bug that looks like the feature was never asked
+ * for.
+ * ------------------------------------------------------------------------ */
+(function () {
+  /*
+   * Half a second, on the two numbers the page is actually about: the readiness score and the day's
+   * calories. It is decoration, and it earns its place by drawing the eye to the number rather than
+   * away from it - the figure the athlete opened the application for is the one that moves.
+   *
+   * Three rules keep it from costing anything:
+   *
+   * - the real value is in the markup. This reads it, counts to it and writes it back exactly as it
+   *   found it, so with scripts unavailable the number is simply there;
+   * - prefers-reduced-motion is honoured and nothing moves at all. Animated numbers are a genuine
+   *   problem for vestibular disorders, and this one is worth nobody's headache;
+   * - only integers. A figure with a decimal point, a unit or a thousands separator is left alone
+   *   rather than reformatted by a guess at the athlete's locale.
+   *
+   * Marked done on the element, because the dashboard's hero is swapped in again when an import
+   * finishes and a number that re-animates on every background poll would be a flicker with no
+   * meaning.
+   */
+  function countUp(element) {
+    var target = parseInt(element.textContent.trim(), 10);
+    if (element.dataset.countupDone || !/^\d+$/.test(element.textContent.trim()) || target <= 0) {
+      return;
+    }
+    element.dataset.countupDone = '1';
+    var started = null;
+    var DURATION = 500;
+
+    function frame(now) {
+      if (started === null) {
+        started = now;
+      }
+      var progress = Math.min(1, (now - started) / DURATION);
+      // Eased out: fast at first and settling onto the value, which reads as arriving rather than
+      // as a counter being wound.
+      var eased = 1 - Math.pow(1 - progress, 3);
+      element.textContent = String(Math.round(target * eased));
+      if (progress < 1) {
+        requestAnimationFrame(frame);
+      } else {
+        element.textContent = String(target);
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+
+  function animateFigures(root) {
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return;
+    }
+    (root || document).querySelectorAll('[data-countup]').forEach(countUp);
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    animateFigures(document);
+  });
+  // A swapped-in card brings its own figures, and they have never been animated.
+  document.body.addEventListener('htmx:afterSwap', function (event) {
+    animateFigures(event.target);
+  });
 })();

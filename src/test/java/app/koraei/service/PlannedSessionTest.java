@@ -392,4 +392,31 @@ class PlannedSessionTest {
         assertThat(thursday.dayName(Locale.ITALIAN)).isEqualTo("giovedì");
         assertThat(thursday.dayName(Locale.ENGLISH)).isEqualTo("Thursday");
     }
+
+    /**
+     * Today's row has an edge, and the row knows which day it is on.
+     *
+     * <p>The agenda is seven rows of dates that all look alike, and the eye finds a coloured edge before
+     * it reads any of them. Its own method rather than comparing {@code nearnessKey} to the string
+     * "planned.today": a stripe that appears because a message key matched breaks the day somebody
+     * renames the key, silently and in the one place the athlete looks first.
+     */
+    @Test
+    @DisplayName("a session knows whether it is today, without reading a message key")
+    void todayIsMarked() throws IOException {
+        LocalDate today = LocalDate.of(2026, 8, 13);
+
+        assertThat(view(today, null).isToday(today)).isTrue();
+        assertThat(view(today.plusDays(1), null).isToday(today)).isFalse();
+        assertThat(view(today, null).isToday(null)).as("no today given, nothing is today").isFalse();
+
+        assertThat(Files.readString(
+                        Path.of("src/main/resources/templates/training/planned.html"),
+                        StandardCharsets.UTF_8))
+                .contains("${entry.isToday(today)} ? ' planned-is-today' : ''");
+        assertThat(Files.readString(
+                        Path.of("src/main/resources/static/css/app.css"), StandardCharsets.UTF_8))
+                .as("a border, so it takes part in layout and can never land on the text")
+                .contains(".planned-item.planned-is-today {\n  border-left: 3px solid var(--accent);");
+    }
 }

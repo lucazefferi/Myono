@@ -26,7 +26,7 @@
 
     <div class="card">
         <div class="card-top">
-            <h2 th:text="${workout.planName()}">Push Day</h2>
+            <h1 class="page-title" th:text="${workout.planName()}">Push Day</h1>
             <span class="status"
                   th:text="#{plan.setsDone(${workout.completedSets()}, ${workout.totalSets()})}">3 / 12</span>
         </div>

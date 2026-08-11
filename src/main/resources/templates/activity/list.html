@@ -6,10 +6,8 @@
 </head>
 <body>
 <main class="app-shell">
-    <h1 class="brand">Koræi</h1>
-
     <div class="card">
-        <h2 th:text="#{activity.list.heading}">Activities</h2>
+        <h1 class="page-title" th:text="#{activity.list.heading}">Activities</h1>
 
         <div class="alert alert-success" th:if="${successKey}" th:text="#{${successKey}}">Done.</div>
 

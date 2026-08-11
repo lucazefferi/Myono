@@ -45,7 +45,7 @@
 
     <div class="card">
         <div class="card-top">
-            <h2 th:text="${plan.name()}">Push Day</h2>
+            <h1 class="page-title" th:text="${plan.name()}">Push Day</h1>
             <span class="status"
                   th:text="#{plan.exerciseSets(${plan.exercises().size()}, ${plan.totalSets()})}">3 esercizi · 12 serie</span>
         </div>

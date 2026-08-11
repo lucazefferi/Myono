@@ -16,17 +16,19 @@
   Italian into an English recogniser returns nothing usable, which looked like
   broken dictation rather than a wrong attribute.
 
-  data-theme and data-accent carry the athlete's two colour choices: the first
-  decides the surfaces (black or white), the second the one colour that marks
-  everything that matters. Rendered here, in the opening tag, so the page paints
-  in the right colours immediately - anything applied by script flashes the wrong
-  colours first. ThemeAdvice supplies both, and each can only be one id out of a
-  fixed set because both come from enums, so neither can be reflected into the
-  page as arbitrary text.
+  data-theme, data-accent and data-background carry the athlete's three
+  appearance choices: the first decides the surfaces (black or white), the second
+  the one colour that marks everything that matters, the third how strongly the
+  drawn background is painted behind it all. Rendered here, in the opening tag, so
+  the page paints in the right colours immediately - anything applied by script
+  flashes the wrong colours first. ThemeAdvice supplies all three, and each can
+  only be one id out of a fixed set because each comes from an enum, so none can be
+  reflected into the page as arbitrary text.
 -->
 <html xmlns:th="http://www.thymeleaf.org"
       th:fragment="page(title, content)"
-      th:attr="data-theme=${theme}, data-accent=${accent}, lang=${#locale.language}"
+      th:attr="data-theme=${theme}, data-accent=${accent}, data-background=${background},
+               lang=${#locale.language}"
       lang="en">
 <head>
     <meta charset="utf-8">
@@ -173,6 +175,28 @@
                 <span class="icon-dark" th:text="#{theme.light}">Light</span>
                 <span class="icon-light" th:text="#{theme.dark}">Dark</span>
             </button>
+
+            <!--
+              How much of the background artwork to paint: as drawn, half, or none.
+
+              Three named steps rather than a slider, because a slider invites somebody to hunt for a
+              value and there are only three answers worth having. It is here rather than buried in
+              the profile for the reason it exists: somebody who finds texture behind text tiring
+              needs it where they noticed the problem, not three pages away.
+
+              Buttons in the same form as the swatches above, each carrying its own value, so this
+              works with scripts blocked exactly like the rest of the selector. The current step is
+              marked with aria-current as well as a class - not colour alone.
+            -->
+            <span class="appearance-row appearance-arena">
+                <span class="appearance-caption" th:text="#{appearance.background}">Background</span>
+                <button th:each="step : ${backgrounds}" type="submit" name="background"
+                        th:value="${step.id()}" class="arena-step"
+                        th:classappend="${step.id() == background} ? 'is-current' : ''"
+                        th:attr="aria-current=${step.id() == background} ? 'true' : null,
+                                 title=#{'appearance.background.' + ${step.messageSuffix()}}"
+                        th:text="#{'appearance.background.' + ${step.messageSuffix()}}">Full</button>
+            </span>
         </form>
     </details>
 

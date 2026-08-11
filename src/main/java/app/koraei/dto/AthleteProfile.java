@@ -3,6 +3,7 @@ package app.koraei.dto;
 
 
 import app.koraei.model.Accent;
+import app.koraei.model.Background;
 import app.koraei.model.Lifestyle;
 import app.koraei.model.Sex;
 import app.koraei.model.SupportedLanguage;
@@ -31,6 +32,7 @@ public record AthleteProfile(
         SupportedLanguage preferredLanguage,
         Theme preferredTheme,
         Accent preferredAccent,
+        Background preferredBackground,
         Sex sex,
         Lifestyle lifestyle,
         BigDecimal waistCm,
@@ -60,6 +62,7 @@ public record AthleteProfile(
                 account.getPreferredLanguage(),
                 account.getPreferredTheme(),
                 account.getPreferredAccent(),
+                account.getPreferredBackground(),
                 account.getSex(),
                 account.getLifestyle(),
                 account.getWaistCm(),

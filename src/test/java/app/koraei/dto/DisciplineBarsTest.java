@@ -123,13 +123,20 @@ class DisciplineBarsTest {
      * <p>Per-week scaling would put the biggest bar of every week at full height, so a week at 60%
      * of target and a week at 120% would be drawn identically — and comparing weeks is the only
      * reason this card is a chart rather than a number.
+     *
+     * <p>The yardstick is now the tallest bar <em>or the target, whichever is higher</em>. Two things
+     * follow, and both are improvements the target line made necessary: the line is drawn at 100% and
+     * has to be somewhere the chart can show it, and a bar's height stops meaning "compared with my
+     * best week" and starts meaning "compared with what I said I would do", which is the same thing
+     * the percentage underneath it has always meant.
      */
     @Test
-    @DisplayName("the whole chart shares one yardstick")
+    @DisplayName("the whole chart shares one yardstick, and the target is part of it")
     void everyWeekIsScaledAgainstTheSameTallestBar() throws IOException {
         assertThat(read(SERVICE))
                 .contains("double tallest = standing.values().stream()")
-                .contains("double height = percent == null || tallest <= 0 ? 0 : percent * 100.0 / tallest;");
+                .contains("double scale = Math.max(tallest, 100);")
+                .contains("double height = percent == null ? 0 : percent * 100.0 / scale;");
     }
 
     /**

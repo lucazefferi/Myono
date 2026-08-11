@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import app.koraei.model.SupportedLanguage;
 import app.koraei.model.Accent;
+import app.koraei.model.Background;
 import app.koraei.model.Lifestyle;
 import app.koraei.model.Sex;
 import app.koraei.model.Theme;
@@ -29,7 +30,7 @@ class AthleteProfileTest {
     private static AthleteProfile profile(LocalDate birthDate, BigDecimal weight, BigDecimal height,
             Short maxHr, String goals, Sex sex, Lifestyle lifestyle) {
         return new AthleteProfile("Athlete", "a@b.c", birthDate, weight, height, maxHr,
-                SupportedLanguage.ENGLISH, Theme.DARK, Accent.PINK, sex, lifestyle,
+                SupportedLanguage.ENGLISH, Theme.DARK, Accent.PINK, Background.FULL, sex, lifestyle,
                 null, null, null, null);
     }
 

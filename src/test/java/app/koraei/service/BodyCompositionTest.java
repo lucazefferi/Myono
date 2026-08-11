@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import app.koraei.dto.AthleteProfile;
 import app.koraei.model.Accent;
+import app.koraei.model.Background;
 import app.koraei.model.Lifestyle;
 import app.koraei.model.Sex;
 import app.koraei.model.SupportedLanguage;
@@ -32,7 +33,7 @@ class BodyCompositionTest {
         return new AthleteProfile("Athlete", "a@b.c", LocalDate.of(1990, 5, 1),
                 weightKg == null ? null : new BigDecimal(weightKg),
                 heightCm == null ? null : new BigDecimal(heightCm),
-                null, SupportedLanguage.ENGLISH, Theme.DARK, Accent.PINK, sex,
+                null, SupportedLanguage.ENGLISH, Theme.DARK, Accent.PINK, Background.FULL, sex,
                 Lifestyle.ACTIVE,
                 waistCm == null ? null : new BigDecimal(waistCm),
                 neckCm == null ? null : new BigDecimal(neckCm),

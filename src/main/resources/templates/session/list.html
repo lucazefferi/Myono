@@ -6,11 +6,9 @@
 </head>
 <body>
 <main class="app-shell">
-    <h1 class="brand">Koræi</h1>
-
     <div class="card">
         <div class="card-top">
-            <h2 th:text="#{history.heading}">Workout history</h2>
+            <h1 class="page-title" th:text="#{history.heading}">Workout history</h1>
             <a class="link-more" th:href="@{/plans}" th:text="#{history.toPlans}">Schedules</a>
         </div>
         <p class="muted" th:text="#{history.intro}">

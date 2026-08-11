@@ -1,6 +1,7 @@
 package app.koraei.controller;
 
 import app.koraei.model.Accent;
+import app.koraei.model.Background;
 import app.koraei.model.Theme;
 import app.koraei.security.CurrentUserProvider;
 import app.koraei.service.UserService;
@@ -9,13 +10,14 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 /**
- * The colour selector in the top bar: which accent, and light or dark.
+ * The appearance selector in the top bar: which accent, light or dark, and how strong the background
+ * artwork is.
  *
- * <p>Two values, both validated against a closed enum before anything is stored, and both written
- * into attributes on the {@code <html>} element. That is the reason for the enums rather than free
+ * <p>Three values, each validated against a closed enum before anything is stored, and each written
+ * into an attribute on the {@code <html>} element. That is the reason for the enums rather than free
  * strings: an unrecognised value falls back to the default and can never reach the page.
  *
- * <p>No JavaScript. Four swatches are four submit buttons in one form, each carrying its own value —
+ * <p>No JavaScript. Every choice is a submit button in one form, each carrying its own value —
  * so the selector works with scripts blocked, and there is no inline handler to punch a hole in the
  * Content-Security-Policy. The cost is a round trip per change, which is the right trade for a
  * setting somebody touches once.
@@ -39,17 +41,20 @@ public class AppearanceController {
      *
      * @param accent one of the {@link Accent} ids, or absent to leave the accent alone
      * @param theme  one of the {@link Theme} ids, or absent to leave the mode alone
+     * @param background one of the {@link Background} ids, or absent to leave the artwork alone
      * @param from   the path to go back to, so changing colour does not also change page
      */
     @PostMapping("/appearance")
     public String choose(
             @RequestParam(required = false) String accent,
             @RequestParam(required = false) String theme,
+            @RequestParam(required = false) String background,
             @RequestParam(required = false) String from) {
 
         users.updateAppearance(currentUser.get().id(),
                 accent == null ? null : Accent.fromIdOrDefault(accent),
-                theme == null ? null : Theme.fromIdOrDefault(theme));
+                theme == null ? null : Theme.fromIdOrDefault(theme),
+                background == null ? null : Background.fromIdOrDefault(background));
 
         return "redirect:" + safeReturnPath(from);
     }

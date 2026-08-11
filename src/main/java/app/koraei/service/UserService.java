@@ -12,6 +12,7 @@ import app.koraei.dto.CoachTones;
 import app.koraei.dto.ProfileForm;
 import app.koraei.exception.NotFoundException;
 import app.koraei.model.Accent;
+import app.koraei.model.Background;
 import app.koraei.model.CoachTone;
 import app.koraei.model.Lifestyle;
 import app.koraei.model.Sex;
@@ -213,18 +214,21 @@ public class UserService {
     /**
      * Saves the appearance chosen from the top bar.
      *
-     * <p>Either argument may be null, meaning "leave that one as it is": the selector sends one
-     * accent or one mode per press, and a form that also submitted the value it was not changing
-     * would overwrite a preference the athlete just set from the other control.
+     * <p>Any argument may be null, meaning "leave that one as it is": the selector sends one accent,
+     * one mode or one background step per press, and a form that also submitted the values it was not
+     * changing would overwrite a preference the athlete just set from another control.
      */
     @Transactional
-    public void updateAppearance(UUID userId, Accent accent, Theme theme) {
+    public void updateAppearance(UUID userId, Accent accent, Theme theme, Background background) {
         UserAccount account = require(userId);
         if (accent != null) {
             account.setPreferredAccent(accent);
         }
         if (theme != null) {
             account.setPreferredTheme(theme);
+        }
+        if (background != null) {
+            account.setPreferredBackground(background);
         }
     }
 

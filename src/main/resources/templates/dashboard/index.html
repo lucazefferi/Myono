@@ -134,12 +134,29 @@
                   a chart about nothing. The figure underneath is the absolute one, in the unit that
                   discipline is counted in.
                 -->
+                <!--
+                  The dashed line across every week is the weekly target: above it the week was
+                  enough, below it it was not. Only drawn when the yardstick is a target the athlete
+                  declared - against the median of their own weeks it would be a line labelled "goal"
+                  over a number nobody chose.
+
+                  Inside each week's bar box rather than once across the chart, because the boxes are
+                  what have a height to measure against; the line is the same height in all of them,
+                  so it reads as one line. aria-hidden: the percentage beside each week already says
+                  the same thing in words, and a screen reader does not need the drawing.
+                -->
                 <span class="volume-bar volume-bar-split" th:if="${week.isSplitByDiscipline()}">
+                    <span class="volume-target" aria-hidden="true"
+                          th:if="${summary.disciplineTargetLineClass() != null}"
+                          th:classappend="${summary.disciplineTargetLineClass()}"></span>
                     <span th:each="bar : ${week.disciplines()}" class="volume-fill"
                           th:classappend="${bar.heightClass()} + ' ' + ${bar.colourClass()}"
                           th:attr="title=#{'sport.' + ${bar.messageSuffix()}}"></span>
                 </span>
                 <span class="volume-bar" th:unless="${week.isSplitByDiscipline()}">
+                    <span class="volume-target" aria-hidden="true"
+                          th:if="${summary.volumeTargetLineClass() != null}"
+                          th:classappend="${summary.volumeTargetLineClass()}"></span>
                     <span class="volume-fill" th:classappend="${week.heightClass()}"></span>
                 </span>
 

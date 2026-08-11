@@ -72,7 +72,8 @@
         <!-- The total in the accent colour, the target beside it in grey: the first is the number
              the athlete came to see, the second is what it means. -->
         <span class="nutrition-kcal">
-            <span class="nutrition-kcal-value" th:text="${nutrition.totalKcal()}">0</span>
+            <span class="nutrition-kcal-value" data-countup
+                  th:text="${nutrition.totalKcal()}">0</span>
             <span class="nutrition-kcal-target" th:if="${nutrition.targets().exist()}"
                   th:text="' / ' + ${nutrition.targets().kcal()} + ' KCAL'"> / 2400 KCAL</span>
             <span class="nutrition-kcal-target" th:unless="${nutrition.targets().exist()}"

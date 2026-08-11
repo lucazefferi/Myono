@@ -67,7 +67,7 @@ class StylesheetClashTest {
 
         Set<String> seen = new LinkedHashSet<>();
         List<String> duplicated = new ArrayList<>();
-        Matcher rules = SINGLE_CLASS_RULE.matcher(withoutMediaBlocks(css));
+        Matcher rules = SINGLE_CLASS_RULE.matcher(withoutMediaBlocks(flattenGroups(css)));
         while (rules.find()) {
             String name = rules.group(1);
             if (!seen.add(name) && !KNOWN.contains(name)) {
@@ -82,6 +82,26 @@ class StylesheetClashTest {
 
     private static String withoutComments(String css) {
         return css.replaceAll("(?s)/\\*.*?\\*/", "");
+    }
+
+    /**
+     * A grouped selector written over several lines, collapsed onto one.
+     *
+     * <p>Without this, the last member of a group is read as a rule of its own: in
+     *
+     * <pre>
+     * .gauge-score,
+     * .zone-pct { font-variant-numeric: tabular-nums; }
+     * </pre>
+     *
+     * the second line matches "a class flush left followed by a brace" perfectly, and the test reported
+     * a collision with {@code .zone-pct}'s real rule elsewhere. That is a false positive against this
+     * test's own stated intent — its documentation says grouped selectors are a legitimate way to write
+     * the same class twice — and the only reason it had never fired is that no group in the file
+     * happened to end on a name used elsewhere.
+     */
+    private static String flattenGroups(String css) {
+        return css.replaceAll(",\\s*\\n\\s*", ", ");
     }
 
     /**

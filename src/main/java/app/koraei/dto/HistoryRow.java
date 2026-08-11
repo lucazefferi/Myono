@@ -32,6 +32,10 @@ import java.util.UUID;
  * @param setsDone    sets completed, gym only
  * @param setsTotal   sets planned, gym only
  * @param inProgress  a gym session started and never finished
+ * @param personalBest the classic distance this workout is the athlete's fastest at — {@code "5k"},
+ *     {@code "10k"}, {@code "half"} or {@code "marathon"} — or null, which is almost every row. Filled
+ *     in by the service from one query over the account, not by the query that built the row: it is a
+ *     fact about a workout's place among all the others, which no single row can know
  */
 public record HistoryRow(
         Kind kind,
@@ -43,7 +47,8 @@ public record HistoryRow(
         Integer durationMin,
         Integer setsDone,
         Integer setsTotal,
-        boolean inProgress) {
+        boolean inProgress,
+        String personalBest) {
 
     /** Where a row came from, which is the only thing the template branches on. */
     public enum Kind {
@@ -60,5 +65,21 @@ public record HistoryRow(
     /** The link for this row, which differs by kind and is the reason {@link #kind} exists. */
     public String href() {
         return (isGym() ? "/sessions/" : "/activities/") + id;
+    }
+
+    public boolean isPersonalBest() {
+        return personalBest != null;
+    }
+
+    /**
+     * The same row with its record noted.
+     *
+     * <p>A copy rather than a setter, because a record has no setters and should not: the row is read
+     * by the coach's prompt builders as well as by the page, and a mutable view object shared between
+     * them is a bug waiting for a reason.
+     */
+    public HistoryRow withPersonalBest(String distance) {
+        return new HistoryRow(kind, id, when, label, sport, distanceKm, durationMin,
+                setsDone, setsTotal, inProgress, distance);
     }
 }

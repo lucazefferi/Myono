@@ -6,12 +6,10 @@
 </head>
 <body>
 <main class="app-shell">
-    <h1 class="brand">Koræi</h1>
-
     <div class="alert alert-success" th:if="${successKey}" th:text="#{${successKey}}">Saved.</div>
 
     <div class="card">
-        <h2 th:text="#{coach.tone.heading}">Your coach</h2>
+        <h1 class="page-title" th:text="#{coach.tone.heading}">Your coach</h1>
         <p class="muted" th:text="#{coach.tone.intro}">
             How direct you want the coach to be. It changes the wording, not the advice.
         </p>

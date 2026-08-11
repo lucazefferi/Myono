@@ -213,8 +213,25 @@
   --bg: #f6f6f8;
   --ink: #16161c;
   --ink-2: #35353f;
-  --mut: #5c6070;
-  --mut2: #83879a;
+  /*
+    THE TWO QUIET GREYS, MEASURED AGAINST THE DARKEST THING THEY LAND ON.
+
+    --mut2 was #83879a: 3.30 : 1 on this background, under the 4.5 : 1 body text needs, and it carries
+    the small print - the units, the hints, the tile captions. The same defect was found and fixed in
+    the dark palette by reading the dashboard outdoors; here nobody had measured, and the light theme
+    shipped with it.
+
+    Then measured again on the painted page rather than against the page colour, which is what found
+    the rest of it. Neither grey sits only on white: they land on the tile fill (#eeeef0 composited),
+    the metric fill (#e2e2e4) and the setup banner (#d9d8da), and on that last one --mut itself was
+    4.40 : 1 and --mut2 3.56.
+
+    So both are set against the worst ground and not the best. --mut is 4.91 : 1 on the banner and
+    6.46 on the page; --mut2 is 4.61 and 6.07. Still two distinct steps, still both quieter than
+    --ink-2 above them: the hierarchy is what these four levels are for.
+  */
+  --mut: #555967;
+  --mut2: #595d6c;
 
   --line: rgba(16, 16, 28, .14);
   --line-soft: rgba(16, 16, 28, .09);
@@ -250,7 +267,20 @@
   /* Dark ink on a bright fill: measured 5.7 to 15.5 against all four bases, where white scores
      1.3 to 3.6. The same value serves both modes for the same reason. */
   --on-accent: #0a0006;
-  --accent-ink: color-mix(in srgb, var(--accent) 70%, black);
+  /*
+    Mixed half and half, down from 70%. At 70% the green resolved to #1eb25f and measured 2.77 : 1 on
+    white, and Tiffany 3.16 - so accent-coloured text was illegible on a light page for two of the
+    four palettes, in the one token whose entire job is being legible. At 50% the worst of the four is
+    the green at 4.99 : 1 and the best the pink at 10.11.
+  */
+  --accent-ink: color-mix(in srgb, var(--accent) 50%, black);
+  /*
+    And the knob, turned. This is the value links and other accent-coloured text take; on the dark
+    theme it is the accent itself, here it is the darkened one. The fills, borders, rings and glows
+    keep the brand colour at full strength - only text moves, which is the whole reason this is a
+    separate token from --accent.
+  */
+  --accent-text: var(--accent-ink);
 
   --danger: #c62828;
   --danger-ink: #8c1d1d;
@@ -319,6 +349,17 @@ body::after {
   background-image: url("/img/arena-light.svg");
   opacity: 1;
 }
+/*
+  And the athlete's own answer to "how much of this do you want".
+
+  Faint is a judgement made on one screen. On a bright phone outdoors the shapes can read as smudges,
+  and somebody who finds any texture behind text tiring should not have to live with it - so the
+  selector in the top bar offers three steps and this is where they land. "off" removes the element
+  rather than making it transparent: nothing to composite, nothing to paint, no reason to keep it.
+*/
+:root[data-background="soft"] body::after { opacity: .4; }
+:root[data-theme="light"][data-background="soft"] body::after { opacity: .5; }
+:root[data-background="off"] body::after { display: none; }
 
 /* The ambient glow behind everything, straight from the mockup. */
 body::before {
@@ -360,7 +401,20 @@ button, input, select, textarea {
 button { cursor: pointer; }
 input::placeholder { color: var(--mut2); }
 
-a { color: var(--accent); text-decoration: none; }
+/*
+  Links take --accent-text, not the accent itself, and that one word is a real fix.
+
+  On the dark theme the two are the same value and always have been: the neon on near-black measures
+  5.2 to 15.0 : 1 depending on the palette. On the light theme the raw accent as 13px text measured
+  1.23 : 1 for the green, 1.44 for Tiffany, 2.42 for the orange and 3.34 for the pink - against the
+  4.5 : 1 body text needs. Every link in the application, and the stylesheet had already written down
+  both the diagnosis and the cure beside the light palette: "if accent-coloured *text* ever needs help,
+  the knob is --accent-text". Nobody had turned it. With it turned, the same four are 4.63 to 9.37.
+
+  Found by measuring the painted page rather than the tokens - the token test passes either way,
+  because --accent-text was correct and simply unused here.
+*/
+a { color: var(--accent-text); text-decoration: none; }
 a:hover { text-decoration: underline; }
 
 :focus-visible {
@@ -390,7 +444,7 @@ nav.top .logo {
   font-size: 20px;
   letter-spacing: 0;
   text-transform: none;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 nav.top a { color: var(--mut); }
 nav.top a:hover { color: var(--ink); text-decoration: none; }
@@ -405,7 +459,7 @@ nav.top button {
   letter-spacing: 1.6px;
   text-transform: uppercase;
 }
-nav.top button:hover { border-color: var(--accent-line); color: var(--accent); }
+nav.top button:hover { border-color: var(--accent-line); color: var(--accent-text); }
 
 /* ---------- hero ---------- */
 /*
@@ -422,7 +476,7 @@ nav.top button:hover { border-color: var(--accent-line); color: var(--accent); }
   font-weight: 800;
   letter-spacing: .5px;
   line-height: 1.05;
-  color: var(--accent);
+  color: var(--accent-text);
   margin: 18px 0 2px;
 }
 @supports (background-clip: text) or (-webkit-background-clip: text) {
@@ -456,7 +510,7 @@ nav.top button:hover { border-color: var(--accent-line); color: var(--accent); }
   color: var(--ink);
 }
 .greet b {
-  color: var(--accent);
+  color: var(--accent-text);
   font-weight: 700;
 }
 
@@ -470,8 +524,49 @@ nav.top button:hover { border-color: var(--accent-line); color: var(--accent); }
   border: 1px solid var(--line-soft);
   box-shadow: var(--shadow-card);
 }
+/*
+  A page's own title, and it is an h1 because it is the page's heading.
+
+  Every page used to open with the wordmark at 44-58px, six centimetres under the same wordmark in
+  the top bar - the product's name said twice before the page said what it was once, on a screen
+  844px tall. The dashboard and the chat had already dropped it for that reason; this is the rest of
+  the application catching up. The card's own heading was promoted in its place, so the page still
+  has exactly one h1 and a screen reader is told where it is rather than which product it is.
+
+  Same size as the h2 it replaces: nothing moves, the tag and the meaning changed.
+*/
+.card h1.page-title,
 .card h2 { font-size: 24px; font-weight: 800; letter-spacing: -.2px; }
 .card h3 { font-size: 18px; font-weight: 700; }
+
+/*
+  ---------- figures line up ----------
+
+  Every place the application prints a number. In a proportional face a 1 is narrower than an 8, so
+  "12,4 km" and "8,1 km" start at different places and a column of distances down a list wobbles;
+  worse, a counter that ticks 9 -> 10 shifts the text beside it sideways. tabular-nums makes every
+  digit the same width, which is what the numerals in a table were designed for.
+
+  One rule listing them rather than a declaration in each: this is a single typographic decision, and
+  spread across fourteen rules it is fourteen places for the next figure to be forgotten.
+
+  Only figures. Body text keeps proportional numerals, where they read better inside a sentence.
+*/
+.gauge-score,
+.history-fact,
+.macro-amount,
+.metric-value,
+.nutrition-history-kcal,
+.nutrition-kcal-value,
+.nutrition-kcal-target,
+.plan-card-count,
+.plan-entry-count,
+.planned-figure,
+.planned-percent,
+.session-when-value,
+.tile-value,
+.volume-value,
+.zone-pct { font-variant-numeric: tabular-nums; }
 
 /* Uppercase condensed micro-labels: the mockup's signature detail. */
 .microlbl, .metric-label, .tile-label, .bubble-who, label {
@@ -522,7 +617,7 @@ input[type="file"] {
   font-size: 14px;
   color: var(--ink-2);
 }
-.checkbox-row input { width: auto; margin-top: 3px; accent-color: var(--accent); }
+.checkbox-row input { width: auto; margin-top: 3px; accent-color: var(--accent-text); }
 .checkbox-row label {
   margin: 0;
   font-family: 'Manrope', sans-serif;
@@ -588,7 +683,7 @@ input[type="file"] {
   color: var(--ink);
   border: 1px solid var(--line);
 }
-.btn-secondary:hover { border-color: var(--accent-line); color: var(--accent); }
+.btn-secondary:hover { border-color: var(--accent-line); color: var(--accent-text); }
 /* Its own colour, not the accent's: a delete button that glows in the brand colour is inviting. */
 .btn-danger {
   background: rgba(255, 92, 92, .1);
@@ -710,7 +805,7 @@ input[type="file"] {
   flex: 0 0 auto;
   border-radius: 50%;
   border: 2px solid var(--accent-line);
-  border-top-color: var(--accent);
+  border-top-color: var(--accent-text);
   animation: spin .7s linear infinite;
 }
 @keyframes spin { to { transform: rotate(360deg); } }
@@ -824,7 +919,7 @@ input[type="file"] {
   font-size: 11.5px;
   letter-spacing: 1.2px;
   text-transform: uppercase;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .history-pager {
   display: flex;
@@ -863,7 +958,7 @@ input[type="file"] {
   border: 1px solid var(--line);
   border-radius: 9px;
   background: none;
-  color: var(--accent);
+  color: var(--accent-text);
   font-size: 16px;
   line-height: 1;
   cursor: pointer;
@@ -968,7 +1063,7 @@ input[type="file"] {
   text-align: center;
   cursor: pointer;
 }
-.magic-fill-drop:hover { border-color: var(--accent-line); color: var(--accent); }
+.magic-fill-drop:hover { border-color: var(--accent-line); color: var(--accent-text); }
 .magic-fill-drop input[type="file"] {
   /* Not display:none: a hidden input is not focusable, which would drop keyboard
      access to the picker entirely. Visually hidden, still reachable by tab. */
@@ -981,7 +1076,7 @@ input[type="file"] {
 .magic-fill-status {
   margin: 10px 0 0;
   font-size: 13px;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 /* The names of the files actually chosen: "3 files" in the native control is no help
    when a model call is about to be spent on the wrong three. */
@@ -1030,7 +1125,7 @@ input[type="file"] {
   padding: 4px 11px;
   border: 1px solid var(--accent-line);
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
   font-family: var(--cond);
   font-size: 11px;
   letter-spacing: 1.4px;
@@ -1150,13 +1245,13 @@ input[type="file"] {
   color: var(--ink);
   text-decoration: none;
 }
-.setup-banner:hover { border-color: var(--accent); text-decoration: none; }
+.setup-banner:hover { border-color: var(--accent-text); text-decoration: none; }
 .setup-banner-text { font-size: 14px; line-height: 1.4; }
 .setup-banner-cta {
   flex: none;
   font-size: 13px;
   font-weight: 600;
-  color: var(--accent);
+  color: var(--accent-text);
   white-space: nowrap;
 }
 .center-text { text-align: center; }
@@ -1221,7 +1316,7 @@ input[type="file"] {
   font-weight: 800;
   letter-spacing: -.3px;
   line-height: 1.1;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .tile-value em {
   font-family: var(--cond);
@@ -1258,7 +1353,53 @@ input[type="file"] {
   justify-content: flex-end;
   height: 100%;
 }
-.volume-bar { width: 100%; flex: 1; display: flex; align-items: flex-end; }
+.volume-bar { width: 100%; flex: 1; display: flex; align-items: flex-end; position: relative; }
+/*
+  ---------- the target, drawn ----------
+
+  A dashed line at the weekly goal, across every week. The bars say how the weeks compare with each
+  other; this says whether they were enough, which is the question the athlete has.
+
+  A box the height of the target with a line on its top edge, rather than a line positioned from the
+  bottom: it reuses nothing and needs no extra arithmetic, and "height" is the only geometry the bars
+  themselves use. Its own height classes - line-0 to line-100 - because the bar-N classes set width
+  as well and this must stay full width.
+
+  Behind the bars (z-index 0 against their auto), so a bar that clears the target covers the line
+  rather than being cut in half by it. That is also what makes the line read as a threshold: what is
+  above it is drawn over it.
+*/
+.volume-target {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 0;
+  pointer-events: none;
+  border-top: 1px dashed color-mix(in srgb, var(--ink) 38%, transparent);
+}
+.volume-bar .volume-fill { position: relative; z-index: 1; }
+.line-0 { height: 0; }
+.line-5 { height: 5%; }
+.line-10 { height: 10%; }
+.line-15 { height: 15%; }
+.line-20 { height: 20%; }
+.line-25 { height: 25%; }
+.line-30 { height: 30%; }
+.line-35 { height: 35%; }
+.line-40 { height: 40%; }
+.line-45 { height: 45%; }
+.line-50 { height: 50%; }
+.line-55 { height: 55%; }
+.line-60 { height: 60%; }
+.line-65 { height: 65%; }
+.line-70 { height: 70%; }
+.line-75 { height: 75%; }
+.line-80 { height: 80%; }
+.line-85 { height: 85%; }
+.line-90 { height: 90%; }
+.line-95 { height: 95%; }
+.line-100 { height: 100%; }
 .volume-fill {
   width: 100%;
   min-height: 3px;
@@ -1432,7 +1573,7 @@ input[type="file"] {
 .activity-row:last-child { border-bottom: none; }
 .activity-link { display: block; padding: 15px 0; color: var(--ink); }
 .activity-link:hover { text-decoration: none; }
-.activity-link:hover .activity-sport { color: var(--accent); }
+.activity-link:hover .activity-sport { color: var(--accent-text); }
 .activity-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
 .activity-sport {
   font-family: var(--cond);
@@ -1558,7 +1699,7 @@ input[type="file"] {
   font-size: 12.5px;
   letter-spacing: 1.2px;
   text-transform: uppercase;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .advice-more > summary::-webkit-details-marker { display: none; }
 .advice-more > summary::after {
@@ -1605,7 +1746,7 @@ input[type="file"] {
   font-weight: 700;
   letter-spacing: 2px;
   text-transform: uppercase;
-  color: var(--accent);
+  color: var(--accent-text);
   cursor: pointer;
   list-style: none;
 }
@@ -1791,7 +1932,7 @@ body:has(.chat-shell) nav.top { max-width: 860px; }
   display: inline-block;
   font-size: 17px;
   line-height: 1;
-  color: var(--accent);
+  color: var(--accent-text);
   transition: transform .15s ease;
 }
 .box-ask-fold[open] > summary::before { transform: rotate(90deg); }
@@ -1867,7 +2008,7 @@ a.memory-card:hover .memory-more { color: var(--accent-text); }
   font-family: var(--cond);
   font-size: 38px;
   font-weight: 700;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .avatar-actions { flex: 1 1 200px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .avatar-actions form { margin: 0; }
@@ -1911,7 +2052,7 @@ a.memory-card:hover .memory-more { color: var(--accent-text); }
   letter-spacing: 1.4px;
   text-transform: uppercase;
 }
-.tone:has(input:checked) .tone-name { color: var(--accent); }
+.tone:has(input:checked) .tone-name { color: var(--accent-text); }
 .tone-what { grid-column: 2; font-size: 13px; color: var(--mut); }
 
 /* ---------- notes the athlete writes ----------
@@ -1928,7 +2069,7 @@ a.memory-card:hover .memory-more { color: var(--accent-text); }
   color: var(--mut2);
   cursor: pointer;
 }
-.memory-edit > summary:hover { color: var(--accent); }
+.memory-edit > summary:hover { color: var(--accent-text); }
 .memory-edit textarea { margin: 8px 0; }
 .memory-add { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line-soft); }
 
@@ -2000,7 +2141,7 @@ a.memory-card:hover .memory-more { color: var(--accent-text); }
   text-transform: uppercase;
   color: var(--mut);
 }
-.badge-pending, .badge-running { color: var(--accent); border-color: var(--accent-line); background: var(--accent-soft); }
+.badge-pending, .badge-running { color: var(--accent-text); border-color: var(--accent-line); background: var(--accent-soft); }
 .badge-completed { color: var(--ok); border-color: rgba(126, 231, 135, .4); }
 .badge-failed { color: var(--danger); border-color: rgba(255, 92, 92, .4); }
 .badge-duplicate { color: var(--mut2); }
@@ -2047,7 +2188,7 @@ a.memory-card:hover .memory-more { color: var(--accent-text); }
    left-aligned, because centred or right-aligned prose is harder to read. */
 .bubble-athlete .bubble-who { justify-content: flex-end; }
 .bubble-who { margin-bottom: 5px; letter-spacing: 2px; font-size: 11.5px; }
-.bubble-coach .bubble-who { color: var(--accent); }
+.bubble-coach .bubble-who { color: var(--accent-text); }
 .bubble-text { font-size: 16.5px; color: var(--ink-2); }
 .bubble-text p { margin: 0 0 8px; }
 .bubble-text p:last-child { margin-bottom: 0; }
@@ -2101,7 +2242,7 @@ a.memory-card:hover .memory-more { color: var(--accent-text); }
   color: var(--mut);
   cursor: pointer;
 }
-.chat-clip:hover, .chat-clip:focus-within { color: var(--accent); border-color: var(--accent); }
+.chat-clip:hover, .chat-clip:focus-within { color: var(--accent-text); border-color: var(--accent-text); }
 .chat-clip input[type="file"] {
   position: absolute;
   width: 1px;
@@ -2135,7 +2276,7 @@ a.memory-card:hover .memory-more { color: var(--accent-text); }
   background: var(--field);
   font-size: 18px;
 }
-.mic-button.listening { border-color: var(--accent); box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 40%, transparent); }
+.mic-button.listening { border-color: var(--accent-text); box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 40%, transparent); }
 
 .htmx-indicator { display: none; margin-top: 12px; font-size: 13.5px; }
 .htmx-request .htmx-indicator, .htmx-request.htmx-indicator { display: block; }
@@ -2207,7 +2348,7 @@ a.memory-card:hover .memory-more { color: var(--accent-text); }
   height: 26px;
   flex: 0 0 auto;
   overflow: visible;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .waiting-label { font-size: 13.5px; color: var(--mut); }
 
@@ -2359,7 +2500,7 @@ form.htmx-request button, button.htmx-request { animation: pending 1s ease-in-ou
 .footer-logo {
   font-weight: 800;
   font-size: 17px;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 /*
   The same gradient as the mark and the page heading. Declared here rather than beside them, and that
@@ -2403,7 +2544,7 @@ form.htmx-request button, button.htmx-request { animation: pending 1s ease-in-ou
   padding: 0 6px;
   color: var(--mut);
 }
-.footer-links a:hover { color: var(--accent); text-decoration: none; }
+.footer-links a:hover { color: var(--accent-text); text-decoration: none; }
 .footer-note { margin-top: 14px; font-size: 12.5px; color: var(--mut2); line-height: 1.6; }
 .footer-copy { margin-top: 10px; font-size: 12px; color: var(--mut2); }
 
@@ -2442,7 +2583,7 @@ nav.top {
   justify-content: center;
   cursor: pointer;
 }
-.rbtn:hover { border-color: var(--accent-line); color: var(--accent); }
+.rbtn:hover { border-color: var(--accent-line); color: var(--accent-text); }
 
 .burger { margin-left: auto; flex-direction: column; gap: 4px; }
 .burger span {
@@ -2454,7 +2595,7 @@ nav.top {
   transition: transform .18s ease, opacity .18s ease;
 }
 /* Checkbox-driven, so the menu needs no JavaScript at all. */
-.menu-toggle:checked + .burger { border-color: var(--accent-line); color: var(--accent); }
+.menu-toggle:checked + .burger { border-color: var(--accent-line); color: var(--accent-text); }
 .menu-toggle:checked + .burger span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
 .menu-toggle:checked + .burger span:nth-child(2) { opacity: 0; }
 .menu-toggle:checked + .burger span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
@@ -2560,7 +2701,7 @@ nav.top {
 .menu-panel a:hover, .menu-logout:hover,
 .menu-panel a:focus-visible {
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
   text-decoration: none;
 }
 /* ---------- the drawer's eleven entries ----------
@@ -2640,7 +2781,7 @@ nav.top {
   font-size: 12.5px;
   letter-spacing: 2px;
   text-transform: uppercase;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .status .dot {
   width: 7px;
@@ -2680,7 +2821,7 @@ nav.top {
   font-family: inherit;
   cursor: pointer;
 }
-.chip:hover { border-color: var(--accent-line); color: var(--accent); }
+.chip:hover { border-color: var(--accent-line); color: var(--accent-text); }
 
 /* The native file input renders a grey system button that ignores the theme.
    ::file-selector-button is the standards-track way to restyle it - no wrapper
@@ -2697,7 +2838,7 @@ input[type="file"]::file-selector-button {
   border: 1px solid var(--accent-line);
   border-radius: 999px;
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
   font-family: var(--cond);
   font-size: 13.5px;
   font-weight: 600;
@@ -2743,8 +2884,8 @@ input[type="file"]:hover { border-color: var(--accent-line); }
   list-style: none;
 }
 .appearance > summary::-webkit-details-marker { display: none; }
-.appearance > summary:hover { border-color: var(--accent-line); color: var(--accent); }
-.appearance[open] > summary { border-color: var(--accent-line); color: var(--accent); }
+.appearance > summary:hover { border-color: var(--accent-line); color: var(--accent-text); }
+.appearance[open] > summary { border-color: var(--accent-line); color: var(--accent-text); }
 
 .appearance .appearance-panel {
   position: absolute;
@@ -2831,7 +2972,53 @@ input[type="file"]:hover { border-color: var(--accent-line); }
   text-transform: uppercase;
   cursor: pointer;
 }
-.appearance .mode-toggle:hover { border-color: var(--accent-line); color: var(--accent); }
+.appearance .mode-toggle:hover { border-color: var(--accent-line); color: var(--accent-text); }
+
+/*
+  ---------- how much background ----------
+
+  Three named steps under the mode switch: as drawn, half, none. Words rather than a slider, because
+  there are three answers and a slider would invite hunting for a fourth.
+
+  Its own row with a caption, so it does not read as a fourth mode toggle. Each step is 44px tall like
+  everything else in this panel: it is a control on a phone, and the fact that it is a small word does
+  not make it a small target. The one in force is filled as well as marked with aria-current - never
+  colour alone.
+*/
+.appearance .appearance-arena {
+  gap: 6px;
+  flex-wrap: wrap;
+  padding-top: 6px;
+  border-top: 1px solid var(--line-soft);
+  margin-top: 4px;
+}
+.appearance .appearance-caption {
+  width: 100%;
+  font-family: var(--cond);
+  font-size: 11px;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: var(--mut2);
+}
+.appearance .arena-step {
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--field);
+  color: var(--ink-2);
+  font-family: var(--cond);
+  font-size: 12.5px;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.appearance .arena-step:hover { border-color: var(--accent-line); color: var(--accent-text); }
+.appearance .arena-step.is-current {
+  border-color: var(--accent-text);
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
 
 /* One of each pair is shown, decided by the attribute on <html> - so flipping that attribute flips
    the icon and the label with it, which is what makes the switch instant instead of a page load. */
@@ -2890,7 +3077,7 @@ input[type="file"]:hover { border-color: var(--accent-line); }
   border-radius: 50%;
   color: var(--mut);
 }
-.bar-icon:hover { color: var(--accent); text-decoration: none; }
+.bar-icon:hover { color: var(--accent-text); text-decoration: none; }
 
 .mic-fab {
   position: relative;
@@ -2920,7 +3107,7 @@ input[type="file"]:hover { border-color: var(--accent-line); }
    what actually reads as "it is listening right now". */
 .mic-fab.listening {
   background: #fff;
-  color: var(--accent);
+  color: var(--accent-text);
   box-shadow: 0 0 0 6px var(--bar), 0 0 38px color-mix(in srgb, var(--accent) 100%, transparent), 0 0 100px color-mix(in srgb, var(--accent) 55%, transparent);
 }
 .mic-pulse { position: absolute; inset: 0; border-radius: 50%; pointer-events: none; }
@@ -2933,7 +3120,7 @@ input[type="file"]:hover { border-color: var(--accent-line); }
   100% { transform: scale(2); opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .mic-fab.listening .mic-pulse { animation: none; border-color: var(--accent); }
+  .mic-fab.listening .mic-pulse { animation: none; border-color: var(--accent-text); }
   html { scroll-behavior: auto; }
 }
 
@@ -2951,7 +3138,7 @@ input[type="file"]:hover { border-color: var(--accent-line); }
   font-size: 12.5px;
   letter-spacing: 2px;
   text-transform: uppercase;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 /*
@@ -3065,7 +3252,7 @@ body { overflow-x: hidden; }
   color: var(--mut);
   white-space: nowrap;
 }
-.pager a:hover { border-color: var(--accent-line); color: var(--accent); text-decoration: none; }
+.pager a:hover { border-color: var(--accent-line); color: var(--accent-text); text-decoration: none; }
 /* First link sits left, second right, and the counter stays centred even when
    one of the two is missing on the first or last page. */
 .pager a:first-of-type { justify-self: start; }
@@ -3171,7 +3358,7 @@ body { overflow-x: hidden; }
   font-size: 46px;
   font-weight: 800;
   line-height: 1;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .gauge-outof { font-size: 17px; font-weight: 600; color: var(--mut); }
 /* What the ring measures, under the ring. Quieter than the state below it: it names the
@@ -3243,7 +3430,7 @@ body { overflow-x: hidden; }
   user-select: none;
 }
 .explain > summary:hover .explain-mark,
-.explain[open] .explain-mark { border-color: var(--accent-line); color: var(--accent); }
+.explain[open] .explain-mark { border-color: var(--accent-line); color: var(--accent-text); }
 
 /*
   ---------- whether Strava is pushing, on the connections card ----------
@@ -3444,7 +3631,7 @@ input, select, textarea { color-scheme: inherit; }
 .session-set-plan { display: inline-flex; align-items: baseline; gap: 6px; }
 .session-set-actual { display: inline-flex; align-items: baseline; gap: 6px; }
 /* Full width so the row of three inputs sits underneath its own heading. */
-.set-label-done { flex: 0 0 100%; color: var(--accent); margin-bottom: 2px; }
+.set-label-done { flex: 0 0 100%; color: var(--accent-text); margin-bottom: 2px; }
 
 /* "Salvata", for the second or two after a note saves itself. Nothing else on the
    page changes on blur, so without this the athlete has no way to know it worked. */
@@ -3455,7 +3642,7 @@ input, select, textarea { color-scheme: inherit; }
   font-size: 11px;
   letter-spacing: 1.4px;
   text-transform: uppercase;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 /* Exercise names already stored in lower case keep displaying with a capital, without a
@@ -3479,6 +3666,34 @@ input, select, textarea { color-scheme: inherit; }
   an anchor is not valid markup. The link gets room on its right so a long title never runs under it.
 */
 .history-delete { flex: 0 0 auto; margin: 0; align-self: center; }
+/*
+  ---------- a record, marked ----------
+
+  The trophy and the distance, on the row of the workout that holds the athlete's best time. Quiet on
+  purpose: it is a reward, not a warning, and a list where one row shouts is a list that reads as an
+  error. The accent's own colour with a soft fill, so it belongs to the palette and follows the one the
+  athlete chose.
+
+  The word travels with the icon - never the trophy alone. Recognising a shape is not the same as being
+  told, and this is the kind of detail an athlete will want to be sure of.
+*/
+.history-pb {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 6px;
+  padding: 2px 8px 2px 6px;
+  border-radius: 999px;
+  border: 1px solid var(--accent-line);
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font-family: var(--cond);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 1.1px;
+}
+.history-pb .ico { width: 14px; height: 14px; }
+
 .history-row { position: relative; }
 .history-row .history-delete {
   position: absolute;
@@ -3509,7 +3724,7 @@ input, select, textarea { color-scheme: inherit; }
   font-size: 10.5px;
   letter-spacing: 1.4px;
   text-transform: uppercase;
-  color: var(--accent);
+  color: var(--accent-text);
   border: 1px solid var(--accent-line);
   border-radius: 999px;
   padding: 4px 10px;
@@ -3586,7 +3801,7 @@ input, select, textarea { color-scheme: inherit; }
 }
 .nutrition-title { font-size: 16px; font-weight: 600; }
 .nutrition-kcal { flex: 0 0 auto; font-variant-numeric: tabular-nums; }
-.nutrition-kcal-value { color: var(--accent); font-size: 20px; font-weight: 600; }
+.nutrition-kcal-value { color: var(--accent-text); font-size: 20px; font-weight: 600; }
 .nutrition-kcal-target {
   font-family: var(--cond);
   font-size: 11.5px;
@@ -3618,14 +3833,14 @@ input, select, textarea { color-scheme: inherit; }
   transform: translateY(3px);
 }
 .nutrition-accordion[open] > summary h3::after {
-  border-top-color: var(--accent);
+  border-top-color: var(--accent-text);
   transform: translateY(-1px) rotate(180deg);
 }
 .nutrition-collapsed {
   font-family: var(--cond);
   font-size: 15px;
   letter-spacing: 1px;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 /* Inside the accordion the explainer is a row, not a card heading. */
 .nutrition-explain > summary { display: flex; align-items: center; gap: 8px; cursor: pointer; }
@@ -3659,7 +3874,7 @@ input, select, textarea { color-scheme: inherit; }
   font-size: 13px;
   letter-spacing: 1.5px;
   text-transform: uppercase;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .macro-edit > summary:hover { background: var(--accent-soft); }
 .macro-edit-custom {
@@ -3668,7 +3883,7 @@ input, select, textarea { color-scheme: inherit; }
   padding: 1px 8px;
   font-size: 11px;
   letter-spacing: 1px;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .macro-edit-form { margin-top: 12px; }
 .macro-edit-form input { margin-bottom: 10px; }
@@ -3758,7 +3973,7 @@ input, select, textarea { color-scheme: inherit; }
   margin: 0;
   border: 1px solid var(--accent-line);
   border-radius: 12px;
-  color: var(--accent);
+  color: var(--accent-text);
   cursor: pointer;
 }
 .meal-photo:hover { background: var(--accent-soft); }
@@ -3813,7 +4028,7 @@ input, select, textarea { color-scheme: inherit; }
 /* Free, and said in the accent so it reads as a small win rather than another grey label. The
    athlete is being asked to economise on AI interactions; this is the only place the application
    can show them what economising looked like. */
-.meal-row-reused { color: var(--accent); }
+.meal-row-reused { color: var(--accent-text); }
 
 /* The pencil and the cross, side by side. The pencil first: correcting is the common act and
    deleting the rare one, because an estimate off a photograph is usually wrong in one number. */
@@ -3831,8 +4046,8 @@ input, select, textarea { color-scheme: inherit; }
   list-style: none;
 }
 .meal-edit > summary::-webkit-details-marker { display: none; }
-.meal-edit > summary:hover { color: var(--accent); }
-.meal-edit[open] > summary { color: var(--accent); }
+.meal-edit > summary:hover { color: var(--accent-text); }
+.meal-edit[open] > summary { color: var(--accent-text); }
 /* Out of the row and across the card once open: six labelled boxes cannot live in a column beside
    a description, and squeezing them there is how a correction form becomes unusable on a phone. */
 .meal-edit[open] {
@@ -3942,7 +4157,7 @@ input, select, textarea { color-scheme: inherit; }
   color: var(--ink);
   cursor: pointer;
 }
-.goal-pick input { width: auto; margin: 0; accent-color: var(--accent); }
+.goal-pick input { width: auto; margin: 0; accent-color: var(--accent-text); }
 /* Indented under the label it belongs to, and in the flow rather than revealed by script: a
    field that only exists when JavaScript runs is a field that does not exist for everybody. */
 .goal-target { display: block; margin: 10px 0 0 30px; }
@@ -4215,7 +4430,9 @@ input, select, textarea { color-scheme: inherit; }
   border-radius: 50%;
   border: 1px solid var(--accent-line);
   background: var(--accent-soft);
-  color: var(--accent);
+  /* The arrow is text, so it takes the text token: as the raw accent it measured 2.54 : 1 on the
+     light theme, over its own pale fill. The fill and the ring keep the brand colour. */
+  color: var(--accent-text);
   font-size: 18px;
   cursor: pointer;
   display: inline-flex;
@@ -4331,7 +4548,7 @@ input, select, textarea { color-scheme: inherit; }
 .plan-entry > summary .plan-entry-count::after {
   content: " \203A";
   display: inline-block;
-  color: var(--accent);
+  color: var(--accent-text);
   transition: transform .15s ease;
 }
 .plan-entry[open] > summary .plan-entry-count::after { transform: rotate(90deg); }
@@ -4391,6 +4608,31 @@ input, select, textarea { color-scheme: inherit; }
 }
 .planned-item:last-child { border-bottom: none; }
 
+/*
+  ---------- today has an edge ----------
+
+  A 3px accent bar down the left of the row whose day is today, and the same bar on the dashboard's
+  next-session card when that session is today.
+
+  It is the cheapest possible answer to "which of these is the one I have to do now": the eye finds a
+  coloured edge before it reads a single date, and the agenda is seven rows of dates that all look
+  alike. The badge saying "oggi" stays - the stripe is for finding the row, the badge is for being
+  sure - so nothing here is colour on its own carrying meaning.
+
+  Drawn with a border and negative padding rather than a pseudo-element, so it takes part in layout
+  and cannot land on top of the text at any width.
+*/
+.planned-item.planned-is-today {
+  border-left: 3px solid var(--accent);
+  padding-left: 11px;
+}
+/* On the card the bar joins the border it already has, so only the left edge changes weight. */
+.next-planned.planned-is-today {
+  border-left-width: 3px;
+  border-left-color: var(--accent-text);
+  padding-left: 12px;
+}
+
 /* The day line. The weekday carries the weight; the date and the hour are its detail. */
 .planned-when { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; }
 .planned-day {
@@ -4409,7 +4651,7 @@ input, select, textarea { color-scheme: inherit; }
   font-size: 11.5px;
   letter-spacing: 1px;
   text-transform: uppercase;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .planned-what { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin-top: 4px; }
@@ -4471,7 +4713,7 @@ input, select, textarea { color-scheme: inherit; }
   font-size: 11px;
   letter-spacing: 1.5px;
   text-transform: uppercase;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .next-planned-when { display: block; font-size: 15.5px; font-weight: 700; color: var(--ink); margin-top: 2px; }
 .next-planned-when .muted { font-weight: 400; font-size: 13.5px; }
@@ -4643,7 +4885,7 @@ body.is-dragging-session * {
   cursor: pointer;
   flex: 1;
 }
-.proposal-pick input { width: 20px; height: 20px; margin-top: 2px; flex: 0 0 auto; accent-color: var(--accent); }
+.proposal-pick input { width: 20px; height: 20px; margin-top: 2px; flex: 0 0 auto; accent-color: var(--accent-text); }
 /* An unticked row recedes, so what will actually be added is readable at a glance. */
 .proposal-pick:not(:has(input:checked)) .proposal-body { opacity: .5; }
 .proposal-body { display: flex; flex-direction: column; gap: 2px; }

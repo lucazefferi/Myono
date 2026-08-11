@@ -7,6 +7,7 @@ import app.koraei.dto.MacroTargetForm;
 import app.koraei.model.AthleteGoal;
 import app.koraei.model.SupportedLanguage;
 import app.koraei.model.Accent;
+import app.koraei.model.Background;
 import app.koraei.model.Theme;
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -30,7 +31,7 @@ class NutritionTargetsTest {
         return new AthleteProfile("Luca", "luca@example.com", birthDate,
                 weightKg == null ? null : new BigDecimal(weightKg),
                 heightCm == null ? null : new BigDecimal(heightCm),
-                null, SupportedLanguage.ITALIAN, Theme.DARK, Accent.PINK, null, null, null, null, null, null);
+                null, SupportedLanguage.ITALIAN, Theme.DARK, Accent.PINK, Background.FULL, null, null, null, null, null, null);
     }
 
     @Test

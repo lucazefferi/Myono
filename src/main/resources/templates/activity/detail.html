@@ -6,11 +6,9 @@
 </head>
 <body>
 <main class="app-shell">
-    <h1 class="brand">Koræi</h1>
-
     <div class="card">
         <div class="detail-head">
-            <h2 th:text="#{'sport.' + ${#strings.toLowerCase(activity.sportType())}}">Running</h2>
+            <h1 class="page-title" th:text="#{'sport.' + ${#strings.toLowerCase(activity.sportType())}}">Running</h1>
             <span class="muted"
                   th:text="${when.format(activity.startTime(), 'dd/MM/yyyy HH:mm')}">01/01 10:00</span>
         </div>

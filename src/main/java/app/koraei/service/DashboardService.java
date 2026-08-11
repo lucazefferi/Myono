@@ -103,6 +103,14 @@ public class DashboardService {
 
         DashboardSummary.VolumeBasis basis = volumeBasis(userId, weeks);
 
+        // The target is part of the scale, not something drawn on top of it. The chart now carries a
+        // line at the weekly goal, and scaled to the busiest week alone that line would sit above the
+        // top of the chart for exactly the athlete who most needs to see it - the one who has not
+        // reached the goal in eight weeks. Including it also stops the chart rescaling itself: a 60%
+        // week stays a 60%-high bar instead of filling the box because it happened to be the best.
+        double targetMeters = basis.fromTarget() ? basis.weeklyKm() * 1000 : 0;
+        double volumeScale = Math.max(busiestWeekMeters, targetMeters);
+
         Map<Instant, List<DashboardSummary.DisciplineBar>> perDiscipline =
                 disciplineBars(userId, declared, weekZone);
 
@@ -114,7 +122,7 @@ public class DashboardService {
                         week.distanceMeters() / 1000.0,
                         week.durationSeconds(),
                         week.sessions(),
-                        busiestWeekMeters > 0 ? week.distanceMeters() * 100.0 / busiestWeekMeters : 0,
+                        volumeScale > 0 ? week.distanceMeters() * 100.0 / volumeScale : 0,
                         basis.exists()
                                 ? (int) Math.round(week.distanceMeters() / 10.0 / basis.weeklyKm())
                                 : null,
@@ -250,7 +258,12 @@ public class DashboardService {
         standing.forEach((row, percent) -> {
             AthleteDiscipline discipline = bySport.get(row.sportType());
             boolean byDistance = discipline != null && discipline.weeklyKm() != null;
-            double height = percent == null || tallest <= 0 ? 0 : percent * 100.0 / tallest;
+            // 100 is in the scale whether or not anybody reached it, for the same reason as the
+            // total chart above: the target line is drawn at 100% and has to be somewhere the chart
+            // can show it. It also means a bar's height says the same thing every week - 100% is the
+            // line, 50% is half of it - instead of meaning "compared with my best week".
+            double scale = Math.max(tallest, 100);
+            double height = percent == null ? 0 : percent * 100.0 / scale;
             byWeek.computeIfAbsent(row.weekStart(), week -> new ArrayList<>())
                     .add(new DashboardSummary.DisciplineBar(
                             row.sportType(),

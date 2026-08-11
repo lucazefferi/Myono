@@ -70,7 +70,11 @@
                  the scale it sits on, and the ring alone does not say what full is. -->
             <div class="gauge-inner">
                 <span class="gauge-reading">
-                    <span class="gauge-score" th:text="${summary.readiness()}">64</span>
+                    <!-- data-countup: the figure counts up from zero over half a second when the
+                         page opens. The number in the markup is the real one, so with scripts off,
+                         or with reduced motion asked for, it is simply there. -->
+                    <span class="gauge-score" data-countup
+                          th:text="${summary.readiness()}">64</span>
                     <span class="gauge-outof">/100</span>
                 </span>
             </div>

@@ -6,6 +6,7 @@ import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
 import app.koraei.model.Accent;
+import app.koraei.model.Background;
 import app.koraei.service.AthleteClock;
 import app.koraei.model.Theme;
 
@@ -61,6 +62,26 @@ public class ThemeAdvice {
         return athlete.profile()
                 .map(profile -> profile.preferredAccent().id())
                 .orElseGet(Accent.DEFAULT::id);
+    }
+
+    /**
+     * How strongly the background artwork is painted, from the same read again.
+     *
+     * <p>A third axis for the same reason the accent is a second one: it is written into its own
+     * attribute, {@code data-background}, and the stylesheet dims or removes the artwork from there
+     * without touching a surface or a colour.
+     */
+    @ModelAttribute("background")
+    public String currentBackground() {
+        return athlete.profile()
+                .map(profile -> profile.preferredBackground().id())
+                .orElseGet(Background.DEFAULT::id);
+    }
+
+    /** The three steps the background control offers, in declaration order. */
+    @ModelAttribute("backgrounds")
+    public Background[] backgrounds() {
+        return Background.values();
     }
 
     /**
