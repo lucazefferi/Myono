@@ -7,8 +7,9 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 
 import app.koraei.model.Accent;
 import app.koraei.model.Background;
-import app.koraei.service.AthleteClock;
+import app.koraei.model.SupportedLanguage;
 import app.koraei.model.Theme;
+import app.koraei.service.AthleteClock;
 
 /**
  * Puts the signed-in athlete's colour theme into the model of every rendered page.
@@ -137,6 +138,17 @@ public class ThemeAdvice {
     @ModelAttribute("accents")
     public Accent[] accents() {
         return Accent.values();
+    }
+
+    /**
+     * The languages the flag control offers, in declaration order.
+     *
+     * <p>From the enum rather than written into the layout, for the same reason the accents are: the
+     * day a third language ships, the control gains a row and nobody has to remember this file.
+     */
+    @ModelAttribute("languages")
+    public SupportedLanguage[] languages() {
+        return SupportedLanguage.values();
     }
 
     /**

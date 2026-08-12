@@ -16,8 +16,19 @@ public enum SupportedLanguage {
     ENGLISH("en"),
     ITALIAN("it");
 
-    /** Used whenever no valid preference is available. */
-    public static final SupportedLanguage DEFAULT = ENGLISH;
+    /**
+     * Used whenever no valid preference is available.
+     *
+     * <p>Italian. The application is built and used in Italian, and the browser's {@code
+     * Accept-Language} is deliberately not consulted: a phone set to English belonging to somebody who
+     * trains in Italian would open the sign-in page in the wrong language, and the first screen is
+     * exactly where a new athlete has no idea there is a switch. The switch is in the top bar, beside
+     * the colours, and what it chooses is remembered on the account.
+     *
+     * <p>Every decision reads this one constant: the locale resolver's fallback, the language column's
+     * initial value on a new account, and the coach's instruction about which language to answer in.
+     */
+    public static final SupportedLanguage DEFAULT = ITALIAN;
 
     private final String tag;
 

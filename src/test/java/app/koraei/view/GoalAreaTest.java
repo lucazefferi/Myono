@@ -90,12 +90,49 @@ class GoalAreaTest {
         assertThat(css).contains(".goal-group-toggle:checked ~ .goal-group-body");
     }
 
+    /**
+     * A closed area says how many goals are ticked in it, rather than throwing them away.
+     *
+     * <p>The first version cleared the ticks when an area was closed, on the reasoning that a closed
+     * area must not submit answers nobody can see. The reasoning was right and the fix was wrong: it
+     * destroyed an answer with one tap on a control whose entire job is to hide and show. The count on
+     * the row solves the same problem without losing anything, and app.js keeps it current while the
+     * athlete ticks.
+     */
     @Test
-    @DisplayName("a closed area does not submit ticks the athlete cannot see")
-    void closingAnAreaClearsIt() throws IOException {
-        assertThat(read(SCRIPT))
-                .contains("goal-group-toggle")
-                .contains("group.querySelectorAll('.goal-pick input[type=\"checkbox\"]')");
+    @DisplayName("a closed area reports what is ticked inside it instead of clearing it")
+    void aClosedAreaCountsRatherThanClears() throws IOException {
+        String script = read(SCRIPT);
+
+        assertThat(script)
+                .as("the count follows the ticks")
+                .contains(".goal-pick input[type=\"checkbox\"]:checked");
+        assertThat(script)
+                .as("and nothing unticks a goal behind the athlete's back")
+                .doesNotContain("box.checked = false");
+
+        assertThat(read(TEMPLATE))
+                .as("the wording comes from the bundle, so the script never translates")
+                .contains("data-one=#{onboarding.goals.chosen.one}")
+                .contains("data-many=#{onboarding.goals.chosen.many(\'{0}\')}");
+    }
+
+    /**
+     * And the row reads as openable rather than as selected.
+     *
+     * <p>The mark used to be a tick box, and an athlete who cycles as well as lifts read the closed
+     * areas as unavailable: a filled square on the gym row and empty ones on the other three says
+     * "these are your options", not "there is more inside". It is the application's own chevron now -
+     * the one the schedules and the ask boxes use.
+     */
+    @Test
+    @DisplayName("the mark is the chevron the rest of the application uses, not a tick box")
+    void theMarkIsADisclosure() throws IOException {
+        String css = read(STYLESHEET);
+
+        assertThat(css).contains(".goal-group-mark::before { content: \"\\203A\"; }");
+        assertThat(css).contains(
+                ".goal-group-toggle:checked + .goal-group-head .goal-group-mark { transform: rotate(90deg); }");
     }
 
     /**

@@ -612,12 +612,34 @@ input[type="file"] {
 .checkbox-row {
   display: flex;
   align-items: flex-start;
-  gap: 10px;
+  gap: 12px;
+  /* 44px, the tap target the rest of the application uses. The row is usually taller than that
+     already - the health-data consent runs to two lines - but a one-line row must not be smaller. */
+  min-height: 44px;
   margin: 14px 0;
+  padding: 4px 0;
   font-size: 14px;
   color: var(--ink-2);
 }
-.checkbox-row input { width: auto; margin-top: 3px; accent-color: var(--accent-text); }
+/*
+  20px, not the browser's 13.
+
+  Reported from the registration screen: the biometric-consent box "is too small, make it match the
+  other one". Measured, both boxes were the same 13x13 - the browser's default, which the rest of the
+  interface had grown past. What differed was the text beside them: one line against two, so the same
+  small square looked smaller next to the taller block, and it was the more important of the two
+  consents. Both are 20px now, which is also a target a thumb can hit.
+
+  flex: 0 0 auto, or the box is squeezed by the label as it wraps - which is what made it look
+  narrower than square on a phone in the first place.
+*/
+.checkbox-row input[type="checkbox"] {
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--accent-text);
+}
 .checkbox-row label {
   margin: 0;
   font-family: 'Manrope', sans-serif;
@@ -886,7 +908,7 @@ input[type="file"] {
 
 /* The free-text goal box, set apart from the checkbox list it is an alternative to. */
 .onboarding-card .goal-text {
-  margin: 4px 0 18px;
+  margin: 18px 0 4px;
   padding: 14px;
   border: 1px solid var(--line);
   border-radius: var(--r-sm);
@@ -914,7 +936,6 @@ input[type="file"] {
 .goal-group-head {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 10px;
   min-height: 44px;
   margin: 0;
@@ -926,24 +947,45 @@ input[type="file"] {
   text-transform: uppercase;
   color: var(--mut);
 }
-/* A tick box drawn by us, so the row can carry it on the right where the thumb is. */
+/*
+  The chevron, and why it is not a tick box.
+
+  It was a tick box, and it read as one: reported from the live setup, an athlete who cycles as well as
+  lifts saw the gym area open with a filled box and the other three closed with empty ones, and
+  understood that he was only allowed to choose from the gym. He was not - the closed rows have always
+  opened - but a control that looks like a checkbox says "selected", not "there is more inside".
+
+  So it is the same rotating chevron as the schedules and the ask boxes: one meaning, one drawing,
+  everywhere in the application. Written in text so it needs no asset.
+*/
 .goal-group-mark {
   flex: 0 0 auto;
-  width: 22px;
-  height: 22px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  background: var(--field);
+  font-size: 18px;
+  line-height: 1;
+  color: var(--accent-text);
+  transition: transform .15s ease;
 }
+.goal-group-mark::before { content: "\203A"; }
 .goal-group-toggle:checked + .goal-group-head { color: var(--ink); }
-.goal-group-toggle:checked + .goal-group-head .goal-group-mark {
-  border-color: var(--accent);
-  background: var(--accent);
+.goal-group-toggle:checked + .goal-group-head .goal-group-mark { transform: rotate(90deg); }
+@media (prefers-reduced-motion: reduce) {
+  .goal-group-mark { transition: none; }
 }
+/* What is chosen inside, so a closed area never hides an answer. app.js keeps it current. */
+.goal-group-count {
+  margin-left: auto;
+  font-family: var(--cond);
+  font-size: 11px;
+  letter-spacing: 1.2px;
+  color: var(--accent-text);
+  white-space: nowrap;
+}
+.goal-group-name { flex: 0 1 auto; }
 /* The focus ring belongs on the row, since the input itself is not what the eye follows. */
-.goal-group-toggle:focus-visible + .goal-group-head .goal-group-mark {
+.goal-group-toggle:focus-visible + .goal-group-head {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
+  border-radius: 6px;
 }
 .goal-group-body { display: none; }
 .goal-group-toggle:checked ~ .goal-group-body { display: block; padding-bottom: 8px; }
@@ -3042,8 +3084,60 @@ input[type="file"]:hover { border-color: var(--accent-line); }
 */
 .appearance {
   position: relative;
-  margin: 0 4px 0 auto;
+  margin: 0 4px 0 0;
 }
+
+/*
+  ---------- the language, beside the colours ----------
+
+  The same pill as the colour control, and deliberately so: two controls that do the same kind of thing
+  - change how the application presents itself - should look like two of one thing rather than two
+  inventions. It takes the auto margin that used to push the colour pill right, so the pair sits
+  together at the end of the bar.
+
+  It reuses .appearance-panel for the dropdown. One definition of "a small panel hanging off a control
+  in the top bar", so the two cannot drift apart by a pixel.
+*/
+.language {
+  position: relative;
+  margin: 0 0 0 auto;
+}
+.language > summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 6px;
+  padding: 5px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--field);
+  color: var(--mut);
+  cursor: pointer;
+  list-style: none;
+}
+.language > summary::-webkit-details-marker { display: none; }
+.language > summary:hover { border-color: var(--accent-line); color: var(--accent-text); }
+.language[open] > summary { border-color: var(--accent-line); color: var(--accent-text); }
+.language-tag { font-family: var(--cond); font-size: 12px; letter-spacing: 1.4px; }
+/* A thin outline, because the white band of either flag would otherwise bleed into a light page. */
+.flag { display: block; border: 1px solid var(--line); border-radius: 2px; }
+.language .language-panel { min-width: 168px; gap: 2px; }
+.language .language-choice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 6px 8px;
+  border-radius: var(--r-sm);
+  color: var(--ink-2);
+  text-decoration: none;
+  font-family: 'Manrope', sans-serif;
+  font-size: 14px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.language .language-choice:hover { background: var(--field); text-decoration: none; }
+.language .language-choice.is-current { color: var(--accent-text); }
 .appearance > summary {
   display: flex;
   align-items: center;
@@ -3061,7 +3155,11 @@ input[type="file"]:hover { border-color: var(--accent-line); }
 .appearance > summary:hover { border-color: var(--accent-line); color: var(--accent-text); }
 .appearance[open] > summary { border-color: var(--accent-line); color: var(--accent-text); }
 
-.appearance .appearance-panel {
+/* Both controls in the bar hang their panel the same way. The selector names both because the rules
+   here are nested under .appearance on purpose - see the note above about beating "nav.top button" -
+   and a panel that inherited none of this sat in the flow instead, pushing the logo down the page. */
+.appearance .appearance-panel,
+.language .appearance-panel {
   position: absolute;
   right: 0;
   top: calc(100% + 8px);

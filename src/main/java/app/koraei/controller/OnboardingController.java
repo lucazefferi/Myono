@@ -1,8 +1,10 @@
 package app.koraei.controller;
 
 import java.io.IOException;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
@@ -452,6 +454,7 @@ public class OnboardingController {
         model.addAttribute("goalTextAvailable", goalReader.isAvailable());
         if (step == OnboardingStep.GOALS) {
             model.addAttribute("openCategories", openCategories(model));
+            model.addAttribute("chosenPerArea", chosenPerArea(model));
         }
         // The same ceiling the reader enforces, so the box stops where the service would refuse
         // rather than letting somebody type a paragraph that comes back as an error.
@@ -488,10 +491,37 @@ public class OnboardingController {
      */
     private Set<String> openCategories(Model model) {
         Set<String> open = new LinkedHashSet<>();
+        // After a reading, everything. Reported from the live setup: the coach read "mi alleno per
+        // tenere un bel fisico" as a gym goal, left the other three areas shut, and the athlete - who
+        // also cycles - read that as "I am only allowed to choose from the gym". They were not, but a
+        // screen where one area is open and three are closed says otherwise. When Koræi has just had
+        // an opinion is exactly the moment everything it did NOT tick has to be in reach.
+        if (model.containsAttribute("suggested")) {
+            for (AthleteGoal.Category category : AthleteGoal.Category.values()) {
+                open.add(category.messageSuffix());
+            }
+            return open;
+        }
         if (model.getAttribute("goalsForm") instanceof GoalsForm form) {
             form.selected().forEach(goal -> open.add(goal.category().messageSuffix()));
         }
         return open;
+    }
+
+    /**
+     * How many goals are chosen in each area, for the count on its row.
+     *
+     * <p>What makes a closed area safe. Without it, an area with two goals ticked and then collapsed
+     * would look exactly like an empty one, and the athlete would submit answers they can no longer
+     * see. app.js keeps the figure right while they tick; this is the value it starts from.
+     */
+    private Map<String, Integer> chosenPerArea(Model model) {
+        Map<String, Integer> counts = new LinkedHashMap<>();
+        if (model.getAttribute("goalsForm") instanceof GoalsForm form) {
+            form.selected().forEach(goal ->
+                    counts.merge(goal.category().messageSuffix(), 1, Integer::sum));
+        }
+        return counts;
     }
 
     /** Which question this is, 1-based, among the ones this athlete is asked. Zero for the others. */

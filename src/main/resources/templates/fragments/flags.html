@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<!--
+  The two flags, and the one file in the interface where colour carries the meaning.
+
+  fragments/icons is monochrome by rule - every icon there inherits currentColor so a card can decide
+  its own colour and the icon follows, which is what lets the accent change without touching that file.
+  A flag cannot work that way: a green-white-red tricolour drawn in one colour is three grey bars. So
+  they live here, apart, with the rule stated rather than quietly broken next door.
+
+  Inline SVG, like everything else: no request, no sprite for the CSP to allow, and nothing to flash
+  before it arrives. Drawn simply on purpose - at 18 pixels the Union Jack's offset diagonals are two
+  subpixels wide, so they are left out and what remains still reads as the flag.
+
+  Neither flag is the only carrier of meaning: the panel names both languages in words beside them, and
+  the control has an aria-label. A flag is a poor label for a language - Italian is spoken outside
+  Italy and English is not England's alone - so the words are what is authoritative here, and the
+  colours are what makes the control findable at a glance.
+
+  Usage: <span th:replace="~{fragments/flags :: flag('it')}"></span>
+-->
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<body>
+
+<th:block th:fragment="flag(tag)" th:switch="${tag}">
+
+    <!-- Italy: three vertical bands. -->
+    <svg th:case="'it'" class="flag" viewBox="0 0 60 40" width="18" height="12" aria-hidden="true">
+        <rect width="20" height="40" fill="#008C45"/>
+        <rect x="20" width="20" height="40" fill="#F4F5F0"/>
+        <rect x="40" width="20" height="40" fill="#CD212A"/>
+    </svg>
+
+    <!-- The United Kingdom: the crosses, without the offset that no eye resolves at this size. -->
+    <svg th:case="'en'" class="flag" viewBox="0 0 60 40" width="18" height="12" aria-hidden="true">
+        <rect width="60" height="40" fill="#012169"/>
+        <path d="M0 0 60 40M60 0 0 40" stroke="#F4F5F0" stroke-width="8"/>
+        <path d="M0 0 60 40M60 0 0 40" stroke="#C8102E" stroke-width="4"/>
+        <path d="M30 0V40M0 20H60" stroke="#F4F5F0" stroke-width="13"/>
+        <path d="M30 0V40M0 20H60" stroke="#C8102E" stroke-width="7"/>
+    </svg>
+
+</th:block>
+
+</body>
+</html>

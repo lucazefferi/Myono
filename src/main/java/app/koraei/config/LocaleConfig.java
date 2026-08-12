@@ -26,9 +26,13 @@ import org.springframework.web.servlet.i18n.LocaleChangeInterceptor;
  *       before anyone is authenticated;
  *   <li>otherwise the {@code LANG} cookie, which is also what login writes from the athlete's saved
  *       preference (see {@code LanguageAwareAuthenticationSuccessHandler});
- *   <li>otherwise the browser's {@code Accept-Language};
- *   <li>otherwise English.
+ *   <li>otherwise Italian, which is {@link SupportedLanguage#DEFAULT}.
  * </ol>
+ *
+ * <p>The browser's {@code Accept-Language} is deliberately not in that list. Setting a default locale
+ * on the resolver is what takes it out: a phone set to English, belonging to somebody who trains in
+ * Italian, would otherwise open the sign-in page in the wrong language - and the sign-in page is
+ * exactly where a new athlete does not yet know there is a switch.
  *
  * <p>Only the languages in {@link SupportedLanguage} are accepted. Both the resolver and the
  * interceptor are restricted to that list, so a hand-crafted {@code ?lang=} value cannot push an

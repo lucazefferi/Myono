@@ -1363,34 +1363,51 @@
 })();
 
 /* --------------------------------------------------------------------------
- * Closing a goal area clears what was ticked inside it.
+ * The count on a goal area follows what is ticked inside it.
  *
  * The four areas on the guided setup's goals screen open and close in CSS
  * alone, so the question is four rows instead of eighteen checkboxes. That
- * leaves one thing CSS cannot do honestly: a closed area whose goals are still
- * ticked would submit goals the athlete can no longer see.
+ * leaves one thing CSS cannot do: an area that is closed again with two goals
+ * ticked in it would look exactly like an empty one, and the athlete would
+ * submit answers they can no longer see.
  *
- * So closing one unticks it. That reads as what the gesture means - "nothing
- * in here is mine" - and it is reversible in the obvious way, by opening the
- * area again and ticking. Without JavaScript nothing is lost either: the area
- * still closes, and the ticks inside it still count, which is the safe half of
- * the trade.
+ * The first version cleared the ticks instead. That was worse - it destroyed an
+ * answer with one tap on a control whose whole job is to hide and show - so the
+ * ticks stay and the row says how many there are.
+ *
+ * The server renders the same figure on load, so with scripting off the count is
+ * right until the athlete changes something, and the ticks are never lost either
+ * way.
  * ------------------------------------------------------------------------ */
 (function () {
+  function recount(group) {
+    var label = group.querySelector('.goal-group-count');
+    if (!label) {
+      return;
+    }
+    var chosen = group.querySelectorAll('.goal-pick input[type="checkbox"]:checked').length;
+    if (chosen === 0) {
+      label.hidden = true;
+      return;
+    }
+    // The wording comes from the server, once, in the athlete's language: one string for a single
+    // goal and one with a placeholder for the rest. Writing "3 scelti" here would mean a second
+    // translation living in JavaScript.
+    var many = label.getAttribute('data-many') || '{0}';
+    label.textContent = chosen === 1
+      ? (label.getAttribute('data-one') || '1')
+      : many.replace('{0}', String(chosen));
+    label.hidden = false;
+  }
+
   document.addEventListener('change', function (event) {
-    var toggle = event.target;
-    if (!toggle || !toggle.classList || !toggle.classList.contains('goal-group-toggle')) {
+    var field = event.target;
+    if (!field || !field.closest) {
       return;
     }
-    if (toggle.checked) {
-      return;
+    var group = field.closest('.goal-group');
+    if (group && field.matches('.goal-pick input[type="checkbox"]')) {
+      recount(group);
     }
-    var group = toggle.closest('.goal-group');
-    if (!group) {
-      return;
-    }
-    group.querySelectorAll('.goal-pick input[type="checkbox"]').forEach(function (box) {
-      box.checked = false;
-    });
   });
 })();

@@ -56,24 +56,6 @@
                     <input type="hidden" th:field="*{disciplines[__${i.index}__].weeklyKm}">
                 </th:block>
 
-                <!-- Only where a model is configured. A box inviting somebody to write a sentence,
-                     beside a button that can only answer "unavailable", is worse than no box. -->
-                <div class="goal-text" th:if="${goalTextAvailable}">
-                    <label for="goalText" th:text="#{onboarding.goals.textLabel}">
-                        Or write it in your own words
-                    </label>
-                    <textarea id="goalText" name="goalText" rows="3"
-                              th:attr="maxlength=${goalTextMax},
-                                       placeholder=#{onboarding.goals.textPlaceholder}"
-                              th:text="${goalText}"></textarea>
-                    <p class="muted" th:text="#{onboarding.goals.textHint}">
-                        One interaction from your daily allowance. I'll tick what I understood.
-                    </p>
-                    <button class="btn btn-secondary" type="submit"
-                            th:attr="formaction=@{/welcome/goals/read}"
-                            th:text="#{onboarding.goals.read}">Read it</button>
-                </div>
-
                 <!--
                   Four areas, closed. Ticking one opens the goals inside it.
 
@@ -93,12 +75,27 @@
                   the coach has read their sentence - never hides the ticks it just put there.
                 -->
                 <div class="goal-group" th:each="category : ${categories}"
-                     th:with="suffix=${category.messageSuffix()}">
+                     th:with="suffix=${category.messageSuffix()},
+                              chosen=${chosenPerArea.getOrDefault(category.messageSuffix(), 0)}">
                     <input type="checkbox" class="goal-group-toggle" th:id="'group-' + ${suffix}"
                            th:checked="${openCategories.contains(suffix)}">
+                    <!--
+                      The row says three things: which area, how many goals are chosen in it, and that
+                      it opens. The count is what makes closing safe - a closed area with an answer in
+                      it would otherwise hide that answer - and app.js keeps it right while the athlete
+                      ticks. The chevron is the same one the schedules and the ask boxes use, so a row
+                      that opens looks the same everywhere in the application.
+                    -->
                     <label class="goal-group-head" th:for="'group-' + ${suffix}">
                         <span class="goal-group-name"
                               th:text="#{'goals.category.' + ${suffix}}">Running</span>
+                        <span class="goal-group-count"
+                              th:attr="hidden=${chosen == 0} ? 'hidden' : null,
+                                       data-one=#{onboarding.goals.chosen.one},
+                                       data-many=#{onboarding.goals.chosen.many('{0}')}"
+                              th:text="${chosen == 1}
+                                       ? #{onboarding.goals.chosen.one}
+                                       : #{onboarding.goals.chosen.many(${chosen})}">1 chosen</span>
                         <span class="goal-group-mark" aria-hidden="true"></span>
                     </label>
 
@@ -144,6 +141,33 @@
                                th:text="#{onboarding.goals.weightHint}">Only if you have one in mind.</p>
                         </div>
                     </div>
+                </div>
+
+                <!--
+                  The shortcut, under the list rather than over it.
+
+                  It was the first thing on the screen, and that was the wrong order: the question is
+                  "what are you training for", the four areas are the answer, and this is another way
+                  of giving it. A box of prose above the list read as the main event and pushed the
+                  list itself off the screen.
+
+                  Only where a model is configured. A box inviting somebody to write a sentence, beside
+                  a button that can only answer "unavailable", is worse than no box.
+                -->
+                <div class="goal-text" th:if="${goalTextAvailable}">
+                    <label for="goalText" th:text="#{onboarding.goals.textLabel}">
+                        Or write it in your own words
+                    </label>
+                    <textarea id="goalText" name="goalText" rows="3"
+                              th:attr="maxlength=${goalTextMax},
+                                       placeholder=#{onboarding.goals.textPlaceholder}"
+                              th:text="${goalText}"></textarea>
+                    <p class="muted" th:text="#{onboarding.goals.textHint}">
+                        One interaction from your daily allowance. I'll tick what I understood.
+                    </p>
+                    <button class="btn btn-secondary" type="submit"
+                            th:attr="formaction=@{/welcome/goals/read}"
+                            th:text="#{onboarding.goals.read}">Read it</button>
                 </div>
 
                 <button class="btn btn-primary btn-block mt-24" type="submit"
