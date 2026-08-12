@@ -25,7 +25,7 @@ class DashboardSummaryTest {
     private static DashboardSummary withLoad(double acute, double chronic) {
         Double ratio = chronic > 0 ? acute / chronic : null;
         return new DashboardSummary(acute, chronic, ratio, List.of(),
-                new DashboardSummary.VolumeBasis(0, false), List.of(),
+                new DashboardSummary.VolumeBasis(0, false), List.of(), List.of(),
                 DashboardSummary.PlannedWeek.none());
     }
 
@@ -137,7 +137,7 @@ class DashboardSummaryTest {
     private static DashboardSummary withPlan(double acute, double chronic, int planned, int done) {
         Double ratio = chronic > 0 ? acute / chronic : null;
         return new DashboardSummary(acute, chronic, ratio, List.of(),
-                new DashboardSummary.VolumeBasis(0, false), List.of(),
+                new DashboardSummary.VolumeBasis(0, false), List.of(), List.of(),
                 new DashboardSummary.PlannedWeek(List.of(
                         new DashboardSummary.DisciplineProgress(SportType.STRENGTH,
                                 DashboardSummary.DisciplineProgress.Unit.SESSIONS, done, planned))));
@@ -237,7 +237,7 @@ class DashboardSummaryTest {
                                 DashboardSummary.DisciplineProgress.Unit.KILOMETRES, 7.5, 12))
                         .toList();
         DashboardSummary crowded = new DashboardSummary(0, 0, null, List.of(),
-                new DashboardSummary.VolumeBasis(0, false), List.of(),
+                new DashboardSummary.VolumeBasis(0, false), List.of(), List.of(),
                 new DashboardSummary.PlannedWeek(everyDiscipline));
 
         assertThat(crowded.factsFingerprint().length())

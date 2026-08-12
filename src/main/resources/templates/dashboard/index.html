@@ -93,6 +93,62 @@
     -->
     <div th:replace="~{fragments/nutrition-card :: nutritionCard}"></div>
 
+    <!--
+      ---------- the last seven days ----------
+
+      Asked for by Davide: the weekly chart, but by day, with what was actually done on each - and
+      "riposo" where there was nothing. The weekly bars answer "how has the month gone"; this answers
+      "what have I done", which is the question an athlete asks on a Thursday evening. Neither answers
+      the other, which is why both are here and this one comes first: it is about this week.
+
+      A row per day, all seven, whether anything happened on them or not. Rest becomes visible by
+      construction - an empty row IS a rest day, and nothing can claim otherwise - the same trick the
+      proposed week uses one screen over.
+
+      Rows and not columns. Seven bars across a 390px phone leaves 40px a column, and the workouts have
+      to be readable beside their day: "Corsa 8,2 km · Pesi 45 min" does not fit under a bar. Sideways,
+      the bar is as long as the day was and the words sit next to it.
+    -->
+    <section class="card" id="days" th:if="${summary.hasData()}">
+        <div class="card-top">
+            <details class="explain">
+                <summary>
+                    <h3 th:text="#{dashboard.days.heading}">The last seven days</h3>
+                    <span class="explain-mark" aria-hidden="true">?</span>
+                </summary>
+                <p class="explain-body" th:text="#{explain.days}">Explanation.</p>
+            </details>
+        </div>
+
+        <ul class="day-rows">
+            <li th:each="row : ${summary.lastSevenDays()}" class="day-row"
+                th:classappend="(${row.isRest()} ? 'day-rest ' : '')
+                        + (${row.isToday(today)} ? 'day-today' : '')">
+                <span class="day-name">
+                    <span class="day-weekday" th:text="${row.dayName(#locale)}">gio</span>
+                    <span class="day-date" th:text="${row.dayLabel()}">11/08</span>
+                </span>
+
+                <!-- The bar is the day's minutes against the busiest day on screen. Height comes from
+                     a class, never a style attribute: style-src 'self' blocks those. -->
+                <span class="day-bar" aria-hidden="true">
+                    <span class="day-fill" th:unless="${row.isRest()}"
+                          th:classappend="${row.heightClass()}"></span>
+                </span>
+
+                <span class="day-what">
+                    <span th:if="${row.isRest()}" class="day-rest-word"
+                          th:text="#{dashboard.days.rest}">Rest</span>
+                    <span th:each="entry, i : ${row.entries()}" class="day-entry">
+                        <span th:text="#{'sport.' + ${entry.sportSuffix()}}">Running</span>
+                        <span class="day-amount" th:if="${!entry.amount().isEmpty()}"
+                              th:text="${entry.amount()}">8,2 km</span>
+                    </span>
+                </span>
+            </li>
+        </ul>
+    </section>
+
     <!-- ---------- weekly volume: the bars, and nothing else ---------- -->
     <section class="card" id="volume"
              th:if="${summary.hasData() and !summary.weeklyVolumes().isEmpty()}">

@@ -42,7 +42,7 @@ class TargetLineTest {
                     (int) Math.round(km * 100 / targetKm), List.of()));
         }
         return new DashboardSummary(0, 0, null, weeks,
-                new DashboardSummary.VolumeBasis(targetKm, fromTarget), List.of(), null);
+                new DashboardSummary.VolumeBasis(targetKm, fromTarget), List.of(), List.of(), null);
     }
 
     /**
@@ -95,7 +95,7 @@ class TargetLineTest {
         DashboardSummary summary = new DashboardSummary(0, 0, null,
                 List.of(new DashboardSummary.WeeklyVolumePoint("01/01", 50, 3600, 4, 100, 125,
                         List.of(bar))),
-                new DashboardSummary.VolumeBasis(0, false), List.of(), null);
+                new DashboardSummary.VolumeBasis(0, false), List.of(), List.of(), null);
 
         assertThat(summary.disciplineTargetLineClass()).isEqualTo("line-80");
     }
@@ -109,7 +109,7 @@ class TargetLineTest {
         DashboardSummary summary = new DashboardSummary(0, 0, null,
                 List.of(new DashboardSummary.WeeklyVolumePoint("01/01", 50, 3600, 4, 0, null,
                         List.of(bar))),
-                new DashboardSummary.VolumeBasis(0, false), List.of(), null);
+                new DashboardSummary.VolumeBasis(0, false), List.of(), List.of(), null);
 
         assertThat(summary.disciplineTargetLineClass()).isNull();
     }

@@ -1018,6 +1018,66 @@ input[type="file"] {
    one control, one button. */
 /* The two warnings on the scanner, set apart from the explanation above them: they are the two
    mistakes athletes actually made, and a reader who skims the paragraph still has to meet them. */
+/*
+  ---------- the last seven days ----------
+
+  Rows, not columns. Seven bars across a 390px phone is 40px a column, and the point of this card is
+  what was done on each day - "Corsa 8,2 km · Pesi 45 min" does not fit under a bar that narrow. Turned
+  sideways, the bar is as long as the day was and the words sit beside it.
+
+  A rest day keeps its row and its label. The empty track is the statement: a week with three empty
+  rows in it looks like a week with three rest days, which is what it is.
+*/
+.day-rows { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 2px; }
+.day-row {
+  display: grid;
+  grid-template-columns: 46px 1fr;
+  grid-template-areas: "name bar" "name what";
+  align-items: center;
+  gap: 2px 10px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--line-soft);
+}
+.day-row:last-child { border-bottom: 0; }
+.day-name { grid-area: name; display: grid; line-height: 1.15; }
+.day-weekday {
+  font-family: var(--cond);
+  font-size: 12px;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+.day-date { font-size: 11px; color: var(--mut2); font-variant-numeric: tabular-nums; }
+/* Today's row is the one the athlete is standing in, and it is not finished yet. */
+.day-today .day-weekday { color: var(--accent-text); }
+.day-bar {
+  grid-area: bar;
+  display: block;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--field);
+  overflow: hidden;
+}
+/* The width comes from the shared bar-N classes the weekly chart already uses - the same 5% steps,
+   read sideways. One set of height classes doing two jobs is a class list that cannot drift. */
+.day-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--accent);
+}
+.day-what { grid-area: what; display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 13px; }
+.day-entry { color: var(--ink-2); }
+.day-amount { color: var(--mut); font-variant-numeric: tabular-nums; }
+.day-rest-word {
+  font-family: var(--cond);
+  font-size: 11px;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: var(--mut2);
+}
+.day-rest .day-bar { background: transparent; border: 1px dashed var(--line); }
+
 .scan-warning {
   margin: 8px 0 0;
   padding-left: 10px;

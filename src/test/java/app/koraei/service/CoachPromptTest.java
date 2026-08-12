@@ -141,7 +141,7 @@ class CoachPromptTest {
     @DisplayName("with no training at all it says so instead of leaving a gap")
     void saysWhenThereIsNothing() {
         String block = prompt.recentTraining(new DashboardSummary(0, 0, null, List.of(),
-                new DashboardSummary.VolumeBasis(0, false), List.of(),
+                new DashboardSummary.VolumeBasis(0, false), List.of(), List.of(),
                 DashboardSummary.PlannedWeek.none()));
 
         assertThat(block).contains("Nothing imported yet");
@@ -180,7 +180,7 @@ class CoachPromptTest {
 
     private static DashboardSummary summaryWith(ActivitySummary... rows) {
         return new DashboardSummary(300, 280, 1.07, List.of(),
-                new DashboardSummary.VolumeBasis(40, false), List.of(rows),
+                new DashboardSummary.VolumeBasis(40, false), List.of(rows), List.of(),
                 DashboardSummary.PlannedWeek.none());
     }
 

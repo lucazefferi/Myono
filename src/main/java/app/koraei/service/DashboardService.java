@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
@@ -20,8 +21,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import app.koraei.dto.ActivityFilter;
+import app.koraei.dto.ActivitySummary;
 import app.koraei.dto.AthleteDiscipline;
 import app.koraei.dto.DashboardSummary;
+import app.koraei.model.SportType;
 import app.koraei.repository.ActivityQueryRepository;
 import app.koraei.repository.UserDisciplineRepository;
 
@@ -41,6 +44,17 @@ public class DashboardService {
 
     /** Recent sessions listed under the widgets. */
     private static final int RECENT_ACTIVITIES = 5;
+
+    /** Days in the by-day chart: a week, which is the unit the athlete plans and reviews in. */
+    private static final int DAYS_ON_SCREEN = 7;
+
+    /**
+     * Rows read to fill those seven days.
+     *
+     * <p>Forty is five or six workouts a day for a week, which nobody does. It is a ceiling on the
+     * query rather than on the athlete, and it is bounded on purpose: this runs on every dashboard.
+     */
+    private static final int DAY_ROWS = 40;
 
     private static final DateTimeFormatter WEEK_LABEL = DateTimeFormatter.ofPattern("dd/MM");
 
@@ -132,7 +146,85 @@ public class DashboardService {
         var recent = activities.findPage(userId, ActivityFilter.none(), RECENT_ACTIVITIES, 0);
 
         return new DashboardSummary(acute, chronic, ratio, volumes, basis, recent,
-                plannedWeek(userId));
+                lastSevenDays(userId, weekZone), plannedWeek(userId));
+    }
+
+    /**
+     * The last seven days, one row each, with what was trained on them.
+     *
+     * <p>Asked for by Davide: the weekly chart, but by day, and saying what was actually done - "dove
+     * non mi alleno rimane vuoto o scrivi riposo". The weekly bars answer "how has the month gone"; a
+     * week of days answers "what have I done", which is the question an athlete asks on a Thursday
+     * evening, and neither answers the other.
+     *
+     * <p>Built from the activity rows the dashboard already reads rather than from a new aggregate
+     * query, and that is not only cheapness: the table holds every source - imported runs, files, and
+     * the companion row a gym session writes when it finishes - so one list is the whole week's
+     * training. An aggregate would be a second definition of "what counts".
+     *
+     * <p>{@link #DAY_ROWS} rows are fetched for seven days. Somebody training four times a day for a
+     * week would lose the oldest of them; the alternative is an unbounded read on every dashboard, and
+     * the honest trade is a bounded query with a ceiling nobody reaches.
+     *
+     * <p>Heights are minutes, not kilometres. It is the only figure a run and an hour of lifting share,
+     * and a chart mixing the two would be a chart about nothing - the same reasoning the per-discipline
+     * bars are built on. The amount beside each entry is still in that discipline's own unit.
+     */
+    private List<DashboardSummary.DayPoint> lastSevenDays(UUID userId, ZoneId zone) {
+        LocalDate today = clock.today(userId);
+        LocalDate from = today.minusDays(DAYS_ON_SCREEN - 1L);
+
+        Map<LocalDate, List<DashboardSummary.DayEntry>> byDay = new HashMap<>();
+        Map<LocalDate, Integer> minutesByDay = new HashMap<>();
+        // Oldest first inside a day. The query hands them back newest first, which is right for the
+        // "recent activities" list it was written for and backwards here: a day reads as the morning
+        // run and then the evening gym session, in the order the athlete lived it.
+        List<ActivitySummary> recent = new ArrayList<>(
+                activities.findPage(userId, ActivityFilter.none(), DAY_ROWS, 0));
+        recent.sort(java.util.Comparator.comparing(ActivitySummary::startTime));
+        for (ActivitySummary activity : recent) {
+            LocalDate day = activity.startTime().atZone(zone).toLocalDate();
+            if (day.isBefore(from) || day.isAfter(today)) {
+                continue;
+            }
+            SportType sport = SportType.normalize(activity.sportType());
+            byDay.computeIfAbsent(day, key -> new ArrayList<>())
+                    .add(new DashboardSummary.DayEntry(
+                            sport.name().toLowerCase(Locale.ROOT), amountOf(activity, sport)));
+            int minutes = activity.durationSeconds() == null ? 0 : activity.durationSeconds() / 60;
+            minutesByDay.merge(day, minutes, Integer::sum);
+        }
+
+        int busiest = minutesByDay.values().stream().mapToInt(Integer::intValue).max().orElse(0);
+        List<DashboardSummary.DayPoint> days = new ArrayList<>();
+        for (int back = DAYS_ON_SCREEN - 1; back >= 0; back--) {
+            LocalDate day = today.minusDays(back);
+            int minutes = minutesByDay.getOrDefault(day, 0);
+            days.add(new DashboardSummary.DayPoint(day, minutes,
+                    busiest > 0 ? minutes * 100.0 / busiest : 0,
+                    List.copyOf(byDay.getOrDefault(day, List.of()))));
+        }
+        return List.copyOf(days);
+    }
+
+    /**
+     * What to print beside a workout: its distance, or its duration when distance means nothing.
+     *
+     * <p>Decided here rather than in the view for the reason the rest of this class exists: which unit
+     * a discipline is counted in is a rule, and a rule in a template is a rule nobody can test. It is
+     * the same rule the weekly targets use - {@link SportType#isDistanceBased()} - so an athlete never
+     * meets kilometres in one place and minutes in another for the same sport.
+     */
+    private static String amountOf(ActivitySummary activity, SportType sport) {
+        if (sport.isDistanceBased() && activity.distanceMeters() != null
+                && activity.distanceMeters() > 0) {
+            return String.format(Locale.ROOT, "%.1f km", activity.distanceMeters() / 1000.0)
+                    .replace('.', ',');
+        }
+        if (activity.durationSeconds() != null && activity.durationSeconds() >= 60) {
+            return (activity.durationSeconds() / 60) + " min";
+        }
+        return "";
     }
 
     /**
@@ -356,7 +448,7 @@ public class DashboardService {
                 .max().orElse(0);
         // Newest first from the database so the LIMIT lands on the right end; drawn oldest first,
         // like the weekly chart beside it, so time runs the same way in both.
-        List<DashboardSummary.WeeklyVolumePoint> bars = new java.util.ArrayList<>();
+        List<DashboardSummary.WeeklyVolumePoint> bars = new ArrayList<>();
         for (var session : sessions) {
             bars.add(0, new DashboardSummary.WeeklyVolumePoint(
                     WEEK_LABEL.format(session.startedAt().atZone(ZoneOffset.UTC)),

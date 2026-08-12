@@ -230,7 +230,7 @@ class DisciplineBarsTest {
 
     /** Only the volume chart is populated: nothing else on the summary is under test here. */
     private static DashboardSummary summaryWith(List<DashboardSummary.WeeklyVolumePoint> weeks) {
-        return new DashboardSummary(0, 0, null, weeks, null, List.of(), null);
+        return new DashboardSummary(0, 0, null, weeks, null, List.of(), List.of(), null);
     }
 
     private static String read(Path path) throws IOException {

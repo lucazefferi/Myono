@@ -27,7 +27,7 @@ class ReadinessFatigueTest {
     /** A week matching what the athlete is adapted to, so the ceiling stays at 100. */
     private static DashboardSummary withRecent(List<ActivitySummary> recent) {
         return new DashboardSummary(100, 100, 1.0, List.of(),
-                new DashboardSummary.VolumeBasis(0, false), recent,
+                new DashboardSummary.VolumeBasis(0, false), recent, List.of(),
                 DashboardSummary.PlannedWeek.none());
     }
 
@@ -117,7 +117,7 @@ class ReadinessFatigueTest {
     @DisplayName("an overloaded week caps the ring even with nothing in the last three days")
     void theWeeksCeilingStillApplies() {
         DashboardSummary overloaded = new DashboardSummary(200, 100, 2.0, List.of(),
-                new DashboardSummary.VolumeBasis(0, false), List.of(),
+                new DashboardSummary.VolumeBasis(0, false), List.of(), List.of(),
                 DashboardSummary.PlannedWeek.none());
 
         assertThat(overloaded.readiness()).isLessThan(100);
@@ -127,7 +127,7 @@ class ReadinessFatigueTest {
     @DisplayName("with no history at all there is no figure, rather than a made-up one")
     void nothingToSay() {
         DashboardSummary empty = new DashboardSummary(0, 0, null, List.of(),
-                new DashboardSummary.VolumeBasis(0, false), List.of(),
+                new DashboardSummary.VolumeBasis(0, false), List.of(), List.of(),
                 DashboardSummary.PlannedWeek.none());
 
         assertThat(empty.readiness()).isNull();

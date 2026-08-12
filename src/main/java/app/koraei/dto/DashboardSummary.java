@@ -2,7 +2,9 @@ package app.koraei.dto;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
+import java.util.Locale;
 
 import app.koraei.model.SportType;
 
@@ -23,6 +25,15 @@ public record DashboardSummary(
         List<WeeklyVolumePoint> weeklyVolumes,
         VolumeBasis volumeBasis,
         List<ActivitySummary> recentActivities,
+        /**
+         * The last seven days, one row each, oldest first.
+         *
+         * <p>The weekly chart answers "how has the month gone". This one answers "what have I
+         * actually done", which is a different question and the one an athlete asks on a Thursday.
+         * Asked for by Davide: the same chart with days instead of weeks, and the workouts of each
+         * day written out beside it - a day with nothing on it says so.
+         */
+        List<DayPoint> lastSevenDays,
         PlannedWeek plannedWeek) {
 
     /**
@@ -646,6 +657,64 @@ public record DashboardSummary(
         public boolean hasTarget() {
             return percentOfTarget != null;
         }
+    }
+
+    /**
+     * One day of the last seven, with whatever was trained on it.
+     *
+     * <p>A row per day rather than a row per workout, and every day present whether anything happened
+     * on it or not. That is what makes rest visible by construction: an empty row IS a rest day, and no
+     * count of sessions can disagree with it. The same reasoning as the seven day-rows on the proposed
+     * week, one screen over.
+     *
+     * @param day          the date, in the athlete's own calendar
+     * @param percentOfMax height against the busiest day on screen, 0-100
+     * @param minutes      the day's total, which is what the bar is drawn from - minutes and not
+     *                     kilometres, because it is the only figure a run and an hour of lifting share
+     * @param entries      what was done, in the order it was done
+     */
+    public record DayPoint(LocalDate day, int minutes, double percentOfMax, List<DayEntry> entries) {
+
+        /** Nothing trained. Said by the layout, and by the word "rest" beside it. */
+        public boolean isRest() {
+            return entries.isEmpty();
+        }
+
+        /** "gio", in the athlete's language. Java's locale data, not a translation of ours. */
+        public String dayName(Locale locale) {
+            return day.getDayOfWeek().getDisplayName(java.time.format.TextStyle.SHORT, locale);
+        }
+
+        /** "11/08", under the weekday. */
+        public String dayLabel() {
+            return java.time.format.DateTimeFormatter.ofPattern("dd/MM", Locale.ROOT).format(day);
+        }
+
+        /** Today, so the row the athlete is standing in can be marked. */
+        public boolean isToday(LocalDate today) {
+            return day.equals(today);
+        }
+
+        /**
+         * The CSS class that gives this bar its height, in 5% steps.
+         *
+         * <p>Same mechanism and same reason as the weekly chart: {@code style="height:85%"} is blocked
+         * by {@code style-src 'self'}, and the policy is worth more than exact bar heights.
+         */
+        public String heightClass() {
+            int clamped = (int) Math.max(0, Math.min(100, Math.round(percentOfMax)));
+            return "bar-" + (Math.round(clamped / 5.0) * 5);
+        }
+    }
+
+    /**
+     * One workout on a day: what it was, and how much of it.
+     *
+     * @param sportSuffix the message-key suffix, so the view names the sport in the athlete's language
+     * @param amount      "8,2 km" or "45 min", already formatted - a view places values, it does not
+     *                    decide which unit a discipline is measured in
+     */
+    public record DayEntry(String sportSuffix, String amount) {
     }
 
     /**
