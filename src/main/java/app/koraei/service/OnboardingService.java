@@ -9,6 +9,7 @@ import org.springframework.transaction.annotation.Transactional;
 import app.koraei.dto.AthleteDiscipline;
 import app.koraei.dto.AthleteProfile;
 import app.koraei.exception.NotFoundException;
+import app.koraei.model.MemorySource;
 import app.koraei.model.OnboardingStep;
 import app.koraei.model.Sex;
 import app.koraei.model.SportType;
@@ -65,15 +66,16 @@ public class OnboardingService {
     private final StravaProperties stravaProperties;
     private final PlanProposalService proposals;
     private final PlannedSessionService planned;
+    private final MemoryService memory;
 
     /**
-     * Ten collaborators, and every one of them answers exactly one question: "has this already been
+     * Eleven collaborators, and every one of them answers exactly one question: "has this already been
      * done?". None of the work is here — the setup owns no data of its own, which is the whole design.
      */
     public OnboardingService(UserAccountRepository users, UserDisciplineRepository disciplines,
             UserGoalRepository goals, TrainingHistoryService history, TrainingPlanService plans,
             ProfilePhotoService photos, StravaSyncService strava, StravaProperties stravaProperties,
-            PlanProposalService proposals, PlannedSessionService planned) {
+            PlanProposalService proposals, PlannedSessionService planned, MemoryService memory) {
         this.users = users;
         this.disciplines = disciplines;
         this.goals = goals;
@@ -84,6 +86,7 @@ public class OnboardingService {
         this.stravaProperties = stravaProperties;
         this.proposals = proposals;
         this.planned = planned;
+        this.memory = memory;
     }
 
     /** Whether the guided setup is still open for this athlete. */
@@ -134,6 +137,12 @@ public class OnboardingService {
             case SPORTS -> !disciplines.findFor(userId).isEmpty();
             case GOALS -> !goals.findFor(userId).isEmpty();
             case GYM -> plans.count(userId) > 0;
+            // A note the athlete deliberately wrote - not one the application derived for them. The
+            // goals screen stores their sentence as a PROFILE note, and counting that would mean an
+            // athlete who described their goals in prose was never asked the one question that is
+            // about everything else: the shoulder, the night shift, the gluten.
+            case NOTES -> memory.listAll(userId).stream()
+                    .anyMatch(note -> note.source() == MemorySource.CHAT_NOTE);
             case PHOTO -> photos.hasPhoto(userId);
             // Either door counts. A connected account will fill the history by itself in a minute or
             // two, and an uploaded file has already filled it — asking again in either case would be

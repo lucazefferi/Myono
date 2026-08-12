@@ -214,6 +214,22 @@ public class MemoryService {
      * @return null when it was stored, or a message key explaining why it was not
      */
     public String addNote(UUID userId, String content) {
+        return addNote(userId, content, MemorySource.CHAT_NOTE);
+    }
+
+    /**
+     * The same, said by something other than the athlete typing it into the notes page.
+     *
+     * <p>{@link MemorySource#PROFILE} is for a note the application derived from what they told it
+     * elsewhere - the sentence they wrote about their goals during the setup is the first of them. It
+     * matters beyond bookkeeping: the setup asks "is there anything else I should know" and decides
+     * whether to ask by looking for a note the athlete deliberately wrote, so a note it created on their
+     * behalf must not answer that question for them.
+     *
+     * <p>The ceiling still counts only {@code CHAT_NOTE}. Derived notes are few and are not the ones an
+     * athlete would be upset to lose.
+     */
+    public String addNote(UUID userId, String content, MemorySource source) {
         String cleaned = content == null ? "" : content.strip();
         if (cleaned.isBlank()) {
             return "memory.error.empty";
@@ -238,8 +254,7 @@ public class MemoryService {
         budget.recordCall(userId, "note");
 
         try {
-            memories.save(idGenerator.newId(), userId, cleaned, model.embed(cleaned),
-                    MemorySource.CHAT_NOTE);
+            memories.save(idGenerator.newId(), userId, cleaned, model.embed(cleaned), source);
             return null;
         } catch (RuntimeException e) {
             log.warn("Could not store a note for user {}: {}", userId, e.toString());

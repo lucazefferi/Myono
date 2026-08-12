@@ -34,6 +34,8 @@ import app.koraei.model.Sex;
 import app.koraei.security.CurrentUser;
 import app.koraei.security.CurrentUserProvider;
 import app.koraei.service.GoalTextReader;
+import app.koraei.service.GymPlanWriter;
+import app.koraei.service.MemoryService;
 import app.koraei.service.OnboardingService;
 import app.koraei.service.PlanProposalService;
 import app.koraei.service.ProfilePhotoService;
@@ -81,6 +83,15 @@ public class OnboardingController {
      */
     private static final List<String> EXITS = List.of("/dashboard", "/planned");
 
+    /**
+     * How many notes one screenful may add.
+     *
+     * <p>Ten is more than anybody types in a setup, so it is a ceiling on a paste rather than a limit on
+     * an athlete: somebody who drops a page of text into the box would otherwise spend a hundred
+     * embeddings on it, and {@link MemoryService} has its own per-account ceiling to defend as well.
+     */
+    private static final int MOST_NOTES = 10;
+
     private final OnboardingService onboarding;
     private final UserService users;
     private final CurrentUserProvider currentUser;
@@ -90,11 +101,13 @@ public class OnboardingController {
     private final GoalTextReader goalReader;
     private final ProfilePhotoService photos;
     private final PlanProposalService proposals;
+    private final GymPlanWriter gymWriter;
+    private final MemoryService memory;
 
     public OnboardingController(OnboardingService onboarding, UserService users,
             CurrentUserProvider currentUser, CurrentAthlete athlete, StravaProperties strava,
             LocaleResolver locales, GoalTextReader goalReader, ProfilePhotoService photos,
-            PlanProposalService proposals) {
+            PlanProposalService proposals, GymPlanWriter gymWriter, MemoryService memory) {
         this.onboarding = onboarding;
         this.users = users;
         this.currentUser = currentUser;
@@ -104,6 +117,8 @@ public class OnboardingController {
         this.goalReader = goalReader;
         this.photos = photos;
         this.proposals = proposals;
+        this.gymWriter = gymWriter;
+        this.memory = memory;
     }
 
     /**
@@ -267,6 +282,55 @@ public class OnboardingController {
     }
 
     /**
+     * Whatever else the coach should know, one note per line.
+     *
+     * <p>Asked for by Davide, and it is the question none of the fields can hold: a bad shoulder, a
+     * night shift, coeliac disease, "my knee hurts on the stairs". Every one of those changes what the
+     * coach should propose, and an athlete who is never asked assumes there is nowhere to say it.
+     *
+     * <p><b>One line, one note.</b> Not one note holding four facts, because a note is what gets recalled
+     * against a question later: "do I have anything to worry about in this athlete's shoulder" finds a
+     * note about the shoulder, and would have to find and then re-read a paragraph about the shoulder,
+     * the night shift and the gluten. The screen says so plainly, and the split is the line break -
+     * mechanical, visible while typing, and never a surprise. It costs no interaction of its own to
+     * decide: an AI that separated the facts would be a call spent on punctuation.
+     *
+     * <p>Each note goes through {@link MemoryService}, which embeds it so the coach can recall it, and
+     * which has its own rules about how many and how long. A line it refuses is reported and the rest
+     * are still kept: losing four notes because the fifth was too long would be the worst of both.
+     */
+    @PostMapping("/welcome/notes")
+    public String saveNotes(@RequestParam(required = false) String notes, Model model) {
+        UUID userId = currentUser.get().id();
+        String refusal = null;
+        int kept = 0;
+
+        for (String line : notes == null ? new String[0] : notes.split("\\R")) {
+            if (line.isBlank()) {
+                continue;
+            }
+            if (kept >= MOST_NOTES) {
+                break;
+            }
+            String problem = memory.addNote(userId, line.strip());
+            if (problem == null) {
+                kept++;
+            } else if (refusal == null) {
+                refusal = problem;
+            }
+        }
+
+        if (kept == 0 && refusal != null) {
+            // Nothing was kept and there is a reason. Their text stays in the box: it is theirs, and
+            // the reason is usually one they can act on - too long, too many, one moment please.
+            model.addAttribute("notesText", notes);
+            model.addAttribute("errorKey", refusal);
+            return render(OnboardingStep.NOTES, model);
+        }
+        return forward(userId, OnboardingStep.NOTES);
+    }
+
+    /**
      * The profile picture, through the same service as the profile page.
      *
      * <p>Its own handler rather than a reuse of {@code POST /profile/photo} for one reason: that one
@@ -295,6 +359,30 @@ public class OnboardingController {
             return render(OnboardingStep.PHOTO, model);
         }
         return forward(userId, OnboardingStep.PHOTO);
+    }
+
+    /**
+     * "Scrivila tu": the coach writes the gym schedule, on the step that asks for one.
+     *
+     * <p>Reported by Davide, and it is the gap that made this step a dead end: it offered to photograph
+     * a schedule or to type one in, and an athlete who has never had a schedule can do neither. They are
+     * exactly the athlete this application is for, and they were the one it could not help.
+     *
+     * <p>As many days as they declared strength sessions a week - the figure the proposed week is also
+     * built from, so the two agree. Each day becomes its own schedule, so the tracker has a card to open
+     * on every gym day.
+     *
+     * <p>On success the walk goes on: the step is answered, because the account now holds schedules.
+     */
+    @PostMapping("/welcome/gym/ai")
+    public String writeGymPlan(Model model) {
+        UUID userId = currentUser.get().id();
+        GymPlanWriter.Written written = gymWriter.write(userId, null, gymWriter.suggestedDays(userId));
+        if (written.failed()) {
+            model.addAttribute("errorKey", written.errorKey());
+            return render(OnboardingStep.GYM, model);
+        }
+        return forward(userId, OnboardingStep.GYM);
     }
 
     /**
@@ -452,6 +540,8 @@ public class OnboardingController {
         // view, and this one is the formula's.
         model.addAttribute("askHip", profile.sex() == Sex.FEMALE);
         model.addAttribute("goalTextAvailable", goalReader.isAvailable());
+        model.addAttribute("gymWriteAvailable", gymWriter.isAvailable());
+        model.addAttribute("gymWriteDays", gymWriter.suggestedDays(userId));
         if (step == OnboardingStep.GOALS) {
             model.addAttribute("openCategories", openCategories(model));
             model.addAttribute("chosenPerArea", chosenPerArea(model));

@@ -37,6 +37,33 @@
                 You already have a schedule. You can add another or carry on.
             </p>
 
+            <div class="alert alert-error" th:if="${errorKey}" th:text="#{${errorKey}}">
+                Not right now.
+            </div>
+
+            <!--
+              The third door, and the first one offered here.
+
+              Photographing a sheet and typing one in both assume a schedule exists somewhere. Reported
+              by Davide: an athlete who has never had one could do neither, which made this step a dead
+              end for exactly the person the application is for. So Koræi writes it - one schedule per
+              day, as many days as they said they train - and the two below stay for everybody who
+              already has a schedule of their own.
+            -->
+            <form th:if="${gymWriteAvailable}" method="post" th:action="@{/welcome/gym/ai}"
+                  class="onboarding-gym-ai">
+                <button class="btn btn-primary btn-block" type="submit"
+                        th:text="#{onboarding.gym.write(${gymWriteDays})}">
+                    Have Koræi write it
+                </button>
+                <p class="muted" th:text="#{onboarding.gym.writeCost}">
+                    One interaction from today's allowance. You can change every exercise afterwards.
+                </p>
+            </form>
+
+            <p class="onboarding-or" th:if="${gymWriteAvailable}"
+               th:text="#{onboarding.gym.or}">or</p>
+
             <form th:action="@{/plans}" method="post">
                 <label for="planName" th:text="#{onboarding.gym.nameLabel}">Name it</label>
                 <input type="text" id="planName" name="name" maxlength="120"
@@ -44,7 +71,7 @@
                 <p class="muted" th:text="#{onboarding.gym.nameHint}">
                     "Push", "Gambe", "Full body" — whatever you call it.
                 </p>
-                <button class="btn btn-primary btn-block mt-24" type="submit"
+                <button class="btn btn-secondary btn-block mt-24" type="submit"
                         th:text="#{onboarding.gym.create}">Create it and add the exercises</button>
             </form>
 

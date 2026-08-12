@@ -1,6 +1,5 @@
 package app.koraei.service;
 
-import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -20,7 +19,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import app.koraei.dto.UploadedImage;
 import app.koraei.dto.ScannedSchedule;
 import app.koraei.dto.ScannedSchedule.ScannedExercise;
-import app.koraei.dto.ScannedSchedule.ScannedSet;
 
 /**
  * Reads photographs of a gym schedule and turns them into exercises and sets.
@@ -77,14 +75,6 @@ public class ScheduleVisionService {
      */
     public static final int MAX_PHOTOS = 10;
 
-
-    /** Caps on what the reply may claim, applied before anything is written. */
-    private static final int MAX_EXERCISES = 40;
-    private static final int MAX_SETS_PER_EXERCISE = 15;
-    private static final int MAX_NAME_LENGTH = 120;
-    private static final int MAX_REPS_LENGTH = 20;
-    private static final BigDecimal MAX_WEIGHT_KG = new BigDecimal("1000");
-    private static final short MAX_REST_SECONDS = 3600;
 
     /**
      * Enough for a long schedule of compact JSON. The default (700, tuned for a chat answer) cut
@@ -224,71 +214,17 @@ public class ScheduleVisionService {
         if (reply == null || reply.isBlank()) {
             return List.of();
         }
-        List<ScannedExercise> exercises = new ArrayList<>();
         try {
             JsonNode root = json.readTree(AiPhotoRules.stripFences(reply));
-            for (JsonNode node : root.path("exercises")) {
-                if (exercises.size() >= MAX_EXERCISES) {
-                    break;
-                }
-                String name = text(node.path("name"), MAX_NAME_LENGTH);
-                if (name != null) {
-                    exercises.add(new ScannedExercise(name, sets(node.path("sets"))));
-                }
-            }
+            // The caps and the sanitising live in GymExercisesJson, shared with the service that has
+            // the coach write a schedule: same shape of answer, same limits, one place to change them.
+            return GymExercisesJson.read(root.path("exercises"));
         } catch (Exception e) {
             // Not JSON at all - the model answered in prose, or the reply was cut short.
             log.info("Schedule scan reply was not usable JSON: {}", e.toString());
             return List.of();
         }
-        return exercises;
     }
-
-    private List<ScannedSet> sets(JsonNode node) {
-        List<ScannedSet> sets = new ArrayList<>();
-        for (JsonNode set : node) {
-            if (sets.size() >= MAX_SETS_PER_EXERCISE) {
-                break;
-            }
-            sets.add(new ScannedSet(
-                    text(set.path("reps"), MAX_REPS_LENGTH),
-                    weight(set.path("weightKg")),
-                    rest(set.path("restSeconds"))));
-        }
-        return sets;
-    }
-
-    /** Sanitised and cut to the column's length; null for anything that is not usable text. */
-    private static String text(JsonNode node, int maxLength) {
-        if (!node.isTextual() && !node.isNumber()) {
-            return null;
-        }
-        String value = AiPhotoRules.sanitize(node.asText());
-        if (value.isEmpty()) {
-            return null;
-        }
-        return value.length() <= maxLength ? value : value.substring(0, maxLength);
-    }
-
-
-    private static BigDecimal weight(JsonNode node) {
-        if (!node.isNumber()) {
-            return null;
-        }
-        BigDecimal value = node.decimalValue();
-        boolean inRange = value.signum() >= 0 && value.compareTo(MAX_WEIGHT_KG) <= 0;
-        return inRange ? value : null;
-    }
-
-    private static Short rest(JsonNode node) {
-        if (!node.isNumber()) {
-            return null;
-        }
-        long value = node.asLong();
-        return value >= 0 && value <= MAX_REST_SECONDS ? (short) value : null;
-    }
-
-
 
     private static String messageKeyFor(AiBudgetGuard.Refusal refusal) {
         return switch (refusal) {

@@ -157,8 +157,9 @@ class GoalTextReaderTest {
                 java.nio.file.Path.of("src/main/java/app/koraei/service/GoalTextReader.java"),
                 java.nio.charset.StandardCharsets.UTF_8);
 
-        // The only write in the file is the athlete's own sentence, kept as a coach note.
-        assertThat(source).contains("memory.addNote(userId, cleaned)");
+        // The only write in the file is the athlete's own sentence, kept as a note - filed as PROFILE
+        // rather than as one they wrote, so the setup's last question still gets asked.
+        assertThat(source).contains("memory.addNote(userId, cleaned, MemorySource.PROFILE)");
         assertThat(source)
                 .as("no goals repository here: the form the athlete confirms is what writes them")
                 .doesNotContain("UserGoalRepository")

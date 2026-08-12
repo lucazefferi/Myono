@@ -18,6 +18,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import app.koraei.model.AthleteGoal;
+import app.koraei.model.MemorySource;
 
 /**
  * Reads a sentence an athlete wrote about their training and finds the goals in it.
@@ -161,7 +162,7 @@ public class GoalTextReader {
 
         // Their sentence, kept. "Maratona di Roma a marzo" is a date and a race the tick cannot carry,
         // and it is the part a proposed week is actually shaped by.
-        String noteRefusal = memory.addNote(userId, cleaned);
+        String noteRefusal = memory.addNote(userId, cleaned, MemorySource.PROFILE);
         if (noteRefusal != null) {
             log.info("Read {} goal(s) for user {} but could not keep the note: {}",
                     found.size(), userId, noteRefusal);

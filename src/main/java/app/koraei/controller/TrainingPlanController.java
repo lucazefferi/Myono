@@ -4,6 +4,7 @@ import app.koraei.dto.UploadedImage;
 import app.koraei.dto.PlanSaveForm;
 import app.koraei.dto.ScannedSchedule;
 import app.koraei.security.CurrentUserProvider;
+import app.koraei.service.GymPlanWriter;
 import app.koraei.service.ScheduleVisionService;
 import app.koraei.service.TrainingPlanService;
 import app.koraei.service.WorkoutSessionService;
@@ -54,14 +55,16 @@ public class TrainingPlanController {
     private final TrainingPlanService plans;
     private final WorkoutSessionService sessions;
     private final ScheduleVisionService vision;
+    private final GymPlanWriter writer;
     private final CurrentUserProvider currentUser;
 
     public TrainingPlanController(
             TrainingPlanService plans, WorkoutSessionService sessions,
-            ScheduleVisionService vision, CurrentUserProvider currentUser) {
+            ScheduleVisionService vision, GymPlanWriter writer, CurrentUserProvider currentUser) {
         this.plans = plans;
         this.sessions = sessions;
         this.vision = vision;
+        this.writer = writer;
         this.currentUser = currentUser;
     }
 
@@ -79,10 +82,17 @@ public class TrainingPlanController {
      */
     @GetMapping("/plans/{planId}")
     public String open(@PathVariable UUID planId, Model model) {
-        return plans.find(currentUser.get().id(), planId)
+        UUID userId = currentUser.get().id();
+        return plans.find(userId, planId)
                 .map(plan -> {
                     model.addAttribute("plan", plan);
                     model.addAttribute("scanAvailable", vision.isAvailable());
+                    // The "have Koræi write it" card, and how many days it offers by default: the
+                    // athlete's own declared strength sessions a week, so the schedule and the
+                    // proposed week agree about how often they train.
+                    model.addAttribute("writeAvailable", writer.isAvailable());
+                    model.addAttribute("suggestedDays", writer.suggestedDays(userId));
+                    model.addAttribute("mostDays", GymPlanWriter.MOST_DAYS);
                     return "plan/index";
                 })
                 .orElse("redirect:/plans");
@@ -149,6 +159,38 @@ public class TrainingPlanController {
             redirect.addFlashAttribute("scanError", scanned.messageKey());
         }
         return answer(planId, scanned.messageKey(), htmx, model);
+    }
+
+    /**
+     * "Scrivila tu": the coach writes the schedule for an athlete who has not got one.
+     *
+     * <p>The gap this closes was reported from the setup. The application asked for a schedule and
+     * offered two ways to give one - photograph the sheet you train from, or type it in - and somebody
+     * who has never had a schedule can do neither. This is the third door, and it is the one they need.
+     *
+     * <p>The first day fills the schedule they are looking at, keeping the name they gave it; any
+     * further days become their own schedules. Which is why more than one day lands on the library
+     * rather than back here: three new cards are the answer, and the athlete has to see all three.
+     *
+     * <p>A plain redirect, not an HTMX swap. It takes several seconds and it can create pages that did
+     * not exist a moment ago, so the honest answer is a page load - which is also what the athlete gets
+     * with scripting off.
+     */
+    @PostMapping("/plans/{planId}/write")
+    public String write(@PathVariable UUID planId,
+            @RequestParam(required = false) Integer days, RedirectAttributes redirect) {
+
+        UUID userId = currentUser.get().id();
+        GymPlanWriter.Written written = writer.write(userId, planId,
+                days == null ? writer.suggestedDays(userId) : days);
+
+        if (written.failed()) {
+            redirect.addFlashAttribute("scanError", written.errorKey());
+            return "redirect:/plans/" + planId;
+        }
+        redirect.addFlashAttribute("successKey", "plan.write.done");
+        redirect.addFlashAttribute("successArgs", written.days());
+        return written.days() > 1 ? "redirect:/plans" : "redirect:/plans/" + planId;
     }
 
     /**

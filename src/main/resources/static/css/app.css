@@ -993,6 +993,42 @@ input[type="file"] {
 /* What the reading found, named one per line: a wrong tick has to be visible before it is saved. */
 .goal-suggested ul { margin: 6px 0 0; padding-left: 18px; }
 
+/* "or, if you already have one" - a rule with a word on it, between the written schedule and the two
+   ways of supplying your own. */
+.onboarding-or {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 18px 0;
+  font-family: var(--cond);
+  font-size: 11px;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: var(--mut2);
+}
+.onboarding-or::before, .onboarding-or::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+.onboarding-gym-ai .muted { margin-top: 8px; font-size: 13px; }
+
+/* The written-schedule card on the builder. Same shape as the camera card below it: one explanation,
+   one control, one button. */
+/* The two warnings on the scanner, set apart from the explanation above them: they are the two
+   mistakes athletes actually made, and a reader who skims the paragraph still has to meet them. */
+.scan-warning {
+  margin: 8px 0 0;
+  padding-left: 10px;
+  border-left: 2px solid var(--accent-line);
+  font-size: 13px;
+}
+
+.magic-write-form { display: grid; gap: 8px; margin-top: 12px; }
+.magic-write-form select { max-width: 120px; }
+.magic-write-form .muted { font-size: 13px; }
+
 .onboarding-plan-form { margin-top: 18px; }
 .onboarding-plan-form .muted { margin-top: 8px; font-size: 13px; text-align: center; }
 

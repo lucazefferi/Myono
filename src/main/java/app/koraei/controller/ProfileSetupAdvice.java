@@ -76,7 +76,19 @@ public class ProfileSetupAdvice {
         if (request.getRequestURI().startsWith(request.getContextPath() + "/welcome")) {
             return List.of();
         }
-        List<SetupBanner> banners = new ArrayList<>(2);
+        List<SetupBanner> banners = new ArrayList<>(3);
+
+        // First, and above everything else: the guided setup is still open.
+        //
+        // Reported by Davide, from the step that sends the athlete to the schedule builder - "dopo
+        // salva scheda rimane bloccato, manca bottone avanti". He was right: the setup deliberately
+        // hands them over to real pages (the builder, the importer, Strava's own site) and the only
+        // way back was the menu entry, which is behind the hamburger. This is the way back, on every
+        // page, for as long as the setup is unfinished.
+        if (profile.onboardingPending()) {
+            banners.add(new SetupBanner(
+                    "setup.banner.onboarding", "setup.banner.action.onboarding", "/welcome"));
+        }
 
         // Not on the profile page itself: an invitation to go where you already are is noise, and
         // worse, it reads as though the form you are looking at did not save. getRequestURI()

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<!--
+  The question none of the fields can hold.
+
+  A bad shoulder, a night shift, coeliac disease, a knee that complains on stairs, "I hate mornings".
+  Every one of those changes what the coach should propose, none of them fits a form, and an athlete who
+  is never asked assumes there is nowhere to say it - so it never gets said, and the coach plans
+  overhead presses for somebody with a torn rotator cuff.
+
+  One line, one note. The screen says so, and it is not a technicality: a note is what gets recalled
+  against a question later, so "is there anything about this athlete's shoulder" should find a note about
+  the shoulder rather than a paragraph that also mentions gluten and shift work. The split is the line
+  break - mechanical, visible while typing, never a surprise.
+
+  What they write here goes into the same notes the coach keeps and the athlete can read, edit and delete
+  on /notes. Nothing is written about them that they cannot see.
+-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
+<head>
+    <title th:text="#{onboarding.notes.title}">Anything I should know</title>
+</head>
+<body>
+<main class="app-shell">
+    <div th:replace="~{fragments/onboarding-shell :: shell(~{::.step-heading}, ~{::.step-body})}">
+        <h1 class="page-title step-heading" th:text="#{onboarding.notes.heading}">Anything I should know?</h1>
+
+        <div class="step-body">
+            <p class="muted" th:text="#{onboarding.notes.intro}">
+                Injuries, allergies, shift work, anything that changes how you train. One per line.
+            </p>
+
+            <div class="alert alert-error" th:if="${errorKey}" th:text="#{${errorKey}}">
+                Not right now.
+            </div>
+
+            <form th:action="@{/welcome/notes}" method="post">
+                <label for="notes" th:text="#{onboarding.notes.label}">One thing per line</label>
+                <textarea id="notes" name="notes" rows="5"
+                          th:attr="placeholder=#{onboarding.notes.placeholder}"
+                          th:text="${notesText}"></textarea>
+                <p class="muted" th:text="#{onboarding.notes.hint}">
+                    Each line is kept as its own note. You can read, change and delete them later.
+                </p>
+
+                <button class="btn btn-primary btn-block mt-24" type="submit"
+                        th:text="#{onboarding.next}">Continue</button>
+            </form>
+
+            <div th:replace="~{fragments/onboarding-shell :: skip(${stepId})}"></div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

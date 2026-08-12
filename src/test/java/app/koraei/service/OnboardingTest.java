@@ -8,6 +8,7 @@ import static org.mockito.Mockito.when;
 import app.koraei.dto.AthleteDiscipline;
 import app.koraei.model.AthleteGoal;
 import app.koraei.model.Lifestyle;
+import app.koraei.model.MemorySource;
 import app.koraei.model.OnboardingStep;
 import app.koraei.model.Sex;
 import app.koraei.model.SportType;
@@ -84,6 +85,7 @@ class OnboardingTest {
     private StravaSyncService strava;
     private PlanProposalService proposals;
     private PlannedSessionService planned;
+    private MemoryService memory;
     private OnboardingService onboarding;
     private UserAccount account;
 
@@ -98,8 +100,9 @@ class OnboardingTest {
         strava = mock(StravaSyncService.class);
         proposals = mock(PlanProposalService.class);
         planned = mock(PlannedSessionService.class);
+        memory = mock(MemoryService.class);
         onboarding = new OnboardingService(users, disciplines, goals, history, plans, photos, strava,
-                STRAVA_CONFIGURED, proposals, planned);
+                STRAVA_CONFIGURED, proposals, planned, memory);
 
         account = new UserAccount(ATHLETE, "athlete@example.com", "hash", "Davide", Instant.now());
         when(users.findById(ATHLETE)).thenReturn(Optional.of(account));
@@ -112,6 +115,7 @@ class OnboardingTest {
         when(proposals.current(any())).thenReturn(Optional.empty());
         when(proposals.isAvailable()).thenReturn(true);
         when(planned.weekAhead(any())).thenReturn(List.of());
+        when(memory.listAll(any())).thenReturn(List.of());
     }
 
     /** Everything the profile's own completeness rule wants: weight, height, sex, lifestyle, an age. */
@@ -159,6 +163,9 @@ class OnboardingTest {
         assertThat(onboarding.nextAfter(ATHLETE, OnboardingStep.WELCOME)).isEqualTo(OnboardingStep.GYM);
 
         when(plans.count(ATHLETE)).thenReturn(1L);
+        assertThat(onboarding.nextAfter(ATHLETE, OnboardingStep.WELCOME)).isEqualTo(OnboardingStep.NOTES);
+
+        when(memory.listAll(ATHLETE)).thenReturn(List.of(note(MemorySource.CHAT_NOTE)));
         assertThat(onboarding.nextAfter(ATHLETE, OnboardingStep.WELCOME)).isEqualTo(OnboardingStep.PHOTO);
 
         when(photos.hasPhoto(ATHLETE)).thenReturn(true);
@@ -199,7 +206,7 @@ class OnboardingTest {
     void theGymQuestionIsConditional() {
         declare(SportType.RUNNING);
         assertThat(onboarding.appliesTo(ATHLETE, OnboardingStep.GYM)).isFalse();
-        assertThat(onboarding.nextAfter(ATHLETE, OnboardingStep.GOALS)).isEqualTo(OnboardingStep.PHOTO);
+        assertThat(onboarding.nextAfter(ATHLETE, OnboardingStep.GOALS)).isEqualTo(OnboardingStep.NOTES);
         assertThat(onboarding.progress(ATHLETE, OnboardingStep.GOALS).stream().map(dot -> dot.step()))
                 .doesNotContain(OnboardingStep.GYM);
 
@@ -306,6 +313,46 @@ class OnboardingTest {
                 .isNull();
     }
 
+    /**
+     * The last question is about everything the fields cannot hold, and it has to be asked.
+     *
+     * <p>A note the application derived for them does not answer it. The goals screen stores the
+     * sentence they wrote about their training as a {@code PROFILE} note, and counting that would mean
+     * an athlete who described their goals in prose was never asked about the shoulder, the night shift
+     * or the gluten — the things nothing else on the walk has a field for.
+     */
+    @Test
+    @DisplayName("only a note the athlete wrote answers the notes question")
+    void aDerivedNoteDoesNotAnswerTheNotesQuestion() {
+        when(memory.listAll(ATHLETE)).thenReturn(List.of(note(MemorySource.PROFILE)));
+        assertThat(onboarding.isSatisfied(ATHLETE, OnboardingStep.NOTES))
+                .as("their goals sentence, filed by the application").isFalse();
+
+        when(memory.listAll(ATHLETE)).thenReturn(List.of(note(MemorySource.CHAT_NOTE)));
+        assertThat(onboarding.isSatisfied(ATHLETE, OnboardingStep.NOTES)).isTrue();
+    }
+
+    /**
+     * One line, one note.
+     *
+     * <p>Not one note holding four facts: a note is what gets recalled against a later question, so
+     * "anything about this athlete's shoulder" should find the shoulder rather than a paragraph that
+     * also mentions gluten and shift work. The split is the line break, which is mechanical and visible
+     * while typing.
+     */
+    @Test
+    @DisplayName("the notes screen stores one note per line")
+    void everyLineIsItsOwnNote() throws IOException {
+        assertThat(Files.readString(CONTROLLER, StandardCharsets.UTF_8))
+                .contains("notes.split(\"\\\\R\")")
+                .contains("memory.addNote(userId, line.strip())");
+    }
+
+    private static app.koraei.dto.MemoryEntry note(MemorySource source) {
+        return new app.koraei.dto.MemoryEntry(UUID.randomUUID(), "Spalla destra", source,
+                Instant.now(), 0);
+    }
+
     @Test
     @DisplayName("finishing and saying later are the same thing, and both stick")
     void closingIsIdempotent() {
@@ -332,8 +379,8 @@ class OnboardingTest {
         declare(SportType.RUNNING);
         var progress = onboarding.progress(ATHLETE, OnboardingStep.SPORTS);
 
-        // Seven of the eight: no gym schedule for somebody who only runs.
-        assertThat(progress).hasSize(7);
+        // Eight of the nine: no gym schedule for somebody who only runs.
+        assertThat(progress).hasSize(8);
         assertThat(progress.stream().map(dot -> dot.step()))
                 .doesNotContain(OnboardingStep.WELCOME, OnboardingStep.DONE, OnboardingStep.GYM);
         assertThat(progress.get(0).satisfied()).as("the body figures are in").isTrue();

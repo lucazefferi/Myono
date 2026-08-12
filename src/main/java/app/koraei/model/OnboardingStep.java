@@ -11,7 +11,7 @@ import java.util.Optional;
  * first screen after login — a dashboard with no readiness, no load, no activities and no explanation —
  * and the banners that patched it are a list of chores, not a welcome.
  *
- * <p>So: eight questions, in the order in which the answers become useful, ending with the one they are
+ * <p>So: nine questions, in the order in which the answers become useful, ending with the one they are
  * all for.
  *
  * <ul>
@@ -59,6 +59,9 @@ public enum OnboardingStep {
 
     /** A gym schedule to train from. Asked only of athletes who train in a gym. */
     GYM("gym", false),
+
+    /** Anything about them the coach should know: injuries, allergies, a shift pattern. */
+    NOTES("notes", false),
 
     /** The profile picture. */
     PHOTO("photo", false),
