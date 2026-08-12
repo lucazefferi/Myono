@@ -1361,3 +1361,36 @@
     animateFigures(event.target);
   });
 })();
+
+/* --------------------------------------------------------------------------
+ * Closing a goal area clears what was ticked inside it.
+ *
+ * The four areas on the guided setup's goals screen open and close in CSS
+ * alone, so the question is four rows instead of eighteen checkboxes. That
+ * leaves one thing CSS cannot do honestly: a closed area whose goals are still
+ * ticked would submit goals the athlete can no longer see.
+ *
+ * So closing one unticks it. That reads as what the gesture means - "nothing
+ * in here is mine" - and it is reversible in the obvious way, by opening the
+ * area again and ticking. Without JavaScript nothing is lost either: the area
+ * still closes, and the ticks inside it still count, which is the safe half of
+ * the trade.
+ * ------------------------------------------------------------------------ */
+(function () {
+  document.addEventListener('change', function (event) {
+    var toggle = event.target;
+    if (!toggle || !toggle.classList || !toggle.classList.contains('goal-group-toggle')) {
+      return;
+    }
+    if (toggle.checked) {
+      return;
+    }
+    var group = toggle.closest('.goal-group');
+    if (!group) {
+      return;
+    }
+    group.querySelectorAll('.goal-pick input[type="checkbox"]').forEach(function (box) {
+      box.checked = false;
+    });
+  });
+})();

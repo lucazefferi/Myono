@@ -3,13 +3,14 @@
   The door. It asks nothing.
 
   A screen with no question on it has to earn its place, and this one does two things a form cannot:
-  it says how long the setup takes and what it is for, and it says out loud that every question can be
-  skipped. An athlete who knows there are four questions and that none of them is compulsory answers
+  it says how long the setup takes and what it is for, and it says out loud that only two of the
+  questions are compulsory. An athlete who knows how many there are, and that most can be left, answers
   more of them than one dropped into the first field with no idea how deep the water is.
 
-  The four lines are written out rather than looped. A loop over four literal ids would save nothing -
-  a fifth question means a fifth template either way - and this reads as what it is: a list of what the
-  application is about to ask for and why.
+  The list is a loop over the questions this athlete will actually be asked - which is not the same list
+  for everybody: somebody who has not declared a gym discipline is never asked for a gym schedule, and
+  promising them one here would be a promise the walk does not keep. It used to be four lines written
+  out by hand, which was honest when there were four.
 -->
 <html xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
@@ -23,26 +24,16 @@
             th:text="#{onboarding.welcome.heading(${profile.displayName()})}">Welcome, Davide</h1>
 
         <div class="step-body">
-            <p th:text="#{onboarding.welcome.intro}">
-                Four questions, about two minutes. You can skip any of them.
+            <p th:text="#{onboarding.welcome.intro(${stepCount})}">
+                Seven questions, about five minutes. Two of them are needed; the rest can wait.
             </p>
 
             <ul class="onboarding-list">
-                <li>
-                    <span class="onboarding-list-what" th:text="#{onboarding.body.tab}">Body</span>
-                    <span class="muted" th:text="#{onboarding.welcome.why.body}">Why it matters.</span>
-                </li>
-                <li>
-                    <span class="onboarding-list-what" th:text="#{onboarding.sports.tab}">Sports</span>
-                    <span class="muted" th:text="#{onboarding.welcome.why.sports}">Why it matters.</span>
-                </li>
-                <li>
-                    <span class="onboarding-list-what" th:text="#{onboarding.goals.tab}">Goals</span>
-                    <span class="muted" th:text="#{onboarding.welcome.why.goals}">Why it matters.</span>
-                </li>
-                <li>
-                    <span class="onboarding-list-what" th:text="#{onboarding.data.tab}">Data</span>
-                    <span class="muted" th:text="#{onboarding.welcome.why.data}">Why it matters.</span>
+                <li th:each="dot : ${progress}">
+                    <span class="onboarding-list-what"
+                          th:text="#{'onboarding.' + ${dot.step().id()} + '.tab'}">Body</span>
+                    <span class="muted"
+                          th:text="#{'onboarding.welcome.why.' + ${dot.step().id()}}">Why it matters.</span>
                 </li>
             </ul>
 

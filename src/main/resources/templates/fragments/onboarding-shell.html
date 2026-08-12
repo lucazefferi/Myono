@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <!--
-  The frame every step of the guided setup is drawn in: the logo, how far along it is, and the way out.
+  The frame every step of the guided setup is drawn in: the logo, how far along it is, and the ways out.
 
-  One fragment rather than six copies, because the frame is the thing that has to be identical across
+  One fragment rather than nine copies, because the frame is the thing that has to be identical across
   the steps - a progress indicator that moves by a different amount on one screen is a progress
   indicator nobody trusts.
 
@@ -20,22 +20,35 @@
     </div>
 
     <!--
-      Four dots, one per question, and only the questions: the welcome and the closing screen are not
-      numbered, because "1 of 6" on a screen with nothing to answer makes the setup look longer than it
-      is - and the last screen is a receipt, not a step.
+      One bar per question, and only the questions: the welcome and the closing screen are not counted,
+      because a step number on a screen with nothing to answer makes the setup look longer than it is -
+      and the last screen is a receipt, not a step.
 
-      Each dot says three things and they are all needed: which question it is (the number, for a
-      screen reader), whether it has already been answered, and whether it is the one on screen. Colour
-      alone says none of that, so the state is in the text as well.
+      The bars carry no words any more. There are up to eight questions now, and eight labels across a
+      phone came out at five characters each - so the name of the step moved to the line underneath,
+      where it can be read, and the bars do what a bar does: how much is behind you.
+
+      Each bar still says three things, and they are all needed: which question it is (in the hidden
+      label, for a screen reader), whether it has already been answered, and whether it is the one on
+      screen. Colour alone says none of that.
     -->
     <ol class="onboarding-progress" th:if="${step.asksSomething()}"
         th:attr="aria-label=#{onboarding.progress(${stepNumber}, ${stepCount})}">
         <li th:each="dot : ${progress}"
             th:classappend="(${dot.current()} ? 'is-current ' : '') + (${dot.satisfied()} ? 'is-done' : '')"
             th:attr="aria-current=${dot.current()} ? 'step' : null">
-            <span th:text="#{'onboarding.' + ${dot.step().id()} + '.tab'}">Corpo</span>
+            <span class="sr-only" th:text="#{'onboarding.' + ${dot.step().id()} + '.tab'}">Body</span>
         </li>
     </ol>
+
+    <!-- "Step 3 of 7 — Measurements": where they are, in words, since the bars no longer carry them.
+         The count is of the questions this athlete is actually asked, so it never promises one that
+         does not come. -->
+    <p class="onboarding-where" th:if="${step.asksSomething()}">
+        <span th:text="#{onboarding.progress(${stepNumber}, ${stepCount})}">Step 3 of 7</span>
+        <span class="onboarding-where-what"
+              th:text="#{'onboarding.' + ${stepId} + '.tab'}">Measurements</span>
+    </p>
 
     <div class="card onboarding-card">
         <h1 class="page-title" th:replace="${heading}">Heading</h1>
@@ -45,9 +58,13 @@
     <!--
       "Later", on every screen that asks something.
 
-      A first-run wizard that will not let go is where people close the tab. Nothing here is required,
-      and the application says what is still missing afterwards through the setup banners - in place,
-      without blocking anything. A POST because it writes: it is the athlete's decision, recorded.
+      A first-run wizard that will not let go is where people close the tab. The application says what
+      is still missing afterwards through the setup banners - in place, without blocking anything. A
+      POST because it writes: it is the athlete's decision, recorded.
+
+      Distinct from the per-step "skip" below: this one ends the setup, that one moves to the next
+      question. Two different intentions, and reading them as one is how an athlete who wanted to leave
+      the waist measurement blank finds the whole walk gone.
     -->
     <form class="onboarding-skip" th:if="${step.asksSomething()}" method="post"
           th:action="@{/welcome/close}">
@@ -55,6 +72,17 @@
     </form>
 
 </div>
+
+<!--
+  "I'll add this later" — on the optional steps only, inside the card, under the question it skips.
+
+  A fragment because six screens mean exactly the same thing by it, and because the required steps must
+  not have one: the body figures and the disciplines are what the plan at the end is built from.
+-->
+<form th:fragment="skip(stepId)" class="onboarding-skip-step" method="post"
+      th:action="@{'/welcome/' + ${stepId} + '/skip'}">
+    <button type="submit" class="btn btn-quiet" th:text="#{onboarding.skip}">I'll add it later</button>
+</form>
 
 </body>
 </html>

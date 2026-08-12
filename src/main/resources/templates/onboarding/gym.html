@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<!--
+  Question five, and only for an athlete who said they train in a gym.
+
+  A running plan is a distance and a pace, and Koræi can propose one from the weekly target alone. A gym
+  session is exercises, sets, reps and loads, and no amount of context invents somebody's schedule: it is
+  either photographed off the sheet they already train from, or typed in. Which is why this step exists at
+  all - without a schedule, "gym" in a proposed week is a word with no session behind it, and the tracker
+  has nothing to tick.
+
+  Two ways in, one form. Naming the schedule and pressing the button creates it and opens the builder,
+  where the camera and the by-hand rows both live - so this screen deliberately does not have its own
+  copy of either. It posts to the ordinary POST /plans, the same endpoint the schedules page uses.
+
+  That does take the athlete out of the walk, and the screen says so rather than pretending otherwise:
+  the way back is the setup link in the menu, and the step will already be answered when they return.
+-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
+<head>
+    <title th:text="#{onboarding.gym.title}">Your gym schedule</title>
+</head>
+<body>
+<main class="app-shell">
+    <div th:replace="~{fragments/onboarding-shell :: shell(~{::.step-heading}, ~{::.step-body})}">
+        <h1 class="page-title step-heading" th:text="#{onboarding.gym.heading}">Your gym schedule</h1>
+
+        <div class="step-body">
+            <p class="muted" th:text="#{onboarding.gym.intro}">
+                Photograph the sheet you already train from, or type it in. Koræi cannot invent your
+                schedule.
+            </p>
+
+            <!-- Already has one. Said plainly, with the way to another: an athlete who trains two
+                 splits will want a second, and one who does not can walk on. -->
+            <p class="muted" th:if="${stepDone}" th:text="#{onboarding.gym.already}">
+                You already have a schedule. You can add another or carry on.
+            </p>
+
+            <form th:action="@{/plans}" method="post">
+                <label for="planName" th:text="#{onboarding.gym.nameLabel}">Name it</label>
+                <input type="text" id="planName" name="name" maxlength="120"
+                       th:attr="placeholder=#{onboarding.gym.namePlaceholder}">
+                <p class="muted" th:text="#{onboarding.gym.nameHint}">
+                    "Push", "Gambe", "Full body" — whatever you call it.
+                </p>
+                <button class="btn btn-primary btn-block mt-24" type="submit"
+                        th:text="#{onboarding.gym.create}">Create it and add the exercises</button>
+            </form>
+
+            <p class="muted onboarding-aside" th:text="#{onboarding.gym.comeBack}">
+                That opens the schedule builder. You can come back to the setup from the menu at any
+                time.
+            </p>
+
+            <div th:replace="~{fragments/onboarding-shell :: skip(${stepId})}"></div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

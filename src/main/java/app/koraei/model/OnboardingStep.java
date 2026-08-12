@@ -11,19 +11,29 @@ import java.util.Optional;
  * first screen after login — a dashboard with no readiness, no load, no activities and no explanation —
  * and the banners that patched it are a list of chores, not a welcome.
  *
- * <p>So: four questions, in the order in which the answers become useful.
+ * <p>So: eight questions, in the order in which the answers become useful, ending with the one they are
+ * all for.
  *
  * <ul>
  *   <li>{@link #BODY} — the figures every estimate needs. Without a weight there are no calories, and
  *       without a birth date or a measured maximum there is no heart-rate zone and therefore no
- *       training load. This one first because everything else reads it;
+ *       training load. This one first because everything else reads it. Its four essentials are the
+ *       only answers the setup will not walk past;
+ *   <li>{@link #SHAPE} — neck and waist, and the hip as well for a woman. Optional, and the one screen
+ *       that has to say what it is for: these three are the body-fat estimate, which is a different
+ *       figure from the BMI the height and weight already give;
  *   <li>{@link #SPORTS} — what they train and how much of it they mean to do each week. This is the
- *       denominator of every percentage the application prints;
+ *       denominator of every percentage the application prints, so it is required too;
  *   <li>{@link #GOALS} — what they are training for, which is what the coach reads before it says
- *       anything;
- *   <li>{@link #DATA} — where the workouts will come from: a connected account, a file, or the app
- *       itself. Last because it is the only one that can be answered later without the rest going
- *       wrong.
+ *       anything. Written in their own words if they prefer, and read back as ticks to confirm;
+ *   <li>{@link #GYM} — a gym schedule, photographed or typed. Only asked of an athlete who declared a
+ *       strength discipline: to everybody else it is a question about equipment they do not use;
+ *   <li>{@link #PHOTO} — the profile picture. Late on purpose. It changes nothing the application can
+ *       compute, and asking a stranger for their face on the second screen is how a setup starts
+ *       feeling like a social network;
+ *   <li>{@link #SYNC} — where the workouts will come from: a connected account, or a file;
+ *   <li>{@link #PLAN} — the week the coach proposes. Last because it reads every answer above, and it
+ *       is the reason the setup asks for any of them.
  * </ul>
  *
  * <p>{@link #WELCOME} is the door and {@link #DONE} is the way out. Neither asks for anything.
@@ -32,28 +42,42 @@ import java.util.Optional;
  */
 public enum OnboardingStep {
 
-    /** Hello, and what the next two minutes are for. */
-    WELCOME("welcome"),
+    /** Hello, and what the next few minutes are for. */
+    WELCOME("welcome", false),
 
     /** Birth date, sex, weight, height, and the maximum heart rate if they know it. */
-    BODY("body"),
+    BODY("body", true),
+
+    /** Neck, waist and — for a woman, because the formula needs it — the hip. All optional. */
+    SHAPE("shape", false),
 
     /** Disciplines and the weekly target for each. */
-    SPORTS("sports"),
+    SPORTS("sports", true),
 
-    /** What they are training for, and a target weight if they have one. */
-    GOALS("goals"),
+    /** What they are training for, in ticks or in their own words. */
+    GOALS("goals", false),
 
-    /** Where the training data will come from. */
-    DATA("data"),
+    /** A gym schedule to train from. Asked only of athletes who train in a gym. */
+    GYM("gym", false),
+
+    /** The profile picture. */
+    PHOTO("photo", false),
+
+    /** A connected account, or a file from a watch. */
+    SYNC("sync", false),
+
+    /** The coach's proposal for the coming week. */
+    PLAN("plan", false),
 
     /** Finished: what the application can do now, and the way to the dashboard. */
-    DONE("done");
+    DONE("done", false);
 
     private final String id;
+    private final boolean required;
 
-    OnboardingStep(String id) {
+    OnboardingStep(String id, boolean required) {
         this.id = id;
+        this.required = required;
     }
 
     /** The URL segment, and the suffix of every message key belonging to this step. */
@@ -62,18 +86,18 @@ public enum OnboardingStep {
     }
 
     /**
-     * How far along this step is, 1-based, counting only the steps that ask something.
+     * Whether the setup refuses to walk past this question.
      *
-     * <p>WELCOME and DONE are not numbered: "1 of 6" on a screen with no question in it makes the
-     * setup look longer than it is, and the last screen is a receipt rather than a step.
+     * <p>Two of them do: the body figures and the disciplines. Both are read by the plan the setup ends
+     * with — one to compute anything at all, the other to know what to plan — so skipping them and then
+     * asking for a plan would produce a week built on nothing. Everything else can be left for later,
+     * and says so on its own screen.
+     *
+     * <p>"Required" is about the order, not about being trapped: the way out sits at the bottom of every
+     * screen, and taking it closes the setup rather than looping back.
      */
-    public int number() {
-        return ordinal();
-    }
-
-    /** How many steps the progress indicator counts: the four that ask something. */
-    public static int asking() {
-        return DATA.ordinal();
+    public boolean required() {
+        return required;
     }
 
     /** Whether this step has a question on it, and therefore a place in the progress indicator. */

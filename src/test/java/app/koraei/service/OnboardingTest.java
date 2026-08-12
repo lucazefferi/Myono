@@ -15,6 +15,8 @@ import app.koraei.model.UserAccount;
 import app.koraei.repository.UserAccountRepository;
 import app.koraei.repository.UserDisciplineRepository;
 import app.koraei.repository.UserGoalRepository;
+import app.koraei.service.strava.StravaProperties;
+import app.koraei.service.strava.StravaSyncService;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -37,20 +39,24 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
 /**
- * The guided setup: four questions after the first login.
+ * The guided setup: the questions after the first login, and the week of training they end with.
  *
  * <p>Registration asks for an email and a password and nothing else, deliberately — and the cost of
  * that landed on the first screen after it: a dashboard with no readiness, no load and no activities,
- * with a strip of banners on top listing chores. This walks the athlete through the four answers that
- * turn that screen into their own, in the order in which the answers become useful.
+ * with a strip of banners on top listing chores. This walks the athlete through the answers that turn
+ * that screen into their own, in the order in which the answers become useful, and finishes by asking
+ * the coach for a week built from them.
  *
  * <p>What has to be true, and is what follows:
  *
  * <ul>
- *   <li><b>the step is derived, never stored.</b> The athlete can fill their profile from /profile or
- *       declare disciplines from /goals; a stored cursor would then ask for a weight it already has;
- *   <li><b>nothing is compulsory.</b> Every screen can be left, and leaving it closes the setup rather
- *       than deferring it to the next login;
+ *   <li><b>the step is derived, never stored.</b> The athlete can fill their profile from /profile,
+ *       declare disciplines from /goals or build a schedule from /plans; a stored cursor would then ask
+ *       for a weight it already has;
+ *   <li><b>a question that does not apply is never asked.</b> No gym schedule for somebody who only
+ *       runs, no AI plan on a deployment with no model — and neither is counted in "step 3 of 7";
+ *   <li><b>two questions are required and cannot be jumped over</b>, because the plan at the end is
+ *       built from them. Everything else carries a skip, and the way out is on every screen;
  *   <li><b>one definition of each rule.</b> "This profile is complete" is the same sentence the setup
  *       banner has always used, not a second opinion written for the wizard.
  * </ul>
@@ -63,11 +69,21 @@ class OnboardingTest {
             Path.of("src/main/java/app/koraei/controller/OnboardingController.java");
     private static final Path MIGRATION =
             Path.of("src/main/resources/db/migration/V40__onboarding.sql");
+    private static final Path TEMPLATES = Path.of("src/main/resources/templates/onboarding");
+
+    /** Configured well enough for the connect button to exist; the webhook half is irrelevant here. */
+    private static final StravaProperties STRAVA_CONFIGURED =
+            new StravaProperties("id", "secret", null, "key", null);
 
     private UserAccountRepository users;
     private UserDisciplineRepository disciplines;
     private UserGoalRepository goals;
     private TrainingHistoryService history;
+    private TrainingPlanService plans;
+    private ProfilePhotoService photos;
+    private StravaSyncService strava;
+    private PlanProposalService proposals;
+    private PlannedSessionService planned;
     private OnboardingService onboarding;
     private UserAccount account;
 
@@ -77,13 +93,25 @@ class OnboardingTest {
         disciplines = mock(UserDisciplineRepository.class);
         goals = mock(UserGoalRepository.class);
         history = mock(TrainingHistoryService.class);
-        onboarding = new OnboardingService(users, disciplines, goals, history);
+        plans = mock(TrainingPlanService.class);
+        photos = mock(ProfilePhotoService.class);
+        strava = mock(StravaSyncService.class);
+        proposals = mock(PlanProposalService.class);
+        planned = mock(PlannedSessionService.class);
+        onboarding = new OnboardingService(users, disciplines, goals, history, plans, photos, strava,
+                STRAVA_CONFIGURED, proposals, planned);
 
         account = new UserAccount(ATHLETE, "athlete@example.com", "hash", "Davide", Instant.now());
         when(users.findById(ATHLETE)).thenReturn(Optional.of(account));
         when(disciplines.findFor(any())).thenReturn(List.of());
         when(goals.findFor(any())).thenReturn(List.of());
         when(history.count(any())).thenReturn(0L);
+        when(plans.count(any())).thenReturn(0L);
+        when(photos.hasPhoto(any())).thenReturn(false);
+        when(strava.connection(any())).thenReturn(null);
+        when(proposals.current(any())).thenReturn(Optional.empty());
+        when(proposals.isAvailable()).thenReturn(true);
+        when(planned.weekAhead(any())).thenReturn(List.of());
     }
 
     /** Everything the profile's own completeness rule wants: weight, height, sex, lifestyle, an age. */
@@ -93,6 +121,12 @@ class OnboardingTest {
         account.setHeightCm(new BigDecimal("182"));
         account.setSex(Sex.MALE);
         account.setLifestyle(Lifestyle.ACTIVE);
+    }
+
+    private void declare(SportType... sports) {
+        when(disciplines.findFor(ATHLETE)).thenReturn(java.util.Arrays.stream(sports)
+                .map(sport -> new AthleteDiscipline(sport, null, 3))
+                .toList());
     }
 
     @Test
@@ -106,23 +140,35 @@ class OnboardingTest {
      *
      * <p>An athlete who filled their profile from /profile last week, then opens the setup, must not be
      * asked for their weight again. Nothing recorded that they "did step one" — the step is satisfied
-     * because the account holds the answer.
+     * because the account holds the answer. The same walk, one answer at a time, all the way to the end.
      */
     @Test
     @DisplayName("a question already answered elsewhere is skipped, not shown empty")
     void answersFromOtherPagesCount() {
         fillTheProfile();
+        assertThat(onboarding.nextAfter(ATHLETE, OnboardingStep.WELCOME)).isEqualTo(OnboardingStep.SHAPE);
 
+        account.setNeckCm(new BigDecimal("39"));
+        account.setWaistCm(new BigDecimal("84"));
         assertThat(onboarding.nextAfter(ATHLETE, OnboardingStep.WELCOME)).isEqualTo(OnboardingStep.SPORTS);
 
-        when(disciplines.findFor(ATHLETE))
-                .thenReturn(List.of(new AthleteDiscipline(SportType.RUNNING, new BigDecimal("40"), 3)));
+        declare(SportType.RUNNING, SportType.STRENGTH);
         assertThat(onboarding.nextAfter(ATHLETE, OnboardingStep.WELCOME)).isEqualTo(OnboardingStep.GOALS);
 
         when(goals.findFor(ATHLETE)).thenReturn(List.of(AthleteGoal.values()[0]));
-        assertThat(onboarding.nextAfter(ATHLETE, OnboardingStep.WELCOME)).isEqualTo(OnboardingStep.DATA);
+        assertThat(onboarding.nextAfter(ATHLETE, OnboardingStep.WELCOME)).isEqualTo(OnboardingStep.GYM);
+
+        when(plans.count(ATHLETE)).thenReturn(1L);
+        assertThat(onboarding.nextAfter(ATHLETE, OnboardingStep.WELCOME)).isEqualTo(OnboardingStep.PHOTO);
+
+        when(photos.hasPhoto(ATHLETE)).thenReturn(true);
+        assertThat(onboarding.nextAfter(ATHLETE, OnboardingStep.WELCOME)).isEqualTo(OnboardingStep.SYNC);
 
         when(history.count(ATHLETE)).thenReturn(4L);
+        assertThat(onboarding.nextAfter(ATHLETE, OnboardingStep.WELCOME)).isEqualTo(OnboardingStep.PLAN);
+
+        when(proposals.current(ATHLETE)).thenReturn(
+                Optional.of(new PlanProposalService.ProposedWeek(null, List.of(), List.of(), List.of())));
         assertThat(onboarding.nextAfter(ATHLETE, OnboardingStep.WELCOME)).isEqualTo(OnboardingStep.DONE);
     }
 
@@ -136,19 +182,128 @@ class OnboardingTest {
     @Test
     @DisplayName("a question left blank still moves on rather than asking again")
     void aSkippedAnswerDoesNotLoop() {
-        assertThat(onboarding.nextAfter(ATHLETE, OnboardingStep.BODY)).isEqualTo(OnboardingStep.SPORTS);
-        assertThat(onboarding.nextAfter(ATHLETE, OnboardingStep.SPORTS)).isEqualTo(OnboardingStep.GOALS);
-        assertThat(onboarding.nextAfter(ATHLETE, OnboardingStep.DATA)).isEqualTo(OnboardingStep.DONE);
+        assertThat(onboarding.nextAfter(ATHLETE, OnboardingStep.BODY)).isEqualTo(OnboardingStep.SHAPE);
+        assertThat(onboarding.nextAfter(ATHLETE, OnboardingStep.SHAPE)).isEqualTo(OnboardingStep.SPORTS);
+        assertThat(onboarding.nextAfter(ATHLETE, OnboardingStep.PLAN)).isEqualTo(OnboardingStep.DONE);
     }
 
-    /** Any workout at all answers the data question, whichever way it arrived. */
+    /**
+     * The gym schedule is a question about equipment, and only for people who use it.
+     *
+     * <p>An athlete who ticked running and nothing else has no schedule to photograph, and asking them
+     * for one — then listing it as "still missing" on the closing screen — would be the setup nagging
+     * about something it invented.
+     */
     @Test
-    @DisplayName("one workout in the account answers the last question")
-    void anyWorkoutAnswersTheDataQuestion() {
-        assertThat(onboarding.isSatisfied(ATHLETE, OnboardingStep.DATA)).isFalse();
+    @DisplayName("only an athlete who trains in a gym is asked for a schedule")
+    void theGymQuestionIsConditional() {
+        declare(SportType.RUNNING);
+        assertThat(onboarding.appliesTo(ATHLETE, OnboardingStep.GYM)).isFalse();
+        assertThat(onboarding.nextAfter(ATHLETE, OnboardingStep.GOALS)).isEqualTo(OnboardingStep.PHOTO);
+        assertThat(onboarding.progress(ATHLETE, OnboardingStep.GOALS).stream().map(dot -> dot.step()))
+                .doesNotContain(OnboardingStep.GYM);
 
-        when(history.count(ATHLETE)).thenReturn(1L);
-        assertThat(onboarding.isSatisfied(ATHLETE, OnboardingStep.DATA)).isTrue();
+        declare(SportType.RUNNING, SportType.STRENGTH);
+        assertThat(onboarding.appliesTo(ATHLETE, OnboardingStep.GYM)).isTrue();
+        assertThat(onboarding.nextAfter(ATHLETE, OnboardingStep.GOALS)).isEqualTo(OnboardingStep.GYM);
+    }
+
+    /**
+     * And the plan is only offered where there is something to answer it.
+     *
+     * <p>A step whose single button can only ever return "not available on this server" is worse than a
+     * step that was never there: the athlete cannot fix an operator's missing API key, and would leave
+     * the setup believing the application is broken.
+     */
+    @Test
+    @DisplayName("with no AI provider the plan step is not part of the walk")
+    void thePlanStepNeedsAProvider() {
+        when(proposals.isAvailable()).thenReturn(false);
+
+        assertThat(onboarding.appliesTo(ATHLETE, OnboardingStep.PLAN)).isFalse();
+        assertThat(onboarding.nextAfter(ATHLETE, OnboardingStep.SYNC)).isEqualTo(OnboardingStep.DONE);
+        assertThat(onboarding.progress(ATHLETE, OnboardingStep.SYNC).stream().map(dot -> dot.step()))
+                .doesNotContain(OnboardingStep.PLAN);
+    }
+
+    /**
+     * The circumferences are the body-fat estimate, and the formula asks a woman for one more.
+     *
+     * <p>Neck and waist for a man; neck, waist and hip for a woman. Calling the step answered without
+     * the hip would leave a woman with three measurements taken and no percentage to show for them.
+     */
+    @Test
+    @DisplayName("the measurements are complete when the formula has what it needs")
+    void theMeasurementsFollowTheFormula() {
+        account.setNeckCm(new BigDecimal("39"));
+        assertThat(onboarding.isSatisfied(ATHLETE, OnboardingStep.SHAPE))
+                .as("a neck on its own estimates nothing").isFalse();
+
+        account.setWaistCm(new BigDecimal("84"));
+        account.setSex(Sex.MALE);
+        assertThat(onboarding.isSatisfied(ATHLETE, OnboardingStep.SHAPE)).isTrue();
+
+        account.setSex(Sex.FEMALE);
+        assertThat(onboarding.isSatisfied(ATHLETE, OnboardingStep.SHAPE))
+                .as("the female equation needs the hip as well").isFalse();
+
+        account.setHipCm(new BigDecimal("96"));
+        assertThat(onboarding.isSatisfied(ATHLETE, OnboardingStep.SHAPE)).isTrue();
+    }
+
+    /**
+     * The two required questions cannot be jumped over.
+     *
+     * <p>Typing {@code /welcome/plan} into the address bar, or arriving from a stale tab, sends the
+     * athlete back to the first required question still unanswered — because the plan that step asks for
+     * is built from exactly those answers, and a week shaped without them would be a week shaped from
+     * nothing.
+     */
+    @Test
+    @DisplayName("jumping ahead lands on the first required question still open")
+    void theRequiredStepsGateTheRest() {
+        assertThat(onboarding.gateBefore(ATHLETE, OnboardingStep.PLAN)).isEqualTo(OnboardingStep.BODY);
+
+        fillTheProfile();
+        assertThat(onboarding.gateBefore(ATHLETE, OnboardingStep.PLAN)).isEqualTo(OnboardingStep.SPORTS);
+
+        declare(SportType.RUNNING);
+        assertThat(onboarding.gateBefore(ATHLETE, OnboardingStep.PLAN)).isNull();
+    }
+
+    /** A step never gates itself, or the screen that asks the question could not be reached. */
+    @Test
+    @DisplayName("the question doing the asking is never gated by its own answer")
+    void aStepDoesNotGateItself() {
+        assertThat(onboarding.gateBefore(ATHLETE, OnboardingStep.WELCOME)).isNull();
+        assertThat(onboarding.gateBefore(ATHLETE, OnboardingStep.BODY)).isNull();
+
+        assertThat(onboarding.gateBefore(ATHLETE, OnboardingStep.SHAPE))
+                .as("but the screen after it is behind the gate").isEqualTo(OnboardingStep.BODY);
+    }
+
+    /**
+     * The gate stands on the four figures, not on the profile's full completeness rule.
+     *
+     * <p>This is the trap the design has to survive. That rule also wants a lifestyle, which the screen
+     * offers as optional — so a gate reading it would hand the athlete their own answers back with
+     * nothing visibly wrong and no way forward. Four fields, all of them on the screen and all of them
+     * marked required.
+     */
+    @Test
+    @DisplayName("an optional field on the body screen cannot trap the athlete")
+    void theGateStandsOnlyOnTheEssentials() {
+        account.setBirthDate(LocalDate.of(1990, 4, 2));
+        account.setWeightKg(new BigDecimal("78"));
+        account.setHeightCm(new BigDecimal("182"));
+        account.setSex(Sex.MALE);
+        // No lifestyle: the profile is still "incomplete" by the banner's rule, deliberately.
+        assertThat(onboarding.isSatisfied(ATHLETE, OnboardingStep.BODY)).isFalse();
+
+        assertThat(onboarding.hasEssentials(ATHLETE)).isTrue();
+        assertThat(onboarding.gateBefore(ATHLETE, OnboardingStep.SHAPE))
+                .as("and the walk goes on, because the four that matter are there")
+                .isNull();
     }
 
     @Test
@@ -169,18 +324,20 @@ class OnboardingTest {
         assertThat(onboarding.isOpen(ATHLETE)).isTrue();
     }
 
-    /** The progress indicator counts the questions, and only the questions. */
+    /** The progress indicator counts the questions this athlete is asked, and only those. */
     @Test
-    @DisplayName("the progress indicator has one dot per question and marks the current one")
-    void progressCountsQuestionsOnly() {
+    @DisplayName("the progress indicator has one bar per question asked and marks the current one")
+    void progressCountsQuestionsAsked() {
         fillTheProfile();
+        declare(SportType.RUNNING);
         var progress = onboarding.progress(ATHLETE, OnboardingStep.SPORTS);
 
-        assertThat(progress).hasSize(OnboardingStep.asking()).hasSize(4);
+        // Seven of the eight: no gym schedule for somebody who only runs.
+        assertThat(progress).hasSize(7);
         assertThat(progress.stream().map(dot -> dot.step()))
-                .doesNotContain(OnboardingStep.WELCOME, OnboardingStep.DONE);
+                .doesNotContain(OnboardingStep.WELCOME, OnboardingStep.DONE, OnboardingStep.GYM);
         assertThat(progress.get(0).satisfied()).as("the body figures are in").isTrue();
-        assertThat(progress.get(1).current()).as("and the screen they are on is marked").isTrue();
+        assertThat(progress.get(2).current()).as("and the screen they are on is marked").isTrue();
     }
 
     /**
@@ -200,21 +357,26 @@ class OnboardingTest {
      * The saving is done by the services the ordinary pages use.
      *
      * <p>A wizard with its own copy of "how to save a profile" is a second set of rules, and the two
-     * come apart the first time one changes. This pins that the controller reaches for the same forms
-     * and the same service.
+     * come apart the first time one changes. This pins that the controller reaches for the same forms and
+     * the same services — for the profile, the goals, the photograph and the proposed week alike.
      */
     @Test
-    @DisplayName("the wizard writes through the same forms and service as the ordinary pages")
+    @DisplayName("the wizard writes through the same forms and services as the ordinary pages")
     void nothingIsReimplemented() throws IOException {
         String controller = Files.readString(CONTROLLER, StandardCharsets.UTF_8);
 
         assertThat(controller)
                 .contains("users.updateProfile(user.id(), form)")
-                .contains("users.updateGoals(userId, form)");
+                .contains("users.updateGoals(userId, form)")
+                .contains("photos.replace(userId, photo.getContentType(), photo.getBytes())")
+                .contains("proposals.propose(userId)");
         assertThat(controller)
                 .as("and the forms are seeded, or a four-field screen writes null over the rest")
                 .contains("@ModelAttribute(\"bodyForm\")")
                 .contains("ProfileForm.from(users.getProfile(currentUser.get().id()))");
+        assertThat(Files.readString(TEMPLATES.resolve("gym.html"), StandardCharsets.UTF_8))
+                .as("and the schedule is created by the ordinary endpoint, not a wizard copy of it")
+                .contains("th:action=\"@{/plans}\"");
     }
 
     /**
@@ -227,10 +389,8 @@ class OnboardingTest {
     @Test
     @DisplayName("neither half of the goals form can erase the other")
     void oneHalfDoesNotEraseTheOther() throws IOException {
-        String sports = Files.readString(
-                Path.of("src/main/resources/templates/onboarding/sports.html"), StandardCharsets.UTF_8);
-        String wanted = Files.readString(
-                Path.of("src/main/resources/templates/onboarding/goals.html"), StandardCharsets.UTF_8);
+        String sports = Files.readString(TEMPLATES.resolve("sports.html"), StandardCharsets.UTF_8);
+        String wanted = Files.readString(TEMPLATES.resolve("goals.html"), StandardCharsets.UTF_8);
 
         assertThat(sports)
                 .as("the disciplines screen carries the goals")
@@ -239,6 +399,58 @@ class OnboardingTest {
         assertThat(wanted)
                 .as("and the goals screen carries the disciplines")
                 .contains("<input type=\"hidden\" th:field=\"*{disciplines[__${i.index}__].weeklyKm}\">");
+    }
+
+    /**
+     * Reading a sentence and saving it are two different acts, on two different buttons.
+     *
+     * <p>The free-text box lives inside the same form as the checkboxes — were it its own form, a reading
+     * would come back and quietly drop whatever the athlete had ticked by hand. Which button was pressed
+     * is said by {@code formaction}, an attribute rather than a script, because {@code script-src 'self'}
+     * blocks inline handlers and a silently dead button is worse than no button.
+     */
+    @Test
+    @DisplayName("the goal text is read by a second submit on the same form, not its own")
+    void theGoalTextSharesTheGoalsForm() throws IOException {
+        String goals = Files.readString(TEMPLATES.resolve("goals.html"), StandardCharsets.UTF_8);
+
+        assertThat(goals).contains("formaction=@{/welcome/goals/read}");
+        assertThat(goals.indexOf("name=\"goalText\""))
+                .as("the box is inside the goals form, after it opens")
+                .isGreaterThan(goals.indexOf("th:action=\"@{/welcome/goals}\""));
+    }
+
+    /** The required steps offer no skip, and every optional one does. */
+    @Test
+    @DisplayName("a skip button on every optional question and on neither required one")
+    void onlyTheOptionalStepsCanBeSkipped() throws IOException {
+        for (OnboardingStep step : OnboardingStep.values()) {
+            if (!step.asksSomething()) {
+                continue;
+            }
+            String template = Files.readString(
+                    TEMPLATES.resolve(step.id() + ".html"), StandardCharsets.UTF_8);
+            // Either the shared fragment, or - on the sync screen, where continuing and skipping are
+            // the same act - the endpoint itself on the only button there is.
+            boolean skippable = template.contains(":: skip(") || template.contains("/skip'}");
+            assertThat(skippable).as("%s carries a skip", step).isEqualTo(!step.required());
+        }
+    }
+
+    /**
+     * The closing button's destination comes from the page, so it is matched against a list.
+     *
+     * <p>It exists because the last screen leads to the proposed week when there is one, and to the
+     * dashboard otherwise. A path taken from a request and put after {@code redirect:} is exactly the
+     * shape of an open redirect, and this is the assertion that stops the list being replaced by "any
+     * path starting with a slash".
+     */
+    @Test
+    @DisplayName("the way out can only lead to one of two known pages")
+    void theExitIsNotAnOpenRedirect() throws IOException {
+        assertThat(Files.readString(CONTROLLER, StandardCharsets.UTF_8))
+                .contains("EXITS = List.of(\"/dashboard\", \"/planned\")")
+                .contains("EXITS.contains(to) ? to : \"/dashboard\"");
     }
 
     /** Every step is written in both languages, tab and heading alike. */
@@ -252,8 +464,11 @@ class OnboardingTest {
                     .containsKey("onboarding." + step.id() + ".title")
                     .containsKey("onboarding." + step.id() + ".heading");
             if (step.asksSomething()) {
-                assertThat(labels).as("%s needs a name in the progress bar", step)
-                        .containsKey("onboarding." + step.id() + ".tab");
+                assertThat(labels).as("%s needs a name in the progress bar, a line on the welcome"
+                                + " screen and a cost on the closing one", step)
+                        .containsKey("onboarding." + step.id() + ".tab")
+                        .containsKey("onboarding.welcome.why." + step.id())
+                        .containsKey("onboarding.done.missing." + step.id());
             }
         }
     }

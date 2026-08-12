@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<!--
+  The last question, and the one the other seven were for: a week of training, proposed by the coach.
+
+  A button and not the page load. This is the only step that spends an interaction from the athlete's
+  daily allowance and takes several seconds to answer, and a wizard that made the call by itself would
+  spend it on somebody who was only passing through. It is also the step that reads everything above -
+  the body figures, the disciplines and their weekly targets, the goals, what they have already trained -
+  which is why it is last and why the two questions before it were required.
+
+  What comes back is a proposal, not a plan: seven day-rows on /planned, each session with the reason it
+  is there, accepted one at a time or dragged to another day. Nothing enters the athlete's week until
+  they say so, and this screen says that before they press anything.
+
+  The cost and the wait are both written under the button, as they are on /planned. A button that quietly
+  bills an interaction, and then appears to do nothing for six seconds, is a button people press twice.
+-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
+<head>
+    <title th:text="#{onboarding.plan.title}">Your first week</title>
+</head>
+<body>
+<main class="app-shell">
+    <div th:replace="~{fragments/onboarding-shell :: shell(~{::.step-heading}, ~{::.step-body})}">
+        <h1 class="page-title step-heading" th:text="#{onboarding.plan.heading}">Your first week</h1>
+
+        <div class="step-body">
+            <p th:text="#{onboarding.plan.intro}">
+                Koræi can propose a week from everything you have just told it. You approve it session
+                by session — nothing is added to your plan on its own.
+            </p>
+
+            <div class="alert alert-error" th:if="${errorKey}" th:text="#{${errorKey}}">
+                Not right now.
+            </div>
+
+            <!-- Already has a week: a proposal waiting, or sessions in the plan. Asking again would
+                 spend a second interaction to replace something they have not looked at yet. -->
+            <p class="muted" th:if="${stepDone}" th:text="#{onboarding.plan.already}">
+                You already have a week planned. Have a look at it whenever you like.
+            </p>
+
+            <form method="post" th:action="@{/welcome/plan}" class="onboarding-plan-form">
+                <button class="btn btn-primary btn-block" type="submit"
+                        th:text="#{onboarding.plan.ask}">Propose my week</button>
+                <p class="muted" th:text="#{onboarding.plan.cost}">
+                    One interaction from today's allowance. It takes a few seconds.
+                </p>
+            </form>
+
+            <div th:replace="~{fragments/onboarding-shell :: skip(${stepId})}"></div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

@@ -7,6 +7,11 @@
   questions should leave here knowing exactly which two and what they cost - and be able to fix one of
   them in a tap - rather than discovering it later through a figure that never appears.
 
+  When the coach has just proposed a week, the way out leads to it. That is the payoff of the whole walk,
+  and sending the athlete to the dashboard to go looking for it would waste it. The target travels in a
+  hidden field and is matched against a list in the controller: a path taken from a request is the shape
+  of an open redirect.
+
   The button is what closes the setup. Reaching this screen is not enough on its own: an athlete who
   lands here and wanders off should be brought back to the door next time rather than have the guided
   setup silently marked as finished behind them.
@@ -24,6 +29,10 @@
         <div class="step-body">
             <p th:text="#{onboarding.done.intro}">
                 Koræi can now read your week and answer with your own numbers.
+            </p>
+
+            <p th:if="${hasProposal}" th:text="#{onboarding.done.proposal}">
+                Your first week is waiting for you to approve it, session by session.
             </p>
 
             <!--
@@ -46,8 +55,11 @@
                th:text="#{onboarding.done.complete}">Everything is answered.</p>
 
             <form method="post" th:action="@{/welcome/close}">
+                <input type="hidden" name="to" th:if="${hasProposal}" value="/planned">
                 <button class="btn btn-primary btn-block mt-24" type="submit"
-                        th:text="#{onboarding.done.go}">Go to the dashboard</button>
+                        th:text="${hasProposal} ? #{onboarding.done.goPlan} : #{onboarding.done.go}">
+                    Go to the dashboard
+                </button>
             </form>
         </div>
     </div>

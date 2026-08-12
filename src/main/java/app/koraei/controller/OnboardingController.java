@@ -1,11 +1,17 @@
 package app.koraei.controller;
 
+import java.io.IOException;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -13,6 +19,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.LocaleResolver;
 
 import app.koraei.dto.GoalsForm;
@@ -23,12 +31,16 @@ import app.koraei.model.OnboardingStep;
 import app.koraei.model.Sex;
 import app.koraei.security.CurrentUser;
 import app.koraei.security.CurrentUserProvider;
+import app.koraei.service.GoalTextReader;
 import app.koraei.service.OnboardingService;
+import app.koraei.service.PlanProposalService;
+import app.koraei.service.ProfilePhotoService;
 import app.koraei.service.UserService;
 import app.koraei.service.strava.StravaProperties;
 
 /**
- * The guided setup: four questions, in the order in which the answers become useful.
+ * The guided setup: eight questions, in the order in which the answers become useful, ending with the
+ * week of training they are all for.
  *
  * <p>Every screen is a real page with a real form. No wizard state in the session, no step counter in
  * a hidden field: where the athlete is comes from the URL, and what to ask next is derived from what
@@ -39,27 +51,57 @@ import app.koraei.service.strava.StravaProperties;
  * {@link GoalsForm} carry the validation, {@link UserService} does the writing, and this controller
  * only decides what to show and where to go next. A wizard with its own copy of "how to save a
  * profile" is a second definition of the rules, and the two drift the first time one of them changes.
+ * The same goes for everything the later steps touch: the photograph goes through
+ * {@link ProfilePhotoService}, the schedule through the ordinary {@code POST /plans}, the week through
+ * {@link PlanProposalService}.
  *
  * <p>Both forms are seeded from what is already stored before the request binds over them. Without
  * that, a screen that asks for four of the profile's fifteen fields would write null over the other
  * eleven — which is how a "guided setup" run twice could quietly erase a maximum heart rate.
+ *
+ * <p>Three ways off a screen, and they are three different intentions: <b>Continue</b> answers,
+ * <b>skip this step</b> moves on and leaves the setup running, and <b>I'll do this later</b> closes the
+ * setup altogether. Only the first two exist on the required steps, and there the form refuses an empty
+ * answer — see {@link OnboardingService#hasEssentials}.
  */
 @Controller
 public class OnboardingController {
 
+    private static final Logger log = LoggerFactory.getLogger(OnboardingController.class);
+
+    /**
+     * Where the closing button may send the athlete.
+     *
+     * <p>The target arrives in a form field so the last screen can offer "see my plan" when there is a
+     * plan to see, and the dashboard otherwise. A path from a request is exactly the shape of an open
+     * redirect, so it is matched against this list rather than validated: anything else is the
+     * dashboard.
+     */
+    private static final List<String> EXITS = List.of("/dashboard", "/planned");
+
     private final OnboardingService onboarding;
     private final UserService users;
     private final CurrentUserProvider currentUser;
+    private final CurrentAthlete athlete;
     private final StravaProperties strava;
     private final LocaleResolver locales;
+    private final GoalTextReader goalReader;
+    private final ProfilePhotoService photos;
+    private final PlanProposalService proposals;
 
     public OnboardingController(OnboardingService onboarding, UserService users,
-            CurrentUserProvider currentUser, StravaProperties strava, LocaleResolver locales) {
+            CurrentUserProvider currentUser, CurrentAthlete athlete, StravaProperties strava,
+            LocaleResolver locales, GoalTextReader goalReader, ProfilePhotoService photos,
+            PlanProposalService proposals) {
         this.onboarding = onboarding;
         this.users = users;
         this.currentUser = currentUser;
+        this.athlete = athlete;
         this.strava = strava;
         this.locales = locales;
+        this.goalReader = goalReader;
+        this.photos = photos;
+        this.proposals = proposals;
     }
 
     /**
@@ -97,16 +139,29 @@ public class OnboardingController {
      *
      * <p>An unknown name goes to the door rather than to an error page: this URL is short enough to be
      * typed and mistyped, and a 404 in the middle of a welcome is a poor welcome.
+     *
+     * <p>A step reached with a required question still unanswered behind it goes back to that question.
+     * This is what stops a step being skipped — by a typed URL, a stale tab, or a bookmark — and it
+     * matters because the setup ends by asking the coach for a week of training: without the body
+     * figures and the disciplines, that week would be built on nothing.
      */
     @GetMapping("/welcome/{step}")
     public String step(@PathVariable String step, Model model) {
         return OnboardingStep.fromId(step)
-                .map(wanted -> render(wanted, model))
+                .map(wanted -> gateOr(wanted, () -> render(wanted, model)))
                 .orElse("redirect:/welcome");
     }
 
     /**
      * The body figures, saved through the same form and service the profile page uses.
+     *
+     * <p>Four of them are refused when empty: the birth date, the weight, the height and the sex. Every
+     * estimate in the application reads them, and the plan this setup ends with cannot be shaped without
+     * them — so this is the one screen that insists, and it says so in the field that is missing rather
+     * than in a sentence at the top.
+     *
+     * <p>The profile page stays permissive on purpose. There, clearing a field is an athlete editing
+     * their own record; here it is a question going unanswered on the way to a plan.
      *
      * <p>On a validation error the step is re-rendered with what they typed still in the fields. The
      * alternative — bouncing to the next question and losing it — would teach an athlete that this
@@ -117,6 +172,7 @@ public class OnboardingController {
             HttpServletRequest request, HttpServletResponse response, Model model) {
 
         CurrentUser user = currentUser.get();
+        requireEssentials(form, errors);
         if (errors.hasErrors()) {
             return render(OnboardingStep.BODY, model);
         }
@@ -128,14 +184,43 @@ public class OnboardingController {
     }
 
     /**
+     * The three circumferences, on the same form and through the same service.
+     *
+     * <p>Optional, all of them, and the screen says what they buy: a body-fat percentage, which is a
+     * different figure from the BMI the height and weight already give. Nothing is refused here — an
+     * athlete who fills in the waist and not the neck has given us a measurement to keep and one
+     * question still open, which is a better outcome than an error page.
+     */
+    @PostMapping("/welcome/shape")
+    public String saveShape(@Valid @ModelAttribute("bodyForm") ProfileForm form, BindingResult errors,
+            Model model) {
+
+        UUID userId = currentUser.get().id();
+        if (errors.hasErrors()) {
+            return render(OnboardingStep.SHAPE, model);
+        }
+        users.updateProfile(userId, form);
+        return forward(userId, OnboardingStep.SHAPE);
+    }
+
+    /**
      * The disciplines and their weekly targets — the goals form, carrying only its discipline half.
      *
      * <p>One form object for two screens, because the two halves are stored together and splitting the
      * command would mean two ways to write the same table. Each screen posts the half it shows; the
      * other half is seeded from what is stored, so neither erases the other.
+     *
+     * <p>At least one discipline, refused when there is none. This is the denominator of every
+     * percentage the application prints and the list the coach is allowed to plan from, so an empty
+     * answer here is what produces a plan with nothing in it two screens later.
      */
     @PostMapping("/welcome/sports")
     public String saveSports(@ModelAttribute("goalsForm") GoalsForm form, Model model) {
+        if (form.selectedDisciplines().isEmpty()) {
+            model.addAttribute("goalsForm", form.complete());
+            model.addAttribute("errorKey", "onboarding.sports.error.none");
+            return render(OnboardingStep.SPORTS, model);
+        }
         return saveGoalsForm(OnboardingStep.SPORTS, form, model);
     }
 
@@ -146,15 +231,109 @@ public class OnboardingController {
     }
 
     /**
-     * The data step asks nothing that can be typed: it offers three routes and moves on.
+     * "I'll write it instead": the athlete's own sentence, read back as ticks to confirm.
      *
-     * <p>Connecting Strava leaves the application and comes back on its own URL, so this cannot wait
-     * for it. The step is satisfied the moment the account holds any workout, whichever way it arrived,
-     * which is why nothing here needs to be recorded.
+     * <p>Nothing is saved by this. The goals the reading found are ticked on the form and shown as a
+     * suggestion; they are stored only when the athlete presses Continue, which is the difference
+     * between a suggestion and the application deciding what somebody is training for. Their sentence
+     * is kept as a coach note by {@link GoalTextReader}, because "the Rome marathon in March" is a date
+     * and a race no checkbox carries.
+     *
+     * <p>It costs one interaction from their daily allowance, as every call to the model does.
      */
-    @PostMapping("/welcome/data")
-    public String leaveData() {
-        return forward(currentUser.get().id(), OnboardingStep.DATA);
+    @PostMapping("/welcome/goals/read")
+    public String readGoalText(@ModelAttribute("goalsForm") GoalsForm form,
+            @RequestParam(required = false) String goalText, Model model) {
+
+        UUID userId = currentUser.get().id();
+        GoalTextReader.Reading reading = goalReader.read(userId, goalText);
+
+        // Rebuilt rather than re-rendered as it arrived: Spring grows a posted list to reach whichever
+        // indices it names, so the object can have holes in it. Same reasoning as the goals page.
+        GoalsForm rebuilt = form.complete();
+        if (reading.failed()) {
+            // The text stays in the box: it is theirs, they may want to fix a word and try again, and
+            // the checkboxes underneath were never taken away.
+            model.addAttribute("goalText", goalText);
+            model.addAttribute("errorKey", reading.errorKey());
+        } else {
+            tick(rebuilt, reading.goals());
+            model.addAttribute("suggested", reading.goals());
+        }
+        model.addAttribute("goalsForm", rebuilt);
+        return render(OnboardingStep.GOALS, model);
+    }
+
+    /**
+     * The profile picture, through the same service as the profile page.
+     *
+     * <p>Its own handler rather than a reuse of {@code POST /profile/photo} for one reason: that one
+     * redirects to {@code /profile#identity}, and an athlete halfway through the setup would find
+     * themselves on the profile page with the wizard abandoned behind them. The saving is the service's;
+     * only where to go next is different.
+     */
+    @PostMapping("/welcome/photo")
+    public String savePhoto(MultipartFile photo, Model model) {
+        UUID userId = currentUser.get().id();
+
+        if (photo == null || photo.isEmpty()) {
+            model.addAttribute("errorKey", "photo.error.missing");
+            return render(OnboardingStep.PHOTO, model);
+        }
+
+        String errorKey;
+        try {
+            errorKey = photos.replace(userId, photo.getContentType(), photo.getBytes());
+        } catch (IOException e) {
+            log.warn("Could not read a profile photo uploaded during the setup: {}", e.toString());
+            errorKey = "photo.error.notAnImage";
+        }
+        if (errorKey != null) {
+            model.addAttribute("errorKey", errorKey);
+            return render(OnboardingStep.PHOTO, model);
+        }
+        return forward(userId, OnboardingStep.PHOTO);
+    }
+
+    /**
+     * The week of training, asked for by a button.
+     *
+     * <p>A button and not the page load, deliberately. It is the one step that spends an interaction
+     * from the athlete's allowance and takes several seconds, and a wizard that made the call on its own
+     * would spend it for somebody who was only passing through.
+     *
+     * <p>On success the setup goes to its closing screen, which offers the plan to look at. The proposal
+     * is a proposal: nothing is in their week until they accept it on {@code /planned}, session by
+     * session.
+     */
+    @PostMapping("/welcome/plan")
+    public String proposePlan(Model model) {
+        UUID userId = currentUser.get().id();
+        String refusal = proposals.propose(userId);
+        if (refusal != null) {
+            model.addAttribute("errorKey", refusal);
+            return render(OnboardingStep.PLAN, model);
+        }
+        return forward(userId, OnboardingStep.PLAN);
+    }
+
+    /**
+     * "Skip this step" — move on, and leave the setup running.
+     *
+     * <p>Different from the "later" at the bottom of the screen, which closes the setup altogether.
+     * Davide's request was for optional questions to carry an "I'll add it later" that does not cost the
+     * athlete the rest of the walk, and this is it: one handler, because every optional step means the
+     * same thing by it.
+     *
+     * <p>Required steps have no skip button on them. One arriving anyway — a stale page, a hand-made
+     * request — meets the same gate as everything else and comes back to the question.
+     */
+    @PostMapping("/welcome/{step}/skip")
+    public String skip(@PathVariable String step) {
+        UUID userId = currentUser.get().id();
+        return OnboardingStep.fromId(step)
+                .map(from -> gateOr(from, () -> forward(userId, from)))
+                .orElse("redirect:/welcome");
     }
 
     /**
@@ -162,11 +341,14 @@ public class OnboardingController {
      *
      * <p>Both mean "do not put this in front of me again". What is still missing keeps being said by
      * the setup banners, which say it in place and without blocking anything.
+     *
+     * @param to where to land, matched against {@link #EXITS} because a path from a request is the
+     *     shape of an open redirect
      */
     @PostMapping("/welcome/close")
-    public String close() {
+    public String close(@RequestParam(required = false) String to) {
         onboarding.close(currentUser.get().id());
-        return "redirect:/dashboard";
+        return "redirect:" + (EXITS.contains(to) ? to : "/dashboard");
     }
 
     /** Saves whichever half of the goals form was posted, then moves to the next open question. */
@@ -182,6 +364,48 @@ public class OnboardingController {
             return render(step, model);
         }
         return forward(userId, step);
+    }
+
+    /**
+     * Refuses the four figures the setup cannot continue without, each on its own field.
+     *
+     * <p>Field by field rather than one message at the top, because "fill in the required fields" on a
+     * form with eight of them is a puzzle. The rule itself lives in {@link OnboardingService} for the
+     * gate; what is here is which field to attach the complaint to.
+     */
+    private static void requireEssentials(ProfileForm form, BindingResult errors) {
+        if (form.getBirthDate() == null) {
+            errors.rejectValue("birthDate", "validation.birthDate.required", "Required");
+        }
+        if (form.getWeightKg() == null) {
+            errors.rejectValue("weightKg", "validation.weight.required", "Required");
+        }
+        if (form.getHeightCm() == null) {
+            errors.rejectValue("heightCm", "validation.height.required", "Required");
+        }
+        if (form.getSex() == null || form.getSex().isBlank()) {
+            errors.rejectValue("sex", "validation.sex.required", "Required");
+        }
+    }
+
+    /** Ticks the goals a reading found, leaving everything else as it was. */
+    private static void tick(GoalsForm form, List<AthleteGoal> goals) {
+        for (GoalsForm.Row row : form.getGoals()) {
+            if (row.getGoal() != null && goals.contains(row.getGoal())) {
+                row.setSelected(true);
+            }
+        }
+    }
+
+    /**
+     * The gate, in front of anything that renders or advances a step.
+     *
+     * <p>One place, so a handler added later cannot forget it: the answer is either the redirect back to
+     * the unanswered question or whatever the handler was going to do.
+     */
+    private String gateOr(OnboardingStep wanted, java.util.function.Supplier<String> otherwise) {
+        OnboardingStep gate = onboarding.gateBefore(currentUser.get().id(), wanted);
+        return gate == null ? otherwise.get() : "redirect:/welcome/" + gate.id();
     }
 
     /** Where to go once a step is answered: the next one with a question left in it. */
@@ -207,15 +431,76 @@ public class OnboardingController {
         // template: a filter written in the view is a rule the view now owns, and this one is read by
         // the closing screen to say what was skipped and what it costs.
         model.addAttribute("missing", progress.stream().filter(dot -> !dot.satisfied()).toList());
-        model.addAttribute("stepNumber", step.number());
-        model.addAttribute("stepCount", OnboardingStep.asking());
-        model.addAttribute("profile", users.getProfile(userId));
+        // "Step 3 of 7", counted over the steps this athlete is actually asked - the gym schedule is
+        // not one of them for somebody who only runs. A fixed total would promise a question that
+        // never comes.
+        model.addAttribute("stepCount", progress.size());
+        model.addAttribute("stepNumber", numberOf(progress, step));
+        // Whether this screen's own question is already answered, for the steps that can say so:
+        // "you already have a schedule", "your picture is set".
+        model.addAttribute("stepDone", onboarding.isSatisfied(userId, step));
+
+        var profile = users.getProfile(userId);
+        model.addAttribute("profile", profile);
         model.addAttribute("stravaEnabled", strava.enabled());
+        model.addAttribute("stravaConnected",
+                strava.enabled() && athlete.stravaConnection() != null);
+        // Only a woman is asked for the hip, because only her body-fat estimate uses it. Decided here
+        // rather than in the template: a comparison against an enum in a view is a rule living in the
+        // view, and this one is the formula's.
+        model.addAttribute("askHip", profile.sex() == Sex.FEMALE);
+        model.addAttribute("goalTextAvailable", goalReader.isAvailable());
+        if (step == OnboardingStep.GOALS) {
+            model.addAttribute("openCategories", openCategories(model));
+        }
+        // The same ceiling the reader enforces, so the box stops where the service would refuse
+        // rather than letting somebody type a paragraph that comes back as an error.
+        model.addAttribute("goalTextMax", GoalTextReader.MAX_TEXT_LENGTH);
+        // The closing screen offers the plan to look at when there is one waiting. Read only there:
+        // on the other eight screens it would be a query nobody looks at.
+        if (step == OnboardingStep.DONE) {
+            model.addAttribute("hasProposal", proposals.current(userId).isPresent());
+        }
         // The vocabularies the two forms are drawn from. The same enums the profile and goals pages
         // read: the wizard asks the same questions in fewer words, never different ones.
         model.addAttribute("sexes", Sex.values());
         model.addAttribute("lifestyles", Lifestyle.values());
         model.addAttribute("categories", AthleteGoal.Category.values());
         return "onboarding/" + step.id();
+    }
+
+    /**
+     * Which areas of the goals screen start open: the ones that already hold a tick, and no others.
+     *
+     * <p>All four closed on a first visit, which is the point of them — eighteen checkboxes at once was
+     * a screen and a half of small print, and the athlete had to read all of it to find the two that
+     * were theirs. Opening the areas that match their declared sports was tried and undoes exactly what
+     * closing them achieved: somebody who trains running and weights would arrive at thirteen
+     * checkboxes again.
+     *
+     * <p>An area holding an answer has to be open, though, and that is not a convenience: a screen
+     * re-drawn after a refused save — or after the coach has read their sentence and ticked what it
+     * understood — would otherwise hide the very ticks it just put there, and the athlete would confirm
+     * goals they never saw.
+     *
+     * <p>The form is read from the model rather than from the database for the same reason: after a
+     * reading it holds ticks that are not stored yet, and those are the ones that must be visible.
+     */
+    private Set<String> openCategories(Model model) {
+        Set<String> open = new LinkedHashSet<>();
+        if (model.getAttribute("goalsForm") instanceof GoalsForm form) {
+            form.selected().forEach(goal -> open.add(goal.category().messageSuffix()));
+        }
+        return open;
+    }
+
+    /** Which question this is, 1-based, among the ones this athlete is asked. Zero for the others. */
+    private static int numberOf(List<OnboardingService.StepState> progress, OnboardingStep step) {
+        for (int i = 0; i < progress.size(); i++) {
+            if (progress.get(i).step() == step) {
+                return i + 1;
+            }
+        }
+        return 0;
     }
 }

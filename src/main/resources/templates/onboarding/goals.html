@@ -1,13 +1,23 @@
 <!DOCTYPE html>
 <!--
-  Question three: what they are training for.
+  Question four: what they are training for.
 
   The coach reads this before it says anything, and it is the difference between "you ran 40 km this
   week" and "you ran 40 of the 50 your marathon plan wants". Same vocabulary, same rows and same form
-  object as /goals - grouped by category exactly as that page groups them, because a flat list of every
-  goal the application knows is unreadable on a phone.
+  object as /goals.
 
-  The disciplines travel as hidden fields: they are question two's answer, they live in the same form
+  Two ways to answer it, and both exist because the plain list did not work on a phone. The areas are
+  closed - four rows, tick one to open the goals inside it - and above them a box to write the answer in
+  words instead. "Leggi cosa ho scritto" sends the sentence to the coach, which answers with ticks in the
+  areas below; nothing is stored by pressing it, which is the whole point: a misreading costs a glance
+  rather than a wrong goal in the record that shapes every answer afterwards.
+
+  One form, two submits. The text box has to be inside the same form as the checkboxes: were it its own,
+  a reading would come back and quietly drop whatever the athlete had already ticked by hand. Which
+  button was pressed is said by formaction - an attribute, not a script, because script-src 'self'
+  blocks inline handlers.
+
+  The disciplines travel as hidden fields: they are question three's answer, they live in the same form
   object, and a post without them would arrive as "no disciplines" and wipe it.
 -->
 <html xmlns:th="http://www.thymeleaf.org"
@@ -27,6 +37,17 @@
 
             <div class="alert alert-error" th:if="${errorKey}" th:text="#{${errorKey}}">Not allowed.</div>
 
+            <!-- What the reading found, named, so a wrong tick is visible before it is saved rather
+                 than afterwards. -->
+            <div class="alert alert-success goal-suggested" th:if="${suggested != null}">
+                <p th:text="#{onboarding.goals.suggested}">I have ticked these below — change them if
+                    I read you wrong.</p>
+                <ul>
+                    <li th:each="goal : ${suggested}"
+                        th:text="#{'goals.goal.' + ${goal.messageSuffix()}}">Marathon</li>
+                </ul>
+            </div>
+
             <form th:action="@{/welcome/goals}" th:object="${goalsForm}" method="post">
                 <th:block th:each="row, i : *{disciplines}">
                     <input type="hidden" th:field="*{disciplines[__${i.index}__].sport}">
@@ -35,41 +56,101 @@
                     <input type="hidden" th:field="*{disciplines[__${i.index}__].weeklyKm}">
                 </th:block>
 
-                <div class="onboarding-goals" th:each="category : ${categories}">
-                    <h3 class="form-section"
-                        th:text="#{'goals.category.' + ${category.messageSuffix()}}">Running</h3>
-                    <ul class="goal-list">
-                        <li th:each="row, i : *{goals}" th:if="${row.category == category.messageSuffix()}"
-                            class="goal">
-                            <label class="goal-pick">
-                                <input type="checkbox" th:field="*{goals[__${i.index}__].selected}">
-                                <input type="hidden" th:field="*{goals[__${i.index}__].goal}">
-                                <span th:text="#{'goals.goal.' + ${row.messageSuffix}}">5k</span>
-                            </label>
-                            <!-- The details a goal carries beyond the tick - an obstacle count, a race
-                                 distance, a free-text note - are asked on /goals. Here they travel
-                                 hidden so ticking a goal in the setup cannot clear what is already
-                                 written against it. -->
-                            <input type="hidden" th:field="*{goals[__${i.index}__].detailText}">
-                            <input type="hidden" th:field="*{goals[__${i.index}__].obstacles}">
-                            <input type="hidden" th:field="*{goals[__${i.index}__].distanceKm}">
-                        </li>
-                    </ul>
+                <!-- Only where a model is configured. A box inviting somebody to write a sentence,
+                     beside a button that can only answer "unavailable", is worse than no box. -->
+                <div class="goal-text" th:if="${goalTextAvailable}">
+                    <label for="goalText" th:text="#{onboarding.goals.textLabel}">
+                        Or write it in your own words
+                    </label>
+                    <textarea id="goalText" name="goalText" rows="3"
+                              th:attr="maxlength=${goalTextMax},
+                                       placeholder=#{onboarding.goals.textPlaceholder}"
+                              th:text="${goalText}"></textarea>
+                    <p class="muted" th:text="#{onboarding.goals.textHint}">
+                        One interaction from your daily allowance. I'll tick what I understood.
+                    </p>
+                    <button class="btn btn-secondary" type="submit"
+                            th:attr="formaction=@{/welcome/goals/read}"
+                            th:text="#{onboarding.goals.read}">Read it</button>
                 </div>
 
                 <!--
-                  The target weight, and the one number on this screen with a refusal behind it: the
-                  guardrail will not accept a target below what is safe for the height on record. The
-                  message it returns is shown at the top of this same screen, with the input still in
-                  the field.
+                  Four areas, closed. Ticking one opens the goals inside it.
+
+                  Eighteen checkboxes in four headed lists was a screen and a half of small print on a
+                  phone - Davide's word for it was "wall text" - and the athlete had to read all of it to
+                  find the two that were theirs. Closed, the whole question is four rows and fits above
+                  the fold.
+
+                  The tick that opens an area is NOT one of the answers: it carries no name, so nothing
+                  about it is posted. It is a disclosure control that happens to look like a checkbox,
+                  which is what it looked like in the drawing.
+
+                  Opening is CSS - `.goal-group-toggle:checked ~ .goal-group-body` - so it works with
+                  scripting off, and the input has to be a sibling of the body rather than inside the
+                  label for that selector to reach it. All four start closed; the server opens only an
+                  area that already holds a tick, so a screen re-drawn after a refused save - or after
+                  the coach has read their sentence - never hides the ticks it just put there.
                 -->
-                <label for="targetWeightKg" th:text="#{field.targetWeight}">Target weight (kg)</label>
-                <input type="number" step="0.1" id="targetWeightKg" th:field="*{targetWeightKg}">
-                <p class="muted" th:text="#{onboarding.goals.weightHint}">Only if you have one in mind.</p>
+                <div class="goal-group" th:each="category : ${categories}"
+                     th:with="suffix=${category.messageSuffix()}">
+                    <input type="checkbox" class="goal-group-toggle" th:id="'group-' + ${suffix}"
+                           th:checked="${openCategories.contains(suffix)}">
+                    <label class="goal-group-head" th:for="'group-' + ${suffix}">
+                        <span class="goal-group-name"
+                              th:text="#{'goals.category.' + ${suffix}}">Running</span>
+                        <span class="goal-group-mark" aria-hidden="true"></span>
+                    </label>
+
+                    <div class="goal-group-body">
+                        <ul class="goal-list">
+                            <li th:each="row, i : *{goals}" th:if="${row.category == suffix}"
+                                class="goal">
+                                <label class="goal-pick">
+                                    <input type="checkbox" th:field="*{goals[__${i.index}__].selected}">
+                                    <input type="hidden" th:field="*{goals[__${i.index}__].goal}">
+                                    <span th:text="#{'goals.goal.' + ${row.messageSuffix}}">5k</span>
+                                </label>
+                                <!-- The details a goal carries beyond the tick - an obstacle count, a
+                                     race distance, a free-text note - are asked on /goals. Here they
+                                     travel hidden so ticking a goal in the setup cannot clear what is
+                                     already written against it. -->
+                                <input type="hidden" th:field="*{goals[__${i.index}__].detailText}">
+                                <input type="hidden" th:field="*{goals[__${i.index}__].obstacles}">
+                                <input type="hidden" th:field="*{goals[__${i.index}__].distanceKm}">
+                            </li>
+                        </ul>
+
+                        <!--
+                          The target weight lives inside the weight area, next to the two goals that
+                          give it a meaning, rather than at the foot of the screen where it read as a
+                          question of its own.
+
+                          It is the one number here with a refusal behind it: the guardrail will not
+                          accept a target below what is safe for the height on record, and the message
+                          it returns appears at the top of this same screen with the input still filled.
+
+                          goals.targetWeight is the key the goals page uses. This screen asked for
+                          field.targetWeight, which is in neither bundle, and printed
+                          ??field.targetWeight_it?? where the label belongs. Same bounds as that page,
+                          so the two cannot disagree about what a target weight may be.
+                        -->
+                        <div class="goal-weight" th:if="${suffix == 'weight'}">
+                            <label for="targetWeightKg"
+                                   th:text="#{goals.targetWeight}">Target weight</label>
+                            <input type="number" step="0.1" min="30" max="400" id="targetWeightKg"
+                                   th:field="*{targetWeightKg}">
+                            <p class="muted"
+                               th:text="#{onboarding.goals.weightHint}">Only if you have one in mind.</p>
+                        </div>
+                    </div>
+                </div>
 
                 <button class="btn btn-primary btn-block mt-24" type="submit"
                         th:text="#{onboarding.next}">Continue</button>
             </form>
+
+            <div th:replace="~{fragments/onboarding-shell :: skip(${stepId})}"></div>
         </div>
     </div>
 </main>

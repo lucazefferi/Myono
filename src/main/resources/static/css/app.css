@@ -786,15 +786,17 @@ input[type="file"] {
 /*
   ---------- the guided setup ----------
 
-  Four questions after the first login, one to a screen. Everything here is in service of one idea:
-  the athlete should be able to see, without reading, how much is left and that they may stop.
+  Up to eight questions after the first login, one to a screen. Everything here is in service of one
+  idea: the athlete should be able to see, without reading, how much is left and that they may stop.
 
-  The dots are the progress. Four of them, one per question, filled when the account holds an answer
-  and ringed when it is the screen in front of you - and each carries its name in text, because a row
-  of coloured dots tells somebody using a screen reader nothing at all.
+  The bars are the progress - one per question this athlete is asked, filled when the account holds an
+  answer and solid when it is the screen in front of you. The name of each is in the markup as hidden
+  text, because a row of coloured bars tells somebody using a screen reader nothing at all, and the
+  name of the current one is printed on the line below.
 
-  The "later" button is deliberately not the destructive quiet button used elsewhere: that one turns
-  red on hover, and skipping a question is not a dangerous act.
+  Two ways out, styled apart on purpose: "I'll add this later" sits inside the card, under the question
+  it skips, and "leave the setup" sits below the card. Neither uses the destructive quiet button of the
+  rest of the application - that one turns red on hover, and skipping a question is not a dangerous act.
 */
 .onboarding { max-width: 560px; margin: 0 auto; }
 .onboarding-mark { display: flex; justify-content: center; margin: 6px 0 18px; }
@@ -808,23 +810,33 @@ input[type="file"] {
   padding: 0;
   margin: 0 0 14px;
 }
+/* A bar and nothing else. The names sit on the line below now: there are up to eight questions, and
+   eight words across a phone came out at five characters each. The name is still in the markup for a
+   screen reader, hidden with .sr-only. */
 .onboarding-progress li {
   flex: 1;
-  padding-top: 8px;
-  border-top: 3px solid var(--line);
+  height: 3px;
+  border-radius: 2px;
+  background: var(--line);
+}
+/* Answered: filled, but softly. Current: the full accent, so the screen you are on reads loudest even
+   when it is not the one furthest along. */
+.onboarding-progress li.is-done { background: color-mix(in srgb, var(--accent) 45%, transparent); }
+.onboarding-progress li.is-current { background: var(--accent); }
+
+/* "Step 3 of 7 — Measurements". The count is of the questions this athlete is actually asked. */
+.onboarding-where {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  margin: 0 0 14px;
   font-family: var(--cond);
   font-size: 11px;
   letter-spacing: 1.2px;
   text-transform: uppercase;
   color: var(--mut2);
 }
-/* Answered: the bar is filled. Current: the bar is the accent and the word is the page's ink, so the
-   screen you are on is the one that reads loudest even when it is not the one furthest along. */
-.onboarding-progress li.is-done { border-top-color: color-mix(in srgb, var(--accent) 45%, transparent); }
-.onboarding-progress li.is-current {
-  border-top-color: var(--accent);
-  color: var(--ink);
-}
+.onboarding-where-what { color: var(--ink); font-weight: 700; }
 
 .onboarding-card { padding-bottom: 22px; }
 .onboarding-card .step-body > p:first-child { margin-bottom: 16px; }
@@ -840,7 +852,7 @@ input[type="file"] {
   color: var(--accent-text);
 }
 
-/* The three doors on the data question. Cards rather than a list of links: they are the only thing
+/* The doors on the sync question. Cards rather than a list of links: they are the only thing
    on that screen, and each one is a decision with a consequence written under it. */
 .onboarding-routes { list-style: none; padding: 0; margin: 18px 0 0; display: grid; gap: 10px; }
 .onboarding-route {
@@ -863,6 +875,84 @@ input[type="file"] {
 .onboarding-skip { display: flex; justify-content: center; margin-top: 14px; }
 /* Not the destructive hover: leaving a question for later is an ordinary choice. */
 .onboarding-skip .btn-quiet:hover { border-color: var(--accent-line); color: var(--accent-text); }
+
+/* "I'll add this later", inside the card and under the question it skips - so it reads as belonging to
+   that question, unlike the one below the card, which leaves the setup altogether. */
+.onboarding-skip-step { display: flex; justify-content: center; margin-top: 16px; }
+.onboarding-skip-step .btn-quiet:hover { border-color: var(--accent-line); color: var(--accent-text); }
+
+/* A line of consequence under an action: what the button is about to do to the rest of the walk. */
+.onboarding-aside { margin-top: 14px; font-size: 13px; }
+
+/* The free-text goal box, set apart from the checkbox list it is an alternative to. */
+.onboarding-card .goal-text {
+  margin: 4px 0 18px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--field);
+}
+.onboarding-card .goal-text textarea { margin-bottom: 6px; }
+
+/*
+  ---------- the four goal areas, closed ----------
+
+  Eighteen checkboxes in four headed lists was a screen and a half of small print on a phone, and the
+  athlete had to read all of it to find the two that were theirs. Closed, the question is four rows.
+
+  Opening is CSS and nothing else: the toggle is a checkbox, and `:checked ~ .goal-group-body` shows what
+  follows it. Which is why the input is a sibling of the body rather than inside the label - a selector
+  cannot climb back out of one. It works with scripting off, and app.js only adds the tidying-up when an
+  area is closed again.
+
+  The toggle is hidden but not display:none - it has to stay focusable and reachable by keyboard, and its
+  label is the 44px row, so the whole row is the target.
+*/
+.goal-group { border-bottom: 1px solid var(--line); }
+.goal-group:last-of-type { border-bottom: 0; }
+.goal-group-toggle { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.goal-group-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 44px;
+  margin: 0;
+  padding: 4px 2px;
+  cursor: pointer;
+  font-family: var(--cond);
+  font-size: 13px;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: var(--mut);
+}
+/* A tick box drawn by us, so the row can carry it on the right where the thumb is. */
+.goal-group-mark {
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--field);
+}
+.goal-group-toggle:checked + .goal-group-head { color: var(--ink); }
+.goal-group-toggle:checked + .goal-group-head .goal-group-mark {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+/* The focus ring belongs on the row, since the input itself is not what the eye follows. */
+.goal-group-toggle:focus-visible + .goal-group-head .goal-group-mark {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.goal-group-body { display: none; }
+.goal-group-toggle:checked ~ .goal-group-body { display: block; padding-bottom: 8px; }
+.goal-weight { margin-top: 10px; }
+/* What the reading found, named one per line: a wrong tick has to be visible before it is saved. */
+.goal-suggested ul { margin: 6px 0 0; padding-left: 18px; }
+
+.onboarding-plan-form { margin-top: 18px; }
+.onboarding-plan-form .muted { margin-top: 8px; font-size: 13px; text-align: center; }
 
 /* A button that owns its line, for a screen with exactly one thing to do next. */
 .btn-block { display: block; width: 100%; text-align: center; }

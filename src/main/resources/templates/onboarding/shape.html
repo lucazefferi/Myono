@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<!--
+  Question two: the three circumferences, and the only screen in the setup whose job is mostly to
+  explain itself.
+
+  Nobody knows their neck measurement, so a screen that simply shows three empty boxes gets three empty
+  boxes back. What it buys is a body-fat percentage - which is a different figure from the BMI the height
+  and the weight on the previous screen already give, and the difference is the point: two athletes of
+  the same height and weight can be six percentage points apart, and it is the percentage that says
+  whether a weight goal is about losing fat or gaining muscle.
+
+  The hip only for a woman. That is the formula rather than a preference - the U.S. Navy estimate takes
+  neck and waist for a man, and neck, waist and hip for a woman - and the decision is made in the
+  controller, because a comparison against an enum in a template is a rule the template then owns.
+
+  All three optional, with a skip that keeps the walk going. Same form and same service as /profile.
+-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
+<head>
+    <title th:text="#{onboarding.shape.title}">Measurements</title>
+</head>
+<body>
+<main class="app-shell">
+    <div th:replace="~{fragments/onboarding-shell :: shell(~{::.step-heading}, ~{::.step-body})}">
+        <h1 class="page-title step-heading" th:text="#{onboarding.shape.heading}">A few measurements</h1>
+
+        <div class="step-body">
+            <p class="muted" th:text="#{onboarding.shape.intro}">
+                Optional. With these three Koræi can estimate your body fat, which the height and
+                weight alone cannot give.
+            </p>
+
+            <form th:action="@{/welcome/shape}" th:object="${bodyForm}" method="post">
+                <label for="neckCm" th:text="#{field.neck}">Neck (cm)</label>
+                <input type="number" step="0.1" id="neckCm" th:field="*{neckCm}">
+                <p class="muted" th:text="#{onboarding.shape.neckHint}">Just under the Adam's apple.</p>
+                <div class="field-error" th:if="${#fields.hasErrors('neckCm')}"
+                     th:errors="*{neckCm}"></div>
+
+                <label for="waistCm" th:text="#{field.waist}">Waist (cm)</label>
+                <input type="number" step="0.1" id="waistCm" th:field="*{waistCm}">
+                <p class="muted" th:text="#{onboarding.shape.waistHint}">At the navel, breathing out.</p>
+                <div class="field-error" th:if="${#fields.hasErrors('waistCm')}"
+                     th:errors="*{waistCm}"></div>
+
+                <!-- Only asked where the formula uses it. Shown to a woman, and to nobody else. -->
+                <th:block th:if="${askHip}">
+                    <label for="hipCm" th:text="#{field.hip}">Hip (cm)</label>
+                    <input type="number" step="0.1" id="hipCm" th:field="*{hipCm}">
+                    <p class="muted" th:text="#{onboarding.shape.hipHint}">At the widest point.</p>
+                    <div class="field-error" th:if="${#fields.hasErrors('hipCm')}"
+                         th:errors="*{hipCm}"></div>
+                </th:block>
+
+                <button class="btn btn-primary btn-block mt-24" type="submit"
+                        th:text="#{onboarding.next}">Continue</button>
+            </form>
+
+            <div th:replace="~{fragments/onboarding-shell :: skip(${stepId})}"></div>
+        </div>
+    </div>
+</main>
+</body>
+</html>
