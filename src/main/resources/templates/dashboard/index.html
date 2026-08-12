@@ -16,6 +16,25 @@
 <body>
 <main class="app-shell">
 
+    <!--
+      No goals chosen, said on the page they land on.
+
+      Asked for by Davide: a reminder in the homepage when the goals were never picked, and it keeps
+      appearing after the setup has been closed - which is the point. The setup banners above go quiet
+      the moment the walk is dismissed, and this is the one answer that changes what the coach says
+      about everything: without it Koræi talks about training in general rather than about theirs.
+
+      It also explains what this page is doing meanwhile - showing every card, because an athlete who
+      has chosen nothing has not said which ones are theirs. That reasoning already decides the page
+      (nothingChosenYet, in the controller); this is it, out loud.
+    -->
+    <a class="setup-banner dashboard-goals-reminder" th:if="${nothingChosenYet}" th:href="@{/goals}">
+        <span class="setup-banner-text" th:text="#{dashboard.noGoals}">
+            You have not chosen any goals yet.
+        </span>
+        <span class="setup-banner-cta" th:text="#{dashboard.noGoals.action}">Choose them</span>
+    </a>
+
     <div th:replace="~{fragments/readiness-hero :: hero(false)}"></div>
 
     <!--
@@ -58,40 +77,8 @@
          Renders nothing when there is nothing to say: no targets declared, week already met, no
          schedule waiting. A card that appears every day saying "all done" is a card people learn
          to scroll past. -->
+
     <div th:replace="~{fragments/next-workout :: nextWorkout}"></div>
-
-    <!-- ---------- last session, and the recent list inside it ---------- -->
-    <!-- First card under the hero: the workout that just happened is the thing most likely to
-         change what the athlete does next. Renders nothing at all for an athlete with no workouts
-         yet; the empty-state card below covers that case. -->
-    <div th:replace="~{fragments/last-session :: lastSession}"></div>
-
-    <section class="card" th:unless="${summary.hasData()}">
-        <h2 th:text="#{dashboard.empty.heading}">No training data yet</h2>
-        <p class="muted" th:text="#{dashboard.empty.body}">Import your .FIT files to get started.</p>
-    </section>
-
-    <!-- ---------- gym routine ---------- -->
-    <!--
-      Only for athletes who said they train it, or who already made one.
-
-      The condition is on a wrapping th:block, not on the same tag as th:replace: th:replace has
-      the higher precedence of the two, so it runs first and the th:if beside it never gets
-      evaluated at all. The card would have appeared for everyone, and the bug would have looked
-      like the condition being wrong rather than being ignored.
-    -->
-    <th:block th:if="${showPlan}">
-        <div th:replace="~{fragments/plan-card :: planCard}"></div>
-    </th:block>
-
-    <!-- ---------- nutrition ---------- -->
-    <!--
-      Always here, for everybody. It used to be switched on by the weight goals or by the athlete
-      already having logged something, which meant the one card that answers a question people ask
-      several times a day was hidden from anybody who had not first found it somewhere else.
-      Eating is not an advanced feature.
-    -->
-    <div th:replace="~{fragments/nutrition-card :: nutritionCard}"></div>
 
     <!--
       ---------- the last seven days ----------
@@ -120,30 +107,38 @@
             </details>
         </div>
 
-        <ul class="day-rows">
-            <li th:each="row : ${summary.lastSevenDays()}" class="day-row"
+        <!--
+          Columns, like the weekly chart beneath it - Davide asked for the two to look like one
+          family, and they now sit one above the other: the week by day, then the month by week.
+
+          What each column carries: the bar (how long that day was, against the longest day on
+          screen), the weekday and date, and then the workouts themselves in the discipline's own
+          colour, which is the same colour that discipline has in the chart below. Sixty pixels a
+          column is enough for "8,2 km" on its own line but not for the sport's name, so the colour
+          says which sport and the legend under the weekly chart names it.
+        -->
+        <ul class="day-bars">
+            <li th:each="row : ${summary.lastSevenDays()}" class="day-col"
                 th:classappend="(${row.isRest()} ? 'day-rest ' : '')
                         + (${row.isToday(today)} ? 'day-today' : '')">
-                <span class="day-name">
-                    <span class="day-weekday" th:text="${row.dayName(#locale)}">gio</span>
-                    <span class="day-date" th:text="${row.dayLabel()}">11/08</span>
-                </span>
 
-                <!-- The bar is the day's minutes against the busiest day on screen. Height comes from
-                     a class, never a style attribute: style-src 'self' blocks those. -->
-                <span class="day-bar" aria-hidden="true">
+                <span class="day-bar">
                     <span class="day-fill" th:unless="${row.isRest()}"
                           th:classappend="${row.heightClass()}"></span>
                 </span>
 
-                <span class="day-what">
+                <span class="day-label">
+                    <span class="day-weekday" th:text="${row.dayName(#locale)}">gio</span>
+                    <span class="day-date" th:text="${row.dayLabel()}">11/08</span>
+                </span>
+
+                <span class="day-figures">
                     <span th:if="${row.isRest()}" class="day-rest-word"
                           th:text="#{dashboard.days.rest}">Rest</span>
-                    <span th:each="entry, i : ${row.entries()}" class="day-entry">
-                        <span th:text="#{'sport.' + ${entry.sportSuffix()}}">Running</span>
-                        <span class="day-amount" th:if="${!entry.amount().isEmpty()}"
-                              th:text="${entry.amount()}">8,2 km</span>
-                    </span>
+                    <span th:each="entry : ${row.entries()}" class="day-figure"
+                          th:classappend="${entry.colourClass()}"
+                          th:attr="title=#{'sport.' + ${entry.sportSuffix()}}"
+                          th:text="${entry.amount()}">8,2 km</span>
                 </span>
             </li>
         </ul>
@@ -313,7 +308,12 @@
         <th:block th:replace="~{fragments/box-comment :: forBox('VOLUME')}"></th:block>
     </section>
 
-    <!-- ---------- ask Koraei ---------- -->
+
+    <!-- ---------- last session, and the recent list inside it ---------- -->
+    <!-- First card under the hero: the workout that just happened is the thing most likely to
+         change what the athlete does next. Renders nothing at all for an athlete with no workouts
+         yet; the empty-state card below covers that case. -->
+    <div th:replace="~{fragments/last-session :: lastSession}"></div>
     <!--
       A way in, not a chat.
 
@@ -405,6 +405,36 @@
            th:text="#{chat.entry.openFull}">Open the full chat</a>
     </section>
 
+
+
+    <section class="card" th:unless="${summary.hasData()}">
+        <h2 th:text="#{dashboard.empty.heading}">No training data yet</h2>
+        <p class="muted" th:text="#{dashboard.empty.body}">Import your .FIT files to get started.</p>
+    </section>
+
+    <!-- ---------- gym routine ---------- -->
+    <!--
+      Only for athletes who said they train it, or who already made one.
+
+      The condition is on a wrapping th:block, not on the same tag as th:replace: th:replace has
+      the higher precedence of the two, so it runs first and the th:if beside it never gets
+      evaluated at all. The card would have appeared for everyone, and the bug would have looked
+      like the condition being wrong rather than being ignored.
+    -->
+    <th:block th:if="${showPlan}">
+        <div th:replace="~{fragments/plan-card :: planCard}"></div>
+    </th:block>
+
+    <!-- ---------- nutrition ---------- -->
+    <!--
+      Always here, for everybody. It used to be switched on by the weight goals or by the athlete
+      already having logged something, which meant the one card that answers a question people ask
+      several times a day was hidden from anybody who had not first found it somewhere else.
+      Eating is not an advanced feature.
+    -->
+    <div th:replace="~{fragments/nutrition-card :: nutritionCard}"></div>
+
+    <!-- ---------- ask Koraei ---------- -->
     <!-- ---------- what Koræi has just noticed ---------- -->
     <!--
       One note, and how many others there are.

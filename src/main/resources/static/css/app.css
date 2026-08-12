@@ -1019,64 +1019,128 @@ input[type="file"] {
 /* The two warnings on the scanner, set apart from the explanation above them: they are the two
    mistakes athletes actually made, and a reader who skims the paragraph still has to meet them. */
 /*
-  ---------- the last seven days ----------
+  The figures of one session, folded.
 
-  Rows, not columns. Seven bars across a 390px phone is 40px a column, and the point of this card is
-  what was done on each day - "Corsa 8,2 km · Pesi 45 min" does not fit under a bar that narrow. Turned
-  sideways, the bar is as long as the day was and the words sit beside it.
-
-  A rest day keeps its row and its label. The empty track is the statement: a week with three empty
-  rows in it looks like a week with three rest days, which is what it is.
+  Three workouts on the card meant twelve tiles between the athlete and the rest of the page. The
+  heading identifies the workout - sport, when, and which device sent it - and everything else is one
+  tap away. Same chevron as the schedules, the ask boxes and the goal areas: one drawing for "there is
+  more inside", everywhere in the application.
 */
-.day-rows { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 2px; }
-.day-row {
-  display: grid;
-  grid-template-columns: 46px 1fr;
-  grid-template-areas: "name bar" "name what";
+.session-detail > summary {
+  display: flex;
   align-items: center;
-  gap: 2px 10px;
-  padding: 7px 0;
-  border-bottom: 1px solid var(--line-soft);
-}
-.day-row:last-child { border-bottom: 0; }
-.day-name { grid-area: name; display: grid; line-height: 1.15; }
-.day-weekday {
-  font-family: var(--cond);
-  font-size: 12px;
-  letter-spacing: 1.2px;
-  text-transform: uppercase;
-  color: var(--ink-2);
-}
-.day-date { font-size: 11px; color: var(--mut2); font-variant-numeric: tabular-nums; }
-/* Today's row is the one the athlete is standing in, and it is not finished yet. */
-.day-today .day-weekday { color: var(--accent-text); }
-.day-bar {
-  grid-area: bar;
-  display: block;
-  height: 8px;
-  border-radius: 999px;
-  background: var(--field);
-  overflow: hidden;
-}
-/* The width comes from the shared bar-N classes the weekly chart already uses - the same 5% steps,
-   read sideways. One set of height classes doing two jobs is a class list that cannot drift. */
-.day-fill {
-  display: block;
-  height: 100%;
-  border-radius: 999px;
-  background: var(--accent);
-}
-.day-what { grid-area: what; display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 13px; }
-.day-entry { color: var(--ink-2); }
-.day-amount { color: var(--mut); font-variant-numeric: tabular-nums; }
-.day-rest-word {
+  gap: 6px;
+  min-height: 44px;
+  cursor: pointer;
+  list-style: none;
   font-family: var(--cond);
   font-size: 11px;
   letter-spacing: 1.4px;
   text-transform: uppercase;
+  color: var(--mut);
+}
+.session-detail > summary::-webkit-details-marker { display: none; }
+.session-detail > summary:hover { color: var(--accent-text); }
+.session-detail-mark {
+  display: inline-block;
+  font-size: 17px;
+  line-height: 1;
+  color: var(--accent-text);
+  transition: transform .15s ease;
+}
+.session-detail-mark::before { content: "\203A"; }
+.session-detail[open] > summary .session-detail-mark { transform: rotate(90deg); }
+@media (prefers-reduced-motion: reduce) {
+  .session-detail-mark { transition: none; }
+}
+.session-detail > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/*
+  ---------- the last seven days ----------
+
+  Columns, and deliberately the same family as the weekly chart directly below it: the week by day,
+  then the month by week, one above the other. Davide asked for exactly that, and it is also the
+  cheaper reading - the eye learns one shape and applies it twice.
+
+  Sixty pixels a column is what a phone gives, which is enough for the bar, the weekday, the date and
+  one figure a line. Not enough for the sport's name, so the figure takes that discipline's colour -
+  the same colour it has in the chart underneath, where the legend names it. A title attribute carries
+  the name for a pointer, and the legend carries it for everybody else.
+
+  Heights come from line-N and not bar-N: the bar-N classes set a width as well, so a 50% day would
+  come out half as wide as its neighbours. That is what the line-N classes exist for.
+*/
+.day-bars {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+}
+.day-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+}
+/*
+  A fixed height, not flex: 1.
+
+  Measured, and it was wrong the first time: with the bar box stretching to fill what the labels left
+  over, a day with two workouts under it got a shorter box than a day with one - so the busier day drew
+  the shorter bar. Two figures where its neighbour had one, and the chart said the opposite of the
+  truth. Every bar box is the same height now and the figures hang below it, however many there are.
+*/
+.day-bar {
+  width: 100%;
+  height: 96px;
+  display: flex;
+  align-items: flex-end;
+  border-radius: 8px 8px 0 0;
+  background: var(--field);
+}
+.day-fill {
+  width: 100%;
+  min-height: 3px;
+  border-radius: 8px 8px 0 0;
+  background: linear-gradient(180deg, var(--accent),
+                              color-mix(in srgb, var(--accent) 35%, transparent));
+}
+/* A day with nothing on it keeps its column and loses its ground: the gap is the rest day. */
+.day-rest .day-bar { background: transparent; border-bottom: 1px dashed var(--line); }
+
+.day-label { display: grid; justify-items: center; margin-top: 8px; line-height: 1.1; }
+.day-weekday {
+  font-family: var(--cond);
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
   color: var(--mut2);
 }
-.day-rest .day-bar { background: transparent; border: 1px dashed var(--line); }
+.day-date { font-size: 10px; color: var(--mut2); font-variant-numeric: tabular-nums; }
+/* Today is the column the athlete is standing in, and it is not finished yet. */
+.day-today .day-weekday { color: var(--accent-text); }
+
+.day-figures { display: grid; justify-items: center; gap: 2px; margin-top: 6px; }
+.day-figure {
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--ink-2);
+}
+/* The discipline's own colour, the same one the weekly chart gives it. vol-accent for the athlete
+   with a single discipline, whose chart is drawn in their chosen palette colour. */
+.day-figure.vol-accent { color: var(--accent-text); }
+.day-figure[class*="vol-c"] { color: var(--bar); }
+.day-rest-word {
+  font-family: var(--cond);
+  font-size: 10px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--mut2);
+}
 
 .scan-warning {
   margin: 8px 0 0;

@@ -700,10 +700,14 @@ public record DashboardSummary(
          *
          * <p>Same mechanism and same reason as the weekly chart: {@code style="height:85%"} is blocked
          * by {@code style-src 'self'}, and the policy is worth more than exact bar heights.
+         *
+         * <p>{@code line-N} and not {@code bar-N}: the bar-N classes set a width as well as a height,
+         * which the weekly chart wants and a column here does not - a day at 50% would come out half as
+         * wide as its neighbours as well as half as tall. The line-N classes are height alone, which is
+         * why they exist.
          */
         public String heightClass() {
-            int clamped = (int) Math.max(0, Math.min(100, Math.round(percentOfMax)));
-            return "bar-" + (Math.round(clamped / 5.0) * 5);
+            return lineClass(percentOfMax);
         }
     }
 
@@ -713,8 +717,21 @@ public record DashboardSummary(
      * @param sportSuffix the message-key suffix, so the view names the sport in the athlete's language
      * @param amount      "8,2 km" or "45 min", already formatted - a view places values, it does not
      *                    decide which unit a discipline is measured in
+     * @param colourIndex the discipline's colour in this athlete's charts, or 0 for the accent
      */
-    public record DayEntry(String sportSuffix, String amount) {
+    public record DayEntry(String sportSuffix, String amount, int colourIndex) {
+
+        /**
+         * The same colour this discipline has in the weekly chart below.
+         *
+         * <p>Sixty pixels a column is enough for "8,2 km" and not for "Corsa 8,2 km", so the colour is
+         * what says which sport it was - and it can only do that if it is the colour that discipline
+         * already has one card further down, where the legend names it. Hence the shared class rather
+         * than a palette of this card's own.
+         */
+        public String colourClass() {
+            return colourIndex <= 0 ? "vol-accent" : "vol-c" + colourIndex;
+        }
     }
 
     /**

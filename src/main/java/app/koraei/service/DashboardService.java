@@ -146,7 +146,7 @@ public class DashboardService {
         var recent = activities.findPage(userId, ActivityFilter.none(), RECENT_ACTIVITIES, 0);
 
         return new DashboardSummary(acute, chronic, ratio, volumes, basis, recent,
-                lastSevenDays(userId, weekZone), plannedWeek(userId));
+                lastSevenDays(userId, weekZone, coloursFor(declared)), plannedWeek(userId));
     }
 
     /**
@@ -170,7 +170,26 @@ public class DashboardService {
      * and a chart mixing the two would be a chart about nothing - the same reasoning the per-discipline
      * bars are built on. The amount beside each entry is still in that discipline's own unit.
      */
-    private List<DashboardSummary.DayPoint> lastSevenDays(UUID userId, ZoneId zone) {
+    /**
+     * One colour per discipline, and the same one everywhere it appears.
+     *
+     * <p>Read by the weekly chart's split bars and by the amounts under each day. A card that gave the
+     * gym a different colour from the card beneath it would be two legends for one athlete, and the
+     * one under the weekly chart is the only one there is room to print.
+     *
+     * <p>Wrapping at {@link #COLOUR_VARIANTS}: seven fluo variants exist and nobody trains eight
+     * disciplines, but wrapping is cheaper than a chart with a colourless bar in it.
+     */
+    private static Map<String, Integer> coloursFor(List<AthleteDiscipline> declared) {
+        Map<String, Integer> colourOf = new HashMap<>();
+        for (int i = 0; i < declared.size(); i++) {
+            colourOf.put(declared.get(i).sport().id(), (i % COLOUR_VARIANTS) + 1);
+        }
+        return colourOf;
+    }
+
+    private List<DashboardSummary.DayPoint> lastSevenDays(UUID userId, ZoneId zone,
+            Map<String, Integer> colourOf) {
         LocalDate today = clock.today(userId);
         LocalDate from = today.minusDays(DAYS_ON_SCREEN - 1L);
 
@@ -190,7 +209,8 @@ public class DashboardService {
             SportType sport = SportType.normalize(activity.sportType());
             byDay.computeIfAbsent(day, key -> new ArrayList<>())
                     .add(new DashboardSummary.DayEntry(
-                            sport.name().toLowerCase(Locale.ROOT), amountOf(activity, sport)));
+                            sport.name().toLowerCase(Locale.ROOT), amountOf(activity, sport),
+                            colourOf.getOrDefault(sport.id(), 0)));
             int minutes = activity.durationSeconds() == null ? 0 : activity.durationSeconds() / 60;
             minutesByDay.merge(day, minutes, Integer::sum);
         }
@@ -326,13 +346,9 @@ public class DashboardService {
         }
 
         Map<String, AthleteDiscipline> bySport = new HashMap<>();
-        Map<String, Integer> colourOf = new HashMap<>();
-        for (int i = 0; i < declared.size(); i++) {
-            AthleteDiscipline discipline = declared.get(i);
+        Map<String, Integer> colourOf = coloursFor(declared);
+        for (AthleteDiscipline discipline : declared) {
             bySport.put(discipline.sport().id(), discipline);
-            // 1..COLOUR_VARIANTS, wrapping: seven fluo variants exist and nobody trains eight
-            // disciplines, but wrapping is cheaper than a chart with a colourless bar in it.
-            colourOf.put(discipline.sport().id(), (i % COLOUR_VARIANTS) + 1);
         }
 
         // Every bar's standing first, so the tallest is known before any height is worked out.

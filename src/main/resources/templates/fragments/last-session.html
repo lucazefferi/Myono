@@ -41,6 +41,23 @@
         </div>
 
         <!--
+          ---------- the figures, folded ----------
+
+          Asked for by Davide, looking at three sessions on one card: "lascia solo titolo, data e ora e
+          dispositivo, comprimi solo le altre informazioni". He is right - the heading above is what
+          identifies a workout, and four tiles under each of three of them is a screen and a half of
+          numbers to scroll past to reach the rest of the dashboard.
+
+          A <details>, like every other disclosure here: it opens with no JavaScript and no inline
+          handler, and it remembers nothing, so the card is always compact when the page loads.
+        -->
+        <details class="session-detail">
+            <summary>
+                <span class="session-detail-word" th:text="#{lastSession.expand}">Details</span>
+                <span class="session-detail-mark" aria-hidden="true"></span>
+            </summary>
+
+        <!--
           Four tiles, two by two, and which four depends on what was done.
 
           A run reads distance, pace, zone, quality. A session in the weights room has no distance and
@@ -91,6 +108,7 @@
                 <th:block th:replace="~{fragments/effectiveness :: tile}"></th:block>
             </th:block>
         </ul>
+        </details>
     </div>
 
     <!--

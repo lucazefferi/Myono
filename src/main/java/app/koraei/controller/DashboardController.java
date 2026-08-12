@@ -208,6 +208,10 @@ public class DashboardController {
                 .map(AthleteGoal::category)
                 .collect(Collectors.toCollection(() -> EnumSet.noneOf(AthleteGoal.Category.class)));
         boolean nothingChosenYet = chosen.isEmpty();
+        // Said on the page as well as acted on. It decides which cards are drawn - everything, because
+        // they have not chosen - and it is the one answer the coach cannot work around, so the page
+        // says so rather than quietly showing a busier dashboard than the athlete will ever want.
+        model.addAttribute("nothingChosenYet", nothingChosenYet);
 
         model.addAttribute("plans", recentPlans);
         // Which one they did last, so the list can mark it. On a three-day split nobody remembers

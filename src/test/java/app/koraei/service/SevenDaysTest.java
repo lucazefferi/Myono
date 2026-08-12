@@ -131,7 +131,13 @@ class SevenDaysTest {
         assertThat(week.get(6).entries().get(1).amount()).isEqualTo("45 min");
     }
 
-    /** The bar is that day against the busiest day on screen, in the 5% steps the CSS provides. */
+    /**
+     * The bar is that day against the busiest day on screen, in the 5% steps the CSS provides.
+     *
+     * <p>line-N rather than bar-N: the bar-N classes carry a width as well, which the weekly chart
+     * wants and a column here does not - a half-length day would come out half as wide as its
+     * neighbours as well as half as tall.
+     */
     @Test
     @DisplayName("the longest day fills the bar and a half-length day fills half of it")
     void barsAreScaledToTheBusiestDay() {
@@ -139,9 +145,9 @@ class SevenDaysTest {
                 at(TODAY.minusDays(2), 18, "RUNNING", 3600, 12000.0),
                 at(TODAY, 18, "RUNNING", 1800, 6000.0));
 
-        assertThat(week.get(4).heightClass()).isEqualTo("bar-100");
-        assertThat(week.get(6).heightClass()).isEqualTo("bar-50");
-        assertThat(week.get(5).heightClass()).as("a rest day has no bar to draw").isEqualTo("bar-0");
+        assertThat(week.get(4).heightClass()).isEqualTo("line-100");
+        assertThat(week.get(6).heightClass()).isEqualTo("line-50");
+        assertThat(week.get(5).heightClass()).as("a rest day has no bar to draw").isEqualTo("line-0");
     }
 
     /**
@@ -171,6 +177,6 @@ class SevenDaysTest {
                 assertThat(day.day()).isAfterOrEqualTo(TODAY.minusDays(6)));
         assertThat(week.get(6).heightClass())
                 .as("and does not set the scale either: today is the busiest day there is")
-                .isEqualTo("bar-100");
+                .isEqualTo("line-100");
     }
 }
