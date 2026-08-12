@@ -6,14 +6,20 @@ import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
 import app.koraei.event.ActivityImportedEvent;
+import app.koraei.event.ActivityRemovedEvent;
 
 /**
- * Refreshes an athlete's dashboard as soon as an import finishes.
+ * Refreshes an athlete's dashboard whenever their history changes.
  *
  * <p>Listening to the event rather than calling the cache from the importer keeps the two sides
- * unaware of each other (spec §4.4): the importer announces what happened, whoever cares reacts.
+ * unaware of each other (spec §4.4): whoever changed the history announces it, whoever cares reacts.
  * Without this the athlete could upload a workout and still see yesterday's numbers for up to
  * fifteen minutes — technically correct caching, obviously broken product.
+ *
+ * <p>Both directions, and the second one was missing. Reported from production: a gym workout logged,
+ * the week reading 2 / 2, the workout deleted, and the tile still reading 2 / 2. Adding a workout
+ * evicted the cache and removing one did not, so a history the athlete had cleaned up went on being
+ * counted. A cache is only as honest as the quietest write it hears about.
  */
 @Component
 public class ImportCacheInvalidator {
@@ -30,5 +36,11 @@ public class ImportCacheInvalidator {
     public void onActivityImported(ActivityImportedEvent event) {
         dashboard.invalidate(event.userId());
         log.debug("Dashboard cache cleared for user {} after import", event.userId());
+    }
+
+    @EventListener
+    public void onActivityRemoved(ActivityRemovedEvent event) {
+        dashboard.invalidate(event.userId());
+        log.debug("Dashboard cache cleared for user {} after a workout was removed", event.userId());
     }
 }

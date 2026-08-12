@@ -12,6 +12,8 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,6 +22,7 @@ import app.koraei.dto.PlannedSessionForm;
 import app.koraei.dto.PlannedSessionView;
 import app.koraei.dto.TrainingPlanView;
 import app.koraei.event.ActivityImportedEvent;
+import app.koraei.event.ActivityRemovedEvent;
 import app.koraei.model.Activity;
 import app.koraei.model.PlannedSession;
 import app.koraei.model.PlannedStatus;
@@ -47,6 +50,8 @@ import app.koraei.repository.PlannedSessionRepository;
  */
 @Service
 public class PlannedSessionService {
+
+    private static final Logger log = LoggerFactory.getLogger(PlannedSessionService.class);
 
     /**
      * How far ahead somebody can plan, and how far back a plan can be entered.
@@ -331,6 +336,32 @@ public class PlannedSessionService {
             // No dashboard eviction here: the event that brought us in already evicts it, and the
             // advice fingerprint is read fresh on the next page load.
         });
+    }
+
+    /**
+     * And the other direction: a workout deleted un-ticks the session it had closed.
+     *
+     * <p>"Fatto" against a workout that no longer exists is the same defect the athlete reported on the
+     * weekly tile, one screen over: a deleted workout still being counted. Worse here, because the
+     * agenda would go on saying the session was done while the history shows nothing, and "what is left
+     * this week" is built from exactly this.
+     *
+     * <p>Matched on the activity id, not on the day. Only the session this workout actually closed goes
+     * back to open; a second session on the same day, closed by a different workout, is untouched.
+     *
+     * <p>Back to PLANNED rather than to SKIPPED. The athlete deleted a record of training, which says
+     * nothing about whether they intend to do it - and a plan quietly marked skipped is a plan the coach
+     * would stop proposing.
+     */
+    @EventListener
+    @Transactional
+    public void onWorkoutRemoved(ActivityRemovedEvent event) {
+        sessions.findByUserIdAndDoneActivityId(event.userId(), event.activityId())
+                .forEach(session -> {
+                    session.reopen();
+                    log.info("Planned session {} reopened: the workout that closed it was deleted",
+                            session.getId());
+                });
     }
 
     // ---------- the plumbing ----------

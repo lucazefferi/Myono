@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import app.koraei.event.ActivityImportedEvent;
+import app.koraei.event.ActivityRemovedEvent;
 import app.koraei.model.Activity;
 import app.koraei.model.SportType;
 import app.koraei.model.WorkoutSession;
@@ -133,11 +134,32 @@ public class InAppWorkoutHistory {
                 });
     }
 
-    /** Removes the companion row when the session behind it is deleted. */
+    /**
+     * Removes the companion row when the session behind it is deleted.
+     *
+     * <p>And says so. Reported from production: an athlete logged a gym workout, watched the week go to
+     * 2 / 2, deleted it, and the tile still read 2 / 2. The row was gone from the database the whole
+     * time — what was left was the cached dashboard summary, which nothing had told. Recording a workout
+     * announced itself, moving one announced itself, and removing one did not, so the two halves of the
+     * same story disagreed for the fifteen minutes the cache lives.
+     *
+     * <p>A removal event rather than the import one: {@code PlannedSessionService} listens for imports to
+     * tick off a session planned for that day, and telling it a deletion is an import would mark a plan
+     * done because a workout was deleted.
+     *
+     * <p>Announced only when a row actually went. Deleting a session that never finished has no
+     * companion to remove, and an event for nothing would evict a cache that was still correct.
+     */
     @Transactional
     public void forget(UUID userId, UUID sessionId) {
-        activities.deleteByUserIdAndSourceAndExternalId(
-                userId, Activity.SOURCE_IN_APP, sessionId.toString());
+        activities.findByUserIdAndSourceAndExternalId(
+                        userId, Activity.SOURCE_IN_APP, sessionId.toString())
+                .ifPresent(activity -> {
+                    activities.deleteByUserIdAndSourceAndExternalId(
+                            userId, Activity.SOURCE_IN_APP, sessionId.toString());
+                    events.publishEvent(new ActivityRemovedEvent(userId, activity.getId()));
+                    log.info("Removed the activity for in-app workout {} of user {}", sessionId, userId);
+                });
     }
 
     private BigDecimal bodyMassOf(UUID userId) {

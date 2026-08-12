@@ -145,10 +145,24 @@ class InAppWorkoutHistoryTest {
         assertThat(saved.getValue().getCalories()).isNull();
     }
 
+    /**
+     * The row goes with the session.
+     *
+     * <p>The lookup is stubbed now because the removal is announced as well as done, and the event has
+     * to carry the id of the workout that went — a listener needs to know whether it was the one it had
+     * recorded a planned session against. Nothing is removed and nothing is announced when there is no
+     * companion, which is the case for a session that never finished; that pair is pinned in
+     * {@code DeletedWorkoutTest}, along with the reason this stopped being silent.
+     */
     @Test
     @DisplayName("deleting the workout takes its history row with it")
     void forgetsTheCompanionRow() {
         UUID sessionId = UUID.randomUUID();
+        Activity companion = new Activity(
+                UUID.randomUUID(), athlete, java.time.Instant.now(), SportType.STRENGTH.id());
+        when(activities.findByUserIdAndSourceAndExternalId(
+                athlete, Activity.SOURCE_IN_APP, sessionId.toString()))
+                .thenReturn(java.util.Optional.of(companion));
 
         history.forget(athlete, sessionId);
 

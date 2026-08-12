@@ -4,6 +4,7 @@ package app.koraei.service;
 
 import app.koraei.dto.NewActivity;
 import app.koraei.exception.NotFoundException;
+import app.koraei.event.ActivityRemovedEvent;
 import app.koraei.model.Activity;
 import app.koraei.repository.ActivityRepository;
 import app.koraei.util.IdGenerator;
@@ -14,6 +15,7 @@ import java.util.UUID;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -33,12 +35,14 @@ public class ActivityService {
     private final ActivityRepository activities;
     private final IdGenerator idGenerator;
     private final DuplicateWorkoutMerge merge;
+    private final ApplicationEventPublisher events;
 
     public ActivityService(ActivityRepository activities, IdGenerator idGenerator,
-            DuplicateWorkoutMerge merge) {
+            DuplicateWorkoutMerge merge, ApplicationEventPublisher events) {
         this.activities = activities;
         this.idGenerator = idGenerator;
         this.merge = merge;
+        this.events = events;
     }
 
     /**
@@ -100,12 +104,19 @@ public class ActivityService {
     /**
      * Deletes a workout and, through the schema's cascade, its telemetry.
      *
+     * <p>And announces it, so everything built on this history hears: the cached dashboard figures, and
+     * any planned session this workout had ticked off. The controller used to clear the cache itself
+     * afterwards, which worked here and worked nowhere else - the gym-session delete had no such line
+     * and shipped a week that went on counting a workout the athlete had removed. Announcing it from
+     * the one place that does the deleting is what makes that impossible rather than remembered.
+     *
      * @throws NotFoundException when the activity is missing or not the caller's
      */
     @Transactional
     public void delete(UUID activityId, UUID userId) {
         requireOwned(activityId, userId);
         activities.deleteByIdAndUserId(activityId, userId);
+        events.publishEvent(new ActivityRemovedEvent(userId, activityId));
         log.info("Deleted activity {} for user {}", activityId, userId);
     }
 
