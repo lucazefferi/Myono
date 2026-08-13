@@ -73,6 +73,7 @@ public class ChatService {
     private final DashboardService dashboard;
     private final BodyComposition body;
     private final IdGenerator idGenerator;
+    private final AthleteClock clock;
 
     public ChatService(
             CoachClient coach,
@@ -87,9 +88,11 @@ public class ChatService {
             DashboardService dashboard,
             BodyComposition body,
             IdGenerator idGenerator,
-            AthleteLanguage language) {
+            AthleteLanguage language,
+            AthleteClock clock) {
         // Lazy: with no API key there is no ChatClient bean, and the application must still start.
         this.language = language;
+        this.clock = clock;
         this.coach = coach;
         this.conversations = conversations;
         this.messages = messages;
@@ -218,7 +221,8 @@ public class ChatService {
         // the coach knew this athlete's height and their goals and nothing whatsoever about their
         // running, so "how do I improve?" had no honest answer except a general one. A cached read
         // of rows we already hold: no provider call, nothing charged against the daily cap.
-        var training = prompt.recentTraining(dashboard.summaryFor(userId));
+        var training = prompt.recentTraining(dashboard.summaryFor(userId), clock.today(userId),
+                java.time.LocalTime.now(clock.zoneOf(userId)));
         // Goals and today's eating, on every question. Advice that ignores the goal it is meant to
         // serve is the main way a coach stops being useful: "should I run long today?" has different
         // answers for a marathon target and for body recomposition, and the model cannot know which

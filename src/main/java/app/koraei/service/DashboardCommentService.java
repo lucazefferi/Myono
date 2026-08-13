@@ -1,6 +1,7 @@
 package app.koraei.service;
 
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.EnumSet;
@@ -875,6 +876,8 @@ public class DashboardCommentService {
                 .filter(row -> !row.when().atZone(zone).toLocalDate().isBefore(from))
                 .toList();
 
+        TrainingWeekPosition.appendTo(text, today, LocalTime.now(zone));
+
         text.append("\nTWO WINDOWS, AND THEY ARE NOT THE SAME. Do not mix them in one sentence:\n")
                 .append("- \"this week\" for a TARGET or a PLAN percentage means the calendar week,")
                 .append(" from Monday ").append(monday).append(" to ").append(today).append(".\n")
@@ -934,6 +937,25 @@ public class DashboardCommentService {
         List<PlannedSessionView> ahead = planned.weekAhead(userId);
         List<PlannedSessionView> missed = planned.missed(userId);
 
+        // What is actually written down for today, named, before anything else about the plan.
+        //
+        // Reported from production twice in the same evening, and they are the same fault: "hai già
+        // saltato la corsa di oggi" on a day whose plan was the gym, and then "la corsa leggera
+        // programmata per oggi" on the same day. The coach had the week's totals and the sessions
+        // ahead, and nothing that said which of them belonged to today - so it attributed one to
+        // today and was wrong about it in both directions.
+        List<PlannedSessionView> todays = planned.plannedFor(userId, today);
+        text.append("\nWHAT IS PLANNED FOR TODAY, and it is the only thing you may call today's:\n");
+        if (todays.isEmpty()) {
+            text.append("- Nothing is planned for today. So there is nothing to have skipped today:")
+                    .append(" never write that they missed today's session, and never name a")
+                    .append(" discipline as \"today's\" when the athlete did not put it there.\n");
+        } else {
+            todays.forEach(session -> appendPlannedLine(text, session, today));
+            text.append("- That is today's plan, and nothing else is. Do not name another discipline")
+                    .append(" as today's session.\n");
+        }
+
         if (ahead.isEmpty() && missed.isEmpty()) {
             text.append("\nSESSIONS THE ATHLETE HAS WRITTEN DOWN: none for the days ahead.\n")
                     .append("- So do not name a day or an hour for any session. What you know about")
@@ -948,7 +970,11 @@ public class DashboardCommentService {
                     .append(" by them, so you MAY name the day - and the hour only where one is")
                     .append(" given:\n");
             ahead.forEach(session -> appendPlannedLine(text, session, today));
-            text.append("- Treat these as the plan and talk about them specifically: what to do in")
+            text.append("- THESE ARE FUTURE SESSIONS, NOT ARREARS. A session dated tomorrow or later")
+                    .append(" cannot be behind schedule, and a weekly target with sessions still")
+                    .append(" booked to meet it is a target on track. Only the list below, if there")
+                    .append(" is one, is a session that did not happen.\n")
+                    .append("- Treat these as the plan and talk about them specifically: what to do in")
                     .append(" the next one, what today's eating has to cover, whether the rest")
                     .append(" between them is enough.\n")
                     .append("- Still subject to their notes. A session written down three weeks ago")

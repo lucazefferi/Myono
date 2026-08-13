@@ -30,6 +30,17 @@ import app.koraei.model.Theme;
  */
 class CoachPromptTest {
 
+    /**
+     * A fixed Wednesday afternoon for every prompt built here.
+     *
+     * <p>The block now opens with where the week and the day stand - see TrainingWeekPosition - and
+     * "now" in a test has to be a decision rather than the clock, or the assertions below would read
+     * differently at four in the morning.
+     */
+    private static final java.time.LocalDate WHEN = java.time.LocalDate.of(2026, 8, 12);
+    private static final java.time.LocalTime AT = java.time.LocalTime.of(18, 0);
+
+
     private final CoachPrompt prompt = new CoachPrompt();
 
     private static AthleteProfile profile(String name, LocalDate birthDate, Integer maxHr) {
@@ -115,7 +126,7 @@ class CoachPromptTest {
     void recentTrainingCarriesTheNumbers() {
         String block = prompt.recentTraining(summaryWith(
                 run("2026-08-02T06:10:00Z", 10_200, 3_240, 317.6, 152),
-                run("2026-07-31T06:00:00Z", 8_000, 2_640, 330.0, null)));
+                run("2026-07-31T06:00:00Z", 8_000, 2_640, 330.0, null)), WHEN, AT);
 
         assertThat(block).contains("2026-08-02", "10.2 km", "54 min", "avg HR 152 bpm");
         // "5:18 min/km", not "318". A pace handed over in seconds is a pace the model divides by
@@ -128,7 +139,7 @@ class CoachPromptTest {
     @Test
     @DisplayName("this week's percentage travels with it, in the words the page uses")
     void carriesThePercentage() {
-        assertThat(prompt.recentTraining(summaryWith(run("2026-08-02T06:10:00Z", 10_000, 3_000, 300.0, 150))))
+        assertThat(prompt.recentTraining(summaryWith(run("2026-08-02T06:10:00Z", 10_000, 3_000, 300.0, 150)), WHEN, AT))
                 .contains("% of their usual week")
                 .doesNotContain("load point");
     }
@@ -142,13 +153,21 @@ class CoachPromptTest {
     void saysWhenThereIsNothing() {
         String block = prompt.recentTraining(new DashboardSummary(0, 0, null, List.of(),
                 new DashboardSummary.VolumeBasis(0, false), List.of(), List.of(),
-                DashboardSummary.PlannedWeek.none()));
+                DashboardSummary.PlannedWeek.none()), WHEN, AT);
 
         assertThat(block).contains("Nothing imported yet");
-        assertThat(prompt.recentTraining(null)).contains("Nothing imported yet");
+        assertThat(prompt.recentTraining(null, WHEN, AT)).contains("Nothing imported yet");
     }
 
-    /** It is paid for on every single message, so it has a size and the size is small. */
+    /**
+     * It is paid for on every single message, so it has a size and the size is small.
+     *
+     * <p>The ceiling moved from 1,200 to 2,000 characters when the block gained the week position -
+     * which day of seven it is, what the local time is, and how to read a target against them. That is
+     * about 150 tokens on every question, and it is the cheapest thing in the prompt: without it the
+     * coach called a Wednesday with one of three runs done "not on track", and told an athlete at four
+     * in the morning that they had skipped the day's session.
+     */
     @Test
     @DisplayName("the block stays short enough to send with every question")
     void staysShort() {
@@ -157,16 +176,16 @@ class CoachPromptTest {
                 run("2026-08-01T06:10:00Z", 10_200, 3_240, 317.6, 152),
                 run("2026-07-31T06:10:00Z", 10_200, 3_240, 317.6, 152),
                 run("2026-07-30T06:10:00Z", 10_200, 3_240, 317.6, 152),
-                run("2026-07-29T06:10:00Z", 10_200, 3_240, 317.6, 152)));
+                run("2026-07-29T06:10:00Z", 10_200, 3_240, 317.6, 152)), WHEN, AT);
 
-        assertThat(block.length()).isLessThan(1_200);
+        assertThat(block.length()).isLessThan(2_000);
     }
 
     /** The instruction that stops the model spending a tool call to re-read what it already has. */
     @Test
     @DisplayName("the coach is told this is already fetched")
     void saysItIsAlreadyFetched() {
-        assertThat(prompt.recentTraining(summaryWith(run("2026-08-02T06:10:00Z", 5_000, 1_500, 300.0, 140))))
+        assertThat(prompt.recentTraining(summaryWith(run("2026-08-02T06:10:00Z", 5_000, 1_500, 300.0, 140)), WHEN, AT))
                 .contains("do not call a tool");
     }
 

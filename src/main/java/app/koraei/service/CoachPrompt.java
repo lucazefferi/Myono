@@ -3,6 +3,7 @@ package app.koraei.service;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.time.Period;
 import java.time.ZoneOffset;
 import java.util.List;
@@ -246,13 +247,20 @@ public class CoachPrompt {
      *
      * @param summary the dashboard figures, or null when they could not be computed
      */
-    public String recentTraining(DashboardSummary summary) {
+    public String recentTraining(DashboardSummary summary, LocalDate today, LocalTime now) {
+        // Where the week and the day stand, before any figure about them. The same block the headline
+        // under the readiness ring reads, from the same class: one coach, one reading of "behind".
+        // Without it the chat judged a Wednesday as though it were a Sunday, which is the complaint
+        // that produced TrainingWeekPosition.
+        StringBuilder when = new StringBuilder();
+        TrainingWeekPosition.appendTo(when, today, now);
+
         if (summary == null || !summary.hasData()) {
-            return "\nRECENT TRAINING\n- Nothing imported yet. Say so plainly and suggest they "
+            return when + "\nRECENT TRAINING\n- Nothing imported yet. Say so plainly and suggest they "
                     + "connect Strava or upload a FIT file; do not guess at their fitness.\n";
         }
 
-        StringBuilder block = new StringBuilder(
+        StringBuilder block = new StringBuilder(when).append(
                 "\nRECENT TRAINING (already fetched for you - do not call a tool to read it again)\n");
 
         if (summary.weekPercent() != null) {

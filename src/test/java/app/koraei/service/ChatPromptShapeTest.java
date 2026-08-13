@@ -64,7 +64,9 @@ class ChatPromptShapeTest {
     void trainingTravelsWithTheQuestion() throws IOException {
         String source = source();
 
-        assertThat(source).contains("prompt.recentTraining(dashboard.summaryFor(userId))");
+        // With the day and the hour, since the chat judges a week too: a Wednesday is not a Sunday, and
+        // four in the morning is not the evening. Same block as the dashboard headline reads.
+        assertThat(source).contains("prompt.recentTraining(dashboard.summaryFor(userId), clock.today(userId)");
         assertThat(source)
                 .as("it has to be in the system message, where the rest of the context is")
                 .contains("+ training");
