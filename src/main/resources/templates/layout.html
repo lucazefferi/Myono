@@ -213,6 +213,23 @@
         </form>
     </details>
 
+    <!--
+      Nutrition, as a pill rather than a card on the homepage.
+
+      Davide's arrow pointed here, left of the menu: the monitor was the longest card on the dashboard
+      and it answers a question nobody asks while reading a training chart. The word is small and in
+      Tiffany - his words, "un effetto tipo schede con scritto piccolo nutrizione in color Tiffany" -
+      which is also the one colour in the bar that belongs to no accent, so it reads as its own place
+      rather than as another control for the page you are on.
+
+      A link and not a button: it goes somewhere.
+    -->
+    <a class="nutri-pill" th:href="@{/nutrition}"
+       th:attr="aria-label=#{menu.nutrition},title=#{menu.nutrition}">
+        <span th:replace="~{fragments/icons :: icon('nutrition')}"></span>
+        <span class="nutri-pill-word" th:text="#{nav.nutrition}">nutrizione</span>
+    </a>
+
     <label for="menu-toggle" class="rbtn burger" th:attr="aria-label=#{nav.menu}">
         <span></span><span></span><span></span>
     </label>
@@ -274,6 +291,7 @@
     <a th:href="@{/planned#propose}" th:text="#{menu.aiPlan}">AI training plan</a>
     <a th:href="@{/planned}" th:text="#{menu.scheduled}">Scheduled sessions</a>
 
+    <a th:href="@{/nutrition}" th:text="#{menu.nutrition}">Nutrition monitor</a>
     <a th:href="@{/plans}" th:text="#{menu.plans}">Training plans</a>
     <a th:href="@{/sessions}" th:text="#{menu.history}">Workout history</a>
     <!--

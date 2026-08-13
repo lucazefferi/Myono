@@ -45,7 +45,6 @@ public class DashboardController {
 
     private final DashboardService dashboard;
     private final MemoryService memory;
-    private final NutritionCardModel cardModel;
     private final NextWorkoutService nextWorkout;
     private final PlannedSessionService planned;
     private final DailyEnergyService dailyEnergy;
@@ -71,7 +70,6 @@ public class DashboardController {
     public DashboardController(
             DashboardService dashboard,
             MemoryService memory,
-            NutritionCardModel cardModel,
             NextWorkoutService nextWorkout,
             PlannedSessionService planned,
             DailyEnergyService dailyEnergy,
@@ -86,7 +84,6 @@ public class DashboardController {
             CurrentAthlete athlete) {
         this.dashboard = dashboard;
         this.memory = memory;
-        this.cardModel = cardModel;
         this.nextWorkout = nextWorkout;
         this.planned = planned;
         this.dailyEnergy = dailyEnergy;
@@ -226,12 +223,6 @@ public class DashboardController {
         model.addAttribute("showPlan", nothingChosenYet || chosen.contains(AthleteGoal.Category.GYM)
                 || trainsInGym || !recentPlans.isEmpty() || workoutCount > 0);
 
-        // Nutrition monitor. Targets come from the profile rather than a stored setting, so the
-        // card works the day it ships and cannot disagree with a weight the athlete just corrected.
-        //
-        // One filler shared with NutritionController, so that this page and the fragment every action
-        // on the card swaps back cannot disagree about what the card needs.
-        cardModel.putOn(model, user.id(), null);
 
         // Strava card. It was reachable only from /import, and nothing in the interface
         // links to /import - the hamburger points at /dashboard#import - so the only way to
