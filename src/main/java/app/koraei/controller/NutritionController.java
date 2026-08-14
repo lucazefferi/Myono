@@ -16,7 +16,6 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -52,22 +51,6 @@ public class NutritionController {
         this.users = users;
         this.cardModel = cardModel;
         this.currentUser = currentUser;
-    }
-
-    /**
-     * The monitor, on its own page.
-     *
-     * <p>It lived on the dashboard and was the longest card there. Davide asked for it behind an icon
-     * in the top bar instead: what somebody has eaten today is asked several times a day and never
-     * while reading a training chart, and the card was pushing everything about training down the page.
-     *
-     * <p>The page is a frame around the same fragment, filled by the same {@link NutritionCardModel} -
-     * so the card, its forms and their in-place swaps are the code that already existed.
-     */
-    @GetMapping("/nutrition")
-    public String page(Model model) {
-        cardModel.putOn(model, currentUser.get().id(), null);
-        return "nutrition/index";
     }
 
     /**
@@ -183,6 +166,6 @@ public class NutritionController {
             // fragment uses - so the template has one expression, not two.
             redirect.addFlashAttribute("nutritionError", errorKey);
         }
-        return "redirect:/nutrition";
+        return "redirect:/dashboard#nutrition";
     }
 }

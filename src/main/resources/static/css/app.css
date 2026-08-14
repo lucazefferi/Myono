@@ -88,10 +88,6 @@
   session mid-ride is exactly the person who will be outdoors.
 */
 :root {
-  /* Tiffany, fixed and not from the accent: the nutrition pill in the top bar is a way to somewhere
-     else rather than a control for the page in front of you, and a colour that stays put is what makes
-     it findable without reading. Same tone as the training icons. */
-  --nutri: #2ee6df;
   color-scheme: dark;
 
   --bg: #08080b;
@@ -3265,46 +3261,6 @@ input[type="file"]:hover { border-color: var(--accent-line); }
 .language {
   position: relative;
   margin: 0 0 0 auto;
-}
-
-/*
-  ---------- nutrition, in the bar ----------
-
-  The monitor was the longest card on the dashboard and is now a page behind this pill, where Davide's
-  arrow pointed: left of the menu.
-
-  Tiffany, and it is the only fixed colour in the bar. Everything else there follows the accent the
-  athlete chose; this one does not, because it is not a control for the page in front of them - it is
-  the way to somewhere else, and the constant colour is what makes it findable without reading. The
-  same reasoning, and the same colour, as the training icons.
-*/
-/* Written as "nav.top .nutri-pill" and not as a bare class on purpose: the bar greys every link
-   through "nav.top a", which is one class and two elements and so outscores a lone class. The pill
-   came out the same grey as the rest of the bar until this selector matched it. */
-nav.top .nutri-pill {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 44px;
-  margin: 0 4px;
-  padding: 5px 10px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--field);
-  color: var(--nutri);
-  text-decoration: none;
-}
-nav.top .nutri-pill:hover { border-color: var(--nutri); color: var(--nutri); text-decoration: none; }
-nav.top .nutri-pill .ico { width: 15px; height: 15px; color: var(--nutri); }
-.nutri-pill-word {
-  font-family: var(--cond);
-  font-size: 11px;
-  letter-spacing: 1.2px;
-  text-transform: lowercase;
-}
-/* Narrow phones: the word goes and the icon stays, rather than the bar wrapping onto two lines. */
-@media (max-width: 380px) {
-  .nutri-pill-word { display: none; }
 }
 .language > summary {
   display: flex;

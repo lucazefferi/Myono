@@ -425,17 +425,14 @@
         <div th:replace="~{fragments/plan-card :: planCard}"></div>
     </th:block>
 
+    <!-- ---------- nutrition ---------- -->
     <!--
-      ---------- nutrition is not here any more ----------
-
-      It was the longest card on the page - the day's counter, four macro rows, the targets button, the
-      meal box, the seven-day history - and it answers a question nobody asks while looking at their
-      training. Davide asked for it off the homepage and behind an icon in the top bar, which is where
-      it now lives: /nutrition, one tap from every page.
-
-      The card itself did not change and did not move house: it is the same fragment, rendered by the
-      same filler, on a page of its own. Everything that posts to it still swaps it in place.
+      Always here, for everybody. It used to be switched on by the weight goals or by the athlete
+      already having logged something, which meant the one card that answers a question people ask
+      several times a day was hidden from anybody who had not first found it somewhere else.
+      Eating is not an advanced feature.
     -->
+    <div th:replace="~{fragments/nutrition-card :: nutritionCard}"></div>
 
     <!-- ---------- ask Koraei ---------- -->
     <!-- ---------- what Koræi has just noticed ---------- -->
