@@ -102,6 +102,15 @@ public class DashboardCommentService {
     static final int MAX_NOTES_IN_PROMPT = 20;
 
     /**
+     * How long a half-finished gym session is still something to act on.
+     *
+     * <p>Two days. Inside that window "you left four sets" is a task; outside it, the athlete's next
+     * gym session is a new one from a schedule, and telling them to go back and finish a workout
+     * from last week is advice nobody has ever taken.
+     */
+    static final int STALE_SESSION_DAYS = 2;
+
+    /**
      * The rules for the unprompted comment under a box.
      *
      * <p>Two lines carry most of the weight. "Do not summarise the figures" is there because that
@@ -179,6 +188,20 @@ public class DashboardCommentService {
                  if you propose one you must say how it sits with the other.
                - Do not contradict what the other sections already said. The athlete reads them
                  one under the other and they are one plan.
+            10. ONE COMMENT, ONE DIRECTION. You may not caution and push in the same breath. If
+               anywhere in your text you mention pain, an injury, a niggle, a low readiness figure
+               or a reason to be careful, then you MAY NOT also ask for training beyond what is
+               already written down: no extra session, no more volume, no harder day. Choose. Either
+               there is something to be careful about, and your recommendation is how to train
+               around it, or there is not, and you do not raise it at all. A comment that warns
+               about a shin problem and asks for a fourth run in the same week is two coaches
+               arguing, and the athlete follows neither.
+            11. "BEHIND" IS ARITHMETIC, NOT A MOOD. Say the athlete is behind only where the
+               section below, having counted what is still booked, says they are. A weekly target
+               with enough already written down to meet it is a target ON TRACK, however little of
+               it has happened so far - and proposing an extra session on top of a plan that
+               already meets the target is not coaching, it is adding load for the sake of a
+               percentage.
             """;
 
     /** The rules for an answer to something the athlete typed under a box. */
@@ -201,6 +224,12 @@ public class DashboardCommentService {
             8. You are one coach for the whole athlete, not the coach of this section. Read THE
                LAST 7 DAYS below before recommending anything, and never suggest training they
                have already done today.
+            9. ONE ANSWER, ONE DIRECTION. If you mention pain, an injury or a reason to be careful,
+               you may not also ask for training beyond what is already written down. Either there
+               is something to work around, and you say how, or there is not, and you do not raise
+               it.
+            10. "Behind" is arithmetic. A weekly target with enough already booked to meet it is on
+               track, whatever the percentage says today.
             """;
 
     private final DashboardCommentRepository comments;
@@ -714,7 +743,21 @@ public class DashboardCommentService {
                     });
                 }
 
-                List<WorkoutSessionSummary> done = workouts.recent(userId);
+                //
+                // A session opened from a schedule and closed without a single set logged is a
+                // false start: a thumb on "Esegui", a change of mind, a phone put away. It is not
+                // training, it is not a debt, and it is dropped here rather than described.
+                //
+                // Reported from production: "Hai lasciato incompleta la sessione di gym B l'11
+                // agosto, completando solo 0 su 15 serie... assicurati di completare tutte le serie
+                // nella prossima sessione", written on the 14th. Every figure in it was true and the
+                // advice was worthless twice over - nobody finishes a schedule opened three days
+                // ago, they start a new one - and it had been the card's subject for four days,
+                // because a row that never closes never stops being the newest thing on file.
+                //
+                List<WorkoutSessionSummary> done = workouts.recent(userId).stream()
+                        .filter(session -> session.completedSets() > 0)
+                        .toList();
                 if (done.isEmpty()) {
                     text.append(liftedAnywhere.isEmpty()
                             ? "- No gym training of any kind on file. Say what recording one session"
@@ -727,14 +770,24 @@ public class DashboardCommentService {
                     break;
                 }
                 text.append("- Sessions actually tracked, newest first:\n");
+                LocalDate gymToday = clock.today(userId);
                 for (WorkoutSessionSummary session : done) {
-                    text.append("  - ").append(session.startedAt().atZone(clock.zoneOf(userId))
-                                    .toLocalDate())
+                    LocalDate day = session.startedAt().atZone(clock.zoneOf(userId)).toLocalDate();
+                    long daysAgo = java.time.temporal.ChronoUnit.DAYS.between(day, gymToday);
+                    text.append("  - ").append(day)
                             .append(", \"").append(session.planName()).append("\": ")
                             .append(session.completedSets()).append(" of ")
                             .append(session.totalSets()).append(" sets completed");
-                    if (!session.isFinished()) {
-                        text.append(", LEFT UNFINISHED");
+                    // Unfinished is worth saying while it can still be acted on, and misleading
+                    // afterwards. Two days is the boundary: after that the athlete's next gym
+                    // session is a new one from a schedule, not the resumption of an old one, so
+                    // the row becomes a fact about a past session instead of an open task.
+                    if (!session.isFinished() && daysAgo <= STALE_SESSION_DAYS) {
+                        text.append(", LEFT UNFINISHED and recent enough to matter");
+                    } else if (!session.isFinished()) {
+                        text.append(", left part-done ").append(daysAgo)
+                                .append(" days ago and CLOSED HISTORY: never tell them to finish")
+                                .append(" it, the next gym session is a new one");
                     }
                     if (session.deviatedCount() > 0) {
                         // The athlete changed reps or weight away from what the schedule said. It is
@@ -991,6 +1044,99 @@ public class DashboardCommentService {
                     .append(" Unrecorded is not the same as not done - they may simply not have")
                     .append(" logged it.\n");
         }
+
+        appendPlanCoverage(text, userId, today);
+    }
+
+    /**
+     * Whether what is still booked this week already covers what the week still owes.
+     *
+     * <p>Reported from production, with the numbers on the same screen as the sentence: 82% of the
+     * week done, two of three runs, 3,1 km short of the target, and a 5 km run written down for
+     * Sunday — and the headline read <i>"Sei indietro con la corsa e devi recuperare"</i>, followed
+     * by a suggestion to add a fourth run before then. Nothing there was behind. Five kilometres
+     * were booked against 3,1 owed, three days before the week ended.
+     *
+     * <p>The prompt already forbade reading a future session as arrears, in those words. It was not
+     * enough, and on reflection it could not be: the coach was handed "11,9 of 15,0 km" and a list
+     * of dated sessions and left to do the subtraction, the unit conversion and the comparison
+     * itself, in prose, while writing advice. This application can do that arithmetic exactly. So it
+     * does it here and hands over the conclusion, which is the difference between asking a model to
+     * reason and asking it to write.
+     *
+     * <p>Only sessions dated on or before Sunday count. The week's target is the calendar week, and
+     * a run booked for next Tuesday does not pay for this week's kilometres. A session with no
+     * distance written down contributes nothing to a kilometre target and the text says so, so a
+     * "covered" verdict is never built on a number nobody entered.
+     *
+     * <p>Costs nothing: two lists already loaded, and arithmetic.
+     */
+    private void appendPlanCoverage(StringBuilder text, UUID userId, LocalDate today) {
+        DashboardSummary summary = dashboard.summaryFor(userId);
+        if (!summary.isAgainstPlan()) {
+            return;
+        }
+        List<DashboardSummary.DisciplineProgress> owing = summary.plannedWeek().counters().stream()
+                .filter(row -> row.planned() - row.done() > 0.05)
+                .toList();
+        if (owing.isEmpty()) {
+            text.append("\nEVERY WEEKLY TARGET IS ALREADY MET. Nothing is outstanding, so nothing")
+                    .append(" is behind. Do not ask for more volume to raise a percentage.\n");
+            return;
+        }
+
+        LocalDate endOfWeek = today.with(java.time.DayOfWeek.SUNDAY);
+        List<PlannedSessionView> bookable = planned.weekAhead(userId).stream()
+                .filter(session -> !session.plannedOn().isAfter(endOfWeek))
+                .toList();
+
+        text.append("\nDOES THE PLAN ALREADY COVER WHAT THE WEEK STILL OWES? We have done this")
+                .append(" arithmetic for you - use it, do not redo it in your head:\n");
+        boolean allCovered = true;
+        for (DashboardSummary.DisciplineProgress row : owing) {
+            boolean inKm =
+                    row.unit() == DashboardSummary.DisciplineProgress.Unit.KILOMETRES;
+            double owed = row.planned() - row.done();
+            double booked = bookable.stream()
+                    .filter(session -> session.sport() == row.sport())
+                    .mapToDouble(session -> inKm
+                            ? (session.distanceKm() == null ? 0 : session.distanceKm().doubleValue())
+                            : 1)
+                    .sum();
+            boolean covered = booked >= owed - 0.05;
+            allCovered &= covered;
+            text.append("- ").append(row.sport().id().toLowerCase(Locale.ROOT)).append(": ")
+                    .append(String.format(Locale.ROOT, "%.1f", owed))
+                    .append(inKm ? " km" : " session(s)").append(" still owed by Sunday ")
+                    .append(endOfWeek).append(", ")
+                    .append(String.format(Locale.ROOT, "%.1f", booked))
+                    .append(inKm ? " km" : " session(s)")
+                    .append(" already written down for the days left")
+                    .append(covered ? " -> COVERED\n" : " -> NOT COVERED\n");
+        }
+        if (inKilometres(owing)) {
+            text.append("- A booked session with no distance written down counted as 0 km above,")
+                    .append(" so the booked figure is the least they have committed to, never more.\n");
+        }
+        text.append(allCovered
+                ? """
+                        - VERDICT: everything the week still owes is already booked. \
+                        THE ATHLETE IS ON TRACK. Do not tell them they are behind, do not tell them \
+                        to catch up, and do not propose a session on top of the plan - the plan \
+                        meets the target. If you want them to do something, it is the session they \
+                        have already written down.
+                        """
+                : """
+                        - VERDICT: what is marked NOT COVERED above is the only thing that is \
+                        behind. Talk about that and nothing else, and say it as a gap to close, \
+                        not as a failure.
+                        """);
+    }
+
+    /** Whether any outstanding target is measured in kilometres, for the caveat line above. */
+    private static boolean inKilometres(List<DashboardSummary.DisciplineProgress> owing) {
+        return owing.stream().anyMatch(row ->
+                row.unit() == DashboardSummary.DisciplineProgress.Unit.KILOMETRES);
     }
 
     /**

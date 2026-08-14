@@ -1026,7 +1026,11 @@ input[type="file"] {
   tap away. Same chevron as the schedules, the ask boxes and the goal areas: one drawing for "there is
   more inside", everywhere in the application.
 */
-.session-detail > summary {
+/* .card-fold is the same control folding a whole card rather than one session's figures - the gym
+   schedules use it. Grouped with the selectors rather than copied under a second name: two rules
+   that must stay identical, kept identical by there being one of them. */
+.session-detail > summary,
+.card-fold > summary {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -1039,8 +1043,10 @@ input[type="file"] {
   text-transform: uppercase;
   color: var(--mut);
 }
-.session-detail > summary::-webkit-details-marker { display: none; }
-.session-detail > summary:hover { color: var(--accent-text); }
+.session-detail > summary::-webkit-details-marker,
+.card-fold > summary::-webkit-details-marker { display: none; }
+.session-detail > summary:hover,
+.card-fold > summary:hover { color: var(--accent-text); }
 .session-detail-mark {
   display: inline-block;
   font-size: 17px;
@@ -1049,11 +1055,15 @@ input[type="file"] {
   transition: transform .15s ease;
 }
 .session-detail-mark::before { content: "\203A"; }
-.session-detail[open] > summary .session-detail-mark { transform: rotate(90deg); }
+.session-detail[open] > summary .session-detail-mark,
+.card-fold[open] > summary .session-detail-mark { transform: rotate(90deg); }
 @media (prefers-reduced-motion: reduce) {
   .session-detail-mark { transition: none; }
 }
-.session-detail > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.session-detail > summary:focus-visible,
+.card-fold > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* How many schedules are inside, so the closed card still answers "is there anything in here". */
+.card-fold-count { margin-left: auto; color: var(--mut); }
 
 /*
   ---------- the last seven days ----------

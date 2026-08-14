@@ -1,0 +1,86 @@
+package app.koraei.view;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+/**
+ * The gym schedules card is closed when the page loads.
+ *
+ * <p>Even reduced to titles it was five schedule rows, a history link, a "see all" link and the
+ * coach's paragraph, between the week's training and everything below it. Davide asked for it
+ * compressed with an expander, as the sessions above it already are.
+ *
+ * <p>The heading stays outside the fold on purpose: a card whose title disappears when it closes is
+ * a card the athlete cannot find again.
+ */
+class PlanCardFoldTest {
+
+    private static final Path CARD =
+            Path.of("src/main/resources/templates/fragments/plan-card.html");
+    private static final Path CSS = Path.of("src/main/resources/static/css/app.css");
+
+    private static String read(Path path) throws IOException {
+        return Files.readString(path, StandardCharsets.UTF_8);
+    }
+
+    @Test
+    @DisplayName("the body is folded, and closed by default")
+    void theCardOpensOnATap() throws IOException {
+        String card = read(CARD);
+
+        assertThat(card).contains("<details class=\"card-fold\">");
+        assertThat(card)
+                .as("no open attribute: closed is the state the page loads in")
+                .doesNotContain("<details class=\"card-fold\" open");
+        assertThat(card).contains("#{plan.expand}");
+    }
+
+    /** The title and its "?" stay visible, so a closed card still says what it is. */
+    @Test
+    @DisplayName("the heading is outside the fold")
+    void theHeadingStaysVisible() throws IOException {
+        String card = read(CARD);
+
+        assertThat(card.indexOf("#{plan.heading}"))
+                .as("the heading is printed before the fold opens")
+                .isLessThan(card.indexOf("<details class=\"card-fold\">"));
+    }
+
+    /** Everything that made the card long is inside it, the coach's paragraph included. */
+    @Test
+    @DisplayName("the schedules and the comment are both folded away")
+    void theLongPartsAreInside() throws IOException {
+        String card = read(CARD);
+        int fold = card.indexOf("<details class=\"card-fold\">");
+        int close = card.lastIndexOf("</details>");
+
+        assertThat(card.indexOf("class=\"plan-list\"")).isBetween(fold, close);
+        assertThat(card.indexOf("box-comment :: forBox('PLANS')")).isBetween(fold, close);
+    }
+
+    /**
+     * One control, one set of rules.
+     *
+     * <p>The fold reuses the disclosure already drawn for a session's figures rather than a second
+     * copy of the same declarations under a new name — the chevron, the 44px row and the uppercase
+     * label are the application's one answer to "there is more inside".
+     */
+    @Test
+    @DisplayName("it is styled by the same rules as the session disclosure")
+    void thereIsOneChevron() throws IOException {
+        String css = read(CSS);
+
+        assertThat(css).contains(".session-detail > summary,\n.card-fold > summary {");
+        assertThat(css).contains(".card-fold[open] > summary .session-detail-mark");
+        assertThat(read(CARD))
+                .as("and the markup asks for that chevron, not a new one")
+                .contains("class=\"session-detail-mark\"");
+    }
+}
