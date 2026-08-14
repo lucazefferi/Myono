@@ -49,14 +49,15 @@ class StylesheetClashTest {
      * bar — and every one of them is worth reading through one day. None of them is
      * {@code .tile-warn}: none makes an element render as a different kind of thing.
      *
-     * <p>They are listed rather than fixed because sweeping seventeen rules across a three-thousand
+     * <p>They are listed rather than fixed because sweeping sixteen rules across a three-thousand
      * line stylesheet is a change with its own screenshots to take, and it is not the change that
-     * was asked for. What matters today is that the eighteenth cannot arrive unnoticed: adding a
+     * was asked for. What matters today is that the next one cannot arrive unnoticed: adding a
      * clashing rule now fails the build, and removing a name from this list is how each one gets
-     * retired.
+     * retired. {@code menu-soon} was the first to go, with the style itself: the badge for a section
+     * listed before it was built, which every section outgrew.
      */
     private static final Set<String> KNOWN = Set.of(
-            "menu-soon", "hero", "app-shell", "site-footer", "job-main", "pager", "pager-position",
+            "hero", "app-shell", "site-footer", "job-main", "pager", "pager-position",
             "card-top", "thread", "bubble-who", "session-set-plan", "session-set-actual",
             "metric-grid", "metric", "metric-value", "memory-add", "macro-name");
 

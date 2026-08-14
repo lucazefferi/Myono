@@ -59,9 +59,8 @@ class SideMenuTest {
         // the logout, which are the drawer's footer rather than destinations in the list.
         String entries = drawer.substring(0, drawer.indexOf("<span class=\"menu-sep\">"));
         long links = Pattern.compile("<a th:href=\"@\\{[^}]+}\"").matcher(entries).results().count();
-        long soon = Pattern.compile("class=\"menu-soon\"").matcher(entries).results().count();
 
-        assertThat(links + soon)
+        assertThat(links)
                 .as("the menu is twelve destinations, one line each")
                 .isEqualTo(12);
     }
@@ -134,41 +133,6 @@ class SideMenuTest {
         }
 
         assertThat(broken).as("menu entries with no controller behind them").isEmpty();
-    }
-
-    /**
-     * An entry for something not built yet must not be a link.
-     *
-     * <p>This is the rule that kept the menu honest while the remaining sections landed: as each one
-     * shipped, its {@code menu-soon} span became an {@code <a>} and the badge went. What must never
-     * happen is the reverse — a link pointing at a section that was never wired up, which the route
-     * check above catches, or a badge on something that does work.
-     *
-     * <p>There are none left: the last two, the planned sessions and the AI plan, both landed. So
-     * this no longer insists that one exists — that assertion outlived its subject and failed the
-     * build for the good news. It still holds every rule about one, for the next time a section is
-     * listed before it is built.
-     */
-    @Test
-    @DisplayName("an unbuilt entry is text with a badge, never a link")
-    void unbuiltEntriesAreNotLinks() throws IOException {
-        Matcher soon = Pattern.compile("<(\\w+)([^>]*\\bclass=\"[^\"]*menu-soon[^\"]*\"[^>]*)>")
-                .matcher(drawer());
-
-        List<String> found = new ArrayList<>();
-        while (soon.find()) {
-            assertThat(soon.group(1))
-                    .as("a \"soon\" entry rendered as <%s>: it would be clickable", soon.group(1))
-                    .isEqualTo("span");
-            assertThat(soon.group(2)).doesNotContain("href");
-            found.add(soon.group(2));
-        }
-
-        // Each one carries the badge, so the athlete is told why it does not respond to a tap. With
-        // none left this compares zero with zero, which is the correct reading of an empty rule.
-        assertThat(drawer().split("menu-soon", -1).length - 1)
-                .as("every unbuilt entry needs its badge")
-                .isEqualTo(drawer().split("#\\{menu\\.soon}", -1).length - 1);
     }
 
     /** Every path a controller answers to for GET, prefixed where the class carries a mapping. */
