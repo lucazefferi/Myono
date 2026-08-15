@@ -70,13 +70,6 @@
                 <button class="btn btn-primary" type="submit"
                         th:disabled="${plan.isEmpty()}" th:text="#{plan.execute}">Esegui Scheda</button>
             </form>
-            <!-- Both labels are rendered and CSS shows the one that matches the toggle's state,
-                 so the button says what pressing it will do without a script to relabel it. -->
-            <label for="plan-edit" class="btn btn-secondary plan-edit-btn">
-                <span class="when-reading" th:text="#{plan.edit}">Edit schedule</span>
-                <span class="when-editing" th:text="#{plan.edit.done}">Done</span>
-            </label>
-
             <!--
               Deleting the schedule, here rather than at the foot of the page.
 
@@ -85,13 +78,25 @@
               he is right: run it, edit it, delete it are the three things you can do to a schedule,
               and they belong together.
 
+              Beside "esegui" rather than under it, on the same line and the same height, narrower
+              because it is the rarer of the two. "Modifica" takes the line below on its own: the
+              three of them stacked were three full-width buttons in a column, which reads as a menu
+              rather than as one action with two others available.
+
               Red, and it asks first. No hx-post: deleting leaves this page for the library.
             -->
-            <form th:action="@{'/plans/' + ${plan.id()} + '/delete'}" method="post"
-                  th:attr="data-confirm=#{plan.deleteConfirm}">
+            <form class="plan-delete-form" th:action="@{'/plans/' + ${plan.id()} + '/delete'}"
+                  method="post" th:attr="data-confirm=#{plan.deleteConfirm}">
                 <button class="btn btn-danger" type="submit"
                         th:text="#{plan.delete}">Delete schedule</button>
             </form>
+            <!-- Both labels are rendered and CSS shows the one that matches the toggle's state,
+                 so the button says what pressing it will do without a script to relabel it. -->
+            <label for="plan-edit" class="btn btn-secondary plan-edit-btn">
+                <span class="when-reading" th:text="#{plan.edit}">Edit schedule</span>
+                <span class="when-editing" th:text="#{plan.edit.done}">Done</span>
+            </label>
+
         </div>
     </div>
 

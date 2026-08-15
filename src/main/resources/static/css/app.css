@@ -1397,8 +1397,32 @@ input[type="file"] {
      drives it has to stay reachable by keyboard. */
 }
 .plan-edit-btn { margin-left: 8px; cursor: pointer; }
-.plan-actions { margin-top: 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.plan-actions form { margin: 0; }
+/*
+  Run it, delete it, edit it.
+
+  Two on the first line and one on the second. All three were full-width buttons in a column, which
+  reads as a menu rather than as one action with two others beside it - Davide asked for the delete
+  next to "esegui" and, on second thought, at the same height rather than smaller. So the run button
+  takes the room that is left, the delete takes what its label needs, and "modifica" wraps to a line
+  of its own.
+*/
+.plan-actions {
+  margin-top: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 8px;
+}
+/* The forms stretch with the row and the buttons fill them, so "esegui" and "elimina" come out the
+   same height even though only one of them has a border. Matching the padding by hand got within
+   two pixels, which is exactly the kind of nearly-right that reads as a mistake. */
+.plan-actions form { margin: 0; display: flex; }
+.plan-actions form .btn { flex: 1 1 auto; margin: 0; }
+.plan-actions form:first-of-type { flex: 1 1 auto; min-width: 0; }
+.plan-actions .plan-delete-form { flex: 0 0 auto; }
+.plan-actions .plan-delete-form .btn { width: auto; padding: 16px 18px; }
+.plan-actions .plan-edit-btn { flex: 1 0 100%; margin: 0; }
+.plan-actions .btn { margin: 0; }
 
 .plan-edit-form,
 .plan-set-edit,
@@ -5698,3 +5722,7 @@ body.is-dragging-session * {
 .meal-more > summary::-webkit-details-marker { display: none; }
 .meal-more > summary:hover { color: var(--accent-text); }
 .meal-more[open] > summary .session-detail-mark { transform: rotate(90deg); }
+
+/* The scanner's own note, and the badge saying who wrote the plan on screen. */
+.diet-scan-note { margin: 12px 0 0; font-size: 12.5px; line-height: 1.5; }
+.diet-source { margin-left: auto; }

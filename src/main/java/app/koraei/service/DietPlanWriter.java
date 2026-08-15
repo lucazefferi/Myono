@@ -2,7 +2,6 @@ package app.koraei.service;
 
 import java.time.LocalDate;
 import java.time.Period;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
@@ -12,11 +11,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.prompt.ChatOptions;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import app.koraei.dto.AthleteDiscipline;
@@ -25,9 +21,7 @@ import app.koraei.dto.NutritionDay;
 import app.koraei.dto.WeightTrend;
 import app.koraei.dto.WrittenDiet;
 import app.koraei.model.AthleteGoal;
-import app.koraei.model.DietPlan;
-import app.koraei.repository.DietPlanRepository;
-import app.koraei.util.IdGenerator;
+import app.koraei.model.DietPlanSource;
 
 /**
  * Writes the athlete an eating plan: meals, dishes and the weight of each.
@@ -59,15 +53,6 @@ public class DietPlanWriter {
      */
     private static final int MAX_REPLY_TOKENS = 2200;
 
-    /**
-     * How many plans an account keeps.
-     *
-     * <p>Asking for a new one costs an interaction, so the old one is kept rather than overwritten -
-     * somebody who prefers last week's should not have lost it by asking. Past this many the oldest
-     * goes, which is the same rolling register the workouts use.
-     */
-    static final int MOST_PLANS_PER_USER = 10;
-
     private final CoachClient coach;
     private final AiBudgetGuard budget;
     private final AiMetrics metrics;
@@ -75,13 +60,12 @@ public class DietPlanWriter {
     private final UserService users;
     private final NutritionService nutrition;
     private final WeightLogService weights;
-    private final DietPlanRepository plans;
-    private final IdGenerator ids;
+    private final DietPlanStore store;
     private final ObjectMapper json;
 
     public DietPlanWriter(CoachClient coach, AiBudgetGuard budget, AiMetrics metrics,
             AthleteLanguage language, UserService users, NutritionService nutrition,
-            WeightLogService weights, DietPlanRepository plans, IdGenerator ids, ObjectMapper json) {
+            WeightLogService weights, DietPlanStore store, ObjectMapper json) {
         this.coach = coach;
         this.budget = budget;
         this.metrics = metrics;
@@ -89,22 +73,13 @@ public class DietPlanWriter {
         this.users = users;
         this.nutrition = nutrition;
         this.weights = weights;
-        this.plans = plans;
-        this.ids = ids;
+        this.store = store;
         this.json = json;
     }
 
     /** Whether the button is worth drawing: some deployments have no model configured. */
     public boolean isAvailable() {
         return coach.withoutTools().isPresent();
-    }
-
-    /** The plan on file, if there is one. */
-    @Transactional(readOnly = true)
-    public WrittenDiet current(UUID userId) {
-        return plans.findFirstByUserIdOrderByCreatedAtDesc(userId)
-                .map(this::toDiet)
-                .orElse(null);
     }
 
     /**
@@ -158,51 +133,8 @@ public class DietPlanWriter {
         if (!written.exists()) {
             return "diet.error.notUsable";
         }
-        store(userId, written);
+        store.keep(userId, written, DietPlanSource.COACH);
         return null;
-    }
-
-    /**
-     * Keeps the plan, and retires the oldest when the account is at its ceiling.
-     *
-     * <p>Deliberately not {@code @Transactional}. It is called from {@link #write} in this same
-     * class, so the annotation would never reach the proxy that applies it — decoration, not a
-     * transaction, and this codebase has shipped that bug twice already. It does not need one: the
-     * retire and the save are independent, and the worst an interruption between them can do is
-     * leave the account one plan under its ceiling.
-     */
-    private void store(UUID userId, WrittenDiet written) {
-        long held = plans.countByUserId(userId);
-        if (held >= MOST_PLANS_PER_USER) {
-            plans.deleteAll(plans.findByUserIdOrderByCreatedAtAsc(
-                    userId, PageRequest.of(0, (int) (held - MOST_PLANS_PER_USER + 1))));
-        }
-        // The normalised document, not the raw reply: what is stored is what was read and shown, so
-        // the page can never render something the parser rejected.
-        String document;
-        try {
-            document = json.writeValueAsString(written);
-        } catch (RuntimeException | com.fasterxml.jackson.core.JsonProcessingException e) {
-            log.warn("Could not serialise the diet plan for user {}: {}", userId, e.toString());
-            return;
-        }
-        plans.save(new DietPlan(ids.newId(), userId, document, written.kcal(),
-                written.proteinG(), written.carbsG(), written.fatG()));
-        log.info("Koræi wrote an eating plan of {} meal(s) for user {}", written.meals().size(), userId);
-    }
-
-    private WrittenDiet toDiet(DietPlan stored) {
-        try {
-            WrittenDiet read = json.readValue(stored.getPlanJson(), WrittenDiet.class);
-            return new WrittenDiet(stored.getCreatedAt(), read.kcal(), read.proteinG(),
-                    read.carbsG(), read.fatG(), read.meals(), read.note());
-        } catch (RuntimeException | com.fasterxml.jackson.core.JsonProcessingException e) {
-            // A row written by an older shape of this record. Better an empty page with the button
-            // on it than a stack trace over somebody's breakfast.
-            log.warn("Stored diet plan for user {} could not be read: {}",
-                    stored.getUserId(), e.toString());
-            return null;
-        }
     }
 
     /** The contract. JSON, because the answer is drawn as a table of meals rather than as prose. */
@@ -325,94 +257,14 @@ public class DietPlanWriter {
     }
 
     /**
-     * Turns the reply into a plan, keeping only what is well-formed and within the caps.
+     * The reply, read.
      *
-     * <p>Package-private so the tests can put a reply through it directly: everything interesting
-     * here is what it does with a bad one, and reaching it through a mocked model would test the mock.
-     *
-     * <p>A meal with no dish is dropped rather than shown empty, and a dish with no food name is not
-     * a dish. The amount is allowed to be missing on a single dish without losing the meal — the rule
-     * says every dish carries one, and a plan that is ninety per cent right is still worth reading.
+     * <p>Package-private so the tests can put one through directly: everything interesting is what
+     * it does with a bad reply, and reaching it through a mocked model would test the mock. The
+     * reading itself lives in {@link DietPlanJson}, shared with the scanner - two ways in, one shape
+     * out.
      */
     WrittenDiet parse(String reply) {
-        if (reply == null || reply.isBlank()) {
-            return empty();
-        }
-        try {
-            JsonNode root = json.readTree(AiPhotoRules.stripFences(reply));
-            List<WrittenDiet.Meal> meals = new ArrayList<>();
-            for (JsonNode node : root.path("meals")) {
-                if (meals.size() >= WrittenDiet.MAX_MEALS) {
-                    break;
-                }
-                List<WrittenDiet.Dish> dishes = dishesIn(node.path("dishes"));
-                if (dishes.isEmpty()) {
-                    continue;
-                }
-                meals.add(new WrittenDiet.Meal(
-                        text(node.path("name"), WrittenDiet.MAX_NAME),
-                        text(node.path("at"), 8),
-                        dishes,
-                        wholeNumber(node.path("kcal"), 5_000),
-                        text(node.path("alternative"), 200)));
-            }
-            if (meals.isEmpty()) {
-                return empty();
-            }
-            return new WrittenDiet(null,
-                    wholeNumber(root.path("kcal"), 10_000),
-                    shortNumber(root.path("proteinG")),
-                    shortNumber(root.path("carbsG")),
-                    shortNumber(root.path("fatG")),
-                    meals,
-                    text(root.path("notes"), WrittenDiet.MAX_NOTE));
-        } catch (Exception e) {
-            log.info("Diet plan reply was not usable JSON: {}", e.toString());
-            return empty();
-        }
-    }
-
-    private static List<WrittenDiet.Dish> dishesIn(JsonNode node) {
-        List<WrittenDiet.Dish> dishes = new ArrayList<>();
-        for (JsonNode dish : node) {
-            if (dishes.size() >= WrittenDiet.MAX_DISHES_PER_MEAL) {
-                break;
-            }
-            String food = text(dish.path("food"), WrittenDiet.MAX_FOOD);
-            if (food == null) {
-                continue;
-            }
-            dishes.add(new WrittenDiet.Dish(food, text(dish.path("amount"), WrittenDiet.MAX_AMOUNT)));
-        }
-        return dishes;
-    }
-
-    private static WrittenDiet empty() {
-        return new WrittenDiet(null, null, null, null, null, List.of(), null);
-    }
-
-    /** Sanitised and cut to the column, or null when there is nothing there. */
-    private static String text(JsonNode node, int max) {
-        if (!node.isTextual()) {
-            return null;
-        }
-        String value = AiPhotoRules.sanitize(node.asText(""));
-        if (value.isEmpty()) {
-            return null;
-        }
-        return value.length() > max ? value.substring(0, max) : value;
-    }
-
-    private static Integer wholeNumber(JsonNode node, int max) {
-        if (!node.isNumber()) {
-            return null;
-        }
-        long value = node.asLong();
-        return value > 0 && value <= max ? (int) value : null;
-    }
-
-    private static Short shortNumber(JsonNode node) {
-        Integer value = wholeNumber(node, 2_000);
-        return value == null ? null : value.shortValue();
+        return DietPlanJson.read(json, reply);
     }
 }

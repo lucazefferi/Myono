@@ -5,6 +5,8 @@ import java.util.UUID;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
@@ -47,6 +49,11 @@ public class DietPlan {
     @Column(name = "fat_g", updatable = false)
     private Short fatG;
 
+    /** Who wrote it — see {@link DietPlanSource} for why this is stored rather than inferred. */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "source", nullable = false, length = 16, updatable = false)
+    private DietPlanSource source;
+
     @Column(name = "created_at", nullable = false, insertable = false, updatable = false)
     private Instant createdAt;
 
@@ -55,8 +62,9 @@ public class DietPlan {
     }
 
     public DietPlan(UUID id, UUID userId, String planJson, Integer kcal, Short proteinG,
-            Short carbsG, Short fatG) {
+            Short carbsG, Short fatG, DietPlanSource source) {
         this.id = id;
+        this.source = source;
         this.userId = userId;
         this.planJson = planJson;
         this.kcal = kcal;
@@ -91,6 +99,10 @@ public class DietPlan {
 
     public Short getFatG() {
         return fatG;
+    }
+
+    public DietPlanSource getSource() {
+        return source;
     }
 
     public Instant getCreatedAt() {

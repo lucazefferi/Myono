@@ -38,7 +38,7 @@ class DietPlanWriterTest {
     private static DietPlanWriter parser() {
         // Only parse() is exercised and it touches none of the collaborators, so they are nulls
         // rather than mocks: a mock would suggest they take part.
-        return new DietPlanWriter(null, null, null, null, null, null, null, null, null,
+        return new DietPlanWriter(null, null, null, null, null, null, null, null,
                 new ObjectMapper());
     }
 

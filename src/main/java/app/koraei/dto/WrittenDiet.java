@@ -12,12 +12,14 @@ import java.util.List;
  * weight for them. The instruction to the coach is that every dish carries an amount somebody can act
  * on, and this record carries whatever it wrote.
  *
- * @param writtenAt when the coach produced it
+ * @param writtenAt when it was produced
+ * @param source    who wrote it — Koræi, or a professional whose sheet was photographed. Null on a
+ *                  plan that has only just been parsed and not yet stored
  * @param meals     the day, in the order it is eaten
  * @param note      anything the coach wanted to say about the plan as a whole; may be null
  */
 public record WrittenDiet(Instant writtenAt, Integer kcal, Short proteinG, Short carbsG, Short fatG,
-        List<Meal> meals, String note) {
+        List<Meal> meals, String note, app.koraei.model.DietPlanSource source) {
 
     /** How much of a plan is worth storing at all. */
     public static final int MAX_MEALS = 8;
@@ -37,6 +39,16 @@ public record WrittenDiet(Instant writtenAt, Integer kcal, Short proteinG, Short
 
     public boolean hasNote() {
         return note != null && !note.isBlank();
+    }
+
+    /** True when the plan was transcribed from a professional's sheet rather than written here. */
+    public boolean isScanned() {
+        return source == app.koraei.model.DietPlanSource.SCANNED;
+    }
+
+    /** The message-key suffix for where it came from. */
+    public String sourceSuffix() {
+        return source == null ? "coach" : source.messageSuffix();
     }
 
     /**

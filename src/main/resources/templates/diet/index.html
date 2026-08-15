@@ -25,6 +25,53 @@
         That did not work.
     </div>
 
+    <!--
+      ---------- the sheet a professional wrote ----------
+
+      First of the two, and deliberately. Somebody paying a nutritionist already has the plan that
+      matters, on paper or as a PDF on their phone; what they lack is having it where the application
+      can see it. A plan Koræi writes is a starting point, and this one is somebody's work - so this
+      is the door that gets offered first, and the other is underneath for people who have no sheet.
+
+      The photographs go with the request and are gone when it ends: no file, no column, nothing to
+      delete. A picture of a document from a clinic is not something to keep on our disk.
+    -->
+    <section class="card" th:if="${dietScanAvailable}">
+        <div class="card-head">
+            <div class="card-title-row">
+                <span th:replace="~{fragments/icons :: icon('camera')}"></span>
+                <h2 class="card-h" th:text="#{diet.scan.heading}">Scan your plan</h2>
+            </div>
+        </div>
+
+        <p class="muted diet-lead" th:text="#{diet.scan.lead}">
+            Photograph the sheet your nutritionist gave you.
+        </p>
+
+        <form th:action="@{/diet/scan}" method="post" enctype="multipart/form-data"
+              data-waiting="scan-wait">
+            <!-- A label wrapping a hidden file input, so tapping the row opens the camera with no
+                 script at all. multiple, because a plan is often two or three sides. -->
+            <label class="btn btn-secondary" for="diet-photo" th:text="#{diet.scan.choose}">
+                Choose the pages
+            </label>
+            <input type="file" id="diet-photo" name="photo" accept="image/*" multiple hidden>
+            <p class="magic-fill-chosen" hidden th:attr="data-many=#{photo.chosen.many}"></p>
+
+            <button class="btn btn-primary" type="submit" th:text="#{diet.scan.action}">
+                Read it
+            </button>
+            <span class="muted box-ask-cost" th:text="#{diet.write.cost}">uses one AI interaction</span>
+            <p class="magic-fill-status waiting-wrap" id="scan-wait" hidden>
+                <th:block th:replace="~{fragments/waiting :: wait('fork', #{diet.scan.waiting})}"></th:block>
+            </p>
+        </form>
+
+        <p class="muted diet-scan-note" th:text="#{diet.scan.note}">
+            It is copied as written: nothing is corrected or added.
+        </p>
+    </section>
+
     <!-- ---------- asking for one ---------- -->
     <section class="card">
         <div class="card-head">
@@ -81,6 +128,11 @@
                 <span class="card-eyebrow" th:text="#{diet.plan.eyebrow}">Your plan</span>
                 <div class="card-title-row">
                     <h2 class="card-h" th:text="#{diet.plan.heading}">The day</h2>
+                    <!-- Who wrote it. Not decoration: the warning under a plan this application
+                         invented is not the warning under one a professional wrote and we typed up,
+                         and an athlete with both on file has no other way to tell them apart. -->
+                    <span class="badge-synced diet-source"
+                          th:text="#{'diet.source.' + ${diet.sourceSuffix()}}">Koræi</span>
                     <span class="card-head-end muted" th:if="${diet.writtenAt() != null}"
                           th:text="${when.format(diet.writtenAt(), 'dd/MM')}">14/08</span>
                 </div>
@@ -134,6 +186,12 @@
 
             <p class="diet-notes" th:if="${diet.hasNote()}" th:text="${diet.note()}">
                 How to use the plan.
+            </p>
+
+            <!-- The scanned plan gets its own line: what is on screen is a transcription, and the
+                 sheet the athlete holds is the original if the two ever disagree. -->
+            <p class="diet-notes" th:if="${diet.isScanned()}" th:text="#{diet.scan.transcribed}">
+                Transcribed from your sheet.
             </p>
         </section>
     </th:block>
