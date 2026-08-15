@@ -76,6 +76,22 @@
                 <span class="when-reading" th:text="#{plan.edit}">Edit schedule</span>
                 <span class="when-editing" th:text="#{plan.edit.done}">Done</span>
             </label>
+
+            <!--
+              Deleting the schedule, here rather than at the foot of the page.
+
+              It used to be the last thing on a page that can run to twenty exercises, which meant
+              scrolling past the whole schedule to remove it - Davide pointed at this row instead, and
+              he is right: run it, edit it, delete it are the three things you can do to a schedule,
+              and they belong together.
+
+              Red, and it asks first. No hx-post: deleting leaves this page for the library.
+            -->
+            <form th:action="@{'/plans/' + ${plan.id()} + '/delete'}" method="post"
+                  th:attr="data-confirm=#{plan.deleteConfirm}">
+                <button class="btn btn-danger" type="submit"
+                        th:text="#{plan.delete}">Delete schedule</button>
+            </form>
         </div>
     </div>
 
@@ -273,11 +289,6 @@
                     th:text="#{plan.exercise.add}">Add exercise</button>
         </form>
 
-        <!-- No hx-post: deleting the schedule leaves this page for the library. -->
-        <form class="mt-24" th:action="@{'/plans/' + ${plan.id()} + '/delete'}" method="post"
-              th:attr="data-confirm=#{plan.deleteConfirm}">
-            <button class="btn btn-quiet" type="submit" th:text="#{plan.delete}">Delete schedule</button>
-        </form>
     </div>
 
     <!--

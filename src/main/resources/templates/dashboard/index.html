@@ -213,16 +213,10 @@
         </div>
 
         <!--
-          Folded, and remembered. Two charts one above the other is most of a screen, and an athlete
-          who reads them on Sunday does not want them between the coach and the training every other
-          day of the week. The heading stays outside so a closed card still says what it is, and what
-          the athlete chooses is kept - see data-remember in app.js.
+          Not folded. It was, briefly, along with the weekly chart below it - and Davide asked for
+          this one back open and not collapsible at all: it is this week, which is what the dashboard
+          is for. The volume chart underneath is the one that folds, because it is the month.
         -->
-        <details class="card-fold" data-remember="days">
-            <summary>
-                <span th:text="#{plan.expand}">Expand</span>
-                <span class="session-detail-mark" aria-hidden="true"></span>
-            </summary>
 
         <!--
           Columns, like the weekly chart beneath it - Davide asked for the two to look like one
@@ -259,7 +253,22 @@
                 </span>
             </li>
         </ul>
-        </details>
+
+        <!--
+          Which colour is which discipline, under the chart that uses it first.
+
+          It lived under the weekly volume, which is where it was written and the wrong place once
+          this chart arrived above it: the seven-day columns are coloured by sport too, so the reader
+          met the colours here and the key two cards later - and now the volume chart is folded shut
+          by default, so the key was inside something closed.
+        -->
+        <ul class="volume-legend" th:if="${!summary.disciplineLegend().isEmpty()}">
+            <li th:each="bar : ${summary.disciplineLegend()}">
+                <span class="volume-swatch" aria-hidden="true"
+                      th:classappend="${bar.colourClass()}"></span>
+                <span th:text="#{'sport.' + ${bar.messageSuffix()}}">Corsa</span>
+            </li>
+        </ul>
     </section>
 
     <!-- ---------- weekly volume: the bars, and nothing else ---------- -->
@@ -367,20 +376,6 @@
                     <span class="volume-km muted"
                           th:text="${#numbers.formatDecimal(week.distanceKm(), 1, 0)} + ' km'">42 km</span>
                 </th:block>
-            </li>
-        </ul>
-
-        <!--
-          Which colour is which discipline. Necessary rather than decorative: the swatches beside
-          each week's figures tie a number to a bar, and without this nothing says which bar is
-          running. Drawn from the first week, because the query's grid puts every discipline in
-          every week in the same order.
-        -->
-        <ul class="volume-legend" th:if="${!summary.disciplineLegend().isEmpty()}">
-            <li th:each="bar : ${summary.disciplineLegend()}">
-                <span class="volume-swatch" aria-hidden="true"
-                      th:classappend="${bar.colourClass()}"></span>
-                <span th:text="#{'sport.' + ${bar.messageSuffix()}}">Corsa</span>
             </li>
         </ul>
 

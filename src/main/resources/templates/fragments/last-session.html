@@ -48,12 +48,22 @@
           identifies a workout, and four tiles under each of three of them is a screen and a half of
           numbers to scroll past to reach the rest of the dashboard.
 
+          OPEN when the page loads, and closable. It shipped closed, which was the wrong reading of
+          what he asked for: the figures of the session you just did are the reason the card exists,
+          and hiding all four behind a tap made the card a heading. Closing it is the athlete's to do
+          - three sessions on one card is where it earns its keep.
+
           A <details>, like every other disclosure here: it opens with no JavaScript and no inline
-          handler, and it remembers nothing, so the card is always compact when the page loads.
+          handler, and it remembers nothing, so every visit starts from the same state.
         -->
-        <details class="session-detail">
+        <details class="session-detail" open>
             <summary>
-                <span class="session-detail-word" th:text="#{lastSession.expand}">Details</span>
+                <!-- Both labels rendered, CSS shows the one that matches the state, so the control
+                     says what pressing it will do without a script to relabel it. -->
+                <span class="session-detail-word session-detail-open"
+                      th:text="#{lastSession.expand}">Details</span>
+                <span class="session-detail-word session-detail-close"
+                      th:text="#{lastSession.collapse}">Collapse</span>
                 <span class="session-detail-mark" aria-hidden="true"></span>
             </summary>
 
@@ -118,8 +128,12 @@
 
           Inside the fold on purpose. Deleting a workout is not something anybody does by accident and
           it is not something anybody does often, and a red button beside every session on the home
-          screen is a red button somebody eventually presses with a thumb. Opening the details first
-          is one deliberate act before a destructive one.
+          screen is a red button somebody eventually presses with a thumb.
+
+          Right-aligned, under the STRAVA badge it lines up with. Davide asked for that and the
+          reason it looks right is that both belong to the session rather than to the reader: the
+          badge says where it came from, this says it can go, and the left edge is where the session
+          itself is written. The same column will hold GARMIN and the rest when they arrive.
 
           "back" says which page to return to, and the controller matches it against two names rather
           than redirecting to it - see ActivityController.returnTo.

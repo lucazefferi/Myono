@@ -72,6 +72,27 @@ public record NutritionDay(LocalDate day, List<Entry> entries, Targets targets) 
                 .reduce(BigDecimal.ZERO, BigDecimal::add).setScale(0, java.math.RoundingMode.HALF_UP);
     }
 
+    /**
+     * How many of the day's entries are behind the fold.
+     *
+     * <p>The card shows the newest meal and hides the rest, so the control that reveals them has to
+     * say how many there are: "e altri 4" is a reason to press it, "espandi" is not. Zero when there
+     * is nothing hidden, and the control is not drawn at all.
+     */
+    public int hiddenEntries() {
+        return Math.max(0, entries.size() - 1);
+    }
+
+    /** The newest entry, which is the one always on screen. */
+    public Entry newestEntry() {
+        return entries.isEmpty() ? null : entries.get(0);
+    }
+
+    /** Everything under it, in the same order. */
+    public List<Entry> olderEntries() {
+        return entries.size() <= 1 ? List.of() : entries.subList(1, entries.size());
+    }
+
     public boolean isEmpty() {
         return entries.isEmpty();
     }

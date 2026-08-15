@@ -4172,8 +4172,13 @@ input, select, textarea { color-scheme: inherit; }
   border-radius: 999px;
   padding: 4px 10px;
 }
-/* The delete, folded away with the figures. Red, small, and never the first thing under a session. */
-.session-delete { margin-top: 12px; }
+/* The delete, folded away with the figures. Red, small, and never the first thing under a session -
+   and pushed to the right edge, under the source badge it lines up with. */
+.session-delete { margin-top: 12px; display: flex; justify-content: flex-end; }
+/* One word at a time on the disclosure: "Espandi" until it is open, "Riduci" after. */
+.session-detail .session-detail-close,
+.session-detail[open] .session-detail-open { display: none; }
+.session-detail[open] .session-detail-close { display: inline; }
 .last-session-when { font-size: 13px; }
 .metric-grid {
   list-style: none;
@@ -4446,6 +4451,29 @@ input, select, textarea { color-scheme: inherit; }
   cursor: pointer;
 }
 .meal-send:hover { filter: brightness(1.08); }
+/*
+  "Analizza foto", the same size as the arrow beside it.
+
+  It shipped as a full-width primary button, which on a 390px row squeezed the camera, the text field
+  and the arrow into what was left - Davide's screenshot shows the three of them crushed against a
+  pink slab. Same height as the send button and only as wide as its label needs: it is one more
+  control in the row, not a new row.
+*/
+.meal-analyse {
+  flex: 0 0 auto;
+  /* width and margin restated, because .btn sets width: 100% and a top margin - written for the
+     full-width buttons that are most of them. Without these two the button kept the whole row and
+     the camera, the field and the arrow were crushed against it, which is the screenshot Davide
+     sent. */
+  width: auto;
+  margin: 0;
+  height: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  font-size: 12px;
+  letter-spacing: .8px;
+  white-space: nowrap;
+}
 
 .meal-list { list-style: none; margin: 14px 0 0; padding: 0; }
 .meal-row {
@@ -5620,3 +5648,21 @@ body.is-dragging-session * {
 .agenda-move-fold > summary::-webkit-details-marker { display: none; }
 .agenda-move-fold[open] > summary .session-detail-mark { transform: rotate(90deg); }
 .agenda-move-fold select { width: 100%; min-height: 44px; margin: 4px 0 6px; }
+
+/* "e altri 4": the rest of the day's meals, and the count is the reason to press it. */
+.meal-more > summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  cursor: pointer;
+  list-style: none;
+  font-family: var(--cond);
+  font-size: 12px;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--mut);
+}
+.meal-more > summary::-webkit-details-marker { display: none; }
+.meal-more > summary:hover { color: var(--accent-text); }
+.meal-more[open] > summary .session-detail-mark { transform: rotate(90deg); }
