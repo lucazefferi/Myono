@@ -55,28 +55,7 @@
           th:with="box=${T(app.koraei.model.DashboardBox).valueOf(boxName)},
                    boxAdvice=${boxComments == null ? null : boxComments.get(box)},
                    boxExchange=${boxConversations == null ? null : boxConversations.get(box)},
-                   boxCommentPending=${boxPending != null and boxPending.contains(box)},
-                   boxAskHidden=false">
-    <div th:replace="~{fragments/box-comment :: comment}"></div>
-</th:block>
-
-<!--
-  The same comment with no "Chiedi a Koræi" under it.
-
-  One card uses this: the readiness hero. Davide asked for the full coach card to sit directly below
-  the ring and its comment, and for the small ask under the ring to go - "cancella chiedi a Koræi
-  piccolo sotto l'anello della prontezza". Two ways into the same conversation, a hand's width apart,
-  is one more than anybody needs, and the one that stays is the one that looks like what it is.
-
-  A second fragment rather than a parameter on the first, because every other caller wants the ask
-  and should not have to say so.
--->
-<th:block th:fragment="forBoxNoAsk(boxName)"
-          th:with="box=${T(app.koraei.model.DashboardBox).valueOf(boxName)},
-                   boxAdvice=${boxComments == null ? null : boxComments.get(box)},
-                   boxExchange=${boxConversations == null ? null : boxConversations.get(box)},
-                   boxCommentPending=${boxPending != null and boxPending.contains(box)},
-                   boxAskHidden=true">
+                   boxCommentPending=${boxPending != null and boxPending.contains(box)}">
     <div th:replace="~{fragments/box-comment :: comment}"></div>
 </th:block>
 
@@ -215,8 +194,18 @@
 
       A <details>, like every other disclosure here, so it costs no JavaScript and survives a
       blocked script. The form inside is untouched and still submits with HTMX or without it.
+
+      NOT ON THE OVERALL READING. That comment sits under the readiness ring with the full coach card
+      directly below it - two doors into the same conversation a hand's width apart, and Davide asked
+      for the small one to go.
+
+      The condition reads the box rather than a local passed in by the caller, and that is the second
+      version. The first was a forBoxNoAsk fragment the hero used instead: it worked on the first
+      paint and not afterwards, because the box rewrites itself through HTMX and the controller that
+      answers that request renders this fragment without the caller's locals - so the ask came back
+      the moment the comment did. A rule about a box belongs to the box.
     -->
-    <details class="box-ask-fold" th:unless="${boxAskHidden}">
+    <details class="box-ask-fold" th:unless="${box.name() == 'LOAD'}">
         <summary>
             <span class="box-ask-open" th:text="#{dashboard.ask.placeholder}">Ask Koræi</span>
         </summary>

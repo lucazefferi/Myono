@@ -213,6 +213,18 @@
         </div>
 
         <!--
+          Folded, and remembered. Two charts one above the other is most of a screen, and an athlete
+          who reads them on Sunday does not want them between the coach and the training every other
+          day of the week. The heading stays outside so a closed card still says what it is, and what
+          the athlete chooses is kept - see data-remember in app.js.
+        -->
+        <details class="card-fold" data-remember="days">
+            <summary>
+                <span th:text="#{plan.expand}">Expand</span>
+                <span class="session-detail-mark" aria-hidden="true"></span>
+            </summary>
+
+        <!--
           Columns, like the weekly chart beneath it - Davide asked for the two to look like one
           family, and they now sit one above the other: the week by day, then the month by week.
 
@@ -247,6 +259,7 @@
                 </span>
             </li>
         </ul>
+        </details>
     </section>
 
     <!-- ---------- weekly volume: the bars, and nothing else ---------- -->
@@ -261,6 +274,14 @@
                 <p class="explain-body" th:text="#{explain.volume}">Explanation.</p>
             </details>
         </div>
+
+        <!-- Folded and remembered, for the same reason as the chart above it. -->
+        <details class="card-fold" data-remember="volume">
+            <summary>
+                <span th:text="#{plan.expand}">Expand</span>
+                <span class="session-detail-mark" aria-hidden="true"></span>
+            </summary>
+
         <!--
           Effort first, kilometres second.
 
@@ -411,6 +432,7 @@
           The locals go on a wrapping block: th:replace outranks th:with on the same tag.
         -->
         <th:block th:replace="~{fragments/box-comment :: forBox('VOLUME')}"></th:block>
+        </details>
     </section>
 
 

@@ -155,6 +155,34 @@ class DashboardBoxesTest {
         assertThat(hero).contains("th:unless=\"${hasLoadAdvice or loadAdvicePending}\"");
     }
 
+    /**
+     * The overall reading has no "Chiedi a Koræi" under it.
+     *
+     * <p>Davide asked for the full coach card directly below the ring and for the small ask that sat
+     * there to go: two doors into the same conversation a hand's width apart, and the one that stays
+     * is the one that looks like a door.
+     *
+     * <p>The condition reads the box and not a local passed in by the caller, and that is the whole
+     * point of this test. The first version was a second fragment the hero used instead, which worked
+     * on the first paint and not afterwards: the box rewrites itself through HTMX, and the controller
+     * answering that request renders the fragment without the caller's locals — so the ask came back
+     * the moment the comment did. A rule about a box has to travel with the box.
+     */
+    @Test
+    @DisplayName("the overall reading carries no ask, however it was rendered")
+    void theOverallReadingHasNoAsk() throws IOException {
+        String fragment = read(COMMENT);
+
+        assertThat(fragment).contains("<details class=\"box-ask-fold\" th:unless=\"${box.name() == 'LOAD'}\">");
+        // No second fragment, and no local carrying the rule. Matched on the markup rather than on
+        // the file: the comment above the condition explains why that approach was abandoned and
+        // names it, and a test that forbids a word forbids writing down what went wrong.
+        assertThat(fragment)
+                .as("and no second fragment carrying the rule as a local")
+                .doesNotContain("th:fragment=\"forBoxNoAsk")
+                .doesNotContain("boxAskHidden=");
+    }
+
     @Test
     @DisplayName("a long comment folds, a short one does not, and the control says what it does")
     void longCommentsFold() throws IOException {
