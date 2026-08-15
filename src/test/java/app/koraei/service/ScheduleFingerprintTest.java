@@ -86,7 +86,7 @@ class ScheduleFingerprintTest {
                 mock(UserService.class),
                 mock(TrainingHistoryService.class),
                 mock(NextWorkoutService.class),
-                planned);
+                planned, mock(WeightLogService.class));
     }
 
     /** A schedule as the card lists it: a name and a size, which is all the prompt is given. */

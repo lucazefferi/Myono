@@ -92,11 +92,29 @@ public class ActivityController {
      * every other state-changing request.
      */
     @PostMapping("/activities/{id}/delete")
-    public String delete(@PathVariable UUID id, RedirectAttributes redirectAttributes) {
+    public String delete(@PathVariable UUID id,
+            @RequestParam(name = "back", required = false) String back,
+            RedirectAttributes redirectAttributes) {
         CurrentUser user = currentUserProvider.get();
         activities.delete(id, user.id());
         dashboard.invalidate(user.id());
         redirectAttributes.addFlashAttribute("successKey", "activity.deleted");
-        return "redirect:/activities";
+        return "redirect:" + returnTo(back);
+    }
+
+    /**
+     * Where to land after a deletion.
+     *
+     * <p>Davide asked for a delete under each session on the dashboard - his own tests of the gym
+     * schedules had left workouts he could not remove without going to the history page - and a
+     * delete pressed on the dashboard has to come back to the dashboard.
+     *
+     * <p>An allow-list and not the parameter itself. "Send me back where I came from" written as a
+     * redirect to whatever the request asked for is an open redirect: a link to
+     * /activities/x/delete?back=https://elsewhere would bounce the athlete off this site with their
+     * session still warm. Two pages have this button, so two values are all this needs to know.
+     */
+    private static String returnTo(String back) {
+        return "/dashboard".equals(back) ? "/dashboard#last-session" : "/activities";
     }
 }

@@ -74,6 +74,21 @@ public class ChatService {
     private final BodyComposition body;
     private final IdGenerator idGenerator;
     private final AthleteClock clock;
+    private final WeightLogService weights;
+
+    /**
+     * The weight and where it is going, for the chat.
+     *
+     * <p>The same block the dashboard cards get. One weight, one way of describing it, whichever
+     * surface is asking — an athlete told two different things about their own scales by two parts of
+     * the same application would be right to stop believing either.
+     */
+    private String weightTrend(java.util.UUID userId) {
+        StringBuilder text = new StringBuilder();
+        WeightTrendPrompt.appendTo(text, weights.trendFor(userId));
+        return text.toString();
+    }
+
 
     public ChatService(
             CoachClient coach,
@@ -89,10 +104,12 @@ public class ChatService {
             BodyComposition body,
             IdGenerator idGenerator,
             AthleteLanguage language,
-            AthleteClock clock) {
+            AthleteClock clock,
+            WeightLogService weights) {
         // Lazy: with no API key there is no ChatClient bean, and the application must still start.
         this.language = language;
         this.clock = clock;
+        this.weights = weights;
         this.coach = coach;
         this.conversations = conversations;
         this.messages = messages;
@@ -246,6 +263,11 @@ public class ChatService {
                         + language.registerFor(speaks)
                         + prompt.athleteContext(profile, recalled, users.getDisciplines(userId),
                                 body.bmi(profile), body.bodyFatPercent(profile))
+                        // Appended rather than passed in: it lands at the end of the ATHLETE block,
+                        // which is where it belongs, without a sixth parameter on a method three
+                        // other callers use. Same text as the dashboard cards get - one weight, one
+                        // way of describing it, whichever surface is asking.
+                        + weightTrend(userId)
                         + training
                         + goalsBlock
                         + speak)

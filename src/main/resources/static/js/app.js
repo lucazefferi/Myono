@@ -728,6 +728,23 @@
         ? many.replace('{0}', names.length)
         : names.join(', ');
     chosen.hidden = names.length === 0;
+
+    /*
+     * And the button that says what to do next.
+     *
+     * Reported with a screenshot: choosing a photo showed its filename and nothing else, so the
+     * meal box looked like it had accepted the picture and finished. The arrow beside the text
+     * field was the submit all along - it just does not read as "now analyse this" when the field
+     * next to it is empty and the athlete never typed anything.
+     *
+     * So the form's own submit is relabelled and shown as a full-width button once a file is
+     * picked, and hidden again when the selection is cleared. Marked up in the page, toggled here:
+     * with no script the arrow still submits, which is what it did before.
+     */
+    var analyse = form ? form.querySelector('.meal-analyse') : null;
+    if (analyse) {
+      analyse.hidden = names.length === 0;
+    }
   });
 })();
 

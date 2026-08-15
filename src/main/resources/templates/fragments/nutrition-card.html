@@ -211,6 +211,21 @@
                     <path d="M5 12h13M12 5.5 18.5 12 12 18.5"/>
                 </svg>
             </button>
+
+            <!--
+              What to do with the photograph you just chose.
+
+              Reported with a screenshot: picking a photo printed its filename and stopped there, so
+              the box looked like it had taken the picture and finished. The arrow above was the
+              submit all along - it just does not read as "now analyse this" beside an empty text
+              field nobody typed in.
+
+              Hidden until a file is picked, and shown by the same handler that prints the filename.
+              With no JavaScript it stays hidden and the arrow submits, which is exactly what
+              happened before - so this adds a way through rather than replacing the only one.
+            -->
+            <button class="btn btn-primary meal-analyse" type="submit" hidden
+                    th:text="#{nutrition.log.analyse}">Analyse photo</button>
         </form>
         <p class="magic-fill-chosen" hidden th:attr="data-many=#{photo.chosen.many}"></p>
         <p class="magic-fill-status htmx-indicator waiting-wrap" id="meal-status">

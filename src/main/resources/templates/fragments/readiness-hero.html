@@ -128,7 +128,7 @@
                            hasLoadAdvice=${boxComments != null and boxComments.get(loadBox) != null},
                            loadAdvicePending=${boxPending != null and boxPending.contains(loadBox)}">
             <th:block th:if="${hasLoadAdvice or loadAdvicePending}">
-                <th:block th:replace="~{fragments/box-comment :: forBox('LOAD')}"></th:block>
+                <th:block th:replace="~{fragments/box-comment :: forBoxNoAsk('LOAD')}"></th:block>
             </th:block>
             <p class="muted readiness-note"
                th:unless="${hasLoadAdvice or loadAdvicePending}"

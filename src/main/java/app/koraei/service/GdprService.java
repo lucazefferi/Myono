@@ -23,6 +23,7 @@ import app.koraei.exception.NotFoundException;
 import app.koraei.repository.AccountResetRepository;
 import app.koraei.repository.ActivityQueryRepository;
 import app.koraei.repository.ChatRepository;
+import app.koraei.repository.WeightEntryRepository;
 
 /**
  * Data export and account deletion (RF-12, spec §7.12).
@@ -48,6 +49,7 @@ public class GdprService {
     private final FitFileStorage storage;
     private final PasswordEncoder passwordEncoder;
     private final ObjectMapper json;
+    private final WeightEntryRepository weights;
 
     public GdprService(
             UserService users,
@@ -58,7 +60,8 @@ public class GdprService {
             MemoryService memory,
             FitFileStorage storage,
             PasswordEncoder passwordEncoder,
-            ObjectMapper json) {
+            ObjectMapper json,
+            WeightEntryRepository weights) {
         this.users = users;
         this.activities = activities;
         this.reset = reset;
@@ -68,6 +71,7 @@ public class GdprService {
         this.storage = storage;
         this.passwordEncoder = passwordEncoder;
         this.json = json;
+        this.weights = weights;
     }
 
     /**
@@ -90,6 +94,10 @@ public class GdprService {
             writeJson(zip, "activities.json",
                     activities.findPage(userId, ActivityFilter.none(), 10_000, 0));
             writeJson(zip, "coach-memory.json", memory.listAll(userId));
+            // Every weigh-in. It is the athlete's own body data and the export is meant to be a
+            // copy they can take elsewhere - a history of their weight that only exists inside this
+            // application would be exactly the thing portability is for.
+            writeJson(zip, "weight.json", weights.findByKeyUserIdOrderByKeyWeighedOnDesc(userId));
             writeJson(zip, "conversations.json",
                     conversations.findByUserIdOrderByCreatedAtDesc(userId,
                             org.springframework.data.domain.PageRequest.of(0, 1_000)));

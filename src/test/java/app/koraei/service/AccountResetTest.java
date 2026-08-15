@@ -98,7 +98,8 @@ class AccountResetTest {
                 users, mock(app.koraei.repository.ActivityQueryRepository.class), reset,
                 mock(DashboardService.class), mock(app.koraei.repository.ChatRepository.class),
                 mock(MemoryService.class), storage, encoder,
-                new com.fasterxml.jackson.databind.ObjectMapper());
+                new com.fasterxml.jackson.databind.ObjectMapper(),
+                mock(app.koraei.repository.WeightEntryRepository.class));
 
         assertThat(gdpr.resetRecordedData(userId, "not-the-password")).isFalse();
 

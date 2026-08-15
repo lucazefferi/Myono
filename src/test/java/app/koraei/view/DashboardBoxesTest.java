@@ -105,7 +105,10 @@ class DashboardBoxesTest {
     void everyBoxNamesItself() throws IOException {
         Set<String> named = new LinkedHashSet<>();
         for (Path box : BOXES) {
-            Matcher call = Pattern.compile("box-comment :: forBox\\('([A-Z_]+)'\\)")
+            // forBoxNoAsk too: the hero uses the variant with no "Chiedi a Koræi" under it, since
+            // the full coach card now sits directly below. It is the same comment either way, and a
+            // box that names itself through that helper still names itself.
+            Matcher call = Pattern.compile("box-comment :: forBox(?:NoAsk)?\\('([A-Z_]+)'\\)")
                     .matcher(read(box));
             while (call.find()) {
                 named.add(call.group(1));

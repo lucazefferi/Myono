@@ -27,6 +27,7 @@ import app.koraei.dto.NextWorkout;
 import app.koraei.dto.NutritionDay;
 import app.koraei.dto.NutritionHistoryDay;
 import app.koraei.dto.PlannedSessionView;
+import app.koraei.dto.WeightTrend;
 import app.koraei.dto.WorkoutSessionSummary;
 import app.koraei.model.CoachTone;
 import app.koraei.model.DashboardBox;
@@ -242,6 +243,7 @@ public class DashboardCommentService {
     private final UserGoalRepository goals;
     private final MemoryService memory;
     private final AthleteClock clock;
+    private final WeightLogService weights;
     private final UserService users;
     private final TrainingHistoryService history;
     private final NextWorkoutService nextWorkout;
@@ -252,7 +254,7 @@ public class DashboardCommentService {
             TrainingPlanService plans, WorkoutSessionService workouts, UserGoalRepository goals,
             MemoryService memory, AthleteClock clock, UserService users,
             TrainingHistoryService history, NextWorkoutService nextWorkout,
-            PlannedSessionService planned) {
+            PlannedSessionService planned, WeightLogService weights) {
         this.comments = comments;
         this.oneShot = oneShot;
         this.dashboard = dashboard;
@@ -267,6 +269,7 @@ public class DashboardCommentService {
         this.history = history;
         this.nextWorkout = nextWorkout;
         this.planned = planned;
+        this.weights = weights;
     }
 
     /**
@@ -1386,6 +1389,19 @@ public class DashboardCommentService {
         if (profile.effectiveMaxHr() != null) {
             text.append("- Maximum heart rate: ").append(profile.effectiveMaxHr()).append(" bpm\n");
         }
+        appendWeightTrend(text, userId);
+    }
+
+    /**
+     * Which way the weight is going, which is the part a single number cannot say.
+     *
+     * <p>In the shared athlete block rather than under one card, because it is a fact about them and
+     * not about a section — the coach's headline and the eating card both change when the weight is
+     * drifting. The wording lives in {@link WeightTrendPrompt}, with the rule that keeps a model from
+     * reading a week of water as progress.
+     */
+    private void appendWeightTrend(StringBuilder text, UUID userId) {
+        WeightTrendPrompt.appendTo(text, weights.trendFor(userId));
     }
 
     /**

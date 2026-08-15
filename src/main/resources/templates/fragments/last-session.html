@@ -108,6 +108,29 @@
                 <th:block th:replace="~{fragments/effectiveness :: tile}"></th:block>
             </th:block>
         </ul>
+
+        <!--
+          ---------- removing one ----------
+
+          Asked for after a week of testing the gym schedules in production: the trial workouts stayed
+          on the dashboard and the only way to remove one was to find the history page. So the delete
+          is here, under the session it deletes.
+
+          Inside the fold on purpose. Deleting a workout is not something anybody does by accident and
+          it is not something anybody does often, and a red button beside every session on the home
+          screen is a red button somebody eventually presses with a thumb. Opening the details first
+          is one deliberate act before a destructive one.
+
+          "back" says which page to return to, and the controller matches it against two names rather
+          than redirecting to it - see ActivityController.returnTo.
+        -->
+        <form class="session-delete" method="post"
+              th:action="@{'/activities/' + ${block.activity().id()} + '/delete'}"
+              th:attr="data-confirm=#{lastSession.deleteConfirm}">
+            <input type="hidden" name="back" value="/dashboard">
+            <button class="btn btn-danger btn-small" type="submit"
+                    th:text="#{lastSession.delete}">Delete</button>
+        </form>
         </details>
     </div>
 
