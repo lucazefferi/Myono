@@ -27,8 +27,8 @@ import app.koraei.model.SportType;
  * <p>This is the only feature in the application where being wrong is <em>followed</em>. Advice that
  * misreads a figure is a sentence somebody disagrees with; a plan that steps the load up is a
  * fortnight of somebody's training. So the reply is treated as untrusted input in the strict sense —
- * every session checked against the athlete's own disciplines, the seven-day window and the same
- * bounds the hand-written form enforces.
+ * every session checked against the athlete's own disciplines, the calendar week being planned and
+ * the same bounds the hand-written form enforces.
  *
  * <p><b>Dropped, never repaired.</b> A model answering with a 400 km Tuesday is malfunctioning, and
  * clamping that to 500-is-the-maximum-so-fine would be this application inventing a session and
@@ -135,29 +135,65 @@ class PlanProposalTest {
     }
 
     /**
-     * The window is seven days, and a date outside it is a session nobody will ever resolve.
+     * The window is the calendar week, and a date outside it is a session nobody will ever resolve.
      *
      * <p>One week is the whole design: a longer block is wrong from the first session that is missed
      * and nothing recomputes it. A reply that quietly plans into October is that failure arriving
      * anyway.
+     *
+     * <p>Which week, though, is the thing that was got wrong and reported as a "NO!". It used to be
+     * the seven days from tomorrow, so a plan asked for on a Thursday ran to the following Thursday
+     * — across the Sunday in the middle, into a week the athlete had not finished and out the far
+     * side of the one after. Today is Thursday the 13th here, so the week being planned is Friday
+     * the 14th to Sunday the 16th and nothing else is.
      */
     @Test
-    @DisplayName("a day outside the coming week is dropped")
+    @DisplayName("a day outside this calendar week is dropped")
     void datesOutsideTheWindowAreDropped() {
         PlanProposal proposal = parse("""
                 {"rationale":"x","sessions":[
                   {"day":"2026-08-12","sport":"RUNNING","km":6},
                   {"day":"2026-10-01","sport":"RUNNING","km":6},
                   {"day":"2026-08-13","sport":"RUNNING","km":6},
-                  {"day":"2026-08-20","sport":"RUNNING","km":6},
-                  {"day":"2026-08-21","sport":"RUNNING","km":6}
+                  {"day":"2026-08-14","sport":"RUNNING","km":6},
+                  {"day":"2026-08-16","sport":"RUNNING","km":6},
+                  {"day":"2026-08-17","sport":"RUNNING","km":6}
                 ]}""");
 
-        // Both edges on purpose. Today is in - a session later today is a real thing to propose -
-        // and the 20th is the last day of the window; the 12th, the 21st and October are out.
+        // Every edge on purpose. The 14th is the first day of the window and the 16th is Sunday, the
+        // last; the 13th is today, which is not planned into; the 17th is next Monday, which belongs
+        // to a week nobody asked about; the 12th and October were never close.
         assertThat(proposal.getSessions()).hasSize(2);
         assertThat(proposal.getSessions()).allSatisfy(session ->
-                assertThat(session.getPlannedOn()).isBetween(TODAY, TODAY.plusDays(7)));
+                assertThat(session.getPlannedOn())
+                        .isBetween(LocalDate.of(2026, 8, 14), LocalDate.of(2026, 8, 16)));
+    }
+
+    /**
+     * And at the weekend it is next week that gets planned, not the day and a half that is left.
+     *
+     * <p>Davide, on a Saturday: "deve programmare la nuova settimana a partire da lunedì". A week
+     * asked for on the Saturday means Monday to Sunday — proposing training for the Sunday that is
+     * left is not a week, and it writes over the end of one the athlete has all but closed.
+     */
+    @Test
+    @DisplayName("asked at the weekend, it plans Monday to Sunday of next week")
+    void theWeekendPlansTheWeekAhead() {
+        LocalDate saturday = LocalDate.of(2026, 8, 15);
+        PlanProposal proposal = service.parse(ATHLETE, """
+                {"rationale":"x","sessions":[
+                  {"day":"2026-08-16","sport":"RUNNING","km":6},
+                  {"day":"2026-08-17","sport":"RUNNING","km":6},
+                  {"day":"2026-08-23","sport":"RUNNING","km":6},
+                  {"day":"2026-08-24","sport":"RUNNING","km":6}
+                ]}""", DECLARED, saturday);
+
+        // Monday the 17th to Sunday the 23rd. Tomorrow (the 16th, the last day of this week) is out,
+        // and so is the 24th, which is the Monday after.
+        assertThat(proposal.getSessions()).hasSize(2);
+        assertThat(proposal.getSessions()).allSatisfy(session ->
+                assertThat(session.getPlannedOn())
+                        .isBetween(LocalDate.of(2026, 8, 17), LocalDate.of(2026, 8, 23)));
     }
 
     /**
@@ -426,14 +462,15 @@ class PlanProposalTest {
                 .as("from the sessions themselves, never from a field in the reply")
                 .contains("if (onThisDay.isEmpty())");
         assertThat(service)
-                .as("from tomorrow: what is left of today is not rest the coach planned")
-                .contains("for (int offset = 1; offset <= WINDOW_DAYS; offset++)");
+                .as("over the days of the calendar week the proposal covers, and no others")
+                .contains("TrainingWeek.Window window = TrainingWeek.planningWindow(today);")
+                .contains("for (LocalDate day = window.from(); !day.isAfter(window.to());");
         assertThat(read(AGENDA))
                 .as("and a week with no free day says so rather than staying silent")
                 .contains("planned.propose.noRest");
         assertThat(service)
                 .as("the prompt is told the display is derived, so filling every day is visible")
-                .contains("LEAVE AT LEAST TWO DAYS OF THE SEVEN")
+                .contains("LEAVE AT LEAST TWO\n                   DAYS WITH NO SESSION AT ALL")
                 .contains("computed from the sessions you propose");
     }
 
@@ -497,7 +534,7 @@ class PlanProposalTest {
     @DisplayName("a session cannot be moved outside the week the proposal covers")
     void aMoveOutsideTheWindowIsRefused() throws IOException {
         assertThat(read(SERVICE))
-                .contains("if (day == null || day.isBefore(today) || day.isAfter(today.plusDays(WINDOW_DAYS)))");
+                .contains("if (day == null || day.isBefore(today) || !windowFor(today).covers(day))");
     }
 
     /**
@@ -518,7 +555,7 @@ class PlanProposalTest {
                 .contains("th:attr=\"data-day=${slot.day()}\"");
         assertThat(read(SERVICE))
                 .as("a row per day whether anything is on it or not")
-                .contains("week.add(new ProposedDay(day, onThisDay));");
+                .contains("week.add(new ProposedDay(dayOfRow, onThisDay));");
     }
 
     /**
@@ -566,7 +603,7 @@ class PlanProposalTest {
                 .contains("name.startsWith(\"day-\")");
         assertThat(read(SERVICE))
                 .as("a date from a browser, checked against the window like any other")
-                .contains("asked.isBefore(today) || asked.isAfter(today.plusDays(WINDOW_DAYS))");
+                .contains("asked.isBefore(today) || !windowFor(today).covers(asked)");
     }
 
     /**

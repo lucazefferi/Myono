@@ -35,6 +35,25 @@
         <span class="setup-banner-cta" th:text="#{dashboard.noGoals.action}">Choose them</span>
     </a>
 
+    <!--
+      The week is over: plan the next one.
+
+      Asked for by Davide, for Sunday evening. It is the one moment in the week when planning is the
+      obviously useful thing to do, and until now the application said nothing about it - an athlete
+      closed a week and started the next one with whatever happened to be in the agenda.
+
+      Above the ring rather than below, because it is not a reading of today: it is the week
+      finishing, and it belongs where a week's headline goes. It is drawn only while next week is
+      still empty (PlannedSessionService.shouldPlanNextWeek), so accepting a plan is what dismisses
+      it - there is no "hide this" to press and nothing stored about having pressed it.
+    -->
+    <a class="setup-banner dashboard-week-over" th:if="${planNextWeek}" th:href="@{/planned}">
+        <span class="setup-banner-text" th:text="#{dashboard.weekOver}">
+            Your week is finished. Shall we plan the next one?
+        </span>
+        <span class="setup-banner-cta" th:text="#{dashboard.weekOver.action}">Plan it</span>
+    </a>
+
     <div th:replace="~{fragments/readiness-hero :: hero(false)}"></div>
 
     <!--

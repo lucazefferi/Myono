@@ -288,8 +288,17 @@
       because a day with nothing in it is a row with nothing in it and cannot claim otherwise. Same
       trick as the proposed week one card up.
 
-      Seven days from today, not Monday to Sunday: this is a planning surface, and on a Friday a grid
-      starting on Monday spends five of its rows on days that have already happened.
+      MONDAY TO SUNDAY, not seven days from today. It used to start on today, on the argument that a
+      planning surface should not spend rows on days that have happened - and Davide's answer to that
+      was "NO!". He is right: a rolling grid has no week in it. On a Saturday, with one run left, the
+      four sessions that made the week are behind the left edge, so nothing on the screen adds up to
+      a target and there is no way to see that the week is all but closed. The days already gone are
+      the point - they are what the week amounts to - so they are drawn, quieter, and they are not
+      drop targets: a session cannot be moved into last Tuesday.
+
+      At the weekend, next week's seven rows follow this week's, because that is when somebody is
+      planning it. The divider before the second Monday is what keeps a fortnight of rows readable as
+      two weeks.
 
       MOVING A SESSION. Drag it onto another row, or open the row's own control and choose a day -
       both post the same thing to the same endpoint. The control is not a fallback nobody meant: a
@@ -307,10 +316,18 @@
         </p>
 
         <ul class="agenda-week">
+            <!-- The heading that opens next week's rows. Only on the second Monday: the first row
+                 of the list is a Monday too, and labelling that one would be saying "this week" over
+                 the week the athlete is standing in. -->
+            <li class="agenda-week-break" th:each="slot, it : ${agendaWeek}"
+                th:if="${slot.startsWeek() and !it.first}"
+                th:text="#{planned.week.next}">Next week</li>
+
             <li th:each="slot : ${agendaWeek}" class="agenda-day"
                 th:classappend="(${slot.isFree()} ? 'agenda-day-free ' : '')
-                                + (${slot.isToday(today)} ? 'agenda-day-today' : '')"
-                th:attr="data-day=${slot.day()}">
+                                + (${slot.isToday(today)} ? 'agenda-day-today ' : '')
+                                + (${slot.isPast(today)} ? 'agenda-day-past' : '')"
+                th:attr="data-day=${slot.day()}, data-past=${slot.isPast(today)}">
 
                 <span class="agenda-day-head">
                     <span class="planned-day" th:text="${slot.dayName(#locale)}">Thursday</span>
@@ -366,7 +383,11 @@
                                    th:for="'to-' + ${booked.id()}"
                                    th:text="#{planned.propose.whichDay}">To</label>
                             <select th:id="'to-' + ${booked.id()}" name="day">
-                                <option th:each="choice : ${agendaWeek}" th:value="${choice.day()}"
+                                <!-- Days that have gone are not offered: the server refuses them
+                                     anyway, and a choice that cannot be taken is a bug on screen. -->
+                                <option th:each="choice : ${agendaWeek}"
+                                        th:unless="${choice.isPast(today)}"
+                                        th:value="${choice.day()}"
                                         th:selected="${choice.day().equals(booked.plannedOn())}"
                                         th:text="${choice.dayName(#locale)} + ' ' + ${choice.dayLabel()}">
                                     Thursday 14/08
@@ -467,7 +488,8 @@
                         <button class="btn btn-secondary" type="submit"
                                 th:text="#{planned.reopen}">Put it back</button>
                     </form>
-                    <form th:action="@{'/planned/' + ${entry.id()} + '/delete'}" method="post">
+                    <form th:action="@{'/planned/' + ${entry.id()} + '/delete'}" method="post"
+                          th:attr="data-confirm=#{planned.deleteConfirm}">
                         <button class="btn btn-secondary" type="submit"
                                 th:text="#{planned.delete}">Delete</button>
                     </form>

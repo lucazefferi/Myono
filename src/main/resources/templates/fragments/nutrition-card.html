@@ -454,8 +454,11 @@
                     </form>
                 </details>
 
+                <!-- Asked about like every other deletion: this row is an AI estimate the athlete
+                     cannot get back without spending another interaction on the same photograph. -->
                 <form th:action="@{'/nutrition/' + ${entry.id()} + '/delete'}" method="post"
                       th:hx-post="@{'/nutrition/' + ${entry.id()} + '/delete'}"
+                      th:attr="data-confirm=#{nutrition.entry.deleteConfirm}"
                       hx-target="#nutrition" hx-swap="outerHTML">
                     <button class="rbtn" type="submit"
                             th:attr="aria-label=#{nutrition.entry.delete}">×</button>

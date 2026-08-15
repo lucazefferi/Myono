@@ -454,23 +454,71 @@
  * Registered in the CAPTURE phase, for the same reason the validation below is.
  * HTMX binds its own listener on the form element; a listener on the document
  * bubbles afterwards, so by the time it asked "are you sure?" the request would
- * already have gone. Capturing runs first, and stopPropagation on "cancel" is
- * what stops HTMX seeing the event at all - preventDefault alone only stops the
- * browser's native submit, which for an hx-post form is not the thing that
- * would have deleted anything.
+ * already have gone. Capturing runs first, and stopPropagation is what stops
+ * HTMX seeing the event at all - preventDefault alone only stops the browser's
+ * native submit, which for an hx-post form is not the thing that would have
+ * deleted anything.
+ *
+ * The question is asked in the application's own dialogue (see layout.html) and
+ * not in window.confirm, which announces itself as "koraei-production.up.railway
+ * .app dice" and offers the browser's own two words in the browser's own
+ * language. That reads as something going wrong rather than as a question being
+ * asked.
+ *
+ * Which means the submit is always stopped and then replayed: showModal() does
+ * not block the way confirm() did, so there is no answer to return to this
+ * handler. On "Conferma" the same form is submitted again with the same button,
+ * carrying a flag this handler looks for and lets through - requestSubmit(button)
+ * rather than submit(), because submit() drops the button's own name, value and
+ * formaction, and the Tracker's "Termina Allenamento" is exactly a button that
+ * needs its formaction.
  * ------------------------------------------------------------------------ */
 (function () {
+  var dialog = document.getElementById('confirm-dialog');
+  var question = dialog && dialog.querySelector('#confirm-question');
+  // A browser without <dialog> keeps the old behaviour rather than losing the
+  // question altogether: an unasked confirmation is a deletion nobody agreed to.
+  var usable = dialog && question && typeof dialog.showModal === 'function';
+
   document.addEventListener('submit', function (event) {
     var form = event.target;
     if (!(form instanceof HTMLFormElement)) {
       return;
     }
-    var button = event.submitter;
-    var question = (button && button.dataset && button.dataset.confirm) || form.dataset.confirm;
-    if (question && !window.confirm(question)) {
-      event.preventDefault();
-      event.stopPropagation();
+    if (form.dataset.confirmed === 'yes') {
+      // The replay. Cleared here so the next press asks again.
+      delete form.dataset.confirmed;
+      return;
     }
+    var button = event.submitter;
+    var text = (button && button.dataset && button.dataset.confirm) || form.dataset.confirm;
+    if (!text) {
+      return;
+    }
+    event.preventDefault();
+    event.stopPropagation();
+
+    if (!usable) {
+      if (window.confirm(text)) {
+        form.dataset.confirmed = 'yes';
+        form.requestSubmit(button || undefined);
+      }
+      return;
+    }
+
+    question.textContent = text;
+    dialog.addEventListener('close', function once() {
+      dialog.removeEventListener('close', once);
+      if (dialog.returnValue !== 'confirm') {
+        return;
+      }
+      form.dataset.confirmed = 'yes';
+      form.requestSubmit(button || undefined);
+    });
+    // Cleared before opening: Escape and the backdrop close the dialogue without
+    // touching returnValue, so yesterday's "confirm" would still be sitting there.
+    dialog.returnValue = '';
+    dialog.showModal();
   }, true);
 })();
 
@@ -1420,7 +1468,10 @@
 
   function dayUnder(x, y) {
     var element = document.elementFromPoint(x, y);
-    return element ? element.closest('.agenda-day') : null;
+    var row = element ? element.closest('.agenda-day') : null;
+    // A day of this week that has already gone is drawn but is not a target: the server refuses a
+    // move into the past, so accepting the drop here would only mean an error page after the drag.
+    return row && row.dataset.past === 'true' ? null : row;
   }
 
   function highlight(row) {

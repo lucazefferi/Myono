@@ -66,8 +66,18 @@ public class PlanProposalService {
 
     private static final Logger log = LoggerFactory.getLogger(PlanProposalService.class);
 
-    /** The days the proposal may cover: from tomorrow through the following week. */
-    private static final int WINDOW_DAYS = 7;
+    /**
+     * The days the proposal may cover.
+     *
+     * <p>Not a count of days from today any more. Reported from production as a "NO!": a plan asked
+     * for on a Saturday came back covering Sunday through the following Saturday, cutting across the
+     * week boundary in both directions — it planned into a week that was all but finished and then
+     * spilled a day past the end of the one after. The week is Monday to Sunday, so the window is
+     * too: see {@link TrainingWeek#planningWindow(LocalDate)}.
+     */
+    private static TrainingWeek.Window windowFor(LocalDate today) {
+        return TrainingWeek.planningWindow(today);
+    }
 
     /**
      * The most sessions one proposal may contain.
@@ -252,7 +262,7 @@ public class PlanProposalService {
             java.util.Map<UUID, LocalDate> movedTo, LocalDate today) {
 
         LocalDate asked = movedTo == null ? null : movedTo.get(session.getId());
-        if (asked == null || asked.isBefore(today) || asked.isAfter(today.plusDays(WINDOW_DAYS))) {
+        if (asked == null || asked.isBefore(today) || !windowFor(today).covers(asked)) {
             return session.getPlannedOn();
         }
         return asked;
@@ -284,7 +294,7 @@ public class PlanProposalService {
     @Transactional
     public boolean moveProposed(UUID userId, UUID sessionId, LocalDate day) {
         LocalDate today = clock.today(userId);
-        if (day == null || day.isBefore(today) || day.isAfter(today.plusDays(WINDOW_DAYS))) {
+        if (day == null || day.isBefore(today) || !windowFor(today).covers(day)) {
             return false;
         }
         PlanProposal proposal = proposals.findByUserId(userId).orElse(null);
@@ -310,10 +320,13 @@ public class PlanProposalService {
      * talked past has a cost.
      */
     private static String instructions(LocalDate today) {
+        TrainingWeek.Window window = windowFor(today);
         return """
-                You are the athlete's coach, proposing ONE WEEK of training. Your answer will be
-                shown to them for approval, session by session, and only what they accept becomes
-                their plan. Nothing you write is applied on its own.
+                You are the athlete's coach, proposing training. Your answer will be shown to them
+                for approval, session by session, and only what they accept becomes their plan.
+                Nothing you write is applied on its own.
+
+                %s
 
                 ANSWER WITH JSON AND NOTHING ELSE. No prose before or after, no code fences.
 
@@ -341,13 +354,14 @@ public class PlanProposalService {
                    counted from their Monday with everything they have done this week subtracted. One
                    strength session done means one fewer to plan. Proposing two when one is owed is
                    the mistake this rule exists for, and it was made.
-                5. REST IS A DECISION, not the absence of one. LEAVE AT LEAST TWO DAYS OF THE SEVEN
-                   WITH NO SESSION AT ALL, unless what they have actually trained shows they train
-                   more often than that. The days you leave empty are shown to the athlete as their
-                   rest days, computed from the sessions you propose - so a week with a session every
-                   day will be displayed as having no rest, whatever the rationale says. Saying you
-                   have allowed for rest and then filling every day is the failure this spells out,
-                   and it was made too.
+                5. REST IS A DECISION, not the absence of one. OVER A FULL WEEK, LEAVE AT LEAST TWO
+                   DAYS WITH NO SESSION AT ALL, unless what they have actually trained shows they
+                   train more often than that; over a part-week, leave rest in the same proportion -
+                   two days of training and no rest is not a weekend. The days you leave empty are
+                   shown to the athlete as their rest days, computed from the sessions you propose -
+                   so a week with a session every day will be displayed as having no rest, whatever
+                   the rationale says. Saying you have allowed for rest and then filling every day is
+                   the failure this spells out, and it was made too.
                 6. NO TIME OF DAY unless you have a reason from what they told you. Leave "time"
                    null. An hour nobody chose is an hour they will be held to.
                 7. ONE NOTE PER SESSION, one short line, saying what it is FOR - "easy, to recover
@@ -358,10 +372,51 @@ public class PlanProposalService {
 
                 Dates must be real dates between %s and %s inclusive, in the athlete's own calendar.
                 Use "km" for disciplines measured in distance and "minutes" for the rest; leave the
-                other null. Never both.
+                other null. Never both. A date outside those two is thrown away before the athlete
+                sees it, so a session placed outside the week is a session lost.
 
                 Write the rationale and the notes in the athlete's language.
-                """.formatted(today.plusDays(1), today.plusDays(WINDOW_DAYS));
+                """.formatted(whichWeek(today, window), window.from(), window.to());
+    }
+
+    /**
+     * Which week is being planned, said before any of the rules.
+     *
+     * <p>The whole of Davide's report is in this paragraph. A week runs Monday to Sunday; asked on a
+     * Saturday, the coach was proposing seven days from tomorrow and so writing over a Sunday that
+     * belonged to a week the athlete had all but finished. Now the window is the calendar week, and
+     * the coach is told which one it has been handed and what that means for the arithmetic: the rest
+     * of this week is a remainder, with everything already trained subtracted, and next week starts
+     * from a clean sheet.
+     *
+     * <p>Stated first, and separately from the numbered rules, because it changes how every one of
+     * them is read.
+     */
+    private static String whichWeek(LocalDate today, TrainingWeek.Window window) {
+        String todayIs = "Today is " + today.getDayOfWeek()
+                .getDisplayName(java.time.format.TextStyle.FULL, Locale.ENGLISH) + " " + today + ".";
+        if (window.nextWeek()) {
+            return todayIs + """
+
+                    THE WEEK YOU ARE PLANNING IS NEXT WEEK, %s to %s, all seven days of it. This
+                    week is over bar a day or two, so do not plan into it and do not tell them to
+                    catch up in it: whatever is still owed on it stays owed. Look at what they have
+                    actually done this week — it is below — and open by saying where the week they
+                    are finishing ended up, then plan the new one from Monday. A week that is nearly
+                    complete is a week nearly complete, and saying so is the first thing they want to
+                    read.
+
+                    Next week starts from nothing: every weekly target below is the whole target,
+                    not a remainder.""".formatted(window.from(), window.to());
+        }
+        return todayIs + """
+
+                YOU ARE PLANNING THE REST OF THIS WEEK, %s to %s — %d day(s), not seven. The week
+                started on Monday and part of it has already happened, so this is a remainder: what
+                is still owed, on the days that are left. Do not propose a full week's training into
+                a few days to make the totals add up. If what remains is already covered by what they
+                have done, say so and propose little or nothing.""".formatted(
+                window.from(), window.to(), window.days());
     }
 
     /** Everything the coach needs to know about this athlete to shape a week for them. */
@@ -490,27 +545,46 @@ public class PlanProposalService {
      */
     private void appendStillOwedThisWeek(StringBuilder text, UUID userId, LocalDate today) {
         NextWorkout owed = nextWorkout.forAthlete(userId, dashboard.summaryFor(userId).effectiveRatio());
+        boolean planningNextWeek = windowFor(today).nextWeek();
 
-        text.append("\nWHAT THIS WEEK STILL OWES, counted from their own Monday and already"
-                + " accounting for everything they have done so far this week:\n");
+        // Two jobs for one number. Planning the rest of this week, it is a ceiling: what is left to
+        // do, and proposing past it is the mistake this block was written for. Planning next week,
+        // this week is closed and nothing can be added to it - so the same figure becomes the report
+        // on the week they are finishing, which is what Davide asked the coach to open with: "a me
+        // manca solo pochi km di corsa quindi deve capire che ho quasi completato il piano
+        // settimanale, considerarlo e menzionarlo".
+        text.append(planningNextWeek
+                ? "\nHOW THE WEEK THEY ARE FINISHING ENDED UP, counted from their own Monday:\n"
+                : "\nWHAT THIS WEEK STILL OWES, counted from their own Monday and already"
+                        + " accounting for everything they have done so far this week:\n");
+
         if (owed.gaps().isEmpty()) {
-            text.append("- Nothing. Every target they set for this calendar week is already met.\n")
-                    .append("- So propose LITTLE: the coming days are the next week's, and anything")
-                    .append(" you add to the days remaining in this one is on top of a week already")
-                    .append(" complete. Rest, or one easy session, is the honest answer.\n");
+            text.append("- Nothing outstanding. Every target they set for this calendar week is"
+                    + " met.\n");
+            text.append(planningNextWeek
+                    ? "- SAY SO, in the first sentence: they closed the week. Then plan the new one.\n"
+                    : "- So propose LITTLE for the days that are left: anything you add is on top of"
+                            + " a week already complete. Rest, or one easy session, is the honest"
+                            + " answer.\n");
         } else {
             owed.gaps().forEach(gap -> text.append("- ")
                     .append(gap.sport().name().toLowerCase(Locale.ROOT)).append(": ")
                     .append(gap.isDistance() ? gap.kmLeft() + " km still to run"
                             : gap.sessionsLeft() + " session(s) still to do")
                     .append('\n'));
-            text.append("- THIS IS A CEILING, NOT A SUGGESTION. Do not propose more sessions in a")
-                    .append(" discipline than the number still owed above, and do not propose more")
-                    .append(" kilometres than are still owed. One session already done this week")
-                    .append(" means one fewer to plan — this is the arithmetic that was got wrong")
-                    .append(" before it was handed over.\n");
+            text.append(planningNextWeek
+                    ? "- THAT IS ALL THAT IS LEFT OF IT, and it stays in this week. Do not move it"
+                            + " into next week and do not tell them to make it up there. Say how"
+                            + " close they came - a week missing a few kilometres is a week nearly"
+                            + " complete, and that is how to describe it - and then plan from"
+                            + " Monday.\n"
+                    : "- THIS IS A CEILING, NOT A SUGGESTION. Do not propose more sessions in a"
+                            + " discipline than the number still owed above, and do not propose more"
+                            + " kilometres than are still owed. One session already done this week"
+                            + " means one fewer to plan, and this is the arithmetic that was got"
+                            + " wrong before it was handed over.\n");
         }
-        if (owed.restAdvised()) {
+        if (owed.restAdvised() && !planningNextWeek) {
             text.append("- Their week is already well above their usual load. Propose less than the")
                     .append(" ceiling above, not more.\n");
         }
@@ -617,7 +691,9 @@ public class PlanProposalService {
         } catch (RuntimeException notADate) {
             return null;
         }
-        if (day.isBefore(today) || day.isAfter(today.plusDays(WINDOW_DAYS))) {
+        // Outside the calendar week being planned, the session is dropped rather than clamped: a
+        // model that put a run on the wrong side of Sunday did not mean the Sunday.
+        if (!windowFor(today).covers(day)) {
             return null;
         }
 
@@ -702,23 +778,27 @@ public class PlanProposalService {
                         app.koraei.model.PlannedStatus.PLANNED, null, null));
             }
 
-            // Seven rows, one per day, from tomorrow. Every day gets a row whether anything is on
-            // it or not, and that does two jobs at once: rest becomes visible by construction
-            // instead of by counting, and an empty day is somewhere on the screen - which it has to
-            // be for a session to be dragged onto it.
+            // One row per day of the window, whether anything is on it or not, and that does two
+            // jobs at once: rest becomes visible by construction instead of by counting, and an
+            // empty day is somewhere on the screen - which it has to be for a session to be dragged
+            // onto it.
             //
-            // From tomorrow, not from today: whatever is left of today is not a rest day the coach
-            // planned, it is the day the athlete is standing in.
+            // The window is the calendar week (TrainingWeek), so the rows here are the same days the
+            // coach was told to plan: the rest of this week Monday through Friday, and the whole of
+            // next week Monday to Sunday from Saturday on. Drawing seven days from tomorrow was the
+            // bug - on a Saturday the grid opened on Sunday and ran into the middle of next week.
+            TrainingWeek.Window window = TrainingWeek.planningWindow(today);
             List<ProposedDay> week = new ArrayList<>();
             List<LocalDate> free = new ArrayList<>();
-            for (int offset = 1; offset <= WINDOW_DAYS; offset++) {
-                LocalDate day = today.plusDays(offset);
+            for (LocalDate day = window.from(); !day.isAfter(window.to()); day = day.plusDays(1)) {
+                // The loop variable moves, and a lambda needs one that does not.
+                LocalDate dayOfRow = day;
                 List<PlannedSessionView> onThisDay = rows.stream()
-                        .filter(session -> session.plannedOn().equals(day))
+                        .filter(session -> session.plannedOn().equals(dayOfRow))
                         .toList();
-                week.add(new ProposedDay(day, onThisDay));
+                week.add(new ProposedDay(dayOfRow, onThisDay));
                 if (onThisDay.isEmpty()) {
-                    free.add(day);
+                    free.add(dayOfRow);
                 }
             }
             return new ProposedWeek(proposal.getRationale(), rows, List.copyOf(free),

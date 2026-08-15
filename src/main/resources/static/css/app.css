@@ -5632,6 +5632,27 @@ body.is-dragging-session * {
 .agenda-day:first-child { border-top: none; }
 .agenda-day-today { border-left-color: var(--accent); }
 .agenda-day.is-target { background: var(--field); border-left-color: var(--tiffany); }
+
+/* The days of this week that have already gone.
+   Drawn, because they are what the week amounts to - a Saturday grid that started at today hid the
+   four sessions that made the week - and drawn quieter, because they are a record rather than
+   somewhere to plan. Faded rather than removed: nothing here is hidden from anybody, it is just not
+   the part being decided. The drag script reads data-past and refuses them as drop targets, so the
+   dimming and the behaviour say the same thing. */
+.agenda-day-past { opacity: .55; }
+.agenda-day-past .agenda-grip { display: none; }
+
+/* Where next week starts, at the weekend when both are on screen.
+   Fourteen unbroken rows read as a fortnight of days rather than as two weeks, which is the thing
+   the Monday grid exists to make visible. */
+.agenda-week-break {
+  margin: 14px 0 2px;
+  font-family: var(--cond);
+  font-size: 12px;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  color: var(--accent-text);
+}
 .agenda-day-head { display: flex; align-items: baseline; gap: 8px; }
 .agenda-day-head .planned-day { font-size: 14px; }
 .agenda-day-head .planned-date { font-family: var(--cond); font-size: 12px; color: var(--mut); }
@@ -5726,3 +5747,53 @@ body.is-dragging-session * {
 /* The scanner's own note, and the badge saying who wrote the plan on screen. */
 .diet-scan-note { margin: 12px 0 0; font-size: 12.5px; line-height: 1.5; }
 .diet-source { margin-left: auto; }
+
+/* ---------- the confirmation dialogue ----------
+
+   One dialogue for every deletion in the application (layout.html, app.js). The browser's own
+   confirm() said "koraei-production.up.railway.app dice" above the question and offered its own two
+   words underneath, which reads as a fault rather than as a question. This is the same question in
+   the application's type and colours, with "Annulla" and "Conferma" from the message bundle.
+
+   ::backdrop is the platform's, so the page behind it dims without a div pretending to be one. */
+.confirm-dialog {
+  /* Centred by hand. A modal <dialog> is laid out by the browser as inset:0 with margin:auto, which
+     centres it - unless something in the page's own reset has given dialogs a top or a position, and
+     then it lands in a corner. It did: it opened against the top-left, which reads as a panel that
+     failed to load rather than as a question. Four lines that cannot be argued with. */
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  height: fit-content;
+  width: min(340px, calc(100vw - 40px));
+  padding: 0;
+  border: 1px solid var(--accent-line);
+  border-radius: 18px;
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, .45);
+}
+.confirm-dialog::backdrop { background: rgba(0, 0, 0, .55); }
+
+.confirm-form { padding: 22px 20px 18px; }
+
+.confirm-question {
+  margin: 0 0 20px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+/* Side by side while they fit, stacked when the wording is long: an Italian confirmation runs to
+   two words where the English runs to one, and a button whose label wraps is a button that looks
+   broken. */
+.confirm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.confirm-actions .btn {
+  flex: 1 1 130px;
+  margin: 0;
+  width: auto;
+}

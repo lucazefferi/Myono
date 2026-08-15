@@ -131,4 +131,61 @@ class CoachCoherenceTest {
                 .as("two days: after that the next gym session is a new one")
                 .isEqualTo(2);
     }
+
+    /**
+     * The week is Monday to Sunday, said to the coach in those words.
+     *
+     * <p>Reported as a "NO!": the advice kept describing a week that started seven days ago. The
+     * rolling window is real and is needed, but it belongs to one figure - the acute load ratio - and
+     * calling it "your week" is what made a nearly-finished week read as a shortfall.
+     */
+    @Test
+    @DisplayName("the calendar week is named, and the rolling window is not called a week")
+    void oneWeekAndItStartsOnMonday() throws IOException {
+        String source = source();
+
+        assertThat(source)
+                .as("the boundary, in the block that names the two windows")
+                .contains("THE WEEK IS MONDAY TO SUNDAY");
+        assertThat(source)
+                .as("and the rolling seven days are marked as what they are, not as a week")
+                .contains("NEVER SPEAK TO THE ATHLETE ABOUT THE ROLLING WINDOW AS IF IT WERE THEIR")
+                .contains("They are a physiological measure, not a week.");
+        // The same sentence again where the week's position is written, because three surfaces read
+        // it and a rule stated in one prompt is not a rule the other two follow.
+        assertThat(Files.readString(
+                        Path.of("src/main/java/app/koraei/service/TrainingWeekPosition.java"),
+                        StandardCharsets.UTF_8))
+                .contains("THE WEEK RUNS MONDAY TO SUNDAY")
+                .contains("never measure a week as ");
+    }
+
+    /**
+     * The verdict about "behind" reaches the prompt even when nothing is booked.
+     *
+     * <p>Found by reading what actually left the process, not the source: the coverage arithmetic was
+     * behind an early return that fired whenever the athlete had no session written down and none
+     * missed. That is the one athlete most likely to be told they are behind, and the block that
+     * decides whether the word is allowed was the only thing that return skipped - the two blocks
+     * after it are each guarded already.
+     *
+     * <p>Pinned by absence, which is the only way to pin a return that is not there: the empty case
+     * appends its sentence and falls through.
+     */
+    @Test
+    @DisplayName("an athlete with nothing booked still gets the coverage verdict")
+    void theCoverageVerdictIsNotSkipped() throws IOException {
+        String source = source();
+        int empty = source.indexOf("if (ahead.isEmpty() && missed.isEmpty()) {");
+        String block = source.substring(empty, source.indexOf("if (!ahead.isEmpty())", empty));
+
+        assertThat(empty).isPositive();
+        assertThat(block)
+                .as("no early return: appendPlanCoverage at the foot of the method has to run")
+                .doesNotContain("return;");
+        assertThat(source)
+                .as("and the weekend note is appended after either verdict, met or outstanding")
+                .contains("appendWeekEnding(text, today);")
+                .contains("THE WEEK IS ENDING");
+    }
 }

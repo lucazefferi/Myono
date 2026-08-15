@@ -117,7 +117,7 @@ public class PlannedSessionService {
     }
 
     /**
-     * The week as seven day rows, today first.
+     * The week as day rows, Monday first.
      *
      * <p>The agenda has always been a list, which answers "what have I got planned" and not the
      * question an athlete actually asks it — "which day is free". A list of four sessions does not
@@ -125,28 +125,65 @@ public class PlannedSessionService {
      * in it is a row with nothing in it and cannot claim otherwise. It is the same trick the proposed
      * week uses one card up, and Davide asked for the agenda to work the same way.
      *
-     * <p>Seven days from today rather than Monday to Sunday. This is a planning surface, not a
-     * report: on a Friday the useful week is Friday to Thursday, and a grid starting on Monday would
-     * spend five of its seven rows on days that have already happened.
+     * <p><b>Monday to Sunday, not seven days from today.</b> This grid used to start on today, on the
+     * argument that a planning surface should not spend rows on days that have happened. Reported
+     * from production as a "NO!", and the report is right: a rolling grid has no week in it. An
+     * athlete on a Saturday with one run left cannot see that they have all but closed a week,
+     * because the four sessions that made the week are behind the left edge — and the days it does
+     * show belong to two different weeks, so nothing on the screen adds up to a target. The days
+     * already gone are the point: they are what the week amounts to.
+     *
+     * <p>Next week is appended once this one is closing, on the Saturday and the Sunday — otherwise
+     * an athlete planning the week ahead, which is exactly what they are doing at the weekend, would
+     * accept a plan and watch it land nowhere they can see.
      */
     @Transactional(readOnly = true)
     public List<AgendaDay> week(UUID userId) {
         LocalDate today = clock.today(userId);
-        List<PlannedSessionView> found =
-                view(userId, sessions.between(userId, today, today.plusDays(DAYS_ON_AGENDA - 1)));
+        TrainingWeek week = TrainingWeek.containing(today);
+        LocalDate last = week.isClosing(today) ? week.next().sunday() : week.sunday();
+
+        List<PlannedSessionView> found = view(userId, sessions.between(userId, week.monday(), last));
 
         List<AgendaDay> days = new ArrayList<>();
-        for (int ahead = 0; ahead < DAYS_ON_AGENDA; ahead++) {
-            LocalDate day = today.plusDays(ahead);
-            days.add(new AgendaDay(day, found.stream()
-                    .filter(session -> session.plannedOn().equals(day))
+        for (LocalDate day = week.monday(); !day.isAfter(last); day = day.plusDays(1)) {
+            LocalDate dayOfRow = day;
+            days.add(new AgendaDay(dayOfRow, found.stream()
+                    .filter(session -> session.plannedOn().equals(dayOfRow))
                     .toList()));
         }
         return days;
     }
 
-    /** How many rows the agenda draws. A week, because that is the unit training is planned in. */
+    /** How many rows one week of the agenda draws. Seven, because a week is seven days. */
     public static final int DAYS_ON_AGENDA = 7;
+
+    /**
+     * Whether to invite the athlete to plan the week that starts on Monday.
+     *
+     * <p>Davide asked for it in those words: <i>"Domenica sera deve apparire un messaggio in homepage
+     * 'la tua settimana è finita, vuoi programmare la prossima settimana?' e rimandare direttamente
+     * alla sezione apposita"</i>. A week that ends without the next one being thought about is how a
+     * plan stops being followed, and Sunday evening is when somebody has the five minutes.
+     *
+     * <p>Two conditions, and the second is what keeps it from nagging. It appears while the week is
+     * closing — the Saturday and the Sunday, the same boundary the planner uses, because somebody
+     * asking on Saturday is already asking about next week. And it appears only while next week is
+     * empty, so accepting a plan makes it go away by itself. There is nothing to dismiss and nothing
+     * stored: the banner <em>is</em> the state.
+     *
+     * <p>Free: one bounded read of a small table.
+     */
+    @Transactional(readOnly = true)
+    public boolean shouldPlanNextWeek(UUID userId) {
+        LocalDate today = clock.today(userId);
+        TrainingWeek week = TrainingWeek.containing(today);
+        if (!week.isClosing(today)) {
+            return false;
+        }
+        TrainingWeek nextWeek = week.next();
+        return sessions.between(userId, nextWeek.monday(), nextWeek.sunday()).isEmpty();
+    }
 
     /**
      * Moves one session to another day, changing nothing else about it.
@@ -168,7 +205,10 @@ public class PlannedSessionService {
             return "planned.error.noDay";
         }
         LocalDate today = clock.today(userId);
-        if (day.isBefore(today) || day.isAfter(today.plusDays(DAYS_ON_AGENDA - 1))) {
+        TrainingWeek week = TrainingWeek.containing(today);
+        LocalDate last = week.isClosing(today) ? week.next().sunday() : week.sunday();
+        // Never backwards: the rows behind today are there to be read, not to be planned into.
+        if (day.isBefore(today) || day.isAfter(last)) {
             return "planned.error.dayOutOfRange";
         }
         PlannedSession session = sessions.findByIdAndUserId(sessionId, userId).orElse(null);
@@ -196,6 +236,28 @@ public class PlannedSessionService {
             return day.equals(today);
         }
 
+        /**
+         * A day of this week that has already gone.
+         *
+         * <p>Drawn quieter and not offered as a target: a session cannot be moved into Tuesday on a
+         * Saturday. The row still has to be there — it is what the week amounts to — but it is a
+         * record, and a record is not somewhere to drop things.
+         */
+        public boolean isPast(LocalDate today) {
+            return day.isBefore(today);
+        }
+
+        /**
+         * Whether this row opens a week.
+         *
+         * <p>True of every Monday, which the first row always is. The template uses it to draw a
+         * divider before the second one, so the fortnight the agenda shows at the weekend reads as
+         * two weeks rather than as fourteen days.
+         */
+        public boolean startsWeek() {
+            return day.getDayOfWeek() == java.time.DayOfWeek.MONDAY;
+        }
+
         public String dayName(java.util.Locale locale) {
             return day.getDayOfWeek().getDisplayName(java.time.format.TextStyle.FULL, locale);
         }
@@ -219,16 +281,24 @@ public class PlannedSessionService {
     }
 
     /**
-     * The open sessions from today through the end of the coming week, for the coach's context.
+     * The open sessions from today to the end of next week, for the coach's context.
      *
-     * <p>Seven days rather than the whole agenda: advice is about now, and a race in November is
-     * something the goals already say. Overdue sessions are deliberately excluded here — they are
-     * about the past, and {@link #missed(UUID)} states them as what they are.
+     * <p>Not the whole agenda: advice is about now, and a race in November is something the goals
+     * already say. Overdue sessions are deliberately excluded here — they are about the past, and
+     * {@link #missed(UUID)} states them as what they are.
+     *
+     * <p>To the end of <em>next</em> week rather than seven days out, so that a plan accepted for the
+     * week ahead is visible to the coach on the day it was accepted. Asked on a Saturday, this
+     * application plans next week; a horizon of seven days would have hidden the second half of the
+     * plan it had just written, and the coach would have proposed it again. Which week each of these
+     * sessions belongs to is decided by whoever reads the list — {@code appendPlanCoverage} filters
+     * to this week's Sunday, because a session booked for next Tuesday does not cover this week.
      */
     @Transactional(readOnly = true)
     public List<PlannedSessionView> weekAhead(UUID userId) {
         LocalDate today = clock.today(userId);
-        return view(userId, sessions.between(userId, today, today.plusDays(7))).stream()
+        return view(userId, sessions.between(userId, today,
+                        TrainingWeek.containing(today).next().sunday())).stream()
                 .filter(PlannedSessionView::isOpen)
                 .toList();
     }

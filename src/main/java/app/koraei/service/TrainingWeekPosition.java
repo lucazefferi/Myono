@@ -42,27 +42,61 @@ final class TrainingWeekPosition {
      * copied into two prompts is two rules the day one of them is edited.
      */
     static void appendTo(StringBuilder text, LocalDate today, LocalTime now) {
-        int dayOfWeek = today.getDayOfWeek().getValue();
-        int daysLeft = 8 - dayOfWeek;
+        TrainingWeek week = TrainingWeek.containing(today);
+        int dayOfWeek = TrainingWeek.dayNumber(today);
+        int daysLeft = week.daysLeft(today);
 
         text.append("\nWHERE THE WEEK IS RIGHT NOW - read every weekly target against this:\n")
+                .append("- THE WEEK RUNS MONDAY TO SUNDAY. This one started on ")
+                .append(week.monday()).append(" and ends on ").append(week.sunday())
+                .append(". That is the only week there is: never measure a week as \"the last seven")
+                .append(" days\" and never call a stretch that starts on any other day a week.\n")
                 .append("- Today is ").append(today.getDayOfWeek().getDisplayName(
                         java.time.format.TextStyle.FULL, Locale.ENGLISH))
                 .append(' ').append(today).append(", day ").append(dayOfWeek).append(" of 7, and")
                 .append(" the athlete's local time is ")
                 .append(now.truncatedTo(java.time.temporal.ChronoUnit.MINUTES)).append(".\n")
                 .append("- ").append(daysLeft).append(" day(s) of this week remain, today included.")
-                .append(" The week ends on Sunday and a weekly target is not due before then.\n")
+                .append(" A weekly target is not due before Sunday night.\n")
                 .append("- SO JUDGE PROGRESS AGAINST THE DAYS GONE, NOT AGAINST THE WHOLE WEEK. One")
                 .append(" run of three by Wednesday is on schedule, not behind. Say somebody is")
                 .append(" behind only when what is left cannot fit in the days that remain, and say")
                 .append(" why in those terms.\n")
                 .append("- On Monday and Tuesday an empty week is normal. Do not open with a warning")
                 .append(" about a target nobody could have met yet.\n")
+                .append("- ").append(weekVerdict(week, today))
                 .append("- THE DAY IS NOT OVER EITHER. ").append(dayVerdict(now))
                 .append(" A session planned for today that has not happened yet is simply not done")
                 .append(" YET: never call it missed, skipped or a failure while the day still has")
                 .append(" hours in it.\n");
+    }
+
+    /**
+     * What the end of the week means for the advice, in a sentence.
+     *
+     * <p>The other half of Davide's report. Knowing it is Saturday is not enough on its own: the
+     * coach also has to know what Saturday <em>implies</em>, which is that this week is all but
+     * spent and the useful conversation has moved on to the next one. Left to work that out from the
+     * day number, it kept writing plans for a week with a day left in it.
+     *
+     * <p>Three bands, because three is what changes what to say: the week is still open, the week is
+     * closing, or the week is over tonight and the next one is what to talk about.
+     */
+    private static String weekVerdict(TrainingWeek week, LocalDate today) {
+        if (!week.isClosing(today)) {
+            return "There is still real week left: talk about the days that remain in it.\n";
+        }
+        String common = " Say where the week ended up rather than what it is still short of - a week"
+                + " missing a few kilometres is a week nearly complete, and describing it that way is"
+                + " both honest and what they want to read. Then point them at the week starting"
+                + " Monday " + week.next().monday() + ": planning it is the useful thing to do now,"
+                + " and catching up is not.\n";
+        if (week.daysLeft(today) == 1) {
+            return "THIS IS THE LAST DAY OF THE WEEK. Whatever is outstanding closes out as it is,"
+                    + " so do not set new work for it." + common;
+        }
+        return "THE WEEK ENDS TOMORROW, so there is no room left to plan into it. Anything not done"
+                + " by Sunday night stays undone." + common;
     }
 
     /**

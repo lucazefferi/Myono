@@ -54,6 +54,7 @@
                      where they were. th:action stays as the no-JavaScript fallback. -->
                 <form th:action="@{'/memory/' + ${entry.id()} + '/delete'}" method="post"
                       th:hx-post="@{'/memory/' + ${entry.id()} + '/delete'}"
+                      th:attr="data-confirm=#{memory.deleteConfirm}"
                       hx-target="#memory-list"
                       hx-swap="outerHTML">
                     <button class="link-button" type="submit" th:text="#{memory.delete}">Forget</button>

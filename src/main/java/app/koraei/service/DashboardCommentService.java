@@ -935,10 +935,17 @@ public class DashboardCommentService {
         TrainingWeekPosition.appendTo(text, today, LocalTime.now(zone));
 
         text.append("\nTWO WINDOWS, AND THEY ARE NOT THE SAME. Do not mix them in one sentence:\n")
-                .append("- \"this week\" for a TARGET or a PLAN percentage means the calendar week,")
-                .append(" from Monday ").append(monday).append(" to ").append(today).append(".\n")
-                .append("- the LOAD ratio and the readiness figure are measured over the rolling")
-                .append(" seven days, ").append(from).append(" to ").append(today).append(".\n")
+                .append("- THE WEEK IS MONDAY TO SUNDAY, and it is the one the athlete lives in.")
+                .append(" \"This week\" for a TARGET, a PLAN or anything the athlete is judged")
+                .append(" against means the calendar week: Monday ").append(monday).append(" to")
+                .append(" Sunday ").append(monday.plusDays(6)).append(", of which ").append(today)
+                .append(" is today.\n")
+                .append("- the LOAD ratio and the readiness figure are the ONLY things measured over")
+                .append(" the rolling seven days, ").append(from).append(" to ").append(today)
+                .append(". They are a physiological measure, not a week.\n")
+                .append("- NEVER SPEAK TO THE ATHLETE ABOUT THE ROLLING WINDOW AS IF IT WERE THEIR")
+                .append(" WEEK. Do not say \"in the last seven days\" when you mean this week, and")
+                .append(" never count a workout from before Monday towards it.\n")
                 .append("- so \"nothing since Monday\" and \"a busy seven days\" can both be true.")
                 .append(" If you say one, do not contradict it with the other.\n");
 
@@ -1012,13 +1019,21 @@ public class DashboardCommentService {
                     .append(" as today's session.\n");
         }
 
+        // Nothing booked and nothing missed. No early return here, and that was a bug: the two
+        // blocks below are each guarded already, and the coverage arithmetic at the foot of this
+        // method was the only thing the return actually skipped.
+        //
+        // It skipped it in precisely the wrong case. An athlete with a target outstanding and no
+        // session written down is the one the coach is most likely to call "behind" - and the block
+        // that decides whether that word is allowed is the one that never arrived. Found while
+        // checking what the coach is actually sent: the dashboard tile read "123% - 49,0/40,0 km"
+        // and the prompt beside it carried no verdict at all.
         if (ahead.isEmpty() && missed.isEmpty()) {
             text.append("\nSESSIONS THE ATHLETE HAS WRITTEN DOWN: none for the days ahead.\n")
                     .append("- So do not name a day or an hour for any session. What you know about")
                     .append(" the rest of the week is a weekly total still outstanding, not a")
                     .append(" booking, and a sentence about \"your run on Thursday\" would be you")
                     .append(" inventing one.\n");
-            return;
         }
 
         if (!ahead.isEmpty()) {
@@ -1085,6 +1100,7 @@ public class DashboardCommentService {
         if (owing.isEmpty()) {
             text.append("\nEVERY WEEKLY TARGET IS ALREADY MET. Nothing is outstanding, so nothing")
                     .append(" is behind. Do not ask for more volume to raise a percentage.\n");
+            appendWeekEnding(text, today);
             return;
         }
 
@@ -1134,6 +1150,31 @@ public class DashboardCommentService {
                         behind. Talk about that and nothing else, and say it as a gap to close, \
                         not as a failure.
                         """);
+
+        appendWeekEnding(text, today);
+    }
+
+    /**
+     * What the weekend does to the verdict above.
+     *
+     * <p>Davide, with a few kilometres left on a Saturday: <i>"deve capire che ho quasi completato il
+     * piano settimanale, considerarlo e menzionarlo e programmare la nuova settimana a partire da
+     * lunedì"</i>. A gap of 3 km with two days left is a week nearly finished, and the useful next
+     * move is the week after — not a lecture about the 3 km.
+     *
+     * <p>Said after either verdict, the met one and the outstanding one. A week that closed complete
+     * still ends, and the athlete who finished it is the one most ready to plan the next.
+     */
+    private void appendWeekEnding(StringBuilder text, LocalDate today) {
+        TrainingWeek week = TrainingWeek.containing(today);
+        if (!week.isClosing(today)) {
+            return;
+        }
+        text.append("- THE WEEK IS ENDING. Whatever is left above is what it will end on, and that")
+                .append(" is fine: lead with how much of the week they DID complete, in those words,")
+                .append(" and mention anything left as the small remainder it is. Then say the")
+                .append(" useful next step is planning the week that starts on Monday ")
+                .append(week.next().monday()).append(", which they can do from the agenda.\n");
     }
 
     /** Whether any outstanding target is measured in kilometres, for the caveat line above. */

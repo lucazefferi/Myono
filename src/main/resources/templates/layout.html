@@ -459,6 +459,36 @@
                data-email=#{validation.email}"></span>
 
 <!--
+  The confirmation asked before anything is deleted.
+
+  It used to be the browser's own confirm(). Davide's reading of it was "sembra un bug", and he was
+  right to read it that way: the native dialogue opens with "koraei-production.up.railway.app dice",
+  which is the browser talking about a website, not the application talking to the athlete. Its two
+  buttons are the browser's words in the browser's language, so an Italian interface on an English
+  phone asks "Sei sicuro?" and then offers "OK" and "Cancel".
+
+  A <dialog> is the same thing said in our own voice: our type, our colours, "Annulla" and
+  "Conferma" from the message bundle. showModal() gives the rest for free - the backdrop, the focus
+  trap, Escape to dismiss - so there is no JavaScript here doing what the platform already does.
+
+  One dialogue for the whole application, filled in by app.js from the pressed form's data-confirm.
+  Ten copies of this markup would be ten places to fix a wording.
+-->
+<dialog id="confirm-dialog" class="confirm-dialog" aria-labelledby="confirm-question">
+    <form method="dialog" class="confirm-form">
+        <p class="confirm-question" id="confirm-question" th:text="#{confirm.title}">Are you sure?</p>
+        <div class="confirm-actions">
+            <!-- Cancel first and cancel plain: the safe way out is the one a thumb finds by
+                 accident, so it is the one that must be harmless. -->
+            <button class="btn btn-secondary" type="submit" value="cancel"
+                    th:text="#{confirm.cancel}">Cancel</button>
+            <button class="btn btn-danger" type="submit" value="confirm"
+                    th:text="#{confirm.ok}">Confirm</button>
+        </div>
+    </form>
+</dialog>
+
+<!--
   Self-hosted so the CSP can stay at script-src 'self' (spec §5.2).
 
   Chart.js is deliberately NOT here. It is 205 KB - by a wide margin the largest thing this
