@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<!--
+  The scales.
+
+  "Peso e ricomposizione" was on Davide's list and the half he chose was the tracking. One number in
+  the profile answers "what do you weigh" and throws away the only question worth asking - whether it
+  is moving, which way and how fast - so this page shows the direction first and the reading second.
+
+  The chart is drawn between the lightest and the heaviest reading in the window rather than from
+  zero. Everything an adult weighs is within a few per cent of everything else they weigh, so a
+  zero-based chart is four months of identical columns: a drawing that hides the one thing it exists
+  to show. Both ends are printed beside it, so the scale is stated rather than implied.
+-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
+<head>
+    <title th:text="#{weight.title}">Weight</title>
+</head>
+<body>
+<main class="app-shell">
+    <h1 class="page-title" th:text="#{weight.title}">Weight</h1>
+
+    <div class="alert alert-error" th:if="${weightError}" th:text="#{${weightError}}">
+        That is not a weight.
+    </div>
+
+    <!-- ---------- weighing in ---------- -->
+    <section class="card">
+        <div class="card-head">
+            <div class="card-title-row">
+                <h2 class="card-h" th:text="#{weight.log.heading}">Weigh in</h2>
+            </div>
+        </div>
+
+        <!--
+          One field. Recording a weight is the whole reason somebody opens this page, so it is above
+          the chart and not under it: the chart is what they get for having done it.
+        -->
+        <form class="weight-form" th:action="@{/weight}" method="post">
+            <label class="field-label" for="weightKg" th:text="#{weight.log.label}">Today</label>
+            <div class="weight-row">
+                <input type="number" id="weightKg" name="weightKg" step="0.1" min="25" max="400"
+                       inputmode="decimal" required
+                       th:value="${trend.exists()} ? ${trend.weightKg()} : null"
+                       th:attr="aria-label=#{weight.log.label}">
+                <span class="weight-unit">kg</span>
+                <button class="btn btn-primary" type="submit" th:text="#{weight.log.save}">Save</button>
+            </div>
+        </form>
+        <p class="muted weight-note" th:text="#{weight.log.note}">
+            One reading a day; a second replaces the first.
+        </p>
+    </section>
+
+    <!-- ---------- what it has been doing ---------- -->
+    <section class="card" th:if="${trend.exists()}">
+        <div class="card-head">
+            <div class="card-title-row">
+                <h2 class="card-h" th:text="#{weight.trend.heading}">The trend</h2>
+            </div>
+        </div>
+
+        <p class="weight-now">
+            <span class="weight-now-value" th:text="${#numbers.formatDecimal(trend.weightKg(), 1, 1)}">78,0</span>
+            <span class="weight-now-unit">kg</span>
+            <span class="weight-now-day" th:text="${trend.dayLabel()}">14/08</span>
+        </p>
+
+        <!--
+          Two spans, and the word before the figure. "-1,2 kg" reads as a quantity with a typo in
+          front of it; "sceso 1,2 kg" reads as a direction, which is what it is. Under 100 g is
+          called steady, because at that size it is the scales talking and not the athlete.
+        -->
+        <ul class="weight-changes" th:if="${trend.hasTrend()}">
+            <li th:if="${trend.overWeek() != null}">
+                <span class="weight-change-span" th:text="#{weight.trend.week}">7 days</span>
+                <span class="weight-change-word"
+                      th:text="#{'weight.trend.' + ${T(app.koraei.dto.WeightTrend).directionOf(trend.overWeek())}}">down</span>
+                <span class="weight-change-size"
+                      th:if="${T(app.koraei.dto.WeightTrend).directionOf(trend.overWeek()) != 'steady'}"
+                      th:text="${#numbers.formatDecimal(T(app.koraei.dto.WeightTrend).sizeOf(trend.overWeek()), 1, 1)} + ' kg'">1,2 kg</span>
+            </li>
+            <li th:if="${trend.overMonth() != null}">
+                <span class="weight-change-span" th:text="#{weight.trend.month}">30 days</span>
+                <span class="weight-change-word"
+                      th:text="#{'weight.trend.' + ${T(app.koraei.dto.WeightTrend).directionOf(trend.overMonth())}}">down</span>
+                <span class="weight-change-size"
+                      th:if="${T(app.koraei.dto.WeightTrend).directionOf(trend.overMonth()) != 'steady'}"
+                      th:text="${#numbers.formatDecimal(T(app.koraei.dto.WeightTrend).sizeOf(trend.overMonth()), 1, 1)} + ' kg'">1,2 kg</span>
+            </li>
+        </ul>
+        <p class="muted" th:unless="${trend.hasTrend()}" th:text="#{weight.trend.tooSoon}">
+            One reading so far. Weigh in again in a few days and this becomes a direction.
+        </p>
+
+        <p class="weight-target" th:if="${trend.hasTarget()}"
+           th:text="#{weight.trend.target(${#numbers.formatDecimal(trend.targetKg(), 1, 1)},
+                     ${#numbers.formatDecimal(trend.toTarget(), 1, 1)})}">
+            Target 74,0 kg — 4,0 to go
+        </p>
+
+        <!--
+          The readings, oldest on the left. Same columns as the seven-day chart on the dashboard, so
+          there is one drawing of "a bar per day" in this application and not two.
+
+          No date under each column. Thirty of them on a 390px screen is a date every twelve pixels:
+          the first version printed them rotated and they overlapped into a grey smear - readable as
+          "there are some dates here" and as nothing else. The two ends are named underneath instead,
+          which is the whole of what a reader needs to place the chart in time, and each column keeps
+          its own date in the title attribute for anyone who taps it.
+        -->
+        <ul class="day-bars weight-bars" th:unless="${#lists.isEmpty(weightHistory)}">
+            <li th:each="point : ${weightHistory}" class="day-col"
+                th:title="${point.dayLabel()} + ' · ' + ${point.weightKg()} + ' kg'">
+                <span class="day-bar">
+                    <span class="day-fill" th:classappend="${point.heightClass()}"></span>
+                </span>
+            </li>
+        </ul>
+        <p class="weight-span" th:unless="${#lists.isEmpty(weightHistory)}">
+            <span th:text="${weightHistory[0].dayLabel()}">16/07</span>
+            <span th:text="${weightHistory[weightHistory.size() - 1].dayLabel()}">15/08</span>
+        </p>
+    </section>
+
+    <p class="muted weight-empty" th:unless="${trend.exists()}" th:text="#{weight.empty}">
+        Nothing recorded yet.
+    </p>
+</main>
+</body>
+</html>

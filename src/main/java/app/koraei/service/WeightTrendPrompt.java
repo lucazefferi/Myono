@@ -1,0 +1,61 @@
+package app.koraei.service;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+
+import app.koraei.dto.WeightTrend;
+
+/**
+ * What the coach is told about the scales, in one place because more than one surface says it.
+ *
+ * <p>Davide asked for the weight to be tracked over time and for the coach and the nutrition card
+ * both to take it into account. The second half is the point: "78 kg" is a fact the athlete already
+ * has, and "78 kg, down 1,2 in a month, target 74" is what changes the advice about a heavy training
+ * week or about the size of dinner.
+ *
+ * <p>The rule underneath it is written before it is needed, because the failure is predictable: a
+ * model handed a loss and a target will congratulate or chase, and a week's noise is not a trend to
+ * act on. Body weight moves a kilo with salt, water and the hour of the measurement.
+ *
+ * <p>Shared with {@link TrainingWeekPosition} in shape and in reasoning: an arithmetic fact this
+ * application can state exactly, stated once, rather than left to be inferred separately by each
+ * prompt that needs it.
+ */
+final class WeightTrendPrompt {
+
+    private WeightTrendPrompt() {
+    }
+
+    static void appendTo(StringBuilder text, WeightTrend trend) {
+        if (!trend.exists()) {
+            text.append("- Weight over time: never weighed in here, so you cannot say whether it is")
+                    .append(" moving. If a recommendation would depend on that, say what recording")
+                    .append(" a weekly weight would let you tell them.\n");
+            return;
+        }
+        text.append("- Weight on ").append(trend.on()).append(": ").append(trend.weightKg())
+                .append(" kg, from ").append(trend.readings()).append(" reading(s) on file\n");
+        if (trend.overWeek() != null) {
+            text.append("  - over the last 7 days: ").append(signed(trend.overWeek()))
+                    .append(" kg\n");
+        }
+        if (trend.overMonth() != null) {
+            text.append("  - over the last 30 days: ").append(signed(trend.overMonth()))
+                    .append(" kg\n");
+        }
+        if (trend.hasTarget()) {
+            text.append("  - their own target: ").append(trend.targetKg()).append(" kg\n");
+        }
+        text.append("  - READ THE MONTH, NOT THE DAY. Body weight swings a kilo with salt, water and")
+                .append(" the hour it was measured, so a change under 0.5 kg over a week is noise")
+                .append(" and must not be called progress or a problem. Never tell them to weigh")
+                .append(" themselves more often, never comment on their body, and if they are moving")
+                .append(" away from a target say what to change, not that they have failed.\n");
+    }
+
+    /** A change with its sign, so "+0.4" and "-1.2" read as directions rather than as amounts. */
+    private static String signed(BigDecimal change) {
+        BigDecimal rounded = change.setScale(1, RoundingMode.HALF_UP);
+        return rounded.signum() > 0 ? "+" + rounded.toPlainString() : rounded.toPlainString();
+    }
+}
