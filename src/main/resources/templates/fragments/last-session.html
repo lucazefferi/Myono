@@ -33,8 +33,40 @@
             <div class="card-title-row">
                 <span th:replace="~{fragments/icons :: icon('session')}"></span>
                 <h3 th:text="#{'sport.' + ${#strings.toLowerCase(block.activity().sportType())}}">Run</h3>
-                <span class="card-head-end badge-synced"
-                      th:text="#{'source.' + ${#strings.toLowerCase(block.activity().source())}}">Strava</span>
+                <!--
+                  ---------- where it came from, and the way to remove it ----------
+
+                  Stacked in one right-hand column: the badge says which device recorded the session,
+                  the delete says it can go, and both are about the session rather than about the
+                  reader - the left edge is where the session itself is written.
+
+                  The delete used to be at the foot of the figures, inside the fold. Davide asked for
+                  it here and for the label to be one word, and the reason is the height: a full-width
+                  red button and the sentence "elimina questo allenamento" cost a row of their own
+                  under every session on the card. Beside the badge it costs nothing, because that
+                  corner was empty.
+
+                  It is one tap from the front of the card now rather than two, which is the trade.
+                  The confirmation is what stands between a thumb and a deleted workout, and it was
+                  already there.
+
+                  Exactly the badge's height, by sharing its rules - see .badge-synced in app.css.
+                  This column will hold GARMIN, APPLE and the rest when they arrive.
+
+                  "back" says which page to return to, and the controller matches it against two
+                  names rather than redirecting to it - see ActivityController.returnTo.
+                -->
+                <span class="card-head-end session-source">
+                    <span class="badge-synced"
+                          th:text="#{'source.' + ${#strings.toLowerCase(block.activity().source())}}">Strava</span>
+                    <form class="session-delete" method="post"
+                          th:action="@{'/activities/' + ${block.activity().id()} + '/delete'}"
+                          th:attr="data-confirm=#{lastSession.deleteConfirm}">
+                        <input type="hidden" name="back" value="/dashboard">
+                        <button class="badge-delete" type="submit"
+                                th:text="#{lastSession.delete}">Delete</button>
+                    </form>
+                </span>
             </div>
             <span class="muted last-session-when"
                   th:text="${when.format(block.activity().startTime(), 'dd/MM HH:mm')}">28/07 07:12</span>
@@ -119,32 +151,6 @@
             </th:block>
         </ul>
 
-        <!--
-          ---------- removing one ----------
-
-          Asked for after a week of testing the gym schedules in production: the trial workouts stayed
-          on the dashboard and the only way to remove one was to find the history page. So the delete
-          is here, under the session it deletes.
-
-          Inside the fold on purpose. Deleting a workout is not something anybody does by accident and
-          it is not something anybody does often, and a red button beside every session on the home
-          screen is a red button somebody eventually presses with a thumb.
-
-          Right-aligned, under the STRAVA badge it lines up with. Davide asked for that and the
-          reason it looks right is that both belong to the session rather than to the reader: the
-          badge says where it came from, this says it can go, and the left edge is where the session
-          itself is written. The same column will hold GARMIN and the rest when they arrive.
-
-          "back" says which page to return to, and the controller matches it against two names rather
-          than redirecting to it - see ActivityController.returnTo.
-        -->
-        <form class="session-delete" method="post"
-              th:action="@{'/activities/' + ${block.activity().id()} + '/delete'}"
-              th:attr="data-confirm=#{lastSession.deleteConfirm}">
-            <input type="hidden" name="back" value="/dashboard">
-            <button class="btn btn-danger btn-small" type="submit"
-                    th:text="#{lastSession.delete}">Delete</button>
-        </form>
         </details>
     </div>
 

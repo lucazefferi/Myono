@@ -4162,19 +4162,51 @@ input, select, textarea { color-scheme: inherit; }
   page reads as something to press. The same reasoning as the training icons, which is also why it is
   the same colour as them.
 */
-.badge-synced {
+/*
+  Both pills in the session's right-hand column, and they are one rule because they have to be exactly
+  the same height. Davide asked for that in those words - "esattamente alto quanto il bottone del
+  dispositivo" - and two rules with the same numbers written twice is two rules that drift apart the
+  first time one of them is touched. Everything that decides the height lives here; only the colour
+  differs below.
+*/
+.badge-synced,
+.badge-delete {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   font-family: var(--cond);
   font-size: 12px;
+  line-height: 1.2;
   letter-spacing: 1.4px;
   text-transform: uppercase;
-  color: var(--tiffany);
-  border: 1px solid var(--tiffany-line);
   border-radius: 999px;
   padding: 4px 10px;
+  white-space: nowrap;
 }
-/* The delete, folded away with the figures. Red, small, and never the first thing under a session -
-   and pushed to the right edge, under the source badge it lines up with. */
-.session-delete { margin-top: 12px; display: flex; justify-content: flex-end; }
+.badge-synced {
+  color: var(--tiffany);
+  border: 1px solid var(--tiffany-line);
+}
+/* The delete: the same pill in red, and it asks before it does anything. */
+.badge-delete {
+  width: auto;
+  margin: 0;
+  /* The tokens the rest of the application already uses for danger, so this follows the theme
+     rather than carrying two colours of its own. */
+  color: var(--danger-ink);
+  background: none;
+  border: 1px solid var(--danger);
+  cursor: pointer;
+}
+.badge-delete:hover { color: var(--danger); border-color: var(--danger); }
+/* The column itself: the badge, then the delete under it, both to the right edge. */
+.session-source {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+.session-source .session-delete { margin: 0; display: block; }
 /* One word at a time on the disclosure: "Espandi" until it is open, "Riduci" after. */
 .session-detail .session-detail-close,
 .session-detail[open] .session-detail-open { display: none; }
