@@ -1393,6 +1393,120 @@
 })();
 
 /* ---------------------------------------------------------------------------
+ * Dragging a booked session onto another day.
+ *
+ * The same gesture as the proposed week above, and one difference that changes
+ * everything about it: these sessions are real. The proposal is provisional until
+ * the athlete accepts it, so dragging there rewrites a hidden field and the whole
+ * week travels in one later submit. A booked session moved is a decision, and a
+ * decision that leaves no trace on the screen is one nobody trusts - so a drop
+ * here submits, and the page comes back with the session where it was put.
+ *
+ * That is also why this is a separate module rather than a parameter on the one
+ * above: they share a gesture and nothing else. Merging them would mean a flag
+ * threaded through every handler deciding whether this drop is real.
+ *
+ * Pointer Events for the same reason as there: the native drag API does not fire
+ * on touch at all, and this application is used on a phone.
+ * ------------------------------------------------------------------------- */
+(function () {
+  var week = document.querySelector('.agenda-week');
+  if (!week) {
+    return;
+  }
+
+  var dragging = null;
+  var pointerId = null;
+
+  function dayUnder(x, y) {
+    var element = document.elementFromPoint(x, y);
+    return element ? element.closest('.agenda-day') : null;
+  }
+
+  function highlight(row) {
+    week.querySelectorAll('.agenda-day.is-target').forEach(function (day) {
+      if (day !== row) {
+        day.classList.remove('is-target');
+      }
+    });
+    if (row) {
+      row.classList.add('is-target');
+    }
+  }
+
+  function reset() {
+    if (dragging) {
+      dragging.classList.remove('is-dragging');
+      dragging.style.transform = '';
+    }
+    highlight(null);
+    document.body.classList.remove('is-dragging-session');
+    dragging = null;
+    pointerId = null;
+  }
+
+  week.addEventListener('pointerdown', function (event) {
+    var grip = event.target.closest ? event.target.closest('.agenda-grip') : null;
+    if (!grip) {
+      return;
+    }
+    dragging = grip.closest('.agenda-item');
+    if (!dragging) {
+      return;
+    }
+    pointerId = event.pointerId;
+    dragging.classList.add('is-dragging');
+    dragging.dataset.startY = String(event.clientY);
+    // As above: stops the browser's long-press selecting the card's text and
+    // offering a context menu over the week while the drag runs underneath.
+    document.body.classList.add('is-dragging-session');
+    var selection = window.getSelection();
+    if (selection) {
+      selection.removeAllRanges();
+    }
+    event.preventDefault();
+  });
+
+  document.addEventListener('pointermove', function (event) {
+    if (!dragging || event.pointerId !== pointerId) {
+      return;
+    }
+    var moved = event.clientY - Number(dragging.dataset.startY || 0);
+    dragging.style.transform = 'translateY(' + moved + 'px)';
+    highlight(dayUnder(event.clientX, event.clientY));
+  });
+
+  document.addEventListener('pointerup', function (event) {
+    if (!dragging || event.pointerId !== pointerId) {
+      return;
+    }
+    var target = dayUnder(event.clientX, event.clientY);
+    var moving = dragging;
+    var from = moving.closest('.agenda-day');
+    reset();
+
+    // Dropped outside the week, or back where it started: nothing happened.
+    if (!target || target === from) {
+      return;
+    }
+    var form = moving.querySelector('.agenda-move');
+    var select = form ? form.querySelector('select[name="day"]') : null;
+    if (!form || !select) {
+      return;
+    }
+    // The select is the only day field in the form - see the template for why
+    // there is no hidden twin - so the drag writes into it and submits.
+    select.value = target.dataset.day;
+    // Moved on screen first: the request is a round trip, and a row that stays
+    // put until the page comes back reads as a drag that did not take.
+    target.appendChild(moving);
+    form.requestSubmit ? form.requestSubmit() : form.submit();
+  });
+
+  document.addEventListener('pointercancel', reset);
+})();
+
+/* ---------------------------------------------------------------------------
  * The big figures count up from zero.
  *
  * Its own module because the one above returns early on every page without a

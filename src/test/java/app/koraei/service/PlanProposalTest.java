@@ -547,9 +547,18 @@ class PlanProposalTest {
                 .as("the drop moves the row and rewrites the field")
                 .contains("target.appendChild(moving);")
                 .contains("field.value = target.dataset.day;");
-        assertThat(script)
-                .as("and submits nothing: no form is posted from the drag at all")
-                .doesNotContain("form.submit();");
+        // Scoped to the proposal's own module. The agenda one card down drags the same way and
+        // submits on every drop, which is right there and wrong here: a booked session moved is a
+        // decision, a proposed one is still being decided. Reading the whole file for "no submit
+        // anywhere" stopped being a statement about the proposal the moment a second dragger
+        // existed.
+        String proposalModule = script.substring(
+                script.indexOf("var week = document.querySelector('.proposal-week');"),
+                script.indexOf("var week = document.querySelector('.agenda-week');"));
+        assertThat(proposalModule)
+                .as("and submits nothing: no form is posted from the proposal's drag at all")
+                .doesNotContain("form.submit()")
+                .doesNotContain("requestSubmit");
         assertThat(read(Path.of(
                 "src/main/java/app/koraei/controller/PlannedSessionController.java")))
                 .as("the accept reads the days out of the same form as the ticks")

@@ -7,6 +7,9 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import java.time.LocalDate;
+
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
@@ -56,6 +59,10 @@ public class PlannedSessionController {
     public String agenda(Model model) {
         CurrentUser user = currentUserProvider.get();
         model.addAttribute("planned", planned.agenda(user.id()));
+        // The same sessions again, arranged as seven day rows. Both, because they answer different
+        // questions: the rows say which days are free, the list below says what happened to the ones
+        // behind us and what is booked beyond the week.
+        model.addAttribute("agendaWeek", planned.week(user.id()));
         // "today" is not set here: ThemeAdvice puts the athlete's own today on every page, from the
         // one profile read it already makes. Deciding it here as well would be a second answer to
         // "what day is it for this person" for somebody to change independently of the first.
@@ -208,6 +215,29 @@ public class PlannedSessionController {
      * <p>Kept as a skipped session rather than deleted, because three skipped strength sessions is
      * something the coach needs to see and a deleted row is a week that looks unplanned.
      */
+    /**
+     * Moves one session to another day.
+     *
+     * <p>Its own endpoint rather than the full edit, because this is what a drag produces: a session
+     * and a day. Posting it through the edit form would mean the drag script rebuilding every other
+     * field to send it back unchanged, and anything it got wrong would be silently lost.
+     *
+     * <p>A form post and a redirect, not a background call. Unlike the proposed week - where every
+     * drag is provisional until the athlete accepts the week - moving a booked session is a decision,
+     * and a decision that leaves no trace on the screen is one nobody trusts.
+     */
+    @PostMapping("/planned/{sessionId}/move")
+    public String move(@PathVariable UUID sessionId,
+            @RequestParam(name = "day", required = false)
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate day,
+            RedirectAttributes redirect) {
+        String errorKey = planned.moveTo(currentUserProvider.get().id(), sessionId, day);
+        if (errorKey != null) {
+            redirect.addFlashAttribute("plannedError", errorKey);
+        }
+        return "redirect:/planned";
+    }
+
     @PostMapping("/planned/{sessionId}/skip")
     public String skip(@PathVariable UUID sessionId, RedirectAttributes redirect) {
         planned.skip(currentUserProvider.get().id(), sessionId);

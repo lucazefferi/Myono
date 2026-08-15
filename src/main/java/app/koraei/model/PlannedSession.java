@@ -149,6 +149,19 @@ public class PlannedSession {
         this.updatedAt = Instant.now();
     }
 
+    /**
+     * The same session, on another day.
+     *
+     * <p>Its own method rather than a setter, and it changes only the day: moving a session is what
+     * dragging one does, and a drag has a day and nothing else to say. Everything the athlete wrote
+     * about it - the distance, the routine, the note, the hour - is untouched, which is what makes a
+     * mis-drag cost nothing but a second drag.
+     */
+    public void moveTo(LocalDate day) {
+        this.plannedOn = day;
+        this.updatedAt = Instant.now();
+    }
+
     /** The athlete deciding not to do it, which is a decision worth keeping rather than a delete. */
     public void skip() {
         this.status = PlannedStatus.SKIPPED;

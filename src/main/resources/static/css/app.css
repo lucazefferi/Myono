@@ -5527,3 +5527,96 @@ body.is-dragging-session * {
   color: var(--mut);
 }
 .diet-empty { margin-top: 12px; }
+\n
+/*
+  ---------- the week, as seven rows ----------
+
+  A row per day whether anything is on it or not: that is what makes a free day visible, and it is
+  the whole reason this exists beside the list below. Today's row carries an edge in the accent, so
+  it is found without reading seven dates.
+
+  The grip is the only thing with touch-action: none. On the whole row the page could not be
+  scrolled by touching a session, which is a worse problem than a drag that needs aiming.
+*/
+.agenda-hint { margin: 0 0 12px; font-size: 12px; line-height: 1.5; }
+.agenda-week { list-style: none; margin: 0; padding: 0; }
+.agenda-day {
+  padding: 8px 0 8px 10px;
+  border-left: 2px solid transparent;
+  border-top: 1px solid var(--line-soft);
+}
+.agenda-day:first-child { border-top: none; }
+.agenda-day-today { border-left-color: var(--accent); }
+.agenda-day.is-target { background: var(--field); border-left-color: var(--tiffany); }
+.agenda-day-head { display: flex; align-items: baseline; gap: 8px; }
+.agenda-day-head .planned-day { font-size: 14px; }
+.agenda-day-head .planned-date { font-family: var(--cond); font-size: 12px; color: var(--mut); }
+/* Only on an empty row, and always rendered: a row emptied by dragging its session away has to be
+   able to say "riposo" without the server drawing the page again. */
+.agenda-day-rest {
+  display: none;
+  margin-left: auto;
+  font-family: var(--cond);
+  font-size: 12px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--mut2);
+}
+.agenda-day-free .agenda-day-rest { display: inline; }
+
+.agenda-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--field);
+}
+.agenda-item.is-dragging {
+  border-color: var(--tiffany);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .45);
+  position: relative;
+  z-index: 2;
+  /*
+    pointer-events: none while it is being dragged, and it is load-bearing rather than cosmetic.
+    The row follows the finger, so it sits under the pointer - and document.elementFromPoint then
+    returns the row itself, whose closest(".agenda-day") is the day it started in. Every drop read
+    as "back where it came from" and moved nothing. Same line, same reason, as the proposal above.
+  */
+  pointer-events: none;
+}
+.agenda-item-done { opacity: .6; }
+.agenda-grip {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  min-height: 44px;
+  color: var(--mut2);
+  cursor: grab;
+  touch-action: none;
+}
+.agenda-item-main { flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+.agenda-sport { font-size: 14px; }
+.agenda-detail { font-family: var(--cond); font-size: 12px; color: var(--mut); }
+.agenda-move { flex: 0 0 auto; }
+.agenda-move-fold > summary {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 0 4px;
+  cursor: pointer;
+  list-style: none;
+  font-family: var(--cond);
+  font-size: 12px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--mut);
+}
+.agenda-move-fold > summary::-webkit-details-marker { display: none; }
+.agenda-move-fold[open] > summary .session-detail-mark { transform: rotate(90deg); }
+.agenda-move-fold select { width: 100%; min-height: 44px; margin: 4px 0 6px; }

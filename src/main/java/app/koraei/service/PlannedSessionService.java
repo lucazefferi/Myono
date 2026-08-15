@@ -117,6 +117,95 @@ public class PlannedSessionService {
     }
 
     /**
+     * The week as seven day rows, today first.
+     *
+     * <p>The agenda has always been a list, which answers "what have I got planned" and not the
+     * question an athlete actually asks it — "which day is free". A list of four sessions does not
+     * say which three days are empty; seven rows say it by construction, because a day with nothing
+     * in it is a row with nothing in it and cannot claim otherwise. It is the same trick the proposed
+     * week uses one card up, and Davide asked for the agenda to work the same way.
+     *
+     * <p>Seven days from today rather than Monday to Sunday. This is a planning surface, not a
+     * report: on a Friday the useful week is Friday to Thursday, and a grid starting on Monday would
+     * spend five of its seven rows on days that have already happened.
+     */
+    @Transactional(readOnly = true)
+    public List<AgendaDay> week(UUID userId) {
+        LocalDate today = clock.today(userId);
+        List<PlannedSessionView> found =
+                view(userId, sessions.between(userId, today, today.plusDays(DAYS_ON_AGENDA - 1)));
+
+        List<AgendaDay> days = new ArrayList<>();
+        for (int ahead = 0; ahead < DAYS_ON_AGENDA; ahead++) {
+            LocalDate day = today.plusDays(ahead);
+            days.add(new AgendaDay(day, found.stream()
+                    .filter(session -> session.plannedOn().equals(day))
+                    .toList()));
+        }
+        return days;
+    }
+
+    /** How many rows the agenda draws. A week, because that is the unit training is planned in. */
+    public static final int DAYS_ON_AGENDA = 7;
+
+    /**
+     * Moves one session to another day, changing nothing else about it.
+     *
+     * <p>A separate operation from {@link #update}, which takes the whole form. Moving a session is
+     * the one edit that happens by dragging, and dragging cannot supply a distance, a note and a
+     * routine — it supplies a day. Going through the full update would mean the drag script
+     * reconstructing every other field to send it back unchanged, and a field it got wrong would be
+     * silently lost.
+     *
+     * <p>Bounded to the same window the agenda draws. A day outside it is not something the interface
+     * can produce, so it is a request that did not come from the interface.
+     *
+     * @return null when it moved, or a message key explaining why it did not
+     */
+    @Transactional
+    public String moveTo(UUID userId, UUID sessionId, LocalDate day) {
+        if (day == null) {
+            return "planned.error.noDay";
+        }
+        LocalDate today = clock.today(userId);
+        if (day.isBefore(today) || day.isAfter(today.plusDays(DAYS_ON_AGENDA - 1))) {
+            return "planned.error.dayOutOfRange";
+        }
+        PlannedSession session = sessions.findByIdAndUserId(sessionId, userId).orElse(null);
+        if (session == null) {
+            return "planned.error.notFound";
+        }
+        session.moveTo(day);
+        log.info("Planned session moved for user {}", userId);
+        return null;
+    }
+
+    /**
+     * One day of the agenda.
+     *
+     * @param sessions what is planned on it, which is empty for most days of most weeks and that is
+     *                 the point of drawing them
+     */
+    public record AgendaDay(LocalDate day, List<PlannedSessionView> sessions) {
+
+        public boolean isFree() {
+            return sessions.isEmpty();
+        }
+
+        public boolean isToday(LocalDate today) {
+            return day.equals(today);
+        }
+
+        public String dayName(java.util.Locale locale) {
+            return day.getDayOfWeek().getDisplayName(java.time.format.TextStyle.FULL, locale);
+        }
+
+        public String dayLabel() {
+            return day.format(java.time.format.DateTimeFormatter.ofPattern("dd/MM", java.util.Locale.ROOT));
+        }
+    }
+
+    /**
      * The next session still ahead of them, for the dashboard.
      *
      * <p>One, never a list: the card answers "what do I do now", and three answers to that is no
