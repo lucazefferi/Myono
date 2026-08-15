@@ -265,8 +265,12 @@
     -->
     <a class="menu-onboarding" th:if="${athlete != null and athlete.onboardingPending()}"
        th:href="@{/welcome}" th:text="#{menu.onboarding}">Finish setting up</a>
-    <a th:href="@{/profile}" th:text="#{menu.profile}">Your profile</a>
-    <a th:href="@{/dashboard}" th:text="#{menu.dashboard}">Dashboard</a>
+    <!--
+      Not the dashboard, not the profile, not the schedules: those three are the bottom bar, which is
+      on every screen and one thumb away. A menu that repeats the bar is a menu somebody has to read
+      past to find what is only here - and eleven destinations is already a list rather than a glance.
+      Davide asked for the navigation trimmed to what is not already in the two bars, and this is it.
+    -->
     <a th:href="@{/goals}" th:text="#{menu.goals}">Goals</a>
     <a th:href="@{/weight}" th:text="#{menu.weight}">Weight</a>
     <a th:href="@{/diet}" th:text="#{menu.diet}">Eating plan</a>
@@ -276,7 +280,6 @@
     <a th:href="@{/planned#propose}" th:text="#{menu.aiPlan}">AI training plan</a>
     <a th:href="@{/planned}" th:text="#{menu.scheduled}">Scheduled sessions</a>
 
-    <a th:href="@{/plans}" th:text="#{menu.plans}">Training plans</a>
     <a th:href="@{/sessions}" th:text="#{menu.history}">Workout history</a>
     <!--
       The .FIT upload. It had no entry point anywhere in the interface: the page, the queue, the

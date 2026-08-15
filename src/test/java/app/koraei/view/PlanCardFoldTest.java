@@ -35,10 +35,11 @@ class PlanCardFoldTest {
     void theCardOpensOnATap() throws IOException {
         String card = read(CARD);
 
-        assertThat(card).contains("<details class=\"card-fold\">");
+        assertThat(card).contains("<details class=\"card-fold\" data-remember=");
         assertThat(card)
-                .as("no open attribute: closed is the state the page loads in")
-                .doesNotContain("<details class=\"card-fold\" open");
+                .as("no open attribute: closed is the state the page loads in, unless the athlete"
+                        + " left it open and the browser remembers")
+                .doesNotContain("data-remember=\"plans\" open");
         assertThat(card).contains("#{plan.expand}");
     }
 
@@ -50,7 +51,7 @@ class PlanCardFoldTest {
 
         assertThat(card.indexOf("#{plan.heading}"))
                 .as("the heading is printed before the fold opens")
-                .isLessThan(card.indexOf("<details class=\"card-fold\">"));
+                .isLessThan(card.indexOf("<details class=\"card-fold\""));
     }
 
     /** Everything that made the card long is inside it, the coach's paragraph included. */
@@ -58,7 +59,7 @@ class PlanCardFoldTest {
     @DisplayName("the schedules and the comment are both folded away")
     void theLongPartsAreInside() throws IOException {
         String card = read(CARD);
-        int fold = card.indexOf("<details class=\"card-fold\">");
+        int fold = card.indexOf("<details class=\"card-fold\"");
         int close = card.lastIndexOf("</details>");
 
         assertThat(card.indexOf("class=\"plan-list\"")).isBetween(fold, close);

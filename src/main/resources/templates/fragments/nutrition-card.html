@@ -24,10 +24,16 @@
       The explainer that used to sit in the heading moved inside; two nested <details> with one
       summary each would give the athlete two triangles to guess between.
     -->
-    <details class="nutrition-accordion" open>
+    <details class="nutrition-accordion" data-remember="nutrition" open>
         <summary>
+            <!--
+              One heading, not two. The eyebrow above the title said "Monitor nutrizionale" and so
+              did the title: the same three words twice, forty pixels apart, at the top of the
+              tallest card on the page. Every other card's eyebrow says something the title does not
+              - "Prossimo allenamento" over "Cosa manca questa settimana" - and this one only ever
+              repeated itself.
+            -->
             <span class="card-head nutrition-summary-head">
-                <span class="card-eyebrow" th:text="#{nutrition.eyebrow}">Nutrition monitor</span>
                 <span class="card-title-row">
                     <span th:replace="~{fragments/icons :: icon('nutrition')}"></span>
                     <h3 th:text="#{nutrition.heading}">Nutrition monitor</h3>
@@ -271,11 +277,23 @@
     <!-- ---------- what was logged ---------- -->
     <ul class="meal-list" th:unless="${nutrition.isEmpty()}">
         <li th:each="entry : ${nutrition.entries()}" class="meal-row">
+            <!--
+              The meal on one line, the rest of it under.
+
+              Davide asked for the rows compressed. What was making them heavy was not the number of
+              facts but their arrangement: the description, then a second line carrying the calories,
+              the source and the time, all three in small uppercase, under every meal of the day. The
+              calories are the figure somebody scans a list of meals for, so they move up beside the
+              name where the eye already is, and the line underneath is left with the two things that
+              are context rather than content - where the numbers came from and when it was logged.
+            -->
             <span class="meal-row-main">
-                <span class="meal-row-text" th:text="${entry.description()}">150 g pollo</span>
-                <span class="meal-row-meta">
-                    <span th:if="${entry.kcal() != null}"
+                <span class="meal-row-line">
+                    <span class="meal-row-text" th:text="${entry.description()}">150 g pollo</span>
+                    <span class="meal-row-kcal" th:if="${entry.kcal() != null}"
                           th:text="${entry.kcal()} + ' kcal'">420 kcal</span>
+                </span>
+                <span class="meal-row-meta">
                     <!-- Says where the numbers came from: an estimate off a photograph deserves
                          more scepticism than one the athlete typed, and only they can judge. An
                          entry that has been corrected says MANUAL, which is the strongest of the

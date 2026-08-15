@@ -780,6 +780,58 @@
 })();
 
 /* ---------------------------------------------------------------------------
+ * Cards stay how the athlete left them.
+ *
+ * Every fold in this application is a <details>, which means it forgets: close
+ * the nutrition monitor, go to the chat, come back, and it is open again. On a
+ * page of six cards that is the athlete tidying the same screen every visit, and
+ * it is why Davide asked for it - a card he closed should stay closed.
+ *
+ * Only cards ask for this, by carrying data-remember. The small disclosures - a
+ * session's figures, a meal's correction form, a question box - deliberately do
+ * not: those are opened for one thing and closed again, and remembering them
+ * would mean coming back to a page with four panels hanging open.
+ *
+ * localStorage rather than a column: it is a preference about this browser, it
+ * costs no request, and an athlete on a second device gets the default rather
+ * than the other one's state. A refusal to store (private mode, storage full) is
+ * caught and ignored - the fold still works, it just forgets, which is exactly
+ * where it started.
+ * ------------------------------------------------------------------------- */
+(function () {
+  function remember(fold) {
+    if (fold.dataset.rememberBound) {
+      return;
+    }
+    fold.dataset.rememberBound = '1';
+    var key = 'koraei.fold.' + fold.getAttribute('data-remember');
+    try {
+      var saved = localStorage.getItem(key);
+      if (saved === 'open' || saved === 'closed') {
+        fold.open = saved === 'open';
+      }
+    } catch (ignored) {
+      return;   // no storage: leave the markup's own default alone
+    }
+    fold.addEventListener('toggle', function () {
+      try {
+        localStorage.setItem(key, fold.open ? 'open' : 'closed');
+      } catch (ignored) {
+        // Nothing to do and nothing worth saying: the fold works, it forgets.
+      }
+    });
+  }
+
+  function bind() {
+    document.querySelectorAll('details[data-remember]').forEach(remember);
+  }
+  bind();
+  // Cards arriving later through HTMX - the nutrition monitor swaps itself after
+  // every meal - need the same treatment, and must not be bound twice.
+  document.body.addEventListener('htmx:afterSwap', bind);
+})();
+
+/* ---------------------------------------------------------------------------
  * The colour selector, applied instantly.
  *
  * Without this the selector is a form post and a redirect: a full round trip and

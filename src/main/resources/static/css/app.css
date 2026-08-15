@@ -91,6 +91,14 @@
   color-scheme: dark;
 
   /*
+    NOTHING UNDER 12px. There were thirty-odd declarations between 9px and 11.5px in here - the
+    eyebrows, the units, the tile captions, the meta under a meal - and on a phone in daylight they
+    were the small print of an application whose whole job is to be read at a glance, one-handed,
+    often outdoors. Davide asked for a floor and 12px is it. Where something needed to look smaller
+    than what it labels, it is the weight and the colour that carry that now, not the size.
+  */
+
+  /*
     Tiffany, fixed. Every other colour here follows the accent the athlete chose; this one marks
     things that are not about them and not controls - where a workout came from, and the training
     icons. A constant colour is what makes those findable without reading them.
@@ -664,7 +672,7 @@ input[type="file"] {
 .upcoming-tag {
   margin-left: 8px;
   font-family: var(--cond);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: .10em;
   text-transform: uppercase;
   color: var(--mut2);
@@ -861,7 +869,7 @@ input[type="file"] {
   align-items: baseline;
   margin: 0 0 14px;
   font-family: var(--cond);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 1.2px;
   text-transform: uppercase;
   color: var(--mut2);
@@ -983,7 +991,7 @@ input[type="file"] {
 .goal-group-count {
   margin-left: auto;
   font-family: var(--cond);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 1.2px;
   color: var(--accent-text);
   white-space: nowrap;
@@ -1009,7 +1017,7 @@ input[type="file"] {
   gap: 10px;
   margin: 18px 0;
   font-family: var(--cond);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 1.4px;
   text-transform: uppercase;
   color: var(--mut2);
@@ -1046,7 +1054,7 @@ input[type="file"] {
   cursor: pointer;
   list-style: none;
   font-family: var(--cond);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 1.4px;
   text-transform: uppercase;
   color: var(--mut);
@@ -1132,18 +1140,18 @@ input[type="file"] {
 .day-label { display: grid; justify-items: center; margin-top: 8px; line-height: 1.1; }
 .day-weekday {
   font-family: var(--cond);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 1px;
   text-transform: uppercase;
   color: var(--mut2);
 }
-.day-date { font-size: 10px; color: var(--mut2); font-variant-numeric: tabular-nums; }
+.day-date { font-size: 12px; color: var(--mut2); font-variant-numeric: tabular-nums; }
 /* Today is the column the athlete is standing in, and it is not finished yet. */
 .day-today .day-weekday { color: var(--accent-text); }
 
 .day-figures { display: grid; justify-items: center; gap: 2px; margin-top: 6px; }
 .day-figure {
-  font-size: 11px;
+  font-size: 12px;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   color: var(--ink-2);
@@ -1154,7 +1162,7 @@ input[type="file"] {
 .day-figure[class*="vol-c"] { color: var(--bar); }
 .day-rest-word {
   font-family: var(--cond);
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 1px;
   text-transform: uppercase;
   color: var(--mut2);
@@ -1225,7 +1233,7 @@ input[type="file"] {
 }
 .strava-credit {
   font-family: var(--cond);
-  font-size: 11.5px;
+  font-size: 12px;
   letter-spacing: 1.6px;
   text-transform: uppercase;
   color: var(--mut2);
@@ -1269,7 +1277,7 @@ input[type="file"] {
 }
 .plan-card-count {
   font-family: var(--cond);
-  font-size: 11.5px;
+  font-size: 12px;
   letter-spacing: 1.4px;
   text-transform: uppercase;
   color: var(--mut2);
@@ -1301,7 +1309,7 @@ input[type="file"] {
 }
 .history-fact {
   font-family: var(--cond);
-  font-size: 11.5px;
+  font-size: 12px;
   letter-spacing: 1.2px;
   text-transform: uppercase;
   color: var(--mut);
@@ -1310,7 +1318,7 @@ input[type="file"] {
    marked, in the accent colour, rather than hidden or flagged red. */
 .history-open {
   font-family: var(--cond);
-  font-size: 11.5px;
+  font-size: 12px;
   letter-spacing: 1.2px;
   text-transform: uppercase;
   color: var(--accent-text);
@@ -1521,7 +1529,7 @@ input[type="file"] {
   background: var(--accent-soft);
   color: var(--accent-text);
   font-family: var(--cond);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 1.4px;
   text-transform: uppercase;
 }
@@ -1538,7 +1546,7 @@ input[type="file"] {
   align-items: baseline;
   gap: 8px;
   font-family: var(--cond);
-  font-size: 11.5px;
+  font-size: 12px;
   letter-spacing: 1.6px;
   text-transform: uppercase;
   color: var(--mut2);
@@ -1604,7 +1612,7 @@ input[type="file"] {
 .discipline-target input { width: 84px; margin: 0; text-align: right; }
 .discipline-unit {
   font-family: var(--cond);
-  font-size: 11.5px;
+  font-size: 12px;
   letter-spacing: 1.4px;
   text-transform: uppercase;
   color: var(--mut2);
@@ -1884,7 +1892,7 @@ input[type="file"] {
   padding: 0;
   margin: 12px 0 0;
   font-family: var(--cond);
-  font-size: 11.5px;
+  font-size: 12px;
   letter-spacing: 1px;
   text-transform: uppercase;
   color: var(--mut2);
@@ -1935,7 +1943,7 @@ input[type="file"] {
 .volume-value { font-family: var(--cond); color: var(--ink-2); font-size: 14px; letter-spacing: 1px; }
 /* nowrap: "14 km" is one quantity and a column narrow enough to split it is narrow enough to let
    the figure overhang instead. */
-.volume-km { font-family: var(--cond); font-size: 11.5px; letter-spacing: 1px; white-space: nowrap; }
+.volume-km { font-family: var(--cond); font-size: 12px; letter-spacing: 1px; white-space: nowrap; }
 .volume-basis { margin: 12px 0 0; font-size: 12.5px; }
 
 /* The per-session view, folded away inside the same card: same question, finer resolution. */
@@ -1991,7 +1999,7 @@ input[type="file"] {
 .activity-origin {
   margin-left: auto;
   font-family: var(--cond);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 1.4px;
   text-transform: uppercase;
@@ -2014,7 +2022,7 @@ input[type="file"] {
   border: 1px solid var(--line);
   border-radius: 999px;
   font-family: var(--cond);
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 1.2px;
   text-transform: uppercase;
@@ -2273,7 +2281,7 @@ body:has(.chat-shell) nav.top { max-width: 860px; }
 .box-comment-wait { font-size: 13px; margin: 0; }
 /* When the advice was written. Small, under it: advice is rewritten when something happens rather
    than every day, so a sentence from Tuesday can be correct on Thursday and must say so. */
-.box-advice-when { display: block; margin-top: 4px; font-size: 11px; }
+.box-advice-when { display: block; margin-top: 4px; font-size: 12px; }
 
 /* One exchange, foldable. The marker is the only affordance it needs; the summary carries the
    athlete's question, truncated, so a folded row still says what it was about. */
@@ -2381,7 +2389,7 @@ a.memory-card { display: block; color: inherit; }
 a.memory-card:hover { text-decoration: none; border-color: var(--accent-line); }
 a.memory-card:hover .memory-more { color: var(--accent-text); }
 .memory-more { font-family: var(--cond); font-size: 12.5px; letter-spacing: 1.2px; color: var(--mut); }
-.memory-when { display: block; margin-top: 3px; font-size: 11px; }
+.memory-when { display: block; margin-top: 3px; font-size: 12px; }
 
 /* ---------- profile picture ---------- */
 .avatar-row { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; margin: 14px 0 4px; }
@@ -2581,7 +2589,7 @@ a.memory-card:hover .memory-more { color: var(--accent-text); }
 /* The label reads right-to-left on a right-hand bubble; the text stays
    left-aligned, because centred or right-aligned prose is harder to read. */
 .bubble-athlete .bubble-who { justify-content: flex-end; }
-.bubble-who { margin-bottom: 5px; letter-spacing: 2px; font-size: 11.5px; }
+.bubble-who { margin-bottom: 5px; letter-spacing: 2px; font-size: 12px; }
 .bubble-coach .bubble-who { color: var(--accent-text); }
 .bubble-text { font-size: 16.5px; color: var(--ink-2); }
 .bubble-text p { margin: 0 0 8px; }
@@ -2862,7 +2870,7 @@ form.htmx-request button, button.htmx-request { animation: pending 1s ease-in-ou
   color: var(--mut);
   cursor: pointer;
   font-family: var(--cond);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 1.8px;
   text-transform: uppercase;
@@ -3422,7 +3430,7 @@ input[type="file"]:hover { border-color: var(--accent-line); }
 .appearance .appearance-caption {
   width: 100%;
   font-family: var(--cond);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 1.4px;
   text-transform: uppercase;
   color: var(--mut2);
@@ -3793,7 +3801,7 @@ body { overflow-x: hidden; }
 .gauge-caption {
   margin: 10px 0 2px;
   font-family: var(--cond);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 2.4px;
   text-transform: uppercase;
@@ -3968,7 +3976,7 @@ body { overflow-x: hidden; }
   gap: 10px;
   margin: 14px 0 10px;
   font-family: var(--cond);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 2.4px;
   text-transform: uppercase;
@@ -3987,7 +3995,7 @@ body { overflow-x: hidden; }
 .bubble-who { display: flex; align-items: baseline; gap: 8px; }
 .bubble-time {
   font-family: var(--cond);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
   letter-spacing: 1.2px;
   color: var(--mut2);
@@ -4050,7 +4058,7 @@ input, select, textarea { color-scheme: inherit; }
    The labels are what tell the two apart. */
 .set-label {
   font-family: var(--cond);
-  font-size: 10.5px;
+  font-size: 12px;
   letter-spacing: 1.4px;
   text-transform: uppercase;
   color: var(--mut2);
@@ -4066,7 +4074,7 @@ input, select, textarea { color-scheme: inherit; }
   display: inline-block;
   margin-top: 8px;
   font-family: var(--cond);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 1.4px;
   text-transform: uppercase;
   color: var(--accent-text);
@@ -4115,7 +4123,7 @@ input, select, textarea { color-scheme: inherit; }
   background: var(--accent-soft);
   color: var(--accent-ink);
   font-family: var(--cond);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 1.1px;
 }
@@ -4156,7 +4164,7 @@ input, select, textarea { color-scheme: inherit; }
 */
 .badge-synced {
   font-family: var(--cond);
-  font-size: 10.5px;
+  font-size: 12px;
   letter-spacing: 1.4px;
   text-transform: uppercase;
   color: var(--tiffany);
@@ -4186,7 +4194,7 @@ input, select, textarea { color-scheme: inherit; }
 }
 .metric-label {
   font-family: var(--cond);
-  font-size: 10.5px;
+  font-size: 12px;
   letter-spacing: 1.3px;
   text-transform: uppercase;
   color: var(--mut2);
@@ -4216,7 +4224,7 @@ input, select, textarea { color-scheme: inherit; }
 }
 /* While the coach is deciding. Small and quiet: it sits beside three figures that are already
    readable, and it is replaced by the word itself a moment later. */
-.metric-grade-wait { font-size: 11.5px; line-height: 1.35; }
+.metric-grade-wait { font-size: 12px; line-height: 1.35; }
 
 
 /* ---------- nutrition monitor ----------
@@ -4241,7 +4249,7 @@ input, select, textarea { color-scheme: inherit; }
 .nutrition-kcal-value { color: var(--accent-text); font-size: 20px; font-weight: 600; }
 .nutrition-kcal-target {
   font-family: var(--cond);
-  font-size: 11.5px;
+  font-size: 12px;
   letter-spacing: 1.3px;
   color: var(--mut2);
 }
@@ -4318,7 +4326,7 @@ input, select, textarea { color-scheme: inherit; }
   border: 1px solid var(--accent-line);
   border-radius: 999px;
   padding: 1px 8px;
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 1px;
   color: var(--accent-text);
 }
@@ -4450,15 +4458,28 @@ input, select, textarea { color-scheme: inherit; }
 }
 .meal-row-main { min-width: 0; }
 .meal-row-text { display: block; font-size: 14px; }
+/* The meal and what it cost, on one line: the name takes the room it needs, the calories sit at the
+   right where a list of them can be scanned down. */
+.meal-row-line { display: flex; align-items: baseline; gap: 10px; }
+.meal-row-line .meal-row-text { flex: 1 1 auto; min-width: 0; }
+.meal-row-kcal {
+  flex: 0 0 auto;
+  font-family: var(--cond);
+  font-size: 13px;
+  color: var(--accent-text);
+  white-space: nowrap;
+}
+/* Under it, the context. No longer uppercase: it was three uppercase items under every meal of the
+   day, which reads as three labels rather than as an aside - and uppercase is what you set a short
+   label in, not a line of running text. */
 .meal-row-meta {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-top: 3px;
+  margin-top: 2px;
   font-family: var(--cond);
-  font-size: 11px;
-  letter-spacing: 1.1px;
-  text-transform: uppercase;
+  font-size: 12px;
+  letter-spacing: .4px;
   color: var(--mut2);
 }
 .meal-row-source { color: var(--mut); }
@@ -4513,17 +4534,17 @@ input, select, textarea { color-scheme: inherit; }
 }
 .meal-edit-form label {
   font-family: var(--cond);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 1.1px;
   text-transform: uppercase;
   color: var(--mut2);
 }
 .meal-edit-form input { width: 100%; }
-.meal-edit-hint { margin: 2px 0 0; font-size: 11.5px; }
+.meal-edit-hint { margin: 2px 0 0; font-size: 12px; }
 
 /* What logging costs, under the input that spends it. Small and grey: it is a standing fact about
    the control above, not a warning about what just happened. */
-.nutrition-cost { margin: 6px 0 0; font-size: 11.5px; line-height: 1.45; }
+.nutrition-cost { margin: 6px 0 0; font-size: 12px; line-height: 1.45; }
 /*
   The coach's sentence about the meal just logged. Shown once, on the swap that logged it, and never
   again - which is why it is styled as something that arrived rather than as part of the card: a left
@@ -4542,7 +4563,7 @@ input, select, textarea { color-scheme: inherit; }
 .box-ask-cost {
   margin-left: 8px;
   font-family: var(--cond);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 1.1px;
   text-transform: uppercase;
 }
@@ -4585,7 +4606,7 @@ input, select, textarea { color-scheme: inherit; }
 }
 .nutrition-history-day {
   font-family: var(--cond);
-  font-size: 11.5px;
+  font-size: 12px;
   letter-spacing: 1.2px;
   text-transform: uppercase;
   color: var(--mut2);
@@ -4624,7 +4645,7 @@ input, select, textarea { color-scheme: inherit; }
 .goal-unit {
   margin-left: 8px;
   font-family: var(--cond);
-  font-size: 11.5px;
+  font-size: 12px;
   letter-spacing: 1.4px;
   text-transform: uppercase;
   color: var(--mut2);
@@ -4663,7 +4684,7 @@ input, select, textarea { color-scheme: inherit; }
 .box-recap-from {
   flex: 0 0 auto;
   font-family: var(--cond);
-  font-size: 11.5px;
+  font-size: 12px;
   letter-spacing: 1.4px;
   text-transform: uppercase;
   color: var(--accent-ink);
@@ -4780,7 +4801,7 @@ input, select, textarea { color-scheme: inherit; }
 .card-eyebrow {
   display: block;
   font-family: var(--cond);
-  font-size: 10.5px;
+  font-size: 12px;
   letter-spacing: 1.8px;
   text-transform: uppercase;
   color: var(--mut2);
@@ -4834,7 +4855,7 @@ input, select, textarea { color-scheme: inherit; }
   align-items: center;
   gap: 6px;
   font-family: var(--cond);
-  font-size: 10.5px;
+  font-size: 12px;
   letter-spacing: 1.6px;
   text-transform: uppercase;
   color: var(--accent-ink);
@@ -4984,7 +5005,7 @@ input, select, textarea { color-scheme: inherit; }
    reads for somebody who cannot tell the two colours apart. */
 .plan-entry-last {
   font-family: var(--cond);
-  font-size: 10.5px;
+  font-size: 12px;
   letter-spacing: 1.4px;
   text-transform: uppercase;
   color: var(--accent-ink);
@@ -5106,7 +5127,7 @@ input, select, textarea { color-scheme: inherit; }
    from across the room. */
 .planned-near {
   font-family: var(--cond);
-  font-size: 11.5px;
+  font-size: 12px;
   letter-spacing: 1px;
   text-transform: uppercase;
   color: var(--accent-text);
@@ -5124,7 +5145,7 @@ input, select, textarea { color-scheme: inherit; }
 */
 .planned-status {
   font-family: var(--cond);
-  font-size: 11.5px;
+  font-size: 12px;
   letter-spacing: 1px;
   text-transform: uppercase;
   color: var(--mut2);
@@ -5168,7 +5189,7 @@ input, select, textarea { color-scheme: inherit; }
 .next-planned-eyebrow {
   display: block;
   font-family: var(--cond);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 1.5px;
   text-transform: uppercase;
   color: var(--accent-text);
@@ -5227,7 +5248,7 @@ input, select, textarea { color-scheme: inherit; }
    script toggles one class on the row and the badge, the dimming and the rest line all follow. */
 .proposal-day-free {
   font-family: var(--cond);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 1px;
   text-transform: uppercase;
   color: var(--mut2);
@@ -5489,7 +5510,7 @@ body.is-dragging-session * {
   cursor: pointer;
   list-style: none;
   font-family: var(--cond);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 1.2px;
   text-transform: uppercase;
   color: var(--mut);

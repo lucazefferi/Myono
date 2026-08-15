@@ -92,6 +92,31 @@ public record BoxAdvice(String html, Instant writtenAt, LocalDate day, boolean s
     }
 
     /** How many more times this box may be written today. */
+    /**
+     * How much text is worth putting behind a control.
+     *
+     * <p>Roughly three lines of Italian on a 390px screen. Counted in characters because that is
+     * what the server has: the clamp itself is done in CSS, which knows the font and the width and
+     * is the only thing that can fold accurately — this only decides whether to draw the control at
+     * all. Getting it a little wrong is cheap in one direction (a control that opens a comment
+     * already fully visible) and cheap in the other (a comment of four lines shown whole).
+     */
+    private static final int LONG_ENOUGH_TO_FOLD = 190;
+
+    /**
+     * Whether this comment needs an "Espandi" under it.
+     *
+     * <p>Every card's comment folds now, not only the overall reading — three sentences of Italian
+     * is five or six lines on a phone, under every card on the page. But a comment that already fits
+     * must not carry a control that does nothing, which is what this decides.
+     *
+     * <p>Measured on the text rather than the markup: the html carries paragraph tags, and counting
+     * those as text would fold a two-line comment because it happened to be in two paragraphs.
+     */
+    public boolean isLong() {
+        return html != null && html.replaceAll("<[^>]*>", "").strip().length() > LONG_ENOUGH_TO_FOLD;
+    }
+
     public int writesLeftToday(LocalDate today, int perDay) {
         return day.equals(today) ? Math.max(0, perDay - writesToday) : perDay;
     }

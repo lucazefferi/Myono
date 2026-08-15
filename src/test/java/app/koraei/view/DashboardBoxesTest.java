@@ -156,14 +156,17 @@ class DashboardBoxesTest {
     }
 
     @Test
-    @DisplayName("only the overall reading folds, and its control says what pressing it does")
-    void theOverallReadingFolds() throws IOException {
+    @DisplayName("a long comment folds, a short one does not, and the control says what it does")
+    void longCommentsFold() throws IOException {
         String fragment = read(COMMENT);
 
-        // The fold is the LOAD box's alone. The other four are three sentences by their own prompt
-        // and would hide nothing behind a control.
-        assertThat(fragment).contains("${box.name() == 'LOAD'} ? ' advice-fold' : ''");
-        assertThat(fragment).contains("<details class=\"advice-more\" th:if=\"${box.name() == 'LOAD'}\"");
+        // The fold used to be the LOAD box's alone, on the reasoning that the other four are three
+        // sentences by their own prompt and would hide nothing. True in sentences, wrong in lines:
+        // three sentences of Italian is five or six of them on a 390px screen, under every card.
+        // Now the length decides, so a comment that already fits carries no control at all - an
+        // "Espandi" that reveals nothing is worse than no control.
+        assertThat(fragment).contains("${boxAdvice.isLong()} ? ' advice-fold' : ''");
+        assertThat(fragment).contains("<details class=\"advice-more\" th:if=\"${boxAdvice.isLong()}\"");
         // Two labels, one shown at a time, both from the bundle - "Espandi" until it is open and
         // "Riduci" after.
         assertThat(fragment).contains("#{dashboard.comment.expand}");

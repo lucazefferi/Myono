@@ -108,7 +108,7 @@
          through CoachReplyRenderer, which is what turns model output into the small set of tags
          this is allowed to contain. Nothing else writes to this field. -->
     <div class="ai-feedback" th:if="${boxAdvice != null}"
-         th:classappend="${box.name() == 'LOAD'} ? ' advice-fold' : ''">
+         th:classappend="${boxAdvice.isLong()} ? ' advice-fold' : ''">
         <span class="set-label" th:text="#{dashboard.comment.heading}">Koræi says</span>
         <!--
           Three lines, then "Espandi".
@@ -124,11 +124,16 @@
           paragraph alone - see app.css, where the reason it is the paragraph and not the block is
           written down.
 
-          Only the LOAD box folds. The others are three sentences by their own prompt and have
-          nothing to hide behind a control.
+          Every box folds, not only the overall reading. That was the first version, on the
+          reasoning that the other cards are three sentences by their own prompt and had nothing to
+          hide - which is true in sentences and wrong in lines: three sentences of Italian on a
+          390px screen is five or six of them, under every card on the page. Davide asked for the
+          coach's comments to show a couple of lines with a way to open them, and he was right about
+          where the weight is. A comment shorter than the clamp shows whole and the control under it
+          does nothing, which is the correct behaviour for a text that fits.
         -->
         <div class="ai-feedback-body" th:utext="${boxAdvice.html()}">Solid week.</div>
-        <details class="advice-more" th:if="${box.name() == 'LOAD'}">
+        <details class="advice-more" th:if="${boxAdvice.isLong()}">
             <summary>
                 <span class="advice-more-open" th:text="#{dashboard.comment.expand}">Expand</span>
                 <span class="advice-more-close" th:text="#{dashboard.comment.collapse}">Collapse</span>
