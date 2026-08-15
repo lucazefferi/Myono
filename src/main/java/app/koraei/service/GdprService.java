@@ -23,6 +23,7 @@ import app.koraei.exception.NotFoundException;
 import app.koraei.repository.AccountResetRepository;
 import app.koraei.repository.ActivityQueryRepository;
 import app.koraei.repository.ChatRepository;
+import app.koraei.repository.DietPlanRepository;
 import app.koraei.repository.WeightEntryRepository;
 
 /**
@@ -50,6 +51,7 @@ public class GdprService {
     private final PasswordEncoder passwordEncoder;
     private final ObjectMapper json;
     private final WeightEntryRepository weights;
+    private final DietPlanRepository diets;
 
     public GdprService(
             UserService users,
@@ -61,7 +63,8 @@ public class GdprService {
             FitFileStorage storage,
             PasswordEncoder passwordEncoder,
             ObjectMapper json,
-            WeightEntryRepository weights) {
+            WeightEntryRepository weights,
+            DietPlanRepository diets) {
         this.users = users;
         this.activities = activities;
         this.reset = reset;
@@ -72,6 +75,7 @@ public class GdprService {
         this.passwordEncoder = passwordEncoder;
         this.json = json;
         this.weights = weights;
+        this.diets = diets;
     }
 
     /**
@@ -98,6 +102,10 @@ public class GdprService {
             // copy they can take elsewhere - a history of their weight that only exists inside this
             // application would be exactly the thing portability is for.
             writeJson(zip, "weight.json", weights.findByKeyUserIdOrderByKeyWeighedOnDesc(userId));
+            // The eating plans written for them, for the same reason: it is their data, and a plan
+            // they liked should be theirs to keep when they leave.
+            writeJson(zip, "eating-plans.json", diets.findByUserIdOrderByCreatedAtDesc(userId,
+                    org.springframework.data.domain.PageRequest.of(0, 50)));
             writeJson(zip, "conversations.json",
                     conversations.findByUserIdOrderByCreatedAtDesc(userId,
                             org.springframework.data.domain.PageRequest.of(0, 1_000)));

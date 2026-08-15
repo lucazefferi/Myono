@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<!--
+  The written eating plan.
+
+  The nutrition monitor counts what has been eaten. This is the other half, and the one Davide asked
+  for: what to eat, as real dishes with real weights, built from the athlete's own weight, sex,
+  height, lifestyle and goals and to the same daily targets the monitor already computes from them.
+
+  Written once, read for a fortnight. It is not edited here, and that is why it is a document rather
+  than a form: an athlete does not correct a plan, they ask for another one.
+
+  The disclaimer is on the page and not only in the plan's own notes, because the notes are written
+  by a model and this sentence has to be there whatever the model wrote.
+-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
+<head>
+    <title th:text="#{diet.title}">Eating plan</title>
+</head>
+<body>
+<main class="app-shell">
+    <h1 class="page-title" th:text="#{diet.title}">Eating plan</h1>
+
+    <div class="alert alert-error" th:if="${dietError}" th:text="#{${dietError}}">
+        That did not work.
+    </div>
+
+    <!-- ---------- asking for one ---------- -->
+    <section class="card">
+        <div class="card-head">
+            <div class="card-title-row">
+                <span th:replace="~{fragments/icons :: icon('nutrition')}"></span>
+                <h2 class="card-h" th:text="#{diet.write.heading}">Have Koræi write one</h2>
+            </div>
+        </div>
+
+        <p class="muted diet-lead" th:text="#{diet.write.lead}">
+            Built from your weight, height, sex, activity and goals.
+        </p>
+
+        <!--
+          A plain post, not an HTMX swap. What comes back replaces the whole page, so there is
+          nothing to swap in place - and the first version of this form carried hx-post with
+          hx-swap="none", which is HTMX intercepting the submit and then doing nothing with the
+          answer: the button worked and the page never changed.
+
+          data-waiting is the small hook that gives a plain form a waiting state. Writing a plan is
+          twenty seconds of a model composing a day of meals, and a page that sits there doing
+          nothing gets the button pressed twice.
+        -->
+        <form th:action="@{/diet}" method="post" th:if="${dietAvailable}" data-waiting="diet-wait">
+            <button class="btn btn-primary" type="submit"
+                    th:text="${diet != null} ? #{diet.write.again} : #{diet.write.action}">
+                Write my plan
+            </button>
+            <span class="muted box-ask-cost" th:text="#{diet.write.cost}">uses one AI interaction</span>
+            <p class="magic-fill-status waiting-wrap" id="diet-wait" hidden>
+                <th:block th:replace="~{fragments/waiting :: wait('fork', #{diet.write.waiting})}"></th:block>
+            </p>
+        </form>
+        <p class="muted" th:unless="${dietAvailable}" th:text="#{diet.error.unavailable}">
+            The coach is not available on this installation.
+        </p>
+
+        <!--
+          The sentence that has to be there whatever the model wrote. A plan produced by an
+          application from six numbers is a starting point; the person who can build a real one knows
+          things this cannot - what the athlete's blood work says, what they cannot digest, what they
+          are being treated for.
+        -->
+        <p class="diet-disclaimer" th:text="#{diet.disclaimer}">
+            This is a starting point, not a prescription. For a real plan, see a qualified
+            professional.
+        </p>
+    </section>
+
+    <!-- ---------- the plan ---------- -->
+    <th:block th:if="${diet != null and diet.exists()}">
+        <section class="card diet-plan">
+            <div class="card-head">
+                <span class="card-eyebrow" th:text="#{diet.plan.eyebrow}">Your plan</span>
+                <div class="card-title-row">
+                    <h2 class="card-h" th:text="#{diet.plan.heading}">The day</h2>
+                    <span class="card-head-end muted" th:if="${diet.writtenAt() != null}"
+                          th:text="${when.format(diet.writtenAt(), 'dd/MM')}">14/08</span>
+                </div>
+            </div>
+
+            <!-- What it adds up to, in the same four figures the monitor counts. -->
+            <ul class="diet-totals" th:if="${diet.hasTotals()}">
+                <li><span th:text="${diet.kcal()}">2700</span><span th:text="' ' + #{nutrition.kcal}"> kcal</span></li>
+                <li th:if="${diet.proteinG() != null}">
+                    <span th:text="${diet.proteinG()} + ' g'">150 g</span>
+                    <span th:text="#{nutrition.macro.protein}">protein</span>
+                </li>
+                <li th:if="${diet.carbsG() != null}">
+                    <span th:text="${diet.carbsG()} + ' g'">330 g</span>
+                    <span th:text="#{nutrition.macro.carbs}">carbohydrate</span>
+                </li>
+                <li th:if="${diet.fatG() != null}">
+                    <span th:text="${diet.fatG()} + ' g'">75 g</span>
+                    <span th:text="#{nutrition.macro.fat}">fat</span>
+                </li>
+            </ul>
+
+            <!--
+              A meal per block, in the order it is eaten. The dishes are a list and not a paragraph
+              because that is how somebody reads a plan in a kitchen: down the left for the food,
+              across for how much.
+            -->
+            <div class="diet-meal" th:each="meal : ${diet.meals()}">
+                <div class="diet-meal-head">
+                    <span class="diet-meal-name" th:text="${meal.name()}">Colazione</span>
+                    <span class="diet-meal-at" th:if="${meal.hasTime()}" th:text="${meal.at()}">07:30</span>
+                    <span class="diet-meal-kcal" th:if="${meal.hasKcal()}"
+                          th:text="${meal.kcal()} + ' kcal'">620 kcal</span>
+                </div>
+                <ul class="diet-dishes">
+                    <li th:each="dish : ${meal.dishes()}">
+                        <span class="diet-food" th:text="${dish.food()}">Fiocchi d'avena</span>
+                        <span class="diet-amount" th:if="${dish.hasAmount()}"
+                              th:text="${dish.amount()}">80 g</span>
+                    </li>
+                </ul>
+                <!-- The swap, folded: it is worth having and it is not what you read first. -->
+                <details class="diet-alt" th:if="${meal.hasAlternative()}">
+                    <summary>
+                        <span th:text="#{diet.plan.alternative}">In alternativa</span>
+                        <span class="session-detail-mark" aria-hidden="true"></span>
+                    </summary>
+                    <p th:text="${meal.alternative()}">Pane integrale 80 g…</p>
+                </details>
+            </div>
+
+            <p class="diet-notes" th:if="${diet.hasNote()}" th:text="${diet.note()}">
+                How to use the plan.
+            </p>
+        </section>
+    </th:block>
+
+    <p class="muted diet-empty" th:if="${diet == null or !diet.exists()}" th:text="#{diet.empty}">
+        No plan yet.
+    </p>
+</main>
+</body>
+</html>

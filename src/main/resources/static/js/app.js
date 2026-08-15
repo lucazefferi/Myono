@@ -541,6 +541,37 @@
     }
   }, true);
 
+  /* -------------------------------------------------------------------------
+   * A waiting state for a plain form that takes a long time.
+   *
+   * HTMX gives every swapped request an indicator for free. A form that posts
+   * normally and lands on a redirect gets nothing, and most of them do not need
+   * anything - a redirect after saving a weight is instant. Writing an eating
+   * plan is not: it is twenty seconds of a model composing a day of meals, and a
+   * page that sits there doing nothing gets the button pressed again.
+   *
+   * The markup asks for it: data-waiting on the form, naming the element to
+   * reveal. No inline handler, and nothing happens to forms that do not ask.
+   * ----------------------------------------------------------------------- */
+  document.addEventListener('submit', function (event) {
+    var form = event.target;
+    if (!(form instanceof HTMLFormElement) || !form.hasAttribute('data-waiting')) {
+      return;
+    }
+    // Only once the browser is actually submitting: a form stopped by validation
+    // above would otherwise be left showing a spinner for a request nobody sent.
+    if (form.noValidate && !form.checkValidity()) {
+      return;
+    }
+    var waiting = document.getElementById(form.getAttribute('data-waiting'));
+    if (waiting) {
+      waiting.hidden = false;
+    }
+    form.querySelectorAll('button[type="submit"]').forEach(function (button) {
+      button.disabled = true;
+    });
+  });
+
   /*
    * A message goes away as soon as the field is right.
    *

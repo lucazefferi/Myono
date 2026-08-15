@@ -21,7 +21,7 @@ import org.junit.jupiter.api.Test;
  *
  * <p>Two ways it can lie. It can point somewhere that does not exist — a menu entry that 404s costs
  * the athlete a page load to learn nothing — and it can pretend something is ready when it is not.
- * The menu lists thirteen sections, several of which are still being built, so the entries behind
+ * The menu lists fourteen sections, several of which are still being built, so the entries behind
  * those are rendered as plain text with a badge instead of as links. Both properties live in a
  * template rather than in any Java class, which is why this test reads the template.
  *
@@ -51,8 +51,8 @@ class SideMenuTest {
     }
 
     @Test
-    @DisplayName("thirteen entries, and every one of them leaves the menu")
-    void listsThirteenFlatEntries() throws IOException {
+    @DisplayName("fourteen entries, and every one of them leaves the menu")
+    void listsFourteenFlatEntries() throws IOException {
         String drawer = drawer();
 
         // Only the entries: everything above the separator. Below it are the language switch and
@@ -61,15 +61,15 @@ class SideMenuTest {
         long links = Pattern.compile("<a th:href=\"@\\{[^}]+}\"").matcher(entries).results().count();
 
         assertThat(links)
-                .as("the menu is thirteen destinations, one line each")
-                .isEqualTo(13);
+                .as("the menu is fourteen destinations, one line each")
+                .isEqualTo(14);
     }
 
     /**
      * The .FIT import is in the menu, because for a while it was in nothing at all.
      *
      * <p>The count above is a style rule — one line per entry, nothing nested — and a count is happy
-     * to be satisfied by the wrong thirteen. What actually went wrong was the other direction, and no
+     * to be satisfied by the wrong fourteen. What actually went wrong was the other direction, and no
      * test here could see it: the upload page, its queue, its parser and their own tests were all
      * present and working, and the only way to reach any of it was to type {@code /import} into the
      * address bar. It left the dashboard when the upload moved off it, and it left this menu when the
