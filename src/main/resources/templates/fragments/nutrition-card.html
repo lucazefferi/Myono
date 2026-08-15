@@ -231,6 +231,26 @@
         <p class="muted nutrition-cost" th:text="#{nutrition.log.cost}">
             Each meal logged uses one AI interaction.
         </p>
+
+        <!--
+          What the coach made of the meal just logged.
+
+          Davide asked for an opinion after every upload, and he is right that the card needed one: a
+          plate photographed and answered with four numbers is a receipt, and nobody photographs their
+          lunch to be given a receipt.
+
+          It comes back on the same completion as the figures, so it costs no interaction of its own -
+          and it is not stored. The sentence is about the plate in front of them, read in the seconds
+          after logging it; under a meal from Tuesday it would be noise. So it appears on the swap
+          that logged the meal and is gone on the next page load, which is exactly as long as it is
+          about anything.
+
+          Directly under the form rather than beside the row, because that is where the athlete is
+          already looking when the spinner stops.
+        -->
+        <p class="meal-advice" th:if="${nutritionAdvice}" th:text="${nutritionAdvice}">
+            Good plate: high in protein, low in fat.
+        </p>
     </div>
 
     <!-- ---------- what was logged ---------- -->

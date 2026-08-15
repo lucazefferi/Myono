@@ -15,6 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 import app.koraei.dto.MacroTargetForm;
 import app.koraei.dto.MealCorrectionForm;
 import app.koraei.dto.MealEstimate;
+import app.koraei.dto.MealLogged;
 import app.koraei.dto.NutritionDay;
 import app.koraei.dto.NutritionHistoryDay;
 import app.koraei.dto.UploadedImage;
@@ -128,12 +129,12 @@ public class NutritionService {
      *
      * @param text   what the athlete typed, such as "60g orzo, 150g pollo"; may be blank with photos
      * @param photos the plate, never stored — read on this request and gone when it ends
-     * @return null when it was logged, or a message key explaining why it was not
+     * @return whether it was logged, and the coach's sentence about the meal when there is one
      */
-    public String log(UUID userId, String text, List<UploadedImage> photos) {
+    public MealLogged log(UUID userId, String text, List<UploadedImage> photos) {
         if (countToday(userId) >= MAX_ENTRIES_PER_DAY) {
             log.info("Nutrition log refused for user {}: at the daily entry ceiling", userId);
-            return "nutrition.error.tooManyEntries";
+            return MealLogged.failed("nutrition.error.tooManyEntries");
         }
 
         // Before spending anything: has this athlete already told us what these words are worth?
@@ -144,21 +145,25 @@ public class NutritionService {
         if (known != null) {
             store(userId, new MealEstimate(known.getDescription(), known.getKcal(),
                     known.getCarbsG(), known.getProteinG(), known.getFatG(), known.getWaterMl(),
-                    null), key, known.getSource(), true);
+                    null, null), key, known.getSource(), true);
             log.info("Nutrition entry reused for user {}, no interaction spent", userId);
-            return null;
+            // No opinion with it: nothing was asked of a model, so there is nothing new to say. The
+            // alternative - a second call purely to comment on a meal we already knew the figures
+            // for - would undo the saving this whole branch exists for.
+            return MealLogged.of(null);
         }
 
         // Outside any transaction: this is an HTTP call to a model and takes seconds.
         MealEstimate estimate = estimates.estimate(userId, text, photos);
         if (!estimate.isEstimated()) {
-            return estimate.messageKey() == null ? "nutrition.error.notReadable" : estimate.messageKey();
+            return MealLogged.failed(estimate.messageKey() == null
+                    ? "nutrition.error.notReadable" : estimate.messageKey());
         }
 
         NutritionSource source = photos == null || photos.isEmpty()
                 ? NutritionSource.TEXT : NutritionSource.PHOTO;
         store(userId, estimate, key, source, false);
-        return null;
+        return MealLogged.of(estimate.advice());
     }
 
     /**

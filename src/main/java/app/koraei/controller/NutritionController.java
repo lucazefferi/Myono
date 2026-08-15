@@ -2,6 +2,7 @@ package app.koraei.controller;
 
 import app.koraei.dto.MacroTargetForm;
 import app.koraei.dto.MealCorrectionForm;
+import app.koraei.dto.MealLogged;
 import app.koraei.dto.UploadedImage;
 import app.koraei.security.CurrentUserProvider;
 import app.koraei.service.NutritionService;
@@ -69,8 +70,8 @@ public class NutritionController {
             Model model, RedirectAttributes redirect) {
 
         UUID userId = currentUser.get().id();
-        String errorKey = nutrition.log(userId, meal, read(photos));
-        return answer(errorKey, htmx, model, redirect);
+        MealLogged logged = nutrition.log(userId, meal, read(photos));
+        return answer(logged.errorKey(), logged.advice(), htmx, model, redirect);
     }
 
     /**
@@ -155,16 +156,29 @@ public class NutritionController {
 
     /** The card in place for HTMX, a redirect to the dashboard for everyone else. */
     private String answer(String errorKey, String htmx, Model model, RedirectAttributes redirect) {
+        return answer(errorKey, null, htmx, model, redirect);
+    }
+
+    /**
+     * @param advice the coach's sentence about the meal just logged, shown once; null everywhere
+     *               else, because saving a target or deleting a row is not a meal to have an
+     *               opinion about
+     */
+    private String answer(String errorKey, String advice, String htmx, Model model,
+            RedirectAttributes redirect) {
         if (htmx != null) {
             // Through the shared filler, not by listing attributes here. Listing them here is what
             // made the photo control vanish after the first swap - see NutritionCardModel.
-            cardModel.putOn(model, currentUser.get().id(), errorKey);
+            cardModel.putOn(model, currentUser.get().id(), errorKey, advice);
             return CARD;
         }
         if (errorKey != null) {
             // Survives the redirect, and lands in the model under the same name the swapped
             // fragment uses - so the template has one expression, not two.
             redirect.addFlashAttribute("nutritionError", errorKey);
+        }
+        if (advice != null) {
+            redirect.addFlashAttribute("nutritionAdvice", advice);
         }
         return "redirect:/dashboard#nutrition";
     }

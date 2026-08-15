@@ -39,6 +39,20 @@ public class NutritionCardModel {
      * @param errorKey a message key to show above the card, or null
      */
     public void putOn(Model model, UUID userId, String errorKey) {
+        putOn(model, userId, errorKey, null);
+    }
+
+    /**
+     * The same, plus the coach's sentence about the meal that was just logged.
+     *
+     * <p>An overload rather than a fourth argument everywhere: only one of the five things that
+     * re-render this card has an opinion to carry, and the other four should not have to say "null"
+     * to prove it.
+     *
+     * @param advice one sentence about the meal just logged, or null - it is shown once and never
+     *               stored, so it is here and nowhere else
+     */
+    public void putOn(Model model, UUID userId, String errorKey, String advice) {
         var today = nutrition.today(userId);
         model.addAttribute("nutrition", today);
         model.addAttribute("nutritionEstimateAvailable", nutrition.isEstimateAvailable());
@@ -60,5 +74,6 @@ public class NutritionCardModel {
         model.addAttribute("nutritionDayName",
                 today.day().getDayOfWeek().getDisplayName(TextStyle.FULL, locale));
         model.addAttribute("nutritionError", errorKey);
+        model.addAttribute("nutritionAdvice", advice);
     }
 }

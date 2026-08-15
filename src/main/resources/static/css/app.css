@@ -4500,6 +4500,21 @@ input, select, textarea { color-scheme: inherit; }
 /* What logging costs, under the input that spends it. Small and grey: it is a standing fact about
    the control above, not a warning about what just happened. */
 .nutrition-cost { margin: 6px 0 0; font-size: 11.5px; line-height: 1.45; }
+/*
+  The coach's sentence about the meal just logged. Shown once, on the swap that logged it, and never
+  again - which is why it is styled as something that arrived rather than as part of the card: a left
+  rule in the accent, the same shape as the coach's boxes elsewhere.
+*/
+.meal-advice {
+  margin: 10px 0 0;
+  padding: 8px 10px;
+  border-left: 2px solid var(--accent);
+  border-radius: 0 8px 8px 0;
+  background: var(--field);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--txt);
+}
 .box-ask-cost {
   margin-left: 8px;
   font-family: var(--cond);

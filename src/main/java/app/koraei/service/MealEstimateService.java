@@ -48,8 +48,17 @@ public class MealEstimateService {
 
     private static final Logger log = LoggerFactory.getLogger(MealEstimateService.class);
 
-    /** How many photographs one meal may carry — a plate and its label is two. */
-    public static final int MAX_PHOTOS = 2;
+    /**
+     * How many photographs one meal may carry.
+     *
+     * <p>Two, on the reasoning that a plate and its label is two. That was a meal photographed by
+     * somebody checking a packet, and a meal at a table is not that: a primo, a secondo, a contorno
+     * and a glass is four pictures of one lunch, and the second of them met "massimo due foto".
+     *
+     * <p>Four, then, and not more. Every image is billed and read, so the ceiling is the point at
+     * which one meal stops being one meal - and four dishes is already a generous table.
+     */
+    public static final int MAX_PHOTOS = 4;
 
     /** As long as the chat accepts, so one field cannot be used to smuggle a prompt. */
     public static final int MAX_TEXT_LENGTH = 300;
@@ -65,9 +74,16 @@ public class MealEstimateService {
     private static final int MAX_KCAL = MealEstimate.MAX_KCAL;
     private static final BigDecimal MAX_MACRO_G = MealEstimate.MAX_MACRO_G;
     private static final int MAX_WATER_ML = MealEstimate.MAX_WATER_ML;
+    private static final int MAX_ADVICE = MealEstimate.MAX_ADVICE;
 
-    /** Enough for the small JSON object below and nothing else. */
-    private static final int MAX_REPLY_TOKENS = 400;
+    /**
+     * Enough for the small JSON object below and nothing else.
+     *
+     * <p>Raised from 400 when the opinion joined the figures in the same reply: a sentence or two of
+     * Italian is roughly 60 tokens, and a reply cut off mid-string is not JSON at all - the whole
+     * estimate would be lost to save a fifth of a completion.
+     */
+    private static final int MAX_REPLY_TOKENS = 600;
 
     /**
      * What the model is told, and why the portion rules take up most of it.
@@ -92,14 +108,26 @@ public class MealEstimateService {
             Reply with JSON only. No prose, no markdown fences. The shape is exactly:
 
             {"description":"150 g chicken breast, 60 g barley","kcal":420,"carbsG":45,
-             "proteinG":38,"fatG":8,"waterMl":null}
+             "proteinG":38,"fatG":8,"waterMl":null,
+             "advice":"Buon piatto: proteine alte e grassi bassi, aggiungi verdura per saziarti."}
 
             A second example, so the first is not read as a typical size. A plate of pasta with
             tomato sauce and grated cheese, photographed at home, is around 200 g of cooked pasta,
             two tablespoons of oil in the sauce and 15 g of cheese:
 
             {"description":"Pasta al pomodoro, circa 200 g cotta, con olio e parmigiano","kcal":610,
-             "carbsG":78,"proteinG":18,"fatG":24,"waterMl":null}
+             "carbsG":78,"proteinG":18,"fatG":24,"waterMl":null,
+             "advice":"Piatto ricco di carboidrati e povero di proteine: affiancaci una fonte proteica."}
+
+            MORE THAN ONE PHOTOGRAPH. Several images may arrive together. They are ONE meal - the
+            same plate from another angle, a second course, a side dish, the label on the packet.
+            Look at every one of them before you answer.
+            - Different views of the same food are ONE portion. Do not count it twice; the extra
+              angles are there to help you judge how much there is.
+            - Different dishes are all part of the meal, and the figures are the TOTAL of them.
+              Add the calories and every macro together, and name each dish in the description.
+            - Never answer from the first image alone. If you were sent three photographs, three
+              photographs are what the athlete ate from.
 
             PORTIONS. This is where these estimates go wrong, and they go wrong in one direction:
             too low. Three rules, in order of how much they matter.
@@ -134,6 +162,16 @@ public class MealEstimateService {
             - If the athlete states an amount, use theirs. They weighed it; you are guessing.
             - If it is not food or drink, or you cannot tell what it is, reply exactly
               {"description":null}
+
+            "advice" is REQUIRED on every answer and it is the part the athlete reads. One or two
+            sentences, in their language, about THIS meal: what it is good for, what it is short of,
+            what to put with it or after it. Speak about the food in front of you and never in
+            generalities - "mangia sano" and "bevi acqua" are not opinions, they are what is left
+            when nothing was looked at. You may mention a macro that stands out, a portion that
+            looks large or small for a training day, or what would balance the plate. No diagnosis,
+            no diet plan, no calorie prescription: for those, say to see a qualified professional.
+            Leave "advice" out only when there is no meal to comment on - the {"description":null}
+            reply above.
             """;
 
     private final CoachClient coach;
@@ -204,7 +242,15 @@ public class MealEstimateService {
 
         long start = System.currentTimeMillis();
         try {
-            String question = typed.isEmpty() ? "Estimate this meal." : typed;
+            // How many images were attached, said in the text. The rule above is worth little on
+            // its own: a model handed several images and no count reads the first one and answers
+            // about it, which is exactly what was reported - three photographs of one lunch, one
+            // dish estimated. A number in the question is what makes the rest of them findable.
+            String asked = typed.isEmpty() ? "Estimate this meal." : typed;
+            String question = media.size() > 1
+                    ? asked + "\n[" + media.size() + " photographs of this same meal are attached."
+                            + " Read all " + media.size() + " of them and give one total.]"
+                    : asked;
             ChatResponse response = client.prompt()
                     .options(ChatOptions.builder().maxTokens(MAX_REPLY_TOKENS).build())
                     .system(language.instructionFor(userId) + INSTRUCTIONS)
@@ -258,12 +304,17 @@ public class MealEstimateService {
             if (description.length() > MAX_DESCRIPTION) {
                 description = description.substring(0, MAX_DESCRIPTION);
             }
+            String advice = AiPhotoRules.sanitize(root.path("advice").asText(""));
+            if (advice.length() > MAX_ADVICE) {
+                advice = advice.substring(0, MAX_ADVICE);
+            }
             return new MealEstimate(description,
                     wholeNumber(root.path("kcal"), MAX_KCAL),
                     grams(root.path("carbsG")),
                     grams(root.path("proteinG")),
                     grams(root.path("fatG")),
                     wholeNumber(root.path("waterMl"), MAX_WATER_ML),
+                    advice.isEmpty() ? null : advice,
                     null);
         } catch (Exception e) {
             // Not JSON at all — the model answered in prose, or the reply was cut short.
