@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<!--
+  Everything that can be done to one planned session: skip it, put it back, delete it, correct it.
+
+  A fragment because there are two places a session is shown and they must offer the same things.
+  The week grid is where an athlete looks - it is the answer to "what does my week look like" - and
+  the list underneath holds what the grid cannot reach: something planned further out, and something
+  left unresolved before this Monday.
+
+  It became a fragment on report. Davide, of the agenda page: "questa schermata e un casino, ripete
+  le stesse cose e non si capisce a cosa dovrebbe servire". The grid and the list were rendering the
+  same sessions, one under the other, and only one of the two could be acted on. Splitting them by
+  which days they cover is half the fix; this is the other half, so that splitting them costs the
+  athlete nothing.
+
+  No script anywhere in here. Every control is a form, and the <details> that holds the edit fields
+  needs neither JavaScript nor a dialog - it opens where the athlete is looking, and it re-sends the
+  whole session so a half-applied change cannot happen.
+-->
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<body>
+
+<th:block th:fragment="actions(entry, sports, plans)">
+            <div class="planned-actions">
+                <form th:if="${entry.isOpen()}"
+                      th:action="@{'/planned/' + ${entry.id()} + '/skip'}" method="post">
+                    <button class="btn btn-secondary" type="submit"
+                            th:text="#{planned.skip}">Skip</button>
+                </form>
+                <form th:if="${!entry.isOpen() and !entry.isDone()}"
+                      th:action="@{'/planned/' + ${entry.id()} + '/reopen'}" method="post">
+                    <button class="btn btn-secondary" type="submit"
+                            th:text="#{planned.reopen}">Put it back</button>
+                </form>
+                <form th:action="@{'/planned/' + ${entry.id()} + '/delete'}" method="post"
+                      th:attr="data-confirm=#{planned.deleteConfirm}">
+                    <button class="btn btn-secondary" type="submit"
+                            th:text="#{planned.delete}">Delete</button>
+                </form>
+            </div>
+
+            <!--
+              Correcting one. A <details> rather than a second page or a dialog: it needs no
+              script, it opens where the athlete is looking, and the whole session is re-sent so
+              a half-applied change - the new day with the old distance - cannot happen.
+            -->
+            <details class="planned-edit" th:if="${!entry.isDone()}">
+                <summary th:text="#{planned.editIt}">Change it</summary>
+                <form th:action="@{'/planned/' + ${entry.id()}}" method="post">
+                    <div class="planned-row">
+                        <span class="planned-field">
+                            <label th:for="'day-' + ${entry.id()}"
+                                   th:text="#{planned.field.day}">Day</label>
+                            <input type="date" th:id="'day-' + ${entry.id()}" name="day"
+                                   required th:value="${entry.plannedOn()}">
+                        </span>
+                        <span class="planned-field">
+                            <label th:for="'time-' + ${entry.id()}"
+                                   th:text="#{planned.field.time}">Time</label>
+                            <input type="time" th:id="'time-' + ${entry.id()}" name="time"
+                                   th:value="${entry.timeLabel()}">
+                        </span>
+                    </div>
+                    <div class="planned-row">
+                        <span class="planned-field">
+                            <label th:for="'sport-' + ${entry.id()}"
+                                   th:text="#{planned.field.sport}">Discipline</label>
+                            <select th:id="'sport-' + ${entry.id()}" name="sport" required>
+                                <option th:each="choice : ${sports}" th:value="${choice.id()}"
+                                        th:selected="${choice == entry.sport()}"
+                                        th:text="#{'sport.' + ${choice.name().toLowerCase()}}">Running</option>
+                            </select>
+                        </span>
+                        <span class="planned-field">
+                            <label th:for="'km-' + ${entry.id()}"
+                                   th:text="#{planned.field.distance}">Kilometres</label>
+                            <input type="text" th:id="'km-' + ${entry.id()}" name="distanceKm"
+                                   inputmode="decimal" maxlength="6"
+                                   th:value="${entry.distanceLabel(#locale)}">
+                        </span>
+                        <span class="planned-field">
+                            <label th:for="'min-' + ${entry.id()}"
+                                   th:text="#{planned.field.duration}">Minutes</label>
+                            <input type="text" th:id="'min-' + ${entry.id()}" name="durationMin"
+                                   inputmode="numeric" maxlength="3"
+                                   th:value="${entry.durationMin()}">
+                        </span>
+                    </div>
+                    <span class="planned-field" th:if="${!#lists.isEmpty(plans)}">
+                        <label th:for="'plan-' + ${entry.id()}"
+                               th:text="#{planned.field.plan}">Gym schedule</label>
+                        <select th:id="'plan-' + ${entry.id()}" name="planId">
+                            <option value="" th:text="#{planned.field.noPlan}">None</option>
+                            <option th:each="plan : ${plans}" th:value="${plan.id()}"
+                                    th:selected="${plan.id() == entry.planId()}"
+                                    th:text="${plan.name()}">Push Day</option>
+                        </select>
+                    </span>
+                    <span class="planned-field">
+                        <label th:for="'note-' + ${entry.id()}"
+                               th:text="#{planned.field.note}">Note</label>
+                        <input type="text" th:id="'note-' + ${entry.id()}" name="note"
+                               maxlength="300" th:value="${entry.note()}">
+                    </span>
+                    <button class="btn btn-primary" type="submit"
+                            th:text="#{planned.save}">Save</button>
+                </form>
+            </details>
+</th:block>
+
+</body>
+</html>

@@ -58,7 +58,18 @@ public class PlannedSessionController {
     @GetMapping("/planned")
     public String agenda(Model model) {
         CurrentUser user = currentUserProvider.get();
-        model.addAttribute("planned", planned.agenda(user.id()));
+        // Only what the grid does not already draw.
+        //
+        // Reported by Davide: "questa schermata e un casino, ripete le stesse cose e non si capisce a
+        // cosa dovrebbe servire". He was right and the duplication was total - the grid above and
+        // this list below were the same sessions, twice, one under the other. The list used to be the
+        // only view and the grid was added beside it; what nobody did was decide which of the two
+        // owned a session.
+        //
+        // The grid owns the week, because that is the question this page is opened with. The list
+        // keeps what falls outside it: a session further out than the grid reaches, and anything left
+        // unresolved before this Monday. Both are real and neither has anywhere else to live.
+        model.addAttribute("planned", planned.outsideTheWeek(user.id()));
         // The same sessions again, arranged as seven day rows. Both, because they answer different
         // questions: the rows say which days are free, the list below says what happened to the ones
         // behind us and what is booked beyond the week.

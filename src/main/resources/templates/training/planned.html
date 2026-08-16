@@ -316,14 +316,24 @@
         </p>
 
         <ul class="agenda-week">
+            <!--
+              One loop, and it has to be one loop.
+
+              The divider and the day rows were written as two th:each over the same list, which is
+              not "interleaved" - it is every divider first and then every day. Reported by Davide
+              with the label "SETTIMANA PROSSIMA" sitting above Monday the 10th, a day already gone:
+              the heading was in the right list and at the wrong end of it. A th:block iterates
+              without emitting a tag of its own, so the two <li> below alternate the way they read.
+            -->
+            <th:block th:each="slot, it : ${agendaWeek}">
+
             <!-- The heading that opens next week's rows. Only on the second Monday: the first row
                  of the list is a Monday too, and labelling that one would be saying "this week" over
                  the week the athlete is standing in. -->
-            <li class="agenda-week-break" th:each="slot, it : ${agendaWeek}"
-                th:if="${slot.startsWeek() and !it.first}"
+            <li class="agenda-week-break" th:if="${slot.startsWeek() and !it.first}"
                 th:text="#{planned.week.next}">Next week</li>
 
-            <li th:each="slot : ${agendaWeek}" class="agenda-day"
+            <li class="agenda-day"
                 th:classappend="(${slot.isFree()} ? 'agenda-day-free ' : '')
                                 + (${slot.isToday(today)} ? 'agenda-day-today ' : '')
                                 + (${slot.isPast(today)} ? 'agenda-day-past' : '')"
@@ -372,13 +382,14 @@
                       the other silently ignored - which of the two depends on the order they happen
                       to be written in, and that is not something to leave to a template.
                     -->
-                    <form class="agenda-move" method="post"
-                          th:action="@{'/planned/' + ${booked.id()} + '/move'}">
-                        <details class="agenda-move-fold">
-                            <summary>
-                                <span th:text="#{planned.propose.move}">Move</span>
-                                <span class="session-detail-mark" aria-hidden="true"></span>
-                            </summary>
+                    <details class="agenda-move-fold agenda-session-fold">
+                        <summary>
+                            <span th:text="#{planned.session.actions}">Change</span>
+                            <span class="session-detail-mark" aria-hidden="true"></span>
+                        </summary>
+
+                        <form class="agenda-move" method="post"
+                              th:action="@{'/planned/' + ${booked.id()} + '/move'}">
                             <label class="field-label"
                                    th:for="'to-' + ${booked.id()}"
                                    th:text="#{planned.propose.whichDay}">To</label>
@@ -395,10 +406,44 @@
                             </select>
                             <button class="btn btn-secondary btn-small" type="submit"
                                     th:text="#{planned.propose.move}">Move</button>
-                        </details>
-                    </form>
+                        </form>
+
+                        <!--
+                          And everything else that can be done to it, from the same fragment the list
+                          below uses. Before this, a session on the grid could only be dragged to
+                          another day: skipping, deleting and correcting lived in a second list that
+                          repeated every row of the grid underneath it. One session, one place, all
+                          of its controls.
+                        -->
+                        <th:block th:replace="~{fragments/planned-actions :: actions(${booked}, ${sports}, ${plans})}"></th:block>
+                    </details>
+                </div>
+
+                <!--
+                  What actually happened on a day that has gone.
+
+                  Reported by Davide: the days behind today said "riposo" on days he had trained.
+                  They were telling the truth about the plan and lying about the week - this grid
+                  reads planned_sessions, and a workout done without having been planned exists in
+                  neither. A row that says "rest" on a day somebody ran is worse than no row.
+
+                  Only for the days already gone: ahead of today there is nothing to have happened,
+                  and beside a session still to do a "done" line would read as a claim.
+                -->
+                <div th:each="done : ${slot.done()}" class="agenda-item agenda-item-actual"
+                     th:if="${slot.isPast(today)}">
+                    <span class="agenda-item-main">
+                        <span class="agenda-sport"
+                              th:text="#{'sport.' + ${done.sportSuffix()}}">Run</span>
+                        <span class="agenda-detail" th:if="${done.hasDistance()}"
+                              th:text="${done.distanceLabel(#locale)} + ' km'">8 km</span>
+                        <span class="agenda-detail" th:if="${done.hasDuration()}"
+                              th:text="#{planned.minutes(${done.durationMin()})}">45 min</span>
+                    </span>
+                    <span class="agenda-actual-mark" th:text="#{planned.done}">done</span>
                 </div>
             </li>
+            </th:block>
         </ul>
     </section>
 
@@ -477,91 +522,7 @@
                 <p class="planned-status" th:if="${!entry.isOpen() and !entry.isDone()}"
                    th:text="#{planned.status.skipped}">Skipped</p>
 
-                <div class="planned-actions">
-                    <form th:if="${entry.isOpen()}"
-                          th:action="@{'/planned/' + ${entry.id()} + '/skip'}" method="post">
-                        <button class="btn btn-secondary" type="submit"
-                                th:text="#{planned.skip}">Skip</button>
-                    </form>
-                    <form th:if="${!entry.isOpen() and !entry.isDone()}"
-                          th:action="@{'/planned/' + ${entry.id()} + '/reopen'}" method="post">
-                        <button class="btn btn-secondary" type="submit"
-                                th:text="#{planned.reopen}">Put it back</button>
-                    </form>
-                    <form th:action="@{'/planned/' + ${entry.id()} + '/delete'}" method="post"
-                          th:attr="data-confirm=#{planned.deleteConfirm}">
-                        <button class="btn btn-secondary" type="submit"
-                                th:text="#{planned.delete}">Delete</button>
-                    </form>
-                </div>
-
-                <!--
-                  Correcting one. A <details> rather than a second page or a dialog: it needs no
-                  script, it opens where the athlete is looking, and the whole session is re-sent so
-                  a half-applied change - the new day with the old distance - cannot happen.
-                -->
-                <details class="planned-edit" th:if="${!entry.isDone()}">
-                    <summary th:text="#{planned.editIt}">Change it</summary>
-                    <form th:action="@{'/planned/' + ${entry.id()}}" method="post">
-                        <div class="planned-row">
-                            <span class="planned-field">
-                                <label th:for="'day-' + ${entry.id()}"
-                                       th:text="#{planned.field.day}">Day</label>
-                                <input type="date" th:id="'day-' + ${entry.id()}" name="day"
-                                       required th:value="${entry.plannedOn()}">
-                            </span>
-                            <span class="planned-field">
-                                <label th:for="'time-' + ${entry.id()}"
-                                       th:text="#{planned.field.time}">Time</label>
-                                <input type="time" th:id="'time-' + ${entry.id()}" name="time"
-                                       th:value="${entry.timeLabel()}">
-                            </span>
-                        </div>
-                        <div class="planned-row">
-                            <span class="planned-field">
-                                <label th:for="'sport-' + ${entry.id()}"
-                                       th:text="#{planned.field.sport}">Discipline</label>
-                                <select th:id="'sport-' + ${entry.id()}" name="sport" required>
-                                    <option th:each="choice : ${sports}" th:value="${choice.id()}"
-                                            th:selected="${choice == entry.sport()}"
-                                            th:text="#{'sport.' + ${choice.name().toLowerCase()}}">Running</option>
-                                </select>
-                            </span>
-                            <span class="planned-field">
-                                <label th:for="'km-' + ${entry.id()}"
-                                       th:text="#{planned.field.distance}">Kilometres</label>
-                                <input type="text" th:id="'km-' + ${entry.id()}" name="distanceKm"
-                                       inputmode="decimal" maxlength="6"
-                                       th:value="${entry.distanceLabel(#locale)}">
-                            </span>
-                            <span class="planned-field">
-                                <label th:for="'min-' + ${entry.id()}"
-                                       th:text="#{planned.field.duration}">Minutes</label>
-                                <input type="text" th:id="'min-' + ${entry.id()}" name="durationMin"
-                                       inputmode="numeric" maxlength="3"
-                                       th:value="${entry.durationMin()}">
-                            </span>
-                        </div>
-                        <span class="planned-field" th:if="${!#lists.isEmpty(plans)}">
-                            <label th:for="'plan-' + ${entry.id()}"
-                                   th:text="#{planned.field.plan}">Gym schedule</label>
-                            <select th:id="'plan-' + ${entry.id()}" name="planId">
-                                <option value="" th:text="#{planned.field.noPlan}">None</option>
-                                <option th:each="plan : ${plans}" th:value="${plan.id()}"
-                                        th:selected="${plan.id() == entry.planId()}"
-                                        th:text="${plan.name()}">Push Day</option>
-                            </select>
-                        </span>
-                        <span class="planned-field">
-                            <label th:for="'note-' + ${entry.id()}"
-                                   th:text="#{planned.field.note}">Note</label>
-                            <input type="text" th:id="'note-' + ${entry.id()}" name="note"
-                                   maxlength="300" th:value="${entry.note()}">
-                        </span>
-                        <button class="btn btn-primary" type="submit"
-                                th:text="#{planned.save}">Save</button>
-                    </form>
-                </details>
+                <th:block th:replace="~{fragments/planned-actions :: actions(${entry}, ${sports}, ${plans})}"></th:block>
             </li>
         </ul>
     </div>

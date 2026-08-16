@@ -30,6 +30,82 @@
 
     <form th:action="@{/goals}" th:object="${form}" method="post">
 
+        <!--
+          ---------- what you train, and how much of it a week ----------
+
+          This lived on the profile page, between the athlete's height and their resting heart rate,
+          and it did not belong there. "Three gym sessions and three runs a week" is an intention,
+          not a measurement: it is a goal, it is edited when the other goals are, and it is the
+          denominator of the percentage the dashboard shows. Having it on one page and read on
+          another made a figure nobody could trace.
+
+          Every selectable sport is listed, ticked or not: a checkbox that is off still has to
+          render, and indexed binding needs the same rows on the way out and the way back in. The
+          hidden sport field is what survives that round trip.
+
+          FIRST ON THE PAGE, AND FOLDED. Asked for by Davide, who went looking for the running
+          session count and did not find it - it was at the foot of a page of goal checkboxes and
+          weight targets, below everything it decides. His rule for it: "deve essere la prima cosa
+          che utente seleziona quando inizia a usare app ma dopo non gli interessa se non quando
+          andra a modificare qualcosa, cosi lo vede ogni volta e si ricorda che puo modificarlo ma
+          non impegna troppa pagina".
+
+          So it is at the top, it is a fold, and it opens by itself while it is empty
+          (disciplinesUnset). Somebody answering it for the first time meets it open and answers it;
+          everybody else sees one row that says it is there and can be changed.
+        -->
+        <details class="card card-fold discipline-card" id="disciplines"
+                 th:attr="open=${disciplinesUnset} ? 'open' : null">
+            <summary>
+                <span class="session-detail-mark" aria-hidden="true"></span>
+                <span th:text="#{field.disciplines}">What do you train?</span>
+                <!-- What is inside, on the closed row. A fold whose closed state says only its own
+                     name is a fold nobody opens: this is the line that reminds the athlete the
+                     answer is theirs to change. -->
+                <span class="card-fold-count" th:text="#{goals.disciplines.summary}">edit</span>
+            </summary>
+
+            <p class="muted" th:text="#{goals.disciplinesHint}">
+                Pick everything that applies, and say how many sessions a week you are aiming for.
+            </p>
+            <ul class="discipline-list">
+                <li class="discipline" th:each="row, i : *{disciplines}">
+                    <label class="discipline-pick">
+                        <input type="checkbox" th:field="*{disciplines[__${i.index}__].selected}">
+                        <input type="hidden" th:field="*{disciplines[__${i.index}__].sport}">
+                        <span th:text="#{'sport.' + ${row.messageSuffix}}">Running</span>
+                    </label>
+
+                    <!--
+                      Sessions for every sport, kilometres only where they mean something.
+
+                      It used to be one or the other: kilometres for the distance sports, sessions
+                      for the rest. Which meant a runner who had written "15 km a week" had declared
+                      no sessions at all, and the dashboard's percentage - which counts sessions -
+                      silently left their running out of both the numerator and the denominator. An
+                      athlete training six times a week saw "0% of the 3 sessions you set yourself"
+                      and was counted as doing nothing.
+
+                      So sessions are asked of everyone, because a week is a number of sessions
+                      whatever the sport, and distance is the extra a runner or a cyclist can add.
+                    -->
+                    <span class="discipline-target">
+                        <input type="number" step="1" min="0" max="21"
+                               th:field="*{disciplines[__${i.index}__].weeklySessions}"
+                               th:attr="aria-label=#{field.weeklySessions}">
+                        <span class="discipline-unit" th:text="#{unit.sessionsPerWeek}">sessions / week</span>
+                    </span>
+                    <span class="discipline-target" th:if="${row.distanceBased}">
+                        <input type="number" step="0.5" min="0" max="2000"
+                               th:field="*{disciplines[__${i.index}__].weeklyKm}"
+                               th:attr="aria-label=#{field.weeklyKm}">
+                        <span class="discipline-unit" th:text="#{unit.kmPerWeek}">km / week</span>
+                    </span>
+                </li>
+            </ul>
+        </details>
+
+
         <!-- One card per category. The categories come from the enum, and each card renders the
              goals belonging to it, so adding a goal is a change in one Java file and nowhere else. -->
         <!-- The ids are what the burger menu links to: a menu entry for "Running" that lands on the
@@ -128,61 +204,6 @@
                 <a th:href="@{'/profile#biometrics-optional'}"
                    th:text="#{goals.recomposition.link}">Add your measurements</a>
             </p>
-        </div>
-
-        <!--
-          ---------- what you train, and how much of it a week ----------
-
-          This lived on the profile page, between the athlete's height and their resting heart rate,
-          and it did not belong there. "Three gym sessions and three runs a week" is an intention,
-          not a measurement: it is a goal, it is edited when the other goals are, and it is the
-          denominator of the percentage the dashboard shows. Having it on one page and read on
-          another made a figure nobody could trace.
-
-          Every selectable sport is listed, ticked or not: a checkbox that is off still has to
-          render, and indexed binding needs the same rows on the way out and the way back in. The
-          hidden sport field is what survives that round trip.
-        -->
-        <div class="card">
-            <h3 th:text="#{field.disciplines}">What do you train?</h3>
-            <p class="muted" th:text="#{goals.disciplinesHint}">
-                Pick everything that applies, and say how many sessions a week you are aiming for.
-            </p>
-            <ul class="discipline-list">
-                <li class="discipline" th:each="row, i : *{disciplines}">
-                    <label class="discipline-pick">
-                        <input type="checkbox" th:field="*{disciplines[__${i.index}__].selected}">
-                        <input type="hidden" th:field="*{disciplines[__${i.index}__].sport}">
-                        <span th:text="#{'sport.' + ${row.messageSuffix}}">Running</span>
-                    </label>
-
-                    <!--
-                      Sessions for every sport, kilometres only where they mean something.
-
-                      It used to be one or the other: kilometres for the distance sports, sessions
-                      for the rest. Which meant a runner who had written "15 km a week" had declared
-                      no sessions at all, and the dashboard's percentage - which counts sessions -
-                      silently left their running out of both the numerator and the denominator. An
-                      athlete training six times a week saw "0% of the 3 sessions you set yourself"
-                      and was counted as doing nothing.
-
-                      So sessions are asked of everyone, because a week is a number of sessions
-                      whatever the sport, and distance is the extra a runner or a cyclist can add.
-                    -->
-                    <span class="discipline-target">
-                        <input type="number" step="1" min="0" max="21"
-                               th:field="*{disciplines[__${i.index}__].weeklySessions}"
-                               th:attr="aria-label=#{field.weeklySessions}">
-                        <span class="discipline-unit" th:text="#{unit.sessionsPerWeek}">sessions / week</span>
-                    </span>
-                    <span class="discipline-target" th:if="${row.distanceBased}">
-                        <input type="number" step="0.5" min="0" max="2000"
-                               th:field="*{disciplines[__${i.index}__].weeklyKm}"
-                               th:attr="aria-label=#{field.weeklyKm}">
-                        <span class="discipline-unit" th:text="#{unit.kmPerWeek}">km / week</span>
-                    </span>
-                </li>
-            </ul>
         </div>
 
         <div class="card">

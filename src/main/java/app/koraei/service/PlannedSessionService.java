@@ -143,16 +143,127 @@ public class PlannedSessionService {
         TrainingWeek week = TrainingWeek.containing(today);
         LocalDate last = week.isClosing(today) ? week.next().sunday() : week.sunday();
 
-        List<PlannedSessionView> found = view(userId, sessions.between(userId, week.monday(), last));
+        List<PlannedSession> booked = sessions.between(userId, week.monday(), last);
+        List<PlannedSessionView> found = view(userId, booked);
+
+        // What actually happened on the days already gone.
+        //
+        // Reported by Davide: the rows behind today said "riposo" on days he had trained. They were
+        // right about the plan and wrong about the week - this grid is built from planned_sessions,
+        // and a workout done without having been planned first is in neither that table nor this
+        // list. A row that says "rest" on a day somebody ran is worse than no row at all, and it was
+        // the reason the days behind today were worth drawing in the first place.
+        //
+        // Only up to today, and only what is not already accounted for: a session the athlete
+        // planned and then completed is closed by the activity that completed it, so listing that
+        // activity again would draw the same workout twice on one day.
+        // Read off the entities rather than the views: the view is what the page draws and it does
+        // not carry the link, deliberately - nothing on screen needs an activity id.
+        java.util.Set<UUID> alreadyShown = booked.stream()
+                .map(PlannedSession::getDoneActivityId)
+                .filter(java.util.Objects::nonNull)
+                .collect(java.util.stream.Collectors.toSet());
+        ZoneId zone = clock.zoneOf(userId);
+        List<Activity> done = activities.findByUserIdAndStartTimeBetweenOrderByStartTimeAsc(
+                        userId,
+                        week.monday().atStartOfDay(zone).toInstant(),
+                        today.atStartOfDay(zone).toInstant())
+                .stream()
+                .filter(activity -> !alreadyShown.contains(activity.getId()))
+                .toList();
 
         List<AgendaDay> days = new ArrayList<>();
         for (LocalDate day = week.monday(); !day.isAfter(last); day = day.plusDays(1)) {
             LocalDate dayOfRow = day;
-            days.add(new AgendaDay(dayOfRow, found.stream()
-                    .filter(session -> session.plannedOn().equals(dayOfRow))
-                    .toList()));
+            days.add(new AgendaDay(dayOfRow,
+                    found.stream()
+                            .filter(session -> session.plannedOn().equals(dayOfRow))
+                            .toList(),
+                    done.stream()
+                            .filter(activity -> activity.getStartTime().atZone(zone).toLocalDate()
+                                    .equals(dayOfRow))
+                            .map(DoneRow::of)
+                            .toList()));
         }
         return days;
+    }
+
+    /**
+     * One workout that actually happened, for a day the agenda has already passed.
+     *
+     * <p>Its own small shape rather than the whole {@link Activity}: the row shows a discipline and
+     * one figure, and handing an entity to a template is how a template ends up deciding what a
+     * figure means. Deliberately not a {@link PlannedSessionView} either — nothing here can be moved,
+     * skipped or deleted, and a type that carries those affordances would invite them onto the page.
+     */
+    public record DoneRow(SportType sport, java.math.BigDecimal distanceKm, Integer durationMin) {
+
+        static DoneRow of(Activity activity) {
+            java.math.BigDecimal km = activity.getDistanceMeters() == null ? null
+                    : activity.getDistanceMeters()
+                            .divide(new java.math.BigDecimal("1000"), 1,
+                                    java.math.RoundingMode.HALF_UP);
+            Integer minutes = activity.getDurationSeconds() == null ? null
+                    : activity.getDurationSeconds() / 60;
+            // The column is a string; SportType.normalize falls back for anything a provider sends that
+            // this application has no name for, so an unusual sport is drawn rather than dropped.
+            return new DoneRow(SportType.normalize(activity.getSportType()), km, minutes);
+        }
+
+        /** The i18n key suffix, so the template names no sport of its own. */
+        public String sportSuffix() {
+            return sport.name().toLowerCase(java.util.Locale.ROOT);
+        }
+
+        public boolean hasDistance() {
+            return distanceKm != null && distanceKm.signum() > 0;
+        }
+
+        public boolean hasDuration() {
+            return durationMin != null && durationMin > 0;
+        }
+
+        /** The athlete's own decimal separator: 8,4 km in Italian and 8.4 km in English. */
+        public String distanceLabel(java.util.Locale locale) {
+            return String.format(locale, "%.1f", distanceKm);
+        }
+    }
+
+    /**
+     * The sessions the week grid does not draw.
+     *
+     * <p>Reported by Davide about the agenda page: <i>"ripete le stesse cose e non si capisce a cosa
+     * dovrebbe servire"</i>. The grid and the list below it were the same sessions rendered twice,
+     * because the list was the original view and the grid was added beside it without anybody
+     * deciding which of the two owned a session.
+     *
+     * <p>The grid owns the week — that is the question the page is opened with. This is the
+     * remainder, and both halves of it are real: something planned further ahead than the grid
+     * reaches, and something left before this Monday that was neither done nor deliberately skipped.
+     * A session in the second group is the most useful line on the page and the one a grid of the
+     * current week cannot show.
+     *
+     * <p>Sessions before this Monday that <em>were</em> resolved are left out. They are history, the
+     * grid has moved past them, and a list of finished work is not a thing to act on.
+     */
+    @Transactional(readOnly = true)
+    public List<PlannedSessionView> outsideTheWeek(UUID userId) {
+        LocalDate today = clock.today(userId);
+        TrainingWeek week = TrainingWeek.containing(today);
+        LocalDate lastOnGrid = week.isClosing(today) ? week.next().sunday() : week.sunday();
+
+        // Its own read rather than a filter over agenda(). That window runs back seven days from
+        // TODAY, which on a Sunday reaches only as far as this Monday - so the unresolved sessions
+        // this list exists to surface could never appear in it. The window here is measured from the
+        // week's own Monday, which is the boundary the grid uses.
+        return view(userId, sessions.between(userId,
+                        week.monday().minusDays(AGENDA_DAYS_BEHIND),
+                        today.plusDays(AGENDA_DAYS_AHEAD)))
+                .stream()
+                .filter(session -> session.plannedOn().isAfter(lastOnGrid)
+                        || (session.plannedOn().isBefore(week.monday())
+                                && session.isOverdue(today)))
+                .toList();
     }
 
     /** How many rows one week of the agenda draws. Seven, because a week is seven days. */
@@ -270,10 +381,17 @@ public class PlannedSessionService {
      * @param sessions what is planned on it, which is empty for most days of most weeks and that is
      *                 the point of drawing them
      */
-    public record AgendaDay(LocalDate day, List<PlannedSessionView> sessions) {
+    public record AgendaDay(LocalDate day, List<PlannedSessionView> sessions, List<DoneRow> done) {
 
+        /**
+         * Nothing on the row at all.
+         *
+         * <p>Counts what was done as well as what was planned, which is the fix to the row that read
+         * "riposo" on a day its owner had run: the CSS shows the rest label on a free row, so a day
+         * with a workout on it and no plan behind it has to stop being free.
+         */
         public boolean isFree() {
-            return sessions.isEmpty();
+            return sessions.isEmpty() && done.isEmpty();
         }
 
         public boolean isToday(LocalDate today) {

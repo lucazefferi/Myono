@@ -105,5 +105,15 @@ public class GoalsController {
         model.addAttribute("recompositionNeedsMeasurements",
                 users.getGoals(userId).contains(AthleteGoal.BODY_RECOMPOSITION)
                         && body.bodyFatPercent(profile) == null);
+        // "What do you train?" opens by itself for somebody who has not answered it yet, and stays
+        // folded once they have.
+        //
+        // Asked for by Davide, and his reasoning is the whole rule: "deve essere la prima cosa che
+        // utente seleziona quando inizia a usare app ma dopo non gli interessa se non quando andrà a
+        // modificare qualcosa". It is the answer everything else on this page is measured against -
+        // the weekly targets, the dashboard's percentage, the plan the coach writes - and it was at
+        // the foot of a long page where he went looking for it and did not find it. So it is first,
+        // and it is folded, and it is open exactly when it is empty.
+        model.addAttribute("disciplinesUnset", users.getDisciplines(userId).isEmpty());
     }
 }

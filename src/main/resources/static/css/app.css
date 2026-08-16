@@ -1063,10 +1063,24 @@ input[type="file"] {
 .card-fold > summary::-webkit-details-marker { display: none; }
 .session-detail > summary:hover,
 .card-fold > summary:hover { color: var(--accent-text); }
+/* A round bordered badge rather than a bare glyph. It was a "›" at 17px sitting against the card
+   with the same visual weight as punctuation, and Davide reported that the folds did not read as
+   things you could press. A ring around the mark is the whole difference between a symbol and a
+   button, and it costs no height: 26px inside a summary that is already 44px tall. */
 .session-detail-mark {
-  display: inline-block;
-  font-size: 17px;
-  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
+  border: 1px solid var(--accent-line);
+  border-radius: 50%;
+  background: var(--accent-soft);
+  font-size: 18px;
+  /* The glyph rides high in its box at this size; nudged rather than left looking misprinted. */
+  line-height: 0;
+  padding-bottom: 2px;
   color: var(--accent-text);
   transition: transform .15s ease;
 }
@@ -5840,3 +5854,115 @@ body.is-dragging-session * {
   justify-content: center;
 }
 .box-chat-ask-send:hover { background: var(--accent); color: var(--on-accent); }
+
+/* ---------- making every fold look like something you can press ----------
+
+   Reported by Davide: "rendi tutte le interazioni di espansione e compressione più evidenti,
+   rischiamo non sia comprensibile a primo impatto". He is right, and the cause is that these
+   controls were designed to be quiet: 12px condensed grey, the same treatment as a caption, with a
+   chevron the size of a comma beside it. Quiet was the goal - a page of five open forms was the
+   problem they solved - but quiet was taken far enough that they stopped reading as controls.
+
+   Rather than invent a look, this promotes the one already in the stylesheet: .macro-edit's summary,
+   a bordered pill in the accent line with accent text. It is the one disclosure on the nutrition
+   card nobody has ever had to be told about.
+
+   Two changes, and between them they cover every fold in the application:
+
+   1. The shared chevron becomes a round bordered badge. That mark is used by the session details,
+      the card folds, the plan entries, the meal list, the diet alternatives, the agenda's move
+      control and the goals - six families from one rule.
+   2. The folds that draw their own caret get the pill.
+
+   Nothing gets bigger than 44px and nothing moves, so the page keeps its shape; what changes is that
+   the control now has an edge. */
+
+/* 1. The chevron is a badge now, and the change is made in its ONE rule above rather than in a
+      second one down here. A class defined twice is a class whose behaviour depends on which
+      declaration a reader happens to find first, and StylesheetClashTest refuses it - correctly:
+      that is exactly the bug this stylesheet had with the nutrition pill.
+
+/* The label beside it stops being caption-sized. 12px condensed uppercase in --mut is the same
+   drawing as the timestamps and the units, and a control that looks like a unit is a control nobody
+   presses. */
+.session-detail > summary,
+.card-fold > summary {
+  font-size: 13px;
+  color: var(--ink);
+}
+.session-detail > summary:hover,
+.card-fold > summary:hover { color: var(--accent-text); }
+
+/* 2. The text-only folds, as pills. Inline-flex and width:auto so a pill inside a stretched flex
+      column stays the size of its own label rather than the width of the card. */
+.advice-more > summary,
+.last-session-more > summary,
+.nutrition-history > summary,
+.memory-edit > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  width: auto;
+  min-height: 36px;
+  padding: 6px 14px;
+  border: 1px solid var(--accent-line);
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-size: 13px;
+  cursor: pointer;
+  list-style: none;
+}
+.advice-more > summary::-webkit-details-marker,
+.last-session-more > summary::-webkit-details-marker,
+.nutrition-history > summary::-webkit-details-marker,
+.memory-edit > summary::-webkit-details-marker { display: none; }
+.advice-more > summary:hover,
+.last-session-more > summary:hover,
+.nutrition-history > summary:hover,
+.memory-edit > summary:hover { background: var(--accent); color: var(--on-accent); }
+.advice-more > summary:focus-visible,
+.last-session-more > summary:focus-visible,
+.nutrition-history > summary:focus-visible,
+.memory-edit > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* The ask line's own fold. Left alone by the pills above because it is a whole row rather than a
+   label - it opens a text field the width of the card - but its chevron gets the same badge, so it
+   is recognisably the same kind of control. */
+.box-ask-fold > summary {
+  font-size: 13.5px;
+  color: var(--ink);
+}
+.box-ask-fold > summary::before {
+  width: 26px;
+  height: 26px;
+  border: 1px solid var(--accent-line);
+  border-radius: 50%;
+  background: var(--accent-soft);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent-text);
+  font-size: 18px;
+  line-height: 0;
+  padding-bottom: 2px;
+}
+
+/* The goals page's "what do you train?", which is a whole card folded. It carries the page's own
+   heading, so it keeps a heading's size rather than taking the 13px above. */
+.discipline-card > summary {
+  font-size: 16.5px;
+  font-family: var(--sans);
+  letter-spacing: 0;
+  text-transform: none;
+  font-weight: 700;
+  color: var(--ink);
+}
+.discipline-card > summary .card-fold-count {
+  font-family: var(--cond);
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--accent-text);
+}
