@@ -1,0 +1,132 @@
+package app.koraei.view;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+/**
+ * The shape of the home: what order the cards are in, and what is open when it loads.
+ *
+ * <p>Both come from Davide's audit of the dashboard, and both are the kind of rule that decays
+ * silently. A card added in the wrong place still renders. A {@code <details>} left open still
+ * works. Nothing fails, the page just grows back — which is how it reached five screens the first
+ * time.
+ */
+class DashboardShapeTest {
+
+    private static final Path DASHBOARD = Path.of("src/main/resources/templates/dashboard/index.html");
+    private static final Path NUTRITION =
+            Path.of("src/main/resources/templates/fragments/nutrition-card.html");
+    private static final Path LAST_SESSION =
+            Path.of("src/main/resources/templates/fragments/last-session.html");
+    private static final Path CSS = Path.of("src/main/resources/static/css/app.css");
+
+    private static String read(Path path) throws IOException {
+        return Files.readString(path, StandardCharsets.UTF_8);
+    }
+
+    /**
+     * Decisions first, then the record.
+     *
+     * <p>Eating moved because of how often it is asked about, not because it matters more than a
+     * chart: several times a day against once a week. It was seventh, under two histories. The gym
+     * schedule follows the plan it belongs to rather than sitting between them.
+     */
+    @Test
+    @DisplayName("the cards run plan, schedule, eating, then the record newest-first")
+    void theCardsAreInDecisionOrder() throws IOException {
+        String page = read(DASHBOARD);
+
+        List<String> expected = List.of(
+                "readiness-hero :: hero",       // can I train today
+                "next-workout :: nextWorkout",  // what do I do now
+                "plan-card :: planCard",        // what am I meant to do
+                "nutrition-card :: nutritionCard", // what have I eaten
+                "last-session :: lastSession",  // what did I just do
+                "id=\"days\"",                  // what has this week been
+                "id=\"volume\"",                // how has the month gone
+                "memory-card",                  // what has it noticed
+                "class=\"sync-line\"");         // set up once
+
+        int previous = -1;
+        for (String marker : expected) {
+            int at = page.indexOf(marker);
+            assertThat(at).as("%s is on the page", marker).isGreaterThan(-1);
+            assertThat(at).as("%s comes after everything above it", marker).isGreaterThan(previous);
+            previous = at;
+        }
+    }
+
+    /**
+     * One session's figures are open, not every discipline's.
+     *
+     * <p>The card draws a block per discipline the athlete trains. Every block opened is two full
+     * metric grids for somebody who lifts and runs, before the page gets to anything else — and the
+     * card is called "last session", singular.
+     */
+    @Test
+    @DisplayName("only the newest discipline's figures are open on load")
+    void onlyTheNewestSessionIsExpanded() throws IOException {
+        String fragment = read(LAST_SESSION);
+
+        assertThat(fragment)
+                .as("open on the first block only, decided by its position in the loop")
+                .contains("<details class=\"session-detail\" th:attr=\"open=${pos.index == 0} ? 'open' : null\">")
+                .doesNotContain("<details class=\"session-detail\" open>");
+    }
+
+    /**
+     * Logging a meal is behind a "+", and comes back open when there is something to read.
+     *
+     * <p>The audit's item for this card is four bars and a "+". The auto-open is not decoration: the
+     * coach's sentence about the plate just logged, and any failure to read it, both arrive on the
+     * swap that logged the meal — inside this fold. A reply that lands inside something the athlete
+     * has to reopen is a reply nobody sees.
+     */
+    @Test
+    @DisplayName("the meal form is folded, and unfolds when it has an answer in it")
+    void theMealFormIsFoldedUntilItIsWanted() throws IOException {
+        String fragment = read(NUTRITION);
+
+        assertThat(fragment).contains("<details class=\"meal-log\"");
+        assertThat(fragment).contains(
+                "th:attr=\"open=${nutritionAdvice != null or nutritionError != null} ? 'open' : null\"");
+        assertThat(fragment)
+                .as("the four bars stay open: they are what the card is for")
+                .contains("<ul class=\"macro-list\">");
+    }
+
+    /**
+     * The glow marks the one button that starts something.
+     *
+     * <p>It used to be on every button, on the reasoning that an outlined button should read as lit.
+     * On a real dashboard that is eight or nine haloes down the page, and the control that begins a
+     * workout looks exactly like the control that expands a fold.
+     */
+    @Test
+    @DisplayName("only the filled button glows")
+    void theGlowBelongsToThePrimaryButton() throws IOException {
+        String css = read(CSS);
+
+        int strong = count(css, "box-shadow: var(--glow-accent-strong);");
+        assertThat(strong).as("the filled button, and nothing else, takes the wide wash").isEqualTo(1);
+        assertThat(count(css, "box-shadow: var(--glow-accent-soft);"))
+                .as("the quiet glow is down to the chat's floating jump button")
+                .isEqualTo(1);
+    }
+
+    private static int count(String haystack, String needle) {
+        int found = 0;
+        for (int at = haystack.indexOf(needle); at >= 0; at = haystack.indexOf(needle, at + 1)) {
+            found++;
+        }
+        return found;
+    }
+}

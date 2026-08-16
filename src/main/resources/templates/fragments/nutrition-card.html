@@ -181,9 +181,31 @@
         </form>
     </details>
 
-    <!-- ---------- log a meal ---------- -->
-    <div class="meal-log" th:if="${nutritionEstimateAvailable}">
-        <span class="set-label" th:text="#{nutrition.log.heading}">Log a meal</span>
+    <!--
+      ---------- log a meal, behind a "+" ----------
+
+      The audit's item for this card: four bars and a "+", with the logging itself out of the way
+      until it is wanted. What was here open was a camera button, a text field, a send arrow, a line
+      saying what it costs and, after a meal, the coach's sentence about it - five rows, permanently,
+      on the tallest card of the page, for a thing done three or four times a day.
+
+      A <details> and not a real bottom sheet. The distinction the audit is drawing is "not always on
+      screen", and a disclosure gets that with no JavaScript, no dialog to trap focus in, and no
+      second behaviour when scripting is off - which matters here because the form inside posts with
+      HTMX and has to keep working without it. Styled as the row it is: a round "+" and the words.
+
+      Open by itself when there is something to say - an error to read, or the coach's sentence about
+      the plate just logged - because both arrive on the swap that logged a meal, and a reply that
+      appears inside something the athlete has to reopen is a reply nobody sees.
+    -->
+    <details class="meal-log" th:if="${nutritionEstimateAvailable}"
+             th:attr="open=${nutritionAdvice != null or nutritionError != null} ? 'open' : null">
+        <summary>
+            <!-- Empty on purpose: the glyph is a "+" closed and a "−" open, and CSS is what knows
+                 which state the fold is in. -->
+            <span class="meal-log-plus" aria-hidden="true"></span>
+            <span th:text="#{nutrition.log.heading}">Log a meal</span>
+        </summary>
 
         <!--
           One row, three controls: the camera on the left, the description in the middle, send on the
@@ -272,7 +294,7 @@
         <p class="meal-advice" th:if="${nutritionAdvice}" th:text="${nutritionAdvice}">
             Good plate: high in protein, low in fat.
         </p>
-    </div>
+    </details>
 
     <!--
       ---------- what was logged ----------

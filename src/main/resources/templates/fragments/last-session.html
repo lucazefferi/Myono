@@ -80,15 +80,22 @@
           identifies a workout, and four tiles under each of three of them is a screen and a half of
           numbers to scroll past to reach the rest of the dashboard.
 
-          OPEN when the page loads, and closable. It shipped closed, which was the wrong reading of
-          what he asked for: the figures of the session you just did are the reason the card exists,
-          and hiding all four behind a tap made the card a heading. Closing it is the athlete's to do
-          - three sessions on one card is where it earns its keep.
+          THE NEWEST BLOCK IS OPEN, the others are not, and both halves of that were reported.
+
+          It shipped closed, which was the wrong reading of what he asked for: the figures of the
+          session you just did are the reason the card exists, and hiding all four behind a tap made
+          the card a heading. So every block was opened - and then the audit measured the page and
+          found the same four tiles drawn under every discipline the athlete trains, which on
+          somebody who lifts and runs is two full grids before the rest of the dashboard begins.
+
+          One open is what satisfies both. "Ultima sessione" means the last one; that block arrives
+          with its figures showing. The second discipline is context - the athlete came to the page
+          for the workout they just did, not for the run three days ago - and it is one tap away.
 
           A <details>, like every other disclosure here: it opens with no JavaScript and no inline
           handler, and it remembers nothing, so every visit starts from the same state.
         -->
-        <details class="session-detail" open>
+        <details class="session-detail" th:attr="open=${pos.index == 0} ? 'open' : null">
             <summary>
                 <!-- Both labels rendered, CSS shows the one that matches the state, so the control
                      says what pressing it will do without a script to relabel it. -->

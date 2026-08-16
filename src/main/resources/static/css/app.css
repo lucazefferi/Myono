@@ -200,9 +200,10 @@
   --glow-accent-strong: 0 0 14px color-mix(in srgb, var(--accent) 80%, transparent),
                         0 0 44px color-mix(in srgb, var(--accent) 45%, transparent),
                         0 0 110px color-mix(in srgb, var(--accent) 20%, transparent);
-  /* The quiet one: enough for an outlined button to look lit rather than drawn, and not enough to
-     compete with the filled button beside it. A single tight layer, no wide wash - four of these on
-     one card with the strong glow's 110px halo would be a page-wide smear in the accent colour. */
+  /* The quiet one. It used to light every button; it now lights one floating control, the chat's
+     jump-to-latest, where the shadow is separating a round button from the conversation scrolling
+     under it rather than advertising anything. A single tight layer, no wide wash - a page of these
+     beside the strong glow's 110px halo is a smear in the accent colour, which is what it became. */
   --glow-accent-soft: 0 0 12px color-mix(in srgb, var(--accent) 22%, transparent);
 
   --danger: #ff5c5c;
@@ -700,12 +701,16 @@ input[type="file"] {
   letter-spacing: 2.2px;
   text-transform: uppercase;
   text-decoration: none;
-  /* Every button is lit, not only the filled one.
-     A box-shadow lights the shape around the label without touching the letters, which is the
-     whole distinction this stylesheet draws: glow belongs to graphics, never to type. The soft
-     token is deliberately one tight layer - an outlined button should read as lit, and a page of
-     them should not read as a light show. The filled and destructive variants override it below. */
-  box-shadow: var(--glow-accent-soft);
+  /*
+    NO GLOW HERE. Every button used to be lit, on the reasoning that an outlined button should read
+    as lit and one tight layer is not a light show. Measured on a real dashboard it is: eight or
+    nine controls down the page, each with a halo, and the one button that actually starts something
+    is indistinguishable from the seven that expand a fold.
+
+    The glow is what says "this is the thing to press", so it belongs to .btn-primary and nowhere
+    else. A box-shadow still lights the shape rather than the letters when it is used - glow belongs
+    to graphics, never to type - and that rule has not changed.
+  */
 }
 .btn:hover { text-decoration: none; }
 .btn:active { transform: scale(.985); }
@@ -3128,25 +3133,8 @@ nav.top {
   text-transform: uppercase;
 }
 
-.chip {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  border: 1px solid var(--line);
-  background: var(--field-soft);
-  color: var(--ink-2);
-  border-radius: 999px;
-  padding: 9px 15px;
-  font-size: 14px;
-  text-align: left;
-  box-shadow: var(--glow-accent-soft);
-  /* Some chips are <button>, which inherits neither the page's typeface nor a
-     pointer from anything: without these two the coach card's suggestions came
-     out in the browser's own UI font, beside identical-looking links. */
-  font-family: inherit;
-  cursor: pointer;
-}
-.chip:hover { border-color: var(--accent-line); color: var(--accent-text); }
+/* The .chip rules lived here: a pill with a halo, used by the coach card's three suggested
+   questions and by nothing else. The card is gone, so they are. */
 
 /* The native file input renders a grey system button that ignores the theme.
    ::file-selector-button is the standards-track way to restyle it - no wrapper
@@ -4384,7 +4372,47 @@ input, select, textarea { color-scheme: inherit; }
 /* ---------- log a meal ----------
    One row: camera, description, send. The camera is a label wrapping a hidden file input,
    so tapping the square opens it with no script at all. */
+/*
+  Logging a meal, folded behind a "+".
+
+  Closed it is one row: a round plus and the words, 44px tall because that is the thumb minimum.
+  Open it is the camera, the field, the send arrow and what it costs, unchanged - the fold is the
+  only thing that changed, and the form inside still posts with HTMX or without it.
+*/
 .meal-log { margin-top: 18px; }
+.meal-log > summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  cursor: pointer;
+  list-style: none;
+  font-family: var(--cond);
+  font-size: 13px;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+.meal-log > summary::-webkit-details-marker { display: none; }
+.meal-log > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* The plus turns into a minus when it is open, so the control says what pressing it does. */
+.meal-log-plus {
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid var(--accent-line);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  line-height: 0;
+  padding-bottom: 2px;
+}
+.meal-log[open] .meal-log-plus::after { content: "\2212"; }
+.meal-log:not([open]) .meal-log-plus::after { content: "+"; }
 .meal-form {
   display: flex;
   align-items: center;
