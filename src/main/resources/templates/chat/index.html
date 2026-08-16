@@ -98,43 +98,13 @@
     </div>
 
     <!--
-      ---------- what was asked from the dashboard ----------
+      ---------- removed: what was asked from the dashboard ----------
 
-      Questions typed under a dashboard box do not go into this thread - they are answered against
-      that section's own figures, in one exchange, and threading them here would interleave five
-      unrelated conversations. But they are still things the athlete asked Koræi, and the box is
-      not where they belong afterwards: a card about one workout holding last night's question and
-      its whole answer is what pushed the figures it exists to comment on off the screen.
-
-      So they live here, each labelled with the section it came from. Folded, newest first, because
-      this is a reminder of what was asked rather than something to read again.
+      A card here listed the questions typed under the dashboard boxes, each labelled with the
+      section it came from, because those exchanges were answered inside the card and needed a
+      lasting home. There are no such questions any more: the home had five ways to talk to the
+      coach and now has one, and it opens this thread. What used to be recapped here is here.
     -->
-    <div class="card" th:if="${!#lists.isEmpty(boxRecap)}">
-        <h3 th:text="#{chat.boxRecap.heading}">Asked from the dashboard</h3>
-        <p class="muted" th:text="#{chat.boxRecap.intro}">
-            Questions you asked under a section, and the answers.
-        </p>
-
-        <ul class="box-recap">
-            <li th:each="entry : ${boxRecap}" class="box-recap-entry">
-                <details>
-                    <summary>
-                        <span class="box-recap-from"
-                              th:text="#{chat.boxRecap.from(#{'box.name.' + ${entry.box().messageSuffix()}})}">
-                            from Weekly volume
-                        </span>
-                        <!-- th:text: this is the athlete's own sentence. -->
-                        <span class="box-recap-question" th:text="${entry.question()}">Why is my load high?</span>
-                        <span class="box-recap-when muted"
-                              th:text="${when.format(entry.askedAt(), 'dd/MM HH:mm')}">28/07 07:12</span>
-                    </summary>
-                    <!-- th:utext, and safe for the same one reason it is safe under a box: every
-                         path that writes this field has put it through CoachReplyRenderer. -->
-                    <div class="ai-feedback-body" th:utext="${entry.answer()}">Because…</div>
-                </details>
-            </li>
-        </ul>
-    </div>
 
     <div class="card" th:if="${!#lists.isEmpty(conversations)}">
         <h3 th:text="#{chat.previous}">Earlier conversations</h3>

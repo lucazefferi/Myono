@@ -5,7 +5,6 @@ import java.util.Collection;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -13,17 +12,18 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
 import app.koraei.dto.BoxAdvice;
-import app.koraei.dto.BoxExchange;
-import app.koraei.dto.BoxRecapEntry;
 import app.koraei.model.DashboardBox;
-import app.koraei.util.IdGenerator;
 
 /**
- * The coach's comment under each dashboard section, and the day's questions about it.
+ * The coach's comment under each dashboard section.
  *
  * <p>Everything here is scoped to a day as well as to an athlete. A comment written yesterday sits
  * under numbers that have since moved, which is worse than no comment: it reads as current. Asking
  * for today's and getting nothing is what makes the page fetch a fresh one.
+ *
+ * <p>It used to store the questions asked under each box too, in box_questions. Those inputs are
+ * gone from the home - the home now has one, and it goes to the chat - so nothing writes or reads
+ * that table any more, and the reads went with them.
  *
  * <p>Every query carries the tenant. There is no method here that can be called without one.
  */
@@ -31,11 +31,9 @@ import app.koraei.util.IdGenerator;
 public class DashboardCommentRepository {
 
     private final JdbcTemplate jdbc;
-    private final IdGenerator ids;
 
-    public DashboardCommentRepository(JdbcTemplate jdbc, IdGenerator ids) {
+    public DashboardCommentRepository(JdbcTemplate jdbc) {
         this.jdbc = jdbc;
-        this.ids = ids;
     }
 
     /**
@@ -122,77 +120,5 @@ public class DashboardCommentRepository {
         }
         jdbc.update("UPDATE dashboard_comments SET stale = true WHERE user_id = ? AND box IN ("
                 + ids + ")", params);
-    }
-
-    /**
-     * The athlete's recent questions from under the dashboard boxes, newest first.
-     *
-     * <p>For the chat, which is where these live now. A box shows the coach's advice and nothing
-     * else: the answer to a question asked under it appears once, in the reply to asking, and the
-     * lasting copy is here — with the section it came from, so the chat can say "from Weekly
-     * volume" rather than presenting it as something the athlete typed into the thread.
-     *
-     * <p>Across days on purpose. This used to be read one day at a time, because the only reader
-     * was the box itself and a box is about today; a recap of what you asked that is emptied every
-     * midnight is not a recap.
-     *
-     * <p>A row whose box no longer exists is dropped rather than shown unlabelled — the enum is
-     * the closed set, and an id it does not recognise cannot be given a heading.
-     */
-    public List<BoxRecapEntry> recentExchanges(UUID userId, int limit) {
-        return jdbc.query("""
-                SELECT box, day, question, answer, created_at
-                FROM box_questions
-                WHERE user_id = ?
-                ORDER BY created_at DESC
-                LIMIT ?
-                """,
-                (rs, row) -> new BoxRecapEntry(
-                        DashboardBox.fromId(rs.getString("box")).orElse(null),
-                        rs.getTimestamp("created_at").toInstant(),
-                        rs.getString("question"),
-                        rs.getString("answer")),
-                userId, limit).stream().filter(entry -> entry.box() != null).toList();
-    }
-
-    /** The newest exchange under one box today, or empty when nothing was asked. */
-    public Optional<BoxExchange> latestExchange(UUID userId, DashboardBox box, LocalDate day) {
-        List<BoxExchange> found = jdbc.query("""
-                SELECT question, answer FROM box_questions
-                WHERE user_id = ? AND box = ? AND day = ?
-                ORDER BY created_at DESC
-                LIMIT 1
-                """,
-                (rs, row) -> new BoxExchange(rs.getString("question"), rs.getString("answer")),
-                userId, box.id(), day);
-        return found.isEmpty() ? Optional.empty() : Optional.of(found.get(0));
-    }
-
-    /** How many questions this athlete has already asked under this box today. */
-    public int countToday(UUID userId, DashboardBox box, LocalDate day) {
-        Integer count = jdbc.queryForObject("""
-                SELECT count(*) FROM box_questions WHERE user_id = ? AND box = ? AND day = ?
-                """, Integer.class, userId, box.id(), day);
-        return count != null ? count : 0;
-    }
-
-    /** Records one question and the answer it got. */
-    public void addExchange(UUID userId, DashboardBox box, LocalDate day,
-            String question, String answer) {
-        jdbc.update("""
-                INSERT INTO box_questions (id, user_id, box, day, question, answer)
-                VALUES (?, ?, ?, ?, ?, ?)
-                """, ids.newId(), userId, box.id(), day, question, answer);
-    }
-
-    /**
-     * Drops this athlete's exchanges from earlier days.
-     *
-     * <p>Called on the way past, when a new one is written, rather than by a nightly job. The rows
-     * are tiny and there is no scheduled sweep to forget to deploy; an account that stops being
-     * used stops accumulating them by definition.
-     */
-    public void forgetBefore(UUID userId, LocalDate day) {
-        jdbc.update("DELETE FROM box_questions WHERE user_id = ? AND day < ?", userId, day);
     }
 }

@@ -85,14 +85,19 @@ class CoachCoherenceTest {
         assertThat(source()).contains("counted as 0 km above");
     }
 
-    /** Caution and push may not appear in the same comment. */
+    /**
+     * Caution and push may not appear in the same comment.
+     *
+     * <p>This used to check two rule sets. There was a second one, for answering a question typed
+     * into a fold under a box; those folds and their endpoint are gone, so there is one set of
+     * rules left and one place for this to be wrong.
+     */
     @Test
     @DisplayName("the coach may not warn about an injury and ask for more training at once")
     void oneCommentOneDirection() throws IOException {
         String source = source();
 
         assertThat(source).contains("ONE COMMENT, ONE DIRECTION");
-        assertThat(source).contains("ONE ANSWER, ONE DIRECTION");
         assertThat(source)
                 .as("and it names what may not follow a caution")
                 .contains("no extra session, no more volume, no harder day");
@@ -100,12 +105,9 @@ class CoachCoherenceTest {
 
     /** And "behind" is a word with arithmetic behind it, not a mood. */
     @Test
-    @DisplayName("behind is defined, in both rule sets")
+    @DisplayName("behind is defined, and defined as arithmetic")
     void behindIsArithmetic() throws IOException {
-        String source = source();
-
-        assertThat(source).contains("\"BEHIND\" IS ARITHMETIC, NOT A MOOD");
-        assertThat(source).contains("\"Behind\" is arithmetic.");
+        assertThat(source()).contains("\"BEHIND\" IS ARITHMETIC, NOT A MOOD");
     }
 
     /**

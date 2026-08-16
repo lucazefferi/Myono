@@ -24,7 +24,6 @@ import app.koraei.security.CurrentUser;
 import app.koraei.security.CurrentUserProvider;
 import app.koraei.service.ChatHistoryService;
 import app.koraei.service.ChatService;
-import app.koraei.service.DashboardCommentService;
 import app.koraei.service.PhotoReadingService;
 
 /**
@@ -41,17 +40,15 @@ public class ChatController {
     private final ChatService chat;
     private final ChatHistoryService history;
     private final CurrentUserProvider currentUserProvider;
-    private final DashboardCommentService boxComments;
     private final MessageSource messages;
     private final PhotoReadingService photos;
 
     public ChatController(ChatService chat, ChatHistoryService history,
-            CurrentUserProvider currentUserProvider, DashboardCommentService boxComments,
+            CurrentUserProvider currentUserProvider,
             MessageSource messages, PhotoReadingService photos) {
         this.chat = chat;
         this.history = history;
         this.currentUserProvider = currentUserProvider;
-        this.boxComments = boxComments;
         this.messages = messages;
         this.photos = photos;
     }
@@ -237,9 +234,6 @@ public class ChatController {
     /** Puts one conversation on the model and returns the full page that draws it. */
     private String renderThread(Model model, UUID userId, UUID conversationId) {
         putThreadOnModel(model, userId, conversationId);
-        // Questions asked under a dashboard box, which are answered there and kept here. Only on
-        // the full page: the HTMX handlers above swap the thread alone and this sits outside it.
-        model.addAttribute("boxRecap", boxComments.recentBoxQuestions(userId));
         return "chat/index";
     }
 

@@ -105,7 +105,7 @@ public class ProfileSetupAdvice {
         // this deployment is worse than staying quiet — they cannot fix an operator's setting.
         if (stravaProperties.enabled() && athlete.stravaConnection() == null) {
             banners.add(new SetupBanner("setup.banner.strava",
-                    "setup.banner.action.strava", "/dashboard#strava-card"));
+                    "setup.banner.action.strava", "/connections"));
         }
         return banners;
     }

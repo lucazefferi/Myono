@@ -67,40 +67,6 @@ class DashboardBoxesTest {
     }
 
     @Test
-    @DisplayName("the ask line is one row of chat with the placeholder as its label")
-    void theAskLineIsOneRow() throws IOException {
-        String fragment = read(COMMENT);
-
-        assertThat(fragment).contains("rows=\"1\"");
-        assertThat(fragment).contains("data-autogrow=\"1\"");
-        assertThat(fragment).contains("placeholder=#{dashboard.ask.placeholder}");
-        assertThat(fragment)
-                .as("it must submit without JavaScript too")
-                .contains("method=\"post\"")
-                .contains("type=\"submit\"");
-    }
-
-    @Test
-    @DisplayName("one answer is shown, not the day's transcript, and it can be folded away")
-    void oneExchangeIsShownAndFolds() throws IOException {
-        String fragment = read(COMMENT);
-
-        // Singular and conditional, never a loop. Drawing every question of the day grew the card
-        // by about a hundred pixels each time one was asked, and after four the figures it exists
-        // to comment on had scrolled off the screen.
-        assertThat(fragment).contains("th:if=\"${boxExchange != null}\"");
-        assertThat(fragment)
-                .as("the day's questions must not be drawn as a list")
-                .doesNotContain("boxExchanges");
-        // A <details>, and one only because there IS an answer - so the control the athlete asked
-        // for cannot appear before the reply.
-        assertThat(fragment).contains("<details class=\"box-exchange\"");
-        assertThat(fragment)
-                .as("open by default: an answer you have to click to read is one you will not read")
-                .containsPattern("class=\"box-exchange\"[^>]*open");
-    }
-
-    @Test
     @DisplayName("every commentable box calls the helper, and names a section that exists")
     void everyBoxNamesItself() throws IOException {
         Set<String> named = new LinkedHashSet<>();
@@ -156,31 +122,38 @@ class DashboardBoxesTest {
     }
 
     /**
-     * The overall reading has no "Chiedi a Koræi" under it.
+     * One input on the whole home, and it is the one under the overall reading.
      *
-     * <p>Davide asked for the full coach card directly below the ring and for the small ask that sat
-     * there to go: two doors into the same conversation a hand's width apart, and the one that stays
-     * is the one that looks like a door.
+     * <p>Four other boxes used to carry a fold that opened into a textarea and had the coach answer
+     * inside the card. Counted with the coach card that sat under the hero, that made five ways to
+     * talk to Koræi on one page — which does not offer five things, it asks the athlete which one is
+     * the right one every time they scroll.
      *
-     * <p>The condition reads the box and not a local passed in by the caller, and that is the whole
-     * point of this test. The first version was a second fragment the hero used instead, which worked
-     * on the first paint and not afterwards: the box rewrites itself through HTMX, and the controller
-     * answering that request renders the fragment without the caller's locals — so the ask came back
-     * the moment the comment did. A rule about a box has to travel with the box.
+     * <p>Asserted on the fragment rather than on the page because a rule about a box has to travel
+     * with the box. An earlier attempt put it in a local passed in by the caller and it worked on
+     * the first paint only: the box rewrites itself through HTMX, and the controller answering that
+     * request renders this fragment without the caller's locals, so the ask came back the moment
+     * the comment did.
      */
     @Test
-    @DisplayName("the overall reading carries no ask, however it was rendered")
-    void theOverallReadingHasNoAsk() throws IOException {
+    @DisplayName("the four other boxes carry no ask of their own, however they were rendered")
+    void onlyTheOverallReadingCarriesAnAsk() throws IOException {
         String fragment = read(COMMENT);
 
-        assertThat(fragment).contains("<details class=\"box-ask-fold\" th:unless=\"${box.name() == 'LOAD'}\">");
-        // No second fragment, and no local carrying the rule. Matched on the markup rather than on
-        // the file: the comment above the condition explains why that approach was abandoned and
-        // names it, and a test that forbids a word forbids writing down what went wrong.
+        // Matched on the markup, not on the words: the comment left where the folds were explains
+        // why they went, and a test that forbids a word forbids writing down what went wrong.
+        assertThat(fragment)
+                .as("the per-box fold, its textarea and its send button")
+                .doesNotContain("<details class=\"box-ask-fold\"")
+                .doesNotContain("class=\"box-ask\"")
+                .doesNotContain("@{'/dashboard/ask/'");
         assertThat(fragment)
                 .as("and no second fragment carrying the rule as a local")
                 .doesNotContain("th:fragment=\"forBoxNoAsk")
                 .doesNotContain("boxAskHidden=");
+        assertThat(count(fragment, "name=\"ask\""))
+                .as("exactly one input on the fragment every box renders")
+                .isEqualTo(1);
     }
 
     /**
@@ -214,6 +187,12 @@ class DashboardBoxesTest {
                 .as("and that endpoint asks the question rather than pre-filling it")
                 .contains("chat.ask(user.id(), latest, question, List.of())")
                 .contains("return thread == null ? \"redirect:/chat\" : \"redirect:/chat/\" + thread;");
+        // The endpoint the four folds posted to, which nothing can reach now. An unreachable POST
+        // that spends a completion is worse than no endpoint: it is billable surface with no
+        // caller to explain it.
+        assertThat(read(Path.of("src/main/java/app/koraei/controller/DashboardCommentController.java")))
+                .as("the per-box ask endpoint went with the folds")
+                .doesNotContain("@PostMapping(\"/dashboard/ask/");
     }
 
     @Test
@@ -256,14 +235,24 @@ class DashboardBoxesTest {
                 .doesNotContain("box-comment");
     }
 
+    /**
+     * The notes card sits low, and below it there is one line rather than a card.
+     *
+     * <p>The Strava card used to close the page: a whole screen of last-sync, "sync now",
+     * "disconnect" and "configure in Strava". Connecting an account is a setup task done once, so
+     * what is left here is a single line saying whether it is on, and /connections holds the rest.
+     */
     @Test
-    @DisplayName("the notes card sits at the bottom, after the schedule and before the syncs")
+    @DisplayName("the notes card sits at the bottom, after the schedule and before the sync line")
     void theNotesCardIsLastBeforeTheSyncs() throws IOException {
         String page = read(DASHBOARD);
 
         assertThat(page.indexOf("memory-card"))
                 .isGreaterThan(page.indexOf("plan-card :: planCard"))
-                .isLessThan(page.indexOf("strava-card :: stravaCard"));
+                .isLessThan(page.indexOf("class=\"sync-line\""));
+        assertThat(page)
+                .as("and the card itself is gone from the home for good")
+                .doesNotContain("strava-card :: stravaCard");
     }
 
     private static String read(Path path) throws IOException {

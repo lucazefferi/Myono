@@ -1,13 +1,12 @@
 <!DOCTYPE html>
 <!--
-  The coach's advice under one dashboard section, the day's questions about it, and the line an
-  athlete types the next one into.
+  The coach's advice under one dashboard section.
 
   One fragment for every section, because they differ only in which id they post to. Five copies of
   this markup would be five places for the wording, the collapse behaviour and the daily rules to
   drift apart.
 
-  Three parts, in the order they are read:
+  Two parts, in the order they are read:
 
   1. The advice, and when it was written. Rewritten when the answer changes rather than on a
      timetable - a workout landing, the day turning, the week turning - which is decided per box by
@@ -28,16 +27,10 @@
      When it fails there is a button to try again, because a box is only rewritten twice a day and
      a transient error would otherwise cost the athlete one of the two for nothing.
 
-  2. The answer to the last question asked here, and only that one. Drawing the whole day's
-     conversation grew the card by about a hundred pixels per question, and after four of them the
-     figures the card exists to comment on had scrolled off the screen. Nothing is lost - the
-     others are in the table for the day - but a box is a place to ask one thing and read the
-     answer, not a transcript. It is a <details> so it can be folded away, and it is a <details>
-     only because there IS an answer: the control appears with the reply and not before.
-
-  3. The ask line. One row deep, growing a row at a time as the text wraps (see app.js), with the
-     placeholder as its only label. No JavaScript is required for it to work - it is a form with a
-     submit button, and HTMX swaps the block in place when there is HTMX.
+  2. On the overall reading alone, one line into the chat. Every box used to carry a fold that
+     opened into a textarea and had the coach answer inside the card; four of them are gone, with
+     the endpoint behind them, and the reason is written where they were. A box says something and
+     stops. The conversation happens in the conversation.
 -->
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <body>
@@ -54,7 +47,6 @@
 <th:block th:fragment="forBox(boxName)"
           th:with="box=${T(app.koraei.model.DashboardBox).valueOf(boxName)},
                    boxAdvice=${boxComments == null ? null : boxComments.get(box)},
-                   boxExchange=${boxConversations == null ? null : boxConversations.get(box)},
                    boxCommentPending=${boxPending != null and boxPending.contains(box)}">
     <div th:replace="~{fragments/box-comment :: comment}"></div>
 </th:block>
@@ -168,103 +160,37 @@
         </span>
     </form>
 
-    <!-- The last answer, open by default: an answer the athlete has to click to read is an answer
-         they will not read. Folding is theirs to do, once it is there. The question is the summary
-         rather than a line of its own, so a folded row still says what it answered without costing
-         a line when open. -->
-    <details class="box-exchange" th:if="${boxExchange != null}" open>
-        <summary>
-            <!-- th:text: this is the athlete's own sentence. -->
-            <span class="box-question" th:text="${boxExchange.shortQuestion()}">Why is my load high?</span>
-        </summary>
-        <!-- Only when the summary above cut something off. Most questions fit whole, and the same
-             sentence printed twice one line apart reads as a rendering fault. -->
-        <p class="box-question-full" th:if="${boxExchange.isTruncated()}"
-           th:text="${boxExchange.question()}">Why is my load high?</p>
-        <div class="ai-feedback-body" th:utext="${boxExchange.answer()}">Because…</div>
-    </details>
-
     <!--
-      Folded until it is wanted.
+      ---------- removed: the per-box ask ----------
 
-      Five cards, five of these, and open they are five bordered pills each with a pink send button
-      beside it - so scrolling the dashboard read as scrolling a form rather than reading a page.
-      The saving is visual weight rather than pixels: closed, each one is a quiet line with a
-      chevron, and the page has five lines instead of five inputs.
+      Four of these used to hang under the four other boxes - a folded line that opened into a
+      textarea, posted to /dashboard/ask/{box} and had the coach answer inside the card. They are
+      gone, together with the endpoint, the service method and the exchange they stored.
 
-      A <details>, like every other disclosure here, so it costs no JavaScript and survives a
-      blocked script. The form inside is untouched and still submits with HTMX or without it.
+      Not because any one of them was bad. Because there were five: these four, plus the line below,
+      plus the coach card that used to sit under the hero. Five identical inputs down one page do
+      not offer five things - they ask the athlete which one is the right one, every time they
+      scroll, and that is a question the application should be answering rather than posing.
 
-      NOT ON THE OVERALL READING. That comment sits under the readiness ring with the full coach card
-      directly below it - two doors into the same conversation a hand's width apart, and Davide asked
-      for the small one to go. The overall reading gets a different control instead, below: one that
-      leads to the chat rather than answering in place.
-
-      The condition reads the box rather than a local passed in by the caller, and that is the second
-      version. The first was a forBoxNoAsk fragment the hero used instead: it worked on the first
-      paint and not afterwards, because the box rewrites itself through HTMX and the controller that
-      answers that request renders this fragment without the caller's locals - so the ask came back
-      the moment the comment did. A rule about a box belongs to the box.
+      What is left is below, and the microphone in the bottom bar. A question about the figures in a
+      card is still a question for the coach; it is now asked in the one place the conversation
+      lives, where the athlete can follow it up.
     -->
-    <details class="box-ask-fold" th:unless="${box.name() == 'LOAD'}">
-        <summary>
-            <span class="box-ask-open" th:text="#{dashboard.ask.placeholder}">Ask Koræi</span>
-        </summary>
-
-    <form class="box-ask" th:action="@{'/dashboard/ask/' + ${box.id()}}" method="post"
-          th:hx-post="@{'/dashboard/ask/' + ${box.id()}}"
-          th:hx-target="'#comment-' + ${box.id()}" hx-swap="outerHTML"
-          th:hx-indicator="'#thinking-' + ${box.id()}">
-        <!--
-          A textarea rather than an input, and one row tall.
-
-          It has to grow: an athlete typing three lines into a one-line box is typing into a
-          letterbox. Only a textarea can be more than one line, so it starts as one and app.js adds
-          a row per wrap. With scripting off it stays one row and still submits - the field is a
-          real form control and the button is a real submit.
-
-          The placeholder is the label. A visible <label> above a single line inside a card would
-          be two lines of chrome for one line of input, and the placeholder says the same words.
-        -->
-        <textarea class="box-ask-input" name="question" rows="1" maxlength="500"
-                  data-autogrow="1"
-                  th:attr="aria-label=#{dashboard.ask.placeholder},
-                           placeholder=#{dashboard.ask.placeholder}"></textarea>
-        <button class="box-ask-send" type="submit"
-                th:attr="aria-label=#{dashboard.ask.send}" th:title="#{dashboard.ask.send}">
-            <span aria-hidden="true">&#8593;</span>
-        </button>
-        <!-- A question typed under any box goes to the same coach the chat talks to, so it
-             waits the same way the chat does. -->
-        <span class="muted htmx-indicator box-ask-wait waiting-wrap" th:id="'thinking-' + ${box.id()}">
-            <th:block th:replace="~{fragments/waiting :: wait('shoes', #{chat.typing})}"></th:block>
-        </span>
-    </form>
-    </details>
 
     <!--
-      The overall reading's own ask, and it is a different control from the four above.
+      The overall reading's own ask - the one input left on the home.
 
       Asked for by Davide, pointing at the space under this comment: a question typed here has to
       land in the chat "già inviata" - sent, answered, on the thread - rather than opening a chat
       with his own words waiting to be sent a second time.
 
-      So it posts to /chat/ask, which is the endpoint the coach card further down already uses: it
-      asks the question, continues the most recent conversation and redirects to that thread. The
-      four boxes above answer in place because their question is about the figures in their own card
-      and the answer belongs beside them. This one is about the whole picture, which is what the chat
-      is for - and the athlete arrives where they can follow it up.
+      So it posts to /chat/ask, which asks the question, continues the most recent conversation and
+      redirects to that thread. A plain POST with no HTMX, deliberately: nothing is swapped here,
+      the page is left, and the browser shows its own progress while the coach writes.
 
-      A plain POST with no HTMX, deliberately: nothing is swapped here, the page is left, and the
-      browser shows its own progress while the coach writes. The four above need HTMX because their
-      answer comes back into the card.
-
-      On the box rather than on the hero that draws it, for the reason written above: this fragment
-      re-renders itself through HTMX and the controller answering that request has none of the
-      caller's locals, so a rule passed in from outside would vanish the moment the comment did.
-
-      Not folded. The four above are folded because five open inputs down a page read as a form; this
-      is one, at the top, and it is the page's main way in to the coach.
+      On the box rather than on the hero that draws it: this fragment re-renders itself through HTMX
+      and the controller answering that request has none of the caller's locals, so a rule passed in
+      from outside would vanish the moment the comment did.
     -->
     <form class="box-chat-ask" th:if="${box.name() == 'LOAD'}"
           th:action="@{/chat/ask}" method="post">

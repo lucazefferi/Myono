@@ -47,9 +47,9 @@ class UnescapedOutputTest {
      * The only expressions allowed to skip escaping, each one sanitised where it is produced.
      *
      * <ul>
-     *   <li>{@code boxAdvice.html()} and {@code boxExchange.answer()} — written by
-     *       {@code DashboardCommentService} from {@code GymCoachReply.safeHtml()}.
-     *   <li>{@code entry.answer()} and {@code message.content()} — the chat, same source.
+     *   <li>{@code boxAdvice.html()} — written by {@code DashboardCommentService} from
+     *       {@code GymCoachReply.safeHtml()}.
+     *   <li>{@code message.content()} — the chat, same source.
      *   <li>{@code exercise.aiFeedback()} and {@code workout.aiSummary()} — the tracker, stored by
      *       {@code WorkoutSessionService} from {@code reply.safeHtml()} and never written elsewhere.
      * </ul>
@@ -60,8 +60,6 @@ class UnescapedOutputTest {
      */
     private static final Set<String> SANITISED_AT_SOURCE = Set.of(
             "${boxAdvice.html()}",
-            "${boxExchange.answer()}",
-            "${entry.answer()}",
             "${message.content()}",
             "${exercise.aiFeedback()}",
             "${workout.aiSummary()}");

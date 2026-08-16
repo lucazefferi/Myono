@@ -1712,7 +1712,6 @@ input[type="file"] {
 .card .explain > summary,
 .hero .explain > summary,
 .nutrition-accordion > summary,
-.box-exchange > summary,
 .macro-edit > summary,
 /* The recent-workouts fold used to be in this rule too. It is styled in one place further down now,
    with its chevron and its colour: two rules 300 lines apart setting the same row is how a control
@@ -2321,104 +2320,13 @@ body:has(.chat-shell) nav.top { max-width: 860px; }
    than every day, so a sentence from Tuesday can be correct on Thursday and must say so. */
 .box-advice-when { display: block; margin-top: 4px; font-size: 12px; }
 
-/* One exchange, foldable. The marker is the only affordance it needs; the summary carries the
-   athlete's question, truncated, so a folded row still says what it was about. */
-.box-exchange { margin-top: 10px; border-top: 1px solid var(--line-soft); padding-top: 8px; }
-.box-exchange > summary {
-  cursor: pointer;
-  list-style: none;
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-}
-.box-exchange > summary::-webkit-details-marker { display: none; }
-.box-exchange > summary::after {
-  content: "−";
-  margin-left: auto;
-  color: var(--mut2);
-  font-family: var(--cond);
-}
-.box-exchange:not([open]) > summary::after { content: "+"; }
-.box-question { font-family: var(--cond); letter-spacing: 1px; color: var(--mut); font-size: 13.5px; }
-/* The question in full, once open: the summary shows sixty characters and a long question is
-   unanswerable without the rest of it. Hidden while folded, where the summary is showing it. */
-.box-question-full { margin: 8px 0 6px; font-size: 14px; color: var(--mut); }
-.box-exchange:not([open]) .box-question-full { display: none; }
-/* An answer is read in full or not at all. No clamp, no scroll box, no "read more". */
-.box-exchange .ai-feedback-body { margin: 0; }
-
 /*
-  The ask line, folded.
+  ---------- removed: the exchange and the ask line ----------
 
-  Closed it is a quiet row with a chevron - no pill, no pink send button - because five cards each
-  carrying a bordered input and a filled circle turned the dashboard into a form. 44px tall, which
-  is the thumb minimum and happens to be what the row wants anyway.
+  Rules for a folded question box under every card and for the one answer it kept. Both are gone
+  from the markup: the home had five ways to talk to the coach and now has one, .box-chat-ask,
+  which goes to the chat instead of answering in place. What is left of a box is the advice above.
 */
-.box-ask-fold { margin-top: 12px; }
-.box-ask-fold > summary {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  cursor: pointer;
-  list-style: none;
-  color: var(--mut);
-  font-size: 14.5px;
-}
-.box-ask-fold > summary::-webkit-details-marker { display: none; }
-/* The chevron, drawn in text so it needs no asset and turns with the state. */
-.box-ask-fold > summary::before {
-  content: "\203A";
-  display: inline-block;
-  font-size: 17px;
-  line-height: 1;
-  color: var(--accent-text);
-  transition: transform .15s ease;
-}
-.box-ask-fold[open] > summary::before { transform: rotate(90deg); }
-.box-ask-fold > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-@media (prefers-reduced-motion: reduce) {
-  .box-ask-fold > summary::before { transition: none; }
-}
-
-/* The ask line. One row tall until app.js grows it. */
-.box-ask {
-  display: flex;
-  align-items: flex-end;
-  gap: 8px;
-  margin: 12px 0 0;
-  flex-wrap: wrap;
-}
-.box-ask-input {
-  flex: 1 1 200px;
-  min-width: 0;
-  resize: none;
-  overflow-y: hidden;
-  border-radius: 18px;
-  padding: 10px 14px;
-  font-size: 15px;
-  line-height: 20px;
-  margin: 0;
-}
-/* The placeholder is the label here, so it has to read as a prompt rather than as an answer
-   somebody already typed - grey, and never the ink colour. */
-.box-ask-input::placeholder { color: var(--mut2); opacity: 1; }
-.box-ask-send {
-  min-width: 44px;
-  min-height: 44px;
-  flex: 0 0 auto;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  border: 1px solid var(--accent-line);
-  background: var(--accent);
-  color: var(--on-accent);
-  font-size: 17px;
-  line-height: 1;
-  box-shadow: var(--glow-accent-soft);
-}
-.box-ask-send:hover { filter: brightness(1.06); }
-.box-ask-wait { flex: 1 0 100%; font-size: 12.5px; }
 
 /* The dashboard's notes card: one note, dated, and how many others there are. The whole list, with
    its edit forms, is the subject of /memory - here it was most of the page. The card is itself the
@@ -4759,39 +4667,6 @@ input, select, textarea { color-scheme: inherit; }
 }
 .disclaimer p { margin: 0; font-size: 12.5px; line-height: 1.55; color: var(--mut); }
 
-/* ---------- what was asked from the dashboard, listed in the chat ---------- */
-/*
-  A folded row per question. The section it came from leads, because that is what makes the
-  question make sense out of context: "why is it so low" means nothing until you know it was asked
-  under the weekly volume.
-*/
-.box-recap { list-style: none; margin: 12px 0 0; padding: 0; }
-.box-recap-entry { border-top: 1px solid var(--line-soft); }
-.box-recap-entry:first-child { border-top: none; }
-.box-recap-entry > details > summary {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 10px;
-  min-height: 44px;
-  padding: 8px 0;
-  cursor: pointer;
-  list-style: none;
-}
-.box-recap-entry > details > summary::-webkit-details-marker { display: none; }
-.box-recap-from {
-  flex: 0 0 auto;
-  font-family: var(--cond);
-  font-size: 12px;
-  letter-spacing: 1.4px;
-  text-transform: uppercase;
-  color: var(--accent-ink);
-}
-.box-recap-question { flex: 1 1 200px; min-width: 0; font-size: 14.5px; color: var(--ink-2); }
-.box-recap-when { flex: 0 0 auto; font-size: 12.5px; }
-.box-recap-entry > details[open] > summary .box-recap-question { color: var(--ink); }
-.box-recap-entry .ai-feedback-body { margin: 0 0 12px; }
-
 /* ---------- start again ---------- */
 /*
   Folded, and it looks folded. The one irreversible control on the profile page should take a
@@ -4967,57 +4842,17 @@ input, select, textarea { color-scheme: inherit; }
   box-shadow: 0 0 8px var(--accent);
 }
 
-/* ---------- the coach card ---------- */
-/*
-  Three questions and a line to type a fourth into. Nothing else.
+/* ---------- removed: the coach card ----------
 
-  It used to open with a bubble holding the last thing the coach said, which
-  was removed on report: a single line torn out of the exchange it belonged to,
-  never rewritten, so a sentence from three days ago sat at the top of the
-  dashboard looking like today's opinion. The rules for it went with it.
+   Three suggested questions, a line to type a fourth into and a button opening the chat used to
+   sit under the hero, and the rules for all three were here. The card is gone and so are they.
 
-  Both controls now POST to /chat/ask, which sends the question and redirects
-  to the thread. They were GETs to /chat that only pre-filled the input, and
-  the athlete had to press send again on arrival. The reason they were GETs
-  still holds and is why the destination is a POST: a link must never be able
-  to spend a completion.
+   The reason is the count, not the card: the home had five separate ways to talk to the coach -
+   this one, the line under the readiness comment, and an ask fold under each of the other boxes -
+   so the first thing the page asked an athlete was which of five identical inputs to use. The chat
+   now has two doors, the bottom bar and the line under the coach's own reading of the week, and
+   .box-chat-ask below is what draws the second.
 */
-
-/* Stacked, not wrapped into a row: they are three different questions, and a
-   row of three half-visible chips reads as one control cut off. A form now,
-   with three submit buttons - the layout is unchanged, which is why the
-   selector is. */
-.coach-suggestions { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin-top: 14px; }
-.coach-suggestions .chip { width: auto; max-width: 100%; }
-
-.coach-ask { display: flex; align-items: center; gap: 8px; margin: 14px 0 0; }
-.coach-ask input {
-  flex: 1 1 auto;
-  min-width: 0;
-  margin: 0;
-  border-radius: 999px;
-  padding: 12px 16px;
-  font-size: 15px;
-}
-.coach-ask input::placeholder { color: var(--mut2); opacity: 1; }
-.coach-ask-send {
-  flex: 0 0 auto;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  border: 1px solid var(--accent-line);
-  background: var(--accent-soft);
-  /* The arrow is text, so it takes the text token: as the raw accent it measured 2.54 : 1 on the
-     light theme, over its own pale fill. The fill and the ring keep the brand colour. */
-  color: var(--accent-text);
-  font-size: 18px;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-.coach-ask-send:hover { background: var(--accent); color: var(--on-accent); }
-.coach-open { margin-top: 14px; }
 
 /* The head inside a <summary> has to be a block, or the eyebrow and the title
    sit on one line beside the disclosure triangle. */
@@ -5817,10 +5652,8 @@ body.is-dragging-session * {
    Asked for by Davide, for the space directly under the coach's comment at the top of the page: a
    line to type a question into that lands in the chat already sent.
 
-   The same shape as .coach-ask on the card further down, because it is the same gesture and the two
-   are on one screen - a second, differently-drawn ask line would read as a second, different
-   feature. It is not a copy of the rule: the sizes below are the ones this row needs, and the round
-   send button is shared with nothing so it is stated here. */
+   It was drawn to match the coach card's own ask line, which sat one screen below it; that card is
+   gone now and this is the only ask line left on the home, so these rules are the whole of it. */
 .box-chat-ask {
   display: flex;
   align-items: center;
@@ -5925,28 +5758,6 @@ body.is-dragging-session * {
 .last-session-more > summary:focus-visible,
 .nutrition-history > summary:focus-visible,
 .memory-edit > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-
-/* The ask line's own fold. Left alone by the pills above because it is a whole row rather than a
-   label - it opens a text field the width of the card - but its chevron gets the same badge, so it
-   is recognisably the same kind of control. */
-.box-ask-fold > summary {
-  font-size: 13.5px;
-  color: var(--ink);
-}
-.box-ask-fold > summary::before {
-  width: 26px;
-  height: 26px;
-  border: 1px solid var(--accent-line);
-  border-radius: 50%;
-  background: var(--accent-soft);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--accent-text);
-  font-size: 18px;
-  line-height: 0;
-  padding-bottom: 2px;
-}
 
 /* The goals page's "what do you train?", which is a whole card folded. It carries the page's own
    heading, so it keeps a heading's size rather than taking the 13px above. */
@@ -6078,3 +5889,31 @@ body.is-dragging-session * {
 }
 .week-verdict.verdict-behind { border-left-color: var(--danger); }
 .week-verdict.verdict-nothing_planned { border-left-color: var(--line); color: var(--mut); }
+
+/* ---------- the sync line at the foot of the dashboard ----------
+
+   What is left of a card that used to be a whole screen: last sync, "sync now", "disconnect",
+   "configure in Strava". Connecting an account is a setup task done once and then forgotten, and it
+   was taking a screen of the page an athlete opens to find out what to do today. It lives on
+   /connections now; this is a line that says whether it is on and gets you there. */
+.sync-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  margin-top: 4px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line-soft);
+  font-family: var(--cond);
+  font-size: 12.5px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--mut);
+  text-decoration: none;
+}
+.sync-line:hover { border-color: var(--accent-line); color: var(--accent-text); text-decoration: none; }
+.sync-dot { width: 8px; height: 8px; border-radius: 50%; flex: 0 0 auto; }
+.sync-on { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+.sync-off { background: var(--line); }
+.sync-go { margin-left: auto; font-size: 17px; color: var(--accent-text); }

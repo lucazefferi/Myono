@@ -249,6 +249,12 @@ public class DashboardController {
         // workouts were only arriving when they pressed a button had no way to tell that from a
         // quiet week, and the setting that turns it on is the operator's, not theirs.
         model.addAttribute("stravaPushActive", stravaSubscription.registered());
+        // Whether the dot at the foot of the page is lit. The card that used to live there - last
+        // sync, sync now, disconnect, configure - has moved to /connections: connecting an account
+        // is a setup task done once, and it was taking a screen of the page an athlete opens to find
+        // out what to do today.
+        model.addAttribute("stravaConnected",
+                stravaProperties.enabled() && athlete.stravaConnection() != null);
         // The notes card: one note and a count, not a list.
         //
         // Rendering the whole memory here - every note ever written, each with its edit form - is

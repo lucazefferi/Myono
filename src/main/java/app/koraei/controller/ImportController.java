@@ -12,9 +12,6 @@ import app.koraei.service.DashboardCommentService;
 import app.koraei.service.DashboardService;
 import app.koraei.service.ImportJobService;
 import app.koraei.service.UploadService;
-import app.koraei.service.strava.StravaProperties;
-import app.koraei.service.strava.StravaSubscription;
-import app.koraei.service.strava.StravaSyncService;
 import app.koraei.util.RateLimiter;
 
 import java.io.IOException;
@@ -52,9 +49,6 @@ public class ImportController {
     private final CurrentUserProvider currentUserProvider;
     private final RateLimiter rateLimiter;
     private final long uploadsPerHour;
-    private final StravaSyncService stravaSync;
-    private final StravaProperties stravaProperties;
-    private final StravaSubscription stravaSubscription;
     private final CurrentAthlete athlete;
     private final DailyEnergyService dailyEnergy;
     private final DashboardCommentService boxComments;
@@ -65,9 +59,6 @@ public class ImportController {
             DashboardService dashboard,
             CurrentUserProvider currentUserProvider,
             RateLimiter rateLimiter,
-            StravaSyncService stravaSync,
-            StravaProperties stravaProperties,
-            StravaSubscription stravaSubscription,
             CurrentAthlete athlete,
             DailyEnergyService dailyEnergy,
             DashboardCommentService boxComments,
@@ -78,9 +69,6 @@ public class ImportController {
         this.currentUserProvider = currentUserProvider;
         this.rateLimiter = rateLimiter;
         this.uploadsPerHour = uploadsPerHour;
-        this.stravaSync = stravaSync;
-        this.stravaProperties = stravaProperties;
-        this.stravaSubscription = stravaSubscription;
         this.athlete = athlete;
         this.dailyEnergy = dailyEnergy;
         this.boxComments = boxComments;
@@ -91,12 +79,8 @@ public class ImportController {
         CurrentUser user = currentUserProvider.get();
         model.addAttribute("jobs", importJobs.recentFor(user.id()));
         model.addAttribute("maxFiles", MAX_FILES_PER_REQUEST);
-        model.addAttribute("stravaEnabled", stravaProperties.enabled());
-        model.addAttribute("stravaConnection", athlete.stravaConnection());
-        // Whether Strava is pushing, which until now only the server log knew. An athlete whose
-        // workouts were only arriving when they pressed a button had no way to tell that from a
-        // quiet week, and the setting that turns it on is the operator's, not theirs.
-        model.addAttribute("stravaPushActive", stravaSubscription.registered());
+        // Nothing about Strava here: the connection card and its polling live on /connections,
+        // which is the page the menu points at. This page is the manual fallback and nothing else.
         return "importer/index";
     }
 
@@ -199,27 +183,6 @@ public class ImportController {
             model.addAttribute("boxPending", boxComments.needingAdvice(user.id()));
         }
         return "fragments/import-jobs :: jobListRefresh";
-    }
-
-    /**
-     * The Strava card, re-rendered by its own polling while a sync runs.
-     *
-     * <p>Same server-decides pattern as the job list above: the fragment only carries the
-     * hx-trigger attribute while a sync is believed to be running (SYNCING and younger than the
-     * cooldown — see {@code StravaConnection#syncInProgress}), so the browser stops asking as
-     * soon as the card comes back settled, and a row stranded by a dead worker cannot keep every
-     * open page polling forever.
-     */
-    @GetMapping("/import/strava-fragment")
-    public String stravaFragment(Model model) {
-        CurrentUser user = currentUserProvider.get();
-        model.addAttribute("stravaEnabled", stravaProperties.enabled());
-        model.addAttribute("stravaConnection", athlete.stravaConnection());
-        // Whether Strava is pushing, which until now only the server log knew. An athlete whose
-        // workouts were only arriving when they pressed a button had no way to tell that from a
-        // quiet week, and the setting that turns it on is the operator's, not theirs.
-        model.addAttribute("stravaPushActive", stravaSubscription.registered());
-        return "fragments/strava-card :: stravaCard";
     }
 
     /**

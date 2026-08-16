@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<!--
+  The accounts a workout can arrive from.
+
+  One card today, and the page is laid out for the ones coming after it: Garmin, Apple and Google
+  are the same shape - a connection, its state, and two buttons. The .FIT upload is the fallback
+  underneath rather than a card of its own, because dragging files across is what somebody does
+  when none of the connections above apply to them.
+-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
+<head>
+    <title th:text="#{connections.title}">Connections</title>
+</head>
+<body>
+<main class="app-shell">
+
+    <div class="card">
+        <div class="card-top">
+            <h1 class="page-title" th:text="#{connections.heading}">Connections</h1>
+        </div>
+        <p class="muted" th:text="#{connections.intro}">
+            Connect an account and your workouts arrive on their own.
+        </p>
+    </div>
+
+    <div th:replace="~{fragments/strava-card :: stravaCard}"></div>
+
+    <!-- The manual way in, for anybody without one of the accounts above. -->
+    <a class="sync-line" th:href="@{/import}">
+        <span class="sync-dot sync-off" aria-hidden="true"></span>
+        <span th:text="#{connections.manual}">Upload .FIT files by hand</span>
+        <span class="sync-go" aria-hidden="true">&#8250;</span>
+    </a>
+
+</main>
+</body>
+</html>

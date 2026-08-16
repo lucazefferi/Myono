@@ -21,7 +21,7 @@
      id="strava-card"
      class="card strava-card"
      th:with="syncing=${stravaConnection != null and stravaConnection.syncInProgress()}"
-     th:attr="hx-get=${syncing} ? @{/import/strava-fragment} : null,
+     th:attr="hx-get=${syncing} ? @{/connections/strava-fragment} : null,
               hx-trigger=${syncing} ? 'every 3s' : null"
      hx-swap="outerHTML">
 

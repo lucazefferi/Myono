@@ -30,11 +30,11 @@ public class StravaConnectionController {
      * Where every one of these actions returns to.
      *
      * <p>It used to be {@code /import}, a page nothing in the interface links to: pressing
-     * "Connect" from the dashboard left the athlete on a bare page with no way back except the
-     * logo. The dashboard is the application, so the card is there and so is the answer; the
-     * fragment scrolls the athlete straight back to the button they pressed.
+     * "Connect" left the athlete on a bare page with no way back except the logo. Then it was the
+     * dashboard, which was right while the card lived there. The card now has a page of its own,
+     * and the anchor scrolls the athlete straight back to the button they pressed.
      */
-    private static final String CARD = "/dashboard#strava-card";
+    private static final String CARD = "/connections#strava-card";
 
     /**
      * The one permission the importer cannot work without.

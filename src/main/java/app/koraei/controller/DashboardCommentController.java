@@ -6,22 +6,25 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 
 import app.koraei.dto.BoxAdvice;
-import app.koraei.dto.BoxExchange;
 import app.koraei.dto.GymCoachReply;
 import app.koraei.model.DashboardBox;
 import app.koraei.security.CurrentUserProvider;
 import app.koraei.service.DashboardCommentService;
 
 /**
- * The coach's advice under one dashboard section, and the questions asked about it.
+ * The coach's advice under one dashboard section.
  *
- * <p>Both are POSTs. The comment is fetched by the page itself once it has painted — the athlete
- * asked for advice waiting under every box, and the way to have that without a five-completion
- * page render is to write it once a day and read it thereafter. The service enforces the once, so
- * a page reloaded ten times costs one call; this controller only routes.
+ * <p>A POST, and the page fetches it itself once it has painted — the athlete asked for advice
+ * waiting under every box, and the way to have that without a five-completion page render is to
+ * write it once a day and read it thereafter. The service enforces the once, so a page reloaded ten
+ * times costs one call; this controller only routes.
+ *
+ * <p>There used to be a second endpoint here, /dashboard/ask/{box}, answering a question typed into
+ * a fold under each card. Those folds are gone: the home had five separate ways to talk to the
+ * coach and now has one, which goes to the chat. Nothing could reach this endpoint any more, and an
+ * unreachable POST that can spend a completion is worse than no endpoint at all.
  *
  * <p>The section is named in the path and resolved against a closed set. An unrecognised name is
  * refused rather than defaulted — unlike a colour or a tone there is no harmless section to fall
@@ -54,40 +57,17 @@ public class DashboardCommentController {
         // the page prints under the advice, and a stored answer returned unchanged has an older
         // one than now.
         return render(model, section, storedAdvice(userId, section),
-                comments.latestExchange(userId, section),
                 reply.isAnswered() ? null : reply.messageKey());
     }
 
-    /** One question typed under a section, answered and kept for the rest of the day. */
-    @PostMapping("/dashboard/ask/{box}")
-    public String ask(@PathVariable String box,
-            @RequestParam(name = "question", required = false) String question, Model model) {
-        DashboardBox section = DashboardBox.fromId(box).orElse(null);
-        if (section == null) {
-            return "redirect:/dashboard";
-        }
-
-        UUID userId = currentUser.get().id();
-        GymCoachReply reply = comments.ask(userId, section, question);
-        // The whole block comes back: today's advice, the answer that was just written, and an
-        // empty input for the next question. The answer is re-read from the store rather than
-        // taken from the reply, so there is one description of what the box is showing and the
-        // page after a reload cannot disagree with the page after a swap.
-        return render(model, section, storedAdvice(userId, section),
-                comments.latestExchange(userId, section),
-                reply.isAnswered() ? null : reply.messageKey());
-    }
-
-    /** The advice already on file, so answering a question does not erase it. */
+    /** The advice already on file, so a failed rewrite does not erase what is there. */
     private BoxAdvice storedAdvice(UUID userId, DashboardBox section) {
         return comments.stored(userId).get(section);
     }
 
-    private String render(Model model, DashboardBox section, BoxAdvice advice,
-            BoxExchange exchange, String errorKey) {
+    private String render(Model model, DashboardBox section, BoxAdvice advice, String errorKey) {
         model.addAttribute("box", section);
         model.addAttribute("boxAdvice", advice);
-        model.addAttribute("boxExchange", exchange);
         model.addAttribute("boxCommentError", errorKey);
         // Already resolved, so the fragment must not ask for it again on load — that is what would
         // turn one call into a loop.

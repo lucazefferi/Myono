@@ -108,101 +108,20 @@
          to scroll past. -->
 
     <!--
-      A way in, not a chat.
+      ---------- removed: the "Chiedi a Koræi" card ----------
 
-      This card used to be the whole conversation: the thread, the input, the send button, on a
-      page that already carries the readiness ring, four tiles, a bar chart, the last session and
-      the nutrition monitor. A miniature chat squeezed under all of that is a bad place to have a
-      conversation - the thread has no room, every answer pushes the rest of the page around, and
-      the athlete is reading a reply through a letterbox.
+      A card here carried three suggested questions, a line to type a fourth into, and a full-width
+      button to open the chat. It is gone, and the reason is the count: the home had FIVE separate
+      ways to talk to the coach - this card, the line under the readiness comment, and an ask fold
+      under each of the other boxes - so the first thing the page asked an athlete was which of five
+      identical inputs was the right one.
 
-      So the card is a door: three questions and a line to type one into. Whichever is used, the
-      question is sent and the athlete lands on the chat with the answer already in the thread -
-      one action, one place to read the reply, and no copy of it up here going stale.
-
-      DIRECTLY UNDER THE RING, and it was six cards below. Davide asked for it here and for the
-      small "Chiedi a Koræi" under the readiness ring to go with it: two doors into the same
-      conversation a hand's width apart, and the one that stays is the one that looks like a door.
-      It belongs here because of what the hero is - a score and one sentence about it - and the next
-      thing anybody wants after reading that sentence is to ask why.
+      The chat now has two doors and they are the two that mean something: the microphone in the
+      bottom bar, which is on every screen, and the single line under the coach's own reading of the
+      week, which is where the question "why?" actually occurs. Everything else that was an input is
+      now a card that says something and stops.
     -->
-    <section class="card coach-entry" id="coach">
-        <div class="card-head">
-            <span class="card-eyebrow" th:text="#{chat.eyebrow}">Coach</span>
-            <div class="card-title-row">
-                <span th:replace="~{fragments/icons :: icon('chat')}"></span>
-                <details class="explain">
-                    <summary>
-                        <h2 th:text="#{chat.heading}">Ask Koræi</h2>
-                        <span class="explain-mark" aria-hidden="true">?</span>
-                    </summary>
-                    <p class="explain-body" th:text="#{explain.coach}">Explanation.</p>
-                </details>
-                <span class="card-head-end pill-live" th:text="#{chat.status}">Online</span>
-            </div>
-        </div>
 
-        <!--
-          The last thing the coach said used to sit here, as a bubble.
-
-          It was removed on report, and the reason is worth keeping because it argues against
-          putting it back. A card that prints one line of the coach's last reply is showing an
-          answer torn out of the question it belonged to - and it ages badly, because nothing
-          rewrites it: a sentence from a conversation three days ago sat at the top of the
-          dashboard reading as though it were today's opinion. The whole exchange is one tap away
-          on /chat, with the question above it and a date beside it, which is the only place a
-          reply means what it says.
-
-          What is left is what the card is for: three questions worth asking and a line to type a
-          fourth into.
-        -->
-
-        <!--
-          Suggested questions. An empty input asks the athlete to invent a use for the feature;
-          these show what it is for in one tap.
-
-          Buttons in a form, not links, and the change is the point of this card's rewrite. They
-          used to be links to /chat?ask=..., which put the question in the input and left it there
-          for the athlete to send - one tap to arrive, a second to actually ask. Reported as the
-          card not doing anything. A POST asks it: the completion is spent, and the athlete lands
-          on the thread with the answer in it.
-
-          The rule that made them links is intact and is why these are POSTs rather than GETs
-          somewhere else - a GET must never be able to spend a billed call, because a browser is
-          free to follow one nobody asked for.
-        -->
-        <form class="coach-suggestions" th:action="@{/chat/ask}" method="post">
-            <button class="chip" type="submit" name="ask" th:value="#{chat.suggestion1}"
-                    th:text="#{chat.suggestion1}">How did today go?</button>
-            <button class="chip" type="submit" name="ask" th:value="#{chat.suggestion2}"
-                    th:text="#{chat.suggestion2}">Am I improving?</button>
-            <button class="chip" type="submit" name="ask" th:value="#{chat.suggestion3}"
-                    th:text="#{chat.suggestion3}">Plan my week</button>
-        </form>
-
-        <!--
-          Ask from here, in one line, exactly as the prototype draws it.
-
-          Its own form rather than sharing the suggestions', because both would send a field called
-          "ask" and a chip pressed with something half-typed beside it would submit two values.
-          Which of them arrived would be a detail of how the browser serialises a form, which is
-          not a thing an athlete should be able to notice.
-
-          A plain POST with no HTMX: the answer is not shown here, so there is nothing to swap. The
-          athlete leaves this page and the browser shows its own progress while the coach writes.
-        -->
-        <form class="coach-ask" th:action="@{/chat/ask}" method="post">
-            <input type="text" name="ask" maxlength="500"
-                   th:attr="aria-label=#{chat.ask.placeholder},placeholder=#{chat.ask.placeholder}">
-            <button class="coach-ask-send" type="submit"
-                    th:attr="aria-label=#{chat.send}" th:title="#{chat.send}">
-                <span aria-hidden="true">&#8593;</span>
-            </button>
-        </form>
-
-        <a class="btn btn-primary coach-open" th:href="@{/chat}"
-           th:text="#{chat.entry.openFull}">Open the full chat</a>
-    </section>
 
 
 
@@ -516,10 +435,25 @@
               th:text="${when.format(newestNote.createdAt(), 'dd/MM/yyyy HH:mm')}">01/01/2026 07:20</span>
     </a>
 
-    <!-- ---------- automatic sync ---------- -->
-    <!-- Placed before the manual upload: connecting an account once is the path we want an
-         athlete to take, and dragging .FIT files across is the fallback, not the default. -->
-    <div th:replace="~{fragments/strava-card :: stravaCard}"></div>
+    <!--
+      ---------- removed: the Strava card ----------
+
+      A full screen of synchronisation state used to sit here - last sync, a "sync now" button,
+      "disconnect", "configure in Strava". Connecting an account is a setup task done once and then
+      forgotten; it is not a daily activity, and it does not belong on the page an athlete opens to
+      find out what to do today.
+
+      It lives on /connections now, where the menu already pointed, and the dashboard carries a
+      single line at the foot saying whether it is on. One tap gets to the rest.
+    -->
+    <a class="sync-line" id="sync" th:href="@{/connections}">
+        <span class="sync-dot" aria-hidden="true"
+              th:classappend="${stravaConnected} ? 'sync-on' : 'sync-off'"></span>
+        <span th:text="${stravaConnected} ? #{dashboard.sync.on} : #{dashboard.sync.off}">
+            Strava connected
+        </span>
+        <span class="sync-go" aria-hidden="true">&#8250;</span>
+    </a>
 
     <!--
       Uploading .FIT files by hand used to be a card here. It has moved to its own page, reachable
