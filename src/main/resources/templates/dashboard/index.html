@@ -36,22 +36,32 @@
     </a>
 
     <!--
-      The week is over: plan the next one.
+      The turn of the week: plan what comes next.
 
-      Asked for by Davide, for Sunday evening. It is the one moment in the week when planning is the
-      obviously useful thing to do, and until now the application said nothing about it - an athlete
-      closed a week and started the next one with whatever happened to be in the agenda.
+      Asked for by Davide. It is the one moment in the week when planning is the obviously useful
+      thing to do, and until now the application said nothing about it - an athlete closed a week and
+      started the next one with whatever happened to be in the agenda.
 
-      Above the ring rather than below, because it is not a reading of today: it is the week
-      finishing, and it belongs where a week's headline goes. It is drawn only while next week is
-      still empty (PlannedSessionService.shouldPlanNextWeek), so accepting a plan is what dismisses
-      it - there is no "hide this" to press and nothing stored about having pressed it.
+      Two wordings, because they are two different facts and the first version got the difference
+      wrong: on the Sunday the week ENDS TONIGHT and the one to plan is next week; on the Monday it
+      IS OVER and the one to plan is the week that has just begun. "La tua settimana è finita",
+      printed on a Sunday afternoon, was untrue about the only thing the sentence was about.
+
+      The key is built from the state's own name, so the service decides what is said and this only
+      decides where. Which day it is comes from the athlete's waking day, turning at 05:00 in their
+      own zone - see PlannedSessionService.weekWrapUp.
+
+      Above the ring rather than below, because it is not a reading of today: it is the week turning,
+      and it belongs where a week's headline goes. It is drawn only while the week being offered is
+      still empty, so accepting a plan is what dismisses it - there is no "hide this" to press and
+      nothing stored about having pressed it.
     -->
-    <a class="setup-banner dashboard-week-over" th:if="${planNextWeek}" th:href="@{/planned}">
-        <span class="setup-banner-text" th:text="#{dashboard.weekOver}">
-            Your week is finished. Shall we plan the next one?
+    <a class="setup-banner dashboard-week-over" th:href="@{/planned}"
+       th:unless="${weekWrapUp == null or weekWrapUp.name() == 'NONE'}">
+        <span class="setup-banner-text" th:text="#{'dashboard.weekWrap.' + ${weekWrapUp.name()}}">
+            Your week finishes tonight. Shall we plan the next one?
         </span>
-        <span class="setup-banner-cta" th:text="#{dashboard.weekOver.action}">Plan it</span>
+        <span class="setup-banner-cta" th:text="#{dashboard.weekWrap.action}">Plan it</span>
     </a>
 
     <div th:replace="~{fragments/readiness-hero :: hero(false)}"></div>

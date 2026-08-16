@@ -122,7 +122,45 @@ public class AthleteClock {
      * assertion.
      */
     static LocalDate dayOfEatingAt(ZonedDateTime moment) {
-        return moment.toLocalTime().isBefore(DAY_OF_EATING_BEGINS)
+        return dayBeginningAt(moment, DAY_OF_EATING_BEGINS);
+    }
+
+    /**
+     * The day the athlete considers themselves to be in, which is not the same as the date.
+     *
+     * <p>Same hour as the day of eating and a different decision, which is why it is a different
+     * method rather than a second caller of that one. What they share is the observation that a
+     * calendar date turns at an hour when people are awake and in the middle of an evening: somebody
+     * looking at their phone at half past midnight on a Sunday night has not started Monday, whatever
+     * the date says.
+     *
+     * <p>Asked for by Davide for the week's own wrap-up message — "aggiornamento alle 05:00 così
+     * evitiamo problema orario utc". A banner that flips at local midnight tells somebody still
+     * finishing their Sunday that their week is over, which is the same failure the eating counter had
+     * and the same fix.
+     *
+     * <p>{@link #today} stays the calendar day and still answers for everything else: the AI
+     * allowance, the entry ceilings, today's training. One boundary moved for one reason is a
+     * decision; every boundary moved because one of them needed to be is how a birthday lands on the
+     * wrong date.
+     */
+    public LocalDate wakingDay(UUID userId) {
+        return wakingDayAt(ZonedDateTime.now(zoneOf(userId)));
+    }
+
+    /** The arithmetic on its own, so the hour it exists for can be tested at that hour. */
+    static LocalDate wakingDayAt(ZonedDateTime moment) {
+        return dayBeginningAt(moment, DAY_OF_EATING_BEGINS);
+    }
+
+    /**
+     * A day that begins at some hour other than midnight.
+     *
+     * <p>Written once because it is the same subtraction both times, and getting it backwards is a
+     * silent off-by-a-day rather than a failure anybody would notice in review.
+     */
+    private static LocalDate dayBeginningAt(ZonedDateTime moment, LocalTime start) {
+        return moment.toLocalTime().isBefore(start)
                 ? moment.toLocalDate().minusDays(1)
                 : moment.toLocalDate();
     }

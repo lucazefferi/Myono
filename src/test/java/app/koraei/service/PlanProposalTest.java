@@ -197,6 +197,110 @@ class PlanProposalTest {
     }
 
     /**
+     * The week being planned starts from nothing, and the week that is ending stays where it is.
+     *
+     * <p>Reported by Davide with a screenshot, and it is a fault this class introduced when the
+     * planner moved to the calendar week. He runs three times and lifts twice; asked on the Saturday
+     * for the week ahead, he was given one 3.1 km run and one gym session, and the run's note said
+     * "per completare l'obiettivo settimanale di corsa". His answer names the fix exactly: "la
+     * programmazione deve partire da una settimana obiettivo vergine".
+     *
+     * <p>The cause was one figure meaning two things. "What this week still owes" is a ceiling while
+     * the rest of this week is being planned; once the planner moved to next week it became a report
+     * on a week that was closing — and rule 4b went on calling it the ceiling, so a remainder of
+     * 3.1 km became the whole of the next week's running.
+     *
+     * <p>Three separate things had to be true to stop it, and each is asserted on its own because
+     * each failed on its own: the quota is the athlete's whole weekly target, the report is worded so
+     * it cannot be read as work to schedule, and the rule points at the quota rather than at the
+     * report.
+     */
+    @Test
+    @DisplayName("next week is planned from the whole weekly target, not from what this week owes")
+    void nextWeekStartsFromZero() throws IOException {
+        String source = read(SERVICE);
+
+        assertThat(source)
+                .as("its own block, its own heading, and the athlete's real target in it")
+                .contains("THE QUOTA FOR NEXT WEEK")
+                .contains("it is a FULL WEEK starting from nothing")
+                .contains("discipline.weeklySessions()).append(\" session(s)\")");
+        assertThat(source)
+                .as("a floor as well as a ceiling: one run for a three-run athlete broke no ceiling")
+                .contains("PLAN THE WHOLE OF IT, not a part of it")
+                .contains("is not their week");
+        assertThat(source)
+                .as("and the closing week's shortfall is a report, never a list of work")
+                .contains("THIS IS A REPORT, NOT WORK TO")
+                .contains("finished the week ")
+                .contains("NOTHING IS CARRIED OVER");
+    }
+
+    /**
+     * And the rule reads the quota rather than the report.
+     *
+     * <p>The wording of a block can be perfect and still be ignored if a numbered rule points
+     * somewhere else, which is what happened: the block changed meaning and 4b did not.
+     */
+    @Test
+    @DisplayName("the rules name the quota, and bind it to the week being planned")
+    void theRulesPointAtTheQuota() throws IOException {
+        String source = read(SERVICE);
+
+        assertThat(source).contains("PLAN THE QUOTA YOU ARE GIVEN, ALL OF IT AND NO MORE THAN IT");
+        assertThat(source).contains("THE QUOTA IS FOR THE WEEK YOU ARE PLANNING AND FOR NO OTHER");
+        assertThat(source)
+                .as("naming the sentence that gave the mistake away on screen")
+                .contains("to complete the weekly running\n                   target");
+    }
+
+    /**
+     * Sessions are placed across the week rather than in the order they were thought of.
+     *
+     * <p>The other half of Davide's screenshot: everything on the Monday and the Tuesday, then five
+     * empty days. Nothing in the prompt had ever asked for spacing — rest was required as a count of
+     * days and a count is satisfied by five days in a row at the end.
+     */
+    @Test
+    @DisplayName("there is a rule about spacing, not only about how many rest days")
+    void sessionsAreSpreadOut() throws IOException {
+        String source = read(SERVICE);
+
+        assertThat(source).contains("SPREAD THE SESSIONS ACROSS THE WEEK");
+        assertThat(source)
+                .as("the rest has to fall between the sessions, not all at the end")
+                .contains("rest days fall BETWEEN the sessions");
+        assertThat(source)
+                .as("named with the shape it produced")
+                .contains("Monday, Tuesday, then five days off");
+    }
+
+    /**
+     * What his weeks actually look like, counted rather than left to be inferred.
+     *
+     * <p>Davide asked the planner to "valutare andamenti settimane passate". The flat list of
+     * workouts could not support that: told eleven dates, a model has to group them into calendar
+     * weeks and count per discipline before a pattern exists, and grouping and counting is exactly
+     * what it gets wrong. Every other figure in this prompt is computed in Java for that reason.
+     */
+    @Test
+    @DisplayName("the athlete's usual week is counted for the coach, week by week")
+    void theWeeklyPatternIsCounted() throws IOException {
+        String source = read(SERVICE);
+
+        assertThat(source).contains("WHAT THEIR WEEKS ACTUALLY LOOK LIKE, counted per calendar week");
+        assertThat(source)
+                .as("grouped on the shared Monday, not on a second definition of a week")
+                .contains("TrainingWeek.containing(day).monday()");
+        assertThat(source)
+                .as("the week in progress is labelled, or a Tuesday reads as a collapse in training")
+                .contains("(THIS WEEK, still in progress)");
+        assertThat(PlanProposalService.PATTERN_WEEKS)
+                .as("four: the shortest span in which a habit is distinguishable from a coincidence")
+                .isEqualTo(4);
+    }
+
+    /**
      * An impossible figure takes the whole session with it.
      *
      * <p>Never clamped: 900 km rounded down to 500-is-the-maximum would be this application

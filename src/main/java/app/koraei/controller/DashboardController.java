@@ -136,10 +136,10 @@ public class DashboardController {
         // down, with a day on it. It goes above the weekly shortfall because it is more specific -
         // "tomorrow, 8 km" answers "what do I do now" and "7 km left this week" only narrows it.
         model.addAttribute("nextPlanned", planned.next(user.id()).orElse(null));
-        // "La tua settimana è finita, vuoi programmare la prossima?" - shown at the weekend while
-        // next week is still empty, and gone the moment it is not. The service decides; the page only
-        // draws it.
-        model.addAttribute("planNextWeek", planned.shouldPlanNextWeek(user.id()));
+        // The invitation to plan, and which of its two wordings: "finisce stasera" on the Sunday,
+        // "è finita" on the Monday. NONE every other day and once the week ahead has anything in it.
+        // The service decides; the page only draws what it is given.
+        model.addAttribute("weekWrapUp", planned.weekWrapUp(user.id()));
 
         model.addAttribute("lastSession", last);
         // The same five rows the card expands to show. Already unified: finishing a workout in the

@@ -159,30 +159,74 @@ public class PlannedSessionService {
     public static final int DAYS_ON_AGENDA = 7;
 
     /**
-     * Whether to invite the athlete to plan the week that starts on Monday.
+     * Where the athlete is in the turn of the week, for the homepage's invitation to plan.
      *
-     * <p>Davide asked for it in those words: <i>"Domenica sera deve apparire un messaggio in homepage
-     * 'la tua settimana è finita, vuoi programmare la prossima settimana?' e rimandare direttamente
-     * alla sezione apposita"</i>. A week that ends without the next one being thought about is how a
-     * plan stops being followed, and Sunday evening is when somebody has the five minutes.
+     * <p>Two days and two different sentences, because they are two different facts. Davide, on the
+     * Sunday: <i>"Oggi è domenica quindi 'la tua settimana finisce stasera, vuoi programmare la
+     * prossima?' E domani che è lunedì 'la tua settimana è finita, vuoi programmare la nuova
+     * settimana?'"</i>. The first version said "è finita" on a Sunday afternoon, to somebody whose
+     * week had a day left in it — the message was wrong about the one thing it was about.
+     */
+    public enum WeekWrapUp {
+
+        /** Nothing to say. Either it is midweek, or the week ahead is already planned. */
+        NONE,
+
+        /** Sunday: the week ends tonight, and the one to plan is the one starting tomorrow. */
+        ENDS_TONIGHT,
+
+        /** Monday: the week is over, and the one to plan is the one that has just begun. */
+        IS_OVER
+    }
+
+    /**
+     * Whether to invite the athlete to plan, and in which of the two wordings.
      *
-     * <p>Two conditions, and the second is what keeps it from nagging. It appears while the week is
-     * closing — the Saturday and the Sunday, the same boundary the planner uses, because somebody
-     * asking on Saturday is already asking about next week. And it appears only while next week is
-     * empty, so accepting a plan makes it go away by itself. There is nothing to dismiss and nothing
-     * stored: the banner <em>is</em> the state.
+     * <p>A week that ends without the next one being thought about is how a plan stops being
+     * followed, and the turn of the week is when somebody has the five minutes.
+     *
+     * <p><b>The day is the waking day, not the date.</b> Asked for by Davide — "aggiornamento alle
+     * 05:00 così evitiamo problema orario utc" — and it is the same reason the eating counter turns
+     * at five: somebody looking at their phone at half past midnight on a Sunday night has not
+     * started Monday, and telling them their week is over is telling them something they can see is
+     * untrue. {@link AthleteClock#wakingDay} is where that hour lives, in the athlete's own zone,
+     * which is also the answer to the UTC half of his worry.
+     *
+     * <p>The second condition is what keeps it from nagging: it appears only while the week being
+     * offered is still empty, so accepting a plan makes it go away by itself. There is nothing to
+     * dismiss and nothing stored — the banner <em>is</em> the state.
+     *
+     * <p>Saturday says nothing, deliberately. The planner already plans next week from the Saturday,
+     * but neither sentence is true on it: the week does not end that night and it is not over. An
+     * invitation worded wrongly is worse than one day of silence.
      *
      * <p>Free: one bounded read of a small table.
      */
     @Transactional(readOnly = true)
-    public boolean shouldPlanNextWeek(UUID userId) {
-        LocalDate today = clock.today(userId);
+    public WeekWrapUp weekWrapUp(UUID userId) {
+        LocalDate today = clock.wakingDay(userId);
         TrainingWeek week = TrainingWeek.containing(today);
-        if (!week.isClosing(today)) {
-            return false;
+
+        // On Sunday the week to plan is the next one; on Monday it is the one that has just started,
+        // which is this one. Everything else is midweek and has nothing to say.
+        TrainingWeek toPlan;
+        WeekWrapUp wording;
+        switch (today.getDayOfWeek()) {
+            case SUNDAY -> {
+                toPlan = week.next();
+                wording = WeekWrapUp.ENDS_TONIGHT;
+            }
+            case MONDAY -> {
+                toPlan = week;
+                wording = WeekWrapUp.IS_OVER;
+            }
+            default -> {
+                return WeekWrapUp.NONE;
+            }
         }
-        TrainingWeek nextWeek = week.next();
-        return sessions.between(userId, nextWeek.monday(), nextWeek.sunday()).isEmpty();
+        return sessions.between(userId, toPlan.monday(), toPlan.sunday()).isEmpty()
+                ? wording
+                : WeekWrapUp.NONE;
     }
 
     /**

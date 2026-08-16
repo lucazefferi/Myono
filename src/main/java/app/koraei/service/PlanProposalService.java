@@ -103,6 +103,17 @@ public class PlanProposalService {
     /** How much recent training the coach is shown: two weeks is the shape of the current block. */
     private static final int HISTORY_DAYS = 14;
 
+    /**
+     * How many calendar weeks are counted up into the athlete's usual shape.
+     *
+     * <p>More than the fortnight listed workout by workout above it, and it costs almost nothing
+     * because it is one line per week rather than one per session. Four is the shortest span in
+     * which "three runs and two gym sessions, every week" reads as a habit rather than a coincidence
+     * - which is the question Davide asked the planner to answer: "valutare andamenti settimane
+     * passate".
+     */
+    static final int PATTERN_WEEKS = 4;
+
     /** How many of the athlete's notes travel with the request. Newest first, oldest dropped. */
     private static final int MAX_NOTES = 20;
 
@@ -348,12 +359,17 @@ public class PlanProposalService {
                    weeks and stay near it. A week that is much bigger than the one before is how
                    people get injured, and this is the single most common way a generated plan does
                    harm. If their recent weeks are empty, start small and say why.
-                4. RESPECT THEIR OWN WEEKLY TARGETS where they have set them, as a ceiling rather
-                   than a quota: being under is fine, being over is not.
-                4b. NEVER PROPOSE MORE THAN THE WEEK STILL OWES. You are given that figure, already
-                   counted from their Monday with everything they have done this week subtracted. One
-                   strength session done means one fewer to plan. Proposing two when one is owed is
-                   the mistake this rule exists for, and it was made.
+                4. PLAN THE QUOTA YOU ARE GIVEN, ALL OF IT AND NO MORE THAN IT. One block below is
+                   headed THE QUOTA and it is the only figure that decides how much training the
+                   week contains. It is a floor as well as a ceiling: a week under it is as wrong as
+                   a week over it, and it is the more common failure - somebody who runs three times
+                   a week and is handed one run has been given somebody else's week. Do the counting
+                   before you answer: as many sessions in each discipline as the quota says.
+                4b. THE QUOTA IS FOR THE WEEK YOU ARE PLANNING AND FOR NO OTHER. Where a report
+                   describes a week that is finishing, its shortfall belongs to that week and stays
+                   there: it is never subtracted from the quota, added to it, or turned into a
+                   session. A planned run of 3.1 km whose note says "to complete the weekly running
+                   target" is exactly this mistake carried across a Sunday, and it was made.
                 5. REST IS A DECISION, not the absence of one. OVER A FULL WEEK, LEAVE AT LEAST TWO
                    DAYS WITH NO SESSION AT ALL, unless what they have actually trained shows they
                    train more often than that; over a part-week, leave rest in the same proportion -
@@ -362,6 +378,16 @@ public class PlanProposalService {
                    so a week with a session every day will be displayed as having no rest, whatever
                    the rationale says. Saying you have allowed for rest and then filling every day is
                    the failure this spells out, and it was made too.
+                5b. SPREAD THE SESSIONS ACROSS THE WEEK. Everything at the front and a run of empty
+                   days after it is not a training week, and it is what you produce if you place
+                   sessions in the order you thought of them: Monday, Tuesday, then five days off.
+                   Place them so the rest days fall BETWEEN the sessions rather than all at the end.
+                   Do not stack two hard days back to back where the quota leaves a choice, do not
+                   put two sessions in the same discipline on consecutive days unless what they
+                   have actually trained shows they do that, and never leave a gap of three days or
+                   more inside a week that still has sessions to place. Where one run is longer than
+                   the others it goes where they have the most time, which is usually the weekend
+                   unless their own weeks say otherwise.
                 6. NO TIME OF DAY unless you have a reason from what they told you. Leave "time"
                    null. An hour nobody chose is an hour they will be held to.
                 7. ONE NOTE PER SESSION, one short line, saying what it is FOR - "easy, to recover
@@ -443,21 +469,34 @@ public class PlanProposalService {
 
         text.append("\nDISCIPLINES THEY TRAIN, and the weekly target they set themselves:\n");
         for (AthleteDiscipline discipline : declared) {
+            // Both, when the athlete set both. This used to print the kilometres and drop the
+            // session count, so a runner who had said "three runs, 40 km" was described to the coach
+            // as "40 km a week" - and the quota block below, which says both, then read as though it
+            // disagreed with the line above it. Two numbers about one discipline have to be said the
+            // same way wherever they appear.
             text.append("- ").append(discipline.sport().name());
+            if (discipline.weeklySessions() == null && discipline.weeklyKm() == null) {
+                text.append(": no target set\n");
+                continue;
+            }
+            text.append(": ");
+            if (discipline.weeklySessions() != null) {
+                text.append(discipline.weeklySessions()).append(" sessions a week");
+            }
             if (discipline.weeklyKm() != null) {
+                if (discipline.weeklySessions() != null) {
+                    text.append(", ");
+                }
                 // stripTrailingZeros: the column is a two-decimal numeric, so a target of 40 arrives
                 // as "40.00" and reads in the prompt as a precision nobody set.
-                text.append(": ").append(discipline.weeklyKm().stripTrailingZeros().toPlainString())
+                text.append(discipline.weeklyKm().stripTrailingZeros().toPlainString())
                         .append(" km a week");
-            } else if (discipline.weeklySessions() != null) {
-                text.append(": ").append(discipline.weeklySessions()).append(" sessions a week");
-            } else {
-                text.append(": no target set");
             }
             text.append('\n');
         }
 
         appendStillOwedThisWeek(text, userId, today);
+        appendWeekQuota(text, userId, today, declared);
 
         List<AthleteGoal> goals = users.getGoals(userId);
         if (!goals.isEmpty()) {
@@ -505,6 +544,7 @@ public class PlanProposalService {
             }
         }
 
+        appendWeeklyPattern(text, history.page(userId, 0), zone, today);
         appendRest(text, recent, zone, today);
 
         Double ratio = dashboard.summaryFor(userId).effectiveRatio();
@@ -524,6 +564,153 @@ public class PlanProposalService {
         }
 
         return text.toString();
+    }
+
+    /**
+     * How much training the week being planned has to contain, per discipline, as a number.
+     *
+     * <p>Reported by Davide, and it is a fault this class introduced when the planner moved to the
+     * calendar week: he trains three times running and twice in the gym, asked for a week on the
+     * Saturday, and was given one 3.1 km run on the Monday, one 40-minute gym session on the Tuesday
+     * and five rest days. The run's own note gave the reasoning away — "per completare l'obiettivo
+     * settimanale di corsa". The coach had planned the <em>remainder of the week he was finishing</em>
+     * and dated it into the week after.
+     *
+     * <p>The cause is a block that changed meaning while the rule reading it did not. "What this week
+     * still owes" is a ceiling when the rest of this week is being planned, and when next week is
+     * being planned it is a report on a week that is closing — but rule 4b went on calling it the
+     * ceiling, so a remainder of 3.1 km became the whole of the next week's running.
+     *
+     * <p>So the quota is stated separately from the report, it says which week it belongs to, and it
+     * is the only figure the rules call a quota. Planning next week it is the athlete's full weekly
+     * target; planning the rest of this one it is what is left of it. Two different numbers with two
+     * different names, rather than one number meaning two things.
+     *
+     * <p>Both directions are stated. A ceiling alone is what produced the one-session week: told only
+     * what not to exceed, a model that is being cautious proposes almost nothing and has broken no
+     * rule. A quota has a floor as well, and the floor is the point of the feature — somebody who
+     * says "three runs a week" and is handed one has not been given their week.
+     *
+     * <p>Free: arithmetic over rows already held.
+     */
+    private void appendWeekQuota(StringBuilder text, UUID userId, LocalDate today,
+            List<AthleteDiscipline> declared) {
+
+        boolean nextWeek = windowFor(today).nextWeek();
+        if (!nextWeek) {
+            // The remainder is already stated above, under its own heading, and stating it twice
+            // under two names is how the confusion this method exists to end got started.
+            text.append("\nTHE QUOTA FOR THE DAYS YOU ARE PLANNING is the \"still owes\" figure")
+                    .append(" above. Plan all of it, and no more than it.\n");
+            return;
+        }
+
+        text.append("\nTHE QUOTA FOR NEXT WEEK — this is what the week you are planning has to")
+                .append(" contain, and it is a FULL WEEK starting from nothing:\n");
+
+        boolean anyTarget = false;
+        for (AthleteDiscipline discipline : declared) {
+            if (discipline.weeklySessions() == null && discipline.weeklyKm() == null) {
+                continue;
+            }
+            anyTarget = true;
+            text.append("- ").append(discipline.sport().name()).append(": ");
+            if (discipline.weeklySessions() != null) {
+                text.append(discipline.weeklySessions()).append(" session(s)");
+            }
+            if (discipline.weeklyKm() != null) {
+                if (discipline.weeklySessions() != null) {
+                    text.append(", ");
+                }
+                text.append(discipline.weeklyKm().stripTrailingZeros().toPlainString())
+                        .append(" km in total across them");
+            }
+            text.append('\n');
+        }
+        if (!anyTarget) {
+            text.append("- They have set no weekly target. Build the week from what they have")
+                    .append(" actually trained in the weeks below, and match its shape.\n");
+            return;
+        }
+
+        text.append("- PLAN THE WHOLE OF IT, not a part of it. This is a floor as well as a")
+                .append(" ceiling: a week with one run in it, for somebody who runs three times a")
+                .append(" week, is not their week — it is the mistake this figure exists to stop,")
+                .append(" and it was made.\n")
+                .append("- NOTHING IS CARRIED OVER. What is left of the week they are finishing")
+                .append(" stays in that week. Do not subtract it from these numbers and do not add")
+                .append(" it to them: next week starts at zero and these are its whole figures.\n")
+                .append("- Where a distance is given, split it across the sessions rather than")
+                .append(" putting it all in one: three runs and 40 km means three runs that add up")
+                .append(" to about 40 km, not one 40 km run.\n");
+    }
+
+    /**
+     * What the athlete's weeks actually look like, counted week by week.
+     *
+     * <p>Davide asked the planner to "valutare andamenti settimane passate", and the flat list of
+     * workouts below could not support that: told the dates of eleven sessions, a model has to group
+     * them into calendar weeks and count per discipline before it can see a pattern, and grouping and
+     * counting is the thing it reliably gets wrong. Every other figure in this prompt is computed in
+     * Java for that reason; this is the last one that was not.
+     *
+     * <p>It answers a question the weekly target cannot. A target is what somebody said they would
+     * do; this is what they did, three or four weeks running — so a week that is nothing like their
+     * usual weeks is visible as such before it is proposed, in either direction.
+     *
+     * <p>The week in progress is labelled, because a Tuesday with one session in it is not a week
+     * with one session in it, and an unlabelled partial week reads as a collapse in training.
+     *
+     * <p>Free: the same rows the list below is built from, grouped.
+     */
+    private void appendWeeklyPattern(StringBuilder text, List<HistoryRow> rows, ZoneId zone,
+            LocalDate today) {
+
+        TrainingWeek thisWeek = TrainingWeek.containing(today);
+        // Monday of the week each workout falls in -> discipline -> sessions and kilometres.
+        java.util.Map<LocalDate, java.util.Map<String, double[]>> weeks = new java.util.TreeMap<>(
+                java.util.Comparator.reverseOrder());
+
+        for (HistoryRow row : rows) {
+            LocalDate day = row.when().atZone(zone).toLocalDate();
+            LocalDate monday = TrainingWeek.containing(day).monday();
+            if (monday.isBefore(thisWeek.monday().minusWeeks(PATTERN_WEEKS - 1L))) {
+                continue;
+            }
+            String sport = row.isGym() ? "gym" : row.sport().toLowerCase(Locale.ROOT);
+            // [0] sessions, [1] kilometres.
+            double[] counts = weeks.computeIfAbsent(monday, week -> new java.util.LinkedHashMap<>())
+                    .computeIfAbsent(sport, name -> new double[2]);
+            counts[0]++;
+            if (row.distanceKm() != null) {
+                counts[1] += row.distanceKm();
+            }
+        }
+        if (weeks.isEmpty()) {
+            return;
+        }
+
+        text.append("\nWHAT THEIR WEEKS ACTUALLY LOOK LIKE, counted per calendar week (Monday to")
+                .append(" Sunday), newest first:\n");
+        weeks.forEach((monday, bySport) -> {
+            text.append("- week of ").append(monday);
+            if (monday.equals(thisWeek.monday())) {
+                text.append(" (THIS WEEK, still in progress)");
+            }
+            text.append(": ");
+            text.append(bySport.entrySet().stream().map(entry -> {
+                double[] counts = entry.getValue();
+                String line = entry.getKey() + " x" + (int) counts[0];
+                return counts[1] > 0
+                        ? line + " (" + String.format(Locale.ROOT, "%.1f", counts[1]) + " km)"
+                        : line;
+            }).collect(java.util.stream.Collectors.joining(", ")));
+            text.append('\n');
+        });
+        text.append("- THIS IS THE SHAPE TO STAY NEAR. A week you propose that has fewer sessions")
+                .append(" than every one of these is not a cautious week, it is the wrong week —")
+                .append(" and one with more is the load increase rule 3 forbids. Complete weeks")
+                .append(" only: the one marked in progress is not finished and proves nothing.\n");
     }
 
     /**
@@ -553,36 +740,60 @@ public class PlanProposalService {
         // on the week they are finishing, which is what Davide asked the coach to open with: "a me
         // manca solo pochi km di corsa quindi deve capire che ho quasi completato il piano
         // settimanale, considerarlo e menzionarlo".
-        text.append(planningNextWeek
-                ? "\nHOW THE WEEK THEY ARE FINISHING ENDED UP, counted from their own Monday:\n"
-                : "\nWHAT THIS WEEK STILL OWES, counted from their own Monday and already"
-                        + " accounting for everything they have done so far this week:\n");
-
-        if (owed.gaps().isEmpty()) {
+        if (planningNextWeek) {
+            // A report, and worded so it cannot be mistaken for work to schedule.
+            //
+            // It used to print "running: 3.0 km still to run" here, and that is precisely what came
+            // back: a 3.1 km run on the Monday of the NEW week, with the note "per completare
+            // l'obiettivo settimanale di corsa". Davide's answer was the sentence this branch is
+            // written to obey - "la programmazione deve partire da una settimana obiettivo
+            // vergine". A number labelled "still to run" beside a week that is about to be planned
+            // will be planned, however many rules say otherwise, so the number itself has to stop
+            // looking like an instruction.
+            text.append("\nHOW THE WEEK THEY ARE FINISHING WENT. THIS IS A REPORT, NOT WORK TO")
+                    .append(" PLAN:\n");
+            if (owed.gaps().isEmpty()) {
+                text.append("- They closed it: every target they set for this calendar week is")
+                        .append(" met.\n")
+                        .append("- SAY SO, in the first sentence. Then plan the new week.\n");
+            } else {
+                owed.gaps().forEach(gap -> text.append("- ")
+                        .append(gap.sport().name().toLowerCase(Locale.ROOT))
+                        .append(": finished the week ")
+                        .append(gap.isDistance() ? gap.kmLeft() + " km short"
+                                : gap.sessionsLeft() + " session(s) short")
+                        .append('\n'));
+                text.append("- THAT WEEK IS OVER AND IT CLOSES AS IT IS. None of the shortfall")
+                        .append(" above may appear in the week you are planning: it is not carried")
+                        .append(" over, not made up and not added to anything. A session whose note")
+                        .append(" says it completes the weekly target is that mistake, and it was")
+                        .append(" made.\n")
+                        .append("- Mention it in the rationale as history and as a near miss - a")
+                        .append(" week a few kilometres short is a week nearly complete, and that")
+                        .append(" is how to describe it. Then plan the new week from its own")
+                        .append(" figures below.\n");
+            }
+        } else if (owed.gaps().isEmpty()) {
+            text.append("\nWHAT THIS WEEK STILL OWES, counted from their own Monday and already"
+                    + " accounting for everything they have done so far this week:\n");
             text.append("- Nothing outstanding. Every target they set for this calendar week is"
-                    + " met.\n");
-            text.append(planningNextWeek
-                    ? "- SAY SO, in the first sentence: they closed the week. Then plan the new one.\n"
-                    : "- So propose LITTLE for the days that are left: anything you add is on top of"
-                            + " a week already complete. Rest, or one easy session, is the honest"
-                            + " answer.\n");
+                            + " met.\n")
+                    .append("- So propose LITTLE for the days that are left: anything you add is on")
+                    .append(" top of a week already complete. Rest, or one easy session, is the")
+                    .append(" honest answer.\n");
         } else {
+            text.append("\nWHAT THIS WEEK STILL OWES, counted from their own Monday and already"
+                    + " accounting for everything they have done so far this week:\n");
             owed.gaps().forEach(gap -> text.append("- ")
                     .append(gap.sport().name().toLowerCase(Locale.ROOT)).append(": ")
                     .append(gap.isDistance() ? gap.kmLeft() + " km still to run"
                             : gap.sessionsLeft() + " session(s) still to do")
                     .append('\n'));
-            text.append(planningNextWeek
-                    ? "- THAT IS ALL THAT IS LEFT OF IT, and it stays in this week. Do not move it"
-                            + " into next week and do not tell them to make it up there. Say how"
-                            + " close they came - a week missing a few kilometres is a week nearly"
-                            + " complete, and that is how to describe it - and then plan from"
-                            + " Monday.\n"
-                    : "- THIS IS A CEILING, NOT A SUGGESTION. Do not propose more sessions in a"
-                            + " discipline than the number still owed above, and do not propose more"
-                            + " kilometres than are still owed. One session already done this week"
-                            + " means one fewer to plan, and this is the arithmetic that was got"
-                            + " wrong before it was handed over.\n");
+            text.append("- THIS IS A CEILING, NOT A SUGGESTION. Do not propose more sessions in a")
+                    .append(" discipline than the number still owed above, and do not propose more")
+                    .append(" kilometres than are still owed. One session already done this week")
+                    .append(" means one fewer to plan, and this is the arithmetic that was got")
+                    .append(" wrong before it was handed over.\n");
         }
         if (owed.restAdvised() && !planningNextWeek) {
             text.append("- Their week is already well above their usual load. Propose less than the")
