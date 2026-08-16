@@ -1531,29 +1531,29 @@ public class DashboardCommentService {
      *
      * <p>Stride length is derived rather than stored, because it is arithmetic: distance over the
      * number of steps taken. No provider needs to supply it and no column has to hold it.
+     *
+     * <p>The arithmetic itself is in {@link RunningForm}, shared with the chat's tools. It used to be
+     * here alone, and the chat could not read a cadence at all as a result — reported by Davide, who
+     * asked the coach about his and was told it had no access. One conversion, one place.
      */
     private static void appendRunningForm(StringBuilder text, ActivitySummary session) {
-        if (session.avgCadence() == null || session.avgCadence() <= 0) {
+        Integer stepsPerMinute = RunningForm.stepsPerMinute(session.avgCadence());
+        if (stepsPerMinute == null) {
             return;
         }
-        boolean running = SportType.RUNNING.id().equals(session.sportType());
-        if (!running) {
+        if (!SportType.RUNNING.id().equals(session.sportType())) {
             text.append("- Average cadence: ").append(session.avgCadence()).append(" rpm\n");
             return;
         }
 
-        int stepsPerMinute = session.avgCadence() * 2;
         text.append("- Cadence: ").append(stepsPerMinute)
                 .append(" steps per minute, counting both feet\n");
 
-        if (session.distanceMeters() != null && session.distanceMeters() > 0
-                && session.durationSeconds() != null && session.durationSeconds() > 0) {
-            double steps = stepsPerMinute * (session.durationSeconds() / 60.0);
-            if (steps > 0) {
-                text.append("- Stride length: ")
-                        .append(String.format(Locale.ROOT, "%.2f", session.distanceMeters() / steps))
-                        .append(" m per step (distance divided by steps taken)\n");
-            }
+        Double stride = RunningForm.strideMetres(
+                stepsPerMinute, session.distanceMeters(), session.durationSeconds());
+        if (stride != null) {
+            text.append("- Stride length: ").append(RunningForm.strideLabel(stride))
+                    .append(" m per step (distance divided by steps taken)\n");
         }
     }
 

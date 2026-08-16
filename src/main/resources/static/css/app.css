@@ -5797,3 +5797,46 @@ body.is-dragging-session * {
   margin: 0;
   width: auto;
 }
+
+/* ---------- the overall reading's way into the chat ----------
+
+   Asked for by Davide, for the space directly under the coach's comment at the top of the page: a
+   line to type a question into that lands in the chat already sent.
+
+   The same shape as .coach-ask on the card further down, because it is the same gesture and the two
+   are on one screen - a second, differently-drawn ask line would read as a second, different
+   feature. It is not a copy of the rule: the sizes below are the ones this row needs, and the round
+   send button is shared with nothing so it is stated here. */
+.box-chat-ask {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0 0;
+}
+.box-chat-ask-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  border-radius: 999px;
+  padding: 11px 15px;
+  font-size: 15px;
+}
+.box-chat-ask-input::placeholder { color: var(--mut2); opacity: 1; }
+.box-chat-ask-send {
+  /* 44px, like every other tap target in this application. */
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--accent-line);
+  background: var(--accent-soft);
+  /* The arrow is text, so it takes the text token rather than the raw accent: over its own pale
+     fill the raw accent measures below 3:1 on the light theme. */
+  color: var(--accent-text);
+  font-size: 18px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.box-chat-ask-send:hover { background: var(--accent); color: var(--on-accent); }

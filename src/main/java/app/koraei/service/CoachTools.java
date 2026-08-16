@@ -21,6 +21,7 @@ import app.koraei.dto.ActivitySummary;
 import app.koraei.dto.DashboardSummary;
 import app.koraei.dto.MemoryEntry;
 import app.koraei.model.MemorySource;
+import app.koraei.model.SportType;
 import app.koraei.model.WorkoutExerciseLog;
 import app.koraei.model.WorkoutSession;
 import app.koraei.repository.WorkoutSessionRepository;
@@ -110,7 +111,8 @@ public class CoachTools {
      * already uses it - the nutrition counter, the daily energy figure, the morning advice. This was
      * the last caller still asking the server what time it was.
      */
-    @Tool(description = "Today's workouts for the athlete. Returns an empty list if they have not trained today.")
+    @Tool(description = "Today's workouts for the athlete, with running cadence and stride where "
+            + "the device recorded them. Returns an empty list if they have not trained today.")
     public Map<String, Object> getTodayWorkout(ToolContext context) {
         UUID userId = userIdFrom(context);
         LocalDate today = clock.today(userId);
@@ -125,7 +127,15 @@ public class CoachTools {
                 todays.stream().map(row -> toToolShape(row, zone)).toList());
     }
 
-    @Tool(description = "The athlete's most recent workouts, newest first. Use to answer questions about recent training.")
+    // The description names cadence and stride on purpose. A model picks a tool by reading these
+    // lines, and asked "analizza la mia cadenza" against a description that says only "recent
+    // training" it answered that it had no access to the figure - which was true of the old shape and
+    // is no longer true of this one.
+    @Tool(description = "The athlete's most recent workouts, newest first. Use to answer questions "
+            + "about recent training, including running form: each running workout carries "
+            + "cadenceStepsPerMinute (both feet) and strideLengthMetres where the device recorded "
+            + "them. Ground contact time and vertical oscillation are NOT available from any source "
+            + "this application reads - say so plainly if asked.")
     public Map<String, Object> getRecentWorkouts(
             @ToolParam(description = "How many workouts to return, 1 to 10") int limit,
             ToolContext context) {
@@ -391,18 +401,59 @@ public class CoachTools {
     }
 
     private Map<String, Object> toToolShape(ActivitySummary row, java.time.ZoneId zone) {
-        return Map.of(
-                "date", dayOf(row.startTime(), zone),
-                "sport", row.sportType(),
-                "distanceKm", row.distanceMeters() == null ? "unknown" : round(row.distanceMeters() / 1000.0),
-                "durationMin", row.durationSeconds() == null ? "unknown" : row.durationSeconds() / 60,
-                "avgPaceSecPerKm", row.paceSecondsPerKm() == null ? "unknown" : round(row.paceSecondsPerKm()),
-                // No training load. It is an internal quantity in an arbitrary unit, and every
-                // time it reached the model the model quoted it back - a number the athlete then
-                // reads and cannot interpret, and which appears nowhere in the interface. The
-                // duration, the distance and the heart rate beside it carry the same meaning in
-                // units anybody owns.
-                "avgHeartRateBpm", row.avgHeartRate() == null ? "unknown" : row.avgHeartRate());
+        Map<String, Object> shape = new LinkedHashMap<>();
+        shape.put("date", dayOf(row.startTime(), zone));
+        shape.put("sport", row.sportType());
+        shape.put("distanceKm",
+                row.distanceMeters() == null ? "unknown" : round(row.distanceMeters() / 1000.0));
+        shape.put("durationMin",
+                row.durationSeconds() == null ? "unknown" : row.durationSeconds() / 60);
+        shape.put("avgPaceSecPerKm",
+                row.paceSecondsPerKm() == null ? "unknown" : round(row.paceSecondsPerKm()));
+        // No training load. It is an internal quantity in an arbitrary unit, and every time it
+        // reached the model the model quoted it back - a number the athlete then reads and cannot
+        // interpret, and which appears nowhere in the interface. The duration, the distance and the
+        // heart rate beside it carry the same meaning in units anybody owns.
+        shape.put("avgHeartRateBpm", row.avgHeartRate() == null ? "unknown" : row.avgHeartRate());
+
+        // Cadence and stride, when the device recorded them.
+        //
+        // Reported by Davide, who asked the chat to read his cadence and was told it had no access
+        // to it. It was telling the truth: the number was in the database and on the dashboard's
+        // comment about the same run, and this shape - which is everything the chat's coach is ever
+        // shown about a workout - carried date, sport, distance, duration, pace and heart rate. Two
+        // paths to one coach, and only one of them could see it.
+        //
+        // Absent rather than "unknown" when there is nothing: a key present on every row teaches the
+        // model that the figure exists for every workout, and it then explains its absence to the
+        // athlete on rides and swims where it was never expected.
+        addRunningForm(shape, row);
+        return shape;
+    }
+
+    /**
+     * Cadence in steps per minute, and the stride it implies.
+     *
+     * <p>Through {@link RunningForm}, which is the only place the per-leg doubling lives: a device
+     * stores 88 for a runner turning over at 176, and a coach handed 88 against a 170–180 target
+     * gives precise, confident, wrong advice. The dashboard says it the same way from the same
+     * class, so the chat and the card cannot disagree about one run.
+     */
+    private void addRunningForm(Map<String, Object> shape, ActivitySummary row) {
+        Integer steps = RunningForm.stepsPerMinute(row.avgCadence());
+        if (steps == null) {
+            return;
+        }
+        if (!SportType.RUNNING.id().equals(row.sportType())) {
+            // Per crank, and already the figure it appears to be.
+            shape.put("avgCadenceRpm", row.avgCadence());
+            return;
+        }
+        shape.put("cadenceStepsPerMinute", steps);
+        Double stride = RunningForm.strideMetres(steps, row.distanceMeters(), row.durationSeconds());
+        if (stride != null) {
+            shape.put("strideLengthMetres", round(stride * 100) / 100.0);
+        }
     }
 
     private double round(double value) {

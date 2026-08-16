@@ -197,7 +197,8 @@
 
       NOT ON THE OVERALL READING. That comment sits under the readiness ring with the full coach card
       directly below it - two doors into the same conversation a hand's width apart, and Davide asked
-      for the small one to go.
+      for the small one to go. The overall reading gets a different control instead, below: one that
+      leads to the chat rather than answering in place.
 
       The condition reads the box rather than a local passed in by the caller, and that is the second
       version. The first was a forBoxNoAsk fragment the hero used instead: it worked on the first
@@ -240,6 +241,40 @@
         </span>
     </form>
     </details>
+
+    <!--
+      The overall reading's own ask, and it is a different control from the four above.
+
+      Asked for by Davide, pointing at the space under this comment: a question typed here has to
+      land in the chat "già inviata" - sent, answered, on the thread - rather than opening a chat
+      with his own words waiting to be sent a second time.
+
+      So it posts to /chat/ask, which is the endpoint the coach card further down already uses: it
+      asks the question, continues the most recent conversation and redirects to that thread. The
+      four boxes above answer in place because their question is about the figures in their own card
+      and the answer belongs beside them. This one is about the whole picture, which is what the chat
+      is for - and the athlete arrives where they can follow it up.
+
+      A plain POST with no HTMX, deliberately: nothing is swapped here, the page is left, and the
+      browser shows its own progress while the coach writes. The four above need HTMX because their
+      answer comes back into the card.
+
+      On the box rather than on the hero that draws it, for the reason written above: this fragment
+      re-renders itself through HTMX and the controller answering that request has none of the
+      caller's locals, so a rule passed in from outside would vanish the moment the comment did.
+
+      Not folded. The four above are folded because five open inputs down a page read as a form; this
+      is one, at the top, and it is the page's main way in to the coach.
+    -->
+    <form class="box-chat-ask" th:if="${box.name() == 'LOAD'}"
+          th:action="@{/chat/ask}" method="post">
+        <input class="box-chat-ask-input" type="text" name="ask" maxlength="500"
+               th:attr="aria-label=#{chat.ask.placeholder},placeholder=#{chat.ask.placeholder}">
+        <button class="box-chat-ask-send" type="submit"
+                th:attr="aria-label=#{chat.send}" th:title="#{chat.send}">
+            <span aria-hidden="true">&#8593;</span>
+        </button>
+    </form>
 </div>
 
 </body>

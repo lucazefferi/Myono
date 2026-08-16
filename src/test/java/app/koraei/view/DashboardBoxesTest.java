@@ -183,6 +183,39 @@ class DashboardBoxesTest {
                 .doesNotContain("boxAskHidden=");
     }
 
+    /**
+     * What the overall reading carries instead: a line into the chat.
+     *
+     * <p>Davide, pointing at the space under that comment, asked for a question box there whose
+     * question arrives in the chat <i>già inviata</i> — sent and answered, not sitting in the chat's
+     * input to be sent a second time. So it posts to /chat/ask, the endpoint that asks the question
+     * and redirects to the thread, rather than to the box's own endpoint, which answers in place.
+     *
+     * <p>That is not the control that was removed above and this is the distinction worth pinning:
+     * the one that went was a second way to have the same conversation answered in the same card, a
+     * hand's width from the coach card. This is the way into the conversation.
+     *
+     * <p>On the box for the reason the test above exists — a rule passed in as a local disappears the
+     * moment HTMX re-renders the comment.
+     */
+    @Test
+    @DisplayName("the overall reading carries a line that sends the question to the chat")
+    void theOverallReadingLeadsToTheChat() throws IOException {
+        String fragment = read(COMMENT);
+
+        assertThat(fragment).contains("<form class=\"box-chat-ask\" th:if=\"${box.name() == 'LOAD'}\"");
+        assertThat(fragment)
+                .as("the endpoint that sends it, not the one that answers in the card")
+                .contains("th:action=\"@{/chat/ask}\" method=\"post\"");
+        assertThat(fragment)
+                .as("a plain post: nothing is swapped here, the page is left")
+                .doesNotContain("box-chat-ask\" th:hx-post");
+        assertThat(read(Path.of("src/main/java/app/koraei/controller/ChatController.java")))
+                .as("and that endpoint asks the question rather than pre-filling it")
+                .contains("chat.ask(user.id(), latest, question, List.of())")
+                .contains("return thread == null ? \"redirect:/chat\" : \"redirect:/chat/\" + thread;");
+    }
+
     @Test
     @DisplayName("a long comment folds, a short one does not, and the control says what it does")
     void longCommentsFold() throws IOException {
