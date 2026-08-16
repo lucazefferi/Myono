@@ -3,58 +3,64 @@
   <!--
     The same room at the other end of the day, for the light theme.
 
-    Not the dark one inverted, which was tried and looks like a mistake: a black shaft on white reads
-    as a stain. Outdoors is the honest counterpart - a bright sky, low sun, and a track surface. So
-    the light comes from above as a warm wash and the ground carries the lane lines, and everything
-    that was white at 4% here is black or warm grey at 4%.
+    Not the dark one inverted, which was tried and looks like a mistake: a black wash on white reads
+    as a stain. Outdoors is the honest counterpart - a bright sky, a low sun, and a track surface. So
+    the light comes from above as a warm wash and everything that was white at 4% in the dark file is
+    a warm near-black at 4% here.
+
+    THE SUBJECTS ARE THE SAME THREE, in the same places: a weight plate high and right, a barbell
+    across the middle, the curve of a track at the foot. That is the point of the pair - an athlete
+    who switches theme should recognise the room, not arrive in a different one. The reason they are
+    spread down the page rather than gathered at its foot is written up in arena-dark.svg, and it is
+    the same reason here: the canvas is cropped at the sides, the cards cover the lower third, and a
+    subject that lives at y=1120 is a subject nobody on a phone ever sees.
 
     Same rule as the dark one: if you notice it, it is too strong.
   -->
   <defs>
-    <linearGradient id="sky" x1="0.7" y1="0" x2="0.35" y2="1">
-      <stop offset="0" stop-color="#ffb347" stop-opacity=".085"/>
-      <stop offset=".5" stop-color="#ffb347" stop-opacity=".025"/>
+    <!-- Low sun, high and to the right, matching the lamp in the dark file. -->
+    <radialGradient id="sun" cx=".72" cy=".08" r=".6">
+      <stop offset="0" stop-color="#ffb347" stop-opacity=".10"/>
+      <stop offset=".5" stop-color="#ffb347" stop-opacity=".03"/>
       <stop offset="1" stop-color="#ffb347" stop-opacity="0"/>
-    </linearGradient>
-
+    </radialGradient>
     <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#1b1b22" stop-opacity="0"/>
       <stop offset="1" stop-color="#1b1b22" stop-opacity=".05"/>
     </linearGradient>
-
     <radialGradient id="edges" cx=".5" cy=".42" r=".8">
       <stop offset=".5" stop-color="#1b1b22" stop-opacity="0"/>
       <stop offset="1" stop-color="#1b1b22" stop-opacity=".07"/>
     </radialGradient>
-
-    <radialGradient id="plate" cx=".5" cy=".35" r=".65">
-      <stop offset=".62" stop-color="#1b1b22" stop-opacity="0"/>
-      <stop offset=".88" stop-color="#1b1b22" stop-opacity=".06"/>
-      <stop offset="1" stop-color="#1b1b22" stop-opacity=".02"/>
-    </radialGradient>
   </defs>
 
-  <!-- The sun, low and behind everything. -->
-  <circle cx="540" cy="120" r="120" fill="#ffb347" opacity=".07"/>
-  <circle cx="540" cy="120" r="46" fill="#ffb347" opacity=".07"/>
-  <rect width="720" height="1280" fill="url(#sky)"/>
+  <rect width="720" height="1280" fill="url(#sun)"/>
 
-  <!-- The track, and the lanes. -->
-  <rect x="0" y="880" width="720" height="400" fill="url(#ground)"/>
-  <g stroke="#1b1b22" stroke-opacity=".05" stroke-width="1.5" fill="none">
-    <path d="M-60 1280 L250 890"/>
-    <path d="M180 1280 L360 890"/>
-    <path d="M470 1280 L470 890"/>
-    <path d="M760 1280 L580 890"/>
+  <!-- The plate, half out of frame, under the sun. Outline only, as in the dark file. -->
+  <g fill="none" stroke="#1b1b22" stroke-opacity=".055" stroke-width="2">
+    <circle cx="560" cy="250" r="132"/>
+    <circle cx="560" cy="250" r="104" stroke-opacity=".03"/>
+    <circle cx="560" cy="250" r="34"/>
   </g>
 
-  <!-- The same barbell, in shadow rather than in light. -->
-  <g transform="translate(150 1120)">
-    <rect x="-16" y="-4" width="420" height="8" rx="4" fill="#1b1b22" opacity=".05"/>
-    <circle cx="60" cy="0" r="62" fill="url(#plate)"/>
-    <circle cx="60" cy="0" r="20" fill="#1b1b22" opacity=".03"/>
-    <circle cx="330" cy="0" r="62" fill="url(#plate)"/>
-    <circle cx="330" cy="0" r="20" fill="#1b1b22" opacity=".03"/>
+  <!-- The barbell, tilted off horizontal so it does not read as a rule drawn across the page. -->
+  <g transform="rotate(-7 360 660)" fill="none" stroke="#1b1b22" stroke-opacity=".06"
+     stroke-width="2.5" stroke-linecap="round">
+    <line x1="168" y1="660" x2="552" y2="660"/>
+    <rect x="232" y="646" width="14" height="28" rx="3"/>
+    <rect x="474" y="646" width="14" height="28" rx="3"/>
+    <rect x="186" y="590" width="20" height="140" rx="8"/>
+    <rect x="212" y="606" width="16" height="108" rx="7" stroke-opacity=".035"/>
+    <rect x="514" y="590" width="20" height="140" rx="8"/>
+    <rect x="492" y="606" width="16" height="108" rx="7" stroke-opacity=".035"/>
+  </g>
+
+  <!-- The bend of a track, on the ground plane. -->
+  <rect x="0" y="1000" width="720" height="280" fill="url(#ground)"/>
+  <g fill="none" stroke="#1b1b22" stroke-opacity=".045" stroke-width="2">
+    <path d="M60 1280 A 420 300 0 0 1 660 1280"/>
+    <path d="M130 1280 A 350 250 0 0 1 590 1280" stroke-opacity=".035"/>
+    <path d="M200 1280 A 280 200 0 0 1 520 1280" stroke-opacity=".025"/>
   </g>
 
   <rect width="720" height="1280" fill="url(#edges)"/>
