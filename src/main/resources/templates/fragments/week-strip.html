@@ -31,28 +31,22 @@
 -->
 <ul class="week-strip" th:if="${weekGlance != null and !weekGlance.isEmpty()}">
     <li th:each="col : ${weekGlance.days()}" class="week-day"
-        th:classappend="(${col.isRest()} ? 'week-day-rest ' : '')
-                + (${col.isToday(today)} ? 'week-day-today ' : '')
-                + (${col.isPast(today)} ? 'week-day-past' : '')">
+        th:classappend="${col.stateClass()}
+                + (${col.isToday(today)} ? ' week-day-today' : '')
+                + (${col.isPast(today)} ? ' week-day-past' : '')">
 
-        <!-- The marks, one per session on the day. Stacked, because a day with a run and a gym
-             session on it has two things that can each have happened or not. -->
-        <span class="week-marks">
-            <span th:each="cell : ${col.cells()}" class="week-mark"
-                  th:classappend="${cell.stateClass()}"
-                  th:attr="title=#{'sport.' + ${cell.sportSuffix()}}">
-                <span th:if="${cell.isDone()}" aria-hidden="true">&#10003;</span>
-                <span th:if="${cell.isMissed()}" aria-hidden="true">&#10005;</span>
-            </span>
-            <span class="week-mark week-mark-empty" th:if="${col.isRest()}"
-                  aria-hidden="true"></span>
+        <!-- One mark for the day, never one per session. A column this wide has room to say
+             whether the day happened, and no room to count what was in it. -->
+        <span class="week-mark" aria-hidden="true">
+            <span th:if="${col.isDone()}">&#10003;</span>
+            <span th:if="${col.isMissed()}">&#10005;</span>
         </span>
 
-        <!-- What the day is for, in one word. Not the distance: seven columns on a phone is
-             about forty pixels each, and "corsa" fits where "8,2 km corsa" does not. -->
+        <!-- What the day was for, each discipline named once. Not the distance: seven columns on a
+             phone is about forty pixels each, and "corsa" fits where "8,2 km corsa" does not. -->
         <span class="week-sport">
-            <span th:each="cell : ${col.cells()}"
-                  th:text="#{'sport.short.' + ${cell.sportSuffix()}}">corsa</span>
+            <span th:each="sport : ${col.sports()}"
+                  th:text="#{'sport.short.' + ${sport}}">Corsa</span>
             <span th:if="${col.isRest()}" class="week-rest-word"
                   th:text="#{dashboard.days.rest}">rest</span>
         </span>
@@ -72,7 +66,7 @@
 -->
 <p class="week-verdict" th:if="${weekGlance != null and !weekGlance.isEmpty()}"
    th:classappend="'verdict-' + ${weekGlance.verdict().name().toLowerCase()}"
-   th:text="#{${weekGlance.verdictKey()}(${weekGlance.done()}, ${weekGlance.planned()},
+   th:text="#{${weekGlance.verdictKey()}(${weekGlance.doneOfPlan()}, ${weekGlance.planned()},
                                          ${weekGlance.remaining()}, ${weekGlance.daysLeft()})}">
     You are well on your way to finishing the week.
 </p>

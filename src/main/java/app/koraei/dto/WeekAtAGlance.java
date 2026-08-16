@@ -5,7 +5,6 @@ import java.time.format.TextStyle;
 import java.util.List;
 import java.util.Locale;
 
-import app.koraei.model.SportType;
 
 /**
  * The athlete's week as seven columns, and one honest sentence about how it is going.
@@ -29,32 +28,35 @@ public record WeekAtAGlance(List<Day> days, int done, int planned, int missed, i
         int daysLeft) {
 
     /**
-     * What became of one session on one day.
+     * What became of a day.
      *
-     * <p>Three states and no more. "Skipped on purpose" and "the day passed with nothing recorded"
-     * are different facts elsewhere in this application — the agenda keeps them apart, deliberately —
-     * but on a strip seven columns wide they are one mark: the session did not happen.
+     * <p>One mark per day, not one per session — reported, and the report was blunt: "la spunta deve
+     * essere una sola non una per ogni attività". A column forty pixels wide with three ticks stacked
+     * in it is not a summary of a day, it is a list with no room to be one, and it made a Wednesday
+     * with a gym session recorded twice look like two different failures.
      */
     public enum State {
-        /** Trained. A tick. */
+        /** Something was trained. A tick. */
         DONE,
-        /** Planned, the day is gone, and it did not happen. A cross. */
+        /** Something was planned, the day is spent, and it did not happen. A cross. */
         MISSED,
         /** Planned, and the day is still ahead. */
-        AHEAD
+        AHEAD,
+        /** Nothing planned and nothing done. */
+        REST
     }
 
     /**
-     * One session in one column.
+     * One column: a day, one mark, and what the day was for.
      *
-     * @param sport the discipline, for its own short name — "corsa", "pesi", "camminata"
-     * @param state what became of it
+     * @param sports the disciplines on the day, in the athlete's own words and each named once. A
+     *     day with two gym sessions on it is still a day of "pesi": the strip answers what the day
+     *     was for, and the count belongs to the history card that has room for it
      */
-    public record Cell(SportType sport, State state) {
+    public record Day(LocalDate day, List<String> sports, State state) {
 
-        /** The i18n key suffix, so the template names no sport of its own. */
-        public String sportSuffix() {
-            return sport.name().toLowerCase(Locale.ROOT);
+        public boolean isRest() {
+            return state == State.REST;
         }
 
         public boolean isDone() {
@@ -65,25 +67,17 @@ public record WeekAtAGlance(List<Day> days, int done, int planned, int missed, i
             return state == State.MISSED;
         }
 
-        /** The modifier the column's mark takes, straight from the state. */
-        public String stateClass() {
-            return "cell-" + state.name().toLowerCase(Locale.ROOT);
-        }
-    }
-
-    /** One column: a day, and whatever is on it. */
-    public record Day(LocalDate day, List<Cell> cells) {
-
-        public boolean isRest() {
-            return cells.isEmpty();
-        }
-
         public boolean isToday(LocalDate today) {
             return day.equals(today);
         }
 
         public boolean isPast(LocalDate today) {
             return day.isBefore(today);
+        }
+
+        /** The modifier the column takes, straight from the state. */
+        public String stateClass() {
+            return "day-" + state.name().toLowerCase(Locale.ROOT);
         }
 
         /** "lun", "mar" — the athlete's own language, from their locale rather than message keys. */
@@ -145,5 +139,16 @@ public record WeekAtAGlance(List<Day> days, int done, int planned, int missed, i
     /** Nothing planned and nothing done: there is no week here to draw. */
     public boolean isEmpty() {
         return planned == 0 && done == 0;
+    }
+
+    /**
+     * Sessions of the plan that were completed.
+     *
+     * <p>Not the number of workouts. Reported as "7 sedute su 3", which is what counting every
+     * activity against a plan of three produces — and it reads as a fault, because it is one. The
+     * sentence under the strip is about the plan, so both of its figures have to be about the plan.
+     */
+    public int doneOfPlan() {
+        return Math.min(done, planned);
     }
 }

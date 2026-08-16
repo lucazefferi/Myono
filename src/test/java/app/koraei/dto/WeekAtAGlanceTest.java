@@ -71,22 +71,44 @@ class WeekAtAGlanceTest {
                 .isEqualTo(WeekAtAGlance.Verdict.ON_TRACK);
     }
 
-    /** A day carries its own marks, and a day with nothing on it says so. */
+    /**
+     * A day carries one mark, and knows where it is in the week.
+     *
+     * <p>One mark, not one per session: reported on the first version, which stacked a badge for
+     * every activity and drew a Wednesday with two gym rows as two separate marks.
+     */
     @Test
-    @DisplayName("a column knows whether it is a rest day, today, or gone")
+    @DisplayName("a column has a single state and names each discipline once")
     void theColumnsKnowWhereTheyAre() {
         LocalDate thursday = LocalDate.of(2026, 8, 20);
         WeekAtAGlance.Day monday = new WeekAtAGlance.Day(LocalDate.of(2026, 8, 17),
-                List.of(new WeekAtAGlance.Cell(app.koraei.model.SportType.RUNNING,
-                        WeekAtAGlance.State.DONE)));
-        WeekAtAGlance.Day wednesday =
-                new WeekAtAGlance.Day(LocalDate.of(2026, 8, 19), List.of());
+                List.of("running", "strength"), WeekAtAGlance.State.DONE);
+        WeekAtAGlance.Day wednesday = new WeekAtAGlance.Day(LocalDate.of(2026, 8, 19),
+                List.of(), WeekAtAGlance.State.REST);
 
         assertThat(monday.isPast(thursday)).isTrue();
+        assertThat(monday.isDone()).isTrue();
         assertThat(monday.isRest()).isFalse();
-        assertThat(monday.cells().get(0).isDone()).isTrue();
-        assertThat(monday.cells().get(0).stateClass()).isEqualTo("cell-done");
+        assertThat(monday.sports()).containsExactly("running", "strength");
+        assertThat(monday.stateClass()).isEqualTo("day-done");
         assertThat(wednesday.isRest()).isTrue();
-        assertThat(new WeekAtAGlance.Day(thursday, List.of()).isToday(thursday)).isTrue();
+        assertThat(new WeekAtAGlance.Day(thursday, List.of(), WeekAtAGlance.State.AHEAD)
+                .isToday(thursday)).isTrue();
+    }
+
+    /**
+     * The sentence counts the plan, and only the plan.
+     *
+     * <p>Reported as "Sei a buon punto: 7 sedute su 3", which is what counting every workout against
+     * a plan of three produces. Both figures in one sentence have to be about the same thing.
+     */
+    @Test
+    @DisplayName("a week with more workouts than planned sessions still reads sensibly")
+    void theSentenceCountsThePlan() {
+        WeekAtAGlance busy = week(7, 3, 0, 1, 1);
+
+        assertThat(busy.doneOfPlan()).isEqualTo(3);
+        assertThat(busy.done()).as("the raw count is still there for anything that wants it")
+                .isEqualTo(7);
     }
 }

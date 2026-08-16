@@ -8,6 +8,7 @@ import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -275,22 +276,29 @@ public class PlannedSessionService {
         int done = 0;
         int missed = 0;
         int remaining = 0;
-        // Workouts still looking for a session to belong to, so one workout makes one mark.
+        // Workouts still looking for a session to belong to, so one workout closes one session.
         List<Activity> loose = new ArrayList<>(unplanned);
 
         for (LocalDate day = week.monday(); !day.isAfter(week.sunday()); day = day.plusDays(1)) {
             LocalDate dayOfColumn = day;
-            List<WeekAtAGlance.Cell> cells = new ArrayList<>();
+
+            // What the day was for, each discipline named once. A day with two gym sessions on it is
+            // still a day of "pesi" - reported as "non capisco perché conta due volte pesi", and the
+            // athlete was right that a column is no place to count.
+            java.util.LinkedHashSet<String> sports = new java.util.LinkedHashSet<>();
+            boolean trained = false;
+            boolean plannedAndGone = false;
+            boolean plannedAhead = false;
 
             for (PlannedSessionView session : plan) {
                 if (!session.plannedOn().equals(dayOfColumn)) {
                     continue;
                 }
-                // A workout on the same day in the same discipline fulfils the session. That is the
-                // application's own rule for closing a plan, applied here at read time as well as
-                // when the workout lands - because the strip must never show a red cross on a day the
-                // athlete demonstrably trained. Caught by the walk-through: with the link missing, a
-                // Monday run drew a cross for the plan AND a tick for the workout, side by side.
+                sports.add(session.sportSuffix());
+
+                // A workout on the same day in the same discipline fulfils the session - the
+                // application's own rule for closing a plan, applied at read time as well, so the
+                // strip cannot draw a cross on a day the athlete demonstrably trained.
                 Activity matching = session.isDone() ? null : loose.stream()
                         .filter(a -> a.getStartTime().atZone(zone).toLocalDate().equals(dayOfColumn))
                         .filter(a -> SportType.normalize(a.getSportType()) == session.sport())
@@ -299,48 +307,39 @@ public class PlannedSessionService {
                     loose.remove(matching);
                 }
 
-                // Skipped on purpose and never recorded are one mark. They are different facts and
-                // the agenda keeps them apart; a column this narrow has room for "it happened" and
-                // "it did not". Skipped counts as missed on the day it was skipped, today included:
-                // an athlete who has dropped today's run has dropped it, and drawing it as still to
-                // come would be the application disagreeing with them.
-                WeekAtAGlance.State state;
                 if (session.isDone() || matching != null) {
-                    state = WeekAtAGlance.State.DONE;
-                } else if (!session.isOpen()) {
-                    state = WeekAtAGlance.State.MISSED;
-                } else {
-                    state = dayOfColumn.isBefore(today)
-                            ? WeekAtAGlance.State.MISSED : WeekAtAGlance.State.AHEAD;
-                }
-                cells.add(new WeekAtAGlance.Cell(session.sport(), state));
-                if (state == WeekAtAGlance.State.DONE) {
+                    trained = true;
                     done++;
-                } else if (state == WeekAtAGlance.State.MISSED) {
+                } else if (!session.isOpen() || dayOfColumn.isBefore(today)) {
+                    // Skipped on purpose, or the day went by with nothing recorded. One mark either
+                    // way: the session did not happen. Skipped counts on the day it was skipped,
+                    // today included - an athlete who has dropped today's run has dropped it.
+                    plannedAndGone = true;
                     missed++;
                 } else {
+                    plannedAhead = true;
                     remaining++;
                 }
             }
 
-            for (Activity activity : loose) {
+            for (Activity activity : List.copyOf(loose)) {
                 if (activity.getStartTime().atZone(zone).toLocalDate().equals(dayOfColumn)) {
-                    cells.add(new WeekAtAGlance.Cell(
-                            SportType.normalize(activity.getSportType()), WeekAtAGlance.State.DONE));
-                    done++;
+                    sports.add(SportType.normalize(activity.getSportType()).name()
+                            .toLowerCase(Locale.ROOT));
+                    trained = true;
+                    loose.remove(activity);
                 }
             }
-            days.add(new WeekAtAGlance.Day(dayOfColumn, List.copyOf(cells)));
+
+            // One state for the day, and training beats everything: a day with a workout on it is a
+            // day that happened, whatever else was also written down for it.
+            WeekAtAGlance.State state = trained ? WeekAtAGlance.State.DONE
+                    : plannedAndGone ? WeekAtAGlance.State.MISSED
+                    : plannedAhead ? WeekAtAGlance.State.AHEAD
+                    : WeekAtAGlance.State.REST;
+            days.add(new WeekAtAGlance.Day(dayOfColumn, List.copyOf(sports), state));
         }
 
-        // The counts are read off the marks that were drawn rather than recomputed from the plan, and
-        // that is not tidiness - the first version worked the arithmetic out a second way and got it
-        // wrong, subtracting a fulfilled Monday twice and reporting a week with two sessions left as
-        // having none. One session makes one mark and one mark makes one count.
-        //
-        // "Done" is what the athlete did and includes workouts nobody planned; "remaining" is what
-        // the plan still owes, which those workouts do not pay for. An unplanned Sunday walk is a
-        // good thing and it is not the strength session booked for Tuesday.
         return new WeekAtAGlance(List.copyOf(days), done, plan.size(), missed, remaining,
                 week.daysLeft(today));
     }

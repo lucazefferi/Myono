@@ -27,6 +27,16 @@
     </div>
 
     <!--
+      The week, seven columns, at the top of this card.
+
+      It sat between the ring and the two load tiles for one revision and came straight back:
+      "questa settimana e bruciate in allenamento rimettila sotto la hero". Those tiles are what the
+      readiness score is made of and they belong against it; the week is the next question down, and
+      this card is where it goes.
+    -->
+    <th:block th:replace="~{fragments/week-strip :: strip}"></th:block>
+
+    <!--
       A session the athlete actually wrote down, with a day on it. Above the weekly shortfall
       because it is the more specific answer to the same question: "tomorrow, 8 km" is what to do,
       and "7 km left this week" only narrows it down.
@@ -93,30 +103,23 @@
     </th:block>
 
     <!--
-      The schedule that has gone longest untouched, with the button that starts it. One, never a
-      list: an athlete with four schedules wants the one they have been avoiding, not all four.
+      ---------- removed: the idle-schedule nudge ----------
 
-      Hidden when the card is advising rest, which it was not at first - so the card said "the next
-      session is rest" and then offered a button that starts a workout. Two instructions, and the
-      athlete follows the one they like. Same rule as the gaps above it: when the answer is rest,
-      rest is the whole card.
+      A card here used to name the gym schedule that had gone longest untouched and offer a button to
+      start it. Removed on report, and the report was not gentle: it had been showing the same
+      "C-Ipertrofia, mai eseguita" every day for a week.
 
-      The button posts to the same endpoint the schedule library uses, so pressing it here opens the
-      Tracker exactly as it does there - one way to begin a workout, not two.
+      It is worth writing down why, because the idea was reasonable and the behaviour was not. The
+      block was driven by the schedule's own idleness, and nothing about it ever changed: a schedule
+      somebody built and decided not to use stays untouched for ever, so the nudge had no end
+      condition and no way to be dismissed. A prompt that cannot be answered is not a prompt, it is a
+      fixture - and this one sat on the first screen of the application.
+
+      Nothing is lost. The schedules are one tap away on their own card, with the same button, and
+      the week strip above already says what is planned and what has not happened. If an idle
+      schedule is ever worth surfacing again it needs an end: a way to say "not this one", or a
+      reason that expires.
     -->
-    <div class="next-plan"
-         th:if="${nextWorkout.plan() != null and !nextWorkout.restAdvised()}">
-        <div class="next-plan-text">
-            <span class="next-plan-name" th:text="${nextWorkout.plan().name()}">Hypertrophy</span>
-            <span class="muted next-plan-idle" th:if="${nextWorkout.plan().isUntouched()}"
-                  th:text="#{next.plan.never}">never run</span>
-            <span class="muted next-plan-idle" th:unless="${nextWorkout.plan().isUntouched()}"
-                  th:text="#{next.plan.idle(${nextWorkout.plan().daysIdle()})}">not for 6 days</span>
-        </div>
-        <form th:action="@{'/plans/' + ${nextWorkout.plan().id()} + '/execute'}" method="post">
-            <button class="btn btn-primary" type="submit" th:text="#{plan.execute}">Run it</button>
-        </form>
-    </div>
 </section>
 
 </body>

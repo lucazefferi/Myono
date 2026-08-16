@@ -29,6 +29,17 @@
           A model attribute rather than a query parameter, so it cannot be bookmarked or reloaded
           into a warning about a minute that has already passed.
         -->
+        <!--
+          The session went while the page was open.
+
+          Reported from production as a dead end: an "Accesso negato" page whose only button led
+          back to sign-in. This is that same event said in a sentence somebody can act on - the form
+          is right underneath, and the token in it is fresh. It happens most often after a release,
+          because sessions live in memory and a restart takes them with it.
+        -->
+        <div class="alert alert-error" th:if="${param.expired}" th:text="#{login.expired}">
+            Your session expired. Sign in again.
+        </div>
         <div class="alert alert-error" th:if="${throttled}" th:text="#{login.throttled}">
             Too many attempts. Wait a minute and try again.
         </div>

@@ -21,7 +21,12 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.DelegatingPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.access.AccessDeniedHandler;
+import org.springframework.security.web.access.AccessDeniedHandlerImpl;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter;
 import org.springframework.security.web.session.HttpSessionEventPublisher;
@@ -98,6 +103,35 @@ public class SecurityConfig {
                 .build();
     }
 
+    /**
+     * What to do with a refusal, decided by whether anybody is signed in.
+     *
+     * <p>Anonymous: send them to the sign-in page with a reason. That covers the case this was
+     * written for — a sign-in form whose CSRF token belongs to a session that no longer exists — and
+     * every other anonymous refusal too, which all have the same remedy.
+     *
+     * <p>Signed in: the ordinary 403. Somebody asking for a page that is not theirs gets told so,
+     * and bouncing them to sign in would be both wrong and confusing, since they already are.
+     *
+     * <p>A redirect rather than a forward, so the browser lands on {@code /login} with a fresh token
+     * in the page. Forwarding would re-render the form inside the failed POST, and the second attempt
+     * would fail for the same reason as the first.
+     */
+    private static AccessDeniedHandler staleFormOr403() {
+        AccessDeniedHandlerImpl refuse = new AccessDeniedHandlerImpl();
+        refuse.setErrorPage("/error/403");
+        return (request, response, denied) -> {
+            Authentication who = SecurityContextHolder.getContext().getAuthentication();
+            boolean anonymous = who == null || !who.isAuthenticated()
+                    || who instanceof AnonymousAuthenticationToken;
+            if (anonymous) {
+                response.sendRedirect(request.getContextPath() + "/login?expired");
+                return;
+            }
+            refuse.handle(request, response, denied);
+        };
+    }
+
     @Bean
     SecurityFilterChain filterChain(
             HttpSecurity http,
@@ -140,11 +174,32 @@ public class SecurityConfig {
                         .logoutSuccessUrl("/login?loggedOut")
                         .invalidateHttpSession(true)
                         .deleteCookies("JSESSIONID"))
+                // A stale sign-in form is a retry, not a dead end.
+                //
+                // Reported from production: "a volte quando accedi mi porta su questa pagina" -
+                // Accesso negato - "dopodiché premendo torna alla dashboard chiede di reinserire le
+                // credenziali". Both halves are the same event. The sign-in page carries a CSRF token
+                // belonging to a session; when that session is gone - it expired, or the server
+                // restarted, which on this deployment happens on every release - posting the form
+                // fails the CSRF check, and an access denied for an anonymous visitor was being
+                // rendered as a 403 page with no way forward. The button on it goes to the
+                // dashboard, which is authenticated, so it lands back on sign-in: hence "it asks for
+                // my credentials again".
+                //
+                // The rule is about WHO is being refused, not about which URL. An anonymous refusal
+                // is somebody who needs to sign in and is sent to do it, with the reason. A refusal
+                // for somebody already signed in is a real 403 - a page that is not theirs - and it
+                // still renders as one.
+                .exceptionHandling(handling -> handling.accessDeniedHandler(staleFormOr403()))
                 .sessionManagement(session -> session
                         // A brand-new session id is issued at login, so a session fixed by an
                         // attacker before login becomes worthless. This is Spring's default;
                         // stated explicitly so it reads as a decision, not an accident.
                         .sessionFixation(fixation -> fixation.migrateSession())
+                        // The same event arriving by the other door: a cookie for a session the
+                        // server no longer has. Without this it is a silent new session and the
+                        // athlete is left wondering why they were signed out.
+                        .invalidSessionUrl("/login?expired")
                         .maximumSessions(3))
                 .headers(headers -> headers
                         .contentSecurityPolicy(csp -> csp.policyDirectives(CONTENT_SECURITY_POLICY))
