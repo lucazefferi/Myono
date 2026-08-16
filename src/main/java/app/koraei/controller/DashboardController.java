@@ -145,19 +145,14 @@ public class DashboardController {
         model.addAttribute("weekWrapUp", planned.weekWrapUp(user.id()));
 
         model.addAttribute("lastSession", last);
-        // The card used to expand into a list of the last five workouts as well as its per-discipline
-        // blocks - two lists answering the same question, one inside the other's fold. Reported from
-        // a phone: the newest workout is open now and the rest are behind one "altri X", which holds
-        // the blocks below. The full history is /sessions, linked at the foot of that fold.
+        // Two days: the last one the athlete trained and the one before it. Reported from a phone,
+        // twice - the card drew the newest workout of all, then the newest workout in each sport,
+        // and neither is how training is remembered. A day is. Each workout carries its own zone,
+        // its own grade and, for a session tracked here, the sets that were ticked off.
         //
-        // One block per discipline, not one for the newest workout of all. An athlete who lifts and
-        // runs saw only the gym session the morning after it, and their last run - the thing their
-        // weekly kilometres are judged against - was inside a fold. Each block carries its own
-        // zone, its own grade and, for a session tracked here, the sets that were ticked off.
-        //
-        // The grades are read, never generated: a block with none carries the request that asks for
-        // one after the page has painted, so opening the dashboard never costs a completion.
-        model.addAttribute("lastSessions", lastSessions.forAthlete(user.id()));
+        // The grades are read, never generated: a workout with none carries the request that asks
+        // for one after the page has painted, so opening the dashboard never costs a completion.
+        model.addAttribute("trainingDays", lastSessions.forAthlete(user.id()));
         // The memory list, read once. The page shows all of it lower down and needs the newest
         // insight for the card above, and those used to be two queries over the same rows.
         List<MemoryEntry> memories = memory.listAll(user.id());

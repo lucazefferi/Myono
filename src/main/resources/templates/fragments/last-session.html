@@ -1,20 +1,19 @@
 <!DOCTYPE html>
 <!--
-  The workout that just happened, and the ones before it behind one control.
+  The last day the athlete trained, and the day before it behind one control.
 
-  The card used to draw a block per discipline the athlete trains, each one a heading, a badge, a
-  delete, a fold and four tiles. On a real account that is three headings and three folds stacked
-  down the page, and Davide reported it from his phone: show the last workout open, then "altri X",
-  and put the previous day's sessions behind it.
+  A DAY, not a discipline, and that distinction is the whole card. It drew a block per sport - the
+  newest run, the newest gym session, the newest walk - and Davide reported it: "deve mostrare solo
+  l'ultima giornata di allenamento e ad espansione la penultima". A day is how training is
+  remembered. "Yesterday I ran" and "Wednesday, weights and a walk" are the two things somebody
+  wants back from this card, and the per-discipline version could say neither: on a Wednesday of
+  weights and a walk it drew two blocks that read as two separate answers, and it silently dropped
+  the second run of a day.
 
-  So there is one block open - the newest workout, whatever discipline it was - with its figures
-  showing and no control on it at all, because a fold on the thing the card is named after is a fold
-  nobody wants closed. Everything else is inside one <details>, which counts what it holds.
-
-  What is still per-discipline is what is inside that fold: the newest session in each other sport,
-  not simply the next few workouts. An athlete who lifts and runs opens the app the morning after a
-  gym session, and the run their weekly kilometres are measured against is the one thing they want
-  from further down - not the second gym session of the week. See LastSessionsService.
+  So: the last day open, whole, with every workout on it and no control over any of them, because a
+  fold on the thing the card is named after is a fold nobody wants closed. The day before it is
+  inside one <details> that counts what it holds. Which rows fall on which day is worked out in the
+  athlete's own zone - see LastSessionsService.
 
   The badge names the source rather than saying "synced". An athlete who uses both Strava and file
   uploads wants to know which of the two brought this one in - that is what tells them whether the
@@ -24,35 +23,60 @@
 <body>
 
 <section th:fragment="lastSession" class="card last-session" id="last-session"
-         th:if="${!#lists.isEmpty(lastSessions)}">
+         th:if="${!#lists.isEmpty(trainingDays)}"
+         th:with="latest=${trainingDays[0]},
+                  earlier=${#lists.size(trainingDays) > 1 ? trainingDays[1] : null}">
 
-    <span class="card-eyebrow" th:text="#{lastSession.heading}">Last session</span>
+    <!--
+      The eyebrow says which day, in words.
 
-    <!-- The newest workout, open, on its own. The locals go on a wrapping block: th:replace has the
-         higher precedence of the two and would pull the fragment in before th:with ran. -->
-    <th:block th:with="block=${lastSessions[0]}">
-        <th:block th:replace="~{fragments/last-session :: sessionBlock}"></th:block>
+      Not decoration: the card shows a whole day now, so "ultima sessione" over three workouts would
+      be counting wrong. The date is what makes the block one thing - "Wednesday: weights and a walk"
+      rather than two answers that happen to be adjacent.
+    -->
+    <span class="card-eyebrow">
+        <span th:text="#{lastSession.heading}">Last session</span>
+        <span class="last-session-day"
+              th:text="${when.formatDate(latest.day(), 'EEEE d MMMM')}">Wednesday 12 August</span>
+    </span>
+
+    <!--
+      Every workout of that day, open. The locals go on a wrapping block: th:replace has the higher
+      precedence of the two and would pull the fragment in before th:with ran.
+
+      The loop variable is "done" and not "session", which is what it was first: Thymeleaf binds
+      ${session} to the HTTP session as one of its own context objects, so the name silently resolves
+      to something else and every block renders empty. ReservedTemplateVariableTest catches it, which
+      is the only reason this is a comment rather than a bug report.
+    -->
+    <th:block th:each="done : ${latest.sessions()}">
+        <th:block th:with="block=${done}">
+            <th:block th:replace="~{fragments/last-session :: sessionBlock}"></th:block>
+        </th:block>
     </th:block>
 
     <!--
-      Everything before it, behind one control that says how many.
+      The day before, behind one control that says how many workouts are in it.
 
       A count and not the word "espandi": the number is the reason to press it, and a control whose
       label counts what it hides cannot be mistaken for a heading - which is exactly how the bare
-      uppercase line it replaced was read.
+      uppercase line it replaced was read. The date is beside it, because "altri 2" alone does not
+      say what they are other than.
 
       The link out is inside, at the foot: /sessions is where the rest of the history is, and it is
       the answer to "and before these" rather than to "what did I just do".
     -->
-    <details class="last-session-more" th:if="${#lists.size(lastSessions) > 1}">
+    <details class="last-session-more" th:if="${earlier != null}">
         <!-- No mark span: this summary draws its own chevron in CSS, and adding one here is how a
              control ends up with two of them pointing opposite ways. -->
         <summary>
-            <span th:text="#{lastSession.others(${#lists.size(lastSessions) - 1})}">2 more</span>
+            <span th:text="#{lastSession.others(${earlier.count()})}">2 more</span>
+            <span class="last-session-day"
+                  th:text="${when.formatDate(earlier.day(), 'EEE d MMM')}">Wed 12 Aug</span>
         </summary>
 
-        <th:block th:each="other, pos : ${lastSessions}" th:if="${pos.index > 0}">
-            <th:block th:with="block=${other}">
+        <th:block th:each="done : ${earlier.sessions()}">
+            <th:block th:with="block=${done}">
                 <th:block th:replace="~{fragments/last-session :: sessionBlock}"></th:block>
             </th:block>
         </th:block>
@@ -75,8 +99,9 @@
 <!--
   One workout: what it was, where it came from, and its four figures.
 
-  A fragment because the card draws it twice - the newest one open at the top, the others inside the
-  fold - and two copies of a block carrying a delete form is two blocks that will disagree.
+  A fragment because the card draws it in two places - the last day at the top, the day before it
+  inside the fold - and two copies of a block carrying a delete form is two blocks that will
+  disagree.
 -->
 <div th:fragment="sessionBlock" class="last-session-block">
 
@@ -114,8 +139,11 @@
                 </form>
             </span>
         </div>
+        <!-- The time alone. The date is on the card's eyebrow, or on the fold's summary, because
+             every block under either of those is on the same day by construction - repeating it
+             under each one was the same date printed three times. -->
         <span class="muted last-session-when"
-              th:text="${when.format(block.activity().startTime(), 'dd/MM HH:mm')}">28/07 07:12</span>
+              th:text="${when.format(block.activity().startTime(), 'HH:mm')}">07:12</span>
     </div>
 
     <!--

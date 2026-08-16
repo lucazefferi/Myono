@@ -65,33 +65,37 @@ class DashboardShapeTest {
     }
 
     /**
-     * One workout is on the card, the rest are behind one control.
+     * One day is on the card, the day before it is behind one control.
      *
-     * <p>Reported from a phone: the card drew a block per discipline, each one a heading over a
-     * closed fold, so what an athlete met was a list of headings with no figures on it. And beneath
-     * them a second fold held a list of the same recent workouts — two disclosures answering the
-     * same question, one inside the other's reach.
+     * <p>Reported twice from a phone. First the card drew a block per discipline, each one a heading
+     * over a closed fold, so what an athlete met was a list of headings with no figures on it — and
+     * beneath them a second fold held a list of the same workouts again. Then, with that fixed, the
+     * grouping itself was wrong: <i>"deve mostrare solo l'ultima giornata di allenamento e ad
+     * espansione la penultima"</i>.
      *
-     * <p>Now: the newest workout open outright, one "altri X" holding the others, and the history
-     * page linked at the foot of it. The count is what makes the control legible, so a fold whose
-     * label does not count what it hides is the regression this catches.
+     * <p>So the unit is a day. The last one open with everything on it, the one before it behind a
+     * control that counts, and the history page linked at the foot of that.
      */
     @Test
-    @DisplayName("one workout is open and everything else is behind a single counted fold")
-    void oneSessionIsOpenAndTheRestAreBehindOneFold() throws IOException {
+    @DisplayName("the last day is open and the day before it is behind a single counted fold")
+    void oneDayIsOpenAndTheDayBeforeIsBehindOneFold() throws IOException {
         String fragment = read(LAST_SESSION);
 
         assertThat(fragment)
-                .as("the newest one, drawn outside any disclosure")
-                .contains("block=${lastSessions[0]}");
-        // Counted on the opening tag with its class, not on the word: the comment above explains
-        // why the per-session folds went, and naming them there must not fail this.
+                .as("two days, and the first drawn outside any disclosure")
+                .contains("latest=${trainingDays[0]}")
+                .contains("th:each=\"done : ${latest.sessions()}\"");
+        // Counted on the opening tag with its class, not on the word: the comments explain why the
+        // per-session folds went, and naming them there must not fail this.
         assertThat(count(fragment, "<details class="))
                 .as("exactly one disclosure on the card")
                 .isEqualTo(1);
-        assertThat(fragment).contains("#{lastSession.others(${#lists.size(lastSessions) - 1})}");
         assertThat(fragment)
-                .as("the second list of recent workouts went with it; /sessions is the history")
+                .as("and it counts the workouts of the day it holds")
+                .contains("#{lastSession.others(${earlier.count()})}")
+                .contains("th:each=\"done : ${earlier.sessions()}\"");
+        assertThat(fragment)
+                .as("the second list of recent workouts went with the old shape")
                 .doesNotContain("recentActivities")
                 .contains("@{/sessions}");
     }

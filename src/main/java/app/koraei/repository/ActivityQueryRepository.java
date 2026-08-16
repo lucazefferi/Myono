@@ -437,34 +437,38 @@ public class ActivityQueryRepository {
     }
 
     /**
-     * The newest workout in each sport the athlete has trained lately, newest first.
+     * Every workout since a cutoff, newest first, capped.
      *
-     * <p>Because "last session" is one question per discipline, not one question. An athlete who
-     * lifts and runs opened the dashboard the morning after a gym session and saw only the gym
-     * session; their last run — the thing the running half of their week is judged by — was two taps
-     * away in a list. Their words: they want to see both.
+     * <p>For the last-session card, which groups by the day trained rather than by sport: the
+     * athlete asked to see the last day they trained and, behind one control, the day before it.
+     * Which rows fall on which day is a question about their own time zone, so the grouping happens
+     * in Java where the zone is known — see LastSessionsService.
      *
-     * <p>{@code DISTINCT ON (sport_type)} with the matching {@code ORDER BY} does it in one pass over
-     * the {@code (user_id, start_time DESC)} index, and the window is what keeps it current: a single
-     * hike in April is a discipline for a month, not for ever.
+     * <p>It replaces a DISTINCT ON (sport_type) query that returned the newest workout in each
+     * discipline. That answered a different question, and the card that asked it drew a heading per
+     * sport where the athlete wanted a day.
      *
-     * @param since     the oldest start time worth showing, so a sport that has been dropped drops
-     *                  off the card by itself
-     * @param maxSports how many disciplines to draw, newest-trained first
+     * <p>One pass over the {@code (user_id, start_time DESC)} index. The cap is a guard rather than
+     * a page size: two days of training is a handful of rows, and the limit only matters for an
+     * athlete who logged dozens in one day.
+     *
+     * @param since the oldest start time worth reading, so a card about this week does not scan a
+     *              year of history
+     * @param limit the most rows to return, newest first
      */
-    public List<ActivitySummary> latestPerSport(UUID userId, Instant since, int maxSports) {
-        return jdbc.query("""
-                SELECT * FROM (
-                    SELECT DISTINCT ON (sport_type) """ + SUMMARY_COLUMNS + """
-                    FROM activities
-                    WHERE user_id = ? AND start_time >= ?
-                    ORDER BY sport_type, start_time DESC
-                ) newest_per_sport
+    public List<ActivitySummary> since(UUID userId, Instant since, int limit) {
+        // Newlines around the column list, spelled out. A text block strips the trailing space from
+        // every line, so "SELECT " + the columns runs together as "SELECTid, start_time, ..." and
+        // the columns run into the FROM at the other end. Neither is a compile error; the first
+        // thing that says so is Postgres, at runtime, on the athlete's dashboard.
+        return jdbc.query("SELECT\n" + SUMMARY_COLUMNS + "\n" + """
+                FROM activities
+                WHERE user_id = ? AND start_time >= ?
                 ORDER BY start_time DESC
                 LIMIT ?
                 """,
                 this::mapSummary,
-                userId, java.sql.Timestamp.from(since), maxSports);
+                userId, java.sql.Timestamp.from(since), limit);
     }
 
     /** Appends optional filters as bound parameters. */
@@ -492,9 +496,9 @@ public class ActivityQueryRepository {
      * The columns {@link #mapSummary} reads, in one place because two queries feed it.
      *
      * <p>They did not share this, and the consequence reached production. A column was added to the
-     * summary, to the mapper and to the paged query, and {@code latestPerSport} — the dashboard's
-     * "last session per discipline" — went on selecting the old list. The mapper then asked a result
-     * set for a column that was not in it, which is not a compile error, not a unit-test failure
+     * summary, to the mapper and to the paged query, and the dashboard's own query went on selecting
+     * the old list. The mapper then asked a result set for a column that was not in it, which is not
+     * a compile error, not a unit-test failure
      * (every test here mocks this interface) and not a startup failure. It is one page throwing at
      * runtime, in front of the athlete.
      *

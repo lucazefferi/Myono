@@ -64,29 +64,49 @@ class LastSessionLayoutTest {
     }
 
     /**
-     * One block per discipline, drawn from one piece of markup.
+     * One block per workout, drawn from one piece of markup.
      *
-     * <p>The card renders the newest workout at the top and the other disciplines inside the fold,
+     * <p>The card renders the last day's workouts at the top and the previous day's inside the fold,
      * which is two call sites for the same block. They go through a fragment rather than being
      * written out twice: a block carries a delete form, and two copies of a delete form is two forms
      * that will disagree within a month.
      */
     @Test
-    @DisplayName("one block per discipline, from one definition, drawn in both places")
-    void everyDisciplineGetsItsOwnBlock() throws IOException {
+    @DisplayName("one block per workout, from one definition, drawn in both places")
+    void everyWorkoutGetsItsOwnBlock() throws IOException {
         String card = read(CARD);
 
         assertThat(card).contains("th:fragment=\"sessionBlock\"");
         assertThat(count(card, "last-session :: sessionBlock"))
-                .as("the newest one at the top, the rest inside the fold")
+                .as("the last day at the top, the day before inside the fold")
                 .isEqualTo(2);
-        assertThat(card).contains("block=${lastSessions[0]}");
-        assertThat(card).contains("th:each=\"other, pos : ${lastSessions}\" th:if=\"${pos.index > 0}\"");
+        assertThat(card)
+                .as("a whole day, not one workout of it: a Wednesday of weights and a walk is two")
+                .contains("th:each=\"done : ${latest.sessions()}\"")
+                .contains("th:each=\"done : ${earlier.sessions()}\"");
         assertThat(card)
                 .as("the newest workout of all was half an answer for somebody who lifts and runs")
                 .doesNotContain("${lastSessionZone}");
         // The grade travels per block, so two blocks cannot end up showing the same one.
         assertThat(card).contains("rating=${block.rating()}, ratingActivityId=${block.activity().id()}");
+    }
+
+    /**
+     * The date is printed once per day, not once per workout.
+     *
+     * <p>The block used to carry "dd/MM HH:mm". With a whole day on the card that is the same date
+     * under every workout on it, so the day moved up to the eyebrow and each block keeps its time.
+     */
+    @Test
+    @DisplayName("a block says the time; the day says the date")
+    void theDateBelongsToTheDay() throws IOException {
+        String card = read(CARD);
+
+        assertThat(card).contains("${when.format(block.activity().startTime(), 'HH:mm')}");
+        assertThat(card)
+                .as("the eyebrow names the day the blocks under it belong to")
+                .contains("${when.formatDate(latest.day(), 'EEEE d MMMM')}")
+                .contains("${when.formatDate(earlier.day(), 'EEE d MMM')}");
     }
 
     /**
@@ -118,12 +138,12 @@ class LastSessionLayoutTest {
         String card = read(CARD);
         String css = read(STYLESHEET);
 
-        // A label that counts what it hides cannot be read as a title. It counts the blocks it
-        // actually holds - everything except the one already open above it.
-        assertThat(card).contains("#{lastSession.others(${#lists.size(lastSessions) - 1})}");
+        // A label that counts what it hides cannot be read as a title. It counts the workouts of
+        // the day it holds, which is what is behind it.
+        assertThat(card).contains("#{lastSession.others(${earlier.count()})}");
         assertThat(card)
-                .as("and it is not drawn at all when there is nothing behind it")
-                .contains("th:if=\"${#lists.size(lastSessions) > 1}\"");
+                .as("and it is not drawn at all when there is no earlier day")
+                .contains("th:if=\"${earlier != null}\"");
         assertThat(card)
                 .as("one chevron: the summary draws its own in CSS")
                 .doesNotContain("<span class=\"session-detail-mark\" aria-hidden=\"true\"></span>");

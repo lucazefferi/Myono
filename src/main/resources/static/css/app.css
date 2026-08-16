@@ -2219,7 +2219,24 @@ input[type="file"] {
 }
 /* The eyebrow belongs to the card, not to the block, so the first block's own heading sits directly
    under it without the gap a second card head would carry. */
-.last-session > .card-eyebrow { display: block; margin-bottom: 2px; }
+.last-session > .card-eyebrow {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  margin-bottom: 2px;
+}
+/* Which day the workouts under it are from. In the ink colour, not the eyebrow's muted grey: the
+   eyebrow labels the card and this is a fact about the training, so it has to outrank the label
+   beside it rather than read as more of it. Also on the fold's summary, where it says what the
+   count is other than. */
+.last-session-day {
+  font-family: var(--cond);
+  letter-spacing: 1.2px;
+  color: var(--ink-2);
+  text-transform: none;
+}
+.last-session-more > summary .last-session-day { color: inherit; opacity: .75; }
 .last-session-more .btn { margin-top: 10px; }
 
 /* The chat page gives the thread the screen. On the dashboard it had whatever was left under a bar
