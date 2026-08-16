@@ -65,21 +65,35 @@ class DashboardShapeTest {
     }
 
     /**
-     * One session's figures are open, not every discipline's.
+     * One workout is on the card, the rest are behind one control.
      *
-     * <p>The card draws a block per discipline the athlete trains. Every block opened is two full
-     * metric grids for somebody who lifts and runs, before the page gets to anything else — and the
-     * card is called "last session", singular.
+     * <p>Reported from a phone: the card drew a block per discipline, each one a heading over a
+     * closed fold, so what an athlete met was a list of headings with no figures on it. And beneath
+     * them a second fold held a list of the same recent workouts — two disclosures answering the
+     * same question, one inside the other's reach.
+     *
+     * <p>Now: the newest workout open outright, one "altri X" holding the others, and the history
+     * page linked at the foot of it. The count is what makes the control legible, so a fold whose
+     * label does not count what it hides is the regression this catches.
      */
     @Test
-    @DisplayName("only the newest discipline's figures are open on load")
-    void onlyTheNewestSessionIsExpanded() throws IOException {
+    @DisplayName("one workout is open and everything else is behind a single counted fold")
+    void oneSessionIsOpenAndTheRestAreBehindOneFold() throws IOException {
         String fragment = read(LAST_SESSION);
 
         assertThat(fragment)
-                .as("open on the first block only, decided by its position in the loop")
-                .contains("<details class=\"session-detail\" th:attr=\"open=${pos.index == 0} ? 'open' : null\">")
-                .doesNotContain("<details class=\"session-detail\" open>");
+                .as("the newest one, drawn outside any disclosure")
+                .contains("block=${lastSessions[0]}");
+        // Counted on the opening tag with its class, not on the word: the comment above explains
+        // why the per-session folds went, and naming them there must not fail this.
+        assertThat(count(fragment, "<details class="))
+                .as("exactly one disclosure on the card")
+                .isEqualTo(1);
+        assertThat(fragment).contains("#{lastSession.others(${#lists.size(lastSessions) - 1})}");
+        assertThat(fragment)
+                .as("the second list of recent workouts went with it; /sessions is the history")
+                .doesNotContain("recentActivities")
+                .contains("@{/sessions}");
     }
 
     /**

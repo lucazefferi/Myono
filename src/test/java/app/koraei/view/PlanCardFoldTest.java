@@ -69,16 +69,19 @@ class PlanCardFoldTest {
     /**
      * One control, one set of rules.
      *
-     * <p>The fold reuses the disclosure already drawn for a session's figures rather than a second
-     * copy of the same declarations under a new name — the chevron, the 44px row and the uppercase
-     * label are the application's one answer to "there is more inside".
+     * <p>The chevron, the 44px row and the uppercase label are the application's one answer to
+     * "there is more inside", and .card-fold is where they are declared. It used to share the
+     * declaration with .session-detail, the fold over a single session's figures; that one went
+     * when the last-session card stopped folding the workout it is named after, and the mark it
+     * left behind — .session-detail-mark — is still the shared glyph, used here and by three other
+     * folds.
      */
     @Test
-    @DisplayName("it is styled by the same rules as the session disclosure")
+    @DisplayName("it is styled by the shared disclosure rules, not a second copy of them")
     void thereIsOneChevron() throws IOException {
         String css = read(CSS);
 
-        assertThat(css).contains(".session-detail > summary,\n.card-fold > summary {");
+        assertThat(css).contains(".card-fold > summary {");
         assertThat(css).contains(".card-fold[open] > summary .session-detail-mark");
         assertThat(read(CARD))
                 .as("and the markup asks for that chevron, not a new one")

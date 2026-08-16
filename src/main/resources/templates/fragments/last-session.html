@@ -1,14 +1,20 @@
 <!DOCTYPE html>
 <!--
-  The most recent workout in each discipline the athlete trains.
+  The workout that just happened, and the ones before it behind one control.
 
-  It used to be one workout: the newest of all of them. For somebody who lifts and runs that is half
-  an answer - the morning after a gym session the card showed the gym session, and their last run, the
-  thing their weekly kilometres are judged against, was folded away inside the list below. So there is
-  one block per discipline now, newest-trained first, from LastSessionsService.
+  The card used to draw a block per discipline the athlete trains, each one a heading, a badge, a
+  delete, a fold and four tiles. On a real account that is three headings and three folds stacked
+  down the page, and Davide reported it from his phone: show the last workout open, then "altri X",
+  and put the previous day's sessions behind it.
 
-  Separate from "recent workouts" underneath, which answers a different question: that one is "what
-  have I been doing", these are "what did I just do, and what should I do about it".
+  So there is one block open - the newest workout, whatever discipline it was - with its figures
+  showing and no control on it at all, because a fold on the thing the card is named after is a fold
+  nobody wants closed. Everything else is inside one <details>, which counts what it holds.
+
+  What is still per-discipline is what is inside that fold: the newest session in each other sport,
+  not simply the next few workouts. An athlete who lifts and runs opens the app the morning after a
+  gym session, and the run their weekly kilometres are measured against is the one thing they want
+  from further down - not the second gym session of the week. See LastSessionsService.
 
   The badge names the source rather than saying "synced". An athlete who uses both Strava and file
   uploads wants to know which of the two brought this one in - that is what tells them whether the
@@ -22,203 +28,34 @@
 
     <span class="card-eyebrow" th:text="#{lastSession.heading}">Last session</span>
 
-    <!--
-      One block per discipline. The sport is the block's own heading, because with two of them on the
-      card "Corsa" and "Pesi" are what tell the athlete which figures they are looking at.
-    -->
-    <div class="last-session-block" th:each="block, pos : ${lastSessions}"
-         th:classappend="${pos.index > 0} ? ' last-session-block-more' : ''">
-
-        <div class="card-head">
-            <div class="card-title-row">
-                <span th:replace="~{fragments/icons :: icon('session')}"></span>
-                <h3 th:text="#{'sport.' + ${#strings.toLowerCase(block.activity().sportType())}}">Run</h3>
-                <!--
-                  ---------- where it came from, and the way to remove it ----------
-
-                  Stacked in one right-hand column: the badge says which device recorded the session,
-                  the delete says it can go, and both are about the session rather than about the
-                  reader - the left edge is where the session itself is written.
-
-                  The delete used to be at the foot of the figures, inside the fold. Davide asked for
-                  it here and for the label to be one word, and the reason is the height: a full-width
-                  red button and the sentence "elimina questo allenamento" cost a row of their own
-                  under every session on the card. Beside the badge it costs nothing, because that
-                  corner was empty.
-
-                  It is one tap from the front of the card now rather than two, which is the trade.
-                  The confirmation is what stands between a thumb and a deleted workout, and it was
-                  already there.
-
-                  Exactly the badge's height, by sharing its rules - see .badge-synced in app.css.
-                  This column will hold GARMIN, APPLE and the rest when they arrive.
-
-                  "back" says which page to return to, and the controller matches it against two
-                  names rather than redirecting to it - see ActivityController.returnTo.
-                -->
-                <span class="card-head-end session-source">
-                    <span class="badge-synced"
-                          th:text="#{'source.' + ${#strings.toLowerCase(block.activity().source())}}">Strava</span>
-                    <form class="session-delete" method="post"
-                          th:action="@{'/activities/' + ${block.activity().id()} + '/delete'}"
-                          th:attr="data-confirm=#{lastSession.deleteConfirm}">
-                        <input type="hidden" name="back" value="/dashboard">
-                        <button class="badge-delete" type="submit"
-                                th:text="#{lastSession.delete}">Delete</button>
-                    </form>
-                </span>
-            </div>
-            <span class="muted last-session-when"
-                  th:text="${when.format(block.activity().startTime(), 'dd/MM HH:mm')}">28/07 07:12</span>
-        </div>
-
-        <!--
-          ---------- the figures, folded ----------
-
-          Asked for by Davide, looking at three sessions on one card: "lascia solo titolo, data e ora e
-          dispositivo, comprimi solo le altre informazioni". He is right - the heading above is what
-          identifies a workout, and four tiles under each of three of them is a screen and a half of
-          numbers to scroll past to reach the rest of the dashboard.
-
-          THE NEWEST BLOCK IS OPEN, the others are not, and both halves of that were reported.
-
-          It shipped closed, which was the wrong reading of what he asked for: the figures of the
-          session you just did are the reason the card exists, and hiding all four behind a tap made
-          the card a heading. So every block was opened - and then the audit measured the page and
-          found the same four tiles drawn under every discipline the athlete trains, which on
-          somebody who lifts and runs is two full grids before the rest of the dashboard begins.
-
-          One open is what satisfies both. "Ultima sessione" means the last one; that block arrives
-          with its figures showing. The second discipline is context - the athlete came to the page
-          for the workout they just did, not for the run three days ago - and it is one tap away.
-
-          A <details>, like every other disclosure here: it opens with no JavaScript and no inline
-          handler, and it remembers nothing, so every visit starts from the same state.
-        -->
-        <details class="session-detail" th:attr="open=${pos.index == 0} ? 'open' : null">
-            <summary>
-                <!-- Both labels rendered, CSS shows the one that matches the state, so the control
-                     says what pressing it will do without a script to relabel it. -->
-                <span class="session-detail-word session-detail-open"
-                      th:text="#{lastSession.expand}">Details</span>
-                <span class="session-detail-word session-detail-close"
-                      th:text="#{lastSession.collapse}">Collapse</span>
-                <span class="session-detail-mark" aria-hidden="true"></span>
-            </summary>
-
-        <!--
-          Four tiles, two by two, and which four depends on what was done.
-
-          A run reads distance, pace, zone, quality. A session in the weights room has no distance and
-          no pace at all, so it reads sets, duration, zone, quality - the athlete's own order, top left
-          to bottom right. The sets come first because that is the question somebody asks about a gym
-          workout: not how far, how many sets did I get through.
-
-          Duration and distance are alternatives rather than additions, which is what keeps the grid at
-          four for both kinds: a run's duration is its distance divided by its pace, and printing all
-          three would be printing the same fact twice and pushing the grade onto a third row.
-
-          A metric with no reading behind it is left out rather than shown as a dash: a treadmill
-          session has no pace, and a watch worn without a strap has no heart rate.
-        -->
-        <ul class="metric-grid">
-            <li class="metric" th:if="${block.hasSets()}">
-                <span class="metric-label"><span th:replace="~{fragments/icons :: icon('gym')}"></span><span th:text="#{lastSession.sets}">Sets</span></span>
-                <span class="metric-value" th:text="${block.completedSets()}">18</span>
-            </li>
-            <li class="metric" th:if="${block.activity().distanceMeters() != null}">
-                <span class="metric-label"><span th:replace="~{fragments/icons :: icon('distance')}"></span><span th:text="#{lastSession.distance}">Distance</span></span>
-                <span class="metric-value"
-                      th:text="${#numbers.formatDecimal(block.activity().distanceMeters() / 1000.0, 1, 1)} + ' km'">10.2 km</span>
-            </li>
-            <li class="metric" th:if="${block.showsDuration()}">
-                <span class="metric-label"><span th:replace="~{fragments/icons :: icon('pace')}"></span><span th:text="#{lastSession.duration}">Duration</span></span>
-                <span class="metric-value" th:text="${block.describeDuration()}">1h 12min</span>
-            </li>
-            <li class="metric" th:if="${block.activity().describePace() != null}">
-                <span class="metric-label"><span th:replace="~{fragments/icons :: icon('pace')}"></span><span th:text="#{lastSession.pace}">Average pace</span></span>
-                <span class="metric-value" th:text="${block.activity().describePace()} + '/km'">5:09/km</span>
-            </li>
-            <li class="metric" th:if="${block.activity().avgHeartRate() != null}">
-                <span class="metric-label"><span th:replace="~{fragments/icons :: icon('heart')}"></span><span th:text="#{lastSession.hrZone}">Heart-rate zone</span></span>
-                <!-- The zone only when the athlete's maximum is known; without it, the bpm alone. -->
-                <span class="metric-value" th:if="${block.zone() != null}"
-                      th:text="#{lastSession.zone(${block.zone()})} + ' · ' + ${block.activity().avgHeartRate()} + ' bpm'">Zone 3 · 158 bpm</span>
-                <span class="metric-value" th:if="${block.zone() == null}"
-                      th:text="${block.activity().avgHeartRate()} + ' bpm'">158 bpm</span>
-            </li>
-
-            <!--
-              The fourth figure, and the only one that is a judgement. The locals are assigned on a
-              wrapper, not on the tag that pulls the fragment in: th:replace outranks th:with and
-              would run first, handing the fragment nothing.
-            -->
-            <th:block th:with="rating=${block.rating()}, ratingActivityId=${block.activity().id()}">
-                <th:block th:replace="~{fragments/effectiveness :: tile}"></th:block>
-            </th:block>
-        </ul>
-
-        </details>
-    </div>
+    <!-- The newest workout, open, on its own. The locals go on a wrapping block: th:replace has the
+         higher precedence of the two and would pull the fragment in before th:with ran. -->
+    <th:block th:with="block=${lastSessions[0]}">
+        <th:block th:replace="~{fragments/last-session :: sessionBlock}"></th:block>
+    </th:block>
 
     <!--
-      The nightly observation used to be drawn here as "AI assessment", and it is gone.
+      Everything before it, behind one control that says how many.
 
-      It was never an assessment of this workout. The nightly job writes one sentence about the
-      athlete's recent training - "one sentence, at most 30 words, state only what the figures show,
-      no advice" - in the third person, for the coach to recall later. Printed under a single session
-      it read "the athlete has completed 59% of the sessions planned this week, with recent distances
-      of 3, 3, 5, 11 and 11 km": about the week, not this session, addressed to nobody, and unchanged
-      for days because the job writes it once a day and the card showed whatever was newest.
+      A count and not the word "espandi": the number is the reason to press it, and a control whose
+      label counts what it hides cannot be mistaken for a heading - which is exactly how the bare
+      uppercase line it replaced was read.
 
-      Everything it offered is on this page already and better: the grade tile says what this session
-      was worth, and "Koræi dice" below gives advice about it in the second person. The observation
-      keeps doing its real job, which is being memory the coach reads when it writes those.
+      The link out is inside, at the foot: /sessions is where the rest of the history is, and it is
+      the answer to "and before these" rather than to "what did I just do".
     -->
-
-    <!--
-      Expanded, the card becomes the recent list: the last five workouts, from wherever they came.
-      One list rather than two cards, because "what did I just do" and "what have I been doing" are
-      the same question at two depths.
-
-      It has to *look* like it opens. It was a bare uppercase line and the athlete read it as a
-      heading, which is fair: nothing about it said there was anything behind it. It now carries the
-      same chevron every other disclosure in the interface uses, and it says how many workouts are in
-      there - a control whose label counts what it hides cannot be mistaken for a title.
-
-      In-app workouts appear here alongside imported ones without anything here knowing: finishing a
-      session writes its companion row in the same table, so this list has been unified since that
-      change. The name is the schedule's where there is one.
-    -->
-    <details class="last-session-more" th:if="${!#lists.isEmpty(recentActivities)}">
+    <details class="last-session-more" th:if="${#lists.size(lastSessions) > 1}">
+        <!-- No mark span: this summary draws its own chevron in CSS, and adding one here is how a
+             control ends up with two of them pointing opposite ways. -->
         <summary>
-            <span th:text="#{lastSession.more(${#lists.size(recentActivities)})}">Recent workouts</span>
+            <span th:text="#{lastSession.others(${#lists.size(lastSessions) - 1})}">2 more</span>
         </summary>
 
-        <ul class="activity-list">
-            <li th:each="row : ${recentActivities}" class="activity-row">
-                <a th:href="${row.inAppSessionId() != null}
-                            ? @{'/sessions/' + ${row.inAppSessionId()}}
-                            : @{'/activities/' + ${row.id()}}" class="activity-link">
-                    <div class="activity-head">
-                        <span class="activity-sport"
-                              th:text="${row.title()} ?: #{'sport.' + ${#strings.toLowerCase(row.sportType())}}">Running</span>
-                        <span class="activity-date"
-                              th:text="${when.format(row.startTime(), 'dd/MM HH:mm')}">01/01 10:00</span>
-                    </div>
-                    <div class="activity-metrics">
-                        <span th:if="${row.distanceMeters() != null}"
-                              th:text="${#numbers.formatDecimal(row.distanceMeters() / 1000.0, 1, 2)} + ' km'">6.00 km</span>
-                        <span th:if="${row.durationSeconds() != null}"
-                              th:text="${#numbers.formatInteger(row.durationSeconds() / 60, 1)} + ' min'">30 min</span>
-                        <span th:if="${row.avgHeartRate() != null}"
-                              th:text="${row.avgHeartRate()} + ' bpm'">155 bpm</span>
-                        <span class="activity-origin"
-                              th:text="#{'source.' + ${#strings.toLowerCase(row.source())}}">Strava</span>
-                    </div>
-                </a>
-            </li>
-        </ul>
+        <th:block th:each="other, pos : ${lastSessions}" th:if="${pos.index > 0}">
+            <th:block th:with="block=${other}">
+                <th:block th:replace="~{fragments/last-session :: sessionBlock}"></th:block>
+            </th:block>
+        </th:block>
 
         <!-- Straight to the full history, which is where the rest of them are. -->
         <a class="btn btn-secondary" th:href="@{/sessions}"
@@ -226,12 +63,117 @@
     </details>
 
     <!--
-      The coach on this workout. Not the same thing as the assessment above it: that one is the
-      nightly job's reading of what happened, written for everybody in the same voice, and this is
-      what to do next, in the tone the athlete chose.
+      The coach on this workout. Not a reading of what happened - the nightly job writes one of those
+      as memory, in the third person, and printing it here made the card say "the athlete has
+      completed 59% of the sessions planned this week" under a single run. This is what to do next,
+      in the tone the athlete chose.
     -->
     <th:block th:replace="~{fragments/box-comment :: forBox('LAST_SESSION')}"></th:block>
 </section>
+
+
+<!--
+  One workout: what it was, where it came from, and its four figures.
+
+  A fragment because the card draws it twice - the newest one open at the top, the others inside the
+  fold - and two copies of a block carrying a delete form is two blocks that will disagree.
+-->
+<div th:fragment="sessionBlock" class="last-session-block">
+
+    <div class="card-head">
+        <div class="card-title-row">
+            <span th:replace="~{fragments/icons :: icon('session')}"></span>
+            <h3 th:text="#{'sport.' + ${#strings.toLowerCase(block.activity().sportType())}}">Run</h3>
+            <!--
+              ---------- where it came from, and the way to remove it ----------
+
+              Stacked in one right-hand column: the badge says which device recorded the session,
+              the delete says it can go, and both are about the session rather than about the
+              reader - the left edge is where the session itself is written.
+
+              The delete used to be at the foot of the figures. Davide asked for it here and for the
+              label to be one word, and the reason is the height: a full-width red button and the
+              sentence "elimina questo allenamento" cost a row of their own under every session on
+              the card. Beside the badge it costs nothing, because that corner was empty.
+
+              Exactly the badge's height, by sharing its rules - see .badge-synced in app.css. This
+              column will hold GARMIN, APPLE and the rest when they arrive.
+
+              "back" says which page to return to, and the controller matches it against two names
+              rather than redirecting to it - see ActivityController.returnTo.
+            -->
+            <span class="card-head-end session-source">
+                <span class="badge-synced"
+                      th:text="#{'source.' + ${#strings.toLowerCase(block.activity().source())}}">Strava</span>
+                <form class="session-delete" method="post"
+                      th:action="@{'/activities/' + ${block.activity().id()} + '/delete'}"
+                      th:attr="data-confirm=#{lastSession.deleteConfirm}">
+                    <input type="hidden" name="back" value="/dashboard">
+                    <button class="badge-delete" type="submit"
+                            th:text="#{lastSession.delete}">Delete</button>
+                </form>
+            </span>
+        </div>
+        <span class="muted last-session-when"
+              th:text="${when.format(block.activity().startTime(), 'dd/MM HH:mm')}">28/07 07:12</span>
+    </div>
+
+    <!--
+      Four tiles, two by two, and which four depends on what was done.
+
+      A run reads distance, pace, zone, quality. A session in the weights room has no distance and
+      no pace at all, so it reads sets, duration, zone, quality - the athlete's own order, top left
+      to bottom right. The sets come first because that is the question somebody asks about a gym
+      workout: not how far, how many sets did I get through.
+
+      Duration and distance are alternatives rather than additions, which is what keeps the grid at
+      four for both kinds: a run's duration is its distance divided by its pace, and printing all
+      three would be printing the same fact twice and pushing the grade onto a third row.
+
+      A metric with no reading behind it is left out rather than shown as a dash: a treadmill
+      session has no pace, and a watch worn without a strap has no heart rate.
+
+      NOT FOLDED, in either place this is drawn. The newest workout's figures are what the card is
+      for, and the older ones are already inside a fold - a second one within it would be two taps
+      to read a number.
+    -->
+    <ul class="metric-grid">
+        <li class="metric" th:if="${block.hasSets()}">
+            <span class="metric-label"><span th:replace="~{fragments/icons :: icon('gym')}"></span><span th:text="#{lastSession.sets}">Sets</span></span>
+            <span class="metric-value" th:text="${block.completedSets()}">18</span>
+        </li>
+        <li class="metric" th:if="${block.activity().distanceMeters() != null}">
+            <span class="metric-label"><span th:replace="~{fragments/icons :: icon('distance')}"></span><span th:text="#{lastSession.distance}">Distance</span></span>
+            <span class="metric-value"
+                  th:text="${#numbers.formatDecimal(block.activity().distanceMeters() / 1000.0, 1, 1)} + ' km'">10.2 km</span>
+        </li>
+        <li class="metric" th:if="${block.showsDuration()}">
+            <span class="metric-label"><span th:replace="~{fragments/icons :: icon('pace')}"></span><span th:text="#{lastSession.duration}">Duration</span></span>
+            <span class="metric-value" th:text="${block.describeDuration()}">1h 12min</span>
+        </li>
+        <li class="metric" th:if="${block.activity().describePace() != null}">
+            <span class="metric-label"><span th:replace="~{fragments/icons :: icon('pace')}"></span><span th:text="#{lastSession.pace}">Average pace</span></span>
+            <span class="metric-value" th:text="${block.activity().describePace()} + '/km'">5:09/km</span>
+        </li>
+        <li class="metric" th:if="${block.activity().avgHeartRate() != null}">
+            <span class="metric-label"><span th:replace="~{fragments/icons :: icon('heart')}"></span><span th:text="#{lastSession.hrZone}">Heart-rate zone</span></span>
+            <!-- The zone only when the athlete's maximum is known; without it, the bpm alone. -->
+            <span class="metric-value" th:if="${block.zone() != null}"
+                  th:text="#{lastSession.zone(${block.zone()})} + ' · ' + ${block.activity().avgHeartRate()} + ' bpm'">Zone 3 · 158 bpm</span>
+            <span class="metric-value" th:if="${block.zone() == null}"
+                  th:text="${block.activity().avgHeartRate()} + ' bpm'">158 bpm</span>
+        </li>
+
+        <!--
+          The fourth figure, and the only one that is a judgement. The locals are assigned on a
+          wrapper, not on the tag that pulls the fragment in: th:replace outranks th:with and
+          would run first, handing the fragment nothing.
+        -->
+        <th:block th:with="rating=${block.rating()}, ratingActivityId=${block.activity().id()}">
+            <th:block th:replace="~{fragments/effectiveness :: tile}"></th:block>
+        </th:block>
+    </ul>
+</div>
 
 </body>
 </html>

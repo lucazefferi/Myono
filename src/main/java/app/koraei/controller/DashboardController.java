@@ -145,9 +145,11 @@ public class DashboardController {
         model.addAttribute("weekWrapUp", planned.weekWrapUp(user.id()));
 
         model.addAttribute("lastSession", last);
-        // The same five rows the card expands to show. Already unified: finishing a workout in the
-        // app writes its companion row into the activity table, so one list covers both origins.
-        model.addAttribute("recentActivities", summary.recentActivities());
+        // The card used to expand into a list of the last five workouts as well as its per-discipline
+        // blocks - two lists answering the same question, one inside the other's fold. Reported from
+        // a phone: the newest workout is open now and the rest are behind one "altri X", which holds
+        // the blocks below. The full history is /sessions, linked at the foot of that fold.
+        //
         // One block per discipline, not one for the newest workout of all. An athlete who lifts and
         // runs saw only the gym session the morning after it, and their last run - the thing their
         // weekly kilometres are judged against - was inside a fold. Each block carries its own
