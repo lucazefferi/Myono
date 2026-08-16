@@ -20,6 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import app.koraei.dto.PlannedSessionForm;
 import app.koraei.dto.PlannedSessionView;
+import app.koraei.dto.WeekAtAGlance;
 import app.koraei.dto.TrainingPlanView;
 import app.koraei.event.ActivityImportedEvent;
 import app.koraei.event.ActivityRemovedEvent;
@@ -227,6 +228,121 @@ public class PlannedSessionService {
         public String distanceLabel(java.util.Locale locale) {
             return String.format(locale, "%.1f", distanceKm);
         }
+    }
+
+    /**
+     * This calendar week as seven columns, with what became of each session.
+     *
+     * <p>Asked for by Davide, and drawn by him: the same seven-column shape as the chart underneath
+     * it, the weekday under each column and the planned discipline above it, with a tick on the
+     * sessions done and a cross on the ones that were not. The card it replaces said the same thing
+     * in a paragraph of what was missing, and a paragraph is not something you read at a glance.
+     *
+     * <p>Built from both halves of the week, because either alone lies. The planned sessions say what
+     * was meant to happen and what became of it; the activities say what actually happened, including
+     * the workouts nobody planned first — and a strip built only from the plan would print an empty
+     * Monday for somebody who ran on it. Anything that closed a planned session is left out of the
+     * second list so one workout is one mark.
+     *
+     * <p>Seven columns and only seven: this is the week the athlete is in. The agenda is where the
+     * week ahead is planned, and this is a reading of the one being lived.
+     *
+     * <p>Free: two bounded reads and a subtraction. Nothing here spends a completion, which is why it
+     * can sit at the top of the page and be right every time it is drawn.
+     */
+    @Transactional(readOnly = true)
+    public WeekAtAGlance thisWeek(UUID userId) {
+        LocalDate today = clock.today(userId);
+        TrainingWeek week = TrainingWeek.containing(today);
+        ZoneId zone = clock.zoneOf(userId);
+
+        List<PlannedSession> booked = sessions.between(userId, week.monday(), week.sunday());
+        List<PlannedSessionView> plan = view(userId, booked);
+
+        java.util.Set<UUID> closed = booked.stream()
+                .map(PlannedSession::getDoneActivityId)
+                .filter(java.util.Objects::nonNull)
+                .collect(java.util.stream.Collectors.toSet());
+        List<Activity> unplanned = activities.findByUserIdAndStartTimeBetweenOrderByStartTimeAsc(
+                        userId,
+                        week.monday().atStartOfDay(zone).toInstant(),
+                        week.sunday().plusDays(1).atStartOfDay(zone).toInstant())
+                .stream()
+                .filter(activity -> !closed.contains(activity.getId()))
+                .toList();
+
+        List<WeekAtAGlance.Day> days = new ArrayList<>();
+        int done = 0;
+        int missed = 0;
+        int remaining = 0;
+        // Workouts still looking for a session to belong to, so one workout makes one mark.
+        List<Activity> loose = new ArrayList<>(unplanned);
+
+        for (LocalDate day = week.monday(); !day.isAfter(week.sunday()); day = day.plusDays(1)) {
+            LocalDate dayOfColumn = day;
+            List<WeekAtAGlance.Cell> cells = new ArrayList<>();
+
+            for (PlannedSessionView session : plan) {
+                if (!session.plannedOn().equals(dayOfColumn)) {
+                    continue;
+                }
+                // A workout on the same day in the same discipline fulfils the session. That is the
+                // application's own rule for closing a plan, applied here at read time as well as
+                // when the workout lands - because the strip must never show a red cross on a day the
+                // athlete demonstrably trained. Caught by the walk-through: with the link missing, a
+                // Monday run drew a cross for the plan AND a tick for the workout, side by side.
+                Activity matching = session.isDone() ? null : loose.stream()
+                        .filter(a -> a.getStartTime().atZone(zone).toLocalDate().equals(dayOfColumn))
+                        .filter(a -> SportType.normalize(a.getSportType()) == session.sport())
+                        .findFirst().orElse(null);
+                if (matching != null) {
+                    loose.remove(matching);
+                }
+
+                // Skipped on purpose and never recorded are one mark. They are different facts and
+                // the agenda keeps them apart; a column this narrow has room for "it happened" and
+                // "it did not". Skipped counts as missed on the day it was skipped, today included:
+                // an athlete who has dropped today's run has dropped it, and drawing it as still to
+                // come would be the application disagreeing with them.
+                WeekAtAGlance.State state;
+                if (session.isDone() || matching != null) {
+                    state = WeekAtAGlance.State.DONE;
+                } else if (!session.isOpen()) {
+                    state = WeekAtAGlance.State.MISSED;
+                } else {
+                    state = dayOfColumn.isBefore(today)
+                            ? WeekAtAGlance.State.MISSED : WeekAtAGlance.State.AHEAD;
+                }
+                cells.add(new WeekAtAGlance.Cell(session.sport(), state));
+                if (state == WeekAtAGlance.State.DONE) {
+                    done++;
+                } else if (state == WeekAtAGlance.State.MISSED) {
+                    missed++;
+                } else {
+                    remaining++;
+                }
+            }
+
+            for (Activity activity : loose) {
+                if (activity.getStartTime().atZone(zone).toLocalDate().equals(dayOfColumn)) {
+                    cells.add(new WeekAtAGlance.Cell(
+                            SportType.normalize(activity.getSportType()), WeekAtAGlance.State.DONE));
+                    done++;
+                }
+            }
+            days.add(new WeekAtAGlance.Day(dayOfColumn, List.copyOf(cells)));
+        }
+
+        // The counts are read off the marks that were drawn rather than recomputed from the plan, and
+        // that is not tidiness - the first version worked the arithmetic out a second way and got it
+        // wrong, subtracting a fulfilled Monday twice and reporting a week with two sessions left as
+        // having none. One session makes one mark and one mark makes one count.
+        //
+        // "Done" is what the athlete did and includes workouts nobody planned; "remaining" is what
+        // the plan still owes, which those workouts do not pay for. An unplanned Sunday walk is a
+        // good thing and it is not the strength session booked for Tuesday.
+        return new WeekAtAGlance(List.copyOf(days), done, plan.size(), missed, remaining,
+                week.daysLeft(today));
     }
 
     /**

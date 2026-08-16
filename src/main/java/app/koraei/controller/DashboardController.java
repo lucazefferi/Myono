@@ -136,6 +136,9 @@ public class DashboardController {
         // down, with a day on it. It goes above the weekly shortfall because it is more specific -
         // "tomorrow, 8 km" answers "what do I do now" and "7 km left this week" only narrows it.
         model.addAttribute("nextPlanned", planned.next(user.id()).orElse(null));
+        // The week as seven columns, with a tick or a cross on each session. Arithmetic over rows
+        // already held - no completion, so it can be first on the page and right every time.
+        model.addAttribute("weekGlance", planned.thisWeek(user.id()));
         // The invitation to plan, and which of its two wordings: "finisce stasera" on the Sunday,
         // "è finita" on the Monday. NONE every other day and once the week ahead has anything in it.
         // The service decides; the page only draws what it is given.

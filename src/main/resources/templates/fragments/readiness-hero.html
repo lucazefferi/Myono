@@ -142,6 +142,15 @@
 
 
     <!--
+      The week, before the figures that judge it.
+
+      Asked for by Davide, in this position: "sopra a questa settimana e bruciate in allenamento".
+      It reads as the order of the questions - what has my week been, and then how hard has it been -
+      and it puts the seven columns directly under the coach's sentence about them.
+    -->
+    <th:block th:replace="~{fragments/week-strip :: strip}"></th:block>
+
+    <!--
       The figures sit directly under the ring, because they are what the ring is made of: a week at
       303% of the usual is the reason the score reads "ease off". Separating them into their own
       card lower down meant the score and its justification were never on screen together.

@@ -5966,3 +5966,111 @@ body.is-dragging-session * {
   text-transform: uppercase;
   color: var(--accent-text);
 }
+
+/* ---------- the week, as seven columns ----------
+
+   Drawn by Davide, and deliberately the same family as the seven-day chart further down: he asked
+   for the two to read as one shape, and the eye that learns it here applies it there.
+
+   Forty-something pixels a column on a phone, which decides everything about this rule. Room for a
+   mark, one short word and a weekday - not for a distance, and not for a sport's full name, which is
+   why the strip has its own short message keys rather than an ellipsis.
+*/
+.week-strip {
+  display: flex;
+  align-items: stretch;
+  gap: 3px;
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+}
+.week-day {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 2px 7px;
+  border-radius: 10px;
+  background: var(--field);
+}
+/* Today, in the accent, the same way the agenda and the day chart mark it. */
+.week-day-today {
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--accent-line);
+}
+/* Days that have gone stay legible - they are the week's record - and stop competing for attention
+   with the days that can still be acted on. */
+.week-day-past { opacity: .72; }
+
+.week-marks { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+/* The mark is the whole point of the strip, so it is a filled box rather than a bare glyph: at this
+   size a tick on the card's own background is a smudge. */
+.week-mark {
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  line-height: 1;
+}
+.cell-done {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.cell-missed {
+  background: rgba(255, 92, 92, .16);
+  border: 1px solid var(--danger);
+  color: var(--danger-ink);
+}
+/* Planned, and the day has not come yet: an outline, because nothing has become of it. Drawing a
+   tick here would be the application claiming a session that has not happened. */
+.cell-ahead {
+  border: 1px dashed var(--line);
+  background: transparent;
+}
+.week-mark-empty { border: 1px solid var(--line-soft); background: transparent; }
+
+.week-sport {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  font-family: var(--cond);
+  font-size: 12px;
+  letter-spacing: .3px;
+  color: var(--ink);
+  text-align: center;
+  /* One word per line and never a broken one: "Camminata" is longer than its column and has to
+     shrink rather than hyphenate down the middle. */
+  overflow-wrap: anywhere;
+}
+.week-rest-word { color: var(--mut2); }
+.week-weekday {
+  font-family: var(--cond);
+  font-size: 12px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--mut);
+}
+.week-day-today .week-weekday { color: var(--accent-text); }
+
+/* The sentence under the strip. It carries the verdict's own name as a class so an encouraging
+   reading and a warning one do not have to be the same colour - the card used to have one register,
+   and one register is what made a good week produce a complaint. */
+.week-verdict {
+  margin: 14px 0 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border-left: 3px solid var(--accent);
+  background: var(--field);
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--ink);
+}
+.week-verdict.verdict-behind { border-left-color: var(--danger); }
+.week-verdict.verdict-recoverable { border-left-color: var(--warn, var(--accent)); }
+.week-verdict.verdict-nothing_planned { border-left-color: var(--line); color: var(--mut); }

@@ -20,10 +20,9 @@
          th:if="${(nextWorkout != null and !nextWorkout.isEmpty()) or nextPlanned != null}">
 
     <div class="card-head">
-        <span class="card-eyebrow" th:text="#{next.eyebrow}">Next</span>
         <div class="card-title-row">
             <span th:replace="~{fragments/icons :: icon('session')}"></span>
-            <h3 th:text="#{next.heading}">What is left this week</h3>
+            <h3 th:text="#{next.today.heading}">Planned today</h3>
         </div>
     </div>
 
