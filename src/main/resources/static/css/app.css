@@ -1547,7 +1547,118 @@ input[type="file"] {
   min-width: 0;
 }
 .session-set-edit input { margin: 0; flex: 1 1 70px; min-width: 0; }
-.session-set-edit input[type="number"] { flex: 0 0 72px; }
+/* Wide enough for "17,5" and a stepper. It was 72px, which clipped a NUMERIC(6,2) value to "30,0(" -
+   a figure cut mid-digit, reported from a phone. The template now sends "30" rather than "30,00",
+   and the extra room is what makes a real 17,5 fit beside it. */
+.session-set-edit input[type="number"] { flex: 0 0 84px; }
+
+/* One Salva for the exercise, under its sets, right-aligned so it reads as the end of the block
+   rather than as another row of it. */
+.session-exercise-save { display: flex; justify-content: flex-end; margin-top: 10px; }
+.session-exercise-save .btn { margin: 0; }
+
+/*
+  ---------- one more set than the schedule asked for ----------
+
+  The same row as editing a set, one step quieter: a dashed top rule instead of a solid one, because
+  it is an invitation rather than a record. It shares the input sizing above by reusing the
+  declarations rather than restating them - two rules with the same three numbers is two rules that
+  drift the first time either is touched.
+*/
+.session-set-add {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--line-soft);
+}
+.session-set-add input { margin: 0; flex: 1 1 70px; min-width: 0; }
+.session-set-add input[type="number"] { flex: 0 0 72px; }
+.session-set-add .set-label { flex: 0 0 100%; }
+
+/* Adding a whole exercise: a folded card at the foot of the workout, styled by .card-fold already.
+   Only the hint under it needs anything of its own. */
+.session-add-hint { margin: 10px 0 0; font-size: 12.5px; }
+
+/*
+  ---------- what was actually done ----------
+
+  The recap of a finished workout: one row per exercise trained, its sets as chips.
+
+  Chips and not a table. Four sets of "8 × 60 kg" as four rows is three lines of chrome for one line
+  of content, and the question this answers - "what did I lift" - is read across, not down.
+*/
+.session-recap .card-top { align-items: baseline; }
+.recap-list { list-style: none; margin: 4px 0 0; padding: 0; }
+.recap-exercise { padding: 12px 0; border-top: 1px solid var(--line-soft); }
+.recap-exercise:first-child { border-top: none; padding-top: 4px; }
+.recap-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.recap-name { font-weight: 600; font-size: 15.5px; }
+/* The top set, which is how a session is quoted. Accent, because it is the figure the athlete came
+   back to read. */
+.recap-top {
+  flex: 0 0 auto;
+  font-family: var(--cond);
+  font-size: 12.5px;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--accent-text);
+}
+.recap-sets {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0 0;
+  padding: 0;
+}
+.recap-set {
+  border: 1px solid var(--line-soft);
+  background: var(--field-soft);
+  border-radius: 999px;
+  padding: 4px 11px;
+  font-size: 13.5px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.recap-note { margin: 8px 0 0; font-size: 13px; }
+
+/*
+  ---------- keep these in the schedule? ----------
+
+  Asked once when a finished workout holds exercises the schedule does not. A checkbox row each,
+  ticked by default, and two buttons - keep the ticked ones, or none of them.
+
+  The whole row is the label, so the tap target is the row rather than the 20px box.
+*/
+.adopt-list { list-style: none; margin: 12px 0 16px; padding: 0; }
+.adopt-row { border-top: 1px solid var(--line-soft); }
+.adopt-row:first-child { border-top: none; }
+.adopt-row label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  margin: 0;
+  cursor: pointer;
+}
+.adopt-row input[type="checkbox"] { flex: 0 0 auto; width: 20px; height: 20px; margin: 0; }
+.adopt-name { flex: 1 1 auto; min-width: 0; font-size: 15px; }
+.adopt-sets {
+  flex: 0 0 auto;
+  font-family: var(--cond);
+  font-size: 12.5px;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+}
 .session-set-actual { flex: 1 1 auto; font-variant-numeric: tabular-nums; }
 /* A changed set stays visible rather than flagged red: it is expected, not an
    error - the whole point of the tracker is that reality may differ from plan. */
@@ -4133,6 +4244,28 @@ input, select, textarea { color-scheme: inherit; }
 .badge-synced {
   color: var(--tiffany);
   border: 1px solid var(--tiffany-line);
+}
+/*
+  "Aggiunto": an exercise the schedule did not have, added during the workout.
+
+  It shares the pill above rather than restating its numbers, for the reason written there. The
+  accent colour, not the Tiffany one: Tiffany means "this came from somewhere else" - a device, a
+  file - and this came from the athlete, in the gym, a minute ago.
+*/
+.badge-added {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--cond);
+  font-size: 12px;
+  line-height: 1.2;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  border-radius: 999px;
+  padding: 4px 10px;
+  white-space: nowrap;
+  color: var(--accent-text);
+  border: 1px solid var(--accent-line);
 }
 /* The delete: the same pill in red, and it asks before it does anything. */
 .badge-delete {

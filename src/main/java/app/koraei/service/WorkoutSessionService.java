@@ -2,6 +2,7 @@ package app.koraei.service;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Consumer;
@@ -13,6 +14,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import app.koraei.dto.GymCoachReply;
+import app.koraei.dto.SetFields;
 import app.koraei.dto.WorkoutExerciseLogView;
 import app.koraei.dto.WorkoutSessionSummary;
 import app.koraei.dto.WorkoutSessionView;
@@ -56,6 +58,18 @@ public class WorkoutSessionService {
      * "Esegui" in a loop, and a table nobody is watching.
      */
     static final int MAX_SESSIONS_PER_USER = 500;
+
+    /**
+     * How many exercises one workout may hold, planned and added together.
+     *
+     * <p>Thirty is a long session nobody trains past. Like the ceilings above it is not a product
+     * opinion: adding an exercise mid-workout is a button, and a button is something a stuck retry
+     * can press in a loop.
+     */
+    static final int MAX_EXERCISES_PER_SESSION = 30;
+
+    /** How many sets one exercise may hold. Twenty is a drop-set pyramid and then some. */
+    static final int MAX_SETS_PER_EXERCISE = 20;
 
     private static final Logger log = LoggerFactory.getLogger(WorkoutSessionService.class);
 
@@ -252,25 +266,113 @@ public class WorkoutSessionService {
         }).orElse(false);
     }
 
-    /** Updates what the athlete actually did for one set. No-op once the workout is finished. */
+    /**
+     * Saves a whole exercise: every set's figures, and optionally one tick.
+     *
+     * <p>One call, because the tracker is one form per exercise. It was one per set, plus one per
+     * tick, and Davide reported the three "SALVA" buttons that produced. Merging them fixed more than
+     * the clutter: a figure typed and not yet saved was lost the moment anything else on the page was
+     * pressed, because that re-rendered the tracker from the database.
+     *
+     * <p>The order matters. The figures are written first and the tick second, so ticking a set saves
+     * what is in its fields at the same time — which is the gesture an athlete actually makes: type
+     * the weight, then tick it off.
+     *
+     * <p>A set id the exercise does not hold is skipped. A stale page, or a crafted payload, cannot
+     * write into another exercise's sets this way — the lookup goes through this exercise, which was
+     * itself reached through the caller's own session.
+     *
+     * <p>No-op once the workout is finished, like every other write here.
+     *
+     * @param values what was typed, keyed by set id
+     * @param toggle the set to flip afterwards, or null when nothing is being ticked
+     */
     @Transactional
-    public void updateSet(UUID userId, UUID sessionId, UUID exerciseLogId, UUID setLogId,
-            String reps, BigDecimal weightKg, Short restSeconds) {
-        withOpenExercise(userId, sessionId, exerciseLogId,
-                exercise -> exercise.set(setLogId).ifPresent(set -> set.update(reps, weightKg, restSeconds)));
-    }
-
-    /** Ticks or unticks one logged set. No-op once the workout is finished. */
-    @Transactional
-    public void toggleSet(UUID userId, UUID sessionId, UUID exerciseLogId, UUID setLogId) {
-        withOpenExercise(userId, sessionId, exerciseLogId,
-                exercise -> exercise.set(setLogId).ifPresent(set -> set.toggle()));
+    public void saveExercise(UUID userId, UUID sessionId, UUID exerciseLogId,
+            Map<UUID, SetFields> values, UUID toggle) {
+        withOpenExercise(userId, sessionId, exerciseLogId, exercise -> {
+            if (values != null) {
+                values.forEach((setId, typed) -> exercise.set(setId).ifPresent(set ->
+                        set.update(typed.reps(), typed.weightKg(), typed.restSeconds())));
+            }
+            if (toggle != null) {
+                exercise.set(toggle).ifPresent(WorkoutSetLog::toggle);
+            }
+        });
     }
 
     /** Saves the athlete's free-text note for one exercise. No-op once the workout is finished. */
     @Transactional
     public void updateExerciseNote(UUID userId, UUID sessionId, UUID exerciseLogId, String note) {
         withOpenExercise(userId, sessionId, exerciseLogId, exercise -> exercise.updateNote(clean(note, 500)));
+    }
+
+    /**
+     * Adds an exercise the schedule did not have, mid-workout.
+     *
+     * <p>Asked for by Davide: the rack you wanted was taken, or you felt like one more, and until now
+     * the only way to record it was to stop, edit the schedule, and start the workout again — losing
+     * everything already ticked off. An exercise added here carries no {@code planExerciseId}, which
+     * is what marks it as belonging to this session rather than to the schedule, and is what
+     * {@link #adoptIntoPlan} later reads to offer it for keeping.
+     *
+     * <p>No sets: the athlete adds them as they go, which is how an unplanned exercise actually
+     * happens — you do a set, then decide whether there is another one in you.
+     *
+     * @return the new exercise's id, or empty when the session is not the caller's, is finished, or
+     *         already holds as many exercises as one workout may
+     */
+    @Transactional
+    public Optional<UUID> addExercise(UUID userId, UUID sessionId, String name) {
+        String cleanName = clean(name, 120);
+        if (cleanName == null) {
+            return Optional.empty();
+        }
+        return sessions.findByIdAndUserId(sessionId, userId)
+                .filter(session -> !session.isFinished())
+                .filter(session -> session.getExercises().size() < MAX_EXERCISES_PER_SESSION)
+                .map(session -> session.addExercise(ids.newId(), null, cleanName).getId());
+    }
+
+    /**
+     * Adds one set under an exercise, mid-workout.
+     *
+     * <p>For the exercises added above, and for a planned one where the athlete got a fourth set out
+     * of themselves. Both cases are the same write.
+     *
+     * <p>The planned columns stay empty on purpose. They are what {@code isDeviated} compares
+     * against, and a set nobody planned cannot deviate from a plan — seeding them from what was just
+     * done would make every added set read as "exactly as planned", which is the opposite of true.
+     */
+    @Transactional
+    public void addSet(UUID userId, UUID sessionId, UUID exerciseLogId,
+            String reps, BigDecimal weightKg, Short restSeconds) {
+        withOpenExercise(userId, sessionId, exerciseLogId, exercise -> {
+            if (exercise.getSets().size() >= MAX_SETS_PER_EXERCISE) {
+                return;
+            }
+            exercise.addUnplannedSet(ids.newId(), clean(reps, 20), weightKg, restSeconds)
+                    // Ticked by construction: it is being written down because it was done.
+                    .toggle();
+        });
+    }
+
+    /**
+     * Removes an exercise from the workout in progress.
+     *
+     * <p>Only one added during the session. A planned exercise stays on the card even when it is
+     * skipped, because the fact that it was skipped is information the coach reads — deleting it
+     * would make a half-done workout look like a complete one, which is a bug this application has
+     * already had once (see the finished-recap comment in workout-tracker.html).
+     *
+     * @return whether anything was removed
+     */
+    @Transactional
+    public boolean removeAddedExercise(UUID userId, UUID sessionId, UUID exerciseLogId) {
+        return sessions.findByIdAndUserId(sessionId, userId)
+                .filter(session -> !session.isFinished())
+                .map(session -> session.removeAddedExercise(exerciseLogId))
+                .orElse(false);
     }
 
     /** Saves the athlete's free-text note for the session as a whole. */
@@ -315,6 +417,9 @@ public class WorkoutSessionService {
             }
             session.updateNotes(clean(notes, 2000));
             session.finish();
+            // The schedule learns from the workout, before anything else happens: see
+            // writeBackInto. It is deliberately not conditional on the coach answering.
+            writeBackInto(userId, session);
             // Into the one history, before the coach is asked anything. The workout must reach the
             // dashboard whether or not the provider answers - a workout that only appears when the
             // AI is available is a workout the athlete cannot rely on having recorded.
@@ -326,6 +431,132 @@ public class WorkoutSessionService {
             }
             return reply;
         });
+    }
+
+    /**
+     * Carries what was actually lifted back into the schedule, so next time starts from it.
+     *
+     * <p>Asked for by Davide: <i>"quando eseguo e modifico carichi, rep o riposi deve salvarli nella
+     * scheda e modificarla per le prossime volte"</i>. Progressive overload is the whole point of
+     * writing a load down, and a schedule that keeps proposing 40 kg after three weeks of 50 is a
+     * schedule the athlete stops reading.
+     *
+     * <p><b>At the end, not as you go, and the reason is the deviation badge.</b> Rewriting the plan
+     * the moment a field is saved would make the plan equal to what was just done — so nothing would
+     * ever read as different from the plan again, the "modificato" badge would never appear, and
+     * "Chiedi al coach" would have nothing to comment on. Those exist because the gap between planned
+     * and done is the interesting part. Closing it at the end keeps the gap visible for the whole
+     * session and still leaves the schedule updated for next time.
+     *
+     * <p><b>Only sets that were ticked.</b> A logged set starts as a copy of the planned one, so an
+     * untouched set reads back as a perfect execution of the plan — writing those back would be the
+     * plan overwriting itself with itself, and worse, a workout abandoned after two sets would push
+     * the remaining plan's own values back over themselves as though they had been performed.
+     *
+     * <p>Matched by position within the exercise, which is what the copy at start used. An exercise
+     * added during the session has no {@code planExerciseId} and is skipped here — those are offered
+     * separately, by name, in {@link #adoptIntoPlan}.
+     */
+    private void writeBackInto(UUID userId, WorkoutSession session) {
+        if (session.getPlanId() == null) {
+            return;
+        }
+        plans.findByIdAndUserId(session.getPlanId(), userId).ifPresent(plan -> {
+            boolean changed = false;
+            for (WorkoutExerciseLog exercise : session.getExercises()) {
+                if (exercise.getPlanExerciseId() == null) {
+                    continue;
+                }
+                var planExercise = plan.exercise(exercise.getPlanExerciseId());
+                if (planExercise.isEmpty()) {
+                    // The schedule was edited since the workout started and this exercise is gone.
+                    // Nothing to write back to; the workout keeps its own record either way.
+                    continue;
+                }
+                List<app.koraei.model.TrainingPlanSet> planSets = planExercise.get().getSets();
+                for (WorkoutSetLog set : exercise.getSets()) {
+                    if (!set.isCompleted()) {
+                        continue;
+                    }
+                    int index = set.getPosition() - 1;
+                    if (index < 0 || index >= planSets.size()) {
+                        // A set added during the session, past the end of the planned ones. It goes
+                        // into the schedule only if the athlete adopts the exercise; a fourth set on
+                        // an exercise planned for three is this workout's business.
+                        continue;
+                    }
+                    planSets.get(index).update(set.getReps(), set.getWeightKg(), set.getRestSeconds());
+                    changed = true;
+                }
+            }
+            if (changed) {
+                plan.touch();
+                log.info("Schedule {} updated from workout {}", plan.getId(), session.getId());
+            }
+        });
+    }
+
+    /**
+     * Keeps the exercises the athlete ticked, adding them to the schedule they were added during.
+     *
+     * <p>The second half of what was asked for: <i>"alla fine un messaggio deve chiedermi di
+     * spuntare gli esercizi nuovi che voglio salvare in quella scheda"</i>. Asking rather than
+     * assuming, because both answers are common — a substitution because a rack was taken is
+     * this-workout-only, and a movement you have decided to keep belongs in the schedule.
+     *
+     * <p>Only exercises with no {@code planExerciseId}, and only those named in the request, so a
+     * stale page cannot adopt something twice or adopt a planned exercise into a duplicate. Their
+     * sets travel with them, with what was actually done as the new plan's figures.
+     *
+     * @param exerciseLogIds which of the session's added exercises to keep
+     * @return how many were added to the schedule
+     */
+    @Transactional
+    public int adoptIntoPlan(UUID userId, UUID sessionId, List<UUID> exerciseLogIds) {
+        if (exerciseLogIds == null || exerciseLogIds.isEmpty()) {
+            return 0;
+        }
+        return sessions.findByIdAndUserId(sessionId, userId)
+                .filter(session -> session.getPlanId() != null)
+                .flatMap(session -> plans.findByIdAndUserId(session.getPlanId(), userId)
+                        .map(plan -> adopt(session, plan, exerciseLogIds)))
+                .orElse(0);
+    }
+
+    private int adopt(WorkoutSession session, TrainingPlan plan, List<UUID> wanted) {
+        int added = 0;
+        for (WorkoutExerciseLog exercise : session.getExercises()) {
+            if (exercise.getPlanExerciseId() != null || !wanted.contains(exercise.getId())) {
+                continue;
+            }
+            var planExercise = plan.addExercise(ids.newId(), exercise.getExerciseName(), null);
+            for (WorkoutSetLog set : exercise.getSets()) {
+                planExercise.addSet(ids.newId(), set.getReps(), set.getWeightKg(), set.getRestSeconds());
+            }
+            // Linked, so the same exercise cannot be adopted a second time from a page left open,
+            // and so the next workout's write-back finds it.
+            exercise.linkToPlanExercise(planExercise.getId());
+            added++;
+        }
+        if (added > 0) {
+            plan.touch();
+            log.info("{} exercise(s) from workout {} kept in schedule {}",
+                    added, session.getId(), plan.getId());
+        }
+        return added;
+    }
+
+    /**
+     * Stops offering the added exercises for keeping, without keeping any of them.
+     *
+     * <p>"Nessuno di questi" is an answer, and it has to be recordable — otherwise the prompt comes
+     * back on every visit to a workout that is already closed, which is a question the athlete has
+     * answered being asked again for ever.
+     */
+    @Transactional
+    public void declineAdoption(UUID userId, UUID sessionId) {
+        sessions.findByIdAndUserId(sessionId, userId)
+                .ifPresent(WorkoutSession::adoptionAnswered);
     }
 
     private void withOpenExercise(UUID userId, UUID sessionId, UUID exerciseLogId,
@@ -354,12 +585,13 @@ public class WorkoutSessionService {
     private static WorkoutSessionView toView(WorkoutSession session) {
         return new WorkoutSessionView(session.getId(), session.getPlanId(), session.getPlanName(),
                 session.getStartedAt(), session.getFinishedAt(), session.getNotes(), session.getAiSummary(),
+                session.awaitingAdoption(),
                 session.getExercises().stream().map(WorkoutSessionService::toView).toList());
     }
 
     private static WorkoutExerciseLogView toView(WorkoutExerciseLog exercise) {
         return new WorkoutExerciseLogView(exercise.getId(), exercise.getExerciseName(),
-                exercise.getNote(), exercise.getAiFeedback(),
+                exercise.getNote(), exercise.getAiFeedback(), exercise.isAddedDuringSession(),
                 exercise.getSets().stream().map(WorkoutSessionService::toView).toList());
     }
 

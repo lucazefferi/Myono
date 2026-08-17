@@ -71,6 +71,17 @@ public class WorkoutSession {
     private String aiSummary;
 
     /**
+     * Whether the athlete has answered "keep these exercises in the schedule?".
+     *
+     * <p>Stored rather than inferred, because "no, none of them" has to be recordable. Without it the
+     * only way to tell an answered prompt from an unanswered one would be that the added exercises
+     * are gone — which is true after keeping all of them and false after declining, so a workout
+     * where the athlete said no would ask again on every visit, for ever.
+     */
+    @Column(name = "adoption_answered", nullable = false)
+    private boolean adoptionAnswered;
+
+    /**
      * Loaded in batches, which is the difference between a page that opens and one that crawls.
      *
      * <p>An eager collection with no batching is fetched with its own query per parent: the workout
@@ -112,6 +123,40 @@ public class WorkoutSession {
     /** The exercise logged at this id, or empty when it belongs to a different session. */
     public Optional<WorkoutExerciseLog> exercise(UUID exerciseLogId) {
         return exercises.stream().filter(e -> e.getId().equals(exerciseLogId)).findFirst();
+    }
+
+    /**
+     * Removes an exercise added during this workout.
+     *
+     * <p>Only an added one. A planned exercise stays even when it is skipped, because "planned and
+     * not done" is information the coach reads and removing it would make a half-finished workout
+     * look complete.
+     */
+    public boolean removeAddedExercise(UUID exerciseLogId) {
+        return exercises.removeIf(exercise ->
+                exercise.getId().equals(exerciseLogId) && exercise.isAddedDuringSession());
+    }
+
+    /** The exercises this workout gained that the schedule does not have, in order. */
+    public List<WorkoutExerciseLog> addedExercises() {
+        return exercises.stream().filter(WorkoutExerciseLog::isAddedDuringSession).toList();
+    }
+
+    /**
+     * Whether to ask which added exercises to keep in the schedule.
+     *
+     * <p>Three conditions, and all three are needed. The workout has to be over, because the question
+     * is about what it turned out to contain. There has to be something to offer. And the athlete must
+     * not have answered already — including by keeping every one of them, which empties the list above
+     * and would otherwise be indistinguishable from having had none.
+     */
+    public boolean awaitingAdoption() {
+        return isFinished() && !adoptionAnswered && !addedExercises().isEmpty();
+    }
+
+    /** Records that the athlete has answered the "keep these?" prompt, either way. */
+    public void adoptionAnswered() {
+        this.adoptionAnswered = true;
     }
 
     /** Saves the athlete's own note on the session as a whole. */

@@ -42,7 +42,15 @@ public class WorkoutExerciseLog {
     @JoinColumn(name = "session_id", nullable = false, updatable = false)
     private WorkoutSession session;
 
-    @Column(name = "plan_exercise_id", updatable = false)
+    /**
+     * Which schedule entry this came from, or null for an exercise added during the workout.
+     *
+     * <p>Writable, and it was not: {@code updatable = false} was right while the only way to set it
+     * was the copy at start, and it silently defeats adoption — Hibernate leaves the column out of
+     * every UPDATE, so keeping an added exercise would create the schedule entry and never link to
+     * it, and the prompt would offer the same exercise again for ever.
+     */
+    @Column(name = "plan_exercise_id")
     private UUID planExerciseId;
 
     @Column(name = "position", nullable = false)
@@ -98,6 +106,18 @@ public class WorkoutExerciseLog {
         return set;
     }
 
+    /**
+     * Appends a set the schedule never asked for, written down after it was done.
+     *
+     * <p>Its planned columns stay empty, which is the whole difference: a set nobody planned has
+     * nothing to deviate from, and the tracker draws no "PIANO" beside it.
+     */
+    public WorkoutSetLog addUnplannedSet(UUID id, String reps, BigDecimal weightKg, Short restSeconds) {
+        WorkoutSetLog set = new WorkoutSetLog(id, this, nextPosition(), reps, weightKg, restSeconds, false);
+        sets.add(set);
+        return set;
+    }
+
     private short nextPosition() {
         return (short) (sets.stream().mapToInt(WorkoutSetLog::getPosition).max().orElse(0) + 1);
     }
@@ -114,6 +134,37 @@ public class WorkoutExerciseLog {
 
     public void updateNote(String note) {
         this.note = note;
+    }
+
+    /**
+     * Whether this exercise was added during the workout rather than copied from the schedule.
+     *
+     * <p>The schedule link is the whole distinction: what came from the plan can be compared with the
+     * plan and written back to it, and what did not cannot. It is also what the prompt at the end
+     * reads — an added exercise is offered for keeping, a planned one is already kept.
+     */
+    public boolean isAddedDuringSession() {
+        return planExerciseId == null;
+    }
+
+    public UUID getPlanExerciseId() {
+        return planExerciseId;
+    }
+
+    /**
+     * Attaches an added exercise to the schedule entry just created for it.
+     *
+     * <p>Called once, when the athlete keeps it. It is what stops the same exercise being offered a
+     * second time by a page left open, and it is what lets the next workout's write-back find it.
+     *
+     * <p>Guarded so it only ever goes from null to a value, never between two values: nothing should
+     * be able to re-point a planned exercise at a different schedule entry. Adoption is the one
+     * legitimate transition, and it happens once.
+     */
+    public void linkToPlanExercise(UUID planExerciseId) {
+        if (this.planExerciseId == null) {
+            this.planExerciseId = planExerciseId;
+        }
     }
 
     /** Stores the coach's cached comment on this exercise's deviations. */

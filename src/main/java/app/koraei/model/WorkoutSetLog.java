@@ -67,12 +67,28 @@ public class WorkoutSetLog {
     /** Copies a template set into a fresh log row: planned and actual start out identical. */
     WorkoutSetLog(UUID id, WorkoutExerciseLog exerciseLog, short position,
             String reps, BigDecimal weightKg, Short restSeconds) {
+        this(id, exerciseLog, position, reps, weightKg, restSeconds, true);
+    }
+
+    /**
+     * One log row, and whether the figures given are also what was planned.
+     *
+     * <p>They are, for a set copied from the schedule when the workout starts. They are not for a set
+     * added during the workout: nobody planned it, so there is nothing for it to have deviated from.
+     * Seeding the planned columns from what was just done would print "PIANO 12 × 15 kg" under an
+     * exercise the schedule has never heard of — reported from a phone, and it is worse than untidy:
+     * {@link #isDeviated} would then read every added set as performed exactly to plan.
+     */
+    WorkoutSetLog(UUID id, WorkoutExerciseLog exerciseLog, short position,
+            String reps, BigDecimal weightKg, Short restSeconds, boolean fromPlan) {
         this.id = id;
         this.exerciseLog = exerciseLog;
         this.position = position;
-        this.plannedReps = reps;
-        this.plannedWeightKg = weightKg;
-        this.plannedRestSeconds = restSeconds;
+        if (fromPlan) {
+            this.plannedReps = reps;
+            this.plannedWeightKg = weightKg;
+            this.plannedRestSeconds = restSeconds;
+        }
         this.reps = reps;
         this.weightKg = weightKg;
         this.restSeconds = restSeconds;

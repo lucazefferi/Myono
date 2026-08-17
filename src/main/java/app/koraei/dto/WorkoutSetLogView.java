@@ -24,6 +24,18 @@ public record WorkoutSetLogView(UUID id, short position,
         return SetDescription.of(reps, weightKg);
     }
 
+    /**
+     * The weight as a number input should show it: "30", not "30,00".
+     *
+     * <p>Reported from a phone. The column is {@code NUMERIC(6,2)}, so the value arrives as 30.00,
+     * and a 72px field on a 390px screen shows "30,0(" — a figure clipped mid-digit, which reads as
+     * a rendering fault and makes the athlete wonder what the real value is. Two decimal places
+     * exist for 17.5 kg dumbbells, not to be printed on round numbers.
+     */
+    public String weightForInput() {
+        return weightKg == null ? null : weightKg.stripTrailingZeros().toPlainString();
+    }
+
     /** Whether this set was actually done differently from what the template said. */
     public boolean isDeviated() {
         return !Objects.equals(reps, plannedReps)

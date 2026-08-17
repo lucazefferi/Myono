@@ -1,6 +1,8 @@
 package app.koraei.controller;
 
 import java.math.BigDecimal;
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -14,6 +16,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import app.koraei.dto.GymCoachReply;
+import app.koraei.dto.SetFields;
 import app.koraei.security.CurrentUserProvider;
 import app.koraei.service.TrainingHistoryService;
 import app.koraei.service.WorkoutSessionService;
@@ -120,29 +123,100 @@ public class WorkoutSessionController {
                 .orElse("redirect:/plans");
     }
 
-    @PostMapping("/sessions/{sessionId}/exercises/{exerciseId}/sets/{setId}/update")
-    public String updateSet(@PathVariable UUID sessionId, @PathVariable UUID exerciseId,
-            @PathVariable UUID setId,
-            @RequestParam(required = false) String reps,
-            @RequestParam(required = false) BigDecimal weightKg,
-            @RequestParam(required = false) Short restSeconds,
+    /**
+     * One save for a whole exercise: every set's figures, and optionally one tick.
+     *
+     * <p>Reported with a screenshot of three "SALVA" buttons stacked down one exercise — one per set,
+     * plus a tick that was its own form. Two endpoints became one, and the reason is not tidiness: a
+     * value typed into a set and not yet saved was lost the moment the athlete ticked anything,
+     * because the tick re-rendered the tracker from the database. Now every press sends the whole
+     * exercise.
+     *
+     * <p>The fields arrive named {@code reps-<setId>}, {@code weight-<setId>}, {@code rest-<setId>},
+     * read here into a map keyed by set. Not three parallel lists: a browser omits controls it
+     * considers absent, the lists come back different lengths, and the figures land on the wrong sets
+     * — silently.
+     *
+     * @param toggle the set to flip, sent by the tick button; absent when "Salva" was pressed
+     * @param fields every field of the form, including the CSRF token and the toggle, which
+     *               {@code SetFields} ignores because they do not match its prefixes
+     */
+    @PostMapping("/sessions/{sessionId}/exercises/{exerciseId}/save")
+    public String saveExercise(@PathVariable UUID sessionId, @PathVariable UUID exerciseId,
+            @RequestParam(name = "toggle", required = false) UUID toggle,
+            @RequestParam Map<String, String> fields,
             @RequestHeader(value = "HX-Request", required = false) String htmx, Model model) {
-        sessions.updateSet(currentUser.get().id(), sessionId, exerciseId, setId, reps, weightKg, restSeconds);
+
+        sessions.saveExercise(currentUser.get().id(), sessionId, exerciseId,
+                SetFields.parse(fields), toggle);
         return answer(sessionId, exerciseId, null, htmx, model);
     }
 
     /**
-     * The check-off, mid-workout.
+     * Adds an exercise the schedule did not have, mid-workout.
      *
-     * <p>A POST rather than a GET even though it is one boolean: it changes stored state, and a
-     * link that a browser or a scanner may follow on its own must never do that.
+     * <p>Asked for by Davide: the rack was taken, or there was one more in you, and the only way to
+     * record it used to be to stop, edit the schedule and start again — losing everything ticked off.
+     *
+     * <p>The redirect lands on the new exercise rather than at the top, because the next thing the
+     * athlete does is add a set to it.
      */
-    @PostMapping("/sessions/{sessionId}/exercises/{exerciseId}/sets/{setId}/toggle")
-    public String toggleSet(@PathVariable UUID sessionId, @PathVariable UUID exerciseId,
-            @PathVariable UUID setId,
+    @PostMapping("/sessions/{sessionId}/exercises")
+    public String addExercise(@PathVariable UUID sessionId,
+            @RequestParam(required = false) String name,
             @RequestHeader(value = "HX-Request", required = false) String htmx, Model model) {
-        sessions.toggleSet(currentUser.get().id(), sessionId, exerciseId, setId);
+        UUID added = sessions.addExercise(currentUser.get().id(), sessionId, name).orElse(null);
+        return answer(sessionId, added, null, htmx, model);
+    }
+
+    /** Adds one set under an exercise, ticked: it is being written down because it was done. */
+    @PostMapping("/sessions/{sessionId}/exercises/{exerciseId}/sets")
+    public String addSet(@PathVariable UUID sessionId, @PathVariable UUID exerciseId,
+            @RequestParam(required = false) String reps,
+            @RequestParam(required = false) BigDecimal weightKg,
+            @RequestParam(required = false) Short restSeconds,
+            @RequestHeader(value = "HX-Request", required = false) String htmx, Model model) {
+        sessions.addSet(currentUser.get().id(), sessionId, exerciseId, reps, weightKg, restSeconds);
         return answer(sessionId, exerciseId, null, htmx, model);
+    }
+
+    /**
+     * Removes an exercise added by mistake during the workout.
+     *
+     * <p>Only an added one — the service refuses a planned exercise, because "planned and skipped" is
+     * something the coach reads and deleting it would make a half-done workout look complete.
+     */
+    @PostMapping("/sessions/{sessionId}/exercises/{exerciseId}/delete")
+    public String removeExercise(@PathVariable UUID sessionId, @PathVariable UUID exerciseId,
+            @RequestHeader(value = "HX-Request", required = false) String htmx, Model model) {
+        sessions.removeAddedExercise(currentUser.get().id(), sessionId, exerciseId);
+        // No anchor: the exercise the redirect would have scrolled to is the one just removed.
+        return answer(sessionId, null, null, htmx, model);
+    }
+
+    /**
+     * "Quali di questi tieni nella scheda?" — the answer, either way.
+     *
+     * <p>Asked once, when the workout closes and it turns out to hold exercises the schedule does
+     * not. Both answers are recorded: an empty selection means "none of these", and it has to be
+     * stored, or the question comes back on every visit to a workout that is already closed.
+     */
+    @PostMapping("/sessions/{sessionId}/adopt")
+    public String adopt(@PathVariable UUID sessionId,
+            @RequestParam(name = "keep", required = false) List<UUID> keep,
+            @RequestParam(name = "none", required = false) String none,
+            @RequestHeader(value = "HX-Request", required = false) String htmx, Model model) {
+        UUID userId = currentUser.get().id();
+        // "Nessuno di questi" arrives as a field on the button rather than as an empty selection,
+        // because with scripts off the ticks are still in the payload — nothing clears them — and
+        // reading the selection alone would keep everything the athlete just declined.
+        if (none == null) {
+            sessions.adoptIntoPlan(userId, sessionId, keep == null ? List.of() : keep);
+        }
+        // Either way the question has been answered, and an answer that is not recorded is a
+        // question asked again on every visit.
+        sessions.declineAdoption(userId, sessionId);
+        return answer(sessionId, null, null, htmx, model);
     }
 
     @PostMapping("/sessions/{sessionId}/exercises/{exerciseId}/note")
