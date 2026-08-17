@@ -42,14 +42,17 @@ class CoachCoherenceTest {
     }
 
     /**
-     * The subtraction is done here, and the verdict travels with it.
+     * The subtraction is done here, and the verdict travels with it — in three states, not two.
      *
-     * <p>Both outcomes are pinned, because only having one of them would be worse than having
-     * neither: a prompt that can say "on track" and never "behind" is a prompt that has stopped
-     * reading the week.
+     * <p>All three are pinned, because any one of them missing is a different wrong answer. Without
+     * "on track" the prompt complains about a week that is fully booked. Without "behind" it has
+     * stopped reading the week at all. And without the middle one — nothing booked, but the days to
+     * do it in are still there — it calls a Monday morning late, which is what was reported:
+     * <i>"come faccio ad essere in ritardo alla corsa se è lunedì"</i>, from somebody who had trained
+     * that morning, on day one of seven.
      */
     @Test
-    @DisplayName("the prompt states whether the booked sessions cover what the week still owes")
+    @DisplayName("the prompt states whether what is left is covered, unplanned, or genuinely late")
     void theArithmeticIsDoneForTheCoach() throws IOException {
         String source = source();
 
@@ -62,8 +65,36 @@ class CoachCoherenceTest {
                 .contains("THE ATHLETE IS ON TRACK")
                 .contains("do not propose a session on top of the plan");
         assertThat(source)
-                .as("not covered: that gap, and only that, is what behind means")
-                .contains("NOT COVERED above is the only thing that is");
+                .as("unplanned but it still fits: not late, and the word is forbidden outright")
+                .contains("THE ATHLETE IS NOT BEHIND AND YOU MAY NOT SAY THEY ARE")
+                .contains("NOT YET PLANNED");
+        assertThat(source)
+                .as("and behind, which is what it means when it does not fit in the days left")
+                .contains("does not fit. THIS is the one case where the")
+                .contains("athlete is genuinely behind");
+    }
+
+    /**
+     * Which day of the week it is reaches the coach as a fact, not as a percentage to interpret.
+     *
+     * <p>This is the input the whole "am I late" judgement rests on, and it was not in the prompt at
+     * all: the coach saw "0 of 25 km" with no idea whether that was Monday or Saturday.
+     */
+    @Test
+    @DisplayName("the prompt says which day of seven it is and how many are left")
+    void theCoachIsToldWhereInTheWeekItIs() throws IOException {
+        String source = source();
+
+        assertThat(source).contains("WHERE THIS WEEK HAS GOT TO");
+        assertThat(source).contains("TrainingWeek.dayNumber(today)");
+        assertThat(source)
+                .as("and the days left, which is the denominator of \"does it still fit\"")
+                .contains("week.daysLeft(today)")
+                .contains("day(s) left including today");
+        assertThat(source)
+                .as("the rules forbid the word before that section has been read")
+                .contains("A WEEK THAT HAS BARELY STARTED CANNOT BE LATE")
+                .contains("MISSING IS NOT LATE");
     }
 
     /** Only what is dated on or before Sunday can pay for this week's target. */

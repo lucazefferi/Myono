@@ -177,11 +177,19 @@ public class DashboardCommentService {
                about a shin problem and asks for a fourth run in the same week is two coaches
                arguing, and the athlete follows neither.
             11. "BEHIND" IS ARITHMETIC, NOT A MOOD. Say the athlete is behind only where the
-               section below, having counted what is still booked, says they are. A weekly target
-               with enough already written down to meet it is a target ON TRACK, however little of
-               it has happened so far - and proposing an extra session on top of a plan that
-               already meets the target is not coaching, it is adding load for the sake of a
-               percentage.
+               section below, having counted what is still booked and how many days are left, says
+               in those words that they are. A weekly target with enough already written down to
+               meet it is a target ON TRACK, however little of it has happened so far - and
+               proposing an extra session on top of a plan that already meets the target is not
+               coaching, it is adding load for the sake of a percentage.
+            12. A WEEK THAT HAS BARELY STARTED CANNOT BE LATE. On the Monday or the Tuesday almost
+               everything is still to come, by definition, and "0 of 25 km" on day one is not a
+               shortfall - it is a week. The section below says which day of seven it is and how
+               many are left. Read it before you use the word "ritardo" about anything.
+            13. MISSING IS NOT LATE. Something with nothing booked against it is UNPLANNED, and the
+               answer to unplanned is to offer a day for it. Only when what is left cannot fit in
+               the days that remain is the athlete behind, and the section below works that out and
+               says so explicitly. Where it does not say it, you may not.
             """;
 
     private final DashboardCommentRepository comments;
@@ -1007,9 +1015,23 @@ public class DashboardCommentService {
                 .filter(session -> !session.plannedOn().isAfter(endOfWeek))
                 .toList();
 
+        TrainingWeek week = TrainingWeek.containing(today);
+        int daysLeft = week.daysLeft(today);
+
+        // Where in the week we are, spelled out. Without it the coach was handed "0 of 25 km" on a
+        // Monday morning and concluded the athlete was behind - which cannot be true on the first day
+        // of a week, and was reported in exactly those terms: "come faccio ad essere in ritardo alla
+        // corsa se e lunedi". A percentage means nothing until you know how much of the week it had
+        // to happen in.
+        text.append("\nWHERE THIS WEEK HAS GOT TO. ")
+                .append("Today is ").append(today.getDayOfWeek()).append(" ").append(today)
+                .append(", day ").append(TrainingWeek.dayNumber(today)).append(" of 7. ")
+                .append(daysLeft).append(" day(s) left including today, ending Sunday ")
+                .append(week.sunday()).append(".\n");
+
         text.append("\nDOES THE PLAN ALREADY COVER WHAT THE WEEK STILL OWES? We have done this")
                 .append(" arithmetic for you - use it, do not redo it in your head:\n");
-        boolean allCovered = true;
+        int notCovered = 0;
         for (DashboardSummary.DisciplineProgress row : owing) {
             boolean inKm =
                     row.unit() == DashboardSummary.DisciplineProgress.Unit.KILOMETRES;
@@ -1021,7 +1043,9 @@ public class DashboardCommentService {
                             : 1)
                     .sum();
             boolean covered = booked >= owed - 0.05;
-            allCovered &= covered;
+            if (!covered) {
+                notCovered++;
+            }
             text.append("- ").append(row.sport().id().toLowerCase(Locale.ROOT)).append(": ")
                     .append(String.format(Locale.ROOT, "%.1f", owed))
                     .append(inKm ? " km" : " session(s)").append(" still owed by Sunday ")
@@ -1035,19 +1059,36 @@ public class DashboardCommentService {
             text.append("- A booked session with no distance written down counted as 0 km above,")
                     .append(" so the booked figure is the least they have committed to, never more.\n");
         }
-        text.append(allCovered
-                ? """
-                        - VERDICT: everything the week still owes is already booked. \
-                        THE ATHLETE IS ON TRACK. Do not tell them they are behind, do not tell them \
-                        to catch up, and do not propose a session on top of the plan - the plan \
-                        meets the target. If you want them to do something, it is the session they \
-                        have already written down.
-                        """
-                : """
-                        - VERDICT: what is marked NOT COVERED above is the only thing that is \
-                        behind. Talk about that and nothing else, and say it as a gap to close, \
-                        not as a failure.
-                        """);
+        // Three verdicts, not two, and the third is the one that was missing. See WeekPace: "not
+        // covered" used to mean "behind", full stop, which on a Monday is nonsense - and was reported
+        // as such by an athlete who had trained that morning.
+        WeekPace pace = WeekPace.of(notCovered, daysLeft);
+        if (pace == WeekPace.COVERED) {
+            text.append("""
+                    - VERDICT: everything the week still owes is already booked. \
+                    THE ATHLETE IS ON TRACK. Do not tell them they are behind, do not tell them \
+                    to catch up, and do not propose a session on top of the plan - the plan \
+                    meets the target. If you want them to do something, it is the session they \
+                    have already written down.
+                    """);
+        } else if (pace == WeekPace.NOT_PLANNED) {
+            text.append("- VERDICT: ").append(notCovered)
+                    .append(" discipline(s) have nothing booked for what they still owe, and there")
+                    .append(" are ").append(daysLeft).append(" day(s) left - so it still fits.")
+                    .append("""
+                             THE ATHLETE IS NOT BEHIND AND YOU MAY NOT SAY THEY ARE. What is \
+                            missing is NOT YET PLANNED, which is a different thing and the only \
+                            thing you may call it. Say what is left and offer to put it in the \
+                            agenda on a specific day. Never "in ritardo", never "recuperare", \
+                            never "stai perdendo terreno".
+                            """);
+        } else {
+            text.append("- VERDICT: ").append(notCovered)
+                    .append(" discipline(s) still owe something and only ").append(daysLeft)
+                    .append(" day(s) remain, so it does not fit. THIS is the one case where the")
+                    .append(" athlete is genuinely behind. Say it as a gap to close, not as a")
+                    .append(" failure, and name what to drop or shorten if all of it cannot fit.\n");
+        }
 
         appendWeekEnding(text, today);
     }
