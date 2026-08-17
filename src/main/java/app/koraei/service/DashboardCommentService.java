@@ -5,6 +5,7 @@ import java.time.LocalTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.EnumSet;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -28,6 +29,7 @@ import app.koraei.dto.PlannedSessionView;
 import app.koraei.dto.WeightTrend;
 import app.koraei.dto.WorkoutSessionSummary;
 import app.koraei.model.CoachTone;
+import app.koraei.dto.WeekAtAGlance;
 import app.koraei.model.DashboardBox;
 import app.koraei.model.SportType;
 import app.koraei.repository.DashboardCommentRepository;
@@ -190,6 +192,16 @@ public class DashboardCommentService {
                answer to unplanned is to offer a day for it. Only when what is left cannot fit in
                the days that remain is the athlete behind, and the section below works that out and
                says so explicitly. Where it does not say it, you may not.
+            14. READ THE WEEK TABLE BEFORE ANYTHING ELSE, and read it instead of inferring. It gives
+               every day of this week, what was planned on it, and what became of it. A weekly
+               total is a sum over that table, never evidence of its own: "0 of 3 runs" on a
+               Tuesday whose runs fall on Tuesday, Friday and Sunday means the week is going to
+               plan, and saying otherwise is telling the athlete a thing the screen beside your
+               words contradicts.
+            15. "SKIPPED" IS A LIST, NOT AN IMPRESSION. Only a day the table marks SKIPPED was
+               skipped. Where the table says nothing was skipped, you may not write "hai saltato",
+               "hai perso", "stai accumulando ritardo" or any wording that means it - not about a
+               discipline, not about a day, not in passing.
             """;
 
     private final DashboardCommentRepository comments;
@@ -903,6 +915,8 @@ public class DashboardCommentService {
      * <p>Free: two reads of a small table, no completion.
      */
     private void appendPlannedAhead(StringBuilder text, UUID userId, LocalDate today) {
+        appendWeekTable(text, userId, today);
+
         List<PlannedSessionView> ahead = planned.weekAhead(userId);
         List<PlannedSessionView> missed = planned.missed(userId);
 
@@ -972,6 +986,81 @@ public class DashboardCommentService {
         appendPlanCoverage(text, userId, today);
     }
 
+
+    /**
+     * The week as seven dated rows: what each day was for, and what became of it.
+     *
+     * <p>Reported twice, and the second time with two screenshots side by side. On a Tuesday whose
+     * plan was a run, with Monday's gym and walk both done, the coach wrote <i>"Non sei ancora in
+     * carreggiata... considerando che hai già saltato le sessioni di corsa"</i>. Nothing had been
+     * skipped. Monday went exactly to plan and the run was that same afternoon.
+     *
+     * <p>The context was there and in pieces: today's sessions in one list, the days ahead in
+     * another, the missed ones in a third, and weekly totals somewhere else again. Reassembling a
+     * calendar out of four lists is work, and the model did it badly - it read "0 of 3 runs" as
+     * evidence of runs skipped, which is exactly the inference the pieces invite.
+     *
+     * <p>So it gets the calendar itself, from {@link PlannedSessionService#thisWeek} - the same
+     * object that draws the strip the athlete is looking at while they read the sentence. One source
+     * for both, which is what stops the card and the coach contradicting each other on one screen.
+     *
+     * <p>What each row says is a state, not a number, and the rules that follow the table are about
+     * those states: only a day marked SKIPPED may be called skipped, and a day still to come is
+     * neither skipped nor late.
+     *
+     * <p>Costs nothing: the dashboard has already computed this for the strip.
+     */
+    private void appendWeekTable(StringBuilder text, UUID userId, LocalDate today) {
+        WeekAtAGlance week = planned.thisWeek(userId);
+        if (week == null || week.days().isEmpty()) {
+            return;
+        }
+
+        text.append("\nTHE WEEK, DAY BY DAY. This is the same strip the athlete is looking at on")
+                .append(" screen while they read what you write. It is the plan and what became of")
+                .append(" it, and it overrides any impression you might form from the weekly")
+                .append(" totals:\n");
+
+        List<String> skipped = new ArrayList<>();
+        for (WeekAtAGlance.Day day : week.days()) {
+            text.append("- ").append(day.day().getDayOfWeek()).append(" ").append(day.day());
+            if (day.sports().isEmpty()) {
+                text.append("  rest day, nothing was planned");
+            } else {
+                text.append("  planned: ").append(String.join(", ", day.sports()));
+            }
+            if (day.isToday(today)) {
+                text.append("   <- TODAY");
+            }
+            switch (day.state()) {
+                case DONE -> text.append("   -> DONE");
+                case MISSED -> {
+                    text.append("   -> SKIPPED");
+                    skipped.add(day.day().getDayOfWeek() + " " + day.day());
+                }
+                case AHEAD -> text.append("   -> STILL TO COME");
+                case REST -> { }
+            }
+            text.append("\n");
+        }
+
+        // The sentence that had to be written down, because its absence was being filled in by
+        // guesswork: "0 of 3 runs done" on a Tuesday is not three runs missed, it is a week.
+        if (skipped.isEmpty()) {
+            text.append("- NOTHING HAS BEEN SKIPPED THIS WEEK. Not one planned session was missed,")
+                    .append(" so you may not say or imply otherwise - no \"hai saltato\", no \"hai")
+                    .append(" già perso\", no \"stai accumulando ritardo\". A discipline whose")
+                    .append(" weekly total is still at zero has simply not come round yet.\n");
+        } else {
+            text.append("- SKIPPED, and this list is the complete one: ")
+                    .append(String.join("; ", skipped))
+                    .append(". You may call these skipped and nothing else.\n");
+        }
+        text.append("- A day marked STILL TO COME is in the future. It is not skipped, not late and")
+                .append(" not a shortfall - it is the plan working. Today is not skipped either")
+                .append(" until the day is over.\n");
+    }
+
     /**
      * Whether what is still booked this week already covers what the week still owes.
      *
@@ -1031,7 +1120,10 @@ public class DashboardCommentService {
 
         text.append("\nDOES THE PLAN ALREADY COVER WHAT THE WEEK STILL OWES? We have done this")
                 .append(" arithmetic for you - use it, do not redo it in your head:\n");
-        int notCovered = 0;
+        // Counted as DISCIPLINES, not as rows. Running appears twice when it has both a session
+        // target and a kilometre one, and counting the rows made "running is short" look like two
+        // separate things needing two separate days.
+        java.util.Set<app.koraei.model.SportType> shortOf = new java.util.LinkedHashSet<>();
         for (DashboardSummary.DisciplineProgress row : owing) {
             boolean inKm =
                     row.unit() == DashboardSummary.DisciplineProgress.Unit.KILOMETRES;
@@ -1044,7 +1136,7 @@ public class DashboardCommentService {
                     .sum();
             boolean covered = booked >= owed - 0.05;
             if (!covered) {
-                notCovered++;
+                shortOf.add(row.sport());
             }
             text.append("- ").append(row.sport().id().toLowerCase(Locale.ROOT)).append(": ")
                     .append(String.format(Locale.ROOT, "%.1f", owed))
@@ -1062,7 +1154,7 @@ public class DashboardCommentService {
         // Three verdicts, not two, and the third is the one that was missing. See WeekPace: "not
         // covered" used to mean "behind", full stop, which on a Monday is nonsense - and was reported
         // as such by an athlete who had trained that morning.
-        WeekPace pace = WeekPace.of(notCovered, daysLeft);
+        WeekPace pace = WeekPace.of(shortOf.size(), daysLeft);
         if (pace == WeekPace.COVERED) {
             text.append("""
                     - VERDICT: everything the week still owes is already booked. \
@@ -1072,9 +1164,12 @@ public class DashboardCommentService {
                     have already written down.
                     """);
         } else if (pace == WeekPace.NOT_PLANNED) {
-            text.append("- VERDICT: ").append(notCovered)
-                    .append(" discipline(s) have nothing booked for what they still owe, and there")
-                    .append(" are ").append(daysLeft).append(" day(s) left - so it still fits.")
+            text.append("- VERDICT: what is written down does not yet cover the whole week for ")
+                    .append(shortOf.stream().map(sport -> sport.id().toLowerCase(Locale.ROOT))
+                            .collect(java.util.stream.Collectors.joining(", ")))
+                    .append(". Part of it IS already booked - read the lines above for how much -")
+                    .append(" and there are ").append(daysLeft).append(" day(s) left, so the rest")
+                    .append(" still fits.")
                     .append("""
                              THE ATHLETE IS NOT BEHIND AND YOU MAY NOT SAY THEY ARE. What is \
                             missing is NOT YET PLANNED, which is a different thing and the only \
@@ -1083,7 +1178,7 @@ public class DashboardCommentService {
                             never "stai perdendo terreno".
                             """);
         } else {
-            text.append("- VERDICT: ").append(notCovered)
+            text.append("- VERDICT: ").append(shortOf.size())
                     .append(" discipline(s) still owe something and only ").append(daysLeft)
                     .append(" day(s) remain, so it does not fit. THIS is the one case where the")
                     .append(" athlete is genuinely behind. Say it as a gap to close, not as a")

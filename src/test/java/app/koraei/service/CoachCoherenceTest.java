@@ -69,9 +69,54 @@ class CoachCoherenceTest {
                 .contains("THE ATHLETE IS NOT BEHIND AND YOU MAY NOT SAY THEY ARE")
                 .contains("NOT YET PLANNED");
         assertThat(source)
+                .as("and it says what IS booked, because \"nothing booked\" was false and read as "
+                        + "evidence of sessions missed")
+                .contains("Part of it IS already booked")
+                .doesNotContain("discipline(s) have nothing booked");
+        assertThat(source)
                 .as("and behind, which is what it means when it does not fit in the days left")
                 .contains("does not fit. THIS is the one case where the")
                 .contains("athlete is genuinely behind");
+    }
+
+    /**
+     * The week arrives as a calendar, not as four lists to reassemble.
+     *
+     * <p>Reported with two screenshots side by side. On a Tuesday whose plan was a run, with Monday's
+     * gym and walk both done, the card wrote <i>"considerando che hai già saltato le sessioni di
+     * corsa"</i>. Nothing had been skipped. The context was all there and in pieces — today's
+     * sessions, the days ahead, the missed ones, the weekly totals — and rebuilding a calendar out of
+     * those is work the model did badly, reading "0 of 3 runs" as three runs missed.
+     *
+     * <p>It gets the strip itself now, from the same object that draws it on screen, so the card and
+     * the coach cannot contradict each other in front of the athlete.
+     */
+    @Test
+    @DisplayName("the coach is given the week day by day, with what was skipped as a closed list")
+    void theCoachIsGivenTheWeekAsACalendar() throws IOException {
+        String source = source();
+
+        assertThat(source).contains("private void appendWeekTable(");
+        assertThat(source)
+                .as("built from the strip the athlete is looking at, not from a second query")
+                .contains("planned.thisWeek(userId)");
+        assertThat(source).contains("THE WEEK, DAY BY DAY");
+        assertThat(source)
+                .as("every day carries what became of it")
+                .contains("-> DONE")
+                .contains("-> SKIPPED")
+                .contains("-> STILL TO COME");
+        assertThat(source)
+                .as("and when the list is empty it says so, because the gap was being filled in")
+                .contains("NOTHING HAS BEEN SKIPPED THIS WEEK")
+                .contains("this list is the complete one");
+        assertThat(source)
+                .as("a day still to come is not a shortfall")
+                .contains("It is not skipped, not late and");
+        assertThat(source)
+                .as("and the rules point at the table rather than at the totals")
+                .contains("READ THE WEEK TABLE BEFORE ANYTHING ELSE")
+                .contains("\"SKIPPED\" IS A LIST, NOT AN IMPRESSION");
     }
 
     /**
