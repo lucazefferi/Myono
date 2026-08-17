@@ -1174,7 +1174,9 @@ input[type="file"] {
 /* The discipline's own colour, the same one the weekly chart gives it. vol-accent for the athlete
    with a single discipline, whose chart is drawn in their chosen palette colour. */
 .day-figure.vol-accent { color: var(--accent-text); }
-.day-figure[class*="vol-c"] { color: var(--bar); }
+.day-figure[class*="vol-c"],
+.day-figure.vol-walking,
+.day-figure.vol-hiking { color: var(--bar); }
 .day-rest-word {
   font-family: var(--cond);
   font-size: 12px;
@@ -2000,6 +2002,28 @@ input[type="file"] {
 .vol-c5 { --bar: #ffb020; }  /* fluo orange */
 .vol-c6 { --bar: #ffe94d; }  /* fluo yellow */
 .vol-c7 { --bar: #f2f6ff; }  /* near white  */
+
+/*
+  ---------- the sports that are not training ----------
+
+  A walk and a hike get a colour of their own, outside the positional palette. Reported from a
+  screenshot of the seven-day chart: a 1,7 km walk was drawn in the accent, which is the colour
+  running has, under a legend naming only Corsa and Pesi - so a walk to the shops read as a short
+  run. "La camminata non deve essere letta come corsa."
+
+  Yellow because Davide asked for yellow, and fixed by sport rather than by position because these
+  turn up irregularly: a colour handed out by position would move between two visits.
+
+  Two values per sport, one per theme, and that is the whole reason these are tokens. The bright
+  yellow that reads on a black card is close to invisible on a white one - "renderò il colore giallo
+  nell'elenco delle attività svolte in modalità scura e scuriscono in modalità chiara". The light
+  values are darkened until they clear 4.5 : 1 on the light background, because this colour is text
+  in the seven-day chart, not only a bar: #8a6a00 measures 4.65 : 1 and #5f6b00 measures 5.35 : 1.
+*/
+.vol-walking { --bar: #ffd400; }  /* yellow                     */
+.vol-hiking  { --bar: #c9d92e; }  /* its relative, towards olive */
+:root[data-theme="light"] .vol-walking { --bar: #8a6a00; }
+:root[data-theme="light"] .vol-hiking  { --bar: #5f6b00; }
 
 .volume-fill[class*="vol-c"] {
   background: linear-gradient(180deg, var(--bar),

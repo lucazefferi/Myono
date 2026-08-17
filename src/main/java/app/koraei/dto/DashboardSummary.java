@@ -445,6 +445,45 @@ public record DashboardSummary(
                 .orElse(List.of());
     }
 
+    /**
+     * The sports on the seven-day chart that are nobody's declared discipline but carry a colour of
+     * their own — a walk, a hike — so the legend can name them too.
+     *
+     * <p>Half of the fix would have been the colour alone. A walk drawn in the accent read as a run
+     * because the legend named only <i>Corsa</i> and <i>Pesi</i>; giving it a yellow of its own stops
+     * it being mistaken for the run, and naming that yellow is what stops it being a colour with no
+     * meaning. The tooltip on the figure is not an answer: nobody hovers on a phone.
+     *
+     * <p>Distinct and in the order the week happened, which for a walk on Monday and a hike on Sunday
+     * is the order they are met going along the chart.
+     */
+    public List<LegendEntry> incidentalLegend() {
+        if (lastSevenDays == null) {
+            return List.of();
+        }
+        return lastSevenDays.stream()
+                .flatMap(day -> day.entries().stream())
+                .filter(entry -> SportColour.incidental(entry.sportSuffix()) != null
+                        && entry.colourIndex() <= 0)
+                .map(entry -> new LegendEntry(entry.sportSuffix(), entry.colourClass()))
+                .distinct()
+                .toList();
+    }
+
+    /** Whether either legend has anything in it, which is what decides the key is worth drawing. */
+    public boolean hasLegend() {
+        return !disciplineLegend().isEmpty() || !incidentalLegend().isEmpty();
+    }
+
+    /**
+     * One line of the colour key: a colour and the sport it stands for.
+     *
+     * @param sportSuffix the lower-cased sport id, which is also the message-key suffix
+     * @param colourClass the class the swatch wears, already decided by whoever drew the figure
+     */
+    public record LegendEntry(String sportSuffix, String colourClass) {
+    }
+
     /** Whether the figures on this page are measured against the athlete's plan or their history. */
     public boolean isAgainstPlan() {
         return plannedWeek != null && plannedWeek.exists();
@@ -643,6 +682,10 @@ public record DashboardSummary(
         /**
          * The colour class. {@code vol-accent} for an athlete with one discipline — their chosen
          * palette colour, as asked — and a fixed fluo variant for each of several.
+         *
+         * <p>No {@link SportColour} check here, unlike the seven-day chart: these bars are built only
+         * from the disciplines the athlete declared, so every one of them is somebody's own training
+         * and none is incidental.
          */
         public String colourClass() {
             return colourIndex <= 0 ? "vol-accent" : "vol-c" + colourIndex;
@@ -728,8 +771,21 @@ public record DashboardSummary(
          * what says which sport it was - and it can only do that if it is the colour that discipline
          * already has one card further down, where the legend names it. Hence the shared class rather
          * than a palette of this card's own.
+         *
+         * <p>And why {@link SportColour} exists. A colour index of zero means this sport is not one the
+         * athlete declared — the palette is handed out over the declared list and starts at one — and
+         * the accent it used to fall through to is the colour running wears. So a walk read as a short
+         * run under a legend naming only <i>Corsa</i> and <i>Pesi</i>. An undeclared sport with a
+         * colour of its own takes that instead; a declared one is untouched, so an athlete who trains
+         * walking keeps its place in the palette and in the legend.
          */
         public String colourClass() {
+            if (colourIndex <= 0) {
+                String own = SportColour.incidental(sportSuffix);
+                if (own != null) {
+                    return own;
+                }
+            }
             return colourIndex <= 0 ? "vol-accent" : "vol-c" + colourIndex;
         }
     }

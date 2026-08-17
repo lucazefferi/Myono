@@ -238,11 +238,25 @@
           met the colours here and the key two cards later - and now the volume chart is folded shut
           by default, so the key was inside something closed.
         */-->
-        <ul class="volume-legend" th:if="${!summary.disciplineLegend().isEmpty()}">
+        <ul class="volume-legend" th:if="${summary.hasLegend()}">
             <li th:each="bar : ${summary.disciplineLegend()}">
                 <span class="volume-swatch" aria-hidden="true"
                       th:classappend="${bar.colourClass()}"></span>
                 <span th:text="#{'sport.' + ${bar.messageSuffix()}}">Corsa</span>
+            </li>
+            <!--/*
+              And the sports that are not this athlete's training but happened anyway - a walk, a
+              hike. They have a colour of their own precisely so a walk is not read as a run, and a
+              colour nobody names is a colour that means nothing.
+
+              The short name, unlike the row above: "Corsa" and "Pesi" are already two syllables,
+              while sport.walking is "Camminata (passeggiata, tragitti)" - written to be unmistakable
+              in a list of disciplines to choose from, and three times too long for a colour key.
+            */-->
+            <li th:each="other : ${summary.incidentalLegend()}">
+                <span class="volume-swatch" aria-hidden="true"
+                      th:classappend="${other.colourClass()}"></span>
+                <span th:text="#{'sport.short.' + ${other.sportSuffix()}}">Camminata</span>
             </li>
         </ul>
     </section>
