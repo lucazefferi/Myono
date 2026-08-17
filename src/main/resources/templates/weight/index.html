@@ -24,7 +24,7 @@
         That is not a weight.
     </div>
 
-    <!-- ---------- weighing in ---------- -->
+    <!--/* ---------- weighing in ---------- */-->
     <section class="card">
         <div class="card-head">
             <div class="card-title-row">
@@ -32,10 +32,10 @@
             </div>
         </div>
 
-        <!--
+        <!--/*
           One field. Recording a weight is the whole reason somebody opens this page, so it is above
           the chart and not under it: the chart is what they get for having done it.
-        -->
+        */-->
         <form class="weight-form" th:action="@{/weight}" method="post">
             <label class="field-label" for="weightKg" th:text="#{weight.log.label}">Today</label>
             <div class="weight-row">
@@ -52,7 +52,7 @@
         </p>
     </section>
 
-    <!-- ---------- what it has been doing ---------- -->
+    <!--/* ---------- what it has been doing ---------- */-->
     <section class="card" th:if="${trend.exists()}">
         <div class="card-head">
             <div class="card-title-row">
@@ -66,11 +66,11 @@
             <span class="weight-now-day" th:text="${trend.dayLabel()}">14/08</span>
         </p>
 
-        <!--
+        <!--/*
           Two spans, and the word before the figure. "-1,2 kg" reads as a quantity with a typo in
           front of it; "sceso 1,2 kg" reads as a direction, which is what it is. Under 100 g is
           called steady, because at that size it is the scales talking and not the athlete.
-        -->
+        */-->
         <ul class="weight-changes" th:if="${trend.hasTrend()}">
             <li th:if="${trend.overWeek() != null}">
                 <span class="weight-change-span" th:text="#{weight.trend.week}">7 days</span>
@@ -99,7 +99,7 @@
             Target 74,0 kg — 4,0 to go
         </p>
 
-        <!--
+        <!--/*
           The readings, oldest on the left. Same columns as the seven-day chart on the dashboard, so
           there is one drawing of "a bar per day" in this application and not two.
 
@@ -108,7 +108,7 @@
           "there are some dates here" and as nothing else. The two ends are named underneath instead,
           which is the whole of what a reader needs to place the chart in time, and each column keeps
           its own date in the title attribute for anyone who taps it.
-        -->
+        */-->
         <ul class="day-bars weight-bars" th:unless="${#lists.isEmpty(weightHistory)}">
             <li th:each="point : ${weightHistory}" class="day-col"
                 th:title="${point.dayLabel()} + ' · ' + ${point.weightKg()} + ' kg'">

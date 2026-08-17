@@ -14,10 +14,10 @@
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <body>
 
-<!-- hx-disabled-elt is inherited by every form below, so one declaration disables the button
+<!--/* hx-disabled-elt is inherited by every form below, so one declaration disables the button
      that was pressed for as long as its request is in flight. The note textareas cancel it with
      "unset": they have no button inside them, and an inherited "find button" that matches nothing
-     makes HTMX log an error on every save. -->
+     makes HTMX log an error on every save. */-->
 <div th:fragment="tracker" id="workout-tracker" hx-disabled-elt="find button">
 
     <div class="alert alert-error" th:if="${gymError}" th:text="#{${gymError}}">
@@ -27,7 +27,8 @@
     <div class="card">
         <div class="card-top">
             <h1 class="page-title" th:text="${workout.planName()}">Push Day</h1>
-            <span class="status"
+            <!--/* id, because a per-exercise swap updates this out of band: see exerciseCard. */-->
+            <span class="status" id="session-sets-done"
                   th:text="#{plan.setsDone(${workout.completedSets()}, ${workout.totalSets()})}">3 / 12</span>
         </div>
         <p class="muted" th:if="${workout.isFinished()}" th:text="#{session.finishedBadge}">
@@ -37,7 +38,7 @@
             In progress — edit anything that differs from the plan as you go.
         </p>
 
-        <!--
+        <!--/*
           When the training happened, and the ability to correct it.
 
           The start used to be stamped the moment the athlete pressed the button, which is right for
@@ -52,7 +53,7 @@
           datetime-local: the athlete types a wall clock and the server reads it in their own zone.
           Moving a finished session moves its end by the same amount, so correcting the day never
           changes how long the workout lasted.
-        -->
+        */-->
         <details class="session-when">
             <summary>
                 <span class="session-when-open">
@@ -76,7 +77,7 @@
         </details>
     </div>
 
-    <!--
+    <!--/*
       ---------- what was actually done ----------
 
       Asked for by Davide: at the end, a recap of the exercises done with their reps and weights.
@@ -88,7 +89,7 @@
 
       The top set is quoted per exercise because that is how a session is remembered - "panca, 3 per
       8 a 60" - and it is what says at a glance whether the load went up.
-    -->
+    */-->
     <section class="card session-recap" th:if="${workout.isFinished()}">
         <div class="card-top">
             <h2 th:text="#{session.recap.heading}">What you did</h2>
@@ -108,21 +109,21 @@
                         top 60 kg
                     </span>
                 </div>
-                <!-- One chip per set done, in the order they were done. Chips rather than rows: four
+                <!--/* One chip per set done, in the order they were done. Chips rather than rows: four
                      sets of "8 × 60 kg" as four rows is a table, and a table of four short facts is
-                     three lines of chrome for one line of content. -->
+                     three lines of chrome for one line of content. */-->
                 <ul class="recap-sets">
                     <li th:each="set : ${exercise.setsDone()}" class="recap-set"
                         th:text="${set.describeActual()} ?: #{session.recap.done}">8 × 60 kg</li>
                 </ul>
-                <!-- The athlete's own note, so the recap carries why as well as what. -->
+                <!--/* The athlete's own note, so the recap carries why as well as what. */-->
                 <p class="recap-note muted" th:if="${exercise.note() != null}"
                    th:text="${exercise.note()}">Felt strong today.</p>
             </li>
         </ul>
     </section>
 
-    <!--
+    <!--/*
       ---------- keep these in the schedule? ----------
 
       Shown once, when a finished workout turns out to hold exercises the schedule does not: "alla
@@ -136,7 +137,7 @@
 
       It disappears once answered, either way: the answer is stored, because "none of these" that is
       not recorded is a question asked again for ever.
-    -->
+    */-->
     <section class="card session-adopt" th:if="${workout.awaitingAdoption()}">
         <h2 th:text="#{session.adopt.heading}">Keep these in the schedule?</h2>
         <p class="muted" th:text="#{session.adopt.intro(${workout.planName()})}">
@@ -160,37 +161,192 @@
             <div class="plan-actions">
                 <button class="btn btn-primary" type="submit"
                         th:text="#{session.adopt.keep}">Keep the ticked ones</button>
-                <!-- Same endpoint, and the difference travels as a field the server reads rather
+                <!--/* Same endpoint, and the difference travels as a field the server reads rather
                      than as a script clearing the boxes: with scripts off the ticks would still be
-                     in the payload, and "nessuno di questi" would keep all of them. -->
+                     in the payload, and "nessuno di questi" would keep all of them. */-->
                 <button class="btn btn-quiet" type="submit" name="none" value="1"
                         th:text="#{session.adopt.none}">None of these</button>
             </div>
         </form>
     </section>
 
-    <!-- One card per exercise: its logged sets, then the note and the coach's comment. -->
-    <section class="card session-exercise" th:each="exercise : ${workout.exercises()}"
-              th:id="'session-exercise-' + ${exercise.id()}">
+    <!--/* One card per exercise: its logged sets, then the note and the coach's comment. */-->
+    <!--/* One card per exercise. The card itself is a fragment, because every action on it swaps that
+         card alone rather than the whole tracker - see the fragment for the measurements. */-->
+    <th:block th:each="exercise : ${workout.exercises()}">
+        <th:block th:replace="~{fragments/workout-tracker :: exerciseCard}"></th:block>
+    </th:block>
+
+    <!--/*
+      ---------- an exercise the schedule did not have ----------
+
+      Asked for by Davide: "quando eseguo una scheda devo avere la possibilità di aggiungere nuovi
+      esercizi come se stessi creando una scheda nuova". Until now the only way was to stop, edit the
+      schedule and press Esegui again, which throws away everything already ticked off.
+
+      Its own card at the foot, after the exercises, because that is where the athlete is when they
+      decide there is one more. It carries the name alone; the sets are added on the new card, which
+      is how an unplanned exercise really goes - one set, then decide.
+
+      Closed by default. Most workouts add nothing, and an open text field under the last exercise
+      reads as an exercise with no name.
+    */-->
+    <details class="card card-fold session-add" th:unless="${workout.isFinished()}">
+        <summary>
+            <span th:text="#{session.exercise.addHeading}">Add an exercise</span>
+            <span class="session-detail-mark" aria-hidden="true"></span>
+        </summary>
+        <form th:action="@{'/sessions/' + ${workout.id()} + '/exercises'}" method="post"
+              th:hx-post="@{'/sessions/' + ${workout.id()} + '/exercises'}"
+              hx-target="#workout-tracker" hx-swap="outerHTML">
+            <label for="added-exercise" th:text="#{plan.field.exercise}">Exercise</label>
+            <input type="text" id="added-exercise" name="name" maxlength="120" required
+                   th:attr="placeholder=#{session.exercise.addPlaceholder}">
+            <button class="btn btn-secondary" type="submit"
+                    th:text="#{session.exercise.addSubmit}">Add</button>
+        </form>
+        <p class="muted session-add-hint" th:text="#{session.exercise.addHint}">
+            At the end you will be asked which of these to keep in the schedule.
+        </p>
+    </details>
+
+    <div class="card">
+        <!--/*
+          The session note, on its own form.
+
+          It used to share one with "Termina Allenamento": the form posted to /notes, the finish
+          button overrode it with formaction, and the form's hx-post pointed at /finish. That works
+          and it is a trap - a button labelled "Salva nota", inside a form whose HTMX destination is
+          /finish, is one script failure away from ending the workout when the athlete meant to save
+          a sentence. And an ended workout renders no note fields at all, on any exercise.
+
+          Two forms, each posting where its label says. Nothing is shared, so nothing can be
+          overridden by accident.
+        */-->
+        <form class="session-note" data-autosave
+              th:action="@{'/sessions/' + ${workout.id()} + '/notes'}" method="post"
+              th:hx-post="@{'/sessions/' + ${workout.id()} + '/notes'}"
+              hx-swap="none" hx-disabled-elt="unset">
+            <label for="session-notes" th:text="#{session.notes.label}">Session note</label>
+            <!--/* Saved when focus leaves it, exactly like the per-exercise note. hx-swap="none"
+                 because the text is already on screen and swapping the tracker on blur would rip
+                 out whatever the athlete moved into next. */-->
+            <!--/* Its own hx-post, not the form's: HTMX inherits hx-target and hx-swap from an
+                 ancestor but never the verb, so a blur trigger with no hx-post of its own fires
+                 nothing and the note is silently never saved. */-->
+            <textarea id="session-notes" name="notes" maxlength="2000" rows="3"
+                      th:text="${workout.notes()}" th:readonly="${workout.isFinished()}"
+                      th:attr="placeholder=#{session.notes.placeholder}"
+                      th:hx-post="@{'/sessions/' + ${workout.id()} + '/notes'}"
+                      hx-trigger="blur changed"></textarea>
+            <span class="note-saved" hidden th:text="#{session.note.saved}">Saved</span>
+            <!--/* Hidden by app.js when the blur handler is live. Without scripts it is the only way
+                 to save, and it posts to this form's own action - which is /notes and nothing else. */-->
+            <button class="btn btn-secondary" type="submit"
+                    th:unless="${workout.isFinished()}"
+                    th:text="#{session.notes.save}">Save note</button>
+        </form>
+
+        <!--/*
+          Ending the workout: its own form, its own destination, no note field inside it.
+
+          The session note is saved by the form above before this is pressed - on blur with scripts,
+          by its own button without them - so nothing is lost by separating them.
+        */-->
+        <form class="plan-actions" th:unless="${workout.isFinished()}"
+              th:action="@{'/sessions/' + ${workout.id()} + '/finish'}" method="post"
+              th:hx-post="@{'/sessions/' + ${workout.id()} + '/finish'}"
+              hx-target="#workout-tracker" hx-swap="outerHTML"
+              hx-indicator="#session-wait">
+            <button class="btn btn-primary" type="submit"
+                    th:attr="data-confirm=#{session.finishConfirm}"
+                    th:text="#{session.finish}">Termina Allenamento</button>
+            <span class="htmx-indicator muted" id="session-wait"
+                  th:text="#{session.working}">One moment…</span>
+        </form>
+
+        <!--/*
+          Straight to the chat with the question already typed, naming this schedule so "how did it
+          go" has something to mean.
+
+          To /chat, not to the dashboard: it pointed at /dashboard#coach, an anchor on a card that
+          no longer exists, so it landed at the top of the home with the question nowhere in sight.
+          /chat reads the same ask parameter and puts it in the input.
+
+          A link, not a request: nothing is sent until the athlete presses Send. Arriving on a page
+          that has already spent a billed call on a question you have not read is not something a
+          link should be able to do.
+        */-->
+        <p class="plan-more" th:with="question=#{session.askCoach.question(${workout.planName()})}">
+            <a th:href="@{/chat(ask=${question})}"
+               th:text="#{session.askCoach.link}">Ask the coach about this workout</a>
+        </p>
+
+        <!--/*
+          Deleting the workout from the workout itself, as well as from the history list. Someone
+          who has just pressed "Esegui" twice is looking at the wrong session right now, and sending
+          them to another page to get rid of it is a detour for no reason.
+
+          No hx-post: this one leaves the page it is on, which is a navigation and not a swap.
+        */-->
+        <form class="mt-24" th:action="@{'/sessions/' + ${workout.id()} + '/delete'}" method="post"
+              th:attr="data-confirm=#{history.deleteConfirm}">
+            <button class="btn btn-quiet" type="submit"
+                    th:text="#{history.delete}">Delete this workout</button>
+        </form>
+
+        <!--/* The final analysis: generated once at "Termina Allenamento" and cached on the
+             session, so re-opening this page later never spends another call to show it again. */-->
+        <div class="ai-feedback ai-summary" th:if="${workout.isFinished()}">
+            <h3 th:text="#{session.summary.heading}">Coach's summary</h3>
+            <div class="ai-feedback-body" th:if="${workout.aiSummary() != null}"
+                 th:utext="${workout.aiSummary()}">Overall analysis.</div>
+            <p class="muted" th:if="${workout.aiSummary() == null}"
+               th:text="#{session.summary.unavailable}">
+                No comment available for this workout.
+            </p>
+        </div>
+    </div>
+
+</div>
+
+<!--/*
+  ---------- one exercise, on its own ----------
+
+  A fragment because it is swapped on its own. Every action on the tracker used to answer with the
+  whole tracker: on a real schedule - eight exercises, four sets each - that is 150 KB of HTML
+  rebuilt for one tick, and the phone spends seconds parsing and laying it out again. Reported as
+  "quando spunti una serie richiede 5 secondi, pesissimo", and the same blocked main thread is why
+  the bottom bar stopped answering taps.
+
+  Now a tick, a save, a note or an added set sends back this card alone - about 8 KB. The two things
+  outside it that change are updated out of band: the sets counter in the header and, on an added
+  exercise, nothing else. See workoutExercise in WorkoutSessionController.
+
+  hx-swap-oob is on the counter rather than a second request, so one response carries both and the
+  page cannot be caught half-updated.
+*/-->
+<section th:fragment="exerciseCard" class="card session-exercise"
+         th:id="'session-exercise-' + ${exercise.id()}">
         <div class="card-top">
             <h3 th:text="${exercise.exerciseName()}">Panca piana</h3>
             <span class="card-head-end session-source">
-                <!-- Which of the two badges: an exercise that was not in the schedule cannot have
-                     deviated from it, so "aggiunto" replaces "modificato" rather than joining it. -->
+                <!--/* Which of the two badges: an exercise that was not in the schedule cannot have
+                     deviated from it, so "aggiunto" replaces "modificato" rather than joining it. */-->
                 <span class="badge-added" th:if="${exercise.addedDuringSession()}"
                       th:text="#{session.exercise.added}">Added</span>
                 <span class="badge-deviated"
                       th:if="${exercise.hasDeviation() and !exercise.addedDuringSession()}"
                       th:text="#{session.exercise.deviated}">Changed from plan</span>
-                <!-- Removable only while it was added and the workout is open. A planned exercise
+                <!--/* Removable only while it was added and the workout is open. A planned exercise
                      stays even when skipped: "planned and not done" is what the coach reads, and
-                     removing it would make a half-done workout look complete. -->
+                     removing it would make a half-done workout look complete. */-->
                 <form class="session-delete"
                       th:if="${exercise.addedDuringSession() and !workout.isFinished()}"
                       th:action="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/delete'}"
                       method="post"
                       th:hx-post="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/delete'}"
-                      hx-target="#workout-tracker" hx-swap="outerHTML"
+                      th:hx-target="'#session-exercise-' + ${exercise.id()}" hx-swap="outerHTML"
                       th:attr="data-confirm=#{session.exercise.deleteConfirm}">
                     <button class="badge-delete" type="submit"
                             th:text="#{session.exercise.delete}">Remove</button>
@@ -198,7 +354,7 @@
             </span>
         </div>
 
-        <!--
+        <!--/*
           ---------- one form for the whole exercise, one Salva ----------
 
           Reported with a screenshot of three "SALVA" buttons stacked down one exercise: "non ha
@@ -217,20 +373,20 @@
 
           Nested forms are invalid HTML, which is why the tick cannot keep its own: a browser
           silently drops the inner one and the button stops working. It does not need one.
-        -->
+        */-->
         <form th:if="${!workout.isFinished()}" class="session-exercise-form"
               th:action="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/save'}"
               method="post"
               th:hx-post="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/save'}"
-              hx-target="#workout-tracker" hx-swap="outerHTML">
+              th:hx-target="'#session-exercise-' + ${exercise.id()}" hx-swap="outerHTML">
 
             <ul class="plan-sets session-sets">
                 <li th:each="set : ${exercise.sets()}" class="plan-set session-set"
                     th:classappend="${set.completed() ? 'is-done'
                                      : (set.isDeviated() ? 'is-deviated' : '')}">
 
-                    <!-- The tick, as a submit button rather than a checkbox: a checkbox that submits
-                         itself needs an inline handler, and script-src 'self' blocks those. -->
+                    <!--/* The tick, as a submit button rather than a checkbox: a checkbox that submits
+                         itself needs an inline handler, and script-src 'self' blocks those. */-->
                     <button class="plan-tick" type="submit" name="toggle" th:value="${set.id()}"
                             th:attr="aria-pressed=${set.completed()},
                                      aria-label=#{plan.set.toggle(${set.position()})}"
@@ -238,15 +394,15 @@
 
                     <span class="plan-set-index" th:text="${set.position()}">1</span>
 
-                    <!-- "Piano 10" and "Fatto 10" read as two different things. Bare, they read as
+                    <!--/* "Piano 10" and "Fatto 10" read as two different things. Bare, they read as
                          the same number printed twice next to an editable copy of itself, which is
-                         what made the tracker look like it was editing the schedule. -->
+                         what made the tracker look like it was editing the schedule. */-->
                     <span class="session-set-plan muted" th:if="${set.describePlanned() != null}">
                         <span class="set-label" th:text="#{session.set.planned}">Plan</span>
                         <span th:text="${set.describePlanned()}">8 × 10 kg</span>
                     </span>
 
-                    <!--
+                    <!--/*
                       The fields carry the set's id in their names.
 
                       Not three parallel lists read by position, which is the obvious way and the
@@ -254,14 +410,14 @@
                       different lengths, and the values land on the wrong sets - silently, writing 90
                       kg onto a set that was never touched. With the id in the name there is nothing
                       to line up.
-                    -->
+                    */-->
                     <span class="session-set-edit">
                         <span class="set-label set-label-done" th:text="#{session.set.actual}">Done</span>
                         <input type="text" th:name="'reps-' + ${set.id()}" maxlength="20"
                                th:value="${set.reps()}"
                                th:attr="aria-label=#{plan.field.reps},placeholder=#{plan.field.reps}">
-                        <!-- weightForInput, not weightKg: the column is NUMERIC(6,2) and the raw
-                             value renders as "30,00", which a 72px field clips to "30,0(". -->
+                        <!--/* weightForInput, not weightKg: the column is NUMERIC(6,2) and the raw
+                             value renders as "30,00", which a 72px field clips to "30,0(". */-->
                         <input type="number" th:name="'weight-' + ${set.id()}"
                                min="0" max="1000" step="0.5"
                                th:value="${set.weightForInput()}"
@@ -274,14 +430,14 @@
                 </li>
             </ul>
 
-            <!-- One button for the exercise, at the foot of its sets. -->
+            <!--/* One button for the exercise, at the foot of its sets. */-->
             <div class="session-exercise-save">
                 <button class="btn btn-secondary btn-small" type="submit"
                         th:text="#{session.set.saveAll}">Save the exercise</button>
             </div>
         </form>
 
-        <!--
+        <!--/*
           The same sets on a finished workout: read-only, and only the ones performed carry figures.
 
           This printed "Fatto 12 × 65 kg" under every set, ticked or not, because the logged columns
@@ -289,7 +445,7 @@
           perfect copy of what was planned. A session with six sets done out of thirty-one looked,
           line by line, exactly like one done to the letter. It fooled the coach too, which is the
           version of this bug that got reported.
-        -->
+        */-->
         <ul class="plan-sets session-sets" th:if="${workout.isFinished()}">
             <li th:each="set : ${exercise.sets()}" class="plan-set session-set"
                 th:classappend="${set.completed()} ? 'is-done' : 'is-skipped'">
@@ -311,7 +467,7 @@
             </li>
         </ul>
 
-        <!--
+        <!--/*
           ---------- one more set than the schedule asked for ----------
 
           For an exercise added during the workout, which starts with none: you do a set, then decide
@@ -320,12 +476,12 @@
           It arrives ticked, because it is being written down after the fact - a set nobody did is not
           a set anybody types in. The planned columns stay empty, so it reads as what it is rather
           than as a set performed exactly to a plan that never mentioned it.
-        -->
+        */-->
         <form th:if="${!workout.isFinished()}" class="session-set-add"
               th:action="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/sets'}"
               method="post"
               th:hx-post="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/sets'}"
-              hx-target="#workout-tracker" hx-swap="outerHTML">
+              th:hx-target="'#session-exercise-' + ${exercise.id()}" hx-swap="outerHTML">
             <span class="set-label" th:text="#{session.set.add}">Add a set</span>
             <input type="text" name="reps" maxlength="20"
                    th:attr="aria-label=#{plan.field.reps},placeholder=#{plan.field.reps}">
@@ -337,7 +493,7 @@
                     th:text="#{session.set.addSubmit}">Add</button>
         </form>
 
-        <!--
+        <!--/*
           data-autosave: app.js saves this when the athlete leaves the field and hides the button,
           so writing a note mid-workout is type-and-move-on rather than type-and-remember-to-press.
 
@@ -348,7 +504,7 @@
           The button stays in the markup and is hidden by script, never by CSS. With scripts
           unavailable there is no blur handler either, and a note with no way to save it would be a
           note quietly thrown away.
-        -->
+        */-->
         <form th:if="${!workout.isFinished()}" class="session-note" data-autosave
               th:action="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/note'}"
               method="post">
@@ -358,8 +514,8 @@
                       th:attr="placeholder=#{session.exercise.notePlaceholder}"
                       th:hx-post="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/note'}"
                       hx-trigger="blur changed" hx-swap="none" hx-disabled-elt="unset"></textarea>
-            <!-- Hidden by app.js, never by CSS. With scripts unavailable there is no blur handler
-                 either, and a note with no way to save it is a note quietly thrown away. -->
+            <!--/* Hidden by app.js, never by CSS. With scripts unavailable there is no blur handler
+                 either, and a note with no way to save it is a note quietly thrown away. */-->
             <button class="btn btn-secondary btn-small" type="submit"
                     th:text="#{session.note.save}">Save note</button>
             <span class="note-saved" hidden th:text="#{session.note.saved}">Saved</span>
@@ -367,9 +523,9 @@
         <p class="muted session-note-readonly" th:if="${workout.isFinished() and exercise.note() != null}"
            th:text="${exercise.note()}">Felt strong today.</p>
 
-        <!-- The AI comment: only worth asking for once something actually differs from the plan,
+        <!--/* The AI comment: only worth asking for once something actually differs from the plan,
              and only ever asked for once - the cached answer is shown from then on rather than
-             spending another call to say the same thing again. -->
+             spending another call to say the same thing again. */-->
         <div class="ai-feedback" th:if="${exercise.hasDeviation()}">
             <div class="ai-feedback-body" th:if="${exercise.aiFeedback() != null}"
                  th:utext="${exercise.aiFeedback()}">Coach's comment.</div>
@@ -377,7 +533,7 @@
                   th:action="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/feedback'}"
                   method="post"
                   th:hx-post="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/feedback'}"
-                  hx-target="#workout-tracker" hx-swap="outerHTML"
+                  th:hx-target="'#session-exercise-' + ${exercise.id()}" hx-swap="outerHTML"
                   hx-indicator="find .ai-feedback-wait">
                 <button class="btn btn-secondary btn-small" type="submit"
                         th:text="#{session.exercise.askCoach}">Ask the coach</button>
@@ -388,136 +544,19 @@
         </div>
     </section>
 
-    <!--
-      ---------- an exercise the schedule did not have ----------
+<!--/*
+  The sets counter, riding along with the card.
 
-      Asked for by Davide: "quando eseguo una scheda devo avere la possibilità di aggiungere nuovi
-      esercizi come se stessi creando una scheda nuova". Until now the only way was to stop, edit the
-      schedule and press Esegui again, which throws away everything already ticked off.
+  hx-swap-oob="true" makes HTMX place this by id wherever it already is on the page, rather than
+  inside the swap target. Without it, ticking a set updated the set and left "4 / 32 serie" in the
+  header saying what it said before - a figure that is wrong until the next full page load, which is
+  worse than not having it.
 
-      Its own card at the foot, after the exercises, because that is where the athlete is when they
-      decide there is one more. It carries the name alone; the sets are added on the new card, which
-      is how an unplanned exercise really goes - one set, then decide.
-
-      Closed by default. Most workouts add nothing, and an open text field under the last exercise
-      reads as an exercise with no name.
-    -->
-    <details class="card card-fold session-add" th:unless="${workout.isFinished()}">
-        <summary>
-            <span th:text="#{session.exercise.addHeading}">Add an exercise</span>
-            <span class="session-detail-mark" aria-hidden="true"></span>
-        </summary>
-        <form th:action="@{'/sessions/' + ${workout.id()} + '/exercises'}" method="post"
-              th:hx-post="@{'/sessions/' + ${workout.id()} + '/exercises'}"
-              hx-target="#workout-tracker" hx-swap="outerHTML">
-            <label for="added-exercise" th:text="#{plan.field.exercise}">Exercise</label>
-            <input type="text" id="added-exercise" name="name" maxlength="120" required
-                   th:attr="placeholder=#{session.exercise.addPlaceholder}">
-            <button class="btn btn-secondary" type="submit"
-                    th:text="#{session.exercise.addSubmit}">Add</button>
-        </form>
-        <p class="muted session-add-hint" th:text="#{session.exercise.addHint}">
-            At the end you will be asked which of these to keep in the schedule.
-        </p>
-    </details>
-
-    <div class="card">
-        <!--
-          The session note, on its own form.
-
-          It used to share one with "Termina Allenamento": the form posted to /notes, the finish
-          button overrode it with formaction, and the form's hx-post pointed at /finish. That works
-          and it is a trap - a button labelled "Salva nota", inside a form whose HTMX destination is
-          /finish, is one script failure away from ending the workout when the athlete meant to save
-          a sentence. And an ended workout renders no note fields at all, on any exercise.
-
-          Two forms, each posting where its label says. Nothing is shared, so nothing can be
-          overridden by accident.
-        -->
-        <form class="session-note" data-autosave
-              th:action="@{'/sessions/' + ${workout.id()} + '/notes'}" method="post"
-              th:hx-post="@{'/sessions/' + ${workout.id()} + '/notes'}"
-              hx-swap="none" hx-disabled-elt="unset">
-            <label for="session-notes" th:text="#{session.notes.label}">Session note</label>
-            <!-- Saved when focus leaves it, exactly like the per-exercise note. hx-swap="none"
-                 because the text is already on screen and swapping the tracker on blur would rip
-                 out whatever the athlete moved into next. -->
-            <!-- Its own hx-post, not the form's: HTMX inherits hx-target and hx-swap from an
-                 ancestor but never the verb, so a blur trigger with no hx-post of its own fires
-                 nothing and the note is silently never saved. -->
-            <textarea id="session-notes" name="notes" maxlength="2000" rows="3"
-                      th:text="${workout.notes()}" th:readonly="${workout.isFinished()}"
-                      th:attr="placeholder=#{session.notes.placeholder}"
-                      th:hx-post="@{'/sessions/' + ${workout.id()} + '/notes'}"
-                      hx-trigger="blur changed"></textarea>
-            <span class="note-saved" hidden th:text="#{session.note.saved}">Saved</span>
-            <!-- Hidden by app.js when the blur handler is live. Without scripts it is the only way
-                 to save, and it posts to this form's own action - which is /notes and nothing else. -->
-            <button class="btn btn-secondary" type="submit"
-                    th:unless="${workout.isFinished()}"
-                    th:text="#{session.notes.save}">Save note</button>
-        </form>
-
-        <!--
-          Ending the workout: its own form, its own destination, no note field inside it.
-
-          The session note is saved by the form above before this is pressed - on blur with scripts,
-          by its own button without them - so nothing is lost by separating them.
-        -->
-        <form class="plan-actions" th:unless="${workout.isFinished()}"
-              th:action="@{'/sessions/' + ${workout.id()} + '/finish'}" method="post"
-              th:hx-post="@{'/sessions/' + ${workout.id()} + '/finish'}"
-              hx-target="#workout-tracker" hx-swap="outerHTML"
-              hx-indicator="#session-wait">
-            <button class="btn btn-primary" type="submit"
-                    th:attr="data-confirm=#{session.finishConfirm}"
-                    th:text="#{session.finish}">Termina Allenamento</button>
-            <span class="htmx-indicator muted" id="session-wait"
-                  th:text="#{session.working}">One moment…</span>
-        </form>
-
-        <!--
-          Straight to the coach with the question already typed, naming this schedule so "how did
-          it go" has something to mean. It is the same thread as the dashboard's on purpose: the
-          coach reads this workout from the logged sets and notes, not from the conversation, so a
-          separate thread would cost it the last few exchanges and buy nothing.
-
-          A link, not a request: nothing is sent until the athlete presses Send. Arriving on a page
-          that has already spent a billed call on a question you have not read is not something a
-          link should be able to do.
-        -->
-        <p class="plan-more" th:with="question=#{session.askCoach.question(${workout.planName()})}">
-            <a th:href="@{/dashboard(ask=${question})} + '#coach'"
-               th:text="#{session.askCoach.link}">Ask the coach about this workout</a>
-        </p>
-
-        <!--
-          Deleting the workout from the workout itself, as well as from the history list. Someone
-          who has just pressed "Esegui" twice is looking at the wrong session right now, and sending
-          them to another page to get rid of it is a detour for no reason.
-
-          No hx-post: this one leaves the page it is on, which is a navigation and not a swap.
-        -->
-        <form class="mt-24" th:action="@{'/sessions/' + ${workout.id()} + '/delete'}" method="post"
-              th:attr="data-confirm=#{history.deleteConfirm}">
-            <button class="btn btn-quiet" type="submit"
-                    th:text="#{history.delete}">Delete this workout</button>
-        </form>
-
-        <!-- The final analysis: generated once at "Termina Allenamento" and cached on the
-             session, so re-opening this page later never spends another call to show it again. -->
-        <div class="ai-feedback ai-summary" th:if="${workout.isFinished()}">
-            <h3 th:text="#{session.summary.heading}">Coach's summary</h3>
-            <div class="ai-feedback-body" th:if="${workout.aiSummary() != null}"
-                 th:utext="${workout.aiSummary()}">Overall analysis.</div>
-            <p class="muted" th:if="${workout.aiSummary() == null}"
-               th:text="#{session.summary.unavailable}">
-                No comment available for this workout.
-            </p>
-        </div>
-    </div>
-
-</div>
+  Only rendered when this fragment is the whole response. On a full page render the header draws its
+  own, and a second element with the same id would be invalid.
+*/-->
+<span th:if="${oobCounter}" id="session-sets-done" class="status" hx-swap-oob="true"
+      th:text="#{plan.setsDone(${workout.completedSets()}, ${workout.totalSets()})}">3 / 12</span>
 
 </body>
 </html>

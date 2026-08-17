@@ -40,12 +40,12 @@
             </div>
         </div>
 
-        <!--
+        <!--/*
           Attribution and the way back, required by the Strava API Agreement: applications must
           credit Strava where they show its data and give the athlete a clear link to their own
           Strava account. Rendered only for workouts that actually came from Strava - crediting
           them for a file the athlete uploaded themselves would be false.
-        -->
+        */-->
         <p class="attribution" th:if="${activity.isFromStrava()}">
             <a th:href="${activity.stravaUrl()}" target="_blank" rel="noopener noreferrer"
                th:text="#{strava.viewOn}">View on Strava</a>
@@ -53,14 +53,14 @@
         </p>
     </div>
 
-    <!-- Charts. app.js reads data-activity-id and fetches the series; the canvases
-         stay empty and harmless if JavaScript is unavailable. -->
-    <!--
+    <!--/* Charts. app.js reads data-activity-id and fetches the series; the canvases
+         stay empty and harmless if JavaScript is unavailable. */-->
+    <!--/*
       Charts, while the samples behind them still exist. Past the retention window
       they do not, and an empty card under a "Charts" heading tells the athlete
       nothing - worse, it looks like a bug. The sentence below says what happened
       and where their full data still is.
-    -->
+    */-->
     <div class="card" th:if="${!hasDetailedData}">
         <h3 th:text="#{activity.detail.charts}">Charts</h3>
         <p class="muted" th:text="#{activity.detail.noTelemetry}">
@@ -69,11 +69,11 @@
         <a th:href="@{/privacy}" th:text="#{activity.detail.noTelemetryExport}">Download your data</a>
     </div>
 
-    <!--
+    <!--/*
       data-chart-src carries the library's URL rather than app.js hardcoding it, because the
       resource chain fingerprints static files and only Thymeleaf's @{} knows the hashed name.
       This is the one page that draws charts, so it is the one page that downloads the 205 KB.
-    -->
+    */-->
     <div class="card" th:if="${hasDetailedData}"
          th:attr="data-activity-id=${activity.id()},data-chart-src=@{/vendor/chart.min.js}"
          id="charts">
@@ -102,11 +102,11 @@
     </div>
 
     <div class="card">
-        <!-- Deleting removes the telemetry too, through the schema cascade. -->
-        <!-- data-confirm is read by app.js. It used to be onsubmit="return
+        <!--/* Deleting removes the telemetry too, through the schema cascade. */-->
+        <!--/* data-confirm is read by app.js. It used to be onsubmit="return
              confirm(...)", an inline handler, which script-src 'self' blocks - so the
              confirmation never appeared and the button deleted the activity on the
-             first click, silently. -->
+             first click, silently. */-->
         <form th:action="@{'/activities/' + ${activity.id()} + '/delete'}" method="post"
               th:attr="data-confirm=#{activity.delete.confirm}">
             <button class="btn btn-danger" type="submit" th:text="#{activity.delete}">Delete activity</button>

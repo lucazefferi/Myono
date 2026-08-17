@@ -16,7 +16,7 @@
 <body>
 <main class="app-shell">
 
-    <!--
+    <!--/*
       No goals chosen, said on the page they land on.
 
       Asked for by Davide: a reminder in the homepage when the goals were never picked, and it keeps
@@ -27,7 +27,7 @@
       It also explains what this page is doing meanwhile - showing every card, because an athlete who
       has chosen nothing has not said which ones are theirs. That reasoning already decides the page
       (nothingChosenYet, in the controller); this is it, out loud.
-    -->
+    */-->
     <a class="setup-banner dashboard-goals-reminder" th:if="${nothingChosenYet}" th:href="@{/goals}">
         <span class="setup-banner-text" th:text="#{dashboard.noGoals}">
             You have not chosen any goals yet.
@@ -35,7 +35,7 @@
         <span class="setup-banner-cta" th:text="#{dashboard.noGoals.action}">Choose them</span>
     </a>
 
-    <!--
+    <!--/*
       The turn of the week: plan what comes next.
 
       Asked for by Davide. It is the one moment in the week when planning is the obviously useful
@@ -55,7 +55,7 @@
       and it belongs where a week's headline goes. It is drawn only while the week being offered is
       still empty, so accepting a plan is what dismisses it - there is no "hide this" to press and
       nothing stored about having pressed it.
-    -->
+    */-->
     <a class="setup-banner dashboard-week-over" th:href="@{/planned}"
        th:unless="${weekWrapUp == null or weekWrapUp.name() == 'NONE'}">
         <span class="setup-banner-text" th:text="#{'dashboard.weekWrap.' + ${weekWrapUp.name()}}">
@@ -66,7 +66,7 @@
 
     <div th:replace="~{fragments/readiness-hero :: hero(false)}"></div>
 
-    <!--
+    <!--/*
       ---------- the order of this page ----------
 
       Ordered by how soon the athlete has to decide something, nearest first:
@@ -99,15 +99,15 @@
       activities" card opened, its heading rendered, and it never closed, so everything below nested
       inside it. That list now lives inside the last-session card, which is where the same question
       is already being answered.
-    -->
+    */-->
 
-    <!-- ---------- what is left of the week ---------- -->
-    <!-- First card under the ring, because it is the only one that answers "what do I do now".
+    <!--/* ---------- what is left of the week ---------- */-->
+    <!--/* First card under the ring, because it is the only one that answers "what do I do now".
          Renders nothing when there is nothing to say: no targets declared, week already met, no
          schedule waiting. A card that appears every day saying "all done" is a card people learn
-         to scroll past. -->
+         to scroll past. */-->
 
-    <!--
+    <!--/*
       ---------- removed: the "Chiedi a Koræi" card ----------
 
       A card here carried three suggested questions, a line to type a fourth into, and a full-width
@@ -120,7 +120,7 @@
       bottom bar, which is on every screen, and the single line under the coach's own reading of the
       week, which is where the question "why?" actually occurs. Everything else that was an input is
       now a card that says something and stops.
-    -->
+    */-->
 
 
 
@@ -133,35 +133,35 @@
 
     <div th:replace="~{fragments/next-workout :: nextWorkout}"></div>
 
-    <!-- ---------- gym routine ---------- -->
-    <!--
+    <!--/* ---------- gym routine ---------- */-->
+    <!--/*
       Only for athletes who said they train it, or who already made one.
 
       The condition is on a wrapping th:block, not on the same tag as th:replace: th:replace has
       the higher precedence of the two, so it runs first and the th:if beside it never gets
       evaluated at all. The card would have appeared for everyone, and the bug would have looked
       like the condition being wrong rather than being ignored.
-    -->
+    */-->
     <th:block th:if="${showPlan}">
         <div th:replace="~{fragments/plan-card :: planCard}"></div>
     </th:block>
 
-    <!-- ---------- nutrition ---------- -->
-    <!--
+    <!--/* ---------- nutrition ---------- */-->
+    <!--/*
       Always here, for everybody. It used to be switched on by the weight goals or by the athlete
       already having logged something, which meant the one card that answers a question people ask
       several times a day was hidden from anybody who had not first found it somewhere else.
       Eating is not an advanced feature.
-    -->
+    */-->
     <div th:replace="~{fragments/nutrition-card :: nutritionCard}"></div>
 
-    <!-- ---------- last session, and the recent list inside it ---------- -->
-    <!-- Where the record begins: this is what happened rather than what to do, which is why it now
+    <!--/* ---------- last session, and the recent list inside it ---------- */-->
+    <!--/* Where the record begins: this is what happened rather than what to do, which is why it now
          sits under eating rather than above it. Renders nothing at all for an athlete with no
          workouts yet; the empty-state card above covers that case. Only the newest discipline's
-         figures are open - see the fragment for why that is one and not all of them. -->
+         figures are open - see the fragment for why that is one and not all of them. */-->
     <div th:replace="~{fragments/last-session :: lastSession}"></div>
-    <!--
+    <!--/*
       ---------- the last seven days ----------
 
       Asked for by Davide: the weekly chart, but by day, with what was actually done on each - and
@@ -176,7 +176,7 @@
       Rows and not columns. Seven bars across a 390px phone leaves 40px a column, and the workouts have
       to be readable beside their day: "Corsa 8,2 km · Pesi 45 min" does not fit under a bar. Sideways,
       the bar is as long as the day was and the words sit next to it.
-    -->
+    */-->
     <section class="card" id="days" th:if="${summary.hasData()}">
         <div class="card-top">
             <details class="explain">
@@ -188,13 +188,13 @@
             </details>
         </div>
 
-        <!--
+        <!--/*
           Not folded. It was, briefly, along with the weekly chart below it - and Davide asked for
           this one back open and not collapsible at all: it is this week, which is what the dashboard
           is for. The volume chart underneath is the one that folds, because it is the month.
-        -->
+        */-->
 
-        <!--
+        <!--/*
           Columns, like the weekly chart beneath it - Davide asked for the two to look like one
           family, and they now sit one above the other: the week by day, then the month by week.
 
@@ -203,7 +203,7 @@
           colour, which is the same colour that discipline has in the chart below. Sixty pixels a
           column is enough for "8,2 km" on its own line but not for the sport's name, so the colour
           says which sport and the legend under the weekly chart names it.
-        -->
+        */-->
         <ul class="day-bars">
             <li th:each="row : ${summary.lastSevenDays()}" class="day-col"
                 th:classappend="(${row.isRest()} ? 'day-rest ' : '')
@@ -230,14 +230,14 @@
             </li>
         </ul>
 
-        <!--
+        <!--/*
           Which colour is which discipline, under the chart that uses it first.
 
           It lived under the weekly volume, which is where it was written and the wrong place once
           this chart arrived above it: the seven-day columns are coloured by sport too, so the reader
           met the colours here and the key two cards later - and now the volume chart is folded shut
           by default, so the key was inside something closed.
-        -->
+        */-->
         <ul class="volume-legend" th:if="${!summary.disciplineLegend().isEmpty()}">
             <li th:each="bar : ${summary.disciplineLegend()}">
                 <span class="volume-swatch" aria-hidden="true"
@@ -247,7 +247,7 @@
         </ul>
     </section>
 
-    <!-- ---------- weekly volume: the bars, and nothing else ---------- -->
+    <!--/* ---------- weekly volume: the bars, and nothing else ---------- */-->
     <section class="card" id="volume"
              th:if="${summary.hasData() and !summary.weeklyVolumes().isEmpty()}">
         <div class="card-top">
@@ -260,14 +260,14 @@
             </details>
         </div>
 
-        <!-- Folded and remembered, for the same reason as the chart above it. -->
+        <!--/* Folded and remembered, for the same reason as the chart above it. */-->
         <details class="card-fold" data-remember="volume">
             <summary>
                 <span th:text="#{plan.expand}">Expand</span>
                 <span class="session-detail-mark" aria-hidden="true"></span>
             </summary>
 
-        <!--
+        <!--/*
           Effort first, kilometres second.
 
           "42 km" does not tell an athlete whether the week was good: eighty is a light week for one
@@ -278,16 +278,16 @@
 
           The kilometres stay, small, underneath. A bar labelled only "82%" cannot be checked
           against anything, and the absolute figure is the one the athlete recognises.
-        -->
+        */-->
         <ul class="volume-bars">
-            <!-- volumeChartWeeks(), not weeklyVolumes(): a split chart draws fewer weeks, because
-                 eighteen bars on a 390px phone leave no room for the figures under them. -->
+            <!--/* volumeChartWeeks(), not weeklyVolumes(): a split chart draws fewer weeks, because
+                 eighteen bars on a 390px phone leave no room for the figures under them. */-->
             <li th:each="week : ${summary.volumeChartWeeks()}" class="volume-week">
-                <!-- Height comes from a class, not a style attribute: see
+                <!--/* Height comes from a class, not a style attribute: see
                      WeeklyVolumePoint#heightClass. Still scaled against the busiest week on screen,
                      so the shape of a block reads the same at any distance and a week over target
-                     looks over rather than clipped. -->
-                <!--
+                     looks over rather than clipped. */-->
+                <!--/*
                   One bar per discipline for an athlete who trains more than one, the single total
                   for everybody else.
 
@@ -295,8 +295,8 @@
                   is the only thing running and lifting have in common: kilometres beside minutes is
                   a chart about nothing. The figure underneath is the absolute one, in the unit that
                   discipline is counted in.
-                -->
-                <!--
+                */-->
+                <!--/*
                   The dashed line across every week is the weekly target: above it the week was
                   enough, below it it was not. Only drawn when the yardstick is a target the athlete
                   declared - against the median of their own weeks it would be a line labelled "goal"
@@ -306,7 +306,7 @@
                   what have a height to measure against; the line is the same height in all of them,
                   so it reads as one line. aria-hidden: the percentage beside each week already says
                   the same thing in words, and a screen reader does not need the drawing.
-                -->
+                */-->
                 <span class="volume-bar volume-bar-split" th:if="${week.isSplitByDiscipline()}">
                     <span class="volume-target" aria-hidden="true"
                           th:if="${summary.disciplineTargetLineClass() != null}"
@@ -324,14 +324,14 @@
 
                 <span class="volume-label" th:text="${week.weekLabel()}">01/01</span>
 
-                <!--
+                <!--/*
                   Split: one block per discipline, its percentage beside its swatch and its absolute
                   amount underneath. Two lines on purpose. Five columns of a 390px phone leave about
                   sixty pixels each, and "93% 14 km" needs ninety, so the browser was breaking the
                   amount itself - "14" over "km" over the next discipline - and the block read as
                   four unrelated fragments. Two deliberate lines cost the same height and say which
                   figure belongs to which discipline.
-                -->
+                */-->
                 <span class="volume-split-figures" th:if="${week.isSplitByDiscipline()}">
                     <span th:each="bar : ${week.disciplines()}" class="volume-split-row">
                         <span class="volume-split-head">
@@ -362,7 +362,7 @@
             Percentages are against your weekly target of 50 km.
         </p>
 
-        <!--
+        <!--/*
           The same weeks, one bar per session.
 
           A weekly total hides the shape of the week: four easy runs and one long one add up to the
@@ -371,7 +371,7 @@
           need a fifth chart.
 
           A <details>, closed: the weekly view is what most visits are for.
-        -->
+        */-->
         <details class="session-bars" th:if="${!#lists.isEmpty(sessionVolumes)}">
             <summary th:text="#{dashboard.volume.bySession}">Session by session</summary>
             <ul class="volume-bars">
@@ -389,7 +389,7 @@
             </p>
         </details>
 
-        <!--
+        <!--/*
           The ask line, and nothing above it: this card gives no advice of its own.
 
           It used to, and the sentence was always about this week - "you have not trained since
@@ -401,14 +401,14 @@
           can ask here.
 
           The locals go on a wrapping block: th:replace outranks th:with on the same tag.
-        -->
+        */-->
         <th:block th:replace="~{fragments/box-comment :: forBox('VOLUME')}"></th:block>
         </details>
     </section>
 
 
-    <!-- ---------- what Koræi has just noticed ---------- -->
-    <!--
+    <!--/* ---------- what Koræi has just noticed ---------- */-->
+    <!--/*
       One note, and how many others there are.
 
       This card used to render the whole memory - every note the coach had ever written plus every
@@ -420,22 +420,22 @@
       whole card is the link, which is why there is no <details> and no button inside it - an
       anchor with a disclosure widget in it is a box where half the taps do something different
       from the other half.
-    -->
+    */-->
     <a class="card memory-card" id="memory" th:if="${newestNote != null}" th:href="@{/memory}">
         <div class="card-top">
             <h3 th:text="#{memory.recent.heading}">New notes</h3>
-            <!-- Only when there is something to count. "and 0 more" is worse than silence. -->
+            <!--/* Only when there is something to count. "and 0 more" is worse than silence. */-->
             <span class="memory-more" th:if="${otherNewNotes > 0}"
                   th:text="#{memory.recent.more(${otherNewNotes})}">2 more</span>
         </div>
 
-        <!-- th:text: a note is whatever the athlete or the model wrote. -->
+        <!--/* th:text: a note is whatever the athlete or the model wrote. */-->
         <p class="memory-text" th:text="${newestNote.content()}">Note.</p>
         <span class="memory-when muted"
               th:text="${when.format(newestNote.createdAt(), 'dd/MM/yyyy HH:mm')}">01/01/2026 07:20</span>
     </a>
 
-    <!--
+    <!--/*
       ---------- removed: the Strava card ----------
 
       A full screen of synchronisation state used to sit here - last sync, a "sync now" button,
@@ -445,7 +445,7 @@
 
       It lives on /connections now, where the menu already pointed, and the dashboard carries a
       single line at the foot saying whether it is on. One tap gets to the rest.
-    -->
+    */-->
     <a class="sync-line" id="sync" th:href="@{/connections}">
         <span class="sync-dot" aria-hidden="true"
               th:classappend="${stravaConnected} ? 'sync-on' : 'sync-off'"></span>
@@ -455,12 +455,12 @@
         <span class="sync-go" aria-hidden="true">&#8250;</span>
     </a>
 
-    <!--
+    <!--/*
       Uploading .FIT files by hand used to be a card here. It has moved to its own page, reachable
       from the menu: connecting an account once is the path an athlete should take, and dragging
       files across is the fallback for people who do not use Strava or who are importing history.
       A fallback does not belong on the screen everybody sees every day.
-    -->
+    */-->
 
 </main>
 </body>

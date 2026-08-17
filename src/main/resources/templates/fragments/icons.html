@@ -21,30 +21,30 @@
 
 <th:block th:fragment="icon(name)" th:switch="${name}">
 
-    <!-- ---------- sections ---------- -->
+    <!--/* ---------- sections ---------- */-->
 
-    <!-- The coach: a speech bubble. -->
+    <!--/* The coach: a speech bubble. */-->
     <svg th:case="'chat'" class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"
          stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M21 12a8 8 0 0 1-8 8H8l-4 3v-4.6A8 8 0 0 1 13 4a8 8 0 0 1 8 8z"/>
     </svg>
 
-    <!-- A connected account, bringing workouts in by itself: two arrows going round. -->
+    <!--/* A connected account, bringing workouts in by itself: two arrows going round. */-->
     <svg th:case="'sync'" class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"
          stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M20 12a8 8 0 0 1-13.7 5.6M4 12a8 8 0 0 1 13.7-5.6"/>
         <path d="M17.7 3v3.4h-3.4M6.3 21v-3.4h3.4"/>
     </svg>
 
-    <!-- A file carried in by hand: an arrow into a tray. -->
+    <!--/* A file carried in by hand: an arrow into a tray. */-->
     <svg th:case="'upload'" class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"
          stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M12 16V4M8.5 7.5 12 4l3.5 3.5"/>
         <path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>
     </svg>
 
-    <!-- A personal best: a small trophy. Never on its own - the distance is written beside it, so
-         the badge still reads for anybody who does not recognise the shape. -->
+    <!--/* A personal best: a small trophy. Never on its own - the distance is written beside it, so
+         the badge still reads for anybody who does not recognise the shape. */-->
     <svg th:case="'record'" class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"
          stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M8 4h8v4a4 4 0 0 1-8 0z"/>
@@ -52,78 +52,78 @@
         <path d="M12 12v4M9 20h6M10 20l.5-4M14 20l-.5-4"/>
     </svg>
 
-    <!-- Anything the model wrote: a spark. Used wherever a sentence is the coach's own words. -->
+    <!--/* Anything the model wrote: a spark. Used wherever a sentence is the coach's own words. */-->
     <svg th:case="'ai'" class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"
          stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M12 3l1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6z"/>
         <path d="M18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/>
     </svg>
 
-    <!-- A session that arrived from a watch: a heartbeat trace.
+    <!--/* A session that arrived from a watch: a heartbeat trace.
          ico-training: the two icons that mean "a workout" carry the second brand colour rather than
          the accent - the light blue of the logo on the default palette. On a page where the accent
          marks everything the athlete can act on, a training icon in its own colour reads as a
-         category instead of as a control. -->
+         category instead of as a control. */-->
     <svg th:case="'session'" class="ico ico-training" viewBox="0 0 24 24" fill="none" stroke="currentColor"
          stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M3 12h4l2.5-6 4 12 2.5-6h5"/>
     </svg>
 
-    <!-- The gym: a bar with plates. Same second brand colour as the heartbeat above: both mean
-         training, and they should look like one family. -->
+    <!--/* The gym: a bar with plates. Same second brand colour as the heartbeat above: both mean
+         training, and they should look like one family. */-->
     <svg th:case="'gym'" class="ico ico-training" viewBox="0 0 24 24" fill="none" stroke="currentColor"
          stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M4 9v6M7 7v10M17 7v10M20 9v6M7 12h10"/>
     </svg>
 
-    <!-- Eating: a bolt, because this card is about energy in. -->
+    <!--/* Eating: a bolt, because this card is about energy in. */-->
     <svg th:case="'nutrition'" class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"
          stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M13 2 4.5 13.5H11l-1 8.5 8.5-11.5H12z"/>
     </svg>
 
-    <!-- A photograph the athlete is sending: a camera. Used on the two controls that accept one,
-         in the chat composer and under the notes list. -->
+    <!--/* A photograph the athlete is sending: a camera. Used on the two controls that accept one,
+         in the chat composer and under the notes list. */-->
     <svg th:case="'camera'" class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"
          stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M3 8.5A1.5 1.5 0 0 1 4.5 7h2.2l1.1-1.8A1 1 0 0 1 8.7 4.7h6.6a1 1 0 0 1 .9.5L17.3 7h2.2A1.5 1.5 0 0 1 21 8.5v9A1.5 1.5 0 0 1 19.5 19h-15A1.5 1.5 0 0 1 3 17.5z"/>
         <circle cx="12" cy="13" r="3.4"/>
     </svg>
 
-    <!-- The weekly shape: bars. -->
+    <!--/* The weekly shape: bars. */-->
     <svg th:case="'volume'" class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"
          stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M5 20V11M10 20V5M15 20v-6M20 20V8"/>
     </svg>
 
-    <!-- ---------- metrics ---------- -->
+    <!--/* ---------- metrics ---------- */-->
 
-    <!-- Distance: a line going up and away. -->
+    <!--/* Distance: a line going up and away. */-->
     <svg th:case="'distance'" class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"
          stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M3 17 9.5 10.5l4 4L21 7"/><path d="M15 7h6v6"/>
     </svg>
 
-    <!-- Pace: a stopwatch. -->
+    <!--/* Pace: a stopwatch. */-->
     <svg th:case="'pace'" class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"
          stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9.5 2h5"/>
     </svg>
 
-    <!-- Heart rate. -->
+    <!--/* Heart rate. */-->
     <svg th:case="'heart'" class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"
          stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M20.4 5.6a5 5 0 0 0-7.1 0L12 6.9l-1.3-1.3a5 5 0 1 0-7.1 7.1L12 21l8.4-8.3a5 5 0 0 0 0-7.1z"/>
     </svg>
 
-    <!-- Training load, and energy: a flame. -->
+    <!--/* Training load, and energy: a flame. */-->
     <svg th:case="'load'" class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"
          stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M12 3s5 4.2 5 9a5 5 0 0 1-10 0c0-2 1-3.4 1.8-4.4C9.6 9.7 11 8 12 3z"/>
         <path d="M12 21a2.6 2.6 0 0 1-2.6-2.6c0-1.6 2.6-3.9 2.6-3.9s2.6 2.3 2.6 3.9A2.6 2.6 0 0 1 12 21z"/>
     </svg>
 
-    <!-- ---------- macros ---------- -->
+    <!--/* ---------- macros ---------- */-->
 
     <svg th:case="'carbs'" class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"
          stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -145,11 +145,11 @@
         <path d="M12 3s6 6.6 6 10.5a6 6 0 0 1-12 0C6 9.6 12 3 12 3z"/>
     </svg>
 
-    <!--
+    <!--/*
       Nothing matched. Renders no element at all rather than a placeholder box: a name this file
       does not know is a typo in a template, and an empty space is a quieter way to be wrong than a
       grey square repeated down a column.
-    -->
+    */-->
     <th:block th:case="*"></th:block>
 </th:block>
 

@@ -31,8 +31,8 @@
                 schedule.
             </p>
 
-            <!-- Already has one. Said plainly, with the way to another: an athlete who trains two
-                 splits will want a second, and one who does not can walk on. -->
+            <!--/* Already has one. Said plainly, with the way to another: an athlete who trains two
+                 splits will want a second, and one who does not can walk on. */-->
             <p class="muted" th:if="${stepDone}" th:text="#{onboarding.gym.already}">
                 You already have a schedule. You can add another or carry on.
             </p>
@@ -41,7 +41,7 @@
                 Not right now.
             </div>
 
-            <!--
+            <!--/*
               The third door, and the first one offered here.
 
               Photographing a sheet and typing one in both assume a schedule exists somewhere. Reported
@@ -49,7 +49,7 @@
               end for exactly the person the application is for. So Koræi writes it - one schedule per
               day, as many days as they said they train - and the two below stay for everybody who
               already has a schedule of their own.
-            -->
+            */-->
             <form th:if="${gymWriteAvailable}" method="post" th:action="@{/welcome/gym/ai}"
                   class="onboarding-gym-ai">
                 <button class="btn btn-primary btn-block" type="submit"

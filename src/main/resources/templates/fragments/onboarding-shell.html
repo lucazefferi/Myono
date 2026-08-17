@@ -13,13 +13,13 @@
 
 <div th:fragment="shell(heading, content)" class="onboarding">
 
-    <!-- The logo, small: this is the first thing after the sign-in page and the brand belongs here,
-         but the athlete came to answer a question, not to look at a mark. -->
+    <!--/* The logo, small: this is the first thing after the sign-in page and the brand belongs here,
+         but the athlete came to answer a question, not to look at a mark. */-->
     <div class="onboarding-mark">
         <span th:replace="~{fragments/brand :: mark}"></span>
     </div>
 
-    <!--
+    <!--/*
       One bar per question, and only the questions: the welcome and the closing screen are not counted,
       because a step number on a screen with nothing to answer makes the setup look longer than it is -
       and the last screen is a receipt, not a step.
@@ -31,7 +31,7 @@
       Each bar still says three things, and they are all needed: which question it is (in the hidden
       label, for a screen reader), whether it has already been answered, and whether it is the one on
       screen. Colour alone says none of that.
-    -->
+    */-->
     <ol class="onboarding-progress" th:if="${step.asksSomething()}"
         th:attr="aria-label=#{onboarding.progress(${stepNumber}, ${stepCount})}">
         <li th:each="dot : ${progress}"
@@ -41,9 +41,9 @@
         </li>
     </ol>
 
-    <!-- "Step 3 of 7 — Measurements": where they are, in words, since the bars no longer carry them.
+    <!--/* "Step 3 of 7 — Measurements": where they are, in words, since the bars no longer carry them.
          The count is of the questions this athlete is actually asked, so it never promises one that
-         does not come. -->
+         does not come. */-->
     <p class="onboarding-where" th:if="${step.asksSomething()}">
         <span th:text="#{onboarding.progress(${stepNumber}, ${stepCount})}">Step 3 of 7</span>
         <span class="onboarding-where-what"
@@ -55,7 +55,7 @@
         <div th:replace="${content}">The step.</div>
     </div>
 
-    <!--
+    <!--/*
       "Later", on every screen that asks something.
 
       A first-run wizard that will not let go is where people close the tab. The application says what
@@ -65,7 +65,7 @@
       Distinct from the per-step "skip" below: this one ends the setup, that one moves to the next
       question. Two different intentions, and reading them as one is how an athlete who wanted to leave
       the waist measurement blank finds the whole walk gone.
-    -->
+    */-->
     <form class="onboarding-skip" th:if="${step.asksSomething()}" method="post"
           th:action="@{/welcome/close}">
         <button type="submit" class="btn btn-quiet" th:text="#{onboarding.later}">Later</button>
@@ -73,12 +73,12 @@
 
 </div>
 
-<!--
+<!--/*
   "I'll add this later" — on the optional steps only, inside the card, under the question it skips.
 
   A fragment because six screens mean exactly the same thing by it, and because the required steps must
   not have one: the body figures and the disciplines are what the plan at the end is built from.
--->
+*/-->
 <form th:fragment="skip(stepId)" class="onboarding-skip-step" method="post"
       th:action="@{'/welcome/' + ${stepId} + '/skip'}">
     <button type="submit" class="btn btn-quiet" th:text="#{onboarding.skip}">I'll add it later</button>

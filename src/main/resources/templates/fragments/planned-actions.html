@@ -39,11 +39,11 @@
                 </form>
             </div>
 
-            <!--
+            <!--/*
               Correcting one. A <details> rather than a second page or a dialog: it needs no
               script, it opens where the athlete is looking, and the whole session is re-sent so
               a half-applied change - the new day with the old distance - cannot happen.
-            -->
+            */-->
             <details class="planned-edit" th:if="${!entry.isDone()}">
                 <summary th:text="#{planned.editIt}">Change it</summary>
                 <form th:action="@{'/planned/' + ${entry.id()}}" method="post">

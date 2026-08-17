@@ -6,12 +6,12 @@
 </head>
 <body>
 <main class="app-shell">
-    <!--
+    <!--/*
       The model attribute is "workout", not "session". Thymeleaf reserves "session" for the servlet
       session's attribute map, so ${session.planName()} resolves to that map and the page dies at
       render time - which is exactly how this page shipped, and exactly what an athlete pressing
       "Esegui Scheda" saw. ReservedTemplateVariableTest fails the build if the name comes back.
-    -->
+    */-->
     <div th:replace="~{fragments/workout-tracker :: tracker}">Tracker.</div>
 </main>
 </body>

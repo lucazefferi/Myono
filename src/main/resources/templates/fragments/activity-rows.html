@@ -15,12 +15,12 @@
     </p>
 
     <ul class="activity-list" th:unless="${activities.isEmpty()}">
-        <!--
+        <!--/*
           One list, two origins. A workout performed in the application links to its tracker page -
           the sets, the notes, the coach's analysis - because the telemetry page behind an imported
           row has nothing on it for a gym session. The name of the schedule is shown where there is
           one, since four "Strength training" rows in a week are otherwise indistinguishable.
-        -->
+        */-->
         <li th:each="row : ${activities.rows()}" class="activity-row">
             <a th:href="${row.inAppSessionId() != null}
                         ? @{'/sessions/' + ${row.inAppSessionId()}}
@@ -45,8 +45,8 @@
         </li>
     </ul>
 
-    <!-- Pager: hx-target replaces just this fragment, hx-push-url keeps the address
-         bar honest so the page can be reloaded or bookmarked. -->
+    <!--/* Pager: hx-target replaces just this fragment, hx-push-url keeps the address
+         bar honest so the page can be reloaded or bookmarked. */-->
     <nav class="pager" th:if="${activities.totalPages() > 1}">
         <a th:if="${activities.hasPrevious()}"
            th:href="@{/activities(page=${activities.page() - 1}, sport=${filter.sportType()}, from=${filter.from()}, to=${filter.to()})}"

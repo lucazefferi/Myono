@@ -28,13 +28,13 @@
             <div class="alert alert-error" th:if="${errorKey}" th:text="#{${errorKey}}">Not allowed.</div>
 
             <form th:action="@{/welcome/sports}" th:object="${goalsForm}" method="post">
-                <!--
+                <!--/*
                   Every goal row travels as a hidden field even though this screen shows none of them.
                   The two halves live in one form object because they are stored together, and a post
                   that carried only the disciplines would arrive with an empty goals list - which the
                   service would read as "all goals unticked" and write, silently clearing question
                   three for anybody who came back to change a weekly target.
-                -->
+                */-->
                 <th:block th:each="row, i : *{goals}">
                     <input type="hidden" th:field="*{goals[__${i.index}__].goal}">
                     <input type="hidden" th:field="*{goals[__${i.index}__].selected}">
@@ -52,9 +52,9 @@
                             <span th:text="#{'sport.' + ${row.messageSuffix}}">Running</span>
                         </label>
 
-                        <!-- Sessions for every sport, kilometres only where they mean something -
+                        <!--/* Sessions for every sport, kilometres only where they mean something -
                              the same rule as /goals, and for the reason written there: a week is a
-                             number of sessions whatever the sport. -->
+                             number of sessions whatever the sport. */-->
                         <span class="discipline-target">
                             <input type="number" step="1" min="0" max="21"
                                    th:field="*{disciplines[__${i.index}__].weeklySessions}"

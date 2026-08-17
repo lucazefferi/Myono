@@ -35,7 +35,7 @@
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <body>
 
-<!--
+<!--/*
   What the five call sites use. Each one names its section and nothing else.
 
   It exists because the alternative was five copies of a th:with block picking three values out of
@@ -43,7 +43,7 @@
   locals cannot go on the same tag as th:replace: th:replace has the higher precedence of the two,
   so it pulls the fragment in before the values beside it are assigned and the fragment sees a null
   section. Wrapping is the fix, and having it in one place means it is right in one place.
--->
+*/-->
 <th:block th:fragment="forBox(boxName)"
           th:with="box=${T(app.koraei.model.DashboardBox).valueOf(boxName)},
                    boxAdvice=${boxComments == null ? null : boxComments.get(box)},
@@ -60,8 +60,8 @@
         The coach could not answer.
     </div>
 
-    <!-- Only after a failure, and only when there is nothing stored: this is the way out of a
-         transient provider error, not a second way to spend the allowance. -->
+    <!--/* Only after a failure, and only when there is nothing stored: this is the way out of a
+         transient provider error, not a second way to spend the allowance. */-->
     <form th:if="${boxCommentError != null and boxAdvice == null}"
           th:action="@{'/dashboard/comment/' + ${box.id()}}" method="post"
           th:hx-post="@{'/dashboard/comment/' + ${box.id()}}"
@@ -70,18 +70,18 @@
                 th:text="#{dashboard.comment.retry}">Try again</button>
     </form>
 
-    <!-- Waiting for today's advice. A line of text rather than a spinner: the athlete is reading
-         the numbers above, and this says what the empty space is going to become. -->
+    <!--/* Waiting for today's advice. A line of text rather than a spinner: the athlete is reading
+         the numbers above, and this says what the empty space is going to become. */-->
     <p class="muted box-comment-wait" th:if="${boxCommentPending}"
        th:text="#{dashboard.comment.thinking}">Koræi is looking at this…</p>
 
-    <!-- th:utext, and it is safe for one reason: every path that puts a value here has run it
+    <!--/* th:utext, and it is safe for one reason: every path that puts a value here has run it
          through CoachReplyRenderer, which is what turns model output into the small set of tags
-         this is allowed to contain. Nothing else writes to this field. -->
+         this is allowed to contain. Nothing else writes to this field. */-->
     <div class="ai-feedback" th:if="${boxAdvice != null}"
          th:classappend="${boxAdvice.isLong()} ? ' advice-fold' : ''">
         <span class="set-label" th:text="#{dashboard.comment.heading}">Koræi says</span>
-        <!--
+        <!--/*
           Three lines, then "Espandi".
 
           The overall reading is the first thing on the page and it is asked to say more than a
@@ -102,7 +102,7 @@
           coach's comments to show a couple of lines with a way to open them, and he was right about
           where the weight is. A comment shorter than the clamp shows whole and the control under it
           does nothing, which is the correct behaviour for a text that fits.
-        -->
+        */-->
         <div class="ai-feedback-body" th:utext="${boxAdvice.html()}">Solid week.</div>
         <details class="advice-more" th:if="${boxAdvice.isLong()}">
             <summary>
@@ -110,14 +110,14 @@
                 <span class="advice-more-close" th:text="#{dashboard.comment.collapse}">Collapse</span>
             </summary>
         </details>
-        <!-- When it was written. Advice is no longer daily - it is rewritten when something
+        <!--/* When it was written. Advice is no longer daily - it is rewritten when something
              happens - so a sentence from Tuesday can sit here on Thursday, correctly, and must not
-             read as though it were about this morning. -->
+             read as though it were about this morning. */-->
         <span class="box-advice-when muted"
               th:text="${when.format(boxAdvice.writtenAt(), 'dd/MM HH:mm')}">28/07 07:12</span>
     </div>
 
-    <!--
+    <!--/*
       The eating card's button: "how am I doing so far".
 
       It replaced "close the day", and the reason is when each one was useful. Closing the day asked
@@ -139,7 +139,7 @@
       The condition reads oddly on purpose. `nutrition` is on the model when the dashboard renders the
       card and absent when this fragment comes back on its own after the button was pressed, so
       "absent" has to mean shown - otherwise the button would vanish the moment it was used.
-    -->
+    */-->
     <form th:if="${box.isAskable() and !boxCommentPending
                    and (nutrition == null or nutrition.totalKcal() > 0)}"
           th:action="@{'/dashboard/comment/' + ${box.id()}}" method="post"
@@ -148,19 +148,19 @@
           th:hx-indicator="'#closing-' + ${box.id()}">
         <button class="btn btn-secondary btn-small" type="submit"
                 th:text="#{nutrition.assessSoFar}">How am I doing so far?</button>
-        <!-- Said next to the button that spends it. The athlete is asked to economise on
-             interactions, so the one control here that costs one has to say so. -->
+        <!--/* Said next to the button that spends it. The athlete is asked to economise on
+             interactions, so the one control here that costs one has to say so. */-->
         <span class="muted box-ask-cost" th:text="#{nutrition.assessSoFar.cost}">
             uses one AI interaction
         </span>
-        <!-- A fork, because this is the coach reading what was eaten. Every one of these waits is a
-             real model call of several seconds. -->
+        <!--/* A fork, because this is the coach reading what was eaten. Every one of these waits is a
+             real model call of several seconds. */-->
         <span class="muted htmx-indicator waiting-wrap" th:id="'closing-' + ${box.id()}">
             <th:block th:replace="~{fragments/waiting :: wait('fork', #{chat.typing})}"></th:block>
         </span>
     </form>
 
-    <!--
+    <!--/*
       ---------- removed: the per-box ask ----------
 
       Four of these used to hang under the four other boxes - a folded line that opened into a
@@ -175,9 +175,9 @@
       What is left is below, and the microphone in the bottom bar. A question about the figures in a
       card is still a question for the coach; it is now asked in the one place the conversation
       lives, where the athlete can follow it up.
-    -->
+    */-->
 
-    <!--
+    <!--/*
       The overall reading's own ask - the one input left on the home.
 
       Asked for by Davide, pointing at the space under this comment: a question typed here has to
@@ -191,7 +191,7 @@
       On the box rather than on the hero that draws it: this fragment re-renders itself through HTMX
       and the controller answering that request has none of the caller's locals, so a rule passed in
       from outside would vanish the moment the comment did.
-    -->
+    */-->
     <form class="box-chat-ask" th:if="${box.name() == 'LOAD'}"
           th:action="@{/chat/ask}" method="post">
         <input class="box-chat-ask-input" type="text" name="ask" maxlength="500"

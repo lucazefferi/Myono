@@ -23,14 +23,14 @@
 
 <th:block th:fragment="flag(tag)" th:switch="${tag}">
 
-    <!-- Italy: three vertical bands. -->
+    <!--/* Italy: three vertical bands. */-->
     <svg th:case="'it'" class="flag" viewBox="0 0 60 40" width="18" height="12" aria-hidden="true">
         <rect width="20" height="40" fill="#008C45"/>
         <rect x="20" width="20" height="40" fill="#F4F5F0"/>
         <rect x="40" width="20" height="40" fill="#CD212A"/>
     </svg>
 
-    <!-- The United Kingdom: the crosses, without the offset that no eye resolves at this size. -->
+    <!--/* The United Kingdom: the crosses, without the offset that no eye resolves at this size. */-->
     <svg th:case="'en'" class="flag" viewBox="0 0 60 40" width="18" height="12" aria-hidden="true">
         <rect width="60" height="40" fill="#012169"/>
         <path d="M0 0 60 40M60 0 0 40" stroke="#F4F5F0" stroke-width="8"/>

@@ -26,7 +26,7 @@
 
     <div th:replace="~{fragments/strava-card :: stravaCard}"></div>
 
-    <!-- The manual way in, for anybody without one of the accounts above. -->
+    <!--/* The manual way in, for anybody without one of the accounts above. */-->
     <a class="sync-line" th:href="@{/import}">
         <span class="sync-dot sync-off" aria-hidden="true"></span>
         <span th:text="#{connections.manual}">Upload .FIT files by hand</span>

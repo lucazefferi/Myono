@@ -17,11 +17,11 @@
              th:text="#{${errorKey}(${minimumSafeWeightKg})}">That target is too low.</div>
         <div class="alert alert-success" th:if="${successKey}" th:text="#{${successKey}}">Saved.</div>
 
-        <!--
+        <!--/*
           A discreet reminder, not a blocking one: goals are worth setting before the profile is
           complete, and refusing to show them until it is would be the wrong order. It disappears on
           its own once the three fields are there.
-        -->
+        */-->
         <p class="muted goals-reminder" th:if="${profileIncomplete}">
             <span th:text="#{goals.profileReminder}">Add your height, weight and age.</span>
             <a th:href="@{/profile}" th:text="#{goals.profileReminder.link}">Open profile</a>
@@ -30,7 +30,7 @@
 
     <form th:action="@{/goals}" th:object="${form}" method="post">
 
-        <!--
+        <!--/*
           ---------- what you train, and how much of it a week ----------
 
           This lived on the profile page, between the athlete's height and their resting heart rate,
@@ -53,15 +53,15 @@
           So it is at the top, it is a fold, and it opens by itself while it is empty
           (disciplinesUnset). Somebody answering it for the first time meets it open and answers it;
           everybody else sees one row that says it is there and can be changed.
-        -->
+        */-->
         <details class="card card-fold discipline-card" id="disciplines"
                  th:attr="open=${disciplinesUnset} ? 'open' : null">
             <summary>
                 <span class="session-detail-mark" aria-hidden="true"></span>
                 <span th:text="#{field.disciplines}">What do you train?</span>
-                <!-- What is inside, on the closed row. A fold whose closed state says only its own
+                <!--/* What is inside, on the closed row. A fold whose closed state says only its own
                      name is a fold nobody opens: this is the line that reminds the athlete the
-                     answer is theirs to change. -->
+                     answer is theirs to change. */-->
                 <span class="card-fold-count" th:text="#{goals.disciplines.summary}">edit</span>
             </summary>
 
@@ -76,7 +76,7 @@
                         <span th:text="#{'sport.' + ${row.messageSuffix}}">Running</span>
                     </label>
 
-                    <!--
+                    <!--/*
                       Sessions for every sport, kilometres only where they mean something.
 
                       It used to be one or the other: kilometres for the distance sports, sessions
@@ -88,7 +88,7 @@
 
                       So sessions are asked of everyone, because a week is a number of sessions
                       whatever the sport, and distance is the extra a runner or a cyclist can add.
-                    -->
+                    */-->
                     <span class="discipline-target">
                         <input type="number" step="1" min="0" max="21"
                                th:field="*{disciplines[__${i.index}__].weeklySessions}"
@@ -106,11 +106,11 @@
         </details>
 
 
-        <!-- One card per category. The categories come from the enum, and each card renders the
-             goals belonging to it, so adding a goal is a change in one Java file and nowhere else. -->
-        <!-- The ids are what the burger menu links to: a menu entry for "Running" that lands on the
+        <!--/* One card per category. The categories come from the enum, and each card renders the
+             goals belonging to it, so adding a goal is a change in one Java file and nowhere else. */-->
+        <!--/* The ids are what the burger menu links to: a menu entry for "Running" that lands on the
              page and leaves the athlete to find the group is a menu entry that has not finished its
-             job. One per category, one per goal. -->
+             job. One per category, one per goal. */-->
         <div class="card" th:each="category : ${categories}"
              th:id="'goals-' + ${category.messageSuffix()}">
             <h3 th:text="#{'goals.category.' + ${category.messageSuffix()}}">Running</h3>
@@ -124,18 +124,18 @@
                         <span th:text="#{'goals.goal.' + ${row.messageSuffix}}">5k</span>
                     </label>
 
-                    <!--
+                    <!--/*
                       The only goal that carries a number, so the only one with a field beside it.
                       Kept in the flow rather than revealed by script: a field that appears only when
                       a box is ticked is a field that does not exist without JavaScript, and this one
                       is the whole point of the goal it belongs to.
-                    -->
-                    <!--
+                    */-->
+                    <!--/*
                       What the goal asks for beyond the tick. Always in the flow, never revealed by
                       script: a field that appears only when a box is ticked is a field that does not
                       exist without JavaScript, and for OCR and the WODs it is the whole point of the
                       goal it belongs to.
-                    -->
+                    */-->
                     <span class="goal-detail" th:if="${row.needsObstacleCourse}">
                         <label th:for="'obstacles-' + ${row.messageSuffix}"
                                th:text="#{goals.detail.obstacles}">Obstacles</label>
@@ -169,8 +169,8 @@
                                th:field="*{targetWeightKg}"
                                th:attr="placeholder=#{goals.targetWeight.placeholder}">
                         <span class="goal-unit">kg</span>
-                        <!-- The floor, stated up front. A guardrail the athlete can see coming is
-                             one they can work with; one that only speaks when refusing is not. -->
+                        <!--/* The floor, stated up front. A guardrail the athlete can see coming is
+                             one they can work with; one that only speaks when refusing is not. */-->
                         <span class="muted goal-hint" th:if="${minimumSafeWeightKg != null}"
                               th:text="#{goals.targetWeight.floor(${minimumSafeWeightKg})}">
                             Not below 58.4 kg for your height.
@@ -184,18 +184,18 @@
             </ul>
         </div>
 
-        <!--
+        <!--/*
           The waist and wrist inputs used to be here. They moved to the profile, next to the height
           and the weight, because that is where the rest of the biometric data is and because the
           body-fat estimate needs the neck as well - three fields split across two pages is how one
           of them ends up empty forever. This page keeps what it is about: what you are training for.
-        -->
-        <!--
+        */-->
+        <!--/*
           Body recomposition is the one goal that cannot be judged by the scale: the weight holds
           while the composition moves. Without a body-fat figure there is nothing to watch it with,
           so the page says which measurement is missing and where to put it - rather than accepting
           the goal and quietly having no way to report on it.
-        -->
+        */-->
         <div class="card" th:if="${recompositionNeedsMeasurements}">
             <p class="muted">
                 <span th:text="#{goals.recomposition.needsMeasurements}">
@@ -211,11 +211,11 @@
         </div>
     </form>
 
-    <!--
+    <!--/*
       Fixed, and last, where somebody who has just typed a weight target will read it. Not a
       dismissable notice: the sentence is the boundary of what this application does, and a boundary
       that can be clicked away is one the product has decided not to mean.
-    -->
+    */-->
     <div class="card disclaimer">
         <p th:text="#{goals.disclaimer}">
             Koræi offers no medical advice.

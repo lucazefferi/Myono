@@ -25,7 +25,7 @@
         That did not work.
     </div>
 
-    <!--
+    <!--/*
       ---------- the sheet a professional wrote ----------
 
       First of the two, and deliberately. Somebody paying a nutritionist already has the plan that
@@ -35,7 +35,7 @@
 
       The photographs go with the request and are gone when it ends: no file, no column, nothing to
       delete. A picture of a document from a clinic is not something to keep on our disk.
-    -->
+    */-->
     <section class="card" th:if="${dietScanAvailable}">
         <div class="card-head">
             <div class="card-title-row">
@@ -50,8 +50,8 @@
 
         <form th:action="@{/diet/scan}" method="post" enctype="multipart/form-data"
               data-waiting="scan-wait">
-            <!-- A label wrapping a hidden file input, so tapping the row opens the camera with no
-                 script at all. multiple, because a plan is often two or three sides. -->
+            <!--/* A label wrapping a hidden file input, so tapping the row opens the camera with no
+                 script at all. multiple, because a plan is often two or three sides. */-->
             <label class="btn btn-secondary" for="diet-photo" th:text="#{diet.scan.choose}">
                 Choose the pages
             </label>
@@ -72,7 +72,7 @@
         </p>
     </section>
 
-    <!-- ---------- asking for one ---------- -->
+    <!--/* ---------- asking for one ---------- */-->
     <section class="card">
         <div class="card-head">
             <div class="card-title-row">
@@ -85,7 +85,7 @@
             Built from your weight, height, sex, activity and goals.
         </p>
 
-        <!--
+        <!--/*
           A plain post, not an HTMX swap. What comes back replaces the whole page, so there is
           nothing to swap in place - and the first version of this form carried hx-post with
           hx-swap="none", which is HTMX intercepting the submit and then doing nothing with the
@@ -94,7 +94,7 @@
           data-waiting is the small hook that gives a plain form a waiting state. Writing a plan is
           twenty seconds of a model composing a day of meals, and a page that sits there doing
           nothing gets the button pressed twice.
-        -->
+        */-->
         <form th:action="@{/diet}" method="post" th:if="${dietAvailable}" data-waiting="diet-wait">
             <button class="btn btn-primary" type="submit"
                     th:text="${diet != null} ? #{diet.write.again} : #{diet.write.action}">
@@ -109,28 +109,28 @@
             The coach is not available on this installation.
         </p>
 
-        <!--
+        <!--/*
           The sentence that has to be there whatever the model wrote. A plan produced by an
           application from six numbers is a starting point; the person who can build a real one knows
           things this cannot - what the athlete's blood work says, what they cannot digest, what they
           are being treated for.
-        -->
+        */-->
         <p class="diet-disclaimer" th:text="#{diet.disclaimer}">
             This is a starting point, not a prescription. For a real plan, see a qualified
             professional.
         </p>
     </section>
 
-    <!-- ---------- the plan ---------- -->
+    <!--/* ---------- the plan ---------- */-->
     <th:block th:if="${diet != null and diet.exists()}">
         <section class="card diet-plan">
             <div class="card-head">
                 <span class="card-eyebrow" th:text="#{diet.plan.eyebrow}">Your plan</span>
                 <div class="card-title-row">
                     <h2 class="card-h" th:text="#{diet.plan.heading}">The day</h2>
-                    <!-- Who wrote it. Not decoration: the warning under a plan this application
+                    <!--/* Who wrote it. Not decoration: the warning under a plan this application
                          invented is not the warning under one a professional wrote and we typed up,
-                         and an athlete with both on file has no other way to tell them apart. -->
+                         and an athlete with both on file has no other way to tell them apart. */-->
                     <span class="badge-synced diet-source"
                           th:text="#{'diet.source.' + ${diet.sourceSuffix()}}">Koræi</span>
                     <span class="card-head-end muted" th:if="${diet.writtenAt() != null}"
@@ -138,7 +138,7 @@
                 </div>
             </div>
 
-            <!-- What it adds up to, in the same four figures the monitor counts. -->
+            <!--/* What it adds up to, in the same four figures the monitor counts. */-->
             <ul class="diet-totals" th:if="${diet.hasTotals()}">
                 <li><span th:text="${diet.kcal()}">2700</span><span th:text="' ' + #{nutrition.kcal}"> kcal</span></li>
                 <li th:if="${diet.proteinG() != null}">
@@ -155,11 +155,11 @@
                 </li>
             </ul>
 
-            <!--
+            <!--/*
               A meal per block, in the order it is eaten. The dishes are a list and not a paragraph
               because that is how somebody reads a plan in a kitchen: down the left for the food,
               across for how much.
-            -->
+            */-->
             <div class="diet-meal" th:each="meal : ${diet.meals()}">
                 <div class="diet-meal-head">
                     <span class="diet-meal-name" th:text="${meal.name()}">Colazione</span>
@@ -174,7 +174,7 @@
                               th:text="${dish.amount()}">80 g</span>
                     </li>
                 </ul>
-                <!-- The swap, folded: it is worth having and it is not what you read first. -->
+                <!--/* The swap, folded: it is worth having and it is not what you read first. */-->
                 <details class="diet-alt" th:if="${meal.hasAlternative()}">
                     <summary>
                         <span th:text="#{diet.plan.alternative}">In alternativa</span>
@@ -188,8 +188,8 @@
                 How to use the plan.
             </p>
 
-            <!-- The scanned plan gets its own line: what is on screen is a transcription, and the
-                 sheet the athlete holds is the original if the two ever disagree. -->
+            <!--/* The scanned plan gets its own line: what is on screen is a transcription, and the
+                 sheet the athlete holds is the original if the two ever disagree. */-->
             <p class="diet-notes" th:if="${diet.isScanned()}" th:text="#{diet.scan.transcribed}">
                 Transcribed from your sheet.
             </p>

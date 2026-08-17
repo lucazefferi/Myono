@@ -17,10 +17,10 @@
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <body>
 
-<!-- hx-disabled-elt is inherited by every form below, so one declaration disables the button
+<!--/* hx-disabled-elt is inherited by every form below, so one declaration disables the button
      that was pressed for as long as its request is in flight. Together with the .htmx-request
      styling in app.css that is what makes a slow Remove look like it is working rather than
-     like a dead button - the reason a delete appeared to take effect one click late. -->
+     like a dead button - the reason a delete appeared to take effect one click late. */-->
 <div th:fragment="builder" id="plan-builder" hx-disabled-elt="find button">
 
     <div class="alert alert-error" th:if="${scanError}" th:text="#{${scanError}}">
@@ -29,7 +29,7 @@
     <div class="alert alert-success" th:if="${successKey}"
          th:text="#{${successKey}(${successArgs})}">Written.</div>
 
-    <!--
+    <!--/*
       "Modifica scheda". A checkbox and CSS, like the drawer and the colour selector: pressing it
       turns every exercise and every set into its own small form, and pressing it again turns them
       back. No script, so it works on the gym's connection and needs no exception in the
@@ -42,7 +42,7 @@
       whole thing: before this there was no route that could change an exercise or a set, only add
       and remove, so correcting a weight meant deleting the set and adding another - and the edit
       either vanished or reordered the schedule.
-    -->
+    */-->
     <input type="checkbox" id="plan-edit" class="plan-edit-toggle">
 
     <div class="card">
@@ -52,25 +52,25 @@
                   th:text="#{plan.exerciseSets(${plan.exercises().size()}, ${plan.totalSets()})}">3 esercizi · 12 serie</span>
         </div>
 
-        <!--
+        <!--/*
           The name, with no button of its own. form="plan-save" hands this field to the one form at
           the bottom of the page; it is not inside that form in the markup because the add and
           remove buttons below have forms of their own, and a form inside a form is not valid HTML -
           the browser drops the inner one and its button stops working.
-        -->
+        */-->
         <div class="plan-inline">
             <label for="plan-name" th:text="#{plan.field.name}">Name</label>
             <input type="text" id="plan-name" name="name" maxlength="120" required
                    form="plan-save" th:value="${plan.name()}">
         </div>
 
-        <!-- No hx-post: this one leaves for the Tracker, which is a navigation, not a swap. -->
+        <!--/* No hx-post: this one leaves for the Tracker, which is a navigation, not a swap. */-->
         <div class="plan-actions">
             <form th:action="@{'/plans/' + ${plan.id()} + '/execute'}" method="post">
                 <button class="btn btn-primary" type="submit"
                         th:disabled="${plan.isEmpty()}" th:text="#{plan.execute}">Esegui Scheda</button>
             </form>
-            <!--
+            <!--/*
               Deleting the schedule, here rather than at the foot of the page.
 
               It used to be the last thing on a page that can run to twenty exercises, which meant
@@ -84,14 +84,14 @@
               rather than as one action with two others available.
 
               Red, and it asks first. No hx-post: deleting leaves this page for the library.
-            -->
+            */-->
             <form class="plan-delete-form" th:action="@{'/plans/' + ${plan.id()} + '/delete'}"
                   method="post" th:attr="data-confirm=#{plan.deleteConfirm}">
                 <button class="btn btn-danger" type="submit"
                         th:text="#{plan.delete}">Delete schedule</button>
             </form>
-            <!-- Both labels are rendered and CSS shows the one that matches the toggle's state,
-                 so the button says what pressing it will do without a script to relabel it. -->
+            <!--/* Both labels are rendered and CSS shows the one that matches the toggle's state,
+                 so the button says what pressing it will do without a script to relabel it. */-->
             <label for="plan-edit" class="btn btn-secondary plan-edit-btn">
                 <span class="when-reading" th:text="#{plan.edit}">Edit schedule</span>
                 <span class="when-editing" th:text="#{plan.edit.done}">Done</span>
@@ -100,15 +100,15 @@
         </div>
     </div>
 
-    <!--
+    <!--/*
       Reads a photo of an existing schedule and appends what it says - a real read by the model,
       see ScheduleVisionService. The image is sent with the request and never stored: no file, no
       column, nothing to delete afterwards.
 
       hx-encoding is required for the file to travel at all; without it HTMX would url-encode the
       form and send the filename instead of the photo.
-    -->
-    <!--
+    */-->
+    <!--/*
       ---------- "scrivila tu, Koræi" ----------
 
       The third door, and the one an athlete who has never had a schedule needs. The two above it -
@@ -123,7 +123,7 @@
       strength sessions a week - so the schedule and the week Koræi proposes agree about how often they
       train. A plain select and a submit: several seconds and possibly three new schedules is a page
       load, not a swap, and it works with scripting off.
-    -->
+    */-->
     <section class="card magic-write" id="magic-write" th:if="${writeAvailable}">
         <div class="card-top">
             <h3 th:text="#{plan.write.heading}">Have Koræi write it</h3>
@@ -151,8 +151,8 @@
         <div class="card-top">
             <h3 th:text="#{plan.scan.heading}">Read a schedule</h3>
         </div>
-        <!-- Two warnings rather than one paragraph, because they are two different mistakes and both
-             were made: scanning a whole week into one card, and trusting the names the camera read. -->
+        <!--/* Two warnings rather than one paragraph, because they are two different mistakes and both
+             were made: scanning a whole week into one card, and trusting the names the camera read. */-->
         <p class="muted" th:text="#{plan.scan.explain}">
             Photograph an existing schedule and its exercises are added here.
         </p>
@@ -165,8 +165,8 @@
               hx-encoding="multipart/form-data"
               hx-target="#plan-builder" hx-swap="outerHTML"
               hx-indicator="#scan-status">
-            <!-- multiple: a schedule is routinely two sheets, or a few screenshots of an app.
-                 They are read together as pages of one document, not as separate scans. -->
+            <!--/* multiple: a schedule is routinely two sheets, or a few screenshots of an app.
+                 They are read together as pages of one document, not as separate scans. */-->
             <label class="magic-fill-drop" for="magic-fill-photo">
                 <input type="file" id="magic-fill-photo" name="photo" accept="image/*" multiple required>
                 <span th:text="#{plan.scan.upload}">Choose one or more photos</span>
@@ -175,9 +175,9 @@
             <p class="magic-fill-hint muted" th:text="#{plan.scan.hint}">
                 Up to 4 images, never stored.
             </p>
-            <!-- Shown by HTMX for exactly as long as the request is in flight. It says the model
+            <!--/* Shown by HTMX for exactly as long as the request is in flight. It says the model
                  is reading, and it stops saying so when the model has answered - unlike the timed
-                 message it replaces, which was a fixed pause in front of a form that read nothing. -->
+                 message it replaces, which was a fixed pause in front of a form that read nothing. */-->
             <p class="magic-fill-status htmx-indicator waiting-wrap" id="scan-status">
                 <th:block th:replace="~{fragments/waiting :: wait('barbell', #{plan.scan.analyzing})}"></th:block>
             </p>
@@ -185,7 +185,7 @@
         </form>
     </section>
 
-    <!-- One card per exercise: its sets, then the row that adds another. -->
+    <!--/* One card per exercise: its sets, then the row that adds another. */-->
     <section class="card plan-builder-exercise"
              th:each="exercise, ex : ${plan.exercises()}"
              th:id="'exercise-' + ${exercise.id()}">
@@ -203,11 +203,11 @@
         <p class="muted plan-exercise-notes" th:if="${exercise.notes() != null}"
            th:text="${exercise.notes()}">Slow on the way down</p>
 
-        <!--
+        <!--/*
           Edit mode: the exercise's own name and note, shown by the toggle above. Three fields
           belonging to the form at the bottom, the id among them - the server trusts no id off a
           form and looks every one up under this athlete's own plan before writing anything.
-        -->
+        */-->
         <div class="plan-add plan-edit-form">
             <input type="hidden" form="plan-save" th:value="${exercise.id()}"
                    th:name="'exercises[' + ${ex.index} + '].id'">
@@ -234,11 +234,11 @@
                           th:text="${set.restSeconds()} + 's'">90s</span>
                 </span>
 
-                <!--
+                <!--/*
                   The same three fields the set was created with, filled in with what it says now.
                   Posting to the set's own address rather than to a create-and-delete pair is what
                   keeps its place in the exercise: a set edited stays the third set.
-                -->
+                */-->
                 <div class="plan-set-edit"
                      th:with="row='exercises[' + ${ex.index} + '].sets[' + ${st.index} + ']'">
                     <input type="hidden" form="plan-save" th:name="${row} + '.id'"
@@ -266,7 +266,7 @@
             </li>
         </ul>
 
-        <!-- Every field optional: writing down "Panca piana" before deciding the weights is normal. -->
+        <!--/* Every field optional: writing down "Panca piana" before deciding the weights is normal. */-->
         <form class="plan-add"
               th:action="@{'/plans/' + ${plan.id()} + '/exercises/' + ${exercise.id()} + '/sets'}"
               method="post"
@@ -296,7 +296,7 @@
 
     </div>
 
-    <!--
+    <!--/*
       ---------- the one Save ----------
 
       Every editable field on this page belongs to this form, through form="plan-save" on each
@@ -316,7 +316,7 @@
       Sticky, so on a long schedule it is on screen wherever the athlete stops typing rather than
       four scrolls below the last exercise. Still last in the document, so tab order reaches it
       after the fields it saves.
-    -->
+    */-->
     <div class="plan-save-bar">
         <form id="plan-save" th:action="@{'/plans/' + ${plan.id()} + '/save'}" method="post"
               th:hx-post="@{'/plans/' + ${plan.id()} + '/save'}"

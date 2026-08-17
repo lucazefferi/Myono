@@ -35,9 +35,9 @@
             </p>
 
             <ul class="onboarding-routes">
-                <!-- Only when the deployment actually has Strava configured. Offering a door that is
+                <!--/* Only when the deployment actually has Strava configured. Offering a door that is
                      not there is worse than not mentioning it: the athlete cannot fix an operator's
-                     missing environment variable, and would be left thinking the app is broken. -->
+                     missing environment variable, and would be left thinking the app is broken. */-->
                 <li th:if="${stravaEnabled and !stravaConnected}">
                     <a class="onboarding-route" th:href="@{/connections/strava/connect}">
                         <span th:replace="~{fragments/icons :: icon('sync')}"></span>
@@ -66,8 +66,8 @@
                 Garmin, Apple Health and Google Fit are on the way.
             </p>
 
-            <!-- Continue and skip are the same act on this screen: there is nothing here to save, so
-                 one button posting to the skip handler rather than two that do the same thing. -->
+            <!--/* Continue and skip are the same act on this screen: there is nothing here to save, so
+                 one button posting to the skip handler rather than two that do the same thing. */-->
             <form method="post" th:action="@{'/welcome/' + ${stepId} + '/skip'}">
                 <button class="btn btn-primary btn-block mt-24" type="submit"
                         th:text="#{onboarding.next}">Continue</button>

@@ -22,17 +22,17 @@
 
     <ul class="memory-list" th:unless="${#lists.isEmpty(memories)}">
         <li th:each="entry : ${memories}" class="memory">
-            <!-- th:text, not th:utext: a memory can contain whatever the athlete typed. -->
+            <!--/* th:text, not th:utext: a memory can contain whatever the athlete typed. */-->
             <p class="memory-text" th:text="${entry.content()}">Note.</p>
 
-            <!--
+            <!--/*
               Correcting a note, rather than only deleting it. Any of them, including one the coach
               wrote about the athlete: reading "tends to fade after 60 minutes" and knowing it was
               one bad week, the useful thing to do is fix it. A record you can only delete is one
               people delete instead of correcting, and then the coach knows less than it did.
 
               A <details>, so the whole list is not a wall of textareas and nothing needs a script.
-            -->
+            */-->
             <details class="memory-edit">
                 <summary th:text="#{memory.edit}">Edit</summary>
                 <form th:action="@{'/memory/' + ${entry.id()}}" method="post"
@@ -50,8 +50,8 @@
                       th:text="#{'memory.source.' + ${#strings.toLowerCase(entry.source().name())}}">Observed</span>
                 <span class="muted"
                       th:text="${when.format(entry.createdAt(), 'dd/MM/yyyy')}">01/01/2026</span>
-                <!-- Swaps the list in place, so forgetting a note leaves the athlete exactly
-                     where they were. th:action stays as the no-JavaScript fallback. -->
+                <!--/* Swaps the list in place, so forgetting a note leaves the athlete exactly
+                     where they were. th:action stays as the no-JavaScript fallback. */-->
                 <form th:action="@{'/memory/' + ${entry.id()} + '/delete'}" method="post"
                       th:hx-post="@{'/memory/' + ${entry.id()} + '/delete'}"
                       th:attr="data-confirm=#{memory.deleteConfirm}"
@@ -63,28 +63,28 @@
         </li>
     </ul>
 
-    <!--
+    <!--/*
       Writing one by hand. The coach records what it notices, and the athlete knows things it never
       will - a knee that complains on stairs, a shift pattern, a race in June. Before this the only
       way to put something in here was to say it in a conversation and hope the coach chose to keep
       it.
-    -->
+    */-->
     <form class="memory-add" th:action="@{/memory}" method="post"
           th:hx-post="@{/memory}" hx-target="#memory-list" hx-swap="outerHTML">
         <label for="memory-content" th:text="#{memory.add}">Add a note</label>
-        <!--
+        <!--/*
           Pre-filled from a photograph when there is one to propose, and empty otherwise. The same
           field either way: what the coach read out of an image is a draft of the same sentence the
           athlete would have typed, so it belongs in the box they were already going to press the
           button under - not in a second form that saves without being read.
-        -->
+        */-->
         <textarea id="memory-content" name="content" rows="2" maxlength="500" required
                   th:text="${photoReading != null} ? ${photoReading.note()} : null"
                   th:attr="placeholder=#{memory.add.placeholder}"></textarea>
         <button class="btn btn-primary" type="submit" th:text="#{memory.add.submit}">Remember this</button>
     </form>
 
-    <!--
+    <!--/*
       ---------- a photograph, read and offered as a note ----------
 
       What athletes actually have to hand is a picture: the physiotherapist's sheet, the race entry
@@ -97,7 +97,7 @@
 
       A separate form because it posts somewhere else, and it comes second because it fills the field
       above it: the order on screen is the order the two things happen in.
-    -->
+    */-->
     <form class="memory-photo" th:if="${canReadPhotos}" th:action="@{/memory/photo}" method="post"
           enctype="multipart/form-data"
           th:hx-post="@{/memory/photo}" hx-encoding="multipart/form-data"
@@ -121,14 +121,14 @@
         </span>
     </form>
 
-    <!-- What the coach saw. Not stored, and said in its own words rather than dressed up as a note:
-         the note is in the box above, and this is the reason it says what it says. -->
+    <!--/* What the coach saw. Not stored, and said in its own words rather than dressed up as a note:
+         the note is in the box above, and this is the reason it says what it says. */-->
     <div class="ai-feedback memory-photo-reading" th:if="${photoReading != null and photoReading.isRead()}">
         <span class="set-label">
             <span th:replace="~{fragments/icons :: icon('ai')}"></span>
             <span th:text="#{memory.photo.read}">Koræi read</span>
         </span>
-        <!-- th:text: this sentence came from a model reading an image somebody else printed. -->
+        <!--/* th:text: this sentence came from a model reading an image somebody else printed. */-->
         <div class="ai-feedback-body" th:text="${photoReading.reading()}">A shoulder scan.</div>
         <p class="muted memory-photo-nothing" th:unless="${photoReading.worthRemembering()}"
            th:text="#{memory.photo.nothingToKeep}">Nothing here is worth remembering.</p>

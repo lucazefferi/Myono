@@ -37,8 +37,8 @@
 
             <div class="alert alert-error" th:if="${errorKey}" th:text="#{${errorKey}}">Not allowed.</div>
 
-            <!-- What the reading found, named, so a wrong tick is visible before it is saved rather
-                 than afterwards. -->
+            <!--/* What the reading found, named, so a wrong tick is visible before it is saved rather
+                 than afterwards. */-->
             <div class="alert alert-success goal-suggested" th:if="${suggested != null}">
                 <p th:text="#{onboarding.goals.suggested}">I have ticked these below — change them if
                     I read you wrong.</p>
@@ -56,7 +56,7 @@
                     <input type="hidden" th:field="*{disciplines[__${i.index}__].weeklyKm}">
                 </th:block>
 
-                <!--
+                <!--/*
                   Four areas, closed. Ticking one opens the goals inside it.
 
                   Eighteen checkboxes in four headed lists was a screen and a half of small print on a
@@ -73,19 +73,19 @@
                   label for that selector to reach it. All four start closed; the server opens only an
                   area that already holds a tick, so a screen re-drawn after a refused save - or after
                   the coach has read their sentence - never hides the ticks it just put there.
-                -->
+                */-->
                 <div class="goal-group" th:each="category : ${categories}"
                      th:with="suffix=${category.messageSuffix()},
                               chosen=${chosenPerArea.getOrDefault(category.messageSuffix(), 0)}">
                     <input type="checkbox" class="goal-group-toggle" th:id="'group-' + ${suffix}"
                            th:checked="${openCategories.contains(suffix)}">
-                    <!--
+                    <!--/*
                       The row says three things: which area, how many goals are chosen in it, and that
                       it opens. The count is what makes closing safe - a closed area with an answer in
                       it would otherwise hide that answer - and app.js keeps it right while the athlete
                       ticks. The chevron is the same one the schedules and the ask boxes use, so a row
                       that opens looks the same everywhere in the application.
-                    -->
+                    */-->
                     <label class="goal-group-head" th:for="'group-' + ${suffix}">
                         <span class="goal-group-name"
                               th:text="#{'goals.category.' + ${suffix}}">Running</span>
@@ -108,17 +108,17 @@
                                     <input type="hidden" th:field="*{goals[__${i.index}__].goal}">
                                     <span th:text="#{'goals.goal.' + ${row.messageSuffix}}">5k</span>
                                 </label>
-                                <!-- The details a goal carries beyond the tick - an obstacle count, a
+                                <!--/* The details a goal carries beyond the tick - an obstacle count, a
                                      race distance, a free-text note - are asked on /goals. Here they
                                      travel hidden so ticking a goal in the setup cannot clear what is
-                                     already written against it. -->
+                                     already written against it. */-->
                                 <input type="hidden" th:field="*{goals[__${i.index}__].detailText}">
                                 <input type="hidden" th:field="*{goals[__${i.index}__].obstacles}">
                                 <input type="hidden" th:field="*{goals[__${i.index}__].distanceKm}">
                             </li>
                         </ul>
 
-                        <!--
+                        <!--/*
                           The target weight lives inside the weight area, next to the two goals that
                           give it a meaning, rather than at the foot of the screen where it read as a
                           question of its own.
@@ -131,7 +131,7 @@
                           field.targetWeight, which is in neither bundle, and printed
                           ??field.targetWeight_it?? where the label belongs. Same bounds as that page,
                           so the two cannot disagree about what a target weight may be.
-                        -->
+                        */-->
                         <div class="goal-weight" th:if="${suffix == 'weight'}">
                             <label for="targetWeightKg"
                                    th:text="#{goals.targetWeight}">Target weight</label>
@@ -143,7 +143,7 @@
                     </div>
                 </div>
 
-                <!--
+                <!--/*
                   The shortcut, under the list rather than over it.
 
                   It was the first thing on the screen, and that was the wrong order: the question is
@@ -153,7 +153,7 @@
 
                   Only where a model is configured. A box inviting somebody to write a sentence, beside
                   a button that can only answer "unavailable", is worse than no box.
-                -->
+                */-->
                 <div class="goal-text" th:if="${goalTextAvailable}">
                     <label for="goalText" th:text="#{onboarding.goals.textLabel}">
                         Or write it in your own words

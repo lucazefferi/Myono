@@ -7,8 +7,8 @@
 </head>
 <body>
 <main class="app-shell">
-    <!-- The logo, full size: the same fragment the top bar renders small. This page has no bar,
-         so this is the only place the brand appears - and it is the first thing anybody sees. -->
+    <!--/* The logo, full size: the same fragment the top bar renders small. This page has no bar,
+         so this is the only place the brand appears - and it is the first thing anybody sees. */-->
     <h1 class="brand">
         <span th:replace="~{fragments/brand :: mark}"></span>
     </h1>
@@ -16,27 +16,27 @@
     <div class="card">
         <h2 th:text="#{login.heading}">Welcome back</h2>
 
-        <!-- One generic message for every failure reason: "unknown email" and
-             "wrong password" must be indistinguishable (spec §7.2). -->
+        <!--/* One generic message for every failure reason: "unknown email" and
+             "wrong password" must be indistinguishable (spec §7.2). */-->
         <div class="alert alert-error" th:if="${param.error}" th:text="#{login.error}">
             Invalid credentials.
         </div>
-        <!--
+        <!--/*
           Too many attempts in a minute. The form stays on the page under it: whoever is reading this
           is almost always the owner of the account mistyping a password, and the useful thing to
           give them is the form again plus the reason, not a dead end.
 
           A model attribute rather than a query parameter, so it cannot be bookmarked or reloaded
           into a warning about a minute that has already passed.
-        -->
-        <!--
+        */-->
+        <!--/*
           The session went while the page was open.
 
           Reported from production as a dead end: an "Accesso negato" page whose only button led
           back to sign-in. This is that same event said in a sentence somebody can act on - the form
           is right underneath, and the token in it is fresh. It happens most often after a release,
           because sessions live in memory and a restart takes them with it.
-        -->
+        */-->
         <div class="alert alert-error" th:if="${param.expired}" th:text="#{login.expired}">
             Your session expired. Sign in again.
         </div>
@@ -46,12 +46,12 @@
         <div class="alert alert-success" th:if="${param.loggedOut}" th:text="#{login.loggedOut}">
             You have been signed out.
         </div>
-        <!--
+        <!--/*
           Deleting an account redirects here with ?deleted, and until now nothing read it: the
           message existed in both bundles, the redirect existed in PrivacyController, and the athlete
           saw a bare login form after the most irreversible action in the application. Found by
           hunting unused message keys - the key was not dead, the confirmation was missing.
-        -->
+        */-->
         <div class="alert alert-success" th:if="${param.deleted}" th:text="#{login.accountDeleted}">
             Your account and all its data have been deleted.
         </div>
@@ -66,7 +66,7 @@
             <label for="password" th:text="#{field.password}">Password</label>
             <input type="password" id="password" name="password" autocomplete="current-password" required>
 
-            <!--
+            <!--/*
               Stay signed in: the control, ahead of the thing it controls.
 
               Deliberately disabled, and that is the whole design of it. There is no server side
@@ -78,7 +78,7 @@
 
               Disabled, so the browser submits nothing: there is no parameter arriving at a server
               that would not read it either way.
-            -->
+            */-->
             <div class="checkbox-row is-upcoming">
                 <input type="checkbox" id="remember-me" name="remember-me" disabled>
                 <label for="remember-me">
@@ -95,8 +95,8 @@
             <a th:href="@{/register}" th:text="#{login.registerLink}">Create one</a>
         </p>
 
-        <!-- Language switcher for anonymous visitors: after login the athlete's own
-             saved preference takes over (see LanguageAwareAuthenticationSuccessHandler). -->
+        <!--/* Language switcher for anonymous visitors: after login the athlete's own
+             saved preference takes over (see LanguageAwareAuthenticationSuccessHandler). */-->
         <p class="muted center-text lang-switch">
             <a th:href="@{/login(lang='en')}" th:text="#{language.english}">English</a>
             <span>·</span>

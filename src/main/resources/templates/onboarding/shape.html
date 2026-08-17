@@ -44,7 +44,7 @@
                 <div class="field-error" th:if="${#fields.hasErrors('waistCm')}"
                      th:errors="*{waistCm}"></div>
 
-                <!-- Only asked where the formula uses it. Shown to a woman, and to nobody else. -->
+                <!--/* Only asked where the formula uses it. Shown to a woman, and to nobody else. */-->
                 <th:block th:if="${askHip}">
                     <label for="hipCm" th:text="#{field.hip}">Hip (cm)</label>
                     <input type="number" step="0.1" id="hipCm" th:field="*{hipCm}">

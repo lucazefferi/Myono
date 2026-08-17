@@ -20,11 +20,11 @@
 
 <th:block th:fragment="tile">
 
-    <!--
+    <!--/*
       The grade. Label small and grey like every other metric label, the word itself large and in the
       accent the athlete chose - it is the only figure on this card that is an opinion, and it reads
       as the card's verdict rather than as one more measurement.
-    -->
+    */-->
     <li class="metric" th:if="${rating != null and rating.exists()}"
         th:id="'grade-' + ${ratingActivityId}">
         <span class="metric-label">
@@ -35,14 +35,14 @@
               th:text="#{'lastSession.effectiveness.' + ${rating.suffix()}}">GOOD</span>
     </li>
 
-    <!--
+    <!--/*
       Waiting for it. A line of text rather than a spinner, and the same wording the boxes use while
       the coach is thinking: the athlete is reading the figures beside it, and this says what the
       empty space is about to become.
 
       POST, never GET: this can spend a completion, and a link a browser prefetches must not. Once
       only - the reply is the tile itself, and it carries no trigger.
-    -->
+    */-->
     <li class="metric" th:if="${rating != null and rating.pending()}"
         th:id="'grade-' + ${ratingActivityId}"
         th:attr="hx-post=@{'/dashboard/effectiveness/' + ${ratingActivityId}},

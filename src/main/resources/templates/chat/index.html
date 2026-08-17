@@ -6,23 +6,23 @@
 </head>
 <body>
 <main class="app-shell chat-shell">
-    <!--
+    <!--/*
       The chat, on its own screen. It is the same thread and the same endpoint the dashboard card
       used to embed; what it has that the card could not is room - the whole page, with the thread
       as tall as the conversation and the page itself doing the scrolling.
-    -->
+    */-->
     <div class="card chat-page">
-        <!--
+        <!--/*
           The page's heading, and the only one. It was an <h2> under an <h1 class="brand">Koræi</h1>
           at 53px - measured 330px of a 844px phone spent saying the product's name a second time,
           directly below the KORÆI already in the bar, on the one page that exists to hold as much
           conversation as it can. The dashboard lost the same duplicate for the same reason.
-        -->
+        */-->
         <h1 class="chat-heading" th:text="#{chat.heading}">Your coach</h1>
 
         <div th:replace="~{fragments/chat-messages :: thread}"></div>
 
-        <!--
+        <!--/*
           The button that returns to the end of the conversation. Fixed to the corner of the screen
           rather than to the corner of the thread - the thread has no bottom edge on screen any more,
           it is as tall as the conversation - so it no longer needs a positioned wrapper around it.
@@ -30,20 +30,20 @@
           A plain <button type="button"> with nothing behind it: with scripting off it never appears,
           because app.js is what unhides it, and nothing is lost - a page that cannot be scrolled
           programmatically is a page the athlete scrolls themselves.
-        -->
+        */-->
         <button type="button" class="chat-jump" id="chat-jump" hidden
                 th:attr="aria-label=#{chat.jumpToLatest}" th:title="#{chat.jumpToLatest}">
             <span aria-hidden="true">&#8595;</span>
         </button>
 
-        <!-- hx-post swaps only the thread; hx-indicator shows the "typing" hint
-             while the model works, which can take a few seconds. -->
-        <!--
+        <!--/* hx-post swaps only the thread; hx-indicator shows the "typing" hint
+             while the model works, which can take a few seconds. */-->
+        <!--/*
           enctype and hx-encoding both, because the form has to work twice: as a plain browser submit
           with scripting off, and as an HTMX request. HTMX does not read enctype off the form - it
           needs telling - and the browser does not read hx-encoding. One without the other is a photo
           that silently never arrives in one of the two paths.
-        -->
+        */-->
         <form class="chat-form"
               th:hx-post="@{/chat/messages}"
               hx-target="#thread"
@@ -54,15 +54,15 @@
 
             <input type="hidden" id="conversationId" name="conversationId" th:value="${conversationId}">
 
-            <!-- "ask" arrives from a suggestion on the dashboard: typed in, never sent. Rendered
+            <!--/* "ask" arrives from a suggestion on the dashboard: typed in, never sent. Rendered
                  with th:value, so it is escaped like any other request parameter, and the
-                 controller has already cut it to the length this field accepts. -->
+                 controller has already cut it to the length this field accepts. */-->
             <label class="sr-only" for="chat-input" th:text="#{chat.label}">Your question</label>
-            <!--
+            <!--/*
               No longer `required`. A photograph with nothing written is a whole turn - "guarda qui" is
               what people do with a camera - and the controller supplies the line that stands in for it
               in the thread. The pair is still validated server-side: nothing at all is refused.
-            -->
+            */-->
             <input type="text" name="message" id="chat-input"
                    maxlength="2000" autocomplete="off"
                    th:value="${ask}" th:placeholder="#{chat.placeholder}">
@@ -83,28 +83,28 @@
                 <input type="file" name="photo" accept="image/*" multiple>
             </label>
 
-            <!-- Dictation lives in the bottom bar, not here. There used to be a
+            <!--/* Dictation lives in the bottom bar, not here. There used to be a
                  second microphone button next to Send, which duplicated the id
                  "mic-button" already in the layout - invalid HTML, and app.js only
-                 ever wired up whichever came first. One microphone, one id. -->
+                 ever wired up whichever came first. One microphone, one id. */-->
             <button class="btn btn-primary chat-send" type="submit" th:text="#{chat.send}">Send</button>
         </form>
 
-        <!-- Shoes, because what the coach is reading while you wait is your running. The
-             sentence beside them still carries the meaning on its own. -->
+        <!--/* Shoes, because what the coach is reading while you wait is your running. The
+             sentence beside them still carries the meaning on its own. */-->
         <p id="typing" class="muted htmx-indicator waiting-wrap">
             <th:block th:replace="~{fragments/waiting :: wait('shoes', #{chat.typing})}"></th:block>
         </p>
     </div>
 
-    <!--
+    <!--/*
       ---------- removed: what was asked from the dashboard ----------
 
       A card here listed the questions typed under the dashboard boxes, each labelled with the
       section it came from, because those exchanges were answered inside the card and needed a
       lasting home. There are no such questions any more: the home had five ways to talk to the
       coach and now has one, and it opens this thread. What used to be recapped here is here.
-    -->
+    */-->
 
     <div class="card" th:if="${!#lists.isEmpty(conversations)}">
         <h3 th:text="#{chat.previous}">Earlier conversations</h3>

@@ -32,17 +32,17 @@
             Something was wrong.
         </div>
 
-        <!--
+        <!--/*
           Ask the coach for a week. Hidden when there is already a proposal on screen: two weeks
           side by side is a decision nobody asked to make, and the button that would create the
           second one sitting above the first is an invitation to make it by accident.
 
           It says what it costs. This is the only control on the page that spends an interaction,
           and a button that quietly bills you is a button people learn not to press.
-        -->
-        <!-- id="propose": the menu's "Piano di allenamento AI" lands here rather than at the top of
+        */-->
+        <!--/* id="propose": the menu's "Piano di allenamento AI" lands here rather than at the top of
              the page, so the entry leads to the thing it names. Exactly one of this form and the
-             proposal card below is ever rendered, which is why they can share the id. -->
+             proposal card below is ever rendered, which is why they can share the id. */-->
         <form class="planned-propose" id="propose" th:if="${canPropose and proposal == null}"
               th:action="@{/planned/propose}" method="post">
             <button class="btn btn-primary" type="submit"
@@ -52,13 +52,13 @@
             </span>
         </form>
 
-        <!--
+        <!--/*
           The form. Only the day and the discipline are required: "Thursday, legs" is a real plan and
           demanding a time or a distance would turn a thirty-second note into a form to fill in.
 
           The time is optional for a reason that reaches all the way into the coach's mouth - with no
           time set, nothing anywhere is allowed to quote one, because nobody chose it.
-        -->
+        */-->
         <form class="planned-form" th:action="@{/planned}" method="post">
             <div class="planned-row">
                 <span class="planned-field">
@@ -91,8 +91,8 @@
                 </span>
             </div>
 
-            <!-- Offered only when the athlete has a routine to point at: an empty select is a
-                 control that can only be left alone. -->
+            <!--/* Offered only when the athlete has a routine to point at: an empty select is a
+                 control that can only be left alone. */-->
             <span class="planned-field" th:if="${!#lists.isEmpty(plans)}">
                 <label for="planned-plan" th:text="#{planned.field.plan}">Gym schedule</label>
                 <select id="planned-plan" name="planId">
@@ -112,7 +112,7 @@
         </form>
     </div>
 
-    <!--
+    <!--/*
       The week the coach proposes, before any of it is the athlete's.
 
       Everything is ticked to begin with, because the common case is agreeing, and every session can
@@ -126,7 +126,7 @@
       Nothing in here is in planned_sessions yet. It lives in its own table for exactly that reason:
       the coach is allowed to name a day because a planned session means somebody said so, and a
       machine-written row in that table would quietly break the promise.
-    -->
+    */-->
     <section class="card proposal" id="propose" th:if="${proposal != null}">
         <div class="card-head">
             <span class="card-eyebrow" th:text="#{planned.propose.eyebrow}">Proposed</span>
@@ -137,7 +137,7 @@
            th:text="${proposal.rationale()}">Because you are three weeks from the race.</p>
 
         <form th:action="@{/planned/propose/accept}" method="post">
-            <!--
+            <!--/*
               Seven day rows, not a list of sessions.
 
               Two reasons, and the second is why the layout changed. Rest becomes visible by
@@ -147,7 +147,7 @@
 
               Each row carries data-day so the drag script knows what it is dropping onto. The
               markup is the source of truth for the date; the script never computes one.
-            -->
+            */-->
             <ul class="proposal-week">
                 <li th:each="slot : ${proposal.days()}" class="proposal-day"
                     th:classappend="${slot.isRest()} ? 'proposal-day-rest' : ''"
@@ -156,16 +156,16 @@
                     <span class="proposal-day-head">
                         <span class="planned-day" th:text="${slot.dayName(#locale)}">Thursday</span>
                         <span class="planned-date" th:text="${slot.dayLabel()}">14/08</span>
-                        <!-- Always rendered, shown by CSS when the row carries proposal-day-rest. A
+                        <!--/* Always rendered, shown by CSS when the row carries proposal-day-rest. A
                              row that becomes empty by dragging its session away has to be able to
-                             say "rest" without the server drawing the page again. -->
+                             say "rest" without the server drawing the page again. */-->
                         <span class="proposal-day-free"
                               th:text="#{planned.propose.restDay}">rest</span>
                     </span>
 
                     <span th:each="suggested : ${slot.sessions()}" class="proposal-item"
                           th:attr="data-session=${suggested.id()}">
-                        <!--
+                        <!--/*
                           The day this session will be saved on.
 
                           Dragging rewrites this field and moves the row on screen - it posts nothing.
@@ -175,7 +175,7 @@
 
                           Server-rendered, so somebody with scripts off submits the days the coach
                           proposed, unchanged and correct.
-                        -->
+                        */-->
                         <input type="hidden" class="proposal-day-field"
                                th:name="'day-' + ${suggested.id()}"
                                th:value="${suggested.plannedOn()}">
@@ -197,25 +197,25 @@
                             </span>
                         </label>
 
-                        <!--
+                        <!--/*
                           The grip. touch-action: none on this and only this, so dragging it does not
                           scroll the page while the rest of the row still does.
 
                           It carries no behaviour of its own in the markup: app.js finds it. With
                           scripts unavailable it is hidden by the same script that would have made it
                           work, and the day picker below is what moves a session instead.
-                        -->
-                        <!-- Empty on purpose: the dots come from the stylesheet's ::before, so there
+                        */-->
+                        <!--/* Empty on purpose: the dots come from the stylesheet's ::before, so there
                              is no text inside the grip for a long press to select. That gesture was
                              reported from a phone - it opened "Copia | Cerca con Google" over the
-                             week while the drag ran underneath it. -->
+                             week while the drag ran underneath it. */-->
                         <span class="proposal-grip" aria-hidden="true"
                               th:attr="title=#{planned.propose.dragHint}"></span>
                     </span>
                 </li>
             </ul>
 
-            <!--
+            <!--/*
               The rest days, computed from the sessions above rather than claimed in the paragraph.
 
               Reported from production: the reasoning said "I have allowed for rest days" and the week
@@ -223,7 +223,7 @@
               believed. This line is derived from the proposal itself, so it cannot disagree with it -
               and when a week has no free day at all it says so, right under a rationale claiming
               otherwise.
-            -->
+            */-->
             <p class="proposal-rest" th:attr="hidden=${proposal.hasRest()} ? null : true">
                 <span th:text="#{planned.propose.restPrefix}">Rest:</span>
                 <span class="proposal-rest-days"
@@ -239,14 +239,14 @@
             </div>
         </form>
 
-        <!--
+        <!--/*
           The same move, for anyone who cannot drag.
 
           Two selects and a button, outside the form above because a form cannot contain another. It
           is one control for the whole card rather than one per row, which keeps the week readable -
           and app.js hides it once the drag is live, exactly as it hides the redundant "Save note"
           button on the tracker. With scripts unavailable neither is hidden and both still work.
-        -->
+        */-->
         <details class="proposal-move-by-hand">
             <summary th:text="#{planned.propose.moveByHand}">Move a session</summary>
             <form th:action="@{/planned/propose/move}" method="post">
@@ -271,15 +271,15 @@
             </form>
         </details>
 
-        <!-- Its own form: a second submit button inside the accept form would post the ticks too, and
-             "discard" would then depend on which sessions happened to be ticked. -->
+        <!--/* Its own form: a second submit button inside the accept form would post the ticks too, and
+             "discard" would then depend on which sessions happened to be ticked. */-->
         <form th:action="@{/planned/propose/discard}" method="post" class="proposal-discard">
             <button class="btn btn-secondary" type="submit"
                     th:text="#{planned.propose.discard}">Discard</button>
         </form>
     </section>
 
-    <!--
+    <!--/*
       ---------- the week, as seven rows ----------
 
       Asked for by Davide. The agenda below has always been a list, which answers "what have I got
@@ -304,7 +304,7 @@
       both post the same thing to the same endpoint. The control is not a fallback nobody meant: a
       drag on a phone competes with the page's own scrolling, and half the people who try it will
       give up and look for a button. It is behind a summary so seven of them do not shout.
-    -->
+    */-->
     <section class="card agenda-week-card">
         <div class="card-head">
             <div class="card-title-row">
@@ -316,7 +316,7 @@
         </p>
 
         <ul class="agenda-week">
-            <!--
+            <!--/*
               One loop, and it has to be one loop.
 
               The divider and the day rows were written as two th:each over the same list, which is
@@ -324,12 +324,12 @@
               with the label "SETTIMANA PROSSIMA" sitting above Monday the 10th, a day already gone:
               the heading was in the right list and at the wrong end of it. A th:block iterates
               without emitting a tag of its own, so the two <li> below alternate the way they read.
-            -->
+            */-->
             <th:block th:each="slot, it : ${agendaWeek}">
 
-            <!-- The heading that opens next week's rows. Only on the second Monday: the first row
+            <!--/* The heading that opens next week's rows. Only on the second Monday: the first row
                  of the list is a Monday too, and labelling that one would be saying "this week" over
-                 the week the athlete is standing in. -->
+                 the week the athlete is standing in. */-->
             <li class="agenda-week-break" th:if="${slot.startsWeek() and !it.first}"
                 th:text="#{planned.week.next}">Next week</li>
 
@@ -342,21 +342,21 @@
                 <span class="agenda-day-head">
                     <span class="planned-day" th:text="${slot.dayName(#locale)}">Thursday</span>
                     <span class="planned-date" th:text="${slot.dayLabel()}">14/08</span>
-                    <!-- Always rendered, shown by CSS when the row is empty, so a row that becomes
+                    <!--/* Always rendered, shown by CSS when the row is empty, so a row that becomes
                          empty by dragging its session away can say "riposo" without the server
-                         drawing the page again. -->
+                         drawing the page again. */-->
                     <span class="agenda-day-rest" th:text="#{planned.propose.restDay}">rest</span>
                 </span>
 
-                <!-- "booked" and not "session": ${session} is one of Thymeleaf's own context
+                <!--/* "booked" and not "session": ${session} is one of Thymeleaf's own context
                      objects, so a th:each variable of that name silently shadows it and every
-                     expression under here would read the HTTP session instead. -->
+                     expression under here would read the HTTP session instead. */-->
                 <div th:each="booked : ${slot.sessions()}" class="agenda-item"
                      th:classappend="${booked.isDone()} ? 'agenda-item-done' : ''"
                      th:attr="data-session=${booked.id()}">
 
-                    <!-- The grip is the only thing that starts a drag: with touch-action on the whole
-                         row the page could not be scrolled by touching a session. -->
+                    <!--/* The grip is the only thing that starts a drag: with touch-action on the whole
+                         row the page could not be scrolled by touching a session. */-->
                     <span class="agenda-grip" aria-hidden="true">⠿</span>
 
                     <span class="agenda-item-main">
@@ -370,7 +370,7 @@
                               th:text="${booked.timeLabel()}">18:30</span>
                     </span>
 
-                    <!--
+                    <!--/*
                       One form per session, and the drag writes into it.
 
                       Dropping sets the select below and submits it: a booked session moved is a
@@ -381,7 +381,7 @@
                       hidden twin. Two inputs named "day" in one form is one value on the wire and
                       the other silently ignored - which of the two depends on the order they happen
                       to be written in, and that is not something to leave to a template.
-                    -->
+                    */-->
                     <details class="agenda-move-fold agenda-session-fold">
                         <summary>
                             <span th:text="#{planned.session.actions}">Change</span>
@@ -394,8 +394,8 @@
                                    th:for="'to-' + ${booked.id()}"
                                    th:text="#{planned.propose.whichDay}">To</label>
                             <select th:id="'to-' + ${booked.id()}" name="day">
-                                <!-- Days that have gone are not offered: the server refuses them
-                                     anyway, and a choice that cannot be taken is a bug on screen. -->
+                                <!--/* Days that have gone are not offered: the server refuses them
+                                     anyway, and a choice that cannot be taken is a bug on screen. */-->
                                 <option th:each="choice : ${agendaWeek}"
                                         th:unless="${choice.isPast(today)}"
                                         th:value="${choice.day()}"
@@ -408,18 +408,18 @@
                                     th:text="#{planned.propose.move}">Move</button>
                         </form>
 
-                        <!--
+                        <!--/*
                           And everything else that can be done to it, from the same fragment the list
                           below uses. Before this, a session on the grid could only be dragged to
                           another day: skipping, deleting and correcting lived in a second list that
                           repeated every row of the grid underneath it. One session, one place, all
                           of its controls.
-                        -->
+                        */-->
                         <th:block th:replace="~{fragments/planned-actions :: actions(${booked}, ${sports}, ${plans})}"></th:block>
                     </details>
                 </div>
 
-                <!--
+                <!--/*
                   What actually happened on a day that has gone.
 
                   Reported by Davide: the days behind today said "riposo" on days he had trained.
@@ -429,7 +429,7 @@
 
                   Only for the days already gone: ahead of today there is nothing to have happened,
                   and beside a session still to do a "done" line would read as a claim.
-                -->
+                */-->
                 <div th:each="done : ${slot.done()}" class="agenda-item agenda-item-actual"
                      th:if="${slot.isPast(today)}">
                     <span class="agenda-item-main">
@@ -453,25 +453,25 @@
         </p>
 
         <ul class="planned-list" th:unless="${#lists.isEmpty(planned)}">
-            <!--
+            <!--/*
               planned-is-today draws a coloured edge down the row. Two classes rather than one
               because they say different things: the state classes below say how the session ended,
               and this says which row is the one being asked about right now - so an athlete finds
               today without reading seven dates. It applies to a finished session too: "today, done"
               is worth seeing at a glance.
-            -->
+            */-->
             <li th:each="entry : ${planned}" class="planned-item"
                 th:classappend="${entry.isDone()} ? 'planned-done'
                                 : (${entry.isOverdue(today)} ? 'planned-missed'
                                 : (${entry.isOpen()} ? '' : 'planned-skipped'))
                                 + (${entry.isToday(today)} ? ' planned-is-today' : '')">
 
-                <!--
+                <!--/*
                   The day reads as a day. "giovedì 14/08" rather than a bare date, because the
                   question this page answers is which day of the week is free - and the weekday name
                   comes from the athlete's own locale rather than from eight message keys per
                   language.
-                -->
+                */-->
                 <div class="planned-when">
                     <span class="planned-day" th:text="${entry.dayName(#locale)}">Thursday</span>
                     <span class="planned-date" th:text="${entry.dayLabel()}">14/08</span>
@@ -495,17 +495,17 @@
                 <p class="muted planned-note" th:if="${entry.hasNote()}"
                    th:text="${entry.note()}">Trail shoes.</p>
 
-                <!--
+                <!--/*
                   What became of it. Done is set by the application when a matching workout lands, so
                   it is stated rather than offered; the other two are the athlete's own decisions.
-                -->
-                <!--
+                */-->
+                <!--/*
                   Done, and what was actually recorded beside it. The comparison is the point of the
                   line: "8 km planned" is what they meant to do and "7.2 km" is what happened, and
                   only the two together say anything. The percentage appears only where the plan
                   carried a number to compare against - "100% of a session described as legs" is not
                   a fact about anything.
-                -->
+                */-->
                 <p class="planned-status planned-status-done" th:if="${entry.isDone()}">
                     <span th:text="#{planned.status.done}">Done</span>
                     <span class="planned-actual" th:if="${entry.hasActual()}">

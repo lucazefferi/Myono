@@ -26,17 +26,17 @@
         </div>
     </div>
 
-    <!--
+    <!--/*
       The week, seven columns, at the top of this card.
 
       It sat between the ring and the two load tiles for one revision and came straight back:
       "questa settimana e bruciate in allenamento rimettila sotto la hero". Those tiles are what the
       readiness score is made of and they belong against it; the week is the next question down, and
       this card is where it goes.
-    -->
+    */-->
     <th:block th:replace="~{fragments/week-strip :: strip}"></th:block>
 
-    <!--
+    <!--/*
       A session the athlete actually wrote down, with a day on it. Above the weekly shortfall
       because it is the more specific answer to the same question: "tomorrow, 8 km" is what to do,
       and "7 km left this week" only narrows it down.
@@ -47,10 +47,10 @@
 
       The time appears only when the athlete set one. A default hour would be a time nobody chose,
       shown here and then quoted back at them by the coach.
-    -->
-    <!-- The same coloured edge as the agenda row, when the session it names is today. On this card
+    */-->
+    <!--/* The same coloured edge as the agenda row, when the session it names is today. On this card
          it is doing one more thing: the card is also shown for a session three days out, and the
-         stripe is what separates "go and do this" from "this is coming". -->
+         stripe is what separates "go and do this" from "this is coming". */-->
     <a class="next-planned" th:if="${nextPlanned != null}" th:href="@{/planned}"
        th:classappend="${nextPlanned.isToday(today)} ? 'planned-is-today' : ''">
         <span class="next-planned-eyebrow" th:text="#{next.planned.eyebrow}">Planned</span>
@@ -73,10 +73,10 @@
         </span>
     </a>
 
-    <!--
+    <!--/*
       Rest comes first and alone when it applies. A card that said "rest" and then listed three
       things still to do would be two instructions, and the athlete would follow the one they liked.
-    -->
+    */-->
     <p class="next-rest" th:if="${nextWorkout.restAdvised()}">
         <span th:replace="~{fragments/icons :: icon('load')}"></span>
         <span th:text="#{next.rest}">Your week is well above your usual. The next session is rest.</span>
@@ -84,9 +84,9 @@
 
     <th:block th:unless="${nextWorkout.restAdvised()}">
 
-        <!-- One line per discipline still short of what the athlete asked of themselves. The unit
+        <!--/* One line per discipline still short of what the athlete asked of themselves. The unit
              follows the sport, decided in one place: a runner's week is kilometres, an evening in
-             the gym is a session. -->
+             the gym is a session. */-->
         <ul class="next-gaps" th:if="${!#lists.isEmpty(nextWorkout.gaps())}">
             <li th:each="gap : ${nextWorkout.gaps()}" class="next-gap">
                 <span class="next-gap-sport"
@@ -102,7 +102,7 @@
            th:text="#{next.weekMet}">Your week is done. Anything more is a bonus.</p>
     </th:block>
 
-    <!--
+    <!--/*
       ---------- removed: the idle-schedule nudge ----------
 
       A card here used to name the gym schedule that had gone longest untouched and offer a button to
@@ -119,7 +119,7 @@
       the week strip above already says what is planned and what has not happened. If an idle
       schedule is ever worth surfacing again it needs an end: a way to say "not this one", or a
       reason that expires.
-    -->
+    */-->
 </section>
 
 </body>

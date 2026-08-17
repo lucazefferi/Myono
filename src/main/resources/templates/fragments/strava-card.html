@@ -26,8 +26,8 @@
      hx-swap="outerHTML">
 
     <div class="card-top">
-        <!-- Same clickable explainer as every other section of the dashboard: the heading is the
-             summary, the ? opens what the section actually does. -->
+        <!--/* Same clickable explainer as every other section of the dashboard: the heading is the
+             summary, the ? opens what the section actually does. */-->
         <details class="explain">
             <summary>
                 <h3 th:text="#{strava.heading}">Strava</h3>
@@ -36,12 +36,12 @@
             <p class="explain-body" th:text="#{explain.strava}">Explanation.</p>
         </details>
 
-        <!--
+        <!--/*
           The status, as a chip on the right of the heading. While a sync runs it carries a
           spinner rather than a static dot: "SYNC IN PROGRESS" on a page that never changes is
           indistinguishable from a page that has frozen, and the athlete's only way to tell was to
           reload. The spinner is what says the waiting is expected.
-        -->
+        */-->
         <span th:if="${stravaConnection != null}" class="status strava-status"
               th:with="status=${stravaConnection.status()}"
               th:classappend="${status == 'ERROR'} ? 'is-error' : (${syncing} ? 'is-syncing' : 'is-ok')">
@@ -51,19 +51,19 @@
         </span>
     </div>
 
-    <!--
+    <!--/*
       Feedback from connect / sync / disconnect, shown inside the card rather than at the top of
       the page, because that is where the athlete just clicked. The keys are Strava-specific on
       purpose: errorKey and successKey already belong to the upload form, and a single shared
       pair would print an upload rejection here as well, next to a Strava button that had
       nothing to do with it.
-    -->
+    */-->
     <div class="alert alert-error" th:if="${stravaErrorKey}" th:text="#{${stravaErrorKey}}">Failed.</div>
     <div class="alert alert-success" th:if="${stravaSuccessKey}" th:text="#{${stravaSuccessKey}}">Done.</div>
 
-    <!-- th:unless, not th:if="${!...}": Thymeleaf reads a missing attribute as false, whereas
+    <!--/* th:unless, not th:if="${!...}": Thymeleaf reads a missing attribute as false, whereas
          negating it with SpEL throws on null. A page that forgets to supply the flag then shows
-         "not configured", which is both true and harmless - not a stack trace. -->
+         "not configured", which is both true and harmless - not a stack trace. */-->
     <p class="muted strava-line" th:unless="${stravaEnabled}" th:text="#{strava.not-configured}">
         Strava sync is not configured on this server.
     </p>
@@ -77,7 +77,7 @@
     </div>
 
     <div class="strava-body" th:if="${stravaConnection != null}">
-        <!--
+        <!--/*
           "3 ore fa" rather than a timestamp: the question behind this line is whether the connector
           just ran, and 2026-07-29 14:03 UTC makes the athlete do the arithmetic. Past a week it
           becomes a UTC date, because "nine days ago" is vaguer than 29-07-2026.
@@ -85,7 +85,7 @@
           Two nested messages, resolved with #messages.msg: the outer one is the sentence, the inner
           one the phrase, and both have to exist in each language. RelativeTime picks the key so the
           singular and the plural are separate strings a translator can read.
-        -->
+        */-->
         <p class="muted strava-line" th:if="${stravaConnection.lastSyncedAt() != null}"
            th:with="ago=${stravaConnection.lastSyncedAgo()}"
            th:text="#{strava.last-sync(${#messages.msg(ago.key(), ago.value())})}">
@@ -94,7 +94,7 @@
         <p class="alert alert-error" th:if="${stravaConnection.lastError() != null}"
            th:text="#{strava.sync-error}">The last sync failed.</p>
 
-        <!--
+        <!--/*
           ---------- is Strava pushing, or are you the one pressing the button? ----------
 
           This was known only to the server log. An athlete whose workouts arrived only when they
@@ -109,7 +109,7 @@
           The dot carries no meaning on its own - the words beside it say the same thing, and the
           state is not colour-coded green/red for the same reason: "on" and "off" are both fine
           states here, one is just slower.
-        -->
+        */-->
         <details class="explain strava-push" th:classappend="${stravaPushActive} ? ' is-live' : ''">
             <summary>
                 <span class="push-dot" aria-hidden="true"></span>
@@ -125,23 +125,23 @@
             </p>
         </details>
 
-        <!--
+        <!--/*
           Both actions on one row, and not equally weighted: syncing is the everyday one, so it
           keeps the filled button; disconnecting destroys history, so it is quiet and sits at the
           far end, away from the thumb that just pressed Sync.
-        -->
+        */-->
         <div class="strava-actions">
             <form th:action="@{/connections/strava/sync}" method="post">
-                <!-- Disabled while a sync runs: the only possible outcome of pressing it
-                     again would be the "limited" error message. -->
+                <!--/* Disabled while a sync runs: the only possible outcome of pressing it
+                     again would be the "limited" error message. */-->
                 <button class="btn btn-primary" type="submit" th:disabled="${syncing}"
                         th:text="#{strava.sync}">Sync now</button>
             </form>
-            <!--
+            <!--/*
               data-confirm is read by app.js: an inline onsubmit handler is blocked by
               script-src 'self', and a confirmation that silently never appears is worse than
               none at all - the first click would simply destroy the history.
-            -->
+            */-->
             <form class="strava-danger" th:action="@{/connections/strava/disconnect}" method="post"
                   th:attr="data-confirm=#{strava.disconnect.confirm}">
                 <button class="btn btn-quiet" type="submit" th:text="#{strava.disconnect}">Disconnect</button>
@@ -153,12 +153,12 @@
         </p>
     </div>
 
-    <!--
+    <!--/*
       Credit and the way back, on one rule at the foot of the card: required by the API
       Agreement, and belonging at the bottom rather than in the middle of the controls, where it
       read as one more thing to act on. Only rendered once connected - crediting Strava on a card
       that shows no Strava data would be false.
-    -->
+    */-->
     <div class="strava-foot" th:if="${stravaConnection != null}">
         <span class="strava-credit" th:text="#{strava.poweredBy}">Powered by Strava</span>
         <a class="strava-account"

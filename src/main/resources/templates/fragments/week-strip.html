@@ -13,7 +13,7 @@
 <body>
 
 <th:block th:fragment="strip">
-    <!--
+    <!--/*
   ---------- the week, as seven columns ----------
 
   Drawn by Davide, who sent the layout: the same seven-column shape as the chart further down the
@@ -28,22 +28,22 @@
 
   Costs nothing. It is the athlete's own sessions, their own workouts and a subtraction, so it can
   be first on the page and right every time, with no budget guarding it.
--->
+*/-->
 <ul class="week-strip" th:if="${weekGlance != null and !weekGlance.isEmpty()}">
     <li th:each="col : ${weekGlance.days()}" class="week-day"
         th:classappend="${col.stateClass()}
                 + (${col.isToday(today)} ? ' week-day-today' : '')
                 + (${col.isPast(today)} ? ' week-day-past' : '')">
 
-        <!-- One mark for the day, never one per session. A column this wide has room to say
-             whether the day happened, and no room to count what was in it. -->
+        <!--/* One mark for the day, never one per session. A column this wide has room to say
+             whether the day happened, and no room to count what was in it. */-->
         <span class="week-mark" aria-hidden="true">
             <span th:if="${col.isDone()}">&#10003;</span>
             <span th:if="${col.isMissed()}">&#10005;</span>
         </span>
 
-        <!-- What the day was for, each discipline named once. Not the distance: seven columns on a
-             phone is about forty pixels each, and "corsa" fits where "8,2 km corsa" does not. -->
+        <!--/* What the day was for, each discipline named once. Not the distance: seven columns on a
+             phone is about forty pixels each, and "corsa" fits where "8,2 km corsa" does not. */-->
         <span class="week-sport">
             <span th:each="sport : ${col.sports()}"
                   th:text="#{'sport.short.' + ${sport}}">Corsa</span>
@@ -55,7 +55,7 @@
     </li>
 </ul>
 
-<!--
+<!--/*
   And what it adds up to, in a sentence that is allowed to be good news.
 
   The card this replaces had one register - what is missing - so a week going well produced a
@@ -63,7 +63,7 @@
   tipo 'sei a buon punto per completare la settimana programmata'". Five verdicts, computed in
   Java (WeekAtAGlance.verdict) so the wording cannot drift from the arithmetic, and "behind" means
   what is left does not fit in the days that remain - not merely that something was missed.
--->
+*/-->
 <p class="week-verdict" th:if="${weekGlance != null and !weekGlance.isEmpty()}"
    th:classappend="'verdict-' + ${weekGlance.verdict().name().toLowerCase()}"
    th:text="#{${weekGlance.verdictKey()}(${weekGlance.doneOfPlan()}, ${weekGlance.planned()},

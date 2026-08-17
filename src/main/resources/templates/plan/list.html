@@ -32,8 +32,8 @@
                               th:text="#{plan.exerciseSets(${plan.exercises().size()}, ${plan.totalSets()})}">3 esercizi · 12 serie</span>
                     </span>
                 </a>
-                <!-- The bridge to the Tracker: this is the only place "Esegui Scheda" appears
-                     besides the dashboard card, and it is the whole reason the library exists. -->
+                <!--/* The bridge to the Tracker: this is the only place "Esegui Scheda" appears
+                     besides the dashboard card, and it is the whole reason the library exists. */-->
                 <form th:action="@{'/plans/' + ${plan.id()} + '/execute'}" method="post">
                     <button class="btn btn-secondary btn-run" type="submit"
                             th:text="#{plan.execute}">Esegui Scheda</button>

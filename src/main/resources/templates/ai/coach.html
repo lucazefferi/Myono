@@ -14,12 +14,12 @@
             How direct you want the coach to be. It changes the wording, not the advice.
         </p>
 
-        <!--
+        <!--/*
           Two groups, one form. Radios rather than a select for the same reason as the sex control on
           the profile: three options all worth reading, and a group that works without opening
           anything. Each carries its own description, because "Strict" alone does not tell anybody
           what they are about to get.
-        -->
+        */-->
         <form th:action="@{/coach}" method="post">
             <fieldset class="tone-group">
                 <legend th:text="#{coach.tone.general}">Coach</legend>
@@ -57,11 +57,11 @@
         </form>
     </div>
 
-    <!--
+    <!--/*
       Stated plainly, and last. A tone setting that could change what the coach is willing to
       recommend would be a way of talking the application out of its own limits, and an athlete
       choosing "strict" is entitled to know that is not what they are buying.
-    -->
+    */-->
     <div class="card disclaimer">
         <p th:text="#{coach.tone.limits}">
             No setting changes the advice itself, only how it is worded.

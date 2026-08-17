@@ -7,8 +7,8 @@
 </head>
 <body>
 <main class="app-shell">
-    <!-- The logo, full size: the same fragment the top bar renders small. This page has no bar,
-         so this is the only place the brand appears - and it is the first thing anybody sees. -->
+    <!--/* The logo, full size: the same fragment the top bar renders small. This page has no bar,
+         so this is the only place the brand appears - and it is the first thing anybody sees. */-->
     <h1 class="brand">
         <span th:replace="~{fragments/brand :: mark}"></span>
     </h1>
@@ -40,8 +40,8 @@
             <input type="password" id="confirmPassword" th:field="*{confirmPassword}" autocomplete="new-password" required>
             <div class="field-error" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}"></div>
 
-            <!-- Two separate, unchecked boxes: health data is a GDPR art. 9 special
-                 category, so its consent cannot be bundled with the privacy policy. -->
+            <!--/* Two separate, unchecked boxes: health data is a GDPR art. 9 special
+                 category, so its consent cannot be bundled with the privacy policy. */-->
             <div class="checkbox-row">
                 <input type="checkbox" id="privacyAccepted" th:field="*{privacyAccepted}">
                 <label for="privacyAccepted"

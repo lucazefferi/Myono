@@ -16,7 +16,7 @@
         Ask your coach anything about your training.
     </p>
 
-    <!--
+    <!--/*
       The way back into a long conversation.
 
       The thread draws the fifty most recent messages, which is the right thing for a page that
@@ -28,7 +28,7 @@
       twice, once above each chunk. app.js keeps the athlete looking at the same message across the
       swap: the new content goes on above, so anchoring to the distance from the bottom holds the
       view still while the scrollbar grows upwards.
-    -->
+    */-->
     <p class="thread-earlier" th:if="${hasEarlier}">
         <button type="button" class="btn btn-secondary btn-small" data-earlier="1"
                 th:hx-get="@{'/chat/' + ${conversationId} + '/earlier'(shown=${shownCount})}"
@@ -36,8 +36,8 @@
                 th:text="#{chat.earlier}">Show earlier messages</button>
     </p>
 
-    <!-- Grouped by day, with a separator between groups. ChatDay does the date
-         work; this only chooses which of the three labels to print. -->
+    <!--/* Grouped by day, with a separator between groups. ChatDay does the date
+         work; this only chooses which of the three labels to print. */-->
     <div th:each="day : ${chatDays}" class="chat-day">
         <p class="day-sep">
             <span th:if="${day.isToday()}" th:text="#{chat.today}">Today</span>
@@ -49,10 +49,10 @@
         <div th:each="message : ${day.messages()}"
              th:class="${message.fromCoach()} ? 'bubble bubble-coach' : 'bubble bubble-athlete'">
 
-            <!-- The time costs nothing to show: createdAt is already loaded, already in
+            <!--/* The time costs nothing to show: createdAt is already loaded, already in
                  memory and already used to group the thread by day. Only the hour and
                  minute - the day is on the separator above, repeating it in every
-                 bubble would be noise. -->
+                 bubble would be noise. */-->
             <span class="bubble-who">
                 <span th:text="${message.fromCoach()} ? #{chat.coach} : #{chat.you}">Coach</span>
                 <time class="bubble-time"
@@ -74,7 +74,7 @@
     </p>
 </div>
 
-<!--
+<!--/*
   What the POST returns: the thread, plus the conversation id as an out-of-band
   swap.
 
@@ -84,7 +84,7 @@
   open a brand new conversation - the coach forgetting the previous turn while
   appearing to hold a conversation. Replacing the hidden input by id, out of band,
   keeps the form pointing at the thread the athlete is actually reading.
--->
+*/-->
 <th:block th:fragment="threadRefresh">
     <div th:replace="~{fragments/chat-messages :: thread}"></div>
     <input type="hidden" id="conversationId" name="conversationId"

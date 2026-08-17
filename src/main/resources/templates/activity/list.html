@@ -11,8 +11,8 @@
 
         <div class="alert alert-success" th:if="${successKey}" th:text="#{${successKey}}">Done.</div>
 
-        <!-- Plain GET form: the filters end up in the URL, so a filtered list can be
-             shared or bookmarked. -->
+        <!--/* Plain GET form: the filters end up in the URL, so a filtered list can be
+             shared or bookmarked. */-->
         <form th:action="@{/activities}" method="get" class="filter-form">
             <label for="sport" th:text="#{activity.filter.sport}">Sport</label>
             <select id="sport" name="sport">

@@ -20,7 +20,7 @@
 <body>
 
 <th:block th:fragment="hero(oob)">
-<!--
+<!--/*
   The readiness ring is the first thing on the page.
 
   It is the one number an athlete opens the app for - "can I train hard
@@ -33,11 +33,11 @@
   length set by a stroke offset computed server-side. Rotated in CSS so it
   starts at twelve o'clock. The offset travels as an SVG presentation
   attribute, not a style attribute, which is what lets it survive our CSP.
--->
+*/-->
 <section class="hero" id="load"
          th:attr="hx-swap-oob=${oob} ? 'true' : null">
 
-    <!--
+    <!--/*
       The greeting is the page's heading, and the wordmark is gone from here.
 
       It used to open with <h1 class="brand">Koræi</h1> at 53px - measured 200px below the KORÆI in
@@ -55,7 +55,7 @@
 
       No example payload in this comment on purpose: it would be served to every browser that loads
       the dashboard, and a scanner cannot tell a comment from a hole.
-    -->
+    */-->
     <h1 class="greet" th:text="#{dashboard.greeting(${displayName})}">Hello.</h1>
 
     <div class="readiness" th:if="${summary.readiness() != null}">
@@ -66,13 +66,13 @@
                         th:attr="stroke-dasharray=389.6,
                                  stroke-dashoffset=${summary.readinessDashOffset(389.6)}"/>
             </svg>
-            <!-- "64/100" rather than a bare number: a score means nothing without
-                 the scale it sits on, and the ring alone does not say what full is. -->
+            <!--/* "64/100" rather than a bare number: a score means nothing without
+                 the scale it sits on, and the ring alone does not say what full is. */-->
             <div class="gauge-inner">
                 <span class="gauge-reading">
-                    <!-- data-countup: the figure counts up from zero over half a second when the
+                    <!--/* data-countup: the figure counts up from zero over half a second when the
                          page opens. The number in the markup is the real one, so with scripts off,
-                         or with reduced motion asked for, it is simply there. -->
+                         or with reduced motion asked for, it is simply there. */-->
                     <span class="gauge-score" data-countup
                           th:text="${summary.readiness()}">64</span>
                     <span class="gauge-outof">/100</span>
@@ -80,24 +80,24 @@
             </div>
         </div>
 
-        <!--
+        <!--/*
           What the number is, said in one word under it.
 
           Reported after use: a ring with "45/100" and "ATTENZIONE" under it does not say what is
           being scored out of a hundred - it could be the week, the plan, the last session. It is
           physical condition, so the ring now says so, above the state rather than instead of it:
           the word names the measurement, the state is the reading.
-        -->
+        */-->
         <p class="gauge-caption" th:text="#{dashboard.readiness.label}">Condition</p>
 
-        <!--
+        <!--/*
           The state label and its "?" are the summary, exactly like the section
           headings elsewhere. They were a flex row with the <details> as one item,
           which sized the element to the width of the "?" - so the explanation
           inside it had 20px to lay out in and spilled off both edges of the
           screen when opened. As a summary, the <details> is a full-width block
           and its body simply cannot overflow.
-        -->
+        */-->
         <details class="explain readiness-state">
             <summary>
                 <span class="gauge-state"
@@ -107,7 +107,7 @@
             <p class="explain-body" th:text="#{explain.readiness}">Explanation.</p>
         </details>
 
-        <!--
+        <!--/*
           ---------- the coach's reading of all of it, where the athlete looks first ----------
 
           This was a fixed sentence per state: "you have not done any of what you set yourself yet,
@@ -123,7 +123,7 @@
           The fixed sentence stays as the fallback. On a first visit, or when the day's allowance is
           spent, a ring with no explanation under it is worse than a general one - and it is what
           keeps the page working with the provider down.
-        -->
+        */-->
         <th:block th:with="loadBox=${T(app.koraei.model.DashboardBox).LOAD},
                            hasLoadAdvice=${boxComments != null and boxComments.get(loadBox) != null},
                            loadAdvicePending=${boxPending != null and boxPending.contains(loadBox)}">
@@ -141,25 +141,25 @@
     </div>
 
 
-    <!--
+    <!--/*
       The figures sit directly under the ring, because they are what the ring is made of: a week at
       303% of the usual is the reason the score reads "ease off". Separating them into their own
       card lower down meant the score and its justification were never on screen together.
-    -->
+    */-->
     <div class="load-block" th:if="${summary.hasData()}">
         <details class="explain load-heading">
             <summary>
                 <span class="microlbl" th:text="#{dashboard.load.heading}">Training load</span>
                 <span class="explain-mark" aria-hidden="true">?</span>
             </summary>
-            <!-- Which comparison this is. The two denominators mean genuinely different things,
+            <!--/* Which comparison this is. The two denominators mean genuinely different things,
                  and an athlete who cannot tell which one they are looking at cannot judge the
-                 number. -->
+                 number. */-->
             <p class="explain-body"
                th:text="${summary.isAgainstPlan()} ? #{explain.load.plan} : #{explain.load}">Explanation.</p>
         </details>
 
-        <!--
+        <!--/*
           ---------- one figure, in a unit people already own ----------
 
           There used to be three tiles here: "249 punti carico", "279 punti carico" and "0,88
@@ -176,7 +176,7 @@
           It also stops the page saying the same thing three times. The ring, its state word, and
           the ratio were all derived from this one number - readiness IS a curve over it - so three
           tiles were three views of a single fact, none of them in plain language.
-        -->
+        */-->
         <div class="tiles">
             <div class="tile" th:if="${summary.weekPercent() != null}"
                  th:classappend="${summary.isLoadSpiking()} ? ' tile-warn' : ''">
@@ -187,16 +187,16 @@
                 <span class="tile-value">
                     <b th:text="${summary.weekPercent()} + '%'">88%</b>
                 </span>
-                <!-- "delle 6 sedute che ti sei dato", not "della tua settimana tipo": the tile is
-                     a fraction and it has to name its own denominator. -->
+                <!--/* "delle 6 sedute che ti sei dato", not "della tua settimana tipo": the tile is
+                     a fraction and it has to name its own denominator. */-->
                 <span class="tile-hint" th:unless="${summary.isAgainstPlan()}"
                       th:text="#{dashboard.load.thisWeekHint}">of your usual week</span>
-                <!--
+                <!--/*
                   One line per discipline, in the unit its target was written in. A single
                   percentage cannot say "one of three gym sessions and 7,5 of twelve kilometres",
                   and that is the sentence the athlete asked for: the percentage says how the week
                   is going, these say which half is behind.
-                -->
+                */-->
                 <span class="week-counters" th:if="${summary.isAgainstPlan()}">
                     <span class="week-counter" th:each="row : ${summary.plannedWeek().counters()}"
                           th:text="#{'dashboard.load.counter.' + ${row.unitSuffix()}(
@@ -210,7 +210,7 @@
                 </span>
             </div>
 
-            <!--
+            <!--/*
               The fourth tile: what training cost today, and nothing else.
 
               It read "today's expenditure" over resting metabolism plus training, and the athlete's
@@ -226,7 +226,7 @@
 
               So: training only, which is the part we can honestly account for. Zero before the
               first session is true, and it moves the moment one lands.
-            -->
+            */-->
             <div class="tile">
                 <span class="tile-label">
                     <span th:replace="~{fragments/icons :: icon('load')}"></span>
@@ -240,20 +240,20 @@
                       th:text="#{dashboard.load.spendHint}">from today's sessions</span>
                 <span class="tile-hint" th:unless="${energy.hasTraining()}"
                       th:text="#{dashboard.load.spendNone}">nothing recorded yet today</span>
-                <!-- Said on the tile, not in a footnote: this number sits beside what the athlete
+                <!--/* Said on the tile, not in a footnote: this number sits beside what the athlete
                      has eaten, so it is read as permission. Only when there is something to
-                     qualify - marking a zero as an estimate is noise. -->
+                     qualify - marking a zero as an estimate is noise. */-->
                 <span class="tile-flag" th:if="${energy.isApproximate()}"
                       th:text="#{dashboard.load.spendEstimated}">Estimate</span>
             </div>
         </div>
         </div>
 
-        <!--
+        <!--/*
           And the reason, once, under the grid: an estimate the athlete can improve is worth telling
           them how to improve. Only when nothing is connected - repeating it to somebody who already
           synced a watch that simply has not recorded anything today would be noise.
-        -->
+        */-->
         <p class="muted load-estimate-note"
            th:if="${energy != null and energy.isApproximate() and energy.shouldSuggestConnecting()}">
             <span th:text="#{dashboard.load.spendEstimated.explain}">

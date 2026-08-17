@@ -27,13 +27,13 @@
 
 <th:block th:fragment="spinner(name)" th:switch="${name}">
 
-    <!--
+    <!--/*
       Running shoes, alternating, for the coach reading your training.
 
       Two shoes on one baseline, each lifting and settling half a cycle apart, so the pair reads as
       a stride rather than as two things bouncing. The little tick behind each is the ground going
       past.
-    -->
+    */-->
     <svg th:case="'shoes'" class="waiting waiting-shoes" viewBox="0 0 64 32" fill="none"
          stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"
          aria-hidden="true">
@@ -47,12 +47,12 @@
         </g>
     </svg>
 
-    <!--
+    <!--/*
       A barbell being pressed, for the gym.
 
       The bar travels up and down and the plates flex a little at the ends, which is what a loaded
       bar does and what makes the weight legible without drawing a person holding it.
-    -->
+    */-->
     <svg th:case="'barbell'" class="waiting waiting-barbell" viewBox="0 0 64 32" fill="none"
          stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"
          aria-hidden="true">
@@ -64,12 +64,12 @@
         <path class="rack" d="M8 28h48"/>
     </svg>
 
-    <!--
+    <!--/*
       A fork over a plate, for a meal being read from a photo.
 
       The plate is the still part and the fork is what moves, which is the right way round: the
       food is the subject and the reading is the activity.
-    -->
+    */-->
     <svg th:case="'fork'" class="waiting waiting-fork" viewBox="0 0 64 32" fill="none"
          stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"
          aria-hidden="true">
@@ -81,12 +81,12 @@
         </g>
     </svg>
 
-    <!--
+    <!--/*
       Three dots, for a wait with no subject of its own.
 
       The fallback, and the quietest of the four. A generic wait gets a generic animation rather
       than a shoe that would be claiming to be about running.
-    -->
+    */-->
     <th:block th:case="*">
         <svg class="waiting waiting-dots" viewBox="0 0 64 32" fill="currentColor"
              aria-hidden="true">
@@ -98,13 +98,13 @@
 
 </th:block>
 
-<!--
+<!--/*
   The whole pending state: the animation and the sentence beside it.
 
   One fragment rather than two elements at each of the call sites, so the layout of a wait is
   written once. `label` is already-resolved text, because the caller knows which message key it
   wants and half of them are conditional.
--->
+*/-->
 <th:block th:fragment="wait(name, label)">
     <span th:replace="~{fragments/waiting :: spinner(${name})}"></span>
     <span class="waiting-label" th:text="${label}">Working…</span>

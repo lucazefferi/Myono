@@ -35,11 +35,11 @@
                 Your first week is waiting for you to approve it, session by session.
             </p>
 
-            <!--
+            <!--/*
               What is still open, if anything. Each line is the question that went unanswered, what it
               costs, and a way straight back to it. Nothing here nags: the athlete chose to skip, and
               this is the receipt for that choice rather than a second attempt at asking.
-            -->
+            */-->
             <ul class="onboarding-list" th:if="${!missing.isEmpty()}">
                 <li th:each="dot : ${missing}">
                     <span class="onboarding-list-what"

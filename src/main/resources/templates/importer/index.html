@@ -24,8 +24,8 @@
         <div class="alert alert-error" th:if="${errorKey}" th:text="#{${errorKey}}">Upload failed.</div>
         <div class="alert alert-success" th:if="${successKey}" th:text="#{${successKey}}">Done.</div>
 
-        <!-- Per-file feedback: one bad export in a batch of twenty must not hide
-             the nineteen that worked (spec RF-05). -->
+        <!--/* Per-file feedback: one bad export in a batch of twenty must not hide
+             the nineteen that worked (spec RF-05). */-->
         <ul class="upload-results" th:if="${results}">
             <li th:each="result : ${results}">
                 <span th:text="${result.filename()}">file.fit</span>

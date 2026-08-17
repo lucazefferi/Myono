@@ -36,11 +36,11 @@
 
             <div class="job-main">
                 <div class="job-title">
-                    <!-- th:text escapes the filename: it comes from the uploader and is
-                         display data only, never trusted markup. -->
+                    <!--/* th:text escapes the filename: it comes from the uploader and is
+                         display data only, never trusted markup. */-->
                     <span class="job-name" th:text="${job.filename()}">activity.fit</span>
-                    <!-- When it was imported. Uploading a year of history in batches makes
-                         "which of these did I already do?" a real question. -->
+                    <!--/* When it was imported. Uploading a year of history in batches makes
+                         "which of these did I already do?" a real question. */-->
                     <span class="job-time"
                           th:text="${when.format(job.createdAt(), 'dd/MM/yyyy HH:mm')}">01/01 10:00</span>
                 </div>
@@ -63,7 +63,7 @@
     </ul>
 </div>
 
-<!--
+<!--/*
   What the poller actually returns.
 
   The job list, plus - only on the response where the last job has just finished
@@ -72,11 +72,11 @@
   nothing itself, so the response is exactly the #jobs div and, when relevant,
   the #load section beside it: two top-level elements, which is what HTMX needs
   to apply one as the target swap and the other by id.
--->
+*/-->
 <th:block th:fragment="jobListRefresh">
     <div th:replace="~{fragments/import-jobs :: jobList}"></div>
 
-    <!--
+    <!--/*
       The condition has to be on a *wrapper*, not on the element that carries
       th:replace. Thymeleaf runs th:replace before th:if - the element is gone by
       the time the condition would be evaluated - so `th:if` and `th:replace`
@@ -84,7 +84,7 @@
       style point: the hero reads ${summary}, which is only in the model when the
       hero is wanted, so the always-included version blew up with a null pointer
       on the standalone /import page.
-    -->
+    */-->
     <th:block th:if="${refreshHero}">
         <div th:replace="~{fragments/readiness-hero :: hero(true)}"></div>
     </th:block>

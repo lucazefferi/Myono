@@ -27,12 +27,12 @@
 <th:block th:fragment="mark">
     <svg class="logo-ring" viewBox="0 0 24 24" aria-hidden="true">
         <defs>
-            <!--
+            <!--/*
               The id has to be unique in the document, and this fragment can appear twice on one page
               (the bar and the hero). Two identical gradient ids would be legal-ish and confusing;
               instead both references point at the same definition, which is exactly what we want -
               the second copy simply reuses the first one's gradient.
-            -->
+            */-->
             <linearGradient id="markRing" x1="0" y1="1" x2="1" y2="0">
                 <stop class="mark-stop-foot" offset="0"/>
                 <stop class="mark-stop-head" offset="1"/>

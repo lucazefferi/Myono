@@ -17,14 +17,14 @@
             That picture could not be used.
         </div>
 
-        <!--
+        <!--/*
           The profile picture. Its own form, because it is the one upload here and mixing a file
           into the form beside it would make every save of a weight a multipart request.
 
           Whatever is uploaded is re-encoded small before it is stored - see ProfilePhotoService,
           which is also where the reason for that is written down. Nothing is drawn from the
           uploaded bytes: the img points at a route that serves what this application encoded.
-        -->
+        */-->
         <div class="avatar-row">
             <img class="avatar avatar-lg" th:if="${hasPhoto}" th:src="@{/profile/photo}"
                  th:attr="alt=#{profile.photo.alt}" width="96" height="96">
@@ -58,12 +58,12 @@
             <input type="text" id="displayName" th:field="*{displayName}" required>
             <div class="field-error" th:if="${#fields.hasErrors('displayName')}" th:errors="*{displayName}"></div>
 
-            <!--
+            <!--/*
               Required and optional, said out loud and in that order. Every estimate in the
               application - the energy target, BMI, the coach's context - reads the first group, and
               an athlete who does not know which fields those are fills in whichever ones look
               interesting. The headings are also what the menu links to.
-            -->
+            */-->
             <h3 class="form-section" id="biometrics-required"
                 th:text="#{profile.section.required}">Required data</h3>
 
@@ -75,13 +75,13 @@
             <input type="number" step="0.1" id="weightKg" th:field="*{weightKg}">
             <div class="field-error" th:if="${#fields.hasErrors('weightKg')}" th:errors="*{weightKg}"></div>
 
-            <!--
+            <!--/*
               What the numbers above add up to. Read-only, because they are derived: correcting the
               weight corrects them, and an editable copy would be a second version of the truth.
 
               BMI carries no category. "Overweight" for a bodybuilder at 95 kg and 12% fat is not
               information, and this application gives no health advice - the number is the number.
-            -->
+            */-->
             <div class="derived" th:if="${bmi != null or bodyFat != null}">
                 <span class="derived-item" th:if="${bmi != null}">
                     <span class="derived-label" th:text="#{field.bmi}">BMI</span>
@@ -104,7 +104,7 @@
             <input type="number" step="0.1" id="heightCm" th:field="*{heightCm}">
             <div class="field-error" th:if="${#fields.hasErrors('heightCm')}" th:errors="*{heightCm}"></div>
 
-            <!--
+            <!--/*
               Sex and lifestyle, and they are here rather than in an "advanced" corner because every
               estimate in the application reads them: the energy target uses a different Mifflin
               constant per sex (166 kcal a day apart) and multiplies by the lifestyle factor (1.2 to
@@ -113,7 +113,7 @@
 
               Radios, not a select, for the same reason as the old theme control: two options both
               worth seeing, and a group that is operable without opening anything.
-            -->
+            */-->
             <label th:text="#{field.sex}">Sex</label>
             <div class="pick-row">
                 <label class="pick" th:each="option : ${sexes}">
@@ -139,7 +139,7 @@
             <p class="muted" th:text="#{profile.maxHrHint}">Leave empty to estimate it as 220 − age.</p>
             <div class="field-error" th:if="${#fields.hasErrors('maxHr')}" th:errors="*{maxHr}"></div>
 
-            <!--
+            <!--/*
               ---------- optional measurements ----------
 
               The three circumferences the Navy body-fat method needs: waist and neck for men, plus
@@ -149,7 +149,7 @@
 
               The result and its error margin are rendered together, just below. A body-fat figure
               without "± 4 points" beside it invites somebody to read a two-point change as progress.
-            -->
+            */-->
             <label id="measurements" th:text="#{field.measurements}">Measurements</label>
             <p class="muted" th:text="#{profile.measurementsHint}">
                 Optional. With the waist and the neck we can estimate body fat.
@@ -165,13 +165,13 @@
             <input type="number" step="0.5" min="50" max="250" id="hipCm" th:field="*{hipCm}">
             <p class="muted" th:text="#{profile.hipHint}">Needed for the estimate if you are female.</p>
 
-            <!--
+            <!--/*
               The goals and the weekly targets are not here any more, and this is not an oversight.
               A free-text "goals" box sat beside a structured goals page that stores the same
               intentions properly, and the weekly targets per sport sat between a height and a
               heart rate. Both were intentions rather than measurements; both are on /goals now,
               which is also where the athlete went looking for them.
-            -->
+            */-->
             <label for="preferredLanguage" th:text="#{field.language}">Language</label>
             <select id="preferredLanguage" th:field="*{preferredLanguage}">
                 <option value="en" th:text="#{language.english}">English</option>
@@ -179,7 +179,7 @@
             </select>
             <p class="muted" th:text="#{profile.languageHint}">Applied every time you sign in.</p>
 
-            <!--
+            <!--/*
               The appearance controls used to live here: two radios for dark and light. They moved to
               the top bar, where the colour selector is, because a setting you want to try is a
               setting you want to see change immediately - and reaching it through the menu, the
@@ -188,7 +188,7 @@
               The field is gone from this form, which is why UserService keeps the stored theme when
               the form does not carry one: without that, saving your weight would silently reset your
               appearance to the default.
-            -->
+            */-->
 
             <button class="btn btn-primary" type="submit" th:text="#{profile.save}">Save</button>
         </form>
@@ -219,7 +219,7 @@
         </form>
     </div>
 
-    <!--
+    <!--/*
       ---------- start again ----------
 
       Between deleting one activity and deleting the whole account there was nothing, and the gap
@@ -232,7 +232,7 @@
       stays rather than "all your data", the export link is offered before the button because the
       copy this makes is none, and data-confirm puts the confirmation dialogue in the way (see
       app.js and the <dialog> at the foot of layout.html).
-    -->
+    */-->
     <div class="card" id="reset">
         <details class="danger-zone">
             <summary th:text="#{reset.heading}">Start again</summary>

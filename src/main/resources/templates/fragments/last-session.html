@@ -27,20 +27,20 @@
          th:with="latest=${trainingDays[0]},
                   earlier=${#lists.size(trainingDays) > 1 ? trainingDays[1] : null}">
 
-    <!--
+    <!--/*
       The eyebrow says which day, in words.
 
       Not decoration: the card shows a whole day now, so "ultima sessione" over three workouts would
       be counting wrong. The date is what makes the block one thing - "Wednesday: weights and a walk"
       rather than two answers that happen to be adjacent.
-    -->
+    */-->
     <span class="card-eyebrow">
         <span th:text="#{lastSession.heading}">Last session</span>
         <span class="last-session-day"
               th:text="${when.formatDate(latest.day(), 'EEEE d MMMM')}">Wednesday 12 August</span>
     </span>
 
-    <!--
+    <!--/*
       Every workout of that day, open. The locals go on a wrapping block: th:replace has the higher
       precedence of the two and would pull the fragment in before th:with ran.
 
@@ -48,14 +48,14 @@
       ${session} to the HTTP session as one of its own context objects, so the name silently resolves
       to something else and every block renders empty. ReservedTemplateVariableTest catches it, which
       is the only reason this is a comment rather than a bug report.
-    -->
+    */-->
     <th:block th:each="done : ${latest.sessions()}">
         <th:block th:with="block=${done}">
             <th:block th:replace="~{fragments/last-session :: sessionBlock}"></th:block>
         </th:block>
     </th:block>
 
-    <!--
+    <!--/*
       The day before, behind one control that says how many workouts are in it.
 
       A count and not the word "espandi": the number is the reason to press it, and a control whose
@@ -65,10 +65,10 @@
 
       The link out is inside, at the foot: /sessions is where the rest of the history is, and it is
       the answer to "and before these" rather than to "what did I just do".
-    -->
+    */-->
     <details class="last-session-more" th:if="${earlier != null}">
-        <!-- No mark span: this summary draws its own chevron in CSS, and adding one here is how a
-             control ends up with two of them pointing opposite ways. -->
+        <!--/* No mark span: this summary draws its own chevron in CSS, and adding one here is how a
+             control ends up with two of them pointing opposite ways. */-->
         <summary>
             <span th:text="#{lastSession.others(${earlier.count()})}">2 more</span>
             <span class="last-session-day"
@@ -81,35 +81,35 @@
             </th:block>
         </th:block>
 
-        <!-- Straight to the full history, which is where the rest of them are. -->
+        <!--/* Straight to the full history, which is where the rest of them are. */-->
         <a class="btn btn-secondary" th:href="@{/sessions}"
            th:text="#{lastSession.allHistory}">All workouts</a>
     </details>
 
-    <!--
+    <!--/*
       The coach on this workout. Not a reading of what happened - the nightly job writes one of those
       as memory, in the third person, and printing it here made the card say "the athlete has
       completed 59% of the sessions planned this week" under a single run. This is what to do next,
       in the tone the athlete chose.
-    -->
+    */-->
     <th:block th:replace="~{fragments/box-comment :: forBox('LAST_SESSION')}"></th:block>
 </section>
 
 
-<!--
+<!--/*
   One workout: what it was, where it came from, and its four figures.
 
   A fragment because the card draws it in two places - the last day at the top, the day before it
   inside the fold - and two copies of a block carrying a delete form is two blocks that will
   disagree.
--->
+*/-->
 <div th:fragment="sessionBlock" class="last-session-block">
 
     <div class="card-head">
         <div class="card-title-row">
             <span th:replace="~{fragments/icons :: icon('session')}"></span>
             <h3 th:text="#{'sport.' + ${#strings.toLowerCase(block.activity().sportType())}}">Run</h3>
-            <!--
+            <!--/*
               ---------- where it came from, and the way to remove it ----------
 
               Stacked in one right-hand column: the badge says which device recorded the session,
@@ -126,7 +126,7 @@
 
               "back" says which page to return to, and the controller matches it against two names
               rather than redirecting to it - see ActivityController.returnTo.
-            -->
+            */-->
             <span class="card-head-end session-source">
                 <span class="badge-synced"
                       th:text="#{'source.' + ${#strings.toLowerCase(block.activity().source())}}">Strava</span>
@@ -139,14 +139,14 @@
                 </form>
             </span>
         </div>
-        <!-- The time alone. The date is on the card's eyebrow, or on the fold's summary, because
+        <!--/* The time alone. The date is on the card's eyebrow, or on the fold's summary, because
              every block under either of those is on the same day by construction - repeating it
-             under each one was the same date printed three times. -->
+             under each one was the same date printed three times. */-->
         <span class="muted last-session-when"
               th:text="${when.format(block.activity().startTime(), 'HH:mm')}">07:12</span>
     </div>
 
-    <!--
+    <!--/*
       Four tiles, two by two, and which four depends on what was done.
 
       A run reads distance, pace, zone, quality. A session in the weights room has no distance and
@@ -164,7 +164,7 @@
       NOT FOLDED, in either place this is drawn. The newest workout's figures are what the card is
       for, and the older ones are already inside a fold - a second one within it would be two taps
       to read a number.
-    -->
+    */-->
     <ul class="metric-grid">
         <li class="metric" th:if="${block.hasSets()}">
             <span class="metric-label"><span th:replace="~{fragments/icons :: icon('gym')}"></span><span th:text="#{lastSession.sets}">Sets</span></span>
@@ -185,18 +185,18 @@
         </li>
         <li class="metric" th:if="${block.activity().avgHeartRate() != null}">
             <span class="metric-label"><span th:replace="~{fragments/icons :: icon('heart')}"></span><span th:text="#{lastSession.hrZone}">Heart-rate zone</span></span>
-            <!-- The zone only when the athlete's maximum is known; without it, the bpm alone. -->
+            <!--/* The zone only when the athlete's maximum is known; without it, the bpm alone. */-->
             <span class="metric-value" th:if="${block.zone() != null}"
                   th:text="#{lastSession.zone(${block.zone()})} + ' · ' + ${block.activity().avgHeartRate()} + ' bpm'">Zone 3 · 158 bpm</span>
             <span class="metric-value" th:if="${block.zone() == null}"
                   th:text="${block.activity().avgHeartRate()} + ' bpm'">158 bpm</span>
         </li>
 
-        <!--
+        <!--/*
           The fourth figure, and the only one that is a judgement. The locals are assigned on a
           wrapper, not on the tag that pulls the fragment in: th:replace outranks th:with and
           would run first, handing the fragment nothing.
-        -->
+        */-->
         <th:block th:with="rating=${block.rating()}, ratingActivityId=${block.activity().id()}">
             <th:block th:replace="~{fragments/effectiveness :: tile}"></th:block>
         </th:block>

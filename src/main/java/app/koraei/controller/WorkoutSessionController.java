@@ -44,8 +44,19 @@ import app.koraei.service.WorkoutSessionService;
 @Controller
 public class WorkoutSessionController {
 
-    /** The fragment every in-place action answers with. */
+    /** The whole tracker, for the actions that change more than one card. */
     private static final String TRACKER = "fragments/workout-tracker :: tracker";
+
+    /**
+     * One exercise card, for the actions that change only that card.
+     *
+     * <p>The difference is measured, not stylistic. On a real schedule — eight exercises, four sets
+     * each — the whole tracker is about 150 KB of HTML, and every tick used to send all of it back:
+     * the phone reparses and re-lays-out the entire page for one checkbox, which is the five seconds
+     * that were reported, and the blocked main thread is why the bottom bar stopped answering taps.
+     * One card is around 8 KB.
+     */
+    private static final String EXERCISE_CARD = "fragments/workout-tracker :: exerciseCard";
 
     private final WorkoutSessionService sessions;
     private final TrainingHistoryService history;
@@ -149,7 +160,7 @@ public class WorkoutSessionController {
 
         sessions.saveExercise(currentUser.get().id(), sessionId, exerciseId,
                 SetFields.parse(fields), toggle);
-        return answer(sessionId, exerciseId, null, htmx, model);
+        return answerWithCard(sessionId, exerciseId, null, htmx, model);
     }
 
     /**
@@ -177,7 +188,7 @@ public class WorkoutSessionController {
             @RequestParam(required = false) Short restSeconds,
             @RequestHeader(value = "HX-Request", required = false) String htmx, Model model) {
         sessions.addSet(currentUser.get().id(), sessionId, exerciseId, reps, weightKg, restSeconds);
-        return answer(sessionId, exerciseId, null, htmx, model);
+        return answerWithCard(sessionId, exerciseId, null, htmx, model);
     }
 
     /**
@@ -224,7 +235,9 @@ public class WorkoutSessionController {
             @RequestParam(required = false) String note,
             @RequestHeader(value = "HX-Request", required = false) String htmx, Model model) {
         sessions.updateExerciseNote(currentUser.get().id(), sessionId, exerciseId, note);
-        return answer(sessionId, exerciseId, null, htmx, model);
+        // The note posts with hx-swap="none", so nothing is placed - but the card is what it belongs
+        // to, and answering with the whole tracker would build 150 KB nobody looks at.
+        return answerWithCard(sessionId, exerciseId, null, htmx, model);
     }
 
     /**
@@ -240,7 +253,7 @@ public class WorkoutSessionController {
             Model model, RedirectAttributes redirect) {
         Optional<GymCoachReply> reply = sessions.requestExerciseFeedback(
                 currentUser.get().id(), sessionId, exerciseId);
-        return answer(sessionId, exerciseId, refusal(reply, htmx, redirect), htmx, model);
+        return answerWithCard(sessionId, exerciseId, refusal(reply, htmx, redirect), htmx, model);
     }
 
     @PostMapping("/sessions/{sessionId}/notes")
@@ -302,6 +315,39 @@ public class WorkoutSessionController {
             return null;
         }
         return key;
+    }
+
+    /**
+     * One exercise card in place for HTMX, a redirect for everyone else.
+     *
+     * <p>For every action whose effect is contained in one card: saving its sets, ticking one of
+     * them, adding one, writing its note, asking the coach about it. The sets counter in the header
+     * travels with the card as an out-of-band swap — see {@code oobCounter} in the fragment — so the
+     * response carries both and the page cannot end up half-updated.
+     *
+     * <p>Falls back to the whole tracker when the exercise is no longer there, which is what a page
+     * left open after a delete looks like: swapping a card that has gone would leave the athlete
+     * looking at markup for something that no longer exists.
+     */
+    private String answerWithCard(UUID sessionId, UUID exerciseId, String errorKey,
+            String htmx, Model model) {
+        if (htmx == null) {
+            return "redirect:/sessions/" + sessionId + "#session-exercise-" + exerciseId;
+        }
+        return sessions.find(currentUser.get().id(), sessionId).map(workout -> {
+            model.addAttribute("workout", workout);
+            model.addAttribute("gymError", errorKey);
+            var card = workout.exercises().stream()
+                    .filter(e -> e.id().equals(exerciseId)).findFirst().orElse(null);
+            if (card == null) {
+                return TRACKER;
+            }
+            model.addAttribute("exercise", card);
+            // Tells the fragment to include the header's counter. On a full page render the header
+            // draws its own, and two elements with one id is invalid markup.
+            model.addAttribute("oobCounter", true);
+            return EXERCISE_CARD;
+        }).orElse("redirect:/plans");
     }
 
     /**

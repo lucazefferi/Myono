@@ -9,7 +9,7 @@
    - every asset is served from this application, never a CDN, which is what
      allows the strict Content-Security-Policy in SecurityConfig (§5.2).
 -->
-<!--
+<!--/*
   lang is rendered, not fixed. It was hardcoded to "en", which is wrong for half
   the users and had a consequence beyond correctness: app.js reads it to choose the
   speech-recognition language, so dictation always listened in English. Speaking
@@ -24,7 +24,7 @@
   flashes the wrong colours first. ThemeAdvice supplies all three, and each can
   only be one id out of a fixed set because each comes from an enum, so none can be
   reflected into the page as arbitrary text.
--->
+*/-->
 <html xmlns:th="http://www.thymeleaf.org"
       th:fragment="page(title, content)"
       th:attr="data-theme=${theme}, data-accent=${accent}, data-background=${background},
@@ -36,34 +36,34 @@
     <meta name="_csrf" th:content="${_csrf?.token}">
     <meta name="_csrf_header" th:content="${_csrf?.headerName}">
 
-    <!--
+    <!--/*
       HTMX injects its own <style> block for loading indicators. Our CSP has no
       'unsafe-inline', so the browser refuses it and logs an error on every page.
       app.css already styles .htmx-indicator, so the injected copy is redundant:
       turn it off rather than weaken the policy for it.
-    -->
-    <!--
+    */-->
+    <!--/*
       allowEval:false — HTMX otherwise probes for `new Function` at startup, which
       our CSP refuses; the probe is caught internally but the browser still logs a
       violation on every page. We use none of the features it enables (no hx-on,
       no `js:` expressions), so switching it off costs nothing and keeps the
       console honest — a console full of expected errors is where a real one hides.
-    -->
+    */-->
     <meta name="htmx-config" content='{"includeIndicatorStyles":false,"allowEval":false}'>
     <title th:replace="${title}">Koræi</title>
     <link rel="icon" href="/favicon.ico" sizes="32x32">
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" th:href="@{/css/app.css}">
 </head>
-<!--
+<!--/*
   data-zone is the zone the server used to decide what "today" means on this page. app.js compares
   it with the browser's own and reports a difference once, so the nutrition day and the expenditure
   reset at the athlete's midnight rather than at UTC's. Rendered only for signed-in athletes: there
   is no account to record it against otherwise, and the attribute's absence is what tells the script
   not to try.
--->
+*/-->
 <body th:attr="data-zone=${#authorization.expression('isAuthenticated()')} ? ${timeZone} : null">
-<!--
+<!--/*
   The menu's open/closed state.
 
   It sits here, ahead of everything, because the CSS that opens the drawer uses
@@ -72,11 +72,11 @@
 
   It keeps no `hidden` attribute: a hidden input is dropped from the tab order,
   and the menu has to stay reachable by keyboard. CSS parks it off-screen instead.
--->
+*/-->
 <input type="checkbox" id="menu-toggle" class="menu-toggle"
        th:if="${#authorization.expression('isAuthenticated()')}">
 
-<!--
+<!--/*
   Top bar. The application is a single page, so this is not a menu of
   destinations - the hamburger scrolls to a section of the page the athlete is
   already on.
@@ -84,18 +84,18 @@
   It is a checkbox and CSS, not JavaScript: the menu keeps working if a script
   fails to load, and there is no inline handler to punch a hole in the
   Content-Security-Policy.
--->
+*/-->
 <nav class="top" th:if="${#authorization.expression('isAuthenticated()')}">
-    <!--
+    <!--/*
       The logo, from fragments/brand - the same fragment the sign-in page renders large. It used to be
       drawn here inline and, separately, as a plain gradient word on the sign-in page: two logos for
       one brand, and the page every visitor sees first had the one without the ring.
-    -->
+    */-->
     <a class="logo" th:href="@{/dashboard}">
         <span th:replace="~{fragments/brand :: mark}"></span>
     </a>
 
-    <!--
+    <!--/*
       Colour selector, top right: closed it shows only what is in force - the accent you picked and
       the mode you are in - and opens to the four colours and the switch.
 
@@ -109,8 +109,8 @@
 
       The active swatch carries aria-current as well as a ring, so it is not colour alone that says
       which one is on: that matters most for exactly the athlete who cares about the colours.
-    -->
-    <!--
+    */-->
+    <!--/*
       Language, beside the colours and left of them.
 
       Two flags and their names: closed it shows the language in force, open it offers the other one.
@@ -123,7 +123,7 @@
 
       "from" is not needed - each link is the current path with one parameter added, so changing the
       language leaves the athlete on the page they were reading.
-    -->
+    */-->
     <details class="language">
         <summary th:attr="aria-label=#{language.open},title=#{language.open}">
             <span th:replace="~{fragments/flags :: flag(${#locale.language})}"></span>
@@ -145,11 +145,11 @@
         <summary th:attr="aria-label=#{appearance.open},title=#{appearance.open}">
             <span class="swatch is-current" aria-hidden="true"
                   th:classappend="'swatch-' + ${accent}"></span>
-            <!--
+            <!--/*
               Both icons are rendered and CSS shows the one that matches data-theme. That is what lets
               the switch be instant: app.js flips one attribute on <html> and the icon, the labels and
               every colour follow with no second request and nothing to swap.
-            -->
+            */-->
             <svg class="icon-dark" viewBox="0 0 24 24" width="15" height="15" fill="none"
                  stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
                 <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a7 7 0 1 0 10.5 10.5z"/>
@@ -174,7 +174,7 @@
                                  title=#{'accent.' + ${choice.messageSuffix()}}"></button>
             </span>
 
-            <!--
+            <!--/*
               One button, and it names the mode you would get - the only thing a toggle can honestly
               be labelled with. Both labels are rendered and CSS shows the right one, for the same
               reason as the icons above: after an instant switch there is no new page to render them.
@@ -182,14 +182,14 @@
               The posted value is correct on load for the no-script path; app.js recomputes it from
               the attribute it just set, so a second press in the same page sends the opposite value
               rather than repeating the first.
-            -->
+            */-->
             <button type="submit" name="theme" class="mode-toggle"
                     th:value="${theme == 'dark'} ? 'light' : 'dark'">
                 <span class="icon-dark" th:text="#{theme.light}">Light</span>
                 <span class="icon-light" th:text="#{theme.dark}">Dark</span>
             </button>
 
-            <!--
+            <!--/*
               How much of the background artwork to paint: as drawn, half, or none.
 
               Three named steps rather than a slider, because a slider invites somebody to hunt for a
@@ -200,7 +200,7 @@
               Buttons in the same form as the swatches above, each carrying its own value, so this
               works with scripts blocked exactly like the rest of the selector. The current step is
               marked with aria-current as well as a class - not colour alone.
-            -->
+            */-->
             <span class="appearance-row appearance-arena">
                 <span class="appearance-caption" th:text="#{appearance.background}">Background</span>
                 <button th:each="step : ${backgrounds}" type="submit" name="background"
@@ -218,7 +218,7 @@
     </label>
 </nav>
 
-<!--
+<!--/*
   Side drawer.
 
   It lives outside <nav class="top"> on purpose. As a child of the sticky bar it
@@ -229,7 +229,7 @@
 
   The scrim before it is a second <label> for the same checkbox, so tapping
   outside closes the drawer - no JavaScript, no inline handler.
--->
+*/-->
 <label for="menu-toggle" class="menu-scrim" aria-hidden="true"
        th:if="${#authorization.expression('isAuthenticated()')}"></label>
 
@@ -239,7 +239,7 @@
         <label for="menu-toggle" class="rbtn menu-close" th:attr="aria-label=#{nav.close}">×</label>
     </div>
 
-    <!--
+    <!--/*
       Eleven destinations, one line each, every one of them a link.
 
       It was briefly a tree: numbered sections that expanded inside the drawer onto their
@@ -256,21 +256,21 @@
       when they are two jobs the athlete thinks of separately: writing your own week, and asking the
       coach for one. The second anchors to the button that does it rather than to the top of the
       page, so the entry leads to the thing it names.
-    -->
-    <!--
+    */-->
+    <!--/*
       The way back into the guided setup, and only while it is open. An athlete who pressed "later" on
       question two has no other route back to question two, and the setup banners point at the pages
       rather than at the walk-through. It disappears for good once the setup is closed, which is why
       this is the first entry rather than a permanent thirteenth one.
-    -->
+    */-->
     <a class="menu-onboarding" th:if="${athlete != null and athlete.onboardingPending()}"
        th:href="@{/welcome}" th:text="#{menu.onboarding}">Finish setting up</a>
-    <!--
+    <!--/*
       Not the dashboard, not the profile, not the schedules: those three are the bottom bar, which is
       on every screen and one thumb away. A menu that repeats the bar is a menu somebody has to read
       past to find what is only here - and eleven destinations is already a list rather than a glance.
       Davide asked for the navigation trimmed to what is not already in the two bars, and this is it.
-    -->
+    */-->
     <a th:href="@{/goals}" th:text="#{menu.goals}">Goals</a>
     <a th:href="@{/weight}" th:text="#{menu.weight}">Weight</a>
     <a th:href="@{/diet}" th:text="#{menu.diet}">Eating plan</a>
@@ -281,7 +281,7 @@
     <a th:href="@{/planned}" th:text="#{menu.scheduled}">Scheduled sessions</a>
 
     <a th:href="@{/sessions}" th:text="#{menu.history}">Workout history</a>
-    <!--
+    <!--/*
       The .FIT upload. It had no entry point anywhere in the interface: the page, the queue, the
       parser and their tests were all in place and working, and the only way to reach them was to
       type /import into the address bar. It left the dashboard when the upload moved off it, and it
@@ -289,7 +289,7 @@
       changes that between them removed the last door to a whole feature.
 
       Next to the connections, because they are the same question: how does a workout get in here.
-    -->
+    */-->
     <a th:href="@{/import}" th:text="#{menu.import}">Upload .FIT files</a>
     <a th:href="@{/connections}" th:text="#{menu.sync}">Connections</a>
     <a th:href="@{/privacy}" th:text="#{menu.account}">Your data</a>
@@ -306,12 +306,12 @@
     </form>
 </aside>
 
-<!--
+<!--/*
   Setup banners: what is still missing before the application can do its job, most consequential
   first. Each whole strip is the link, so there is no small target to aim at on a phone and no
   ambiguity about what is clickable, and each disappears on its own once its thing is done.
   ProfileSetupAdvice decides which appear; an empty list renders nothing at all.
--->
+*/-->
 <div class="setup-banners" th:if="${!#lists.isEmpty(setupBanners)}">
     <a class="setup-banner" th:each="banner : ${setupBanners}" th:href="@{${banner.href()}}">
         <span class="setup-banner-text" th:text="#{${banner.messageKey()}}">Finish setting up.</span>
@@ -320,17 +320,17 @@
 </div>
 
 <main class="app-shell" th:replace="${content}">
-    <!-- page content is injected here -->
+    <!--/* page content is injected here */-->
 </main>
 
-<!--
+<!--/*
   Footer. The year is rendered server-side rather than by JavaScript: a copyright
   notice that disappears when scripts are blocked is worse than no notice.
 
   The health-data line is not decoration. Athletes are handing over medical
   information, and saying plainly where it lives - and that it is theirs to take
   or delete - is part of earning that (spec §7.12).
--->
+*/-->
 <footer class="site-footer">
     <div class="footer-inner">
         <div class="footer-brand">
@@ -340,8 +340,8 @@
 
         <nav class="footer-links">
             <a th:href="@{/privacy}" th:text="#{footer.privacy}">Your data</a>
-            <!-- Shown only when an address is configured: a "Support" link that opens a mail
-                 client addressed to nobody is worse than no link. -->
+            <!--/* Shown only when an address is configured: a "Support" link that opens a mail
+                 client addressed to nobody is worse than no link. */-->
             <a th:if="${supportEmail}" th:href="'mailto:' + ${supportEmail}"
                th:text="#{footer.support}">Support</a>
             <a th:href="@{''(lang='en')}" th:text="#{language.short.english}">EN</a>
@@ -359,13 +359,13 @@
     </div>
 </footer>
 
-<!--
+<!--/*
   Bottom bar, from the reference design: home on the left, profile on the right,
   and dictation as the large button in the middle - the one thing an athlete
   reaches for mid-session, placed where a thumb naturally lands.
 
   Only for signed-in athletes; the login page has nothing to navigate.
--->
+*/-->
 <nav class="bottom-bar" th:if="${#authorization.expression('isAuthenticated()')}">
     <a class="bar-icon" th:href="@{/dashboard}" th:attr="aria-label=#{nav.home}">
         <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor"
@@ -374,7 +374,7 @@
         </svg>
     </a>
 
-    <!--
+    <!--/*
       The coach, from wherever the athlete is. Without it the chat was reachable only from the
       dashboard, so on the Tracker - the one page you are on with a question in your head - there
       was no way to ask it.
@@ -383,7 +383,7 @@
       #coach, which landed on a box holding one line of the last reply and a button reading "open
       the chat": a speech bubble in the bottom bar means the chat, and answering it with a link to
       a link is one tap of ceremony on the page you were trying to leave.
-    -->
+    */-->
     <a class="bar-icon" th:href="@{/chat}" th:attr="aria-label=#{nav.chat}">
         <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor"
              stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -391,7 +391,7 @@
         </svg>
     </a>
 
-    <!--
+    <!--/*
       Dictation where dictation is possible, and the way to the coach everywhere else.
 
       It used to be a <button> hidden until app.js confirmed the browser could transcribe, and
@@ -403,8 +403,15 @@
       A link is the honest default: it always leads somewhere, from every page, with no script at
       all. app.js upgrades it in place on the pages that have a chat field, and only then does it
       start listening instead of navigating - which is why it carries both labels.
-    -->
-    <a id="mic-button" class="mic-fab" th:href="@{'/dashboard#coach'}"
+    */-->
+    <!--/*
+      To /chat, and it has to be: the href was /dashboard#coach, an anchor on the card that used to
+      carry three suggested questions. That card was removed when the home went from five ways to
+      talk to the coach down to one - and nothing updated the link. So the middle button of the
+      bottom bar, the biggest tap target in the application, navigated to an id that no longer
+      exists: on the dashboard it did nothing at all, which is how it was reported.
+    */-->
+    <a id="mic-button" class="mic-fab" th:href="@{/chat}"
        th:attr="aria-label=#{chat.open},title=#{chat.open},data-dictate-label=#{chat.dictate}">
         <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor"
              stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -415,14 +422,14 @@
         <span class="mic-pulse" aria-hidden="true"></span>
     </a>
 
-    <!--
+    <!--/*
       The gym, as the fourth destination. Two icons either side of the microphone, because a
       floating bar with three icons puts the microphone off-centre - and the microphone is the
       one control that has to sit where a thumb lands without aiming.
 
       The schedules earn the slot: they are the half of the app that is used standing up, and
       until now the only way in was the drawer.
-    -->
+    */-->
     <a class="bar-icon" th:href="@{/plans}" th:attr="aria-label=#{nav.plan}">
         <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor"
              stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -437,9 +444,9 @@
         </svg>
     </a>
 </nav>
-<!-- The messages app.js needs, as data attributes so they stay translated: a
+<!--/* The messages app.js needs, as data attributes so they stay translated: a
      script cannot read the message bundle, and hardcoding English strings in
-     JavaScript is how half an interface ends up monolingual. -->
+     JavaScript is how half an interface ends up monolingual. */-->
 <p class="mic-status" id="mic-status" hidden
    th:attr="data-listening=#{chat.listening},
             data-error-denied=#{chat.mic.denied},
@@ -447,18 +454,18 @@
             data-error-generic=#{chat.mic.failed}"
    th:text="#{chat.listening}">Listening…</p>
 
-<!--
+<!--/*
   Validation wording for app.js, as data attributes. The browser's own
   validationMessage would be simpler, but it follows the *browser's* language, not
   the page's - an athlete reading the Italian interface on an English browser would
   get English errors in the middle of Italian. Anything not covered here falls back
   to the browser's text, which is better than no message.
--->
+*/-->
 <span id="validation-messages" hidden
       th:attr="data-required=#{validation.required},
                data-email=#{validation.email}"></span>
 
-<!--
+<!--/*
   The confirmation asked before anything is deleted.
 
   It used to be the browser's own confirm(). Davide's reading of it was "sembra un bug", and he was
@@ -473,13 +480,13 @@
 
   One dialogue for the whole application, filled in by app.js from the pressed form's data-confirm.
   Ten copies of this markup would be ten places to fix a wording.
--->
+*/-->
 <dialog id="confirm-dialog" class="confirm-dialog" aria-labelledby="confirm-question">
     <form method="dialog" class="confirm-form">
         <p class="confirm-question" id="confirm-question" th:text="#{confirm.title}">Are you sure?</p>
         <div class="confirm-actions">
-            <!-- Cancel first and cancel plain: the safe way out is the one a thumb finds by
-                 accident, so it is the one that must be harmless. -->
+            <!--/* Cancel first and cancel plain: the safe way out is the one a thumb finds by
+                 accident, so it is the one that must be harmless. */-->
             <button class="btn btn-secondary" type="submit" value="cancel"
                     th:text="#{confirm.cancel}">Cancel</button>
             <button class="btn btn-danger" type="submit" value="confirm"
@@ -488,14 +495,14 @@
     </form>
 </dialog>
 
-<!--
+<!--/*
   Self-hosted so the CSP can stay at script-src 'self' (spec §5.2).
 
   Chart.js is deliberately NOT here. It is 205 KB - by a wide margin the largest thing this
   application serves - and exactly one page draws a chart. Loading it from the layout meant every
   athlete downloaded it to look at a gym schedule. app.js now fetches it from the chart container's
   own data-chart-src, so it is requested by the page that needs it and by no other.
--->
+*/-->
 <script th:src="@{/vendor/htmx.min.js}" defer></script>
 <script th:src="@{/js/app.js}" defer></script>
 </body>
