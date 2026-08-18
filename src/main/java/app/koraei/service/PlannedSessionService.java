@@ -299,13 +299,7 @@ public class PlannedSessionService {
                 // A workout on the same day in the same discipline fulfils the session - the
                 // application's own rule for closing a plan, applied at read time as well, so the
                 // strip cannot draw a cross on a day the athlete demonstrably trained.
-                Activity matching = session.isDone() ? null : loose.stream()
-                        .filter(a -> a.getStartTime().atZone(zone).toLocalDate().equals(dayOfColumn))
-                        .filter(a -> SportType.normalize(a.getSportType()) == session.sport())
-                        .findFirst().orElse(null);
-                if (matching != null) {
-                    loose.remove(matching);
-                }
+                Activity matching = claim(loose, session, dayOfColumn, zone);
 
                 if (session.isDone() || matching != null) {
                     trained = true;
@@ -342,6 +336,114 @@ public class PlannedSessionService {
 
         return new WeekAtAGlance(List.copyOf(days), done, plan.size(), missed, remaining,
                 week.daysLeft(today));
+    }
+
+    /**
+     * The application's rule for when a workout closes a planned session, in one place.
+     *
+     * <p>A workout on the same day in the same discipline fulfils the session, whether or not anybody
+     * ticked anything: nothing here is marked off by hand. Applied at read time as well as when a
+     * workout lands, so a strip cannot draw a cross on a day the athlete demonstrably trained.
+     *
+     * <p>The workout is <em>consumed</em>: it is taken out of the list, so two sessions on one day
+     * cannot both be closed by the same run. That is why this takes a mutable list and why it is one
+     * method rather than a predicate — the removal and the decision are the same act, and separating
+     * them is how a session gets counted twice.
+     *
+     * @param loose   workouts not yet claimed by any session; the match is removed from it
+     * @return the workout that closes this session, or null when nothing does
+     */
+    private static Activity claim(
+            List<Activity> loose, PlannedSessionView session, LocalDate day, ZoneId zone) {
+
+        if (session.isDone()) {
+            return null;
+        }
+        Activity matching = loose.stream()
+                .filter(a -> a.getStartTime().atZone(zone).toLocalDate().equals(day))
+                .filter(a -> SportType.normalize(a.getSportType()) == session.sport())
+                .findFirst()
+                .orElse(null);
+        if (matching != null) {
+            loose.remove(matching);
+        }
+        return matching;
+    }
+
+    /**
+     * How well the athlete kept to their plan, per discipline, over whole past weeks.
+     *
+     * <p>Written for the habit insights, which used to be produced from a list of weekly distances and
+     * nothing else — so the model invented behaviour it had no way of knowing, and told an athlete who
+     * had run on the Sunday that he <i>"tende a saltare le sessioni di corsa"</i>. If the coach is
+     * going to say somebody skips sessions, this is the count that has to say so first.
+     *
+     * <p><b>Whole weeks that are over, only.</b> The window ends last Sunday and never includes the
+     * current week, which makes the second half of the same complaint impossible by construction: a
+     * session planned for today cannot be counted as missed, because today is not in the window at
+     * all. A habit is not a thing you can read off the day you are standing in anyway.
+     *
+     * <p>The same fulfilment rule as the week strip — see {@link #claim} — so the two cannot disagree
+     * about whether a session happened.
+     *
+     * @param weeks how many completed weeks to read back over
+     * @return one entry per discipline the athlete booked anything in; empty when nothing was planned
+     */
+    @Transactional(readOnly = true)
+    public Map<SportType, Adherence> adherence(UUID userId, int weeks) {
+        LocalDate today = clock.today(userId);
+        ZoneId zone = clock.zoneOf(userId);
+        LocalDate lastSunday = TrainingWeek.containing(today).monday().minusDays(1);
+        LocalDate from = lastSunday.minusWeeks(weeks).plusDays(1);
+
+        List<PlannedSession> booked = sessions.between(userId, from, lastSunday);
+        if (booked.isEmpty()) {
+            return Map.of();
+        }
+        List<PlannedSessionView> plan = view(userId, booked);
+
+        java.util.Set<UUID> closed = booked.stream()
+                .map(PlannedSession::getDoneActivityId)
+                .filter(java.util.Objects::nonNull)
+                .collect(java.util.stream.Collectors.toSet());
+        List<Activity> loose = new ArrayList<>(
+                activities.findByUserIdAndStartTimeBetweenOrderByStartTimeAsc(
+                                userId,
+                                from.atStartOfDay(zone).toInstant(),
+                                lastSunday.plusDays(1).atStartOfDay(zone).toInstant())
+                        .stream()
+                        .filter(activity -> !closed.contains(activity.getId()))
+                        .toList());
+
+        Map<SportType, int[]> counts = new java.util.EnumMap<>(SportType.class);
+        for (PlannedSessionView session : plan) {
+            boolean done = session.isDone()
+                    || claim(loose, session, session.plannedOn(), zone) != null;
+            int[] tally = counts.computeIfAbsent(session.sport(), sport -> new int[2]);
+            tally[0]++;
+            if (!done) {
+                // Every day in the window is in the past, so anything not done is a session that did
+                // not happen - deliberately skipped or quietly let go, which as a habit is the same.
+                tally[1]++;
+            }
+        }
+
+        Map<SportType, Adherence> adherence = new java.util.EnumMap<>(SportType.class);
+        counts.forEach((sport, tally) -> adherence.put(sport, new Adherence(tally[0], tally[1])));
+        return Map.copyOf(adherence);
+    }
+
+    /**
+     * One discipline's record against its own plan.
+     *
+     * @param planned sessions booked in the window
+     * @param missed  how many of them did not happen
+     */
+    public record Adherence(int planned, int missed) {
+
+        public int done() {
+            return planned - missed;
+        }
     }
 
     /**

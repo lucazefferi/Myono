@@ -1,0 +1,34 @@
+-- The coach forgets the habits it never had the data to observe.
+--
+-- Reported from production with two screenshots a day apart. The memory list held "tende a
+-- interrompere frequentemente le sessioni di allenamento, con periodi di inattività seguiti da un
+-- aumento repentino del volume di corsa" and, the next day, "tende a saltare le sessioni di corsa
+-- dopo un aumento significativo del volume settimanale". The athlete had run on the Sunday and was
+-- running again that evening, exactly as planned: "non dovrebbe rilevare che salto la corsa".
+--
+-- He is right, and the reason is worse than a bad sentence. The job that wrote these was handed one
+-- line - a list of weekly kilometres - and asked what habit it revealed, with "tends to skip the
+-- second strength session of the week" as the worked example. No session data reached the model at
+-- all, so there was nothing for a claim about skipped sessions to be true or false against, and the
+-- model filled the shape it had been shown. Asked again the next night from data that had barely
+-- moved, it wrote the same invention in different words.
+--
+-- The job now counts what actually happened against what was booked, over whole finished weeks, and
+-- says nothing at all unless that count supports something. This clears what the old prompt already
+-- wrote, for the same reason V36 did: a fix that only changes what happens next leaves the coach
+-- quoting these for as long as the accounts exist.
+--
+-- Every INSIGHT row, not a filtered subset, and that is the honest scope. V36 could pick out the
+-- snapshots because their fault was visible in the text - a digit, a "questa settimana". Here the
+-- fault is invisible: the sentence reads perfectly and is simply not grounded in anything, and every
+-- insight written before this change was produced the same way, from kilometres alone. There is no
+-- predicate that separates the lucky guesses from the wrong ones, and keeping a note because it
+-- happens to sound right is how the wrong ones survive.
+--
+-- Narrow in the way that matters, exactly as before: only source = 'INSIGHT', the machine's own
+-- observations. CHAT_NOTE is what the athlete typed themselves and is never touched - deleting
+-- somebody's own words to fix our bug would be the worse error. CHAT_SUMMARY is a record of a real
+-- conversation and stays too.
+
+DELETE FROM ai_memory
+WHERE source = 'INSIGHT';

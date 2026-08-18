@@ -19,13 +19,18 @@ import app.koraei.repository.UserActivitySummaryRepository;
 /**
  * The nightly batch (spec §2.3.3, §9.8).
  *
- * <p>Once a night the coach looks at each active athlete's week and writes down one observation —
- * "paces have drifted slower on long runs while heart rate held steady". Those observations become
+ * <p>Once a week the coach reads each active athlete's record and, <b>if that record supports one</b>,
+ * writes down a habit — "tends to miss about a third of the runs booked". Those observations become
  * memories, which is what makes the coach able to say something useful before being asked.
  *
- * <p>Generating them at night rather than when a dashboard is opened costs one model call per
- * active athlete per day, at a predictable hour with no users waiting. Doing it on demand would
- * multiply the cost by however many times someone refreshes a page.
+ * <p>The conditional is the whole design and it was learned the hard way: this job used to ask for an
+ * observation every night about every active athlete, from a list of weekly kilometres, and got one
+ * every night whether or not there was anything to see. See {@link HabitEvidence} for what it cost.
+ * Now the facts are counted first and most athletes, most weeks, produce nothing at all.
+ *
+ * <p>Doing it on a schedule rather than when a dashboard is opened costs at most one model call per
+ * athlete per week, at a predictable hour with no users waiting. On demand would multiply that by
+ * however many times someone refreshes a page.
  *
  * <p>Runs on a single instance. With more than one, two instances would generate duplicate
  * insights; that is the point at which a scheduler lock (ShedLock) becomes necessary — noted here
@@ -36,8 +41,17 @@ public class NightlyJobs {
 
     private static final Logger log = LoggerFactory.getLogger(NightlyJobs.class);
 
-    /** Athletes who trained within this window get an insight. */
+    /** Athletes who trained within this window are looked at. */
     private static final Duration ACTIVE_WINDOW = Duration.ofDays(7);
+
+    /**
+     * Whole past weeks the athlete's record is read over.
+     *
+     * <p>Four, because that is long enough for a habit to be one and short enough to still be about
+     * the athlete of today. It is also the span the volume chart draws, so what the coach writes and
+     * what the athlete can see on their own dashboard are readings of the same month.
+     */
+    private static final int EVIDENCE_WEEKS = 4;
 
     /**
      * Pause between model calls, to stay well inside the provider's rate limits. Nobody is
@@ -47,6 +61,7 @@ public class NightlyJobs {
 
     private final UserActivitySummaryRepository activeUsers;
     private final DashboardService dashboard;
+    private final PlannedSessionService planned;
     private final MemoryService memory;
     private final CoachClient coach;
     private final ChatCompactionService compaction;
@@ -56,6 +71,7 @@ public class NightlyJobs {
     public NightlyJobs(
             UserActivitySummaryRepository activeUsers,
             DashboardService dashboard,
+            PlannedSessionService planned,
             MemoryService memory,
             CoachClient coach,
             ChatCompactionService compaction,
@@ -63,6 +79,7 @@ public class NightlyJobs {
             AthleteLanguage language) {
         this.activeUsers = activeUsers;
         this.dashboard = dashboard;
+        this.planned = planned;
         this.memory = memory;
         this.coach = coach;
         this.compaction = compaction;
@@ -109,53 +126,90 @@ public class NightlyJobs {
     }
 
     /**
-     * Writes one observation per active athlete.
+     * Writes one observation about each active athlete whose record supports one.
      *
-     * <p>03:00 Europe/Rome: after the day's training has been uploaded, before anyone is awake to
-     * notice the load.
+     * <p>Monday at 03:00 Europe/Rome, not every night. Two reasons, and the first is the reported one:
+     * two near-identical invented notes turned up a day apart, because a habit was being asked for
+     * every twenty-four hours from data that barely moves in twenty-four hours. The second is that a
+     * habit is a property of weeks — Monday is when the week that just closed is complete, which is
+     * also the window {@link PlannedSessionService#adherence} reads.
      */
-    @Scheduled(cron = "${app.ai.insight-cron:0 0 3 * * *}", zone = "Europe/Rome")
-    public void generateDailyInsights() {
+    @Scheduled(cron = "${app.ai.insight-cron:0 0 3 * * MON}", zone = "Europe/Rome")
+    public void generateHabitInsights() {
         ChatClient client = coach.withoutTools().orElse(null);
         if (client == null) {
-            log.debug("Skipping nightly insights: no AI provider configured");
+            log.debug("Skipping habit insights: no AI provider configured");
             return;
         }
 
         List<UUID> athletes = activeUsers.findActiveSince(Instant.now().minus(ACTIVE_WINDOW));
-        log.info("Generating nightly insights for {} active athlete(s)", athletes.size());
+        log.info("Looking for habits worth writing down for {} active athlete(s)", athletes.size());
 
         int written = 0;
+        int asked = 0;
         for (UUID athlete : athletes) {
-            if (writeInsightFor(client, athlete)) {
+            HabitEvidence evidence = evidenceFor(athlete);
+            if (evidence.isEmpty()) {
+                // The common case, and the one the old job could not produce: nothing in this
+                // athlete's record supports a claim about them, so nothing is said and no completion
+                // is bought. Silence is the honest output of a week with no habit in it.
+                continue;
+            }
+            asked++;
+            if (writeInsightFor(client, athlete, evidence)) {
                 written++;
             }
             pause();
         }
-        log.info("Nightly insights complete: {} written", written);
+        log.info("Habit insights complete: {} athlete(s) had evidence, {} written", asked, written);
     }
 
     /**
-     * Asks the model for one observation about an athlete's recent training.
+     * What this athlete's record actually supports, read from the database and nothing else.
      *
-     * <p>A failure for one athlete must not stop the batch: the others still deserve their
-     * insight, and the failure will be retried tomorrow anyway.
-     *
-     * @return true when something was stored
+     * <p>Free — two bounded reads and some counting. That it costs nothing is what lets it be the gate
+     * in front of the model rather than a check on the model's answer.
      */
-    private boolean writeInsightFor(ChatClient client, UUID athlete) {
+    private HabitEvidence evidenceFor(UUID athlete) {
         try {
             DashboardSummary summary = dashboard.summaryFor(athlete);
             if (!summary.hasData()) {
-                return false;
+                return new HabitEvidence(List.of(), false);
             }
+            return HabitEvidence.of(
+                    planned.adherence(athlete, EVIDENCE_WEEKS),
+                    summary.weeklyVolumes().stream()
+                            .map(DashboardSummary.WeeklyVolumePoint::distanceKm)
+                            .toList());
+        } catch (RuntimeException e) {
+            log.warn("Could not read the record for athlete {}: {}", athlete, e.toString());
+            return new HabitEvidence(List.of(), false);
+        }
+    }
+
+    /**
+     * Asks the model to put one of the established facts into a sentence.
+     *
+     * <p>The model is a writer here and not a judge. Everything it is allowed to say has already been
+     * counted from the database; its whole job is to turn one of those lines into a sentence in the
+     * athlete's language that will still read properly in a month. That is the difference between
+     * this and what it replaced, where the model was handed a list of kilometres and asked what kind
+     * of person the athlete was.
+     *
+     * <p>A failure for one athlete must not stop the batch: the others still deserve their insight,
+     * and the failure will be retried next week anyway.
+     *
+     * @return true when something was stored
+     */
+    private boolean writeInsightFor(ChatClient client, UUID athlete, HabitEvidence evidence) {
+        try {
             // Reserved before the call, not after: this is a billed completion, and it used to be
             // made without the ledger hearing about it - so an athlete who had spent their whole
             // daily allowance still got one more call every night, and the cap that was supposed
-            // to bound their spend could not see it. Checked after hasData() so a quiet week
-            // costs nothing at all, not even a row.
+            // to bound their spend could not see it. Checked after the evidence gate, so an athlete
+            // with nothing to say about them costs nothing at all, not even a row.
             if (budget.reserve(athlete, "insight") != null) {
-                log.debug("Nightly insight skipped for user {}: AI budget refused", athlete);
+                log.debug("Habit insight skipped for user {}: AI budget refused", athlete);
                 return false;
             }
 
@@ -163,46 +217,56 @@ public class NightlyJobs {
             // in their notes, not kept for the machine.
             String observation = client.prompt()
                     .system(language.instructionFor(athlete) + """
-                            You write one short observation about an endurance athlete's
-                            training, to be remembered for months.
+                            You put ONE established fact about an athlete into a sentence, to be
+                            remembered for months.
 
-                            This goes into the coach's long-term memory, beside things like "has
-                            tibial fasciitis" and "dislocated a collarbone in August". Those are
-                            still true next month. A figure is not: written down, it is quoted back
-                            as though it were current long after it stopped being so.
+                            The facts are listed below. They were counted from the athlete's own
+                            training record. You may not add to them, soften them, explain them or
+                            infer anything from them. If a fact is not in the list, it is not true
+                            and you may not write it: in particular, do NOT say anything about
+                            skipped, missed or interrupted sessions unless a line below says so in
+                            those terms.
 
-                            So write a HABIT or a TENDENCY that the weeks below reveal - something
-                            that would still be worth knowing in a month. Never a percentage, never
-                            a count, never a distance, and never "this week" or any other word that
-                            ties the sentence to the day it was written.
+                            Choose the single most useful line and write it as a habit, so it still
+                            reads properly in a month. This sits in the coach's long-term memory
+                            beside things like "has tibial fasciitis", which are still true next
+                            month. A figure is not: written down, it gets quoted back as current
+                            long after it stopped being so. So no percentage, no count, no distance,
+                            and no "this week" or any other word that ties it to the day it was
+                            written.
 
-                            Good: "tends to skip the second strength session of the week".
-                            Good: "running volume has been climbing steadily for a month".
-                            Bad: "completed 34% of planned sessions this week" - true for a day.
-                            Bad: "ran 16 km" - a fact about one week, not about the athlete.
+                            Fact: "Of the 12 running sessions booked in the last whole weeks, 5 did
+                            not happen." -> "tende a saltare circa una seduta di corsa su tre".
+                            Fact: "Weekly running distance has risen in each of the last 4 weeks."
+                            -> "il volume di corsa è in crescita costante da un mese".
 
-                            Rules: one sentence, at most 30 words. No advice, no encouragement, no
-                            greeting. If the weeks below show no habit worth remembering - which is
-                            the common case, and costs nothing - reply exactly: NOTHING. Write
-                            NOTHING in capitals in English, exactly like that, whatever language
-                            you are writing the observation in.
+                            One sentence, at most 30 words. No advice, no encouragement, no
+                            greeting. If no line below is worth remembering, reply exactly: NOTHING.
+                            Write NOTHING in capitals in English, exactly like that, whatever
+                            language you are writing the observation in.
                             """)
-                    .user(describe(summary))
+                    .user(evidence.asPrompt())
                     .call()
                     .content();
 
             if (observation == null || observation.isBlank() || observation.strip().equals("NOTHING")) {
                 return false;
             }
-            if (!isDurable(observation.strip())) {
+            String written = observation.strip();
+            if (!isDurable(written)) {
                 // Refused rather than stored. The prompt asks for a habit; a prompt is guidance and
                 // this is the guarantee, because the cost of one snapshot getting through is months
                 // of the coach quoting it as current.
-                log.info("Nightly insight for user {} discarded: it states a figure, not a habit",
+                log.info("Habit insight for user {} discarded: it states a figure, not a habit",
                         athlete);
                 return false;
             }
-            return memory.remember(athlete, observation.strip(), MemorySource.INSIGHT);
+            if (claimsSkipping(written) && !evidence.coversAdherence()) {
+                log.info("Habit insight for user {} discarded: it claims skipped sessions and the "
+                        + "evidence does not mention any", athlete);
+                return false;
+            }
+            return memory.rememberIfNew(athlete, written, MemorySource.INSIGHT);
 
         } catch (RuntimeException e) {
             log.warn("Could not generate an insight for athlete {}: {}", athlete, e.toString());
@@ -211,28 +275,28 @@ public class NightlyJobs {
     }
 
     /**
-     * Describes the week in figures.
+     * Whether a sentence is about sessions not happening.
      *
-     * <p>Only aggregates leave the server — no identifiers, no raw telemetry (spec §7.8).
+     * <p>A backstop aimed squarely at the reported failure, and narrow on purpose. It only refuses
+     * when the evidence contains no line about adherence at all — so an athlete whose record shows
+     * missed sessions can still be told they miss them, and one whose record shows only a rising
+     * volume cannot be told anything about skipping, which is exactly the sentence that appeared
+     * twice in production about somebody who had not skipped anything.
+     *
+     * <p>Word stems in both languages the application speaks, matched loosely: "salta", "saltare" and
+     * "saltate" all begin the same way, and a guard that has to enumerate conjugations is a guard
+     * that misses one.
      */
-    private String describe(DashboardSummary summary) {
-        StringBuilder text = new StringBuilder();
-        // No load points, and no acute:chronic ratio either. This block used to hand over "training
-        // load last 7 days: 70" and "usual weekly load: 79", and the observation quoted them
-        // straight back at the athlete - a unit that appears nowhere in the interface, in a
-        // sentence sitting under a tile that said 0% of the sessions they planned. The same figure
-        // the page shows, in the same words, or nothing.
-        // No percentage for the current week. Handing over "34% of planned sessions" and asking
-        // for an observation gets "completed 34% of planned sessions" back - a sentence that was
-        // true for a few hours and then sat in the coach's memory for four days, being quoted at
-        // an athlete whose page said 17%. What is durable is the shape of several weeks, which is
-        // below; one week's standing is not a fact about the athlete.
-        text.append("Recent weekly distances (km), oldest first: ");
-        text.append(summary.weeklyVolumes().stream()
-                .map(week -> String.format("%.0f", week.distanceKm()))
-                .reduce((a, b) -> a + ", " + b)
-                .orElse("none"));
-        return text.toString();
+    static boolean claimsSkipping(String observation) {
+        String text = observation.toLowerCase(java.util.Locale.ROOT);
+        for (String stem : new String[] {
+                "salta", "salti", "interromp", "abbandon", "rinunc", "mancat", "perde le",
+                "skip", "miss", "drop", "abandon", "cut short"}) {
+            if (text.contains(stem)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**

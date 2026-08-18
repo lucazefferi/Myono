@@ -97,9 +97,8 @@ class DurableMemoryTest {
                 .doesNotContain("Sessions done this week against the ones they planned: ")
                 .doesNotContain("This week against their usual week: ");
         assertThat(job)
-                .as("and the prompt asks for something that lasts")
-                .contains("a HABIT or a TENDENCY")
-                .contains("Never a percentage");
+                .as("and the prompt still forbids the figure that goes stale")
+                .contains("no percentage, no count, no distance");
     }
 
     /**

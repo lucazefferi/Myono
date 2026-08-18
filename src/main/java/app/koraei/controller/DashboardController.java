@@ -153,13 +153,8 @@ public class DashboardController {
         // The grades are read, never generated: a workout with none carries the request that asks
         // for one after the page has painted, so opening the dashboard never costs a completion.
         model.addAttribute("trainingDays", lastSessions.forAthlete(user.id()));
-        // The memory list, read once. The page shows all of it lower down and needs the newest
-        // insight for the card above, and those used to be two queries over the same rows.
+        // The memory list, for the notes shown lower down the page.
         List<MemoryEntry> memories = memory.listAll(user.id());
-        // The observation the nightly job already wrote: read, never generated, so looking at the
-        // dashboard never costs a billed call.
-        model.addAttribute("lastSessionInsight",
-                memory.latestInsightIn(memories).map(MemoryEntry::content).orElse(null));
 
         // The fourth tile in the load grid: what today actually cost, as base + training rather
         // than one opaque number. An athlete cannot act on "2480 kcal" without knowing which part

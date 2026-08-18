@@ -3,7 +3,6 @@ package app.koraei.service;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.UUID;
 
 import org.slf4j.Logger;
@@ -50,16 +49,18 @@ public class MemoryService {
      */
     private static final int ALWAYS_INCLUDE_RECENT = 3;
 
-    /**
-     * How far back {@link #latestInsight} looks.
-     *
-     * <p>Wider than the three most recent memories, because those three can easily all be notes the
-     * athlete typed today - and then the card would claim the coach had never observed anything.
-     */
-    private static final int INSIGHT_SEARCH_DEPTH = 25;
-
     /** Longest memory accepted, matching the spec's tool contract. */
     public static final int MAX_CONTENT_LENGTH = 500;
+
+    /**
+     * How close two notes have to be before the second one is treated as a repeat.
+     *
+     * <p>Cosine distance, so 0.12 is a similarity of 0.88 — near-paraphrase territory. Deliberately
+     * far tighter than the recall threshold: recall wants everything on the subject, this wants only
+     * "we have already said this", and a loose value here would suppress a real new observation for
+     * sharing a topic with an old one.
+     */
+    private static final double DUPLICATE_DISTANCE = 0.12;
 
     /** Ceiling per athlete; beyond it, the oldest generated insights are pruned. */
     private static final int MAX_MEMORIES_PER_USER = 500;
@@ -190,6 +191,55 @@ public class MemoryService {
 
         try {
             memories.save(idGenerator.newId(), userId, cleaned, model.embed(cleaned), source);
+            pruneIfNeeded(userId);
+            return true;
+        } catch (RuntimeException e) {
+            log.warn("Could not store memory for user {}: {}", userId, e.toString());
+            return false;
+        }
+    }
+
+    /**
+     * The same, unless the coach has already written something that says it.
+     *
+     * <p>Reported from production: two observations a day apart, <i>"tende a interrompere
+     * frequentemente le sessioni"</i> and <i>"tende a saltare le sessioni di corsa"</i>. Different
+     * words, one claim, and both of them wrong — but even a right one twice is a memory list that
+     * fills with the same sentence, and a coach that repeats itself.
+     *
+     * <p>The check is a similarity search, not a string comparison, because that is the failure: a
+     * model asked the same question a week apart writes the same thing in different words. The
+     * embedding needed to store the note is the one used to look for a neighbour, so this costs
+     * nothing beyond the write it was going to do anyway.
+     *
+     * <p>{@link #DUPLICATE_DISTANCE} is much tighter than the threshold recall uses. Recall wants
+     * anything related to the question; this wants "we have already said this", and set loosely it
+     * would silence a genuinely new observation for being on the same subject as an old one.
+     *
+     * @return true when it was stored; false when nothing was stored, whether because it was a
+     *     duplicate or because the write failed
+     */
+    public boolean rememberIfNew(UUID userId, String content, MemorySource source) {
+        EmbeddingModel model = embeddingModel.getIfAvailable();
+        if (model == null) {
+            return false;
+        }
+        String cleaned = content == null ? "" : content.strip();
+        if (cleaned.isBlank() || cleaned.length() > MAX_CONTENT_LENGTH) {
+            return false;
+        }
+        budget.recordCall(userId, AiBudgetGuard.UNCAPPED_PREFIX + "write");
+
+        try {
+            float[] embedding = model.embed(cleaned);
+            List<MemoryEntry> alreadySaid =
+                    memories.findSimilar(userId, embedding, DUPLICATE_DISTANCE, 1);
+            if (!alreadySaid.isEmpty()) {
+                log.info("Memory for user {} not stored: it repeats one written on {}",
+                        userId, alreadySaid.get(0).createdAt());
+                return false;
+            }
+            memories.save(idGenerator.newId(), userId, cleaned, embedding, source);
             pruneIfNeeded(userId);
             return true;
         } catch (RuntimeException e) {
@@ -347,30 +397,6 @@ public class MemoryService {
         List<MemoryEntry> newestFirst = new java.util.ArrayList<>(listAll(userId));
         java.util.Collections.reverse(newestFirst);
         return newestFirst;
-    }
-
-    /**
-     * The newest observation the coach wrote by itself, for the last-session card.
-     *
-     * <p>Read, never generated. The nightly job already writes one per active athlete and stores it
-     * here; asking the model again on every visit to the dashboard would be a billed call for a page
-     * that is only being looked at.
-     *
-     * <p>Only {@code INSIGHT}: a note the athlete typed, or a summary of an old conversation, is not
-     * a reading of their last workout and would be confusing under that heading.
-     *
-     * <p>Takes the list rather than the athlete, because the dashboard shows the whole memory list
-     * anyway: asking the table twice for overlapping rows is one avoidable round trip on the page an
-     * athlete opens most. An insight older than the last {@value #INSIGHT_SEARCH_DEPTH} memories is
-     * not a reading of the last session and does not belong under that heading.
-     *
-     * @param newestFirst memories in the order {@link #listAll} returns them
-     */
-    public Optional<MemoryEntry> latestInsightIn(List<MemoryEntry> newestFirst) {
-        return newestFirst.stream()
-                .limit(INSIGHT_SEARCH_DEPTH)
-                .filter(entry -> entry.source() == MemorySource.INSIGHT)
-                .findFirst();
     }
 
     /**
