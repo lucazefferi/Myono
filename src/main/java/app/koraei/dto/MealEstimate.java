@@ -31,10 +31,11 @@ public record MealEstimate(String description, Integer kcal, BigDecimal carbsG, 
      * What a plausible meal may contain, past which a figure is a misread rather than a meal.
      *
      * <p>Here rather than in the service that estimates, because they are facts about these numbers
-     * and there are now two ways to set them: a model reading a photograph, and an athlete correcting
-     * what it read. Two sets of ceilings would mean the form accepted a figure the estimator would
-     * have thrown away, and every total for the day is only as trustworthy as the loosest path into
-     * it.
+     * rather than about one caller. There is one way in again — the correction form used to be a
+     * second, taking figures typed by hand, and had to be held to the same ceilings so that what the
+     * estimator threw away could not be typed in instead. Now a correction changes the words and the
+     * figures are estimated from them, so everything that reaches these columns has come through
+     * here.
      */
     public static final int MAX_KCAL = 10_000;
     public static final BigDecimal MAX_MACRO_G = new BigDecimal("2000");

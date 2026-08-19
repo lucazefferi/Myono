@@ -105,24 +105,24 @@ public class NutritionController {
     }
 
     /**
-     * Corrects one entry's figures by hand.
+     * Corrects what a meal was, and has the figures worked out again from it.
      *
-     * <p>The pencil beside a row, and the reason it exists is a bill. Deleting and logging again was
-     * the documented way to fix a wrong estimate, and logging spends an AI interaction — so an athlete
-     * whose photograph was read as 150 g of pasta instead of 100 paid twice: once for the misreading
-     * and once for the correction. This path calls no model and spends nothing.
+     * <p>The pencil beside a row. It used to take the four macronutrient totals as well and store
+     * whatever was typed, which asked the athlete for the one thing they came here to be told —
+     * Davide: <i>"i macro deve poi ricalcolarli lui, se usa l'app apposta per calcolarli"</i>. Now it
+     * takes the words, and the numbers follow from them.
      *
-     * <p>No range refusal to report. Out-of-range figures are dropped to null by the form rather than
-     * rejected, the same way the estimator drops a reply claiming 40 000 kcal: the athlete is
-     * correcting a guess, and an error page about a typo would cost more than the typo.
+     * <p>Answered like a meal being logged, because that is what it now is: an error when the words
+     * could not be read, and the coach's sentence when there is one. Correcting to something already
+     * on file spends nothing and says nothing, exactly as retyping a known meal does.
      */
     @PostMapping("/nutrition/{entryId}/correct")
     public String correct(@PathVariable UUID entryId, @ModelAttribute MealCorrectionForm form,
             @RequestHeader(value = "HX-Request", required = false) String htmx,
             Model model, RedirectAttributes redirect) {
 
-        nutrition.correct(currentUser.get().id(), entryId, form);
-        return answer(null, htmx, model, redirect);
+        MealLogged corrected = nutrition.correct(currentUser.get().id(), entryId, form);
+        return answer(corrected.errorKey(), corrected.advice(), htmx, model, redirect);
     }
 
     /**

@@ -30,36 +30,43 @@ class NutritionCardTest {
             Path.of("src/main/resources/templates/fragments/box-comment.html");
 
     /**
-     * The pencil, and that it posts to a route of its own.
+     * The pencil corrects the words, and nothing but the words.
      *
-     * <p>The correction has to be its own action rather than a delete followed by a log: the second
-     * calls a model, and the whole point is that fixing 150 g to 100 g is free.
+     * <p>It used to carry a box for the calories and one for each macronutrient, filled in by hand.
+     * Davide, of that dialog: <i>"deve permettermi solo di modificare grammatura totale e testo, i
+     * macro deve poi ricalcolarli lui. Nessuna modifica da solo i macro assunti se usa l'app apposta
+     * per calcolarli"</i>. Nobody knows what 150 g of grilled beef is in grams of protein, and working
+     * it out is what the application is for — so asking the athlete for it was asking them for the
+     * answer they had opened the pencil to get.
+     *
+     * <p>Its own route rather than a delete followed by a log, still: this way the entry keeps its
+     * place in the day, and words the athlete has logged before cost nothing to correct into.
      */
     @Test
-    @DisplayName("every logged entry can be corrected without logging it again")
-    void thePencilPostsToItsOwnRoute() throws IOException {
+    @DisplayName("the correction form takes the description and no figures")
+    void thePencilCorrectsTheWordsOnly() throws IOException {
         String card = read(CARD);
 
         assertThat(card).contains("/correct'}");
         assertThat(card)
-                .as("the description is editable too, or a row says 150 g while its figure says 100")
+                .as("the grammage travels in the words: a meal is often several foods with a weight each")
                 .contains("name=\"description\"");
-        assertThat(card).contains("name=\"kcal\"", "name=\"proteinG\"", "name=\"carbsG\"",
-                "name=\"fatG\"", "name=\"waterMl\"");
+        assertThat(card).doesNotContain("name=\"kcal\"").doesNotContain("name=\"proteinG\"")
+                .doesNotContain("name=\"carbsG\"").doesNotContain("name=\"fatG\"")
+                .doesNotContain("name=\"waterMl\"");
     }
 
     /**
-     * The correction form's bounds are in the markup as well as in Java.
+     * And it is a textarea, because the thing being corrected is a sentence.
      *
-     * <p>Not instead of: the server drops anything out of range whatever the browser sends. These are
-     * here so that a phone keyboard offers a number and a slip is caught before it is submitted.
+     * <p>"150 g di carne di manzo grigliata e 100 g di hamburger di pollo" is 62 characters. In a
+     * one-line box on a 390px phone that showed about half, and the half it cut was the end — where
+     * the second food and its weight are.
      */
     @Test
-    @DisplayName("the correction boxes carry the same ceilings the server enforces")
-    void theFormDeclaresItsBounds() throws IOException {
-        assertThat(read(CARD))
-                .contains("name=\"kcal\" min=\"0\" max=\"10000\"")
-                .contains("name=\"waterMl\" min=\"0\" max=\"20000\"");
+    @DisplayName("the description field holds a whole meal, not half of one")
+    void theDescriptionFieldFitsASentence() throws IOException {
+        assertThat(read(CARD)).contains("<textarea name=\"description\"");
     }
 
     /**
@@ -81,8 +88,13 @@ class NutritionCardTest {
                 .as("the reminder has to name a way out, not only the price")
                 .contains("una riga sola");
         assertThat(it.getProperty("nutrition.entry.edit.hint"))
-                .as("and the free path has to say that it is free")
-                .contains("nessuna interazione");
+                .as("correcting is no longer free, so the hint has to say what it does and when "
+                        + "it costs nothing")
+                .contains("ricalcolati")
+                .contains("non costa nulla");
+        assertThat(it.getProperty("explain.nutrition.cost"))
+                .as("and the explainer must not still list the pencil among the free things")
+                .contains("correggere una voce in parole mai registrate");
     }
 
     /**
@@ -159,14 +171,19 @@ class NutritionCardTest {
                 .contains("pencil");
     }
 
-    /** Every source the entry row can name has a label, including the one edits produce. */
+    /**
+     * Every source the entry row can name has a label, MANUAL included.
+     *
+     * <p>Nothing sets MANUAL any more — a correction is estimated from the corrected words, so it
+     * comes back as TEXT. The label stays because the rows written while figures were typed by hand
+     * are still in the database, are still those athletes' own numbers, and still say so on the card.
+     * Dropping the key would render {@code ??nutrition.source.manual_it??} over somebody's dinner.
+     */
     @Test
-    @DisplayName("a corrected entry has something to call itself")
+    @DisplayName("a hand-corrected entry from before still has something to call itself")
     void manualHasALabel() throws IOException {
         for (String bundle : new String[] {"/messages.properties", "/messages_it.properties"}) {
-            assertThat(bundle(bundle))
-                    .as("correcting an entry sets source=MANUAL, which the row then renders")
-                    .containsKey("nutrition.source.manual");
+            assertThat(bundle(bundle)).containsKey("nutrition.source.manual");
         }
     }
 

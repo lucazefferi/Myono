@@ -4739,7 +4739,18 @@ input, select, textarea { color-scheme: inherit; }
   text-transform: uppercase;
   color: var(--mut2);
 }
-.meal-edit-form input { width: 100%; }
+/* One field now, and it is a textarea: a meal reads "150 g di carne di manzo grigliata e 100 g di
+   hamburger di pollo", which a one-line box on a 390px phone showed about half of - and the half it
+   cut off was the end, where the second food and its weight are. resize: vertical because the panel
+   is absolutely positioned and a sideways drag would take the field out past its own edge. */
+.meal-edit-form input,
+.meal-edit-form textarea { width: 100%; }
+.meal-edit-form textarea {
+  resize: vertical;
+  min-height: 72px;
+  font: inherit;
+  line-height: 1.4;
+}
 .meal-edit-hint { margin: 2px 0 0; font-size: 12px; }
 
 /* What logging costs, under the input that spends it. Small and grey: it is a standing fact about

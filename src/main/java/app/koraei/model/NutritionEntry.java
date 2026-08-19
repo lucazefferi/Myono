@@ -57,11 +57,15 @@ public class NutritionEntry {
      * backfill: the rule for computing a key lives in one place in Java, and an SQL backfill would be
      * a second implementation of it that had to agree forever.
      *
-     * <p>Not updated when the athlete corrects the figures, deliberately. The key answers "what did
-     * they type", and a corrected entry is the best answer this athlete has for those words: a later
-     * "100 g di pasta al ragù" should reuse the number they fixed, not the one the model guessed.
+     * <p>Writable, and it has to be. This column used to be {@code updatable = false}, from when a
+     * correction changed only the figures and the words it was keyed under stayed true. A correction
+     * is now a change to the words themselves, so leaving the old key would file the new figures under
+     * the old meal — an entry corrected from "150 g di pasta" to "100 g" would answer for "150 g"
+     * forever after, which is the estimate the athlete had just said was wrong. Hibernate omits a
+     * non-updatable column from every UPDATE silently, so this would have failed without a word in any
+     * log.
      */
-    @Column(name = "description_key", length = 300, updatable = false)
+    @Column(name = "description_key", length = 300)
     private String descriptionKey;
 
     @Column(name = "kcal")
@@ -118,22 +122,31 @@ public class NutritionEntry {
     }
 
     /**
-     * Replaces the figures with the athlete's own.
+     * Replaces the whole reading: the athlete corrected what they ate, and these are the figures for
+     * what they actually ate.
      *
-     * <p>One method rather than five setters, because a correction is one act: the numbers move
-     * together and the source moves with them. An entry that has been through here says MANUAL, and
-     * the row on the card says so too — the athlete can see which of their totals they stand behind
-     * and which are still a guess.
+     * <p>One method rather than a setter each, because a correction is one act — the words, the
+     * figures and the key that finds them again all move together, and a half-applied one is a row
+     * whose numbers belong to a different meal than its description.
+     *
+     * <p>{@code source} moves with them and is the model's again, because these figures are the
+     * model's reading of the corrected words. It is no longer MANUAL: nothing hand-types a figure any
+     * more. The enum keeps that constant for the rows written before this changed, which are still
+     * the athlete's own numbers and still say so.
      */
-    public void correctTo(String description, Integer kcal, BigDecimal carbsG, BigDecimal proteinG,
-            BigDecimal fatG, Integer waterMl) {
+    public void reestimatedAs(String description, String descriptionKey, Integer kcal,
+            BigDecimal carbsG, BigDecimal proteinG, BigDecimal fatG, Integer waterMl,
+            NutritionSource source, boolean reused) {
+
         this.description = description;
+        this.descriptionKey = descriptionKey;
         this.kcal = kcal;
         this.carbsG = carbsG;
         this.proteinG = proteinG;
         this.fatG = fatG;
         this.waterMl = waterMl;
-        this.source = NutritionSource.MANUAL;
+        this.source = source;
+        this.reused = reused;
     }
 
     /** True when nothing usable was estimated — a row like this is not worth storing. */
@@ -155,6 +168,11 @@ public class NutritionEntry {
 
     public String getDescription() {
         return description;
+    }
+
+    /** The normalised words this entry answers for, or null when there are none to match on. */
+    public String getDescriptionKey() {
+        return descriptionKey;
     }
 
     public Integer getKcal() {

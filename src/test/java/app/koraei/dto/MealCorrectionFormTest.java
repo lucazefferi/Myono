@@ -2,49 +2,82 @@ package app.koraei.dto;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import java.math.BigDecimal;
+import java.lang.reflect.Method;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * What an athlete may write over a model's guess.
+ * What an athlete may change about a meal already logged.
  *
- * <p>This form is the second door onto columns that previously had one. The estimator throws away a
- * reply claiming 40 000 kcal, because a figure like that is a misread label rather than a meal and
- * storing it would make every total for the day meaningless. A correction form that accepted what the
- * estimator refuses would be a way in for exactly the same nonsense, typed instead of generated — so
- * both doors use one set of ceilings, and these tests are what hold them together.
+ * <p>The words, and only the words. This form used to carry the four macronutrient totals and the
+ * calories as well, and whatever was typed into them was stored. Davide, of the dialog: <i>"quando
+ * modifico un pasto registrato deve permettermi solo di modificare grammatura totale e testo, i macro
+ * deve poi ricalcolarli lui. Nessuna modifica da solo i macro assunti se usa l'app apposta per
+ * calcolarli"</i>.
+ *
+ * <p>It closes a hole as well as a piece of bad design. The estimator throws away a reply claiming
+ * 40 000 kcal, because a figure like that is a misread label rather than a meal; this form was a
+ * second door onto the same columns, and the two had to be kept in step by matching ceilings. There
+ * is now one door.
  */
 class MealCorrectionFormTest {
 
-    private static MealCorrectionForm form(String description, Integer kcal, String grams,
-            Integer waterMl) {
-        BigDecimal macro = grams == null ? null : new BigDecimal(grams);
-        return new MealCorrectionForm(description, kcal, macro, macro, macro, waterMl);
+    /**
+     * The correction is a change of words, and nothing else reaches the columns.
+     *
+     * <p>Read off the class rather than asserted about a value, because what is being pinned is the
+     * absence of the other fields: a well-meaning future addition of a "just the calories" box is
+     * exactly how this comes back.
+     */
+    @Test
+    @DisplayName("the form carries the description and no figures at all")
+    void nothingButTheWords() {
+        for (Method method : MealCorrectionForm.class.getDeclaredMethods()) {
+            assertThat(method.getName())
+                    .as("a figure the athlete could type over an estimate")
+                    .doesNotContain("Kcal").doesNotContain("kcal")
+                    .doesNotContain("Protein").doesNotContain("Carbs")
+                    .doesNotContain("Fat").doesNotContain("Water");
+        }
     }
 
-    // ---------- the description ----------
-
     /**
-     * The common correction is a number, and retyping the meal to fix one is friction for nothing.
-     * Worse, a blank field that blanked the row would take away the only thing that makes the figures
-     * reviewable at all.
+     * An empty field is not a correction.
+     *
+     * <p>Two things follow from keeping the existing text, and both matter. The row keeps the
+     * description that makes its figures reviewable at all, and the service reads "unchanged" and
+     * knows there is nothing to re-estimate — so opening the pencil and thinking better of it spends
+     * nothing.
      */
     @Test
     @DisplayName("an empty description keeps the one already stored")
     void aBlankDescriptionChangesNothing() {
-        assertThat(form(null, 400, null, null).cleanDescription("150 g di pasta"))
+        assertThat(new MealCorrectionForm(null).cleanDescription("150 g di pasta"))
                 .isEqualTo("150 g di pasta");
-        assertThat(form("   ", 400, null, null).cleanDescription("150 g di pasta"))
+        assertThat(new MealCorrectionForm("   ").cleanDescription("150 g di pasta"))
                 .isEqualTo("150 g di pasta");
     }
 
     @Test
     @DisplayName("a typed description replaces it, trimmed")
     void aTypedDescriptionWins() {
-        assertThat(form("  100 g di pasta  ", 400, null, null).cleanDescription("150 g di pasta"))
+        assertThat(new MealCorrectionForm("  100 g di pasta  ").cleanDescription("150 g di pasta"))
                 .isEqualTo("100 g di pasta");
+    }
+
+    /**
+     * The grammage travels in the words, which is why this field has to hold a sentence.
+     *
+     * <p>A meal is routinely several foods with a weight each, and one total for that is not a usable
+     * number: "150 g di carne di manzo grigliata e 100 g di hamburger di pollo" is the reported entry.
+     */
+    @Test
+    @DisplayName("a meal of several foods with their weights is one description")
+    void theWeightsLiveInTheWords() {
+        String meal = "150 g di carne di manzo grigliata e 100 g di hamburger di pollo";
+
+        assertThat(new MealCorrectionForm(meal).cleanDescription("qualcosa")).isEqualTo(meal);
     }
 
     @Test
@@ -52,60 +85,7 @@ class MealCorrectionFormTest {
     void anOverlongDescriptionIsCut() {
         String pasted = "x".repeat(MealEstimate.MAX_DESCRIPTION + 200);
 
-        assertThat(form(pasted, null, null, null).cleanDescription("something"))
+        assertThat(new MealCorrectionForm(pasted).cleanDescription("something"))
                 .hasSize(MealEstimate.MAX_DESCRIPTION);
-    }
-
-    // ---------- the figures ----------
-
-    @Test
-    @DisplayName("figures inside the range are kept as typed")
-    void plausibleFiguresSurvive() {
-        MealCorrectionForm corrected = form("100 g di pasta", 350, "42.5", 250);
-
-        assertThat(corrected.kcal()).isEqualTo(350);
-        assertThat(corrected.carbsG()).isEqualByComparingTo("42.5");
-        assertThat(corrected.waterMl()).isEqualTo(250);
-    }
-
-    /**
-     * Empty is a real answer and is not zero. An athlete who knows the calories and has no idea about
-     * the fat should leave fat blank — which the column already records as "not known" — rather than
-     * write a nought that drags the day's total down and looks measured.
-     */
-    @Test
-    @DisplayName("an empty box means not known, and stays not known")
-    void emptyStaysNull() {
-        MealCorrectionForm corrected = form("100 g di pasta", 350, null, null);
-
-        assertThat(corrected.carbsG()).isNull();
-        assertThat(corrected.proteinG()).isNull();
-        assertThat(corrected.waterMl()).isNull();
-    }
-
-    @Test
-    @DisplayName("the estimator's ceilings apply to what is typed too")
-    void theSameCeilingsAsTheEstimator() {
-        assertThat(form("x", MealEstimate.MAX_KCAL + 1, null, null).kcal())
-                .as("40 000 kcal is a misread whether a model wrote it or a thumb did")
-                .isNull();
-        assertThat(form("x", null, "2000.1", null).carbsG()).isNull();
-        assertThat(form("x", null, null, MealEstimate.MAX_WATER_ML + 1).waterMl()).isNull();
-    }
-
-    @Test
-    @DisplayName("a negative figure is dropped rather than stored")
-    void negativesAreDropped() {
-        assertThat(form("x", -5, "-1", -10).kcal()).isNull();
-        assertThat(form("x", -5, "-1", -10).fatG()).isNull();
-        assertThat(form("x", -5, "-1", -10).waterMl()).isNull();
-    }
-
-    /** One decimal, like the column: nobody corrects a meal to a thousandth of a gram. */
-    @Test
-    @DisplayName("grams are rounded to what the column holds")
-    void gramsMatchTheColumn() {
-        assertThat(form("x", null, "42.449", null).proteinG()).isEqualByComparingTo("42.4");
-        assertThat(form("x", null, "42.45", null).proteinG()).isEqualByComparingTo("42.5");
     }
 }

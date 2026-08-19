@@ -200,26 +200,95 @@ public class NutritionService {
     public static final int HISTORY_DAYS = 7;
 
     /**
-     * Corrects one entry's figures, with no model involved and nothing spent.
+     * Corrects what a meal was, and works out the figures again from it.
      *
-     * <p>The reason this exists rather than "delete it and log it again": logging spends an AI
-     * interaction, so the old advice charged the athlete twice — once for the wrong estimate and once
-     * for the right one. A photograph read as 150 g of pasta when it was 100 is the ordinary case.
+     * <p>The athlete used to type the figures here, and the whole point of the pencil was that doing
+     * so cost nothing. Davide: <i>"deve permettermi solo di modificare grammatura totale e testo, i
+     * macro deve poi ricalcolarli lui. Nessuna modifica da solo i macro assunti se usa l'app apposta
+     * per calcolarli"</i> — and the old design was inside out. Nobody knows what 150 g of grilled beef
+     * is in grams of protein; knowing it is what this application is for. Asked for four numbers they
+     * cannot produce, an athlete either invents them or stops using the pencil.
+     *
+     * <p><b>Not free any more, and not usually paid either.</b> The words go through the same reuse
+     * check as a new meal, so correcting "150 g di pasta" to something this athlete has logged before
+     * costs nothing at all. Only genuinely new words reach the model. That is the honest trade for
+     * figures that are worked out rather than guessed by the person who wanted them corrected.
+     *
+     * <p>Nothing at all happens when the words did not change: the estimate on file is already the
+     * estimate for those words, and re-asking would spend an interaction to be told the same thing.
+     * That also makes an accidental open-and-save of the pencil free.
      *
      * <p>Found by {@code (id, userId)}, so an id from another athlete's log is simply not there and
      * this does nothing. What the athlete may change is the reading; the day it belongs to is not
      * theirs to move, or a correction could quietly carry a meal into another day's totals.
      *
-     * @return whether anything was corrected
+     * <p>Deliberately not {@code @Transactional} as a whole, for the reason at the top of this class:
+     * the estimate is an HTTP call taking seconds, and a database connection held open across it is
+     * one another athlete cannot have. The write at the end takes its own.
+     *
+     * @return the coach's sentence about the corrected meal when a model was asked, or an error key
      */
-    @Transactional
-    public boolean correct(UUID userId, UUID entryId, MealCorrectionForm form) {
-        return entries.findByIdAndUserId(entryId, userId).map(entry -> {
-            entry.correctTo(form.cleanDescription(entry.getDescription()), form.kcal(),
-                    form.carbsG(), form.proteinG(), form.fatG(), form.waterMl());
-            log.info("Nutrition entry corrected by hand for user {}", userId);
-            return true;
-        }).orElse(false);
+    public MealLogged correct(UUID userId, UUID entryId, MealCorrectionForm form) {
+        NutritionEntry entry = entries.findByIdAndUserId(entryId, userId).orElse(null);
+        if (entry == null) {
+            return MealLogged.of(null);
+        }
+        String text = form.cleanDescription(entry.getDescription());
+        if (text.equals(entry.getDescription())) {
+            return MealLogged.of(null);
+        }
+
+        // The athlete's own answer for these words, if they have one already. Same rule and same
+        // method as logging, so a correction and a fresh entry cannot disagree about what counts as
+        // the same meal.
+        String key = reuseKey(text, List.of());
+        NutritionEntry known = key == null ? null : entries.lastMatching(userId, key).orElse(null);
+        if (known != null) {
+            rewrite(userId, entryId, key, new MealEstimate(known.getDescription(), known.getKcal(),
+                    known.getCarbsG(), known.getProteinG(), known.getFatG(), known.getWaterMl(),
+                    null, null), known.getSource(), true);
+            log.info("Nutrition entry corrected for user {} from a known meal, nothing spent",
+                    userId);
+            return MealLogged.of(null);
+        }
+
+        // Outside any transaction: this is an HTTP call to a model and takes seconds.
+        MealEstimate estimate = estimates.estimate(userId, text, List.of());
+        if (!estimate.isEstimated()) {
+            // The row is left exactly as it was. A correction that cannot be estimated is better as
+            // the old figures under the old words than as new words with nothing under them.
+            return MealLogged.failed(estimate.messageKey() == null
+                    ? "nutrition.error.notReadable" : estimate.messageKey());
+        }
+        rewrite(userId, entryId, key, estimate, NutritionSource.TEXT, false);
+        log.info("Nutrition entry corrected and re-estimated for user {}", userId);
+        return MealLogged.of(estimate.advice());
+    }
+
+    /**
+     * Writes the corrected reading over the entry.
+     *
+     * <p>Re-read rather than reusing the entity from before the model call: that one was loaded in a
+     * persistence context that is long closed, and the row could have been deleted from another tab
+     * while the estimate was in flight. Gone means gone — nothing is resurrected.
+     *
+     * <p>An explicit {@code save} and no {@code @Transactional}, for the reason written on
+     * {@link #countToday}: this is called from {@link #correct} in this same class, so the annotation
+     * would never reach the proxy that applies it and the mutation would be made on an entity nobody
+     * is going to flush. The save carries its own transaction and is the whole write.
+     */
+    private void rewrite(UUID userId, UUID entryId, String key, MealEstimate figures,
+            NutritionSource source, boolean reused) {
+
+        entries.findByIdAndUserId(entryId, userId).ifPresent(entry -> {
+            // The description is the estimate's and the key is the athlete's typed words, exactly as
+            // in {@link #store}. The two differ on purpose: what is shown is what the model
+            // understood the meal to be, since that is what the figures are for, and what is matched
+            // on is what was typed, since that is what will be typed again.
+            entry.reestimatedAs(figures.description(), key, figures.kcal(), figures.carbsG(),
+                    figures.proteinG(), figures.fatG(), figures.waterMl(), source, reused);
+            entries.save(entry);
+        });
     }
 
     /**

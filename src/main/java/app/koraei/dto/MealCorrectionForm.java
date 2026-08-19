@@ -1,52 +1,44 @@
 package app.koraei.dto;
 
-import java.math.BigDecimal;
-
 /**
- * A correction to one logged meal, as the form carries it.
+ * A correction to one logged meal: the words, and only the words.
  *
- * <p>The reason this exists is arithmetic rather than aesthetics: logging a meal spends an AI
- * interaction, so the previous advice — delete the wrong entry and log it again — charged the athlete
- * twice for one mistake. And it is the ordinary mistake: an estimate off a photograph read 150 g of
- * pasta where there were 100. Correcting it must cost nothing, which means no model and therefore this
- * form.
+ * <p>It used to carry the five figures as well, and the athlete typed them by hand. Davide, of the
+ * dialog with a calories box, a protein box, a carbohydrate box and a fat box in it: <i>"quando
+ * modifico un pasto registrato deve permettermi solo di modificare grammatura totale e testo, i macro
+ * deve poi ricalcolarli lui. Nessuna modifica da solo i macro assunti se usa l'app apposta per
+ * calcolarli"</i>.
  *
- * <p>A mutable class rather than a record, following {@link MacroTargetForm}: Spring binds it by
- * setters, and every numeric field has to accept an empty string as null. Null is a real answer here
- * too — clearing the protein box means "no honest figure for this", which is what the column already
- * says with a null, and is not the same as zero.
+ * <p>He is right, and the old design had the reasoning inside out. It was built to make a correction
+ * free — hand-typed numbers call no model — but the thing an athlete wants to correct is what they
+ * ate, not what four macronutrient totals should be. Nobody knows that 150 g of grilled beef is 60 g
+ * of protein; knowing it is the entire reason this application exists. Asked for numbers they cannot
+ * produce, most people would either invent them or give up on the pencil.
  *
- * <p>The ceilings are {@link MealEstimate}'s, not this class's. An athlete typing 40 000 kcal is doing
- * what a misread label does, and a figure the estimator would have thrown away must not get in through
- * the form instead — one set of bounds, both doors.
+ * <p>So the correction is the description, and the figures are worked out again from it. The
+ * grammage is part of that description rather than a field of its own, because a meal is routinely
+ * several foods with a weight each — "150 g di carne di manzo e 100 g di hamburger di pollo" — and a
+ * single total for that is not a number anybody can use.
+ *
+ * <p>A mutable class rather than a record because Spring binds it by setters.
  */
 public class MealCorrectionForm {
 
     private String description;
-    private Integer kcal;
-    private BigDecimal carbsG;
-    private BigDecimal proteinG;
-    private BigDecimal fatG;
-    private Integer waterMl;
 
     public MealCorrectionForm() {
     }
 
-    public MealCorrectionForm(String description, Integer kcal, BigDecimal carbsG,
-            BigDecimal proteinG, BigDecimal fatG, Integer waterMl) {
+    public MealCorrectionForm(String description) {
         this.description = description;
-        this.kcal = kcal;
-        this.carbsG = carbsG;
-        this.proteinG = proteinG;
-        this.fatG = fatG;
-        this.waterMl = waterMl;
     }
 
     /**
      * The description to store: what was typed, or what was already there.
      *
-     * <p>An athlete correcting only the calories should not have to retype the meal, and a blank field
-     * must not blank the row — the description is what makes the numbers reviewable at all.
+     * <p>A blank field must not blank the row — the description is what makes the numbers reviewable
+     * at all, and an athlete who opens the pencil and changes their mind has corrected nothing.
+     * Returning the existing text is also what tells the caller there is nothing to re-estimate.
      *
      * <p>Not sanitised for markup here, because it is rendered with {@code th:text} and escaped at the
      * point of display. What it is is capped, so a paste of a whole recipe cannot fail the update.
@@ -61,86 +53,11 @@ public class MealCorrectionForm {
                 : typed;
     }
 
-    /** Calories, or null; anything outside the plausible range is dropped rather than stored. */
-    public Integer kcal() {
-        return inRange(kcal, MealEstimate.MAX_KCAL);
-    }
-
-    public BigDecimal carbsG() {
-        return grams(carbsG);
-    }
-
-    public BigDecimal proteinG() {
-        return grams(proteinG);
-    }
-
-    public BigDecimal fatG() {
-        return grams(fatG);
-    }
-
-    public Integer waterMl() {
-        return inRange(waterMl, MealEstimate.MAX_WATER_ML);
-    }
-
-    private static Integer inRange(Integer value, int max) {
-        if (value == null || value < 0 || value > max) {
-            return null;
-        }
-        return value;
-    }
-
-    private static BigDecimal grams(BigDecimal value) {
-        if (value == null || value.signum() < 0 || value.compareTo(MealEstimate.MAX_MACRO_G) > 0) {
-            return null;
-        }
-        return value.setScale(1, java.math.RoundingMode.HALF_UP);
-    }
-
     public String getDescription() {
         return description;
     }
 
     public void setDescription(String description) {
         this.description = description;
-    }
-
-    public Integer getKcal() {
-        return kcal;
-    }
-
-    public void setKcal(Integer kcal) {
-        this.kcal = kcal;
-    }
-
-    public BigDecimal getCarbsG() {
-        return carbsG;
-    }
-
-    public void setCarbsG(BigDecimal carbsG) {
-        this.carbsG = carbsG;
-    }
-
-    public BigDecimal getProteinG() {
-        return proteinG;
-    }
-
-    public void setProteinG(BigDecimal proteinG) {
-        this.proteinG = proteinG;
-    }
-
-    public BigDecimal getFatG() {
-        return fatG;
-    }
-
-    public void setFatG(BigDecimal fatG) {
-        this.fatG = fatG;
-    }
-
-    public Integer getWaterMl() {
-        return waterMl;
-    }
-
-    public void setWaterMl(Integer waterMl) {
-        this.waterMl = waterMl;
     }
 }

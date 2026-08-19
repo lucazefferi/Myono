@@ -434,42 +434,37 @@
                           th:hx-post="@{'/nutrition/' + ${entry.id()} + '/correct'}"
                           hx-target="#nutrition" hx-swap="outerHTML">
 
-                        <!--/* The description is editable too: "150 g" in the words is half the
-                             correction, and leaving it saying 150 while the number says 100 is a row
-                             that contradicts itself. */-->
+                        <!--/*
+                          The words, and nothing else.
+
+                          There were five number boxes under this one - calories, protein,
+                          carbohydrate, fat, water - and the athlete typed them by hand. Davide:
+                          "quando modifico un pasto registrato deve permettermi solo di modificare
+                          grammatura totale e testo, i macro deve poi ricalcolarli lui. Nessuna
+                          modifica da solo i macro assunti se usa l'app apposta per calcolarli."
+
+                          Nobody knows what 150 g of grilled beef is in grams of protein. Working it
+                          out is what this application is for, so asking the athlete for it was
+                          asking them for the answer they came for.
+
+                          The grammage is inside these words rather than a field of its own: a meal
+                          is routinely several foods with a weight each - "150 g di carne di manzo e
+                          100 g di hamburger di pollo" - and one total for that is not a usable
+                          number.
+
+                          A textarea and not an input, because that example is 62 characters and a
+                          one-line box on a 390px phone showed about half of it, with the end of the
+                          sentence - which is where the second food and its weight are - off the
+                          right-hand edge.
+                        */-->
                         <label th:for="'meal-desc-' + ${entry.id()}"
                                th:text="#{nutrition.entry.description}">What it was</label>
-                        <input type="text" name="description" maxlength="300"
-                               th:id="'meal-desc-' + ${entry.id()}"
-                               th:value="${entry.description()}">
-
-                        <label th:for="'meal-kcal-' + ${entry.id()}"
-                               th:text="#{nutrition.macro.kcal}">Calories</label>
-                        <input type="number" name="kcal" min="0" max="10000" step="1"
-                               th:id="'meal-kcal-' + ${entry.id()}" th:value="${entry.kcal()}">
-
-                        <label th:for="'meal-protein-' + ${entry.id()}"
-                               th:text="#{nutrition.macro.protein}">Protein (g)</label>
-                        <input type="number" name="proteinG" min="0" max="2000" step="0.1"
-                               th:id="'meal-protein-' + ${entry.id()}" th:value="${entry.proteinG()}">
-
-                        <label th:for="'meal-carbs-' + ${entry.id()}"
-                               th:text="#{nutrition.macro.carbs}">Carbohydrate (g)</label>
-                        <input type="number" name="carbsG" min="0" max="2000" step="0.1"
-                               th:id="'meal-carbs-' + ${entry.id()}" th:value="${entry.carbsG()}">
-
-                        <label th:for="'meal-fat-' + ${entry.id()}"
-                               th:text="#{nutrition.macro.fat}">Fat (g)</label>
-                        <input type="number" name="fatG" min="0" max="2000" step="0.1"
-                               th:id="'meal-fat-' + ${entry.id()}" th:value="${entry.fatG()}">
-
-                        <label th:for="'meal-water-' + ${entry.id()}"
-                               th:text="#{nutrition.macro.water}">Water (ml)</label>
-                        <input type="number" name="waterMl" min="0" max="20000" step="10"
-                               th:id="'meal-water-' + ${entry.id()}" th:value="${entry.waterMl()}">
+                        <textarea name="description" maxlength="300" rows="3"
+                                  th:id="'meal-desc-' + ${entry.id()}"
+                                  th:text="${entry.description()}">150 g pollo</textarea>
 
                         <p class="muted meal-edit-hint" th:text="#{nutrition.entry.edit.hint}">
-                            Correcting these costs no AI interaction.
+                            The figures are worked out again from these words.
                         </p>
                         <button class="btn btn-primary btn-small" type="submit"
                                 th:text="#{nutrition.entry.edit.save}">Save</button>
