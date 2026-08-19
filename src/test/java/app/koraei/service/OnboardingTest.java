@@ -534,21 +534,33 @@ class OnboardingTest {
     }
 
     /**
-     * A deep link still wins over the welcome.
+     * The welcome now wins outright, because nothing competes with it any more.
      *
-     * <p>Somebody who followed a link to /planned and was asked to sign in is trying to reach /planned.
-     * Dropping them into a wizard would be the application deciding it knows better on the one journey
-     * where it plainly does not.
+     * <p>It used to yield to a saved request, on the reasoning that somebody who followed a link to
+     * /planned is trying to reach /planned. That reasoning was sound and the mechanism it depended on
+     * was not: this deployment restarts on every release, so sessions die under an open application
+     * and the request that lands on the sign-in page is an HTMX fragment or a form post rather than a
+     * page. Following it afterwards produced a bare card or a 405 — <i>"quando accedo all'app mostra
+     * sempre un messaggio di errore nel caricamento della pagina e appare 'torna alla Dashboard'"</i>.
+     *
+     * <p>Every sign-in goes to the dashboard now, or to the setup while it is still open, and the
+     * saved request is dropped rather than followed.
      */
     @Test
-    @DisplayName("the login redirect yields to a saved request")
-    void aDeepLinkBeatsTheWelcome() throws IOException {
-        assertThat(Files.readString(
-                        Path.of("src/main/java/app/koraei/security/"
-                                + "LanguageAwareAuthenticationSuccessHandler.java"),
-                        StandardCharsets.UTF_8))
-                .contains("requestCache.getRequest(request, response) == null")
+    @DisplayName("the login redirect ignores the saved request and goes to the dashboard")
+    void everySignInLandsOnTheDashboard() throws IOException {
+        String handler = Files.readString(
+                Path.of("src/main/java/app/koraei/security/"
+                        + "LanguageAwareAuthenticationSuccessHandler.java"),
+                StandardCharsets.UTF_8);
+
+        assertThat(handler)
+                .contains("setDefaultTargetUrl(\"/dashboard\")")
+                .contains("setAlwaysUseDefaultTargetUrl(true)")
                 .contains("onboarding.isOpen(principal.userId())");
+        assertThat(handler)
+                .as("and nothing reads the saved request to decide where to go")
+                .doesNotContain("requestCache.getRequest(");
     }
 
     /** And the setup banners keep quiet while the setup itself is on screen. */

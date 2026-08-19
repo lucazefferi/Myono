@@ -22,20 +22,32 @@ import org.springframework.web.servlet.LocaleResolver;
 
 
 /**
- * Runs on successful login: applies the athlete's saved UI language, then continues to the page
- * they were originally heading for.
+ * Runs on successful login: applies the athlete's saved UI language, then sends the athlete to the
+ * dashboard.
  *
  * <p>This is what makes the language preference stick across devices — the choice lives on the
  * account, and login is the moment we know whose preference to apply. Before login, the language
  * comes from the switcher on the login page (a cookie).
  *
- * <p>Extends {@link SavedRequestAwareAuthenticationSuccessHandler} so that deep links keep working:
- * a visitor sent to the login page while requesting {@code /profile} lands on {@code /profile}
- * afterwards, not on the dashboard.
+ * <p><b>Always the dashboard, never the page they were on.</b> Reported from production: <i>"quando
+ * accedo all'app mostra sempre un messaggio di errore nel caricamento della pagina e appare 'torna
+ * alla Dashboard'"</i>, and it is this handler's doing. Spring saves the request that triggered the
+ * sign-in and returns to it afterwards, which reads well and works badly here: the request that
+ * triggers it is rarely a page. This deployment restarts on every release, so sessions die under an
+ * open application, and the next thing the browser sends is whatever it was going to send anyway — an
+ * HTMX fragment request, or a form post. Both get saved. A fragment url returns a bare card with no
+ * page around it; a POST url fetched as a GET is a 405, which renders as the error page with "Torna
+ * alla dashboard" on it. Either way the athlete signs in correctly and lands on something broken.
  *
- * <p>It is also where the guided setup begins. An athlete who has never been through it, and who was
- * not on their way to a particular page, is sent to {@code /welcome} rather than to a dashboard with
- * nothing in it - which was the first thing every new account used to see.
+ * <p>Deep links are the cost, and it is small: they only ever worked for somebody who followed a link
+ * to a page while signed out, which on a phone application people reach through the icon is close to
+ * nobody. Asked for in those words — <i>"voglio che d'ora in poi ogni accesso venga forzato alla
+ * Dashboard"</i> — and it removes the whole class of "where did it put me" faults rather than the one
+ * that was reported.
+ *
+ * <p>It is also where the guided setup begins. An athlete who has never been through it is sent to
+ * {@code /welcome} rather than to a dashboard with nothing in it - which was the first thing every new
+ * account used to see.
  */
 @Component
 public class LanguageAwareAuthenticationSuccessHandler extends SavedRequestAwareAuthenticationSuccessHandler {
@@ -47,8 +59,11 @@ public class LanguageAwareAuthenticationSuccessHandler extends SavedRequestAware
     private final OnboardingService onboarding;
 
     /**
-     * Read here to decide where to send the athlete, and handed to the parent so both look at the same
-     * one. Two caches would be two answers to "was there a page they were trying to reach".
+     * Handed to the parent so that the saved request is <em>cleared</em> rather than followed.
+     *
+     * <p>Still needed even though nothing follows it any more. A saved request that is left in the
+     * session is a redirect waiting to happen on some later sign-in in the same session, which is the
+     * reported fault arriving a day late instead of immediately.
      */
     private final RequestCache requestCache = new HttpSessionRequestCache();
 
@@ -59,6 +74,9 @@ public class LanguageAwareAuthenticationSuccessHandler extends SavedRequestAware
         this.onboarding = onboarding;
         setDefaultTargetUrl("/dashboard");
         setRequestCache(requestCache);
+        // The one line that answers "ogni accesso venga forzato alla Dashboard". The parent reads it,
+        // drops whatever was saved, and goes to the default target instead.
+        setAlwaysUseDefaultTargetUrl(true);
     }
 
     @Override
@@ -70,31 +88,17 @@ public class LanguageAwareAuthenticationSuccessHandler extends SavedRequestAware
             securityLog.info("Successful login userId={}", principal.userId());
             applyPreferredLanguage(request, response, principal);
 
-            if (shouldWelcome(request, response, principal)) {
+            if (onboarding.isOpen(principal.userId())) {
+                // The setup comes before the dashboard, and there is nothing left to weigh it
+                // against: a saved request used to be a reason to skip it, and there is no longer
+                // any journey that honours one.
+                requestCache.removeRequest(request, response);
                 getRedirectStrategy().sendRedirect(request, response, "/welcome");
                 return;
             }
         }
 
         super.onAuthenticationSuccess(request, response, authentication);
-    }
-
-    /**
-     * Whether this login should open the guided setup instead of the dashboard.
-     *
-     * <p>Two conditions, and the second is the one that is easy to forget: the setup must still be open
-     * for this athlete, <em>and</em> there must be no saved request. Somebody who followed a link to
-     * /planned and was asked to sign in is trying to reach /planned; dropping them into a welcome
-     * wizard would be the application deciding it knows better, on the one journey where it plainly
-     * does not.
-     *
-     * <p>The default target is left alone. This handler is a singleton, so changing its default per
-     * login would be a race between two people signing in at the same moment.
-     */
-    private boolean shouldWelcome(
-            HttpServletRequest request, HttpServletResponse response, CurrentUserPrincipal principal) {
-        return requestCache.getRequest(request, response) == null
-                && onboarding.isOpen(principal.userId());
     }
 
     private void applyPreferredLanguage(
