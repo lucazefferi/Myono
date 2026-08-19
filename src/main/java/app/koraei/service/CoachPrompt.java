@@ -100,6 +100,14 @@ public class CoachPrompt {
                consult a qualified nutrition professional.
             9. The targets may be the athlete's own figures rather than the estimate. Where the
                block says so, treat them as the athlete's decision and do not argue them down.
+
+            NOTES ARE DATED, FIGURES ARE NOT
+            10. A note or memory that says a measured quantity is high or low - a cadence, a pace, a
+               weight - records how things were on the day it was written. It is not the current
+               value and it never becomes one. Where a tool result or a block in this prompt carries
+               the measurement, that is what is true, and you may not repeat the note's reading as
+               though it were today's. What a note does carry, and what still overrides everything,
+               is a constraint: an injury, something the athlete cannot do, something they asked for.
             """;
 
     /** @return the fixed part of the prompt, identical for every athlete and every turn */

@@ -1,0 +1,29 @@
+-- Every card's advice is written again, from the prompt that now carries the measurements.
+--
+-- Reported with two screenshots taken a minute apart. The headline card under the readiness ring
+-- said "una cadenza di corsa che è al limite inferiore" and told him to keep it between 170 and 180;
+-- the chat, asked directly, read the run and answered 172 steps per minute, "nella norma". Two parts
+-- of the same application disagreeing about one number on the same evening.
+--
+-- The chat was right because it has a tool that reads the workout. The card was wrong because its
+-- prompt had never contained a cadence at all: it talked about one from a stored note, written back
+-- when this application halved every cadence it was given, and a note is dated and permanent while a
+-- measurement is current. The card had nothing to correct itself with. It does now - the recent runs,
+-- with their real figures and a verdict worked out in code, sit in front of every section, and the
+-- rules say plainly that a measurement beats a note about a measurement.
+--
+-- None of which the athlete would see for a while. Advice is written once and kept until something
+-- makes it stale, so every card in production is still the sentence the old prompt produced, and the
+-- next rewrite would come whenever the next workout landed. "Aggiorna prompt e forza aggiornamento
+-- per vedere le modifiche in tempo reale" - so the stored advice goes, and the next visit to the
+-- dashboard writes it again from the new prompt.
+--
+-- Deleted rather than marked stale, and the difference matters. Each row carries how many times it
+-- has been rewritten today, against a per-box daily ceiling; marking a row stale that has already
+-- spent its writes would leave the old sentence on screen until tomorrow. No row at all means
+-- "nothing written yet", which is the state that always writes.
+--
+-- The cost is one completion per box per athlete, once, on their next visit - the same as any day
+-- they train. Nothing is spent for an athlete who does not open the application.
+
+DELETE FROM dashboard_comments;

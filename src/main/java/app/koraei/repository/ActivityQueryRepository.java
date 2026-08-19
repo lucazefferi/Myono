@@ -379,6 +379,49 @@ public class ActivityQueryRepository {
     }
 
     /**
+     * The last runs that came with a cadence, newest first.
+     *
+     * <p>Reported from production: the coach kept telling the athlete his cadence was at the lower
+     * limit, when the recent runs had been well inside the range — <i>"continua a parlarmi di cadenza
+     * media bassa ma negli ultimi allenamenti era molto meglio, deve verificare a OGNI allenamento
+     * TUTTI i dati disponibili e adeguarsi"</i>. It was reading a note somebody had written months
+     * before, because no cadence figure was ever put in front of it; the only cure for a coach
+     * quoting an old reading is a current one beside it.
+     *
+     * <p>Runs only, and only those with a cadence. A run without one is a row the coach can say
+     * nothing about, and cycling cadence is a different quantity measured at the crank.
+     *
+     * <p>Distance and duration come too, because stride length is the other half of the pair that
+     * matters and it is arithmetic over these three — no column holds it.
+     */
+    public List<RunningForm> recentRunningForm(UUID userId, int sessions) {
+        return jdbc.query("""
+                SELECT start_time, avg_cadence, distance_m, duration_s
+                FROM activities
+                WHERE user_id = ? AND sport_type = ? AND avg_cadence IS NOT NULL AND avg_cadence > 0
+                ORDER BY start_time DESC
+                LIMIT ?
+                """,
+                (rs, row) -> new RunningForm(
+                        rs.getTimestamp("start_time").toInstant(),
+                        rs.getInt("avg_cadence"),
+                        nullableDouble(rs, "distance_m"),
+                        nullableInt(rs, "duration_s")),
+                userId, SportType.RUNNING.id(), sessions);
+    }
+
+    /**
+     * One run's form, as the device stored it.
+     *
+     * @param avgCadence <b>per leg</b>, which is how both Strava and a Garmin FIT session record it.
+     *     Doubling it is {@code app.koraei.service.RunningForm}'s job and must happen before any of
+     *     this reaches a prompt, or the coach reads 88 where the athlete ran 176
+     */
+    public record RunningForm(Instant startedAt, int avgCadence, Double distanceMeters,
+            Integer durationSeconds) {
+    }
+
+    /**
      * The athlete's best time at each classic distance, as activity id to distance id.
      *
      * <p>Four buckets, with a tolerance either side, because nobody's watch stops at exactly 10.00 km:

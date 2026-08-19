@@ -150,6 +150,23 @@ public class DashboardService {
     }
 
     /**
+     * The athlete's recent running form, for the coach's prompt.
+     *
+     * <p>A passthrough, and deliberately not part of {@link #summaryFor}: nothing on the page draws
+     * these figures, so putting them in the cached summary would read four extra rows on every
+     * dashboard paint to feed a prompt that is written once. The advice asks for them when it is
+     * being written.
+     *
+     * <p>Reported from production. The coach kept saying the cadence was at the lower limit while the
+     * recent runs were well inside the range, because it had never been shown a cadence at all and was
+     * quoting a note written months before. See {@link RunningFormTrend} for what is made of these.
+     */
+    @Transactional(readOnly = true)
+    public List<ActivityQueryRepository.RunningForm> recentRunningForm(UUID userId, int sessions) {
+        return activities.recentRunningForm(userId, sessions);
+    }
+
+    /**
      * The last seven days, one row each, with what was trained on them.
      *
      * <p>Asked for by Davide: the weekly chart, but by day, and saying what was actually done - "dove

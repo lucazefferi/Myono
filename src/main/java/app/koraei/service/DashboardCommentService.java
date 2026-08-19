@@ -202,6 +202,20 @@ public class DashboardCommentService {
                skipped. Where the table says nothing was skipped, you may not write "hai saltato",
                "hai perso", "stai accumulando ritardo" or any wording that means it - not about a
                discipline, not about a day, not in passing.
+            16. A MEASUREMENT BEATS A NOTE ABOUT A MEASUREMENT. Rule 8 stands for what a note is
+               for: an injury, a constraint, something the athlete cannot or will not do. It does
+               NOT make a note the current value of a number. Notes are dated and permanent; a
+               figure moves. Where a note says a cadence, a pace, a weight or any other measured
+               quantity is high or low, and this prompt carries a measurement of it, THE
+               MEASUREMENT IS WHAT IS TRUE and the note is a record of how things were on its date.
+               Say the figure has changed if that is worth saying, and never repeat the old reading
+               as though it were today's. Reported exactly this way: an athlete running at 172
+               steps per minute for a fortnight, told week after week that his cadence was at the
+               lower limit, because a note from months earlier said so.
+            17. DO NOT INVENT A FIGURE TO BE WORRIED ABOUT. If you are about to describe any
+               measurement as low, high, poor or improving, find it in the sections below first. A
+               quality you cannot point at a number for is one you may not mention at all - not as
+               a hedge, not as a possibility, not in a subordinate clause.
             """;
 
     private final DashboardCommentRepository comments;
@@ -456,6 +470,9 @@ public class DashboardCommentService {
         StringBuilder text = new StringBuilder();
         appendAthlete(text, userId);
         appendGoals(text, userId);
+        // Before the notes, on purpose: the measurements have to be read first, because a note is
+        // where the wrong reading came from. See RunningFormTrend.
+        appendRunningFormTrend(text, userId);
         appendNotes(text, userId);
         appendThisWeek(text, userId);
         appendOtherBoxes(text, userId, box);
@@ -789,6 +806,20 @@ public class DashboardCommentService {
      * bone. The dates are there so the model can weigh a note from March against one from
      * yesterday.
      */
+    /**
+     * The measured cadence and stride of the recent runs, in front of every section.
+     *
+     * <p>In the shared block rather than under the last-session card, and that placement is the fix.
+     * The card that got it wrong is the headline under the readiness ring, whose prompt has never
+     * contained a cadence — it talked about one anyway, from a note. A figure that is quoted
+     * everywhere has to be available everywhere.
+     */
+    private void appendRunningFormTrend(StringBuilder text, UUID userId) {
+        RunningFormTrend.appendTo(text,
+                dashboard.recentRunningForm(userId, RunningFormTrend.SESSIONS),
+                clock.zoneOf(userId));
+    }
+
     private void appendNotes(StringBuilder text, UUID userId) {
         List<MemoryEntry> notes = memory.listAll(userId).stream().limit(MAX_NOTES_IN_PROMPT).toList();
         if (notes.isEmpty()) {
