@@ -163,6 +163,12 @@ class OnboardingTest {
         assertThat(onboarding.nextAfter(ATHLETE, OnboardingStep.WELCOME)).isEqualTo(OnboardingStep.GYM);
 
         when(plans.count(ATHLETE)).thenReturn(1L);
+        // The week, immediately after the goals and the schedule it is built from - not three
+        // optional screens later. See OnboardingStep.PLAN.
+        assertThat(onboarding.nextAfter(ATHLETE, OnboardingStep.WELCOME)).isEqualTo(OnboardingStep.PLAN);
+
+        when(proposals.current(ATHLETE)).thenReturn(
+                Optional.of(new PlanProposalService.ProposedWeek(null, List.of(), List.of(), List.of())));
         assertThat(onboarding.nextAfter(ATHLETE, OnboardingStep.WELCOME)).isEqualTo(OnboardingStep.NOTES);
 
         when(memory.listAll(ATHLETE)).thenReturn(List.of(note(MemorySource.CHAT_NOTE)));
@@ -172,10 +178,6 @@ class OnboardingTest {
         assertThat(onboarding.nextAfter(ATHLETE, OnboardingStep.WELCOME)).isEqualTo(OnboardingStep.SYNC);
 
         when(history.count(ATHLETE)).thenReturn(4L);
-        assertThat(onboarding.nextAfter(ATHLETE, OnboardingStep.WELCOME)).isEqualTo(OnboardingStep.PLAN);
-
-        when(proposals.current(ATHLETE)).thenReturn(
-                Optional.of(new PlanProposalService.ProposedWeek(null, List.of(), List.of(), List.of())));
         assertThat(onboarding.nextAfter(ATHLETE, OnboardingStep.WELCOME)).isEqualTo(OnboardingStep.DONE);
     }
 
@@ -191,7 +193,7 @@ class OnboardingTest {
     void aSkippedAnswerDoesNotLoop() {
         assertThat(onboarding.nextAfter(ATHLETE, OnboardingStep.BODY)).isEqualTo(OnboardingStep.SHAPE);
         assertThat(onboarding.nextAfter(ATHLETE, OnboardingStep.SHAPE)).isEqualTo(OnboardingStep.SPORTS);
-        assertThat(onboarding.nextAfter(ATHLETE, OnboardingStep.PLAN)).isEqualTo(OnboardingStep.DONE);
+        assertThat(onboarding.nextAfter(ATHLETE, OnboardingStep.SYNC)).isEqualTo(OnboardingStep.DONE);
     }
 
     /**
@@ -206,7 +208,9 @@ class OnboardingTest {
     void theGymQuestionIsConditional() {
         declare(SportType.RUNNING);
         assertThat(onboarding.appliesTo(ATHLETE, OnboardingStep.GYM)).isFalse();
-        assertThat(onboarding.nextAfter(ATHLETE, OnboardingStep.GOALS)).isEqualTo(OnboardingStep.NOTES);
+        // Straight to the week: a runner has no schedule to photograph, and the schedule is the only
+        // thing that ever stood between the goals and the plan.
+        assertThat(onboarding.nextAfter(ATHLETE, OnboardingStep.GOALS)).isEqualTo(OnboardingStep.PLAN);
         assertThat(onboarding.progress(ATHLETE, OnboardingStep.GOALS).stream().map(dot -> dot.step()))
                 .doesNotContain(OnboardingStep.GYM);
 
@@ -561,6 +565,60 @@ class OnboardingTest {
         assertThat(handler)
                 .as("and nothing reads the saved request to decide where to go")
                 .doesNotContain("requestCache.getRequest(");
+    }
+
+    /**
+     * The week comes straight after the goals, which is the whole shape of the setup.
+     *
+     * <p>Asked for by Davide: <i>"completata la fase di onboarding dopo aver salvato il profilo deve
+     * automaticamente portare alla sezione obiettivi e poi alla pianificazione settimanale"</i>. The
+     * profile, the disciplines and the goals are the three answers a week is built from; a photograph,
+     * a note and a connected watch are not, and three optional screens between "this is what I am
+     * training for" and "here is your week" were three chances to close the setup one screen before
+     * the thing it was for.
+     *
+     * <p>The gym schedule is the one exception and it earns it: a proposed gym session with no
+     * schedule behind it is a word, which is the reason that step exists.
+     */
+    @Test
+    @DisplayName("the goals lead to the week, with only the gym schedule in between")
+    void theWeekFollowsTheGoals() {
+        fillTheProfile();
+        declare(SportType.RUNNING);
+        when(goals.findFor(ATHLETE)).thenReturn(List.of(AthleteGoal.values()[0]));
+
+        assertThat(onboarding.nextAfter(ATHLETE, OnboardingStep.GOALS)).isEqualTo(OnboardingStep.PLAN);
+
+        declare(SportType.RUNNING, SportType.STRENGTH);
+        assertThat(onboarding.nextAfter(ATHLETE, OnboardingStep.GOALS)).isEqualTo(OnboardingStep.GYM);
+        when(plans.count(ATHLETE)).thenReturn(1L);
+        assertThat(onboarding.nextAfter(ATHLETE, OnboardingStep.GYM)).isEqualTo(OnboardingStep.PLAN);
+    }
+
+    /**
+     * Filling the profile from /profile carries on into the setup instead of stopping there.
+     *
+     * <p>The other half of the same request. Somebody who fills their profile on its own page rather
+     * than inside the wizard was redirected back to the page they had just filled in, which is the
+     * setup ending in a cul-de-sac.
+     *
+     * <p>Only while the setup is open. An athlete who has been using the application for months and
+     * comes here to correct their weight is not starting anything, and dropping them into a wizard
+     * for it would be the application deciding it knows better.
+     */
+    @Test
+    @DisplayName("saving the profile continues the setup, unless the setup is finished")
+    void theProfilePageFeedsTheSetup() throws IOException {
+        String controller = Files.readString(
+                Path.of("src/main/java/app/koraei/controller/ProfileController.java"),
+                StandardCharsets.UTF_8);
+
+        assertThat(controller)
+                .contains("if (onboarding.isOpen(user.id())) {")
+                .contains("onboarding.nextAfter(user.id(), OnboardingStep.SPORTS)");
+        assertThat(controller)
+                .as("and the ordinary save still lands on the profile")
+                .contains("return \"redirect:/profile\";");
     }
 
     /** And the setup banners keep quiet while the setup itself is on screen. */

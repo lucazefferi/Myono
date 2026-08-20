@@ -60,6 +60,22 @@ public enum OnboardingStep {
     /** A gym schedule to train from. Asked only of athletes who train in a gym. */
     GYM("gym", false),
 
+    /**
+     * The coach's proposal for the coming week.
+     *
+     * <p>Directly after the goals, and after the gym schedule only because the schedule is an input to
+     * it — a proposed gym session with no schedule behind it is a word, which is why that step exists
+     * at all. Everything below this one used to come first and does not belong there: asked for by
+     * Davide, <i>"completata la fase di onboarding dopo aver salvato il profilo deve automaticamente
+     * portare alla sezione obiettivi e poi alla pianificazione settimanale"</i>.
+     *
+     * <p>He is right about the shape of it. The profile, the disciplines and the goals are the three
+     * answers the week is built from; a photograph, a note and a connected watch are not, and putting
+     * three optional screens between "this is what I am training for" and "here is your week" is three
+     * chances to close the setup one screen before the thing it was for.
+     */
+    PLAN("plan", false),
+
     /** Anything about them the coach should know: injuries, allergies, a shift pattern. */
     NOTES("notes", false),
 
@@ -68,9 +84,6 @@ public enum OnboardingStep {
 
     /** A connected account, or a file from a watch. */
     SYNC("sync", false),
-
-    /** The coach's proposal for the coming week. */
-    PLAN("plan", false),
 
     /** Finished: what the application can do now, and the way to the dashboard. */
     DONE("done", false);

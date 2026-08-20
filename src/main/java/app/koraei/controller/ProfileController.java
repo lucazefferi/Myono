@@ -5,6 +5,7 @@ package app.koraei.controller;
 import app.koraei.dto.AthleteProfile;
 import app.koraei.dto.ChangePasswordForm;
 import app.koraei.dto.ProfileForm;
+import app.koraei.model.OnboardingStep;
 import app.koraei.security.CurrentUser;
 import app.koraei.security.CurrentUserProvider;
 import app.koraei.model.Lifestyle;
@@ -13,6 +14,7 @@ import app.koraei.security.PasswordPolicy;
 import app.koraei.service.BodyComposition;
 import app.koraei.service.GdprService;
 import app.koraei.service.ProfilePhotoService;
+import app.koraei.service.OnboardingService;
 import app.koraei.service.UserService;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -47,6 +49,7 @@ public class ProfileController {
     private final BodyComposition body;
     private final ProfilePhotoService photos;
     private final GdprService gdpr;
+    private final OnboardingService onboarding;
 
     public ProfileController(
             UserService userService,
@@ -56,7 +59,8 @@ public class ProfileController {
             CurrentAthlete athlete,
             BodyComposition body,
             ProfilePhotoService photos,
-            GdprService gdpr) {
+            GdprService gdpr,
+            OnboardingService onboarding) {
         this.userService = userService;
         this.currentUserProvider = currentUserProvider;
         this.passwordPolicy = passwordPolicy;
@@ -65,6 +69,7 @@ public class ProfileController {
         this.body = body;
         this.photos = photos;
         this.gdpr = gdpr;
+        this.onboarding = onboarding;
     }
 
     /**
@@ -149,6 +154,18 @@ public class ProfileController {
         // form would appear to have done nothing.
         localeResolver.setLocale(request, response, userService.getPreferredLanguage(user.id()).toLocale());
 
+        // The setup, if it is still open, rather than back to the page they just filled in. Asked
+        // for by Davide: "completata la fase di onboarding dopo aver salvato il profilo deve
+        // automaticamente portare alla sezione obiettivi e poi alla pianificazione settimanale".
+        // From here the wizard's own order carries them on - goals, then the week.
+        //
+        // Only while it is open. An athlete who has been using the application for months and comes
+        // here to correct their weight is not starting anything, and dropping them into a wizard for
+        // it would be the application deciding it knows better.
+        if (onboarding.isOpen(user.id())) {
+            return "redirect:/welcome/"
+                    + onboarding.nextAfter(user.id(), OnboardingStep.SPORTS).id();
+        }
         redirectAttributes.addFlashAttribute("successKey", "profile.saved");
         return "redirect:/profile";
     }
