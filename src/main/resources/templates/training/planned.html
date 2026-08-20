@@ -45,6 +45,9 @@
              proposal card below is ever rendered, which is why they can share the id. */-->
         <form class="planned-propose" id="propose" th:if="${canPropose and proposal == null}"
               th:action="@{/planned/propose}" method="post">
+            <!--/* Same three questions as the gym schedule, same fragment, same stored answers. */-->
+            <th:block th:replace="~{fragments/intake :: questions('week')}"></th:block>
+
             <button class="btn btn-primary" type="submit"
                     th:text="#{planned.propose.ask}">Ask Koræi for a week</button>
             <span class="muted planned-propose-cost" th:text="#{planned.propose.cost}">

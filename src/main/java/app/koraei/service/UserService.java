@@ -4,6 +4,8 @@ package app.koraei.service;
 
 import app.koraei.dto.AthleteDiscipline;
 import app.koraei.dto.GoalsForm;
+import app.koraei.dto.AthleteIntake;
+import app.koraei.dto.AthleteIntakeForm;
 import app.koraei.dto.MacroTargetForm;
 import app.koraei.model.AthleteGoal;
 import app.koraei.dto.AthleteProfile;
@@ -252,6 +254,30 @@ public class UserService {
         UserAccount account = require(userId);
         account.setCoachTone(CoachTone.fromIdOrDefault(coachTone));
         account.setNutritionTone(CoachTone.fromIdOrDefault(nutritionTone));
+    }
+
+    /**
+     * The three answers taken before a plan is written, for pre-filling the form that asks them.
+     *
+     * <p>Pre-filled rather than blank, and that is what makes "the questions are always there" bearable
+     * rather than tedious: an athlete who declared a shoulder last month confirms it in a glance
+     * instead of typing it again, and one whose shoulder is better deletes it.
+     */
+    @Transactional(readOnly = true)
+    public AthleteIntake getIntake(UUID userId) {
+        return require(userId).getIntake();
+    }
+
+    /**
+     * Stores what the athlete answered, immediately before a plan is generated from it.
+     *
+     * <p>Written even when every field is empty, because "I have nothing to declare" is an answer and
+     * the form is where it is given. What is not stored is a partial one: the entity takes all four at
+     * once for the same reason the macro targets do — three questions on one form are one act.
+     */
+    @Transactional
+    public void saveIntake(UUID userId, AthleteIntakeForm form) {
+        require(userId).setIntake(form.cleaned());
     }
 
     /** The athlete's own nutrition ceilings; a null field means "use the estimate". */

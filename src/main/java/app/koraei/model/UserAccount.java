@@ -6,6 +6,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.UUID;
 
+import app.koraei.dto.AthleteIntake;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -186,6 +187,36 @@ public class UserAccount {
      */
     @Column(name = "onboarding_done_at")
     private Instant onboardingDoneAt;
+
+    /**
+     * The three answers taken before anything is written for this athlete. See {@code AthleteIntake}
+     * for what each one is and why they exist; V48 for the columns.
+     *
+     * <p>Kept on the account rather than per plan, because they are facts about the athlete and not
+     * about one request: a shoulder that will not take an overhead press is the same shoulder whether
+     * the request is a gym schedule, a running week or a day of meals.
+     */
+    @Column(name = "intake_intent", columnDefinition = "text")
+    private String intakeIntent;
+
+    @Column(name = "intake_limitations", columnDefinition = "text")
+    private String intakeLimitations;
+
+    @Column(name = "intake_diet_conditions", columnDefinition = "text")
+    private String intakeDietConditions;
+
+    /**
+     * Whether the athlete has said outright that there is nothing to declare about food.
+     *
+     * <p>Not the same as an empty {@link #intakeDietConditions}, and the difference is the reason the
+     * column exists: a blank field is a question nobody answered, and no food plan may be written on
+     * the assumption that silence means "no allergies".
+     */
+    @Column(name = "intake_no_diet_conditions", nullable = false)
+    private boolean intakeNoDietConditions;
+
+    @Column(name = "intake_updated_at")
+    private Instant intakeUpdatedAt;
 
     /**
      * How direct the coach is, and how direct the nutrition side is, stored as ids to match the
@@ -437,6 +468,25 @@ public class UserAccount {
     /** Opens it again, for an athlete who asks to be walked through a second time. */
     public void reopenOnboarding() {
         this.onboardingDoneAt = null;
+    }
+
+    /**
+     * The three answers taken before a plan is written. See {@code AthleteIntake}.
+     *
+     * <p>Read and written together, because they are one act: the athlete is answering three
+     * questions on one form, and a setter each would let half an answer be stored.
+     */
+    public AthleteIntake getIntake() {
+        return new AthleteIntake(
+                intakeIntent, intakeLimitations, intakeDietConditions, intakeNoDietConditions);
+    }
+
+    public void setIntake(AthleteIntake intake) {
+        this.intakeIntent = intake.intent();
+        this.intakeLimitations = intake.limitations();
+        this.intakeDietConditions = intake.dietConditions();
+        this.intakeNoDietConditions = intake.noDietConditions();
+        this.intakeUpdatedAt = Instant.now();
     }
 
     /** Parsed defensively, like every other enum-backed column: an odd value reads as balanced. */

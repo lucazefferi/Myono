@@ -133,6 +133,11 @@
         </p>
 
         <form th:action="@{'/plans/' + ${plan.id()} + '/write'}" method="post" class="magic-write-form">
+            <!--/* The three questions, before the schedule rather than after it. A schedule written
+                 without knowing which shoulder does not bend is a schedule that can hurt somebody the
+                 first time they follow it. */-->
+            <th:block th:replace="~{fragments/intake :: questions('gym')}"></th:block>
+
             <label for="write-days" th:text="#{plan.write.days}">Days a week</label>
             <select id="write-days" name="days">
                 <option th:each="day : ${#numbers.sequence(1, mostDays)}"

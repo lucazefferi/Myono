@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<!--
+  The three questions asked before anything is written for an athlete.
+
+  Asked for by Davide, in these words: "quando chiedo di crearmi una scheda, un piano alimentare o un
+  piano di allenamento deve SEMPRE esserci tre fasi: 1 campo reale per descrivere che obiettivi hai
+  (domanda del coach 'cosa vorresti ottenere?'), 2 'hai infortuni pregressi o in atto o limitazioni di
+  qualche tipo?' per definire che esercizi dare, 3 'soffro di patologie alimentari, metaboliche,
+  insuliniche o allergie'".
+
+  One fragment used by both generators rather than a copy each, so the questions cannot drift into two
+  slightly different versions - and so the answers are the same answers wherever they were given. An
+  athlete who declared a shoulder while asking for a gym schedule has declared it for the running week
+  too. It is the same shoulder.
+
+  Pre-filled every time, never blank. "Sempre" means the questions are always in front of the athlete,
+  not that the answers must be typed again from nothing: a form that made somebody retype their injury
+  history on every request is a form they would learn to fill in with a full stop.
+-->
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<body>
+
+<div th:fragment="questions(id)" class="intake">
+
+    <p class="muted intake-lead" th:text="#{intake.lead}">
+        Three questions before Koræi writes anything.
+    </p>
+
+    <label th:for="${id} + '-intent'" th:text="#{intake.intent}">What do you want out of this?</label>
+    <textarea rows="2" name="intent" th:id="${id} + '-intent'" maxlength="600"
+              th:placeholder="#{intake.intent.hint}"
+              th:text="${intake?.intent()}"></textarea>
+
+    <label th:for="${id} + '-limitations'"
+           th:text="#{intake.limitations}">Any injuries or limitations?</label>
+    <textarea rows="2" name="limitations" th:id="${id} + '-limitations'" maxlength="600"
+              th:placeholder="#{intake.limitations.hint}"
+              th:text="${intake?.limitations()}"></textarea>
+
+    <label th:for="${id} + '-diet'" th:text="#{intake.diet}">Food or metabolic conditions?</label>
+    <textarea rows="2" name="dietConditions" th:id="${id} + '-diet'" maxlength="600"
+              th:placeholder="#{intake.diet.hint}"
+              th:text="${intake?.dietConditions()}"></textarea>
+
+    <!--/*
+      The one control here that is not free text, and the one that carries the most weight. An empty
+      box is a question nobody answered; this is how somebody says there is nothing to answer. The two
+      are stored differently on purpose - see AthleteIntake.
+    */-->
+    <div class="checkbox-row">
+        <input type="checkbox" name="noDietConditions" th:id="${id} + '-nodiet'"
+               th:checked="${intake != null and intake.noDietConditions()}">
+        <label th:for="${id} + '-nodiet'" th:text="#{intake.diet.none}">Nothing to declare</label>
+    </div>
+</div>
+
+</body>
+</html>

@@ -242,6 +242,9 @@ public class GymPlanWriter {
         StringBuilder text = new StringBuilder();
         AthleteProfile profile = users.getProfile(userId);
 
+        // First, because it is the part that rules exercises out. Everything below is what the
+        // athlete can do; this is what they cannot.
+        IntakePrompt.appendTo(text, users.getIntake(userId));
         text.append("THE ATHLETE\n");
         if (profile.birthDate() != null) {
             text.append("- Age: ")

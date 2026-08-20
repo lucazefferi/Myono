@@ -4,7 +4,9 @@ import app.koraei.dto.UploadedImage;
 import app.koraei.dto.PlanSaveForm;
 import app.koraei.dto.ScannedSchedule;
 import app.koraei.security.CurrentUserProvider;
+import app.koraei.dto.AthleteIntakeForm;
 import app.koraei.service.GymPlanWriter;
+import app.koraei.service.UserService;
 import app.koraei.service.ScheduleVisionService;
 import app.koraei.service.TrainingPlanService;
 import app.koraei.service.WorkoutSessionService;
@@ -20,6 +22,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -56,15 +59,18 @@ public class TrainingPlanController {
     private final WorkoutSessionService sessions;
     private final ScheduleVisionService vision;
     private final GymPlanWriter writer;
+    private final UserService users;
     private final CurrentUserProvider currentUser;
 
     public TrainingPlanController(
             TrainingPlanService plans, WorkoutSessionService sessions,
-            ScheduleVisionService vision, GymPlanWriter writer, CurrentUserProvider currentUser) {
+            ScheduleVisionService vision, GymPlanWriter writer, UserService users,
+            CurrentUserProvider currentUser) {
         this.plans = plans;
         this.sessions = sessions;
         this.vision = vision;
         this.writer = writer;
+        this.users = users;
         this.currentUser = currentUser;
     }
 
@@ -93,6 +99,8 @@ public class TrainingPlanController {
                     model.addAttribute("writeAvailable", writer.isAvailable());
                     model.addAttribute("suggestedDays", writer.suggestedDays(userId));
                     model.addAttribute("mostDays", GymPlanWriter.MOST_DAYS);
+                    // The three questions, pre-filled with what was answered last time.
+                    model.addAttribute("intake", users.getIntake(userId));
                     return "plan/index";
                 })
                 .orElse("redirect:/plans");
@@ -177,10 +185,14 @@ public class TrainingPlanController {
      * with scripting off.
      */
     @PostMapping("/plans/{planId}/write")
-    public String write(@PathVariable UUID planId,
+    public String write(@PathVariable UUID planId, @ModelAttribute AthleteIntakeForm intake,
             @RequestParam(required = false) Integer days, RedirectAttributes redirect) {
 
         UUID userId = currentUser.get().id();
+        // Stored before the schedule is asked for, not after: what the athlete just declared is what
+        // the schedule has to be written around, and it has to survive the request either way - a
+        // provider that times out must not also lose the injury they typed.
+        users.saveIntake(userId, intake);
         GymPlanWriter.Written written = writer.write(userId, planId,
                 days == null ? writer.suggestedDays(userId) : days);
 

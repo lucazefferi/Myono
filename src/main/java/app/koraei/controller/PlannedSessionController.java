@@ -10,16 +10,19 @@ import org.springframework.web.bind.annotation.PathVariable;
 import java.time.LocalDate;
 
 import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import app.koraei.dto.AthleteIntakeForm;
 import app.koraei.dto.PlannedSessionForm;
 import app.koraei.model.SportType;
 import app.koraei.security.CurrentUser;
 import app.koraei.security.CurrentUserProvider;
 import app.koraei.service.PlanProposalService;
 import app.koraei.service.PlannedSessionService;
+import app.koraei.service.UserService;
 import app.koraei.service.TrainingPlanService;
 
 /**
@@ -44,14 +47,16 @@ public class PlannedSessionController {
     private final PlannedSessionService planned;
     private final PlanProposalService proposals;
     private final TrainingPlanService plans;
+    private final UserService users;
     private final CurrentUserProvider currentUserProvider;
 
     public PlannedSessionController(PlannedSessionService planned,
-            PlanProposalService proposals, TrainingPlanService plans,
+            PlanProposalService proposals, TrainingPlanService plans, UserService users,
             CurrentUserProvider currentUserProvider) {
         this.planned = planned;
         this.proposals = proposals;
         this.plans = plans;
+        this.users = users;
         this.currentUserProvider = currentUserProvider;
     }
 
@@ -84,6 +89,8 @@ public class PlannedSessionController {
         // button that asks for one is worth drawing at all — some installations have no provider.
         model.addAttribute("proposal", proposals.current(user.id()).orElse(null));
         model.addAttribute("canPropose", proposals.isAvailable());
+        // The three questions, pre-filled with what was answered last time.
+        model.addAttribute("intake", users.getIntake(user.id()));
         return "training/planned";
     }
 
@@ -95,8 +102,12 @@ public class PlannedSessionController {
      * approval, session by session.
      */
     @PostMapping("/planned/propose")
-    public String propose(RedirectAttributes redirect) {
-        String errorKey = proposals.propose(currentUserProvider.get().id());
+    public String propose(@ModelAttribute AthleteIntakeForm intake, RedirectAttributes redirect) {
+        // Stored before the week is asked for: what the athlete just declared is what the week has
+        // to be built around, and it survives a provider that fails to answer.
+        UUID athlete = currentUserProvider.get().id();
+        users.saveIntake(athlete, intake);
+        String errorKey = proposals.propose(athlete);
         return answer(errorKey, "planned.propose.ready", redirect);
     }
 

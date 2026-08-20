@@ -453,6 +453,8 @@ public class PlanProposalService {
 
         text.append("TODAY IS ").append(today).append(" (")
                 .append(today.getDayOfWeek().name().toLowerCase(Locale.ROOT)).append(").\n\n");
+        // What they answered on the form that asked for this week, before anything else about them.
+        IntakePrompt.appendTo(text, users.getIntake(userId));
 
         text.append("THE ATHLETE\n");
         if (profile.birthDate() != null) {
