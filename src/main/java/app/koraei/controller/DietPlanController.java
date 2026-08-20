@@ -13,11 +13,13 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import app.koraei.dto.DietToday;
 import app.koraei.dto.UploadedImage;
+import app.koraei.dto.WrittenDiet;
 import app.koraei.security.CurrentUserProvider;
+import app.koraei.service.AthleteClock;
 import app.koraei.service.DietPlanStore;
 import app.koraei.service.DietVisionService;
-import app.koraei.service.DietPlanWriter;
 
 /**
  * The written eating plan.
@@ -36,43 +38,30 @@ public class DietPlanController {
     private static final org.slf4j.Logger log =
             org.slf4j.LoggerFactory.getLogger(DietPlanController.class);
 
-    private final DietPlanWriter diets;
     private final DietVisionService scanner;
     private final DietPlanStore store;
+    private final AthleteClock clock;
     private final CurrentUserProvider currentUser;
 
-    public DietPlanController(DietPlanWriter diets, DietVisionService scanner, DietPlanStore store,
+    public DietPlanController(DietVisionService scanner, DietPlanStore store, AthleteClock clock,
             CurrentUserProvider currentUser) {
-        this.diets = diets;
         this.scanner = scanner;
         this.store = store;
+        this.clock = clock;
         this.currentUser = currentUser;
     }
 
     @GetMapping("/diet")
     public String page(Model model) {
         UUID userId = currentUser.get().id();
-        model.addAttribute("diet", store.current(userId));
-        model.addAttribute("dietAvailable", diets.isAvailable());
+        WrittenDiet plan = store.current(userId);
+        model.addAttribute("diet", plan);
+        // What to eat today, read against the athlete's own clock rather than the server's - the
+        // whole point of the box is that it says which meal is next, and "next" is a local question.
+        model.addAttribute("dietToday", DietToday.of(plan,
+                java.time.LocalTime.now(clock.zoneOf(userId))));
         model.addAttribute("dietScanAvailable", scanner.isAvailable());
         return "diet/index";
-    }
-
-    /**
-     * Asks the coach for a plan.
-     *
-     * <p>A plain post and a redirect rather than an HTMX swap, and not for want of trying to be
-     * clever: writing a plan is one of the slowest calls this application makes, and what comes back
-     * replaces the whole page. Swapping a fragment would mean holding the athlete on a page whose
-     * every part is about to change.
-     */
-    @PostMapping("/diet")
-    public String write(RedirectAttributes redirect) {
-        String errorKey = diets.write(currentUser.get().id());
-        if (errorKey != null) {
-            redirect.addFlashAttribute("dietError", errorKey);
-        }
-        return "redirect:/diet";
     }
 
     /**

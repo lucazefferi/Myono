@@ -61,7 +61,7 @@
             <button class="btn btn-primary" type="submit" th:text="#{diet.scan.action}">
                 Read it
             </button>
-            <span class="muted box-ask-cost" th:text="#{diet.write.cost}">uses one AI interaction</span>
+            <span class="muted box-ask-cost" th:text="#{diet.scan.cost}">uses one AI interaction</span>
             <p class="magic-fill-status waiting-wrap" id="scan-wait" hidden>
                 <th:block th:replace="~{fragments/waiting :: wait('fork', #{diet.scan.waiting})}"></th:block>
             </p>
@@ -72,53 +72,74 @@
         </p>
     </section>
 
-    <!--/* ---------- asking for one ---------- */-->
+    <!--/*
+      ---------- why there is no button that writes one ----------
+
+      There used to be one, and it was the wrong feature to have built. Decided by Davide, plainly:
+      "elimina tutta la creazione di scheda alimentare, lascia solo la sezione per caricarla o
+      fotografarla, con messaggio 'un piano alimentare è una questione seria, rivolgiti a un
+      nutrizionista per non rischiare conseguenze sulla tua salute'."
+
+      He is right, and the disclaimer under the old button was the argument against the button. A
+      plan built from six numbers cannot know what somebody's blood work says, what they cannot
+      digest, what they are being treated for or what they are allergic to - and the consequence of
+      being wrong about the last one is not a bad training week. Removing the generator removes the
+      exposure at the root, which no amount of wording underneath it could.
+
+      What stays is the half that was always sound: read the plan a professional wrote, and hold it
+      where the athlete can use it.
+    */-->
     <section class="card">
         <div class="card-head">
             <div class="card-title-row">
                 <span th:replace="~{fragments/icons :: icon('nutrition')}"></span>
-                <h2 class="card-h" th:text="#{diet.write.heading}">Have Koræi write one</h2>
+                <h2 class="card-h" th:text="#{diet.professional.heading}">Who writes a plan</h2>
             </div>
         </div>
-
-        <p class="muted diet-lead" th:text="#{diet.write.lead}">
-            Built from your weight, height, sex, activity and goals.
+        <p class="diet-disclaimer" th:text="#{diet.professional.body}">
+            An eating plan is a serious matter. See a nutritionist.
         </p>
+    </section>
 
-        <!--/*
-          A plain post, not an HTMX swap. What comes back replaces the whole page, so there is
-          nothing to swap in place - and the first version of this form carried hx-post with
-          hx-swap="none", which is HTMX intercepting the submit and then doing nothing with the
-          answer: the button worked and the page never changed.
+    <!--/*
+      ---------- what to eat today ----------
 
-          data-waiting is the small hook that gives a plain form a waiting state. Writing a plan is
-          twenty seconds of a model composing a day of meals, and a page that sits there doing
-          nothing gets the button pressed twice.
-        */-->
-        <form th:action="@{/diet}" method="post" th:if="${dietAvailable}" data-waiting="diet-wait">
-            <button class="btn btn-primary" type="submit"
-                    th:text="${diet != null} ? #{diet.write.again} : #{diet.write.action}">
-                Write my plan
-            </button>
-            <span class="muted box-ask-cost" th:text="#{diet.write.cost}">uses one AI interaction</span>
-            <p class="magic-fill-status waiting-wrap" id="diet-wait" hidden>
-                <th:block th:replace="~{fragments/waiting :: wait('fork', #{diet.write.waiting})}"></th:block>
-            </p>
-        </form>
-        <p class="muted" th:unless="${dietAvailable}" th:text="#{diet.error.unavailable}">
-            The coach is not available on this installation.
-        </p>
+      Asked for by Davide: "aggiungo un box sopra [il] piano alimentare che dice cosa devi mangiare
+      quel giorno, solo per chi carica piano alimentare".
 
-        <!--/*
-          The sentence that has to be there whatever the model wrote. A plan produced by an
-          application from six numbers is a starting point; the person who can build a real one knows
-          things this cannot - what the athlete's blood work says, what they cannot digest, what they
-          are being treated for.
-        */-->
-        <p class="diet-disclaimer" th:text="#{diet.disclaimer}">
-            This is a starting point, not a prescription. For a real plan, see a qualified
-            professional.
-        </p>
+      A plan from a nutritionist is a day rather than a week - the same meals repeat - so "today" is
+      the sheet read against the clock. What somebody wants at eleven in the morning is not the whole
+      plan but the next thing on it, which is the one meal marked here.
+
+      One line per meal, not the list of dishes with their grammages: that is the card immediately
+      below, and drawing it twice would make the page a scroll of the same thing. This answers "what
+      am I eating at one o'clock"; the plan answers "how much of it".
+
+      Only when a plan exists, which after the generator was removed means only when a professional
+      wrote it. That condition is the feature, not a guard: an application has no business telling
+      anybody what to eat out of its own head.
+    */-->
+    <section class="card diet-today" th:if="${dietToday != null and !dietToday.isEmpty()}">
+        <div class="card-head">
+            <span class="card-eyebrow" th:text="#{diet.today.eyebrow}">From your plan</span>
+            <div class="card-title-row">
+                <h2 class="card-h" th:text="#{diet.today.heading}">Today you eat</h2>
+            </div>
+        </div>
+        <p class="muted diet-lead" th:text="#{diet.today.lead}">What your plan says for today.</p>
+
+        <ul class="diet-today-list">
+            <li th:each="meal : ${dietToday.meals()}" class="diet-today-meal"
+                th:classappend="${meal.next()} ? 'is-next'">
+                <span class="diet-today-when">
+                    <span class="diet-today-name" th:text="${meal.name()}">Pranzo</span>
+                    <span class="diet-today-at" th:if="${meal.hasTime()}" th:text="${meal.at()}">13:00</span>
+                    <span class="diet-today-now" th:if="${meal.next()}"
+                          th:text="#{diet.today.next}">now</span>
+                </span>
+                <span class="diet-today-dishes" th:text="${meal.dishes()}">Riso 100 g, tonno 120 g</span>
+            </li>
+        </ul>
     </section>
 
     <!--/* ---------- the plan ---------- */-->

@@ -5611,6 +5611,39 @@ body.is-dragging-session * {
 }
 .diet-totals li > span:first-child { color: var(--accent-text); font-weight: 600; }
 
+/*
+  ---------- what to eat today ----------
+
+  One line per meal above the plan itself: the name and the hour on the first line, the dishes on the
+  second. The plan underneath carries the grammages in a proper list, so this is deliberately the
+  cheaper layout - it answers "what am I eating at one o'clock", and the card below answers "how
+  much".
+
+  The next meal is the only thing marked, in the accent, because that is the one line somebody opens
+  this page to read. Marking every meal would mark nothing.
+*/
+.diet-today-list { list-style: none; margin: 0; padding: 0; }
+.diet-today-meal { padding: 10px 0; border-top: 1px solid var(--line-soft); }
+.diet-today-meal:first-child { border-top: none; }
+.diet-today-when { display: flex; align-items: baseline; gap: 8px; }
+.diet-today-name { font-size: 15px; font-weight: 600; }
+.diet-today-at { font-family: var(--cond); font-size: 12px; color: var(--mut); }
+.diet-today-dishes {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+.diet-today-now {
+  font-family: var(--cond);
+  font-size: 12px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--accent-text);
+}
+.diet-today-meal.is-next .diet-today-name { color: var(--accent-text); }
+
 .diet-meal { padding: 12px 0; border-top: 1px solid var(--line-soft); }
 .diet-meal:first-of-type { border-top: none; }
 .diet-meal-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 6px; }
