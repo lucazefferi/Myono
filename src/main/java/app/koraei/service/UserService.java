@@ -36,6 +36,7 @@ import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.authentication.rememberme.PersistentTokenRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -59,10 +60,20 @@ public class UserService {
     private final WeightGuardrail guardrail;
     private final PasswordEncoder passwordEncoder;
     private final IdGenerator idGenerator;
+    /**
+     * The remembered devices, so a password change can revoke them.
+     *
+     * <p>Spring's repository rather than one of ours: the rows belong to its remember-me service and
+     * it is the only thing that writes them. Injected here because "changing my password signs my
+     * other devices out" is a rule about accounts, and this is where accounts live.
+     */
+    private final PersistentTokenRepository rememberedDevices;
 
     public UserService(UserAccountRepository users, UserDisciplineRepository disciplines,
             UserGoalRepository goals, WeightGuardrail guardrail,
-            PasswordEncoder passwordEncoder, IdGenerator idGenerator) {
+            PasswordEncoder passwordEncoder, IdGenerator idGenerator,
+            PersistentTokenRepository rememberedDevices) {
+        this.rememberedDevices = rememberedDevices;
         this.users = users;
         this.disciplines = disciplines;
         this.goals = goals;
@@ -383,7 +394,12 @@ public class UserService {
         }
 
         account.setPasswordHash(passwordEncoder.encode(newPassword));
-        securityLog.info("Password changed userId={}", userId);
+        // Every remembered device, gone. Changing a password is how somebody responds to thinking
+        // their account is not theirs alone any more, and a remember-me cookie that survived it
+        // would be the intruder staying signed in while the owner believes they have shut the door.
+        // Spring's own repository, by username, which is what its cookie carries.
+        rememberedDevices.removeUserTokens(account.getEmail());
+        securityLog.info("Password changed userId={}, remembered devices revoked", userId);
         return true;
     }
 

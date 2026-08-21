@@ -67,24 +67,21 @@
             <input type="password" id="password" name="password" autocomplete="current-password" required>
 
             <!--/*
-              Stay signed in: the control, ahead of the thing it controls.
+              Stay signed in.
 
-              Deliberately disabled, and that is the whole design of it. There is no server side
-              yet - no configurer, nothing that reads a parameter - so an enabled box would be
-              answered by signing the athlete out at the end of the session exactly as if they had
-              left it clear. A control that promises something and does not deliver it is worse
-              than no control, because the athlete stops looking for the setting; disabled with
-              "presto" next to it says the same thing honestly and keeps the place ready.
+              Live now, and the server side behind it is the persistent scheme rather than the
+              hash-based one: the cookie carries a series and a token, the token is rotated on every
+              use, and a stolen one is both detectable and revocable. V49 has the reasoning.
 
-              Disabled, so the browser submits nothing: there is no parameter arriving at a server
-              that would not read it either way.
+              It earns its place here beyond convenience. This deployment restarts on every release,
+              so every session dies with it - without a remembered device an athlete is signed out by
+              our own deploys, several times a week.
+
+              The parameter name is Spring's, because that is what the remember-me service reads.
             */-->
-            <div class="checkbox-row is-upcoming">
-                <input type="checkbox" id="remember-me" name="remember-me" disabled>
-                <label for="remember-me">
-                    <span th:text="#{login.rememberMe}">Keep me signed in</span>
-                    <span class="upcoming-tag" th:text="#{login.rememberMe.soon}">soon</span>
-                </label>
+            <div class="checkbox-row">
+                <input type="checkbox" id="remember-me" name="remember-me">
+                <label for="remember-me" th:text="#{login.rememberMe}">Keep me signed in</label>
             </div>
 
             <button class="btn btn-primary" type="submit" th:text="#{login.submit}">Sign in</button>

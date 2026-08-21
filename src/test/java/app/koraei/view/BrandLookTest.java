@@ -89,20 +89,27 @@ class BrandLookTest {
                 .as("a var() in a presentation attribute is the bug this avoids")
                 .doesNotContain("stop-color=\"var(");
         assertThat(css)
-                .contains(".logo-ring .mark-stop-foot { stop-color: var(--accent); }")
-                .contains(".logo-ring .mark-stop-head { stop-color: var(--accent-2); }");
+                .as("and from the mark's own tokens, not from the athlete's chosen accent")
+                .contains(".logo-ring .mark-stop-foot { stop-color: var(--mark-1); }")
+                .contains(".logo-ring .mark-stop-head { stop-color: var(--mark-3); }");
     }
 
     /**
-     * The word is mixed case, and its gradient cannot cost the letters.
+     * The word is mixed case, one gradient runs across all of it, and that gradient cannot cost the
+     * letters.
+     *
+     * <p>The run belongs to the word and not to its last two letters. It used to be "Kor" in the ink
+     * colour and "æi" in a gradient, which is a different mark from the one the brand uses — there
+     * the pink starts at the K, holds through "Kor", turns violet across the ligature and arrives
+     * blue at the i.
      *
      * <p>{@code background-clip: text} needs the text's own colour to be transparent, and that is a
      * one-way door: where the property is unsupported, transparent letters are invisible letters. So
-     * the colour is set first and cleared only inside {@code @supports}, which leaves the flat accent
-     * as the fallback — the mark this application shipped with before today.
+     * the colour is set first and cleared only inside {@code @supports}, which leaves a solid brand
+     * pink as the fallback rather than nothing at all.
      */
     @Test
-    @DisplayName("the word reads Koræi and its gradient degrades to a flat accent")
+    @DisplayName("one gradient runs across the whole word, and it degrades to a flat brand pink")
     void theWordIsSafeToClip() throws IOException {
         String layout = read(LAYOUT);
         String css = read(CSS);
@@ -112,11 +119,57 @@ class BrandLookTest {
                 .contains("Kor<span class=\"logo-accent\">æi</span>");
         assertThat(css)
                 .as("the flat colour comes first, outside the guard")
-                .contains(".logo-accent { color: var(--accent); }");
-        int guard = css.indexOf("@supports (background-clip: text)");
+                .contains(".logo-word {\n  color: var(--mark-1);");
+        assertThat(css)
+                .as("and the ligature declares no background: a background on the child would be "
+                        + "clipped to the child's text and restart the run at the \u00e6")
+                .contains(".logo-accent { color: inherit; }");
+
+        int guard = css.indexOf("@supports (background-clip: text) or (-webkit-background-clip: text) {\n  .logo-word");
         assertThat(guard).as("the clip is guarded at all").isGreaterThan(0);
         assertThat(css.substring(guard, css.indexOf("\n}", guard)))
-                .contains("color: transparent");
+                .contains("color: transparent")
+                .as("the run crosses the whole word, with the pink held over \"Kor\"")
+                .contains("var(--mark-1) 30%");
+    }
+
+    /**
+     * The mark does not follow the athlete's accent, and the file, the favicon and the page agree.
+     *
+     * <p>Everything else on the page is themed — four accents, and the interface moves with the one
+     * they picked. The logo does not, which is what makes it a logo: <i>"il nuovo logo deve essere
+     * questo ovunque"</i>. An athlete on the green accent sees the same Koræi as everybody else.
+     *
+     * <p>Three places carry the colours and they are checked against each other here, because a
+     * favicon is fetched with no stylesheet around it and cannot share a token: the drawing in
+     * /img/koraei-logo.svg, the tile in /favicon.svg, and the tokens the page renders from.
+     */
+    @Test
+    @DisplayName("the mark keeps its own colours wherever it is drawn")
+    void theMarkIsNotThemed() throws IOException {
+        String css = read(CSS);
+
+        assertThat(css).contains("--mark-1: #ff2d95;").contains("--mark-3: #6ea8ff;");
+        assertThat(css)
+                .as("the ring's glow is the mark's pink, not the athlete's accent")
+                .doesNotContain("drop-shadow(0 0 5px color-mix(in srgb, var(--accent) 65%");
+
+        String file = read(Path.of("src/main/resources/static/img/koraei-logo.svg"));
+        String favicon = read(Path.of("src/main/resources/static/favicon.svg"));
+        for (String colour : new String[] {"#ff2d95", "#6ea8ff"}) {
+            assertThat(file).as("the vector file uses %s", colour).contains(colour);
+            assertThat(favicon).as("the favicon uses %s", colour).contains(colour);
+        }
+        // Comments stripped first: the note beside the gradient names the mistake it is avoiding,
+        // so a plain doesNotContain over the file matches the explanation and fails on a correct one.
+        // The same trap the ring test above walked into once.
+        assertThat(favicon.replaceAll("(?s)<!--.*?-->", ""))
+                .as("a favicon has no stylesheet around it, so a var() would resolve to black")
+                .doesNotContain("var(--");
+        assertThat(file)
+                .as("and the word is outlines, so the file needs no font installed")
+                .contains("<path d=")
+                .doesNotContain("<text");
     }
 
     /**

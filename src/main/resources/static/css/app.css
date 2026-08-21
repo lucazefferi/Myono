@@ -666,22 +666,6 @@ input[type="file"] {
   color: var(--ink-2);
 }
 
-/* A control whose server side is not built yet. Dimmed rather than hidden: it holds the place
-   and says what is coming, and the disabled input already stops it being pressed. */
-.checkbox-row.is-upcoming { opacity: .6; }
-.checkbox-row.is-upcoming label { cursor: default; }
-.upcoming-tag {
-  margin-left: 8px;
-  font-family: var(--cond);
-  font-size: 12px;
-  letter-spacing: .10em;
-  text-transform: uppercase;
-  color: var(--mut2);
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  padding: 1px 8px;
-  white-space: nowrap;
-}
 
 /* ---------- buttons ---------- */
 .btn {
@@ -3724,34 +3708,69 @@ input[type="file"]:hover { border-color: var(--accent-line); }
 /* The gradient's two ends. Declared here rather than as stop-color="var(--accent)" on the element,
    because var() in an SVG presentation attribute is not honoured everywhere and the fallback is
    black - which on this bar is an invisible mark. */
-.logo-ring .mark-stop-foot { stop-color: var(--accent); }
-.logo-ring .mark-stop-head { stop-color: var(--accent-2); }
+/*
+  THE MARK'S OWN COLOURS, and they do not follow the athlete's accent.
+
+  Everything else on this page is themed - four accents, and the whole interface moves with the one
+  they picked. The logo does not, and that is what makes it a logo: "il nuovo logo deve essere questo
+  ovunque". An athlete on the green accent still sees the same Koræi as everybody else, in the same
+  pink through violet to blue as the file in /img/koraei-logo.svg and as the mark on anything printed.
+
+  Two tokens rather than six literals, so the mark is recoloured in one place if it is ever redrawn.
+*/
+:root {
+  --mark-1: #ff2d95;
+  --mark-2: #a97ae0;
+  --mark-3: #6ea8ff;
+}
+.logo-ring .mark-stop-foot { stop-color: var(--mark-1); }
+.logo-ring .mark-stop-head { stop-color: var(--mark-3); }
 .logo-ring circle {
   /* The glow the mark has in the original, as a filter on the stroke rather than a second ring. */
-  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--accent) 65%, transparent));
+  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--mark-1) 65%, transparent));
 }
+/*
+  THE WHOLE WORD CARRIES THE RUN, not the last two letters.
+
+  It used to be "Kor" in the ink colour and "æi" in a gradient, which is a different mark from the one
+  the brand actually uses: there the pink starts at the K, holds through "Kor", turns violet across
+  the ligature and arrives blue at the i. One run over five letters.
+
+  background-clip: text needs the text's own colour to be transparent, and that is a one-way door:
+  where the property is unsupported the letters vanish entirely. So the colour is set first and
+  cleared only inside @supports, which leaves a solid brand pink as the fallback rather than nothing.
+
+  The stops match /img/koraei-logo.svg exactly, including the pink hold at 30%: over five letters an
+  even run turns the "o" violet a whole letter early.
+*/
 .logo-word {
-  color: var(--ink);
+  color: var(--mark-1);
   font-weight: 800;
   font-size: 21px;
   letter-spacing: -0.4px;
   text-shadow: none;
 }
-/*
-  "æi" carries the gradient. background-clip: text needs the text's own colour to be transparent, and
-  that is a one-way door: where the property is unsupported the letters vanish entirely. So the
-  colour is set first and cleared only inside @supports, which leaves the accent as the fallback -
-  the mark this application shipped with.
-*/
-.logo-accent { color: var(--accent); }
 @supports (background-clip: text) or (-webkit-background-clip: text) {
-  .logo-accent {
-    background: linear-gradient(105deg, var(--accent), var(--accent-2));
+  .logo-word {
+    background: linear-gradient(100deg, var(--mark-1) 0%, var(--mark-1) 30%,
+                                var(--mark-2) 66%, var(--mark-3) 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
   }
 }
+/*
+  The ligature keeps a class of its own and no longer carries a colour of its own.
+
+  It must not: a background on the child would be clipped to the CHILD's text and would restart the
+  run at the "æ", which is the five-little-rainbows fault in miniature. The parent's background is
+  clipped to all of its text, the child's glyphs included, so the correct thing here is to declare
+  nothing and let it show through.
+
+  The class stays in the markup because the mark is written "Kor" + "æi" wherever it is set, and a
+  hook on the brand's one typographic decision is worth keeping.
+*/
+.logo-accent { color: inherit; }
 
 /*
   ---------- the training icons ----------

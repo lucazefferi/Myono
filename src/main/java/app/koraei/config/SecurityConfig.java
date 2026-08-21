@@ -10,6 +10,12 @@ import java.util.Map;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.actuate.autoconfigure.security.servlet.EndpointRequest;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
+import java.time.Duration;
+import javax.sql.DataSource;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.web.authentication.rememberme.JdbcTokenRepositoryImpl;
+import org.springframework.security.web.authentication.rememberme.PersistentTokenBasedRememberMeServices;
+import org.springframework.security.web.authentication.rememberme.PersistentTokenRepository;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
@@ -136,7 +142,9 @@ public class SecurityConfig {
     SecurityFilterChain filterChain(
             HttpSecurity http,
             LoginThrottleFilter loginThrottleFilter,
-            LanguageAwareAuthenticationSuccessHandler successHandler)
+            LanguageAwareAuthenticationSuccessHandler successHandler,
+            PersistentTokenBasedRememberMeServices rememberMeServices,
+            @Value("${app.security.remember-me-key}") String rememberMeKey)
             throws Exception {
         return http
                 .authorizeHttpRequests(auth -> auth
@@ -169,11 +177,30 @@ public class SecurityConfig {
                         .successHandler(successHandler)
                         .failureUrl("/login?error")
                         .permitAll())
+                /*
+                  "Mantieni l'accesso", and the reason it is worth having here beyond convenience:
+                  this deployment restarts on every release, so every session dies with it. Without a
+                  remembered device an athlete is signed out by our deploys, several times a week.
+
+                  The persistent scheme, never the hash-based one. See V49 for why: the cookie is a
+                  series and a token, the token is rotated on every use, a stolen cookie is detectable
+                  and the whole series is invalidated when it is, and revoking one is a DELETE.
+
+                  Thirty days. Long enough to be the point of the feature, short enough that a phone
+                  left in a drawer does not stay signed in for a year.
+                 */
+                .rememberMe(remember -> remember
+                        .key(rememberMeKey)
+                        .rememberMeServices(rememberMeServices))
                 .logout(logout -> logout
                         .logoutUrl("/logout")
                         .logoutSuccessUrl("/login?loggedOut")
                         .invalidateHttpSession(true)
-                        .deleteCookies("JSESSIONID"))
+                        // The remembered device goes with the session. Spring's logout handler does
+                        // the delete through the token repository; the cookie is cleared here as
+                        // well, so a browser that never sends it back cannot be signed in by a row
+                        // nobody could reach to remove.
+                        .deleteCookies("JSESSIONID", "koraei-remember"))
                 // A stale sign-in form is a retry, not a dead end.
                 //
                 // Reported from production: "a volte quando accedi mi porta su questa pagina" -
@@ -229,6 +256,55 @@ public class SecurityConfig {
      * <p>Spring Boot registers listener beans with the servlet container by itself, so declaring it
      * is the whole fix.
      */
+
+    /**
+     * Where a remembered device is written down.
+     *
+     * <p>Spring's own JDBC repository against the table V49 creates, whose column names are that
+     * class's contract rather than ours to pick. {@code setCreateTableOnStartup} is deliberately not
+     * called: schema belongs to Flyway, and a repository that quietly creates its own table is a
+     * second source of truth about the database.
+     */
+    @Bean
+    PersistentTokenRepository rememberMeTokenRepository(DataSource dataSource) {
+        JdbcTokenRepositoryImpl tokens = new JdbcTokenRepositoryImpl();
+        tokens.setDataSource(dataSource);
+        return tokens;
+    }
+
+    /**
+     * The remember-me service itself, and every decision in it is about the cookie.
+     *
+     * <p><b>Secure and HttpOnly.</b> This cookie is a credential: script must not be able to read it,
+     * and it must never cross plain HTTP. Secure is conditional only because the local build runs on
+     * http://127.0.0.1 — set it unconditionally there and nothing can be tested. In production the
+     * property is true and the flag is on.
+     *
+     * <p><b>SameSite=Lax</b>, set through the cookie customiser rather than left to the default. A
+     * remembered device should sign somebody in when they follow a link to the application, and never
+     * when another site makes a request on their behalf.
+     *
+     * <p><b>A name of our own.</b> The default is "remember-me", which says what it is to anybody
+     * reading a cookie jar; "koraei-remember" says whose it is, and the logout handler above clears
+     * the same name.
+     */
+    @Bean
+    PersistentTokenBasedRememberMeServices rememberMeServices(
+            @Value("${app.security.remember-me-key}") String key,
+            @Value("${app.security.remember-me-days:30}") int days,
+            @Value("${app.security.cookie-secure:true}") boolean secure,
+            UserDetailsService users,
+            PersistentTokenRepository tokens) {
+
+        PersistentTokenBasedRememberMeServices services =
+                new PersistentTokenBasedRememberMeServices(key, users, tokens);
+        services.setParameter("remember-me");
+        services.setCookieName("koraei-remember");
+        services.setTokenValiditySeconds((int) Duration.ofDays(days).toSeconds());
+        services.setUseSecureCookie(secure);
+        return services;
+    }
+
     @Bean
     HttpSessionEventPublisher httpSessionEventPublisher() {
         return new HttpSessionEventPublisher();

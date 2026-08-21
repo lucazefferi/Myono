@@ -297,9 +297,23 @@ On the **application** service, set:
 | `APP_STORAGE_PATH` | `/data/fit` |
 | `OPENAI_API_KEY` | your key |
 | `SPRING_PROFILES_ACTIVE` | `prod` |
+| `REMEMBER_ME_KEY` | **required.** `openssl rand -base64 32`. Signs the "mantieni l'accesso" tokens; the application refuses to start without it, deliberately — a default in the repository would be a published key, and with it a forged cookie for any account. Changing it signs every remembered device out, which is also how you revoke them all at once |
 | `SUPPORT_EMAIL` | an address that answers; the footer shows a Support link only when it is set |
 | `AI_DAILY_BOX_ADVICE_CAP` | optional; completions a day for dashboard advice (default 10) |
 | `AI_UNLIMITED_ACCOUNTS` | optional; comma-separated emails exempt from the 25-a-day AI cap |
+
+"Mantieni l'accesso" is on by default once the key is set, and it earns
+its place here more than on most deployments: Railway restarts the
+application on every release, sessions live in memory, so without a
+remembered device an athlete is signed out by your own deploys several
+times a week.
+
+The cookie is a series and a rotating token in `persistent_logins`, not a
+signed username: it can be revoked, and a stolen one is detected the next
+time either party uses it. `REMEMBER_ME_DAYS` (default 30) is how long a
+device is remembered, and `COOKIE_SECURE` is true unless something sets it
+otherwise — leave it alone in production, where there is TLS to be secure
+over.
 
 There are two AI budgets per athlete per day and they are deliberately
 separate. `app.ai.daily-user-call-cap` (25) is what the athlete spends:
