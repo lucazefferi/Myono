@@ -367,16 +367,36 @@ pre {
 /* Una slide per pagina, per chi lo stampa in PDF prima di entrare in riunione. */
 @media print {
   .binario, .contatore, .pista { display: none; }
-  body { background: #fff; color: #111; }
+  body { background: #fff; color: #111; font-size: 11.5px; line-height: 1.45; }
   .slide {
     min-height: auto;
     page-break-after: always;
+    break-after: page;
     border-top: none;
-    padding: 26px 0;
+    padding: 0;
+    gap: 14px;
   }
+  /* Una slide per pagina, davvero: a corpo pieno quattro di queste sfondavano sulla pagina dopo,
+     e mezza slide orfana in un PDF che si passa a un investitore è peggio di un testo più piccolo. */
+  h1 { font-size: 34px; }
+  h2 { font-size: 24px; }
+  h3 { font-size: 14px; }
+  .sommario { font-size: 13px; }
+  .cifra b { font-size: 32px; }
+  .voce p { font-size: 14px; }
+  .claim li { font-size: 13px; padding: 8px 12px; }
+  pre { font-size: 10.5px; padding: 12px; }
+  table { font-size: 11px; min-width: 0; }
+  th, td { padding: 7px 9px; }
+  .scheda { padding: 14px; gap: 7px; }
+  .kit, .voce { padding: 16px; }
+  .confronto > div { padding: 14px; }
+  .griglia, .griglia-2, .confronto, .cifre { gap: 12px; }
   .scheda, .kit, .voce, pre, .confronto > div { background: #fff; border-color: #ccc; }
   .sommario, p, li, td { color: #333; }
+  .occhiello b { color: #7a4fb0; }
   .nome { color: #b3106a; -webkit-text-fill-color: #b3106a; }
+  .anello { border-color: #b3106a; background: none; }
 }
 </style>
 
