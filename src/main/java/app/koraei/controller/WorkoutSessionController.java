@@ -156,10 +156,20 @@ public class WorkoutSessionController {
     public String saveExercise(@PathVariable UUID sessionId, @PathVariable UUID exerciseId,
             @RequestParam(name = "toggle", required = false) UUID toggle,
             @RequestParam Map<String, String> fields,
-            @RequestHeader(value = "HX-Request", required = false) String htmx, Model model) {
+            @RequestHeader(value = "HX-Request", required = false) String htmx, Model model,
+            RedirectAttributes redirect) {
 
         sessions.saveExercise(currentUser.get().id(), sessionId, exerciseId,
                 SetFields.parse(fields), toggle);
+        // "Esercizio salvato", under the button that was pressed. Only for Salva: a tick answers
+        // for itself by appearing, and a confirmation on every set ticked would be four of them
+        // down one exercise. Carried by exercise id rather than as a bare flag because on a page
+        // rendered whole - no scripting, so a redirect - the card is repeated once per exercise
+        // and a flag would put the message under all of them.
+        if (toggle == null) {
+            model.addAttribute("savedExerciseId", exerciseId);
+            redirect.addFlashAttribute("savedExerciseId", exerciseId);
+        }
         return answerWithCard(sessionId, exerciseId, null, htmx, model);
     }
 

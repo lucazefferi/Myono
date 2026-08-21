@@ -1577,7 +1577,13 @@ input[type="file"] {
 
 /* One Salva for the exercise, under its sets, right-aligned so it reads as the end of the block
    rather than as another row of it. */
-.session-exercise-save { display: flex; justify-content: flex-end; margin-top: 10px; }
+.session-exercise-save {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+  margin-top: 10px;
+}
 .session-exercise-save .btn { margin: 0; }
 
 /*
@@ -3579,14 +3585,30 @@ input[type="file"]:hover { border-color: var(--accent-line); }
    Two reasons beyond looks. A bar flush with the edge collides with the phone's own home
    gesture area, and one that spans the full width reads as part of the browser chrome
    instead of part of the app. */
+/* The bar sits on the bottom of what the athlete can actually see, which on a phone is not the
+   bottom of the page's own viewport.
+
+   Reported from production: "quando scrollo in basso la barra rimane bloccata a metà schermo e
+   quando scorro in alto torna a posto". Both halves of that are one cause. Scrolling down hides
+   the browser's address bar, which grows the visible area without changing the viewport the page
+   was laid out against, so a bar pinned to the layout viewport's bottom edge is left behind - and
+   scrolling up puts the address bar back and the two agree again. --viewport-bottom is the gap
+   between the two, measured by app.js from window.visualViewport and zero everywhere the question
+   does not arise (a desktop browser, or scripting off).
+
+   Centred with auto margins rather than left:50% and a translate. A transform on a fixed element
+   is correct CSS, but it also hands the element to the compositor, and a composited fixed layer is
+   exactly what mobile browsers reposition a frame late during a scroll. Two auto margins centre it
+   with no layer at all. */
 .bottom-bar {
   position: fixed;
-  left: 50%;
-  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
-  transform: translateX(-50%);
+  left: 0;
+  right: 0;
+  bottom: calc(12px + var(--viewport-bottom, 0px) + env(safe-area-inset-bottom, 0px));
   z-index: 30;
   width: calc(100% - 24px);
   max-width: 480px;
+  margin-inline: auto;
   border-radius: 999px;
   box-shadow: 0 8px 28px rgb(0 0 0 / .45);
   /* Two icons, the microphone, two icons. Symmetry is the requirement, not the aesthetic:
@@ -3796,7 +3818,11 @@ input[type="file"]:hover { border-color: var(--accent-line); }
 }
 
 /* ---------- text must never overflow its card ---------- */
-body { overflow-x: hidden; }
+/* clip, not hidden. The two look identical - neither shows the overflow, neither offers a
+   sideways scrollbar - but `hidden` makes the element a scroll container, and a scroll container
+   on <body> is what several mobile browsers treat as a reason to stop honouring position: fixed
+   on the page. `clip` cuts the overflow off without creating one. */
+body { overflow-x: clip; }
 .card, .bubble, .job, .memory, .activity-row { min-width: 0; }
 .bubble-text, .memory-text, .job-name, .activity-metrics, .muted, p {
   overflow-wrap: anywhere;
@@ -4216,6 +4242,39 @@ input, select, textarea { color-scheme: inherit; }
   letter-spacing: 1.4px;
   text-transform: uppercase;
   color: var(--accent-text);
+}
+
+/*
+  ---------- "scheda salvata", "esercizio salvato" ----------
+
+  Asked for from production: "quando salvo un esercizio o una scheda deve apparire 'esercizio
+  salvato', 'scheda salvata'". Both saves answer with the same fields the athlete had just filled
+  in, so a page that saved and a page that did not are pixel for pixel the same - the only way to
+  find out which had happened was to leave and come back.
+
+  Written by the server into the fragment, not by a script: both actions swap the markup they are
+  in, so anything the browser had put on screen would be swapped away with it.
+
+  It leaves on its own after a few seconds. A confirmation that stays is furniture within a minute,
+  and the athlete stops reading it - which is the same as not having it. In ok green rather than the
+  accent, because the accent is what marks things to act on and this is not one.
+*/
+.saved-flash {
+  font-family: var(--cond);
+  font-size: 12px;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: var(--ok);
+  animation: saved-fade 4s ease-out forwards;
+}
+@keyframes saved-fade {
+  0%, 65% { opacity: 1; }
+  100% { opacity: 0; }
+}
+/* For anybody who has asked for less movement it simply stays: a message that never fades is a
+   smaller imposition than one that does, and this one is three words. */
+@media (prefers-reduced-motion: reduce) {
+  .saved-flash { animation: none; }
 }
 
 /* Exercise names already stored in lower case keep displaying with a capital, without a
@@ -4994,7 +5053,7 @@ input, select, textarea { color-scheme: inherit; }
 */
 .plan-save-bar {
   position: sticky;
-  bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+  bottom: calc(96px + var(--viewport-bottom, 0px) + env(safe-area-inset-bottom, 0px));
   z-index: 5;
   margin-top: 18px;
   padding: 10px 0;

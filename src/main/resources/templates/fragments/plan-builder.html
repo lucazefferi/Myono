@@ -329,6 +329,14 @@
               hx-indicator="#plan-saving">
             <button class="btn btn-primary" type="submit" th:text="#{plan.saveAll}">Save schedule</button>
             <span class="muted htmx-indicator" id="plan-saving" th:text="#{plan.saving}">Saving…</span>
+            <!--/* "Scheda salvata", written by the server into the fragment it sends back. It has to
+                 come from there rather than from a script: the whole builder is swapped by the save,
+                 so anything the browser had put on screen goes with it.
+
+                 role="status" so a screen reader announces it without the athlete losing their
+                 place, and it fades out on its own after a few seconds - see .saved-flash. */-->
+            <span class="saved-flash" th:if="${savedKey}" role="status"
+                  th:text="#{${savedKey}}">Schedule saved</span>
         </form>
     </div>
 

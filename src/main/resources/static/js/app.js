@@ -1635,3 +1635,82 @@
     }
   });
 })();
+
+/* --------------------------------------------------------------------------
+ * The bottom bar stays on the bottom of the screen, not on the bottom of the page.
+ *
+ * Reported from production: "quando scrollo in basso la barra rimane bloccata a
+ * metà schermo e quando scorro in alto torna a posto".
+ *
+ * A phone browser has two viewports. The layout viewport is the box the page was
+ * laid out against and it does not change while you scroll; the visual viewport
+ * is what you can actually see, and it grows the moment the address bar slides
+ * away. position: fixed is defined against the first of them, so scrolling down
+ * leaves the bar behind at the old bottom edge - part-way up the taller screen -
+ * and scrolling back up brings the address bar back and hides the difference
+ * again. Both halves of what Davide saw, from one cause.
+ *
+ * There is no CSS for this: no unit and no environment variable exposes the
+ * distance between the two. window.visualViewport does, so it is measured here
+ * and published as --viewport-bottom for the stylesheet to add to the offsets.
+ *
+ * Zero is the honest answer everywhere else. On a desktop browser the two
+ * viewports are the same box and the measurement comes out zero on its own; with
+ * scripting off the property is never set and the CSS falls back to 0px, which
+ * is exactly the layout that has always shipped.
+ * ------------------------------------------------------------------------ */
+(function () {
+  var viewport = window.visualViewport;
+  if (!viewport) {
+    return;
+  }
+
+  var published = -1;
+
+  /*
+    How much of the layout viewport hangs below what the athlete can see.
+
+    Both edges are taken in page coordinates so the scroll position cancels out:
+    the visible bottom is the visual viewport's top plus its height, the laid-out
+    bottom is the scroll offset plus the layout viewport's height. Clamped at
+    zero because pinch-zoom and the elastic overscroll at the end of a page can
+    both make the difference negative for a frame, and a negative offset would
+    push the bar off the bottom of the screen.
+  */
+  function gap() {
+    var seen = viewport.pageTop + viewport.height;
+    var laidOut = window.scrollY + document.documentElement.clientHeight;
+    return Math.max(0, Math.round(laidOut - seen));
+  }
+
+  /*
+    Written through the CSSOM rather than into a style attribute in the markup:
+    the Content-Security-Policy here allows neither inline styles nor inline
+    script, and a property set from a loaded file is neither.
+
+    Only on a change. This runs on every scroll frame, and setting a custom
+    property to the value it already holds still invalidates style for the whole
+    document - which on a desktop browser, where the answer is always zero, would
+    be a full restyle per frame for no reason at all.
+  */
+  function place() {
+    var below = gap();
+    if (below !== published) {
+      published = below;
+      document.documentElement.style.setProperty('--viewport-bottom', below + 'px');
+    }
+  }
+
+  /*
+    Three signals, because the gap changes for three different reasons: the
+    address bar slides away as you scroll, the keyboard opens and shrinks the
+    visible area, and the phone is turned. The visual viewport reports the first
+    two itself; window resize catches the rotation.
+  */
+  viewport.addEventListener('scroll', place);
+  viewport.addEventListener('resize', place);
+  window.addEventListener('scroll', place);
+  window.addEventListener('resize', place);
+  document.addEventListener('DOMContentLoaded', place);
+  place();
+})();

@@ -1,0 +1,989 @@
+<title>Koræi Pitch Deck</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Manrope:wght@400;600;700;800&display=swap">
+
+<style>
+/*
+  Koræi - deck investitori e base messaggi.
+
+  L'identità non è inventata qui: è quella del prodotto. Manrope e Barlow Condensed sono i due
+  caratteri che l'applicazione carica davvero; il nero #08080b è il suo fondo; il rosa-viola-blu è
+  il gradiente del marchio. Un deck che sembra il prodotto vale più di un deck bello e anonimo.
+
+  Tema unico e dichiarato: Koræi è un'app scura, e il deck resta scuro su qualunque dispositivo.
+  Per questo ogni colore è scritto per esteso e il fondo di body è dipinto esplicitamente.
+*/
+:root {
+  --pista:  #08080b;   /* il fondo: la pista di notte */
+  --lane:   #131319;   /* i pannelli */
+  --lane-2: #1b1b23;   /* i pannelli dentro i pannelli */
+  --linea:  #2a2a34;   /* i bordi */
+  --gesso:  #f4f4f7;   /* il testo */
+  --polvere:#9a9aa8;   /* il testo secondario, con una punta di viola */
+  --polvere-2:#6c6c7a;
+  --mark-1: #ff2d95;
+  --mark-2: #a97ae0;
+  --mark-3: #6ea8ff;
+  --ok:     #7ee787;
+  --attesa: #ffd166;
+
+  --cond: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --body: 'Manrope', -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; }
+
+body {
+  background: var(--pista);
+  color: var(--gesso);
+  font-family: var(--body);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- la pista dietro tutto ----------
+   Tre archi concentrici, come l'anello del marchio, appena percettibili. Se si notano sono
+   troppo forti: nessuno sale sopra il 6% di opacità. */
+.pista {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 82% 18%, rgb(255 45 149 / .10), transparent 42%),
+    radial-gradient(circle at 12% 88%, rgb(110 168 255 / .09), transparent 46%);
+}
+.pista::after {
+  content: "";
+  position: absolute;
+  right: -18vmin;
+  top: 50%;
+  width: 78vmin;
+  height: 78vmin;
+  transform: translateY(-50%);
+  border-radius: 50%;
+  border: 1px solid rgb(169 122 224 / .16);
+  box-shadow:
+    inset 0 0 0 14vmin rgb(255 255 255 / .012),
+    0 0 0 12vmin rgb(110 168 255 / .022);
+}
+
+/* ---------- il binario di avanzamento ----------
+   Dice a che punto del discorso siamo. In un pitch l'ordine è informazione: chi guarda vuole
+   sapere quanto manca. */
+.binario {
+  position: fixed;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  z-index: 5;
+  background: var(--linea);
+}
+.binario span {
+  display: block;
+  width: 100%;
+  height: 0;
+  background: linear-gradient(180deg, var(--mark-1), var(--mark-2) 55%, var(--mark-3));
+  transition: height .25s ease-out;
+}
+
+/* ---------- le slide ---------- */
+.mazzo {
+  position: relative;
+  z-index: 1;
+  scroll-snap-type: y proximity;
+}
+.slide {
+  min-height: 100vh;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 28px;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 96px 40px;
+  border-top: 1px solid var(--linea);
+}
+.slide:first-child { border-top: none; }
+
+/* L'occhiello porta il numero e il capitolo: due informazioni vere, non decorazione. */
+.occhiello {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  font-family: var(--cond);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 2.4px;
+  text-transform: uppercase;
+  color: var(--polvere-2);
+}
+.occhiello b {
+  font-variant-numeric: tabular-nums;
+  color: var(--mark-2);
+  font-weight: 600;
+}
+
+h1, h2 {
+  font-weight: 800;
+  line-height: 1.06;
+  letter-spacing: -.02em;
+  text-wrap: balance;
+}
+h1 { font-size: clamp(40px, 7vw, 76px); }
+h2 { font-size: clamp(30px, 4.6vw, 50px); }
+h3 {
+  font-family: var(--cond);
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+}
+
+.sommario {
+  font-size: clamp(18px, 2.2vw, 22px);
+  line-height: 1.55;
+  color: var(--polvere);
+  max-width: 62ch;
+}
+.sommario strong { color: var(--gesso); font-weight: 700; }
+
+p, li { max-width: 68ch; }
+.slide > p { color: var(--polvere); }
+
+/* ---------- griglie ---------- */
+.griglia {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 18px;
+}
+.griglia-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 22px; }
+
+.scheda {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 22px;
+  border: 1px solid var(--linea);
+  border-radius: 14px;
+  background: var(--lane);
+}
+.scheda p { font-size: 15.5px; color: var(--polvere); max-width: none; }
+.scheda h3 { color: var(--gesso); }
+
+/* Il filetto colorato dice a quale delle tre voci del marchio appartiene la scheda: serve a
+   raggruppare, non ad abbellire. */
+.scheda[data-voce="1"] { border-top: 2px solid var(--mark-1); }
+.scheda[data-voce="2"] { border-top: 2px solid var(--mark-2); }
+.scheda[data-voce="3"] { border-top: 2px solid var(--mark-3); }
+
+/* ---------- numeri ---------- */
+.cifre { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 20px; }
+.cifra { display: flex; flex-direction: column; gap: 4px; }
+.cifra b {
+  font-family: var(--cond);
+  font-size: clamp(38px, 5vw, 56px);
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--mark-3);
+}
+.cifra span {
+  font-family: var(--cond);
+  font-size: 14px;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  color: var(--polvere-2);
+}
+
+/* ---------- elenchi ---------- */
+ul.spunte { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+/* Il pallino è disegnato, non è un elemento della riga: dentro un contenitore flex ogni <strong>
+   diventerebbe una colonna per conto suo e la frase si spezzerebbe a metà. */
+ul.spunte li { position: relative; padding-left: 20px; color: var(--polvere); }
+ul.spunte li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 11px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--mark-2);
+}
+ul.spunte li strong { color: var(--gesso); }
+
+/* ---------- etichette di stato ---------- */
+.stato {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  align-self: flex-start;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-family: var(--cond);
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+}
+.stato::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.stato.fatto  { color: var(--ok);     background: rgb(126 231 135 / .11); }
+.stato.corso  { color: var(--mark-3); background: rgb(110 168 255 / .11); }
+.stato.dopo   { color: var(--polvere-2); background: rgb(154 154 168 / .10); }
+/* Quello che manca è segnato, non inventato. Un numero di mercato scritto a caso in un deck è
+   la cosa che un investitore verifica per prima. */
+.stato.vuoto  { color: var(--attesa); background: rgb(255 209 102 / .11); }
+
+/* ---------- il riquadro citazione ---------- */
+.voce {
+  padding: 24px 26px;
+  border-left: 2px solid var(--mark-1);
+  border-radius: 0 12px 12px 0;
+  background: var(--lane);
+}
+.voce p { font-size: 19px; line-height: 1.5; color: var(--gesso); max-width: 60ch; }
+.voce cite {
+  display: block;
+  margin-top: 12px;
+  font-family: var(--cond);
+  font-size: 14px;
+  font-style: normal;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  color: var(--polvere-2);
+}
+
+/* ---------- confronto a due colonne ---------- */
+.confronto { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; }
+.confronto > div { padding: 22px; border-radius: 14px; border: 1px solid var(--linea); }
+.confronto .prima { background: rgb(255 45 149 / .05); border-color: rgb(255 45 149 / .28); }
+.confronto .dopo  { background: rgb(126 231 135 / .05); border-color: rgb(126 231 135 / .28); }
+.confronto h3 { margin-bottom: 10px; }
+.confronto .prima h3 { color: var(--mark-1); }
+.confronto .dopo h3 { color: var(--ok); }
+.confronto p { color: var(--polvere); max-width: none; }
+
+/* ---------- tabelle ---------- */
+.tabella-contenitore { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; min-width: 520px; font-size: 15.5px; }
+th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--linea); vertical-align: top; }
+th {
+  font-family: var(--cond);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  color: var(--polvere-2);
+}
+td { color: var(--polvere); }
+td:first-child { color: var(--gesso); font-weight: 600; }
+td.num { font-variant-numeric: tabular-nums; }
+
+/* ---------- copertina ---------- */
+.copertina { justify-content: center; gap: 34px; }
+.marchio { display: flex; align-items: center; gap: 16px; }
+.anello {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 5px solid transparent;
+  background:
+    linear-gradient(var(--pista), var(--pista)) padding-box,
+    linear-gradient(135deg, var(--mark-1), var(--mark-2) 62%, var(--mark-3)) border-box;
+}
+.nome {
+  font-size: 34px;
+  font-weight: 800;
+  letter-spacing: -.01em;
+  background: linear-gradient(100deg, var(--mark-1), var(--mark-1) 30%, var(--mark-2) 66%, var(--mark-3));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.riga-stato { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* ---------- kit messaggi ---------- */
+.kit { background: var(--lane-2); border-radius: 14px; padding: 22px; }
+.kit h3 { color: var(--mark-2); margin-bottom: 12px; }
+.claim { display: flex; flex-direction: column; gap: 10px; list-style: none; padding: 0; }
+.claim li {
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: var(--lane);
+  border: 1px solid var(--linea);
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--gesso);
+  max-width: none;
+}
+pre {
+  overflow-x: auto;
+  padding: 18px;
+  border-radius: 12px;
+  background: var(--lane);
+  border: 1px solid var(--linea);
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--polvere);
+  white-space: pre-wrap;
+}
+
+/* ---------- il contatore ---------- */
+.contatore {
+  position: fixed;
+  right: 22px;
+  bottom: 18px;
+  z-index: 5;
+  font-family: var(--cond);
+  font-size: 14px;
+  letter-spacing: 2px;
+  font-variant-numeric: tabular-nums;
+  color: var(--polvere-2);
+  background: rgb(8 8 11 / .8);
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--linea);
+}
+
+.chiusura { text-align: left; }
+.nota { font-size: 14px; color: var(--polvere-2); }
+
+@media (max-width: 640px) {
+  .slide { padding: 72px 22px; min-height: auto; gap: 22px; }
+  .mazzo { scroll-snap-type: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .binario span { transition: none; }
+  .mazzo { scroll-snap-type: none; }
+  * { scroll-behavior: auto; }
+}
+
+/* Una slide per pagina, per chi lo stampa in PDF prima di entrare in riunione. */
+@media print {
+  .binario, .contatore, .pista { display: none; }
+  body { background: #fff; color: #111; }
+  .slide {
+    min-height: auto;
+    page-break-after: always;
+    border-top: none;
+    padding: 26px 0;
+  }
+  .scheda, .kit, .voce, pre, .confronto > div { background: #fff; border-color: #ccc; }
+  .sommario, p, li, td { color: #333; }
+  .nome { color: #b3106a; -webkit-text-fill-color: #b3106a; }
+}
+</style>
+
+<div class="pista" aria-hidden="true"></div>
+<div class="binario" aria-hidden="true"><span id="avanzamento"></span></div>
+<div class="contatore" id="contatore">01 / 16</div>
+
+<main class="mazzo">
+
+<!-- 01 -->
+<section class="slide copertina">
+  <div class="marchio">
+    <span class="anello" aria-hidden="true"></span>
+    <span class="nome">Koræi</span>
+  </div>
+  <h1>Il coach che ha letto<br>ogni tuo allenamento.</h1>
+  <p class="sommario">
+    Koræi è un allenatore personale che lavora sui <strong>dati veri</strong> dell'atleta — corse,
+    sedute in palestra, peso, pasti — e risponde a parole, in italiano, senza mai inventare un
+    numero. Non è un chatbot con sopra un logo sportivo: è un'applicazione di allenamento che ha
+    dentro un modello, e che sa quando non usarlo.
+  </p>
+  <div class="riga-stato">
+    <span class="stato fatto">In produzione</span>
+    <span class="stato corso">Beta privata</span>
+    <span class="stato dopo">Pre-seed</span>
+  </div>
+  <p class="nota">Documento riservato · <span class="stato vuoto">Data e versione da aggiornare</span></p>
+</section>
+
+<!-- 02 -->
+<section class="slide">
+  <div class="occhiello"><b>02</b> Il problema</div>
+  <h2>Chi si allena ha i dati. Non ha nessuno che li legga.</h2>
+  <p class="sommario">
+    Un orologio da polso registra ogni secondo di ogni corsa. Poi l'atleta apre l'app e trova
+    grafici. I grafici non dicono cosa fare domani.
+  </p>
+  <div class="griglia">
+    <div class="scheda" data-voce="1">
+      <h3>Le app misurano</h3>
+      <p>
+        Passo, frequenza cardiaca, cadenza, dislivello. Tutto esatto e tutto muto: nessuna di
+        queste app dice se la seduta di domani va spostata perché ieri sei andato a letto tardi.
+      </p>
+    </div>
+    <div class="scheda" data-voce="2">
+      <h3>I coach costano</h3>
+      <p>
+        Un allenatore che guarda davvero i tuoi file costa fra i 100 e i 200 € al mese ed è
+        raggiungibile a orari umani. Fuori portata per chi corre tre volte a settimana.
+      </p>
+    </div>
+    <div class="scheda" data-voce="3">
+      <h3>I chatbot indovinano</h3>
+      <p>
+        Un assistente generico non ha i tuoi dati: ti dà consigli da rivista. Peggio, li dà con
+        sicurezza — e un consiglio sbagliato detto bene è quello che ti fa infortunare.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- 03 -->
+<section class="slide">
+  <div class="occhiello"><b>03</b> La proposta</div>
+  <h2>Un coach che parte dai tuoi numeri e non se li inventa.</h2>
+  <div class="voce">
+    <p>
+      «Koræi legge gli allenamenti che hai davvero fatto, li confronta con quello che avevi in
+      programma, e ti dice una cosa sola: cosa fare adesso. Se un dato non ce l'ha, te lo dice.»
+    </p>
+    <cite>Il posizionamento, in una frase</cite>
+  </div>
+  <div class="griglia-2">
+    <div class="scheda" data-voce="1">
+      <h3>Tutto in un posto</h3>
+      <p>
+        Corsa, palestra, peso e alimentazione nella stessa applicazione. Il consiglio sulla corsa
+        di giovedì tiene conto delle gambe di mercoledì in sala pesi: è la cosa che nessuna app
+        specializzata può fare, perché ne vede solo una metà.
+      </p>
+    </div>
+    <div class="scheda" data-voce="3">
+      <h3>Si parla, non si compila</h3>
+      <p>
+        «Ho mangiato un piatto di pasta al ragù» invece di quattro campi numerici. Una foto del
+        piatto invece della bilancia. La scheda di palestra fotografata invece che ribattuta.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- 04 -->
+<section class="slide">
+  <div class="occhiello"><b>04</b> Il prodotto oggi</div>
+  <h2>Sei cose che l'app fa già, in produzione.</h2>
+  <div class="griglia">
+    <div class="scheda" data-voce="1">
+      <h3>Importa</h3>
+      <p>
+        File .FIT dall'orologio e collegamento Strava con sincronizzazione automatica: le corse
+        arrivano da sole, senza che nessuno prema niente. Le sedute doppie vengono riconosciute e
+        unite.
+      </p>
+    </div>
+    <div class="scheda" data-voce="1">
+      <h3>Programma</h3>
+      <p>
+        La settimana di allenamento proposta dal coach, con le sedute spostabili giorno per
+        giorno. Schede di palestra scritte dal coach, fotografate da un foglio o costruite a mano.
+      </p>
+    </div>
+    <div class="scheda" data-voce="2">
+      <h3>Traccia</h3>
+      <p>
+        In palestra: serie, carichi, recuperi, esercizi aggiunti sul momento. Quello che fai
+        davvero torna dentro la scheda, così la prossima volta parte dai carichi giusti.
+      </p>
+    </div>
+    <div class="scheda" data-voce="2">
+      <h3>Nutre</h3>
+      <p>
+        Pasti scritti a parole o fotografati, con la stima dei macro. Il piano alimentare del
+        nutrizionista si carica e l'app dice cosa mangiare oggi. I piani alimentari non li
+        scriviamo noi — vedi la slide 06.
+      </p>
+    </div>
+    <div class="scheda" data-voce="3">
+      <h3>Commenta</h3>
+      <p>
+        Ogni riquadro della home si apre e spiega sé stesso: perché la settimana è così, cos'è
+        cambiato, cosa guardare. Più una chat che risponde su qualunque cosa ci sia nei dati.
+      </p>
+    </div>
+    <div class="scheda" data-voce="3">
+      <h3>Ricorda</h3>
+      <p>
+        Le note che l'atleta scrive e quelle che il coach deduce restano, e tornano nelle risposte
+        settimane dopo. Sono visibili, modificabili e cancellabili: la memoria è dell'atleta.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- 05 -->
+<section class="slide">
+  <div class="occhiello"><b>05</b> La differenza</div>
+  <h2>Le misure battono le opinioni. Anche le nostre.</h2>
+  <p class="sommario">
+    È la regola su cui è costruito il prodotto, ed è nata da un errore vero trovato in beta.
+  </p>
+  <div class="confronto">
+    <div class="prima">
+      <h3>Prima</h3>
+      <p>
+        Il coach ripeteva all'atleta che aveva «la cadenza media bassa». Nel prompt non c'era
+        nessun dato di cadenza: c'era una nota scritta settimane prima. Intanto gli ultimi quattro
+        allenamenti erano a 172 passi al minuto, cioè normali.
+      </p>
+    </div>
+    <div class="dopo">
+      <h3>Adesso</h3>
+      <p>
+        Le misure degli ultimi allenamenti entrano nel prompt <em>prima</em> delle note, datate, con
+        un verdetto calcolato. E una regola scritta: se una misura contraddice una nota, vince la
+        misura. Stessa cosa per l'aderenza al programma, che ora si conta sulle settimane chiuse
+        invece di dedurla dalla conversazione.
+      </p>
+    </div>
+  </div>
+  <ul class="spunte">
+    <li><strong>Niente dato, niente frase.</strong> Se manca la misura, il coach non commenta quell'aspetto: tace.</li>
+    <li><strong>Soglie esplicite.</strong> Un'abitudine si dichiara solo con un numero minimo di occorrenze in un periodo definito, non «a sensazione».</li>
+    <li><strong>Le note non si duplicano.</strong> Prima di scriverne una nuova, si controlla per somiglianza che non ci sia già.</li>
+  </ul>
+</section>
+
+<!-- 06 -->
+<section class="slide">
+  <div class="occhiello"><b>06</b> Dove ci fermiamo</div>
+  <h2>Le cose che l'app si rifiuta di fare.</h2>
+  <p class="sommario">
+    In un prodotto che tocca la salute, i limiti sono una funzione. Sono anche la ragione per cui
+    è difendibile.
+  </p>
+  <div class="griglia-2">
+    <div class="scheda" data-voce="1">
+      <h3>Nessuna dieta scritta dall'AI</h3>
+      <p>
+        Il generatore di piani alimentari è stato rimosso di proposito. Al suo posto: «un piano
+        alimentare è una cosa seria, rivolgiti a un nutrizionista». L'app carica e legge il piano
+        del professionista, non lo sostituisce.
+      </p>
+    </div>
+    <div class="scheda" data-voce="2">
+      <h3>Tre domande obbligatorie</h3>
+      <p>
+        Prima di generare qualunque scheda o programma: cosa vuoi ottenere, quali infortuni o
+        limitazioni hai, quali patologie alimentari o allergie. Un infortunio dichiarato entra nel
+        prompt come <em>vincolo</em>, non come contesto: l'esercizio non è disponibile, non è
+        «disponibile con un carico più leggero».
+      </p>
+    </div>
+    <div class="scheda" data-voce="3">
+      <h3>Le foto non si conservano</h3>
+      <p>
+        Il piatto e la scheda si fotografano, si leggono una volta e si buttano. Nel database non
+        entra nessuna immagine di cibo o di documenti.
+      </p>
+    </div>
+    <div class="scheda" data-voce="3">
+      <h3>I dati sono dell'atleta</h3>
+      <p>
+        Ogni utente vede solo i propri. Esportazione e cancellazione integrali sono nel prodotto,
+        non in un modulo da richiedere via email.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- 07 -->
+<section class="slide">
+  <div class="occhiello"><b>07</b> Una giornata</div>
+  <h2>Come si usa davvero, dal risveglio alla sera.</h2>
+  <div class="tabella-contenitore">
+    <table>
+      <thead>
+        <tr><th>Momento</th><th>L'atleta</th><th>Koræi</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Mattina</td>
+          <td>Apre l'app.</td>
+          <td>Home: come stai messo, cosa c'è oggi, com'è andata la settimana finora. Più una riga sull'alimentazione scritta la prima volta che entri dopo le cinque.</td>
+        </tr>
+        <tr>
+          <td>Pranzo</td>
+          <td>Fotografa il piatto o lo scrive.</td>
+          <td>Stima kcal e macro. Se ha già stimato quel piatto per te, riusa la tua stima invece di richiamare il modello.</td>
+        </tr>
+        <tr>
+          <td>Palestra</td>
+          <td>Segue la scheda, spunta le serie, cambia un carico, aggiunge un esercizio.</td>
+          <td>Salva tutto e riporta le modifiche dentro la scheda per la volta dopo.</td>
+        </tr>
+        <tr>
+          <td>Corsa</td>
+          <td>Corre con l'orologio. Non fa niente.</td>
+          <td>L'attività arriva da Strava da sola, viene confrontata col programma e riconosciuta se era già stata registrata a mano.</td>
+        </tr>
+        <tr>
+          <td>Sera</td>
+          <td>«Perché sono così stanco?»</td>
+          <td>Risponde con i suoi carichi, le sue ore, i suoi ritmi. Se non ha il dato del sonno, lo dice invece di inventarlo.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- 08 -->
+<section class="slide">
+  <div class="occhiello"><b>08</b> Dati e integrazioni</div>
+  <h2>Da dove arrivano gli allenamenti.</h2>
+  <div class="griglia">
+    <div class="scheda" data-voce="1">
+      <span class="stato fatto">Attivo</span>
+      <h3>File .FIT</h3>
+      <p>
+        Lettura con l'SDK Garmin ufficiale, coda di importazione asincrona, deduplica e controllo
+        automatico dei lavori bloccati. Funziona con qualunque orologio esporti .FIT.
+      </p>
+    </div>
+    <div class="scheda" data-voce="1">
+      <span class="stato fatto">Attivo</span>
+      <h3>Strava</h3>
+      <p>
+        Collegamento con OAuth e webhook: le attività arrivano appena vengono caricate, senza
+        aprire l'app. È la strada più corta verso il maggior numero di atleti.
+      </p>
+    </div>
+    <div class="scheda" data-voce="2">
+      <span class="stato corso">In lavorazione</span>
+      <h3>Garmin diretto</h3>
+      <p>
+        Integrazione server-to-server, senza passare da Strava. Sblocca sonno e stato di forma,
+        che oggi non abbiamo — ed è il dato che manca alle risposte sul recupero.
+      </p>
+    </div>
+    <div class="scheda" data-voce="3">
+      <span class="stato dopo">Da valutare</span>
+      <h3>Apple e Google</h3>
+      <p>
+        Richiedono un'app nativa: è un cambio di piattaforma, non un'integrazione. Da fare quando
+        i numeri di utilizzo lo giustificano.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- 09 -->
+<section class="slide">
+  <div class="occhiello"><b>09</b> Come è fatto</div>
+  <h2>Un solo eseguibile, un solo database, nessun costo nascosto.</h2>
+  <div class="cifre">
+    <div class="cifra"><b>1</b><span>Artefatto da rilasciare</span></div>
+    <div class="cifra"><b>1</b><span>Database</span></div>
+    <div class="cifra"><b>1076</b><span>Test automatici</span></div>
+    <div class="cifra"><b>2</b><span>Lingue, IT e EN</span></div>
+  </div>
+  <ul class="spunte">
+    <li><strong>Java 21 e Spring Boot 3.5</strong>, monolite modulare. Nessun microservizio da orchestrare, nessuna coda esterna da pagare.</li>
+    <li><strong>PostgreSQL 16</strong> con TimescaleDB per la telemetria degli allenamenti e pgvector per la memoria del coach: un solo motore per tre lavori.</li>
+    <li><strong>Thymeleaf e HTMX</strong>: pagine rese dal server, niente applicazione JavaScript da mantenere in parallelo. Va su qualunque telefono, anche vecchio, anche con rete lenta.</li>
+    <li><strong>Rilascio continuo</strong> su Railway a ogni push, con la suite di test come rete.</li>
+  </ul>
+  <p class="nota">
+    La conseguenza economica: il costo per utente è il database più le chiamate al modello. Non c'è
+    infrastruttura che cresce prima dei ricavi.
+  </p>
+</section>
+
+<!-- 10 -->
+<section class="slide">
+  <div class="occhiello"><b>10</b> Il costo dell'AI</div>
+  <h2>Il modello è una voce di spesa, quindi è governata.</h2>
+  <p class="sommario">
+    Il rischio di ogni prodotto costruito su un modello è che il conto cresca con l'uso invece che
+    con i ricavi. Qui il conto ha un tetto scritto nel codice.
+  </p>
+  <div class="griglia">
+    <div class="scheda" data-voce="1">
+      <h3>Tetti per utente</h3>
+      <p>
+        Un massimo di chiamate al minuto e un massimo giornaliero per atleta, più un tetto a parte
+        per i commenti automatici della home. Superato il tetto l'app resta utilizzabile: smette
+        di chiamare il modello, non di funzionare.
+      </p>
+    </div>
+    <div class="scheda" data-voce="2">
+      <h3>Riuso delle stime</h3>
+      <p>
+        Se hai già fatto stimare «pasta al ragù», la seconda volta l'app riusa la tua stima: zero
+        costo e, per l'atleta, coerenza fra due pasti uguali.
+      </p>
+    </div>
+    <div class="scheda" data-voce="3">
+      <h3>Il modello giusto per il lavoro</h3>
+      <p>
+        Modello piccolo e risposte corte per il grosso delle interazioni; le lavorazioni pesanti —
+        come i commenti settimanali — girano di notte, una volta, non a ogni apertura.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- 11 -->
+<section class="slide">
+  <div class="occhiello"><b>11</b> Fiducia</div>
+  <h2>Dati sanitari trattati come dati sanitari.</h2>
+  <ul class="spunte">
+    <li><strong>Consenso separato</strong> per i dati di salute, chiesto alla registrazione e non nascosto nelle condizioni generali.</li>
+    <li><strong>Isolamento per utente</strong> su ogni singola query: nessuna pagina può mostrare i dati di un altro atleta.</li>
+    <li><strong>Password</strong> con BCrypt a costo 12, tentativi di accesso limitati, sessioni contate, «mantieni l'accesso» con token revocabili che ruotano a ogni visita e cadono al cambio password.</li>
+    <li><strong>Content Security Policy stretta</strong>: nessuno script e nessuno stile scritti dentro le pagine. È la classe di attacco più comune sul web, chiusa alla radice.</li>
+    <li><strong>Nessun segreto nel repository</strong> e nessuna password nei log, verificato da un test che fallisce la build.</li>
+    <li><strong>GDPR</strong>: esportazione e cancellazione integrali dentro il prodotto.</li>
+  </ul>
+</section>
+
+<!-- 12 -->
+<section class="slide">
+  <div class="occhiello"><b>12</b> Modello di ricavo</div>
+  <h2>Abbonamento, con una versione gratuita che serve a qualcosa.</h2>
+  <div class="tabella-contenitore">
+    <table>
+      <thead>
+        <tr><th>Piano</th><th>Cosa include</th><th class="num">Prezzo</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Base</td>
+          <td>Importazione, storico, schede di palestra, tracciamento, registro alimentare. Senza coach.</td>
+          <td class="num"><span class="stato vuoto">Da definire</span></td>
+        </tr>
+        <tr>
+          <td>Coach</td>
+          <td>Chat fondata sui dati, commenti sulla home, programmazione settimanale, schede scritte dal coach, memoria.</td>
+          <td class="num"><span class="stato vuoto">Da definire</span></td>
+        </tr>
+        <tr>
+          <td>Studio</td>
+          <td>Per personal trainer e nutrizionisti: più atleti sotto un profilo, schede e piani caricati dal professionista.</td>
+          <td class="num"><span class="stato vuoto">Da definire</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="nota">
+    Stato tecnico: pagamenti e abbonamenti sono oggi predisposti come segnaposto. È una scelta —
+    si collega un fornitore di pagamenti quando il prezzo è deciso, non prima.
+  </p>
+  <p class="nota">
+    Il piano <strong>Studio</strong> è la leva interessante: il professionista porta i suoi atleti,
+    e il vincolo che ci siamo dati sui piani alimentari diventa il motivo per cui ci sta accanto
+    invece che contro.
+  </p>
+</section>
+
+<!-- 13 -->
+<section class="slide">
+  <div class="occhiello"><b>13</b> Mercato</div>
+  <h2>Da riempire con i numeri veri, prima della riunione.</h2>
+  <p class="sommario">
+    Questa slide è volutamente vuota. Un numero di mercato inventato è la prima cosa che un
+    investitore verifica, ed è la prima cosa che fa perdere il resto della conversazione.
+  </p>
+  <div class="griglia">
+    <div class="scheda" data-voce="1">
+      <span class="stato vuoto">Da completare</span>
+      <h3>Quanti sono</h3>
+      <p>
+        Praticanti di corsa e palestra in Italia e in Europa. Fonti da citare: ISTAT «Pratica
+        sportiva», rapporti annuali Strava, dati di settore delle federazioni.
+      </p>
+    </div>
+    <div class="scheda" data-voce="2">
+      <span class="stato vuoto">Da completare</span>
+      <h3>Quanto spendono</h3>
+      <p>
+        Spesa media annua per abbonamenti sportivi, orologi GPS e personal training. Serve per
+        stabilire il prezzo, non solo per la dimensione del mercato.
+      </p>
+    </div>
+    <div class="scheda" data-voce="3">
+      <span class="stato vuoto">Da completare</span>
+      <h3>Chi c'è già</h3>
+      <p>
+        Confronto onesto con Strava, TrainingPeaks, Runna, Whoop, Hevy. Per ciascuno: cosa fanno
+        meglio di noi e dove si fermano. La colonna «dove si fermano» è il nostro spazio.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- 14 -->
+<section class="slide">
+  <div class="occhiello"><b>14</b> Percorso</div>
+  <h2>Cosa c'è, cosa arriva, cosa serve per farlo.</h2>
+  <div class="tabella-contenitore">
+    <table>
+      <thead>
+        <tr><th>Fase</th><th>Contenuto</th><th>Stato</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Fondamenta</td><td>Identità, importazione, storico, sicurezza, due lingue</td><td><span class="stato fatto">Fatto</span></td></tr>
+        <tr><td>Coach</td><td>Chat sui dati, memoria, commenti, programmazione, schede, tracciamento, alimentazione</td><td><span class="stato fatto">Fatto</span></td></tr>
+        <tr><td>Beta privata</td><td>Atleti reali, correzioni dal campo, misurazione dell'uso</td><td><span class="stato corso">In corso</span></td></tr>
+        <tr><td>Garmin diretto</td><td>Sonno e stato di forma dentro le risposte sul recupero</td><td><span class="stato corso">Prossimo</span></td></tr>
+        <tr><td>Ricavi</td><td>Prezzi decisi, fornitore di pagamenti collegato, piano Studio</td><td><span class="stato dopo">Dopo</span></td></tr>
+        <tr><td>App nativa</td><td>Apple Salute e Google Fit, notifiche, uso senza rete</td><td><span class="stato dopo">Dopo</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- 15 -->
+<section class="slide">
+  <div class="occhiello"><b>15</b> Kit messaggi</div>
+  <h2>Materiale per far scrivere annunci e post.</h2>
+  <p class="sommario">
+    Questa parte non è per l'investitore: è la base da incollare a un modello quando serve una
+    campagna, un post o una descrizione per gli store.
+  </p>
+
+  <div class="kit">
+    <h3>Frasi principali</h3>
+    <ul class="claim">
+      <li>Il coach che ha letto ogni tuo allenamento.</li>
+      <li>Non ti dice cosa hai fatto. Ti dice cosa fare adesso.</li>
+      <li>I tuoi dati. Le tue risposte. Nessuna frase inventata.</li>
+      <li>Corsa e palestra nella stessa testa.</li>
+      <li>Fotografa il piatto. Ai numeri pensa lui.</li>
+    </ul>
+  </div>
+
+  <div class="griglia-2">
+    <div class="scheda" data-voce="1">
+      <h3>A chi parliamo</h3>
+      <p>
+        <strong>Il costante.</strong> Corre tre volte a settimana da anni, ha un orologio, non ha
+        mai avuto un allenatore. Vuole smettere di improvvisare.<br><br>
+        <strong>L'ibrido.</strong> Palestra più corsa, e nessuna app che capisca le due cose
+        insieme. Si scarica il proprio massimale in un foglio di calcolo.<br><br>
+        <strong>Il professionista.</strong> Personal trainer o nutrizionista che segue venti
+        persone via messaggi e vuole smettere.
+      </p>
+    </div>
+    <div class="scheda" data-voce="3">
+      <h3>Come parliamo</h3>
+      <p>
+        Diretti, concreti, mai motivazionali. Numeri veri invece di aggettivi. Frasi corte. Niente
+        «rivoluzionario», niente «potenzia il tuo potenziale», niente emoji nei titoli. Se una
+        frase potrebbe stare sul cartellone di una palestra qualunque, va riscritta.<br><br>
+        Una promessa non si fa mai sulla salute: si fa sulla chiarezza.
+      </p>
+    </div>
+  </div>
+
+  <div class="kit">
+    <h3>Traccia da dare al modello</h3>
+    <pre>Sei il copywriter di Koræi, un'app di allenamento con un coach AI.
+Cosa fa: legge gli allenamenti veri dell'atleta (orologio, Strava,
+palestra), li confronta col programma e dice cosa fare adesso.
+Regola non negoziabile: non inventa numeri e non scrive diete.
+
+Tono: diretto, concreto, mai motivazionale. Frasi corte. Numeri
+invece di aggettivi. Niente emoji, niente superlativi.
+
+Pubblico: [il costante | l'ibrido | il professionista]
+Formato: [post Instagram | annuncio Meta | email | descrizione store]
+Obiettivo: [iscrizioni alla beta | installazioni | prenotazione demo]
+
+Scrivi tre varianti. In ognuna, apri con un fatto verificabile
+sull'allenamento, non con una domanda retorica.</pre>
+  </div>
+</section>
+
+<!-- 16 -->
+<section class="slide chiusura">
+  <div class="occhiello"><b>16</b> La richiesta</div>
+  <h2>Cosa chiediamo, e a cosa serve.</h2>
+  <p class="sommario">
+    Il prodotto è in piedi e in produzione. Quello che manca non è codice: sono atleti veri,
+    l'integrazione diretta con Garmin e un prezzo deciso.
+  </p>
+  <div class="griglia">
+    <div class="scheda" data-voce="1">
+      <span class="stato vuoto">Da definire</span>
+      <h3>Quanto</h3>
+      <p>Importo e durata del round da fissare insieme ai numeri della slide 13.</p>
+    </div>
+    <div class="scheda" data-voce="2">
+      <h3>Per cosa</h3>
+      <p>
+        Acquisizione dei primi atleti paganti, integrazione Garmin, e il tempo per portare il
+        piano Studio davanti ai professionisti.
+      </p>
+    </div>
+    <div class="scheda" data-voce="3">
+      <h3>Chi lo fa</h3>
+      <p>
+        Luca Zefferi — prodotto e sviluppo.<br>
+        Davide <span class="stato vuoto">Cognome</span> — design e prodotto.
+      </p>
+    </div>
+  </div>
+  <div class="marchio">
+    <span class="anello" aria-hidden="true"></span>
+    <span class="nome">Koræi</span>
+  </div>
+  <p class="nota"><span class="stato vuoto">Contatti e indirizzo da inserire</span></p>
+</section>
+
+</main>
+
+<script>
+/*
+  Due cose sole: il binario a sinistra dice quanto manca, e il contatore in basso dice a che
+  slide siamo. Le frecce muovono di una slide alla volta, che è come si sfoglia un mazzo.
+*/
+(function () {
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var barra = document.getElementById('avanzamento');
+  var contatore = document.getElementById('contatore');
+  var totale = slides.length;
+
+  function due(n) { return (n < 10 ? '0' : '') + n; }
+
+  function aggiorna() {
+    var meta = window.innerHeight / 2;
+    var corrente = 0;
+    slides.forEach(function (slide, i) {
+      if (slide.getBoundingClientRect().top <= meta) { corrente = i; }
+    });
+    contatore.textContent = due(corrente + 1) + ' / ' + due(totale);
+
+    var scorribile = document.documentElement.scrollHeight - window.innerHeight;
+    var quota = scorribile > 0 ? Math.min(1, window.scrollY / scorribile) : 1;
+    barra.style.height = (quota * 100) + '%';
+    return corrente;
+  }
+
+  window.addEventListener('scroll', aggiorna, { passive: true });
+  window.addEventListener('resize', aggiorna);
+  aggiorna();
+
+  document.addEventListener('keydown', function (e) {
+    var avanti = e.key === 'ArrowRight' || e.key === 'PageDown';
+    var indietro = e.key === 'ArrowLeft' || e.key === 'PageUp';
+    if (!avanti && !indietro) { return; }
+    e.preventDefault();
+    var meta = slides[Math.max(0, Math.min(totale - 1, aggiorna() + (avanti ? 1 : -1)))];
+    meta.scrollIntoView({
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+    });
+  });
+})();
+</script>

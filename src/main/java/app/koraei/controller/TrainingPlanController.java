@@ -128,8 +128,16 @@ public class TrainingPlanController {
      */
     @PostMapping("/plans/{planId}/save")
     public String save(@PathVariable UUID planId, @ModelAttribute PlanSaveForm form,
-            @RequestHeader(value = "HX-Request", required = false) String htmx, Model model) {
+            @RequestHeader(value = "HX-Request", required = false) String htmx, Model model,
+            RedirectAttributes redirect) {
         plans.saveAll(currentUser.get().id(), planId, form);
+        // "Scheda salvata", next to the button that was pressed. Asked for because the page comes
+        // back looking exactly as it went - the fields already held what was typed - so there was
+        // nothing on screen to tell the athlete the press had landed. Both routes are covered: the
+        // model for the fragment HTMX swaps in, the flash for the redirect a browser without
+        // scripting follows.
+        model.addAttribute("savedKey", "saved.plan");
+        redirect.addFlashAttribute("savedKey", "saved.plan");
         return answer(planId, null, null, htmx, model);
     }
 

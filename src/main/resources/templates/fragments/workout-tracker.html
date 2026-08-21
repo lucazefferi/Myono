@@ -434,6 +434,13 @@
             <div class="session-exercise-save">
                 <button class="btn btn-secondary btn-small" type="submit"
                         th:text="#{session.set.saveAll}">Save the exercise</button>
+                <!--/* "Esercizio salvato", and only under the exercise that was saved: the card
+                     comes back from the server with the figures already in the fields, so without
+                     this the athlete has no way to tell a press that landed from one that did not.
+                     Fades out on its own - see .saved-flash. */-->
+                <span class="saved-flash" role="status"
+                      th:if="${savedExerciseId != null and savedExerciseId == exercise.id()}"
+                      th:text="#{saved.exercise}">Exercise saved</span>
             </div>
         </form>
 
