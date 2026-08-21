@@ -95,21 +95,58 @@ class RememberMeTest {
     }
 
     /**
-     * The signing key is a secret, and there is no default to fall back to.
+     * The key is generated when nobody sets one, and the application starts either way.
      *
-     * <p>A key checked into a repository is a key anybody can read, and with it a forged cookie for
-     * any account. Refusing to start without one is the honest failure: a silently unsigned
-     * remember-me is worse than none.
+     * <p>This test exists because the opposite of it took production down. The property was mandatory
+     * for about an hour: no default, Railway deploys from main on push, and the application refused
+     * to start before the variable could be set. "Application failed to respond", from a placeholder.
+     *
+     * <p>The reasoning behind making it mandatory came from the wrong scheme. Where the cookie is a
+     * signed username the key is what makes it unforgeable and a missing one is fatal; here the cookie
+     * is a series and a token checked against the database, and the key never leaves the process. A
+     * generated key is 256 bits of SecureRandom — stronger than most typed ones — and a remembered
+     * device survives a restart that changes it, which was checked against the running application
+     * rather than assumed.
      */
     @Test
-    @DisplayName("the key comes from the environment with no fallback")
-    void theKeyIsASecret() throws IOException {
+    @DisplayName("a missing key is generated, never a reason to refuse to start")
+    void theKeyIsOptional() throws IOException {
         String properties = read(PROPERTIES);
+        String config = read(CONFIG);
 
-        assertThat(properties).contains("app.security.remember-me-key=${REMEMBER_ME_KEY}");
         assertThat(properties)
-                .as("a default here would be a published key")
-                .doesNotContain("REMEMBER_ME_KEY:");
+                .as("the empty default is what keeps a fresh deployment serving")
+                .contains("app.security.remember-me-key=${REMEMBER_ME_KEY:}");
+        assertThat(config)
+                .contains("@Value(\"${app.security.remember-me-key:}\") String configured")
+                .contains("new java.security.SecureRandom().nextBytes(random)");
+    }
+
+    /**
+     * And no property may be mandatory without a default, ever again.
+     *
+     * <p>The general form of the outage rather than the specific one. A placeholder with no fallback
+     * is an application that will not start until somebody sets a variable, and on a deployment that
+     * ships from main on push, "somebody sets a variable" happens after the deploy, not before it.
+     *
+     * <p>Anything that genuinely cannot run without a value should start, log what is missing and
+     * turn that feature off — which is what every other optional integration here already does.
+     */
+    @Test
+    @DisplayName("no configuration placeholder can stop the application from starting")
+    void nothingIsMandatoryWithoutADefault() throws IOException {
+        java.util.regex.Matcher missing = java.util.regex.Pattern
+                .compile("^([\\w.\\-]+)=\\$\\{([A-Za-z_][A-Za-z0-9_]*)\\}\\s*$",
+                        java.util.regex.Pattern.MULTILINE)
+                .matcher(read(PROPERTIES));
+
+        java.util.List<String> fatal = new java.util.ArrayList<>();
+        while (missing.find()) {
+            fatal.add(missing.group(1) + " needs " + missing.group(2));
+        }
+        assertThat(fatal)
+                .as("each of these refuses to start until an environment variable is set")
+                .isEmpty();
     }
 
     /**

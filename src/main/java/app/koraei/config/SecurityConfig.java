@@ -62,6 +62,9 @@ import org.springframework.security.web.util.matcher.RequestMatcher;
 @EnableMethodSecurity
 public class SecurityConfig {
 
+    private static final org.slf4j.Logger log =
+            org.slf4j.LoggerFactory.getLogger(SecurityConfig.class);
+
     /** CSP mirrors spec §7.5. `microphone=(self)` in Permissions-Policy enables voice dictation. */
     private static final String CONTENT_SECURITY_POLICY =
             "default-src 'self'; script-src 'self'; style-src 'self'; "
@@ -144,7 +147,7 @@ public class SecurityConfig {
             LoginThrottleFilter loginThrottleFilter,
             LanguageAwareAuthenticationSuccessHandler successHandler,
             PersistentTokenBasedRememberMeServices rememberMeServices,
-            @Value("${app.security.remember-me-key}") String rememberMeKey)
+            RememberMeKey rememberMeKey)
             throws Exception {
         return http
                 .authorizeHttpRequests(auth -> auth
@@ -190,7 +193,7 @@ public class SecurityConfig {
                   left in a drawer does not stay signed in for a year.
                  */
                 .rememberMe(remember -> remember
-                        .key(rememberMeKey)
+                        .key(rememberMeKey.value())
                         .rememberMeServices(rememberMeServices))
                 .logout(logout -> logout
                         .logoutUrl("/logout")
@@ -257,6 +260,46 @@ public class SecurityConfig {
      * is the whole fix.
      */
 
+
+    /**
+     * The key that stamps a remember-me authentication, configured or generated.
+     *
+     * <p>It was a required environment variable for about an hour, and that took production down: the
+     * property had no default, Railway deploys from main the moment it is pushed, and the application
+     * refused to start before anybody could set the variable. "Application failed to respond", from a
+     * placeholder.
+     *
+     * <p>The reasoning behind making it required was imported from the wrong design. In the
+     * <em>hash-based</em> remember-me scheme the key signs the cookie, so a key nobody set is a cookie
+     * anybody can forge and refusing to start is right. This application uses the <em>persistent</em>
+     * scheme, where the cookie carries a series and a token that are checked against the database and
+     * the key never leaves the process — it only stamps the authentication object so that the
+     * provider, in the same JVM, recognises its own work.
+     *
+     * <p>So a generated key is not a weaker key. It is 256 bits of SecureRandom instead of whatever
+     * somebody types, and because remembered devices are proved by their row rather than by the key,
+     * they survive a restart that generates a new one. Which makes the environment variable a
+     * convenience for pinning it across instances, not a security requirement — and certainly not a
+     * reason to refuse to serve anybody.
+     *
+     * <p>A record rather than a String so that injecting it cannot be confused with injecting some
+     * other configured string, and so this explanation has somewhere to live.
+     */
+    record RememberMeKey(String value) {
+    }
+
+    @Bean
+    RememberMeKey rememberMeKey(@Value("${app.security.remember-me-key:}") String configured) {
+        if (configured != null && !configured.isBlank()) {
+            return new RememberMeKey(configured);
+        }
+        byte[] random = new byte[32];
+        new java.security.SecureRandom().nextBytes(random);
+        log.info("No REMEMBER_ME_KEY set: generated one for this instance. Remembered devices still "
+                + "work and still survive restarts - they are proved by their row, not by this key.");
+        return new RememberMeKey(java.util.Base64.getEncoder().encodeToString(random));
+    }
+
     /**
      * Where a remembered device is written down.
      *
@@ -290,14 +333,14 @@ public class SecurityConfig {
      */
     @Bean
     PersistentTokenBasedRememberMeServices rememberMeServices(
-            @Value("${app.security.remember-me-key}") String key,
+            RememberMeKey key,
             @Value("${app.security.remember-me-days:30}") int days,
             @Value("${app.security.cookie-secure:true}") boolean secure,
             UserDetailsService users,
             PersistentTokenRepository tokens) {
 
         PersistentTokenBasedRememberMeServices services =
-                new PersistentTokenBasedRememberMeServices(key, users, tokens);
+                new PersistentTokenBasedRememberMeServices(key.value(), users, tokens);
         services.setParameter("remember-me");
         services.setCookieName("koraei-remember");
         services.setTokenValiditySeconds((int) Duration.ofDays(days).toSeconds());
