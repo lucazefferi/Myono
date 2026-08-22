@@ -134,25 +134,35 @@ class BrandLookTest {
     }
 
     /**
-     * The mark does not follow the athlete's accent, and the file, the favicon and the page agree.
+     * On the page the mark follows the athlete's accent; in a file it cannot and does not.
      *
-     * <p>Everything else on the page is themed — four accents, and the interface moves with the one
-     * they picked. The logo does not, which is what makes it a logo: <i>"il nuovo logo deve essere
-     * questo ovunque"</i>. An athlete on the green accent sees the same Koræi as everybody else.
+     * <p>Asked for directly: <i>"quando cambio colore voglio che anche il logo si adegui al nuovo
+     * colore"</i>, and pointing at the footer, which already did. It reverses an earlier decision,
+     * and the trade is worth stating: a logo that changes is a weaker logo, because recognition is
+     * built on it being the same everywhere. What it buys is a header that stops being the one
+     * element ignoring a choice the athlete just made.
      *
-     * <p>Three places carry the colours and they are checked against each other here, because a
-     * favicon is fetched with no stylesheet around it and cannot share a token: the drawing in
-     * /img/koraei-logo.svg, the tile in /favicon.svg, and the tokens the page renders from.
+     * <p>The split is the point of this test. Inside the page the three mark tokens are derived from
+     * the accent, so the header, the footer and the page headings move together. Outside it —
+     * /img/koraei-logo.svg and /favicon.svg — the colours stay written out, because those files are
+     * fetched on their own with no stylesheet around them: a var() there resolves to black, and the
+     * printed mark and the browser tab have no athlete to ask.
      */
     @Test
-    @DisplayName("the mark keeps its own colours wherever it is drawn")
-    void theMarkIsNotThemed() throws IOException {
+    @DisplayName("the mark takes the accent on the page and keeps its own colours in a file")
+    void theMarkFollowsTheAccentOnScreen() throws IOException {
         String css = read(CSS);
 
-        assertThat(css).contains("--mark-1: #ff2d95;").contains("--mark-3: #6ea8ff;");
         assertThat(css)
-                .as("the ring's glow is the mark's pink, not the athlete's accent")
-                .doesNotContain("drop-shadow(0 0 5px color-mix(in srgb, var(--accent) 65%");
+                .as("the three mark tokens are derived from the accent, not written out")
+                .contains("--mark-1: var(--accent);")
+                .contains("--mark-3: var(--accent-2);");
+        assertThat(css)
+                .as("and the middle is mixed, so a fifth accent needs no fifth line")
+                .contains("--mark-2: color-mix(in srgb, var(--accent) 50%, var(--accent-2));");
+        assertThat(css)
+                .as("the header ends up drawing the same run as the footer, which already themed")
+                .contains("linear-gradient(100deg, var(--accent) 35%, var(--accent-2))");
 
         String file = read(Path.of("src/main/resources/static/img/koraei-logo.svg"));
         String favicon = read(Path.of("src/main/resources/static/favicon.svg"));

@@ -602,8 +602,12 @@ nav.top button:hover { border-color: var(--accent-line); color: var(--accent-tex
 label { display: block; margin: 16px 0 8px; }
 
 /* ---------- forms ---------- */
+/* Ogni campo in cui si scrive qualcosa, per tipo. La lista e' esplicita e va tenuta completa: un
+   tipo che non compare qui non eredita niente e il browser lo disegna a modo suo - che e' come il
+   campo "ora" della pianificazione e' finito a essere un rettangolo grigio squadrato in mezzo a
+   pillole arrotondate. FormFieldStyleTest confronta questa lista con i tipi usati nei template. */
 input[type="text"], input[type="email"], input[type="password"],
-input[type="date"], input[type="number"], textarea, select {
+input[type="date"], input[type="time"], input[type="number"], textarea, select {
   width: 100%;
   border: 1px solid var(--line);
   background: var(--field);
@@ -1035,10 +1039,31 @@ input[type="file"] {
    you train". It used to be grouped here with .session-detail, the fold over one session's figures;
    that one is gone, because the last-session card now opens the newest workout outright and puts
    the others behind a single "altri X". */
+/*
+  ---------- un solo "espandi", sempre nello stesso posto ----------
+
+  Segnalato: "in alcune sezioni espandi e' a destra, alcune al centro, metti il bottone sempre a
+  destra e meno invasivo, e lo stile deve essere uguale per tutti i bottoni di quel tipo".
+
+  Erano due controlli diversi nati in momenti diversi. Quello delle schede era una riga larga tutta
+  la carta con un disco accentato da 26 pixel; quello sotto il commento del coach era un testo in
+  accento con una freccina, in linea - e siccome l'eroe della home e' una colonna centrata, li' si
+  centrava da solo. Da cui "alcune al centro": non era una scelta, era l'allineamento del genitore
+  che passava attraverso.
+
+  Adesso i due selettori condividono una regola sola. A destra per costruzione - margin-left: auto
+  sul contenuto, che non dipende da come e' allineato il contenitore - e piu' leggero: via il disco,
+  resta la freccina, che e' la meta' discreta delle due. In accento e non in grigio, perche' su
+  questa interfaccia l'accento vuol dire "si puo' premere", e la piega che nessuno vedeva era
+  esattamente il difetto che il disco era stato messo a curare.
+
+  L'area da toccare resta di 44 pixel: e' data dall'altezza minima, non dalla dimensione del segno.
+*/
 .card-fold > summary {
   display: flex;
   align-items: center;
-  gap: 6px;
+  justify-content: flex-end;
+  gap: 8px;
   min-height: 44px;
   cursor: pointer;
   list-style: none;
@@ -1046,39 +1071,34 @@ input[type="file"] {
   font-size: 12px;
   letter-spacing: 1.4px;
   text-transform: uppercase;
-  color: var(--mut);
-}
-.card-fold > summary::-webkit-details-marker { display: none; }
-.card-fold > summary:hover { color: var(--accent-text); }
-/* A round bordered badge rather than a bare glyph. It was a "›" at 17px sitting against the card
-   with the same visual weight as punctuation, and Davide reported that the folds did not read as
-   things you could press. A ring around the mark is the whole difference between a symbol and a
-   button, and it costs no height: 26px inside a summary that is already 44px tall. */
-.session-detail-mark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: 0 0 auto;
-  width: 26px;
-  height: 26px;
-  border: 1px solid var(--accent-line);
-  border-radius: 50%;
-  background: var(--accent-soft);
-  font-size: 18px;
-  /* The glyph rides high in its box at this size; nudged rather than left looking misprinted. */
-  line-height: 0;
-  padding-bottom: 2px;
   color: var(--accent-text);
+  /* Neutralizza l'allineamento ereditato: dentro l'eroe centrato il testo tornerebbe al centro. */
+  text-align: right;
+}
+.card-fold > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.card-fold > summary::-webkit-details-marker { display: none; }
+/* Il segno della piega, uno solo per tutte: una freccina disegnata con due bordi, che gira quando
+   la piega si apre. Era un disco bordato da 26 pixel con il fondo in accento, messo quando le
+   pieghe non si leggevano come premibili; adesso a dire "si puo' premere" ci pensa l'etichetta in
+   accento accanto, e il disco restava solo a pesare. */
+.session-detail-mark {
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 6px;
+  height: 6px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg) translateY(-2px);
   transition: transform .15s ease;
 }
-.session-detail-mark::before { content: "\203A"; }
-.card-fold[open] > summary .session-detail-mark { transform: rotate(90deg); }
+.card-fold[open] > summary .session-detail-mark { transform: rotate(-135deg) translateY(2px); }
 @media (prefers-reduced-motion: reduce) {
   .session-detail-mark { transition: none; }
 }
-.card-fold > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-/* How many schedules are inside, so the closed card still answers "is there anything in here". */
-.card-fold-count { margin-left: auto; color: var(--mut); }
+/* Quante schede ci sono dentro, cosi' la carta chiusa risponde comunque a "qui c'e' qualcosa?".
+   Prima dell'etichetta, non spinto a destra: adesso e' la riga intera ad andare a destra, e un
+   margin-left: auto qui dentro la riaprirebbe da un lato all'altro della carta. */
+.card-fold-count { order: -1; color: var(--mut); }
 
 /*
   ---------- the last seven days ----------
@@ -3731,19 +3751,27 @@ input[type="file"]:hover { border-color: var(--accent-line); }
    because var() in an SVG presentation attribute is not honoured everywhere and the fallback is
    black - which on this bar is an invisible mark. */
 /*
-  THE MARK'S OWN COLOURS, and they do not follow the athlete's accent.
+  THE MARK FOLLOWS THE ACCENT, on the athlete's own screen.
 
-  Everything else on this page is themed - four accents, and the whole interface moves with the one
-  they picked. The logo does not, and that is what makes it a logo: "il nuovo logo deve essere questo
-  ovunque". An athlete on the green accent still sees the same Koræi as everybody else, in the same
-  pink through violet to blue as the file in /img/koraei-logo.svg and as the mark on anything printed.
+  Asked for directly: "quando cambio colore voglio che anche il logo si adegui al nuovo colore". It
+  is the opposite of what was here, and the trade is worth naming: a logo that changes is a weaker
+  logo, because recognition is built on it being the same everywhere. What is bought back is that the
+  header stops being the one thing on the page that ignores a choice the athlete just made - which on
+  the orange accent read as a leftover rather than as a brand.
 
-  Two tokens rather than six literals, so the mark is recoloured in one place if it is ever redrawn.
+  The run keeps its shape - a colour held, a middle, an end - so it is the same mark drawn in the
+  chosen palette rather than a flat block of one colour. The middle is mixed rather than declared,
+  which is what keeps a fifth accent from needing a fifth line here.
+
+  Outside the page the mark does not change and must not: /img/koraei-logo.svg and the favicon are
+  fetched on their own, with no page and no custom properties around them, and they stay the brand's
+  pink through violet to blue. So the printed mark, the browser tab and anything we send out are one
+  logo; the header is that logo in the athlete's colour.
 */
 :root {
-  --mark-1: #ff2d95;
-  --mark-2: #a97ae0;
-  --mark-3: #6ea8ff;
+  --mark-1: var(--accent);
+  --mark-2: color-mix(in srgb, var(--accent) 50%, var(--accent-2));
+  --mark-3: var(--accent-2);
 }
 .logo-ring .mark-stop-foot { stop-color: var(--mark-1); }
 .logo-ring .mark-stop-head { stop-color: var(--mark-3); }
@@ -4199,7 +4227,8 @@ select option {
 */
 input, select, textarea { color-scheme: inherit; }
 /* The calendar icon is drawn in black by default and vanishes on a dark field. */
-:root:not([data-theme="light"]) input[type="date"]::-webkit-calendar-picker-indicator {
+:root:not([data-theme="light"]) input[type="date"]::-webkit-calendar-picker-indicator,
+:root:not([data-theme="light"]) input[type="time"]::-webkit-calendar-picker-indicator {
   filter: invert(1) opacity(.65);
 }
 
@@ -5648,11 +5677,26 @@ body.is-dragging-session * {
   not two. What differs is only that there can be forty columns instead of seven, so they are allowed
   to be narrow and the labels are turned to fit.
 */
-.weight-row { display: flex; align-items: center; gap: 8px; }
+/* Il campo e la sua unita' su una riga, il pulsante sotto e largo quanto la carta.
+
+   Chiesto cosi': "il bottone peso deve essere sotto la input non di lato". Ed e' giusto anche per
+   come si usa: si scrive un numero con la tastiera aperta, e un pulsante accanto al campo finisce
+   stretto - quello che restava dopo il numero e il "kg" - proprio mentre e' l'unica cosa da premere
+   dopo. Sotto e a tutta larghezza e' un bersaglio che non si sbaglia col pollice. */
+.weight-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 8px 10px;
+}
 .weight-row input {
-  flex: 1 1 auto;
   min-width: 0;
   min-height: 44px;
+}
+.weight-row .btn {
+  grid-column: 1 / -1;
+  width: 100%;
+  margin-top: 4px;
 }
 .weight-unit { font-family: var(--cond); font-size: 13px; color: var(--mut); }
 .weight-note { margin-top: 8px; font-size: 12px; line-height: 1.5; }
@@ -6077,8 +6121,29 @@ body.is-dragging-session * {
 }
 .card-fold > summary:hover { color: var(--accent-text); }
 
-/* 2. The text-only folds, as pills. Inline-flex and width:auto so a pill inside a stretched flex
-      column stays the size of its own label rather than the width of the card. */
+/* 2. Le pieghe di solo testo, come pillole - tutte e quattro allo stesso modo e tutte a destra.
+
+      "In alcune sezioni espandi e' a destra, alcune al centro": non era una scelta, era
+      l'allineamento del genitore che passava attraverso. Una pillola inline dentro l'eroe della
+      home, che e' una colonna centrata, si centra da sola; la stessa pillola dentro una carta
+      allineata a sinistra sta a sinistra. Il contenitore decideva al posto del controllo.
+
+      Adesso il <details> e' un contenitore flex allineato in fondo, quindi la pillola sta a destra
+      dovunque, qualunque cosa faccia il genitore.
+
+      E piu' leggera: il fondo pieno in accento se ne va e resta il bordo. Su una carta con due
+      pillole - la home ne ha una sotto il commento e una sotto il riquadro - due macchie colorate
+      pesavano quanto il testo che dovevano accompagnare. Il fondo torna al passaggio del dito, che
+      e' il momento in cui serve davvero. Inline-flex e width:auto restano: dentro una colonna
+      stirata una pillola deve essere larga quanto la sua etichetta, non quanto la carta. */
+.advice-more,
+.last-session-more,
+.nutrition-history,
+.memory-edit {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
 .advice-more > summary,
 .last-session-more > summary,
 .nutrition-history > summary,
@@ -6091,7 +6156,7 @@ body.is-dragging-session * {
   padding: 6px 14px;
   border: 1px solid var(--accent-line);
   border-radius: 999px;
-  background: var(--accent-soft);
+  background: transparent;
   color: var(--accent-text);
   font-size: 13px;
   cursor: pointer;
@@ -6109,6 +6174,14 @@ body.is-dragging-session * {
 .last-session-more > summary:focus-visible,
 .nutrition-history > summary:focus-visible,
 .memory-edit > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Quello che la piega apre torna allineato a sinistra: e' il controllo a stare a destra, non il
+   testo che scopre. Senza questo un paragrafo dentro una .nutrition-history si stringerebbe sul
+   bordo destro della carta. */
+.advice-more > :not(summary),
+.last-session-more > :not(summary),
+.nutrition-history > :not(summary),
+.memory-edit > :not(summary) { align-self: stretch; }
 
 /* The goals page's "what do you train?", which is a whole card folded. It carries the page's own
    heading, so it keeps a heading's size rather than taking the 13px above. */
