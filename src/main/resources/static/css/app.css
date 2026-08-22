@@ -1063,17 +1063,19 @@ input[type="file"] {
    la piega si apre. Era un disco bordato da 26 pixel con il fondo in accento, messo quando le
    pieghe non si leggevano come premibili; adesso a dire "si puo' premere" ci pensa l'etichetta in
    accento accanto, e il disco restava solo a pesare. */
+/* Grande quanto la sua etichetta: a sei pixel con un bordo da uno e mezzo era una virgola accanto
+   a un testo da dodici e mezzo, e non si leggeva come parte dello stesso controllo. */
 .session-detail-mark {
   display: inline-block;
   flex: 0 0 auto;
-  width: 6px;
-  height: 6px;
-  border-right: 1.5px solid currentColor;
-  border-bottom: 1.5px solid currentColor;
-  transform: rotate(45deg) translateY(-2px);
+  width: 9px;
+  height: 9px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg) translateY(-3px);
   transition: transform .15s ease;
 }
-.card-fold[open] > summary .session-detail-mark { transform: rotate(-135deg) translateY(2px); }
+.card-fold[open] > summary .session-detail-mark { transform: rotate(-135deg) translateY(3px); }
 @media (prefers-reduced-motion: reduce) {
   .session-detail-mark { transition: none; }
 }
@@ -3386,8 +3388,10 @@ input[type="file"]:hover { border-color: var(--accent-line); }
   display: flex;
   align-items: center;
   min-height: 44px;
-  gap: 7px;
-  padding: 5px 10px;
+  gap: 8px;
+  /* Quattordici ai lati e non dieci: con dieci il pallino toccava il bordo della pillola, e su un
+     controllo tondo due cerchi che si sfiorano si notano prima di qualunque altra cosa. */
+  padding: 5px 14px;
   border: 1px solid var(--line);
   border-radius: 999px;
   background: var(--field);
@@ -3442,15 +3446,19 @@ input[type="file"]:hover { border-color: var(--accent-line); }
   changes. Scoped to the buttons in the panel: the same class marks the dot inside the closed pill,
   which is a span and must stay small.
 */
+/* Sedici e non diciotto: il pallino accompagna la luna, non compete con lei. */
 .appearance .swatch {
-  width: 18px;
-  height: 18px;
+  width: 16px;
+  height: 16px;
   padding: 0;
   border-radius: 50%;
   border: 1px solid var(--line);
   cursor: pointer;
 }
+/* Dentro il pannello restano grandi: li' sono il controllo da premere, non un'indicazione. */
 .appearance-panel button.swatch {
+  width: 18px;
+  height: 18px;
   position: relative;
   box-sizing: content-box;
   padding: 13px;
@@ -6138,42 +6146,38 @@ body.is-dragging-session * {
 .advice-more > summary::after {
   content: "";
   flex: 0 0 auto;
-  width: 6px;
-  height: 6px;
-  border-right: 1.5px solid currentColor;
-  border-bottom: 1.5px solid currentColor;
-  transform: rotate(45deg) translateY(-2px);
+  width: 9px;
+  height: 9px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg) translateY(-3px);
   transition: transform .15s ease;
 }
 .last-session-more[open] > summary::after,
 .nutrition-history[open] > summary::after,
 .memory-edit[open] > summary::after,
 .session-bars[open] > summary::after,
-.advice-more[open] > summary::after { transform: rotate(-135deg) translateY(2px); }
+.advice-more[open] > summary::after { transform: rotate(-135deg) translateY(3px); }
 @media (prefers-reduced-motion: reduce) {
   .last-session-more > summary::after, .nutrition-history > summary::after,
   .memory-edit > summary::after, .advice-more > summary::after { transition: none; }
 }
 
-/* Tutte allineate a destra, qualunque cosa faccia il contenitore intorno. */
-.advice-more,
-.last-session-more,
-.nutrition-history,
-.memory-edit,
-.session-bars {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-}
+/*
+  Il <details> resta un blocco normale, e il riassunto si allinea da solo.
 
-/* Quello che la piega apre torna allineato a sinistra: e' il controllo a stare a destra, non il
-   testo che scopre. Senza questo un paragrafo dentro una .nutrition-history si stringerebbe sul
-   bordo destro della carta. */
-.advice-more > :not(summary),
-.last-session-more > :not(summary),
-.nutrition-history > :not(summary),
-.memory-edit > :not(summary),
-.session-bars > :not(summary) { align-self: stretch; }
+  C'era qui una colonna flex allineata in fondo, messa per spingere l'"espandi" a destra. Faceva il
+  suo lavoro e ne rompeva un altro: in una colonna allineata cosi' ogni figlio si restringe sul
+  proprio contenuto, quindi l'elenco dei sette giorni e il blocco della seduta precedente uscivano
+  larghi meta' carta e spostati a destra. Un align-self: stretch avrebbe dovuto rimediare, e in
+  effetti risultava applicato - ma la larghezza usata restava quella del contenuto, e a quel punto
+  si stava rattoppando un meccanismo che non serviva.
+
+  Non serve perche' il riassunto e' gia' un blocco largo quanto la carta con
+  justify-content: flex-end dentro: sono le sue parole ad andare a destra, non la sua scatola. E'
+  esattamente come funziona .card-fold, che infatti non ha mai avuto questo problema. Tolto il
+  flex, il contenuto aperto torna a occupare tutta la carta da solo.
+*/
 
 /* The goals page's "what do you train?", which is a whole card folded. It carries the page's own
    heading, so it keeps a heading's size rather than taking the 13px above. */
