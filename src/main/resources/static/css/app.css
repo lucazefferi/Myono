@@ -5307,6 +5307,17 @@ input, select, textarea { color-scheme: inherit; }
 /* Indented under the label it belongs to, and in the flow rather than revealed by script: a
    field that only exists when JavaScript runs is a field that does not exist for everybody. */
 .goal-target { display: block; margin: 10px 0 0 30px; }
+/* Il peso target adesso e' un campo della carta e non piu' il dettaglio di una riga: sta sotto le
+   caselle, allineato al loro testo, con un filo d'aria sopra che lo stacca dall'ultima.
+
+   Il nome non e' .weight-target perche' quello esiste gia' - e' la didascalia della pagina del peso,
+   tremila righe piu' in giu' - e due regole con lo stesso nome sono due comportamenti che dipendono
+   da quale si legge per prima. StylesheetClashTest l'ha rifiutato, ed e' esattamente il suo lavoro. */
+.goal-target-weight {
+  margin: 16px 0 0 30px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line-soft);
+}
 .goal-target label { margin: 0 0 6px; }
 .goal-target input { width: 140px; margin: 0; }
 .goal-unit {

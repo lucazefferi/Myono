@@ -217,6 +217,39 @@
                     <th:block th:replace="~{fragments/goal-row :: row(${row}, ${i.index})}"></th:block>
                 </th:block>
             </ul>
+
+            <!--/*
+              Il peso target, una volta sola e sotto le due caselle che lo riguardano.
+
+              Stava dentro alla riga dell'obiettivo, e le righe che lo chiedono sono due: veniva reso
+              due volte con lo stesso nome, il browser inviava tutti e due i valori e Spring teneva
+              il primo - quello vuoto, se il numero era scritto nell'altro. Vedi il commento in
+              fragments/goal-row.html: e' cosi' che "prendere peso" salvava l'obiettivo e perdeva il
+              numero.
+
+              Sempre nel documento, anche senza nessuna delle due spuntate: il server lo azzera da
+              solo quando nessuno dei due obiettivi c'e' (UserService#updateGoals), e un campo che
+              compare e sparisce col JavaScript e' esattamente cio' che questa pagina non usa.
+            */-->
+            <span class="goal-target goal-target-weight">
+                <label for="targetWeightKg" th:text="#{goals.targetWeight}">Target weight</label>
+                <input type="number" id="targetWeightKg" step="0.1" min="30" max="400"
+                       th:field="*{targetWeightKg}"
+                       th:attr="placeholder=#{goals.targetWeight.placeholder}">
+                <span class="goal-unit">kg</span>
+                <!--/* The floor, stated up front. A guardrail the athlete can see coming is
+                     one they can work with; one that only speaks when refusing is not. */-->
+                <span class="muted goal-hint" th:if="${minimumSafeWeightKg != null}"
+                      th:text="#{goals.targetWeight.floor(${minimumSafeWeightKg})}">
+                    Not below 58.4 kg for your height.
+                </span>
+                <!--/* Un collegamento e non una frase: dice dove sta l'altezza e ci porta, invece di
+                     mandare a cercarla. E' nel profilo, e ci e' sempre stata. */-->
+                <a class="muted goal-hint" th:if="${minimumSafeWeightKg == null}"
+                   th:href="@{/profile}" th:text="#{goals.targetWeight.noHeight}">
+                    Add your height so the safe range can be worked out.
+                </a>
+            </span>
         </div>
 
         <!--/*
