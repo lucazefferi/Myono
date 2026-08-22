@@ -1970,14 +1970,10 @@ input[type="file"] {
 .goal-fold > summary::-webkit-details-marker { display: none; }
 .goal-fold[open] > summary .session-detail-mark { transform: rotate(-135deg) translateY(3px); }
 /* Dentro la piega gli obiettivi tornano una lista normale, con la riga di separazione che avevano
-   nella carta: sono le stesse righe, spostate e non riscritte. Il binario a sinistra e' l'altro
-   segno: dice a colpo d'occhio che queste righe appartengono alla disciplina qui sopra e non sono
-   la disciplina seguente. */
-.goal-fold .goal-list {
-  margin: 0;
-  padding-left: 14px;
-  border-left: 2px solid var(--accent-line);
-}
+   nella carta: sono le stesse righe, spostate e non riscritte. Il rientro e il binario a sinistra
+   non stanno piu' qui: li mette la regola in fondo al foglio che li mette a tutte le sezioni che si
+   aprono, questa compresa. */
+.goal-fold .goal-list { margin: 0; }
 
 /* Le tre righe che sono una gara a se'. Nessuna casella di sedute accanto: la riga e' la spunta e
    la sua domanda, e la domanda sta sotto e rientrata come stanno i bersagli settimanali delle
@@ -4568,15 +4564,13 @@ input, select, textarea { color-scheme: inherit; }
   width: fit-content;
   max-width: calc(100% - 24px);
   margin-inline: auto;
-  padding: 11px 18px;
+  padding: 13px 18px;
   border: 1px solid color-mix(in srgb, var(--ok) 45%, transparent);
-  border-radius: 999px;
+  border-radius: var(--r-sm);
   background: color-mix(in srgb, var(--ok) 14%, var(--panel));
   box-shadow: var(--shadow-panel);
-  font-family: var(--cond);
-  font-size: 13px;
-  letter-spacing: 1.6px;
-  text-transform: uppercase;
+  font-size: 15px;
+  font-weight: 600;
   text-align: center;
   color: var(--ok);
   animation: saved-fade 4s ease-out forwards;
@@ -6880,3 +6874,79 @@ body.is-dragging-session * {
    sommati ai suoi quarantaquattro lo allontanavano piu' del dovuto dalla cosa che apre. */
 :where(details.card-fold, details.advice-more, details.last-session-more,
        details.nutrition-history, details.memory-edit, details.session-bars) { margin-top: 6px; }
+
+/*
+  Il binario dell'accento su tutto cio' che si apre.
+
+  "Questo bordo mettilo in tutte le sezioni che si possono espandere." Era nato sulle pieghe degli
+  obiettivi: la lista rientrata di 14 pixel con una riga verticale del colore del tema accanto. Dice
+  una cosa sola e la dice bene - quello che stai leggendo appartiene alla sezione che hai appena
+  aperto, non alla pagina. Su una pagina dove si aprono quattro sezioni una sotto l'altra e' la
+  differenza tra un elenco e un elenco dentro qualcosa.
+
+  Una regola sola per tutte le famiglie, non una per famiglia: sono venti punti dell'app e venti
+  regole sono venti occasioni di divergere.
+
+  Il rientro sta sul <details>, non sul contenuto, perche' il contenuto non ha una forma sola - la
+  zona pericolosa del profilo ha cinque figli, la piega della scheda tre, l'accordion del cibo
+  undici. Un bordo per figlio sarebbe un binario spezzato in cinque tronconi con i buchi dei margini
+  in mezzo. Sul contenitore e' continuo qualunque cosa ci sia dentro.
+
+  Il riepilogo torna dov'era con un margine negativo di 16 (14 di rientro piu' i 2 del bordo): chi
+  apre e chiude non deve vedere il titolo che salta a destra. Cosi' l'unica cosa che si muove
+  aprendo e' il contenuto, che e' l'unica cosa che c'e' da vedere.
+
+  Fuori restano tre cose. Due per lo stesso motivo - non sono sezioni della pagina: il selettore del
+  tema nella barra in alto e' una pastiglia che apre un pannello sospeso, e "espandi" del commento
+  della dashboard non ha contenuto proprio, il testo lungo e' gia' in pagina e lei lo scopre.
+
+  Le altre due sono le pieghe che SONO la carta, e la ragione e' la stessa: il contenitore c'e' gia'
+  ed e' il bordo della carta. .card-fold che porta anche .card - "cosa alleni?" negli obiettivi,
+  "aggiungi un esercizio" nel tracker - avrebbe il binario sul filo sinistro della carta e il titolo,
+  tirato indietro di 16, fuori dalla carta. Il monitor nutrizionale e' il corpo intero della sua
+  carta ed e' aperto di suo: il binario gli correrebbe accanto per tutta l'altezza, sempre, con
+  dentro altre tre pieghe che il binario ce l'hanno per davvero. Viste in pagina prima di toglierle.
+*/
+details.card-fold:not(.card)[open],
+details.last-session-more[open],
+details.nutrition-history[open],
+details.memory-edit[open],
+details.session-bars[open],
+details.explain[open],
+details.macro-edit[open],
+details.planned-edit[open],
+details.propose-card[open],
+details.meal-log[open],
+details.meal-more[open],
+details.meal-edit[open],
+details.diet-alt[open],
+details.danger-zone[open],
+details.session-when[open],
+details.agenda-session-fold[open],
+details.plan-entry[open],
+details.goal-fold[open],
+details.proposal-move-by-hand[open] {
+  padding-left: 14px;
+  border-left: 2px solid var(--accent-line);
+}
+details.card-fold:not(.card)[open] > summary,
+details.last-session-more[open] > summary,
+details.nutrition-history[open] > summary,
+details.memory-edit[open] > summary,
+details.session-bars[open] > summary,
+details.explain[open] > summary,
+details.macro-edit[open] > summary,
+details.planned-edit[open] > summary,
+details.propose-card[open] > summary,
+details.meal-log[open] > summary,
+details.meal-more[open] > summary,
+details.meal-edit[open] > summary,
+details.diet-alt[open] > summary,
+details.danger-zone[open] > summary,
+details.session-when[open] > summary,
+details.agenda-session-fold[open] > summary,
+details.plan-entry[open] > summary,
+details.goal-fold[open] > summary,
+details.proposal-move-by-hand[open] > summary {
+  margin-left: -16px;
+}

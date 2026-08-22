@@ -28,26 +28,41 @@
     is kept between x=130 and x=590. Vertically nothing is cropped, so the three subjects can be
     spaced over the full height.
 
-    THE LIGHT. Every stroke here is between 2% and 6% white and the fills go no higher than 4%. If
-    the artwork is noticeable it is too strong: the text on top keeps the contrast it was measured
-    at, and the athlete can turn it down or off in the top bar either way.
+    THE LIGHT, and why it is not the 2-to-6% it used to be.
+
+    "Quando selezioni tema chiaro o scuro lo sfondo cambia, deve rimanere sempre quello del tema
+    chiaro, e' piu' bello." The two files draw the same three subjects in the same places - that was
+    always the point of the pair - but only one of them could actually be seen. On the light theme
+    the plate and the bar read plainly; on the dark theme the same lines were 5% white under a
+    vignette at 55%, which on a phone in daylight is a black rectangle. Two screenshots of the same
+    page, side by side, and the drawing is in exactly one of them.
+
+    So the strokes are roughly doubled - to 10% white, which is the ceiling and not a millimetre
+    past it - and the vignette is cut from 55% to 34%: the corners still fall away, they no longer
+    swallow the plate that sits in one of them. BrandLookTest holds that ceiling for both files and
+    it was right to refuse .105 and .115 when they were tried here; the ceiling is what keeps the
+    text on top at the contrast it was measured at, and a request to see the drawing better is not a
+    reason to move it. Ten per cent is enough: it is twice what was there.
+
+    The rule is unchanged: if you NOTICE it rather than see it, it is too strong - and the athlete
+    can still turn it down or off in the top bar.
   -->
   <defs>
     <!-- One lamp, high and off-centre, so the shapes below have a reason to be lit from that side. -->
     <radialGradient id="lamp" cx=".72" cy=".08" r=".55">
-      <stop offset="0" stop-color="#ffffff" stop-opacity=".06"/>
-      <stop offset=".55" stop-color="#ffffff" stop-opacity=".018"/>
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".085"/>
+      <stop offset=".55" stop-color="#ffffff" stop-opacity=".026"/>
       <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
     </radialGradient>
     <!-- The floor: a plane the track curves can sit on rather than float over. -->
     <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#ffffff" stop-opacity="0"/>
-      <stop offset="1" stop-color="#ffffff" stop-opacity=".03"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity=".045"/>
     </linearGradient>
     <!-- Corners pulled down, so the middle of the page stays the brightest thing on it. -->
     <radialGradient id="vignette" cx=".5" cy=".4" r=".8">
       <stop offset=".42" stop-color="#000000" stop-opacity="0"/>
-      <stop offset="1" stop-color="#000000" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#000000" stop-opacity=".34"/>
     </radialGradient>
   </defs>
 
@@ -61,9 +76,9 @@
     the lamp, with its outer edge running past x=590 - a subject cropped by the frame reads as
     something the page is standing in front of, rather than a sticker placed on it.
   -->
-  <g fill="none" stroke="#ffffff" stroke-opacity=".05" stroke-width="2">
+  <g fill="none" stroke="#ffffff" stroke-opacity=".10" stroke-width="2">
     <circle cx="560" cy="250" r="132"/>
-    <circle cx="560" cy="250" r="104" stroke-opacity=".028"/>
+    <circle cx="560" cy="250" r="104" stroke-opacity=".055"/>
     <circle cx="560" cy="250" r="34"/>
   </g>
 
@@ -77,7 +92,7 @@
     Rotated about its own centre so the whole assembly tilts together, and kept inside the safe area
     at both ends: 150 to 570 on a canvas whose visible band is 130 to 590.
   -->
-  <g transform="rotate(-7 360 660)" fill="none" stroke="#ffffff" stroke-opacity=".055"
+  <g transform="rotate(-7 360 660)" fill="none" stroke="#ffffff" stroke-opacity=".10"
      stroke-width="2.5" stroke-linecap="round">
     <!-- The bar, knurling left out: at 2.5px a texture becomes a smudge. -->
     <line x1="168" y1="660" x2="552" y2="660"/>
@@ -86,9 +101,9 @@
     <rect x="474" y="646" width="14" height="28" rx="3"/>
     <!-- Plates: the outer one larger, as a loaded bar actually is. -->
     <rect x="186" y="590" width="20" height="140" rx="8"/>
-    <rect x="212" y="606" width="16" height="108" rx="7" stroke-opacity=".032"/>
+    <rect x="212" y="606" width="16" height="108" rx="7" stroke-opacity=".06"/>
     <rect x="514" y="590" width="20" height="140" rx="8"/>
-    <rect x="492" y="606" width="16" height="108" rx="7" stroke-opacity=".032"/>
+    <rect x="492" y="606" width="16" height="108" rx="7" stroke-opacity=".06"/>
   </g>
 
   <!--
@@ -102,10 +117,10 @@
     it on a phone.
   -->
   <rect x="0" y="1000" width="720" height="280" fill="url(#floor)"/>
-  <g fill="none" stroke="#ffffff" stroke-opacity=".04" stroke-width="2">
+  <g fill="none" stroke="#ffffff" stroke-opacity=".085" stroke-width="2">
     <path d="M60 1280 A 420 300 0 0 1 660 1280"/>
-    <path d="M130 1280 A 350 250 0 0 1 590 1280" stroke-opacity=".03"/>
-    <path d="M200 1280 A 280 200 0 0 1 520 1280" stroke-opacity=".022"/>
+    <path d="M130 1280 A 350 250 0 0 1 590 1280" stroke-opacity=".065"/>
+    <path d="M200 1280 A 280 200 0 0 1 520 1280" stroke-opacity=".047"/>
   </g>
 
   <rect width="720" height="1280" fill="url(#vignette)"/>
