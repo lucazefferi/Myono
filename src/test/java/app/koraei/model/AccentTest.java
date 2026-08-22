@@ -26,8 +26,16 @@ import org.junit.jupiter.params.provider.EnumSource;
 class AccentTest {
 
     private static final Path STYLESHEET = Path.of("src/main/resources/static/css/app.css");
+    /**
+     * The migration that holds the CHECK <em>now</em>.
+     *
+     * <p>V16 created it with the first four colours; V50 dropped and recreated it with six. Pointing
+     * at the newest one is the point of this test: a colour added to the enum and not to the
+     * constraint is a colour the athlete can pick, the application accepts, and the database then
+     * refuses to save.
+     */
     private static final Path MIGRATION =
-            Path.of("src/main/resources/db/migration/V16__accent_colour.sql");
+            Path.of("src/main/resources/db/migration/V50__two_more_palettes.sql");
 
     @ParameterizedTest
     @DisplayName("every accent has an English label")
@@ -139,12 +147,41 @@ class AccentTest {
         return css.substring(css.indexOf('{', at) + 1, css.indexOf('}', at)).strip();
     }
 
+    /**
+     * The two palettes that also move the surfaces reach the public pages whole.
+     *
+     * <p>Volt and ice are not an accent on the usual near-black: half of what they are is the ground
+     * they stand on — volt on true black is a torch in a dark room, and mint wants slate. The vetrina
+     * and the sign-up form have no {@code data-accent} to read, so if only the accent pair crossed
+     * over they would preview a palette the application does not have.
+     *
+     * <p>One rule with both selectors rather than two rules with the same five values: five is
+     * enough for a copy to drift.
+     */
+    @Test
+    @DisplayName("a palette that moves the surfaces moves them on the public pages too")
+    void surfacesFollowTheAccentEverywhere() throws IOException {
+        String css = Files.readString(STYLESHEET, StandardCharsets.UTF_8);
+
+        for (String palette : new String[] {"volt", "ice"}) {
+            assertThat(css)
+                    .as(palette + " must carry its surfaces to both ways of choosing it")
+                    .contains(":root:not([data-theme=\"light\"])[data-accent=\"" + palette + "\"],\n"
+                            + ":root:not([data-theme=\"light\"]):has(.accent-pick[value=\""
+                            + palette + "\"]:checked) {");
+        }
+        assertThat(css)
+                .as("and never as a second palette for light mode, which is the athlete's own choice"
+                        + " about the light they are standing in")
+                .doesNotContain(":root[data-theme=\"light\"][data-accent=");
+    }
+
     @ParameterizedTest
     @DisplayName("every accent is allowed by the CHECK constraint")
     @EnumSource(Accent.class)
     void isStorable(Accent accent) throws IOException {
         assertThat(Files.readString(MIGRATION, StandardCharsets.UTF_8))
-                .as("V16 would refuse to store " + accent)
+                .as("the CHECK constraint would refuse to store " + accent)
                 .contains("'" + accent.id() + "'");
     }
 

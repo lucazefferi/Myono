@@ -877,3 +877,24 @@ anybody except the browser console.
 
   Weight stayed a card of its own: it is not a discipline and opens under nothing. It is what you
   want the body to do while you train, whatever you train.
+
+- **Two palettes that move the surfaces, not just the accent.** "Tactical Performance" — volt yellow
+  on asphalt — and "Clinical Bio-Tech" — mint and ice on slate. They are the first accents that also
+  change the ground they stand on, and they have to be: volt on true black is a torch in a dark
+  room, on anthracite it is a marking on a road; mint on the same near-black as everything else is
+  just the Tiffany accent again. Half of what each one is, is its background.
+
+  The two coded values per accent stay in their own rule, which is what `AccentTest` has always
+  insisted on — a new colour is a pair of hex codes in one place, not a hunt through the stylesheet.
+  The surfaces are a second rule underneath, so an accent that wants no background writes nothing
+  extra.
+
+  `:not([data-theme="light"])` rather than a second block for light mode. The light palette is
+  declared higher up the file, so a per-accent block written below it would win on source order and
+  hand somebody who stepped into the sun a sheet of anthracite. The negation simply does not apply
+  in light mode — and it is also what keeps the older rule standing: no accent hand-writes a second
+  palette for light, which is the duplication that drifts.
+
+  Both selectors — the server-written attribute and the radio on the public pages — are grouped into
+  one rule rather than repeated. Five surface values is more than enough for two copies to diverge,
+  and the way that would show is the vetrina previewing a palette the application does not have.

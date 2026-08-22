@@ -327,6 +327,55 @@
 :root[data-accent="green"] { --accent-base: #2bff88; --accent-2: #2ee6df; }
 :root[data-accent="orange"] { --accent-base: #ff7a1a; --accent-2: #ffd23f; }
 :root[data-accent="tiffany"] { --accent-base: #2ee6df; --accent-2: #6ea8ff; }
+/*
+  Le due palette che spostano anche le superfici.
+
+  Le quattro qui sopra sono un accento su un fondo solo: nero quasi puro, uguale per tutte. Queste
+  due sono nate come palette intere - "Tactical Performance" e "Clinical Bio-Tech" - e la meta' del
+  loro carattere sta nel fondo: il volt su nero vero e' una torcia in una stanza buia, sull'asfalto
+  e' una striscia su una strada; e la menta chiede l'ardesia, o resta il Tiffany su nero che c'e'
+  gia'.
+
+  I due valori dell'accento restano in una regola loro, come per tutte le altre - vedi AccentTest,
+  che pretende esattamente due codici colore per accento e non tollera che ne compaia un terzo li'
+  dentro. Le superfici sono una seconda regola, sotto: chi aggiunge un accento continua a scriverne
+  due, e chi vuole anche un fondo scrive un blocco in piu' invece di allargare il primo.
+
+  :not([data-theme="light"]) e non una seconda regola per il chiaro. Le superfici del tema chiaro
+  sono dichiarate piu' in alto in questo file, quindi un blocco per accento scritto qui sotto le
+  batterebbe per ordine di sorgente e l'atleta che passa al chiaro si ritroverebbe l'asfalto. Con la
+  negazione questi due blocchi semplicemente non si applicano al chiaro, che si tiene i suoi bianchi
+  - e' una decisione sulla luce in cui si sta, e un fondo antracite al sole non e' piu' leggibile del
+  bianco. Ed e' anche cio' che tiene in piedi la regola di AccentTest: nessun accento scrive una
+  seconda tavolozza per il chiaro.
+
+  I due selettori raggruppati sono le due vie per arrivare allo stesso posto: l'attributo che scrive
+  il server per chi ha un account, e il radio spuntato sulle pagine pubbliche, che un account non ce
+  l'hanno. Raggruppati e non ripetuti: le superfici sono cinque valori, e due copie sono due copie
+  che prima o poi divergono - la vetrina mostrerebbe una palette che l'applicazione non ha.
+*/
+:root[data-accent="volt"] { --accent-base: #d7ff2e; --accent-2: #f2f4f7; }
+:root[data-accent="ice"] { --accent-base: #4fe3b0; --accent-2: #7dd3fc; }
+
+/* Asfalto: antracite opaco, non nero. Le carte salgono di un gradino invece di scendere, perche' su
+   un fondo gia' grigio una carta piu' scura sembra un buco. */
+:root:not([data-theme="light"])[data-accent="volt"],
+:root:not([data-theme="light"]):has(.accent-pick[value="volt"]:checked) {
+  --bg: #1a1c1e;
+  --surface: #232629;
+  --surface-2: #1e2124;
+  --bar: rgba(26, 28, 30, .97);
+  --panel: rgba(35, 38, 41, .99);
+}
+/* Ardesia: lo stesso quasi-nero con dentro del blu, cosi' la menta ha da dove staccarsi. */
+:root:not([data-theme="light"])[data-accent="ice"],
+:root:not([data-theme="light"]):has(.accent-pick[value="ice"]:checked) {
+  --bg: #0a1017;
+  --surface: #121a24;
+  --surface-2: #0d141d;
+  --bar: rgba(10, 16, 23, .97);
+  --panel: rgba(18, 26, 36, .99);
+}
 
 /*
   ---------- lo stesso colore, scelto prima di avere un account ----------
@@ -355,6 +404,8 @@
 :root:has(.accent-pick[value="green"]:checked) { --accent-base: #2bff88; --accent-2: #2ee6df; }
 :root:has(.accent-pick[value="orange"]:checked) { --accent-base: #ff7a1a; --accent-2: #ffd23f; }
 :root:has(.accent-pick[value="tiffany"]:checked) { --accent-base: #2ee6df; --accent-2: #6ea8ff; }
+:root:has(.accent-pick[value="volt"]:checked) { --accent-base: #d7ff2e; --accent-2: #f2f4f7; }
+:root:has(.accent-pick[value="ice"]:checked) { --accent-base: #4fe3b0; --accent-2: #7dd3fc; }
 
 * {
   box-sizing: border-box;
@@ -3605,6 +3656,13 @@ input[type="file"]:hover { border-color: var(--accent-line); }
 .accent-choice .swatch-orange { background: #ff7a1a; }
 .appearance .swatch-tiffany,
 .accent-choice .swatch-tiffany { background: #2ee6df; }
+/* I due pallini delle palette che portano anche il fondo: un mezzo cerchio per il fondo e uno per
+   l'accento, perche' un pallino tutto giallo accanto a uno tutto verde non dice che con quello
+   cambia anche la pagina. */
+.appearance .swatch-volt,
+.accent-choice .swatch-volt { background: linear-gradient(135deg, #1a1c1e 50%, #d7ff2e 50%); }
+.appearance .swatch-ice,
+.accent-choice .swatch-ice { background: linear-gradient(135deg, #0a1017 50%, #4fe3b0 50%); }
 
 /*
   La fila di pallini delle pagine pubbliche: forma, misura e anello.

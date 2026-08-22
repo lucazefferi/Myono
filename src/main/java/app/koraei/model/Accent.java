@@ -35,7 +35,27 @@ public enum Accent {
     ORANGE("orange"),
 
     /** Tiffany — the one accent named after a colour that already exists, #0ABAB5. */
-    TIFFANY("tiffany");
+    TIFFANY("tiffany"),
+
+    /**
+     * Volt on asphalt: the palette of technical running kit and the OCR world.
+     *
+     * <p>Asked for by name — "Tactical Performance" — and it is the first accent that also moves the
+     * surfaces: anthracite rather than near-black, because volt yellow on true black is a torch in a
+     * dark room and on asphalt it is a marking on a road. Extreme contrast, far less tiring than the
+     * magenta, and it reads fast rather than pretty.
+     */
+    VOLT("volt"),
+
+    /**
+     * Mint and ice on slate: the register of a recovery instrument rather than a race kit.
+     *
+     * <p>"Clinical Bio-Tech" — the palette Whoop and Oura settled on, and for the same reason: it
+     * says measurement and recovery instead of effort, and it is the easiest of the six on the eye
+     * at six in the morning. Its surfaces carry a blue cast, which is what separates it from the
+     * Tiffany accent standing on the same near-black as everything else.
+     */
+    ICE("ice");
 
     /** Used whenever no valid preference is available. */
     public static final Accent DEFAULT = PINK;
