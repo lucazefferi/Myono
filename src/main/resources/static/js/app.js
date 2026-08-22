@@ -1714,3 +1714,44 @@
   document.addEventListener('DOMContentLoaded', place);
   place();
 })();
+
+/*
+  ---------- dimagrire o prendere peso, non tutti e due ----------
+
+  Le due caselle sulla pagina obiettivi sono l'una il contrario dell'altra e portano un numero solo
+  - il peso target - che non puo' essere insieme una soglia da non superare e una da raggiungere.
+
+  Questo e' il modo comodo di impedirlo: si spunta l'una e l'altra si toglie da sola, senza inviare
+  niente e senza un messaggio da leggere. Il modo vero e' sul server, che le rifiuta comunque: uno
+  script si puo' non avere, e senza il controllo la di la' basterebbe una pagina vecchia in una
+  scheda aperta da ieri per salvarle entrambe.
+
+  La ricomposizione corporea non entra qui: e' cosa fa il corpo a parita' di peso, quindi sta bene
+  con una delle due o da sola.
+
+  Delegato sul documento invece che legato alle due caselle: costa un ascoltatore invece di due, e
+  soprattutto non ha bisogno che le caselle esistano quando lo script parte - su ogni altra pagina
+  dell'applicazione semplicemente non trova mai nulla.
+*/
+(function () {
+  'use strict';
+
+  var COPPIA = { 'goal-weight_loss': 'goal-weight_gain', 'goal-weight_gain': 'goal-weight_loss' };
+
+  document.addEventListener('change', function (event) {
+    var casella = event.target;
+    if (!casella || casella.type !== 'checkbox' || !casella.checked) {
+      return;
+    }
+    var riga = casella.closest('.goal');
+    var opposta = riga && COPPIA[riga.id];
+    if (!opposta) {
+      return;
+    }
+    var altra = document.getElementById(opposta);
+    var spunta = altra && altra.querySelector('input[type="checkbox"]');
+    if (spunta && spunta.checked) {
+      spunta.checked = false;
+    }
+  });
+})();

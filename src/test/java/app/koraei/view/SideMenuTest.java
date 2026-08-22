@@ -50,9 +50,21 @@ class SideMenuTest {
         return drawer.group();
     }
 
+    /**
+     * Fifteen, and each one a line rather than a heading with things under it.
+     *
+     * <p>The number is a style rule, not a target: the menu was once a table of contents with
+     * sub-entries and sub-sub-entries, and this is what keeps it a list somebody can glance down.
+     * It moves when entries are deliberately added — most recently the four the bottom bar already
+     * carried. The old reasoning was that a menu must not repeat the bar; it was not wrong so much
+     * as incomplete, because an icon says where it goes only to somebody who has already learnt what
+     * it means. "C'è qualche punto dove si salva l'altezza della persona? mi ricordavo di sì, non
+     * c'è più" — it was in the profile all along, behind a silhouette in the bottom bar. The bar is
+     * the shortcut for a thumb; the menu is the index for a name.
+     */
     @Test
-    @DisplayName("eleven entries, and every one of them leaves the menu")
-    void listsElevenFlatEntries() throws IOException {
+    @DisplayName("fifteen entries, and every one of them leaves the menu")
+    void listsFlatEntries() throws IOException {
         String drawer = drawer();
 
         // Only the entries: everything above the separator. Below it are the language switch and
@@ -61,8 +73,14 @@ class SideMenuTest {
         long links = Pattern.compile("<a th:href=\"@\\{[^}]+}\"").matcher(entries).results().count();
 
         assertThat(links)
-                .as("the menu is eleven destinations, one line each")
-                .isEqualTo(11);
+                .as("the menu is fifteen destinations, one line each")
+                .isEqualTo(15);
+        assertThat(entries)
+                .as("everything the bottom bar reaches is here by name too, not only as an icon")
+                .contains("th:href=\"@{/dashboard}\"")
+                .contains("th:href=\"@{/chat}\"")
+                .contains("th:href=\"@{/plans}\"")
+                .contains("th:href=\"@{/profile}\"");
     }
 
     /**

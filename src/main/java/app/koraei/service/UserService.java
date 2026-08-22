@@ -214,6 +214,22 @@ public class UserService {
     @Transactional
     public String updateGoals(UUID userId, GoalsForm form) {
         UserAccount account = require(userId);
+        /*
+          Dimagrire e mettere massa sono l'uno il contrario dell'altro.
+
+          Spuntati insieme non sono un obiettivo ambizioso: sono due istruzioni opposte, e portano
+          un numero solo - il peso target - che non puo' essere insieme una soglia da non superare e
+          una da raggiungere. Il coach leggerebbe entrambi e sceglierebbe da solo quale ignorare.
+
+          Rifiutato qui e non solo nella pagina: la pagina lo impedisce con uno script, e uno script
+          si puo' non avere. La ricomposizione resta libera - e' cosa fa il corpo a parita' di peso,
+          quindi non e' in contraddizione con nessuna delle due.
+        */
+        List<AthleteGoal> wanted = form.selected();
+        if (wanted.contains(AthleteGoal.WEIGHT_LOSS) && wanted.contains(AthleteGoal.WEIGHT_GAIN)) {
+            return "goals.error.weightBothWays";
+        }
+
         BigDecimal target = form.wantsWeightTarget() ? form.getTargetWeightKg() : null;
 
         String refusal = guardrail.reject(target, account.getHeightCm(), account.getWeightKg());

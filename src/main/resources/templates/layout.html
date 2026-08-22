@@ -254,10 +254,22 @@
     <a class="menu-onboarding" th:if="${athlete != null and athlete.onboardingPending()}"
        th:href="@{/welcome}" th:text="#{menu.onboarding}">Finish setting up</a>
     <!--/*
-      Not the dashboard, not the profile, not the schedules: those three are the bottom bar, which is
-      on every screen and one thumb away. A menu that repeats the bar is a menu somebody has to read
-      past to find what is only here - and eleven destinations is already a list rather than a glance.
-      Davide asked for the navigation trimmed to what is not already in the two bars, and this is it.
+      Quasi niente di cio' che e' gia' nelle due barre: la home e le schede stanno in basso, a un
+      pollice di distanza, e un menu che ripete la barra e' un menu da leggere per intero prima di
+      trovare cio' che sta solo qui.
+
+      Poi pero' anche le quattro della barra, chieste una dopo l'altra. Il ragionamento di prima non
+      era sbagliato ed era incompleto: un'icona dice dove si va solo a chi ha gia' imparato cosa
+      significa. "C'e' qualche punto dove si salva l'altezza della persona? mi ricordavo di si', non
+      c'e' piu'" - c'era, ed era nel profilo, raggiungibile solo da una sagoma di persona in basso.
+      Un'icona non risponde a quella domanda; una voce scritta si'.
+
+      Quindi la barra resta la scorciatoia per il pollice e il menu e' l'indice completo: le due cose
+      non si escludono, e chi cerca per nome ha un posto dove cercare.
+
+      L'ordine e' quello dettato con le quattro inserite dove appartengono: la home in cima, la chat
+      accanto al coach di cui e' la voce, le schede accanto al piano che le riempie, e il profilo
+      accanto ai dati e all'abbonamento - l'altra meta' della stessa cosa, chi sei.
     */-->
     <!--/*
       L'ordine e' quello dettato, e segue come si usa l'applicazione invece di come sono nate le
@@ -265,10 +277,13 @@
       scrive lui, poi cos'e' successo davvero; e in fondo le cose che si toccano di rado - come
       entrano i dati e chi sei.
     */-->
+    <a th:href="@{/dashboard}" th:text="#{nav.home}">Home</a>
     <a th:href="@{/goals}" th:text="#{menu.goals}">Goals</a>
     <a th:href="@{/planned}" th:text="#{menu.scheduled}">Scheduled sessions</a>
     <a th:href="@{/coach}" th:text="#{menu.coach}">Your coach</a>
+    <a th:href="@{/chat}" th:text="#{menu.chat}">Talk to Koræi</a>
     <a th:href="@{/planned#propose}" th:text="#{menu.aiPlan}">AI training plan</a>
+    <a th:href="@{/plans}" th:text="#{nav.plan}">Gym schedules</a>
     <a th:href="@{/sessions}" th:text="#{menu.history}">Workout history</a>
 
     <a th:href="@{/diet}" th:text="#{menu.diet}">Eating plan</a>
@@ -285,6 +300,7 @@
     */-->
     <a th:href="@{/connections}" th:text="#{menu.sync}">Connections</a>
     <a th:href="@{/import}" th:text="#{menu.import}">Upload .FIT files</a>
+    <a th:href="@{/profile}" th:text="#{nav.profile}">Profile</a>
     <a th:href="@{/privacy}" th:text="#{menu.account}">Your data</a>
 
     <span class="menu-sep"></span>
