@@ -6408,8 +6408,7 @@ body.is-dragging-session * {
   capo - ed e' dichiarato invece che lasciato al markup, perche' nel markup la freccia viene per
   prima, dove serve a tutte le altre pieghe.
 */
-.discipline-card > summary,
-.propose-card > summary {
+.discipline-card > summary {
   justify-content: flex-start;
   text-align: left;
   font-size: 16.5px;
@@ -6419,12 +6418,10 @@ body.is-dragging-session * {
   font-weight: 700;
   color: var(--ink);
 }
-.discipline-card > summary .session-detail-mark,
-.propose-card > summary .session-detail-mark {
+.discipline-card > summary .session-detail-mark {
   order: 2;
 }
-.discipline-card > summary .card-fold-count,
-.propose-card > summary .card-fold-count {
+.discipline-card > summary .card-fold-count {
   order: 1;
   margin-left: auto;
   font-family: var(--cond);
@@ -6440,6 +6437,34 @@ body.is-dragging-session * {
   pagina obiettivi, dove l'elenco e' gia' il contenuto della sua carta; qui viene dopo tre domande,
   e senza una riga che lo separi le caselle sembravano una quarta domanda.
 */
+/*
+  ---------- chiedere una settimana: da chiusa la riga E' il bottone ----------
+
+  Il riassunto porta le classi del bottone primario, quindi da chiuso quello che si vede e' il
+  bottone rosa che stava in fondo alla pagina - largo, con il suo alone, impossibile da non vedere.
+  "Il bottone deve rimanere cosi'": e' l'invito principale della pagina, e travestito da riga di
+  intestazione non si vedeva piu'.
+
+  Un <summary> porta un marcatore suo, che va tolto o compare un triangolino dentro la pillola.
+
+  Da aperto smette di essere un bottone: fondo via, alone via, testo dell'inchiostro normale. Il
+  rosa torna in fondo al modulo, dove sta quello che invia davvero - due bottoni rosa identici sullo
+  stesso schermo, uno che apre e uno che spende un'interazione, sarebbero indistinguibili.
+*/
+.propose-card { margin-top: 18px; }
+.propose-open { margin-top: 0; cursor: pointer; list-style: none; }
+.propose-open::-webkit-details-marker { display: none; }
+.propose-card[open] > .propose-open {
+  justify-content: space-between;
+  padding-inline: 4px;
+  background: none;
+  box-shadow: none;
+  color: var(--ink);
+}
+/* La freccia guarda in giu' da chiusa e in su da aperta, come tutte le altre. currentColor perche'
+   sul rosa deve prendere l'inchiostro del bottone: l'accento sull'accento sparisce. */
+.propose-card[open] > .propose-open .session-detail-mark { transform: rotate(-135deg) translateY(3px); }
+
 .propose-load-h {
   margin: 20px 0 10px;
   font-size: 15px;

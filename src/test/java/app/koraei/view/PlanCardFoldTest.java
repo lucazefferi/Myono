@@ -109,11 +109,8 @@ class PlanCardFoldTest {
     void theGoalsFoldIsAHeading() throws IOException {
         String css = read(CSS);
 
-        // Due pieghe, una regola. La richiesta di una settimana in cima all'agenda e' la stessa cosa
-        // della "cosa alleni?" negli obiettivi - una carta intera piegata che porta la propria
-        // intestazione - quindi condividono il selettore invece di averne due copie che divergono.
-        int rule = css.indexOf(".discipline-card > summary,\n.propose-card > summary {");
-        assertThat(rule).as("the rule both whole-card folds share").isGreaterThan(0);
+        int rule = css.indexOf(".discipline-card > summary {");
+        assertThat(rule).as("the goals fold has its own rule").isGreaterThan(0);
         String block = css.substring(rule, css.indexOf('}', rule));
 
         assertThat(block)
@@ -123,12 +120,8 @@ class PlanCardFoldTest {
 
         // L'ordine e' dichiarato: nel markup la freccia viene per prima, come serve a tutte le
         // altre pieghe, e qui invece va in fondo.
-        assertThat(css).contains(".discipline-card > summary .session-detail-mark,");
-        assertThat(css).contains(".discipline-card > summary .card-fold-count,");
-        assertThat(css)
-                .as("and the ask-for-a-week fold reads the same way, from the same rules")
-                .contains(".propose-card > summary .session-detail-mark {")
-                .contains(".propose-card > summary .card-fold-count {");
+        assertThat(css).contains(".discipline-card > summary .session-detail-mark {");
+        assertThat(css).contains(".discipline-card > summary .card-fold-count {");
 
         String goals = read(Path.of("src/main/resources/templates/user/goals.html"));
         int mark = goals.indexOf("session-detail-mark");

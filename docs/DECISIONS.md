@@ -840,5 +840,11 @@ anybody except the browser console.
   business writing a marathon. Two `@ModelAttribute`s on the one POST, because the three questions
   are a shared fragment whose field names belong to it — and the two sets of names do not overlap.
 
-  The summary's hint says what is inside ("3 domande") rather than what to do: "tocca per aprire"
-  stays on screen once the fold is open, where it is simply false.
+  **Closed, the summary is the button.** The first attempt made it a quiet heading row like the
+  goals fold, and the answer was "NO il bottone deve rimanere così!" — right, because this is the
+  page's main invitation and an invitation dressed as a heading is not seen. So the summary carries
+  the primary button's own classes: closed, what you see is the wide pink button with its glow that
+  used to sit at the bottom of the page. Open, it stops being one — no fill, no glow, ordinary ink —
+  and the pink goes back to the submit at the end of the form. Two identical pink buttons on one
+  screen, one that opens and one that spends an interaction, would be indistinguishable, and the one
+  that spends has to be the only one.

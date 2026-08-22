@@ -154,11 +154,19 @@ class AgendaPageTest {
     void askingForAWeekComesFirstAndClosed() throws IOException {
         String page = read(PAGE);
 
-        int fold = page.indexOf("class=\"card card-fold propose-card\"");
+        int fold = page.indexOf("class=\"propose-card\"");
         assertThat(fold).as("the fold").isGreaterThan(0);
         assertThat(fold)
                 .as("before the week, the calendar and the manual form")
                 .isLessThan(page.indexOf("class=\"card agenda-week-card\""));
+        // Da chiusa la riga E' il bottone rosa, non una riga di intestazione: "il bottone deve
+        // rimanere cosi'". Aperta smette di esserlo, e il rosa resta solo su quello che invia.
+        assertThat(page.substring(fold, page.indexOf("</summary>", fold)))
+                .as("closed, the summary is the primary button itself")
+                .contains("class=\"btn btn-primary propose-open\"");
+        assertThat(read(Path.of("src/main/resources/static/css/app.css")))
+                .as("and stops being one when it opens, so only the submit stays pink")
+                .contains(".propose-card[open] > .propose-open {");
         // Il solo tag di apertura, non tutto cio' che sta fino a </summary>: li' dentro c'e' anche
         // il testo segnaposto "tap to open", che contiene la parola e faceva fallire il controllo.
         String tag = page.substring(page.lastIndexOf("<details", fold),

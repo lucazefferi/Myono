@@ -57,14 +57,19 @@
       id="propose": la voce di menu "Piano di allenamento AI" atterra qui. Esattamente uno fra
       questo e la carta della proposta piu' sotto viene reso, quindi possono avere lo stesso id.
     */-->
-    <details class="card card-fold propose-card" id="propose"
-             th:if="${canPropose and proposal == null}">
-        <summary>
-            <span class="session-detail-mark" aria-hidden="true"></span>
+    <details class="propose-card" id="propose" th:if="${canPropose and proposal == null}">
+        <!--/*
+          Da chiusa la riga E' il bottone: rosa, largo quanto la pagina, con il suo alone. "Il
+          bottone deve rimanere cosi'" - e' l'invito principale della pagina, e un invito principale
+          travestito da riga di intestazione non si vede.
+
+          Da aperta smette di esserlo e diventa una riga tranquilla con la freccia. Il bottone rosa
+          torna in fondo al modulo, dove e' quello che invia davvero: due bottoni rosa identici sullo
+          stesso schermo, uno che apre e uno che spende un'interazione, sarebbero indistinguibili.
+        */-->
+        <summary class="btn btn-primary propose-open">
             <span th:text="#{planned.propose.ask}">Ask Koræi for a week</span>
-            <!--/* Cosa c'e' dentro, non cosa fare: "tocca per aprire" resta scritto anche a
-                 piega aperta, e a quel punto e' falso. */-->
-            <span class="card-fold-count" th:text="#{planned.propose.open}">3 questions</span>
+            <span class="session-detail-mark" aria-hidden="true"></span>
         </summary>
 
         <form class="planned-propose" th:action="@{/planned/propose}" method="post">
