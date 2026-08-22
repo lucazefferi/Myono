@@ -21,7 +21,10 @@
   chi scrive il codice, e un indirizzo sbagliato in un documento legale e' un danno piu' grande di
   una casella evidenziata. Vanno riempiti prima di aprire le registrazioni al pubblico.
 -->
-<html xmlns:th="http://www.thymeleaf.org" data-theme="dark" lang="it">
+<!--/* Nessun interruttore su questa pagina, quindi il tema lo scrive il server: quello
+     dell'atleta se e' collegato, altrimenti quello che il browser ricorda. */-->
+<html xmlns:th="http://www.thymeleaf.org" th:attr="data-theme=${theme}, data-accent=${accent}"
+      data-theme="dark" lang="it">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -299,6 +302,10 @@
                     trenta giorni e si invalida quando esci.</li>
                 <li><strong>Il cookie anti-CSRF</strong>, che impedisce a un altro sito di inviare moduli
                     a nome tuo.</li>
+                <li><strong>Il cookie dell'aspetto</strong>, che ricorda il tema e il colore che hai
+                    scelto perché le pagine prima dell'accesso li mantengano. Contiene due sole
+                    parole — per esempio <span class="lp-legal__nowrap">dark.tiffany</span> — e
+                    nient'altro: nessun identificatore, niente che dica chi sei. Dura un anno.</li>
             </ul>
             <p>
                 Nessuno di questi richiede un banner di consenso, perché sono strettamente necessari a

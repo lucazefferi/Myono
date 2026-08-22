@@ -11,8 +11,12 @@
   del proprio foglio: una vetrina che non somiglia al prodotto racconta un prodotto che non esiste.
   landing.css aggiunge solo l'impaginazione da pagina larga, che nell'app non serve.
 
-  Tema scuro fisso. Le tre scelte di aspetto appartengono a un profilo, e qui non ce n'è uno: il
-  nero con il rosa è il marchio, ed è quello che deve vedere chi arriva.
+  L'attributo data-theme resta "dark" e non lo scrive il server: qui il chiaro è una casella di
+  spunta letta con :has(), e se il server scrivesse anche l'attributo la casella non avrebbe più un
+  modo per tornare indietro. Quello che il server fa è deciderne lo stato iniziale - spuntata se
+  questo browser ricorda il chiaro - così chi esce dall'applicazione con il tema chiaro atterra qui
+  in chiaro, e può comunque cambiare idea in un tocco. Chi arriva per la prima volta vede il nero
+  con il rosa, che è il marchio.
 -->
 <html xmlns:th="http://www.thymeleaf.org"
       data-theme="dark"
@@ -52,7 +56,7 @@
   Fuori schermo e non nascosta: un input con hidden esce dall'ordine di tabulazione, e questo lo
   deve poter raggiungere anche chi naviga da tastiera.
 */-->
-<input type="checkbox" id="lp-light" class="lp-theme-light">
+<input type="checkbox" id="lp-light" class="lp-theme-light" th:checked="${theme == 'light'}">
 
 <header class="lp-nav">
     <div class="lp-wrap lp-nav__inner">

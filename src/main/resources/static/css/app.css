@@ -3457,11 +3457,26 @@ nav.top {
   text-transform: uppercase;
   text-align: left;
 }
+/*
+  Il passaggio del dito, il fuoco da tastiera - e la pagina in cui sei gia'.
+
+  "Quando apro il menu la pagina corrente, se presente nel menu, deve essere evidenziata come se
+  fossi in hover." Sono lo stesso aspetto perche' dicono la stessa cosa - "questa qui" - e darle due
+  aspetti diversi sarebbe stato inventare un secondo linguaggio per un'informazione sola.
+
+  Una differenza c'e', ed e' voluta: la voce corrente porta anche un filo dell'accento sul fianco
+  sinistro. Il passaggio del dito e' una cosa che succede e finisce; dove sei e' una cosa che resta,
+  e resta anche quando il dito e' passato oltre e ha acceso un'altra riga.
+*/
 .menu-panel a:hover, .menu-logout:hover,
-.menu-panel a:focus-visible {
+.menu-panel a:focus-visible,
+.menu-panel a[aria-current="page"] {
   background: var(--accent-soft);
   color: var(--accent-text);
   text-decoration: none;
+}
+.menu-panel a[aria-current="page"] {
+  box-shadow: inset 3px 0 0 var(--accent);
 }
 /* ---------- the drawer's eleven entries ----------
 

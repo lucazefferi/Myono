@@ -1,0 +1,79 @@
+package app.koraei.util;
+
+import java.util.Optional;
+
+import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+
+import app.koraei.model.Accent;
+import app.koraei.model.Theme;
+
+/**
+ * The look an athlete last chose, remembered by the browser so the pages before sign-in wear it too.
+ *
+ * <p>"Quando faccio logout e quando vado nella pagina di login devo mantenere lo stesso tema che
+ * avevo selezionato, può essere utile farlo con un parametro in URL?" — a parameter survives exactly
+ * one hop. It would have to be threaded onto every link that leaves the sign-in page (register, back
+ * to the vetrina, the notice), it shows in the address bar, and it travels into any link somebody
+ * copies out of it. Miss one link and the page goes dark again mid-flow, which is the defect the
+ * parameter was there to fix.
+ *
+ * <p>A cookie is what a browser has for exactly this. It costs no script, survives every navigation
+ * and the sign-out redirect, and the pages that read it already know how to paint from a theme and
+ * an accent: the layout writes both into the opening tag, as it does for a signed-in athlete. The
+ * only difference is where the two values came from.
+ *
+ * <p><b>Nothing personal goes in it.</b> Two ids out of two fixed sets — {@code dark.tiffany} — and
+ * that is why it needs no consent banner: it is the preference the person just expressed, stored so
+ * it can be honoured. HttpOnly because only the server reads it; and a value that came back from a
+ * browser is request input, so both halves are matched against their enums and anything else is
+ * dropped rather than reflected into the page.
+ */
+public final class LookCookie {
+
+    /** Not "theme": it carries the accent too, and a name that lies is a name somebody trusts. */
+    public static final String NAME = "koraei_look";
+
+    /** A year. It is a preference, not a session: a phone picked up in March should look the same. */
+    private static final int A_YEAR = 365 * 24 * 60 * 60;
+
+    private LookCookie() {}
+
+    /** Theme and accent, or empty when the browser has none or sends something that is not ours. */
+    public static Optional<Look> read(HttpServletRequest request) {
+        if (request.getCookies() == null) {
+            return Optional.empty();
+        }
+        for (Cookie cookie : request.getCookies()) {
+            if (!NAME.equals(cookie.getName())) {
+                continue;
+            }
+            String[] halves = String.valueOf(cookie.getValue()).split("\\.", 2);
+            if (halves.length != 2) {
+                return Optional.empty();
+            }
+            Theme theme = Theme.fromId(halves[0]).orElse(null);
+            Accent accent = Accent.fromId(halves[1]).orElse(null);
+            return theme == null || accent == null
+                    ? Optional.empty()
+                    : Optional.of(new Look(theme, accent));
+        }
+        return Optional.empty();
+    }
+
+    /** Writes the look, replacing whatever was there. */
+    public static void write(
+            HttpServletResponse response, Theme theme, Accent accent, boolean secure) {
+        Cookie cookie = new Cookie(NAME, theme.id() + "." + accent.id());
+        cookie.setPath("/");
+        cookie.setMaxAge(A_YEAR);
+        cookie.setHttpOnly(true);
+        cookie.setSecure(secure);
+        cookie.setAttribute("SameSite", "Lax");
+        response.addCookie(cookie);
+    }
+
+    /** What the browser remembered. */
+    public record Look(Theme theme, Accent accent) {}
+}

@@ -6,7 +6,10 @@
   The reasoning behind the shape of both - public, prose rather than bundle keys, placeholders left
   visible on purpose - is written once, in the Italian file.
 -->
-<html xmlns:th="http://www.thymeleaf.org" data-theme="dark" lang="en">
+<!--/* Nessun interruttore su questa pagina, quindi il tema lo scrive il server: quello
+     dell'atleta se e' collegato, altrimenti quello che il browser ricorda. */-->
+<html xmlns:th="http://www.thymeleaf.org" th:attr="data-theme=${theme}, data-accent=${accent}"
+      data-theme="dark" lang="en">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -279,6 +282,10 @@
                     lasts thirty days and is invalidated when you sign out.</li>
                 <li><strong>The anti-CSRF cookie</strong>, which stops another site from submitting forms
                     in your name.</li>
+                <li><strong>The appearance cookie</strong>, which remembers the theme and the colour
+                    you chose so that the pages before sign-in keep them. It holds two words —
+                    <span class="lp-legal__nowrap">dark.tiffany</span>, for instance — and nothing
+                    else: no identifier, nothing that says who you are. It lasts a year.</li>
             </ul>
             <p>
                 None of these needs a consent banner, because all of them are strictly necessary to provide

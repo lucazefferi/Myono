@@ -1,6 +1,10 @@
 package app.koraei.controller;
 
+import java.util.Optional;
+
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -10,6 +14,7 @@ import app.koraei.model.Background;
 import app.koraei.model.SupportedLanguage;
 import app.koraei.model.Theme;
 import app.koraei.service.AthleteClock;
+import app.koraei.util.LookCookie;
 
 /**
  * Puts the signed-in athlete's colour theme into the model of every rendered page.
@@ -38,16 +43,59 @@ public class ThemeAdvice {
 
     private final CurrentAthlete athlete;
     private final AthleteClock clock;
+    private final boolean secureCookies;
 
-    public ThemeAdvice(CurrentAthlete athlete, AthleteClock clock) {
+    public ThemeAdvice(CurrentAthlete athlete, AthleteClock clock,
+            @Value("${app.security.cookie-secure:true}") boolean secureCookies) {
         this.athlete = athlete;
         this.clock = clock;
+        this.secureCookies = secureCookies;
     }
 
+    /**
+     * Leaves the athlete's look in the browser, so the pages before sign-in wear it too.
+     *
+     * <p>"Quando faccio logout e quando vado nella pagina di login devo mantenere lo stesso tema che
+     * avevo selezionato." Signing out ends on the vetrina and the sign-in form has no account to
+     * read a preference from, so both went back to the default — somebody who had chosen the light
+     * theme was answered with a black page the moment they left, and again the moment they came
+     * back.
+     *
+     * <p>Written here rather than where the selector posts, because the selector is not the only way
+     * to have a theme: most athletes never touch it and wear what their profile says. This runs on
+     * every rendered page, so the cookie exists from the first one, and it is rewritten only when it
+     * disagrees with the profile — a Set-Cookie on every request would be noise in every response.
+     *
+     * <p>Void, and its own method: a model attribute that also had a side effect would be a method
+     * whose name explains half of what it does.
+     */
+    @ModelAttribute
+    public void rememberTheLook(HttpServletRequest request, HttpServletResponse response) {
+        athlete.profile().ifPresent(profile -> {
+            Optional<LookCookie.Look> stored = LookCookie.read(request);
+            boolean agrees = stored
+                    .filter(look -> look.theme() == profile.preferredTheme()
+                            && look.accent() == profile.preferredAccent())
+                    .isPresent();
+            if (!agrees) {
+                LookCookie.write(response, profile.preferredTheme(), profile.preferredAccent(),
+                        secureCookies);
+            }
+        });
+    }
+
+    /**
+     * The theme: the athlete's, or — when nobody is signed in — the one this browser last wore.
+     *
+     * <p>The fallback is what makes the sign-in form, the sign-up form and the vetrina keep the look
+     * somebody chose while they were signed in. Failing that, the default: a browser that has never
+     * been here gets the brand's own dark.
+     */
     @ModelAttribute("theme")
-    public String currentTheme() {
+    public String currentTheme(HttpServletRequest request) {
         return athlete.profile()
                 .map(profile -> profile.preferredTheme().id())
+                .or(() -> LookCookie.read(request).map(look -> look.theme().id()))
                 .orElseGet(Theme.DEFAULT::id);
     }
 
@@ -59,9 +107,10 @@ public class ThemeAdvice {
      * overrides surfaces in one place and the accent tokens in another.
      */
     @ModelAttribute("accent")
-    public String currentAccent() {
+    public String currentAccent(HttpServletRequest request) {
         return athlete.profile()
                 .map(profile -> profile.preferredAccent().id())
+                .or(() -> LookCookie.read(request).map(look -> look.accent().id()))
                 .orElseGet(Accent.DEFAULT::id);
     }
 
