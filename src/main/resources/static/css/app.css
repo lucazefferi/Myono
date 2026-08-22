@@ -1881,13 +1881,31 @@ input[type="file"] {
   Scoped to the ones on a card. The appearance pill in the top bar and the accordion headings that
   already size themselves are left alone.
 */
+/*
+  Un selettore per riga e il blocco subito sotto, senza commenti in mezzo al gruppo.
+
+  Questa regola ha perso il suo blocco due volte, tutte e due per mano mia, tutte e due togliendo
+  UN selettore dal gruppo con una sostituzione di testo. Un gruppo non e' un elenco di righe
+  indipendenti: cancellarne una che sta in fondo si porta via le dichiarazioni di tutte, e quello
+  che resta - quattro selettori senza corpo - si attacca alla regola successiva. Qui la successiva
+  era .tiles, quindi le quattro pieghe si sono ritrovate addosso "display: grid" con le colonne
+  delle piastrelle della home: da cui "RIPOSATO" e il "?" spalmati su due colonne invece che
+  centrati sotto l'anello.
+
+  Non fallisce niente e non si vede in un diff, perche' CSS valido resta - e' solo un altro CSS.
+*/
 .card .explain > summary,
 .hero .explain > summary,
 .nutrition-accordion > summary,
-.macro-edit > summary,
-/* The recent-workouts fold used to be in this rule too. It is styled in one place further down now,
-   with its chevron and its colour: two rules 300 lines apart setting the same row is how a control
-   ends up half-restyled. */
+.macro-edit > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  /* Misurata sulla home: la maggior parte dei riassunti era larga 316 e alta fra 18 e 27 - una
+     striscia sottile, che e' la forma che un pollice manca. */
+  min-height: 44px;
+}
+
 /* ---------- dashboard tiles ---------- */
 .tiles {
   display: grid;

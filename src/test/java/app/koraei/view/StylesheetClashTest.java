@@ -13,6 +13,9 @@ import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
 /**
  * Two rules with the same single-class selector, meaning two different things.
  *
@@ -114,5 +117,47 @@ class StylesheetClashTest {
      */
     private static String withoutMediaBlocks(String css) {
         return css.replaceAll("(?m)^[ \\t]+.*$", "");
+    }
+
+    /**
+     * A grouped selector must keep its own declaration block, and here are the two that lost it.
+     *
+     * <p>Twice now, and both times by the same hand and the same method: removing one selector from
+     * a group with a text substitution. A selector list is not a list of independent lines. Deleting
+     * the last member takes the declarations of every member with it, and what remains — a few
+     * selectors with no body — silently joins the next rule.
+     *
+     * <p>The first time, the theme panel lost {@code position: absolute} and opened inside the top
+     * bar. The second, four disclosure rows inherited {@code display: grid} from the dashboard tiles
+     * that happened to follow them, and the readiness word stopped being centred under the ring.
+     *
+     * <p>Neither failed anything. The stylesheet stayed valid CSS both times — a selector followed
+     * by another selector is a group, not an error — so nothing in the build had anything to say,
+     * and in a diff it reads as a tidy-up.
+     *
+     * <p>There is no cheap syntactic check for this: the damaged file is as valid as the healthy
+     * one. What can be checked is the outcome, so the two rules that were broken are asserted by
+     * what they must declare. It is a ratchet on two known wounds rather than a rule about all
+     * grouped selectors, and it is written down as such.
+     */
+    @Test
+    @DisplayName("the rules that lost their block to a grouped-selector edit still have one")
+    void groupedSelectorsKeptTheirDeclarations() throws IOException {
+        String css = Files.readString(CSS, StandardCharsets.UTF_8);
+
+        int pieghe = css.indexOf(".macro-edit > summary {");
+        assertThat(pieghe).as("the 44px disclosure rows still have a rule of their own").isGreaterThan(0);
+        String blocco = css.substring(pieghe, css.indexOf('}', pieghe));
+        assertThat(blocco)
+                .as("a flex row, not the grid the dashboard tiles below it use")
+                .contains("display: flex")
+                .contains("min-height: 44px")
+                .doesNotContain("grid-template-columns");
+
+        int pannello = css.indexOf(".appearance .appearance-panel {");
+        assertThat(pannello).as("the theme panel still has a rule of its own").isGreaterThan(0);
+        assertThat(css.substring(pannello, css.indexOf('}', pannello)))
+                .as("hung under its button rather than laid out inside the bar")
+                .contains("position: absolute");
     }
 }
