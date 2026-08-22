@@ -698,3 +698,90 @@ p.lp-signout {
   .lp-steps { grid-template-columns: 1fr; }
   .lp-hero__actions .lp-btn { flex: 1 1 100%; }
 }
+
+/* ---------- l'informativa ---------- */
+/*
+  Un documento, non una pagina di vendita: una colonna sola, stretta abbastanza da leggersi, con i
+  titoli che si distinguono dal testo e niente altro. Riusa la barra e il piede della vetrina perche'
+  chi ci arriva dalla vetrina non deve sentirsi altrove, e i colori sono quelli del prodotto.
+
+  La misura e' 68 caratteri circa: piu' larga di cosi' l'occhio perde la riga, e questo e' un testo
+  che qualcuno deve leggere per intero almeno una volta.
+*/
+/* La barra e' fissa, quindi la prima riga del documento le finiva sotto: qui sopra c'e' la sua
+   altezza piu' l'aria che avrebbe avuto comunque. Visto in pagina - la parola "informativa" era
+   tagliata a meta'. */
+.lp-legal { padding: calc(72px + clamp(24px, 4vw, 48px)) 0 clamp(56px, 7vw, 92px); }
+/* Su telefono la vetrina nasconde i bottoni della barra e li manda nel menu, che qui non c'e': senza
+   questo, da un telefono si esce da questa pagina solo dal piede. */
+.lp-legal-nav .lp-btn { display: inline-flex; }
+.lp-legal .lp-wrap { max-width: 760px; }
+.lp-legal h1 { margin: 6px 0 18px; }
+.lp-legal h2 {
+  margin: 42px 0 12px;
+  font-size: clamp(20px, 3vw, 25px);
+  line-height: 1.25;
+}
+.lp-legal h3 {
+  margin: 24px 0 8px;
+  font-size: 16px;
+  color: var(--accent-text);
+}
+.lp-legal p { margin: 0 0 14px; line-height: 1.65; color: var(--ink-2); }
+.lp-legal strong { color: var(--ink); }
+.lp-legal__lead { font-size: 17.5px; color: var(--ink); }
+.lp-legal__updated {
+  margin-bottom: 8px;
+  font-family: var(--cond);
+  font-size: 13px;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--mut);
+}
+.lp-legal__list { margin: 0 0 14px; padding-left: 20px; }
+.lp-legal__list li { margin-bottom: 9px; line-height: 1.6; color: var(--ink-2); }
+.lp-legal__nowrap { white-space: nowrap; }
+
+/* La tabella delle basi giuridiche. Scorre per conto suo invece di allargare la pagina: su un
+   telefono due colonne di testo non ci stanno, e una pagina che scorre in orizzontale e' rotta. */
+.lp-legal__table {
+  display: block;
+  overflow-x: auto;
+  width: 100%;
+  margin: 0 0 18px;
+  border-collapse: collapse;
+  font-size: 14.5px;
+}
+.lp-legal__table th,
+.lp-legal__table td {
+  padding: 11px 14px;
+  border: 1px solid var(--line-soft);
+  text-align: left;
+  vertical-align: top;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+.lp-legal__table th {
+  font-family: var(--cond);
+  font-size: 12.5px;
+  letter-spacing: 1.3px;
+  text-transform: uppercase;
+  color: var(--accent-text);
+  white-space: nowrap;
+}
+
+/*
+  I buchi da riempire, evidenziati apposta.
+
+  Titolare, sede e indirizzo di contatto non li puo' inventare chi scrive il codice. Un indirizzo
+  sbagliato dentro a un documento legale e' un danno molto piu' grande di una casella gialla che si
+  vede: questa si nota subito e chiede di essere chiusa, quello passa inosservato per anni.
+*/
+.lp-legal__todo {
+  padding: 1px 7px;
+  border: 1px dashed color-mix(in srgb, var(--accent) 60%, transparent);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  font-size: .95em;
+  color: var(--ink);
+}

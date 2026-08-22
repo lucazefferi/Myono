@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<!--
+  L'informativa privacy, in italiano.
+
+  Pagina pubblica, e non e' una scelta di stile: il modulo di registrazione chiede di spuntare
+  "accetto l'informativa privacy", e un consenso dato contro un documento chiuso dietro una password
+  non e' un consenso informato. Finche' stava solo dentro l'applicazione, l'unico momento per cui
+  esiste - prima che qualcuno consegni i suoi dati - era l'unico in cui non si poteva leggere.
+
+  Prosa e non duecento chiavi di bundle. Un'informativa e' un testo i cui paragrafi tengono insieme
+  un ragionamento, e a pezzetti smette di essere rileggibile da chi deve firmarla - che per un
+  documento legale e' l'unica revisione che conti. L'inglese e' un secondo file, tradotto, non un
+  secondo documento.
+
+  QUELLO CHE DICE E' QUELLO CHE IL CODICE FA. Le categorie di dati sono lette dallo schema
+  (tabella per tabella), i destinatari dalla configurazione dei servizi, le conservazioni dalle
+  migrazioni. Se domani si aggiunge una tabella o un fornitore, questo file va aggiornato con lo
+  stesso commit: un'informativa che descrive un'altra applicazione e' peggio di nessuna informativa.
+
+  I SEGNAPOSTO SONO VISIBILI APPOSTA. Titolare, sede e indirizzo di contatto non li puo' inventare
+  chi scrive il codice, e un indirizzo sbagliato in un documento legale e' un danno piu' grande di
+  una casella evidenziata. Vanno riempiti prima di aprire le registrazioni al pubblico.
+-->
+<html xmlns:th="http://www.thymeleaf.org" data-theme="dark" lang="it">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Informativa privacy — Koræi</title>
+    <meta name="description" content="Come Koræi tratta i dati di chi si allena: quali, perché, per quanto, e cosa puoi chiedere.">
+    <link rel="icon" href="/favicon.ico" sizes="32x32">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <link rel="stylesheet" th:href="@{/css/landing.css}">
+</head>
+<body class="lp">
+
+<header class="lp-nav">
+    <div class="lp-wrap lp-nav__inner">
+        <a class="lp-logo" th:href="@{/}" aria-label="Koræi">
+            <span th:replace="~{fragments/brand :: mark}"></span>
+        </a>
+        <div class="lp-nav__cta lp-legal-nav">
+            <a class="lp-btn lp-btn--ghost lp-btn--sm" th:href="@{/}">Torna alla pagina</a>
+        </div>
+    </div>
+</header>
+
+<main class="lp-legal">
+    <div class="lp-wrap">
+        <p class="lp-eyebrow">Informativa</p>
+        <h1>Come trattiamo i tuoi dati</h1>
+        <p class="lp-legal__lead">
+            Koræi legge allenamenti, peso e pasti per darti un consiglio. Sono dati che riguardano il tuo
+            corpo, e questa pagina dice per esteso quali raccogliamo, perché, chi altro li vede, quanto li
+            teniamo e cosa puoi chiederci in qualsiasi momento. È scritta per essere letta, non per essere
+            spuntata.
+        </p>
+        <p class="lp-legal__updated">Ultimo aggiornamento: 22 agosto 2026 · versione 1.0</p>
+
+        <section>
+            <h2>1. Chi tratta i tuoi dati</h2>
+            <p>
+                Il titolare del trattamento è
+                <span class="lp-legal__todo">[ragione sociale, sede legale e partita IVA da inserire]</span>,
+                che gestisce l'applicazione Koræi.
+            </p>
+            <p>
+                Per qualsiasi cosa riguardi questa informativa o i tuoi dati puoi scrivere a
+                <span class="lp-legal__todo">[indirizzo email di contatto da inserire]</span>.
+                <span class="lp-legal__todo">[Se viene nominato un responsabile della protezione dei dati,
+                i suoi recapiti vanno qui.]</span>
+            </p>
+        </section>
+
+        <section>
+            <h2>2. In due righe</h2>
+            <ul class="lp-legal__list">
+                <li>Raccogliamo quello che serve ad allenarti: chi sei, come stai, cosa hai fatto.</li>
+                <li>I dati sulla salute li trattiamo solo con il tuo consenso esplicito, che ci dai
+                    all'iscrizione e puoi ritirare quando vuoi.</li>
+                <li>Non vendiamo niente a nessuno e non facciamo profilazione pubblicitaria.</li>
+                <li>Le foto dei pasti e delle schede vengono lette una volta e non salvate.</li>
+                <li>Puoi scaricare tutto in un archivio, o cancellare l'account, da dentro l'applicazione,
+                    senza scrivere a nessuno.</li>
+            </ul>
+        </section>
+
+        <section>
+            <h2>3. Quali dati trattiamo</h2>
+
+            <h3>Il tuo account</h3>
+            <p>
+                Indirizzo email, password (conservata solo come hash bcrypt: la password in chiaro non
+                esiste da nessuna parte, nemmeno nei log), nome che scegli di mostrare, lingua, tema,
+                colore, fuso orario, data di creazione e di ultima modifica.
+            </p>
+
+            <h3>Dati che riguardano la tua salute</h3>
+            <p>
+                Sono la parte più delicata, e sono la ragione per cui esiste il consenso esplicito del
+                punto 4: data di nascita, sesso, peso, altezza, frequenza cardiaca massima, circonferenze
+                (vita, polso, collo, fianchi), stile di vita, obiettivi e discipline, obiettivo di peso e
+                andamento del peso nel tempo, e le risposte che dai alle tre domande prima che il coach
+                scriva — cioè infortuni pregressi o in atto, limitazioni, patologie alimentari,
+                metaboliche o insuliniche e allergie.
+            </p>
+
+            <h3>I tuoi allenamenti</h3>
+            <p>
+                Attività (disciplina, data e ora, durata, distanza, dislivello, calorie, andatura,
+                frequenza cardiaca, potenza, cadenza, carico di allenamento) e la telemetria secondo per
+                secondo che le accompagna; sedute in palestra registrate nell'applicazione con esercizi,
+                serie, ripetizioni e carichi; schede di allenamento; attività programmate e proposte di
+                settimana.
+            </p>
+            <p>
+                Se carichi file <strong>.FIT</strong>, il file originale viene conservato così com'è, e un
+                file .FIT registrato da un orologio <strong>contiene anche la traccia GPS</strong>.
+                L'applicazione non usa né mostra le coordinate — nessuna posizione finisce nel database —
+                ma il file resta quello che hai caricato. Cancellando l'account viene cancellato anche
+                quello.
+            </p>
+
+            <h3>Alimentazione</h3>
+            <p>
+                Quello che registri come mangiato, con la stima di calorie e macronutrienti, gli obiettivi
+                nutrizionali e la scheda alimentare quando la chiedi.
+            </p>
+
+            <h3>Conversazioni e memoria del coach</h3>
+            <p>
+                Le domande che fai a Koræi e le sue risposte, i commenti che scrive sulle sezioni della
+                dashboard, e le note che il coach tiene su di te — quelle che trovi in "Note AI" e che
+                puoi leggere, correggere e cancellare una per una.
+            </p>
+
+            <h3>Fotografie</h3>
+            <p>
+                La foto del profilo, se ne carichi una, viene conservata finché non la sostituisci o non
+                cancelli l'account. Le foto dei <strong>pasti</strong> e delle <strong>schede</strong> no:
+                vengono inviate al modello, lette, e scartate quando la richiesta finisce. Non finiscono
+                sul disco e non finiscono nel database. Quello che resta è il testo — gli alimenti stimati,
+                gli esercizi riconosciuti — non l'immagine.
+            </p>
+
+            <h3>Dati tecnici</h3>
+            <p>
+                Per far funzionare la sessione e la sicurezza dell'accesso trattiamo l'indirizzo IP nel
+                momento dell'accesso (per limitare i tentativi di password a forza bruta), i cookie del
+                punto 9 e i log applicativi. Nei log non finiscono né password né contenuti delle
+                conversazioni.
+            </p>
+        </section>
+
+        <section>
+            <h2>4. Perché li trattiamo, e con quale base giuridica</h2>
+            <table class="lp-legal__table">
+                <thead>
+                    <tr><th>Finalità</th><th>Base giuridica</th></tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Farti avere l'account e il servizio: registrazione, accesso, la tua area
+                            personale, i tuoi allenamenti.</td>
+                        <td>Esecuzione del contratto — art. 6.1.b GDPR</td>
+                    </tr>
+                    <tr>
+                        <td>Elaborare i dati che riguardano la tua salute per calcolare condizione,
+                            carico, fabbisogni e consigli di allenamento e alimentari.</td>
+                        <td><strong>Consenso esplicito</strong> — art. 9.2.a GDPR</td>
+                    </tr>
+                    <tr>
+                        <td>Importare le tue attività da Strava o da un file che carichi tu.</td>
+                        <td>Contratto, e il tuo consenso per il collegamento a Strava</td>
+                    </tr>
+                    <tr>
+                        <td>Tenere il servizio in piedi e sicuro: limitare i tentativi di accesso,
+                            diagnosticare guasti, difenderci da abusi.</td>
+                        <td>Legittimo interesse — art. 6.1.f GDPR</td>
+                    </tr>
+                    <tr>
+                        <td>Adempiere a obblighi di legge quando ce ne sono.</td>
+                        <td>Obbligo legale — art. 6.1.c GDPR</td>
+                    </tr>
+                </tbody>
+            </table>
+            <p>
+                <strong>Il consenso ai dati sulla salute è separato da tutto il resto</strong> ed è quello
+                che spunti all'iscrizione accanto all'accettazione di questa informativa. Puoi ritirarlo
+                quando vuoi: il ritiro non tocca quello che è già stato fatto legittimamente prima, ma da
+                quel momento il coach non ha più le informazioni con cui lavora — cioè, in pratica, il
+                servizio non può più darti consigli. Il modo per ritirarlo del tutto è cancellare
+                l'account, che trovi nel punto 8.
+            </p>
+        </section>
+
+        <section>
+            <h2>5. L'intelligenza artificiale: cosa esce da qui</h2>
+            <p>
+                Koræi non ragiona da solo: per scrivere una risposta, un piano o una stima manda a un
+                fornitore di modelli linguistici il testo della tua domanda e un riassunto della tua
+                situazione — obiettivi, allenamenti recenti, peso, quello che hai dichiarato su infortuni
+                e alimentazione, e le foto di pasti o schede quando sei tu a inviarne una.
+            </p>
+            <p>
+                Il fornitore è <strong>OpenAI</strong>, che tratta questi dati come nostro responsabile e
+                <strong>non li usa per addestrare i propri modelli</strong>. I dati transitano negli Stati
+                Uniti: il trasferimento avviene sulla base delle clausole contrattuali standard della
+                Commissione europea, integrate dalle misure previste dal contratto con il fornitore.
+            </p>
+            <p>
+                Non gli mandiamo il tuo indirizzo email, il tuo nome, la tua password né i tuoi file
+                originali.
+            </p>
+            <p>
+                <strong>Nessuna decisione automatizzata con effetti giuridici.</strong> Quello che Koræi
+                produce è un consiglio di allenamento e alimentare: non decide di te niente che abbia
+                effetti legali o similmente significativi ai sensi dell'art. 22 GDPR, e non è un parere
+                medico. Se hai un dubbio sulla tua salute, la persona da sentire è un medico.
+            </p>
+        </section>
+
+        <section>
+            <h2>6. Chi altro vede i tuoi dati</h2>
+            <p>
+                Nessuna vendita, nessuna cessione a fini pubblicitari, nessuna profilazione commerciale.
+                I tuoi dati li vedono soltanto i fornitori che ci servono per far funzionare
+                l'applicazione, ognuno nominato responsabile del trattamento ai sensi dell'art. 28 GDPR:
+            </p>
+            <ul class="lp-legal__list">
+                <li><strong>Il fornitore dell'infrastruttura</strong>, che ospita l'applicazione, il
+                    database e i file caricati:
+                    <span class="lp-legal__todo">[fornitore, sede e regione dei server da confermare]</span>.</li>
+                <li><strong>OpenAI</strong>, per quanto scritto al punto 5.</li>
+                <li><strong>Strava</strong>, soltanto se sei tu a collegare il tuo account: da lì
+                    riceviamo le tue attività, e a loro non mandiamo niente che non riguardi quel
+                    collegamento. Puoi staccarlo quando vuoi da "Sincronizzazioni".</li>
+            </ul>
+            <p>
+                I tuoi dati possono inoltre essere comunicati all'autorità giudiziaria o ad altre autorità
+                quando la legge lo impone.
+            </p>
+        </section>
+
+        <section>
+            <h2>7. Per quanto li teniamo</h2>
+            <ul class="lp-legal__list">
+                <li><strong>Finché hai l'account.</strong> Account, allenamenti, peso, alimentazione,
+                    conversazioni, memoria del coach e file caricati restano finché il tuo account esiste:
+                    sono la tua storia, ed è quella che rende un consiglio diverso da un consiglio
+                    generico.</li>
+                <li><strong>Telemetria secondo per secondo: 13 mesi.</strong> Il dettaglio dei battiti e
+                    delle andature di ogni singolo allenamento viene eliminato automaticamente dopo tredici
+                    mesi. I riepiloghi delle attività restano.</li>
+                <li><strong>"Mantieni l'accesso": 30 giorni.</strong> Il cookie che ti tiene collegato
+                    scade dopo trenta giorni e viene invalidato quando esci.</li>
+                <li><strong>Alla cancellazione dell'account: subito.</strong> Account, attività,
+                    telemetria, memoria del coach, conversazioni, foto e file caricati vengono eliminati.
+                    L'operazione è irreversibile e non c'è un cestino da cui recuperarli.</li>
+            </ul>
+        </section>
+
+        <section>
+            <h2>8. I tuoi diritti, e come si esercitano</h2>
+            <p>
+                Hai diritto di accedere ai tuoi dati, correggerli, cancellarli, limitarne o opporti al
+                trattamento, riceverli in un formato portabile e ritirare il consenso in qualsiasi momento.
+            </p>
+            <p>
+                Due di questi non devi chiederli a nessuno: dentro l'applicazione, alla voce
+                <strong>"I tuoi dati e abbonamento"</strong>, trovi il pulsante che ti prepara un archivio
+                ZIP con profilo, attività, memoria del coach, conversazioni e i file .FIT che hai caricato,
+                e il pulsante che cancella l'account. Sono l'accesso, la portabilità e la cancellazione,
+                fatti da te, subito.
+            </p>
+            <p>
+                Per tutto il resto scrivi a
+                <span class="lp-legal__todo">[indirizzo email di contatto da inserire]</span>: rispondiamo
+                entro un mese, come previsto dall'art. 12 GDPR.
+            </p>
+            <p>
+                Se pensi che stiamo trattando i tuoi dati in modo scorretto puoi rivolgerti al
+                <strong>Garante per la protezione dei dati personali</strong> (Piazza Venezia 11, 00187
+                Roma — <span class="lp-legal__nowrap">www.garanteprivacy.it</span>), o all'autorità di
+                controllo del Paese in cui vivi.
+            </p>
+        </section>
+
+        <section>
+            <h2>9. Cookie</h2>
+            <p>
+                Koræi non usa cookie di profilazione, non ha pubblicità e non ha strumenti di analisi di
+                terze parti. I cookie che troverai sono soltanto questi, e sono tutti tecnici:
+            </p>
+            <ul class="lp-legal__list">
+                <li><strong>Il cookie di sessione</strong>, che ti tiene collegato mentre usi
+                    l'applicazione e sparisce quando chiudi il browser.</li>
+                <li><strong>Il cookie "mantieni l'accesso"</strong>, se scegli di restare collegato: dura
+                    trenta giorni e si invalida quando esci.</li>
+                <li><strong>Il cookie anti-CSRF</strong>, che impedisce a un altro sito di inviare moduli
+                    a nome tuo.</li>
+            </ul>
+            <p>
+                Nessuno di questi richiede un banner di consenso, perché sono strettamente necessari a
+                fornirti il servizio che hai chiesto.
+            </p>
+        </section>
+
+        <section>
+            <h2>10. Minori</h2>
+            <p>
+                Koræi non è pensato per chi ha meno di 16 anni e non raccoglie consapevolmente i loro dati.
+                Se ci accorgiamo che un account appartiene a un minore di 16 anni senza il consenso di chi
+                esercita la responsabilità genitoriale, lo cancelliamo.
+            </p>
+        </section>
+
+        <section>
+            <h2>11. Come proteggiamo tutto questo</h2>
+            <ul class="lp-legal__list">
+                <li>Le password sono conservate come hash bcrypt: non sono leggibili nemmeno da noi.</li>
+                <li>I token di collegamento a Strava sono cifrati nel database.</li>
+                <li>Il traffico viaggia su HTTPS.</li>
+                <li>Ogni richiesta legge soltanto i dati di chi l'ha fatta: la separazione fra atleti è
+                    verificata da test automatici a ogni modifica del codice.</li>
+                <li>I tentativi di accesso sono limitati per rendere impraticabile la forza bruta.</li>
+            </ul>
+        </section>
+
+        <section>
+            <h2>12. Se questa informativa cambia</h2>
+            <p>
+                Se cambia quello che facciamo con i tuoi dati, cambia questa pagina, e la data in cima
+                cambia con lei. Se la modifica riguarda una cosa per cui ci hai dato il consenso, te lo
+                chiediamo di nuovo invece di darlo per rinnovato.
+            </p>
+        </section>
+    </div>
+</main>
+
+<footer class="lp-footer">
+    <div class="lp-wrap lp-footer__bottom">
+        <span th:text="#{footer.copyright(${#dates.year(#dates.createNow())})}">© 2026 Koræi.</span>
+        <a th:href="@{/}">Torna alla pagina</a>
+    </div>
+</footer>
+
+</body>
+</html>

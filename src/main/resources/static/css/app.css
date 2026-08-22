@@ -5765,6 +5765,11 @@ input, select, textarea { color-scheme: inherit; }
   display: block;
   text-decoration: none;
   padding: 12px 14px;
+  /* Dodici sopra e non zero: qui sopra c'e' il verdetto della settimana, che e' un riquadro con un
+     bordo suo, e i due si toccavano - due scatole attaccate si leggono come una scatola sola divisa
+     male. Sotto ce n'erano gia' quattordici e restano: e' lo stesso stacco, adesso da tutt'e due i
+     lati. */
+  margin-top: 12px;
   margin-bottom: 14px;
   border-radius: 12px;
   border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
@@ -6657,7 +6662,11 @@ body.is-dragging-session * {
 .propose-open::-webkit-details-marker { display: none; }
 .propose-card[open] > .propose-open {
   justify-content: space-between;
-  padding-inline: 4px;
+  /* Sedici a sinistra e non quattro: da aperta la piega ha il binario dell'accento addosso, e il
+     titolo ci si appoggiava contro - "la scritta e' troppo attaccata al bordo sinistro". Sedici e'
+     esattamente il rientro del contenuto qui sotto (14 di spazio piu' i 2 del binario), quindi il
+     titolo non si stacca e basta: si incolonna con cio' che apre. */
+  padding-inline: 16px 4px;
   background: none;
   box-shadow: none;
   color: var(--ink);
@@ -6984,3 +6993,8 @@ details.proposal-move-by-hand[open] > summary {
   cursor: pointer;
 }
 .write-confirm input { flex: 0 0 auto; margin-top: 2px; }
+
+/* Il collegamento all'informativa, sotto la spunta che chiede di accettarla e nella pagina dei
+   propri dati. Rientrato quanto il testo della spunta, cosi' si legge come parte di quella riga e
+   non come un capoverso nuovo. */
+.consent-link { margin: -4px 0 14px 30px; font-size: 14px; }

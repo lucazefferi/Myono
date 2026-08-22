@@ -75,6 +75,16 @@
 
             <!--/* Two separate, unchecked boxes: health data is a GDPR art. 9 special
                  category, so its consent cannot be bundled with the privacy policy. */-->
+            <!--/*
+              E il documento e' raggiungibile da qui, il che e' meno ovvio di quanto sembri: prima
+              questa riga chiedeva di accettare un'informativa che stava dietro al login, cioe' che
+              chi la accettava non poteva leggere. Un consenso dato contro un testo non leggibile non
+              e' un consenso informato.
+
+              Il collegamento e' fuori dalla <label>: dentro, toccarlo spunterebbe la casella invece
+              di aprire il documento - la label e' il comando della casella, tutta quanta. In una
+              scheda nuova, cosi' chi va a leggere non perde quello che ha gia' scritto nel modulo.
+            */-->
             <div class="checkbox-row">
                 <input type="checkbox" id="privacyAccepted" th:field="*{privacyAccepted}">
                 <label for="privacyAccepted"
@@ -82,6 +92,10 @@
                     I accept the privacy policy.
                 </label>
             </div>
+            <p class="consent-link">
+                <a th:href="@{/privacy-policy}" target="_blank" rel="noopener"
+                   th:text="#{legal.privacy.read}">Read the privacy notice</a>
+            </p>
             <div class="field-error" th:if="${#fields.hasErrors('privacyAccepted')}" th:errors="*{privacyAccepted}"></div>
 
             <div class="checkbox-row">

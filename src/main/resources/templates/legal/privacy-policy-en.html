@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<!--
+  The privacy notice, in English. A translation of legal/privacy-policy-it.html, not a second
+  document: if one of the two changes, the other changes in the same commit.
+
+  The reasoning behind the shape of both - public, prose rather than bundle keys, placeholders left
+  visible on purpose - is written once, in the Italian file.
+-->
+<html xmlns:th="http://www.thymeleaf.org" data-theme="dark" lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Privacy notice — Koræi</title>
+    <meta name="description" content="How Koræi handles an athlete's data: what, why, for how long, and what you can ask for.">
+    <link rel="icon" href="/favicon.ico" sizes="32x32">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <link rel="stylesheet" th:href="@{/css/landing.css}">
+</head>
+<body class="lp">
+
+<header class="lp-nav">
+    <div class="lp-wrap lp-nav__inner">
+        <a class="lp-logo" th:href="@{/}" aria-label="Koræi">
+            <span th:replace="~{fragments/brand :: mark}"></span>
+        </a>
+        <div class="lp-nav__cta lp-legal-nav">
+            <a class="lp-btn lp-btn--ghost lp-btn--sm" th:href="@{/}">Back to the page</a>
+        </div>
+    </div>
+</header>
+
+<main class="lp-legal">
+    <div class="lp-wrap">
+        <p class="lp-eyebrow">Privacy</p>
+        <h1>How we handle your data</h1>
+        <p class="lp-legal__lead">
+            Koræi reads your workouts, your weight and your meals in order to give you advice. That is
+            data about your body, and this page says in full what we collect, why, who else sees it, how
+            long we keep it and what you can ask us for at any time. It is written to be read, not to be
+            ticked.
+        </p>
+        <p class="lp-legal__updated">Last updated: 22 August 2026 · version 1.0</p>
+
+        <section>
+            <h2>1. Who handles your data</h2>
+            <p>
+                The data controller is
+                <span class="lp-legal__todo">[legal name, registered office and VAT number to be filled in]</span>,
+                which operates the Koræi application.
+            </p>
+            <p>
+                For anything about this notice or about your data, write to
+                <span class="lp-legal__todo">[contact email address to be filled in]</span>.
+                <span class="lp-legal__todo">[If a data protection officer is appointed, their details go
+                here.]</span>
+            </p>
+        </section>
+
+        <section>
+            <h2>2. The short version</h2>
+            <ul class="lp-legal__list">
+                <li>We collect what it takes to coach you: who you are, how you are, what you have done.</li>
+                <li>Health data is handled only with your explicit consent, which you give when you sign up
+                    and can withdraw whenever you want.</li>
+                <li>We sell nothing to anybody, and we do no advertising profiling.</li>
+                <li>Photographs of meals and of gym schedules are read once and never stored.</li>
+                <li>You can download everything as an archive, or delete your account, from inside the
+                    application, without asking anyone.</li>
+            </ul>
+        </section>
+
+        <section>
+            <h2>3. What we handle</h2>
+
+            <h3>Your account</h3>
+            <p>
+                Email address, password (kept only as a bcrypt hash: the password in the clear exists
+                nowhere, not even in the logs), the name you choose to show, language, theme, colour, time
+                zone, and when the account was created and last changed.
+            </p>
+
+            <h3>Data about your health</h3>
+            <p>
+                This is the sensitive part, and the reason for the explicit consent in section 4: date of
+                birth, sex, weight, height, maximum heart rate, measurements (waist, wrist, neck, hips),
+                lifestyle, goals and disciplines, target weight and how your weight moves over time, and
+                the answers you give to the three questions the coach asks before writing — past or
+                current injuries, limitations, dietary, metabolic or insulin-related conditions, and
+                allergies.
+            </p>
+
+            <h3>Your training</h3>
+            <p>
+                Activities (discipline, date and time, duration, distance, elevation, calories, pace, heart
+                rate, power, cadence, training load) and the second-by-second telemetry that comes with
+                them; gym sessions logged in the application with their exercises, sets, reps and loads;
+                gym schedules; scheduled sessions and proposed weeks.
+            </p>
+            <p>
+                If you upload <strong>.FIT</strong> files, the original file is kept exactly as it is, and
+                a .FIT file recorded by a watch <strong>also contains the GPS track</strong>. The
+                application neither uses nor shows the coordinates — no position is written to the database
+                — but the file stays what you uploaded. Deleting your account deletes it too.
+            </p>
+
+            <h3>Food</h3>
+            <p>
+                What you log as eaten, with its estimated calories and macronutrients, your nutrition
+                targets, and the eating plan when you ask for one.
+            </p>
+
+            <h3>Conversations and the coach's memory</h3>
+            <p>
+                The questions you ask Koræi and its answers, the comments it writes on the dashboard's
+                sections, and the notes the coach keeps about you — the ones under "AI notes", which you
+                can read, correct and delete one by one.
+            </p>
+
+            <h3>Photographs</h3>
+            <p>
+                Your profile photo, if you upload one, is kept until you replace it or delete your account.
+                Photographs of <strong>meals</strong> and of <strong>gym schedules</strong> are not: they
+                are sent to the model, read, and dropped when the request ends. They never reach the disk
+                and never reach the database. What remains is the text — the foods estimated, the exercises
+                recognised — not the image.
+            </p>
+
+            <h3>Technical data</h3>
+            <p>
+                To run your session and keep sign-in safe we handle your IP address at the moment you sign
+                in (to throttle brute-force attempts at passwords), the cookies in section 9, and
+                application logs. Neither passwords nor the contents of conversations reach the logs.
+            </p>
+        </section>
+
+        <section>
+            <h2>4. Why we handle it, and on what legal basis</h2>
+            <table class="lp-legal__table">
+                <thead>
+                    <tr><th>Purpose</th><th>Legal basis</th></tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Giving you the account and the service: registration, sign-in, your own area,
+                            your training.</td>
+                        <td>Performance of a contract — art. 6(1)(b) GDPR</td>
+                    </tr>
+                    <tr>
+                        <td>Processing data about your health to work out condition, load, requirements and
+                            advice on training and food.</td>
+                        <td><strong>Explicit consent</strong> — art. 9(2)(a) GDPR</td>
+                    </tr>
+                    <tr>
+                        <td>Importing your activities from Strava or from a file you upload.</td>
+                        <td>Contract, and your consent for the Strava connection</td>
+                    </tr>
+                    <tr>
+                        <td>Keeping the service up and safe: throttling sign-in attempts, diagnosing
+                            faults, defending against abuse.</td>
+                        <td>Legitimate interest — art. 6(1)(f) GDPR</td>
+                    </tr>
+                    <tr>
+                        <td>Meeting legal obligations where there are any.</td>
+                        <td>Legal obligation — art. 6(1)(c) GDPR</td>
+                    </tr>
+                </tbody>
+            </table>
+            <p>
+                <strong>Consent for health data is separate from everything else</strong> and is the box you
+                tick when you sign up, next to your acceptance of this notice. You can withdraw it whenever
+                you want: withdrawal does not affect what was lawfully done before it, but from that moment
+                the coach no longer has the information it works from — which in practice means the service
+                can no longer advise you. The way to withdraw it entirely is to delete your account, which
+                is in section 8.
+            </p>
+        </section>
+
+        <section>
+            <h2>5. Artificial intelligence: what leaves this application</h2>
+            <p>
+                Koræi does not reason on its own: to write an answer, a plan or an estimate it sends a
+                language-model provider the text of your question and a summary of where you are — goals,
+                recent training, weight, what you declared about injuries and food, and photographs of
+                meals or schedules when it is you who sends one.
+            </p>
+            <p>
+                That provider is <strong>OpenAI</strong>, which handles this data as our processor and
+                <strong>does not use it to train its models</strong>. The data travels to the United
+                States: the transfer is made on the basis of the European Commission's standard
+                contractual clauses, together with the measures set out in our contract with the provider.
+            </p>
+            <p>
+                We do not send it your email address, your name, your password or your original files.
+            </p>
+            <p>
+                <strong>No automated decisions with legal effects.</strong> What Koræi produces is advice
+                about training and food: it decides nothing about you that has legal or similarly
+                significant effects within the meaning of art. 22 GDPR, and it is not medical advice. If
+                you have a doubt about your health, the person to ask is a doctor.
+            </p>
+        </section>
+
+        <section>
+            <h2>6. Who else sees your data</h2>
+            <p>
+                No sale, no transfer for advertising, no commercial profiling. Your data is seen only by
+                the providers we need in order to run the application, each appointed as a processor under
+                art. 28 GDPR:
+            </p>
+            <ul class="lp-legal__list">
+                <li><strong>The infrastructure provider</strong>, which hosts the application, the database
+                    and uploaded files:
+                    <span class="lp-legal__todo">[provider, location and server region to be confirmed]</span>.</li>
+                <li><strong>OpenAI</strong>, for what is described in section 5.</li>
+                <li><strong>Strava</strong>, only if you connect your account: we receive your activities
+                    from there, and we send them nothing beyond what that connection requires. You can
+                    disconnect it whenever you want, under "Connections".</li>
+            </ul>
+            <p>
+                Your data may also be disclosed to judicial or other authorities where the law requires it.
+            </p>
+        </section>
+
+        <section>
+            <h2>7. How long we keep it</h2>
+            <ul class="lp-legal__list">
+                <li><strong>As long as you have the account.</strong> Account, training, weight, food,
+                    conversations, the coach's memory and uploaded files stay while your account exists:
+                    they are your history, and history is what makes advice different from generic
+                    advice.</li>
+                <li><strong>Second-by-second telemetry: 13 months.</strong> The detail of the beats and
+                    paces of each single workout is deleted automatically after thirteen months. Activity
+                    summaries stay.</li>
+                <li><strong>"Keep me signed in": 30 days.</strong> The cookie that keeps you signed in
+                    expires after thirty days and is invalidated when you sign out.</li>
+                <li><strong>On account deletion: immediately.</strong> Account, activities, telemetry, the
+                    coach's memory, conversations, photos and uploaded files are deleted. It cannot be
+                    undone and there is no bin to recover them from.</li>
+            </ul>
+        </section>
+
+        <section>
+            <h2>8. Your rights, and how to exercise them</h2>
+            <p>
+                You have the right to access your data, correct it, delete it, restrict or object to its
+                processing, receive it in a portable format, and withdraw consent at any time.
+            </p>
+            <p>
+                Two of those you need ask nobody for: inside the application, under <strong>"Your data and
+                subscription"</strong>, there is the button that prepares a ZIP archive with your profile,
+                activities, coach memory, conversations and the .FIT files you uploaded, and the button
+                that deletes your account. That is access, portability and erasure, done by you,
+                immediately.
+            </p>
+            <p>
+                For anything else write to
+                <span class="lp-legal__todo">[contact email address to be filled in]</span>: we answer
+                within one month, as art. 12 GDPR requires.
+            </p>
+            <p>
+                If you believe we are handling your data wrongly you can complain to the Italian
+                <strong>Garante per la protezione dei dati personali</strong> (Piazza Venezia 11, 00187
+                Rome — <span class="lp-legal__nowrap">www.garanteprivacy.it</span>), or to the supervisory
+                authority of the country you live in.
+            </p>
+        </section>
+
+        <section>
+            <h2>9. Cookies</h2>
+            <p>
+                Koræi uses no profiling cookies, carries no advertising and has no third-party analytics.
+                The only cookies you will find are these, and all of them are technical:
+            </p>
+            <ul class="lp-legal__list">
+                <li><strong>The session cookie</strong>, which keeps you signed in while you use the
+                    application and disappears when you close the browser.</li>
+                <li><strong>The "keep me signed in" cookie</strong>, if you choose to stay signed in: it
+                    lasts thirty days and is invalidated when you sign out.</li>
+                <li><strong>The anti-CSRF cookie</strong>, which stops another site from submitting forms
+                    in your name.</li>
+            </ul>
+            <p>
+                None of these needs a consent banner, because all of them are strictly necessary to provide
+                the service you asked for.
+            </p>
+        </section>
+
+        <section>
+            <h2>10. Children</h2>
+            <p>
+                Koræi is not meant for anybody under 16 and does not knowingly collect their data. If we
+                find that an account belongs to someone under 16 without the consent of whoever holds
+                parental responsibility, we delete it.
+            </p>
+        </section>
+
+        <section>
+            <h2>11. How we protect all of this</h2>
+            <ul class="lp-legal__list">
+                <li>Passwords are stored as bcrypt hashes: not even we can read them.</li>
+                <li>Strava connection tokens are encrypted in the database.</li>
+                <li>Traffic travels over HTTPS.</li>
+                <li>Every request reads only the data of whoever made it: the separation between athletes
+                    is checked by automated tests on every change to the code.</li>
+                <li>Sign-in attempts are throttled, which is what makes brute force impractical.</li>
+            </ul>
+        </section>
+
+        <section>
+            <h2>12. If this notice changes</h2>
+            <p>
+                If what we do with your data changes, this page changes, and the date at the top changes
+                with it. If the change concerns something you gave consent for, we ask you again rather
+                than treating it as renewed.
+            </p>
+        </section>
+    </div>
+</main>
+
+<footer class="lp-footer">
+    <div class="lp-wrap lp-footer__bottom">
+        <span th:text="#{footer.copyright(${#dates.year(#dates.createNow())})}">© 2026 Koræi.</span>
+        <a th:href="@{/}">Back to the page</a>
+    </div>
+</footer>
+
+</body>
+</html>

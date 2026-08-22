@@ -14,6 +14,12 @@
         <div class="alert alert-error" th:if="${param.error != null}" th:text="#{privacy.export.rateLimited}">
             One export a day.
         </div>
+        <!--/* Il documento sta di la': qui ci sono i diritti che si esercitano, li' l'informazione
+             contro cui si esercitano. Un collegamento fra i due, in tutte e due i versi. */-->
+        <p class="consent-link">
+            <a th:href="@{/privacy-policy}" th:text="#{legal.privacy.link}">Privacy notice</a>
+        </p>
+
         <form th:action="@{/privacy/export}" method="post">
             <button class="btn btn-secondary" type="submit" th:text="#{privacy.export.button}">Download</button>
         </form>

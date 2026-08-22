@@ -165,8 +165,13 @@ public class SecurityConfig {
                         // "/" is the vetrina: what the application does, before anybody is asked
                         // for a password. LandingController sends a signed-in athlete on to the
                         // dashboard, which is authenticated as it always was.
+                        // "/privacy-policy" e' l'informativa, e deve stare qui: il modulo di
+                        // registrazione chiede di spuntare "accetto l'informativa privacy", e un
+                        // consenso dato contro un documento chiuso dietro una password non e' un
+                        // consenso informato. Da non confondere con "/privacy", che sono i dati
+                        // dell'atleta - quella resta autenticata, come e' giusto.
                         .requestMatchers(
-                                "/", "/login", "/login/throttled", "/register",
+                                "/", "/login", "/login/throttled", "/register", "/privacy-policy",
                                 "/webhooks/strava",
                                 "/css/**", "/js/**", "/vendor/**", "/fonts/**", "/img/**",
                                 "/favicon.ico", "/error/**")

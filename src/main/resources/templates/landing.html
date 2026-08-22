@@ -558,6 +558,9 @@
     <div class="lp-wrap lp-footer__bottom">
         <span th:text="#{footer.copyright(${#dates.year(#dates.createNow())})}">© 2026 Koræi.</span>
         <span th:text="#{footer.dataNotice}">Your training data stays yours.</span>
+        <!--/* L'informativa nel piede, che e' il posto dove la si cerca - e sulla vetrina, che e' la
+             pagina che si legge prima di consegnare qualcosa. */-->
+        <a th:href="@{/privacy-policy}" th:text="#{legal.privacy.link}">Privacy notice</a>
     </div>
 </footer>
 
