@@ -354,7 +354,7 @@ class OnboardingTest {
 
     private static app.koraei.dto.MemoryEntry note(MemorySource source) {
         return new app.koraei.dto.MemoryEntry(UUID.randomUUID(), "Spalla destra", source,
-                Instant.now(), 0);
+                Instant.now(), null, 0);
     }
 
     @Test

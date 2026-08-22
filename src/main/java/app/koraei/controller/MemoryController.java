@@ -205,6 +205,37 @@ public class MemoryController {
      *
      * @param htmxRequest set by HTMX on requests it makes; absent for a plain form post
      */
+    /**
+     * Puts a closed note back among the live ones.
+     *
+     * <p>The other half of letting the coach close a note. It closes one when the athlete says a
+     * complaint has passed, which is right nearly always and wrong sometimes - it misheard, or the
+     * calves came back a fortnight later. Without this, the only way out of a wrong close is to
+     * delete the note and write it again, which loses the date it started.
+     *
+     * <p>Same two answers as deleting, for the same reason: the list alone for HTMX, a redirect for
+     * a plain form post.
+     */
+    @PostMapping("/memory/{id}/reopen")
+    public String reopen(
+            @PathVariable UUID id,
+            @RequestHeader(value = "HX-Request", required = false) String htmxRequest,
+            Model model,
+            RedirectAttributes redirectAttributes) {
+
+        CurrentUser user = currentUserProvider.get();
+        boolean reopened = memory.reopen(id, user.id());
+
+        if (htmxRequest != null) {
+            model.addAttribute("memories", memory.listOldestFirst(user.id()));
+            return "fragments/memory-list :: memoryList";
+        }
+        if (reopened) {
+            redirectAttributes.addFlashAttribute("successKey", "memory.reopened");
+        }
+        return "redirect:/memory";
+    }
+
     @PostMapping("/memory/{id}/delete")
     public String forget(
             @PathVariable UUID id,

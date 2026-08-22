@@ -60,39 +60,86 @@ public class AiMemoryRepository {
      */
     public List<MemoryEntry> findSimilar(UUID userId, float[] queryEmbedding, double maxDistance, int limit) {
         String vector = toVectorLiteral(queryEmbedding);
+        // Solo le note aperte: una nota chiusa e' una cosa che era vera, e ricordare al coach un
+        // fastidio passato e' esattamente il difetto per cui si e' potuta chiudere.
         return jdbc.query("""
-                SELECT id, content, source, created_at, embedding <=> ?::vector AS distance
+                SELECT id, content, source, created_at, resolved_at,
+                       embedding <=> ?::vector AS distance
                 FROM ai_memory
                 WHERE user_id = ?
+                  AND resolved_at IS NULL
                   AND embedding <=> ?::vector <= ?
                 ORDER BY distance
                 LIMIT ?
                 """,
-                (rs, rowNum) -> new MemoryEntry(
-                        rs.getObject("id", UUID.class),
-                        rs.getString("content"),
-                        MemorySource.valueOf(rs.getString("source")),
-                        rs.getTimestamp("created_at").toInstant(),
-                        rs.getDouble("distance")),
+                AiMemoryRepository::mapEntry,
                 vector, userId, vector, maxDistance, limit);
     }
 
-    /** Everything the coach remembers about an athlete, newest first, for the memory page (RF-11). */
+    /**
+     * Everything the coach remembers about an athlete, newest first, for the memory page (RF-11).
+     *
+     * <p>Closed notes included, and on purpose: the page is the athlete's own record and a niggle
+     * that passed is part of it. The page marks them; the prompt is what filters them out.
+     */
     public List<MemoryEntry> findAll(UUID userId, int limit) {
         return jdbc.query("""
-                SELECT id, content, source, created_at, 0.0 AS distance
+                SELECT id, content, source, created_at, resolved_at, 0.0 AS distance
                 FROM ai_memory
                 WHERE user_id = ?
+                ORDER BY resolved_at IS NOT NULL, created_at DESC
+                LIMIT ?
+                """,
+                AiMemoryRepository::mapEntry, userId, limit);
+    }
+
+    /** The open ones only: what still binds a recommendation, newest first. */
+    public List<MemoryEntry> findOpen(UUID userId, int limit) {
+        return jdbc.query("""
+                SELECT id, content, source, created_at, resolved_at, 0.0 AS distance
+                FROM ai_memory
+                WHERE user_id = ? AND resolved_at IS NULL
                 ORDER BY created_at DESC
                 LIMIT ?
                 """,
-                (rs, rowNum) -> new MemoryEntry(
-                        rs.getObject("id", UUID.class),
-                        rs.getString("content"),
-                        MemorySource.valueOf(rs.getString("source")),
-                        rs.getTimestamp("created_at").toInstant(),
-                        0.0),
-                userId, limit);
+                AiMemoryRepository::mapEntry, userId, limit);
+    }
+
+    /**
+     * Marks one note as no longer true.
+     *
+     * <p>Scoped by user id as well as by note id, like every other write here, so an identifier
+     * that came back from a model deciding to close somebody else's note closes nothing. Already
+     * closed stays closed with its first date: reopening is the athlete's own action, and a coach
+     * told twice that a niggle has passed should not rewrite when it did.
+     *
+     * @return true when a row was actually closed
+     */
+    public boolean resolve(UUID id, UUID userId, String because) {
+        return jdbc.update("""
+                UPDATE ai_memory SET resolved_at = now(), resolved_because = ?
+                WHERE id = ? AND user_id = ? AND resolved_at IS NULL
+                """, because, id, userId) > 0;
+    }
+
+    /** Puts a closed note back among the live ones, when the athlete says the problem is back. */
+    public boolean reopen(UUID id, UUID userId) {
+        return jdbc.update("""
+                UPDATE ai_memory SET resolved_at = NULL, resolved_because = NULL
+                WHERE id = ? AND user_id = ?
+                """, id, userId) > 0;
+    }
+
+    /** One row, in the one shape every read here returns. */
+    private static MemoryEntry mapEntry(java.sql.ResultSet rs, int rowNum) throws java.sql.SQLException {
+        java.sql.Timestamp resolved = rs.getTimestamp("resolved_at");
+        return new MemoryEntry(
+                rs.getObject("id", UUID.class),
+                rs.getString("content"),
+                MemorySource.valueOf(rs.getString("source")),
+                rs.getTimestamp("created_at").toInstant(),
+                resolved == null ? null : resolved.toInstant(),
+                rs.getDouble("distance"));
     }
 
     /**

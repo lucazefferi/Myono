@@ -7077,3 +7077,18 @@ details.proposal-move-by-hand[open] > summary {
    propri dati. Rientrato quanto il testo della spunta, cosi' si legge come parte di quella riga e
    non come un capoverso nuovo. */
 .consent-link { margin: -4px 0 14px 30px; font-size: 14px; }
+
+/*
+  Una nota che non e' piu' vera.
+
+  Resta in pagina - e' roba dell'atleta, e la data in cui un fastidio e' cominciato vale anche dopo
+  che e' finito - ma smette di pesare quanto le altre: testo barrato, colore piu' quieto, e sotto la
+  riga che dice quando e' finita. Le aperte restano in cima, le chiuse scendono in fondo: la lista
+  risponde per prima alla domanda "cosa vale adesso".
+*/
+.memory-closed .memory-text {
+  text-decoration: line-through;
+  text-decoration-color: var(--line);
+  color: var(--mut2);
+}
+.memory-closed-note { margin: 4px 0 0; font-size: 13px; }

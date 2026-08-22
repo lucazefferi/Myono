@@ -399,8 +399,55 @@ public class MemoryService {
         return newestFirst;
     }
 
+    /** Only the notes still true: what the coach must not contradict when it advises. */
+    public List<MemoryEntry> listOpen(UUID userId) {
+        return memories.findOpen(userId, MAX_MEMORIES_PER_USER);
+    }
+
+    /**
+     * Marks a note as no longer true, with the athlete's own words for why.
+     *
+     * <p>The half of memory that was missing. A note could be born and could be deleted, and
+     * neither is what happens to a niggle: <i>"ha in nota che soffro i polpacci, dovrebbe chiedermi
+     * come va il dolore e in base alla risposta eliminare la nota precedente se e' passato"</i>. A
+     * complaint that has passed is not a mistake to erase, it is a fact with an end date - and the
+     * coach that keeps working around it in May is a coach reading March.
+     *
+     * <p>Closing keeps the row. The athlete sees it among their notes, marked and dated, and can
+     * reopen it the day the calves come back. What changes is only that the prompt stops carrying
+     * it as a live constraint.
+     *
+     * @param because what the athlete said that closed it, for the note's own record
+     * @return true when a note of theirs was actually closed
+     */
+    public boolean resolve(UUID memoryId, UUID userId, String because) {
+        boolean closed = memories.resolve(memoryId, userId, trimmed(because));
+        if (closed) {
+            log.info("Memory {} closed for user {}", memoryId, userId);
+        }
+        return closed;
+    }
+
+    /** Puts a closed note back among the live ones. */
+    public boolean reopen(UUID memoryId, UUID userId) {
+        return memories.reopen(memoryId, userId);
+    }
+
+    /** At most one line, and never null: the reason is stored beside the note, not analysed. */
+    private static String trimmed(String because) {
+        if (because == null || because.isBlank()) {
+            return null;
+        }
+        String oneLine = because.strip().replaceAll("\\s+", " ");
+        return oneLine.length() <= MAX_CONTENT_LENGTH ? oneLine
+                : oneLine.substring(0, MAX_CONTENT_LENGTH);
+    }
+
     /**
      * Forgets one memory at the athlete's request.
+     *
+     * <p>Deletion stays the athlete's own act, from their own page. What the coach can do is
+     * {@link #resolve}: close a note without destroying it.
      *
      * @return true when something was deleted; false covers both "no such memory" and "not yours"
      */

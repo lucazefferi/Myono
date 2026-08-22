@@ -92,7 +92,7 @@ class CoachPromptTest {
     void includesMemoryDates() {
         MemoryEntry entry = new MemoryEntry(
                 UUID.randomUUID(), "Achilles pain on the left side",
-                MemorySource.CHAT_NOTE, Instant.parse("2026-05-12T10:00:00Z"), 0.2);
+                MemorySource.CHAT_NOTE, Instant.parse("2026-05-12T10:00:00Z"), null, 0.2);
 
         String context = prompt.athleteContext(profile("Luca", null, null), List.of(entry));
 

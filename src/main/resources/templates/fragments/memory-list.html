@@ -21,9 +21,23 @@
     </p>
 
     <ul class="memory-list" th:unless="${#lists.isEmpty(memories)}">
-        <li th:each="entry : ${memories}" class="memory">
+        <li th:each="entry : ${memories}" class="memory"
+            th:classappend="${entry.isOpen()} ? '' : 'memory-closed'">
             <!--/* th:text, not th:utext: a memory can contain whatever the athlete typed. */-->
             <p class="memory-text" th:text="${entry.content()}">Note.</p>
+
+            <!--/*
+              Una nota chiusa resta qui, barrata e con la data in cui e' finita.
+
+              Il coach puo' chiuderne una quando l'atleta dice che un fastidio e' passato, e da quel
+              momento smette di essere un vincolo nei suoi consigli. Ma resta roba dell'atleta: se la
+              vede, sa quando e' finita, e se il fastidio torna la riapre da qui - senza doverla
+              cancellare e riscrivere, che perderebbe la data in cui era cominciata.
+            */-->
+            <p class="muted memory-closed-note" th:unless="${entry.isOpen()}"
+               th:text="#{memory.closedOn(${when.format(entry.resolvedAt(), 'dd/MM/yyyy')})}">
+                Closed on 01/01/2026.
+            </p>
 
             <!--/*
               Correcting a note, rather than only deleting it. Any of them, including one the coach
@@ -52,6 +66,13 @@
                       th:text="${when.format(entry.createdAt(), 'dd/MM/yyyy')}">01/01/2026</span>
                 <!--/* Swaps the list in place, so forgetting a note leaves the athlete exactly
                      where they were. th:action stays as the no-JavaScript fallback. */-->
+                <form th:unless="${entry.isOpen()}"
+                      th:action="@{'/memory/' + ${entry.id()} + '/reopen'}" method="post"
+                      th:hx-post="@{'/memory/' + ${entry.id()} + '/reopen'}"
+                      hx-target="#memory-list" hx-swap="outerHTML">
+                    <button class="link-button" type="submit"
+                            th:text="#{memory.reopen}">Reopen</button>
+                </form>
                 <form th:action="@{'/memory/' + ${entry.id()} + '/delete'}" method="post"
                       th:hx-post="@{'/memory/' + ${entry.id()} + '/delete'}"
                       th:attr="data-confirm=#{memory.deleteConfirm}"

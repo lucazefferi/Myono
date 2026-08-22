@@ -221,11 +221,96 @@ public class CoachTools {
         List<MemoryEntry> found = memory.recall(userId, query);
         java.time.ZoneId zone = clock.zoneOf(userId);
 
+        // L'id viene restituito perche' e' l'unico modo di chiuderne una: closeAthleteNote accetta
+        // solo un id uscito da qui, e comunque lo verifica contro l'atleta della richiesta.
         return Map.of("memories", found.stream()
                 .map(entry -> Map.of(
+                        "id", entry.id().toString(),
                         "date", dayOf(entry.createdAt(), zone),
                         "note", entry.content()))
                 .toList());
+    }
+
+    /**
+     * Closes a note that has stopped being true.
+     *
+     * <p>The rule below - no tool deletes or modifies anything - is older than this method and this
+     * method does not break it. Closing keeps the row: the athlete still sees the note on their own
+     * page, dated and marked, and can reopen it. The worst a model steered by planted text can do
+     * here is silence one of their notes, in a place where they will find it.
+     *
+     * <p>Why it exists at all: memory could only grow. A calf niggle written in March stayed a live
+     * constraint in every prompt for ever, and the coach went on training around calves that had
+     * been fine for two months. <i>"Dovrebbe chiedermi come va il dolore e in base alla risposta
+     * eliminare la nota precedente se e' passato o crearne di nuove."</i> Asking is the other half,
+     * and it is in the prompt; this is what makes the answer worth anything.
+     */
+    /**
+     * Rewrites a note that has changed rather than ended.
+     *
+     * <p>Asked for in the athlete's own example: <i>"sono guariti dalla lussazione alla spalla,
+     * allora lui modifica 'ha una lussazione alla spalla' in 'è guarito da poco da una
+     * lussazione'"</i>. Closing is the wrong shape for that - what is true today is neither the old
+     * sentence nor nothing. A shoulder six weeks out of a dislocation still deserves care, and a
+     * coach who has only "closed" the note trains it like a shoulder that was never hurt.
+     *
+     * <p><b>This does change stored data, and the old rule here said no tool would.</b> That rule
+     * bought its safety by leaving the memory unable to age, which is a real cost paid every day
+     * against an attack that has to get past the sanitiser first. The bound that replaces it: the
+     * note must be one of the caller's own, found through {@link #searchTrainingMemory}, and it
+     * stays on their notes page where they can read it, correct it and delete it themselves. The
+     * worst a model steered by planted text can do is rewrite a sentence in a page the athlete
+     * owns - not reach anything else, and not hide what it did.
+     *
+     * <p>The date the note was first written is kept, deliberately: <i>when</i> a dislocation
+     * happened is half of what makes the sentence useful six weeks later.
+     */
+    @Tool(description = "Rewrite a note about the athlete whose situation has changed but not ended "
+            + "- an injury that is healing, a limitation that is now partial. Use ONLY on what the "
+            + "athlete has just told you, keeping the note one short sentence describing what is "
+            + "true today. The date it was first written is preserved. If the situation has ended "
+            + "outright, use closeAthleteNote instead.")
+    public Map<String, Object> updateAthleteNote(
+            @ToolParam(description = "The note's id, exactly as returned by searchTrainingMemory")
+            String noteId,
+            @ToolParam(description = "The note as it should read now, one short sentence")
+            String note,
+            ToolContext context) {
+
+        UUID userId = userIdFrom(context);
+        UUID id;
+        try {
+            id = UUID.fromString(noteId.strip());
+        } catch (IllegalArgumentException notAnId) {
+            return Map.of("updated", false, "reason", "no such note");
+        }
+        String refusal = memory.editNote(userId, id, note);
+        return refusal == null ? Map.of("updated", true)
+                : Map.of("updated", false, "reason", refusal);
+    }
+
+    @Tool(description = "Close a note about the athlete that has stopped being true - a niggle that "
+            + "has passed, a limitation that is over. Use ONLY after the athlete has said so in "
+            + "their own words. The note is kept and stays visible to them; it just stops being "
+            + "treated as a current constraint. If the situation changed rather than ended, close "
+            + "this note and save a new one describing what is true now.")
+    public Map<String, Object> closeAthleteNote(
+            @ToolParam(description = "The note's id, exactly as returned by searchTrainingMemory")
+            String noteId,
+            @ToolParam(description = "What the athlete said that closed it, in one short sentence")
+            String because,
+            ToolContext context) {
+
+        UUID userId = userIdFrom(context);
+        UUID id;
+        try {
+            id = UUID.fromString(noteId.strip());
+        } catch (IllegalArgumentException notAnId) {
+            // Un id inventato non e' un errore da propagare: e' una risposta "non ho chiuso niente".
+            return Map.of("closed", false, "reason", "no such note");
+        }
+        boolean closed = memory.resolve(id, userId, because);
+        return Map.of("closed", closed);
     }
 
     @Tool(description = "Remember something the athlete said about themselves, such as an injury or a preference. "

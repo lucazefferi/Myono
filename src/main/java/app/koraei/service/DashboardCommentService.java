@@ -476,6 +476,7 @@ public class DashboardCommentService {
         appendNotes(text, userId);
         appendThisWeek(text, userId);
         appendOtherBoxes(text, userId, box);
+        appendPreviousAdvice(text, userId, box);
         text.append('\n');
 
         switch (box) {
@@ -502,7 +503,46 @@ public class DashboardCommentService {
                         + "- SHAPE: open with ONE short sentence that is the verdict and can stand"
                         + " alone - it is all the athlete sees until they expand. Then a blank"
                         + " line, then three to five sentences of reasoning: which figure decided"
-                        + " it, which goal it serves, what to do next and what to watch.\n");
+                        + " it, which goal it serves, what to do next and what to watch.\n"
+                        // La domanda finale, e non e' un vezzo: sotto questa frase c'e' la riga per
+                        // rispondere, e la risposta e' l'unico modo in cui il coach viene a sapere
+                        // cio' che nessun sensore gli dira' mai - come sta un polpaccio, com'e'
+                        // andata davvero una seduta, se un dolore e' passato.
+                        + "- END WITH EXACTLY ONE QUESTION, on its own line, addressed to them."
+                        + " There is a line to answer it directly under your text, and the answer"
+                        + " is the only way you ever learn the things no watch records. One"
+                        + " question, never two, and never rhetorical: it must be answerable in a"
+                        + " sentence and its answer must be able to change what you advise"
+                        + " tomorrow.\n"
+                        + "- WHAT TO ASK ABOUT, in this order of priority.\n"
+                        + "  (1) An open note that reports a pain, a niggle, an injury or a"
+                        + " limitation. Ask how THAT is now, by name, in their own words for it."
+                        + " Each note above carries how many days old it is, and that number is the"
+                        + " point: compare it with how long that kind of thing usually takes. A"
+                        + " dislocated shoulder is normally settling by four to six weeks, a"
+                        + " muscle strain in two to four, tendon pain in months rather than weeks."
+                        + " When the usual time has passed, ask in a way that says you know it -"
+                        + " \"come va la spalla? a sei settimane dovrebbe essere a posto\" - and"
+                        + " when it clearly has not, ask how it is going rather than whether it is"
+                        + " over. These are rules of thumb for knowing WHEN TO ASK, never a"
+                        + " diagnosis and never a clearance to train: only they, and a"
+                        + " professional, can say that. Take the oldest such note you have not"
+                        + " asked about recently, not always the same one.\n"
+                        + "  (2) With no such note open, this is still the first thing they read"
+                        + " today, so ask for the day's update outright: whether anything has"
+                        + " changed since yesterday that bears on their training - a niggle, an"
+                        + " illness, sleep, work, a change of plan for the week - naming the goal"
+                        + " it would affect so the question is about them and not a form to fill"
+                        + " in.\n"
+                        + "  (3) Only if you have already asked (2) recently, ask how a specific"
+                        + " recent session actually went - how it felt, how the legs answered -"
+                        + " naming the session.\n"
+                        + "  Never ask something you were already told above; a question whose"
+                        + " answer is in your own prompt reads as not having listened.\n"
+                        + "- WHAT THEIR ANSWER DOES, so the question is worth asking: their reply"
+                        + " goes into the conversation, where you can update the note that prompted"
+                        + " it - rewrite it to what is true today, or close it if it is over. Ask"
+                        + " the question whose answer would actually change one of those notes.\n");
                 // As a percentage, in the words the athlete sees. The prompt used to hand over two
                 // totals "in points" and their ratio, and the coach quoted the points back - which
                 // is a unit nobody on either side of the conversation can interpret, and it is now
@@ -766,7 +806,18 @@ public class DashboardCommentService {
             case LOAD -> """
                     the whole picture: how hard the last days have been, what is still owed this
                     week, and whether to push or recover. You may draw on any discipline, because
-                    this is the one reading that looks at all of them at once.""";
+                    this is the one reading that looks at all of them at once.
+                    AND NOT ONLY REST AND RECOVERY. Half of coaching is what to do and how to do
+                    it, and this section kept saying only when to stop. Judge the training itself:
+                    how the sessions were executed and what to change in the next one. Paces
+                    against the purpose of the session - an easy run at threshold pace is a hard
+                    session pretending to be an easy one, and it is the commonest way a week goes
+                    wrong. Cadence and stride against the athlete's history. Whether the gym work
+                    is progressing at all, or the same loads have come round three times. Whether
+                    the split between hard and easy is a split or a flat middle. What a session was
+                    FOR, and whether it did it. Be concrete and technical - a target pace, a rep
+                    range, a number of steps per minute, a load to add - and never trade a specific
+                    instruction for a general encouragement.""";
             case LAST_SESSION -> """
                     the training done today, and how it sits against the rest: the rest taken before
                     it, the sessions of the days before, and how the week is going. If there were
@@ -821,16 +872,67 @@ public class DashboardCommentService {
     }
 
     private void appendNotes(StringBuilder text, UUID userId) {
-        List<MemoryEntry> notes = memory.listAll(userId).stream().limit(MAX_NOTES_IN_PROMPT).toList();
+        // Aperte, non tutte. Una nota chiusa e' una cosa che era vera - un fastidio passato - e
+        // tenerla qui e' il difetto per cui si e' potuta chiudere: il coach continuava a girare
+        // intorno ai polpacci di marzo a maggio.
+        List<MemoryEntry> notes = memory.listOpen(userId).stream().limit(MAX_NOTES_IN_PROMPT).toList();
         if (notes.isEmpty()) {
             return;
         }
         text.append("\nWHAT THE ATHLETE HAS TOLD THE COACH, newest first."
                 + " These override every recommendation.\n");
-        notes.forEach(note -> text.append("- ")
-                .append(DateTimeFormatter.ISO_LOCAL_DATE.format(
-                        note.createdAt().atZone(clock.zoneOf(userId))))
-                .append(": ").append(note.content()).append('\n'));
+        // L'eta' in giorni accanto alla data, e non e' un di piu': la regola di sotto dice al coach
+        // di confrontarla con i tempi di guarigione tipici, e far fare a un modello la sottrazione
+        // fra due date e' il modo piu' semplice di ottenere "sei settimane" da qualcosa di otto.
+        java.time.LocalDate today = clock.today(userId);
+        notes.forEach(note -> {
+            java.time.LocalDate written = note.createdAt().atZone(clock.zoneOf(userId)).toLocalDate();
+            long days = java.time.temporal.ChronoUnit.DAYS.between(written, today);
+            text.append("- ").append(DateTimeFormatter.ISO_LOCAL_DATE.format(written))
+                    .append(" (").append(days).append(" days ago): ")
+                    .append(note.content()).append('\n');
+        });
+        text.append("None of these has an end date on it. A complaint written weeks ago may have"
+                + " passed weeks ago, and you have no way of knowing which - only the athlete"
+                + " does.\n");
+    }
+
+    /**
+     * What this same section said last time, so it does not say it again.
+     *
+     * <p>The complaint that produced this: <i>"le risposte e i consigli sono ancora troppo generici,
+     * spesso uguali al giorno prima"</i>. Nothing was broken. A section is rewritten daily from
+     * inputs that barely move between a Tuesday and a Wednesday, and a model given the same facts
+     * and the same instruction writes the same sentence — correctly. Repetition was not a failure of
+     * the model, it was a missing input: it had never been told what it had already said.
+     *
+     * <p>So the previous text goes in, as plain text, with the one rule that makes it useful. Note
+     * what the rule is <b>not</b>: it is not "say something different", which buys novelty by making
+     * things up. It is "if the situation has not moved, then go a layer deeper on it or take up the
+     * part of it you have not covered yet" — the same subject, further in. A week that has not
+     * changed still has an unexamined side, and the athlete who read yesterday's sentence is exactly
+     * the person who deserves the next one.
+     */
+    private void appendPreviousAdvice(StringBuilder text, UUID userId, DashboardBox box) {
+        BoxAdvice previous = comments.advice(userId).get(box);
+        if (previous == null || previous.html() == null || previous.html().isBlank()) {
+            return;
+        }
+        String said = CoachReplyRenderer.toPlainText(previous.html());
+        if (said.isBlank()) {
+            return;
+        }
+        text.append("\nWHAT YOU ALREADY TOLD THEM UNDER THIS SAME SECTION, and they have read:\n")
+                .append("\"").append(said).append("\"\n")
+                .append("DO NOT WRITE THAT AGAIN. Not the same recommendation in other words, not"
+                        + " the same figure as the reason, not the same closing question. If the"
+                        + " situation genuinely has not moved since, then take it a layer deeper or"
+                        + " take up the side of it you did not cover - the technique of the sessions"
+                        + " rather than their quantity, the balance between disciplines, the"
+                        + " progression of the loads, what the numbers say about how they are"
+                        + " executing the training and not only about how much of it there is."
+                        + " Repeating yourself is the one failure this section cannot afford: it is"
+                        + " the first thing on the page, every day.\n");
     }
 
     /**

@@ -128,7 +128,7 @@ class UngroundedClaimTest {
         when(memories.findSimilar(eq(athlete), any(), anyDouble(), anyInt()))
                 .thenReturn(List.of(new MemoryEntry(
                         UUID.randomUUID(), "Tende a interrompere frequentemente le sessioni.",
-                        MemorySource.INSIGHT, Instant.now(), 0.04)));
+                        MemorySource.INSIGHT, Instant.now(), null, 0.04)));
 
         assertThat(service.rememberIfNew(
                 athlete, "Tende a saltare le sessioni di corsa.", MemorySource.INSIGHT)).isFalse();
