@@ -782,3 +782,39 @@ anybody except the browser console.
   finds, and missing here neither deletes nor sends anything — it picks the colour next door, which
   is visible instantly and corrected by the next tap. In the sign-up form, where the same row is a
   real field, the full 44 stays.
+
+- **The agenda page shows the week first, then asks its questions.** The three intake questions and
+  the "ask Koræi for a week" button opened the page, so the first thing an athlete met was a
+  questionnaire. Asked to be turned round — "La tua settimana deve essere per prima poi le tre
+  domande" — and it reads better that way too: the page is opened to see how the week stands, and
+  both forms under it are what to do *after* looking. The questions stay attached to the button that
+  uses them rather than to the page, because they are the premise of that one request.
+
+- **The second week of rows became a calendar of the whole month.** The grid used to grow next
+  week's seven rows at the weekend, so it showed a fortnight on a Saturday and one week on a
+  Wednesday: what lay beyond Sunday depended on the day somebody happened to look. It is now always
+  its own seven rows, with a month calendar underneath — "la settimana prossima deve mostrare
+  calendario del mese completo". Whole weeks, Monday-first, the days spilling in from the months
+  either side drawn quieter but still real, so the columns are weekdays all the way down.
+
+  The calendar says *where*, not *what*: seven columns on a phone hold a number and no room for a
+  discipline, and the detail already has two homes — this week's rows above it and the list below
+  for everything past them. Every day from today on is a link that reopens the page with the form
+  already on that day; a link and not a script, because the policy has no `unsafe-inline` and a
+  calendar that comes alive only once a file arrives does nothing on a slow connection. Days already
+  gone are plain text, since nobody plans backwards. One method decides how far the calendar reaches
+  and how far a session may be moved, so a drawn day and a droppable day cannot drift apart.
+
+- **Only three disciplines can be planned: running, walking and the gym.** Asked for directly, and
+  the line it draws is worth keeping straight against `selectable()`. That list answers "what do you
+  train", which is a declaration and may name a bike or a pool. This one answers "what are you doing
+  on Thursday", and each of these three is something the application can then follow all the way
+  through — a schedule to load, a distance to compare, an imported activity to close the day with. A
+  planned swim is a row nothing ever closes.
+
+  The dropdown offering three is not the control: the server accepts three too, or changing the
+  posted value would plan a swim — verified by posting one, which is refused. The exception is a
+  session that already carries something else, planned before the list narrowed or accepted from a
+  coach's week (held to the athlete's declared disciplines instead): the edit control keeps its own
+  discipline in the list and the parser accepts it, so moving one to another day cannot silently
+  turn it into a run.

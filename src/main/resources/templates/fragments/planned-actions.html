@@ -66,6 +66,19 @@
                             <label th:for="'sport-' + ${entry.id()}"
                                    th:text="#{planned.field.sport}">Discipline</label>
                             <select th:id="'sport-' + ${entry.id()}" name="sport" required>
+                                <!--/*
+                                  La disciplina che la seduta ha gia', quando non e' fra le tre che
+                                  si possono scegliere oggi.
+
+                                  Senza questa riga una pedalata - scritta prima che la lista si
+                                  restringesse, oppure accettata da una settimana del coach - si
+                                  aprirebbe su una tendina che non la contiene: il browser
+                                  selezionerebbe la prima voce e spostarla di giorno la
+                                  trasformerebbe in una corsa senza che nessuno lo abbia chiesto.
+                                */-->
+                                <option th:if="${!sports.contains(entry.sport())}" selected
+                                        th:value="${entry.sport().id()}"
+                                        th:text="#{'sport.' + ${entry.sport().name().toLowerCase()}}">Cycling</option>
                                 <option th:each="choice : ${sports}" th:value="${choice.id()}"
                                         th:selected="${choice == entry.sport()}"
                                         th:text="#{'sport.' + ${choice.name().toLowerCase()}}">Running</option>

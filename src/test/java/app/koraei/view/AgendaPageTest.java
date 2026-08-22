@@ -30,25 +30,98 @@ class AgendaPageTest {
     }
 
     /**
-     * The divider between the two weeks, in one loop with the rows.
+     * Seven rows, and a month calendar for everything past them.
      *
-     * <p>It was written as a second {@code th:each} over the same list, which does not interleave —
-     * it emits every divider and then every day. Reported with "SETTIMANA PROSSIMA" printed above
-     * Monday the 10th, a day already gone: the label was in the right list and at the wrong end of
-     * it.
+     * <p>The grid used to grow a second week of rows at the weekend, with a "SETTIMANA PROSSIMA"
+     * divider between them. Two faults lived there: the divider was written as a second
+     * {@code th:each} over the same list, which does not interleave but emits every divider and then
+     * every day — it printed the label above a Monday already gone — and the rows themselves were
+     * seven days chosen by the day somebody happened to look, so anybody opening the page midweek
+     * could see nothing beyond Sunday.
+     *
+     * <p>Both go away with the same change: the week is always its own seven rows, and what lies
+     * beyond them is a calendar of the whole month. Asked for in those words — "la settimana
+     * prossima deve mostrare calendario del mese completo".
      */
     @Test
-    @DisplayName("the week divider is emitted inside the day loop, not before it")
-    void theDividerIsInterleaved() throws IOException {
+    @DisplayName("the week is seven rows, and the month beyond it is a calendar")
+    void theWeekIsAWeekAndTheMonthIsACalendar() throws IOException {
         String page = read(PAGE);
 
         assertThat(page)
                 .as("one iteration, on a block that emits no tag of its own")
-                .contains("<th:block th:each=\"slot, it : ${agendaWeek}\">");
+                .contains("<th:block th:each=\"slot : ${agendaWeek}\">");
         assertThat(page)
-                .as("and the divider is a condition inside it, not a loop of its own")
-                .contains("<li class=\"agenda-week-break\" th:if=\"${slot.startsWeek() and !it.first}\"")
-                .doesNotContain("<li class=\"agenda-week-break\" th:each=");
+                .as("no divider and no second week of rows to divide")
+                .doesNotContain("agenda-week-break");
+        assertThat(read(SERVICE))
+                .as("the grid is this week, whatever day it is read on")
+                .contains("LocalDate last = week.sunday();");
+
+        assertThat(page)
+                .as("and the month is drawn as a calendar under it")
+                .contains("${agendaMonth.cells()}")
+                .contains("agenda-month-grid");
+        assertThat(read(SERVICE))
+                .as("whole weeks, so the columns are weekdays all the way down")
+                .contains("previousOrSame(java.time.DayOfWeek.MONDAY)");
+    }
+
+    /**
+     * A day on the calendar opens the form on that day, with a link rather than a script.
+     *
+     * <p>The Content-Security-Policy has no {@code unsafe-inline}, and a calendar that only comes
+     * alive once a file has arrived is a calendar that does nothing on a slow connection. Days
+     * already gone are not links at all: nobody plans backwards, and a control that refuses every
+     * press is worse than no control.
+     */
+    @Test
+    @DisplayName("tapping a day opens the form on it, and the past is not tappable")
+    void aDayOpensTheForm() throws IOException {
+        String page = read(PAGE);
+
+        assertThat(page).contains("@{/planned(day=${cell.isoDay()})}");
+        assertThat(page)
+                .as("only from today onwards")
+                .contains("th:if=\"${cell.isPlannable()}\"")
+                .contains("th:unless=\"${cell.isPlannable()}\"");
+        assertThat(page)
+                .as("and the form opens on the day that was tapped")
+                .contains("th:value=\"${chosenDay}\"");
+        assertThat(read(Path.of(
+                "src/main/java/app/koraei/controller/PlannedSessionController.java")))
+                .as("read back as a date, so nothing else can reach the field")
+                .contains("java.time.LocalDate.parse(day.strip()).toString()");
+    }
+
+    /**
+     * Only three disciplines can be written down, and one that is already stored survives an edit.
+     *
+     * <p>"Permettere di inserire solo allenamento di corsa camminata e palestra" — the three the
+     * application can follow all the way through, with a schedule to load, a distance to compare and
+     * an imported activity to close the day with. The dropdown offering three is not the control:
+     * the server accepts three too, or changing the posted value would plan a swim.
+     *
+     * <p>The exception is a session that already carries something else — planned before the list
+     * narrowed, or accepted from a coach's week, which is held to the athlete's declared disciplines
+     * instead. Moving one of those to another day must not silently turn it into a run.
+     */
+    @Test
+    @DisplayName("three disciplines to choose from, and an older one is not rewritten")
+    void onlyThreeCanBePlanned() throws IOException {
+        assertThat(read(Path.of("src/main/java/app/koraei/model/SportType.java")))
+                .contains("return List.of(RUNNING, WALKING, STRENGTH);");
+        assertThat(read(Path.of(
+                "src/main/java/app/koraei/controller/PlannedSessionController.java")))
+                .as("the form offers those three")
+                .contains("SportType.plannable()");
+        assertThat(read(SERVICE))
+                .as("and the server accepts those three, plus whatever the session already was")
+                .contains("if (!SportType.plannable().contains(sport) && sport != alreadyStored) {")
+                .contains("parse(userId, form, found.get().getSport())");
+        assertThat(read(ACTIONS))
+                .as("the edit control keeps a discipline it could not otherwise show")
+                .contains("th:if=\"${!sports.contains(entry.sport())}\"");
     }
 
     /**

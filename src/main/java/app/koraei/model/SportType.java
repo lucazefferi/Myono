@@ -53,6 +53,27 @@ public enum SportType {
     }
 
     /**
+     * The sports a session can be written down as, which is a shorter list than what an athlete can
+     * say they train.
+     *
+     * <p>Three: running, walking, and the gym. Asked for directly — "permettere di inserire solo
+     * allenamento di corsa camminata e palestra" — and the reason it is not the same list as
+     * {@link #selectable()} is worth keeping straight. That one answers "what do you train", which
+     * is a declaration and may name a bike or a pool. This one answers "what are you going to do on
+     * Thursday", and every one of these three is something the application can then follow all the
+     * way through: a schedule to load, a distance to compare, an imported activity to close the day
+     * with. A planned swim is a row nothing ever closes.
+     *
+     * <p>It bounds the form and the value it accepts, not what is already stored: a session planned
+     * as a ride before this list existed still renders, still moves and still deletes. Nor does it
+     * bound the coach, whose proposals are held to the athlete's declared disciplines instead —
+     * a different question with a different right answer.
+     */
+    public static List<SportType> plannable() {
+        return List.of(RUNNING, WALKING, STRENGTH);
+    }
+
+    /**
      * Whether a weekly target for this sport is a distance or a count of sessions.
      *
      * <p>There is no honest single number covering both: "3" means three kilometres to a runner and

@@ -143,7 +143,12 @@ public class PlannedSessionService {
     public List<AgendaDay> week(UUID userId) {
         LocalDate today = clock.today(userId);
         TrainingWeek week = TrainingWeek.containing(today);
-        LocalDate last = week.isClosing(today) ? week.next().sunday() : week.sunday();
+        // Sette righe, sempre. Nel fine settimana ne comparivano quattordici, per dare un posto dove
+        // atterrare a chi stava programmando la settimana dopo; adesso quel posto e' il calendario
+        // del mese qui sotto, che lo mostra tutto invece di sette giorni scelti dal giorno in cui
+        // capita di guardare. Chiesto cosi': "la settimana prossima deve mostrare calendario del
+        // mese completo".
+        LocalDate last = week.sunday();
 
         List<PlannedSession> booked = sessions.between(userId, week.monday(), last);
         List<PlannedSessionView> found = view(userId, booked);
@@ -467,7 +472,10 @@ public class PlannedSessionService {
     public List<PlannedSessionView> outsideTheWeek(UUID userId) {
         LocalDate today = clock.today(userId);
         TrainingWeek week = TrainingWeek.containing(today);
-        LocalDate lastOnGrid = week.isClosing(today) ? week.next().sunday() : week.sunday();
+        // La griglia adesso e' sempre una settimana sola, quindi il confine e' la sua domenica.
+        // Cio' che cade dopo lo si vede segnato nel calendario del mese e lo si legge per esteso
+        // qui: il calendario dice quando, questa lista dice cosa.
+        LocalDate lastOnGrid = week.sunday();
 
         // Its own read rather than a filter over agenda(). That window runs back seven days from
         // TODAY, which on a Sunday reaches only as far as this Monday - so the unresolved sessions
@@ -485,6 +493,113 @@ public class PlannedSessionService {
 
     /** How many rows one week of the agenda draws. Seven, because a week is seven days. */
     public static final int DAYS_ON_AGENDA = 7;
+
+    // ---------- il mese, come calendario ----------
+
+    /**
+     * The month the page draws under the week, as whole weeks of seven days.
+     *
+     * <p>It replaces the second block of day rows that used to appear at the weekend. Those rows
+     * were seven days chosen by the day somebody happened to look — on a Saturday you saw next week,
+     * on a Wednesday you saw nothing at all — and what an athlete planning ahead actually wants is
+     * the shape of the month: which weekends are free, where the race is, how far the block runs.
+     * Asked for in those words: "la settimana prossima deve mostrare calendario del mese completo".
+     *
+     * <p>Whole weeks rather than the month's own days, because a calendar with a ragged first row is
+     * not a calendar: the grid starts on the Monday on or before the first, and ends on the Sunday
+     * on or after the last, so every row is seven cells and the columns are weekdays all the way
+     * down. The days that spill in from the months either side are drawn quieter and are still real
+     * days — something planned on one of them is shown, because hiding it would make the calendar
+     * lie about the week it is part of.
+     *
+     * <p>Marks, not contents. A cell says how many sessions are on that day and nothing else: at
+     * seven columns on a phone there is room for a number and no room for a discipline, and the
+     * detail already has two places to live — this week's rows above, and the list below for
+     * everything beyond them.
+     */
+    @Transactional(readOnly = true)
+    public MonthGrid month(UUID userId) {
+        LocalDate today = clock.today(userId);
+        java.time.YearMonth month = java.time.YearMonth.from(today);
+        LocalDate first = month.atDay(1).with(java.time.temporal.TemporalAdjusters
+                .previousOrSame(java.time.DayOfWeek.MONDAY));
+        LocalDate last = lastDayOnTheCalendar(today);
+
+        // One read for the whole grid, counted by day. The cells only ever show a count, so the
+        // views are never built: this is the one place on the page that touches six weeks of rows,
+        // and turning each of them into a view to then discard it would be work nobody sees.
+        java.util.Map<LocalDate, Long> byDay = sessions.between(userId, first, last).stream()
+                .filter(session -> session.getStatus() != PlannedStatus.SKIPPED)
+                .collect(java.util.stream.Collectors.groupingBy(
+                        PlannedSession::getPlannedOn, java.util.stream.Collectors.counting()));
+
+        List<MonthCell> cells = new ArrayList<>();
+        for (LocalDate day = first; !day.isAfter(last); day = day.plusDays(1)) {
+            cells.add(new MonthCell(day,
+                    java.time.YearMonth.from(day).equals(month),
+                    day.equals(today),
+                    day.isBefore(today),
+                    byDay.getOrDefault(day, 0L).intValue()));
+        }
+        return new MonthGrid(month, cells);
+    }
+
+    /**
+     * The last day the page's calendar reaches, which is also as far as a session may be moved.
+     *
+     * <p>One method because two answers would drift: a grid that draws a day nobody may move a
+     * session onto is a day that rejects a drag with no way to know it would, and the opposite is a
+     * move that lands somewhere the page cannot show.
+     */
+    private static LocalDate lastDayOnTheCalendar(LocalDate today) {
+        return java.time.YearMonth.from(today).atEndOfMonth()
+                .with(java.time.temporal.TemporalAdjusters.nextOrSame(java.time.DayOfWeek.SUNDAY));
+    }
+
+    /** The month as a calendar: the month it is, and its cells in whole weeks of seven. */
+    public record MonthGrid(java.time.YearMonth month, List<MonthCell> cells) {
+
+        /** The month's name, for the heading over the grid. */
+        public String label(java.util.Locale locale) {
+            return month.getMonth().getDisplayName(java.time.format.TextStyle.FULL, locale)
+                    + " " + month.getYear();
+        }
+
+        /**
+         * The seven weekday initials over the columns, starting on Monday.
+         *
+         * <p>Built from the locale rather than written into the template, so the Italian reads
+         * L M M G V S D and the English M T W T F S S without a second list to keep in step.
+         */
+        public List<String> weekdays(java.util.Locale locale) {
+            List<String> names = new ArrayList<>();
+            for (int i = 0; i < 7; i++) {
+                names.add(java.time.DayOfWeek.MONDAY.plus(i)
+                        .getDisplayName(java.time.format.TextStyle.NARROW, locale));
+            }
+            return names;
+        }
+    }
+
+    /** One day on that calendar. */
+    public record MonthCell(LocalDate day, boolean inMonth, boolean isToday, boolean isPast,
+            int sessions) {
+
+        /** The number in the cell. */
+        public int number() {
+            return day.getDayOfMonth();
+        }
+
+        /** Whether the day can be planned into: today or later, and nothing else. */
+        public boolean isPlannable() {
+            return !isPast;
+        }
+
+        /** The value the day link puts in the form's date field. */
+        public String isoDay() {
+            return day.toString();
+        }
+    }
 
     /**
      * Where the athlete is in the turn of the week, for the homepage's invitation to plan.
@@ -577,8 +692,10 @@ public class PlannedSessionService {
             return "planned.error.noDay";
         }
         LocalDate today = clock.today(userId);
-        TrainingWeek week = TrainingWeek.containing(today);
-        LocalDate last = week.isClosing(today) ? week.next().sunday() : week.sunday();
+        // Fino alla fine del calendario che la pagina disegna, non piu' fino all'ultima riga della
+        // griglia: il calendario del mese arriva piu' lontano di quanto arrivasse la seconda
+        // settimana di righe, quindi spostare una seduta puo' arrivare piu' lontano di prima.
+        LocalDate last = lastDayOnTheCalendar(today);
         // Never backwards: the rows behind today are there to be read, not to be planned into.
         if (day.isBefore(today) || day.isAfter(last)) {
             return "planned.error.dayOutOfRange";
@@ -624,17 +741,6 @@ public class PlannedSessionService {
          */
         public boolean isPast(LocalDate today) {
             return day.isBefore(today);
-        }
-
-        /**
-         * Whether this row opens a week.
-         *
-         * <p>True of every Monday, which the first row always is. The template uses it to draw a
-         * divider before the second one, so the fortnight the agenda shows at the weekend reads as
-         * two weeks rather than as fourteen days.
-         */
-        public boolean startsWeek() {
-            return day.getDayOfWeek() == java.time.DayOfWeek.MONDAY;
         }
 
         public String dayName(java.util.Locale locale) {
@@ -749,7 +855,7 @@ public class PlannedSessionService {
      */
     @Transactional
     public String schedule(UUID userId, PlannedSessionForm form) {
-        Parsed parsed = parse(userId, form);
+        Parsed parsed = parse(userId, form, null);
         if (parsed.errorKey() != null) {
             return parsed.errorKey();
         }
@@ -776,7 +882,12 @@ public class PlannedSessionService {
         if (found.isEmpty()) {
             return "planned.error.gone";
         }
-        Parsed parsed = parse(userId, form);
+        // La disciplina che la seduta ha gia' passa comunque. Le tre programmabili sono quelle che
+        // si possono scegliere oggi; una pedalata scritta prima che quella lista esistesse - o
+        // accettata da una settimana del coach, che segue le discipline dichiarate e non queste -
+        // deve poter essere spostata di giorno senza che salvarla la trasformi in una corsa o la
+        // faccia rifiutare.
+        Parsed parsed = parse(userId, form, found.get().getSport());
         if (parsed.errorKey() != null) {
             return parsed.errorKey();
         }
@@ -995,7 +1106,7 @@ public class PlannedSessionService {
      * condition — they are all things a person does while filling in a form on a phone, and each one
      * deserves a sentence above the field rather than an error page.
      */
-    private Parsed parse(UUID userId, PlannedSessionForm form) {
+    private Parsed parse(UUID userId, PlannedSessionForm form, SportType alreadyStored) {
         LocalDate day;
         try {
             day = LocalDate.parse(form.day().strip());
@@ -1023,8 +1134,10 @@ public class PlannedSessionService {
         } catch (RuntimeException notASport) {
             return Parsed.rejected("planned.error.sport");
         }
-        if (!SportType.selectable().contains(sport)) {
-            // OTHER is where unrecognised imports land; nobody sets out to do it on a Tuesday.
+        if (!SportType.plannable().contains(sport) && sport != alreadyStored) {
+            // Il modulo ne offre tre e il server ne accetta tre: una tendina non e' un controllo,
+            // e senza questa riga bastava cambiare il valore inviato per programmare una nuotata.
+            // L'eccezione e' la disciplina che la seduta ha gia': vedi update().
             return Parsed.rejected("planned.error.sport");
         }
 

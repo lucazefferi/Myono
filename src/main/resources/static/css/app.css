@@ -5987,16 +5987,87 @@ body.is-dragging-session * {
 .agenda-day-past { opacity: .55; }
 .agenda-day-past .agenda-grip { display: none; }
 
-/* Where next week starts, at the weekend when both are on screen.
-   Fourteen unbroken rows read as a fortnight of days rather than as two weeks, which is the thing
-   the Monday grid exists to make visible. */
-.agenda-week-break {
-  margin: 14px 0 2px;
+/*
+  ---------- il mese, come calendario ----------
+
+  Sotto le sette righe della settimana, al posto delle sette della settimana prossima. Quelle
+  comparivano solo il sabato e la domenica ed erano sette giorni scelti dal momento in cui uno
+  guardava; questo mostra il mese intero a chiunque, in qualunque giorno.
+
+  Sette colonne uguali, quindi grid e non flex: le colonne devono restare incolonnate riga dopo
+  riga, ed e' l'unica cosa che un flex non fa da solo.
+*/
+.agenda-month {
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line-soft);
+}
+.agenda-month-h {
+  margin-bottom: 12px;
   font-family: var(--cond);
-  font-size: 12px;
-  letter-spacing: 1.6px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 2px;
   text-transform: uppercase;
   color: var(--accent-text);
+}
+.agenda-month-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 3px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.agenda-month-weekday {
+  padding-bottom: 4px;
+  font-family: var(--cond);
+  font-size: 12px;
+  letter-spacing: 1px;
+  text-align: center;
+  color: var(--mut2);
+}
+/* La casella e' quadrata e il collegamento la riempie tutta: la zona da premere e' il giorno
+   intero, non il numero dentro. */
+.agenda-month-cell { aspect-ratio: 1; }
+.agenda-month-cell > * {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 10px;
+  background: var(--field);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-2);
+  text-decoration: none;
+}
+.agenda-month-cell a:hover { background: var(--track); }
+/* I giorni degli altri due mesi restano nel calendario perche' completano le settimane, ma non
+   sono questo mese e non devono pesare come i suoi. */
+.agenda-month-out > * { background: none; color: var(--mut2); }
+.agenda-month-past > * { opacity: .5; }
+/* Oggi: un anello, non un riempimento. Il riempimento e' gia' il segno di "qui c'e' qualcosa". */
+.agenda-month-today > * { box-shadow: inset 0 0 0 1.5px var(--accent); color: var(--ink); }
+/* Un giorno con qualcosa dentro, e quante cose. Il numero sta in basso a destra e non al centro:
+   al centro c'e' gia' il giorno, e due cifre sovrapposte non si leggono ne' l'una ne' l'altra. */
+.agenda-month-busy > * { background: var(--accent-soft); color: var(--ink); }
+.agenda-month-dot {
+  position: absolute;
+  right: 3px;
+  bottom: 2px;
+  min-width: 13px;
+  height: 13px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-family: var(--cond);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 13px;
+  text-align: center;
 }
 .agenda-day-head { display: flex; align-items: baseline; gap: 8px; }
 .agenda-day-head .planned-day { font-size: 14px; }

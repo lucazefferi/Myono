@@ -60,9 +60,17 @@ public class PlannedSessionController {
         this.currentUserProvider = currentUserProvider;
     }
 
+    /**
+     * @param day the day a calendar cell was tapped, which the form opens on. Never trusted beyond
+     *     being printed back into a date field: the value that decides anything is the one posted,
+     *     and it goes through the same parser as a day typed by hand.
+     */
     @GetMapping("/planned")
-    public String agenda(Model model) {
+    public String agenda(@RequestParam(required = false) String day, Model model) {
         CurrentUser user = currentUserProvider.get();
+        // Un giorno arriva dal calendario solo se e' davvero una data: cosi' nel campo non puo'
+        // finire altro, e un valore storto apre semplicemente il modulo vuoto invece di rompersi.
+        model.addAttribute("chosenDay", parseDay(day));
         // Only what the grid does not already draw.
         //
         // Reported by Davide: "questa schermata e un casino, ripete le stesse cose e non si capisce a
@@ -79,10 +87,15 @@ public class PlannedSessionController {
         // questions: the rows say which days are free, the list below says what happened to the ones
         // behind us and what is booked beyond the week.
         model.addAttribute("agendaWeek", planned.week(user.id()));
+        // Il mese come calendario, sotto la settimana. Ha preso il posto delle sette righe della
+        // settimana prossima, che comparivano solo nel fine settimana: vedi PlannedSessionService.
+        model.addAttribute("agendaMonth", planned.month(user.id()));
         // "today" is not set here: ThemeAdvice puts the athlete's own today on every page, from the
         // one profile read it already makes. Deciding it here as well would be a second answer to
         // "what day is it for this person" for somebody to change independently of the first.
-        model.addAttribute("sports", SportType.selectable());
+        // Tre, non sette: si programma quello che poi si puo' seguire fino in fondo - una corsa,
+        // una camminata, una seduta in palestra. Vedi SportType.plannable().
+        model.addAttribute("sports", SportType.plannable());
         // Offered as a choice on the form, so a gym session can point at the routine to follow.
         model.addAttribute("plans", plans.all(user.id()));
         // The coach's proposed week, when there is one waiting to be agreed to, and whether the
@@ -92,6 +105,18 @@ public class PlannedSessionController {
         // The three questions, pre-filled with what was answered last time.
         model.addAttribute("intake", users.getIntake(user.id()));
         return "training/planned";
+    }
+
+    /** A day from the calendar link, or null when there is not a real date in it. */
+    private static String parseDay(String day) {
+        if (day == null || day.isBlank()) {
+            return null;
+        }
+        try {
+            return java.time.LocalDate.parse(day.strip()).toString();
+        } catch (java.time.format.DateTimeParseException notADate) {
+            return null;
+        }
     }
 
     /**
