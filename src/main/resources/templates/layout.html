@@ -259,27 +259,32 @@
       past to find what is only here - and eleven destinations is already a list rather than a glance.
       Davide asked for the navigation trimmed to what is not already in the two bars, and this is it.
     */-->
+    <!--/*
+      L'ordine e' quello dettato, e segue come si usa l'applicazione invece di come sono nate le
+      pagine: prima cosa vuoi ottenere, poi cosa hai in programma, poi il coach e la settimana che
+      scrive lui, poi cos'e' successo davvero; e in fondo le cose che si toccano di rado - come
+      entrano i dati e chi sei.
+    */-->
     <a th:href="@{/goals}" th:text="#{menu.goals}">Goals</a>
-    <a th:href="@{/weight}" th:text="#{menu.weight}">Weight</a>
-    <a th:href="@{/diet}" th:text="#{menu.diet}">Eating plan</a>
+    <a th:href="@{/planned}" th:text="#{menu.scheduled}">Scheduled sessions</a>
     <a th:href="@{/coach}" th:text="#{menu.coach}">Your coach</a>
+    <a th:href="@{/planned#propose}" th:text="#{menu.aiPlan}">AI training plan</a>
+    <a th:href="@{/sessions}" th:text="#{menu.history}">Workout history</a>
+
+    <a th:href="@{/diet}" th:text="#{menu.diet}">Eating plan</a>
+    <a th:href="@{/weight}" th:text="#{menu.weight}">Weight</a>
     <a th:href="@{/memory}" th:text="#{menu.memory}">AI notes</a>
 
-    <a th:href="@{/planned#propose}" th:text="#{menu.aiPlan}">AI training plan</a>
-    <a th:href="@{/planned}" th:text="#{menu.scheduled}">Scheduled sessions</a>
-
-    <a th:href="@{/sessions}" th:text="#{menu.history}">Workout history</a>
     <!--/*
-      The .FIT upload. It had no entry point anywhere in the interface: the page, the queue, the
-      parser and their tests were all in place and working, and the only way to reach them was to
-      type /import into the address bar. It left the dashboard when the upload moved off it, and it
-      left this menu when the menu was flattened to eleven one-line destinations — two reasonable
-      changes that between them removed the last door to a whole feature.
+      Il caricamento dei file .FIT non era nell'elenco dettato, e resta lo stesso - accanto alle
+      sincronizzazioni, perche' e' la stessa domanda: come entra qui dentro un allenamento.
 
-      Next to the connections, because they are the same question: how does a workout get in here.
+      Toglierlo sarebbe stato togliere l'ultima porta a una funzione intera: quella pagina, la coda,
+      il parser e i loro test esistono e funzionano, e l'unico altro modo di arrivarci e' scrivere
+      /import nella barra degli indirizzi. E' gia' successo una volta, quando il menu fu appiattito.
     */-->
-    <a th:href="@{/import}" th:text="#{menu.import}">Upload .FIT files</a>
     <a th:href="@{/connections}" th:text="#{menu.sync}">Connections</a>
+    <a th:href="@{/import}" th:text="#{menu.import}">Upload .FIT files</a>
     <a th:href="@{/privacy}" th:text="#{menu.account}">Your data</a>
 
     <span class="menu-sep"></span>
