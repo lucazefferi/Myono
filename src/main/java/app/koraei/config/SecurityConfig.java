@@ -197,7 +197,12 @@ public class SecurityConfig {
                 .rememberMe(remember -> remember.rememberMeServices(rememberMeServices))
                 .logout(logout -> logout
                         .logoutUrl("/logout")
-                        .logoutSuccessUrl("/login?loggedOut")
+                        // Alla vetrina, non al form di accesso. Chi esce non sta cercando di
+                        // rientrare - se lo stesse facendo non sarebbe uscito - e un modulo di
+                        // credenziali come risposta a "esci" e' l'unica pagina che non risponde
+                        // alla cosa appena chiesta. La conferma la porta il parametro, che la
+                        // vetrina rende come una riga sotto la barra.
+                        .logoutSuccessUrl("/?loggedOut")
                         .invalidateHttpSession(true)
                         // The remembered device goes with the session. Spring's logout handler does
                         // the delete through the token repository; the cookie is cleared here as

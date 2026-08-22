@@ -291,6 +291,29 @@ section[id] { scroll-margin-top: 88px; }
   align-items: center;
 }
 
+/*
+  La conferma dell'uscita, sopra l'apertura.
+
+  Verde come le conferme dell'applicazione e non nell'accento: e' un esito, non un invito, e sul
+  colore del marchio si confonderebbe con i due bottoni che ha sotto.
+*/
+/* p.lp-signout e non .lp-signout: ".lp p" qui sopra e' una classe piu' un elemento e vincerebbe
+   sulla sola classe, ridipingendo la riga del grigio del testo comune. Misurato in pagina - era
+   grigia. */
+p.lp-signout {
+  /* Sopra la luce dell'apertura: quella e' posizionata, quindi si dipinge sopra tutto cio' che non
+     lo e' - compresa questa riga, che ne uscirebbe tinta. */
+  position: relative;
+  margin-bottom: 26px;
+  padding: 13px 18px;
+  border: 1px solid color-mix(in srgb, var(--ok) 45%, transparent);
+  border-radius: var(--r-sm);
+  background: color-mix(in srgb, var(--ok) 10%, transparent);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ok);
+}
+
 .lp-badge {
   display: inline-flex;
   align-items: center;

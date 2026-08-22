@@ -161,6 +161,28 @@ class LandingPageTest {
                 .isBetween(panelOpens, picker);
     }
 
+    /**
+     * The page says something to whoever has just signed out, and nothing to everybody else.
+     *
+     * <p>Signing out ends on this page rather than on the sign-in form, which is the right
+     * destination and a silent one: a button is pressed and a presentation page appears, with no
+     * word about whether it worked. The line is what makes it not silent — and it is behind the
+     * parameter, because somebody arriving from a search engine has no session to have left.
+     */
+    @Test
+    @DisplayName("the sign-out confirmation appears only for somebody who just signed out")
+    void itConfirmsSigningOut() throws IOException {
+        String page = read(PAGE);
+
+        assertThat(page).contains("#{auth.loggedOut}");
+        assertThat(page)
+                .as("shown on the parameter the logout handler redirects with, never unconditionally")
+                .contains("th:if=\"${param.loggedOut}\"");
+        assertThat(read(SECURITY))
+                .as("and that is the parameter logout actually sends")
+                .contains(".logoutSuccessUrl(\"/?loggedOut\")");
+    }
+
     /** The honest line about payments, which are placeholders and must not be sold as live. */
     @Test
     @DisplayName("the plans say out loud that payments are not switched on")

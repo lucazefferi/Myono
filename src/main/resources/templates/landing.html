@@ -111,6 +111,22 @@
 
     <!-- ====================== APERTURA ====================== -->
     <section class="lp-hero">
+        <!--/*
+          "Sei uscito", per chi e' appena uscito.
+
+          L'uscita porta qui invece che al modulo di accesso: chi preme "esci" non sta cercando di
+          rientrare, e rispondergli con una casella per la password e' l'unica pagina che non
+          risponde alla cosa appena chiesta. Ma senza una riga di conferma l'uscita diventa muta -
+          si preme un bottone e si finisce su una pagina di presentazione, senza sapere se ha
+          funzionato - quindi la conferma viaggia nel parametro e si legge qui, sopra tutto il resto.
+
+          Solo con il parametro: chi arriva dal motore di ricerca non ha nessuna sessione da cui
+          essere uscito, e non deve leggere niente.
+        */-->
+        <div class="lp-wrap" th:if="${param.loggedOut}">
+            <p class="lp-signout" th:text="#{auth.loggedOut}">You have been signed out.</p>
+        </div>
+
         <div class="lp-wrap lp-hero__grid">
             <div>
                 <span class="lp-badge">

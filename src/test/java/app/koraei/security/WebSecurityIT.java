@@ -10,6 +10,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrlPattern;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -63,6 +64,22 @@ class WebSecurityIT extends DatabaseIntegrationTestBase {
     @DisplayName("the public landing page is served to anonymous visitors")
     void theLandingPageIsPublic() throws Exception {
         mockMvc.perform(get("/")).andExpect(status().isOk());
+    }
+
+    /**
+     * Signing out lands on the public page, not on the sign-in form.
+     *
+     * <p>Somebody pressing "esci" is not trying to get back in — if they were, they would not have
+     * pressed it — and answering with a password box is the one page that does not answer what was
+     * just asked. The confirmation rides on the parameter, which the vetrina renders as a line above
+     * the opening; without it, signing out would be silent.
+     */
+    @Test
+    @DisplayName("signing out goes to the public page, with something to read")
+    void logoutReturnsToTheLandingPage() throws Exception {
+        mockMvc.perform(post("/logout").with(csrf()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/?loggedOut"));
     }
 
     @Test
