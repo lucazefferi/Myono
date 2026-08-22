@@ -300,9 +300,24 @@
  * ------------------------------------------------------------------------ */
 (function () {
   const button = document.getElementById('mic-button');
-  const input = document.getElementById('chat-input');
-  if (!button || !input) {
-    return; // no chat field here: it stays the link the markup already made it
+  /*
+   * Dove finisce quello che viene detto.
+   *
+   * Erano due controlli in due posti: il microfono dettava solo dentro alla chat, e sulla home -
+   * dove il microfono e' il bottone piu' grande della pagina - non faceva altro che portare alla
+   * chat, dove bisognava premerlo una seconda volta. "Attiva la rilevazione del testo tramite
+   * microfono premendo l'icona al centro della tab rapida": ha ragione, il gesto e' uno solo.
+   *
+   * Quindi il bersaglio e' il campo che la pagina ha: quello della chat dove c'e' la chat, la riga
+   * "chiedi a Koraei" sulla home. In quest'ordine perche' la chat non ha mai le due cose insieme e
+   * il campo della chat e' il piu' specifico dei due. Su una pagina che non ha ne' l'uno ne'
+   * l'altro non si tocca niente e il microfono resta il collegamento che il markup ha gia' fatto:
+   * un bottone che ascolta senza un posto dove scrivere non avrebbe dove mettere la frase.
+   */
+  const campo = () => document.getElementById('chat-input')
+      || document.querySelector('.box-chat-ask-input');
+  if (!button || !campo()) {
+    return; // nessun campo qui: resta il collegamento che il markup ha gia' fatto
   }
 
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -408,9 +423,19 @@
   recognition.addEventListener('result', (event) => {
     // The athlete reviews and edits the text before sending: speech recognition
     // gets numbers wrong often enough that auto-sending would be a bad idea.
+    // Il campo viene cercato adesso e non all'avvio: sulla home la scheda che lo contiene si
+    // riscrive da sola quando arriva il consiglio, e il nodo di partenza a quel punto e' staccato
+    // dalla pagina. Scriverci dentro non darebbe errore, semplicemente non si vedrebbe niente.
+    const dove = campo();
+    if (!dove) {
+      return;
+    }
     const transcript = event.results[0][0].transcript;
-    input.value = input.value ? `${input.value} ${transcript}` : transcript;
-    input.focus();
+    dove.value = dove.value ? `${dove.value} ${transcript}` : transcript;
+    dove.focus();
+    // Una textarea che cresce con il testo va avvisata: quello che arriva da qui non passa da un
+    // tasto premuto, quindi l'evento che la fa crescere non scatta da solo.
+    dove.dispatchEvent(new Event('input', { bubbles: true }));
   });
 })();
 
