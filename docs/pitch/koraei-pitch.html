@@ -1,3 +1,4 @@
+<meta charset="utf-8">
 <title>Koræi Pitch Deck</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -422,10 +423,35 @@ pre {
 
 /* Una slide per pagina, per chi lo stampa in PDF prima di entrare in riunione. */
 @media print {
+  /* La tavolozza per la carta, definita una volta sui token: ogni regola del foglio di stile legge
+     var(--gesso) e compagnia, quindi ridefinirli qui ricolora tutto il documento. Rattoppando
+     invece selettore per selettore era rimasto bianco su bianco tutto quello che l'elenco non
+     nominava - i titoli delle schede, gli occhielli, i grassetti, le cifre. */
+  :root {
+    --pista:   #ffffff;
+    --lane:    #ffffff;
+    --lane-2:  #f5f5f8;
+    --linea:   #c8c8d2;
+    --gesso:   #14141a;
+    --polvere: #3c3c48;
+    --polvere-2: #6b6b7a;
+    --mark-1:  #b3106a;
+    --mark-2:  #6a3fa0;
+    --mark-3:  #1f5fbf;
+    --ok:      #1a7f37;
+    --attesa:  #8a6a00;
+  }
+  /* I fondi e i filetti colorati devono finire sulla carta, non essere scartati come decorazione. */
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
   .binario, .contatore, .pista { display: none; }
-  body { background: #fff; color: #111; font-size: 11.5px; line-height: 1.45; }
+  body { background: #fff; font-size: 11.5px; line-height: 1.45; }
   .slide {
-    min-height: auto;
+    /* Centrata sulla pagina invece che appoggiata in cima. A4 orizzontale meno i margini fa 182 mm
+       di altezza stampabile: 172 la riempie senza rischiare di spingere la slide sulla pagina dopo,
+       e il contenuto smette di stare tutto in alto con mezzo foglio bianco sotto. */
+    min-height: 172mm;
+    justify-content: center;
     page-break-after: always;
     break-after: page;
     border-top: none;
@@ -433,35 +459,32 @@ pre {
     gap: 14px;
   }
   /* Una slide per pagina, davvero: a corpo pieno quattro di queste sfondavano sulla pagina dopo,
-     e mezza slide orfana in un PDF che si passa a un investitore è peggio di un testo più piccolo. */
-  h1 { font-size: 34px; }
-  h2 { font-size: 24px; }
+     e mezza slide orfana in un PDF che si passa a un investitore e' peggio di un testo piu' piccolo. */
+  h1 { font-size: 32px; }
+  h2 { font-size: 23px; }
   h3 { font-size: 14px; }
   .sommario { font-size: 13px; }
-  .cifra b { font-size: 32px; }
+  .cifra b { font-size: 30px; }
   .voce p { font-size: 14px; }
   .claim li { font-size: 13px; padding: 8px 12px; }
   pre { font-size: 10.5px; padding: 12px; }
   table { font-size: 11px; min-width: 0; }
-  th, td { padding: 7px 9px; }
+  th, td { padding: 6px 9px; }
   .scheda { padding: 14px; gap: 7px; }
-  /* I telefoni restano scuri anche su carta: sono fotografie dell'applicazione, e un'applicazione
-     scura schiarita per la stampa non e' piu' una fotografia di niente. */
-  .telefoni { gap: 18px; }
-  .telefono { max-width: 150px; }
-  .telefono img { box-shadow: none; border-color: #999; }
-  .telefono figcaption { color: #555; }
-  .telefono b { color: #7a4fb0; }
-  .affiancato { grid-template-columns: minmax(0, 1fr) 150px; gap: 20px; }
-  .affiancato .telefono { max-width: 150px; }
   .kit, .voce { padding: 16px; }
   .confronto > div { padding: 14px; }
   .griglia, .griglia-2, .confronto, .cifre { gap: 12px; }
-  .scheda, .kit, .voce, pre, .confronto > div { background: #fff; border-color: #ccc; }
-  .sommario, p, li, td { color: #333; }
-  .occhiello b { color: #7a4fb0; }
-  .nome { color: #b3106a; -webkit-text-fill-color: #b3106a; }
-  .anello { border-color: #b3106a; background: none; }
+  /* I telefoni restano scuri anche su carta: sono fotografie dell'applicazione, e un'applicazione
+     scura schiarita per la stampa non e' piu' una fotografia di niente. */
+  .telefoni { gap: 16px; }
+  .telefono { max-width: 142px; }
+  .telefono img { box-shadow: none; }
+  .affiancato { grid-template-columns: minmax(0, 1fr) 142px; gap: 20px; }
+  .affiancato .telefono { max-width: 142px; }
+  /* Il logotipo e' un gradiente ritagliato sul testo: su carta diventa un rettangolo vuoto se non
+     gli si dà un colore pieno. */
+  .nome { color: var(--mark-1); -webkit-text-fill-color: var(--mark-1); }
+  .anello { border-color: var(--mark-1); background: none; }
 }
 </style>
 
@@ -834,10 +857,12 @@ pre {
   </p>
   <div class="griglia">
     <div class="scheda" data-voce="1">
-      <h3>Il gratuito non chiama il modello</h3>
+      <h3>Il gratuito quasi non lo chiama</h3>
       <p>
         Lo stato di forma, i carichi e i totali della settimana sono calcolati, non generati: sono
-        aritmetica sui dati dell'atleta. Un utente gratuito costa quindi database e niente altro.
+        aritmetica sui dati dell'atleta. Quello che resta al modello nel piano gratuito è razionato
+        a mano — tre scansioni in tutto e pochi messaggi al giorno — quindi un utente gratuito costa
+        database e centesimi.
       </p>
     </div>
     <div class="scheda" data-voce="2">
@@ -952,87 +977,187 @@ pre {
 
 <!-- 15 -->
 <section class="slide">
-  <div class="occhiello"><b>15</b> Modello di ricavo</div>
-  <h2>Dodici mesi, diecimila utenti attivi, 6.470 € al mese.</h2>
+  <div class="occhiello"><b>15</b> Il piano gratuito</div>
+  <h2>Far provare tutto. Poi togliere la parte che costa.</h2>
+  <p class="sommario">
+    Il gratuito non è una demo mutilata: è l'applicazione intera, con le funzioni che ci costano
+    denaro razionate. L'atleta vive il momento in cui la scheda fotografata si digitalizza da sola,
+    capisce cosa ha in mano, e il conto delle chiamate al modello resta piatto.
+  </p>
   <div class="tabella-contenitore">
     <table>
       <thead>
-        <tr>
-          <th>Segmento</th><th class="num">Utenti / lead</th><th class="num">Conversione</th>
-          <th class="num">Paganti</th><th class="num">ARPU</th><th class="num">MRR</th>
-        </tr>
+        <tr><th>Funzione</th><th>Gratuito</th><th>Pro</th></tr>
       </thead>
       <tbody>
         <tr>
-          <td>B2C — atleti Pro</td>
-          <td class="num">10.000 MAU</td><td class="num">5%</td><td class="num">500</td>
-          <td class="num">10 € / mese</td><td class="num">5.000 €</td>
+          <td>Foto di schede e piatti</td>
+          <td><span class="stato dopo">3 scansioni in tutto</span></td>
+          <td><span class="stato fatto">Illimitate</span></td>
         </tr>
         <tr>
-          <td>B2B — dashboard coach</td>
-          <td class="num">150 lead</td><td class="num">20%</td><td class="num">30 coach</td>
-          <td class="num">49 € / mese</td><td class="num">1.470 €</td>
+          <td>Chat col coach</td>
+          <td><span class="stato dopo">3-5 messaggi al giorno</span></td>
+          <td><span class="stato fatto">Senza limite</span></td>
         </tr>
         <tr>
-          <td>Totale</td>
-          <td class="num">—</td><td class="num">—</td><td class="num">530</td>
-          <td class="num">—</td><td class="num"><strong>6.470 €</strong></td>
+          <td>Tono del coach</td>
+          <td>Neutro</td>
+          <td>Gym rat, severo, neutro</td>
+        </tr>
+        <tr>
+          <td>Valutazioni sui riquadri</td>
+          <td>Si leggono</td>
+          <td>Si leggono <strong>e si interrogano</strong></td>
+        </tr>
+        <tr>
+          <td>Stato di forma</td>
+          <td>Calcolato, commento da schema</td>
+          <td>Adatta la seduta del giorno</td>
+        </tr>
+        <tr>
+          <td>Schede, carichi, calendario, cibo a mano</td>
+          <td><span class="stato fatto">Illimitati</span></td>
+          <td><span class="stato fatto">Illimitati</span></td>
+        </tr>
+        <tr>
+          <td>Sincronizzazione Garmin e Strava</td>
+          <td>—</td>
+          <td><span class="stato fatto">Inclusa</span></td>
         </tr>
       </tbody>
     </table>
   </div>
   <p class="nota">
-    Ipotesi su base 12 mesi con una community di 10.000 utenti attivi gratuiti. Il piano gratuito
-    non è un'esca: è utilizzabile per intero senza il coach, e non chiama il modello — vedi la
-    slide 11.
-  </p>
-  <p class="nota">
-    Stato tecnico: i pagamenti sono oggi predisposti come segnaposto e la dashboard per i coach è
-    da costruire. Si collega un fornitore di pagamenti quando il prezzo è confermato dalla beta.
+    Le tre scansioni sono un bonus di benvenuto, non una quota che si rigenera: finite quelle, il
+    muro compare subito dopo la terza — nel momento in cui il valore è appena stato dimostrato,
+    non una settimana dopo quando è già sbiadito. Il contatore è visibile dalla prima foto, così il
+    muro non è mai una sorpresa.
   </p>
 </section>
 
 <!-- 16 -->
 <section class="slide">
-  <div class="occhiello"><b>16</b> Pareggio</div>
-  <h2>Duecento atleti Pro e dieci coach.</h2>
-  <p class="sommario">
-    È tutto quello che serve per coprire i costi. Il merito non è del prezzo: è della scelta di far
-    girare il piano gratuito su aritmetica invece che su chiamate a un modello.
-  </p>
-  <div class="griglia-2">
+  <div class="occhiello"><b>16</b> I piani a pagamento</div>
+  <h2>Sotto i sessanta euro l'anno per l'atleta. A scaglioni per il professionista.</h2>
+  <div class="griglia">
     <div class="scheda" data-voce="1">
-      <h3>Costi mensili, fase iniziale</h3>
+      <h3>Pro — l'atleta</h3>
+      <div class="cifre">
+        <div class="cifra"><b>7,99 €</b><span>al mese</span></div>
+        <div class="cifra"><b>59,99 €</b><span>all'anno · 5,00 €/mese</span></div>
+      </div>
+      <p>
+        Vision illimitata, chat senza limite con i toni del coach, sincronizzazione Garmin e Strava,
+        la seduta del giorno che si adatta allo stato di forma, analisi del sovrallenamento.
+      </p>
+      <p>
+        Sotto i sessanta euro l'anno è un acquisto d'impulso per chi ha già speso centinaia di euro
+        fra orologio, scarpe e integratori.
+      </p>
+    </div>
+    <div class="scheda" data-voce="2">
+      <h3>Coach — il professionista</h3>
       <div class="tabella-contenitore">
         <table>
           <tbody>
-            <tr><td>Server e database</td><td class="num">400 €</td></tr>
-            <tr><td>Chiamate AI (vision e coach per i Pro)</td><td class="num">300 €</td></tr>
-            <tr><td>Marketing e community</td><td class="num">1.500 €</td></tr>
-            <tr><td>Strumenti, licenze, servizi</td><td class="num">200 €</td></tr>
-            <tr><td>Burn rate operativo</td><td class="num"><strong>~2.400 €</strong></td></tr>
+            <tr><td>Starter</td><td>10 atleti</td><td class="num">29 € · 290 €</td></tr>
+            <tr><td>Pro</td><td>30 atleti, marchio proprio</td><td class="num">99 € · 990 €</td></tr>
+            <tr><td>Studio</td><td>75 atleti, dati esportabili</td><td class="num">149 € · 1.490 €</td></tr>
           </tbody>
         </table>
       </div>
-      <p class="nota">Esclusi i compensi dei fondatori.</p>
+      <p>
+        Dashboard sul web: tutti gli atleti seguiti, avvisi quando uno ha lo stato di forma a terra
+        o salta le sedute, invio diretto di schede e piani, resoconti sull'aderenza.
+      </p>
+    </div>
+    <div class="scheda" data-voce="3">
+      <h3>Il moltiplicatore</h3>
+      <p>
+        <strong>Ogni atleta collegato a un coach ha il Pro incluso.</strong> Un coach Starter porta
+        dieci persone dentro l'applicazione completa senza che nessuna di loro debba decidere
+        niente — e quelle dieci restano anche se un giorno cambiano coach.
+      </p>
+      <p>
+        È la ragione per cui il B2B non è un secondo prodotto ma il canale di acquisizione del
+        primo.
+      </p>
+    </div>
+  </div>
+  <p class="nota">
+    Stato tecnico: i pagamenti sono predisposti come segnaposto e la dashboard per i coach è da
+    costruire. I prezzi qui sopra sono la proposta da mettere alla prova nella beta, non un listino
+    già pubblicato.
+  </p>
+</section>
+
+<!-- 17 -->
+<section class="slide">
+  <div class="occhiello"><b>17</b> Pareggio</div>
+  <h2>2.710 € al mese. Tre modi per coprirli.</h2>
+  <div class="griglia-2">
+    <div class="scheda" data-voce="1">
+      <h3>Costi mensili</h3>
+      <div class="tabella-contenitore">
+        <table>
+          <tbody>
+            <tr><td>Aggregatore API orologi</td><td class="num">500 €</td></tr>
+            <tr><td>Server e database</td><td class="num">400 €</td></tr>
+            <tr><td>Token AI</td><td class="num">300 €</td></tr>
+            <tr><td>Licenze Apple e Google</td><td class="num">10 €</td></tr>
+            <tr><td>Marketing e community</td><td class="num">1.500 €</td></tr>
+            <tr><td>Burn rate</td><td class="num"><strong>2.710 €</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="nota">
+        Esclusi i compensi dei fondatori. I 300 € di token coprono le query economiche, la vision
+        dei Pro e i bonus di benvenuto dei gratuiti: è una voce piccola perché il piano gratuito è
+        blindato, non perché siamo ottimisti.
+      </p>
     </div>
     <div class="scheda" data-voce="2">
-      <h3>Il punto di pareggio</h3>
+      <h3>Ricavo medio per utente</h3>
       <div class="cifre">
-        <div class="cifra"><b>200</b><span>Atleti Pro</span></div>
-        <div class="cifra"><b>10</b><span>Coach</span></div>
+        <div class="cifra"><b>6,50 €</b><span>Atleta Pro / mese</span></div>
+        <div class="cifra"><b>65 €</b><span>Coach / mese</span></div>
       </div>
       <p>
-        200 × 10 € più 10 × 49 € fanno <strong>2.490 €</strong> al mese contro un burn di 2.400 €.
-        È il 40% dell'obiettivo a dodici mesi, e va raggiunto dentro la prima fase di go-to-market.
+        Ponderati: fra chi paga 7,99 € al mese e chi ne paga 5,00 prendendo l'annuale, e fra i tre
+        scaglioni dei coach con la maggioranza nei primi due.
+      </p>
+    </div>
+  </div>
+  <div class="griglia">
+    <div class="scheda" data-voce="1">
+      <span class="stato corso">Il più probabile</span>
+      <h3>A · Trazione ibrida</h3>
+      <p>
+        <strong>20 coach</strong> (1.300 €) più <strong>217 atleti Pro</strong> (1.410 €).
+        Passaparola fra atleti e primi coach che portano dentro le loro squadre.
+      </p>
+    </div>
+    <div class="scheda" data-voce="2">
+      <h3>B · Solo atleti</h3>
+      <p>
+        <strong>417 atleti Pro</strong> (2.710 €) e nessun coach. L'app gira nei run club per conto
+        suo e il lato professionale parte piano.
+      </p>
+    </div>
+    <div class="scheda" data-voce="3">
+      <h3>C · Solo coach</h3>
+      <p>
+        <strong>42 coach</strong> (2.730 €) e nessun atleta pagante diretto: gli atleti entrano
+        gratis attraverso i loro professionisti. È lo scenario con meno clienti da convincere.
       </p>
     </div>
   </div>
 </section>
 
-<!-- 17 -->
+<!-- 18 -->
 <section class="slide">
-  <div class="occhiello"><b>17</b> Percorso</div>
+  <div class="occhiello"><b>18</b> Percorso</div>
   <h2>Cosa c'è, cosa arriva, cosa serve per farlo.</h2>
   <div class="tabella-contenitore">
     <table>
@@ -1052,9 +1177,9 @@ pre {
   </div>
 </section>
 
-<!-- 18 -->
+<!-- 19 -->
 <section class="slide">
-  <div class="occhiello"><b>18</b> Il team</div>
+  <div class="occhiello"><b>19</b> Il team</div>
   <h2>Tre persone che coprono tutta la filiera.</h2>
   <p class="sommario">
     Prodotto, design e go-to-market sono dentro. Non c'è una fase del lavoro che dipende da
@@ -1106,9 +1231,9 @@ pre {
   </div>
 </section>
 
-<!-- 19 -->
+<!-- 20 -->
 <section class="slide chiusura">
-  <div class="occhiello"><b>19</b> La richiesta</div>
+  <div class="occhiello"><b>20</b> La richiesta</div>
   <h2>Cosa chiediamo, e a cosa serve.</h2>
   <p class="sommario">
     Il prodotto è in piedi e in produzione, il pareggio è a 200 atleti Pro. Quello che manca non è
@@ -1145,9 +1270,9 @@ pre {
   <p class="nota"><span class="stato vuoto">Contatti e indirizzo da inserire</span></p>
 </section>
 
-<!-- 20 -->
+<!-- 21 -->
 <section class="slide">
-  <div class="occhiello"><b>20</b> Kit messaggi</div>
+  <div class="occhiello"><b>21</b> Kit messaggi</div>
   <h2>Materiale per far scrivere annunci e post.</h2>
   <p class="sommario">
     Questa parte non è per l'investitore: è la base da incollare a un modello quando serve una
