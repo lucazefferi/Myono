@@ -25,12 +25,23 @@ class GoalsFormDisciplinesTest {
         return GoalsForm.of(List.of(), null, chosen);
     }
 
+    /**
+     * The four an athlete may say they train, not the seven an activity may be.
+     *
+     * <p>Cycling, swimming and "other training" left the declarable list because nothing downstream
+     * could do anything with them — no schedule to write, no distance to compare, and the coach
+     * plans neither. They are still perfectly good names for an imported activity, which is what
+     * {@code selectable()} is for, and this is the line between the two.
+     */
     @Test
-    @DisplayName("every selectable sport gets a row, ticked or not")
+    @DisplayName("every declarable sport gets a row, ticked or not")
     void everySportIsOffered() {
         GoalsForm form = formWith(List.of());
 
-        assertThat(form.getDisciplines()).hasSize(SportType.selectable().size());
+        assertThat(form.getDisciplines()).hasSize(SportType.declarable().size());
+        assertThat(form.getDisciplines())
+                .extracting(DisciplineChoice::getSport)
+                .containsExactly("RUNNING", "STRENGTH", "WALKING", "HIKING");
         assertThat(form.getDisciplines()).allSatisfy(row -> assertThat(row.isSelected()).isFalse());
     }
 
@@ -46,18 +57,18 @@ class GoalsFormDisciplinesTest {
     @DisplayName("stored disciplines come back ticked, with their targets")
     void storedDisciplinesArePreselected() {
         GoalsForm form = formWith(List.of(
-                new AthleteDiscipline(SportType.SWIMMING, new BigDecimal("2.00"), null),
+                new AthleteDiscipline(SportType.RUNNING, new BigDecimal("45.00"), 4),
                 new AthleteDiscipline(SportType.STRENGTH, null, 3)));
 
-        DisciplineChoice swimming = row(form, SportType.SWIMMING);
-        assertThat(swimming.isSelected()).isTrue();
-        assertThat(swimming.getWeeklyKm()).isEqualByComparingTo("2.00");
+        DisciplineChoice running = row(form, SportType.RUNNING);
+        assertThat(running.isSelected()).isTrue();
+        assertThat(running.getWeeklyKm()).isEqualByComparingTo("45.00");
 
         DisciplineChoice strength = row(form, SportType.STRENGTH);
         assertThat(strength.isSelected()).isTrue();
         assertThat(strength.getWeeklySessions()).isEqualTo(3);
 
-        assertThat(row(form, SportType.CYCLING).isSelected()).isFalse();
+        assertThat(row(form, SportType.WALKING).isSelected()).isFalse();
     }
 
     @Test

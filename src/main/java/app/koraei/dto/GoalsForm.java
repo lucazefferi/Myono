@@ -57,7 +57,10 @@ public class GoalsForm {
         GoalsForm form = of(selected, targetWeightKg);
         Map<SportType, AthleteDiscipline> bySport = chosen.stream()
                 .collect(Collectors.toMap(AthleteDiscipline::sport, Function.identity()));
-        for (SportType sport : SportType.selectable()) {
+        // Quattro, non sette: vedi SportType.declarable(). Le tre "gare" - CrossFit, Hyrox, OCR -
+        // stanno nella stessa lista sulla pagina ma sono obiettivi, non discipline, perche' nessun
+        // orologio registra un Hyrox.
+        for (SportType sport : SportType.declarable()) {
             DisciplineChoice row = new DisciplineChoice(sport);
             AthleteDiscipline stored = bySport.get(sport);
             if (stored != null) {

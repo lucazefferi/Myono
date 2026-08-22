@@ -55,6 +55,36 @@ public enum AthleteGoal {
     /** Same weight, different composition — so deliberately no number attached. */
     BODY_RECOMPOSITION(Category.WEIGHT);
 
+    /**
+     * The three that are a discipline in their own right on the goals page.
+     *
+     * <p>CrossFit, Hyrox and obstacle racing are ticked in the "what do you train?" list beside
+     * running and the gym, because that is how somebody who does them describes themselves — not as
+     * a variety of gym work. They are goals all the same: each is a thing you train *for*, each
+     * carries its own question (the WOD, the race, the obstacles and the distance), and none of them
+     * is a sport a watch records.
+     *
+     * <p>Which is why they are here and not in {@link SportType}: that vocabulary is what an
+     * imported activity can be, and nothing arrives from a watch saying "Hyrox".
+     *
+     * <p>Ticking one means running and the gym, in the coach's eyes — see {@link #impliesRunningAndGym}.
+     */
+    public static java.util.List<AthleteGoal> ownDiscipline() {
+        return java.util.List.of(CROSSFIT, HYROX, OCR);
+    }
+
+    /**
+     * Whether ticking this goal is also a statement about what the athlete trains.
+     *
+     * <p>"CrossFit: coach deve prendere sia corsa che pesi", and for Hyrox and OCR the same when
+     * nothing else says otherwise. Somebody who ticks Hyrox and declares no discipline is not
+     * training for nothing — they run and they lift, and a coach that answered "you have declared no
+     * disciplines" to a person training for Hyrox would be reading the form and not the athlete.
+     */
+    public boolean impliesRunningAndGym() {
+        return ownDiscipline().contains(this);
+    }
+
     /** How the goals group, on the page and in the dashboard's decisions. */
     public enum Category {
         RUNNING, GYM, WEIGHT, HYROX;

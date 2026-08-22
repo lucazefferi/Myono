@@ -68,6 +68,29 @@ public class DisciplineChoice {
     }
 
     /** Lower-cased name, for building the {@code sport.*} message key in the template. */
+    /** Whether the weekly-kilometres box belongs beside this one. See SportType.declaresWeeklyKm. */
+    public boolean isWeeklyKmAsked() {
+        return sport != null && SportType.valueOf(sport).declaresWeeklyKm();
+    }
+
+    /**
+     * Which group of goals folds open under this discipline, or blank when it has none.
+     *
+     * <p>The page reads it to filter the goal rows: everything with this suffix belongs inside this
+     * discipline's own fold. Blank for walking and trail, which have nothing to be training *for*
+     * beyond doing them — and an empty fold under a checkbox promises something that is not there.
+     */
+    public String getGoalCategory() {
+        SportType parsed = sport == null ? null : SportType.valueOf(sport);
+        return parsed == null || parsed.goalCategory() == null
+                ? "" : parsed.goalCategory().messageSuffix();
+    }
+
+    /** Whether anything opens under it at all. */
+    public boolean isHasGoals() {
+        return !getGoalCategory().isEmpty();
+    }
+
     public String getMessageSuffix() {
         return SportType.normalize(sport).id().toLowerCase(java.util.Locale.ROOT);
     }

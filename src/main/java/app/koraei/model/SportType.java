@@ -53,6 +53,54 @@ public enum SportType {
     }
 
     /**
+     * The sports an athlete can say they train, on the goals page.
+     *
+     * <p>Four, and the cut is deliberate: running, the gym, walking and trail. Cycling, swimming and
+     * "other training" left the list because nothing downstream could do anything useful with them —
+     * there is no schedule to write for a swim, no distance to compare, and the coach plans neither.
+     * Asked for in those words: "metti solo (corsa palestra camminata trekking…)".
+     *
+     * <p>{@link #selectable()} is still the wider list and still means what it says: it is what an
+     * activity can BE once imported, and a ride from a watch is a ride whether or not anybody
+     * declared cycling. Only the declaring is narrowed.
+     *
+     * <p>Trail is stored as {@link #HIKING}, which is what a watch calls it — the label on the page
+     * says "trail running (trekking)" because that is what an athlete calls it.
+     */
+    public static List<SportType> declarable() {
+        return List.of(RUNNING, STRENGTH, WALKING, HIKING);
+    }
+
+    /**
+     * Whether a weekly distance is worth asking for alongside the sessions.
+     *
+     * <p>Running and trail, and nothing else: "km totale settimanale nel caso di corsa o trail
+     * running". Not the same question as {@link #isDistanceBased()}, which asks whether a distance
+     * MEANS anything for this sport — it does for a walk, and the dashboard is right to compare one.
+     * This asks whether somebody sets themselves a weekly total, and nobody plans their week around
+     * how far they will walk.
+     */
+    public boolean declaresWeeklyKm() {
+        return this == RUNNING || this == HIKING;
+    }
+
+    /**
+     * Which goals open under this sport on the goals page, or null when it has none of its own.
+     *
+     * <p>The page folds every goal into the discipline it belongs to, so a discipline has to know
+     * which group is its own. Walking and trail have none: there is nothing to be training *for*
+     * there beyond doing it, and an empty fold under a checkbox is a promise of something that is
+     * not inside.
+     */
+    public AthleteGoal.Category goalCategory() {
+        return switch (this) {
+            case RUNNING -> AthleteGoal.Category.RUNNING;
+            case STRENGTH -> AthleteGoal.Category.GYM;
+            default -> null;
+        };
+    }
+
+    /**
      * The sports a session can be written down as, which is a shorter list than what an athlete can
      * say they train.
      *

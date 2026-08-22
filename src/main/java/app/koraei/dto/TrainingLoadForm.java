@@ -35,7 +35,7 @@ public class TrainingLoadForm {
     /** Every selectable sport, with the athlete's own already ticked and filled in. */
     public static TrainingLoadForm of(List<AthleteDiscipline> chosen) {
         TrainingLoadForm form = new TrainingLoadForm();
-        for (SportType sport : SportType.selectable()) {
+        for (SportType sport : SportType.declarable()) {
             DisciplineChoice row = new DisciplineChoice(sport);
             chosen.stream().filter(stored -> stored.sport() == sport).findFirst()
                     .ifPresent(stored -> {

@@ -92,7 +92,10 @@ public class GoalsController {
         // athlete's row four times to render - the theme, the banners, the guardrail floor and the
         // current weight - which was every statement the page issued.
         var profile = athlete.profile().orElseGet(() -> users.getProfile(userId));
-        model.addAttribute("categories", AthleteGoal.Category.values());
+        // Le tre che sulla pagina sono una disciplina a se': il template le tira fuori dall'elenco
+        // degli obiettivi per metterle in "cosa alleni?" e per non ripeterle dentro la palestra.
+        // Le carte per categoria non ci sono piu' - resta solo il peso, che non e' una disciplina.
+        model.addAttribute("ownDisciplineGoals", AthleteGoal.ownDiscipline());
         model.addAttribute("minimumSafeWeightKg", guardrail.minimumSafeWeightKg(profile.heightCm()));
         model.addAttribute("currentWeightKg", profile.weightKg());
         // Drives the discreet reminder: the goals only mean something next to these three.

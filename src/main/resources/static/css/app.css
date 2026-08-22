@@ -1850,6 +1850,48 @@ input[type="file"] {
    caselle dell'applicazione a restare del blu di sistema. Vale anche per la pagina obiettivi, che
    monta lo stesso elenco. */
 .discipline-pick input { width: auto; margin: 0; accent-color: var(--accent-text); }
+
+/*
+  ---------- "i tuoi obiettivi", dentro la disciplina ----------
+
+  La piega che si apre sotto una disciplina, con dentro le stesse caselle che prima erano una carta
+  a se' piu' in basso. La riga che la apre e' quieta - e' dentro una riga gia' spuntabile, e un
+  secondo controllo forte li' dentro competerebbe con la spunta che conta.
+
+  Larga quanto la riga: la riga della disciplina e' una griglia di colonne strette (la spunta, le
+  sedute, i chilometri) e senza questo la piega finirebbe in una di quelle.
+*/
+.goal-fold { margin-top: 10px; }
+.goal-fold > summary {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  min-height: 44px;
+  cursor: pointer;
+  list-style: none;
+  font-family: var(--cond);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  color: var(--accent-text);
+}
+.goal-fold > summary::-webkit-details-marker { display: none; }
+.goal-fold[open] > summary .session-detail-mark { transform: rotate(-135deg) translateY(3px); }
+/* Dentro la piega gli obiettivi tornano una lista normale, con la riga di separazione che avevano
+   nella carta: sono le stesse righe, spostate e non riscritte. */
+.goal-fold .goal-list { margin: 0; }
+
+/* Le tre righe che sono una gara a se'. Nessuna casella di sedute accanto: la riga e' la spunta e
+   la sua domanda, e la domanda sta sotto e rientrata come stanno i bersagli settimanali delle
+   altre - stessa colonna, stesso stacco, cosi' le sette righe si leggono come una lista sola.
+
+   display: block e non il suo inline: su uno span in linea il margine sinistro sposta solo l'inizio
+   della prima riga, non i campi dentro, e i campi restavano incollati al bordo. Misurato. */
+.discipline-race .goal-detail { display: block; margin: 10px 0 0 30px; }
+.discipline-race .goal-detail label { margin-top: 12px; }
+.discipline-race .goal-detail label:first-child { margin-top: 0; }
 /* Indented to sit under the label rather than under the checkbox, so the column of boxes
    reads as belonging to the names above them. */
 .discipline-target {

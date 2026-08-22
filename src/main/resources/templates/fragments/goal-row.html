@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<!--
+  Una riga di obiettivo: la spunta, e quello che l'obiettivo chiede oltre alla spunta.
+
+  Un frammento perche' la pagina obiettivi la usa in tre posti diversi da quando "cosa alleni?" e'
+  diventata l'unico elenco: dentro la piega di una disciplina, sulle tre righe che sono gare a se'
+  (CrossFit, Hyrox, OCR) e nella carta del peso. Tre copie dello stesso markup sarebbero tre posti
+  dove correggere il giorno che un campo cambia.
+
+  L'indice arriva come parametro invece di venire dal ciclo: chi chiama itera come gli serve, e il
+  legame per indice - goals[3].selected - deve restare quello della lista vera, non quello della
+  fetta che sta disegnando.
+
+  Uso:
+      <th:block th:replace="~{fragments/goal-row :: row(${row}, ${i.index})}"></th:block>
+-->
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<body>
+
+<li th:fragment="row(row, index)" class="goal" th:id="'goal-' + ${row.messageSuffix}">
+    <label class="goal-pick">
+        <input type="checkbox" th:field="*{goals[__${index}__].selected}">
+        <input type="hidden" th:field="*{goals[__${index}__].goal}">
+        <span th:text="#{'goals.goal.' + ${row.messageSuffix}}">5k</span>
+    </label>
+
+    <!--/*
+      What the goal asks for beyond the tick. Always in the flow, never revealed by
+      script: a field that appears only when a box is ticked is a field that does not
+      exist without JavaScript, and for OCR and the WODs it is the whole point of the
+      goal it belongs to.
+    */-->
+    <span class="goal-detail" th:if="${row.needsObstacleCourse}">
+        <label th:for="'obstacles-' + ${row.messageSuffix}"
+               th:text="#{goals.detail.obstacles}">Obstacles</label>
+        <input type="number" min="0" max="200"
+               th:id="'obstacles-' + ${row.messageSuffix}"
+               th:field="*{goals[__${index}__].obstacles}">
+
+        <label th:for="'distance-' + ${row.messageSuffix}"
+               th:text="#{goals.detail.distance}">Distance</label>
+        <select th:id="'distance-' + ${row.messageSuffix}"
+                th:field="*{goals[__${index}__].distanceKm}">
+            <option value="" th:text="#{goals.detail.distance.unset}">Not decided</option>
+            <option value="5">5 km</option>
+            <option value="10">10 km</option>
+            <option value="20">20 km</option>
+        </select>
+    </span>
+
+    <span class="goal-detail" th:if="${row.needsText}">
+        <label th:for="'detail-' + ${row.messageSuffix}"
+               th:text="#{'goals.detail.text.' + ${row.messageSuffix}}">Details</label>
+        <input type="text" maxlength="300"
+               th:id="'detail-' + ${row.messageSuffix}"
+               th:field="*{goals[__${index}__].detailText}"
+               th:attr="placeholder=#{'goals.detail.placeholder.' + ${row.messageSuffix}}">
+    </span>
+
+    <span class="goal-target" th:if="${row.needsTargetWeight}">
+        <label for="targetWeightKg" th:text="#{goals.targetWeight}">Target weight</label>
+        <input type="number" id="targetWeightKg" step="0.1" min="30" max="400"
+               th:field="*{targetWeightKg}"
+               th:attr="placeholder=#{goals.targetWeight.placeholder}">
+        <span class="goal-unit">kg</span>
+        <!--/* The floor, stated up front. A guardrail the athlete can see coming is
+             one they can work with; one that only speaks when refusing is not. */-->
+        <span class="muted goal-hint" th:if="${minimumSafeWeightKg != null}"
+              th:text="#{goals.targetWeight.floor(${minimumSafeWeightKg})}">
+            Not below 58.4 kg for your height.
+        </span>
+        <span class="muted goal-hint" th:if="${minimumSafeWeightKg == null}"
+              th:text="#{goals.targetWeight.noHeight}">
+            Add your height so the safe range can be worked out.
+        </span>
+    </span>
+</li>
+
+</body>
+</html>

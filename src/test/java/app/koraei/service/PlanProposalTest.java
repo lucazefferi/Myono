@@ -19,6 +19,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import app.koraei.dto.AthleteDiscipline;
 import app.koraei.model.PlanProposal;
 import app.koraei.model.PlanProposalSession;
+import app.koraei.model.AthleteGoal;
 import app.koraei.model.SportType;
 
 /**
@@ -69,7 +70,40 @@ class PlanProposalTest {
     }
 
     private PlanProposal parse(String reply) {
-        return service.parse(ATHLETE, reply, DECLARED, TODAY);
+        return service.parse(ATHLETE, reply, DECLARED, List.of(), TODAY);
+    }
+
+    /**
+     * Hyrox on its own is running and weights, not nothing.
+     *
+     * <p>CrossFit, Hyrox and obstacle racing are goals rather than disciplines — no watch records a
+     * Hyrox — so an athlete who has ticked one and declared no discipline reaches this parser with an
+     * empty allowed set, and every session the coach proposed is dropped. They would have spent an
+     * interaction to be told the week was unusable, for training they had declared.
+     */
+    @Test
+    @DisplayName("a race goal with no declared discipline still allows running and the gym")
+    void aRaceGoalMeansRunningAndTheGym() {
+        // Gli stessi giorni degli altri casi: TODAY e' il 13 agosto, quindi questi cadono nella
+        // settimana che il coach sta programmando.
+        String week = """
+                {"rationale":"x","sessions":[
+                  {"day":"2026-08-14","sport":"RUNNING","km":6},
+                  {"day":"2026-08-15","sport":"STRENGTH","minutes":50},
+                  {"day":"2026-08-16","sport":"SWIMMING","km":1}
+                ]}""";
+
+        assertThat(service.parse(ATHLETE, week, List.of(), List.of(), TODAY))
+                .as("nothing declared and no race goal: there is nothing the coach may propose")
+                .satisfies(proposal -> assertThat(proposal.getSessions()).isEmpty());
+
+        PlanProposal forHyrox =
+                service.parse(ATHLETE, week, List.of(), List.of(AthleteGoal.HYROX), TODAY);
+        assertThat(forHyrox.getSessions())
+                .as("running and the gym come in; the swim is still not theirs")
+                .hasSize(2)
+                .extracting(session -> session.getSport().name())
+                .containsExactly("RUNNING", "STRENGTH");
     }
 
     // ---------- a good reply ----------
@@ -186,7 +220,7 @@ class PlanProposalTest {
                   {"day":"2026-08-17","sport":"RUNNING","km":6},
                   {"day":"2026-08-23","sport":"RUNNING","km":6},
                   {"day":"2026-08-24","sport":"RUNNING","km":6}
-                ]}""", DECLARED, saturday);
+                ]}""", DECLARED, List.of(), saturday);
 
         // Monday the 17th to Sunday the 23rd. Tomorrow (the 16th, the last day of this week) is out,
         // and so is the 24th, which is the Monday after.

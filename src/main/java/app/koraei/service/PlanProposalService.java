@@ -217,7 +217,9 @@ public class PlanProposalService {
             budget.releaseCallSlot();
         }
 
-        PlanProposal proposal = parse(userId, reply, declared, today);
+        // Gli obiettivi arrivano da qui e non li cerca parse(): quel metodo e' una funzione dei suoi
+        // argomenti e basta, ed e' cio' che permette di provarlo senza mezza applicazione intorno.
+        PlanProposal proposal = parse(userId, reply, declared, users.getGoals(userId), today);
         if (proposal == null || proposal.getSessions().isEmpty()) {
             return "planned.propose.error.notUsable";
         }
@@ -860,13 +862,30 @@ public class PlanProposalService {
      * or a date in November is malfunctioning, and clamping that to something plausible would be
      * this application inventing a session and attributing it to the coach.
      */
-    PlanProposal parse(UUID userId, String reply, List<AthleteDiscipline> declared, LocalDate today) {
+    PlanProposal parse(UUID userId, String reply, List<AthleteDiscipline> declared,
+            List<AthleteGoal> goals, LocalDate today) {
         if (reply == null || reply.isBlank()) {
             return null;
         }
         Set<SportType> allowed = declared.isEmpty()
                 ? EnumSet.noneOf(SportType.class)
                 : EnumSet.copyOf(declared.stream().map(AthleteDiscipline::sport).toList());
+        /*
+          CrossFit, Hyrox e le gare a ostacoli valgono corsa e pesi.
+
+          Sono obiettivi, non discipline: nessun orologio registra un Hyrox, quindi non stanno in
+          user_disciplines e da soli lascerebbero questo insieme vuoto - e con l'insieme vuoto ogni
+          seduta proposta viene scartata. Chi si allena per un Hyrox non si allena per niente: corre
+          e alza pesi. "CrossFit: coach deve prendere sia corsa che pesi", e le altre due lo stesso
+          quando non c'e' altro a dirlo.
+
+          Aggiunto e non sostituito: chi ha dichiarato anche la camminata continua a poterla vedere
+          proposta.
+        */
+        if (goals.stream().anyMatch(AthleteGoal::impliesRunningAndGym)) {
+            allowed.add(SportType.RUNNING);
+            allowed.add(SportType.STRENGTH);
+        }
 
         try {
             JsonNode root = json.readTree(AiPhotoRules.stripFences(reply));

@@ -69,6 +69,11 @@
                 Pick everything that applies, and say how many sessions a week you are aiming for.
             </p>
             <ul class="discipline-list">
+                <!--/*
+                  Le quattro discipline vere: corsa, palestra, camminata, trail. Ognuna con quante
+                  sedute a settimana, i chilometri dove vogliono dire qualcosa, e - se ne ha - la
+                  tendina dei suoi obiettivi.
+                */-->
                 <li class="discipline" th:each="row, i : *{disciplines}">
                     <label class="discipline-pick">
                         <input type="checkbox" th:field="*{disciplines[__${i.index}__].selected}">
@@ -87,7 +92,7 @@
                       and was counted as doing nothing.
 
                       So sessions are asked of everyone, because a week is a number of sessions
-                      whatever the sport, and distance is the extra a runner or a cyclist can add.
+                      whatever the sport, and distance is the extra a runner or a trail runner adds.
                     */-->
                     <span class="discipline-target">
                         <input type="number" step="1" min="0" max="21"
@@ -95,58 +100,72 @@
                                th:attr="aria-label=#{field.weeklySessions}">
                         <span class="discipline-unit" th:text="#{unit.sessionsPerWeek}">sessions / week</span>
                     </span>
-                    <span class="discipline-target" th:if="${row.distanceBased}">
+                    <!--/* I chilometri solo su corsa e trail: nessuno si da' un totale settimanale
+                         di camminata. */-->
+                    <span class="discipline-target" th:if="${row.weeklyKmAsked}">
                         <input type="number" step="0.5" min="0" max="2000"
                                th:field="*{disciplines[__${i.index}__].weeklyKm}"
                                th:attr="aria-label=#{field.weeklyKm}">
                         <span class="discipline-unit" th:text="#{unit.kmPerWeek}">km / week</span>
                     </span>
+
+                    <!--/*
+                      "I tuoi obiettivi": la tendina della disciplina, con dentro esattamente le
+                      caselle che prima erano una carta a se' piu' in basso. Chiesto cosi' - "lascia
+                      visualizzazione esattamente così come è ora, semplicemente ingloba le sue
+                      sezioni" - e le sezioni sono infatti le stesse, spostate e non riscritte.
+
+                      Solo dove ce ne sono: la camminata e il trail non hanno un obiettivo oltre a
+                      farli, e una tendina vuota sotto una casella promette qualcosa che non c'e'.
+                    */-->
+                    <details class="goal-fold" th:if="${row.hasGoals}">
+                        <summary>
+                            <span th:text="#{goals.yourGoals}">Your goals</span>
+                            <span class="session-detail-mark" aria-hidden="true"></span>
+                        </summary>
+                        <ul class="goal-list">
+                            <th:block th:each="goal, g : *{goals}"
+                                      th:if="${goal.category == row.goalCategory
+                                              and !#lists.contains(ownDisciplineGoals, goal.goal)}">
+                                <th:block th:replace="~{fragments/goal-row :: row(${goal}, ${g.index})}"></th:block>
+                            </th:block>
+                        </ul>
+                    </details>
                 </li>
-            </ul>
-        </details>
 
+                <!--/*
+                  Le tre che sono una disciplina a se': CrossFit, Hyrox, gare a ostacoli.
 
-        <!--/* One card per category. The categories come from the enum, and each card renders the
-             goals belonging to it, so adding a goal is a change in one Java file and nowhere else. */-->
-        <!--/* The ids are what the burger menu links to: a menu entry for "Running" that lands on the
-             page and leaves the athlete to find the group is a menu entry that has not finished its
-             job. One per category, one per goal. */-->
-        <div class="card" th:each="category : ${categories}"
-             th:id="'goals-' + ${category.messageSuffix()}">
-            <h3 th:text="#{'goals.category.' + ${category.messageSuffix()}}">Running</h3>
+                  Stanno in questa lista e non in una carta piu' in basso perche' e' cosi' che si
+                  descrive chi le fa - non come una varieta' di palestra. Restano obiettivi, pero':
+                  ognuna e' una cosa per cui ci si allena, ognuna porta la sua domanda (il WOD, il
+                  tipo di gara, gli ostacoli e la distanza) e nessuna e' uno sport che un orologio
+                  registra - per questo non sono in SportType.
 
-            <ul class="goal-list">
-                <li th:each="row, i : *{goals}" th:if="${row.category == category.messageSuffix()}"
-                    class="goal" th:id="'goal-' + ${row.messageSuffix}">
-                    <label class="goal-pick">
-                        <input type="checkbox" th:field="*{goals[__${i.index}__].selected}">
-                        <input type="hidden" th:field="*{goals[__${i.index}__].goal}">
-                        <span th:text="#{'goals.goal.' + ${row.messageSuffix}}">5k</span>
+                  Niente sedute a settimana su queste righe: il carico settimanale si scrive su corsa
+                  e palestra, che e' anche cio' che il coach legge quando una di queste e' spuntata e
+                  non e' stata dichiarata nessuna disciplina.
+                */-->
+                <li class="discipline discipline-race" th:each="goal, g : *{goals}"
+                    th:if="${#lists.contains(ownDisciplineGoals, goal.goal)}"
+                    th:id="'goal-' + ${goal.messageSuffix}">
+                    <label class="discipline-pick">
+                        <input type="checkbox" th:field="*{goals[__${g.index}__].selected}">
+                        <input type="hidden" th:field="*{goals[__${g.index}__].goal}">
+                        <span th:text="#{'goals.goal.' + ${goal.messageSuffix}}">CrossFit</span>
                     </label>
 
-                    <!--/*
-                      The only goal that carries a number, so the only one with a field beside it.
-                      Kept in the flow rather than revealed by script: a field that appears only when
-                      a box is ticked is a field that does not exist without JavaScript, and this one
-                      is the whole point of the goal it belongs to.
-                    */-->
-                    <!--/*
-                      What the goal asks for beyond the tick. Always in the flow, never revealed by
-                      script: a field that appears only when a box is ticked is a field that does not
-                      exist without JavaScript, and for OCR and the WODs it is the whole point of the
-                      goal it belongs to.
-                    */-->
-                    <span class="goal-detail" th:if="${row.needsObstacleCourse}">
-                        <label th:for="'obstacles-' + ${row.messageSuffix}"
+                    <span class="goal-detail" th:if="${goal.needsObstacleCourse}">
+                        <label th:for="'obstacles-' + ${goal.messageSuffix}"
                                th:text="#{goals.detail.obstacles}">Obstacles</label>
                         <input type="number" min="0" max="200"
-                               th:id="'obstacles-' + ${row.messageSuffix}"
-                               th:field="*{goals[__${i.index}__].obstacles}">
+                               th:id="'obstacles-' + ${goal.messageSuffix}"
+                               th:field="*{goals[__${g.index}__].obstacles}">
 
-                        <label th:for="'distance-' + ${row.messageSuffix}"
+                        <label th:for="'distance-' + ${goal.messageSuffix}"
                                th:text="#{goals.detail.distance}">Distance</label>
-                        <select th:id="'distance-' + ${row.messageSuffix}"
-                                th:field="*{goals[__${i.index}__].distanceKm}">
+                        <select th:id="'distance-' + ${goal.messageSuffix}"
+                                th:field="*{goals[__${g.index}__].distanceKm}">
                             <option value="" th:text="#{goals.detail.distance.unset}">Not decided</option>
                             <option value="5">5 km</option>
                             <option value="10">10 km</option>
@@ -154,33 +173,49 @@
                         </select>
                     </span>
 
-                    <span class="goal-detail" th:if="${row.needsText}">
-                        <label th:for="'detail-' + ${row.messageSuffix}"
-                               th:text="#{'goals.detail.text.' + ${row.messageSuffix}}">Details</label>
+                    <span class="goal-detail" th:if="${goal.needsText}">
+                        <label th:for="'detail-' + ${goal.messageSuffix}"
+                               th:text="#{'goals.detail.text.' + ${goal.messageSuffix}}">Details</label>
                         <input type="text" maxlength="300"
-                               th:id="'detail-' + ${row.messageSuffix}"
-                               th:field="*{goals[__${i.index}__].detailText}"
-                               th:attr="placeholder=#{'goals.detail.placeholder.' + ${row.messageSuffix}}">
-                    </span>
-
-                    <span class="goal-target" th:if="${row.needsTargetWeight}">
-                        <label for="targetWeightKg" th:text="#{goals.targetWeight}">Target weight</label>
-                        <input type="number" id="targetWeightKg" step="0.1" min="30" max="400"
-                               th:field="*{targetWeightKg}"
-                               th:attr="placeholder=#{goals.targetWeight.placeholder}">
-                        <span class="goal-unit">kg</span>
-                        <!--/* The floor, stated up front. A guardrail the athlete can see coming is
-                             one they can work with; one that only speaks when refusing is not. */-->
-                        <span class="muted goal-hint" th:if="${minimumSafeWeightKg != null}"
-                              th:text="#{goals.targetWeight.floor(${minimumSafeWeightKg})}">
-                            Not below 58.4 kg for your height.
-                        </span>
-                        <span class="muted goal-hint" th:if="${minimumSafeWeightKg == null}"
-                              th:text="#{goals.targetWeight.noHeight}">
-                            Add your height so the safe range can be worked out.
-                        </span>
+                               th:id="'detail-' + ${goal.messageSuffix}"
+                               th:field="*{goals[__${g.index}__].detailText}"
+                               th:attr="placeholder=#{'goals.detail.placeholder.' + ${goal.messageSuffix}}">
                     </span>
                 </li>
+            </ul>
+
+            <!--/*
+              Dove finiscono le sedute settimanali delle tre gare.
+
+              Non hanno una casella propria: sono cose per cui ci si allena, non un giorno di
+              calendario, e il carico si scrive su corsa e palestra. Detto qui invece che lasciato
+              intuire, altrimenti sembra una casella dimenticata.
+            */-->
+            <p class="muted" th:if="${!#lists.isEmpty(ownDisciplineGoals)}"
+               th:text="#{goals.raceHint}">
+                Sessions a week for these go on running and the gym.
+            </p>
+        </details>
+
+
+        <!--/*
+          Il peso, che e' l'unica carta rimasta.
+
+          Corsa, palestra, CrossFit, Hyrox e gare a ostacoli erano cinque carte qui sotto; adesso
+          sono dentro "cosa alleni?", ognuna nella tendina della sua disciplina. Il peso no: non e'
+          una disciplina e non si spunta aprendo niente - e' cosa vuoi che faccia il corpo mentre ti
+          alleni, e vale qualunque cosa tu alleni.
+
+          L'id resta quello che il menu collega.
+        */-->
+        <div class="card" id="goals-weight">
+            <h3 th:text="#{'goals.category.weight'}">Weight</h3>
+
+            <ul class="goal-list">
+                <th:block th:each="row, i : *{goals}"
+                          th:if="${row.category == 'weight'}">
+                    <th:block th:replace="~{fragments/goal-row :: row(${row}, ${i.index})}"></th:block>
+                </th:block>
             </ul>
         </div>
 

@@ -848,3 +848,32 @@ anybody except the browser console.
   and the pink goes back to the submit at the end of the form. Two identical pink buttons on one
   screen, one that opens and one that spends an interaction, would be indistinguishable, and the one
   that spends has to be the only one.
+
+- **"Cosa alleni?" became the whole goals page: one list of seven, each opening its own goals.**
+  Running, the gym, walking, trail, CrossFit, Hyrox and obstacle racing were spread across a
+  discipline list and four separate cards below it, so declaring "I run" and saying "I am training
+  for a 10k" were two different places on the same page. They are one row now: tick it, say how many
+  sessions a week (and how many kilometres, where a weekly total means something), and open "i tuoi
+  obiettivi" underneath — the same checkboxes as before, moved rather than rewritten.
+
+  **CrossFit, Hyrox and OCR are goals that sit in the discipline list,** which sounds like a
+  contradiction and is not. They belong there because that is how somebody who does them describes
+  themselves — not as a variety of gym work. They stay goals because each is a thing you train *for*,
+  each carries its own question (the WOD, the race, the obstacles and the distance), and none is a
+  sport a watch records: nothing arrives from Garmin saying "Hyrox", which is exactly why they are
+  not in `SportType`. Ticking one means running and the gym in the coach's eyes — without that rule
+  an athlete who ticked Hyrox and declared no discipline reached the proposal parser with an empty
+  allowed set and had every session dropped, having just spent an interaction.
+
+  Cycling, swimming and "other training" left the declarable list: nothing downstream could do
+  anything with them — no schedule to write, no distance to compare, and the coach plans neither.
+  They remain perfectly good names for an imported activity, which is what `selectable()` is for.
+  `declarable()` is the narrower list and the line between the two is now written down.
+
+  Weekly kilometres are asked of running and trail only. `isDistanceBased()` asks whether a distance
+  *means* anything for a sport — it does for a walk, and the dashboard is right to compare one.
+  `declaresWeeklyKm()` asks whether somebody sets themselves a weekly total, and nobody plans their
+  week around how far they will walk. Two questions, two methods.
+
+  Weight stayed a card of its own: it is not a discipline and opens under nothing. It is what you
+  want the body to do while you train, whatever you train.
