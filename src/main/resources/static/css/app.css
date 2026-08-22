@@ -5988,6 +5988,21 @@ body.is-dragging-session * {
 .agenda-day-past .agenda-grip { display: none; }
 
 /*
+  Il titolo che apre il calendario e il modulo sotto: sono la stessa cosa in due pezzi, e senza una
+  riga che li nomini il calendario sembrava un riepilogo da guardare invece che il modo di scegliere
+  il giorno. Della stessa misura del titolo del mese, ma nell'inchiostro della pagina: quello dentro
+  e' un'etichetta, questo e' un titolo.
+*/
+.agenda-manual-h {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line-soft);
+  font-size: 16.5px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+/*
   ---------- il mese, come calendario ----------
 
   Sotto le sette righe della settimana, al posto delle sette della settimana prossima. Quelle
@@ -5997,11 +6012,10 @@ body.is-dragging-session * {
   Sette colonne uguali, quindi grid e non flex: le colonne devono restare incolonnate riga dopo
   riga, ed e' l'unica cosa che un flex non fa da solo.
 */
-.agenda-month {
-  margin-top: 20px;
-  padding-top: 18px;
-  border-top: 1px solid var(--line-soft);
-}
+.agenda-month { margin-top: 14px; }
+/* Il modulo viene subito dopo il calendario, ed erano attaccati: misurati, zero pixel fra l'ultima
+   riga di caselle e la prima etichetta. Lo stesso passo delle altre sezioni della pagina. */
+.agenda-month + .planned-form { margin-top: 18px; }
 .agenda-month-h {
   margin-bottom: 12px;
   font-family: var(--cond);

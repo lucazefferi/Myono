@@ -88,6 +88,16 @@ class AgendaPageTest {
         assertThat(page)
                 .as("and the form opens on the day that was tapped")
                 .contains("th:value=\"${chosenDay}\"");
+        // Il modulo sta subito sotto il calendario, e il titolo li apre tutti e due: erano separati
+        // da una carta intera, quindi toccare un giorno portava a un modulo che non si vedeva.
+        assertThat(page.indexOf("#{planned.manual.heading}"))
+                .as("the heading opens the calendar")
+                .isLessThan(page.indexOf("class=\"agenda-month\""));
+        assertThat(page.indexOf("class=\"agenda-month\""))
+                .as("and the form follows it, inside the same card")
+                .isLessThan(page.indexOf("class=\"planned-form\""));
+        assertThat(page.indexOf("class=\"planned-form\""))
+                .isLessThan(page.indexOf("class=\"planned-propose\""));
         assertThat(read(Path.of(
                 "src/main/java/app/koraei/controller/PlannedSessionController.java")))
                 .as("read back as a date, so nothing else can reach the field")

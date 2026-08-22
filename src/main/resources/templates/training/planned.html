@@ -214,6 +214,22 @@
           serve a chi ha la rete lenta. I giorni passati non sono collegamenti - non si programma
           all'indietro - e nemmeno bottoni finti: sono testo.
         */-->
+        <!--/*
+          ---------- programmare a mano ----------
+
+          Il titolo apre il calendario e il modulo insieme, perche' sono una cosa sola: si tocca un
+          giorno sul calendario, il modulo qui sotto si apre gia' su quel giorno, si scrive il resto
+          e si salva. Prima erano separati da una carta intera - il collegamento del calendario
+          portava a un modulo che non si vedeva, e chi guardava il calendario non aveva motivo di
+          pensare che servisse a compilarlo.
+
+          E per differenza dice anche cos'e' l'altra strada: chiedere la settimana al coach, che sta
+          nella carta dopo. "A mano" e' quello che le distingue.
+        */-->
+        <h3 class="agenda-manual-h" th:text="#{planned.manual.heading}">
+            Plan a session yourself
+        </h3>
+
         <div class="agenda-month">
             <h3 class="agenda-month-h" th:text="${agendaMonth.label(#locale)}">August 2026</h3>
 
@@ -246,42 +262,6 @@
                 </li>
             </ol>
         </div>
-    </section>
-
-    <!--/*
-      ---------- prima la settimana, poi le domande ----------
-
-      L'ordine e' stato invertito su richiesta: "La tua settimana deve essere per prima poi le tre
-      domande". E' il verso giusto anche a leggerlo - questa pagina si apre per sapere come sta la
-      settimana, non per rispondere a un questionario, e i due moduli qui sotto sono cosa fare dopo
-      averla guardata: chiederne una al coach, oppure scrivere una seduta da soli.
-
-      Le tre domande restano attaccate al bottone che le usa, non alla pagina: sono la premessa di
-      quella richiesta, e messe in cima sembravano un pedaggio da pagare per entrare.
-    */-->
-    <div class="card">
-        <!--/*
-          Ask the coach for a week. Hidden when there is already a proposal on screen: two weeks
-          side by side is a decision nobody asked to make, and the button that would create the
-          second one sitting above the first is an invitation to make it by accident.
-
-          It says what it costs. This is the only control on the page that spends an interaction,
-          and a button that quietly bills you is a button people learn not to press.
-        */-->
-        <!--/* id="propose": the menu's "Piano di allenamento AI" lands here rather than at the top of
-             the page, so the entry leads to the thing it names. Exactly one of this form and the
-             proposal card below is ever rendered, which is why they can share the id. */-->
-        <form class="planned-propose" id="propose" th:if="${canPropose and proposal == null}"
-              th:action="@{/planned/propose}" method="post">
-            <!--/* Same three questions as the gym schedule, same fragment, same stored answers. */-->
-            <th:block th:replace="~{fragments/intake :: questions('week')}"></th:block>
-
-            <button class="btn btn-primary" type="submit"
-                    th:text="#{planned.propose.ask}">Ask Koræi for a week</button>
-            <span class="muted planned-propose-cost" th:text="#{planned.propose.cost}">
-                One AI interaction. Nothing is added to your plan until you accept it.
-            </span>
-        </form>
 
         <!--/*
           The form. Only the day and the discipline are required: "Thursday, legs" is a real plan and
@@ -344,6 +324,42 @@
             </span>
 
             <button class="btn btn-primary" type="submit" th:text="#{planned.add}">Plan it</button>
+        </form>
+    </section>
+
+    <!--/*
+      ---------- prima la settimana, poi le domande ----------
+
+      L'ordine e' stato invertito su richiesta: "La tua settimana deve essere per prima poi le tre
+      domande". E' il verso giusto anche a leggerlo - questa pagina si apre per sapere come sta la
+      settimana, non per rispondere a un questionario, e i due moduli qui sotto sono cosa fare dopo
+      averla guardata: chiederne una al coach, oppure scrivere una seduta da soli.
+
+      Le tre domande restano attaccate al bottone che le usa, non alla pagina: sono la premessa di
+      quella richiesta, e messe in cima sembravano un pedaggio da pagare per entrare.
+    */-->
+    <div class="card">
+        <!--/*
+          Ask the coach for a week. Hidden when there is already a proposal on screen: two weeks
+          side by side is a decision nobody asked to make, and the button that would create the
+          second one sitting above the first is an invitation to make it by accident.
+
+          It says what it costs. This is the only control on the page that spends an interaction,
+          and a button that quietly bills you is a button people learn not to press.
+        */-->
+        <!--/* id="propose": the menu's "Piano di allenamento AI" lands here rather than at the top of
+             the page, so the entry leads to the thing it names. Exactly one of this form and the
+             proposal card below is ever rendered, which is why they can share the id. */-->
+        <form class="planned-propose" id="propose" th:if="${canPropose and proposal == null}"
+              th:action="@{/planned/propose}" method="post">
+            <!--/* Same three questions as the gym schedule, same fragment, same stored answers. */-->
+            <th:block th:replace="~{fragments/intake :: questions('week')}"></th:block>
+
+            <button class="btn btn-primary" type="submit"
+                    th:text="#{planned.propose.ask}">Ask Koræi for a week</button>
+            <span class="muted planned-propose-cost" th:text="#{planned.propose.cost}">
+                One AI interaction. Nothing is added to your plan until you accept it.
+            </span>
         </form>
     </div>
 
