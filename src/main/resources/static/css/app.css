@@ -2477,7 +2477,18 @@ body:has(.chat-shell) nav.top { max-width: 860px; }
 .box-comment-wait { font-size: 13px; margin: 0; }
 /* When the advice was written. Small, under it: advice is rewritten when something happens rather
    than every day, so a sentence from Tuesday can be correct on Thursday and must say so. */
-.box-advice-when { display: block; margin-top: 4px; font-size: 12px; }
+/* L'ora sta in basso a destra del messaggio, sotto il controllo che lo apre.
+
+   Era centrata, e non per scelta: e' un blocco dentro l'eroe della home, che e' una colonna
+   centrata, e l'allineamento del genitore le passava attraverso - lo stesso motivo per cui
+   l'"espandi" sembrava messo a caso. text-align: right invece di margin-left: auto perche' e' un
+   blocco largo quanto la carta: sono le sue parole a dover andare a destra, non la sua scatola. */
+.box-advice-when {
+  display: block;
+  margin-top: 6px;
+  font-size: 12px;
+  text-align: right;
+}
 
 /*
   ---------- removed: the exchange and the ask line ----------
