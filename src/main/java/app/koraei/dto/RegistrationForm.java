@@ -46,6 +46,22 @@ public class RegistrationForm {
     @AssertTrue(message = "{validation.healthConsent.required}")
     private boolean healthConsent;
 
+    /**
+     * The accent the athlete picked while signing up, as an {@link app.koraei.model.Accent} id.
+     *
+     * <p>So the first screen after signing in is already the colour they chose, instead of everybody
+     * arriving in the same pink and having to go and find the selector. It is the one preference
+     * worth asking for at this point: it costs a tap, it is visible immediately, and unlike a weight
+     * or a goal it cannot be wrong.
+     *
+     * <p>A plain String with no validation annotation on purpose. The value is read through
+     * {@code Accent.fromIdOrDefault}, so anything unrecognised becomes the default rather than
+     * failing the form — this is a colour, and refusing an account over one would be absurd. That is
+     * also what keeps a hand-made value from ever reaching the page: it is matched against the enum
+     * before it is stored.
+     */
+    private String preferredAccent;
+
     public boolean isPasswordConfirmed() {
         return password != null && password.equals(confirmPassword);
     }
@@ -96,5 +112,13 @@ public class RegistrationForm {
 
     public void setHealthConsent(boolean healthConsent) {
         this.healthConsent = healthConsent;
+    }
+
+    public String getPreferredAccent() {
+        return preferredAccent;
+    }
+
+    public void setPreferredAccent(String preferredAccent) {
+        this.preferredAccent = preferredAccent;
     }
 }

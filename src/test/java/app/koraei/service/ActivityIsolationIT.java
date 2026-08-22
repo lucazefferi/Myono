@@ -20,6 +20,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
+import app.koraei.model.Accent;
 import app.koraei.DatabaseIntegrationTestBase;
 import app.koraei.RequiresDocker;
 import app.koraei.dto.ActivityFilter;
@@ -188,7 +189,8 @@ class ActivityIsolationIT extends DatabaseIntegrationTestBase {
                 name + "-" + UUID.randomUUID() + "@example.com",
                 passwordEncoder.encode("correct horse battery staple"),
                 name,
-                Instant.now());
+                Instant.now(),
+                Accent.DEFAULT);
     }
 
     private void runPipeline(UUID userId) {

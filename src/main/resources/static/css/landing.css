@@ -162,7 +162,8 @@ section[id] { scroll-margin-top: 88px; }
   gap: 9px;
   text-decoration: none;
 }
-.lp-nav__links { display: flex; align-items: center; gap: 26px; }
+.lp-nav__links { display: flex; align-items: center; gap: 22px; }
+.lp-nav__menu { display: flex; align-items: center; gap: 22px; }
 .lp-nav__links a {
   font-size: 14.5px;
   font-weight: 600;
@@ -179,6 +180,22 @@ section[id] { scroll-margin-top: 88px; }
   La casella e' fuori campo invece che hidden: un input nascosto esce dall'ordine di tabulazione e
   il menu diventa irraggiungibile da tastiera. Stesso motivo, stessa soluzione del drawer dell'app.
 */
+/* ---------- la scelta del colore, nella barra ---------- */
+/*
+  I pallini e il loro anello stanno in app.css: la stessa fila e' anche nella registrazione, che
+  questo foglio non lo carica. Qui c'e' solo dove finiscono dentro la barra.
+*/
+.lp-accent__caption { display: none; }
+/*
+  Nella barra i pallini stanno stretti: 4 zone da 44 sono 176px accanto al logo, quattro voci di
+  menu e due bottoni. Il puntatore di un computer non ha bisogno di 44px per centrare un cerchio,
+  quindi qui la zona scende a 36 - e sul telefono, dove i pallini finiscono dentro al pannello e il
+  dito e' l'unico strumento, tornano quelli pieni.
+*/
+@media (min-width: 901px) {
+  .lp-accent .swatch { padding: 9px; }
+}
+
 .lp-menu-toggle { position: absolute; left: -9999px; }
 .lp-burger {
   display: none;
@@ -215,6 +232,7 @@ section[id] { scroll-margin-top: 88px; }
     display: none;
   }
   .lp-menu-toggle:checked ~ .lp-nav .lp-nav__links { display: flex; }
+  .lp-nav__menu { flex-direction: column; align-items: stretch; gap: 0; }
   .lp-nav__links a {
     display: flex;
     align-items: center;
@@ -222,6 +240,26 @@ section[id] { scroll-margin-top: 88px; }
     border-top: 1px solid var(--line-soft);
     font-size: 16px;
   }
+  /* I pallini chiudono il pannello, con la loro etichetta e la loro riga di separazione: nella
+     barra non ci starebbero accanto ad "Accedi" e all'hamburger senza stringere tutto. */
+  .lp-accent {
+    min-height: 52px;
+    gap: 10px;
+    border-top: 1px solid var(--line-soft);
+  }
+  .lp-accent__caption {
+    display: block;
+    margin-right: auto;
+    font-family: var(--cond);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 2.2px;
+    text-transform: uppercase;
+    color: var(--mut);
+  }
+  /* Nel pannello i 44px pieni restano quelli di app.css: qui serve solo che la fila non
+     si incolli al bordo destro. */
+  .lp-accent { margin-right: -13px; }
   /* Su schermo stretto resta un solo bottone nella barra: "accedi" e' quello che serve a chi
      l'account ce l'ha gia', e chi non ce l'ha trova "crea un account" due dita piu' sotto. */
   .lp-nav__cta .lp-btn--primary { display: none; }

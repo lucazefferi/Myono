@@ -328,6 +328,34 @@
 :root[data-accent="orange"] { --accent-base: #ff7a1a; --accent-2: #ffd23f; }
 :root[data-accent="tiffany"] { --accent-base: #2ee6df; --accent-2: #6ea8ff; }
 
+/*
+  ---------- lo stesso colore, scelto prima di avere un account ----------
+
+  Le due pagine pubbliche - la vetrina e la registrazione - non hanno un atleta da cui leggere una
+  preferenza, quindi non possono avere data-accent addosso: quell'attributo lo scrive il server, e
+  qui non c'e' ancora niente da scrivere. Ma il colore si deve poter provare lo stesso, ed e' anche
+  il modo piu' onesto di mostrare che l'applicazione lo lascia scegliere: si preme un pallino e la
+  pagina cambia sotto le dita.
+
+  Un gruppo di radio con classe .accent-pick, e :has() che guarda quale e' spuntato. Le due
+  proprieta' finiscono su :root - lo stesso elemento su cui stanno le derivazioni li' sopra - quindi
+  cambia tutto quello che ne discende: i riempimenti, le linee, l'inchiostro, i bagliori e il
+  gradiente del marchio. Non una riga in piu' per ogni colore.
+
+  Niente per il rosa: e' quello di :root, quindi il suo radio non ha bisogno di nessuna regola.
+
+  Il valore, non l'id: sulla vetrina i radio si chiamano in un modo e nella registrazione sono il
+  campo del form, ma il valore e' l'id dell'accento in tutti e due i casi - lo stesso che il server
+  poi convalida contro l'enum.
+
+  Dove :has() non c'e', il selettore e' invalido e la regola sparisce: la pagina resta rosa e i
+  pallini non fanno niente. E' la degradazione giusta per una decorazione, e non serve una riga di
+  JavaScript - che su queste pagine non c'e' proprio.
+*/
+:root:has(.accent-pick[value="green"]:checked) { --accent-base: #2bff88; --accent-2: #2ee6df; }
+:root:has(.accent-pick[value="orange"]:checked) { --accent-base: #ff7a1a; --accent-2: #ffd23f; }
+:root:has(.accent-pick[value="tiffany"]:checked) { --accent-base: #2ee6df; --accent-2: #6ea8ff; }
+
 * {
   box-sizing: border-box;
   margin: 0;
@@ -3516,10 +3544,79 @@ input[type="file"]:hover { border-color: var(--accent-line); }
 /* In the closed pill the ring would collide with the border, and there is nothing to distinguish it
    from anyway: it is the only dot there. */
 .appearance > summary .swatch.is-current { box-shadow: none; cursor: inherit; }
-.appearance .swatch-pink { background: #ff1e8e; }
-.appearance .swatch-green { background: #2bff88; }
-.appearance .swatch-orange { background: #ff7a1a; }
-.appearance .swatch-tiffany { background: #2ee6df; }
+/*
+  I quattro pallini, e il secondo posto da cui si guardano.
+
+  .accent-choice e' il gruppo delle pagine pubbliche: stessa forma e stessi colori del pannello
+  dell'aspetto, perche' e' la stessa scelta fatta prima di avere un account invece che dopo. Il
+  selettore e' aggiunto qui e non riscritto sotto, cosi' i quattro valori restano scritti una volta
+  sola - sono gia' gli unici colori nominati fuori dalla tavolozza.
+*/
+.appearance .swatch-pink,
+.accent-choice .swatch-pink { background: #ff1e8e; }
+.appearance .swatch-green,
+.accent-choice .swatch-green { background: #2bff88; }
+.appearance .swatch-orange,
+.accent-choice .swatch-orange { background: #ff7a1a; }
+.appearance .swatch-tiffany,
+.accent-choice .swatch-tiffany { background: #2ee6df; }
+
+/*
+  La fila di pallini delle pagine pubbliche: forma, misura e anello.
+
+  Sta qui e non nel foglio della vetrina perche' la stessa fila e' anche nel form di registrazione,
+  che carica solo questo foglio. Sono <label> attaccate a dei radio, non bottoni come nel pannello
+  dell'aspetto: senza JavaScript un bottone dovrebbe inviare un form per farsi sentire e un radio
+  no, ed e' l'unica differenza fra le due.
+*/
+.accent-choice { display: flex; align-items: center; }
+/*
+  Il pallino resta 18, la zona da premere e' 44 - lo stesso conto del pannello dell'aspetto e per
+  la stessa ragione: quattro cerchi in fila grandi come un bottone di camicia si sbagliano, e
+  sbagliarli qui non prende niente, prende il colore accanto. Il colore lo mette la classe
+  .swatch-* qui sopra, e background-clip lo tiene dentro i 18 invece di riempire i 44.
+*/
+.accent-choice .swatch {
+  position: relative;
+  display: block;
+  box-sizing: content-box;
+  width: 18px;
+  height: 18px;
+  padding: 13px;
+  border: none;
+  border-radius: 50%;
+  background-clip: content-box;
+  background-origin: content-box;
+  cursor: pointer;
+  transition: transform .18s ease;
+}
+.accent-choice .swatch:hover { transform: scale(1.1); }
+/*
+  L'anello del colore scelto, disegnato attorno al pallino e non attorno ai 44px, altrimenti
+  cerchierebbe tutta la zona da premere. Nell'inchiostro della pagina e non nell'accento: un anello
+  del colore del pallino che lo circonda sparisce dentro il pallino stesso.
+
+  Su ::after e non come box-shadow sull'elemento, cosi' non dipende dal colore che ha dietro - la
+  stessa fila sta sulla barra della vetrina e su una carta nella registrazione.
+*/
+.accent-pick:checked + .swatch::after,
+.accent-pick:focus-visible + .swatch::after {
+  content: "";
+  position: absolute;
+  inset: 10px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1.5px var(--ink-2);
+}
+/* Il radio e' fuori schermo, quindi il fuoco da tastiera lo deve mostrare la label: senza questo
+   chi naviga con il tab non vede su quale colore si trova. Un alone piu' largo dell'anello sopra,
+   cosi' "ho il fuoco qui" e "questo e' quello scelto" restano due cose diverse. */
+.accent-pick:focus-visible + .swatch {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ink-2) 40%, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .accent-choice .swatch { transition: none; }
+  .accent-choice .swatch:hover { transform: none; }
+}
 
 /* Named, not an icon: inside an open panel there is room for a word, and "Light" says what pressing
    it does in a way a sun cannot. */

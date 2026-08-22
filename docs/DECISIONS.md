@@ -747,3 +747,23 @@ anybody except the browser console.
   one place where that distinction would be easy to blur and expensive to have blurred:
   somebody who signs up today must not discover it afterwards. One sentence, and a test
   that keeps it there.
+
+- **The colour can be picked before there is an account, and the pick is CSS.** The vetrina and the
+  sign-up form have no athlete to read a preference from, so they cannot carry `data-accent` — the
+  server writes that attribute and there is nothing yet to write. A group of radios plus
+  `:root:has(.accent-pick[value="…"]:checked)` sets the same two custom properties on the same
+  element the derivations live on, so the whole page follows: fills, lines, ink, glows and the
+  gradient in the mark. Three rules, one per non-default colour; pink needs none, because pink is
+  `:root`. Where `:has()` is unsupported the selector is invalid, the rule vanishes and the page
+  stays pink — the right degradation for a decoration, and still not a byte of JavaScript on a page
+  that has none. `AccentTest` reads both the public rule and the `data-accent` one and compares
+  them, because two copies of a pair of hex codes is exactly the drift that class exists to stop.
+
+- **The sign-up form asks for the accent, and nothing else.** It is the one preference worth taking
+  at that moment: it costs a tap, it is visible immediately, and unlike a weight or a goal it cannot
+  be wrong. On the vetrina the choice lasts as long as the page — there is nowhere to keep it — but
+  the same row of dots on the form is a real field, so somebody who decided while reading arrives at
+  their first screen in their own colour instead of everybody's pink. The value is read through
+  `Accent.fromIdOrDefault`: an invented one becomes pink rather than failing the form, because
+  refusing an account over a colour would be absurd, and matching it against the enum is also what
+  stops a hand-made value ever reaching the `data-accent` attribute.

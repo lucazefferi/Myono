@@ -95,9 +95,14 @@ public class UserService {
      *     concurrently; the unique index is the only place that can settle that race
      */
     @Transactional
-    public UUID createAccount(String email, String passwordHash, String displayName, Instant healthConsentAt) {
+    public UUID createAccount(String email, String passwordHash, String displayName,
+            Instant healthConsentAt, Accent accent) {
         UserAccount account = new UserAccount(
                 idGenerator.newId(), normalizeEmail(email), passwordHash, displayName.trim(), healthConsentAt);
+        // Il colore scelto in registrazione, cosi' la prima schermata dopo l'accesso e' gia' quella
+        // giusta. Arriva sempre valido: chi chiama lo passa attraverso l'enum, e senza scelta e'
+        // Accent.DEFAULT - lo stesso valore che la colonna avrebbe messo da sola.
+        account.setPreferredAccent(accent);
         users.save(account);
         return account.getId();
     }

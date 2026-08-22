@@ -2,6 +2,7 @@ package app.koraei.service;
 
 
 
+import app.koraei.model.Accent;
 import app.koraei.DatabaseIntegrationTestBase;
 import app.koraei.RequiresDocker;
 import app.koraei.dto.ImportJobView;
@@ -68,7 +69,8 @@ class ImportPipelineIT extends DatabaseIntegrationTestBase {
                 "importer-" + UUID.randomUUID() + "@example.com",
                 passwordEncoder.encode("correct horse battery staple"),
                 "Test Athlete",
-                Instant.now());
+                Instant.now(),
+                Accent.DEFAULT);
     }
 
     @Test

@@ -47,12 +47,33 @@
             <span th:replace="~{fragments/brand :: mark}"></span>
         </a>
 
-        <nav class="lp-nav__links" th:attr="aria-label=#{nav.menu}">
-            <a href="#prodotto" th:text="#{landing.nav.product}">What it does</a>
-            <a href="#come-funziona" th:text="#{landing.nav.how}">How it works</a>
-            <a href="#limiti" th:text="#{landing.nav.limits}">Where we stop</a>
-            <a href="#piani" th:text="#{landing.nav.plans}">Plans</a>
-        </nav>
+        <!--/*
+          Un contenitore attorno al menu, e non piu' il <nav> da solo: su telefono questa scatola
+          diventa il pannello che scende, e dentro ci sta anche la scelta del colore. Un gruppo di
+          radio non e' navigazione e nel <nav> non ci deve stare.
+        */-->
+        <div class="lp-nav__links">
+            <nav class="lp-nav__menu" th:attr="aria-label=#{nav.menu}">
+                <a href="#prodotto" th:text="#{landing.nav.product}">What it does</a>
+                <a href="#come-funziona" th:text="#{landing.nav.how}">How it works</a>
+                <a href="#limiti" th:text="#{landing.nav.limits}">Where we stop</a>
+                <a href="#piani" th:text="#{landing.nav.plans}">Plans</a>
+            </nav>
+
+            <!--/*
+              Il colore, da provare subito.
+
+              Non si salva da nessuna parte e al ricaricamento torna rosa: qui non c'e' un account su
+              cui scriverlo. Serve a due cose - far vedere che l'applicazione il colore lo lascia
+              scegliere, e lasciare che uno arrivi alla registrazione avendo gia' deciso quale vuole,
+              perche' li' la stessa fila di pallini e' un campo del form e quella scelta resta.
+            */-->
+            <span class="accent-choice lp-accent" role="group"
+                  th:attr="aria-label=#{landing.accent.label}">
+                <span class="lp-accent__caption" th:text="#{landing.accent.label}">Colour</span>
+                <th:block th:replace="~{fragments/accent-choice :: picker('lp-accent', ${accent})}"></th:block>
+            </span>
+        </div>
 
         <div class="lp-nav__cta">
             <a class="lp-btn lp-btn--ghost lp-btn--sm" th:href="@{/login}"

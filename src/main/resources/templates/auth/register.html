@@ -40,6 +40,30 @@
             <input type="password" id="confirmPassword" th:field="*{confirmPassword}" autocomplete="new-password" required>
             <div class="field-error" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}"></div>
 
+            <!--/*
+              Il colore, chiesto qui e non dopo.
+
+              E' l'unica preferenza che vale la pena chiedere in registrazione: costa un tocco, si
+              vede subito, e a differenza di un peso o di un obiettivo non puo' essere sbagliata. Chi
+              la sceglie qui entra la prima volta nella sua applicazione invece che in quella di
+              tutti, e chi non la tocca prende il rosa, che e' quello che sarebbe successo comunque.
+
+              La pagina cambia colore mentre si sceglie, senza inviare niente: sono i radio piu' la
+              regola :has() in app.css. Quindi il pallino non promette un colore, lo mostra.
+
+              Il valore preselezionato e' quello gia' in uso su questa pagina - da ThemeAdvice, che
+              per chi non ha un account e' il colore di partenza - cosi' il valore predefinito sta
+              scritto nell'enum e non anche qui.
+            */-->
+            <label th:text="#{register.accent}">Your colour</label>
+            <div class="pick-row accent-choice" role="group" th:attr="aria-label=#{register.accent}">
+                <th:block th:replace="~{fragments/accent-choice ::
+                        picker('preferredAccent', *{preferredAccent} ?: ${accent})}"></th:block>
+            </div>
+            <p class="muted" th:text="#{register.accentHint}">
+                You can change it at any time from the top bar.
+            </p>
+
             <!--/* Two separate, unchecked boxes: health data is a GDPR art. 9 special
                  category, so its consent cannot be bundled with the privacy policy. */-->
             <div class="checkbox-row">

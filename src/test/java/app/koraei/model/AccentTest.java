@@ -99,6 +99,46 @@ class AccentTest {
                 .doesNotContain("--glow-accent: none");
     }
 
+    /**
+     * And the same colour is reachable before anybody has an account.
+     *
+     * <p>The vetrina and the registration form have no athlete to read a preference from, so they
+     * cannot carry {@code data-accent}: the server writes that attribute, and there is nothing yet to
+     * write. They use a group of radios and {@code :has()} instead, which sets the same two values on
+     * {@code :root}.
+     *
+     * <p>Two copies of a pair of hex codes is exactly the drift this class exists to stop, so this
+     * reads both rules and compares them. A fifth accent added to the enum and to the
+     * {@code data-accent} block alone would ship a swatch on the public pages that paints nothing —
+     * the same failure as a missing label, one page earlier.
+     */
+    @ParameterizedTest
+    @DisplayName("the same accent is reachable from the public pages, with the same two values")
+    @EnumSource(Accent.class)
+    void isPickableBeforeSigningUp(Accent accent) throws IOException {
+        String css = Files.readString(STYLESHEET, StandardCharsets.UTF_8);
+
+        if (accent == Accent.DEFAULT) {
+            // Il rosa e' :root: il suo radio non ha bisogno di nessuna regola, e scriverne una
+            // sarebbe una terza copia degli stessi due valori.
+            assertThat(css).doesNotContain(".accent-pick[value=\"" + accent.id() + "\"]:checked");
+            return;
+        }
+
+        assertThat(css).as("nothing paints " + accent + " when it is picked before signing up")
+                .contains(":root:has(.accent-pick[value=\"" + accent.id() + "\"]:checked)");
+        assertThat(valuesOf(css, ":root:has(.accent-pick[value=\"" + accent.id() + "\"]:checked)"))
+                .as("the public rule for " + accent + " has drifted from the signed-in one")
+                .isEqualTo(valuesOf(css, ":root[data-accent=\"" + accent.id() + "\"]"));
+    }
+
+    /** The {@code --accent-base} and {@code --accent-2} declared by one rule, in order. */
+    private static String valuesOf(String css, String selector) {
+        int at = css.indexOf(selector);
+        assertThat(at).as("rule " + selector).isGreaterThan(0);
+        return css.substring(css.indexOf('{', at) + 1, css.indexOf('}', at)).strip();
+    }
+
     @ParameterizedTest
     @DisplayName("every accent is allowed by the CHECK constraint")
     @EnumSource(Accent.class)

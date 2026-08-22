@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<!--
+  I quattro pallini del colore, per chi non ha ancora un account.
+
+  Il pannello dell'aspetto in alto a destra fa la stessa scelta con dei bottoni, perche' li' c'e' un
+  atleta e la scelta si salva sul suo profilo. Qui non c'e' nessuno da salvare: sono dei radio, e
+  quello che cambia il colore e' il foglio di stile con :has(). Sulla vetrina il colore dura quanto
+  la pagina; nella registrazione lo stesso gruppo e' il campo del form, quindi quella scelta arriva
+  al server e diventa il colore con cui si entra la prima volta.
+
+  Un radio piu' una <label> invece di un <button>: senza JavaScript un bottone dovrebbe inviare un
+  form per farsi sentire, e un radio si fa sentire da solo. La label e' il pallino, e porta dentro
+  il nome del colore per chi legge con lo screen reader - nascosto agli occhi, non alla voce: quattro
+  cerchi colorati senza un nome sono quattro controlli identici per chi non distingue i colori, che
+  e' esattamente la persona che questa scelta riguarda di piu'.
+
+  Il gruppo lo mette chi lo usa - .accent-choice sulla riga che li contiene - perche' in un posto e'
+  una voce della barra e nell'altro una riga di un form, e il contenitore non e' lo stesso.
+
+  Uso:
+      <span class="accent-choice" role="group" th:attr="aria-label=|il nome del gruppo|">
+          <th:block th:replace="~{fragments/accent-choice :: picker('lp-accent', 'pink')}"></th:block>
+      </span>
+
+  (il nome del gruppo viene da una chiave del bundle - qui non e' scritto per esteso perche' un
+  esempio dentro a un commento e' comunque una chiave che MessageKeyTest va a cercare)
+
+  name    il nome del campo: sulla vetrina non serve al server, nella registrazione si'
+  chosen  l'id dell'accento gia' scelto, per ridisegnare il form dopo un errore di validazione
+-->
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<body>
+
+<th:block th:fragment="picker(name, chosen)" th:each="choice : ${accents}">
+    <input type="radio" class="accent-pick sr-only" th:name="${name}"
+           th:id="${name} + '-' + ${choice.id()}" th:value="${choice.id()}"
+           th:checked="${choice.id() == chosen}">
+    <label class="swatch" th:for="${name} + '-' + ${choice.id()}"
+           th:classappend="'swatch-' + ${choice.id()}"
+           th:attr="title=#{'accent.' + ${choice.messageSuffix()}}">
+        <span class="sr-only" th:text="#{'accent.' + ${choice.messageSuffix()}}">Pink</span>
+    </label>
+</th:block>
+
+</body>
+</html>

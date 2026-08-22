@@ -3,6 +3,7 @@ package app.koraei.service;
 
 
 import app.koraei.dto.RegistrationForm;
+import app.koraei.model.Accent;
 import app.koraei.dto.RegistrationResult;
 import app.koraei.security.PasswordPolicy;
 
@@ -76,7 +77,12 @@ public class RegistrationService {
                     form.getEmail(),
                     passwordEncoder.encode(form.getPassword()),
                     form.getDisplayName(),
-                    Instant.now());
+                    Instant.now(),
+                    // Il colore scelto sul form, convalidato contro l'enum: un valore inventato a
+                    // mano diventa il rosa e non un account rifiutato. Non e' una preferenza che
+                    // possa essere sbagliata, e non e' il caso di far fallire una registrazione
+                    // per un colore.
+                    Accent.fromIdOrDefault(form.getPreferredAccent()));
             securityLog.info("New account registered userId={}", userId);
             return RegistrationResult.ok();
 
