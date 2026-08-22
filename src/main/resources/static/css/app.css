@@ -590,6 +590,16 @@ nav.top button:hover { border-color: var(--accent-line); color: var(--accent-tex
   margin: 18px 0 2px;
   line-height: 1.05;
 }
+/* Il marchio e' un collegamento alla vetrina: e' l'anello piu' la parola, quindi il collegamento
+   deve contenerli entrambi e non solo il testo. Nessuna sottolineatura e nessun colore suo - il
+   marchio ha gia' i suoi, e un logo che si tinge di blu al passaggio non e' piu' il logo. */
+.brand > a {
+  display: flex;
+  align-items: center;
+  gap: inherit;
+  color: inherit;
+  text-decoration: none;
+}
 .brand .logo-ring {
   width: clamp(38px, 11vw, 50px);
   height: clamp(38px, 11vw, 50px);
@@ -1883,16 +1893,35 @@ input[type="file"] {
    first line at x=128 while "Escursionismo" pushed its box onto a second line at x=37 -
    seven rows, four of them out of line with the other three, and which ones depended on
    how long the word happened to be in the current language. Fixed rows cannot do that. */
+/*
+  La riga di una disciplina: il nome su una riga sua, e sotto i suoi bersagli affiancati.
+
+  Era tutto incolonnato - la spunta, poi le sedute, poi i chilometri, uno sotto l'altro e rientrati
+  di trenta pixel rispetto alla casella. Tre righe per dire due numeri, e i due numeri lontani fra
+  loro quando sono la stessa domanda fatta in due unita'. Riportati sulla stessa riga e allineati a
+  sinistra sotto la casella, come chiesto.
+
+  Un flex che va a capo, non una griglia: il nome e la piega prendono tutta la larghezza, i bersagli
+  no e stanno accanto finche' ci stanno - su uno schermo molto stretto scendono da soli invece di
+  schiacciarsi.
+*/
 .discipline {
-  padding: 10px 0;
-  border-bottom: 1px solid var(--line-soft);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0 22px;
+  padding: 14px 0;
+  /* Piu' marcata della riga fra due obiettivi dentro una piega: sono due livelli diversi, e quando
+     una piega e' aperta finiscono uno sotto l'altro. */
+  border-bottom: 1px solid var(--line);
 }
 .discipline:last-child { border-bottom: none; }
 .discipline-pick {
   display: flex;
   align-items: center;
   gap: 10px;
-  flex: 1 1 auto;
+  /* Riga sua: il nome sta sopra i suoi numeri, non accanto. */
+  flex: 0 0 100%;
   min-width: 0;
   margin: 0;
   cursor: pointer;
@@ -1912,7 +1941,17 @@ input[type="file"] {
   Larga quanto la riga: la riga della disciplina e' una griglia di colonne strette (la spunta, le
   sedute, i chilometri) e senza questo la piega finirebbe in una di quelle.
 */
-.goal-fold { margin-top: 10px; }
+/* Tutta la larghezza: la piega apre sotto i bersagli, non accanto a uno di essi. */
+.goal-fold { flex: 0 0 100%; margin-top: 10px; }
+/*
+  Aperta, deve staccarsi da quello che viene dopo.
+
+  Segnalato con una freccia fra "corsa libera" - l'ultimo obiettivo della corsa - e "palestra", che
+  e' la disciplina successiva: le due liste si toccavano e non si capiva dove finisse una e
+  cominciasse l'altra. Due segni invece di uno solo, perche' qui si sovrappongono due livelli e lo
+  spazio da solo si legge come "un po' piu' di spazio", non come "questo sta dentro quello".
+*/
+.goal-fold[open] { padding-bottom: 8px; }
 .goal-fold > summary {
   display: flex;
   align-items: center;
@@ -1931,8 +1970,14 @@ input[type="file"] {
 .goal-fold > summary::-webkit-details-marker { display: none; }
 .goal-fold[open] > summary .session-detail-mark { transform: rotate(-135deg) translateY(3px); }
 /* Dentro la piega gli obiettivi tornano una lista normale, con la riga di separazione che avevano
-   nella carta: sono le stesse righe, spostate e non riscritte. */
-.goal-fold .goal-list { margin: 0; }
+   nella carta: sono le stesse righe, spostate e non riscritte. Il binario a sinistra e' l'altro
+   segno: dice a colpo d'occhio che queste righe appartengono alla disciplina qui sopra e non sono
+   la disciplina seguente. */
+.goal-fold .goal-list {
+  margin: 0;
+  padding-left: 14px;
+  border-left: 2px solid var(--accent-line);
+}
 
 /* Le tre righe che sono una gara a se'. Nessuna casella di sedute accanto: la riga e' la spunta e
    la sua domanda, e la domanda sta sotto e rientrata come stanno i bersagli settimanali delle
@@ -1940,16 +1985,27 @@ input[type="file"] {
 
    display: block e non il suo inline: su uno span in linea il margine sinistro sposta solo l'inizio
    della prima riga, non i campi dentro, e i campi restavano incollati al bordo. Misurato. */
-.discipline-race .goal-detail { display: block; margin: 10px 0 0 30px; }
+.discipline-race .goal-detail { flex: 0 0 100%; margin: 10px 0 0; }
 .discipline-race .goal-detail label { margin-top: 12px; }
 .discipline-race .goal-detail label:first-child { margin-top: 0; }
 /* Indented to sit under the label rather than under the checkbox, so the column of boxes
    reads as belonging to the names above them. */
+/*
+  Un bersaglio: l'etichetta sopra e il campo sotto, come ogni altro campo dell'applicazione.
+
+  column-reverse e non un riordino del markup: nel markup viene prima il campo e poi la sua unita',
+  che e' l'ordine giusto per chi legge con lo screen reader - il campo porta gia' il proprio nome
+  in aria-label, e l'unita' lo segue. A schermo l'ordine utile e' l'opposto, e questa e' la riga che
+  lo dice senza toccare nessuno dei due.
+
+  Nessun rientro: allineati a sinistra sotto la casella di spunta, non spostati di trenta pixel.
+*/
 .discipline-target {
   display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 8px 0 0 30px;
+  flex-direction: column-reverse;
+  align-items: flex-start;
+  gap: 5px;
+  margin: 10px 0 0;
 }
 /* Narrow on purpose: a full-width box for "3" invites someone to type a sentence. */
 .discipline-target input { width: 84px; margin: 0; text-align: right; }

@@ -9,8 +9,17 @@
 <main class="app-shell">
     <!--/* The logo, full size: the same fragment the top bar renders small. This page has no bar,
          so this is the only place the brand appears - and it is the first thing anybody sees. */-->
+    <!--/*
+      Il marchio riporta alla vetrina.
+
+      Era solo un titolo: si cliccava e non succedeva niente. E' la cosa piu' grande della pagina e
+      la prima che si vede, quindi e' anche la prima che si prova a premere per tornare indietro - e
+      da qui indietro vuol dire la pagina che spiega cos'e' Koræi, non il tasto del browser.
+    */-->
     <h1 class="brand">
-        <span th:replace="~{fragments/brand :: mark}"></span>
+        <a th:href="@{/}" th:attr="aria-label=#{landing.homeLabel}">
+            <span th:replace="~{fragments/brand :: mark}"></span>
+        </a>
     </h1>
 
     <div class="card">
