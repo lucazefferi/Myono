@@ -21,9 +21,9 @@ import app.koraei.model.DashboardBox;
  * under numbers that have since moved, which is worse than no comment: it reads as current. Asking
  * for today's and getting nothing is what makes the page fetch a fresh one.
  *
- * <p>It used to store the questions asked under each box too, in box_questions. Those inputs are
- * gone from the home - the home now has one, and it goes to the chat - so nothing writes or reads
- * that table any more, and the reads went with them.
+ * <p>It used to store the questions asked under each box too, in a table of its own. Those inputs
+ * are gone from the home - the home now has one, and it goes to the chat - so the reads went with
+ * them, and V51 dropped the table they were reading.
  *
  * <p>Every query carries the tenant. There is no method here that can be called without one.
  */

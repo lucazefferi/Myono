@@ -1,0 +1,23 @@
+-- V51__drop_box_questions.sql
+--
+-- La tabella delle domande fatte sotto le carte della home, che non serve piu' a nessuno.
+--
+-- Nasceva con V24: sotto ogni sezione della home c'era una riga in cui scrivere una domanda, e le
+-- domande con le loro risposte finivano qui. Quelle righe sono state tolte quando le cinque vie per
+-- parlare con Koraei sono diventate una sola - si chiede dalla home in un punto solo e si finisce
+-- nella chat, dove la conversazione resta. Da allora questa tabella non la scrive nessuno e non la
+-- legge nessuno: era rimasta in piedi con dentro cio' che aveva raccolto fino a quel giorno.
+--
+-- SI PERDE QUALCOSA, e va detto: dentro ci sono domande scritte da persone vere. Non sono
+-- irraggiungibili altrove - dal giorno del cambio ogni domanda vive nella chat, che e' esportabile
+-- e cancellabile dall'atleta come tutto il resto - ma quelle di prima erano solo qui. La scelta e'
+-- stata fatta sapendolo: una tabella che nessuna pagina mostra e' una tabella che nessuno vedra'
+-- mai, e tenere dati che non si possono ne' leggere ne' usare non e' prudenza, e' solo un archivio
+-- in piu' da proteggere e da dichiarare nell'informativa.
+--
+-- Prima di questa migrazione va tolto "box_questions" dall'elenco di AccountResetRepository:
+-- cancellare l'account esegue un DELETE per ogni tabella dell'elenco, e uno su una tabella che non
+-- c'e' piu' e' un errore in faccia a chi sta chiudendo il proprio account. Fatto nello stesso
+-- commit, e AccountResetTest confronta quell'elenco con lo schema, quindi le due meta' non possono
+-- separarsi senza che la build se ne accorga.
+DROP TABLE IF EXISTS box_questions;

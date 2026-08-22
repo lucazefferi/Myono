@@ -265,9 +265,12 @@ informativo senza vendor lock-in.
 
 - Lista degli ultimi job con stato (`PENDING`, `RUNNING`, `COMPLETED`, `FAILED`,
   `DUPLICATE`), nome file originale, esito e link all'attività creata.
-- La lista si auto-aggiorna via polling HTMX ogni 3 s finché esistono job attivi;
-  l'endpoint di stato è esposto anche come REST JSON (`GET /api/import-jobs`) in
-  ottica split futuro.
+- La lista si auto-aggiorna via polling HTMX ogni 3 s finché esistono job attivi.
+  L'endpoint REST JSON gemello (`GET /api/import-jobs`) è stato rimosso nella revisione
+  di agosto 2026: in un anno non l'ha chiamato nessuno — la pagina usa il frammento — e
+  una rotta autenticata che non serve a niente è superficie d'attacco e manutenzione a
+  gratis. Il modello di risposta (`ImportJobView`) resta, quindi rimetterla il giorno di
+  un'app nativa è un file.
 - In caso di `FAILED` è mostrato un messaggio d'errore comprensibile (es. "file
   corrotto o non riconosciuto"), mai lo stack trace.
 
@@ -565,8 +568,9 @@ solo tramite interfacce di servizio ed eventi applicativi in-process.
 - I controller MVC sono *adapter sottili*: nessuna logica di business, solo binding
   form → chiamata al service → selezione vista. I service ritornano DTO già
   serializzabili in JSON.
-- Le interazioni dinamiche nascono già come REST JSON: chat (`/api/chat/**`), stato
-  import (`/api/import-jobs`), serie per grafici (`/api/activities/{id}/telemetry`).
+- Le interazioni dinamiche nascono già come REST JSON: chat (`/api/chat/**`), serie per
+  grafici (`/api/activities/{id}/telemetry`). Lo stato degli import era fra queste ed è
+  stato tolto: vedi §4.6.
 - Contratti documentati con springdoc-openapi fin dall'MVP (§11.1).
 - Percorso di migrazione descritto in §16.3.
 
@@ -1259,7 +1263,6 @@ JPA (niente lazy loading in render, contratti espliciti, ArchUnit lo verifica).
 | `GET /activities` · `/activities/{id}` · `POST /activities/{id}/delete` | MVC | Lista/dettaglio/cancellazione |
 | `GET/POST /import` | MVC | Pagina e upload multiplo (≤ 20 file) |
 | `GET /import/jobs-fragment` | MVC | Fragment lista job (polling) |
-| `GET /api/import-jobs` | REST | Stato job in JSON |
 | `GET /api/activities/{id}/telemetry?metrics=…` | REST | Serie decimate (≤ 1.200 punti/serie) |
 | `POST /chat/messages` · `GET /chat/{id}` | MVC | Invio messaggio (fragment), thread |
 | `POST /api/chat/messages` | REST | Stessa operazione in JSON |

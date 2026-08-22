@@ -56,7 +56,6 @@ public class AccountResetRepository {
         "chat_conversations",
         "ai_memory",
         "dashboard_comments",
-        "box_questions",
     };
 
     /**
