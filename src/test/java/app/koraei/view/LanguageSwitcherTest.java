@@ -74,48 +74,65 @@ class LanguageSwitcherTest {
     }
 
     /**
-     * The control: beside the colours, and a link per language.
+     * The language lives in the menu and in the footer, and no longer in the top bar.
      *
-     * <p>Links rather than a form, because {@code ?lang=} is the switch the application already had —
-     * the interceptor clamps it to a language we ship and {@code PersistLanguageInterceptor} writes it
-     * onto the account, so a choice made here is remembered on the next device. A second mechanism would
-     * have been a second thing to keep in step.
+     * <p>It was a flag beside the colour control, and reported as looking arbitrary: <i>"ha senso
+     * spostarli da qui? non mi piace molto come sono, sembrano messi a caso"</i>. Fair — the two
+     * were not the same kind of thing. A theme is a preference about how you look at the
+     * application and gets changed more than once; a language is a preference about who you are,
+     * chosen once. Sitting side by side they claimed to be siblings.
+     *
+     * <p>Nothing was lost by removing it: both switches were already in the drawer and in the
+     * footer, as words rather than as flags — which is the better label anyway, since Italian is
+     * spoken outside Italy.
+     *
+     * <p>What this test pins is that the ways in still exist, because "moved" and "deleted" look
+     * the same in a diff.
      */
     @Test
-    @DisplayName("the flag control sits before the colour control and switches by ?lang=")
-    void theControlIsInTheBar() throws IOException {
+    @DisplayName("the language is switchable from the menu and the footer, not from the top bar")
+    void theLanguageIsInTheMenuAndTheFooter() throws IOException {
         String layout = read(LAYOUT);
 
-        int language = layout.indexOf("<details class=\"language\">");
-        int appearance = layout.indexOf("<details class=\"appearance\">");
-        assertThat(language).as("the control exists").isGreaterThan(0);
-        assertThat(language).as("and comes before the colours, which is where it was asked for")
-                .isLessThan(appearance);
-
-        assertThat(layout).contains("th:href=\"@{''(lang=${choice.tag()})}\"");
         assertThat(layout)
-                .as("drawn from the enum, so a third language needs no change here")
-                .contains("th:each=\"choice : ${languages}\"");
+                .as("no flag control in the bar any more")
+                .doesNotContain("<details class=\"language\">");
+
+        for (SupportedLanguage language : SupportedLanguage.values()) {
+            assertThat(layout)
+                    .as("%s is still one link away", language)
+                    .contains("th:href=\"@{''(lang='" + language.tag() + "')}\"");
+        }
+        assertThat(layout)
+                .as("in the drawer")
+                .contains("class=\"menu-langs\"")
+                .as("and in the footer")
+                .contains("class=\"footer-links\"");
     }
 
     /**
-     * Both flags exist, and neither is the only thing that says what it means.
+     * And the theme control is one round button, not a button with a coloured blob on it.
      *
-     * <p>A flag is a poor label for a language — Italian is spoken outside Italy, English is not
-     * England's alone — so the panel names both in words and the control carries an aria-label. The
-     * colours are what make it findable, not what makes it understood.
+     * <p>The accent swatch used to ride in the summary as well as inside the panel it opens. Two
+     * drawings of the same choice, one of which could not be pressed to make it — which is what made
+     * the bar read as three controls where there are two.
      */
     @Test
-    @DisplayName("both flags are drawn, and both languages are named in words")
-    void theFlagsAreLabelled() throws IOException {
-        String flags = read(FLAGS);
-        for (SupportedLanguage language : SupportedLanguage.values()) {
-            assertThat(flags).as("a flag for %s", language)
-                    .contains("th:case=\"'" + language.tag() + "'\"");
-        }
+    @DisplayName("the theme control shows the theme, and the accent lives inside its panel")
+    void theThemeControlIsOneThing() throws IOException {
+        String layout = read(LAYOUT);
+        String riassunto = layout.substring(
+                layout.indexOf("<details class=\"appearance\">"),
+                layout.indexOf("</summary>", layout.indexOf("<details class=\"appearance\">")));
 
-        assertThat(read(LAYOUT))
-                .contains("aria-label=#{language.open}")
-                .contains("th:text=\"#{'language.' + ${#strings.toLowerCase(choice.name())}}\"");
+        assertThat(riassunto)
+                .as("the moon and the sun, and nothing else")
+                .contains("class=\"icon-dark\"")
+                .contains("class=\"icon-light\"")
+                .doesNotContain("class=\"swatch is-current\"");
+        assertThat(layout)
+                .as("the accents are still choosable, inside the panel")
+                .contains("name=\"accent\"");
+        assertThat(layout).contains("aria-label=#{appearance.open}");
     }
 }

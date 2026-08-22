@@ -111,40 +111,22 @@
       which one is on: that matters most for exactly the athlete who cares about the colours.
     */-->
     <!--/*
-      Language, beside the colours and left of them.
+      Lingua e tema non stanno piu' qui, ed e' la risposta a "sembrano messi a caso".
 
-      Two flags and their names: closed it shows the language in force, open it offers the other one.
-      Plain links carrying ?lang=, which is the switch the application has always had - the interceptor
-      clamps the value to a language we ship and PersistLanguageInterceptor writes it onto the account,
-      so choosing here is remembered on the next device rather than only in this browser's cookie.
+      Erano due controlli affiancati che non sono la stessa cosa. Il tema e' una preferenza su come
+      guardi l'applicazione e si cambia piu' di una volta - si passa al chiaro perche' si e' al sole
+      in gara. La lingua e' una preferenza su chi sei: si sceglie una volta e non si tocca piu'.
+      Metterle una accanto all'altra in cima diceva che erano dello stesso tipo, e non lo sono.
 
-      A <details>, like the colour control next to it: it opens with no JavaScript and no inline
-      handler, so it survives a blocked script and needs no CSP exception.
+      La lingua e' nel menu, dove sta gia', e nel piede della pagina. Qui restava una bandiera, che
+      per una lingua e' comunque una cattiva etichetta: l'italiano si parla anche fuori dall'Italia.
 
-      "from" is not needed - each link is the current path with one parameter added, so changing the
-      language leaves the athlete on the page they were reading.
+      Resta il tema, come un pulsante tondo solo, della stessa forma dell'hamburger accanto. Il
+      pallino dell'accento e' uscito dal riassunto: la scelta del colore e' dentro al pannello, e
+      averla anche fuori faceva della barra tre cose invece di due.
     */-->
-    <details class="language">
-        <summary th:attr="aria-label=#{language.open},title=#{language.open}">
-            <span th:replace="~{fragments/flags :: flag(${#locale.language})}"></span>
-            <span class="language-tag" th:text="${#strings.toUpperCase(#locale.language)}">IT</span>
-        </summary>
-
-        <div class="appearance-panel language-panel">
-            <a th:each="choice : ${languages}" class="language-choice"
-               th:href="@{''(lang=${choice.tag()})}"
-               th:classappend="${choice.tag() == #locale.language} ? 'is-current' : ''"
-               th:attr="aria-current=${choice.tag() == #locale.language} ? 'true' : null">
-                <span th:replace="~{fragments/flags :: flag(${choice.tag()})}"></span>
-                <span th:text="#{'language.' + ${#strings.toLowerCase(choice.name())}}">Italiano</span>
-            </a>
-        </div>
-    </details>
-
     <details class="appearance">
         <summary th:attr="aria-label=#{appearance.open},title=#{appearance.open}">
-            <span class="swatch is-current" aria-hidden="true"
-                  th:classappend="'swatch-' + ${accent}"></span>
             <!--/*
               Both icons are rendered and CSS shows the one that matches data-theme. That is what lets
               the switch be instant: app.js flips one attribute on <html> and the icon, the labels and

@@ -81,7 +81,11 @@ class PlanCardFoldTest {
     void thereIsOneChevron() throws IOException {
         String css = read(CSS);
 
-        assertThat(css).contains(".card-fold > summary {");
+        // Le cinque famiglie di pieghe hanno una regola sola, quindi la si cerca per il selettore
+        // raggruppato invece che per quello della sola .card-fold: "gli espandi devono avere tutti
+        // questo stile", e un controllo che compare in cinque punti con cinque regole diverge al
+        // primo che se ne tocca una.
+        assertThat(css).contains(".card-fold > summary,\n.advice-more > summary,");
         assertThat(css).contains(".card-fold[open] > summary .session-detail-mark");
         assertThat(read(CARD))
                 .as("and the markup asks for that chevron, not a new one")

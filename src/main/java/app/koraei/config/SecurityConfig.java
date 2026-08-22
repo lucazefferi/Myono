@@ -146,8 +146,7 @@ public class SecurityConfig {
             HttpSecurity http,
             LoginThrottleFilter loginThrottleFilter,
             LanguageAwareAuthenticationSuccessHandler successHandler,
-            PersistentTokenBasedRememberMeServices rememberMeServices,
-            RememberMeKey rememberMeKey)
+            PersistentTokenBasedRememberMeServices rememberMeServices)
             throws Exception {
         return http
                 .authorizeHttpRequests(auth -> auth
@@ -192,9 +191,7 @@ public class SecurityConfig {
                   Thirty days. Long enough to be the point of the feature, short enough that a phone
                   left in a drawer does not stay signed in for a year.
                  */
-                .rememberMe(remember -> remember
-                        .key(rememberMeKey.value())
-                        .rememberMeServices(rememberMeServices))
+                .rememberMe(remember -> remember.rememberMeServices(rememberMeServices))
                 .logout(logout -> logout
                         .logoutUrl("/logout")
                         .logoutSuccessUrl("/login?loggedOut")
@@ -262,42 +259,28 @@ public class SecurityConfig {
 
 
     /**
-     * The key that stamps a remember-me authentication, configured or generated.
+     * The key the scheme stamps its own authentication with, and why there is nothing to configure.
      *
-     * <p>It was a required environment variable for about an hour, and that took production down: the
-     * property had no default, Railway deploys from main the moment it is pushed, and the application
-     * refused to start before anybody could set the variable. "Application failed to respond", from a
-     * placeholder.
+     * <p>It was an environment variable for about an hour, and making it mandatory took production
+     * down. The reasoning came from the other remember-me scheme: where the cookie is a signed
+     * username, the key is what makes it unforgeable, every instance must agree on it, and a missing
+     * one is fatal. That is not this scheme. Here the cookie carries a series and a token checked
+     * against a row in {@code persistent_logins}; the key never leaves the process, and only stamps
+     * the authentication object so that the provider — in the same JVM — recognises its own work.
      *
-     * <p>The reasoning behind making it required was imported from the wrong design. In the
-     * <em>hash-based</em> remember-me scheme the key signs the cookie, so a key nobody set is a cookie
-     * anybody can forge and refusing to start is right. This application uses the <em>persistent</em>
-     * scheme, where the cookie carries a series and a token that are checked against the database and
-     * the key never leaves the process — it only stamps the authentication object so that the
-     * provider, in the same JVM, recognises its own work.
+     * <p>So it is generated once per instance: 256 bits of SecureRandom, stronger than anything
+     * typed into a dashboard. A remembered device survives a restart that generates a new one,
+     * because it is proved by its row and not by this value. Verified in a browser against the
+     * running application rather than assumed.
      *
-     * <p>So a generated key is not a weaker key. It is 256 bits of SecureRandom instead of whatever
-     * somebody types, and because remembered devices are proved by their row rather than by the key,
-     * they survive a restart that generates a new one. Which makes the environment variable a
-     * convenience for pinning it across instances, not a security requirement — and certainly not a
-     * reason to refuse to serve anybody.
-     *
-     * <p>A record rather than a String so that injecting it cannot be confused with injecting some
-     * other configured string, and so this explanation has somewhere to live.
+     * <p>Which leaves nothing to set, nothing to rotate and nothing to leak. Removed from the
+     * properties, from the deployment guide and from every environment: an optional variable that
+     * changes nothing is still one more thing somebody has to read about before deploying.
      */
-    record RememberMeKey(String value) {
-    }
-
-    @Bean
-    RememberMeKey rememberMeKey(@Value("${app.security.remember-me-key:}") String configured) {
-        if (configured != null && !configured.isBlank()) {
-            return new RememberMeKey(configured);
-        }
+    private static String rememberMeKey() {
         byte[] random = new byte[32];
         new java.security.SecureRandom().nextBytes(random);
-        log.info("No REMEMBER_ME_KEY set: generated one for this instance. Remembered devices still "
-                + "work and still survive restarts - they are proved by their row, not by this key.");
-        return new RememberMeKey(java.util.Base64.getEncoder().encodeToString(random));
+        return java.util.Base64.getEncoder().encodeToString(random);
     }
 
     /**
@@ -333,14 +316,13 @@ public class SecurityConfig {
      */
     @Bean
     PersistentTokenBasedRememberMeServices rememberMeServices(
-            RememberMeKey key,
             @Value("${app.security.remember-me-days:30}") int days,
             @Value("${app.security.cookie-secure:true}") boolean secure,
             UserDetailsService users,
             PersistentTokenRepository tokens) {
 
         PersistentTokenBasedRememberMeServices services =
-                new PersistentTokenBasedRememberMeServices(key.value(), users, tokens);
+                new PersistentTokenBasedRememberMeServices(rememberMeKey(), users, tokens);
         services.setParameter("remember-me");
         services.setCookieName("koraei-remember");
         services.setTokenValiditySeconds((int) Duration.ofDays(days).toSeconds());

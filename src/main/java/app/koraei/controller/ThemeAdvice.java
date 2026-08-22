@@ -141,17 +141,6 @@ public class ThemeAdvice {
     }
 
     /**
-     * The languages the flag control offers, in declaration order.
-     *
-     * <p>From the enum rather than written into the layout, for the same reason the accents are: the
-     * day a third language ships, the control gains a row and nobody has to remember this file.
-     */
-    @ModelAttribute("languages")
-    public SupportedLanguage[] languages() {
-        return SupportedLanguage.values();
-    }
-
-    /**
      * Where the athlete is, so the selector can send them back to the same page.
      *
      * <p>Read here rather than in the template because Thymeleaf 3.1 removed {@code #request}: the

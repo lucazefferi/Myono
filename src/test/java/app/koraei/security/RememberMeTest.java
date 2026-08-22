@@ -95,31 +95,37 @@ class RememberMeTest {
     }
 
     /**
-     * The key is generated when nobody sets one, and the application starts either way.
+     * There is no key to configure, and that is the fix rather than an omission.
      *
-     * <p>This test exists because the opposite of it took production down. The property was mandatory
-     * for about an hour: no default, Railway deploys from main on push, and the application refused
-     * to start before the variable could be set. "Application failed to respond", from a placeholder.
+     * <p>The property was mandatory for about an hour and took production down: no default, Railway
+     * deploys from main on push, and the application refused to start before anybody could set the
+     * variable. It was then made optional. Now it is gone entirely, because an optional variable
+     * that changes nothing is still one more thing somebody has to read about before deploying.
      *
-     * <p>The reasoning behind making it mandatory came from the wrong scheme. Where the cookie is a
-     * signed username the key is what makes it unforgeable and a missing one is fatal; here the cookie
-     * is a series and a token checked against the database, and the key never leaves the process. A
-     * generated key is 256 bits of SecureRandom — stronger than most typed ones — and a remembered
-     * device survives a restart that changes it, which was checked against the running application
-     * rather than assumed.
+     * <p>What made it removable is the scheme. Where the cookie is a signed username the key is what
+     * makes it unforgeable and every instance must agree on it; here the cookie is a series and a
+     * token checked against a row, and the key never leaves the process. It is generated per
+     * instance from SecureRandom, and a remembered device survives a restart that generates a new
+     * one — checked in a browser, not assumed.
      */
     @Test
-    @DisplayName("a missing key is generated, never a reason to refuse to start")
-    void theKeyIsOptional() throws IOException {
+    @DisplayName("nothing about remember-me is configurable, and nothing needs to be")
+    void thereIsNoKeyToSet() throws IOException {
         String properties = read(PROPERTIES);
         String config = read(CONFIG);
 
         assertThat(properties)
-                .as("the empty default is what keeps a fresh deployment serving")
-                .contains("app.security.remember-me-key=${REMEMBER_ME_KEY:}");
+                .as("no property, so no environment variable and no deployment step")
+                .doesNotContain("remember-me-key");
+        assertThat(read(Path.of("DEPLOYMENT.md")))
+                .as("and nothing left in the guide telling somebody to set one")
+                .doesNotContain("REMEMBER_ME_KEY");
         assertThat(config)
-                .contains("@Value(\"${app.security.remember-me-key:}\") String configured")
+                .contains("private static String rememberMeKey()")
                 .contains("new java.security.SecureRandom().nextBytes(random)");
+        assertThat(config)
+                .as("the generated value is what the service is built with")
+                .contains("new PersistentTokenBasedRememberMeServices(rememberMeKey(), users, tokens)");
     }
 
     /**

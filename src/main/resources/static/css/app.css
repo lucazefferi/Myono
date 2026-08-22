@@ -1059,24 +1059,6 @@ input[type="file"] {
 
   L'area da toccare resta di 44 pixel: e' data dall'altezza minima, non dalla dimensione del segno.
 */
-.card-fold > summary {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 8px;
-  min-height: 44px;
-  cursor: pointer;
-  list-style: none;
-  font-family: var(--cond);
-  font-size: 12px;
-  letter-spacing: 1.4px;
-  text-transform: uppercase;
-  color: var(--accent-text);
-  /* Neutralizza l'allineamento ereditato: dentro l'eroe centrato il testo tornerebbe al centro. */
-  text-align: right;
-}
-.card-fold > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.card-fold > summary::-webkit-details-marker { display: none; }
 /* Il segno della piega, uno solo per tutte: una freccina disegnata con due bordi, che gira quando
    la piega si apre. Era un disco bordato da 26 pixel con il fondo in accento, messo quando le
    pieghe non si leggevano come premibili; adesso a dire "si puo' premere" ci pensa l'etichetta in
@@ -2310,29 +2292,6 @@ input[type="file"] {
 */
 .readiness .box-comment,
 .readiness .readiness-note { align-self: stretch; }
-.advice-more > summary {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 32px;
-  list-style: none;
-  cursor: pointer;
-  font-family: var(--cond);
-  font-size: 12.5px;
-  letter-spacing: 1.2px;
-  text-transform: uppercase;
-  color: var(--accent-text);
-}
-.advice-more > summary::-webkit-details-marker { display: none; }
-.advice-more > summary::after {
-  content: "";
-  width: 6px;
-  height: 6px;
-  border-right: 1.5px solid currentColor;
-  border-bottom: 1.5px solid currentColor;
-  transform: rotate(45deg) translateY(-1px);
-}
-.advice-more[open] > summary::after { transform: rotate(-135deg) translateY(-1px); }
 /* One label at a time: the control says what pressing it will do. */
 .advice-more .advice-more-close,
 .advice-more[open] .advice-more-open { display: none; }
@@ -3133,7 +3092,11 @@ nav.top {
 }
 .rbtn:hover { border-color: var(--accent-line); color: var(--accent-text); }
 
-.burger { margin-left: auto; flex-direction: column; gap: 4px; }
+/* Lo spazio si apre prima del tema, non prima dell'hamburger: cosi' i due controlli stanno
+   insieme a destra e il marchio ha tutta la sinistra. Con l'auto sull'hamburger la luna restava
+   appiccicata al logo, in mezzo al niente. */
+.top .appearance { margin-left: auto; }
+.burger { flex-direction: column; gap: 4px; }
 .burger span {
   display: block;
   width: 17px;
@@ -3390,46 +3353,8 @@ input[type="file"]:hover { border-color: var(--accent-line); }
   It reuses .appearance-panel for the dropdown. One definition of "a small panel hanging off a control
   in the top bar", so the two cannot drift apart by a pixel.
 */
-.language {
-  position: relative;
-  margin: 0 0 0 auto;
-}
-.language > summary {
-  display: flex;
-  align-items: center;
-  min-height: 44px;
-  gap: 6px;
-  padding: 5px 10px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--field);
-  color: var(--mut);
-  cursor: pointer;
-  list-style: none;
-}
-.language > summary::-webkit-details-marker { display: none; }
-.language > summary:hover { border-color: var(--accent-line); color: var(--accent-text); }
-.language[open] > summary { border-color: var(--accent-line); color: var(--accent-text); }
-.language-tag { font-family: var(--cond); font-size: 12px; letter-spacing: 1.4px; }
 /* A thin outline, because the white band of either flag would otherwise bleed into a light page. */
 .flag { display: block; border: 1px solid var(--line); border-radius: 2px; }
-.language .language-panel { min-width: 168px; gap: 2px; }
-.language .language-choice {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 44px;
-  padding: 6px 8px;
-  border-radius: var(--r-sm);
-  color: var(--ink-2);
-  text-decoration: none;
-  font-family: 'Manrope', sans-serif;
-  font-size: 14px;
-  letter-spacing: 0;
-  text-transform: none;
-}
-.language .language-choice:hover { background: var(--field); text-decoration: none; }
-.language .language-choice.is-current { color: var(--accent-text); }
 .appearance > summary {
   display: flex;
   align-items: center;
@@ -3451,20 +3376,6 @@ input[type="file"]:hover { border-color: var(--accent-line); }
    here are nested under .appearance on purpose - see the note above about beating "nav.top button" -
    and a panel that inherited none of this sat in the flow instead, pushing the logo down the page. */
 .appearance .appearance-panel,
-.language .appearance-panel {
-  position: absolute;
-  right: 0;
-  top: calc(100% + 8px);
-  z-index: 40;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 12px;
-  border: 1px solid var(--line);
-  border-radius: var(--r-sm);
-  background: var(--panel);
-  box-shadow: var(--shadow-panel);
-}
 /* No gap: each button already carries 13px of padding on every side, so the dots sit 26px apart
    with 44px of target between their centres and nothing overlaps. */
 .appearance .appearance-row { display: flex; align-items: center; gap: 0; }
@@ -4916,7 +4827,8 @@ input, select, textarea { color-scheme: inherit; }
   color: var(--txt);
 }
 .box-ask-cost {
-  margin-left: 8px;
+  display: block;
+  margin-top: 10px;
   font-family: var(--cond);
   font-size: 12px;
   letter-spacing: 1.1px;
@@ -5856,7 +5768,8 @@ body.is-dragging-session * {
   line-height: 1.55;
   color: var(--mut);
 }
-.diet-empty { margin-top: 12px; }
+/* Nessun margine proprio: e' una sezione della pagina e segue il passo delle altre. */
+.diet-empty { font-size: 13px; }
 \n
 /*
   ---------- the week, as seven rows ----------
@@ -6112,30 +6025,81 @@ body.is-dragging-session * {
       declaration a reader happens to find first, and StylesheetClashTest refuses it - correctly:
       that is exactly the bug this stylesheet had with the nutrition pill.
 
-/* The label beside it stops being caption-sized. 12px condensed uppercase in --mut is the same
-   drawing as the timestamps and the units, and a control that looks like a unit is a control nobody
-   presses. */
-.card-fold > summary {
-  font-size: 13px;
-  color: var(--ink);
+/* 2. Le pieghe di solo testo: la stessa cosa delle pieghe delle carte, non una seconda.
+
+      "Gli espandi devono avere tutti questo stile, no border ecc, ovviamente del colore coerente
+      al tema." Erano pillole: bordo, fondo, un'altezza propria. Adesso sono quello che e' gia' il
+      controllo delle carte - etichetta condensata in maiuscolo nel colore dell'accento, freccina
+      che gira, niente altro - allineate a destra e con la stessa area da toccare.
+
+      Una regola sola per tutte e cinque le famiglie. Un controllo che compare in cinque punti e ha
+      cinque regole e' un controllo che diverge al primo che se ne tocca una. */
+.card-fold > summary,
+.advice-more > summary,
+.last-session-more > summary,
+.nutrition-history > summary,
+.memory-edit > summary {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  width: auto;
+  min-height: 44px;
+  padding: 0;
+  border: none;
+  background: none;
+  border-radius: 0;
+  cursor: pointer;
+  list-style: none;
+  font-family: var(--cond);
+  font-size: 12.5px;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  /* Il colore dell'accento, quindi cambia col tema come tutto il resto. */
+  color: var(--accent-text);
+  text-align: right;
 }
-.card-fold > summary:hover { color: var(--accent-text); }
+.card-fold > summary::-webkit-details-marker,
+.advice-more > summary::-webkit-details-marker,
+.last-session-more > summary::-webkit-details-marker,
+.nutrition-history > summary::-webkit-details-marker,
+.memory-edit > summary::-webkit-details-marker { display: none; }
+.card-fold > summary:hover,
+.advice-more > summary:hover,
+.last-session-more > summary:hover,
+.nutrition-history > summary:hover,
+.memory-edit > summary:hover { color: var(--accent); }
+.card-fold > summary:focus-visible,
+.advice-more > summary:focus-visible,
+.last-session-more > summary:focus-visible,
+.nutrition-history > summary:focus-visible,
+.memory-edit > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-/* 2. Le pieghe di solo testo, come pillole - tutte e quattro allo stesso modo e tutte a destra.
+/* Le tre che non avevano una freccina se la prendono qui: il segno e' del controllo, non della
+   famiglia. .session-detail-mark, dove c'e' nel markup, e' esattamente lo stesso disegno. */
+.last-session-more > summary::after,
+.nutrition-history > summary::after,
+.memory-edit > summary::after,
+.advice-more > summary::after {
+  content: "";
+  flex: 0 0 auto;
+  width: 6px;
+  height: 6px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg) translateY(-2px);
+  transition: transform .15s ease;
+}
+.last-session-more[open] > summary::after,
+.nutrition-history[open] > summary::after,
+.memory-edit[open] > summary::after,
+.advice-more[open] > summary::after { transform: rotate(-135deg) translateY(2px); }
+@media (prefers-reduced-motion: reduce) {
+  .last-session-more > summary::after, .nutrition-history > summary::after,
+  .memory-edit > summary::after, .advice-more > summary::after { transition: none; }
+}
 
-      "In alcune sezioni espandi e' a destra, alcune al centro": non era una scelta, era
-      l'allineamento del genitore che passava attraverso. Una pillola inline dentro l'eroe della
-      home, che e' una colonna centrata, si centra da sola; la stessa pillola dentro una carta
-      allineata a sinistra sta a sinistra. Il contenitore decideva al posto del controllo.
-
-      Adesso il <details> e' un contenitore flex allineato in fondo, quindi la pillola sta a destra
-      dovunque, qualunque cosa faccia il genitore.
-
-      E piu' leggera: il fondo pieno in accento se ne va e resta il bordo. Su una carta con due
-      pillole - la home ne ha una sotto il commento e una sotto il riquadro - due macchie colorate
-      pesavano quanto il testo che dovevano accompagnare. Il fondo torna al passaggio del dito, che
-      e' il momento in cui serve davvero. Inline-flex e width:auto restano: dentro una colonna
-      stirata una pillola deve essere larga quanto la sua etichetta, non quanto la carta. */
+/* Tutte allineate a destra, qualunque cosa faccia il contenitore intorno. */
 .advice-more,
 .last-session-more,
 .nutrition-history,
@@ -6144,36 +6108,6 @@ body.is-dragging-session * {
   flex-direction: column;
   align-items: flex-end;
 }
-.advice-more > summary,
-.last-session-more > summary,
-.nutrition-history > summary,
-.memory-edit > summary {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  width: auto;
-  min-height: 36px;
-  padding: 6px 14px;
-  border: 1px solid var(--accent-line);
-  border-radius: 999px;
-  background: transparent;
-  color: var(--accent-text);
-  font-size: 13px;
-  cursor: pointer;
-  list-style: none;
-}
-.advice-more > summary::-webkit-details-marker,
-.last-session-more > summary::-webkit-details-marker,
-.nutrition-history > summary::-webkit-details-marker,
-.memory-edit > summary::-webkit-details-marker { display: none; }
-.advice-more > summary:hover,
-.last-session-more > summary:hover,
-.nutrition-history > summary:hover,
-.memory-edit > summary:hover { background: var(--accent); color: var(--on-accent); }
-.advice-more > summary:focus-visible,
-.last-session-more > summary:focus-visible,
-.nutrition-history > summary:focus-visible,
-.memory-edit > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 /* Quello che la piega apre torna allineato a sinistra: e' il controllo a stare a destra, non il
    testo che scopre. Senza questo un paragrafo dentro una .nutrition-history si stringerebbe sul
@@ -6325,7 +6259,6 @@ body.is-dragging-session * {
   align-items: center;
   gap: 10px;
   min-height: 44px;
-  margin-top: 4px;
   padding: 0 14px;
   border-radius: 999px;
   border: 1px solid var(--line-soft);
@@ -6341,3 +6274,79 @@ body.is-dragging-session * {
 .sync-on { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
 .sync-off { background: var(--line); }
 .sync-go { margin-left: auto; font-size: 17px; color: var(--accent-text); }
+
+
+/*
+  ---------- gli spazi che nessuno aveva dichiarato ----------
+
+  Segnalato: "alcuni elementi, per esempio gli espandi, sono troppo attaccati con gli altri".
+  Misurato su dodici pagine, e non erano casi isolati: un titolo di pagina attaccato al suo
+  sottotitolo, un'intestazione di carta attaccata alla riga che la spiega, un campo attaccato al
+  suo suggerimento, due righe di modulo a due pixel l'una dall'altra.
+
+  La causa e' in cima a questo file: il reset azzera il margine di tutto. E' una buona regola -
+  toglie di mezzo i margini di serie del browser, che si accavallano fra loro in modi che nessuno
+  ricorda - ma ha un prezzo: da li' in poi OGNI spazio va dichiarato, e quello che nessuno ha
+  dichiarato non e' "quello di default", e' zero. Su cento accostamenti se ne dimenticano dieci, e
+  quei dieci sono elementi che si toccano.
+
+  Quindi si dichiarano le relazioni invece dei casi. Sono poche e si ripetono su tutte le pagine:
+  un titolo e cio' che lo segue, un'intestazione e la sua spiegazione, un campo e il suo
+  suggerimento, un controllo e cio' che ha intorno.
+
+  Scritte con :where(), che vale zero di specificita'. Cosi' queste regole battono solo il reset e
+  perdono contro qualunque decisione presa altrove nel file: dove qualcuno ha gia' scelto uno
+  spazio, quello resta. Riempiono i buchi, non ridiscutono niente.
+
+  Quello che NON toccano sono gli accostamenti stretti fatti apposta - un'etichetta sopra il suo
+  valore, il giorno sopra la data, i due numeri di una metrica. Li' la vicinanza e' l'informazione:
+  dice che quelle due cose sono una cosa sola. Il difetto non e' "poco spazio", e' poco spazio fra
+  cose che non stanno insieme.
+*/
+
+/*
+  Le sezioni di una pagina sono tutte alla stessa distanza fra loro.
+
+  Segnalato con uno screenshot che cerchiava due stacchi diversi nella stessa schermata. Erano 18
+  pixel dappertutto tranne tre eccezioni, ognuna nata da una regola sua: la riga "Strava collegato"
+  stava a 4, la nota sotto il piano alimentare a 12. Nessuna delle tre era una decisione: erano tre
+  posti in cui qualcuno ha scritto un margine senza guardare quello accanto.
+
+  Adesso il passo e' un token, dichiarato qui e applicato a ogni figlio della colonna. Chi ha una
+  ragione per staccarsi di piu' lo dichiara e vince, perche' questa regola vale zero di
+  specificita'; chi non ne ha una segue il passo.
+*/
+:root { --passo-sezione: 18px; }
+:where(.app-shell > * + *) { margin-top: var(--passo-sezione); }
+
+/* Un titolo di pagina e la riga che lo spiega. */
+:where(.page-title + *) { margin-top: 10px; }
+
+/* Un'intestazione di carta, o il suo occhiello, e quello che viene sotto. */
+:where(.card-top + *, .card-head + *) { margin-top: 12px; }
+:where(.card-eyebrow + *) { margin-top: 8px; }
+
+/* Un titolo di sezione e l'elenco che apre. */
+:where(.card h3 + ul, .card h3 + ol, .card h3 + .goal-list, h3 + .conversation-list) { margin-top: 10px; }
+
+/* Un campo e il suggerimento che lo segue; e lo stacco prima di una nuova sezione del modulo. */
+:where(input + .muted, select + .muted, textarea + .muted, .pick-row + .muted,
+       input + .derived, .muted + .empty, .muted + div) { margin-top: 10px; }
+:where(.form-section) { margin-top: 22px; }
+
+/* Due righe di modulo di seguito. */
+:where(.planned-row + .planned-row, .planned-row + .planned-field,
+       .planned-field + .planned-field) { margin-top: 12px; }
+:where(.planned-propose + .planned-form) { margin-top: 20px; }
+
+/*
+  Un controllo e cio' che ha intorno, che e' il caso da cui e' partita la segnalazione.
+
+  Dodici pixel sopra e sotto: sotto quella soglia un pulsante non legge piu' come una cosa a se' -
+  sembra l'ultima riga del paragrafo - e su un telefono un tocco che manca il bersaglio di due
+  millimetri finisce sul testo invece che sul controllo.
+*/
+:where(.btn + p, .btn + .muted, button + p, button + .muted) { margin-top: 12px; }
+:where(p + .btn, .muted + .btn, div + .btn) { margin-top: 12px; }
+:where(details.card-fold, details.advice-more, details.last-session-more,
+       details.nutrition-history) { margin-top: 12px; }
