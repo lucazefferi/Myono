@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import app.koraei.dto.AthleteIntakeForm;
+import app.koraei.dto.TrainingLoadForm;
 import app.koraei.dto.PlannedSessionForm;
 import app.koraei.model.SportType;
 import app.koraei.security.CurrentUser;
@@ -104,6 +105,10 @@ public class PlannedSessionController {
         model.addAttribute("canPropose", proposals.isAvailable());
         // The three questions, pre-filled with what was answered last time.
         model.addAttribute("intake", users.getIntake(user.id()));
+        // And what they train, how often. Same two answers the goals page takes, asked again on the
+        // form that spends the interaction: the coach's week is bounded by the declared disciplines,
+        // so without them the button returns an empty week and nothing says why.
+        model.addAttribute("load", TrainingLoadForm.of(users.getDisciplines(user.id())));
         return "training/planned";
     }
 
@@ -127,11 +132,18 @@ public class PlannedSessionController {
      * approval, session by session.
      */
     @PostMapping("/planned/propose")
-    public String propose(@ModelAttribute AthleteIntakeForm intake, RedirectAttributes redirect) {
+    public String propose(@ModelAttribute AthleteIntakeForm intake,
+            @ModelAttribute TrainingLoadForm load, RedirectAttributes redirect) {
         // Stored before the week is asked for: what the athlete just declared is what the week has
         // to be built around, and it survives a provider that fails to answer.
+        //
+        // Two form objects rather than one, because the three questions are a shared fragment used
+        // by the gym schedule as well and its fields are named for that form. Their names do not
+        // overlap - intent, limitations, dietConditions against disciplines[n] - so one POST binds
+        // both without either knowing about the other.
         UUID athlete = currentUserProvider.get().id();
         users.saveIntake(athlete, intake);
+        users.updateDisciplines(athlete, load.selectedDisciplines());
         String errorKey = proposals.propose(athlete);
         return answer(errorKey, "planned.propose.ready", redirect);
     }

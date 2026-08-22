@@ -96,8 +96,6 @@ class AgendaPageTest {
         assertThat(page.indexOf("class=\"agenda-month\""))
                 .as("and the form follows it, inside the same card")
                 .isLessThan(page.indexOf("class=\"planned-form\""));
-        assertThat(page.indexOf("class=\"planned-form\""))
-                .isLessThan(page.indexOf("class=\"planned-propose\""));
         assertThat(read(Path.of(
                 "src/main/java/app/koraei/controller/PlannedSessionController.java")))
                 .as("read back as a date, so nothing else can reach the field")
@@ -132,6 +130,57 @@ class AgendaPageTest {
         assertThat(read(ACTIONS))
                 .as("the edit control keeps a discipline it could not otherwise show")
                 .contains("th:if=\"${!sports.contains(entry.sport())}\"");
+    }
+
+    /**
+     * Asking the coach for a week is the first thing on the page, and it is closed.
+     *
+     * <p>It used to be the last, open, with its three questions spread out under it — four fields
+     * and an expensive button, below the week, the calendar and the manual form. "Cosi' togliamo dal
+     * fondo che e' inutile", and down there it genuinely was: anybody who had scrolled that far had
+     * already planned by hand, and anybody who wanted a week from the coach had to scroll past
+     * everything to find it.
+     *
+     * <p>Closed, because it is the only control on the page that spends an interaction: one left
+     * open invites a press out of habit, and this asks for a decision every time.
+     *
+     * <p>What is inside it now includes the disciplines. That is not a question added for the sake
+     * of it — the coach's proposal is bounded by the disciplines the athlete has declared, so
+     * somebody who had never opened the goals page pressed the button, spent the interaction, and
+     * was handed an empty week with nothing on screen saying why.
+     */
+    @Test
+    @DisplayName("the ask-for-a-week fold is first, closed, and carries what it needs")
+    void askingForAWeekComesFirstAndClosed() throws IOException {
+        String page = read(PAGE);
+
+        int fold = page.indexOf("class=\"card card-fold propose-card\"");
+        assertThat(fold).as("the fold").isGreaterThan(0);
+        assertThat(fold)
+                .as("before the week, the calendar and the manual form")
+                .isLessThan(page.indexOf("class=\"card agenda-week-card\""));
+        // Il solo tag di apertura, non tutto cio' che sta fino a </summary>: li' dentro c'e' anche
+        // il testo segnaposto "tap to open", che contiene la parola e faceva fallire il controllo.
+        String tag = page.substring(page.lastIndexOf("<details", fold),
+                page.indexOf('>', fold) + 1);
+        assertThat(tag).as("closed: a <details> with no open attribute").doesNotContain(" open");
+        assertThat(page.substring(fold))
+                .as("the chevron every other fold uses, so it reads as one")
+                .contains("class=\"session-detail-mark\"");
+
+        String inside = page.substring(fold, page.indexOf("</details>", fold));
+        assertThat(inside)
+                .as("the three questions and the disciplines, in the one form that spends")
+                .contains("~{fragments/intake :: questions('week')}")
+                .contains("th:object=\"${load}\"")
+                .contains("weeklySessions")
+                .contains("#{planned.propose.cost}");
+
+        assertThat(read(Path.of(
+                "src/main/java/app/koraei/controller/PlannedSessionController.java")))
+                .as("and both are stored before the week is asked for")
+                .contains("users.saveIntake(athlete, intake);")
+                .contains("users.updateDisciplines(athlete, load.selectedDisciplines());");
     }
 
     /**

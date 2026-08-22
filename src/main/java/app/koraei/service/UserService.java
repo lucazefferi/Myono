@@ -351,6 +351,23 @@ public class UserService {
     }
 
     /**
+     * Saves what the athlete trains and how much of it, without touching the rest of the goals.
+     *
+     * <p>The goals page saves these alongside the marathon and the target weight, because that is
+     * where they are edited. They are asked for a second time on the agenda, inside the request for
+     * a week, and that request has no business writing a goal — so it writes this and only this.
+     *
+     * <p>It matters more there than it looks: the coach's proposed week is bounded by the disciplines
+     * the athlete has declared, so somebody who never opened the goals page could press the button
+     * and be handed an empty week with no way of knowing why. Asking here closes that.
+     */
+    @Transactional
+    public void updateDisciplines(UUID userId, List<AthleteDiscipline> chosen) {
+        require(userId);
+        disciplines.replaceAll(userId, chosen);
+    }
+
+    /**
      * Reads the athlete's UI language, used at login to apply their saved preference (spec: the
      * frontend is bilingual EN/IT and the default follows the account, not the browser).
      */

@@ -818,3 +818,27 @@ anybody except the browser console.
   coach's week (held to the athlete's declared disciplines instead): the edit control keeps its own
   discipline in the list and the parser accepts it, so moving one to another day cannot silently
   turn it into a run.
+
+- **"Chiedi una settimana a Koræi" moved to the top of the agenda, closed, and took the disciplines
+  in with it.** It was the last thing on the page, open, with its three questions spread out under
+  it — four fields and an expensive button below the week, the calendar and the manual form. Asked
+  to be turned round: "mettilo in alto per primo compresso… Così togliamo dal fondo che è inutile",
+  and down there it genuinely was. Anybody who had scrolled that far had already planned by hand,
+  and anybody who wanted a week from the coach had to scroll past everything to find it.
+
+  Closed rather than open, because it is the only control on the page that spends an interaction: one
+  left open invites a press out of habit, and this asks for a decision every time. It is a whole card
+  folded carrying its own heading — the same shape as the goals page's "cosa alleni?" — so the two
+  now share one rule rather than having two copies of it to drift apart.
+
+  **What is inside it now includes the disciplines,** and that is a fix rather than a fourth
+  question. The coach's proposal is bounded by the disciplines the athlete has declared, so somebody
+  who had never opened the goals page could press the button, spend the interaction, and be handed an
+  empty week with nothing on screen saying why. Asking on the form that spends is what makes the
+  button work the first time it is pressed. `TrainingLoadForm` is its own small form rather than
+  `GoalsForm`, which also carries the goals and the target weight: a request for a week has no
+  business writing a marathon. Two `@ModelAttribute`s on the one POST, because the three questions
+  are a shared fragment whose field names belong to it — and the two sets of names do not overlap.
+
+  The summary's hint says what is inside ("3 domande") rather than what to do: "tocca per aprire"
+  stays on screen once the fold is open, where it is simply false.

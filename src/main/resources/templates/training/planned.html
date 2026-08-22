@@ -35,6 +35,86 @@
 
 
     <!--/*
+      ---------- chiedere una settimana al coach: in cima, e chiuso ----------
+
+      Stava in fondo alla pagina, aperto, con le tre domande spalancate sotto: quattro campi e un
+      bottone caro da premere, dopo la settimana, il calendario e il modulo manuale. "Cosi'
+      togliamo dal fondo che e' inutile" - e in fondo lo era davvero: chi arriva fin li' ha gia'
+      programmato a mano, e chi voleva la settimana dal coach doveva scorrere tutta la pagina per
+      trovarla.
+
+      Chiuso, e in cima. Una riga che dice cosa fa, con la stessa freccia di tutte le altre pieghe
+      dell'applicazione; si preme e si apre il modulo. Chiuso perche' e' l'unico controllo della
+      pagina che spende un'interazione: aperto per sempre invita a premere per abitudine, e questo
+      chiede una decisione ogni volta.
+
+      DENTRO CI SONO ANCHE LE DISCIPLINE. Non e' una domanda in piu' per fare numero: la settimana
+      che il coach propone e' limitata alle discipline che l'atleta ha dichiarato, quindi chi non ha
+      mai aperto la pagina obiettivi premeva il bottone, spendeva l'interazione e riceveva una
+      settimana vuota senza che niente dicesse perche'. Chiederle qui, sul modulo che spende, e' cio'
+      che fa funzionare il bottone la prima volta che lo si preme.
+
+      id="propose": la voce di menu "Piano di allenamento AI" atterra qui. Esattamente uno fra
+      questo e la carta della proposta piu' sotto viene reso, quindi possono avere lo stesso id.
+    */-->
+    <details class="card card-fold propose-card" id="propose"
+             th:if="${canPropose and proposal == null}">
+        <summary>
+            <span class="session-detail-mark" aria-hidden="true"></span>
+            <span th:text="#{planned.propose.ask}">Ask Koræi for a week</span>
+            <!--/* Cosa c'e' dentro, non cosa fare: "tocca per aprire" resta scritto anche a
+                 piega aperta, e a quel punto e' falso. */-->
+            <span class="card-fold-count" th:text="#{planned.propose.open}">3 questions</span>
+        </summary>
+
+        <form class="planned-propose" th:action="@{/planned/propose}" method="post">
+            <!--/* Same three questions as the gym schedule, same fragment, same stored answers. */-->
+            <th:block th:replace="~{fragments/intake :: questions('week')}"></th:block>
+
+            <!--/*
+              Cosa alleni e quante volte a settimana. Le stesse due risposte della pagina obiettivi,
+              lo stesso elenco e le stesse unita': una casella per sport e un numero di sedute, piu'
+              i chilometri dove vogliono dire qualcosa.
+
+              Ogni sport c'e' anche quando non e' spuntato, perche' una casella non spuntata il
+              browser non la manda: senza una riga per sport non si distingue "l'ho tolto" da "non
+              l'ho mai visto", e il legame per indice ha bisogno della stessa lista all'andata e al
+              ritorno.
+            */-->
+            <h3 class="propose-load-h" th:text="#{planned.propose.load}">What you train</h3>
+            <ul class="discipline-list" th:object="${load}">
+                <li class="discipline" th:each="row, i : *{disciplines}">
+                    <label class="discipline-pick">
+                        <input type="checkbox" th:field="*{disciplines[__${i.index}__].selected}">
+                        <input type="hidden" th:field="*{disciplines[__${i.index}__].sport}">
+                        <span th:text="#{'sport.' + ${row.messageSuffix}}">Running</span>
+                    </label>
+                    <span class="discipline-target">
+                        <input type="number" step="1" min="0" max="21"
+                               th:field="*{disciplines[__${i.index}__].weeklySessions}"
+                               th:attr="aria-label=#{field.weeklySessions}">
+                        <span class="discipline-unit" th:text="#{unit.sessionsPerWeek}">sessions / week</span>
+                    </span>
+                    <span class="discipline-target" th:if="${row.distanceBased}">
+                        <input type="number" step="0.5" min="0" max="2000"
+                               th:field="*{disciplines[__${i.index}__].weeklyKm}"
+                               th:attr="aria-label=#{field.weeklyKm}">
+                        <span class="discipline-unit" th:text="#{unit.kmPerWeek}">km / week</span>
+                    </span>
+                </li>
+            </ul>
+
+            <button class="btn btn-primary" type="submit"
+                    th:text="#{planned.propose.ask}">Ask Koræi for a week</button>
+            <!--/* Dice quanto costa. E' l'unico controllo della pagina che spende un'interazione, e
+                 un bottone che addebita in silenzio e' un bottone che si impara a non premere. */-->
+            <span class="muted planned-propose-cost" th:text="#{planned.propose.cost}">
+                One AI interaction. Nothing is added to your plan until you accept it.
+            </span>
+        </form>
+    </details>
+
+    <!--/*
       ---------- the week, as seven rows ----------
 
       Asked for by Davide. The agenda below has always been a list, which answers "what have I got
@@ -326,42 +406,6 @@
             <button class="btn btn-primary" type="submit" th:text="#{planned.add}">Plan it</button>
         </form>
     </section>
-
-    <!--/*
-      ---------- prima la settimana, poi le domande ----------
-
-      L'ordine e' stato invertito su richiesta: "La tua settimana deve essere per prima poi le tre
-      domande". E' il verso giusto anche a leggerlo - questa pagina si apre per sapere come sta la
-      settimana, non per rispondere a un questionario, e i due moduli qui sotto sono cosa fare dopo
-      averla guardata: chiederne una al coach, oppure scrivere una seduta da soli.
-
-      Le tre domande restano attaccate al bottone che le usa, non alla pagina: sono la premessa di
-      quella richiesta, e messe in cima sembravano un pedaggio da pagare per entrare.
-    */-->
-    <div class="card">
-        <!--/*
-          Ask the coach for a week. Hidden when there is already a proposal on screen: two weeks
-          side by side is a decision nobody asked to make, and the button that would create the
-          second one sitting above the first is an invitation to make it by accident.
-
-          It says what it costs. This is the only control on the page that spends an interaction,
-          and a button that quietly bills you is a button people learn not to press.
-        */-->
-        <!--/* id="propose": the menu's "Piano di allenamento AI" lands here rather than at the top of
-             the page, so the entry leads to the thing it names. Exactly one of this form and the
-             proposal card below is ever rendered, which is why they can share the id. */-->
-        <form class="planned-propose" id="propose" th:if="${canPropose and proposal == null}"
-              th:action="@{/planned/propose}" method="post">
-            <!--/* Same three questions as the gym schedule, same fragment, same stored answers. */-->
-            <th:block th:replace="~{fragments/intake :: questions('week')}"></th:block>
-
-            <button class="btn btn-primary" type="submit"
-                    th:text="#{planned.propose.ask}">Ask Koræi for a week</button>
-            <span class="muted planned-propose-cost" th:text="#{planned.propose.cost}">
-                One AI interaction. Nothing is added to your plan until you accept it.
-            </span>
-        </form>
-    </div>
 
 
     <!--/*
