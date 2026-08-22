@@ -52,6 +52,19 @@ class WebSecurityIT extends DatabaseIntegrationTestBase {
                 .andExpect(redirectedUrlPattern("**/login"));
     }
 
+    /**
+     * The vetrina, which is the reason anybody reaches the sign-in form at all.
+     *
+     * <p>It was authenticated once — "/" was the dashboard — and the consequence was that somebody
+     * who had never signed up met a password box and nothing else. If this ever goes back to a
+     * redirect, the public page still exists and is simply unreachable.
+     */
+    @Test
+    @DisplayName("the public landing page is served to anonymous visitors")
+    void theLandingPageIsPublic() throws Exception {
+        mockMvc.perform(get("/")).andExpect(status().isOk());
+    }
+
     @Test
     @DisplayName("the login page is public and carries the security headers")
     void loginPageIsPublicAndHardened() throws Exception {

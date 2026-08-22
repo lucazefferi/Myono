@@ -35,7 +35,7 @@ import app.koraei.service.strava.StravaProperties;
 import app.koraei.service.strava.StravaSubscription;
 
 /**
- * The landing page after sign-in (RF-09).
+ * The first screen after sign-in (RF-09).
  *
  * <p>Everything shown here comes from one cached call, which is what keeps the page inside the
  * 300 ms budget even as an athlete's history grows (spec NFR-P1).
@@ -108,7 +108,10 @@ public class DashboardController {
      * job is simply to supply what those fragments expect. The dashboard figures come from one
      * cached call; the chat thread and job list are cheap reads.
      */
-    @GetMapping({"/", "/dashboard"})
+    // Only /dashboard now: "/" is the public page, and LandingController sends an athlete who is
+    // already signed in here. Two mappings for one screen would have meant the sales page and the
+    // dashboard both claiming the root.
+    @GetMapping("/dashboard")
     public String dashboard(Model model) {
         CurrentUser user = currentUserProvider.get();
 

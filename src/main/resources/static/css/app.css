@@ -213,6 +213,15 @@
   --r: 22px;
   --r-sm: 16px;
   --bar-h: 70px;
+  /*
+    I due caratteri, con un nome ciascuno.
+
+    --sans veniva gia' usato da una regola ed era una variabile che non esisteva: una var() senza
+    valore rende la dichiarazione invalida e la proprieta' torna a ereditare, quindi il carattere
+    giusto arrivava per caso, perche' body e' Manrope. Definito qui, e la pila completa e' scritta
+    una volta sola invece che in quattro punti del foglio.
+  */
+  --sans: 'Manrope', -apple-system, 'Segoe UI', Roboto, sans-serif;
   --cond: 'Barlow Condensed', 'Arial Narrow', sans-serif;
 }
 
@@ -328,7 +337,7 @@
 body {
   background: var(--bg);
   color: var(--ink);
-  font-family: 'Manrope', -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-family: var(--sans);
   font-size: 16px;
   line-height: 1.5;
   min-height: 100vh;
@@ -459,7 +468,7 @@ nav.top {
   text-transform: uppercase;
 }
 nav.top .logo {
-  font-family: 'Manrope', sans-serif;
+  font-family: var(--sans);
   font-weight: 800;
   font-size: 20px;
   letter-spacing: 0;
@@ -666,7 +675,7 @@ input[type="file"] {
 }
 .checkbox-row label {
   margin: 0;
-  font-family: 'Manrope', sans-serif;
+  font-family: var(--sans);
   font-size: 14px;
   letter-spacing: 0;
   text-transform: none;
@@ -4976,7 +4985,7 @@ input, select, textarea { color-scheme: inherit; }
   align-items: center;
   gap: 10px;
   margin: 0;
-  font-family: 'Manrope', sans-serif;
+  font-family: var(--sans);
   font-size: 14.5px;
   letter-spacing: 0;
   text-transform: none;

@@ -705,3 +705,45 @@ anybody except the browser console.
   it the name was describing one of them. A type named after its first caller is a
   type the fifth caller either duplicates or uses while wondering what a
   screenshot has to do with a gym schedule.
+
+- **`/` is a public landing page, and the dashboard moved to `/dashboard` alone.**
+  Until now the address of the application was the dashboard, so somebody who had
+  never signed up typed the domain and met a password box: no sentence about what
+  Koræi is, what it will not do, or what it costs. A product that has to be
+  explained before it is worth an account cannot open on a form. `LandingController`
+  answers `/` and does one thing — send an athlete who already has an account to
+  their dashboard, and everybody else to the vetrina. The check is
+  `CurrentUserProvider.find()` rather than "did somebody just sign in", because a
+  remembered device is authenticated without typing a password and must land on its
+  own week like any other.
+
+- **The landing page does not use `layout.html`, but does load `app.css`.** The
+  shared layout is the application — top bar, drawer, bottom bar, the athlete's three
+  appearance choices — and none of it means anything to a visitor with no account:
+  every entry in that menu would bounce them back to sign-in. So the page carries its
+  own skeleton and its own navigation. What it does share is everything visual: the
+  palette, the two self-hosted fonts, the drawn background and the brand fragment all
+  come from `app.css`, loaded before `landing.css`. A vetrina that does not look like
+  the product is advertising a product that does not exist. `landing.css` adds only
+  the wide-page layout the application has never needed, every class prefixed `lp-`,
+  and not one colour of its own: the two surfaces it needs that the app does not — the
+  band that sinks below the page, the chassis of the drawn phone — are `color-mix()`
+  of the real background, so they follow it if it ever moves.
+
+- **The phone on the landing page is drawn, not photographed.** A screenshot weighs
+  hundreds of kilobytes and is out of date at the next release. The same home reduced
+  to its three marks — the readiness ring, the week in seven tiles, a line from the
+  coach — is a few lines of SVG that stay sharp on any screen and take their colours
+  from the same tokens as the real thing.
+
+- **The mobile menu on the landing page is a checkbox and a sibling combinator, with
+  no JavaScript at all.** Same mechanism as the application's drawer, for the same two
+  reasons: the Content-Security-Policy has no `unsafe-inline`, and a menu that waits
+  for a script to arrive over a phone connection is a menu that does not open when
+  somebody first taps it. The page ships zero bytes of script.
+
+- **The plans section says out loud that payments are not switched on.** They are
+  placeholders in the product and a proposal in the deck, and the landing page is the
+  one place where that distinction would be easy to blur and expensive to have blurred:
+  somebody who signs up today must not discover it afterwards. One sentence, and a test
+  that keeps it there.

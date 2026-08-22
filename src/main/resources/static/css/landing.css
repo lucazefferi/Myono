@@ -1,0 +1,615 @@
+/*
+ * Koræi — la vetrina pubblica.
+ *
+ * Solo l'impaginazione della pagina larga: i colori, i caratteri, il marchio e lo sfondo disegnato
+ * arrivano da app.css, che questa pagina carica per primo. Qui non c'e' nemmeno un colore scritto a
+ * mano - se domani cambia l'accento del prodotto, cambia anche la vetrina.
+ *
+ * Ogni classe comincia per "lp-". L'applicazione e' un guscio stretto da telefono e questa e' una
+ * pagina larga da desktop: le due impaginazioni non hanno niente in comune, e un prefisso e' cio'
+ * che garantisce che nessuna regola scritta qui possa arrivare su una schermata dell'app.
+ */
+
+/* ---------- l'impianto ---------- */
+
+/*
+  Le due superfici che l'applicazione non ha, e che questa pagina si ricava dalle sue.
+
+  Un'app da telefono e' una colonna sola: non le servono ne' una fascia che sprofonda sotto il
+  fondo della pagina, ne' la scocca di un telefono disegnato. Servono qui, e invece di due colori
+  scritti a mano sono due mescole del fondo vero - cosi' restano giuste anche il giorno in cui il
+  fondo cambia, e non nasce una seconda tavolozza accanto a quella del prodotto.
+*/
+.lp {
+  --lp-fondo: color-mix(in srgb, black 40%, var(--bg));
+  --lp-scocca: color-mix(in srgb, var(--ink) 7%, var(--bg));
+}
+
+.lp-wrap {
+  width: 100%;
+  max-width: 1120px;
+  margin-inline: auto;
+  padding-inline: 22px;
+}
+
+/* Il salto delle ancore deve tenere conto della barra fissa, altrimenti il titolo della sezione
+   finisce sotto di essa. */
+section[id] { scroll-margin-top: 88px; }
+
+.lp-section { padding: clamp(56px, 7vw, 92px) 0; }
+/* Due fondi oltre a quello del corpo: uno appena sollevato, uno piu' profondo del nero della
+   pagina. E' il ritmo del riferimento - chiaro, grigio, scuro - riletto su un tema scuro. */
+.lp-section--soft { background: var(--surface-2); }
+.lp-section--dark {
+  background: var(--lp-fondo);
+  border-block: 1px solid var(--line-soft);
+}
+
+.lp-head { max-width: 760px; margin-bottom: 34px; }
+.lp-head--center { margin-inline: auto; text-align: center; }
+
+.lp-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 14px;
+  font-family: var(--cond);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 2.4px;
+  text-transform: uppercase;
+  color: var(--accent-text);
+}
+/* Il trattino davanti all'occhiello: e' il segno che apre ogni sezione del prodotto. */
+.lp-eyebrow::before {
+  content: "";
+  width: 24px;
+  height: 3px;
+  border-radius: 3px;
+  background: var(--accent);
+}
+
+.lp h1,
+.lp h2 {
+  font-family: var(--sans);
+  font-weight: 800;
+  line-height: 1.06;
+  letter-spacing: -.02em;
+  text-wrap: balance;
+}
+.lp h2 { font-size: clamp(28px, 4.2vw, 44px); }
+.lp h3 {
+  font-family: var(--sans);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--ink);
+}
+.lp p { color: var(--mut); }
+
+.lp-lead {
+  margin-top: 14px;
+  max-width: 62ch;
+  font-size: 17px;
+  color: var(--mut);
+}
+.lp-head--center .lp-lead { margin-inline: auto; }
+
+/* ---------- i bottoni ---------- */
+/*
+  Non riusano .btn dell'applicazione di proposito: quello e' largo quanto la sua colonna, perche'
+  in un guscio da 520px i bottoni si impilano. Qui stanno in fila, quindi la larghezza e' quella
+  del testo. Tutto il resto - la pillola, il carattere condensato, il maiuscoletto spaziato - e' lo
+  stesso, cosi' i due bottoni sono riconoscibilmente gli stessi bottoni.
+*/
+.lp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 13px 24px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-family: var(--cond);
+  font-size: 15.5px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform .18s ease, background .18s ease, border-color .18s ease, color .18s ease;
+}
+.lp-btn--primary {
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow: var(--glow-accent-soft);
+}
+.lp-btn--ghost {
+  border-color: var(--line);
+  color: var(--ink);
+}
+.lp-btn--sm { min-height: 38px; padding: 9px 18px; font-size: 14px; }
+.lp-btn--lg { padding: 16px 30px; font-size: 16.5px; }
+.lp-btn--primary:hover { transform: translateY(-2px); box-shadow: var(--glow-accent); }
+.lp-btn--ghost:hover { border-color: var(--accent-line); color: var(--accent-text); }
+@media (prefers-reduced-motion: reduce) {
+  .lp-btn { transition: none; }
+  .lp-btn:hover { transform: none; }
+}
+
+/* ---------- la barra in alto ---------- */
+
+.lp-nav {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 90;
+  padding: 12px 0;
+  background: var(--bar);
+  border-bottom: 1px solid var(--line-soft);
+  backdrop-filter: blur(14px);
+}
+.lp-nav__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+.lp-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  text-decoration: none;
+}
+.lp-nav__links { display: flex; align-items: center; gap: 26px; }
+.lp-nav__links a {
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--mut);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.lp-nav__links a:hover { color: var(--ink); }
+.lp-nav__cta { display: flex; align-items: center; gap: 10px; }
+
+/*
+  Il menu su telefono, con la casella nascosta all'inizio del corpo.
+
+  La casella e' fuori campo invece che hidden: un input nascosto esce dall'ordine di tabulazione e
+  il menu diventa irraggiungibile da tastiera. Stesso motivo, stessa soluzione del drawer dell'app.
+*/
+.lp-menu-toggle { position: absolute; left: -9999px; }
+.lp-burger {
+  display: none;
+  width: 44px;
+  height: 44px;
+  padding: 12px 10px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.lp-burger span {
+  display: block;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--ink);
+}
+.lp-burger span + span { margin-top: 5px; }
+
+@media (max-width: 900px) {
+  .lp-burger { display: block; }
+  /* I link scendono sotto la barra come un pannello, e il collegamento e' il combinatore di
+     fratelli: la casella sta prima di tutto, quindi puo' raggiungere qualunque cosa la segua. */
+  .lp-nav__links {
+    position: fixed;
+    left: 0;
+    right: 0;
+    top: 64px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: 6px 22px 14px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--line-soft);
+    box-shadow: var(--shadow-panel);
+    display: none;
+  }
+  .lp-menu-toggle:checked ~ .lp-nav .lp-nav__links { display: flex; }
+  .lp-nav__links a {
+    display: flex;
+    align-items: center;
+    min-height: 46px;
+    border-top: 1px solid var(--line-soft);
+    font-size: 16px;
+  }
+  /* Su schermo stretto resta un solo bottone nella barra: "accedi" e' quello che serve a chi
+     l'account ce l'ha gia', e chi non ce l'ha trova "crea un account" due dita piu' sotto. */
+  .lp-nav__cta .lp-btn--primary { display: none; }
+}
+
+/* ---------- l'apertura ---------- */
+
+.lp-hero {
+  position: relative;
+  padding: 132px 0 56px;
+  overflow: hidden;
+}
+/* Una luce dell'accento dietro il telefono, appena accennata: la stessa idea dello sfondo
+   disegnato dell'app, non un secondo elemento grafico. */
+.lp-hero::before {
+  content: "";
+  position: absolute;
+  inset: -30% -10% auto auto;
+  width: 70%;
+  height: 150%;
+  pointer-events: none;
+  background: radial-gradient(circle at 70% 30%,
+              color-mix(in srgb, var(--accent) 13%, transparent), transparent 58%);
+}
+.lp-hero__grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.08fr .92fr;
+  gap: 48px;
+  align-items: center;
+}
+
+.lp-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 22px;
+  padding: 6px 14px 6px 6px;
+  border: 1px solid var(--accent-line);
+  border-radius: 999px;
+  background: var(--accent-soft);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.lp-badge b {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-family: var(--cond);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+}
+
+/* Il marchio e' il titolo della pagina, alla misura che ha sul cartellone e non nella barra. */
+.lp-hero__brand { display: flex; align-items: center; gap: 12px; }
+.lp-hero__brand .logo-ring { width: clamp(38px, 6vw, 52px); height: clamp(38px, 6vw, 52px); }
+.lp-hero__brand .logo-word { font-size: clamp(40px, 6.6vw, 62px); letter-spacing: -1.4px; }
+
+.lp-hero__claim {
+  margin-top: 16px;
+  font-family: var(--sans);
+  font-size: clamp(20px, 2.6vw, 27px);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -.02em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+.lp-hero__text { margin-top: 16px; max-width: 52ch; font-size: 17px; }
+.lp-hero__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+.lp-hero__note { margin-top: 18px; font-size: 13.5px; color: var(--mut2); }
+
+/* La striscia dei sei ambiti, sotto l'apertura: sei parole e nient'altro. */
+.lp-pillars {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 10px;
+  margin-top: 48px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line-soft);
+}
+.lp-pillar {
+  padding: 4px;
+  border-right: 1px solid var(--line-soft);
+  font-family: var(--cond);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  text-align: center;
+  color: var(--mut);
+}
+.lp-pillar:last-child { border-right: 0; }
+
+/* ---------- il telefono disegnato ---------- */
+
+.lp-phone {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 420px;
+}
+.lp-phone__glow {
+  position: absolute;
+  width: 74%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle,
+              color-mix(in srgb, var(--accent) 26%, transparent), transparent 66%);
+  filter: blur(14px);
+}
+.lp-phone svg {
+  position: relative;
+  width: min(280px, 84%);
+  height: auto;
+  filter: drop-shadow(0 34px 54px rgba(0, 0, 0, .55));
+}
+.lp-phone__body { fill: var(--lp-scocca); stroke: var(--line); stroke-width: 1; }
+.lp-phone__screen { fill: var(--bg); }
+.lp-phone__card { fill: var(--surface); stroke: var(--line-soft); stroke-width: 1; }
+.lp-phone__line { fill: var(--mut2); opacity: .55; }
+.lp-phone__line--accent { fill: var(--accent); opacity: 1; }
+.lp-phone__ring-mark { fill: none; stroke: var(--accent); stroke-width: 2; }
+.lp-phone__brand { fill: var(--ink); font-family: var(--sans); font-size: 11px; font-weight: 800; }
+.lp-phone__track { fill: none; stroke: var(--track); stroke-width: 7; }
+.lp-phone__ring { fill: none; stroke: var(--accent); stroke-width: 7; }
+.lp-phone__figure { fill: var(--ink); font-family: var(--sans); font-size: 24px; font-weight: 800; }
+.lp-phone__caption {
+  fill: var(--mut);
+  font-family: var(--cond);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 2px;
+}
+.lp-phone__day { fill: var(--field); stroke: var(--line-soft); stroke-width: 1; }
+.lp-phone__day--done { fill: color-mix(in srgb, var(--accent) 28%, transparent); }
+.lp-phone__day--today { fill: none; stroke: var(--accent); stroke-width: 1.5; }
+
+/* ---------- il problema e la risposta ---------- */
+
+.lp-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
+  align-items: start;
+}
+.lp-ticks { display: flex; flex-direction: column; gap: 11px; margin: 0; padding: 0; list-style: none; }
+.lp-tick {
+  padding: 15px 18px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-sm);
+  background: var(--field);
+  font-size: 15.5px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+/* L'ultima riga e' la conseguenza delle tre sopra, e va letta come tale invece che come la
+   quarta di un elenco. */
+.lp-tick--alert {
+  border-color: color-mix(in srgb, var(--danger) 45%, transparent);
+  background: color-mix(in srgb, var(--danger) 10%, transparent);
+  color: var(--danger-ink);
+}
+
+.lp-rows { display: flex; flex-direction: column; gap: 22px; }
+.lp-row { padding-left: 16px; border-left: 2px solid var(--accent-line); }
+.lp-row p { margin-top: 6px; font-size: 15.5px; }
+
+/* ---------- le carte ---------- */
+
+.lp-cards { display: grid; gap: 18px; }
+.lp-cards--2 { grid-template-columns: repeat(2, 1fr); }
+.lp-cards--3 { grid-template-columns: repeat(3, 1fr); }
+
+.lp-card {
+  padding: 24px 22px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r);
+  background: linear-gradient(180deg, var(--surface), var(--surface-2));
+  box-shadow: var(--shadow-card);
+}
+.lp-card p { margin-top: 8px; font-size: 15px; }
+/* Le carte dei limiti non sono carte da sfogliare: sono affermazioni. Niente rilievo, un filo
+   d'accento a sinistra e basta. */
+.lp-card--line {
+  background: none;
+  box-shadow: none;
+  border-left: 3px solid var(--accent);
+}
+
+/* ---------- i quattro passi ---------- */
+
+.lp-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.lp-step {
+  padding: 22px 20px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r);
+  background: var(--surface);
+}
+.lp-step__n {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  margin-bottom: 14px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-family: var(--cond);
+  font-size: 17px;
+  font-weight: 600;
+}
+.lp-step p { margin-top: 7px; font-size: 14.5px; }
+
+.lp-facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 28px; }
+.lp-fact {
+  padding: 20px 18px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-sm);
+  background: var(--field);
+}
+.lp-fact b {
+  display: block;
+  margin-bottom: 6px;
+  font-family: var(--sans);
+  font-size: 32px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -.03em;
+  color: var(--accent-text);
+}
+.lp-fact span { font-size: 14.5px; color: var(--mut); }
+
+/* ---------- i piani ---------- */
+
+.lp-plan {
+  display: flex;
+  flex-direction: column;
+  padding: 28px 26px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r);
+  background: linear-gradient(180deg, var(--surface), var(--surface-2));
+}
+.lp-plan--featured {
+  position: relative;
+  border: 1px solid var(--accent-line);
+  box-shadow: var(--shadow-card);
+}
+.lp-plan__tag {
+  position: absolute;
+  top: -12px;
+  left: 26px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-family: var(--cond);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+}
+.lp-plan h3 { font-size: 20px; }
+.lp-plan__price {
+  margin-top: 10px;
+  font-family: var(--sans);
+  font-size: 36px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -.03em;
+  color: var(--ink);
+}
+.lp-plan__price small {
+  margin-left: 6px;
+  font-family: var(--cond);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  color: var(--mut2);
+}
+.lp-plan__note { margin-top: 8px; font-size: 14px; color: var(--mut2); }
+.lp-plan__list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 20px 0 24px;
+  padding: 0;
+  list-style: none;
+}
+.lp-plan__list li {
+  position: relative;
+  padding-left: 20px;
+  font-size: 15px;
+  color: var(--ink-2);
+}
+/* La spunta e' disegnata dal foglio: un carattere in piu' nel markup di ogni riga sarebbe letto
+   ad alta voce da uno screen reader senza voler dire niente. */
+.lp-plan__list li::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 6px;
+  width: 5px;
+  height: 9px;
+  border: solid var(--accent);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+/* Il bottone del piano va in fondo alla carta, cosi' i due bottoni sono allineati anche quando
+   gli elenchi hanno lunghezze diverse. */
+.lp-plan .lp-btn { margin-top: auto; }
+
+.lp-fineprint {
+  max-width: 68ch;
+  margin: 26px auto 0;
+  font-size: 13.5px;
+  color: var(--mut2);
+  text-align: center;
+}
+
+/* ---------- l'invito finale ---------- */
+
+.lp-cta { max-width: 720px; text-align: center; }
+.lp-cta .lp-hero__actions { justify-content: center; margin-top: 26px; }
+.lp-cta .lp-eyebrow { justify-content: center; }
+
+/* ---------- il piede ---------- */
+
+.lp-footer { padding: 44px 0 22px; border-top: 1px solid var(--line-soft); background: var(--lp-fondo); }
+.lp-footer__grid {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr;
+  gap: 30px;
+  padding-bottom: 26px;
+  border-bottom: 1px solid var(--line-soft);
+}
+.lp-footer p { margin-top: 12px; max-width: 40ch; font-size: 14px; }
+.lp-footer h4 {
+  margin-bottom: 12px;
+  font-family: var(--cond);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 2.2px;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+.lp-footer__links { display: flex; flex-direction: column; gap: 9px; }
+.lp-footer__links a { font-size: 14.5px; color: var(--mut); text-decoration: none; }
+.lp-footer__links a:hover { color: var(--accent-text); }
+.lp-footer__bottom {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 20px;
+  font-size: 13px;
+  color: var(--mut2);
+}
+
+/* ---------- gli schermi stretti ---------- */
+
+@media (max-width: 980px) {
+  .lp-hero__grid { grid-template-columns: 1fr; gap: 30px; }
+  .lp-phone { min-height: 320px; }
+  .lp-phone svg { width: min(230px, 62%); }
+  .lp-steps { grid-template-columns: repeat(2, 1fr); }
+  .lp-split { grid-template-columns: 1fr; gap: 28px; }
+  .lp-cards--3 { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 680px) {
+  .lp-hero { padding-top: 116px; }
+  .lp-cards--2,
+  .lp-cards--3 { grid-template-columns: 1fr; }
+  .lp-facts { grid-template-columns: 1fr; }
+  .lp-footer__grid { grid-template-columns: 1fr; }
+  /* Sei colonne su un telefono sono sei parole tagliate a meta': due righe da tre. */
+  .lp-pillars { grid-template-columns: repeat(3, 1fr); gap: 16px 6px; }
+  .lp-pillar:nth-child(3n) { border-right: 0; }
+}
+
+@media (max-width: 460px) {
+  .lp-steps { grid-template-columns: 1fr; }
+  .lp-hero__actions .lp-btn { flex: 1 1 100%; }
+}

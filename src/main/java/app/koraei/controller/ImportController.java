@@ -198,7 +198,10 @@ public class ImportController {
         }
         try {
             String path = java.net.URI.create(currentUrl).getPath();
-            return "/".equals(path) || "/dashboard".equals(path);
+            // The dashboard alone. "/" used to be the same page and was on this list with it;
+            // it is the public vetrina now, which has no readiness ring to refresh and no
+            // importing athlete behind it.
+            return "/dashboard".equals(path);
         } catch (IllegalArgumentException e) {
             return false;
         }

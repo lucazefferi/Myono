@@ -1,0 +1,140 @@
+package app.koraei.view;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+/**
+ * The public page: what it must say, and what it must not carry.
+ *
+ * <p>It is the only page in the application written for somebody who is not signed in and does not
+ * yet know what any of this is, so the things that matter about it are unlike anything else here:
+ * that both ways in are on it, that it does not accidentally become the application's shell, and
+ * that a page assembled from marketing copy has not smuggled in an inline style or a script — which
+ * the Content-Security-Policy would refuse in the browser and nowhere else.
+ */
+class LandingPageTest {
+
+    private static final Path PAGE = Path.of("src/main/resources/templates/landing.html");
+    private static final Path SHEET = Path.of("src/main/resources/static/css/landing.css");
+    private static final Path SECURITY = Path.of("src/main/java/app/koraei/config/SecurityConfig.java");
+
+    private static String read(Path path) throws IOException {
+        return Files.readString(path, StandardCharsets.UTF_8);
+    }
+
+    /** Without this the page is a 302 to the sign-in form and nobody ever reads a word of it. */
+    @Test
+    @DisplayName("\"/\" is public")
+    void theRootIsPermitted() throws IOException {
+        assertThat(read(SECURITY)).contains("\"/\", \"/login\"");
+    }
+
+    /**
+     * Sign in and create an account, both reachable without scrolling to the end.
+     *
+     * <p>Counted rather than merely found: the bar carries both, and if a redesign ever leaves only
+     * one of them the page still "contains" the other somewhere far below.
+     */
+    @Test
+    @DisplayName("both ways in are on the page, and more than once")
+    void bothDoorsAreOpen() throws IOException {
+        String page = read(PAGE);
+
+        assertThat(page.split("@\\{/login}", -1).length - 1)
+                .as("sign in: the bar, the closing block, the footer")
+                .isGreaterThanOrEqualTo(3);
+        assertThat(page.split("@\\{/register}", -1).length - 1)
+                .as("create an account: the bar, the hero, both plans, the closing block, the footer")
+                .isGreaterThanOrEqualTo(3);
+    }
+
+    /**
+     * It is not the application's shell.
+     *
+     * <p>layout.html draws the top bar, the drawer and the bottom bar, all of which belong to an
+     * athlete who is signed in. Rendered around this page they would offer a visitor a menu of
+     * screens that would all bounce them to the sign-in form.
+     */
+    @Test
+    @DisplayName("it stands on its own rather than inside the application layout")
+    void itDoesNotUseTheAppShell() throws IOException {
+        String page = read(PAGE);
+
+        assertThat(page).doesNotContain("~{layout ::");
+        // The brand mark is the one piece it does share, because there is only one logo.
+        assertThat(page).contains("~{fragments/brand :: mark}");
+        assertThat(page)
+                .as("the product's own palette and type, then the page's own layout on top")
+                .contains("@{/css/app.css}")
+                .contains("@{/css/landing.css}");
+        assertThat(page.indexOf("@{/css/app.css}")).isLessThan(page.indexOf("@{/css/landing.css}"));
+    }
+
+    /**
+     * Nothing inline, because the policy has no 'unsafe-inline' and never will.
+     *
+     * <p>A landing page is exactly where one arrives: copied out of a template, an animation pasted
+     * from somewhere, a style attribute to nudge one margin. In the browser the rule is simply
+     * dropped and the page looks subtly wrong with an error in a console nobody has open.
+     */
+    @Test
+    @DisplayName("no inline style and no script survive on it")
+    void nothingInline() throws IOException {
+        String page = read(PAGE);
+
+        assertThat(page).doesNotContain("style=\"");
+        assertThat(page).doesNotContain("<script");
+    }
+
+    /**
+     * The menu on a phone opens without JavaScript.
+     *
+     * <p>Same mechanism as the application's drawer, for the same two reasons: the policy forbids
+     * inline script, and a menu that waits for a file to arrive over a phone connection is a menu
+     * that does not open when somebody first taps it.
+     */
+    @Test
+    @DisplayName("the mobile menu is CSS, and stays reachable by keyboard")
+    void theMenuNeedsNoScript() throws IOException {
+        assertThat(read(PAGE)).contains("id=\"lp-menu\"");
+        assertThat(read(SHEET))
+                .contains(".lp-menu-toggle:checked ~ .lp-nav .lp-nav__links")
+                // Off-screen, not hidden: a hidden input leaves the tab order with the menu.
+                .contains(".lp-menu-toggle { position: absolute; left: -9999px; }");
+    }
+
+    /**
+     * Not one colour written by hand.
+     *
+     * <p>The sheet reads the product's tokens, so the day the accent changes the vetrina changes
+     * with it. A hex code here is a second brand that drifts from the first one silently.
+     */
+    @Test
+    @DisplayName("the stylesheet takes its colours from the product's tokens")
+    void noColoursOfItsOwn() throws IOException {
+        String sheet = read(SHEET);
+
+        assertThat(sheet).contains("var(--accent)").contains("var(--ink)").contains("var(--mut)");
+        // Not one hex code. The two surfaces this page needs and the application does not — the
+        // band that sinks below the page, and the chassis of the drawn phone — are mixed from the
+        // real background rather than picked by eye, so they follow it if it ever moves.
+        assertThat(sheet)
+                .as("every colour comes from app.css, directly or mixed from it")
+                .doesNotContainPattern("#[0-9a-fA-F]{3,8}\\b");
+        assertThat(sheet).contains("--lp-fondo: color-mix").contains("--lp-scocca: color-mix");
+    }
+
+    /** The honest line about payments, which are placeholders and must not be sold as live. */
+    @Test
+    @DisplayName("the plans say out loud that payments are not switched on")
+    void paymentsAreNotOversold() throws IOException {
+        assertThat(read(PAGE)).contains("#{landing.plans.payments}");
+    }
+}

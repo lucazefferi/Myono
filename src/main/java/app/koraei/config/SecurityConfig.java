@@ -162,8 +162,11 @@ public class SecurityConfig {
                         // was the raw SVG file. Found by logging in. These files are decoration
                         // shipped in the jar - there is nothing in them to protect. Uploads are not
                         // here: those are served by their own controller, per owner.
+                        // "/" is the vetrina: what the application does, before anybody is asked
+                        // for a password. LandingController sends a signed-in athlete on to the
+                        // dashboard, which is authenticated as it always was.
                         .requestMatchers(
-                                "/login", "/login/throttled", "/register",
+                                "/", "/login", "/login/throttled", "/register",
                                 "/webhooks/strava",
                                 "/css/**", "/js/**", "/vendor/**", "/fonts/**", "/img/**",
                                 "/favicon.ico", "/error/**")
