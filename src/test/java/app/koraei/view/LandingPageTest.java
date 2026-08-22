@@ -131,6 +131,36 @@ class LandingPageTest {
         assertThat(sheet).contains("--lp-fondo: color-mix").contains("--lp-scocca: color-mix");
     }
 
+    /**
+     * The colour dots are in the bar, not behind the hamburger.
+     *
+     * <p>They shipped inside the menu panel, and on a phone that meant only somebody who opened the
+     * menu ever saw them. Reported straight back: "altrimenti gli utenti se la perdono". A control
+     * whose whole job is to say "this application lets you choose" cannot live behind a tap nobody
+     * takes, so it sits outside the panel — and the two buttons went into the panel in its place.
+     *
+     * <p>Checked by position in the markup rather than by CSS, because that is what actually decides
+     * it: the panel is {@code .lp-nav__links}, and anything inside it is hidden until the menu opens.
+     */
+    @Test
+    @DisplayName("the accent picker is outside the collapsing menu panel")
+    void theColourIsNeverBehindTheHamburger() throws IOException {
+        String page = read(PAGE);
+
+        int panelOpens = page.indexOf("<div class=\"lp-nav__links\">");
+        int panelCloses = page.indexOf("</div>", page.indexOf("lp-nav__doors"));
+        int picker = page.indexOf("class=\"accent-choice lp-accent\"");
+
+        assertThat(panelOpens).as("the collapsing panel").isGreaterThan(0);
+        assertThat(picker).as("the accent picker").isGreaterThan(0);
+        assertThat(picker)
+                .as("the picker is inside the panel again, so a phone hides it behind the hamburger")
+                .isGreaterThan(panelCloses);
+        assertThat(page.indexOf("lp-nav__doors"))
+                .as("and the two doors took its place inside the panel")
+                .isBetween(panelOpens, picker);
+    }
+
     /** The honest line about payments, which are placeholders and must not be sold as live. */
     @Test
     @DisplayName("the plans say out loud that payments are not switched on")

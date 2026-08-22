@@ -173,6 +173,8 @@ section[id] { scroll-margin-top: 88px; }
 }
 .lp-nav__links a:hover { color: var(--ink); }
 .lp-nav__cta { display: flex; align-items: center; gap: 10px; }
+/* Le due porte dentro al pannello esistono solo su telefono: nella barra larga ci sono gia'. */
+.lp-nav__doors { display: none; }
 
 /*
   Il menu su telefono, con la casella nascosta all'inizio del corpo.
@@ -185,16 +187,18 @@ section[id] { scroll-margin-top: 88px; }
   I pallini e il loro anello stanno in app.css: la stessa fila e' anche nella registrazione, che
   questo foglio non lo carica. Qui c'e' solo dove finiscono dentro la barra.
 */
-.lp-accent__caption { display: none; }
 /*
-  Nella barra i pallini stanno stretti: 4 zone da 44 sono 176px accanto al logo, quattro voci di
-  menu e due bottoni. Il puntatore di un computer non ha bisogno di 44px per centrare un cerchio,
-  quindi qui la zona scende a 36 - e sul telefono, dove i pallini finiscono dentro al pannello e il
-  dito e' l'unico strumento, tornano quelli pieni.
+  I pallini nella barra: sempre visibili, a ogni larghezza.
+
+  La zona premibile scende da 44 a 26. E' l'unico posto dell'applicazione dove si scende sotto i 44,
+  e vale la pena scrivere perche': quattro zone da 44 sono 176px, e su un telefono da 320 accanto al
+  marchio e all'hamburger semplicemente non ci stanno - la scelta era fra pallini piu' piccoli e
+  pallini che si vedono solo aprendo il menu, cioe' che non si vedono. Sbagliare mira qui non
+  cancella e non invia niente: prende il colore accanto, si vede subito e si ricorregge al tocco
+  dopo. Nel form di registrazione, dove la stessa fila e' un campo vero, i 44 pieni restano.
 */
-@media (min-width: 901px) {
-  .lp-accent .swatch { padding: 9px; }
-}
+.lp-accent { flex: none; }
+.lp-accent .swatch { padding: 4px; }
 
 .lp-menu-toggle { position: absolute; left: -9999px; }
 .lp-burger {
@@ -240,29 +244,24 @@ section[id] { scroll-margin-top: 88px; }
     border-top: 1px solid var(--line-soft);
     font-size: 16px;
   }
-  /* I pallini chiudono il pannello, con la loro etichetta e la loro riga di separazione: nella
-     barra non ci starebbero accanto ad "Accedi" e all'hamburger senza stringere tutto. */
-  .lp-accent {
-    min-height: 52px;
+  /* La fila e' incollata all'hamburger: un filo d'aria e nient'altro. */
+  .lp-accent { margin-left: auto; }
+  /*
+    Nella barra restano tre cose: il marchio, i colori e l'hamburger. I due bottoni scendono nel
+    pannello, larghi quanto lui - su un telefono e' dove uno li cerca dopo aver aperto il menu, e
+    lasciarne uno su in mezzo ai pallini stringeva tutto senza che nessuno dei due si leggesse bene.
+  */
+  .lp-nav__cta .lp-btn { display: none; }
+  .lp-nav__doors {
+    display: flex;
+    flex-direction: column;
     gap: 10px;
+    margin-top: 14px;
+    padding-top: 14px;
     border-top: 1px solid var(--line-soft);
   }
-  .lp-accent__caption {
-    display: block;
-    margin-right: auto;
-    font-family: var(--cond);
-    font-size: 13px;
-    font-weight: 600;
-    letter-spacing: 2.2px;
-    text-transform: uppercase;
-    color: var(--mut);
-  }
-  /* Nel pannello i 44px pieni restano quelli di app.css: qui serve solo che la fila non
-     si incolli al bordo destro. */
-  .lp-accent { margin-right: -13px; }
-  /* Su schermo stretto resta un solo bottone nella barra: "accedi" e' quello che serve a chi
-     l'account ce l'ha gia', e chi non ce l'ha trova "crea un account" due dita piu' sotto. */
-  .lp-nav__cta .lp-btn--primary { display: none; }
+  /* Meno aria fra i tre, cosi' i pallini ci stanno anche su uno schermo da 320. */
+  .lp-nav__inner { gap: 10px; }
 }
 
 /* ---------- l'apertura ---------- */

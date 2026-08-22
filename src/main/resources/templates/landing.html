@@ -61,19 +61,38 @@
             </nav>
 
             <!--/*
-              Il colore, da provare subito.
+              Le due porte, in fondo al pannello.
 
-              Non si salva da nessuna parte e al ricaricamento torna rosa: qui non c'e' un account su
-              cui scriverlo. Serve a due cose - far vedere che l'applicazione il colore lo lascia
-              scegliere, e lasciare che uno arrivi alla registrazione avendo gia' deciso quale vuole,
-              perche' li' la stessa fila di pallini e' un campo del form e quella scelta resta.
+              Su telefono non stanno nella barra: li' ci sono il marchio, i colori e l'hamburger, e
+              un quarto elemento le stringerebbe tutte. Qui sono due bottoni larghi quanto il
+              pannello, che e' anche il posto dove uno le cerca dopo aver aperto il menu. Su computer
+              questa riga non c'e': le stesse due porte sono gia' nella barra, a destra.
             */-->
-            <span class="accent-choice lp-accent" role="group"
-                  th:attr="aria-label=#{landing.accent.label}">
-                <span class="lp-accent__caption" th:text="#{landing.accent.label}">Colour</span>
-                <th:block th:replace="~{fragments/accent-choice :: picker('lp-accent', ${accent})}"></th:block>
+            <span class="lp-nav__doors">
+                <a class="lp-btn lp-btn--ghost" th:href="@{/login}"
+                   th:text="#{landing.signIn}">Sign in</a>
+                <a class="lp-btn lp-btn--primary" th:href="@{/register}"
+                   th:text="#{landing.signUp}">Create an account</a>
             </span>
         </div>
+
+        <!--/*
+          Il colore, sempre in vista.
+
+          Stava dentro al pannello del menu e su telefono lo trovava solo chi apriva l'hamburger:
+          "altrimenti gli utenti se la perdono". Quindi e' fuori dal pannello e dentro la barra, a
+          ogni larghezza - e per fargli spazio sono i due bottoni a scendere nel menu, che su un
+          telefono e' la loro sede naturale comunque.
+
+          Non si salva da nessuna parte e al ricaricamento torna rosa: qui non c'e' un account su cui
+          scriverlo. Serve a due cose - far vedere che l'applicazione il colore lo lascia scegliere,
+          e lasciare che uno arrivi alla registrazione avendo gia' deciso quale vuole, perche' li' la
+          stessa fila di pallini e' un campo del form e quella scelta resta.
+        */-->
+        <span class="accent-choice lp-accent" role="group"
+              th:attr="aria-label=#{landing.accent.label}">
+            <th:block th:replace="~{fragments/accent-choice :: picker('lp-accent', ${accent})}"></th:block>
+        </span>
 
         <div class="lp-nav__cta">
             <a class="lp-btn lp-btn--ghost lp-btn--sm" th:href="@{/login}"

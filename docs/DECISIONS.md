@@ -767,3 +767,18 @@ anybody except the browser console.
   `Accent.fromIdOrDefault`: an invented one becomes pink rather than failing the form, because
   refusing an account over a colour would be absurd, and matching it against the enum is also what
   stops a hand-made value ever reaching the `data-accent` attribute.
+
+- **The colour dots are in the landing bar itself, and the two buttons went into the menu instead.**
+  They started inside the mobile menu panel, which meant on a phone only somebody who opened the
+  hamburger ever saw them — "altrimenti gli utenti se la perdono". A control whose whole job is to
+  say "this application lets you choose" cannot be behind a tap nobody takes. So the group left the
+  panel for the bar at every width, and `Accedi` and `Crea un account` took its place at the bottom
+  of the panel, full width: on a phone that is where somebody looks for them anyway, and the hero
+  repeats both a thumb's length below.
+
+  The dots' tap target drops from 44px to 26px in the bar, which is the only place in the
+  application under 44 and is worth writing down. Four 44px targets are 176px; on a 320px phone,
+  beside the mark and the hamburger, they do not fit. The choice was smaller dots or dots nobody
+  finds, and missing here neither deletes nor sends anything — it picks the colour next door, which
+  is visible instantly and corrected by the next tap. In the sign-up form, where the same row is a
+  real field, the full 44 stays.
