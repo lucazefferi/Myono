@@ -2968,6 +2968,47 @@ a.memory-card:hover .memory-more { color: var(--accent-text); }
 }
 
 /*
+  I collegamenti rapidi sotto a una risposta del coach.
+
+  Sono la seconda meta' di quello che il coach dice quando l'atleta annuncia una decisione - "voglio
+  perdere 4kg" - e vanno letti come parte della risposta, non come una barra di navigazione: quindi
+  dentro alla bolla, sotto al testo, staccati da un filo.
+
+  Pastiglie con il bordo e non bottoni pieni: il bottone pieno di una scheda e' quello che comincia
+  qualcosa e su questa pagina non ce ne sono, ma due bottoni accesi sotto a ogni risposta sarebbero
+  la cosa piu' rumorosa del filo. Vanno a capo da soli, perche' "piano di allenamento AI" accanto a
+  "scheda alimentare" su un telefono da 390 pixel non ci sta.
+
+  Alti 36 e non 44: la riga di sotto e' un'altra pastiglia e non del testo, quindi il dito non ha
+  niente di sbagliato da colpire qui intorno, e 44 sotto a ogni risposta allungherebbe il filo.
+*/
+.bubble-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line-soft);
+}
+.bubble-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--accent-line);
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-family: var(--cond);
+  font-size: 12.5px;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+.bubble-link:hover { background: var(--accent); color: var(--on-accent); text-decoration: none; }
+.bubble-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/*
   scroll-margin-bottom, and it is load-bearing rather than cosmetic.
 
   app.js brings the conversation's end into view by scrolling this form to the bottom of the

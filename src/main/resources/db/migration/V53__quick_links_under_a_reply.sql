@@ -1,0 +1,27 @@
+-- V53__quick_links_under_a_reply.sql
+--
+-- I collegamenti rapidi che il coach propone sotto a una risposta.
+--
+-- "Deve interpretare cosa dice utente e se ad esempio gli dice 'ho in programma una gara a ottobre'
+-- deve scrivere la nota e proporgli collegamenti rapidi alle sezioni correlate. 'Voglio perdere 4kg'
+-- deve rispondere e mettere due link rapidi alla sezione obiettivi e scheda alimentare."
+--
+-- Una frase cosi' non e' una domanda, e' una decisione: la risposta giusta e' una riga di parole piu'
+-- il posto dove la decisione si mette in pratica. Quei posti esistono gia' tutti, e sono in un menu
+-- che l'atleta deve ricordarsi di aprire.
+--
+-- PERCHE' SULLA RIGA E NON CALCOLATI OGNI VOLTA. La scelta la fa il modello mentre risponde, quindi
+-- e' un dato di quella risposta li': ricalcolarla a ogni apertura del filo vorrebbe dire richiamare
+-- il modello per rileggere una conversazione, cioe' pagare una risposta gia' pagata. Riaprendo la
+-- chat fra un mese i collegamenti sotto a quel messaggio sono ancora quelli, che e' anche l'unica
+-- versione onesta: sono quello che il coach aveva proposto allora.
+--
+-- PERCHE' UN TESTO CORTO E NON UNA TABELLA. Sono al massimo tre costanti separate da virgola - non
+-- una relazione, un attributo. Nessuna riga ne ha piu' di una manciata e nessuno ci fa join sopra;
+-- una tabella qui sarebbe una join in piu' su ogni apertura del filo per non salvare quaranta byte.
+--
+-- I valori sono i nomi delle costanti di AppSection, ed e' quella - non questa colonna - a decidere
+-- dove porta un collegamento: un nome che non e' nell'elenco viene ignorato quando si legge. Il
+-- modello non scrive mai un indirizzo, quindi qui dentro non puo' finirci un http:// di nessuno.
+ALTER TABLE chat_messages
+    ADD COLUMN links varchar(120);

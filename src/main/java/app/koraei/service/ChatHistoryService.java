@@ -195,6 +195,7 @@ public class ChatHistoryService {
                 // The athlete's own words are escaped by the template; only the coach's Markdown
                 // is turned into HTML, and only through the sanitizer.
                 fromCoach ? renderer.toSafeHtml(message.getContent()) : message.getContent(),
-                message.getCreatedAt());
+                message.getCreatedAt(),
+                message.offeredSections());
     }
 }

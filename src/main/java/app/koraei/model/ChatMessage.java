@@ -1,7 +1,11 @@
 package app.koraei.model;
 
 import java.time.Instant;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -52,6 +56,17 @@ public class ChatMessage {
     @Column(name = "completion_tokens")
     private Integer completionTokens;
 
+    /**
+     * The sections the coach offered under this reply, as {@link AppSection} names separated by
+     * commas — empty on every other message.
+     *
+     * <p>Stored rather than worked out when the thread is drawn: the choice belongs to the answer
+     * the coach gave that day, and recomputing it would mean asking the model again to re-read a
+     * conversation that has already been paid for.
+     */
+    @Column(name = "links", length = 120)
+    private String links;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt = Instant.now();
 
@@ -64,6 +79,36 @@ public class ChatMessage {
         this.userId = userId;
         this.role = role;
         this.content = content;
+    }
+
+    /**
+     * Records the sections offered under this reply.
+     *
+     * <p>Takes the sections themselves rather than their names, so nothing that is not one of them
+     * can be written here — and joins them in the order the coach chose, which is the order they
+     * are shown in.
+     */
+    public void offerSections(List<AppSection> sections) {
+        this.links = sections == null || sections.isEmpty()
+                ? null
+                : sections.stream().map(Enum::name).collect(Collectors.joining(","));
+    }
+
+    /**
+     * The sections offered under this reply, skipping any name that is no longer one.
+     *
+     * <p>A constant can be renamed or dropped between two releases, and rows written before that
+     * still hold the old name. Skipping is the whole handling: one fewer link under an old message
+     * is not worth a failing page.
+     */
+    public List<AppSection> offeredSections() {
+        if (links == null || links.isBlank()) {
+            return List.of();
+        }
+        return Arrays.stream(links.split(","))
+                .map(AppSection::named)
+                .flatMap(Optional::stream)
+                .toList();
     }
 
     /** Records what the exchange cost, when the provider reports it. */

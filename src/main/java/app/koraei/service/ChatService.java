@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
 import org.slf4j.Logger;
@@ -23,6 +24,7 @@ import org.springframework.transaction.annotation.Transactional;
 import app.koraei.dto.ChatReply;
 import app.koraei.dto.UploadedImage;
 import app.koraei.exception.NotFoundException;
+import app.koraei.model.AppSection;
 import app.koraei.model.ChatConversation;
 import app.koraei.model.ChatMessage;
 import app.koraei.repository.ChatMessageRepository;
@@ -204,10 +206,16 @@ public class ChatService {
         }
         budget.recordCall(userId, "chat");
         try {
-            ChatResponse response = callModel(client, userId, history, cleaned, photos);
+            // Riempita dallo strumento, se il coach decide di proporre delle sezioni. Va creata qui
+            // e non dentro: dopo la chiamata e' l'unico posto da cui si puo' leggere quello che il
+            // modello ha scelto, e uno strumento non ha modo di restituire niente al chiamante.
+            List<String> offered = new ArrayList<>();
+            ChatResponse response = callModel(client, userId, history, cleaned, photos, offered);
             String answer = response.getResult().getOutput().getText();
 
             ChatMessage reply = storeMessage(conversation, userId, ChatMessage.Role.ASSISTANT, answer);
+            reply.offerSections(offered.stream().map(AppSection::named).flatMap(Optional::stream).toList());
+            messages.save(reply);
             recordTokens(stored, reply, response);
 
             return ChatReply.answered(conversation.getId(), renderer.toSafeHtml(answer));
@@ -230,7 +238,7 @@ public class ChatService {
      * data" impossible to express (spec §7.8).
      */
     private ChatResponse callModel(ChatClient client, UUID userId, List<Message> history,
-            String question, List<UploadedImage> images) {
+            String question, List<UploadedImage> images, List<String> offered) {
 
         var profile = users.getProfile(userId);
         var recalled = memory.recall(userId, question);
@@ -285,7 +293,9 @@ public class ChatService {
                                 .toArray(Media[]::new));
                     }
                 })
-                .toolContext(Map.of(CoachTools.USER_ID_KEY, userId))
+                // Due valori, e nessuno dei due e' visibile al modello: chi sta parlando, e la
+                // lista dove finiscono le sezioni che decide di proporre.
+                .toolContext(Map.of(CoachTools.USER_ID_KEY, userId, CoachTools.SECTIONS_KEY, offered))
                 .call()
                 .chatResponse();
     }

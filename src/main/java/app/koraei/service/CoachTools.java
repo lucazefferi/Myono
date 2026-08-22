@@ -3,6 +3,7 @@ package app.koraei.service;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -20,6 +21,7 @@ import app.koraei.dto.ActivityFilter;
 import app.koraei.dto.ActivitySummary;
 import app.koraei.dto.DashboardSummary;
 import app.koraei.dto.MemoryEntry;
+import app.koraei.model.AppSection;
 import app.koraei.model.MemorySource;
 import app.koraei.model.SportType;
 import app.koraei.model.WorkoutExerciseLog;
@@ -55,6 +57,25 @@ public class CoachTools {
 
     /** Key under which the server places the athlete's id. Never exposed to the model. */
     public static final String USER_ID_KEY = "userId";
+
+    /**
+     * Key under which the server places the list that collects the sections offered this turn.
+     *
+     * <p>A mutable list handed in by the caller, like the athlete's id: the tool has nowhere else to
+     * put its answer, because what it produces is not for the model to read back. The alternative
+     * was a field on this service, and this service is a singleton shared by every athlete talking
+     * at the same moment.
+     */
+    public static final String SECTIONS_KEY = "sections";
+
+    /**
+     * Most links offered under one reply.
+     *
+     * <p>Three is already generous. "Voglio perdere 4kg" has two right answers - the goals and the
+     * eating plan - and a reply that ends in six buttons is a menu, which is the thing these exist
+     * to spare the athlete.
+     */
+    private static final int MAX_SECTIONS = 3;
 
     /** Bounds for the {@code days} arguments, as declared in the tool descriptions. */
     private static final int MIN_DAYS = 7;
@@ -410,6 +431,68 @@ public class CoachTools {
         }
         String oneLine = note.strip().replaceAll("\\s+", " ");
         return oneLine.length() <= MAX_NOTE_CHARS ? oneLine : oneLine.substring(0, MAX_NOTE_CHARS);
+    }
+
+    /**
+     * Offers the athlete the screens where what they just said gets acted on.
+     *
+     * <p>Asked for by Davide: "ho in programma una gara a ottobre" should leave a note and offer the
+     * related sections; "voglio perdere 4kg" should answer and put two links, to the goals and to
+     * the eating plan. What the athlete says in the chat is usually a decision, and the screen that
+     * carries it out is behind a menu they have to remember exists.
+     *
+     * <p>The model chooses from a fixed list of constants and never writes a destination. Its output
+     * is untrusted and part of what it reads is text the athlete pasted in, so a model that could
+     * name its own URL could be talked into rendering somebody else's link inside this athlete's
+     * conversation. {@link AppSection} holds the paths; anything not on that list is dropped here.
+     *
+     * <p>It writes nothing to the athlete's data. It fills in a list the server handed to it, which
+     * the caller reads after the answer is complete.
+     */
+    @Tool(description = "Offer the athlete a shortcut to the screens where what they just said is "
+            + "acted on - use it when they state a plan, a target or a change rather than ask a "
+            + "question, and name one to three of: GOALS (what they are training for, races, "
+            + "targets), SCHEDULED (the week's planned sessions), AI_PLAN (have a training plan "
+            + "written), GYM_PLANS (gym schedules and loads), HISTORY (what they have done), DIET "
+            + "(the eating plan), WEIGHT (weight over time), NOTES (what the coach knows about "
+            + "them), CONNECTIONS (Strava and other syncs). Do not mention the links in your text.")
+    public Map<String, Object> suggestSections(
+            @ToolParam(description = "One to three section names from the list, most useful first")
+            List<String> sections,
+            ToolContext context) {
+
+        List<String> collector = collectorFrom(context);
+        List<String> offered = new ArrayList<>();
+        for (String name : sections == null ? List.<String>of() : sections) {
+            AppSection section = AppSection.named(name).orElse(null);
+            if (section == null) {
+                // Un nome inventato non e' una sezione. Non si corregge e non si indovina: si lascia
+                // cadere, e il modello vede quali sono stati accettati.
+                log.debug("Coach asked for an unknown section: {}", name);
+                continue;
+            }
+            if (!offered.contains(section.name()) && offered.size() < MAX_SECTIONS) {
+                offered.add(section.name());
+            }
+        }
+        if (collector != null) {
+            collector.clear(); // l'ultima parola e' l'ultima chiamata, non la somma di tutte
+            collector.addAll(offered);
+        }
+        return Map.of("offered", offered);
+    }
+
+    /**
+     * Reads the list that collects this turn's sections, when the caller supplied one.
+     *
+     * <p>Absent on the surfaces that reuse these tools without a thread to draw links under - the
+     * dashboard comments, the gym coach. There the call simply has no effect, which is better than
+     * refusing it: the model is not made to reason about which surface it is on.
+     */
+    @SuppressWarnings("unchecked")
+    private List<String> collectorFrom(ToolContext context) {
+        Object collector = context == null ? null : context.getContext().get(SECTIONS_KEY);
+        return collector instanceof List<?> list ? (List<String>) list : null;
     }
 
     /**
