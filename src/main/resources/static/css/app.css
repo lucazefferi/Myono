@@ -6329,8 +6329,9 @@ body.is-dragging-session * {
 
 .agenda-item {
   display: flex;
-  /* Va a capo perche' la piega "gestisci", aperta, si prende tutta la riga: vedi .agenda-session-fold
-     qui sotto. Chiusa non c'e' niente da mandare a capo e la riga resta una riga. */
+  /* Va a capo perche' il corpo di "gestisci", aperto, si prende tutta la riga: vedi
+     .agenda-manage-body qui sotto. Chiuso non c'e' niente da mandare a capo e la riga resta una
+     riga. */
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
@@ -6370,40 +6371,52 @@ body.is-dragging-session * {
 .agenda-detail { font-family: var(--cond); font-size: 12px; color: var(--mut); }
 .agenda-move { flex: 0 0 auto; }
 /*
-  La piega di una seduta, aperta, si prende tutta la riga.
+  "Gestisci" resta nella riga, il suo contenuto scende sotto largo quanto la carta.
 
-  Chiusa e' "gestisci" in fondo alla riga, accanto alla disciplina e all'ora: giusto, e' un comando
-  piccolo. Aperta pero' restava una colonna larga meno di meta' schermo, e dentro ci finivano una
-  tendina con la data, tre bottoni e un'altra piega - impilati e a capo su ogni parola. Il binario
-  dell'accento, che segue la piega, correva in mezzo alla riga invece che al suo fianco.
+  Le due meta' sono due elementi, e devono esserlo: un <details> e' una scatola sola, quindi da
+  aperto o restava stretto nella colonna accanto al nome - con tendina e bottoni a capo su ogni
+  parola - o scendeva sotto portandosi via anche il titolo. "Deve sempre rimanere dove indica la
+  freccia, non andare sotto."
 
-  flex-wrap sulla riga piu' una base del 100% da aperta: il titolo scende sotto alla disciplina e si
-  porta dietro il suo contenuto, largo quanto la carta. La riga sopra torna a essere quello che e' -
-  la presa per trascinare, il nome e l'ora.
+  L'etichetta e' l'ultimo elemento della riga e ci si tiene con margin-left: auto; il corpo e' un
+  fratello con base 100%, quindi va a capo e prende tutta la larghezza. Il binario dell'accento sta
+  sul corpo, dove serve, invece di correre in mezzo alla riga.
+
+  La casella e' fuori schermo e non hidden: hidden la toglierebbe dall'ordine di tabulazione, e
+  questo comando deve restare raggiungibile da tastiera.
 */
-.agenda-session-fold { margin-left: auto; }
-.agenda-session-fold[open] { flex: 1 0 100%; margin-left: 0; }
-.agenda-move-fold > summary {
-  display: flex;
+.agenda-manage-toggle { position: absolute; left: -9999px; }
+.agenda-manage {
+  display: inline-flex;
   align-items: center;
   gap: 4px;
   min-height: 44px;
+  margin-left: auto;
   padding: 0 4px;
   cursor: pointer;
-  list-style: none;
   font-family: var(--cond);
   font-size: 12px;
   letter-spacing: 1px;
   text-transform: uppercase;
   color: var(--mut);
 }
-.agenda-move-fold > summary::-webkit-details-marker { display: none; }
-/* -135 e non 90: la freccina di base e' gia' ruotata di 45 - e' un quadrato con due lati -
-   quindi 90 non la gira, la riscrive, e da aperta veniva fuori una "L". Le altre pieghe
-   usano questo valore da sempre; queste tre no, e si vedeva.
-   agenda-move-fold: */
-.agenda-move-fold[open] > summary .session-detail-mark { transform: rotate(-135deg) translateY(3px); }
-.agenda-move-fold select { width: 100%; min-height: 44px; margin: 4px 0 6px; }
+.agenda-manage:hover { color: var(--accent-text); }
+.agenda-manage-toggle:focus-visible + .agenda-manage {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.agenda-manage-body { display: none; }
+.agenda-manage-toggle:checked ~ .agenda-manage-body {
+  display: block;
+  flex: 1 0 100%;
+  margin-top: 6px;
+  padding-left: 14px;
+  border-left: 2px solid var(--accent-line);
+}
+.agenda-manage-toggle:checked ~ .agenda-manage .session-detail-mark {
+  transform: rotate(-135deg) translateY(3px);
+}
+.agenda-manage-body select { width: 100%; min-height: 44px; margin: 4px 0 6px; }
 
 /* "e altri 4": the rest of the day's meals, and the count is the reason to press it. */
 .meal-more > summary {
@@ -6991,7 +7004,6 @@ details.meal-edit[open],
 details.diet-alt[open],
 details.danger-zone[open],
 details.session-when[open],
-details.agenda-session-fold[open],
 details.plan-entry[open],
 details.goal-fold[open],
 details.proposal-move-by-hand[open] {
@@ -7013,7 +7025,6 @@ details.meal-edit[open] > summary,
 details.diet-alt[open] > summary,
 details.danger-zone[open] > summary,
 details.session-when[open] > summary,
-details.agenda-session-fold[open] > summary,
 details.plan-entry[open] > summary,
 details.goal-fold[open] > summary,
 details.proposal-move-by-hand[open] > summary {

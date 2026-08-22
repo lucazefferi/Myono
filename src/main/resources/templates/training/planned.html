@@ -217,12 +217,33 @@
                       the other silently ignored - which of the two depends on the order they happen
                       to be written in, and that is not something to leave to a template.
                     */-->
-                    <details class="agenda-move-fold agenda-session-fold">
-                        <summary>
-                            <span th:text="#{planned.session.actions}">Change</span>
-                            <span class="session-detail-mark" aria-hidden="true"></span>
-                        </summary>
+                    <!--/*
+                      "Gestisci" resta nella riga della seduta, il suo contenuto no.
 
+                      Era un <details>: aperto, pero', un <details> e' UNA scatola sola, quindi o
+                      restava stretto nella colonna accanto al nome - dove tendina e bottoni andavano
+                      a capo su ogni parola - o scendeva sotto portandosi via anche il titolo. Ed e'
+                      quello che si e' visto: "deve sempre rimanere dove indica la freccia, non
+                      andare sotto".
+
+                      Una casella di spunta e il combinatore di fratelli separano le due cose, che e'
+                      esattamente cio' che serve: l'etichetta e' un elemento della riga e resta in
+                      fondo a destra accanto all'ora, il corpo e' un altro elemento e si prende la
+                      larghezza intera sotto. Nessuno script, e' lo stesso meccanismo del menu e del
+                      "modifica scheda", quindi funziona anche con la nostra Content-Security-Policy
+                      e con gli script spenti.
+
+                      La casella sta prima dei due perche' "~" guarda solo in avanti, ed e' fuori
+                      schermo e non nascosta: hidden la toglierebbe dall'ordine di tabulazione.
+                    */-->
+                    <input type="checkbox" class="agenda-manage-toggle"
+                           th:id="'manage-' + ${booked.id()}">
+                    <label class="agenda-manage" th:for="'manage-' + ${booked.id()}">
+                        <span th:text="#{planned.session.actions}">Change</span>
+                        <span class="session-detail-mark" aria-hidden="true"></span>
+                    </label>
+
+                    <div class="agenda-manage-body">
                         <form class="agenda-move" method="post"
                               th:action="@{'/planned/' + ${booked.id()} + '/move'}">
                             <label class="field-label"
@@ -251,7 +272,7 @@
                           of its controls.
                         */-->
                         <th:block th:replace="~{fragments/planned-actions :: actions(${booked}, ${sports}, ${plans})}"></th:block>
-                    </details>
+                    </div>
                 </div>
 
                 <!--/*
