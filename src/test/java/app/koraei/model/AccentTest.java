@@ -157,6 +157,11 @@ class AccentTest {
      *
      * <p>One rule with both selectors rather than two rules with the same five values: five is
      * enough for a copy to drift.
+     *
+     * <p>The second selector carries one more guard than the first, and it has to: the vetrina's
+     * light mode is a checkbox rather than an attribute, so on that page {@code data-theme} says
+     * "dark" even when the page is white. Without {@code :not(:has(.lp-theme-light:checked))} these
+     * two palettes would paint their dark ground over a light vetrina.
      */
     @Test
     @DisplayName("a palette that moves the surfaces moves them on the public pages too")
@@ -167,8 +172,8 @@ class AccentTest {
             assertThat(css)
                     .as(palette + " must carry its surfaces to both ways of choosing it")
                     .contains(":root:not([data-theme=\"light\"])[data-accent=\"" + palette + "\"],\n"
-                            + ":root:not([data-theme=\"light\"]):has(.accent-pick[value=\""
-                            + palette + "\"]:checked) {");
+                            + ":root:not([data-theme=\"light\"]):not(:has(.lp-theme-light:checked))"
+                            + ":has(.accent-pick[value=\"" + palette + "\"]:checked) {");
         }
         assertThat(css)
                 .as("and never as a second palette for light mode, which is the athlete's own choice"

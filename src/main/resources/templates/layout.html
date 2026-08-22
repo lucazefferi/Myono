@@ -272,23 +272,46 @@
       accanto ai dati e all'abbonamento - l'altra meta' della stessa cosa, chi sei.
     */-->
     <!--/*
-      L'ordine e' quello dettato, e segue come si usa l'applicazione invece di come sono nate le
-      pagine: prima cosa vuoi ottenere, poi cosa hai in programma, poi il coach e la settimana che
-      scrive lui, poi cos'e' successo davvero; e in fondo le cose che si toccano di rado - come
-      entrano i dati e chi sei.
+      L'ordine, rifatto per gruppi invece che per come sono nate le pagine.
+
+      Quindici voci di fila sono un elenco che si legge tutto ogni volta. Restano quindici e restano
+      piatte - nessun titolo, nessuna piega, niente da aprire per vedere cosa c'e' dentro - ma sono
+      in cinque blocchi, e i blocchi sono le cinque domande che uno si fa arrivando qui:
+
+        cosa alleno      obiettivi, cosa ho in programma, la settimana che scrive Koræi, le schede,
+                         cos'e' successo davvero. E' il ciclo intero, nell'ordine in cui accade:
+                         si decide, si programma, si esegue, si guarda indietro.
+        chi mi allena    il coach, la conversazione con lui, e cio' che si ricorda di me. La chat
+                         sta subito sotto al coach perche' e' la sua voce, e le note subito sotto
+                         alla chat perche' sono cio' che resta di quelle conversazioni.
+        come sto         il cibo e il peso: le due cose che si misurano sul corpo e non sul lavoro.
+        da dove arrivano gli allenamenti   le sincronizzazioni e il caricamento a mano.
+        chi sono         il profilo e i dati con l'abbonamento.
+
+      Il piano AI e' salito accanto alle attivita' programmate: porta a /planned#propose, cioe' alla
+      stessa pagina, e due voci che vanno nello stesso posto non possono stare lontane. Lo storico
+      chiude il primo blocco perche' e' il consuntivo di tutto quello che c'e' sopra.
     */-->
     <a th:href="@{/dashboard}" th:text="#{nav.home}">Home</a>
+
+    <!--/* Il filo fra un blocco e l'altro e' lo stesso .menu-sep che gia' separa le lingue in fondo:
+         un capello di colore, nessun titolo. I gruppi si devono vedere senza che l'elenco diventi
+         un sommario da leggere prima di poterlo usare. */-->
+    <span class="menu-sep"></span>
     <a th:href="@{/goals}" th:text="#{menu.goals}">Goals</a>
     <a th:href="@{/planned}" th:text="#{menu.scheduled}">Scheduled sessions</a>
-    <a th:href="@{/coach}" th:text="#{menu.coach}">Your coach</a>
-    <a th:href="@{/chat}" th:text="#{menu.chat}">Talk to Koræi</a>
     <a th:href="@{/planned#propose}" th:text="#{menu.aiPlan}">AI training plan</a>
     <a th:href="@{/plans}" th:text="#{nav.plan}">Gym schedules</a>
     <a th:href="@{/sessions}" th:text="#{menu.history}">Workout history</a>
 
+    <span class="menu-sep"></span>
+    <a th:href="@{/coach}" th:text="#{menu.coach}">Your coach</a>
+    <a th:href="@{/chat}" th:text="#{menu.chat}">Talk to Koræi</a>
+    <a th:href="@{/memory}" th:text="#{menu.memory}">AI notes</a>
+
+    <span class="menu-sep"></span>
     <a th:href="@{/diet}" th:text="#{menu.diet}">Eating plan</a>
     <a th:href="@{/weight}" th:text="#{menu.weight}">Weight</a>
-    <a th:href="@{/memory}" th:text="#{menu.memory}">AI notes</a>
 
     <!--/*
       Il caricamento dei file .FIT non era nell'elenco dettato, e resta lo stesso - accanto alle
@@ -298,8 +321,11 @@
       il parser e i loro test esistono e funzionano, e l'unico altro modo di arrivarci e' scrivere
       /import nella barra degli indirizzi. E' gia' successo una volta, quando il menu fu appiattito.
     */-->
+    <span class="menu-sep"></span>
     <a th:href="@{/connections}" th:text="#{menu.sync}">Connections</a>
     <a th:href="@{/import}" th:text="#{menu.import}">Upload .FIT files</a>
+
+    <span class="menu-sep"></span>
     <a th:href="@{/profile}" th:text="#{nav.profile}">Profile</a>
     <a th:href="@{/privacy}" th:text="#{menu.account}">Your data</a>
 

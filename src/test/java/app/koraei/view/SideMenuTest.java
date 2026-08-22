@@ -67,9 +67,12 @@ class SideMenuTest {
     void listsFlatEntries() throws IOException {
         String drawer = drawer();
 
-        // Only the entries: everything above the separator. Below it are the language switch and
-        // the logout, which are the drawer's footer rather than destinations in the list.
-        String entries = drawer.substring(0, drawer.indexOf("<span class=\"menu-sep\">"));
+        // Only the entries: everything above the LAST separator. The list is in five blocks now —
+        // what I train, who trains me, how I am, where the workouts come from, who I am — with a
+        // hairline between them, so the first separator is no longer the end of the list. Below the
+        // last one are the language switch and the logout, which are the drawer's footer rather
+        // than destinations in it.
+        String entries = drawer.substring(0, drawer.lastIndexOf("<span class=\"menu-sep\">"));
         long links = Pattern.compile("<a th:href=\"@\\{[^}]+}\"").matcher(entries).results().count();
 
         assertThat(links)

@@ -106,8 +106,10 @@ class LandingPageTest {
         assertThat(read(PAGE)).contains("id=\"lp-menu\"");
         assertThat(read(SHEET))
                 .contains(".lp-menu-toggle:checked ~ .lp-nav .lp-nav__links")
-                // Off-screen, not hidden: a hidden input leaves the tab order with the menu.
-                .contains(".lp-menu-toggle { position: absolute; left: -9999px; }");
+                // Off-screen, not hidden: a hidden input leaves the tab order with the menu. Two
+                // checkboxes share the rule now — the menu and the light theme, which on this page
+                // is a checkbox too because there is no profile to write a preference on.
+                .contains(".lp-menu-toggle,\n.lp-theme-light { position: absolute; left: -9999px; }");
     }
 
     /**

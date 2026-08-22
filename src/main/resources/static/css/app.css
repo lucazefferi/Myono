@@ -233,6 +233,16 @@
   the brand pink, and the glows are cut right back - a glow on a white background
   reads as a printing error.
 */
+/*
+  Il secondo selettore e' la vetrina, che un attributo data-theme non ce l'ha e non puo' averlo: li'
+  non c'e' un profilo su cui scrivere la preferenza, quindi il comando e' una casella di spunta e
+  :has() la legge da :root - lo stesso meccanismo con cui la stessa pagina sceglie l'accento.
+
+  Scritto prima e non dopo di proposito: AccentTest cerca la stringa `:root[data-theme="light"] {`
+  per leggere questo blocco e controllare che il chiaro non ridipinga l'accento. Messo in coda al
+  gruppo, quel testo resta dov'era.
+*/
+:root:has(.lp-theme-light:checked),
 :root[data-theme="light"] {
   color-scheme: light;
 
@@ -360,7 +370,7 @@
 /* Asfalto: antracite opaco, non nero. Le carte salgono di un gradino invece di scendere, perche' su
    un fondo gia' grigio una carta piu' scura sembra un buco. */
 :root:not([data-theme="light"])[data-accent="volt"],
-:root:not([data-theme="light"]):has(.accent-pick[value="volt"]:checked) {
+:root:not([data-theme="light"]):not(:has(.lp-theme-light:checked)):has(.accent-pick[value="volt"]:checked) {
   --bg: #1a1c1e;
   --surface: #232629;
   --surface-2: #1e2124;
@@ -369,7 +379,7 @@
 }
 /* Ardesia: lo stesso quasi-nero con dentro del blu, cosi' la menta ha da dove staccarsi. */
 :root:not([data-theme="light"])[data-accent="ice"],
-:root:not([data-theme="light"]):has(.accent-pick[value="ice"]:checked) {
+:root:not([data-theme="light"]):not(:has(.lp-theme-light:checked)):has(.accent-pick[value="ice"]:checked) {
   --bg: #0a1017;
   --surface: #121a24;
   --surface-2: #0d141d;
@@ -450,6 +460,7 @@ body::after {
   background: url("/img/arena-dark.svg") center / cover no-repeat;
   opacity: .85;
 }
+:root:has(.lp-theme-light:checked) body::after,
 :root[data-theme="light"] body::after {
   background-image: url("/img/arena-light.svg");
   opacity: 1;
@@ -483,6 +494,7 @@ body::before {
 }
 /* The neon wash belongs to the dark theme; on a light page it just looks like a
    stain. Kept at a whisper so the light theme is not completely flat. */
+:root:has(.lp-theme-light:checked) body::before,
 :root[data-theme="light"] body::before {
   background:
     radial-gradient(620px 420px at 88% -4%, color-mix(in srgb, var(--accent) 5%, transparent), transparent 65%),
@@ -3841,6 +3853,10 @@ input[type="file"]:hover { border-color: var(--accent-line); }
 .appearance .icon-dark, .appearance .icon-light { display: none; }
 :root[data-theme="dark"] .appearance .icon-dark { display: inline; }
 :root[data-theme="light"] .appearance .icon-light { display: inline; }
+/* Sulla vetrina l'attributo resta "dark" per sempre - il chiaro li' e' una casella di spunta - e
+   senza queste due righe si vedrebbero luna e sole insieme. */
+:root:has(.lp-theme-light:checked) .appearance .icon-light { display: inline; }
+:root:has(.lp-theme-light:checked) .appearance .icon-dark { display: none; }
 
 @media (max-width: 380px) {
   .appearance > summary { padding: 4px 8px; gap: 5px; }
