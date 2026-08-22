@@ -1755,3 +1755,50 @@
     }
   });
 })();
+
+/*
+  La casella della chat cresce fino a due righe, e poi basta.
+
+  Chiesto cosi': "il box si estende massimo a due righe se si va a capo per qualsiasi motivo". Una
+  textarea non lo fa da sola - o e' alta quanto le righe che le dici, per sempre, o cresce senza
+  fine - e in CSS oggi lo saprebbe fare field-sizing: content, che su Safari non c'e' ancora. Sul
+  telefono di chi l'ha chiesto, quindi, non ci sarebbe.
+
+  Sei righe di script: azzera l'altezza, la rimette a quella del contenuto, e il tetto lo mette il
+  foglio di stile con max-height - due righe abbondanti. Oltre, la casella scorre invece di
+  crescere, che e' cio' che si vuole: sopra c'e' una conversazione da leggere.
+
+  Delegato sul documento e legato anche a htmx:afterSwap, perche' dopo un messaggio la chat si
+  ridisegna e la casella e' un'altra: un ascoltatore attaccato a quella di prima morirebbe al primo
+  invio.
+*/
+(function () {
+  'use strict';
+
+  function adatta(casella) {
+    if (!casella) {
+      return;
+    }
+    casella.style.height = 'auto';
+    // Solo se dentro c'e' qualcosa. Su una textarea vuota scrollHeight misura il SEGNAPOSTO, che
+    // andando a capo la faceva nascere alta due righe da vuota - 57 pixel invece di 35, misurati.
+    // Con height:auto e rows="1" la casella vuota e' una riga esatta, che e' quello che deve essere.
+    if (casella.value) {
+      casella.style.height = casella.scrollHeight + 'px';
+    }
+  }
+
+  document.addEventListener('input', function (event) {
+    if (event.target && event.target.id === 'chat-input') {
+      adatta(event.target);
+    }
+  });
+
+  // Alla prima apertura e dopo ogni scambio: la domanda che arriva dalla home e' gia' scritta
+  // dentro, e deve stare su due righe subito se ci vuole.
+  function all_avvio() {
+    adatta(document.getElementById('chat-input'));
+  }
+  document.addEventListener('DOMContentLoaded', all_avvio);
+  document.body.addEventListener('htmx:afterSwap', all_avvio);
+})();

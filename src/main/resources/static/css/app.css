@@ -2480,8 +2480,11 @@ input[type="file"] {
   from the screen, which is what a disclosure is: the control is announced, and opening it is one
   press for everybody.
 
-  :has on the wrapper because the toggle comes after the text it controls - which is the right
-  reading order and the wrong sibling order for a plain ~ selector.
+  :has sul contenitore perche' il comando viene dopo il testo che governa - che e' il giusto ordine
+  di lettura e l'ordine sbagliato per un ~ semplice. Sul .box-comment e non sul .advice-fold:
+  la piega e' uscita dal blocco del consiglio ed e' diventata sua sorella, per poter scendere sotto
+  alla riga di risposta quando si apre (vedi in fondo al foglio). Il contenitore comune dei due e'
+  .box-comment, e ogni scheda ha il suo, quindi la regola resta chiusa dentro una scheda sola.
 */
 .advice-fold .ai-feedback-body > * { display: none; }
 .advice-fold .ai-feedback-body > :first-child {
@@ -2491,8 +2494,8 @@ input[type="file"] {
   overflow: hidden;
   margin: 0;
 }
-.advice-fold:has(.advice-more[open]) .ai-feedback-body > * { display: block; }
-.advice-fold:has(.advice-more[open]) .ai-feedback-body > :first-child {
+.box-comment:has(.advice-more[open]) .advice-fold .ai-feedback-body > * { display: block; }
+.box-comment:has(.advice-more[open]) .advice-fold .ai-feedback-body > :first-child {
   -webkit-line-clamp: unset;
   overflow: visible;
 }
@@ -2956,15 +2959,74 @@ a.memory-card:hover .memory-more { color: var(--accent-text); }
   message. Without a margin the browser tucks the form exactly against the bottom edge, which is
   where the floating bottom bar sits, so the input the athlete was sent to would be underneath it.
 */
+/*
+  Il posto dove si scrive, largo quanto il messaggio qui sopra.
+
+  Era una riga di tre cose affiancate: un campo stretto, la macchina fotografica e una pastiglia
+  con scritto INVIA. Su un telefono il campo restava largo la meta' della bolla che gli stava sopra,
+  e la parola INVIA si prendeva il quarto di riga che mancava al campo.
+
+  Adesso e' una scatola sola, larga quanto la conversazione: il testo occupa tutta la prima riga e i
+  due comandi stanno nell'angolo in basso a destra, dove li mette qualunque applicazione di messaggi.
+  Niente da imparare e niente da leggere.
+*/
 .chat-form {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   margin-top: 16px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--field);
   scroll-margin-bottom: calc(var(--bar-h) + 24px);
 }
-.chat-form input[type="text"] { flex: 1; }
-.chat-send { width: auto; margin-top: 0; padding: 14px 22px; font-size: 14.5px; }
+/* Tutta la prima riga per se': e' il pezzo che si legge mentre si scrive. */
+.chat-form #chat-input {
+  flex: 1 1 100%;
+  margin: 0;
+  padding: 6px 4px;
+  border: none;
+  background: none;
+  border-radius: 0;
+  resize: none;
+  overflow-y: auto;
+  /* Due righe esatte e non una di piu': oltre, la conversazione sparisce sotto a cio' che si sta
+     scrivendo. app.js alza la scatola fino a qui e poi la lascia scorrere.
+     3.8em = due interlinee (1.5 ciascuna) piu' i 12 pixel di spaziatura sopra e sotto, che a 15px
+     fanno 0.8em. Misurato: vuota 35, due righe 57, e da li' non sale piu'. */
+  max-height: 3.8em;
+  line-height: 1.5;
+}
+.chat-form #chat-input:focus-visible { outline: none; }
+/* Il fuoco si vede sulla scatola intera, non sul campo che dentro non ha bordi suoi. */
+.chat-form:focus-within { border-color: var(--accent-line); }
+/* I due comandi, in fondo a destra. */
+.chat-form .chat-clip { margin-left: auto; }
+.chat-send {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--accent-line);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+/* Nessun alone qui. L'alone e' il segno di "questa e' la cosa da premere" e sulla pagina ne esiste
+   uno solo per volta: il bottone pieno di una scheda, e quello che riporta in fondo alla chat.
+   Questo e' gia' pieno, tondo e nel colore dell'accento - si vede senza. Alla pressione stringe
+   appena, come ogni altro bottone del foglio. */
+.chat-send:hover { filter: brightness(1.08); }
+.chat-send:active { transform: scale(.94); }
 
 /*
   ---------- the clip in the chat composer ----------
@@ -6501,6 +6563,52 @@ body.is-dragging-session * {
   gap: 8px;
   margin: 12px 0 0;
 }
+
+/*
+  Aperto il consiglio, la riga per rispondere entra nel riquadro.
+
+  "Una volta espandendo voglio che il box scrittura venga inglobato nel box del commento subito
+  sotto, mentre da ridotto deve rimanere come visibile subito sotto, fuori."
+
+  Ha ragione ed e' la stessa cosa detta due volte. Da chiuso il consiglio e' un riassunto e la riga
+  sotto e' un'altra cosa - si chiede quello che si vuole. Da aperto il consiglio finisce con una
+  domanda, e la riga e' il posto dove si risponde a QUELLA: un campo staccato, sotto a un
+  "riduci", sembra un secondo comando invece della seconda meta' della stessa frase.
+
+  Fatto senza una riga di JavaScript. Il contenitore diventa una colonna flessibile solo quando
+  contiene una piega aperta - :has(), lo stesso meccanismo con cui la vetrina cambia colore - il
+  campo sale con "order" sopra al comando che chiude, e prende i bordi che al riquadro qui sopra
+  tolgo: bordo superiore via da uno, inferiore via dall'altro, e i due si leggono come una scatola
+  sola.
+
+  Perche' "order" funzioni i due devono stare nella stessa colonna, e per questo la piega e' uscita
+  dal blocco del consiglio: "order" ordina i figli di un contenitore flessibile, non i nipoti, e
+  finche' il comando stava dentro .ai-feedback nessun valore lo avrebbe portato sotto a un campo che
+  gli era zio. Adesso .ai-feedback, .box-chat-ask e .advice-more sono tre fratelli dentro
+  .box-comment e da chiuso si leggono nell'ordine in cui stanno scritti.
+
+  Dove :has() non c'e', la regola non si applica affatto e resta tutto com'e' oggi: il peggio che
+  puo' succedere e' la pagina di ieri.
+*/
+.box-comment:has(.advice-more[open]) { display: flex; flex-direction: column; }
+.box-comment:has(.advice-more[open]) .ai-feedback { margin-bottom: 0; }
+.box-comment:has(.advice-more[open]) .ai-feedback-box {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+  border-bottom: none;
+  padding-bottom: 10px;
+}
+.box-comment:has(.advice-more[open]) .box-chat-ask {
+  order: 1;
+  margin: 0;
+  padding: 0 14px 13px;
+  border: 1px solid color-mix(in srgb, var(--accent) 26%, transparent);
+  border-top: none;
+  border-radius: 0 0 14px 14px;
+  background: var(--accent-soft);
+}
+/* Il comando che chiude scende sotto la scatola, che adesso e' una sola. */
+.box-comment:has(.advice-more[open]) .advice-more { order: 2; }
 .box-chat-ask-input {
   flex: 1 1 auto;
   min-width: 0;
@@ -6612,11 +6720,12 @@ body.is-dragging-session * {
 
 /* Le tre che non avevano una freccina se la prendono qui: il segno e' del controllo, non della
    famiglia. .session-detail-mark, dove c'e' nel markup, e' esattamente lo stesso disegno. */
+/* .advice-more non c'e' piu' in questo gruppo: quella piega ha una freccia sua, disegnata, piu'
+   in giu'. Due frecce sullo stesso controllo sono due frecce. */
 .last-session-more > summary::after,
 .nutrition-history > summary::after,
 .memory-edit > summary::after,
-.session-bars > summary::after,
-.advice-more > summary::after {
+.session-bars > summary::after {
   content: "";
   flex: 0 0 auto;
   width: 9px;
@@ -6629,11 +6738,32 @@ body.is-dragging-session * {
 .last-session-more[open] > summary::after,
 .nutrition-history[open] > summary::after,
 .memory-edit[open] > summary::after,
-.session-bars[open] > summary::after,
-.advice-more[open] > summary::after { transform: rotate(-135deg) translateY(3px); }
+.session-bars[open] > summary::after { transform: rotate(-135deg) translateY(3px); }
 @media (prefers-reduced-motion: reduce) {
   .last-session-more > summary::after, .nutrition-history > summary::after,
-  .memory-edit > summary::after, .advice-more > summary::after { transition: none; }
+  .memory-edit > summary::after { transition: none; }
+}
+
+/*
+  La freccia di "leggi tutto".
+
+  Il consiglio e' tagliato a tre righe e sotto non c'era niente che lo dicesse: una parola piccola e
+  la stessa virgola di freccia di ogni altra piega. Questa e' spessa, appena curva e porta l'ombra
+  del proprio colore - che e' il modo piu' economico di far sembrare premibile una cosa - e resta
+  dell'accento anche quando la parola accanto e' grigia, perche' il colore qui e' il richiamo.
+
+  Gira di mezzo giro da aperta, come tutte le altre: chi ha imparato che una freccia in giu' apre
+  non deve reimparare niente qui.
+*/
+.advice-more-arrow {
+  flex: 0 0 auto;
+  color: var(--accent);
+  filter: drop-shadow(0 2px 5px color-mix(in srgb, var(--accent) 45%, transparent));
+  transition: transform .18s ease;
+}
+.advice-more[open] > summary .advice-more-arrow { transform: rotate(180deg); }
+@media (prefers-reduced-motion: reduce) {
+  .advice-more-arrow { transition: none; }
 }
 
 /*

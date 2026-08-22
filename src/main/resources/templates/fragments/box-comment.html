@@ -120,13 +120,38 @@
             <span class="box-advice-when muted"
                   th:text="${when.format(boxAdvice.writtenAt(), 'dd/MM HH:mm')}">28/07 07:12</span>
         </div>
-        <details class="advice-more" th:if="${boxAdvice.isLong()}">
-            <summary>
-                <span class="advice-more-open" th:text="#{dashboard.comment.expand}">Expand</span>
-                <span class="advice-more-close" th:text="#{dashboard.comment.collapse}">Collapse</span>
-            </summary>
-        </details>
     </div>
+
+    <!--/*
+      "Leggi tutto", con una freccia che si vede.
+
+      Il consiglio e' tagliato a tre righe e finisce in tre puntini, e da li' in giu' non c'era
+      niente che dicesse che sotto ce n'e' dell'altro: una parola in maiuscoletto e una virgola
+      di freccia larga nove pixel, uguale a quella di ogni altra piega della pagina. "Voglio che
+      sia piu' comprensibile che il consiglio e' compresso."
+
+      Due cose, quindi. La parola dice cosa succede a premerla - leggere tutto - invece di come
+      si chiama il gesto. E la freccia e' disegnata invece che ricavata da due bordi girati di
+      45 gradi: spessa, appena curva, del colore dell'accento e con la sua ombra sotto, che e'
+      il modo piu' economico di far sembrare una cosa premibile.
+
+      Un SVG e non un carattere: una freccia tipografica la disegna il sistema operativo, e
+      quella di iOS non e' quella di Android. Questa e' la stessa ovunque.
+    */-->
+    <details class="advice-more" th:if="${boxAdvice != null and boxAdvice.isLong()}">
+        <summary>
+            <span class="advice-more-open" th:text="#{dashboard.comment.expand}">Read it all</span>
+            <span class="advice-more-close" th:text="#{dashboard.comment.collapse}">Collapse</span>
+            <svg class="advice-more-arrow" viewBox="0 0 24 24" width="26" height="26"
+                 fill="none" stroke="currentColor" stroke-width="2.8"
+                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <!--/* L'asta, con una curva appena accennata: dritta sarebbe un trattino. */-->
+                <path d="M12 4.5c2.4 3.4-2.4 6.6 0 14"/>
+                <!--/* La punta. */-->
+                <path d="M7.6 14.4 12 19.5l4.4-5.1"/>
+            </svg>
+        </summary>
+    </details>
 
     <!--/*
       The eating card's button: "how am I doing so far".

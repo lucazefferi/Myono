@@ -63,9 +63,20 @@
               what people do with a camera - and the controller supplies the line that stands in for it
               in the thread. The pair is still validated server-side: nothing at all is refused.
             */-->
-            <input type="text" name="message" id="chat-input"
-                   maxlength="2000" autocomplete="off"
-                   th:value="${ask}" th:placeholder="#{chat.placeholder}">
+            <!--/*
+              Una textarea alta una riga, non piu' un campo di testo.
+
+              "Il box di testo deve essere largo quanto il messaggio precedente" e "si estende
+              massimo a due righe se si va a capo": la seconda meta' un <input> non la sa fare - il
+              testo gli scorre dentro e non va mai a capo. Una textarea si', e app.js la fa crescere
+              fino a due righe e non oltre.
+
+              rows="1" e non "2": da vuota deve essere una riga sola. Senza JavaScript resta una riga
+              che scorre, cioe' esattamente il campo di prima - il peggio che puo' succedere e' ieri.
+            */-->
+            <textarea name="message" id="chat-input" rows="1"
+                      maxlength="2000" autocomplete="off"
+                      th:text="${ask}" th:placeholder="#{chat.placeholder}"></textarea>
 
             <!--
               The clip. A label styled as a button with the file input inside it, because a bare file
@@ -87,7 +98,18 @@
                  second microphone button next to Send, which duplicated the id
                  "mic-button" already in the layout - invalid HTML, and app.js only
                  ever wired up whichever came first. One microphone, one id. */-->
-            <button class="btn btn-primary chat-send" type="submit" th:text="#{chat.send}">Send</button>
+            <!--/*
+              La freccia tonda in basso a destra, al posto della pastiglia "INVIA".
+
+              La parola prendeva un quarto della riga e diceva quello che una freccia dice in un
+              quarto dello spazio - ed e' il comando che ogni applicazione di messaggi mette
+              nell'angolo, quindi non c'e' niente da imparare. Il nome resta per chi legge con lo
+              screen reader: e' un bottone, e un bottone deve dire come si chiama.
+            */-->
+            <button class="chat-send" type="submit"
+                    th:attr="aria-label=#{chat.send}" th:title="#{chat.send}">
+                <span aria-hidden="true">&#8593;</span>
+            </button>
         </form>
 
         <!--/* Shoes, because what the coach is reading while you wait is your running. The

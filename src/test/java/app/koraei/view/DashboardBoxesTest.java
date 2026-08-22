@@ -39,6 +39,7 @@ class DashboardBoxesTest {
     private static final Path DASHBOARD = Path.of("src/main/resources/templates/dashboard/index.html");
     private static final Path COMMENT = Path.of("src/main/resources/templates/fragments/box-comment.html");
     private static final Path HERO = Path.of("src/main/resources/templates/fragments/readiness-hero.html");
+    private static final Path CSS = Path.of("src/main/resources/static/css/app.css");
     private static final List<Path> BOXES = List.of(
             HERO,
             DASHBOARD,
@@ -206,7 +207,8 @@ class DashboardBoxesTest {
         // Now the length decides, so a comment that already fits carries no control at all - an
         // "Espandi" that reveals nothing is worse than no control.
         assertThat(fragment).contains("${boxAdvice.isLong()} ? ' advice-fold' : ''");
-        assertThat(fragment).contains("<details class=\"advice-more\" th:if=\"${boxAdvice.isLong()}\"");
+        assertThat(fragment).contains(
+                "<details class=\"advice-more\" th:if=\"${boxAdvice != null and boxAdvice.isLong()}\"");
         // Two labels, one shown at a time, both from the bundle - "Espandi" until it is open and
         // "Riduci" after.
         assertThat(fragment).contains("#{dashboard.comment.expand}");
@@ -214,6 +216,48 @@ class DashboardBoxesTest {
         assertThat(fragment)
                 .as("the whole text stays in the DOM: the clamp is CSS, never a cut in Java")
                 .contains("th:utext=\"${boxAdvice.html()}\"");
+    }
+
+    /**
+     * Open, the line for a reply belongs to the advice above it.
+     *
+     * <p>"Una volta espanso voglio che il box scrittura venga inglobato nel box del commento subito
+     * sotto, mentre da ridotto deve rimanere come visibile subito sotto, fuori." Closed, the advice
+     * is a summary and the line under it is a separate thing - you ask what you like. Open, the
+     * advice ends with a question and the line is where THAT gets answered, so it joins the box.
+     *
+     * <p>All of it is CSS, and it needs one thing from the markup: the three parts have to be
+     * siblings. {@code order} sorts the children of a flex container, never its grandchildren, so
+     * while the control lived inside the advice block no value would have carried it below a field
+     * that was its uncle. This is that guard - the fold has to stay a direct child of .box-comment,
+     * next to the block it opens and the form it makes room for.
+     */
+    @Test
+    @DisplayName("the fold, the advice and the ask line are siblings, so the CSS can reorder them")
+    void theAskLineJoinsTheAdviceWhenItIsOpen() throws IOException {
+        String fragment = read(COMMENT);
+        String css = read(CSS);
+
+        // Ordine nel documento: il consiglio, poi la piega, poi la riga - e la piega e' fuori dal
+        // blocco del consiglio, che si chiude prima.
+        int advice = fragment.indexOf("<div class=\"ai-feedback\"");
+        int fold = fragment.indexOf("<details class=\"advice-more\"");
+        int ask = fragment.indexOf("<form class=\"box-chat-ask\"");
+        assertThat(advice).isLessThan(fold);
+        assertThat(fold).isLessThan(ask);
+        assertThat(fragment.substring(advice, fold))
+                .as("the advice block closes before the fold begins")
+                .contains("\n    </div>\n");
+
+        assertThat(css)
+                .as("open, the container becomes a column so order can be given")
+                .contains(".box-comment:has(.advice-more[open]) { display: flex; flex-direction: column; }")
+                .as("the ask line moves above the control and takes the bottom of the box")
+                .contains(".box-comment:has(.advice-more[open]) .box-chat-ask {")
+                .contains(".box-comment:has(.advice-more[open]) .advice-more { order: 2; }");
+        assertThat(css)
+                .as("the clamp is released from the container the two now share")
+                .contains(".box-comment:has(.advice-more[open]) .advice-fold .ai-feedback-body > * { display: block; }");
     }
 
     @Test
