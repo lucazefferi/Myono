@@ -1754,6 +1754,30 @@ input[type="file"] {
   font-size: 14px;
   line-height: 1.55;
 }
+/*
+  Il riquadro del commento, quando porta dentro anche l'ora.
+
+  Il bordo e il fondo passano da .ai-feedback-body a questo contenitore, e il corpo li perde solo
+  qui dentro: le altre tre schede che usano .ai-feedback-body - la lettura di una foto, il riassunto
+  di una seduta, il commento su un esercizio - non hanno un'ora da mettere e restano come sono.
+*/
+.ai-feedback-box {
+  margin-top: 8px;
+  padding: 13px 16px;
+  border-radius: 14px;
+  background: var(--accent-soft);
+  border: 1px solid color-mix(in srgb, var(--accent) 26%, transparent);
+}
+.ai-feedback-box > .ai-feedback-body {
+  margin-top: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  border-radius: 0;
+}
+/* In basso a destra, dentro il riquadro e sotto la frase. */
+.ai-feedback-box > .box-advice-when { margin-top: 8px; }
+
 .ai-summary { margin-top: 20px; }
 
 /* ---------- disciplines on the profile ----------
@@ -3383,10 +3407,33 @@ input[type="file"]:hover { border-color: var(--accent-line); }
 .appearance > summary:hover { border-color: var(--accent-line); color: var(--accent-text); }
 .appearance[open] > summary { border-color: var(--accent-line); color: var(--accent-text); }
 
-/* Both controls in the bar hang their panel the same way. The selector names both because the rules
-   here are nested under .appearance on purpose - see the note above about beating "nav.top button" -
-   and a panel that inherited none of this sat in the flow instead, pushing the logo down the page. */
-.appearance .appearance-panel,
+/*
+  Il pannello del tema si appende sotto al suo pulsante, e non sta nel flusso della pagina.
+
+  Questa regola era scritta per due controlli - il tema e la lingua - con i due selettori
+  raggruppati. Togliendo la lingua ho cancellato il blocco intero insieme al suo secondo selettore,
+  e il pannello e' rimasto senza position: absolute: apriva dentro la barra, spingendo il marchio e
+  i colori in mezzo alla pagina.
+
+  E' il rischio di cancellare CSS con un'espressione regolare: un selettore raggruppato non e' una
+  riga, e una riga sola di quel gruppo si porta via le dichiarazioni di tutti. Adesso il selettore
+  e' uno, quindi la prossima potatura non puo' fare lo stesso danno.
+*/
+.appearance .appearance-panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--panel);
+  box-shadow: var(--shadow-panel);
+}
+
 /* No gap: each button already carries 13px of padding on every side, so the dots sit 26px apart
    with 44px of target between their centres and nothing overlaps. */
 .appearance .appearance-row { display: flex; align-items: center; gap: 0; }

@@ -135,4 +135,37 @@ class LanguageSwitcherTest {
                 .contains("name=\"accent\"");
         assertThat(layout).contains("aria-label=#{appearance.open}");
     }
+
+    /**
+     * And the panel it opens hangs over the page instead of landing inside the bar.
+     *
+     * <p>Broken once, by a tidy-up. The rule was written for two controls with their selectors
+     * grouped — {@code .appearance .appearance-panel, .language .appearance-panel} — and removing
+     * the language with a regular expression took the whole declaration block with the second line
+     * of the group. The panel lost {@code position: absolute}, opened in the flow, and pushed the
+     * logo and the swatches out across the middle of the page.
+     *
+     * <p>Nothing failed: the stylesheet was still valid CSS, because a selector followed by another
+     * selector is a group and not an error. That is why this is asserted rather than assumed, and
+     * why the rule now names one selector — a group cannot lose a member and keep its body.
+     */
+    @Test
+    @DisplayName("the theme panel opens over the page, not inside the bar")
+    void theThemePanelIsADropdown() throws IOException {
+        String css = Files.readString(Path.of("src/main/resources/static/css/app.css"),
+                StandardCharsets.UTF_8);
+
+        int regola = css.indexOf(".appearance .appearance-panel {");
+        assertThat(regola).as("the panel has a rule of its own").isGreaterThan(0);
+
+        String blocco = css.substring(regola, css.indexOf('}', regola));
+        assertThat(blocco)
+                .as("absolutely positioned under its own button, above everything else")
+                .contains("position: absolute")
+                .contains("top: calc(100% + 8px)")
+                .contains("z-index: 40");
+        assertThat(css)
+                .as("and the button is the box it is positioned against")
+                .contains(".appearance {\n  position: relative;");
+    }
 }

@@ -103,18 +103,29 @@
           where the weight is. A comment shorter than the clamp shows whole and the control under it
           does nothing, which is the correct behaviour for a text that fits.
         */-->
-        <div class="ai-feedback-body" th:utext="${boxAdvice.html()}">Solid week.</div>
+        <!--/*
+          Il riquadro e l'ora che porta dentro, all'angolo in basso a destra.
+
+          L'ora stava fuori, sotto il controllo che apre il testo, e da li' sembrava riferita alla
+          pagina invece che alla frase. E' un dato della frase - quando il coach l'ha scritta - e va
+          dove sta la frase.
+
+          Un contenitore in piu' perche' il corpo e' riempito dal modello: il suo contenuto viene
+          sostituito per intero, quindi niente puo' vivere dentro di lui. Il bordo si sposta qui e il
+          corpo lo perde solo quando e' dentro questo contenitore - le altre tre schede che usano
+          .ai-feedback-body, e che un'ora non ce l'hanno, restano come sono.
+        */-->
+        <div class="ai-feedback-box">
+            <div class="ai-feedback-body" th:utext="${boxAdvice.html()}">Solid week.</div>
+            <span class="box-advice-when muted"
+                  th:text="${when.format(boxAdvice.writtenAt(), 'dd/MM HH:mm')}">28/07 07:12</span>
+        </div>
         <details class="advice-more" th:if="${boxAdvice.isLong()}">
             <summary>
                 <span class="advice-more-open" th:text="#{dashboard.comment.expand}">Expand</span>
                 <span class="advice-more-close" th:text="#{dashboard.comment.collapse}">Collapse</span>
             </summary>
         </details>
-        <!--/* When it was written. Advice is no longer daily - it is rewritten when something
-             happens - so a sentence from Tuesday can sit here on Thursday, correctly, and must not
-             read as though it were about this morning. */-->
-        <span class="box-advice-when muted"
-              th:text="${when.format(boxAdvice.writtenAt(), 'dd/MM HH:mm')}">28/07 07:12</span>
     </div>
 
     <!--/*
