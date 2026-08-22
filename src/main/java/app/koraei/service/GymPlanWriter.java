@@ -115,9 +115,10 @@ public class GymPlanWriter {
      * Asks the coach for a schedule and stores it.
      *
      * @param userId   whose schedule
-     * @param intoPlan an existing empty schedule to fill with the first day, or null to create all of
-     *     them. This is what lets the button sit on a schedule the athlete has already named: their name
-     *     is kept and the coach's exercises go inside it
+     * @param intoPlan an existing schedule to put the first day into, or null to create all of them.
+     *     It keeps its name AND anything already in it - the coach's exercises are appended, not a
+     *     replacement - so a caller handing over a schedule that is not empty must have asked the
+     *     athlete first. This is what lets the button sit on a schedule they have already named.
      * @param days     how many training days, clamped to 1..{@link #MOST_DAYS}
      */
     public Written write(UUID userId, UUID intoPlan, int days) {

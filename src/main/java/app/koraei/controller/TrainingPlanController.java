@@ -192,11 +192,30 @@ public class TrainingPlanController {
      * not exist a moment ago, so the honest answer is a page load - which is also what the athlete gets
      * with scripting off.
      */
+    /**
+     * Has Koræi write this schedule.
+     *
+     * <p>On a schedule that already has exercises this <em>appends</em>: the first day it writes goes
+     * into this one, after what is there, and any further day becomes a new schedule. Nothing is
+     * deleted, but nothing said so either — the card read "no schedule yet?" while doing it. So the
+     * card now says what will happen and asks, and the answer is required here as well as in the
+     * markup: a required checkbox is a reminder, not a check, and a request that skipped the page
+     * would have mixed somebody's own exercises with the coach's without a word.
+     */
     @PostMapping("/plans/{planId}/write")
     public String write(@PathVariable UUID planId, @ModelAttribute AthleteIntakeForm intake,
-            @RequestParam(required = false) Integer days, RedirectAttributes redirect) {
+            @RequestParam(required = false) Integer days,
+            @RequestParam(defaultValue = "false") boolean appendConfirmed,
+            RedirectAttributes redirect) {
 
         UUID userId = currentUser.get().id();
+        boolean hasExercises = plans.find(userId, planId)
+                .map(plan -> !plan.exercises().isEmpty())
+                .orElse(false);
+        if (hasExercises && !appendConfirmed) {
+            redirect.addFlashAttribute("scanError", "plan.write.error.notConfirmed");
+            return "redirect:/plans/" + planId;
+        }
         // Stored before the schedule is asked for, not after: what the athlete just declared is what
         // the schedule has to be written around, and it has to survive the request either way - a
         // provider that times out must not also lose the injury they typed.

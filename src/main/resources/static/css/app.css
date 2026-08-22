@@ -6966,3 +6966,21 @@ details.goal-fold[open] > summary,
 details.proposal-move-by-hand[open] > summary {
   margin-left: -16px;
 }
+
+/*
+  La spunta che conferma di aggiungere in fondo a una scheda che ha gia' degli esercizi.
+
+  Riga sola, casella e frase sulla stessa linea in cima al testo e non centrate: la frase va a capo
+  due volte su un telefono, e una casella centrata su due righe di testo non si capisce a cosa
+  appartenga. Un po' d'aria sopra la separa dalla domanda dei giorni, che e' un'altra domanda.
+*/
+.write-confirm {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 14px;
+  font-size: 14.5px;
+  line-height: 1.45;
+  cursor: pointer;
+}
+.write-confirm input { flex: 0 0 auto; margin-top: 2px; }
