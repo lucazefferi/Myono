@@ -30,6 +30,7 @@ class BottomBarTest {
 
     private static final Path LAYOUT = Path.of("src/main/resources/templates/layout.html");
     private static final Path STYLES = Path.of("src/main/resources/static/css/app.css");
+    private static final Path SCRIPT = Path.of("src/main/resources/static/js/app.js");
 
     /** The microphone element, from its id to the end of its opening tag. */
     private static final Pattern MIC_TAG =
@@ -57,6 +58,49 @@ class BottomBarTest {
         assertThat(attributes)
                 .as("the microphone must not start hidden")
                 .doesNotContainPattern("(?<![-\\w])hidden(?![-\\w])");
+    }
+
+    /**
+     * The microphone dictates, and while it is dictating it is the send button.
+     *
+     * <p>"Quando premo microfono deve iniziare a registrare e trascrivere in tempo reale, dopodiche'
+     * l'icona del microfono deve diventare l'icona con la freccia dell'invio e premendo di nuovo
+     * deve inviare la domanda." Three things, and each one is a line that is easy to lose: the two
+     * recogniser flags that make it live and continuous rather than one phrase at a time, the two
+     * drawings in the markup with the stylesheet showing one at a time, and the submit at the end.
+     *
+     * <p>Guarded here because none of it is visible from a unit test of any Java class, and because
+     * a dictation that transcribes but never sends looks like it works right up to the last press.
+     */
+    @Test
+    @DisplayName("dictation is live, and the microphone becomes the send arrow while it listens")
+    void theMicrophoneTurnsIntoSend() throws IOException {
+        String layout = Files.readString(LAYOUT, StandardCharsets.UTF_8);
+        String styles = Files.readString(STYLES, StandardCharsets.UTF_8);
+        String script = Files.readString(SCRIPT, StandardCharsets.UTF_8);
+
+        // Due disegni nel markup, non uno costruito da app.js: un SVG fatto in JavaScript va fatto
+        // bene su ogni percorso di uscita, e qui basta che il foglio di stile ne nasconda uno.
+        assertThat(layout).contains("class=\"mic-fab-mic\"").contains("class=\"mic-fab-send\"");
+        assertThat(layout)
+                .as("and the button carries both names, so it can say what pressing it will do")
+                .contains("data-dictate-label=#{chat.dictate}")
+                .contains("data-send-label=#{chat.send}");
+
+        assertThat(styles)
+                .as("one drawing at a time, decided by the stylesheet")
+                .contains(".mic-fab-send { display: none; }")
+                .contains(".mic-fab.listening .mic-fab-mic { display: none; }")
+                .contains(".mic-fab.listening .mic-fab-send { display: block; }");
+
+        assertThat(script)
+                .as("live: the words appear while they are spoken, not in one block at the end")
+                .contains("recognition.interimResults = true;")
+                .as("and the session survives a breath: without this it closes at the first pause")
+                .contains("recognition.continuous = true;");
+        assertThat(script)
+                .as("the second press sends, by the same road as the send button")
+                .contains("dove.form.requestSubmit()");
     }
 
     @Test

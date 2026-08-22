@@ -483,13 +483,36 @@
       bottom bar, the biggest tap target in the application, navigated to an id that no longer
       exists: on the dashboard it did nothing at all, which is how it was reported.
     */-->
+    <!--/*
+      Due icone, una sola visibile per volta.
+
+      "Quando premo microfono deve iniziare a registrare e trascrivere in tempo reale, dopodiche'
+      l'icona del microfono deve diventare l'icona con la freccia dell'invio e premendo di nuovo
+      deve inviare la domanda." Quindi il bottone ha due stati e li disegna tutti e due qui: mentre
+      ascolta e' il comando che manda quello che ha appena scritto, e dirlo con la stessa freccia
+      che manda i messaggi e' piu' onesto che lasciare un microfono acceso che in realta' spedisce.
+
+      Nel markup e non disegnate da app.js: costruire un SVG in JavaScript significa costruirlo bene
+      su ogni percorso di uscita, e qui basta che il foglio di stile ne nasconda una.
+    */-->
     <a id="mic-button" class="mic-fab" th:href="@{/chat}"
-       th:attr="aria-label=#{chat.open},title=#{chat.open},data-dictate-label=#{chat.dictate}">
-        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor"
-             stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+       th:attr="aria-label=#{chat.open},title=#{chat.open},
+                data-dictate-label=#{chat.dictate},data-send-label=#{chat.send}">
+        <svg class="mic-fab-mic" viewBox="0 0 24 24" width="26" height="26" fill="none"
+             stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"
+             aria-hidden="true">
             <rect x="9" y="2" width="6" height="12" rx="3"/>
             <path d="M5 11a7 7 0 0 0 14 0"/>
             <path d="M12 18v4M8 22h8"/>
+        </svg>
+        <!--/* La stessa freccia del bottone di invio della chat, disegnata invece che presa da un
+             carattere: qui sta dentro a un cerchio pieno e deve avere lo stesso spessore di tratto
+             delle altre icone della barra. */-->
+        <svg class="mic-fab-send" viewBox="0 0 24 24" width="26" height="26" fill="none"
+             stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"
+             aria-hidden="true">
+            <path d="M12 20V5"/>
+            <path d="M5.5 11.5 12 4.5l6.5 7"/>
         </svg>
         <span class="mic-pulse" aria-hidden="true"></span>
     </a>

@@ -332,33 +332,107 @@
   // recogniser returns nothing usable. The attribute is rendered from the locale
   // now, so this line finally does what it always said it did.
   recognition.lang = document.documentElement.lang === 'it' ? 'it-IT' : 'en-GB';
-  recognition.interimResults = false;
+  /*
+   * In tempo reale, e finche' non si preme di nuovo.
+   *
+   * "Quando premo microfono deve iniziare a registrare e trascrivere in tempo reale, dopodiche'
+   * l'icona del microfono deve diventare l'icona con la freccia dell'invio e premendo di nuovo deve
+   * inviare la domanda."
+   *
+   * Erano tutte e due spente. Senza interimResults il testo compariva tutto insieme alla fine, che
+   * su una frase lunga sono cinque secondi di schermo fermo e nessun modo di accorgersi che una
+   * parola e' stata capita male; senza continuous la sessione si chiudeva alla prima pausa di
+   * respiro e bisognava ripremere per finire la frase.
+   */
+  recognition.continuous = true;
+  recognition.interimResults = true;
   recognition.maxAlternatives = 1;
 
   const status = document.getElementById('mic-status');
-  let listening = false;
+  const etichettaDetta = button.dataset.dictateLabel;
+  const etichettaInvia = button.dataset.sendLabel;
+  const etichettaFerma = button.getAttribute('aria-label');
+
+  let dettando = false;  // una sessione e' in corso: la prossima pressione manda
+  let inviare = false;   // ed e' stata proprio quella pressione a chiuderla
+  let partenza = '';     // quello che c'era gia' scritto quando si e' iniziato a dettare
+  let detto = '';        // le parti gia' definitive di questa dettatura
+  let definitive = 0;    // quante ne sono gia' finite in "detto", per non contarle due volte
+  let riprese = 0;       // quante volte il browser ha chiuso da solo e siamo ripartiti
 
   // The upgrade, in three lines: it announces itself as a button, says "dictate" instead of
   // "ask the coach", and from here on the click dictates rather than following the href. The
   // href stays put so the element is still focusable and still means something if the script
   // fails after this point.
   button.setAttribute('role', 'button');
-  const dictateLabel = button.dataset.dictateLabel;
-  if (dictateLabel) {
-    button.setAttribute('aria-label', dictateLabel);
-    button.title = dictateLabel;
+  if (etichettaDetta) {
+    button.setAttribute('aria-label', etichettaDetta);
+    button.title = etichettaDetta;
+  }
+
+  /** Attacca due pezzi di trascrizione con uno spazio, saltando quelli vuoti. */
+  function unisci(prima, poi) {
+    if (!prima) {
+      return poi;
+    }
+    return poi ? `${prima} ${poi}` : prima;
+  }
+
+  /** Scrive nel campo quello che si e' capito finora, e avvisa chi lo fa crescere. */
+  function scrivi(provvisorio) {
+    const dove = campo();
+    if (!dove) {
+      return;
+    }
+    dove.value = unisci(unisci(partenza, detto), provvisorio);
+    // La casella della chat cresce con il contenuto, e quello che arriva da qui non passa da un
+    // tasto premuto: l'evento che la fa crescere non scatterebbe da solo.
+    dove.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+
+  /**
+   * Manda la domanda, per la stessa strada del bottone di invio.
+   *
+   * requestSubmit e non submit: submit salta l'evento, e con lui HTMX, che sulla chat e' quello che
+   * infila la risposta nel filo senza ricaricare. Dove requestSubmit non c'e' si ricade sul submit
+   * normale, che ricarica la pagina - la domanda parte comunque, perche' il modulo funziona anche
+   * senza JavaScript.
+   */
+  function manda() {
+    const dove = campo();
+    if (!dove || !dove.value.trim() || !dove.form) {
+      return; // niente da mandare: la pressione ha solo spento il microfono
+    }
+    if (typeof dove.form.requestSubmit === 'function') {
+      dove.form.requestSubmit();
+    } else {
+      dove.form.submit();
+    }
   }
 
   button.addEventListener('click', (event) => {
     event.preventDefault();
-    if (listening) {
+    if (dettando) {
+      // La freccia: chiude l'ascolto e manda. L'invio vero e' nel gestore di "end", perche' le
+      // ultime parole possono ancora arrivare fra lo stop e la chiusura della sessione.
+      inviare = true;
+      dettando = false;
       recognition.stop();
       return;
     }
+    const dove = campo();
+    if (!dove) {
+      return;
+    }
+    partenza = dove.value.trim();
+    detto = '';
+    riprese = 0;
+    inviare = false;
+    dettando = true;
     try {
       recognition.start();
     } catch (e) {
-      // Starting twice in quick succession throws; nothing useful to do about it.
+      dettando = false; // due start ravvicinati: non c'e' niente di utile da fare
     }
   });
 
@@ -372,18 +446,43 @@
   });
 
   recognition.addEventListener('start', () => {
-    listening = true;
+    // Ogni sessione numera i propri risultati da zero, comprese quelle riaperte da sole.
+    definitive = 0;
     button.classList.add('listening');
+    if (etichettaInvia) {
+      button.setAttribute('aria-label', etichettaInvia);
+      button.title = etichettaInvia;
+    }
     if (status) {
       status.hidden = false;
     }
   });
 
   recognition.addEventListener('end', () => {
-    listening = false;
+    /*
+     * Safari chiude la sessione da sola dopo qualche secondo di silenzio, anche con continuous
+     * acceso. Se non e' stata la freccia a chiuderla si riparte, cosi' chi parla non deve ripremere
+     * a meta' frase - con un tetto, perche' un microfono che non sente riaprirebbe all'infinito.
+     */
+    if (dettando && riprese < 20) {
+      riprese += 1;
+      try {
+        recognition.start();
+        return;
+      } catch (e) {
+        // Non e' ripartita: si chiude come una dettatura finita.
+      }
+    }
+    dettando = false;
     button.classList.remove('listening');
+    button.setAttribute('aria-label', etichettaDetta || etichettaFerma);
+    button.title = etichettaDetta || etichettaFerma;
     if (status) {
       status.hidden = true;
+    }
+    if (inviare) {
+      inviare = false;
+      manda();
     }
   });
 
@@ -397,7 +496,9 @@
    * this too.
    */
   recognition.addEventListener('error', (event) => {
-    listening = false;
+    // Niente riaperture dopo un errore, e niente invio: un permesso negato non e' una domanda.
+    dettando = false;
+    inviare = false;
     button.classList.remove('listening');
     if (!status) {
       return;
@@ -421,21 +522,31 @@
   }
 
   recognition.addEventListener('result', (event) => {
-    // The athlete reviews and edits the text before sending: speech recognition
-    // gets numbers wrong often enough that auto-sending would be a bad idea.
-    // Il campo viene cercato adesso e non all'avvio: sulla home la scheda che lo contiene si
-    // riscrive da sola quando arriva il consiglio, e il nodo di partenza a quel punto e' staccato
-    // dalla pagina. Scriverci dentro non darebbe errore, semplicemente non si vedrebbe niente.
-    const dove = campo();
-    if (!dove) {
-      return;
+    /*
+     * Quello che si e' capito, mentre lo si dice.
+     *
+     * Due categorie: le parti definitive, che il riconoscitore non cambiera' piu' e che vanno messe
+     * da parte, e quelle provvisorie, che a ogni evento vengono riscritte da capo e non vanno
+     * accumulate. Si riparte da resultIndex, che e' la prima che e' cambiata, e "definitive" tiene
+     * il conto di quelle gia' archiviate: senza, una parte definitiva riconsegnata dal browser
+     * finirebbe scritta due volte.
+     *
+     * Il campo non prende il fuoco: su un telefono aprirebbe la tastiera sopra a meta' schermo
+     * proprio mentre si sta parlando.
+     */
+    let provvisorio = '';
+    for (let i = event.resultIndex; i < event.results.length; i += 1) {
+      const testo = event.results[i][0].transcript.trim();
+      if (event.results[i].isFinal) {
+        if (i >= definitive) {
+          detto = unisci(detto, testo);
+          definitive = i + 1;
+        }
+      } else {
+        provvisorio = unisci(provvisorio, testo);
+      }
     }
-    const transcript = event.results[0][0].transcript;
-    dove.value = dove.value ? `${dove.value} ${transcript}` : transcript;
-    dove.focus();
-    // Una textarea che cresce con il testo va avvisata: quello che arriva da qui non passa da un
-    // tasto premuto, quindi l'evento che la fa crescere non scatta da solo.
-    dove.dispatchEvent(new Event('input', { bubbles: true }));
+    scrivi(provvisorio);
   });
 })();
 

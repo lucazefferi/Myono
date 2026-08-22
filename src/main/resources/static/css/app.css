@@ -4040,6 +4040,12 @@ input[type="file"]:hover { border-color: var(--accent-line); }
   color: var(--accent-text);
   box-shadow: 0 0 0 6px var(--bar), 0 0 38px color-mix(in srgb, var(--accent) 100%, transparent), 0 0 100px color-mix(in srgb, var(--accent) 55%, transparent);
 }
+/* Un'icona per volta: microfono da spento, la freccia dell'invio mentre ascolta. Il cambio e' qui
+   e non in app.js, che si limita ad accendere e spegnere la classe - due disegni che compaiono e
+   scompaiono sono un lavoro da foglio di stile. */
+.mic-fab-send { display: none; }
+.mic-fab.listening .mic-fab-mic { display: none; }
+.mic-fab.listening .mic-fab-send { display: block; }
 .mic-pulse { position: absolute; inset: 0; border-radius: 50%; pointer-events: none; }
 .mic-fab.listening .mic-pulse {
   border: 2px solid var(--accent);
