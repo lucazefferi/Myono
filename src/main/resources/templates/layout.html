@@ -127,6 +127,12 @@
     */-->
     <details class="appearance">
         <summary th:attr="aria-label=#{appearance.open},title=#{appearance.open}">
+            <!--/* Il pallino dice quale colore e' in uso adesso, senza aprire niente. Chiesto
+                 indietro dopo averlo tolto: da solo il controllo diceva "qui si cambia aspetto" ma
+                 non quale aspetto hai, e il colore e' la meta' della scelta che si vede su ogni
+                 schermata. Prende la classe dell'accento corrente, quindi cambia con lui. */-->
+            <span class="swatch is-current" aria-hidden="true"
+                  th:classappend="'swatch-' + ${accent}"></span>
             <!--/*
               Both icons are rendered and CSS shows the one that matches data-theme. That is what lets
               the switch be instant: app.js flips one attribute on <html> and the icon, the labels and

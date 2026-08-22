@@ -126,10 +126,12 @@ class LanguageSwitcherTest {
                 layout.indexOf("</summary>", layout.indexOf("<details class=\"appearance\">")));
 
         assertThat(riassunto)
-                .as("the moon and the sun, and nothing else")
+                .as("the moon or the sun, and the dot that says which colour is on")
                 .contains("class=\"icon-dark\"")
                 .contains("class=\"icon-light\"")
-                .doesNotContain("class=\"swatch is-current\"");
+                .contains("class=\"swatch is-current\"")
+                .as("the dot takes the accent in use, so it changes with it")
+                .contains("th:classappend=\"'swatch-' + ${accent}\"");
         assertThat(layout)
                 .as("the accents are still choosable, inside the panel")
                 .contains("name=\"accent\"");

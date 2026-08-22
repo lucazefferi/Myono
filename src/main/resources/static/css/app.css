@@ -1883,13 +1883,6 @@ input[type="file"] {
 /* The recent-workouts fold used to be in this rule too. It is styled in one place further down now,
    with its chevron and its colour: two rules 300 lines apart setting the same row is how a control
    ends up half-restyled. */
-.session-bars > summary {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-}
-
 /* ---------- dashboard tiles ---------- */
 .tiles {
   display: grid;
@@ -2174,13 +2167,6 @@ input[type="file"] {
 
 /* The per-session view, folded away inside the same card: same question, finer resolution. */
 .session-bars { margin-top: 14px; border-top: 1px solid var(--line-soft); padding-top: 10px; }
-.session-bars > summary {
-  cursor: pointer;
-  font-family: var(--cond);
-  letter-spacing: 1.2px;
-  font-size: 13px;
-  color: var(--mut);
-}
 .session-bars .volume-bars { height: 120px; }
 
 /* A set that was never ticked, on a finished workout. Dimmed and labelled rather than carrying
@@ -3131,7 +3117,13 @@ nav.top {
    insieme a destra e il marchio ha tutta la sinistra. Con l'auto sull'hamburger la luna restava
    appiccicata al logo, in mezzo al niente. */
 .top .appearance { margin-left: auto; }
-.burger { flex-direction: column; gap: 4px; }
+/* Margine a zero, e non e' pignoleria.
+
+   L'hamburger e' un <label> - e' il trucco che apre il menu senza JavaScript - quindi si prendeva
+   la regola dei <label> dei moduli, "margin: 16px 0 8px". Un margine verticale asimmetrico dentro
+   una riga centrata sposta l'elemento di meta' della differenza: quattro pixel piu' in basso della
+   luna accanto, che e' lo scarto che si vedeva. */
+.burger { margin: 0; flex-direction: column; gap: 4px; }
 .burger span {
   display: block;
   width: 17px;
@@ -6096,7 +6088,8 @@ body.is-dragging-session * {
 .advice-more > summary,
 .last-session-more > summary,
 .nutrition-history > summary,
-.memory-edit > summary {
+.memory-edit > summary,
+.session-bars > summary {
   display: flex;
   align-items: center;
   justify-content: flex-end;
@@ -6121,23 +6114,27 @@ body.is-dragging-session * {
 .advice-more > summary::-webkit-details-marker,
 .last-session-more > summary::-webkit-details-marker,
 .nutrition-history > summary::-webkit-details-marker,
-.memory-edit > summary::-webkit-details-marker { display: none; }
+.memory-edit > summary::-webkit-details-marker,
+.session-bars > summary::-webkit-details-marker { display: none; }
 .card-fold > summary:hover,
 .advice-more > summary:hover,
 .last-session-more > summary:hover,
 .nutrition-history > summary:hover,
-.memory-edit > summary:hover { color: var(--accent); }
+.memory-edit > summary:hover,
+.session-bars > summary:hover { color: var(--accent); }
 .card-fold > summary:focus-visible,
 .advice-more > summary:focus-visible,
 .last-session-more > summary:focus-visible,
 .nutrition-history > summary:focus-visible,
-.memory-edit > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.memory-edit > summary:focus-visible,
+.session-bars > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 /* Le tre che non avevano una freccina se la prendono qui: il segno e' del controllo, non della
    famiglia. .session-detail-mark, dove c'e' nel markup, e' esattamente lo stesso disegno. */
 .last-session-more > summary::after,
 .nutrition-history > summary::after,
 .memory-edit > summary::after,
+.session-bars > summary::after,
 .advice-more > summary::after {
   content: "";
   flex: 0 0 auto;
@@ -6151,6 +6148,7 @@ body.is-dragging-session * {
 .last-session-more[open] > summary::after,
 .nutrition-history[open] > summary::after,
 .memory-edit[open] > summary::after,
+.session-bars[open] > summary::after,
 .advice-more[open] > summary::after { transform: rotate(-135deg) translateY(2px); }
 @media (prefers-reduced-motion: reduce) {
   .last-session-more > summary::after, .nutrition-history > summary::after,
@@ -6161,7 +6159,8 @@ body.is-dragging-session * {
 .advice-more,
 .last-session-more,
 .nutrition-history,
-.memory-edit {
+.memory-edit,
+.session-bars {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
@@ -6173,7 +6172,8 @@ body.is-dragging-session * {
 .advice-more > :not(summary),
 .last-session-more > :not(summary),
 .nutrition-history > :not(summary),
-.memory-edit > :not(summary) { align-self: stretch; }
+.memory-edit > :not(summary),
+.session-bars > :not(summary) { align-self: stretch; }
 
 /* The goals page's "what do you train?", which is a whole card folded. It carries the page's own
    heading, so it keeps a heading's size rather than taking the 13px above. */
@@ -6406,5 +6406,8 @@ body.is-dragging-session * {
 */
 :where(.btn + p, .btn + .muted, button + p, button + .muted) { margin-top: 12px; }
 :where(p + .btn, .muted + .btn, div + .btn) { margin-top: 12px; }
+/* Sei, non quattro: il controllo e' gia' alto 44 pixel di suo - l'area minima da toccare con un
+   pollice - quindi lo stacco sopra puo' essere piccolo senza che si attacchi a niente. Dodici
+   sommati ai suoi quarantaquattro lo allontanavano piu' del dovuto dalla cosa che apre. */
 :where(details.card-fold, details.advice-more, details.last-session-more,
-       details.nutrition-history) { margin-top: 12px; }
+       details.nutrition-history, details.memory-edit, details.session-bars) { margin-top: 6px; }
