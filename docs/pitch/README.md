@@ -1,11 +1,13 @@
 # Deck Koræi
 
-`koraei-pitch.html` è la sorgente: 21 slide su cosa fa l'applicazione, per chi, con quali numeri e
-con quali limiti. Le prime venti sono il pitch; la ventunesima è il kit messaggi, cioè le frasi, il
+`koraei-deck.html` è la sorgente: 22 slide su cosa fa l'applicazione, per chi, con quali numeri e
+con quali limiti. Le prime venti sono il pitch; le ultime due sono il kit messaggi, cioè le frasi, il
 tono di voce e la traccia da dare a un modello per far generare annunci e post.
 
-`koraei-pitch.pdf` è la stessa cosa stampata, una slide per pagina, per chi la riceve via email o
-la proietta senza browser.
+`koraei-deck.pdf` è la stessa cosa in PDF, una slide per pagina, per chi la riceve via email o la
+proietta senza browser. È **scuro e in 16:9**, non A4 bianco: nessuno stampa un deck per un
+investitore — lo si guarda su un telefono o si proietta, e su tutti e due un fondo bianco è un
+altro prodotto rispetto a quello che si sta presentando.
 
 ## Gli screenshot sono l'applicazione vera
 
@@ -37,7 +39,11 @@ resto della conversazione. Meglio una casella gialla.
 
 ## Come rifare il PDF dopo una modifica
 
-Il PDF non si aggiorna da solo: è una copia. Dopo aver toccato l'HTML si ristampa aprendo il file
-nel browser e usando "Stampa → Salva come PDF", con orientamento **orizzontale** e "grafica di
-sfondo" attiva — il foglio di stile ha già una sezione `@media print` che manda una slide per
-pagina.
+Il PDF non si aggiorna da solo: è una copia. Dal browser: "Stampa → Salva come PDF" con "grafica di
+sfondo" attiva e i margini a zero — il foglio di stile dichiara già `@page { size: 1280px 720px }`,
+quindi le pagine escono della forma giusta senza impostare niente.
+
+Ogni slide deve stare dentro una pagina: `@media print` le dà `height: 720px` con
+`overflow: hidden`, quindi una slide che sfora **non** spezza la pagina, si taglia — e un taglio
+non si vede finché qualcuno non legge quella slide in riunione. Dopo aver aggiunto testo, va
+rimisurato che il contenuto di ogni slide stia sotto i 652 pixel.

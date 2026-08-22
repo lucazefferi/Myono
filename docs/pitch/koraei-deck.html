@@ -423,68 +423,64 @@ pre {
 
 /* Una slide per pagina, per chi lo stampa in PDF prima di entrare in riunione. */
 @media print {
-  /* La tavolozza per la carta, definita una volta sui token: ogni regola del foglio di stile legge
-     var(--gesso) e compagnia, quindi ridefinirli qui ricolora tutto il documento. Rattoppando
-     invece selettore per selettore era rimasto bianco su bianco tutto quello che l'elenco non
-     nominava - i titoli delle schede, gli occhielli, i grassetti, le cifre. */
-  :root {
-    --pista:   #ffffff;
-    --lane:    #ffffff;
-    --lane-2:  #f5f5f8;
-    --linea:   #c8c8d2;
-    --gesso:   #14141a;
-    --polvere: #3c3c48;
-    --polvere-2: #6b6b7a;
-    --mark-1:  #b3106a;
-    --mark-2:  #6a3fa0;
-    --mark-3:  #1f5fbf;
-    --ok:      #1a7f37;
-    --attesa:  #8a6a00;
-  }
-  /* I fondi e i filetti colorati devono finire sulla carta, non essere scartati come decorazione. */
+  /*
+    Il PDF e' un deck, non un documento: pagine 16:9 delle stesse dimensioni delle slide, fondo
+    scuro come sullo schermo, margine zero.
+
+    La versione precedente stampava su A4 bianco. Sbagliata due volte. Nessuno stampa un deck per
+    un investitore: lo si guarda su un telefono o si proietta, e su tutti e due un fondo bianco e'
+    un altro prodotto rispetto a quello che si sta presentando. E una slide 16:9 dentro un foglio
+    A4 lascia una fascia vuota sotto ogni pagina, che sul telefono in verticale diventa meta'
+    schermo di niente fra una slide e l'altra.
+
+    La pagina e' 1280x720: la stessa proporzione della slide sullo schermo, quindi il contenuto la
+    riempie tutta e non c'e' niente da centrare dentro un foglio piu' grande.
+  */
+  @page { size: 1280px 720px; margin: 0; }
+
+  /* I fondi e i filetti colorati devono finire nel file, non essere scartati come decorazione: e'
+     quasi tutto quello che c'e' da vedere. */
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 
-  .binario, .contatore, .pista { display: none; }
-  body { background: #fff; font-size: 11.5px; line-height: 1.45; }
+  .binario, .contatore { display: none; }
+  /* La pista resta: e' il fondo del deck, e senza le pagine sono nere e basta. */
+  .pista { position: absolute; }
+  body { background: var(--pista); font-size: 12.5px; line-height: 1.45; }
+
   .slide {
-    /* Centrata sulla pagina invece che appoggiata in cima. A4 orizzontale meno i margini fa 182 mm
-       di altezza stampabile: 172 la riempie senza rischiare di spingere la slide sulla pagina dopo,
-       e il contenuto smette di stare tutto in alto con mezzo foglio bianco sotto. */
-    min-height: 172mm;
-    justify-content: center;
+    /* Alta quanto la pagina, non "almeno": una slide che sfora finisce su due pagine, e mezza
+       slide orfana in un PDF che si passa a un investitore e' peggio di un testo piu' piccolo. */
+    height: 720px;
+    max-width: none;
+    padding: 34px 60px;
+    gap: 18px;
+    border-top: none;
+    overflow: hidden;
     page-break-after: always;
     break-after: page;
-    border-top: none;
-    padding: 0;
-    gap: 14px;
+    break-inside: avoid;
   }
-  /* Una slide per pagina, davvero: a corpo pieno quattro di queste sfondavano sulla pagina dopo,
-     e mezza slide orfana in un PDF che si passa a un investitore e' peggio di un testo piu' piccolo. */
-  h1 { font-size: 32px; }
-  h2 { font-size: 23px; }
-  h3 { font-size: 14px; }
-  .sommario { font-size: 13px; }
-  .cifra b { font-size: 30px; }
-  .voce p { font-size: 14px; }
-  .claim li { font-size: 13px; padding: 8px 12px; }
-  pre { font-size: 10.5px; padding: 12px; }
-  table { font-size: 11px; min-width: 0; }
-  th, td { padding: 6px 9px; }
-  .scheda { padding: 14px; gap: 7px; }
-  .kit, .voce { padding: 16px; }
-  .confronto > div { padding: 14px; }
-  .griglia, .griglia-2, .confronto, .cifre { gap: 12px; }
-  /* I telefoni restano scuri anche su carta: sono fotografie dell'applicazione, e un'applicazione
-     scura schiarita per la stampa non e' piu' una fotografia di niente. */
-  .telefoni { gap: 16px; }
-  .telefono { max-width: 142px; }
-  .telefono img { box-shadow: none; }
-  .affiancato { grid-template-columns: minmax(0, 1fr) 142px; gap: 20px; }
-  .affiancato .telefono { max-width: 142px; }
-  /* Il logotipo e' un gradiente ritagliato sul testo: su carta diventa un rettangolo vuoto se non
-     gli si dà un colore pieno. */
-  .nome { color: var(--mark-1); -webkit-text-fill-color: var(--mark-1); }
-  .anello { border-color: var(--mark-1); background: none; }
+  .slide:last-child { page-break-after: auto; break-after: auto; }
+
+  h1 { font-size: 44px; }
+  h2 { font-size: 32px; }
+  h3 { font-size: 15px; }
+  .sommario { font-size: 15px; max-width: 72ch; }
+  .cifra b { font-size: 40px; }
+  .voce p { font-size: 16px; }
+  .claim li { font-size: 14px; padding: 9px 14px; }
+  pre { font-size: 11px; padding: 14px; }
+  table { font-size: 12px; min-width: 0; }
+  th, td { padding: 7px 10px; }
+  .scheda { padding: 16px; gap: 8px; }
+  .scheda p { font-size: 13px; }
+  .kit, .voce { padding: 18px; }
+  .confronto > div { padding: 16px; }
+  .griglia, .griglia-2, .confronto, .cifre { gap: 14px; }
+  .nota { font-size: 11.5px; }
+  .telefono { max-width: 168px; }
+  .affiancato { grid-template-columns: minmax(0, 1fr) 190px; }
+  .affiancato .telefono { max-width: 190px; }
 }
 </style>
 
@@ -1275,8 +1271,7 @@ pre {
   <div class="occhiello"><b>21</b> Kit messaggi</div>
   <h2>Materiale per far scrivere annunci e post.</h2>
   <p class="sommario">
-    Questa parte non è per l'investitore: è la base da incollare a un modello quando serve una
-    campagna, un post o una descrizione per gli store.
+    Non è per l'investitore: è la base per una campagna, un post o una descrizione per gli store.
   </p>
 
   <div class="kit">
@@ -1294,26 +1289,34 @@ pre {
     <div class="scheda" data-voce="1">
       <h3>A chi parliamo</h3>
       <p>
-        <strong>Il costante.</strong> Corre tre volte a settimana da anni, ha un orologio, non ha
-        mai avuto un allenatore. Vuole smettere di improvvisare.<br><br>
-        <strong>L'ibrido.</strong> Palestra più corsa, e nessuna app che capisca le due cose
-        insieme. Si scarica il proprio massimale in un foglio di calcolo. È il nostro target
-        principale.<br><br>
-        <strong>Il professionista.</strong> Personal trainer o nutrizionista che segue venti
-        persone via messaggi e vuole smettere.
+        <strong>Il costante.</strong> Corre da anni, ha un orologio, non ha mai avuto un
+        allenatore. Vuole smettere di improvvisare.<br>
+        <strong>L'ibrido.</strong> Palestra più corsa, e nessuna app che veda le due cose insieme.
+        È il target principale.<br>
+        <strong>Il professionista.</strong> Segue venti persone via messaggi e vuole smettere.
       </p>
     </div>
     <div class="scheda" data-voce="3">
       <h3>Come parliamo</h3>
       <p>
         Diretti, concreti, mai motivazionali. Numeri veri invece di aggettivi. Frasi corte. Niente
-        «rivoluzionario», niente «potenzia il tuo potenziale», niente emoji nei titoli. Se una
-        frase potrebbe stare sul cartellone di una palestra qualunque, va riscritta.<br><br>
+        «rivoluzionario», niente emoji nei titoli. Se una frase potrebbe stare sul cartellone di una
+        palestra qualunque, va riscritta.<br>
         Una promessa non si fa mai sulla salute: si fa sulla chiarezza.
       </p>
     </div>
   </div>
 
+</section>
+
+<!-- 22 -->
+<section class="slide">
+  <div class="occhiello"><b>22</b> Kit messaggi</div>
+  <h2>La traccia da incollare.</h2>
+  <p class="sommario">
+    Questa si copia dentro un modello e si cambiano le tre righe fra parentesi quadre. Ne escono
+    annunci che parlano come Koræi invece che come una palestra qualunque.
+  </p>
   <div class="kit">
     <h3>Traccia da dare al modello</h3>
     <pre>Sei il copywriter di Koræi, un'app di allenamento con un coach AI.

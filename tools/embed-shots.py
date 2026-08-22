@@ -24,7 +24,7 @@ from pathlib import Path
 
 from PIL import Image
 
-DECK = Path(__file__).resolve().parent.parent / "docs" / "pitch" / "koraei-pitch.html"
+DECK = Path(__file__).resolve().parent.parent / "docs" / "pitch" / "koraei-deck.html"
 LARGHEZZA = 440
 
 # src="..." dentro un tag che porta un data-shot, in qualunque ordine i due attributi compaiano.
