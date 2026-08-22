@@ -91,4 +91,43 @@ class PlanCardFoldTest {
                 .as("and the markup asks for that chevron, not a new one")
                 .contains("class=\"session-detail-mark\"");
     }
+
+    /**
+     * The one fold that is not an "expand", and reads as a heading.
+     *
+     * <p>The goals page folds an entire card, so its summary carries the section's own title. Under
+     * the shared rule that title went to the right, behind a count that the rule puts first: the row
+     * came out as "TOCCA PER MODIFICARE ^ Cosa alleni?", backwards and piled onto the paragraph
+     * below it.
+     *
+     * <p>Guarded here because the fix is three declarations that look redundant next to the shared
+     * rule and read like something to tidy away. They are what keeps this one row the right way
+     * round.
+     */
+    @Test
+    @DisplayName("the goals fold reads as a heading: title first, hint and chevron at the far end")
+    void theGoalsFoldIsAHeading() throws IOException {
+        String css = read(CSS);
+
+        int rule = css.indexOf(".discipline-card > summary {");
+        assertThat(rule).as("the goals fold has its own rule").isGreaterThan(0);
+        String block = css.substring(rule, css.indexOf('}', rule));
+
+        assertThat(block)
+                .as("it undoes the shared right alignment, because here the label is the title")
+                .contains("justify-content: flex-start")
+                .contains("text-align: left");
+
+        // L'ordine e' dichiarato: nel markup la freccia viene per prima, come serve a tutte le
+        // altre pieghe, e qui invece va in fondo.
+        assertThat(css).contains(".discipline-card > summary .session-detail-mark {");
+        assertThat(css).contains(".discipline-card > summary .card-fold-count {");
+
+        String goals = read(Path.of("src/main/resources/templates/user/goals.html"));
+        int mark = goals.indexOf("session-detail-mark");
+        assertThat(mark).isGreaterThan(0);
+        assertThat(goals.indexOf("card-fold-count"))
+                .as("markup order stays [chevron][title][hint]; the CSS is what re-orders it")
+                .isGreaterThan(mark);
+    }
 }

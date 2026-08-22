@@ -6201,9 +6201,22 @@ body.is-dragging-session * {
   flex, il contenuto aperto torna a occupare tutta la carta da solo.
 */
 
-/* The goals page's "what do you train?", which is a whole card folded. It carries the page's own
-   heading, so it keeps a heading's size rather than taking the 13px above. */
+/*
+  La "cosa alleni?" della pagina obiettivi: una carta intera piegata, che pero' porta con se'
+  l'intestazione della sezione. Per questo tiene la misura di un titolo invece dei 13px qui sopra.
+
+  E per lo stesso motivo non segue le altre pieghe nel resto: la regola comune manda tutto a destra
+  e mette il conteggio prima dell'etichetta, che va bene per un controllo che dice solo "espandi" e
+  non va bene qui, dove l'etichetta e' il titolo. Veniva fuori "TOCCA PER MODIFICARE ^ Cosa
+  alleni?": la riga letta al contrario, ammucchiata a destra e addosso al paragrafo sotto.
+
+  Qui l'ordine e' quello di una intestazione - titolo a sinistra, suggerimento e freccia all'altro
+  capo - ed e' dichiarato invece che lasciato al markup, perche' nel markup la freccia viene per
+  prima, dove serve a tutte le altre pieghe.
+*/
 .discipline-card > summary {
+  justify-content: flex-start;
+  text-align: left;
   font-size: 16.5px;
   font-family: var(--sans);
   letter-spacing: 0;
@@ -6211,7 +6224,12 @@ body.is-dragging-session * {
   font-weight: 700;
   color: var(--ink);
 }
+.discipline-card > summary .session-detail-mark {
+  order: 2;
+}
 .discipline-card > summary .card-fold-count {
+  order: 1;
+  margin-left: auto;
   font-family: var(--cond);
   font-size: 12px;
   font-weight: 400;
