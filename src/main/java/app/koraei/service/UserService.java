@@ -68,11 +68,23 @@ public class UserService {
      * other devices out" is a rule about accounts, and this is where accounts live.
      */
     private final PersistentTokenRepository rememberedDevices;
+    /*
+      Le figure della home sono in cache per quindici minuti per atleta, e i bersagli settimanali che
+      si scrivono qui sotto ne sono il denominatore: quante sedute e quanti chilometri vuoi fare in
+      una settimana. Cambiarli senza svuotare quella cache lascia la home a raccontare la settimana
+      di prima - e nel caso peggiore a non raccontare piu' niente, perche' senza bersagli l'anello
+      della condizione fisica non ha un rapporto da disegnare e sparisce del tutto.
+
+      E' esattamente quello che e' successo: "dove e' finito il cerchio in alto con x/100". Nessuna
+      riga di layout, nessun dato perso - le figure erano quelle di un momento in cui i bersagli non
+      c'erano ancora, tenute per un quarto d'ora.
+    */
+    private final DashboardService dashboard;
 
     public UserService(UserAccountRepository users, UserDisciplineRepository disciplines,
             UserGoalRepository goals, WeightGuardrail guardrail,
             PasswordEncoder passwordEncoder, IdGenerator idGenerator,
-            PersistentTokenRepository rememberedDevices) {
+            PersistentTokenRepository rememberedDevices, DashboardService dashboard) {
         this.rememberedDevices = rememberedDevices;
         this.users = users;
         this.disciplines = disciplines;
@@ -80,6 +92,7 @@ public class UserService {
         this.guardrail = guardrail;
         this.passwordEncoder = passwordEncoder;
         this.idGenerator = idGenerator;
+        this.dashboard = dashboard;
     }
 
     /**
@@ -242,6 +255,7 @@ public class UserService {
         // The weekly targets moved here from the profile: they are intentions, they belong with the
         // goals they serve, and they are the denominator of the dashboard's percentage.
         disciplines.replaceAll(userId, form.selectedDisciplines());
+        dashboard.invalidate(userId);
         return null;
     }
 
@@ -381,6 +395,7 @@ public class UserService {
     public void updateDisciplines(UUID userId, List<AthleteDiscipline> chosen) {
         require(userId);
         disciplines.replaceAll(userId, chosen);
+        dashboard.invalidate(userId);
     }
 
     /**

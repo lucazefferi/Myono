@@ -6168,7 +6168,11 @@ body.is-dragging-session * {
   color: var(--mut);
 }
 .diet-alt > summary::-webkit-details-marker { display: none; }
-.diet-alt[open] > summary .session-detail-mark { transform: rotate(90deg); }
+/* -135 e non 90: la freccina di base e' gia' ruotata di 45 - e' un quadrato con due lati -
+   quindi 90 non la gira, la riscrive, e da aperta veniva fuori una "L". Le altre pieghe
+   usano questo valore da sempre; queste tre no, e si vedeva.
+   diet-alt: */
+.diet-alt[open] > summary .session-detail-mark { transform: rotate(-135deg) translateY(3px); }
 .diet-alt p { margin: 0 0 6px; font-size: 13.5px; line-height: 1.5; color: var(--mut); }
 .diet-notes {
   margin: 14px 0 0;
@@ -6325,6 +6329,9 @@ body.is-dragging-session * {
 
 .agenda-item {
   display: flex;
+  /* Va a capo perche' la piega "gestisci", aperta, si prende tutta la riga: vedi .agenda-session-fold
+     qui sotto. Chiusa non c'e' niente da mandare a capo e la riga resta una riga. */
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   margin-top: 6px;
@@ -6362,6 +6369,20 @@ body.is-dragging-session * {
 .agenda-sport { font-size: 14px; }
 .agenda-detail { font-family: var(--cond); font-size: 12px; color: var(--mut); }
 .agenda-move { flex: 0 0 auto; }
+/*
+  La piega di una seduta, aperta, si prende tutta la riga.
+
+  Chiusa e' "gestisci" in fondo alla riga, accanto alla disciplina e all'ora: giusto, e' un comando
+  piccolo. Aperta pero' restava una colonna larga meno di meta' schermo, e dentro ci finivano una
+  tendina con la data, tre bottoni e un'altra piega - impilati e a capo su ogni parola. Il binario
+  dell'accento, che segue la piega, correva in mezzo alla riga invece che al suo fianco.
+
+  flex-wrap sulla riga piu' una base del 100% da aperta: il titolo scende sotto alla disciplina e si
+  porta dietro il suo contenuto, largo quanto la carta. La riga sopra torna a essere quello che e' -
+  la presa per trascinare, il nome e l'ora.
+*/
+.agenda-session-fold { margin-left: auto; }
+.agenda-session-fold[open] { flex: 1 0 100%; margin-left: 0; }
 .agenda-move-fold > summary {
   display: flex;
   align-items: center;
@@ -6377,7 +6398,11 @@ body.is-dragging-session * {
   color: var(--mut);
 }
 .agenda-move-fold > summary::-webkit-details-marker { display: none; }
-.agenda-move-fold[open] > summary .session-detail-mark { transform: rotate(90deg); }
+/* -135 e non 90: la freccina di base e' gia' ruotata di 45 - e' un quadrato con due lati -
+   quindi 90 non la gira, la riscrive, e da aperta veniva fuori una "L". Le altre pieghe
+   usano questo valore da sempre; queste tre no, e si vedeva.
+   agenda-move-fold: */
+.agenda-move-fold[open] > summary .session-detail-mark { transform: rotate(-135deg) translateY(3px); }
 .agenda-move-fold select { width: 100%; min-height: 44px; margin: 4px 0 6px; }
 
 /* "e altri 4": the rest of the day's meals, and the count is the reason to press it. */
@@ -6396,7 +6421,11 @@ body.is-dragging-session * {
 }
 .meal-more > summary::-webkit-details-marker { display: none; }
 .meal-more > summary:hover { color: var(--accent-text); }
-.meal-more[open] > summary .session-detail-mark { transform: rotate(90deg); }
+/* -135 e non 90: la freccina di base e' gia' ruotata di 45 - e' un quadrato con due lati -
+   quindi 90 non la gira, la riscrive, e da aperta veniva fuori una "L". Le altre pieghe
+   usano questo valore da sempre; queste tre no, e si vedeva.
+   meal-more: */
+.meal-more[open] > summary .session-detail-mark { transform: rotate(-135deg) translateY(3px); }
 
 /* The scanner's own note, and the badge saying who wrote the plan on screen. */
 .diet-scan-note { margin: 12px 0 0; font-size: 12.5px; line-height: 1.5; }
@@ -6988,7 +7017,20 @@ details.agenda-session-fold[open] > summary,
 details.plan-entry[open] > summary,
 details.goal-fold[open] > summary,
 details.proposal-move-by-hand[open] > summary {
+  /*
+    Il titolo torna dov'era e il suo testo si incolonna con il contenuto.
+
+    Il margine negativo riporta la scatola del titolo sul filo del binario - aprendo, una piega non
+    deve far saltare a destra la riga che si e' appena toccata. I sedici di rientro dentro sono la
+    seconda meta': senza, il testo finiva appoggiato al binario ("modifica troppo attaccato al bordo
+    arancione"), e con questi cade esattamente nella colonna di cio' che ha aperto. Quindi il binario
+    abbraccia titolo e contenuto, e i due si leggono incolonnati.
+
+    Sui titoli allineati a destra - la maggior parte, che spingono l'etichetta verso il margine
+    destro - non cambia niente: e' un rientro a sinistra su una riga che a sinistra non ha niente.
+  */
   margin-left: -16px;
+  padding-left: 16px;
 }
 
 /*
