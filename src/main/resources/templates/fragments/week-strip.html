@@ -44,9 +44,21 @@
 
         <!--/* What the day was for, each discipline named once. Not the distance: seven columns on a
              phone is about forty pixels each, and "corsa" fits where "8,2 km corsa" does not. */-->
+        <!--/*
+          Il segno del giorno resta uno, i nomi dicono il resto.
+
+          "Venerdi' avevo in programma corda ma ho fatto palestra e camminata, lui le ha rilevate
+          correttamente ma mi spunta la corsa anche come fatta, quando non l'ho fatta." Il giorno era
+          un giorno in cui si e' allenato, quindi prendeva la spunta, e sotto la spunta stavano tre
+          nomi indistinguibili - due fatti e uno no.
+
+          Adesso quello che non e' successo e' barrato di rosso. Non aggiunge niente alla colonna e
+          toglie al giorno il credito per una seduta che non c'e' stata.
+        */-->
         <span class="week-sport">
             <span th:each="sport : ${col.sports()}"
-                  th:text="#{'sport.short.' + ${sport}}">Corsa</span>
+                  th:classappend="${sport.missed()} ? 'week-sport-missed' : ''"
+                  th:text="#{'sport.short.' + ${sport.name()}}">Corsa</span>
             <span th:if="${col.isRest()}" class="week-rest-word"
                   th:text="#{dashboard.days.rest}">rest</span>
         </span>

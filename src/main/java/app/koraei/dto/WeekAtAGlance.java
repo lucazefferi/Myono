@@ -47,13 +47,36 @@ public record WeekAtAGlance(List<Day> days, int done, int planned, int missed, i
     }
 
     /**
+     * One discipline on a day, and whether it happened.
+     *
+     * <p>The day carries one mark and it always will - a column forty pixels wide has room for one.
+     * But one mark cannot answer the question an athlete actually asks of a day with three things
+     * written on it, and the question arrived in exactly those words: <em>"venerdì avevo in
+     * programma corda ma ho fatto palestra e camminata, lui le ha rilevate correttamente ma mi
+     * spunta la corsa anche come fatta, quando non l'ho fatta."</em> He was right. The day was a
+     * day that happened, so it took a tick, and under the tick sat three names with nothing to tell
+     * them apart - two done and one not.
+     *
+     * <p>So the mark stays one per day and the names carry their own fate: the ones that did not
+     * happen are struck through. Nothing is added to the column, and the day stops claiming credit
+     * for a session that never took place.
+     *
+     * @param name   the discipline's message suffix, so the template names it in the athlete's
+     *               language rather than the database's
+     * @param missed true when this discipline was planned for the day and did not happen - skipped
+     *               on purpose, or the day went by without it. A discipline still ahead is not
+     *               missed: there is nothing to strike through yet
+     */
+    public record Sport(String name, boolean missed) {}
+
+    /**
      * One column: a day, one mark, and what the day was for.
      *
      * @param sports the disciplines on the day, in the athlete's own words and each named once. A
      *     day with two gym sessions on it is still a day of "pesi": the strip answers what the day
      *     was for, and the count belongs to the history card that has room for it
      */
-    public record Day(LocalDate day, List<String> sports, State state) {
+    public record Day(LocalDate day, List<Sport> sports, State state) {
 
         public boolean isRest() {
             return state == State.REST;

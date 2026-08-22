@@ -6820,6 +6820,23 @@ body.is-dragging-session * {
   overflow-wrap: anywhere;
 }
 .day-rest .week-sport { color: var(--mut2); }
+/*
+  La disciplina programmata e non fatta, barrata di rosso.
+
+  Il giorno ha un segno solo e resta cosi' - una colonna larga quaranta pixel non ne regge due. Ma
+  con tre nomi sotto una spunta sola, la spunta finiva per dire "fatte tutte e tre": "mi spunta la
+  corsa anche come fatta, quando non l'ho fatta". La riga risponde per ogni nome senza aggiungere un
+  segno alla colonna.
+
+  Riga rossa e parola grigia: il rosso e' sulla riga, non sulla parola. Una parola rossa E barrata
+  dice due volte la stessa cosa, e questa e' una colonna che si guarda, non che si legge.
+*/
+.week-sport-missed {
+  text-decoration: line-through;
+  text-decoration-color: var(--danger);
+  text-decoration-thickness: 2px;
+  color: var(--mut2);
+}
 .week-weekday {
   font-family: var(--cond);
   font-size: 12px;

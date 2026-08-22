@@ -1058,7 +1058,9 @@ public class DashboardCommentService {
             if (day.sports().isEmpty()) {
                 text.append("  rest day, nothing was planned");
             } else {
-                text.append("  planned: ").append(String.join(", ", day.sports()));
+                text.append("  planned: ").append(day.sports().stream()
+                        .map(sport -> sport.missed() ? sport.name() + " (not done)" : sport.name())
+                        .collect(java.util.stream.Collectors.joining(", ")));
             }
             if (day.isToday(today)) {
                 text.append("   <- TODAY");

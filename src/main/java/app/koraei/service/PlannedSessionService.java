@@ -290,7 +290,11 @@ public class PlannedSessionService {
             // What the day was for, each discipline named once. A day with two gym sessions on it is
             // still a day of "pesi" - reported as "non capisco perché conta due volte pesi", and the
             // athlete was right that a column is no place to count.
-            java.util.LinkedHashSet<String> sports = new java.util.LinkedHashSet<>();
+            //
+            // Il valore dice se quella disciplina e' saltata. Fatto vince sempre su saltato: chi ha
+            // in programma due volte i pesi e ne fa una ha fatto i pesi, e una riga rossa su "pesi"
+            // in un giorno in cui e' stato in palestra e' la stessa bugia al contrario.
+            java.util.LinkedHashMap<String, Boolean> sports = new java.util.LinkedHashMap<>();
             boolean trained = false;
             boolean plannedAndGone = false;
             boolean plannedAhead = false;
@@ -299,8 +303,6 @@ public class PlannedSessionService {
                 if (!session.plannedOn().equals(dayOfColumn)) {
                     continue;
                 }
-                sports.add(session.sportSuffix());
-
                 // A workout on the same day in the same discipline fulfils the session - the
                 // application's own rule for closing a plan, applied at read time as well, so the
                 // strip cannot draw a cross on a day the athlete demonstrably trained.
@@ -309,22 +311,28 @@ public class PlannedSessionService {
                 if (session.isDone() || matching != null) {
                     trained = true;
                     done++;
+                    sports.put(session.sportSuffix(), false);
                 } else if (!session.isOpen() || dayOfColumn.isBefore(today)) {
                     // Skipped on purpose, or the day went by with nothing recorded. One mark either
                     // way: the session did not happen. Skipped counts on the day it was skipped,
                     // today included - an athlete who has dropped today's run has dropped it.
                     plannedAndGone = true;
                     missed++;
+                    // merge, non put: se la stessa disciplina risulta gia' fatta oggi, resta fatta.
+                    sports.merge(session.sportSuffix(), true, (gia, adesso) -> gia && adesso);
                 } else {
                     plannedAhead = true;
                     remaining++;
+                    sports.putIfAbsent(session.sportSuffix(), false);
                 }
             }
 
             for (Activity activity : List.copyOf(loose)) {
                 if (activity.getStartTime().atZone(zone).toLocalDate().equals(dayOfColumn)) {
-                    sports.add(SportType.normalize(activity.getSportType()).name()
-                            .toLowerCase(Locale.ROOT));
+                    // Un allenamento registrato e' un fatto: sovrascrive anche una riga rossa messa
+                    // poco fa da una seduta della stessa disciplina rimasta aperta.
+                    sports.put(SportType.normalize(activity.getSportType()).name()
+                            .toLowerCase(Locale.ROOT), false);
                     trained = true;
                     loose.remove(activity);
                 }
@@ -336,7 +344,11 @@ public class PlannedSessionService {
                     : plannedAndGone ? WeekAtAGlance.State.MISSED
                     : plannedAhead ? WeekAtAGlance.State.AHEAD
                     : WeekAtAGlance.State.REST;
-            days.add(new WeekAtAGlance.Day(dayOfColumn, List.copyOf(sports), state));
+            days.add(new WeekAtAGlance.Day(dayOfColumn,
+                    sports.entrySet().stream()
+                            .map(riga -> new WeekAtAGlance.Sport(riga.getKey(), riga.getValue()))
+                            .toList(),
+                    state));
         }
 
         return new WeekAtAGlance(List.copyOf(days), done, plan.size(), missed, remaining,
