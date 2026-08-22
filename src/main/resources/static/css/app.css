@@ -4544,17 +4544,47 @@ input, select, textarea { color-scheme: inherit; }
   and the athlete stops reading it - which is the same as not having it. In ok green rather than the
   accent, because the accent is what marks things to act on and this is not one.
 */
+/*
+  ---------- "scheda salvata", in cima e non di fianco ----------
+
+  Stava accanto al bottone, in una colonna larga due parole, spezzata su due righe e sotto il pollice
+  che aveva appena premuto - cioe' esattamente dove non si guarda dopo aver premuto, e dove il dito
+  la copre. Chiesto come un toast in alto, ed e' il posto giusto: la conferma di un'azione si legge
+  dove la pagina comincia, non dove finisce.
+
+  position: fixed e non sticky: la conferma non appartiene alla barra di salvataggio ne' alla riga
+  dell'esercizio - viene da li' nel markup solo perche' e' il server a scriverla dentro il frammento
+  che rimanda indietro, ed e' li' che deve stare per sopravvivere allo scambio. A schermo e' un
+  avviso della pagina.
+
+  Sotto la barra in alto, non sopra: quella e' fissa e la coprirebbe.
+*/
 .saved-flash {
+  position: fixed;
+  top: calc(var(--bar-h) + 10px);
+  left: 12px;
+  right: 12px;
+  z-index: 60;
+  width: fit-content;
+  max-width: calc(100% - 24px);
+  margin-inline: auto;
+  padding: 11px 18px;
+  border: 1px solid color-mix(in srgb, var(--ok) 45%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ok) 14%, var(--panel));
+  box-shadow: var(--shadow-panel);
   font-family: var(--cond);
-  font-size: 12px;
-  letter-spacing: 1.4px;
+  font-size: 13px;
+  letter-spacing: 1.6px;
   text-transform: uppercase;
+  text-align: center;
   color: var(--ok);
   animation: saved-fade 4s ease-out forwards;
 }
 @keyframes saved-fade {
-  0%, 65% { opacity: 1; }
-  100% { opacity: 0; }
+  0% { opacity: 0; transform: translateY(-8px); }
+  8%, 65% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translateY(-8px); }
 }
 /* For anybody who has asked for less movement it simply stays: a message that never fades is a
    smaller imposition than one that does, and this one is three words. */
@@ -5344,9 +5374,12 @@ input, select, textarea { color-scheme: inherit; }
   margin-top: 18px;
   padding: 10px 0;
 }
+/* Il bottone da solo occupa la riga: la conferma se n'e' andata in cima, e cio' che resta accanto
+   e' il "sto salvando", che c'e' solo mentre la richiesta e' in volo. */
 .plan-save-bar form {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 12px;
   margin: 0;
   padding: 10px 12px;
@@ -5356,7 +5389,9 @@ input, select, textarea { color-scheme: inherit; }
   border: 1px solid var(--line);
   box-shadow: var(--shadow-panel);
 }
-.plan-save-bar .btn { margin-top: 0; }
+/* Largo quanto la barra: era stretto perche' doveva dividere la riga con la conferma, e la
+   conferma adesso e' in cima. */
+.plan-save-bar .btn { margin-top: 0; flex: 1 1 auto; }
 .plan-save-bar .muted { font-size: 13px; }
 
 /* =========================================================================
