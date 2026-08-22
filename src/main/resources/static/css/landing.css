@@ -197,8 +197,19 @@ section[id] { scroll-margin-top: 88px; }
   cancella e non invia niente: prende il colore accanto, si vede subito e si ricorregge al tocco
   dopo. Nel form di registrazione, dove la stessa fila e' un campo vero, i 44 pieni restano.
 */
+/*
+  La pastiglia del colore nella barra: e' .appearance dell'applicazione, quindi qui c'e' solo cio'
+  che riguarda questa pagina. Il pallino chiuso non ha una classe .swatch-* addosso - il colore in
+  uso qui non lo sa il server, lo sa il foglio - e allora se lo prende da var(--accent), che il
+  :has() ridefinisce nell'istante in cui si sceglie un pallino nel pannello.
+*/
 .lp-accent { flex: none; }
-.lp-accent .swatch { padding: 4px; }
+.lp-accent > summary .swatch { background: var(--accent); }
+/* Sei pallini da 44 fanno 264, che entrano anche in uno schermo da 320 - ma il pannello si
+   dimensiona sul contenuto, quindi senza un tetto non ci sarebbe niente a fermarlo se un giorno i
+   colori diventassero otto. Nessun a capo: incolonnati diventavano una lista alta mezzo schermo. */
+.lp-accent .appearance-panel { max-width: calc(100vw - 24px); }
+.lp-accent .accent-choice { flex-wrap: nowrap; }
 
 .lp-menu-toggle { position: absolute; left: -9999px; }
 .lp-burger {

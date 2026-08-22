@@ -149,7 +149,7 @@ class LandingPageTest {
 
         int panelOpens = page.indexOf("<div class=\"lp-nav__links\">");
         int panelCloses = page.indexOf("</div>", page.indexOf("lp-nav__doors"));
-        int picker = page.indexOf("class=\"accent-choice lp-accent\"");
+        int picker = page.indexOf("class=\"appearance lp-accent\"");
 
         assertThat(panelOpens).as("the collapsing panel").isGreaterThan(0);
         assertThat(picker).as("the accent picker").isGreaterThan(0);

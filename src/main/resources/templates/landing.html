@@ -77,22 +77,44 @@
         </div>
 
         <!--/*
-          Il colore, sempre in vista.
+          Il colore, sempre in vista - e nella stessa pastiglia che ha l'applicazione.
 
           Stava dentro al pannello del menu e su telefono lo trovava solo chi apriva l'hamburger:
           "altrimenti gli utenti se la perdono". Quindi e' fuori dal pannello e dentro la barra, a
           ogni larghezza - e per fargli spazio sono i due bottoni a scendere nel menu, che su un
           telefono e' la loro sede naturale comunque.
 
+          Sei pallini in fila pero' erano sei pallini in fila, e nell'applicazione lo stesso comando
+          e' una cosa sola: "i pallini nella vetrina devono essere sotto l'icona, con il pallino di
+          fianco, come succede quando entri". Quindi qui c'e' la stessa pastiglia - chiusa mostra il
+          colore in uso, aperta lascia cadere sotto di se' la fila - e riusa .appearance dell'app
+          invece di rifarla, cosi' la vetrina e il prodotto non possono divergere di un pixel.
+
+          Una differenza resta, ed e' voluta: nella pastiglia dell'applicazione accanto al pallino
+          c'e' la luna, che porta il tema chiaro. Qui no. Il tema e' una preferenza che si scrive su
+          un profilo e qui un profilo non c'e': una luna che non salva niente sarebbe un comando che
+          mente. Chiuso, quindi, questo controllo e' il pallino e basta.
+
           Non si salva da nessuna parte e al ricaricamento torna rosa: qui non c'e' un account su cui
           scriverlo. Serve a due cose - far vedere che l'applicazione il colore lo lascia scegliere,
           e lasciare che uno arrivi alla registrazione avendo gia' deciso quale vuole, perche' li' la
           stessa fila di pallini e' un campo del form e quella scelta resta.
         */-->
-        <span class="accent-choice lp-accent" role="group"
-              th:attr="aria-label=#{landing.accent.label}">
-            <th:block th:replace="~{fragments/accent-choice :: picker('lp-accent', ${accent})}"></th:block>
-        </span>
+        <details class="appearance lp-accent">
+            <summary th:attr="aria-label=#{landing.accent.label},title=#{landing.accent.label}">
+                <!--/* Il pallino dice quale colore e' in uso adesso, come nella barra
+                     dell'applicazione. Li' lo scrive il server perche' c'e' un profilo; qui non c'e'
+                     nessuno, quindi si dipinge da var(--accent) - che e' esattamente cio' che il
+                     :has() del foglio ha appena cambiato scegliendo un pallino qui sotto. */-->
+                <span class="swatch is-current" aria-hidden="true"></span>
+            </summary>
+            <span class="appearance-panel">
+                <span class="accent-choice appearance-row" role="group"
+                      th:attr="aria-label=#{landing.accent.label}">
+                    <th:block th:replace="~{fragments/accent-choice :: picker('lp-accent', ${accent})}"></th:block>
+                </span>
+            </span>
+        </details>
 
         <div class="lp-nav__cta">
             <a class="lp-btn lp-btn--ghost lp-btn--sm" th:href="@{/login}"
