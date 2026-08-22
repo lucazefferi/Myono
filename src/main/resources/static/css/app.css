@@ -5499,25 +5499,11 @@ input, select, textarea { color-scheme: inherit; }
   opacity: .85;
 }
 
-/* ---------- "online", as the prototype has it ---------- */
-.pill-live {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-family: var(--cond);
-  font-size: 12px;
-  letter-spacing: 1.6px;
-  text-transform: uppercase;
-  color: var(--accent-ink);
-}
-.pill-live::before {
-  content: "";
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--accent);
-  box-shadow: 0 0 8px var(--accent);
-}
+/* ---------- rimosso: la pastiglia "online" ----------
+
+   Veniva dal prototipo e non e' mai arrivata in una pagina: nessun template la nomina e nessuno la
+   compone a runtime. Un pallino verde che dice "in linea" a un atleta che sta guardando la sua
+   applicazione non risponde comunque a nessuna domanda. */
 
 /* ---------- removed: the coach card ----------
 
@@ -5578,15 +5564,12 @@ input, select, textarea { color-scheme: inherit; }
 }
 .next-rest > .ico { flex: 0 0 auto; margin-top: 2px; color: var(--ico-tint, var(--accent)); }
 
-/* The idle schedule: name and how long it has been sitting, then the button
-   under it at full width - the same stacking the schedule card uses, and for
-   the same reason, which is that 390px does not fit both side by side. */
-.next-plan { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
-.next-plan-text { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; }
-.next-plan-name { font-size: 16px; font-weight: 700; color: var(--ink); }
-.next-plan-idle { font-size: 13px; }
-.next-plan form { margin: 0; }
-.next-plan .btn { margin-top: 12px; }
+/* ---------- rimosso: la spinta alla scheda ferma ----------
+
+   "Non apri questa scheda da tre settimane", con il bottone per eseguirla, sotto il prossimo
+   allenamento. La carta e' stata tolta ("drop the idle-schedule nudge") e le sue sei regole erano
+   rimaste qui, insieme alle quattro chiavi che le davano le parole. Nessuna delle due meta' serviva
+   piu' all'altra. */
 
 /* ---------- the schedule library, as a list of titles ---------- */
 /*
