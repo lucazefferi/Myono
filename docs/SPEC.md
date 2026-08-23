@@ -402,6 +402,14 @@ informativo senza vendor lock-in.
   **non** vengono più riproposte qui: sono la situazione ferma dell'atleta, si rispondono impostando
   gli obiettivi e il generatore continua a leggerle dal profilo. Le novità **non si salvano**:
   parlano di questa settimana, e la prossima sarebbero sbagliate.
+- **[v1.1] Due discipline nello stesso giorno.** Ogni disciplina può dichiarare con quale altra
+  condivide la giornata («la camminata la faccio nel giorno della palestra»), e la proposta le mette
+  sulla stessa data, in quell'ordine. È una preferenza dell'atleta, non della singola settimana:
+  sta sulla riga della disciplina (`user_disciplines.same_day_as`, migrazione `V54`) e sopravvive a
+  un salvataggio fatto da una pagina che non la chiede — tre schermate scrivono l'elenco delle
+  discipline e una sola chiede l'abbinamento, quindi il repository rilegge ciò che c'era e lo
+  riapplica. Un abbinamento verso una disciplina non più selezionata cade da solo; verso se stessa lo
+  vieta un CHECK.
 - **[v1.1] Ordine della pagina:** la settimana proposta, poi la settimana in corso, poi il
   calendario e il modulo manuale. La proposta è l'unica cosa della pagina che chiede una decisione, e
   stava in fondo — dopo che la pagina aveva già invitato a programmare a mano ciò che il coach stava

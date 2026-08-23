@@ -2034,6 +2034,32 @@ input[type="file"] {
 }
 /* Narrow on purpose: a full-width box for "3" invites someone to type a sentence. */
 .discipline-target input { width: 84px; margin: 0; text-align: right; }
+
+/*
+  ---------- due discipline nello stesso giorno ----------
+
+  Stessa forma delle due caselle accanto - etichetta minuscola sopra, comando sotto - perche' e' la
+  terza cosa che si dice della stessa disciplina, non un'impostazione di un altro genere. Va a capo
+  da sola su una riga sua: e' l'unica delle tre che porta un nome invece di un numero, e stretta
+  quanto le altre non ci starebbe "camminata (passeggiata, tragitti)".
+*/
+.discipline-pair {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: flex-start;
+  gap: 5px;
+  margin: 10px 0 0;
+  flex: 1 1 100%;
+}
+.discipline-pair select { margin: 0; max-width: 260px; }
+.discipline-pair-label {
+  margin: 0;
+  font-family: var(--cond);
+  font-size: 12px;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: var(--mut);
+}
 .discipline-unit {
   font-family: var(--cond);
   font-size: 12px;

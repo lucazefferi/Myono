@@ -1097,3 +1097,24 @@ non quando cambia il codice. È il difetto di processo che questa sezione ammett
   separatore esisteva ed era scritto per la metà sbagliata della scheda: valeva dentro alla piega,
   dove stanno i giorni precedenti, e non fra le sessioni del giorno più recente, che sono fratelli
   disegnati uno dopo l'altro. Chi cammina la mattina e va in palestra la sera è il caso normale.
+
+- **«Unire» due discipline è una tendina, non un trascinamento.** Chiesto come *«possibilità di
+  spostare le schede in modo da poter mettere due allenamenti uniti»*, sul modello del comando che
+  sposta le sedute nella proposta. Quello che serve davvero è che la programmazione sappia che due
+  discipline vanno nello stesso giorno, e su un telefono trascinare una scheda per dirlo è un gesto
+  che va indovinato, dipende dal dito e non lascia niente scritto. Una riga che dice *«camminata:
+  insieme a palestra»* si legge per intero, sopravvive a un ricaricamento, ed è esattamente ciò che
+  viene salvato e mandato al coach.
+
+  **Sta sulla disciplina e non sul modulo della settimana** perché non è un fatto su questa
+  settimana: «faccio palestra e poi camminata *sempre* nello stesso giorno» è come quella persona si
+  allena. Una colonna e non una tabella di coppie: l'abbinamento è una freccia da una disciplina a
+  un'altra, e una tabella permetterebbe di dire la stessa cosa due volte in direzioni opposte.
+
+  **Il punto delicato è che tre pagine scrivono l'elenco delle discipline e una sola chiede
+  l'abbinamento.** Senza precauzioni, salvare gli obiettivi lo cancellerebbe in silenzio — la
+  peggiore forma di perdita di dati, perché nessuna schermata dice che è successo. Il repository
+  rilegge gli abbinamenti prima di cancellare e li riapplica dopo l'inserimento, lasciando cadere
+  quelli che puntano a una disciplina non più selezionata. Verificato in produzione locale: scelto
+  «corsa insieme a palestra» dal modulo della settimana, salvata la pagina obiettivi, l'abbinamento
+  è ancora lì.

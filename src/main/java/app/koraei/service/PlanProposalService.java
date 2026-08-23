@@ -499,6 +499,25 @@ public class PlanProposalService {
             text.append("- Weight: ").append(profile.weightKg()).append(" kg\n");
         }
 
+        /*
+          Le coppie che l'atleta ha dichiarato, prima dell'elenco a cui si riferiscono.
+
+          Sta qui e non fra le istruzioni perche' e' un fatto su questa persona, non una regola del
+          formato: chi non ha dichiarato niente non se ne porta dietro una riga.
+        */
+        List<AthleteDiscipline> paired = declared.stream()
+                .filter(d -> d.sameDayAs() != null)
+                .toList();
+        if (!paired.isEmpty()) {
+            text.append("\nSESSIONS THAT MUST SHARE A DAY. The athlete does these together and has "
+                    + "said so: put them on the same date, in this order, and never on days of "
+                    + "their own.\n");
+            for (AthleteDiscipline pair : paired) {
+                text.append("- ").append(pair.sameDayAs().name())
+                        .append(" first, then ").append(pair.sport().name()).append('\n');
+            }
+        }
+
         text.append("\nDISCIPLINES THEY TRAIN, and the weekly target they set themselves:\n");
         for (AthleteDiscipline discipline : declared) {
             // Both, when the athlete set both. This used to print the kilometres and drop the

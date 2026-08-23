@@ -62,6 +62,9 @@ public class TrainingLoadForm {
                         row.setSelected(true);
                         row.setWeeklyKm(stored.weeklyKm());
                         row.setWeeklySessions(stored.weeklySessions());
+                        if (stored.sameDayAs() != null) {
+                            row.setSameDayAs(stored.sameDayAs().id());
+                        }
                     });
             form.disciplines.add(row);
         }

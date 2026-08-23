@@ -120,6 +120,36 @@
                                th:attr="aria-label=#{field.weeklyKm}">
                         <span class="discipline-unit" th:text="#{unit.kmPerWeek}">km / week</span>
                     </span>
+                    <!--/*
+                      ---------- due allenamenti nello stesso giorno ----------
+
+                      "Io faccio palestra e poi sessione di camminata sempre nello stesso giorno,
+                      percio' devo poterle unire in modo che la programmazione capisca che deve
+                      metterle nello stesso giorno."
+
+                      Un elenco a tendina e non un trascinamento. Su un telefono trascinare una
+                      scheda per dire "queste due vanno insieme" e' un gesto che va indovinato,
+                      dipende dal dito e non lascia niente scritto; qui la frase e' leggibile per
+                      intero - "camminata: insieme a palestra" - sopravvive a un ricaricamento ed e'
+                      quello che viene salvato.
+
+                      Ogni sport dichiarabile e' un'opzione tranne se stesso: "nello stesso giorno di
+                      se stesso" non vuol dire niente, e infatti la colonna nel database non lo
+                      permette. Un abbinamento verso una disciplina che non e' spuntata cade quando
+                      l'elenco viene salvato, dove si vede tutto l'insieme.
+                    */-->
+                    <span class="discipline-pair">
+                        <label th:for="'pair-' + ${row.sport}" class="discipline-pair-label"
+                               th:text="#{planned.propose.sameDay}">Same day as</label>
+                        <select th:id="'pair-' + ${row.sport}"
+                                th:field="*{disciplines[__${i.index}__].sameDayAs}">
+                            <option value="" th:text="#{planned.propose.sameDay.none}">on its own</option>
+                            <option th:each="other : ${T(app.koraei.model.SportType).declarable()}"
+                                    th:if="${other.name() != row.sport}"
+                                    th:value="${other.id()}"
+                                    th:text="#{'sport.' + ${#strings.toLowerCase(other.name())}}">Gym</option>
+                        </select>
+                    </span>
                 </li>
             </ul>
 

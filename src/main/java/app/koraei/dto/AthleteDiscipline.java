@@ -14,11 +14,24 @@ import java.math.BigDecimal;
  * <p>Both may also be null: saying "I run" without committing to a number is a perfectly ordinary
  * thing to want, and forcing a target would push people into inventing one.
  *
+ * <p>It may also carry the discipline it shares a day with. "Faccio palestra e poi camminata sempre
+ * nello stesso giorno": that is not a fact about one week, it is how somebody trains, so it belongs
+ * beside the discipline rather than on the form that asks for a week. One arrow per row, and at most
+ * one partner: the athlete declares "the walk goes on the gym day", and a table of pairs would let
+ * the same statement be made twice in opposite directions.
+ *
  * @param sport          which sport, from the one vocabulary the whole application uses
  * @param weeklyKm       weekly distance target, for distance sports only
  * @param weeklySessions weekly session target, for the others
+ * @param sameDayAs      the discipline this one shares a day with, or null
  */
-public record AthleteDiscipline(SportType sport, BigDecimal weeklyKm, Integer weeklySessions) {
+public record AthleteDiscipline(SportType sport, BigDecimal weeklyKm, Integer weeklySessions,
+        SportType sameDayAs) {
+
+    /** Without a partner, which is every caller that has nothing to say about pairing. */
+    public AthleteDiscipline(SportType sport, BigDecimal weeklyKm, Integer weeklySessions) {
+        this(sport, weeklyKm, weeklySessions, null);
+    }
 
     /** True when the athlete set a target at all, in whichever unit fits this sport. */
     public boolean hasTarget() {
