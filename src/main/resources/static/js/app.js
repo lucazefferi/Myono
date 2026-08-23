@@ -1733,7 +1733,7 @@
     }
     element.dataset.countupDone = '1';
     var started = null;
-    var DURATION = 1100;
+    var DURATION = 1000;
 
     function frame(now) {
       if (started === null) {
@@ -1771,16 +1771,43 @@
    * dentro a una piega chiusa non entra mai nello schermo, e azzerarlo lo lascerebbe a zero per
    * sempre. Quello si conta e basta.
    */
-  var osservatore = null;
+  /**
+   * Fa qualcosa a un elemento quando entra nello schermo, e subito se ci e' gia'.
+   *
+   * <p>Una fabbrica e non un osservatore solo, perche' i due che servono guardano quantita' diverse:
+   * mezza casella per un numero, che e' piccolo, un quinto per una barra, che sta in una lista alta
+   * quanto mezzo schermo e a meta' non ci arriverebbe mai.
+   */
+  function osservatoreCon(soglia, azione) {
+    if (typeof IntersectionObserver !== 'function') {
+      return null;
+    }
+    return new IntersectionObserver(function (voci, chi) {
+      voci.forEach(function (voce) {
+        if (voce.isIntersecting) {
+          chi.unobserve(voce.target);
+          azione(voce.target);
+        }
+      });
+    }, { threshold: soglia });
+  }
+
+  // Mezza casella dentro allo schermo: partire al primo pixel vorrebbe dire contare mentre il numero
+  // e' ancora sul bordo inferiore, cioe' di nuovo non vederlo.
+  var osservatore = osservatoreCon(0.5, countUp);
+
+  /** Vero quando l'elemento e' disegnato e sta sotto al bordo inferiore dello schermo. */
+  function sottoLaPiega(element) {
+    var box = element.getBoundingClientRect();
+    return box.width > 0 && box.top > (window.innerHeight || 0);
+  }
 
   function guarda(element) {
     var parti = leggi(element);
     if (!parti) {
       return;
     }
-    var box = element.getBoundingClientRect();
-    var sottoLaPiega = box.width > 0 && box.top > (window.innerHeight || 0);
-    if (!sottoLaPiega || typeof IntersectionObserver !== 'function') {
+    if (!osservatore || !sottoLaPiega(element)) {
       countUp(element);
       return;
     }
@@ -1788,19 +1815,42 @@
     // che rimane, e senza scripting o con l'osservatore che non scatta resta comunque leggibile qui.
     element.dataset.countupTo = element.textContent.trim();
     scrivi(element, parti, 0);
-    if (!osservatore) {
-      osservatore = new IntersectionObserver(function (voci) {
-        voci.forEach(function (voce) {
-          if (voce.isIntersecting) {
-            osservatore.unobserve(voce.target);
-            countUp(voce.target);
-          }
-        });
-      // Mezza casella dentro allo schermo: partire al primo pixel vorrebbe dire contare mentre il
-      // numero e' ancora sul bordo inferiore, cioe' di nuovo non vederlo.
-      }, { threshold: 0.5 });
-    }
     osservatore.observe(element);
+  }
+
+  /*
+   * Niente si anima fuori dallo schermo.
+   *
+   * "Tutte le animazioni devono partire quando vengono inquadrate, non devono mai partire fuori
+   * schermo." E' la regola generale di cui i contatori qui sopra erano il primo caso: un'animazione
+   * che finisce prima che l'occhio arrivi non e' un'animazione, e' un cambio di stato che nessuno ha
+   * visto - piu' il lavoro di disegnarlo.
+   *
+   * Il meccanismo e' uno solo per tutte: chi porta data-when-seen prende la classe "is-visible"
+   * quando entra nello schermo, e il foglio di stile ci appende le sue animazioni. Chi e' gia' in
+   * vista la prende subito, senza aspettare niente.
+   *
+   * SENZA SCRIPT NON SUCCEDE NULLA, ED E' VOLUTO: la classe si AGGIUNGE per animare, non si toglie
+   * per fermare, quindi lo stato scritto nel foglio di stile e' sempre quello finito. Una piega
+   * chiusa che non entra mai nello schermo mostra il suo contenuto fermo e giusto, invece di restare
+   * bloccata a meta' di un'animazione che non partira' mai.
+   *
+   * Un quinto dentro allo schermo e non meta': queste sono figure intere - un anello, quattro barre -
+   * e aspettare la meta' di un blocco alto vuol dire farlo partire quando la sua prima riga e' gia'
+   * stata letta.
+   */
+  var osservatoreFigure = osservatoreCon(0.2, function (element) {
+    element.classList.add('is-visible');
+  });
+
+  function quandoInquadrate(root) {
+    (root || document).querySelectorAll('[data-when-seen]').forEach(function (element) {
+      if (!osservatoreFigure || !sottoLaPiega(element)) {
+        element.classList.add('is-visible');
+        return;
+      }
+      osservatoreFigure.observe(element);
+    });
   }
 
   function animateFigures(root) {
@@ -1808,6 +1858,7 @@
       return;
     }
     (root || document).querySelectorAll('[data-countup]').forEach(guarda);
+    quandoInquadrate(root);
   }
 
   document.addEventListener('DOMContentLoaded', function () {

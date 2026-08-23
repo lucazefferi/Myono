@@ -59,7 +59,11 @@
     <h1 class="greet" th:text="#{dashboard.greeting(${displayName})}">Hello.</h1>
 
     <div class="readiness" th:if="${summary.readiness() != null}">
-        <div class="gauge gauge-hero">
+        <!--/* data-when-seen: il disegno dell'arco, la scintilla e il battito cominciano quando
+             l'anello e' inquadrato. "Tutte le animazioni devono partire quando vengono inquadrate,
+             non devono mai partire fuori schermo": qui di solito lo e' gia', ma chi rientra su un
+             ancoraggio o risale da meta' pagina lo trovava disegnato e festeggiato da un pezzo. */-->
+        <div class="gauge gauge-hero" data-when-seen>
             <svg viewBox="0 0 140 140" width="140" height="140" aria-hidden="true">
                 <circle class="gauge-track" cx="70" cy="70" r="62"/>
                 <!--/*

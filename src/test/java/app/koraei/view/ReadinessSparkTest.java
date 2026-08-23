@@ -63,12 +63,12 @@ class ReadinessSparkTest {
 
         // Prima l'arco si disegna, poi scocca: senza il disegno non esisterebbe nessun momento in
         // cui "arriva alla fine", perche' il valore lo scrive il server nell'attributo.
-        assertThat(css).contains(".gauge-hero .gauge-arc { animation: gauge-draw 1.3s");
+        assertThat(css).contains("  .gauge-hero.is-visible .gauge-arc { animation: gauge-draw 1s");
         assertThat(css)
                 .as("the arc animates up to the value the server wrote, which only a from-only "
                         + "keyframe can do - the stylesheet does not know the score")
                 .contains("@keyframes gauge-draw { from { stroke-dashoffset: 389.6; } }");
-        assertThat(css).contains(".gauge-hero .gauge-ray { animation: gauge-ray .75s");
+        assertThat(css).contains(".gauge-hero.is-visible .gauge-ray { animation: gauge-ray .75s");
 
         // Spento a riposo e fermo per chi ha chiesto meno movimento.
         assertThat(css).contains(".gauge-ray, .gauge-star { fill: var(--accent); opacity: 0; }");
@@ -109,7 +109,7 @@ class ReadinessSparkTest {
 
         assertThat(css)
                 .as("only the opacity moves; the blur is computed once and left alone")
-                .contains(".gauge-hero .gauge-pulse { animation: gauge-heartbeat 1.15s ease-out 2.2s infinite; }");
+                .contains(".gauge-hero.is-visible .gauge-pulse { animation: gauge-heartbeat 1.15s ease-out 1.9s infinite; }");
         int battito = css.indexOf("@keyframes gauge-heartbeat");
         assertThat(battito).isGreaterThan(0);
         // Fino alla graffa che chiude il blocco, non alla prima che incontra: la prima chiude il

@@ -94,7 +94,10 @@
         <a th:href="@{/profile}" th:text="#{nutrition.noTarget.link}">Open profile</a>
     </p>
 
-    <ul class="macro-list">
+    <!--/* data-when-seen: le quattro barre crescono da sinistra quando la lista entra nello
+         schermo, mai prima. La larghezza resta quella della classe fill-N; l'animazione va da zero
+         a quella, quindi senza script la barra e' semplicemente piena. */-->
+    <ul class="macro-list" data-when-seen>
         <li th:each="macro : ${nutrition.macros()}" class="macro"
             th:classappend="'macro-' + ${macro.id()}">
             <span class="macro-icon" aria-hidden="true"></span>

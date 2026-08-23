@@ -4384,7 +4384,12 @@ body { overflow-x: clip; }
   valore d'arrivo e' quello calcolato sull'elemento, cioe' il punteggio vero scritto dal server. E'
   l'unico modo di animare fino a un numero che il foglio di stile non conosce.
 */
-.gauge-hero .gauge-arc { animation: gauge-draw 1.3s cubic-bezier(.2, .75, .3, 1); }
+/* Dentro alla regola del movimento, come tutto il resto. Stava fuori, ed era un difetto vero: chi
+   ha chiesto meno movimento si vedeva comunque l'anello disegnarsi. Trovato contando le animazioni
+   in pagina con la preferenza attiva - ne restava una. */
+@media (prefers-reduced-motion: no-preference) {
+  .gauge-hero.is-visible .gauge-arc { animation: gauge-draw 1s cubic-bezier(.2, .75, .3, 1); }
+}
 @keyframes gauge-draw { from { stroke-dashoffset: 389.6; } }
 
 /*
@@ -4419,7 +4424,7 @@ body { overflow-x: clip; }
           drop-shadow(0 0 26px color-mix(in srgb, var(--accent) 55%, transparent));
 }
 @media (prefers-reduced-motion: no-preference) {
-  .gauge-hero .gauge-pulse { animation: gauge-heartbeat 1.15s ease-out 2.2s infinite; }
+  .gauge-hero.is-visible .gauge-pulse { animation: gauge-heartbeat 1.15s ease-out 1.9s infinite; }
 }
 @keyframes gauge-heartbeat {
   0% { opacity: 0; }
@@ -4440,20 +4445,21 @@ body { overflow-x: clip; }
 .gauge-star { transform-box: fill-box; transform-origin: center; }
 
 @media (prefers-reduced-motion: no-preference) {
-  /* Tutto parte quando l'arco si ferma: 1,24 contro gli 1,3 del disegno.
+  /* Tutto parte quando l'arco si ferma: 0,95 contro il secondo esatto del disegno.
 
-     Il doppio di prima. "Anche le animazioni del cerchio in alto devono essere piu' lente": mezzo
-     secondo per disegnare un anello e' un tempo in cui una cosa succede, non un tempo in cui la si
-     guarda succedere - e questa e' la prima figura della pagina, quella per cui l'applicazione si
-     apre. Il battito comincia dopo, a 2,2, quando l'anello ha finito di disegnarsi e di
-     festeggiare. */
-  .gauge-hero .gauge-ray { animation: gauge-ray .75s cubic-bezier(.15, .7, .3, 1) 1.24s; }
+     Un secondo, regolato due volte. Era mezzo - "anche le animazioni del cerchio in alto devono
+     essere piu' lente", e mezzo secondo per disegnare un anello e' un tempo in cui una cosa succede,
+     non un tempo in cui la si guarda succedere. Poi "portale a 1 sec tutte", che e' anche la durata
+     con cui si riempiono le barre dei macro: due figure che l'atleta guarda per prime e che adesso
+     si muovono con lo stesso passo. Il battito comincia dopo, a 1,9, quando l'anello ha finito di
+     disegnarsi e di festeggiare. */
+  .gauge-hero.is-visible .gauge-ray { animation: gauge-ray .75s cubic-bezier(.15, .7, .3, 1) .95s; }
   /* Un soffio di ritardo su un raggio si' e uno no: dodici trattini che partono nello stesso
      istante sono un lampo, sfalsati di sei centesimi sono qualcosa che si apre. */
-  .gauge-rays > g:nth-child(even) .gauge-ray { animation-delay: 1.34s; }
-  .gauge-hero .gauge-star { animation: gauge-star .85s cubic-bezier(.2, .8, .3, 1) 1.34s; }
-  .gauge-hero .gauge-star--2 { animation-delay: 1.44s; }
-  .gauge-hero .gauge-star--3 { animation-delay: 1.54s; }
+  .gauge-hero.is-visible .gauge-rays > g:nth-child(even) .gauge-ray { animation-delay: 1.05s; }
+  .gauge-hero.is-visible .gauge-star { animation: gauge-star .85s cubic-bezier(.2, .8, .3, 1) 1.05s; }
+  .gauge-hero.is-visible .gauge-star--2 { animation-delay: 1.15s; }
+  .gauge-hero.is-visible .gauge-star--3 { animation-delay: 1.25s; }
 }
 /* Il raggio esce dal punto e si spegne allungandosi: e' una scintilla, non un trattino che compare. */
 @keyframes gauge-ray {
@@ -5183,7 +5189,33 @@ input, select, textarea { color-scheme: inherit; }
   height: 100%;
   border-radius: 999px;
   background: var(--macro);
+  /* Cresce dal proprio bordo sinistro. Senza un'origine dichiarata si allargherebbe dal centro,
+     che su una barra di progresso e' il movimento sbagliato: dice "si sta gonfiando" invece di
+     "si sta riempiendo". */
+  transform-origin: left center;
 }
+/*
+  ---------- e le barre si riempiono ----------
+
+  "Le linee del monitor nutrizionale devono crescere da sx verso dx con le stesse tempistiche
+  dell'anello all'inizio - portale a 1 sec tutte."
+
+  Stessa durata e stessa curva dell'anello della condizione fisica, cosi' le due figure che l'atleta
+  guarda per prime si muovono con lo stesso passo. Tutte e quattro insieme: sono i quattro pezzi di
+  una giornata sola, e sfalsarle direbbe che uno viene prima dell'altro.
+
+  La classe la mette app.js quando la lista entra nello schermo - la scheda alimentare sta sotto alla
+  piega, e una barra che si riempie mentre nessuno la guarda e' una barra che nessuno vede riempirsi.
+  Senza script la classe non arriva, non c'e' nessuna animazione, e la barra e' piena come e' sempre
+  stata: e' per questo che si aggiunge una regola invece di toglierla.
+*/
+@media (prefers-reduced-motion: no-preference) {
+  .macro-list.is-visible .macro-fill { animation: macro-grow 1s cubic-bezier(.2, .75, .3, 1); }
+}
+/* Solo il "from": il valore d'arrivo e' quello calcolato sull'elemento, cioe' la larghezza che la
+   classe fill-N gli ha dato. Come per l'anello, e' l'unico modo di animare fino a un numero che il
+   foglio di stile non conosce. */
+@keyframes macro-grow { from { transform: scaleX(0); } }
 /* Width from a class, never a style attribute: script-src/style-src 'self' with no
    'unsafe-inline' blocks an inline style, and every bar would sit at zero. Five per cent
    steps are finer than the eye reads on a 4px bar. */

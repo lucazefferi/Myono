@@ -163,20 +163,20 @@ class FigureStyleTest {
 
         assertThat(js)
                 .as("below the fold, and rendered - not merely invisible")
-                .contains("var sottoLaPiega = box.width > 0 && box.top > (window.innerHeight || 0);");
+                .contains("return box.width > 0 && box.top > (window.innerHeight || 0);");
         assertThat(js)
                 .as("anything else counts immediately, as it always did")
-                .contains("if (!sottoLaPiega || typeof IntersectionObserver !== 'function') {");
+                .contains("if (!osservatore || !sottoLaPiega(element)) {");
         assertThat(js)
                 .as("the real value is kept on the element before the text is zeroed: it is the only "
                         + "copy left, and it has to survive an observer that never fires")
                 .contains("element.dataset.countupTo = element.textContent.trim();");
         assertThat(js)
                 .as("half of it in view, or it counts while still on the bottom edge - unseen again")
-                .contains("{ threshold: 0.5 }");
+                .contains("osservatoreCon(0.5, countUp)");
         assertThat(js)
                 .as("and it counts once: the observer lets go the moment it fires")
-                .contains("osservatore.unobserve(voce.target);");
+                .contains("chi.unobserve(voce.target);");
     }
 
     /**

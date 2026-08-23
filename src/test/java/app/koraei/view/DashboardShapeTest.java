@@ -118,7 +118,7 @@ class DashboardShapeTest {
                 "th:attr=\"open=${nutritionAdvice != null or nutritionError != null} ? 'open' : null\"");
         assertThat(fragment)
                 .as("the four bars stay open: they are what the card is for")
-                .contains("<ul class=\"macro-list\">");
+                .contains("<ul class=\"macro-list\" data-when-seen>");
     }
 
     /**
