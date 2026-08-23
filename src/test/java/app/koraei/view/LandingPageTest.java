@@ -290,4 +290,51 @@ class LandingPageTest {
                 .as("the paid plan is only enlarged where the cards are side by side")
                 .contains("@media (min-width: 720px) {\n  .lp-plan--featured { transform: scale(1.045);");
     }
+
+    /**
+     * Where a reveal starts, and the two things that break every reveal at once.
+     *
+     * <p>Reported from production with a screenshot of the strip of six words under the hero:
+     * "non si vede nemmeno se scrollo verso il basso". They were not too dark — they were frozen.
+     * {@code overflow: hidden} makes an element a scroll container, and {@code view()} binds to the
+     * nearest scroll container: every reveal inside the hero was measuring a box that never scrolls,
+     * so its progress was fixed at whatever it happened to be. Measured in the browser: the same
+     * three opacities (0.22 / 0.05 / 0) at scroll 0, 400, 800, 1200 and 2000.
+     *
+     * <p>And a second screenshot: "è anche decentrata, non deve esserci quello spazio in più a
+     * destra". A block waiting to the right of the viewport widens the document — 474 pixels inside
+     * a 412-pixel window — so the whole page could be dragged sideways. That has to be clipped
+     * before the travel can be lengthened, which is what "le animazioni dei box devono partire da
+     * più a destra, quasi fuori campo" asks for.
+     *
+     * <p>The two are one rule: <b>clip, never hidden</b>. It ends up in the same picture and does
+     * not create a scroll container, so no reveal inside it is caught.
+     */
+    @Test
+    @DisplayName("the blocks arrive from beyond the edge, nothing widens the page, nothing is trapped")
+    void theRevealsArriveFromOffScreenAndThePageStaysPut() throws IOException {
+        String sheet = read(SHEET);
+
+        assertThat(sheet)
+                .as("almost the whole width, capped so a wide screen does not send a card on a trek")
+                .contains("from { opacity: 0; transform: translateX(min(88vw, 560px)); }");
+
+        assertThat(sheet)
+                .as("clipped on <main>: on <body> the overflow propagates to the viewport and one "
+                        + "clipped axis against a visible one turns it into a scroll container")
+                .contains(".lp main { overflow-x: clip; }");
+        assertThat(sheet).doesNotContain("body { overflow");
+
+        // La regola che tiene: l'unico "hidden" rimasto e' su una pillola, dove non si rivela nulla.
+        assertThat(sheet.split("overflow: hidden;", -1).length - 1)
+                .as("every other box clips instead, so no reveal is ever bound to a box that "
+                        + "does not scroll")
+                .isEqualTo(1);
+        assertThat(sheet).contains(".lp-btn--scan { position: relative; overflow: hidden;");
+
+        int eroe = sheet.indexOf(".lp-hero {");
+        assertThat(sheet.substring(eroe, sheet.indexOf("\n}", eroe)))
+                .as("the hero holds its glow in without capturing the strip of six words below it")
+                .contains("overflow: clip;");
+    }
 }

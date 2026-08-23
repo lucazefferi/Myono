@@ -42,6 +42,20 @@
    finisce sotto di essa. */
 section[id] { scroll-margin-top: 88px; }
 
+/*
+  La pagina non scorre di lato, mai.
+
+  I blocchi arrivano da oltre il bordo destro, e un elemento fuori dal bordo destro allarga il
+  documento: misurato prima, 474 pixel di larghezza su una finestra da 412, cioe' la pagina si
+  poteva trascinare di lato e tutto sembrava spostato a sinistra con una striscia vuota a destra.
+  "E' anche decentrata, non deve esserci quello spazio in piu' a destra."
+
+  Il taglio sta su <main> e non su <body>: sul body l'overflow si propaga alla finestra, e un asse
+  ritagliato con l'altro visibile la trasformerebbe in un contenitore che scorre - lo stesso guaio
+  dell'eroe qui sopra, ma su tutta la pagina. E clip invece di hidden per la stessa ragione.
+*/
+.lp main { overflow-x: clip; }
+
 .lp-section { padding: clamp(56px, 7vw, 92px) 0; }
 /* Due fondi oltre a quello del corpo: uno appena sollevato, uno piu' profondo del nero della
    pagina. E' il ritmo del riferimento - chiaro, grigio, scuro - riletto su un tema scuro. */
@@ -297,7 +311,20 @@ section[id] { scroll-margin-top: 88px; }
 .lp-hero {
   position: relative;
   padding: 132px 0 56px;
-  overflow: hidden;
+  /*
+    clip e non hidden, ed e' un difetto vero.
+
+    "overflow: hidden" fa dell'eroe un contenitore che scorre - non scorre davvero, ma per il
+    browser lo e' - e "animation-timeline: view()" si lega al PIU' VICINO contenitore che scorre.
+    Le sei parole qui sotto si legavano quindi a questa scatola, che sta ferma: la loro comparsa
+    restava congelata a un valore qualunque per sempre. Misurato: 0,22 / 0,05 / 0 di opacita' a
+    scorrimento 0, 400, 800, 1200 e 2000 - gli stessi tre numeri, cioe' non si muoveva niente.
+    "Non si vede nemmeno se scrollo verso il basso": non era un colore troppo scuro, era questo.
+
+    "overflow: clip" ritaglia esattamente allo stesso modo e non e' un contenitore che scorre, quindi
+    dentro l'eroe la finestra torna a essere la finestra.
+  */
+  overflow: clip;
 }
 /*
   Una luce dell'accento dietro il telefono, appena accennata: la stessa idea dello sfondo disegnato
@@ -738,10 +765,14 @@ p.lp-signout {
       sono quasi quattrocento pixel di scorrimento, e la scheda arriva a posto quando e' a meta'
       schermo. Misurato, non stimato.
 
-      Quarantadue pixel: abbastanza da vedere da dove arriva, non abbastanza da attraversare lo
-      schermo. E nessuna traslazione orizzontale sul <body>, perche' il blocco parte da dentro il suo
-      contenitore e non da fuori pagina - un elemento che entra da oltre il bordo destro allargherebbe
-      la pagina e farebbe comparire una barra di scorrimento laterale per tutta la durata.
+      DA DOVE ARRIVA. "Le animazioni dei box devono partire da piu' a destra, quasi fuori campo":
+      erano quarantadue pixel, che su un telefono si leggevano come un assestamento e non come un
+      arrivo. Adesso e' quasi la larghezza della finestra - 88vw, con un tetto di 560 pixel perche'
+      su uno schermo grande una scheda non deve farsi mezzo metro di strada - quindi il blocco parte
+      oltre il bordo e attraversa lo schermo intero.
+
+      Quello che lo rende possibile e' il ritaglio su <main>: senza, un elemento oltre il bordo
+      destro allarga il documento e la pagina si trascina di lato per tutta la durata dell'entrata.
     */
     .lp-head, .lp-card, .lp-step, .lp-row, .lp-fact, .lp-plan, .lp-split > *, .lp-pillar {
       animation: lp-entra linear both;
@@ -766,7 +797,7 @@ p.lp-signout {
   }
 }
 @keyframes lp-entra {
-  from { opacity: 0; transform: translateX(42px); }
+  from { opacity: 0; transform: translateX(min(88vw, 560px)); }
   to { opacity: 1; transform: none; }
 }
 

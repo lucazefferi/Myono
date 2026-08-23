@@ -943,6 +943,22 @@ anybody except the browser console.
   means loading `app.js` on the landing; it has not been done because the trade is a script on the
   one page whose job is to open fast, against a loop nobody is watching.
 
+  **`overflow: hidden` is what breaks all of this at once,** and it broke it in production. An
+  element with `overflow: hidden` is a scroll container, and `view()` binds to the *nearest* scroll
+  container — so the strip of six words under the hero was measuring a box that never scrolls, and
+  its reveal sat frozen at whatever progress it happened to have. Reported as "non si vede nemmeno
+  se scrollo verso il basso", and it was exact: the same three opacities (0.22 / 0.05 / 0) at scroll
+  0, 400, 800, 1200 and 2000. `overflow: clip` paints identically and is not a scroll container,
+  which is why the rule on this page is now clip and never hidden — with one exception, the scanning
+  pill, where nothing is revealed inside.
+
+  **And the blocks now arrive from almost off screen,** which they could not do before: a block
+  waiting to the right of the viewport widens the document, and the page was 474 pixels wide inside
+  a 412-pixel window — draggable sideways, everything reading as shifted left with an empty strip on
+  the right. The clip goes on `<main>` rather than `<body>`: on the body the overflow propagates to
+  the viewport, and one clipped axis against a visible one turns *that* into a scroll container —
+  the hero's bug again, over the whole page.
+
   Two measured details that took a while to find. Scroll-driven animations have a *distance*, not a
   duration: the `entry` phase is only as long as the element, so doubling percentages inside it moved
   a reveal from 71 px of scrolling to 143 px and looked like nothing had changed — `cover 2% cover
