@@ -235,11 +235,17 @@ class LandingPageTest {
         assertThat(sheet).contains("@media (prefers-reduced-motion: no-preference)");
         String blocco = sheet.substring(sheet.indexOf("@media (prefers-reduced-motion: no-preference)"));
         blocco = blocco.substring(0, blocco.indexOf("\n}"));
+        // Letta dal foglio invece che scritta qui: la regola e' "una sola durata", non "tredici
+        // secondi", e il numero e' stato gia' cambiato tre volte su richiesta.
+        java.util.regex.Matcher orologio =
+                java.util.regex.Pattern.compile("lp-anello (\\d+(?:\\.\\d+)?s) ").matcher(blocco);
+        assertThat(orologio.find()).as("the ring names the clock the rest must share").isTrue();
+        String giro = orologio.group(1);
         for (String parte : new String[] {"lp-anello", "lp-rullo", "lp-compare", "lp-giorno",
                 "lp-carta", "lp-scrive", "lp-luce"}) {
             assertThat(blocco)
-                    .as(parte + " has to run on the shared 13s clock")
-                    .contains(parte + " 13s");
+                    .as(parte + " has to run on the shared " + giro + " clock")
+                    .contains(parte + " " + giro);
         }
         assertThat(blocco)
                 .as("what starts late holds its first frame, or half the week flashes on at load")
@@ -318,6 +324,14 @@ class LandingPageTest {
         assertThat(sheet)
                 .as("almost the whole width, capped so a wide screen does not send a card on a trek")
                 .contains("from { opacity: 0; transform: translateX(min(88vw, 560px)); }");
+
+        // "Le scritte sotto devono essere subito visualizzate, non a scorrimento": la striscia dei
+        // sei ambiti sta mezza schermata sotto il bottone, cioe' la si vede senza scorrere.
+        assertThat(sheet)
+                .as("the strip of six is not among the blocks that wait to be scrolled to")
+                .doesNotContain(".lp-split > *, .lp-pillar {")
+                .doesNotContain(".lp-pillar:nth-child(3n+2) { animation-range")
+                .doesNotContain(".lp-pillar:nth-child(3n) { animation-range");
 
         assertThat(sheet)
                 .as("clipped on <main>: on <body> the overflow propagates to the viewport and one "

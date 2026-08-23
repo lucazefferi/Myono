@@ -532,12 +532,18 @@ p.lp-signout {
    gia' andato. Stretta a tre, e' diventata troppo svelta per essere seguita: "anche questa piu'
    lenta", detto cerchiando il telefono.
 
-   Adesso il ciclo e' di tredici secondi e il disegno e' completo intorno al quinto: l'anello si
-   chiude a 2,2, la settimana e' piena a 3,4, l'ultima riga del coach e' scritta a 4,9. Quello che e'
-   cambiato fra le due correzioni non e' solo la durata totale ma dove sta: ogni singolo movimento e'
-   piu' lungo - un anello che si disegna in due secondi lo si guarda disegnarsi, in uno succede e
-   basta - mentre la pausa in fondo resta lunga, perche' un ciclo che riparte subito diventa un
-   lampeggio.
+   Poi, con la vetrina in produzione: "questa animazione falla aprire prima e accelerala un
+   pochino". Non una terza inversione - un aggiustamento, e vale la pena dire di quanto. Il giro e'
+   passato da tredici a undici secondi e dentro al giro ogni pezzo arriva qualche punto prima.
+   Misurato nel browser, fermando il disegno secondo per secondo: l'anello e' chiuso a 1,8 invece che
+   a 2,2, la settimana e' piena a 3,0 invece che a 3,7, l'ultima riga del coach e' scritta a 4,3
+   invece che a 5,2. Un sesto piu' svelto, che e' "un pochino" e non il ritorno ai tre secondi gia'
+   bocciati - e i due movimenti che si guardano davvero, l'anello e la settimana, sono quelli che
+   guadagnano di piu'.
+
+   La pausa in fondo resta la parte piu' lunga del giro - sette secondi su undici - perche' un ciclo
+   che riparte subito diventa un lampeggio, e perche' e' li' che sta il disegno finito: chi arriva a
+   caso sulla pagina lo trova completo molto piu' spesso di quanto lo trovi vuoto.
 
    E LO STATO DI PARTENZA E' QUELLO FINALE. Ogni regola qui sotto scrive il disegno com'e' a
    sequenza compiuta - anello a 78, giorni pieni, righe intere. Chi ha chiesto meno movimento, o un
@@ -563,13 +569,13 @@ p.lp-signout {
   .lp-phone svg { animation: lp-galleggia 7s ease-in-out infinite; }
   .lp-phone__glow { animation: lp-alone 5.5s ease-in-out infinite; }
 
-  .lp-phone__ring { animation: lp-anello 13s cubic-bezier(.22, .8, .3, 1) infinite; }
+  .lp-phone__ring { animation: lp-anello 11s cubic-bezier(.22, .8, .3, 1) infinite; }
   /* A scatti e non fluido: un contatore che scorre di continuo e' un nastro, uno che salta da un
      valore all'altro e' un numero che sale. */
-  .lp-phone__roll { animation: lp-rullo 13s steps(4, jump-end) infinite; }
-  .lp-phone__caption { animation: lp-compare 13s ease-out infinite; animation-delay: .2s; }
+  .lp-phone__roll { animation: lp-rullo 11s steps(4, jump-end) infinite; }
+  .lp-phone__caption { animation: lp-compare 11s ease-out infinite; animation-delay: .2s; }
 
-  .lp-phone__day { animation: lp-giorno 13s cubic-bezier(.2, .9, .3, 1) infinite; }
+  .lp-phone__day { animation: lp-giorno 11s cubic-bezier(.2, .9, .3, 1) infinite; }
   .lp-phone__day:nth-child(1) { animation-delay: 0s; }
   .lp-phone__day:nth-child(2) { animation-delay: .1s; }
   .lp-phone__day:nth-child(3) { animation-delay: .2s; }
@@ -578,11 +584,11 @@ p.lp-signout {
   .lp-phone__day:nth-child(6) { animation-delay: .5s; }
   .lp-phone__day:nth-child(7) { animation-delay: .6s; }
 
-  .lp-phone__card--1 { animation: lp-carta 13s cubic-bezier(.2, .9, .3, 1) infinite; }
-  .lp-phone__card--2 { animation: lp-carta 13s cubic-bezier(.2, .9, .3, 1) infinite; animation-delay: .5s; }
+  .lp-phone__card--1 { animation: lp-carta 11s cubic-bezier(.2, .9, .3, 1) infinite; }
+  .lp-phone__card--2 { animation: lp-carta 11s cubic-bezier(.2, .9, .3, 1) infinite; animation-delay: .5s; }
 
   /* Le righe si scrivono da sinistra, che e' da dove si scrive. */
-  .lp-phone__write { animation: lp-scrive 13s cubic-bezier(.25, .8, .35, 1) infinite; }
+  .lp-phone__write { animation: lp-scrive 11s cubic-bezier(.25, .8, .35, 1) infinite; }
   .lp-phone__write--1 { animation-delay: .1s; }
   .lp-phone__write--2 { animation-delay: .22s; }
   .lp-phone__write--3 { animation-delay: .34s; }
@@ -590,7 +596,7 @@ p.lp-signout {
   .lp-phone__write--5 { animation-delay: .62s; }
   .lp-phone__write--6 { animation-delay: .74s; }
 
-  .lp-phone__sheen { animation: lp-luce 13s ease-in-out infinite; }
+  .lp-phone__sheen { animation: lp-luce 11s ease-in-out infinite; }
 
   /* Ultima, e deve stare ultima: la scorciatoia "animation" riazzera il riempimento, quindi messa
      piu' in alto sarebbe stata cancellata da ogni riga qui sopra.
@@ -605,32 +611,32 @@ p.lp-signout {
 /* L'anello si disegna: da vuoto - tutto lo scostamento - al 75% che il numero dichiara. */
 @keyframes lp-anello {
   0% { stroke-dashoffset: 239; }
-  17%, 100% { stroke-dashoffset: 60; }
+  16%, 100% { stroke-dashoffset: 60; }
 }
 /* Il numero sale mentre l'anello arriva, e resta su per il resto del giro. */
 @keyframes lp-rullo {
   0%, 1% { transform: translateY(0); }
-  19%, 100% { transform: translateY(-104px); }
+  18%, 100% { transform: translateY(-104px); }
 }
 /* "PRONTO" arriva quando c'e' qualcosa di cui esserlo. */
 @keyframes lp-compare {
-  0%, 17% { opacity: 0; }
-  22%, 100% { opacity: 1; }
+  0%, 16% { opacity: 0; }
+  21%, 100% { opacity: 1; }
 }
 /* Una casella per volta, con un piccolo scatto verso l'alto: la settimana che si riempie. */
 @keyframes lp-giorno {
-  0%, 17% { opacity: 0; transform: translateY(4px); }
-  24%, 100% { opacity: 1; transform: translateY(0); }
+  0%, 16% { opacity: 0; transform: translateY(4px); }
+  22%, 100% { opacity: 1; transform: translateY(0); }
 }
 /* Le carte salgono di poco, quanto basta a dire che sono arrivate adesso. */
 @keyframes lp-carta {
-  0%, 24% { opacity: 0; transform: translateY(8px); }
-  30%, 100% { opacity: 1; transform: translateY(0); }
+  0%, 22% { opacity: 0; transform: translateY(8px); }
+  28%, 100% { opacity: 1; transform: translateY(0); }
 }
 /* La riga si allunga da sinistra: il coach che scrive. */
 @keyframes lp-scrive {
-  0%, 26% { transform: scaleX(0); }
-  34%, 100% { transform: scaleX(1); }
+  0%, 22% { transform: scaleX(0); }
+  32%, 100% { transform: scaleX(1); }
 }
 /* La luce scende sul vetro una volta per giro, verso la fine: e' il respiro fra un ciclo e il
    successivo, non un effetto di suo. */
@@ -774,7 +780,14 @@ p.lp-signout {
       Quello che lo rende possibile e' il ritaglio su <main>: senza, un elemento oltre il bordo
       destro allarga il documento e la pagina si trascina di lato per tutta la durata dell'entrata.
     */
-    .lp-head, .lp-card, .lp-step, .lp-row, .lp-fact, .lp-plan, .lp-split > *, .lp-pillar {
+    /*
+      La striscia dei sei ambiti non e' in questo elenco, ed e' una richiesta: "le scritte sotto
+      devono essere subito visualizzate, non a scorrimento". Sta attaccata all'apertura, mezza
+      schermata sotto il bottone, quindi chi arriva la vede senza aver scorso niente - e una cosa
+      che si vede senza scorrere non puo' dipendere dallo scorrimento per essere leggibile. Sono
+      anche sei parole e non un blocco: non c'e' niente da presentare, sono un indice.
+    */
+    .lp-head, .lp-card, .lp-step, .lp-row, .lp-fact, .lp-plan, .lp-split > * {
       animation: lp-entra linear both;
       animation-timeline: view();
       animation-range: cover 2% cover 38%;
@@ -788,10 +801,8 @@ p.lp-signout {
       schermo si legge come "prima quella, poi quella".
     */
     .lp-cards--2 > .lp-card:nth-child(even),
-    .lp-cards--3 > .lp-card:nth-child(3n+2),
-    .lp-pillar:nth-child(3n+2) { animation-range: cover 8% cover 44%; }
-    .lp-cards--3 > .lp-card:nth-child(3n),
-    .lp-pillar:nth-child(3n) { animation-range: cover 14% cover 50%; }
+    .lp-cards--3 > .lp-card:nth-child(3n+2) { animation-range: cover 8% cover 44%; }
+    .lp-cards--3 > .lp-card:nth-child(3n) { animation-range: cover 14% cover 50%; }
     /* Il piano Pro dopo il gratuito, che e' l'ordine in cui si leggono. */
     .lp-plan--featured { animation-range: cover 8% cover 44%; }
   }
