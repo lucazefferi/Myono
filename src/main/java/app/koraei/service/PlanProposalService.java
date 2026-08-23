@@ -168,7 +168,18 @@ public class PlanProposalService {
      * @return null when a proposal was written, or a message key saying why there is none
      */
     @Transactional
+    /** Senza novita' da riferire: e' la porta che usa il percorso di primo accesso. */
     public String propose(UUID userId) {
+        return propose(userId, null);
+    }
+
+    /**
+     * @param news what has changed since last time, in the athlete's own words, or null. Not
+     *     stored: it is about this week. The three standing answers — goals, injuries, food
+     *     conditions — are stored and reach the model as well, and the two say different things:
+     *     who the athlete is, and what is happening right now.
+     */
+    public String propose(UUID userId, String news) {
         List<AthleteDiscipline> declared = users.getDisciplines(userId);
         if (declared.isEmpty()) {
             // Nothing to plan with. Asking anyway would spend an interaction to be told the same.
@@ -199,7 +210,7 @@ public class PlanProposalService {
             ChatResponse response = client.prompt()
                     .options(ChatOptions.builder().maxTokens(MAX_REPLY_TOKENS).build())
                     .system(language.instructionFor(userId) + instructions(today))
-                    .user(contextFor(userId, declared, today))
+                    .user(contextFor(userId, declared, today, news))
                     .call()
                     .chatResponse();
 
@@ -448,7 +459,8 @@ public class PlanProposalService {
     }
 
     /** Everything the coach needs to know about this athlete to shape a week for them. */
-    private String contextFor(UUID userId, List<AthleteDiscipline> declared, LocalDate today) {
+    private String contextFor(UUID userId, List<AthleteDiscipline> declared, LocalDate today,
+            String news) {
         StringBuilder text = new StringBuilder();
         AthleteProfile profile = users.getProfile(userId);
         ZoneId zone = clock.zoneOf(userId);
@@ -457,6 +469,22 @@ public class PlanProposalService {
                 .append(today.getDayOfWeek().name().toLowerCase(Locale.ROOT)).append(").\n\n");
         // What they answered on the form that asked for this week, before anything else about them.
         IntakePrompt.appendTo(text, users.getIntake(userId));
+
+        /*
+          E quello che e' cambiato da allora, se lo hanno scritto.
+
+          Sta subito dopo la situazione ferma e prima di tutto il resto perche' la corregge: una
+          frattura guarita, due giorni in cui non si allenano. Tagliato a seicento caratteri come le
+          altre risposte - e' testo dell'atleta che finisce in un prompt, e la lunghezza e' l'unica
+          cosa che va limitata (spec 7.8: e' il modello a non doversi fidare, non noi di lui).
+        */
+        if (news != null && !news.isBlank()) {
+            String trimmed = news.strip();
+            text.append("WHAT HAS CHANGED SINCE, in their own words - this week only, and it "
+                    + "overrides the standing answers above where the two disagree:\n")
+                    .append(trimmed.length() > 600 ? trimmed.substring(0, 600) : trimmed)
+                    .append("\n\n");
+        }
 
         text.append("THE ATHLETE\n");
         if (profile.birthDate() != null) {

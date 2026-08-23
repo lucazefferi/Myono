@@ -29,6 +29,26 @@ public class TrainingLoadForm {
     @Valid
     private List<DisciplineChoice> disciplines = new ArrayList<>();
 
+    /**
+     * Anything that has changed since the last time, in the athlete's own words.
+     *
+     * <p>This replaces the three intake questions on this form, and the reason is what the three
+     * are for: goals, injuries and food conditions are the athlete's standing situation, answered
+     * once when the goals are set and true until they change. Asking them again every time a week
+     * is planned is asking somebody to retype what the application already knows — "non ha senso
+     * ripetere ogni volta le tre domande" — and a form that does that gets filled in with a full
+     * stop.
+     *
+     * <p>What actually changes week to week is everything else: a fracture that has healed but
+     * still aches, two days when they cannot train. One box, with an example under it so it is
+     * clear what kind of thing belongs in it.
+     *
+     * <p>Not stored: it is about this week, and next week it would be wrong. The three standing
+     * answers are stored, and both reach the model — one as who the athlete is, this as what is
+     * happening right now.
+     */
+    private String news;
+
     public TrainingLoadForm() {
     }
 
@@ -54,6 +74,14 @@ public class TrainingLoadForm {
                 .map(DisciplineChoice::toDiscipline)
                 .filter(java.util.Objects::nonNull)
                 .toList();
+    }
+
+    public String getNews() {
+        return news;
+    }
+
+    public void setNews(String news) {
+        this.news = news;
     }
 
     public List<DisciplineChoice> getDisciplines() {

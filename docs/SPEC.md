@@ -396,6 +396,16 @@ informativo senza vendor lock-in.
 - **Proposta di una settimana scritta dal coach**, limitata alle discipline dichiarate e accettabile
   in blocco o da scartare: niente entra nel piano finché non si accetta.
 - Una disciplina programmata e non fatta resta segnata.
+- **[v1.1] Il modulo che chiede la settimana fa una domanda sola: «hai qualche novità da dirmi?»**,
+  con sotto un esempio di che tipo di frase ci va (una frattura guarita che fa ancora un po' male,
+  due giorni occupati). Le tre domande di ingresso — obiettivi, infortuni, patologie alimentari —
+  **non** vengono più riproposte qui: sono la situazione ferma dell'atleta, si rispondono impostando
+  gli obiettivi e il generatore continua a leggerle dal profilo. Le novità **non si salvano**:
+  parlano di questa settimana, e la prossima sarebbero sbagliate.
+- **[v1.1] Ordine della pagina:** la settimana proposta, poi la settimana in corso, poi il
+  calendario e il modulo manuale. La proposta è l'unica cosa della pagina che chiede una decisione, e
+  stava in fondo — dopo che la pagina aveva già invitato a programmare a mano ciò che il coach stava
+  per proporre.
 
 ### RF-16 — Peso e RF-17 — Scheda alimentare
 
@@ -1406,6 +1416,12 @@ JPA (niente lazy loading in render, contratti espliciti, ArchUnit lo verifica).
   annunciata con `aria-live="polite"`.
 - **[v1.1]** Tutte le stringhe in `messages.properties` (inglese, default) e
   `messages_it.properties` (italiano).
+- **[v1.1] La tastiera copre la barra in basso, non la solleva.** La barra è alzata di
+  `--viewport-bottom` — la distanza fra il viewport di impaginazione e quello visibile — perché la
+  barra dell'indirizzo che scorre via la lascerebbe a metà schermo. La tastiera muove la stessa
+  misura nella stessa direzione: le due si distinguono dal fuoco, che con la tastiera aperta è su
+  qualcosa in cui si scrive. In quel caso il rialzo è zero e la barra resta dove la tastiera la
+  copre.
 - **[v1.1] Movimento.** Tre regole, verificate dai test di vista. (1) *Lo stato a
   riposo è lo stato finito*: le classi si **aggiungono** per animare, mai si tolgono
   per fermare — senza JavaScript, dentro una piega chiusa o con

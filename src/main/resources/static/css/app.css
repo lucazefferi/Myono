@@ -2602,6 +2602,20 @@ input[type="file"] {
   a nested card: they are the same kind of thing at the same level, and boxing each one would put
   two borders round every set of figures.
 */
+/*
+  Una sessione dall'altra: un filo e un po' d'aria.
+
+  La regola valeva solo dentro alla piega, e fuori le sessioni dello stesso giorno si toccavano: il
+  titolo della seconda partiva attaccato alle caselle della prima, e la colonna del marchio e di
+  "elimina" - che sta in alto a destra - finiva appiccicata alla scheda sopra. "Sistema la
+  spaziatura, non deve sovrapporsi alla scheda sopra": due allenamenti nello stesso pomeriggio sono
+  il caso normale, non quello raro.
+
+  Il selettore fratello copre quel caso, quello con la piega copre il primo blocco dentro di essa -
+  che fratello di un blocco non e'. Insieme dicono una regola sola: fra due sessioni ci va sempre lo
+  stesso stacco, ovunque siano disegnate.
+*/
+.last-session-block + .last-session-block,
 .last-session-more .last-session-block {
   margin-top: 18px;
   padding-top: 16px;

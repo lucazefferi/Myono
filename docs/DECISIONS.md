@@ -1059,3 +1059,41 @@ non quando cambia il codice. È il difetto di processo che questa sezione ammett
 - **L'informativa privacy è pubblica e collegata da dove si dà il consenso.** Un consenso raccolto
   accanto a un collegamento che chiede di autenticarsi per leggere cosa si sta accettando non è un
   consenso informato.
+
+- **Le tre domande si rispondono una volta, non a ogni settimana.** Obiettivi, infortuni e patologie
+  alimentari sono la situazione ferma di una persona: si dichiarano quando si impostano gli obiettivi
+  e restano vere finché non cambiano. Il modulo che chiede una settimana le riproponeva tutte e tre
+  ogni volta, precompilate — «non ha senso ripetere ogni volta le tre domande» — e un modulo così si
+  impara a riempirlo con un punto.
+
+  Al loro posto una casella sola: *«hai qualche novità da dirmi?»*, con sotto un esempio che è la
+  parte che fa il lavoro — *«sono guarito dalla frattura al radio, però mi fa ancora un po' male;
+  giovedì e sabato sono impegnato e non potrò allenarmi»*. Senza l'esempio è un campo libero, e un
+  campo libero senza esempio si compila con «niente».
+
+  **Le novità non si salvano, le tre risposte sì.** Il generatore legge entrambe e sono due cose
+  diverse: chi è l'atleta, e cosa sta succedendo adesso. Salvare le novità significherebbe che la
+  frattura guarita a marzo è ancora nel prompt a ottobre; nel prompt stanno subito dopo la situazione
+  ferma e con l'istruzione esplicita che la correggono dove le due non vanno d'accordo.
+
+- **La settimana proposta va in cima.** È l'unica cosa della pagina che chiede una decisione —
+  accettare o scartare — e stava sotto la settimana in corso, il calendario e il modulo manuale: chi
+  la riceveva doveva scorrere tre schede per trovarla, e nel frattempo la pagina lo aveva già
+  invitato a programmare a mano quello che il coach stava per proporgli.
+
+- **La tastiera copre la barra in basso, e questo era un difetto nostro.** La barra è sollevata di
+  `--viewport-bottom`, cioè della distanza fra ciò contro cui la pagina è impaginata e ciò che si
+  vede: serve perché la barra dell'indirizzo che scorre via la lascerebbe ferma a metà schermo. La
+  tastiera muove la stessa misura nella stessa direzione, quindi scattava la stessa correzione e la
+  barra saliva dell'altezza della tastiera, finendo in mezzo al testo.
+
+  Le due sono identiche all'aritmetica e opposte nelle intenzioni, e si distinguono per l'unica cosa
+  che le separa: la tastiera è aperta perché ha il fuoco qualcosa in cui si scrive. Caselle e bottoni
+  non contano — non aprono nessuna tastiera, e contarli annullerebbe il rialzo proprio quando serve.
+  Misurato in Chromium accorciando il viewport visibile a mano: a riposo 0, con la barra
+  dell'indirizzo via 320 px, con il fuoco in un campo di nuovo 0.
+
+- **Due allenamenti nello stesso pomeriggio sono due blocchi, e fra due blocchi ci va una riga.** Il
+  separatore esisteva ed era scritto per la metà sbagliata della scheda: valeva dentro alla piega,
+  dove stanno i giorni precedenti, e non fra le sessioni del giorno più recente, che sono fratelli
+  disegnati uno dopo l'altro. Chi cammina la mattina e va in palestra la sera è il caso normale.

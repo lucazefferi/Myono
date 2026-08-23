@@ -178,17 +178,25 @@ class AgendaPageTest {
 
         String inside = page.substring(fold, page.indexOf("</details>", fold));
         assertThat(inside)
-                .as("the three questions and the disciplines, in the one form that spends")
-                .contains("~{fragments/intake :: questions('week')}")
+                .as("one question about what has changed, and the disciplines, in the one form "
+                        + "that spends an interaction")
+                .contains("#{planned.propose.news}")
+                .contains("th:placeholder=\"#{planned.propose.news.hint}\"")
                 .contains("th:object=\"${load}\"")
                 .contains("weeklySessions")
                 .contains("#{planned.propose.cost}");
+        assertThat(inside)
+                .as("and not the three standing questions: those belong to setting the goals, and "
+                        + "asking them again every week is asking somebody to retype what we know")
+                .doesNotContain("fragments/intake");
 
         assertThat(read(Path.of(
                 "src/main/java/app/koraei/controller/PlannedSessionController.java")))
-                .as("and both are stored before the week is asked for")
-                .contains("users.saveIntake(athlete, intake);")
-                .contains("users.updateDisciplines(athlete, load.selectedDisciplines());");
+                .as("the disciplines are stored before the week is asked for; the news are not "
+                        + "stored at all, because they are about this week")
+                .contains("users.updateDisciplines(athlete, load.selectedDisciplines());")
+                .contains("proposals.propose(athlete, load.getNews());")
+                .doesNotContain("users.saveIntake");
     }
 
     /**

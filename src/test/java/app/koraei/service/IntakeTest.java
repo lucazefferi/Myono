@@ -146,10 +146,18 @@ class IntakeTest {
                         Path.of("src/main/resources/templates/fragments/plan-builder.html"),
                         StandardCharsets.UTF_8))
                 .contains("~{fragments/intake :: questions('gym')}");
+        /*
+          E la settimana non le chiede piu'. Le tre domande sono la situazione ferma dell'atleta -
+          si rispondono impostando gli obiettivi e restano vere finche' non cambiano - e il
+          generatore continua a leggerle (il controllo qui sopra); quello che cambia da una
+          settimana all'altra si chiede in una casella sola. "Non ha senso ripetere ogni volta le
+          tre domande."
+        */
         assertThat(Files.readString(
                         Path.of("src/main/resources/templates/training/planned.html"),
                         StandardCharsets.UTF_8))
-                .contains("~{fragments/intake :: questions('week')}");
+                .doesNotContain("fragments/intake")
+                .contains("#{planned.propose.news}");
     }
 
     /**
@@ -168,10 +176,12 @@ class IntakeTest {
         assertThat(gym.indexOf("users.saveIntake(userId, intake);"))
                 .isLessThan(gym.indexOf("writer.write(userId, planId,"));
 
+        // La settimana non salva piu' le tre risposte perche' non le chiede piu'; salva le
+        // discipline, che sono l'altra meta' di quel modulo, e le salva prima per la stessa ragione.
         String week = Files.readString(
                 Path.of("src/main/java/app/koraei/controller/PlannedSessionController.java"),
                 StandardCharsets.UTF_8);
-        assertThat(week.indexOf("users.saveIntake(athlete, intake);"))
-                .isLessThan(week.indexOf("proposals.propose(athlete)"));
+        assertThat(week.indexOf("users.updateDisciplines(athlete, load.selectedDisciplines());"))
+                .isLessThan(week.indexOf("proposals.propose(athlete,"));
     }
 }

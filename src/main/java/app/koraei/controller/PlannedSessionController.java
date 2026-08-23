@@ -15,7 +15,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import app.koraei.dto.AthleteIntakeForm;
 import app.koraei.dto.TrainingLoadForm;
 import app.koraei.dto.PlannedSessionForm;
 import app.koraei.model.SportType;
@@ -132,19 +131,19 @@ public class PlannedSessionController {
      * approval, session by session.
      */
     @PostMapping("/planned/propose")
-    public String propose(@ModelAttribute AthleteIntakeForm intake,
-            @ModelAttribute TrainingLoadForm load, RedirectAttributes redirect) {
-        // Stored before the week is asked for: what the athlete just declared is what the week has
-        // to be built around, and it survives a provider that fails to answer.
+    public String propose(@ModelAttribute TrainingLoadForm load, RedirectAttributes redirect) {
+        // Le discipline si salvano prima di chiedere la settimana: quello che l'atleta ha appena
+        // dichiarato e' cio' attorno a cui la settimana va costruita, e sopravvive a un fornitore
+        // che non risponde.
         //
-        // Two form objects rather than one, because the three questions are a shared fragment used
-        // by the gym schedule as well and its fields are named for that form. Their names do not
-        // overlap - intent, limitations, dietConditions against disciplines[n] - so one POST binds
-        // both without either knowing about the other.
+        // Le tre domande non sono piu' qui. Sono la situazione ferma dell'atleta - obiettivi,
+        // infortuni, patologie alimentari - e si rispondono quando si impostano gli obiettivi:
+        // riproporle a ogni settimana e' chiedere di riscrivere quello che l'applicazione sa gia'.
+        // Al loro posto una sola casella, "hai qualche novita' da dirmi?", che non si salva perche'
+        // parla di questa settimana e la prossima sarebbe sbagliata.
         UUID athlete = currentUserProvider.get().id();
-        users.saveIntake(athlete, intake);
         users.updateDisciplines(athlete, load.selectedDisciplines());
-        String errorKey = proposals.propose(athlete);
+        String errorKey = proposals.propose(athlete, load.getNews());
         return answer(errorKey, "planned.propose.ready", redirect);
     }
 

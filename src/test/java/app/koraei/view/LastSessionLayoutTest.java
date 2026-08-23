@@ -168,4 +168,38 @@ class LastSessionLayoutTest {
         }
         return found;
     }
+
+    /**
+     * Two workouts in one afternoon are two blocks, and two blocks need a line between them.
+     *
+     * <p>Reported with a screenshot of the last-session card: the badge column of the second
+     * workout — the source pill and "elimina", which sit top right — pressed straight against the
+     * figures of the first, with nothing between the two sessions at all. "Sistema la spaziatura,
+     * non deve sovrapporsi alla scheda sopra."
+     *
+     * <p>The separator existed and was written for the wrong half of the card: it applied inside
+     * the fold, where the earlier days are, and not to sessions on the newest day, which are
+     * siblings drawn one after the other. Somebody who walks in the morning and lifts in the
+     * evening is the ordinary case, not the rare one.
+     *
+     * <p>Measured in the browser before and after, on an athlete with two activities on the same
+     * day: nothing between the blocks and the badges flush against the card above, then 18 pixels
+     * and a rule, with the badges 35 pixels clear.
+     */
+    @Test
+    @DisplayName("consecutive sessions are separated wherever they are drawn")
+    void twoSessionsOnTheSameDayDoNotTouch() throws IOException {
+        String css = Files.readString(
+                Path.of("src/main/resources/static/css/app.css"), StandardCharsets.UTF_8);
+
+        assertThat(css)
+                .as("the sibling case - two sessions on the newest day - and the first block "
+                        + "inside the fold, which is nobody's sibling, share one rule")
+                .contains(".last-session-block + .last-session-block,\n"
+                        + ".last-session-more .last-session-block {\n"
+                        + "  margin-top: 18px;\n"
+                        + "  padding-top: 16px;\n"
+                        + "  border-top: 1px solid var(--line-soft);\n"
+                        + "}");
+    }
 }
