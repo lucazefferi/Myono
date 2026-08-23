@@ -1778,23 +1778,26 @@
    * mezza casella per un numero, che e' piccolo, un quinto per una barra, che sta in una lista alta
    * quanto mezzo schermo e a meta' non ci arriverebbe mai.
    */
-  function osservatoreCon(soglia, azione) {
+  function osservatoreCon(opzioni, azione) {
     if (typeof IntersectionObserver !== 'function') {
       return null;
     }
     return new IntersectionObserver(function (voci, chi) {
       voci.forEach(function (voce) {
         if (voce.isIntersecting) {
+          // Smette di guardarlo subito: una volta per apertura di pagina, non a ogni passaggio.
+          // Chi legge scorre su e giu' per la stessa schermata, e una figura che riparte ogni volta
+          // smette di essere un ingresso e diventa un tic.
           chi.unobserve(voce.target);
           azione(voce.target);
         }
       });
-    }, { threshold: soglia });
+    }, opzioni);
   }
 
   // Mezza casella dentro allo schermo: partire al primo pixel vorrebbe dire contare mentre il numero
   // e' ancora sul bordo inferiore, cioe' di nuovo non vederlo.
-  var osservatore = osservatoreCon(0.5, countUp);
+  var osservatore = osservatoreCon({ threshold: 0.5 }, countUp);
 
   /** Vero quando l'elemento e' disegnato e sta sotto al bordo inferiore dello schermo. */
   function sottoLaPiega(element) {
@@ -1835,13 +1838,26 @@
    * chiusa che non entra mai nello schermo mostra il suo contenuto fermo e giusto, invece di restare
    * bloccata a meta' di un'animazione che non partira' mai.
    *
-   * Un quinto dentro allo schermo e non meta': queste sono figure intere - un anello, quattro barre -
-   * e aspettare la meta' di un blocco alto vuol dire farlo partire quando la sua prima riga e' gia'
-   * stata letta.
+   * QUANDO SONO CIRCA AL CENTRO. "Devono crescere solo quando sono circa al centro dello schermo":
+   * non appena spuntano dal bordo inferiore, che e' il momento in cui l'occhio e' ancora sulla riga
+   * di sopra. Il margine negativo restringe lo schermo a una fascia centrale, e la figura parte
+   * quando ci entra dentro - qualunque sia la sua altezza, che e' quello che una soglia in
+   * percentuale non sa fare: meta' di una carta alta due schermi non arriva mai.
+   *
+   * La fascia e' il 40% centrale e non il 20%, ed e' una misura, non un gusto. Con una fascia da 160
+   * pixel su uno schermo da 800, un colpo di pollice che sposta la pagina di ottocento pixel in un
+   * fotogramma la scavalca: l'elemento non si trova MAI dentro alla fascia in nessun fotogramma
+   * campionato, e l'animazione non parte affatto. Visto succedere saltando da 1500 a 2300 in una
+   * volta. A 320 pixel il salto dovrebbe essere il doppio per mancarla.
+   *
+   * E se anche la mancasse, il peggio e' una figura gia' alta come deve: lo stato di riposo e'
+   * quello finito, sempre.
    */
-  var osservatoreFigure = osservatoreCon(0.2, function (element) {
-    element.classList.add('is-visible');
-  });
+  var osservatoreFigure = osservatoreCon(
+      { rootMargin: '-30% 0px -30% 0px', threshold: 0 },
+      function (element) {
+        element.classList.add('is-visible');
+      });
 
   function quandoInquadrate(root) {
     (root || document).querySelectorAll('[data-when-seen]').forEach(function (element) {

@@ -204,7 +204,11 @@
           column is enough for "8,2 km" on its own line but not for the sport's name, so the colour
           says which sport and the legend under the weekly chart names it.
         */-->
-        <ul class="day-bars">
+        <!--/* data-when-seen: le colonne crescono dal basso quando il grafico e' circa a meta'
+             schermo, e una volta sola per apertura. Fuori dallo schermo l'animazione finirebbe
+             prima che l'occhio ci arrivi, e ripeterla a ogni passaggio la trasformerebbe da
+             ingresso a tic. */-->
+        <ul class="day-bars" data-when-seen>
             <li th:each="row : ${summary.lastSevenDays()}" class="day-col"
                 th:classappend="(${row.isRest()} ? 'day-rest ' : '')
                         + (${row.isToday(today)} ? 'day-today' : '')">
@@ -293,7 +297,7 @@
           The kilometres stay, small, underneath. A bar labelled only "82%" cannot be checked
           against anything, and the absolute figure is the one the athlete recognises.
         */-->
-        <ul class="volume-bars">
+        <ul class="volume-bars" data-when-seen>
             <!--/* volumeChartWeeks(), not weeklyVolumes(): a split chart draws fewer weeks, because
                  eighteen bars on a 390px phone leave no room for the figures under them. */-->
             <li th:each="week : ${summary.volumeChartWeeks()}" class="volume-week">

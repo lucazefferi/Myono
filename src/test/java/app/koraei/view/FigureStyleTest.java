@@ -173,7 +173,7 @@ class FigureStyleTest {
                 .contains("element.dataset.countupTo = element.textContent.trim();");
         assertThat(js)
                 .as("half of it in view, or it counts while still on the bottom edge - unseen again")
-                .contains("osservatoreCon(0.5, countUp)");
+                .contains("osservatoreCon({ threshold: 0.5 }, countUp)");
         assertThat(js)
                 .as("and it counts once: the observer lets go the moment it fires")
                 .contains("chi.unobserve(voce.target);");

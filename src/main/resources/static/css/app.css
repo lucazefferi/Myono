@@ -5205,6 +5205,35 @@ input, select, textarea { color-scheme: inherit; }
   background: var(--field);
   overflow: hidden;
 }
+/*
+  ---------- le colonne dei grafici crescono dal basso ----------
+
+  "Anima anche queste colonne, devono crescere in 1 secondo, solo quando sono circa al centro dello
+  schermo... animate solo la prima volta che le vedi o quando ricarichi o torni in home, non
+  sempre."
+
+  Le due carte a colonne - i sette giorni e il volume settimanale - salgono da terra in un secondo.
+  Come per le barre dei macro l'altezza resta quella della classe che il server scrive, e
+  l'animazione va da zero a quella: senza script le colonne sono semplicemente alte come devono.
+
+  L'origine e' il fondo, dichiarata: senza, una colonna crescerebbe dal proprio centro, cioe' verso
+  l'alto E verso il basso attraverso la linea di base del grafico.
+
+  Una volta per apertura, non a ogni passaggio: chi guarda scorre su e giu' per la stessa pagina, e
+  colonne che ripartono ogni volta smettono di essere un ingresso e diventano un tic. Se ne occupa
+  app.js, che smette di osservare l'elemento appena la classe e' messa - ricaricare o rientrare in
+  home sono pagine nuove, e li' ricominciano.
+*/
+.day-fill, .volume-fill { transform-origin: bottom center; }
+@media (prefers-reduced-motion: no-preference) {
+  .day-bars.is-visible .day-fill,
+  .volume-bars.is-visible .volume-fill {
+    animation: colonna-cresce 1s cubic-bezier(.2, .75, .3, 1);
+  }
+}
+/* Solo il "from", come l'anello e le barre: il valore d'arrivo e' quello calcolato sull'elemento. */
+@keyframes colonna-cresce { from { transform: scaleY(0); } }
+
 /* Una etichetta per volta sulla piega dei pasti: il conto quando e' chiusa, "riduci" quando e'
    aperta. Stessa regola della piega del consiglio, scritta accanto a cio' che governa. */
 .meal-more .meal-more-close,
@@ -5225,10 +5254,10 @@ input, select, textarea { color-scheme: inherit; }
   ---------- e le barre si riempiono ----------
 
   "Le linee del monitor nutrizionale devono crescere da sx verso dx con le stesse tempistiche
-  dell'anello all'inizio - portale a 1 sec tutte." E poi: "falle caricare in due secondi anziche' in
-  un secondo, ma solo quelle."
+  dell'anello all'inizio - portale a 1 sec tutte", poi "falle caricare in due secondi anziche' in un
+  secondo, ma solo quelle", e infine "aumenta tempo a 2,5 secondi".
 
-  Due secondi, quindi, mentre l'anello resta a uno. La stessa curva pero' si', perche' e' quella a
+  Due secondi e mezzo, quindi, mentre l'anello resta a uno. La stessa curva pero' si', perche' e' quella a
   dare il carattere del movimento: quello che cambia e' che una barra ha una lunghezza da percorrere e
   la si guarda percorrerla, mentre l'anello e' un numero che si posa.
 
@@ -5241,7 +5270,7 @@ input, select, textarea { color-scheme: inherit; }
   stata: e' per questo che si aggiunge una regola invece di toglierla.
 */
 @media (prefers-reduced-motion: no-preference) {
-  .macro-list.is-visible .macro-fill { animation: macro-grow 2s cubic-bezier(.2, .75, .3, 1); }
+  .macro-list.is-visible .macro-fill { animation: macro-grow 2.5s cubic-bezier(.2, .75, .3, 1); }
 }
 /* Solo il "from": il valore d'arrivo e' quello calcolato sull'elemento, cioe' la larghezza che la
    classe fill-N gli ha dato. Come per l'anello, e' l'unico modo di animare fino a un numero che il
