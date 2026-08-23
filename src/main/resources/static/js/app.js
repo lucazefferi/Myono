@@ -1733,7 +1733,13 @@
     }
     element.dataset.countupDone = '1';
     var started = null;
-    var DURATION = 1000;
+    /*
+      Un secondo e mezzo, chiesto guardando le due caselle del carico: "animazione di queste cifre
+      deve durare 1,5 sec". Un secondo era il tempo di una cifra che sale e basta; a uno e mezzo la
+      si segue - e sono le stesse due caselle che l'anello sopra giustifica, quindi devono muoversi
+      con lui e non prima.
+    */
+    var DURATION = 1500;
 
     function frame(now) {
       if (started === null) {

@@ -4489,7 +4489,16 @@ body { overflow-x: clip; }
    ha chiesto meno movimento si vedeva comunque l'anello disegnarsi. Trovato contando le animazioni
    in pagina con la preferenza attiva - ne restava una. */
 @media (prefers-reduced-motion: no-preference) {
-  .gauge-hero.is-visible .gauge-arc { animation: gauge-draw 1s cubic-bezier(.2, .75, .3, 1); }
+  /*
+    Due secondi e mezzo, chiesti guardandolo: "animazione anello iniziale 2,5 sec". Era un secondo,
+    ed e' il primo disegno che si vede aprendo l'applicazione: un arco che si chiude in un secondo
+    e' un'informazione che compare, in due e mezzo e' una misura che si forma.
+
+    Tutto cio' che viene dopo slitta con lui e non e' un dettaglio: la scintilla deve scoccare
+    quando l'arco SI FERMA - se restasse a 0,95s scoccherebbe a meta' disegno, e il battito che la
+    segue partirebbe sopra un anello ancora in movimento.
+  */
+  .gauge-hero.is-visible .gauge-arc { animation: gauge-draw 2.5s cubic-bezier(.2, .75, .3, 1); }
 }
 @keyframes gauge-draw { from { stroke-dashoffset: 389.6; } }
 
@@ -4525,7 +4534,7 @@ body { overflow-x: clip; }
           drop-shadow(0 0 26px color-mix(in srgb, var(--accent) 55%, transparent));
 }
 @media (prefers-reduced-motion: no-preference) {
-  .gauge-hero.is-visible .gauge-pulse { animation: gauge-heartbeat 1.15s ease-out 1.9s infinite; }
+  .gauge-hero.is-visible .gauge-pulse { animation: gauge-heartbeat 1.15s ease-out 3.4s infinite; }
 }
 @keyframes gauge-heartbeat {
   0% { opacity: 0; }
@@ -4546,21 +4555,20 @@ body { overflow-x: clip; }
 .gauge-star { transform-box: fill-box; transform-origin: center; }
 
 @media (prefers-reduced-motion: no-preference) {
-  /* Tutto parte quando l'arco si ferma: 0,95 contro il secondo esatto del disegno.
+  /* Tutto parte quando l'arco si ferma: 2,45 contro i 2,5 esatti del disegno.
 
-     Un secondo, regolato due volte. Era mezzo - "anche le animazioni del cerchio in alto devono
-     essere piu' lente", e mezzo secondo per disegnare un anello e' un tempo in cui una cosa succede,
-     non un tempo in cui la si guarda succedere. Poi "portale a 1 sec tutte", che e' anche la durata
-     con cui si riempiono le barre dei macro: due figure che l'atleta guarda per prime e che adesso
-     si muovono con lo stesso passo. Il battito comincia dopo, a 1,9, quando l'anello ha finito di
-     disegnarsi e di festeggiare. */
-  .gauge-hero.is-visible .gauge-ray { animation: gauge-ray .75s cubic-bezier(.15, .7, .3, 1) .95s; }
+     La durata del disegno e' stata regolata tre volte - mezzo secondo, poi uno, ora due e mezzo -
+     e ogni volta questi ritardi sono slittati con lei. Non sono numeri indipendenti: sono "un
+     soffio prima della fine dell'arco", scritti in secondi perche' il CSS non sa sommare. Chi
+     cambia i 2,5s sopra deve rifare anche questi, altrimenti la scintilla scocca a meta' disegno.
+     Il battito comincia dopo, a 3,4, quando l'anello ha finito di disegnarsi e di festeggiare. */
+  .gauge-hero.is-visible .gauge-ray { animation: gauge-ray .75s cubic-bezier(.15, .7, .3, 1) 2.45s; }
   /* Un soffio di ritardo su un raggio si' e uno no: dodici trattini che partono nello stesso
      istante sono un lampo, sfalsati di sei centesimi sono qualcosa che si apre. */
-  .gauge-hero.is-visible .gauge-rays > g:nth-child(even) .gauge-ray { animation-delay: 1.05s; }
-  .gauge-hero.is-visible .gauge-star { animation: gauge-star .85s cubic-bezier(.2, .8, .3, 1) 1.05s; }
-  .gauge-hero.is-visible .gauge-star--2 { animation-delay: 1.15s; }
-  .gauge-hero.is-visible .gauge-star--3 { animation-delay: 1.25s; }
+  .gauge-hero.is-visible .gauge-rays > g:nth-child(even) .gauge-ray { animation-delay: 2.55s; }
+  .gauge-hero.is-visible .gauge-star { animation: gauge-star .85s cubic-bezier(.2, .8, .3, 1) 2.55s; }
+  .gauge-hero.is-visible .gauge-star--2 { animation-delay: 2.65s; }
+  .gauge-hero.is-visible .gauge-star--3 { animation-delay: 2.75s; }
 }
 /* Il raggio esce dal punto e si spegne allungandosi: e' una scintilla, non un trattino che compare. */
 @keyframes gauge-ray {
