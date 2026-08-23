@@ -450,6 +450,144 @@ p.lp-signout {
 .lp-phone__day--done { fill: color-mix(in srgb, var(--accent) 28%, transparent); }
 .lp-phone__day--today { fill: none; stroke: var(--accent); stroke-width: 1.5; }
 
+/* ---------- e il telefono si accende da solo ----------
+
+   Chiesto guardando la vetrina: "riesci a fare un componente che messo al posto di quella IMG
+   statica faccia un'animazione figa? magari usa three JS?" - e poi: "se 3js e' troppo ovviamente
+   non usarlo".
+
+   E' troppo, per tre motivi che si sommano proprio qui. La regola "script-src 'self'" vieta i CDN,
+   quindi la libreria andrebbe copiata nel repository: seicento kilobyte di JavaScript da scaricare
+   ed eseguire sulla PRIMA schermata che vede chi arriva, spesso in 4G, prima di qualunque cosa
+   utile. Poi una tela WebGL disegna pixel: il testo dentro non e' testo, e a quel punto il telefono
+   non e' piu' la stessa home ridotta ai suoi segni ma un oggetto che le somiglia. E infine un
+   oggetto tridimensionale che ruota dice "guarda che bella animazione"; questa qui dice "l'anello
+   misura, il numero sale, la settimana si riempie, il coach scrive", che e' cosa fa il prodotto.
+
+   Quindi: zero kilobyte, nessuna libreria, nessuna riga di script. Il disegno c'era gia' ed e' un
+   SVG - le animazioni sono di questo foglio.
+
+   COME STA INSIEME. Una sola durata, 11 secondi, per ogni pezzo che partecipa alla sequenza, e ogni
+   fotogramma chiave e' scritto in percentuale di quella. E' il modo di tenere sincronizzate otto
+   animazioni indipendenti senza un direttore d'orchestra: nessuna puo' scivolare rispetto alle
+   altre, perche' hanno tutte lo stesso giro.
+
+   Lo sfalsamento - le sette caselle che si accendono una dopo l'altra, le righe che si scrivono in
+   fila - e' fatto con "animation-delay" positivi. Con la stessa durata un ritardo non e' uno
+   sfasamento che si accumula: e' una distanza costante, giro dopo giro, e nel primo giro fa
+   esattamente cio' che sembra. Con durate diverse, invece, si vedrebbe il disegno andare a pezzi
+   dopo un minuto.
+
+   E LO STATO DI PARTENZA E' QUELLO FINALE. Ogni regola qui sotto scrive il disegno com'e' a
+   sequenza compiuta - anello a 78, giorni pieni, righe intere. Chi ha chiesto meno movimento, o un
+   browser che le animazioni non le fa, vede la vetrina di prima: uguale, ferma, giusta. */
+
+/* La circonferenza del cerchio r=38 e' 238,76: l'anello disegnato e' 179 di quelli, cioe' il 75%
+   scarso che il numero dichiara. Scritto come tratto pieno piu' scostamento invece che come
+   "tratto e vuoto", perche' e' lo scostamento che si puo' animare per disegnarlo. */
+.lp-phone__ring { stroke-dasharray: 239; stroke-dashoffset: 60; }
+/* Il rullo dei numeri fermo sull'ultimo dei cinque: 4 passi da 26. */
+.lp-phone__roll { transform: translateY(-104px); }
+/* Le righe crescono dal proprio bordo sinistro, non dall'origine del disegno: senza fill-box
+   "left" e' il margine sinistro dell'intero SVG e la riga partirebbe da fuori schermo. */
+.lp-phone__write { transform-box: fill-box; transform-origin: left center; }
+/* La luce sul vetro non c'e', finche' non passa. */
+.lp-phone__sheen { opacity: 0; }
+.lp-phone__sheen-stop { stop-color: var(--accent); }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Il telefono respira, con un giro suo: un galleggiamento agganciato alla sequenza si leggerebbe
+     come un movimento della sequenza, e questo invece deve solo togliere la sensazione di adesivo
+     incollato sulla pagina. */
+  .lp-phone svg { animation: lp-galleggia 7s ease-in-out infinite; }
+  .lp-phone__glow { animation: lp-alone 5.5s ease-in-out infinite; }
+
+  .lp-phone__ring { animation: lp-anello 11s cubic-bezier(.22, .8, .3, 1) infinite; }
+  /* A scatti e non fluido: un contatore che scorre di continuo e' un nastro, uno che salta da un
+     valore all'altro e' un numero che sale. */
+  .lp-phone__roll { animation: lp-rullo 11s steps(4, jump-end) infinite; }
+  .lp-phone__caption { animation: lp-compare 11s ease-out infinite; animation-delay: .35s; }
+
+  .lp-phone__day { animation: lp-giorno 11s cubic-bezier(.2, .9, .3, 1) infinite; }
+  .lp-phone__day:nth-child(1) { animation-delay: 0s; }
+  .lp-phone__day:nth-child(2) { animation-delay: .1s; }
+  .lp-phone__day:nth-child(3) { animation-delay: .2s; }
+  .lp-phone__day:nth-child(4) { animation-delay: .3s; }
+  .lp-phone__day:nth-child(5) { animation-delay: .4s; }
+  .lp-phone__day:nth-child(6) { animation-delay: .5s; }
+  .lp-phone__day:nth-child(7) { animation-delay: .6s; }
+
+  .lp-phone__card--1 { animation: lp-carta 11s cubic-bezier(.2, .9, .3, 1) infinite; }
+  .lp-phone__card--2 { animation: lp-carta 11s cubic-bezier(.2, .9, .3, 1) infinite; animation-delay: 1.1s; }
+
+  /* Le righe si scrivono da sinistra, che e' da dove si scrive. */
+  .lp-phone__write { animation: lp-scrive 11s cubic-bezier(.25, .8, .35, 1) infinite; }
+  .lp-phone__write--1 { animation-delay: .12s; }
+  .lp-phone__write--2 { animation-delay: .30s; }
+  .lp-phone__write--3 { animation-delay: .46s; }
+  .lp-phone__write--4 { animation-delay: .60s; }
+  .lp-phone__write--5 { animation-delay: 1.20s; }
+  .lp-phone__write--6 { animation-delay: 1.34s; }
+
+  .lp-phone__sheen { animation: lp-luce 11s ease-in-out infinite; }
+
+  /* Ultima, e deve stare ultima: la scorciatoia "animation" riazzera il riempimento, quindi messa
+     piu' in alto sarebbe stata cancellata da ogni riga qui sopra.
+
+     Serve a tutto cio' che parte in ritardo: durante l'attesa l'elemento tiene il primo fotogramma
+     - invisibile - invece del proprio stato di riposo, che e' quello finale. Senza, al primo giro
+     si vedeva mezza settimana gia' accesa per un istante, e poi sparire. */
+  .lp-phone__caption, .lp-phone__day, .lp-phone__card--1, .lp-phone__card--2,
+  .lp-phone__write, .lp-phone__sheen { animation-fill-mode: backwards; }
+}
+
+/* L'anello si disegna: da vuoto - tutto lo scostamento - al 75% che il numero dichiara. */
+@keyframes lp-anello {
+  0%, 3% { stroke-dashoffset: 239; }
+  22%, 100% { stroke-dashoffset: 60; }
+}
+/* Il numero sale mentre l'anello arriva, e resta su per il resto del giro. */
+@keyframes lp-rullo {
+  0%, 5% { transform: translateY(0); }
+  24%, 100% { transform: translateY(-104px); }
+}
+/* "PRONTO" arriva quando c'e' qualcosa di cui esserlo. */
+@keyframes lp-compare {
+  0%, 22% { opacity: 0; }
+  28%, 100% { opacity: 1; }
+}
+/* Una casella per volta, con un piccolo scatto verso l'alto: la settimana che si riempie. */
+@keyframes lp-giorno {
+  0%, 26% { opacity: 0; transform: translateY(4px); }
+  34%, 100% { opacity: 1; transform: translateY(0); }
+}
+/* Le carte salgono di poco, quanto basta a dire che sono arrivate adesso. */
+@keyframes lp-carta {
+  0%, 38% { opacity: 0; transform: translateY(8px); }
+  46%, 100% { opacity: 1; transform: translateY(0); }
+}
+/* La riga si allunga da sinistra: il coach che scrive. */
+@keyframes lp-scrive {
+  0%, 42% { transform: scaleX(0); }
+  52%, 100% { transform: scaleX(1); }
+}
+/* La luce scende sul vetro una volta per giro, verso la fine: e' il respiro fra un ciclo e il
+   successivo, non un effetto di suo. */
+@keyframes lp-luce {
+  0%, 62% { opacity: 0; transform: translateY(-70px); }
+  66% { opacity: 1; }
+  86% { opacity: 1; transform: translateY(370px); }
+  90%, 100% { opacity: 0; transform: translateY(370px); }
+}
+@keyframes lp-galleggia {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-9px); }
+}
+@keyframes lp-alone {
+  0%, 100% { opacity: .85; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.06); }
+}
+
 /* ---------- il problema e la risposta ---------- */
 
 .lp-split {

@@ -222,16 +222,46 @@
             </div>
 
             <!--/*
-              Il telefono, disegnato invece che fotografato.
+              Il telefono, disegnato invece che fotografato - e che si accende da solo.
 
               Uno screenshot vero pesa centinaia di kilobyte e invecchia a ogni rilascio: questa è
               la stessa home ridotta ai suoi tre segni - l'anello della condizione, la settimana in
               sette caselle, una frase del coach - in un SVG che sta in poche righe e si ridisegna
               nitido su qualunque schermo. I colori sono quelli veri, presi dai token.
+
+              L'animazione è tutta nel foglio di stile, e la scelta è quella: nessuna libreria, zero
+              kilobyte di JavaScript sulla prima schermata che vede chi arriva, e con
+              "script-src 'self'" non c'è nemmeno un CDN da cui prenderla. Quello che si vede è la
+              sequenza vera dell'applicazione - l'anello che misura, il numero che sale, la
+              settimana che si riempie, il coach che scrive - quindi la vetrina mostra il prodotto
+              che funziona invece di un oggetto che gira.
+
+              Lo stato scritto nel foglio di stile è quello FINALE: senza animazioni - preferenza di
+              movimento ridotto, browser vecchio - questo disegno è esattamente quello di prima.
             */-->
             <div class="lp-phone" aria-hidden="true">
                 <div class="lp-phone__glow"></div>
                 <svg viewBox="0 0 220 400" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <!--/* Il vetro dello schermo, per tagliarci dentro la luce che passa. */-->
+                        <clipPath id="lp-schermo">
+                            <rect x="18" y="16" width="184" height="368" rx="20"/>
+                        </clipPath>
+                        <!--/* La finestrella del numero: sotto ce ne sono altri quattro, in fila,
+                             e si vedono uno per volta mentre il gruppo scorre. */-->
+                        <clipPath id="lp-finestra">
+                            <rect x="80" y="104" width="60" height="28"/>
+                        </clipPath>
+                        <!--/* Il colore dei tre fermi lo mette il foglio di stile, non l'attributo:
+                             una var() dentro a un attributo di presentazione non e' garantita su
+                             Safari, e una luce che li' esce nera sarebbe peggio di nessuna luce. */-->
+                        <linearGradient id="lp-luce" x1="0" y1="0" x2="0" y2="1">
+                            <stop class="lp-phone__sheen-stop" offset="0" stop-opacity="0"/>
+                            <stop class="lp-phone__sheen-stop" offset="0.5" stop-opacity="0.16"/>
+                            <stop class="lp-phone__sheen-stop" offset="1" stop-opacity="0"/>
+                        </linearGradient>
+                    </defs>
+
                     <rect class="lp-phone__body" x="10" y="8" width="200" height="384" rx="26"/>
                     <rect class="lp-phone__screen" x="18" y="16" width="184" height="368" rx="20"/>
 
@@ -244,16 +274,26 @@
                     <!-- l'anello della condizione fisica -->
                     <circle class="lp-phone__track" cx="110" cy="118" r="38"/>
                     <circle class="lp-phone__ring" cx="110" cy="118" r="38"
-                            stroke-dasharray="179 60" stroke-linecap="round"
-                            transform="rotate(-90 110 118)"/>
-                    <text class="lp-phone__figure" x="110" y="126" text-anchor="middle">78</text>
+                            stroke-linecap="round" transform="rotate(-90 110 118)"/>
+                    <!--/* Il rullo del numero. Cinque valori distanziati di 26, e il gruppo sale a
+                         scatti: il conteggio e' un movimento solo, non cinque comparse. La CSS lo
+                         tiene fermo sull'ultimo quando le animazioni non ci sono. */-->
+                    <g clip-path="url(#lp-finestra)">
+                        <g class="lp-phone__roll">
+                            <text class="lp-phone__figure" x="110" y="126" text-anchor="middle">0</text>
+                            <text class="lp-phone__figure" x="110" y="152" text-anchor="middle">31</text>
+                            <text class="lp-phone__figure" x="110" y="178" text-anchor="middle">54</text>
+                            <text class="lp-phone__figure" x="110" y="204" text-anchor="middle">69</text>
+                            <text class="lp-phone__figure" x="110" y="230" text-anchor="middle">78</text>
+                        </g>
+                    </g>
                     <text class="lp-phone__caption" x="110" y="172" text-anchor="middle">PRONTO</text>
 
                     <!--/* La settimana: sette caselle uguali, tre fatte e quella di oggi cerchiata.
                          Larghe 20 con 4 di stacco, da 28 a 192: la settima sta dentro lo schermo
                          come le altre sei, e una settimana con l'ultimo giorno tagliato sarebbe
                          l'unica cosa storta del disegno. */-->
-                    <g>
+                    <g class="lp-phone__week">
                         <rect class="lp-phone__day lp-phone__day--done" x="28" y="190" width="20" height="30" rx="6"/>
                         <rect class="lp-phone__day lp-phone__day--done" x="52" y="190" width="20" height="30" rx="6"/>
                         <rect class="lp-phone__day" x="76" y="190" width="20" height="30" rx="6"/>
@@ -263,17 +303,23 @@
                         <rect class="lp-phone__day" x="172" y="190" width="20" height="30" rx="6"/>
                     </g>
 
-                    <!-- la carta del coach -->
-                    <rect class="lp-phone__card" x="26" y="236" width="168" height="72" rx="14"/>
-                    <rect class="lp-phone__line lp-phone__line--accent" x="38" y="252" width="46" height="4" rx="2"/>
-                    <rect class="lp-phone__line" x="38" y="266" width="140" height="4" rx="2"/>
-                    <rect class="lp-phone__line" x="38" y="277" width="122" height="4" rx="2"/>
-                    <rect class="lp-phone__line" x="38" y="288" width="88" height="4" rx="2"/>
+                    <!--/* La carta del coach, e le sue righe che si scrivono da sinistra: e' la
+                         frase che compare mentre il modello risponde, ridotta al suo movimento. */-->
+                    <rect class="lp-phone__card lp-phone__card--1" x="26" y="236" width="168" height="72" rx="14"/>
+                    <rect class="lp-phone__line lp-phone__line--accent lp-phone__write lp-phone__write--1" x="38" y="252" width="46" height="4" rx="2"/>
+                    <rect class="lp-phone__line lp-phone__write lp-phone__write--2" x="38" y="266" width="140" height="4" rx="2"/>
+                    <rect class="lp-phone__line lp-phone__write lp-phone__write--3" x="38" y="277" width="122" height="4" rx="2"/>
+                    <rect class="lp-phone__line lp-phone__write lp-phone__write--4" x="38" y="288" width="88" height="4" rx="2"/>
 
                     <!-- la carta sotto, appena accennata -->
-                    <rect class="lp-phone__card" x="26" y="318" width="168" height="40" rx="14"/>
-                    <rect class="lp-phone__line" x="38" y="334" width="60" height="4" rx="2"/>
-                    <rect class="lp-phone__line lp-phone__line--accent" x="150" y="334" width="28" height="4" rx="2"/>
+                    <rect class="lp-phone__card lp-phone__card--2" x="26" y="318" width="168" height="40" rx="14"/>
+                    <rect class="lp-phone__line lp-phone__write lp-phone__write--5" x="38" y="334" width="60" height="4" rx="2"/>
+                    <rect class="lp-phone__line lp-phone__line--accent lp-phone__write lp-phone__write--6" x="150" y="334" width="28" height="4" rx="2"/>
+
+                    <!--/* La luce che scorre sul vetro, tagliata dallo schermo: l'ultimo tocco, ed
+                         e' anche quello che dice che il ciclo sta per ricominciare. */-->
+                    <rect class="lp-phone__sheen" x="18" y="16" width="184" height="70"
+                          fill="url(#lp-luce)" clip-path="url(#lp-schermo)"/>
                 </svg>
             </div>
         </div>

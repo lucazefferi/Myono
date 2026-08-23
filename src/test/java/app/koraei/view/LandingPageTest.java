@@ -191,4 +191,58 @@ class LandingPageTest {
     void paymentsAreNotOversold() throws IOException {
         assertThat(read(PAGE)).contains("#{landing.plans.payments}");
     }
+
+    /**
+     * The phone animates itself, and costs nothing to do it.
+     *
+     * <p>Asked for looking at the hero: "riesci a fare un componente che messo al posto di quella IMG
+     * statica faccia un'animazione figa? magari usa three JS?" — then, on hearing the price: "se 3js
+     * è troppo ovviamente non usarlo".
+     *
+     * <p>Three things are pinned here, and each is a way the decision could be undone by accident.
+     *
+     * <p><b>No library, no script.</b> This is the first screen anybody sees, often over a mobile
+     * connection, and {@code script-src 'self'} means a library would have to be copied into the
+     * repository and served from here — hundreds of kilobytes ahead of anything useful. The drawing
+     * was already an SVG; the movement is stylesheet rules.
+     *
+     * <p><b>One duration.</b> Every part of the sequence runs on the same 11s loop, with its
+     * keyframes written as percentages of it. That is what keeps eight independent animations in
+     * step with no conductor: give one of them its own duration and the picture comes apart a minute
+     * in, which is the kind of fault nobody sees in review because it needs a minute of watching.
+     *
+     * <p><b>The resting state is the finished state.</b> With animations off — reduced motion, an old
+     * browser — the ring must already be at 78 and the week already full. Anybody writing the
+     * animation from the empty state instead would ship a landing page whose phone is blank for
+     * everyone who asked for less movement.
+     */
+    @Test
+    @DisplayName("the phone animates in CSS alone, on one clock, and rests on the finished picture")
+    void thePhoneAnimatesWithoutAScript() throws IOException {
+        String page = read(PAGE);
+        String sheet = read(SHEET);
+
+        assertThat(page)
+                .as("no library was pulled in for it")
+                .doesNotContain("three")
+                .doesNotContain("<script");
+
+        // Lo stato di riposo e' quello finale: anello disegnato, rullo sull'ultimo numero.
+        assertThat(sheet).contains(".lp-phone__ring { stroke-dasharray: 239; stroke-dashoffset: 60; }");
+        assertThat(sheet).contains(".lp-phone__roll { transform: translateY(-104px); }");
+
+        // Un solo orologio per tutta la sequenza.
+        assertThat(sheet).contains("@media (prefers-reduced-motion: no-preference)");
+        String blocco = sheet.substring(sheet.indexOf("@media (prefers-reduced-motion: no-preference)"));
+        blocco = blocco.substring(0, blocco.indexOf("\n}"));
+        for (String parte : new String[] {"lp-anello", "lp-rullo", "lp-compare", "lp-giorno",
+                "lp-carta", "lp-scrive", "lp-luce"}) {
+            assertThat(blocco)
+                    .as(parte + " has to run on the shared 11s clock")
+                    .contains(parte + " 11s");
+        }
+        assertThat(blocco)
+                .as("what starts late holds its first frame, or half the week flashes on at load")
+                .contains("animation-fill-mode: backwards;");
+    }
 }
