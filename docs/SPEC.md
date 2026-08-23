@@ -351,6 +351,68 @@ informativo senza vendor lock-in.
   (cascade a schema) e i file su storage; la sessione è invalidata. Operazione
   irreversibile, dichiarata come tale.
 
+> **[v1.1] Da RF-13 in poi: quello che il prodotto è diventato.** I dodici requisiti qui sopra
+> sono l'MVP di luglio — importa i file, guarda i numeri, fai una domanda. Quello in produzione fa
+> molto altro, e finché non è stato scritto qui il documento descriveva un'applicazione più piccola
+> di quella che esiste. Sono requisiti a tutti gli effetti, non note: hanno tabelle, schermate e
+> test. Le ragioni di ogni singola scelta stanno in [DECISIONS.md](DECISIONS.md), non qui.
+
+### RF-13 — Monitor nutrizionale
+
+- Registrazione di un pasto **a parole** o **da fotografia**: il modello stima calorie e macro, e
+  la descrizione resta salvata perché l'atleta possa giudicare se la stima aveva senso.
+- **La fotografia non viene mai salvata:** viene letta una volta e scartata (§7.12).
+- Obiettivi calorici e di macro calcolati da peso, altezza, età e stile di vita, correggibili a mano.
+- **La giornata alimentare gira alle 03:00 locali**, non a mezzanotte: il piatto finito a mezzanotte
+  e mezza appartiene alla sera che si sta ancora vivendo. Tutto ciò che scrive e tutto ciò che legge
+  un pasto usa lo stesso confine.
+- Consiglio del mattino riscritto alla prima visita dopo le 05:00; storico di sette giorni con i
+  macro; correzione di una voce senza spendere una nuova stima quando le parole sono già note.
+
+### RF-14 — Schede di palestra e tracker
+
+- Schede con esercizi, serie, ripetizioni, carichi e recuperi; una scheda è un piano, mai uno storico.
+- **Scansione di una scheda da fotografia** (fino a dieci immagini in una richiesta, che conta come
+  una sola interazione) e **scrittura assistita** di una scheda a partire dalle discipline dichiarate.
+- Tracker: si esegue la scheda spuntando le serie e correggendo i numeri man mano; quello che cambia
+  torna nella scheda, e il coach può commentare cosa è cambiato.
+- Storico delle sedute svolte, con deduplica rispetto a ciò che arriva dalle sincronizzazioni.
+
+### RF-15 — Agenda e sedute programmate
+
+- Sette righe, una per giorno, con quello che è in programma; una seduta si sposta fra i giorni, si
+  salta o si riapre.
+- **Proposta di una settimana scritta dal coach**, limitata alle discipline dichiarate e accettabile
+  in blocco o da scartare: niente entra nel piano finché non si accetta.
+- Una disciplina programmata e non fatta resta segnata.
+
+### RF-16 — Peso e RF-17 — Scheda alimentare
+
+- Peso: registrazione nel tempo, andamento e bersaglio; il coach e il monitor nutrizionale leggono
+  entrambi lo stesso dato.
+- Scheda alimentare: un piano scritto dal modello con piatti e grammature, rigenerabile.
+
+### RF-18 — Discipline e obiettivi
+
+- «Cosa alleni?»: sette discipline dichiarabili, ognuna con le sedute a settimana e — dove un totale
+  settimanale significa qualcosa — i chilometri.
+- Gli obiettivi stanno sotto la disciplina a cui appartengono; il peso è una scheda a sé, perché non
+  è una disciplina.
+
+### RF-19 — Sincronizzazioni
+
+- **Strava**: OAuth, webhook per creazione, modifica, cancellazione e revoca del consenso;
+  disconnettere cancella le attività importate da lì.
+- Garmin, Apple e Google: previste, non implementate (vedi DECISIONS §2).
+
+### RF-20 — Il coach sulle schede della home
+
+- Ogni scheda della home può portare un commento scritto dal coach su quel dato, e ogni scheda ha la
+  propria riga per chiedere.
+- **Questi commenti hanno un tetto giornaliero separato** da quello delle domande dell'atleta (§9.9):
+  sono lavoro che nessuno ha chiesto, e non devono poter consumare la giornata di chi non ha ancora
+  scritto niente.
+
 ## 2.3 Flussi funzionali chiave
 
 ### 2.3.1 Import dello storico (happy path)
@@ -710,6 +772,20 @@ Sintesi delle entità:
 | `ai_memory` | Memoria semantica (pgvector) | Indice HNSW, metrica coseno |
 | `chat_conversations` / `chat_messages` | Cronologia chat e token consumati | I token per messaggio rendono il costo una misura, non una stima |
 | `daily_activity_stats` | Aggregato continuo giornaliero | Rende le query di confronto O(giorni) invece di O(sample) |
+
+**[v1.1]** Le aree nate dopo la v1.0. Sono ventiquattro tabelle in più, elencate per area invece che
+una per riga: l'elenco autoritativo resta la cartella delle migrazioni, arrivata a `V53`.
+
+| Area | Tabelle | Note |
+|---|---|---|
+| Nutrizione | `nutrition_entries`, `diet_plans` | La voce porta le parole originali oltre ai numeri, così una stima si può giudicare |
+| Palestra | `training_plans`, `training_plan_days`, `training_plan_exercises`, `training_plan_sets`, `workout_sessions`, `workout_set_logs`, `workout_exercise_notes` | Il piano e l'eseguito sono tabelle diverse: una scheda non è mai uno storico |
+| Agenda | `planned_sessions`, `plan_proposals`, `plan_proposal_sessions` | La proposta vive separata finché non viene accettata |
+| Profilo | `user_goals`, `user_disciplines`, `weight_entries`, `user_photos` | |
+| Coach | `dashboard_comments`, `box_questions` | Il commento è conservato per non riscriverlo a ogni visita |
+| Contabilità AI | `ai_calls` | Il registro unico su cui si contano tutti i tetti (§9.9) |
+| Sincronizzazioni | `provider_connections`, `provider_events`, `strava_subscription` | |
+| Sessione | `persistent_logins` | «Ricordami», con il token ruotato a ogni uso |
 
 > **Perché l'indice `(user_id, start_time DESC)`.** Corrisponde esattamente al pattern
 > di accesso dominante ("le attività dell'utente X, più recenti prima, eventualmente
@@ -1116,18 +1192,29 @@ coppie); (5) messaggio utente corrente. Budget: input troncato a ~8.000 token.
 
 ## 9.4 Catalogo dei tool
 
+**[v1.1] Il catalogo com'è oggi**, letto da `CoachTools`. Rispetto alla v1.0 tre voci non esistono
+più — `getWorkoutDetails`, `calculateProgress` e `calculateTrainingLoad` non sono mai state scritte
+con quei nomi — e cinque sono nate dopo.
+
 | Tool | Parametri | Ritorna | Fonte dati |
 |---|---|---|---|
-| `getTodayWorkout()` | — | Sintesi attività odierne | activities |
-| `getRecentWorkouts(limit)` | limit ≤ 10 | Lista sintetica ultime attività | activities |
-| `getWorkoutDetails(activityId)` | UUID | Metriche complete + zone FC + split | activities + telemetria |
-| `comparePeriods(days)` | 7 ≤ days ≤ 90 | Ultimi N giorni vs N precedenti | activities + daily_activity_stats |
-| `calculateTrainingLoad(days)` | 7 ≤ days ≤ 90 | Load totale/medio, rapporto acuto:cronico | activities |
-| `calculateProgress(metric, days)` | metric ∈ {PACE, HR, DISTANCE, LOAD} | Serie settimanale + trend | daily_activity_stats |
-| `searchTrainingMemory(query)` | testo | Ricordi rilevanti con date | ai_memory (RAG) |
-| `saveAthleteNote(content)` | testo ≤ 500 char | Conferma | ai_memory (CHAT_NOTE) |
+| `getTodayWorkout()` | — | Attività di oggi, con cadenza e ampiezza dove ci sono | activities |
+| `getRecentWorkouts(limit)` | limit ≤ 10 | Lista sintetica delle ultime attività | activities |
+| `comparePeriods(days)` | 7 ≤ days ≤ 90 | Ultimi N giorni contro gli N precedenti | activities + daily_activity_stats |
+| `getTrainingLoad()` | — | Quanto è pesata la settimana, in percentuale dell'abituale | activities |
+| `getWeeklyVolumes()` | — | Volume settimanale delle ultime settimane, per il trend | daily_activity_stats |
 | `getWeeklyPlanContext()` | — | Carico recente, recupero, obiettivi | analytics + user |
-| **[v1.1]** `suggestSections(sections)` | 1–3 nomi di `AppSection` | I nomi accettati | — (nessuna, è un'intenzione) |
+| `getGymTrainingContext()` | — | Sedute di palestra registrate in app, con carichi e note | workout_sessions |
+| `searchTrainingMemory(query)` | testo | Ricordi rilevanti con date | ai_memory (RAG) |
+| `saveAthleteNote(note)` | testo ≤ 500 char | Conferma | ai_memory (CHAT_NOTE) |
+| `updateAthleteNote(...)` | id + testo | Conferma | ai_memory |
+| `closeAthleteNote(...)` | id | Conferma | ai_memory |
+| `suggestSections(sections)` | 1–3 nomi di `AppSection` | I nomi accettati | — (nessuna, è un'intenzione) |
+
+> **Perché una nota si può anche riscrivere e chiudere.** Con il solo `saveAthleteNote` la memoria
+> cresceva per accumulo: un fastidio al ginocchio guarito restava scritto accanto a uno nuovo, e il
+> coach continuava a tenerne conto. Riscrivere serve quando la situazione è cambiata ma non finita,
+> chiudere quando ha smesso di essere vera — due verbi diversi perché sono due cose diverse.
 
 I tool ritornano record serializzati in JSON compatto con unità esplicite nei nomi
 (`distanceKm`, `avgPaceSecPerKm`): il modello non deve indovinare le unità.
@@ -1213,16 +1300,31 @@ modifica di dipendenza+config, non di codice.
 
 | Route | Template | Contenuto | Accesso |
 |---|---|---|---|
+| **[v1.1]** `/` | landing | Vetrina pubblica: cosa fa il prodotto, i piani, le due porte | pubblico |
+| **[v1.1]** `/privacy-policy` | legal/privacy | Informativa, collegata da dove si dà il consenso | pubblico |
 | `/login`, `/register` | auth/login, auth/register | Form con CSRF, errori inline, **[v1.1]** selettore lingua | pubblico |
-| `/dashboard` | dashboard/index | Widget carico, volumi, ultime attività, insight, chat rapida | USER |
-| `/activities` | activity/list | Lista paginata + filtri | USER |
-| `/activities/{id}` | activity/detail | Metriche, grafici Chart.js, zone FC | USER (owner) |
+| **[v1.1]** `/welcome/{step}` | onboarding/* | Primo accesso: corpo, discipline, obiettivi, foto, prima scheda | USER |
+| `/dashboard` | dashboard/index | Condizione fisica, carico, volumi, nutrizione, prossima seduta, chat rapida | USER |
+| `/activities`, `/activities/{id}` | activity/list, activity/detail | Lista, metriche, grafici, zone FC | USER (owner) |
 | `/import` | importer/index | Upload multiplo + lista job con polling | USER |
-| `/chat`, `/chat/{id}` | chat/index | Conversazioni, input testo/voce | USER (owner) |
-| `/profile` | user/profile | Dati atleta, obiettivi, **[v1.1]** lingua, cambio password | USER |
+| `/chat`, `/chat/{id}` | chat/index | Conversazioni, input testo/voce, collegamenti rapidi | USER (owner) |
+| **[v1.1]** `/nutrition` | dashboard (frammento) | Pasti di oggi, obiettivi, storico di sette giorni | USER |
+| **[v1.1]** `/diet` | diet/* | Scheda alimentare scritta dal coach | USER |
+| **[v1.1]** `/plans`, `/plans/{id}` | plan/* | Schede di palestra, esercizi, serie, tracker, scansione | USER (owner) |
+| **[v1.1]** `/sessions`, `/sessions/{id}` | session/* | Sedute svolte e loro tracciamento | USER (owner) |
+| **[v1.1]** `/planned` | training/* | Agenda dei sette giorni e proposta della settimana | USER |
+| **[v1.1]** `/goals` | user/goals | «Cosa alleni?», obiettivi per disciplina, volumi | USER |
+| **[v1.1]** `/weight` | weight/* | Peso nel tempo e bersaglio | USER |
+| **[v1.1]** `/connections` | connections/* | Strava: collega, sincronizza, disconnetti | USER |
+| `/profile` | user/profile | Dati atleta, **[v1.1]** lingua, tema, foto, cambio password | USER |
 | `/memory` | ai/memory | Ricordi del coach, cancellazione singola | USER |
 | `/privacy` | user/privacy | Export ZIP, cancellazione account | USER |
 | `/error/*` | error/403\|404\|500 | Pagine errore pulite | — |
+
+> **[v1.1]** Trentaquattro controller e quasi cento mapping: la tabella elenca le schermate, non
+> ogni rotta. Le mancanti sono le azioni che una schermata compie su sé stessa (spostare una seduta,
+> correggere una voce, cancellare un esercizio) e i frammenti HTMX, che non sono pagine e non hanno
+> senso da soli.
 
 ## 10.2 Struttura dei template
 

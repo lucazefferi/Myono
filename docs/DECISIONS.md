@@ -1010,3 +1010,52 @@ anybody except the browser console.
   The empty strip under the last card was a second bug in the same place: the bar's height was
   reserved twice, once by the shell and once by the footer, because the footer is unconditional in
   the shared layout. 180 px of nothing, now 96 px of deliberate ending.
+
+---
+
+## 4. Registrate a posteriori (22–23 agosto)
+
+Otto commit di prodotto sono passati senza che il documento si muovesse. Sono scritti qui adesso,
+insieme, e la data dice quello che è successo: il registro si aggiorna quando qualcuno lo chiede,
+non quando cambia il codice. È il difetto di processo che questa sezione ammette invece di nascondere.
+
+- **La tabella `box_questions` è stata cancellata, e con dentro le domande di persone vere.** Nasceva
+  quando sotto ogni scheda della home c'era una riga per chiedere; da quando le cinque vie per
+  parlare con Koræi sono diventate una, nessuno la scriveva né la leggeva. La scelta è stata fatta
+  sapendo cosa si perdeva: tenere dati che nessuna pagina mostra non è prudenza, è un archivio in
+  più da proteggere e da dichiarare nell'informativa. Dal giorno del cambio ogni domanda vive nella
+  chat, esportabile e cancellabile come tutto il resto. Nello stesso commit il nome è uscito
+  dall'elenco di `AccountResetRepository` — cancellare l'account esegue un DELETE per tabella, e uno
+  su una tabella che non esiste più è un errore in faccia a chi sta chiudendo il proprio account.
+
+- **`GET /api/import-jobs` è stata tolta perché in un anno non l'ha chiamata nessuno.** La pagina
+  degli import fa polling su un frammento HTML. Una rotta che non serve è superficie d'attacco e
+  manutenzione gratuite; il modello di risposta resta, quindi rimetterla il giorno di un'app nativa
+  è un file.
+
+- **Una revisione di produzione ha tolto il codice morto e ha piantato un fermo perché non
+  ricresca.** Diciassette righe di copy nei due bundle per cose sparite dallo schermo, sei regole di
+  stile di una scheda che non c'è più, un metodo che nessuno chiamava. Il fermo è la parte che conta:
+  `UnusedMessageKeyTest` fallisce alla prossima riga di copy che resta indietro, ed è volutamente
+  generoso con le chiavi composte a runtime (`#{'sport.' + suffix}` non nomina per esteso nessuna
+  delle sue) — una falsa accusa costa un pomeriggio, una mancata costa una riga morta per sempre.
+
+- **E ha ripassato le dieci voci OWASP provandole invece che leggendole.** La più importante è A01,
+  perché è la regola del progetto: due atleti veri, e il secondo ha chiesto a mano dieci risorse del
+  primo su ogni rotta con un id — schede, esercizi, sedute programmate, in lettura e in scrittura.
+  Nessun 200, nessuna riga di dati. Nessun controller accetta un id di utente da fuori: viene sempre
+  dalla sessione.
+
+- **L'anello della condizione fisica si ricalcola quando cambiano i bersagli**, e non solo quando
+  arriva un allenamento. Chi dichiara «tre sedute a settimana» invece di cinque ha cambiato il
+  denominatore del proprio punteggio: un numero che resta fermo dopo quella modifica sta rispondendo
+  a una domanda che non gli è più stata fatta.
+
+- **La disciplina programmata e non fatta si porta la riga rossa, il tema sopravvive all'uscita, e la
+  voce corrente è evidenziata nel menu.** Tre correzioni piccole della stessa famiglia: lo schermo
+  deve dire dove sei e cosa manca senza che tu debba ricostruirlo. Il tema che si perdeva al logout
+  era il più fastidioso — si esce, si rientra, e l'applicazione ha un altro colore.
+
+- **L'informativa privacy è pubblica e collegata da dove si dà il consenso.** Un consenso raccolto
+  accanto a un collegamento che chiede di autenticarsi per leggere cosa si sta accettando non è un
+  consenso informato.
