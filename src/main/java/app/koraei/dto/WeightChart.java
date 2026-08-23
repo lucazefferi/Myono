@@ -43,9 +43,22 @@ public record WeightChart(List<Dot> dots, String line, List<Grid> grid) {
     private static final double TOP = 12;
     private static final double BOTTOM = HEIGHT - 22;
 
-    /** The axis the athlete asked for: nought to a hundred kilogrammes, a line every twenty. */
+    /**
+     * The axis the athlete asked for: forty to a hundred kilogrammes, a line every ten.
+     *
+     * <p>It started at nought, which was the first answer to a chart whose axis moved with the
+     * readings — and nought is a weight nobody has. Sixty kilogrammes of empty space under the line
+     * pushed every dot into the top third and threw away most of the drawing. Forty is still well
+     * below any adult on this application, so the line cannot be mistaken for a scale that flatters
+     * a change, and it gives back three fifths of the height: half a kilo is now a little under one
+     * per cent of the drawing instead of half of one.
+     *
+     * <p>Ten rather than twenty for the same reason — with a shorter axis, a rule every twenty would
+     * be four lines in the whole chart, and the rules are what let somebody read a height off it.
+     */
     public static final int TOP_KG = 100;
-    public static final int STEP_KG = 20;
+    public static final int BOTTOM_KG = 40;
+    public static final int STEP_KG = 10;
 
     /** One weigh-in: a dot on the line, with its day and figure for the tooltip. */
     public record Dot(String cx, String cy, String day, String kg) {}
@@ -80,7 +93,7 @@ public record WeightChart(List<Dot> dots, String line, List<Grid> grid) {
      */
     public static WeightChart of(List<LocalDate> days, List<BigDecimal> kilos) {
         List<Grid> grid = new ArrayList<>();
-        for (int kg = TOP_KG; kg >= 0; kg -= STEP_KG) {
+        for (int kg = TOP_KG; kg >= BOTTOM_KG; kg -= STEP_KG) {
             grid.add(new Grid(kg, coordinate(yOf(kg))));
         }
         if (days.isEmpty() || days.size() != kilos.size()) {
@@ -108,15 +121,16 @@ public record WeightChart(List<Dot> dots, String line, List<Grid> grid) {
     }
 
     /**
-     * Kilogrammes to a vertical coordinate, with the axis pinned at nought and a hundred.
+     * Kilogrammes to a vertical coordinate, with the axis pinned at forty and a hundred.
      *
-     * <p>Clamped rather than allowed off the top: somebody over a hundred kilogrammes would
-     * otherwise have their line drawn above the drawing and clipped away. Their dot sits on the top
-     * rule, and the figure printed above the chart is the one that is exact.
+     * <p>Clamped at both ends rather than allowed off the drawing: a reading outside the axis would
+     * otherwise be plotted above or below the box and clipped away, which draws a line that appears
+     * to stop for no reason. A dot outside sits on the nearest rule instead, and the figure printed
+     * above the chart — which is the exact one — says what it really was.
      */
     private static double yOf(double kg) {
-        double share = Math.max(0, Math.min(1, kg / TOP_KG));
-        return BOTTOM - (BOTTOM - TOP) * share;
+        double share = (kg - BOTTOM_KG) / (double) (TOP_KG - BOTTOM_KG);
+        return BOTTOM - (BOTTOM - TOP) * Math.max(0, Math.min(1, share));
     }
 
     /** Two decimals is plenty for a 320-unit box, and the root locale keeps the dot a dot. */

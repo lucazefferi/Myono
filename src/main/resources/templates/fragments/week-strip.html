@@ -35,6 +35,18 @@
                 + (${col.isToday(today)} ? ' week-day-today' : '')
                 + (${col.isPast(today)} ? ' week-day-past' : '')">
 
+        <!--/*
+          Il giorno si presenta per primo.
+
+          "Nome del giorno della settimana in alto per primo sopra le altre info, sotto i cerchi con
+          le spunte." Stava in fondo, sotto i nomi delle discipline, e con i chilometri aggiunti
+          poco fa quei nomi erano diventati due o tre righe: il giorno finiva a un'altezza diversa in
+          ogni colonna, quindi per leggere la settimana bisognava cercarlo sette volte. In cima e'
+          allo stesso posto in tutte e sette, ed e' la prima cosa da sapere - "questo e' martedi'"
+          viene prima di "ed e' andata cosi'".
+        */-->
+        <span class="week-weekday" th:text="${col.dayName(#locale)}">gio</span>
+
         <!--/* One mark for the day, never one per session. A column this wide has room to say
              whether the day happened, and no room to count what was in it. */-->
         <span class="week-mark" aria-hidden="true">
@@ -70,8 +82,6 @@
             <span th:if="${col.isRest()}" class="week-rest-word"
                   th:text="#{dashboard.days.rest}">rest</span>
         </span>
-
-        <span class="week-weekday" th:text="${col.dayName(#locale)}">gio</span>
     </li>
 </ul>
 

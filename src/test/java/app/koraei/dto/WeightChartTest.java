@@ -15,7 +15,9 @@ import org.junit.jupiter.api.Test;
  * <p>Erano colonne alte quanto il posto della lettura fra la piu' leggera e la piu' pesante della
  * finestra, e con tre pesate dentro mezzo chilo disegnavano una colonna piena, una piu' alta e un
  * mozzicone: mezzo chilo che sembra un crollo. <i>"Non ha senso così, metti grafico a punti con
- * linea che li unisce e metti in scala da 0 a 100 con scarti di 20 kg."</i>
+ * linea che li unisce e metti in scala da 0 a 100 con scarti di 20 kg"</i> — e poi, visto il
+ * disegno: <i>"andamento peso fallo partire da 40 e scatti di 10"</i>. Nought e' un peso che nessuno
+ * ha, e quaranta chili di spazio vuoto sotto la linea spingevano i punti nel terzo alto.
  *
  * <p>Quello che questi controlli tengono fermo e' la parte che un ritocco successivo romperebbe in
  * silenzio: che l'asse resti quello dichiarato, che le coordinate siano scrivibili dentro un
@@ -32,19 +34,17 @@ class WeightChartTest {
                 java.util.Arrays.stream(kilos).map(BigDecimal::new).toList());
     }
 
-    /** Sei righe, da cento a zero, ogni venti: e' l'asse che e' stato chiesto. */
+    /** Sette righe, da cento a quaranta, ogni dieci: e' l'asse che e' stato chiesto. */
     @Test
-    @DisplayName("l'asse va da 0 a 100 con una riga ogni 20 kg")
+    @DisplayName("l'asse va da 40 a 100 con una riga ogni 10 kg")
     void theAxisIsTheOneThatWasAskedFor() {
         List<WeightChart.Grid> grid = of("82.6").grid();
 
         assertThat(grid).extracting(WeightChart.Grid::kg)
-                .containsExactly(100, 80, 60, 40, 20, 0);
-        assertThat(grid.get(0).y())
-                .as("la riga dei cento e' quella piu' in alto, cioe' con la y piu' piccola")
-                .isNotEqualTo(grid.get(5).y());
+                .containsExactly(100, 90, 80, 70, 60, 50, 40);
         assertThat(Double.parseDouble(grid.get(0).y()))
-                .isLessThan(Double.parseDouble(grid.get(5).y()));
+                .as("la riga dei cento e' quella piu' in alto, cioe' con la y piu' piccola")
+                .isLessThan(Double.parseDouble(grid.get(6).y()));
     }
 
     /**
@@ -62,8 +62,9 @@ class WeightChartTest {
         double bassa = Double.parseDouble(dots.get(2).cy());
 
         assertThat(bassa - alta)
-                .as("mezzo chilo su un asse di cento vale mezzo punto percentuale dell'altezza")
-                .isBetween(0.1, 1.5);
+                .as("mezzo chilo su un asse di sessanta vale poco meno dell'uno per cento "
+                        + "dell'altezza: visibile, e non un crollo")
+                .isBetween(0.4, 2.0);
     }
 
     /** Una pesata e' una misura, due sono una linea. */
@@ -111,6 +112,22 @@ class WeightChartTest {
         assertThat(oltre.dots().get(0).cy()).isEqualTo(oltre.grid().get(0).y());
     }
 
+    /**
+     * E sotto l'asse, alla riga in fondo.
+     *
+     * <p>Il vincolo del database accetta da venticinque chili in su, quindi qualcuno sotto i quaranta
+     * esiste sulla carta. Il suo punto si appoggia alla riga dei quaranta invece di finire fuori dal
+     * riquadro: una linea che si interrompe senza motivo e' peggio di una che tocca il fondo, e la
+     * cifra vera e' scritta sopra al disegno.
+     */
+    @Test
+    @DisplayName("sotto l'asse il punto si appoggia alla riga dei quaranta")
+    void aReadingBelowTheAxisSitsOnTheBottomRule() {
+        WeightChart sotto = of("32.0");
+
+        assertThat(sotto.dots().get(0).cy()).isEqualTo(sotto.grid().get(6).y());
+    }
+
     @Test
     @DisplayName("nessuna pesata: nessun punto, ma l'asse c'e' comunque")
     void noReadingsStillHasAnAxis() {
@@ -118,6 +135,6 @@ class WeightChartTest {
 
         assertThat(vuoto.isEmpty()).isTrue();
         assertThat(vuoto.line()).isEmpty();
-        assertThat(vuoto.grid()).hasSize(6);
+        assertThat(vuoto.grid()).hasSize(7);
     }
 }

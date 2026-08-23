@@ -1334,13 +1334,20 @@ non quando cambia il codice. È il difetto di processo che questa sezione ammett
   — «7» quando è tondo, «7,5» quando non lo è, con il separatore della lingua di chi guarda — presa
   in prestito invece che riscritta.
 
-- **Il grafico del peso è a punti uniti da una linea, su un asse fisso 0–100 kg con una riga ogni
-  20.** *«Non ha senso così.»* Erano colonne alte quanto il posto della lettura fra la più leggera e
+- **Il grafico del peso è a punti uniti da una linea, su un asse fisso 40–100 kg con una riga ogni
+  10.** *«Non ha senso così.»* Erano colonne alte quanto il posto della lettura fra la più leggera e
   la più pesante della finestra: con tre pesate dentro mezzo chilo disegnavano una colonna piena, una
   più alta e un mozzicone, cioè un crollo che non c'è stato.
 
-  **L'asse fisso è la sostanza della modifica.** Su 0–100 mezzo chilo vale mezzo punto di altezza e
-  si vede per quello che è: i punti stanno appena sopra la riga degli 80 e la linea è quasi piatta,
+  **L'asse fisso è la sostanza della modifica.** Partiva da zero — prima risposta a un grafico il cui
+  asse si muoveva con le letture — e zero è un peso che nessuno ha: quaranta chili di spazio vuoto
+  sotto la linea spingevano tutti i punti nel terzo alto e buttavano via la maggior parte del
+  disegno. *«Fallo partire da 40 e scatti di 10.»* Quaranta è comunque sotto qualunque adulto, quindi
+  la scala non può essere scambiata per una che lusinga il cambiamento, e restituisce tre quinti
+  dell'altezza. Le righe passano a dieci per la stessa ragione: su un asse più corto, una ogni venti
+  sarebbero quattro righe in tutto, e sono le righe a permettere di leggerci un'altezza.
+
+  Su 40–100 mezzo chilo vale poco meno dell'uno per cento dell'altezza e si vede per quello che è: i punti stanno appena sopra la riga degli 80 e la linea è quasi piatta,
   che è quello che la settimana è stata davvero. Le cifre esatte — il peso, i due scarti, la distanza
   dall'obiettivo — sono scritte sopra al disegno: la precisione sta nei numeri, il disegno serve a
   dire «fermo», «sale» o «scende» senza mentire sulla misura.
@@ -1353,10 +1360,20 @@ non quando cambia il codice. È il difetto di processo che questa sezione ammett
 
   Una pesata sola non viene unita a niente: due punti fanno una linea, uno fa una misura, e un
   segmento orizzontale tirato attraverso un punto solo racconterebbe una stabilità che nessuno ha
-  osservato. Sopra i cento chili il punto si appoggia alla riga in cima invece di uscire dal riquadro
-  e farsi tagliare via.
+  osservato. Fuori dall'asse il punto si appoggia alla riga più vicina — quella dei cento sopra,
+  quella dei quaranta sotto, e sotto i quaranta è un caso che esiste perché il vincolo del database
+  accetta da venticinque chili in su — invece di uscire dal riquadro e farsi tagliare via: una linea
+  che si interrompe senza motivo è peggio di una che tocca il bordo.
 
   **Niente `<title>` dentro ai punti.** Era la scorciatoia per un suggerimento al tocco, e manda la
   pagina in 500: il parser di Thymeleaf tratta `<title>` come elemento speciale dell'intestazione e
   la variabile del ciclo non arriva dentro. Non è una perdita — su un telefono non esiste il
   passaggio del dito sopra un punto da tre pixel.
+
+- **Il nome del giorno apre la colonna della settimana.** *«Nome del giorno della settimana in alto
+  per primo sopra le altre info, sotto i cerchi con le spunte.»* Stava in fondo, e finché sotto la
+  spunta c'era una parola sola stava bene lì. Poi sono arrivati i chilometri previsti e i nomi delle
+  discipline sono diventati due o tre righe: il giorno finiva a un'altezza diversa in ogni colonna,
+  quindi per leggere la settimana bisognava cercarlo sette volte. In cima è allo stesso posto in
+  tutte e sette — le colonne sono celle di una griglia, quindi alte uguali — ed è anche l'ordine in
+  cui si legge una cosa del genere: «questo è martedì» prima di «ed è andata così».
