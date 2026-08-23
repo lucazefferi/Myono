@@ -285,7 +285,7 @@ informativo senza vendor lock-in.
 - In caso di `FAILED` è mostrato un messaggio d'errore comprensibile (es. "file
   corrotto o non riconosciuto"), mai lo stack trace.
 
-### RF-07 — Elenco attività
+### RF-07 — Elenco attività (**[v1.1]** assorbito nello storico, RF-14)
 
 - Lista paginata (20 per pagina) ordinata per data decrescente, con filtri per tipo
   sport e intervallo di date.
@@ -1369,13 +1369,13 @@ modifica di dipendenza+config, non di codice.
 | `/login`, `/register` | auth/login, auth/register | Form con CSRF, errori inline, **[v1.1]** selettore lingua | pubblico |
 | **[v1.1]** `/welcome/{step}` | onboarding/* | Primo accesso: corpo, discipline, obiettivi, foto, prima scheda | USER |
 | `/dashboard` | dashboard/index | Condizione fisica, carico, volumi, nutrizione, prossima seduta, chat rapida | USER |
-| `/activities`, `/activities/{id}` | activity/list, activity/detail | **[v1.1]** Quello che ha registrato l'orologio — Strava e file .FIT — con metriche, grafici e zone FC. Nel menu accanto allo storico: sono le due metà della domanda «cosa ho fatto» | USER (owner) |
+| `/activities/{id}` | activity/detail | Un allenamento importato in dettaglio: metriche, grafici, zone FC. **[v1.1]** Non c'è più un elenco: lo storico li elenca già, e ci si arriva da lì | USER (owner) |
 | `/import` | importer/index | Upload multiplo + lista job con polling | USER |
 | `/chat`, `/chat/{id}` | chat/index | Conversazioni, input testo/voce, collegamenti rapidi | USER (owner) |
 | **[v1.1]** `/nutrition` | dashboard (frammento) | Pasti di oggi, obiettivi, storico di sette giorni | USER |
 | **[v1.1]** `/diet` | diet/* | Scheda alimentare scritta dal coach | USER |
 | **[v1.1]** `/plans`, `/plans/{id}` | plan/* | Schede di palestra, esercizi, serie, tracker, scansione | USER (owner) |
-| **[v1.1]** `/sessions`, `/sessions/{id}` | session/* | Sedute svolte e loro tracciamento | USER (owner) |
+| **[v1.1]** `/sessions`, `/sessions/{id}` | session/* | **Lo storico completo**: sedute di palestra e attività importate in una `UNION`, in ordine di data, deduplicate. Il dettaglio di una seduta è il tracker | USER (owner) |
 | **[v1.1]** `/planned` | training/* | Agenda dei sette giorni e proposta della settimana | USER |
 | **[v1.1]** `/goals` | user/goals | «Cosa alleni?», obiettivi per disciplina, volumi | USER |
 | **[v1.1]** `/weight` | weight/* | Peso nel tempo e bersaglio | USER |

@@ -76,15 +76,16 @@ class SideMenuTest {
         long links = Pattern.compile("<a th:href=\"@\\{[^}]+}\"").matcher(entries).results().count();
 
         assertThat(links)
-                .as("the menu is sixteen destinations, one line each")
-                .isEqualTo(16);
-        // Le due meta' della domanda "cosa ho fatto": la palestra tracciata qui dentro e cio' che
-        // ha registrato l'orologio. La seconda esisteva e non era in nessun menu - ci si arrivava
-        // solo dalla scheda dell'ultima sessione sulla home.
+                .as("the menu is fifteen destinations, one line each")
+                .isEqualTo(15);
+        // Una voce sola per "cosa ho fatto", e non due. Lo storico legge le due tabelle in una
+        // UNION - palestra e attivita' importate, in ordine di data, deduplicate - quindi un
+        // secondo elenco degli stessi allenamenti sotto un secondo nome era un elenco di troppo:
+        // qualunque delle due si aprisse, restava da chiedersi cosa contenesse l'altra.
         assertThat(entries)
-                .as("both halves of the history are reachable by name")
+                .as("one entry for the history, which already holds both kinds")
                 .contains("th:href=\"@{/sessions}\"")
-                .contains("th:href=\"@{/activities}\"");
+                .doesNotContain("th:href=\"@{/activities}\"");
         assertThat(entries)
                 .as("everything the bottom bar reaches is here by name too, not only as an icon")
                 .contains("th:href=\"@{/dashboard}\"")

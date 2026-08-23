@@ -64,24 +64,6 @@ public class ActivityQueryRepository {
         return jdbc.query(sql.toString(), this::mapSummary, params.toArray());
     }
 
-    /** Total matching rows, for the pager. */
-    public long count(UUID userId, ActivityFilter filter) {
-        StringBuilder sql = new StringBuilder("SELECT count(*) FROM activities WHERE user_id = ?");
-        List<Object> params = new ArrayList<>();
-        params.add(userId);
-        appendFilters(sql, params, filter);
-
-        Long total = jdbc.queryForObject(sql.toString(), Long.class, params.toArray());
-        return total != null ? total : 0L;
-    }
-
-    /** Distinct sports the athlete has recorded, to populate the filter dropdown. */
-    public List<String> distinctSports(UUID userId) {
-        return jdbc.queryForList(
-                "SELECT DISTINCT sport_type FROM activities WHERE user_id = ? ORDER BY sport_type",
-                String.class, userId);
-    }
-
     /**
      * Sum of training load over a recent window, used for the acute:chronic ratio (RF-09).
      *

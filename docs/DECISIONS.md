@@ -1158,3 +1158,21 @@ non quando cambia il codice. È il difetto di processo che questa sezione ammett
   riga cosa contiene **e dove sta l'altra metà**, con un collegamento in testa: gli allenamenti
   registrati sono corse e camminate con passo, frequenza e grafico; lo storico sono le sedute di
   palestra con carichi, note e commenti del coach.
+
+- **Due elenchi degli stessi allenamenti erano uno di troppo: è rimasto lo storico.** «Storico
+  allenamenti» legge già le due tabelle in una `UNION ALL` — sedute di palestra e attività importate,
+  in ordine di data, con la deduplica di ciò che è insieme tracciato qui e arrivato da Strava — e
+  paginava in modo esatto. La pagina «Attività» era una seconda vista degli stessi allenamenti sotto
+  un secondo nome, con i suoi filtri e il suo paginatore: qualunque delle due si aprisse, restava da
+  chiedersi cosa contenesse l'altra.
+
+  Via la rotta di elenco, il suo template, il frammento delle righe, `ActivityPage` (che era la
+  scatola del paginatore), `count` e `distinctSports` sul repository, e quindici righe di copy.
+  Resta `/activities/{id}`, il dettaglio con il grafico e le zone: è ciò che solo quella pagina fa,
+  ed è dove lo storico rimanda. Nessuna tabella e nessuna colonna sono state toccate — servono tutte
+  allo storico.
+
+  **Anche la voce di menu che avevo aggiunto poche ore prima se ne va**, e vale la pena dire perché
+  esisteva: avevo affermato che lo storico mostrasse solo la palestra, fidandomi del titolo di un
+  vecchio task invece di leggere la query. Era falso. La correzione giusta non era una voce in più,
+  era una pagina in meno.

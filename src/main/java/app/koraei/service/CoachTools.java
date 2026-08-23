@@ -139,8 +139,7 @@ public class CoachTools {
         LocalDate today = clock.today(userId);
 
         List<ActivitySummary> todays = activities
-                .list(userId, new ActivityFilter(null, today, today), 0)
-                .rows();
+                .list(userId, new ActivityFilter(null, today, today), 0);
 
         log.debug("Tool getTodayWorkout for user {} returned {} rows", userId, todays.size());
         java.time.ZoneId zone = clock.zoneOf(userId);
@@ -164,7 +163,7 @@ public class CoachTools {
         UUID userId = userIdFrom(context);
         int safeLimit = clamp(limit, 1, MAX_RECENT);
 
-        List<ActivitySummary> recent = activities.list(userId, ActivityFilter.none(), 0).rows()
+        List<ActivitySummary> recent = activities.list(userId, ActivityFilter.none(), 0)
                 .stream().limit(safeLimit).toList();
 
         java.time.ZoneId zone = clock.zoneOf(userId);
@@ -524,8 +523,7 @@ public class CoachTools {
                         new ActivityFilter(null,
                                 from.atZone(zone).toLocalDate(),
                                 to.atZone(zone).toLocalDate()),
-                        0)
-                .rows();
+                        0);
 
         double distanceKm = rows.stream()
                 .filter(row -> row.distanceMeters() != null)

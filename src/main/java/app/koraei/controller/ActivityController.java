@@ -1,9 +1,7 @@
 package app.koraei.controller;
 
-import java.time.LocalDate;
 import java.util.UUID;
 
-import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -12,7 +10,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import app.koraei.dto.ActivityFilter;
 import app.koraei.security.CurrentUser;
 import app.koraei.security.CurrentUserProvider;
 import app.koraei.service.ActivityQueryService;
@@ -21,7 +18,16 @@ import app.koraei.service.ActivityService;
 import app.koraei.service.DashboardService;
 
 /**
- * Activity list, detail and deletion (RF-07, RF-08).
+ * Activity detail and deletion (RF-08).
+ *
+ * <p>The list is gone, and it is worth saying where it went. "Storico allenamenti" reads both
+ * tables in one UNION - sedute di palestra e attivita' importate, ordinate per data, deduplicate -
+ * so this page was a second list of the same workouts under a second name, with its own filters and
+ * its own pager. Two lists of one thing is one list too many: whichever an athlete opened, they had
+ * to wonder what the other one held.
+ *
+ * <p>What is left here is what only this page does: one workout in full, with its chart and its
+ * heart-rate zones, which the history links to.
  *
  * <p>A thin adapter, as every controller here is: read the request, call a service, choose a view.
  * Note that no endpoint accepts a user id — the athlete always comes from the security context, so
@@ -47,31 +53,6 @@ public class ActivityController {
         this.dashboard = dashboard;
         this.telemetryQueries = telemetryQueries;
         this.currentUserProvider = currentUserProvider;
-    }
-
-    /**
-     * The activity list, optionally filtered.
-     *
-     * <p>When HTMX asks for it, only the table fragment is returned instead of the whole page:
-     * same controller, same template, less markup over the wire.
-     *
-     * @param htmxRequest set by HTMX on requests it makes; absent for a normal page load
-     */
-    @GetMapping("/activities")
-    public String list(
-            @RequestParam(required = false) String sport,
-            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
-            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(name = "HX-Request", required = false) String htmxRequest,
-            Model model) {
-
-        CurrentUser user = currentUserProvider.get();
-        ActivityFilter filter = new ActivityFilter(sport, from, to);
-
-        model.addAttribute("activities", activityQueries.list(user.id(), filter, page));
-        model.addAttribute("filter", filter);
-        return htmxRequest != null ? "fragments/activity-rows :: rows" : "activity/list";
     }
 
     @GetMapping("/activities/{id}")
@@ -115,6 +96,6 @@ public class ActivityController {
      * session still warm. Two pages have this button, so two values are all this needs to know.
      */
     private static String returnTo(String back) {
-        return "/dashboard".equals(back) ? "/dashboard#last-session" : "/activities";
+        return "/dashboard".equals(back) ? "/dashboard#last-session" : "/sessions";
     }
 }

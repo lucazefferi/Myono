@@ -20,7 +20,6 @@ import org.springframework.ai.chat.model.ToolContext;
 import org.springframework.ai.tool.annotation.Tool;
 
 import app.koraei.dto.ActivityFilter;
-import app.koraei.dto.ActivityPage;
 import app.koraei.dto.DashboardSummary;
 import app.koraei.model.MemorySource;
 import app.koraei.repository.WorkoutSessionRepository;
@@ -65,7 +64,7 @@ class CoachToolsIsolationTest {
         tools = new CoachTools(activities, dashboard, memory, users, workoutSessions, clock);
 
         when(activities.list(any(), any(), org.mockito.ArgumentMatchers.anyInt()))
-                .thenReturn(new ActivityPage(List.of(), 0, 0, 0, List.of()));
+                .thenReturn(List.of());
         when(dashboard.summaryFor(any()))
                 .thenReturn(new DashboardSummary(0, 0, null, List.of(),
                         new DashboardSummary.VolumeBasis(0, false), List.of(), List.of(),

@@ -8,7 +8,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import app.koraei.dto.ActivityDetail;
 import app.koraei.dto.ActivityFilter;
-import app.koraei.dto.ActivityPage;
+import app.koraei.dto.ActivitySummary;
 import app.koraei.dto.AthleteProfile;
 import app.koraei.model.Activity;
 import app.koraei.repository.ActivityQueryRepository;
@@ -48,19 +48,20 @@ public class ActivityQueryService {
     }
 
     /**
-     * One page of the athlete's activities.
+     * The athlete's activities, newest first, at most one page of them.
+     *
+     * <p>Una lista e non piu' una pagina: l'unico elenco che aveva un paginatore, dei filtri e un
+     * numero di pagina era la schermata "attivita'", che non c'e' piu' - lo storico legge le due
+     * tabelle da se'. Quello che resta sono i due letto&#8203;ri del coach, che chiedono "le ultime" e
+     * guardano solo le righe.
      *
      * @param page zero-based page number; negative values are treated as the first page rather
      *             than producing a negative OFFSET
      */
     @Transactional(readOnly = true)
-    public ActivityPage list(UUID userId, ActivityFilter filter, int page) {
+    public List<ActivitySummary> list(UUID userId, ActivityFilter filter, int page) {
         int safePage = Math.max(page, 0);
-        long total = activityQueries.count(userId, filter);
-        var rows = activityQueries.findPage(userId, filter, PAGE_SIZE, safePage * PAGE_SIZE);
-
-        int totalPages = (int) Math.ceil((double) total / PAGE_SIZE);
-        return new ActivityPage(rows, safePage, totalPages, total, activityQueries.distinctSports(userId));
+        return activityQueries.findPage(userId, filter, PAGE_SIZE, safePage * PAGE_SIZE);
     }
 
     /**

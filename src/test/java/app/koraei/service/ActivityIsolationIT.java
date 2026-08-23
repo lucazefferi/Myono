@@ -69,7 +69,7 @@ class ActivityIsolationIT extends DatabaseIntegrationTestBase {
                 "running.fit", Files.readAllBytes(FIXTURES.resolve("running.fit")))));
         runPipeline(alice);
 
-        aliceActivity = activityQueries.list(alice, ActivityFilter.none(), 0).rows().get(0).id();
+        aliceActivity = activityQueries.list(alice, ActivityFilter.none(), 0).get(0).id();
 
         // Preconditions, not ceremony. Every test below asks "does this refuse Bob?", and all of
         // them would pass for the wrong reason - or fail for one that has nothing to do with
@@ -82,8 +82,8 @@ class ActivityIsolationIT extends DatabaseIntegrationTestBase {
     @Test
     @DisplayName("an athlete's list contains only their own activities")
     void listIsScopedToTheOwner() {
-        assertThat(activityQueries.list(alice, ActivityFilter.none(), 0).rows()).hasSize(1);
-        assertThat(activityQueries.list(bob, ActivityFilter.none(), 0).rows()).isEmpty();
+        assertThat(activityQueries.list(alice, ActivityFilter.none(), 0)).hasSize(1);
+        assertThat(activityQueries.list(bob, ActivityFilter.none(), 0)).isEmpty();
     }
 
     @Test
@@ -125,7 +125,7 @@ class ActivityIsolationIT extends DatabaseIntegrationTestBase {
                 .isInstanceOf(NotFoundException.class);
 
         // And the workout is still there afterwards.
-        assertThat(activityQueries.list(alice, ActivityFilter.none(), 0).rows()).hasSize(1);
+        assertThat(activityQueries.list(alice, ActivityFilter.none(), 0)).hasSize(1);
     }
 
     @Test
