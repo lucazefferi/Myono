@@ -1141,3 +1141,10 @@ non quando cambia il codice. È il difetto di processo che questa sezione ammett
   del coach a fine seduta era ed è già l'ultima cosa che succede — dopo che la scheda ha imparato i
   carichi veri e dopo che l'allenamento è entrato nello storico — ed è subordinato ai tetti
   giornalieri: senza budget la seduta si chiude comunque, che è l'ordine giusto fra le due cose.
+
+- **Il blocco del coach sotto una scheda spazia i propri figli, e il gap sta sulla colonna.** Il
+  reset azzera i margini di tutto il documento, quindi l'avviso rosso, «riprova» e «come sto andando
+  finora?» si toccavano: tre comandi diversi che sembravano un blocco solo. Il distacco è un `gap`
+  sulla colonna e non un margine sui figli perché i figli sono di quattro tipi e compaiono a due a
+  due a seconda di cosa è successo — qualunque margine scritto su uno lascerebbe scoperta una delle
+  combinazioni. Misurato: da 16 e 12 pixel a 28 e 24.

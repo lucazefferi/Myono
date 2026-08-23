@@ -2761,7 +2761,28 @@ body:has(.chat-shell) nav.top { max-width: 860px; }
 /* ---------- the coach under each box ----------
    Advice, the day's questions about it, and the line the next one is typed into. Quiet throughout:
    it is a footnote to the numbers above, not a second heading competing with them. */
-.box-comment { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line-soft); }
+/*
+  Il blocco del coach sotto una scheda: avviso, bottoni, attesa, consiglio.
+
+  In colonna con un distacco, e la ragione e' il reset: "* { margin: 0 }" azzera i margini di tutto
+  il documento, quindi un avviso, il bottone "riprova" e quello che chiede il parere si toccavano -
+  tre comandi diversi che sembravano un blocco solo. "Troppo attaccato, stacca."
+
+  Il gap e non un margine sui figli: i figli sono di quattro tipi diversi e compaiono a due a due a
+  seconda di cosa e' successo, quindi qualunque margine scritto su uno di loro lascerebbe scoperta
+  una delle combinazioni. La spaziatura appartiene alla colonna, non a chi ci sta dentro.
+
+  Niente align-items: i figli devono restare larghi quanto la carta - il riquadro del consiglio per
+  primo - e sono i bottoni dentro ai moduli a essere larghi quanto il loro testo.
+*/
+.box-comment {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line-soft);
+}
 .box-comment .ai-feedback { margin: 0 0 4px; }
 .box-comment-wait { font-size: 13px; margin: 0; }
 /* When the advice was written. Small, under it: advice is rewritten when something happens rather
