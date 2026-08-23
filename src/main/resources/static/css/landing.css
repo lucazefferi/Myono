@@ -595,6 +595,166 @@ p.lp-signout {
   50% { opacity: 1; transform: scale(1.06); }
 }
 
+
+/* ==========================================================================
+   Il resto della vetrina si muove: il marchio, il bottone, le sezioni, il piano
+   ==========================================================================
+
+   "Mettila anche sull'anello Koraei, poi metti anche un effetto sul bottone crea account tipo
+   scanner, in generale metti un po' di animazioni nella landing e poi metti in risalto la card
+   abbonamento a pagamento."
+
+   Stesse regole del telefono qui sopra: nessuna libreria, nessuna riga di script, e ogni cosa parte
+   dallo stato in cui deve restare - chi ha chiesto meno movimento vede la pagina ferma e intera.
+   ========================================================================== */
+
+/* ---------- il marchio si disegna ----------
+
+   Una volta sola, all'apertura, e poi sta fermo. Un anello che gira in eterno nella barra fissa e'
+   un movimento che accompagna la lettura di tutta la pagina, e a quel punto non dice piu' niente:
+   dice solo che qualcosa si muove. Disegnarlo una volta e' l'atto di presentarsi.
+
+   La circonferenza di r=10 e' 62,83. Solo in vetrina, non nell'applicazione: dentro, la barra la si
+   attraversa cinquanta volte al giorno. */
+@media (prefers-reduced-motion: no-preference) {
+  .lp-logo .logo-ring circle,
+  .lp-hero__brand .logo-ring circle {
+    stroke-dasharray: 63;
+    animation: lp-marchio 1.1s cubic-bezier(.3, .8, .35, 1) both;
+  }
+  .lp-hero__brand .logo-ring circle { animation-delay: .15s; }
+}
+@keyframes lp-marchio {
+  from { stroke-dashoffset: 63; opacity: .2; }
+  to { stroke-dashoffset: 0; opacity: 1; }
+}
+
+/* ---------- lo scanner sul bottone che porta all'iscrizione ----------
+
+   Una lama di luce inclinata che attraversa la pillola: e' il gesto che l'applicazione fa davvero
+   quando legge la foto di un piatto o di una scheda, quindi il bottone che porta dentro fa lo stesso
+   movimento. Il taglio a 20 gradi e' quello che lo fa leggere come una lettura e non come un
+   riflesso.
+
+   Passa ogni quattro secondi e mezzo, e il passaggio dura mezzo secondo: il resto e' pausa. Un
+   bottone che luccica di continuo e' una pubblicita', uno che luccica ogni tanto e' un invito.
+
+   Al passaggio del dito o del puntatore riparte subito e piu' svelta - li' e' una risposta, e una
+   risposta arriva adesso.
+
+   overflow: hidden sulla pillola, cosi' la lama e' tagliata dai bordi arrotondati invece di uscire
+   dai lati; e position: relative, che senza il ::after si ancorerebbe alla pagina. */
+.lp-btn--scan { position: relative; overflow: hidden; isolation: isolate; }
+.lp-btn--scan::after {
+  content: "";
+  position: absolute;
+  top: -60%;
+  bottom: -60%;
+  width: 42px;
+  left: -60px;
+  transform: skewX(-20deg);
+  /* Bianco, e non var(--on-accent): quello e' il colore del TESTO sull'accento, cioe' quasi nero
+     su tutte e quattro le palette. La lama usciva scura - un'ombra che attraversa il bottone invece
+     di una luce. Visto in uno screenshot del bottone con l'animazione fermata a meta' corsa. */
+  background: linear-gradient(90deg,
+              transparent,
+              rgba(255, 255, 255, .5),
+              transparent);
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lp-btn--scan::after { animation: lp-scanner 4.5s ease-in-out infinite; }
+  .lp-btn--scan:hover::after { animation-duration: 1.1s; }
+}
+@keyframes lp-scanner {
+  0% { left: -60px; opacity: 0; }
+  4% { opacity: 1; }
+  14% { left: 100%; opacity: 1; }
+  16%, 100% { left: 100%; opacity: 0; }
+}
+
+/* ---------- le sezioni arrivano mentre si scorre ----------
+
+   Legate allo scorrimento e non a un orologio: un blocco che si anima dopo tot secondi si anima
+   anche quando e' fuori schermo, e chi ci arriva scorrendo lo trova gia' finito. "animation-timeline:
+   view()" fa avanzare l'animazione con la posizione dell'elemento nella finestra, che e' la stessa
+   cosa che si fa di solito con un osservatore in JavaScript - qui senza JavaScript.
+
+   Dentro a @supports perche' oggi la sanno fare i browser di Chrome e non ancora Safari. Dove non
+   c'e', la regola non si applica affatto: i blocchi stanno dove sono, opachi e fermi, cioe' la
+   pagina di prima. E' il motivo per cui l'animazione toglie e non aggiunge - parte dallo stato
+   finale e lo raggiunge - invece di nascondere qualcosa che poi qualcuno deve mostrare. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .lp-head, .lp-card, .lp-step, .lp-row, .lp-fact, .lp-plan, .lp-split > * {
+      animation: lp-entra linear both;
+      animation-timeline: view();
+      animation-range: entry 4% entry 46%;
+    }
+    /* Le sei parole della striscia entrano una dopo l'altra: sono una riga sola, e una riga sola
+       che compare tutta insieme e' un blocco che appare. */
+    .lp-pillar {
+      animation: lp-entra-parola linear both;
+      animation-timeline: view();
+      animation-range: entry 2% entry 40%;
+    }
+  }
+}
+@keyframes lp-entra {
+  from { opacity: 0; transform: translateY(26px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes lp-entra-parola {
+  from { opacity: 0; transform: translateY(10px); letter-spacing: 5px; }
+  to { opacity: 1; transform: none; letter-spacing: 2px; }
+}
+
+/* Le schede rispondono al dito. Due pixel e un bordo: quanto basta a dire "questa e' una cosa",
+   niente di piu' - non sono premibili e non devono sembrarlo. */
+.lp-card { transition: transform .2s ease, border-color .2s ease; }
+.lp-card:hover { transform: translateY(-3px); border-color: var(--accent-line); }
+@media (prefers-reduced-motion: reduce) {
+  .lp-card { transition: none; }
+  .lp-card:hover { transform: none; }
+}
+
+/* ---------- il piano a pagamento, messo in risalto ----------
+
+   Era gia' segnato - bordo dell'accento e un'etichetta - e sulla fila si leggeva come il gemello del
+   gratuito con una riga di colore in piu'. Adesso e' piu' grande degli altri, sta su un fondo suo,
+   ha un alone che respira e l'etichetta che si sente.
+
+   Il rialzo e' scale e non un'altezza diversa: la fila resta una griglia di celle uguali, quindi
+   nessuno degli altri si sposta, e su telefono - dove le schede si impilano - lo tolgo, perche' li'
+   una scheda piu' larga delle altre esce dalla colonna invece di emergere. */
+.lp-plan--featured {
+  background:
+    radial-gradient(120% 80% at 50% 0%,
+                    color-mix(in srgb, var(--accent) 12%, transparent), transparent 70%),
+    linear-gradient(180deg, var(--surface), var(--surface-2));
+}
+@media (min-width: 720px) {
+  .lp-plan--featured { transform: scale(1.045); z-index: 1; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lp-plan--featured { animation: lp-piano 3.6s ease-in-out infinite; }
+  .lp-plan__tag { animation: lp-etichetta 3.6s ease-in-out infinite; }
+}
+/* L'alone respira sul bordo, non sul contenuto: e' la scheda a farsi notare, e il prezzo dentro
+   deve restare leggibile mentre lo fa. */
+@keyframes lp-piano {
+  0%, 100% { box-shadow: var(--shadow-card),
+                         0 0 0 1px color-mix(in srgb, var(--accent) 26%, transparent),
+                         0 0 26px color-mix(in srgb, var(--accent) 14%, transparent); }
+  50% { box-shadow: var(--shadow-card),
+                    0 0 0 1px color-mix(in srgb, var(--accent) 55%, transparent),
+                    0 0 44px color-mix(in srgb, var(--accent) 30%, transparent); }
+}
+@keyframes lp-etichetta {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2px); }
+}
+
 /* ---------- il problema e la risposta ---------- */
 
 .lp-split {

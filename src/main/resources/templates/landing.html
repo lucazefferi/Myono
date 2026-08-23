@@ -210,7 +210,11 @@
                 </p>
 
                 <div class="lp-hero__actions">
-                    <a class="lp-btn lp-btn--primary lp-btn--lg" th:href="@{/register}"
+                    <!--/* --scan: la luce che attraversa il bottone, come il vetro dello scanner.
+                         Solo qui e sul piano Pro - i due punti in cui si chiede di iscriversi.
+                         Metterla su ogni bottone pieno della pagina sarebbe stata la pagina intera
+                         che lampeggia, e nessuno dei tre avrebbe piu' detto "premi me". */-->
+                    <a class="lp-btn lp-btn--primary lp-btn--lg lp-btn--scan" th:href="@{/register}"
                        th:text="#{landing.signUp}">Create an account</a>
                     <a class="lp-btn lp-btn--ghost lp-btn--lg" href="#come-funziona"
                        th:text="#{landing.hero.discover}">See how it works</a>
@@ -535,7 +539,7 @@
                         <li th:text="#{landing.plans.pro.4}">The day's session adapts to your readiness</li>
                         <li th:text="#{landing.plans.pro.5}">Assessments you can question</li>
                     </ul>
-                    <a class="lp-btn lp-btn--primary" th:href="@{/register}"
+                    <a class="lp-btn lp-btn--primary lp-btn--scan" th:href="@{/register}"
                        th:text="#{landing.plans.pro.cta}">Start free</a>
                 </article>
             </div>

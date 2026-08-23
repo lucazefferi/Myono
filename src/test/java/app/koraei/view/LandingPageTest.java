@@ -245,4 +245,49 @@ class LandingPageTest {
                 .as("what starts late holds its first frame, or half the week flashes on at load")
                 .contains("animation-fill-mode: backwards;");
     }
+
+    /**
+     * The rest of the landing moves too, and none of it costs a request.
+     *
+     * <p>"Mettila anche sull'anello Koræi, poi metti anche un effetto sul bottone crea account tipo
+     * scanner, in generale metti un po' di animazioni nella landing e poi metti in risalto la card
+     * abbonamento a pagamento."
+     *
+     * <p>What is worth guarding is where each one is allowed to appear. The scanning blade belongs to
+     * the two buttons that ask for a sign-up and nowhere else — put it on every filled button and the
+     * page flickers, and none of the three says "press me" any more. The scroll-driven reveals have
+     * to stay inside {@code @supports}, because Safari does not have that timeline yet and the rule
+     * that hides a block must never reach a browser that cannot bring it back. And the paid plan is
+     * enlarged only where the cards sit side by side: on a phone they stack, and a card wider than
+     * its column leaves the page instead of standing out.
+     */
+    @Test
+    @DisplayName("the mark draws once, two buttons scan, the reveals are guarded, the paid plan leads")
+    void theLandingMovesWhereItShould() throws IOException {
+        String page = read(PAGE);
+        String sheet = read(SHEET);
+
+        assertThat(page.split("lp-btn--scan", -1).length - 1)
+                .as("the blade is on the two sign-up buttons only")
+                .isEqualTo(2); // l'eroe e il piano Pro, e nessun altro
+        assertThat(sheet).contains(".lp-btn--scan { position: relative; overflow: hidden;");
+
+        assertThat(sheet)
+                .as("the mark draws itself once and then stops - a ring turning forever in a fixed "
+                        + "bar is movement that accompanies the whole page and says nothing")
+                .contains("animation: lp-marchio 1.1s")
+                .doesNotContain("lp-marchio 1.1s cubic-bezier(.3, .8, .35, 1) infinite");
+
+        // Le comparse legate allo scorrimento vivono dentro @supports: dove il browser non le sa
+        // fare, la regola non si applica e i blocchi restano visibili.
+        int guardia = sheet.indexOf("@supports (animation-timeline: view())");
+        assertThat(guardia).as("the scroll-driven reveals are behind a support check").isGreaterThan(0);
+        assertThat(sheet.indexOf("animation-timeline: view();"))
+                .as("and no use of it escapes that check")
+                .isGreaterThan(guardia);
+
+        assertThat(sheet)
+                .as("the paid plan is only enlarged where the cards are side by side")
+                .contains("@media (min-width: 720px) {\n  .lp-plan--featured { transform: scale(1.045);");
+    }
 }
