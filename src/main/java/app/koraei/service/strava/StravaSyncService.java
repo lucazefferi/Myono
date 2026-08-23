@@ -6,6 +6,7 @@ import app.koraei.event.ActivityImportedEvent;
 import app.koraei.model.SportType;
 import app.koraei.repository.ActivityRepository;
 import app.koraei.repository.StravaConnectionRepository;
+import app.koraei.repository.StravaEventQueue;
 import app.koraei.service.ActivityService;
 import app.koraei.service.DashboardService;
 import app.koraei.service.TrainingLoadCalculator;
@@ -37,6 +38,7 @@ public class StravaSyncService {
     private static final String SOURCE = "STRAVA";
 
     private final StravaConnectionRepository connections;
+    private final StravaEventQueue queue;
     private final ActivityRepository activities;
     private final ActivityService activityService;
     private final StravaClient client;
@@ -49,12 +51,14 @@ public class StravaSyncService {
     private final DashboardService dashboard;
     private final TransactionTemplate transactions;
 
-    public StravaSyncService(StravaConnectionRepository connections, ActivityRepository activities,
+    public StravaSyncService(StravaConnectionRepository connections, StravaEventQueue queue,
+            ActivityRepository activities,
             ActivityService activityService, StravaClient client, TokenCipher cipher, IdGenerator ids,
             @Qualifier("fitImportExecutor") Executor executor, TrainingLoadCalculator trainingLoad,
             UserService users, ApplicationEventPublisher events, DashboardService dashboard,
             TransactionTemplate transactions) {
         this.connections = connections;
+        this.queue = queue;
         this.activities = activities;
         this.activityService = activityService;
         this.client = client;
@@ -119,11 +123,18 @@ public class StravaSyncService {
      *       thing, minus the revocation call that has already happened.
      * </ul>
      *
-     * <p>Note which of these touch the network. Creating and updating need a fetch, so they go to
-     * the import queue and are allowed to be dropped when it is full — the workout is delayed, and
-     * the next manual sync re-reads it. Deleting and deauthorizing are local statements, so they
-     * run inline: queueing them would mean a full queue could silently discard the one class of
-     * event we are contractually obliged not to lose.
+     * <p>Note which of these touch the network. Creating and updating need a fetch, so they are
+     * <b>written to the queue and imported by {@link StravaEventPoller}</b>, not done here: this
+     * method runs inside Strava's own HTTP request, and everything it does is time Strava spends
+     * waiting for a 200. Deleting and deauthorizing are local statements against our own database,
+     * so they run inline — they cost two queries, and the API Agreement gives 48 hours for a
+     * deletion, which is not something to make depend on a queue draining.
+     *
+     * <p>This used to hand the fetch to an in-memory executor. Two threads and a queue of eight is
+     * ten events in flight; the eleventh was rejected and <em>dropped</em> — after its deduplication
+     * key had been written, so Strava's own retry was then recognised as a duplicate and thrown
+     * away too. A hundred athletes finishing at the same time lost about ninety workouts, silently.
+     * The queue that replaces it is a table: full means longer, not lost.
      */
     public void acceptWebhook(long athleteId, long objectId, String objectType, String aspectType,
             long eventTime, boolean authorizationWithdrawn) {
@@ -143,31 +154,42 @@ public class StravaSyncService {
             return;
         }
         String key = sha256(athleteId + ":" + objectId + ":" + aspectType + ":" + eventTime);
-        if (!connections.rememberEvent(key, athleteId, objectId, aspectType)) {
-            return;
-        }
         if ("delete".equals(aspectType)) {
-            deleteImported(connection.userId(), objectId);
+            // Locale e definitivo: si fa qui, e la riga si scrive solo per riconoscere il doppione.
+            if (queue.enqueue(key, athleteId, objectId, aspectType)) {
+                deleteImported(connection.userId(), objectId);
+                queue.done(key);
+            }
             return;
         }
         if (!"create".equals(aspectType) && !"update".equals(aspectType)) {
             return;
         }
-        // An update replaces rather than patches: our row holds only figures Strava computes, so
-        // dropping it and re-reading is both simpler than field-by-field merging and correct for
-        // every field at once. Nothing of the athlete's own is attached to a Strava activity.
-        boolean replace = "update".equals(aspectType);
-        try {
-            executor.execute(() -> {
-                if (replace) {
-                    deleteImported(connection.userId(), objectId);
-                }
-                syncConnection(connection, objectId);
-            });
-        } catch (RejectedExecutionException queueFull) {
-            log.warn("Import queue full; dropping Strava {} event {} for connection {}",
+        // In coda, e basta: la lettura da Strava la fa il poller. Se la chiave c'e' gia' questo e'
+        // un rinvio dello stesso evento, e non va accodato due volte.
+        if (queue.enqueue(key, athleteId, objectId, aspectType)) {
+            log.debug("Queued Strava {} event {} for connection {}",
                     aspectType, objectId, connection.id());
         }
+    }
+
+    /**
+     * Imports one queued event. Called by the poller, outside Strava's request.
+     *
+     * <p>An update replaces rather than patches: our row holds only figures Strava computes, so
+     * dropping it and re-reading is both simpler than field-by-field merging and correct for every
+     * field at once. Nothing of the athlete's own is attached to a Strava activity.
+     *
+     * @throws IllegalStateException when the connection is gone, so the poller can settle the row
+     *     rather than retry an import that can never succeed
+     */
+    public void importQueued(long athleteId, long objectId, String aspectType) {
+        StravaConnection connection = connections.findByAthleteId(athleteId)
+                .orElseThrow(() -> new IllegalStateException("no Strava connection for this athlete"));
+        if ("update".equals(aspectType)) {
+            deleteImported(connection.userId(), objectId);
+        }
+        syncConnection(connection, objectId);
     }
 
     /**

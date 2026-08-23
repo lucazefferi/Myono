@@ -1176,3 +1176,37 @@ non quando cambia il codice. È il difetto di processo che questa sezione ammett
   esisteva: avevo affermato che lo storico mostrasse solo la palestra, fidandomi del titolo di un
   vecchio task invece di leggere la query. Era falso. La correzione giusta non era una voce in più,
   era una pagina in meno.
+
+- **Gli eventi di Strava vanno in una coda su tabella, non in un executor.** Nato da un'analisi:
+  «cento utenti finiscono di allenarsi e Strava chiama il nostro endpoint, cosa succede?». La
+  risposta sulla velocità era rassicurante — il webhook scriveva una riga e rispondeva, l'app non
+  rallentava — ma l'importazione non sopravviveva alla raffica.
+
+  L'executor era `core=2, max=2, queue=8`: dieci eventi in volo, l'undicesimo rifiutato e scartato
+  con un warning. E il colpo di grazia era l'ordine: la chiave di deduplica veniva scritta **prima**
+  di accodare, quindi il rinvio di Strava — stesso corpo, stessa chiave — veniva riconosciuto come
+  doppione e buttato via anche lui. L'allenamento non arrivava più, e non c'era un errore da
+  leggere: c'era un silenzio. In più, un rilascio su Railway perdeva tutto ciò che era in volo.
+
+  **La coda è la tabella che c'era già.** `provider_events` smette di essere una ricevuta e diventa
+  un lavoro: `status`, `attempts`, `next_attempt_at`. Il webhook scrive e risponde 200; un poller
+  prende quattro righe ogni dieci secondi con `FOR UPDATE SKIP LOCKED` e le lavora fuori dalla
+  richiesta di Strava. Se il processo muore, la riga è ancora `PENDING` e torna esigibile da sola —
+  che è esattamente ciò che una coda in memoria non può fare.
+
+  **Niente RabbitMQ**, e vale la pena scrivere perché no: è lo stesso meccanismo che gli import .FIT
+  usano da sempre qui, quindi non introduce niente di nuovo da tenere in piedi. Un broker aggiunge
+  un servizio (alta disponibilità, coda dei morti, credenziali, monitoraggio, bolletta) per un
+  problema che un Postgres risolve, e diventa la risposta giusta il giorno in cui i consumatori sono
+  due o l'import è un'unità di deploy separata. C'è anche un tetto che nessuna coda alza: Strava dà
+  cento chiamate ogni quindici minuti, quindi cento arrivi insieme vanno spalmati comunque — quattro
+  ogni dieci secondi sono ventiquattro al minuto, che smaltiscono una raffica in pochi minuti stando
+  larghi sotto quel limite.
+
+  **Il tentativo si conta mentre si prende la riga**, nella stessa istruzione, e la prossima scadenza
+  viene spostata di un minuto: è il cane da guardia, senza bisogno che nessuno accorga di niente. Se
+  il lavoratore sparisce, la riga ridiventa esigibile da sé.
+
+  Cancellazione e revoca del consenso restano immediate: sono affermazioni locali sul nostro
+  database, costano due query, e l'API Agreement dà 48 ore per una cancellazione — non è una cosa da
+  far dipendere da una coda che si svuota.

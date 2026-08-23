@@ -102,14 +102,6 @@ public class StravaConnectionRepository {
                 athleteId);
     }
 
-    public boolean rememberEvent(String key, long athleteId, long objectId, String type) {
-        return jdbc.update("""
-                INSERT INTO provider_events
-                    (dedup_key, provider, provider_user_id, external_object_id, event_type)
-                VALUES (?, 'STRAVA', ?, ?, ?) ON CONFLICT DO NOTHING
-                """, key, athleteId, objectId, type) == 1;
-    }
-
     /**
      * Binds an {@link Instant} as a JDBC timestamp.
      *

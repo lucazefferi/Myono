@@ -13,6 +13,7 @@ import static org.mockito.Mockito.when;
 import app.koraei.dto.StravaConnection;
 import app.koraei.repository.ActivityRepository;
 import app.koraei.repository.StravaConnectionRepository;
+import app.koraei.repository.StravaEventQueue;
 import app.koraei.service.ActivityService;
 import app.koraei.service.DashboardService;
 import app.koraei.service.TrainingLoadCalculator;
@@ -43,6 +44,7 @@ class StravaSyncServiceTest {
     private static final UUID CONNECTION = UUID.randomUUID();
 
     private final StravaConnectionRepository connections = mock(StravaConnectionRepository.class);
+    private final StravaEventQueue queue = mock(StravaEventQueue.class);
     private final ActivityService activityService = mock(ActivityService.class);
     private final StravaClient client = mock(StravaClient.class);
     private final DashboardService dashboard = mock(DashboardService.class);
@@ -52,13 +54,13 @@ class StravaSyncServiceTest {
     @BeforeEach
     void setUp() {
         // Runs submitted work on the calling thread, so an asynchronous import is observable here.
-        service = new StravaSyncService(connections, mock(ActivityRepository.class), activityService,
+        service = new StravaSyncService(connections, queue, mock(ActivityRepository.class), activityService,
                 client, mock(TokenCipher.class), mock(IdGenerator.class), Runnable::run,
                 mock(TrainingLoadCalculator.class), mock(UserService.class),
                 mock(ApplicationEventPublisher.class), dashboard, directTransactions());
 
         when(connections.findByAthleteId(ATHLETE)).thenReturn(Optional.of(connection()));
-        when(connections.rememberEvent(anyString(), anyLong(), anyLong(), anyString())).thenReturn(true);
+        when(queue.enqueue(anyString(), anyLong(), anyLong(), anyString())).thenReturn(true);
     }
 
     private static StravaConnection connection() {
@@ -96,10 +98,41 @@ class StravaSyncServiceTest {
         verify(dashboard, never()).invalidate(any());
     }
 
+    /**
+     * Creating and updating are queued, not done inside Strava's request.
+     *
+     * <p>Questo metodo gira dentro alla chiamata HTTP di Strava, e tutto cio' che fa e' tempo che
+     * Strava passa ad aspettare un 200. Prima la lettura veniva passata a un executor in memoria da
+     * due thread e coda otto: oltre il decimo evento veniva rifiutata e scartata, dopo che la chiave
+     * di deduplica era gia' scritta - quindi anche il rinvio di Strava spariva come doppione. Cento
+     * atleti insieme perdevano una novantina di allenamenti, in silenzio.
+     */
     @Test
-    @DisplayName("an updated activity is replaced, not left stale")
-    void updateReplacesOurCopy() {
+    @DisplayName("an update is written to the queue instead of fetched inside the request")
+    void updateIsQueued() {
         service.acceptWebhook(ATHLETE, 12345, "activity", "update", 1, false);
+
+        verify(queue).enqueue(anyString(), eq(ATHLETE), eq(12345L), eq("update"));
+        // Niente rete e niente scritture qui dentro: il lavoro e' una riga in una tabella.
+        verifyNoInteractions(client);
+        verify(activityService, never()).deleteFromSource(any(), anyString(), anyString());
+    }
+
+    /**
+     * And when the poller picks it up, the copy is replaced rather than patched.
+     *
+     * <p>La lettura da Strava fallisce qui, perche' in un test unitario non c'e' nessun Strava: il
+     * punto e' proprio l'ordine. La cancellazione avviene PRIMA della lettura, quindi un aggiornamento
+     * non puo' lasciare la vecchia copia accanto alla nuova nemmeno se la lettura va male.
+     */
+    @Test
+    @DisplayName("importing an update deletes our copy before re-reading it")
+    void importedUpdateReplacesOurCopy() {
+        try {
+            service.importQueued(ATHLETE, 12345, "update");
+        } catch (RuntimeException noStravaHere) {
+            // atteso: il client e' un mock senza risposte
+        }
 
         verify(activityService).deleteFromSource(USER, "STRAVA", "12345");
     }
@@ -138,7 +171,7 @@ class StravaSyncServiceTest {
 
         service.acceptWebhook(999L, 12345, "activity", "delete", 1, false);
 
-        verify(connections, never()).rememberEvent(anyString(), anyLong(), anyLong(), anyString());
+        verify(queue, never()).enqueue(anyString(), anyLong(), anyLong(), anyString());
         verifyNoInteractions(activityService);
     }
 
@@ -146,7 +179,7 @@ class StravaSyncServiceTest {
     @Test
     @DisplayName("a duplicate event is dropped")
     void duplicateEventIsDropped() {
-        when(connections.rememberEvent(anyString(), eq(ATHLETE), anyLong(), anyString())).thenReturn(false);
+        when(queue.enqueue(anyString(), eq(ATHLETE), anyLong(), anyString())).thenReturn(false);
 
         service.acceptWebhook(ATHLETE, 12345, "activity", "delete", 1, false);
 

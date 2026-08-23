@@ -442,6 +442,21 @@ informativo senza vendor lock-in.
 
 - **Strava**: OAuth, webhook per creazione, modifica, cancellazione e revoca del consenso;
   disconnettere cancella le attività importate da lì.
+- **[v1.1] Il webhook scrive in coda e risponde 200; l'importazione la fa un poller.** Creazione e
+  modifica hanno bisogno di leggere da Strava, e quella lettura non può stare dentro la richiesta di
+  Strava: `provider_events` porta ora `status`, `attempts` e `next_attempt_at`, e un poller
+  (`StravaEventPoller`, quattro righe ogni dieci secondi) le prende con `FOR UPDATE SKIP LOCKED` —
+  lo stesso meccanismo della coda degli import .FIT (§8.2), nessun broker. Cancellazione e revoca
+  restano immediate: sono affermazioni locali, e l'API Agreement dà 48 ore per una cancellazione.
+- **[v1.1] Perché non un executor in memoria.** Ce n'era uno, due thread e coda otto: dieci eventi
+  in volo, l'undicesimo rifiutato e **scartato** — dopo che la chiave di deduplica era già scritta,
+  quindi anche il rinvio di Strava veniva riconosciuto come doppione e buttato. Cento atleti che
+  finiscono insieme perdevano una novantina di allenamenti in silenzio, e un rilascio perdeva ciò che
+  era in volo. Con la coda su tabella la sovrapressione è «la coda si allunga».
+- **[v1.1] Ritentativi**: un minuto, quattro, nove (il quadrato dei tentativi), fino a quattro
+  tentativi; poi la riga resta `FAILED` con il motivo. Il tentativo si conta *mentre* si prende la
+  riga, così un processo che muore a metà non lascia un lavoro riprovabile per sempre. Le ricevute
+  chiuse si cancellano dopo sette giorni; una `PENDING` non si cancella mai per età.
 - Garmin, Apple e Google: previste, non implementate (vedi DECISIONS §2).
 
 ### RF-20 — Il coach sulle schede della home
@@ -823,7 +838,7 @@ una per riga: l'elenco autoritativo resta la cartella delle migrazioni, arrivata
 | Profilo | `user_goals`, `user_disciplines`, `weight_entries`, `user_photos` | |
 | Coach | `dashboard_comments`, `box_questions` | Il commento è conservato per non riscriverlo a ogni visita |
 | Contabilità AI | `ai_calls` | Il registro unico su cui si contano tutti i tetti (§9.9) |
-| Sincronizzazioni | `provider_connections`, `provider_events`, `strava_subscription` | |
+| Sincronizzazioni | `provider_connections`, `provider_events`, `strava_subscription` | **[v1.1]** `provider_events` è la **coda** degli eventi Strava, non più solo una ricevuta: `status`, `attempts`, `next_attempt_at` (migrazione `V55`) |
 | Sessione | `persistent_logins` | «Ricordami», con il token ruotato a ogni uso |
 
 > **Perché l'indice `(user_id, start_time DESC)`.** Corrisponde esattamente al pattern
