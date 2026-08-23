@@ -200,4 +200,51 @@ class BottomBarTest {
                 .as("named columns leave a hole behind any child that is not rendered")
                 .doesNotContain("grid-template-columns");
     }
+
+    /**
+     * The keyboard covers the bar; it does not lift it into the middle of the screen.
+     *
+     * <p>Reported from production with a screenshot of an iPhone: the quick tab sitting halfway up
+     * the page, on top of the text, with the keyboard under it. "Quando si apre la tastiera deve
+     * coprire il tab rapido, non spostarlo sopra la tastiera."
+     *
+     * <p>It was our own doing. The bar is lifted by {@code --viewport-bottom} — the distance between
+     * what the page was laid out against and what is actually visible — which is the fix for a
+     * different defect: the address bar slides away, the visible area grows, and a bar left at the
+     * old bottom edge ends up part-way up the screen. The keyboard changes the same measurement in
+     * the same direction, so the same correction fired, and lifted the bar by the height of the
+     * keyboard.
+     *
+     * <p>The two look identical to arithmetic and are opposites in intent, so they are told apart by
+     * the only thing that distinguishes them: the keyboard is open because something you can type
+     * into has focus. With focus in a field the lift is zero, and the bar stays at the bottom of the
+     * layout viewport — which is exactly where the keyboard covers it.
+     */
+    @Test
+    @DisplayName("with focus in a text field the bar is not lifted, so the keyboard covers it")
+    void theKeyboardCoversTheBarInsteadOfMovingIt() throws IOException {
+        String script = Files.readString(SCRIPT, StandardCharsets.UTF_8);
+
+        assertThat(script)
+                .as("the lift is skipped while something you can type into has focus")
+                .contains("var below = tastieraAperta() ? 0 : gap();");
+
+        // Le caselle e i bottoni non aprono nessuna tastiera: se contassero, il rialzo verrebbe
+        // annullato mentre la barra dell'indirizzo scorre via, cioe' il difetto di prima.
+        int elenco = script.indexOf("var SCRIVIBILI =");
+        assertThat(elenco).as("what counts as a field is written down").isGreaterThan(0);
+        String scrivibili = script.substring(elenco, script.indexOf(";", elenco));
+        assertThat(scrivibili)
+                .contains("textarea")
+                .contains("contenteditable")
+                .as("a checkbox opens no keyboard")
+                .contains(":not([type=checkbox])")
+                .contains(":not([type=button])");
+
+        assertThat(script)
+                .as("and it is re-measured when focus moves, because the keyboard takes half a "
+                        + "second to finish rising and the viewport shrinks in steps")
+                .contains("document.addEventListener('focusin', place);")
+                .contains("document.addEventListener('focusout', place);");
+    }
 }

@@ -1968,6 +1968,30 @@
   var published = -1;
 
   /*
+    Quello che si scrive: se ha il fuoco uno di questi, il buco sotto e' la tastiera.
+
+    Serve a distinguere le due cause, perche' vanno trattate al contrario. La barra
+    dell'indirizzo che scorre via allarga la parte visibile e la barra in basso deve
+    seguirla: e' il difetto per cui questo codice esiste. La tastiera restringe la
+    parte visibile, e li' la barra NON deve seguirla - sollevata di quattrocento
+    pixel finisce in mezzo allo schermo, sopra la tastiera e in mezzo al testo, che
+    e' esattamente quello che si vede nella segnalazione.
+
+    "Quando si apre la tastiera deve coprire il tab rapido, non spostarlo sopra la
+    tastiera": senza il sollevamento la barra resta attaccata al fondo del viewport
+    di impaginazione, che la tastiera copre. E' anche il comportamento che iOS ha da
+    solo - quello di cui di solito ci si lamenta - e qui e' quello giusto.
+  */
+  var SCRIVIBILI = 'input:not([type=checkbox]):not([type=radio]):not([type=submit])'
+      + ':not([type=button]):not([type=file]), textarea, select, [contenteditable=""]'
+      + ', [contenteditable="true"]';
+
+  function tastieraAperta() {
+    var attivo = document.activeElement;
+    return !!attivo && typeof attivo.matches === 'function' && attivo.matches(SCRIVIBILI);
+  }
+
+  /*
     How much of the layout viewport hangs below what the athlete can see.
 
     Both edges are taken in page coordinates so the scroll position cancels out:
@@ -1994,7 +2018,7 @@
     be a full restyle per frame for no reason at all.
   */
   function place() {
-    var below = gap();
+    var below = tastieraAperta() ? 0 : gap();
     if (below !== published) {
       published = below;
       document.documentElement.style.setProperty('--viewport-bottom', below + 'px');
@@ -2011,6 +2035,14 @@
   viewport.addEventListener('resize', place);
   window.addEventListener('scroll', place);
   window.addEventListener('resize', place);
+  /*
+    E il fuoco, che e' la quarta ragione: fra il momento in cui si tocca una casella e
+    quello in cui la tastiera finisce di salire passa mezzo secondo di animazione, e in
+    quel mezzo secondo il viewport si restringe a piu' riprese. Rimisurare anche
+    all'ingresso e all'uscita dal campo evita che la barra faccia il salto e torni.
+  */
+  document.addEventListener('focusin', place);
+  document.addEventListener('focusout', place);
   document.addEventListener('DOMContentLoaded', place);
   place();
 })();
