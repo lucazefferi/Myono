@@ -1369,7 +1369,7 @@ modifica di dipendenza+config, non di codice.
 | `/login`, `/register` | auth/login, auth/register | Form con CSRF, errori inline, **[v1.1]** selettore lingua | pubblico |
 | **[v1.1]** `/welcome/{step}` | onboarding/* | Primo accesso: corpo, discipline, obiettivi, foto, prima scheda | USER |
 | `/dashboard` | dashboard/index | Condizione fisica, carico, volumi, nutrizione, prossima seduta, chat rapida | USER |
-| `/activities`, `/activities/{id}` | activity/list, activity/detail | Lista, metriche, grafici, zone FC | USER (owner) |
+| `/activities`, `/activities/{id}` | activity/list, activity/detail | **[v1.1]** Quello che ha registrato l'orologio — Strava e file .FIT — con metriche, grafici e zone FC. Nel menu accanto allo storico: sono le due metà della domanda «cosa ho fatto» | USER (owner) |
 | `/import` | importer/index | Upload multiplo + lista job con polling | USER |
 | `/chat`, `/chat/{id}` | chat/index | Conversazioni, input testo/voce, collegamenti rapidi | USER (owner) |
 | **[v1.1]** `/nutrition` | dashboard (frammento) | Pasti di oggi, obiettivi, storico di sette giorni | USER |

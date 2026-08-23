@@ -7,7 +7,15 @@
 <body>
 <main class="app-shell">
     <div class="card">
-        <h1 class="page-title" th:text="#{activity.list.heading}">Activities</h1>
+        <div class="card-top">
+            <h1 class="page-title" th:text="#{activity.list.heading}">Activities</h1>
+            <a class="link-more" th:href="@{/sessions}" th:text="#{activity.list.toHistory}">Gym</a>
+        </div>
+        <!--/* Cosa si trova qui, e dove sta l'altra meta'. Due elenchi con due nomi vicini - attivita'
+             e storico allenamenti - sono due nomi che non si distinguono da soli. */-->
+        <p class="muted" th:text="#{activity.list.intro}">
+            What your watch recorded.
+        </p>
 
         <div class="alert alert-success" th:if="${successKey}" th:text="#{${successKey}}">Done.</div>
 

@@ -76,8 +76,15 @@ class SideMenuTest {
         long links = Pattern.compile("<a th:href=\"@\\{[^}]+}\"").matcher(entries).results().count();
 
         assertThat(links)
-                .as("the menu is fifteen destinations, one line each")
-                .isEqualTo(15);
+                .as("the menu is sixteen destinations, one line each")
+                .isEqualTo(16);
+        // Le due meta' della domanda "cosa ho fatto": la palestra tracciata qui dentro e cio' che
+        // ha registrato l'orologio. La seconda esisteva e non era in nessun menu - ci si arrivava
+        // solo dalla scheda dell'ultima sessione sulla home.
+        assertThat(entries)
+                .as("both halves of the history are reachable by name")
+                .contains("th:href=\"@{/sessions}\"")
+                .contains("th:href=\"@{/activities}\"");
         assertThat(entries)
                 .as("everything the bottom bar reaches is here by name too, not only as an icon")
                 .contains("th:href=\"@{/dashboard}\"")

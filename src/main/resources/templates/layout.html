@@ -329,6 +329,13 @@
        th:attr="aria-current=${currentPath == '/plans'} ? 'page' : null" th:text="#{nav.plan}">Gym schedules</a>
     <a th:href="@{/sessions}"
        th:attr="aria-current=${currentPath == '/sessions'} ? 'page' : null" th:text="#{menu.history}">Workout history</a>
+    <!--/* Le attivita' registrate dall'orologio: c'erano, ma si arrivava solo dalla scheda
+         dell'ultima sessione sulla home. Chi collegava Strava e poi cercava i propri allenamenti nel
+         cassetto trovava "storico allenamenti", entrava, e vedeva solo la palestra. Accanto allo
+         storico perche' sono le due meta' della stessa domanda. */-->
+    <a th:href="@{/activities}"
+       th:attr="aria-current=${currentPath == '/activities'} ? 'page' : null"
+       th:text="#{menu.activities}">Recorded activities</a>
 
     <span class="menu-sep"></span>
     <a th:href="@{/coach}"

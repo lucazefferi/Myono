@@ -1148,3 +1148,13 @@ non quando cambia il codice. È il difetto di processo che questa sezione ammett
   sulla colonna e non un margine sui figli perché i figli sono di quattro tipi e compaiono a due a
   due a seconda di cosa è successo — qualunque margine scritto su uno lascerebbe scoperta una delle
   combinazioni. Misurato: da 16 e 12 pixel a 28 e 24.
+
+- **«Allenamenti registrati» entra nel menu, accanto allo storico.** La pagina esisteva da sempre e
+  non era in nessun menu: ci si arrivava solo dalla scheda dell'ultima sessione sulla home. Chi
+  collegava Strava e poi cercava i propri allenamenti nel cassetto trovava «storico allenamenti»,
+  entrava, e vedeva soltanto la palestra.
+
+  E siccome due nomi vicini non si distinguono da soli, ciascuna delle due pagine dice adesso in una
+  riga cosa contiene **e dove sta l'altra metà**, con un collegamento in testa: gli allenamenti
+  registrati sono corse e camminate con passo, frequenza e grafico; lo storico sono le sedute di
+  palestra con carichi, note e commenti del coach.
