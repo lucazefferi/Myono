@@ -4363,6 +4363,62 @@ body { overflow-x: clip; }
   transition: stroke-dashoffset .6s ease;
 }
 /*
+  ---------- l'anello si disegna, e sulla testa scocca una scintilla ----------
+
+  "Fai una specie di esplosione di stelline quando arriva alla fine, ovviamente coerente con lo
+  stile, nulla di troppo bambinesco."
+
+  Due cose, e la prima serve alla seconda: l'anello arrivava gia' disegnato - il valore e' scritto
+  nell'attributo dal server - quindi non esisteva nessun momento in cui "arriva alla fine". Adesso si
+  disegna in sei decimi, insieme al numero che sale al centro, e quando la testa dell'arco si ferma
+  la scintilla scocca li'.
+
+  Sei raggi sottili e tre punte a quattro braccia, tutti del colore dell'accento. Niente coriandoli,
+  niente stelle a cinque punte, niente di dorato: e' lo stesso rosa dell'anello che si spegne, che e'
+  il modo in cui questa applicazione ha sempre segnato una cosa compiuta.
+
+  Mezzo secondo e non si ripete. Un anello che scintilla a ogni sguardo diventa un'insegna, e questa
+  e' la prima cosa che si legge aprendo la giornata.
+
+  La "from" senza "to" nel disegno dell'arco non e' una dimenticanza: senza il secondo fotogramma il
+  valore d'arrivo e' quello calcolato sull'elemento, cioe' il punteggio vero scritto dal server. E'
+  l'unico modo di animare fino a un numero che il foglio di stile non conosce.
+*/
+.gauge-hero .gauge-arc { animation: gauge-draw .65s cubic-bezier(.2, .75, .3, 1); }
+@keyframes gauge-draw { from { stroke-dashoffset: 389.6; } }
+
+/* Lo stesso alone dell'anello, cosi' la scintilla e' fatta della stessa luce e non incollata
+   sopra. Sul gruppo e non sui singoli pezzi: nove filtri in un disegno da 140 unita' sono nove
+   passaggi di sfocatura per qualcosa che dura mezzo secondo. */
+.gauge-spark { filter: drop-shadow(0 0 6px color-mix(in srgb, var(--accent) 60%, transparent)); }
+.gauge-ray, .gauge-star { fill: var(--accent); opacity: 0; }
+/* fill-box, o "left" e' il bordo sinistro dell'intero disegno e il raggio partirebbe da fuori. */
+.gauge-ray { transform-box: fill-box; transform-origin: left center; }
+.gauge-star { transform-box: fill-box; transform-origin: center; }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Tutto parte quando l'arco si ferma: 0,62 contro i 0,65 del disegno. */
+  .gauge-hero .gauge-ray { animation: gauge-ray .5s cubic-bezier(.15, .7, .3, 1) .62s; }
+  /* Un soffio di ritardo su un raggio si' e uno no: dodici trattini che partono nello stesso
+     istante sono un lampo, sfalsati di sei centesimi sono qualcosa che si apre. */
+  .gauge-rays > g:nth-child(even) .gauge-ray { animation-delay: .68s; }
+  .gauge-hero .gauge-star { animation: gauge-star .58s cubic-bezier(.2, .8, .3, 1) .68s; }
+  .gauge-hero .gauge-star--2 { animation-delay: .74s; }
+  .gauge-hero .gauge-star--3 { animation-delay: .8s; }
+}
+/* Il raggio esce dal punto e si spegne allungandosi: e' una scintilla, non un trattino che compare. */
+@keyframes gauge-ray {
+  0% { transform: translateX(-11px) scaleX(.2); opacity: 0; }
+  20% { opacity: 1; }
+  100% { transform: translateX(9px) scaleX(1); opacity: 0; }
+}
+@keyframes gauge-star {
+  0% { transform: scale(0) rotate(-30deg); opacity: 0; }
+  35% { transform: scale(1) rotate(0deg); opacity: 1; }
+  100% { transform: scale(.4) rotate(20deg); opacity: 0; }
+}
+
+/*
   Two jobs, two elements. The outer box centres inside the ring; the inner line
   sits "64" and "/100" on a shared baseline.
 
