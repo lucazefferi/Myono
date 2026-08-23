@@ -387,6 +387,16 @@ informativo senza vendor lock-in.
   una sola interazione) e **scrittura assistita** di una scheda a partire dalle discipline dichiarate.
 - Tracker: si esegue la scheda spuntando le serie e correggendo i numeri man mano; quello che cambia
   torna nella scheda, e il coach può commentare cosa è cambiato.
+- **[v1.1] L'ordine degli esercizi è modificabile.** Un esercizio nuovo si aggiunge in fondo — è dove
+  lo si sta scrivendo — e due frecce lo portano dove va: una posizione per volta, su o giù. Una
+  scheda è una sequenza, non un insieme, e la progressione (riscaldamento, fondamentale, isolamento)
+  è parte di ciò che la scheda dice. Il modulo manda una direzione e mai una posizione, quindi da
+  fuori non si può nominare un posto nella scheda di qualcun altro.
+- **[v1.1] Verificato sull'applicazione:** esercizi aggiunti, serie aggiunte e le modifiche a
+  ripetizioni, carico, recupero, nome e nota dell'esercizio sopravvivono al ricaricamento della
+  pagina, e lo spostamento con esse. Il commento del coach arriva in fondo alla seduta, dopo che la
+  scheda ha imparato i carichi veri e dopo che l'allenamento è entrato nello storico, ed è
+  subordinato ai tetti giornalieri (§9.9): se non c'è budget la seduta si chiude lo stesso.
 - Storico delle sedute svolte, con deduplica rispetto a ciò che arriva dalle sincronizzazioni.
 
 ### RF-15 — Agenda e sedute programmate

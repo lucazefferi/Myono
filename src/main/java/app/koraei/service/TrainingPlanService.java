@@ -119,6 +119,19 @@ public class TrainingPlanService {
                         exerciseName(name), clean(notes, null, 300)));
     }
 
+    /**
+     * Moves an exercise one place up or down.
+     *
+     * <p>Un posto per volta e non una posizione assoluta: il modulo manda "su" o "giu'", non un
+     * numero, quindi non c'e' modo di chiedere una posizione che non esiste - e due pressioni
+     * concorrenti si sommano invece di sovrascriversi.
+     */
+    @Transactional
+    public void moveExercise(UUID userId, UUID planId, UUID exerciseId, boolean up) {
+        plans.findByIdAndUserId(planId, userId)
+                .ifPresent(plan -> plan.moveExercise(exerciseId, up));
+    }
+
     @Transactional
     public void removeExercise(UUID userId, UUID planId, UUID exerciseId) {
         plans.findByIdAndUserId(planId, userId).ifPresent(plan -> plan.removeExercise(exerciseId));

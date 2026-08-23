@@ -228,6 +228,40 @@
              th:id="'exercise-' + ${exercise.id()}">
         <div class="card-top">
             <h3 th:text="${exercise.name()}">Panca piana</h3>
+            <!--/*
+              ---------- su e giu' ----------
+
+              "Se aggiungo un esercizio nuovo ora va automaticamente in fondo... la progressione
+              nelle schede e' importante." Una scheda e' una sequenza, non un insieme: prima il
+              riscaldamento, poi il fondamentale finche' c'e' benzina, l'isolamento alla fine.
+              Aggiungere in fondo e' giusto - e' dove lo si sta scrivendo - ma poi ci vuole il modo
+              di portarlo dove va.
+
+              Due bottoni e non un trascinamento: su un telefono, dentro una scheda che si scorre,
+              trascinare significa contendere il gesto con lo scorrimento della pagina. E ogni
+              pressione e' un POST che finisce nel database, quindi l'ordine non vive solo a schermo.
+
+              Nascosti quando non hanno dove andare - il primo non sale, l'ultimo non scende - invece
+              che disabilitati: un bottone spento in una fila di due sembra rotto.
+            */-->
+            <span class="exercise-move" th:if="${plan.exercises().size() > 1}">
+                <form th:if="${!ex.first}" method="post"
+                      th:action="@{'/plans/' + ${plan.id()} + '/exercises/' + ${exercise.id()} + '/move'}"
+                      th:hx-post="@{'/plans/' + ${plan.id()} + '/exercises/' + ${exercise.id()} + '/move'}"
+                      hx-target="#plan-builder" hx-swap="outerHTML">
+                    <input type="hidden" name="direction" value="up">
+                    <button class="btn btn-quiet exercise-move-btn" type="submit"
+                            th:attr="aria-label=#{plan.exercise.moveUp}">&#8593;</button>
+                </form>
+                <form th:if="${!ex.last}" method="post"
+                      th:action="@{'/plans/' + ${plan.id()} + '/exercises/' + ${exercise.id()} + '/move'}"
+                      th:hx-post="@{'/plans/' + ${plan.id()} + '/exercises/' + ${exercise.id()} + '/move'}"
+                      hx-target="#plan-builder" hx-swap="outerHTML">
+                    <input type="hidden" name="direction" value="down">
+                    <button class="btn btn-quiet exercise-move-btn" type="submit"
+                            th:attr="aria-label=#{plan.exercise.moveDown}">&#8595;</button>
+                </form>
+            </span>
             <form th:action="@{'/plans/' + ${plan.id()} + '/exercises/' + ${exercise.id()} + '/delete'}"
                   method="post" th:attr="data-confirm=#{plan.exercise.deleteConfirm}"
                   th:hx-post="@{'/plans/' + ${plan.id()} + '/exercises/' + ${exercise.id()} + '/delete'}"

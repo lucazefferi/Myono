@@ -6049,6 +6049,25 @@ input, select, textarea { color-scheme: inherit; }
 .load-block .tile-label { align-items: flex-start; }
 
 /*
+  ---------- spostare un esercizio nella scheda ----------
+
+  Due frecce accanto al titolo, della stessa taglia del comando che toglie l'esercizio: sono cose
+  dello stesso genere - si fanno a una riga - e stare in una fila sola le fa leggere come un gruppo
+  invece che come tre bottoni scollegati.
+
+  Larghezza fissa e non automatica: una freccia e' un carattere solo, e senza larghezza i due
+  bottoni ballano di qualche pixel a seconda del glifo.
+*/
+.exercise-move { display: inline-flex; gap: 4px; margin-left: auto; }
+.exercise-move-btn {
+  width: 38px;
+  min-height: 38px;
+  padding: 0;
+  font-size: 16px;
+  line-height: 1;
+}
+
+/*
   ---------- planned sessions ----------
 
   The agenda page, and the one line the dashboard borrows from it. The third kind of training this

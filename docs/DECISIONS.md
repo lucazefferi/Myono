@@ -1118,3 +1118,26 @@ non quando cambia il codice. È il difetto di processo che questa sezione ammett
   quelli che puntano a una disciplina non più selezionata. Verificato in produzione locale: scelto
   «corsa insieme a palestra» dal modulo della settimana, salvata la pagina obiettivi, l'abbinamento
   è ancora lì.
+
+- **Una scheda è una sequenza, quindi l'ordine si può cambiare.** Un esercizio nuovo finisce in fondo
+  — è dove lo si sta scrivendo, e resta giusto così — ma senza un modo di spostarlo la progressione
+  la decide l'ordine in cui è stata scritta. Due frecce accanto al titolo, una posizione per volta.
+
+  **Non un trascinamento**, per la stessa ragione delle discipline: dentro una scheda che si scorre,
+  trascinare contende il gesto allo scorrimento della pagina, e su un telefono si perde. E ogni
+  pressione è un POST — l'ordine sta nel database, non solo a schermo, e sopravvive al ricaricamento
+  (verificato: tre esercizi, uno spostato in su, ricarica, l'ordine è quello nuovo).
+
+  Le frecce si nascondono dove non hanno dove andare — la prima non sale, l'ultima non scende — invece
+  di essere disabilitate: un bottone spento in una fila di due sembra rotto. E su una scheda con un
+  solo esercizio non compaiono affatto.
+
+  **Lo scambio è di due posizioni, non una rinumerazione.** È la scrittura più piccola che dice il
+  vero, e non può toccare righe di cui non le è stato chiesto niente.
+
+- **Verifica di persistenza, chiesta insieme allo spostamento.** Provato sull'applicazione vera:
+  aggiunti due esercizi e due serie, poi cambiati ripetizioni (8→12), carico (60→82,5), recupero
+  (90→45), nome dell'esercizio e nota; ricaricata la pagina da zero, tutto è ancora lì. Il commento
+  del coach a fine seduta era ed è già l'ultima cosa che succede — dopo che la scheda ha imparato i
+  carichi veri e dopo che l'allenamento è entrato nello storico — ed è subordinato ai tetti
+  giornalieri: senza budget la seduta si chiude comunque, che è l'ordine giusto fra le due cose.

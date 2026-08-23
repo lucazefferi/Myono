@@ -122,6 +122,11 @@ public class TrainingPlanExercise {
         plan.touch();
     }
 
+    /** Where this exercise sits in the schedule. Only {@link TrainingPlan#moveExercise} writes it. */
+    void moveTo(short position) {
+        this.position = position;
+    }
+
     private short nextPosition() {
         // Parenthesised: the cast binds tighter than the addition.
         return (short) (sets.stream().mapToInt(TrainingPlanSet::getPosition).max().orElse(0) + 1);

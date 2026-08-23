@@ -271,6 +271,24 @@ public class TrainingPlanController {
         return answer(planId, null, htmx, model);
     }
 
+    /**
+     * Moves an exercise one place up or down the schedule.
+     *
+     * <p>"Se aggiungo un esercizio nuovo ora va automaticamente in fondo... la progressione nelle
+     * schede e' importante." Un nuovo esercizio in fondo e' giusto - e' dove lo si sta scrivendo -
+     * ma poi deve poterselo portare dove va.
+     *
+     * <p>La direzione arriva come parametro e non come posizione: "su" e "giu'" sono cio' che il
+     * pollice preme, e nessuna posizione inventata puo' entrare da qui.
+     */
+    @PostMapping("/plans/{planId}/exercises/{exerciseId}/move")
+    public String moveExercise(@PathVariable UUID planId, @PathVariable UUID exerciseId,
+            @RequestParam String direction,
+            @RequestHeader(value = "HX-Request", required = false) String htmx, Model model) {
+        plans.moveExercise(currentUser.get().id(), planId, exerciseId, "up".equals(direction));
+        return answer(planId, null, htmx, model);
+    }
+
     @PostMapping("/plans/{planId}/exercises/{exerciseId}/delete")
     public String removeExercise(@PathVariable UUID planId, @PathVariable UUID exerciseId,
             @RequestHeader(value = "HX-Request", required = false) String htmx, Model model) {
