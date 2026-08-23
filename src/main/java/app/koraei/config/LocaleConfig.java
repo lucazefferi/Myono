@@ -7,6 +7,7 @@ import app.koraei.security.LanguageAwareAuthenticationSuccessHandler;
 
 import java.time.Duration;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.LocaleResolver;
@@ -44,10 +45,33 @@ public class LocaleConfig implements WebMvcConfigurer {
     /** Cookie name; short and unremarkable, holds a language tag and nothing else. */
     public static final String LOCALE_COOKIE = "LANG";
 
+    /**
+     * The cookie's own attributes, and why all three are on.
+     *
+     * <p>Reported by a scanner against production: {@code LANG} went out with neither HttpOnly nor
+     * Secure. Both were true, and the first was deliberate — the comment here said the cookie "holds
+     * no secret, script-readable is harmless". That reasoning was wrong in a way worth writing down:
+     * the question is not whether the value is a secret, it is whether anything of ours needs to
+     * read it from a script. Nothing does — the language is decided server-side on every request —
+     * so the flag costs nothing and removes the cookie from the reach of any script that ever ends
+     * up on a page. A permission granted for no reason is still a permission.
+     *
+     * <p>Secure follows the same switch as the session and the look cookie, so it is on everywhere
+     * except local development over plain http, where a Secure cookie would simply never be sent
+     * back and the language would reset on every click.
+     *
+     * <p>SameSite=Lax, like the look cookie. It is not a defence against anything here — the cookie
+     * carries two letters — but the browser's default when the attribute is missing differs between
+     * browsers and versions, and a stated value is one fewer thing that behaves differently for one
+     * athlete than for another.
+     */
     @Bean
-    LocaleResolver localeResolver() {
+    LocaleResolver localeResolver(
+            @Value("${app.security.cookie-secure:true}") boolean secureCookies) {
         SupportedLanguageLocaleResolver resolver = new SupportedLanguageLocaleResolver(LOCALE_COOKIE);
-        resolver.setCookieHttpOnly(false); // holds no secret; script-readable is harmless here
+        resolver.setCookieHttpOnly(true);
+        resolver.setCookieSecure(secureCookies);
+        resolver.setCookieSameSite("Lax");
         resolver.setCookieMaxAge(Duration.ofDays(365));
         resolver.setCookiePath("/");
         return resolver;

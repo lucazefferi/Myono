@@ -1410,3 +1410,44 @@ non quando cambia il codice. È il difetto di processo che questa sezione ammett
   leggere — e il giorno serve subito dopo, per dire a quale di quei sette si sta guardando. Le
   colonne sono celle di una griglia, quindi alte uguali: cerchi e giorni restano incolonnati fra loro
   qualunque cosa ci sia scritto sotto.
+
+- **Scansione esterna della produzione (Pentest-Tools, Light): due voci corrette, una migliorata, due
+  lasciate stare — con la ragione scritta.**
+
+  **Corrette.** Il cookie `LANG` usciva senza `HttpOnly` e senza `Secure`. Erano vere tutte e due, e
+  la prima era una scelta: il commento nel codice diceva che il cookie «non contiene segreti, quindi
+  leggibile da script è innocuo». *Quel ragionamento era sbagliato, ed è la parte che vale la pena
+  ricordare:* la domanda non è se il valore sia un segreto, è se qualcosa di nostro abbia bisogno di
+  leggerlo da uno script. Niente ne ha bisogno — la lingua la decide il server a ogni richiesta —
+  quindi il flag non costa nulla e toglie il cookie dalla portata di qualunque script finisca su una
+  pagina. Un permesso concesso senza motivo resta un permesso. Aggiunto anche `SameSite=Lax`, e
+  `Secure` segue lo stesso interruttore della sessione (`app.security.cookie-secure`), altrimenti in
+  sviluppo locale su http il browser non rimanderebbe mai indietro il cookie e la lingua si
+  azzererebbe a ogni clic. Il cookie del tema faceva già tutte e tre le cose: erano già diversi fra
+  loro, ed è così che si diventa diversi — ora un test li tiene insieme.
+
+  **Migliorata.** `object-src 'none'` aggiunto alla CSP. `default-src 'self'` lo copriva già, ma
+  `object-src` non ricade su `default-src` in ogni motore, e ciò che governa — `<object>`,
+  `<embed>`, `<applet>` — è roba che questa applicazione non avrà mai. Dodici caratteri per chiuderlo
+  in tutti i browser invece che in quasi tutti.
+
+  **Lasciate stare, e perché.**
+  - *«`script-src 'self'` è problematico se ospiti JSONP, Angular o file caricati dagli utenti.»*
+    Nessuna delle tre cose è vera qui: non c'è un endpoint JSONP, non c'è un framework che valuta
+    stringhe prese dalla pagina, e **le immagini caricate non vengono mai riservite** — una fotografia
+    esiste per la durata di una richiesta e non viene salvata (§7.7). L'alternativa suggerita, i
+    nonce, vorrebbe dire generarne uno per risposta e metterlo su ogni tag script: non compra niente
+    quando non ci sono script in linea da permettere.
+  - *«Server software and technology found: Htmx, Java, HSTS, JSP.»* Informativa. Htmx si vede dal
+    markup perché è nel markup, HSTS **deve** vedersi, e «JSP» è un falso positivo — le pagine sono
+    Thymeleaf. Non mandiamo né `Server` né `X-Powered-By`, quindi non c'è niente da togliere:
+    resterebbe solo nascondere quello che l'applicazione è, che è sicurezza per oscurità e costa
+    leggibilità vera.
+  - *«HTTP OPTIONS abilitato»* (non confermata, bassa). La risposta è `Allow: GET,HEAD,OPTIONS`, che
+    è l'elenco esatto di ciò che quella pagina fa: nessun metodo di debug, nessun TRACE, niente da
+    rivelare. Disabilitarlo del tutto è una modifica al comportamento HTTP standard in cambio di
+    nulla.
+
+  Da tenere presente sul report in sé: era una scansione **Light non autenticata**, quindi 40 test di
+  configurazione e zero su SQLi, XSS, injection o autorizzazione. «Rischio medio, 0 critici» dice che
+  le intestazioni sono a posto, non che l'applicazione sia stata provata.

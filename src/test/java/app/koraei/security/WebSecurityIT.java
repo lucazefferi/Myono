@@ -89,8 +89,8 @@ class WebSecurityIT extends DatabaseIntegrationTestBase {
                 .andExpect(status().isOk())
                 .andExpect(header().string("Content-Security-Policy",
                         "default-src 'self'; script-src 'self'; style-src 'self'; "
-                                + "img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; "
-                                + "base-uri 'self'; form-action 'self'"))
+                                + "img-src 'self' data:; connect-src 'self'; object-src 'none'; "
+                                + "frame-ancestors 'none'; base-uri 'self'; form-action 'self'"))
                 .andExpect(header().string("X-Content-Type-Options", "nosniff"))
                 .andExpect(header().string("Referrer-Policy", "no-referrer"))
                 .andExpect(header().string("X-Frame-Options", "DENY"))

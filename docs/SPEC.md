@@ -969,7 +969,7 @@ come header tramite listener `htmx:configRequest`.
 
 ```
 Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self';
-  img-src 'self' data:; connect-src 'self'; frame-ancestors 'none';
+  img-src 'self' data:; connect-src 'self'; object-src 'none'; frame-ancestors 'none';
   base-uri 'self'; form-action 'self'
 Strict-Transport-Security: max-age=31536000; includeSubDomains
 X-Content-Type-Options: nosniff

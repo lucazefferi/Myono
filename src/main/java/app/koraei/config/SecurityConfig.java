@@ -65,11 +65,28 @@ public class SecurityConfig {
     private static final org.slf4j.Logger log =
             org.slf4j.LoggerFactory.getLogger(SecurityConfig.class);
 
-    /** CSP mirrors spec §7.5. `microphone=(self)` in Permissions-Policy enables voice dictation. */
+    /**
+     * CSP mirrors spec §7.5. {@code microphone=(self)} in Permissions-Policy enables voice dictation.
+     *
+     * <p>{@code object-src 'none'} was added after a scan of production asked for it, and it is
+     * worth having even though {@code default-src 'self'} already covers it: {@code object-src} is
+     * one of the directives that does <em>not</em> fall back to {@code default-src} in every engine,
+     * and what it governs — {@code <object>}, {@code <embed>}, {@code <applet>} — is a class of
+     * plugin content this application will never have a use for. Stating "none" costs a dozen
+     * characters and closes it in every browser rather than in most.
+     *
+     * <p>The same scan also flagged {@code script-src 'self'} as "problematic if you host JSONP,
+     * Angular or user-uploaded files". None of the three is true here, and it is worth writing down
+     * why rather than leaving the finding to be rediscovered: there is no JSONP endpoint, no
+     * framework that evaluates strings from the page, and <b>uploaded images are never served
+     * back</b> — a photograph exists for the length of one request and is never stored (§7.7). The
+     * alternative the scanner suggests, nonces, would mean generating one per response and putting
+     * it on every script tag, which buys nothing when there are no inline scripts to permit.
+     */
     private static final String CONTENT_SECURITY_POLICY =
             "default-src 'self'; script-src 'self'; style-src 'self'; "
-                    + "img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; "
-                    + "base-uri 'self'; form-action 'self'";
+                    + "img-src 'self' data:; connect-src 'self'; object-src 'none'; "
+                    + "frame-ancestors 'none'; base-uri 'self'; form-action 'self'";
 
     private static final String PERMISSIONS_POLICY = "microphone=(self), geolocation=(), camera=()";
 
