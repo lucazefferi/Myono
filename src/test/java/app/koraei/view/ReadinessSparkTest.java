@@ -63,17 +63,70 @@ class ReadinessSparkTest {
 
         // Prima l'arco si disegna, poi scocca: senza il disegno non esisterebbe nessun momento in
         // cui "arriva alla fine", perche' il valore lo scrive il server nell'attributo.
-        assertThat(css).contains(".gauge-hero .gauge-arc { animation: gauge-draw .65s");
+        assertThat(css).contains(".gauge-hero .gauge-arc { animation: gauge-draw 1.3s");
         assertThat(css)
                 .as("the arc animates up to the value the server wrote, which only a from-only "
                         + "keyframe can do - the stylesheet does not know the score")
                 .contains("@keyframes gauge-draw { from { stroke-dashoffset: 389.6; } }");
-        assertThat(css).contains(".gauge-hero .gauge-ray { animation: gauge-ray .5s");
+        assertThat(css).contains(".gauge-hero .gauge-ray { animation: gauge-ray .75s");
 
         // Spento a riposo e fermo per chi ha chiesto meno movimento.
         assertThat(css).contains(".gauge-ray, .gauge-star { fill: var(--accent); opacity: 0; }");
         int movimento = css.indexOf("@media (prefers-reduced-motion: no-preference) {\n"
                 + "  /* Tutto parte quando l'arco si ferma");
         assertThat(movimento).as("the spark only runs where movement is welcome").isGreaterThan(0);
+    }
+
+    /**
+     * And then it beats.
+     *
+     * <p>"Una volta renderizzato il cerchio deve pulsare, come fosse sangue che scorre."
+     *
+     * <p>A beat and not a breath, which is a different thing and is recognised as one: two close
+     * knocks and a long rest, the second weaker than the first. An even wave back and forth reads as
+     * "loading"; this reads as a pulse, which is what the ring is measuring.
+     *
+     * <p>What the test holds is the cost, because that is the part that gets undone by a later hand
+     * reaching for the obvious version. The beating element is a second arc laid over the first, and
+     * the only thing animating is its opacity — the one property a browser changes without repainting
+     * anything. Pulsing the real arc's filter instead means recomputing two blurs sixty times a
+     * second, for as long as the page is open, on the page that stays open longest.
+     */
+    @Test
+    @DisplayName("the ring keeps a heartbeat, and it costs one opacity rather than a live blur")
+    void theRingBeats() throws IOException {
+        String hero = Files.readString(HERO, StandardCharsets.UTF_8);
+        String css = Files.readString(CSS, StandardCharsets.UTF_8);
+
+        // Copre esattamente la parte disegnata: stesso raggio, stesso scostamento dell'arco vero.
+        assertThat(hero).contains("<circle class=\"gauge-pulse\" cx=\"70\" cy=\"70\" r=\"62\"");
+        assertThat(hero.split("stroke-dashoffset=\\$\\{summary.readinessDashOffset\\(389.6\\)\\}", -1).length - 1)
+                .as("the beat traces the arc, not the empty circle")
+                .isEqualTo(2);
+        assertThat(hero.indexOf("class=\"gauge-pulse\""))
+                .as("under the solid arc, so the glow grows around it rather than over it")
+                .isLessThan(hero.indexOf("class=\"gauge-arc\""));
+
+        assertThat(css)
+                .as("only the opacity moves; the blur is computed once and left alone")
+                .contains(".gauge-hero .gauge-pulse { animation: gauge-heartbeat 1.15s ease-out 2.2s infinite; }");
+        int battito = css.indexOf("@keyframes gauge-heartbeat");
+        assertThat(battito).isGreaterThan(0);
+        // Fino alla graffa che chiude il blocco, non alla prima che incontra: la prima chiude il
+        // fotogramma dello zero, e il resto del battito sarebbe rimasto fuori dalla verifica.
+        String fotogrammi = css.substring(battito, css.indexOf("\n}", battito));
+        assertThat(fotogrammi)
+                .as("nothing but opacity in the keyframes - a filter here is the expensive version")
+                .doesNotContain("filter")
+                .doesNotContain("transform");
+        assertThat(fotogrammi)
+                .as("two knocks, the second weaker, then a rest that is most of the cycle")
+                .contains("5% { opacity: .6; }")
+                .contains("19% { opacity: .34; }")
+                .contains("100% { opacity: 0; }");
+
+        assertThat(css)
+                .as("still by default, so it never beats where movement was not welcome")
+                .contains("  opacity: 0;\n  filter: drop-shadow(0 0 10px");
     }
 }

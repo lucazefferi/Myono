@@ -74,7 +74,7 @@ class FigureStyleTest {
                 .contains("(\\d+(?:[.,]\\d)?)");
         assertThat(js)
                 .as("and it finishes exactly on the value it read")
-                .contains("scrivi(target);");
+                .contains("scrivi(element, parti, parti.target);");
         assertThat(js)
                 .as("once per element: the hero is swapped in again on every import poll")
                 .contains("element.dataset.countupDone");
@@ -123,7 +123,7 @@ class FigureStyleTest {
         assertThat(js).contains("var NUMERO = /^([^\\d-]*?)(\\d+(?:[.,]\\d)?)(\\D*)$/;");
         assertThat(js)
                 .as("the separator it puts back is the one it found, so 78,4 never becomes 78.4")
-                .contains("var separatore = pezzi[2].indexOf(',') >= 0 ? ',' : '.';");
+                .contains("separatore: pezzi[2].indexOf(',') >= 0 ? ',' : '.',");
         assertThat(js)
                 .as("nothing to travel, nothing to animate")
                 .contains("if (!(target > 0)) {");
@@ -139,6 +139,44 @@ class FigureStyleTest {
                 .as("the amount eaten of each macro - the target beside it is a limit, and a still "
                         + "number next to a moving one is what makes the moving one readable")
                 .contains("<span data-countup th:text=\"${macro.rounded()}\">");
+    }
+
+    /**
+     * A counter starts when it is looked at, not when the page opens.
+     *
+     * <p>"Falle lente perché quando carico la pagina sono più giù e quindi non riesco a vederle" —
+     * said circling the two training-load tiles, which sit below the fold.
+     *
+     * <p>Slowing them down alone does not fix it, and that is the part worth writing down: a figure
+     * that is off screen when the page opens will have finished before the eye gets there whatever
+     * its duration. What is needed is that it does not start at all until it is in view.
+     *
+     * <p>Two rules keep it honest. Only what is BELOW the fold is zeroed and deferred — a figure
+     * already on screen counts straight away, because blanking a number somebody is reading is worse
+     * than not animating it. And "below", not "not visible": a figure inside a closed fold never
+     * enters the viewport, so zeroing it would leave it at zero for good.
+     */
+    @Test
+    @DisplayName("a figure below the fold waits to be scrolled to, and one already in view does not")
+    void countersWaitToBeSeen() throws IOException {
+        String js = Files.readString(JS, StandardCharsets.UTF_8);
+
+        assertThat(js)
+                .as("below the fold, and rendered - not merely invisible")
+                .contains("var sottoLaPiega = box.width > 0 && box.top > (window.innerHeight || 0);");
+        assertThat(js)
+                .as("anything else counts immediately, as it always did")
+                .contains("if (!sottoLaPiega || typeof IntersectionObserver !== 'function') {");
+        assertThat(js)
+                .as("the real value is kept on the element before the text is zeroed: it is the only "
+                        + "copy left, and it has to survive an observer that never fires")
+                .contains("element.dataset.countupTo = element.textContent.trim();");
+        assertThat(js)
+                .as("half of it in view, or it counts while still on the bottom edge - unseen again")
+                .contains("{ threshold: 0.5 }");
+        assertThat(js)
+                .as("and it counts once: the observer lets go the moment it fires")
+                .contains("osservatore.unobserve(voce.target);");
     }
 
     /**

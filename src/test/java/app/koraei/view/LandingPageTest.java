@@ -206,7 +206,7 @@ class LandingPageTest {
      * repository and served from here — hundreds of kilobytes ahead of anything useful. The drawing
      * was already an SVG; the movement is stylesheet rules.
      *
-     * <p><b>One duration.</b> Every part of the sequence runs on the same 11s loop, with its
+     * <p><b>One duration.</b> Every part of the sequence runs on the same loop, with its
      * keyframes written as percentages of it. That is what keeps eight independent animations in
      * step with no conductor: give one of them its own duration and the picture comes apart a minute
      * in, which is the kind of fault nobody sees in review because it needs a minute of watching.
@@ -238,8 +238,8 @@ class LandingPageTest {
         for (String parte : new String[] {"lp-anello", "lp-rullo", "lp-compare", "lp-giorno",
                 "lp-carta", "lp-scrive", "lp-luce"}) {
             assertThat(blocco)
-                    .as(parte + " has to run on the shared 11s clock")
-                    .contains(parte + " 11s");
+                    .as(parte + " has to run on the shared 13s clock")
+                    .contains(parte + " 13s");
         }
         assertThat(blocco)
                 .as("what starts late holds its first frame, or half the week flashes on at load")

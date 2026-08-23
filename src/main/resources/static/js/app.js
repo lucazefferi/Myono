@@ -1698,29 +1698,42 @@
    */
   var NUMERO = /^([^\d-]*?)(\d+(?:[.,]\d)?)(\D*)$/;
 
-  function countUp(element) {
-    var testo = element.textContent.trim();
-    var pezzi = NUMERO.exec(testo);
-    if (element.dataset.countupDone || !pezzi) {
-      return;
+  /** Spezza il testo di un contatore, o null se non e' un numero che si possa contare. */
+  function leggi(element) {
+    // Il valore vero, che dopo l'azzeramento non e' piu' nel testo ma sull'elemento.
+    var pezzi = NUMERO.exec((element.dataset.countupTo || element.textContent).trim());
+    if (!pezzi) {
+      return null;
     }
-    var prima = pezzi[1];
-    var dopo = pezzi[3];
-    var separatore = pezzi[2].indexOf(',') >= 0 ? ',' : '.';
-    var decimali = /[.,]/.test(pezzi[2]) ? 1 : 0;
     var target = parseFloat(pezzi[2].replace(',', '.'));
     if (!(target > 0)) {
-      return; // zero non ha niente da percorrere, e un negativo non e' un contatore
+      return null; // zero non ha niente da percorrere, e un negativo non e' un contatore
+    }
+    return {
+      prima: pezzi[1],
+      dopo: pezzi[3],
+      separatore: pezzi[2].indexOf(',') >= 0 ? ',' : '.',
+      decimali: /[.,]/.test(pezzi[2]) ? 1 : 0,
+      target: target
+    };
+  }
+
+  /** Scrive un valore con lo stesso contorno e lo stesso separatore del valore vero. */
+  function scrivi(element, parti, valore) {
+    var cifra = parti.decimali
+        ? valore.toFixed(1).replace('.', parti.separatore)
+        : String(Math.round(valore));
+    element.textContent = parti.prima + cifra + parti.dopo;
+  }
+
+  function countUp(element) {
+    var parti = leggi(element);
+    if (element.dataset.countupDone || !parti) {
+      return;
     }
     element.dataset.countupDone = '1';
     var started = null;
-    var DURATION = 500;
-
-    /** Il numero come deve leggersi: stesso separatore e stesse cifre del valore di partenza. */
-    function scrivi(valore) {
-      var testo = decimali ? valore.toFixed(1).replace('.', separatore) : String(Math.round(valore));
-      element.textContent = prima + testo + dopo;
-    }
+    var DURATION = 1100;
 
     function frame(now) {
       if (started === null) {
@@ -1730,21 +1743,71 @@
       // Eased out: fast at first and settling onto the value, which reads as arriving rather than
       // as a counter being wound.
       var eased = 1 - Math.pow(1 - progress, 3);
-      scrivi(target * eased);
+      scrivi(element, parti, parti.target * eased);
       if (progress < 1) {
         requestAnimationFrame(frame);
       } else {
-        scrivi(target);
+        scrivi(element, parti, parti.target);
       }
     }
     requestAnimationFrame(frame);
+  }
+
+  /*
+   * Un contatore parte quando lo si guarda, non quando la pagina si apre.
+   *
+   * "Falle lente perche' quando carico la pagina sono piu' giu' e quindi non riesco a vederle" -
+   * detto cerchiando le due caselle del carico, che stanno sotto alla piega.
+   *
+   * Rallentare da solo non bastava, ed e' la cosa da capire: se un numero e' fuori schermo quando la
+   * pagina si apre, non c'e' durata che lo renda visibile - finisce comunque prima che l'occhio ci
+   * arrivi. Quello che serve e' che non cominci affatto finche' non lo si guarda.
+   *
+   * Quindi chi e' sotto alla piega viene messo a zero subito e conta quando entra nello schermo; chi
+   * e' gia' in vista conta all'apertura, come prima. Azzerare anche quello in vista sarebbe un numero
+   * vero che sparisce sotto gli occhi di chi lo sta leggendo.
+   *
+   * Solo per quello che sta PIU' IN BASSO, e non genericamente per quello che non si vede: un numero
+   * dentro a una piega chiusa non entra mai nello schermo, e azzerarlo lo lascerebbe a zero per
+   * sempre. Quello si conta e basta.
+   */
+  var osservatore = null;
+
+  function guarda(element) {
+    var parti = leggi(element);
+    if (!parti) {
+      return;
+    }
+    var box = element.getBoundingClientRect();
+    var sottoLaPiega = box.width > 0 && box.top > (window.innerHeight || 0);
+    if (!sottoLaPiega || typeof IntersectionObserver !== 'function') {
+      countUp(element);
+      return;
+    }
+    // Il valore vero si mette al sicuro sull'elemento prima di azzerare il testo: e' l'unica copia
+    // che rimane, e senza scripting o con l'osservatore che non scatta resta comunque leggibile qui.
+    element.dataset.countupTo = element.textContent.trim();
+    scrivi(element, parti, 0);
+    if (!osservatore) {
+      osservatore = new IntersectionObserver(function (voci) {
+        voci.forEach(function (voce) {
+          if (voce.isIntersecting) {
+            osservatore.unobserve(voce.target);
+            countUp(voce.target);
+          }
+        });
+      // Mezza casella dentro allo schermo: partire al primo pixel vorrebbe dire contare mentre il
+      // numero e' ancora sul bordo inferiore, cioe' di nuovo non vederlo.
+      }, { threshold: 0.5 });
+    }
+    osservatore.observe(element);
   }
 
   function animateFigures(root) {
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       return;
     }
-    (root || document).querySelectorAll('[data-countup]').forEach(countUp);
+    (root || document).querySelectorAll('[data-countup]').forEach(guarda);
   }
 
   document.addEventListener('DOMContentLoaded', function () {
