@@ -9,6 +9,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.UUID;
 
 import org.junit.jupiter.api.DisplayName;
@@ -46,7 +47,7 @@ class RegistrationAccentTest {
         when(policy.validate(anyString())).thenReturn(new PasswordPolicy.ValidationResult(true, null));
         when(encoder.encode(anyString())).thenReturn("hashed");
         when(users.emailInUse(anyString())).thenReturn(false);
-        when(users.createAccount(anyString(), anyString(), anyString(), any(), any()))
+        when(users.createAccount(anyString(), anyString(), anyString(), any(), any(), any()))
                 .thenReturn(UUID.randomUUID());
 
         RegistrationForm form = new RegistrationForm();
@@ -55,6 +56,9 @@ class RegistrationAccentTest {
         form.setPassword("correct horse battery staple");
         form.setConfirmPassword("correct horse battery staple");
         form.setPreferredAccent(accent);
+        // Maggiorenne per abbondanza: sotto i sedici anni la registrazione si ferma prima, ed e'
+        // quello che verifica RegistrationAgeTest.
+        form.setBirthDate(LocalDate.of(1990, 4, 2));
         return form;
     }
 
@@ -65,7 +69,7 @@ class RegistrationAccentTest {
         assertThat(registration.register(formWith(accent.id())).success()).isTrue();
 
         verify(users).createAccount(
-                anyString(), anyString(), anyString(), any(Instant.class), eq(accent));
+                anyString(), anyString(), anyString(), any(Instant.class), eq(accent), any());
     }
 
     /** Nobody picked one: the account gets the brand colour, exactly as it did before the field. */
@@ -75,7 +79,7 @@ class RegistrationAccentTest {
         assertThat(registration.register(formWith(null)).success()).isTrue();
 
         verify(users).createAccount(
-                anyString(), anyString(), anyString(), any(Instant.class), eq(Accent.DEFAULT));
+                anyString(), anyString(), anyString(), any(Instant.class), eq(Accent.DEFAULT), any());
     }
 
     /**
@@ -88,6 +92,6 @@ class RegistrationAccentTest {
         assertThat(registration.register(formWith("\" onload=alert(1) x=\"")).success()).isTrue();
 
         verify(users).createAccount(
-                anyString(), anyString(), anyString(), any(Instant.class), eq(Accent.DEFAULT));
+                anyString(), anyString(), anyString(), any(Instant.class), eq(Accent.DEFAULT), any());
     }
 }

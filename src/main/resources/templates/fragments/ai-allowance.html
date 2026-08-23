@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!--/*
+  ---------- what is left of the day, in two numbers ----------
+
+  Asked for after a red banner on the home said "hai esaurito le interazioni AI di oggi" while the
+  chat kept answering: "metti un contatore delle interazioni rimanenti giornaliero, sia commenti
+  automatici che domande, in generale i due contatori per i due tetti".
+
+  TWO numbers and not one, because there are two ceilings and they are spent by different things.
+  The coach writes the comments under the cards on its own, out of its own smaller allowance, so
+  that opening the home three times cannot spend the day of somebody who has not typed anything;
+  what the athlete asks for comes out of theirs. One number would have to choose which of the two it
+  meant, and would be wrong about the other half of the time - which is exactly the confusion that
+  produced this request.
+
+  Nothing is shown to an account configured without a ceiling: a counter that never moves is furniture.
+*/-->
+<div class="ai-left" th:fragment="counters"
+     th:if="${aiAllowance != null and !aiAllowance.unlimited()}">
+    <p class="ai-left-head" th:text="#{ai.left.heading}">Left today</p>
+    <div class="ai-left-pair">
+        <span class="ai-left-item">
+            <!--/* Marked to climb from zero when it comes into view, like every other figure on
+                 this page. See app.js. */-->
+            <span class="ai-left-n" data-countup th:text="${aiAllowance.left()}">25</span>
+            <span class="ai-left-label" th:text="#{ai.left.questions}">your questions</span>
+        </span>
+        <span class="ai-left-item">
+            <span class="ai-left-n" data-countup th:text="${aiAllowance.adviceLeft()}">16</span>
+            <span class="ai-left-label" th:text="#{ai.left.advice}">coach comments</span>
+        </span>
+    </div>
+    <details class="explain ai-left-explain">
+        <summary>
+            <span th:text="#{ai.left.explain}">Why two?</span>
+            <span class="explain-mark" aria-hidden="true">?</span>
+        </summary>
+        <p class="explain-body" th:text="#{ai.left.body}">Two separate allowances.</p>
+    </details>
+</div>
+
+</body>
+</html>

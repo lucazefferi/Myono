@@ -22,6 +22,7 @@ import app.koraei.dto.MemoryEntry;
 import app.koraei.model.AthleteGoal;
 import app.koraei.model.SportType;
 import app.koraei.service.DailyEnergyService;
+import app.koraei.service.AiBudgetGuard;
 import app.koraei.service.DashboardCommentService;
 import app.koraei.service.DashboardService;
 import app.koraei.service.LastSessionsService;
@@ -58,6 +59,7 @@ public class DashboardController {
     private final StravaSubscription stravaSubscription;
     private final CurrentUserProvider currentUserProvider;
     private final CurrentAthlete athlete;
+    private final AiBudgetGuard budget;
 
     /**
      * How recent a note has to be for the dashboard to call it new.
@@ -83,7 +85,8 @@ public class DashboardController {
             StravaProperties stravaProperties,
             StravaSubscription stravaSubscription,
             CurrentUserProvider currentUserProvider,
-            CurrentAthlete athlete) {
+            CurrentAthlete athlete,
+            AiBudgetGuard budget) {
         this.dashboard = dashboard;
         this.memory = memory;
         this.cardModel = cardModel;
@@ -99,6 +102,7 @@ public class DashboardController {
         this.stravaSubscription = stravaSubscription;
         this.currentUserProvider = currentUserProvider;
         this.athlete = athlete;
+        this.budget = budget;
     }
 
     /**
@@ -180,6 +184,10 @@ public class DashboardController {
         // the figures it exists to comment on were pushed off the screen. An answer is shown once,
         // in the reply to asking for it, and lives afterwards in the chat's recap - where the
         // section it came from is a label rather than a location. See ChatController.
+        // I due contatori: quello dei commenti che il coach scrive da solo e quello delle
+        // domande dell'atleta. Sta qui e non dentro al servizio dei commenti perche' e' una lettura
+        // dei tetti, non un pezzo di quella scheda.
+        model.addAttribute("aiAllowance", budget.allowance(user.id()));
         model.addAttribute("boxComments", boxComments.stored(user.id()));
         model.addAttribute("boxPending", boxComments.needingAdvice(user.id()));
         // The volume card's second view: one bar per session rather than per week. Same card, same

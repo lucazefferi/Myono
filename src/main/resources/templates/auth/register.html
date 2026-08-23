@@ -38,6 +38,16 @@
             <input type="email" id="email" th:field="*{email}" autocomplete="email" required>
             <div class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
 
+            <!--/* La data di nascita, chiesta qui e non dopo. Serve per due cose diverse: sotto i
+                 sedici anni non si apre un account (art. 8 GDPR - l'applicazione chiede dati sulla
+                 salute alla prima schermata e non c'e' nessun genitore in mezzo a cui chiedere), e
+                 senza un'eta' zone di frequenza, fabbisogno e punteggio di condizione sono calcolati
+                 su un valore di riserva che nessuno ha scelto. */-->
+            <label for="birthDate" th:text="#{field.birthDate}">Date of birth</label>
+            <input type="date" id="birthDate" th:field="*{birthDate}" autocomplete="bday" required>
+            <p class="muted" th:text="#{register.birthDateHint}">You must be at least 16.</p>
+            <div class="field-error" th:if="${#fields.hasErrors('birthDate')}" th:errors="*{birthDate}"></div>
+
             <label for="password" th:text="#{field.password}">Password</label>
             <input type="password" id="password" th:field="*{password}" autocomplete="new-password" required>
             <p class="muted" th:text="#{register.passwordHint(${passwordMinLength})}">

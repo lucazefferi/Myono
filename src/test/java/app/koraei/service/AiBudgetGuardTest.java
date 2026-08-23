@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -180,6 +181,61 @@ class AiBudgetGuardTest {
         // Distinguishable from a personal cap where it matters: in the metric, not in the message.
         assertThat(counter("platform_cap")).isEqualTo(1);
         assertThat(counter("daily_cap")).isZero();
+    }
+
+    /**
+     * The same two ceilings, this time as two numbers on the screen.
+     *
+     * <p>"Metti un contatore delle interazioni rimanenti giornaliero, sia commenti automatici che
+     * domande, in generale i due contatori per i due tetti."
+     *
+     * <p>The reading counts and never records — that is the whole reason {@code dailyCap} is
+     * private, and a screen must not become the one caller that can consult an allowance without
+     * spending it. What is guarded here besides the arithmetic is the floor at zero: the ledger can
+     * overshoot a ceiling by one, because a call is recorded when it starts and the check passed an
+     * instant earlier, and "-1 questions left" is a number that means nothing to the person reading
+     * it.
+     */
+    @Test
+    @DisplayName("both counters read what is left, and neither goes below zero")
+    void theAllowanceIsReadableWithoutSpendingIt() {
+        when(calls.countCappedFor(any(), any(Instant.class), anyString(), anyString())).thenReturn(2L);
+        when(calls.countWithPrefixFor(any(), any(Instant.class), anyString())).thenReturn(1L);
+
+        // Cinque al giorno e quattro di commenti, che sono i numeri di questo test.
+        AiBudgetGuard.Allowance left = guard.allowance(athlete);
+        assertThat(left.left()).isEqualTo(3);
+        assertThat(left.cap()).isEqualTo(5);
+        assertThat(left.adviceLeft()).isEqualTo(3);
+        assertThat(left.adviceCap()).isEqualTo(4);
+        assertThat(left.unlimited()).isFalse();
+
+        // Niente e' stato registrato: leggere il contatore non spende niente.
+        verify(calls, never()).save(any());
+
+        // Il registro puo' superare il tetto di uno: a schermo resta zero.
+        when(calls.countCappedFor(any(), any(Instant.class), anyString(), anyString())).thenReturn(6L);
+        when(calls.countWithPrefixFor(any(), any(Instant.class), anyString())).thenReturn(9L);
+        AiBudgetGuard.Allowance finito = guard.allowance(athlete);
+        assertThat(finito.left()).isZero();
+        assertThat(finito.adviceLeft()).isZero();
+    }
+
+    @Test
+    @DisplayName("an account with no ceiling of its own has nothing to count down")
+    void anExemptAccountReadsFull() {
+        UUID founder = UUID.randomUUID();
+        UserAccount account = Mockito.mock(UserAccount.class);
+        when(account.getEmail()).thenReturn("Founder@Example.com");
+        when(accounts.findById(founder)).thenReturn(Optional.of(account));
+        AiBudgetGuard esente = new AiBudgetGuard(
+                calls, new RateLimiter(), new IdGenerator(), new AiMetrics(registry),
+                TestClocks.utc(), accounts, "founder@example.com", 3, 5, 4, 50, 2);
+
+        AiBudgetGuard.Allowance left = esente.allowance(founder);
+        assertThat(left.unlimited()).isTrue();
+        assertThat(left.left()).isEqualTo(5);
+        assertThat(left.adviceLeft()).isEqualTo(4);
     }
 
     /**

@@ -253,6 +253,45 @@ public class AiBudgetGuard {
     }
 
     /**
+     * What is left of both allowances today, for the athlete to see.
+     *
+     * <p>Asked for on the home page: "metti un contatore delle interazioni rimanenti giornaliero,
+     * sia commenti automatici che domande". Two ceilings means two counters — one number would have
+     * to pick which of the two it means, and either choice is wrong half the time.
+     *
+     * <p>Read-only by construction: it counts, it never records, and nothing decides anything from
+     * what it returns. That matters because {@link #dailyCap} is private on purpose — a way to
+     * consult the cap without recording the call is the hole this class exists to close — and this
+     * is a screen, not a caller. The refusals stay where they are.
+     *
+     * @param left how many of the athlete's own interactions remain, never below zero
+     * @param cap the athlete's daily allowance, so the screen can say "3 of 25"
+     * @param adviceLeft how many unasked-for comments the coach may still write today
+     * @param adviceCap that allowance
+     * @param unlimited true for a configured account, which has no ceiling of its own to show
+     */
+    public record Allowance(long left, long cap, long adviceLeft, long adviceCap,
+            boolean unlimited) {}
+
+    /** Both counters, at this moment, for this athlete. */
+    public Allowance allowance(UUID userId) {
+        if (isUnlimited(userId)) {
+            return new Allowance(callsPerDay, callsPerDay, adviceCallsPerDay, adviceCallsPerDay,
+                    true);
+        }
+        Instant since = clock.startOfToday(userId);
+        long spent = calls.countCappedFor(userId, since, UNCAPPED_PREFIX + "%", ADVICE_PREFIX + "%");
+        long spentOnAdvice = calls.countWithPrefixFor(userId, since, ADVICE_PREFIX + "%");
+        // Mai sotto zero: il conteggio puo' superare il tetto di uno, perche' la chiamata si
+        // registra quando parte e il controllo era passato un istante prima. "-1 domande" e' un
+        // numero che non vuol dire niente per chi lo legge.
+        return new Allowance(
+                Math.max(0, callsPerDay - spent), callsPerDay,
+                Math.max(0, adviceCallsPerDay - spentOnAdvice), adviceCallsPerDay,
+                false);
+    }
+
+    /**
      * The separate allowance for advice the athlete did not ask for.
      *
      * <p>Its own ceiling, and then the platform's. Not the athlete's twenty-five, which is for

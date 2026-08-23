@@ -27,6 +27,7 @@ import app.koraei.repository.UserGoalRepository;
 import app.koraei.util.IdGenerator;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.Locale;
 import java.math.BigDecimal;
 import java.util.Optional;
@@ -109,9 +110,14 @@ public class UserService {
      */
     @Transactional
     public UUID createAccount(String email, String passwordHash, String displayName,
-            Instant healthConsentAt, Accent accent) {
+            Instant healthConsentAt, Accent accent, LocalDate birthDate) {
         UserAccount account = new UserAccount(
                 idGenerator.newId(), normalizeEmail(email), passwordHash, displayName.trim(), healthConsentAt);
+        // La data di nascita arriva dalla registrazione: le zone di frequenza, il fabbisogno
+        // calorico e il punteggio di condizione fisica hanno tutti bisogno di un'eta', e chiederla
+        // subito e' quello che fa funzionare la prima schermata invece di mostrarne una calcolata
+        // su un valore di riserva.
+        account.setBirthDate(birthDate);
         // Il colore scelto in registrazione, cosi' la prima schermata dopo l'accesso e' gia' quella
         // giusta. Arriva sempre valido: chi chiama lo passa attraverso l'enum, e senza scelta e'
         // Accent.DEFAULT - lo stesso valore che la colonna avrebbe messo da sola.

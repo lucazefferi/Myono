@@ -4,9 +4,15 @@ package app.koraei.dto;
 
 import app.koraei.model.UserAccount;
 
+import java.time.LocalDate;
+
+import org.springframework.format.annotation.DateTimeFormat;
+
 import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Past;
 import jakarta.validation.constraints.Size;
 
 /**
@@ -34,6 +40,21 @@ public class RegistrationForm {
     @NotBlank(message = "{validation.displayName.required}")
     @Size(max = 80, message = "{validation.displayName.tooLong}")
     private String displayName;
+
+    /**
+     * Date of birth, asked at sign-up rather than later.
+     *
+     * <p>Two reasons, and only one of them is the age limit. Every heart-rate zone, every calorie
+     * target and the readiness score itself need an age: asked here, the first screen after signing
+     * in already works, instead of showing figures computed from a default nobody chose.
+     *
+     * <p>The limit is checked in {@code RegistrationService}, not here: "sixteen years ago" is a
+     * question about today, and a form annotation has no clock.
+     */
+    @NotNull(message = "{validation.birthDate.required}")
+    @Past(message = "{validation.birthDate.past}")
+    @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+    private LocalDate birthDate;
 
     /** Privacy policy acceptance — separate from the health-data consent by design. */
     @AssertTrue(message = "{validation.privacy.required}")
@@ -96,6 +117,14 @@ public class RegistrationForm {
 
     public void setDisplayName(String displayName) {
         this.displayName = displayName;
+    }
+
+    public LocalDate getBirthDate() {
+        return birthDate;
+    }
+
+    public void setBirthDate(LocalDate birthDate) {
+        this.birthDate = birthDate;
     }
 
     public boolean isPrivacyAccepted() {

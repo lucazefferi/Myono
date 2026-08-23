@@ -4656,6 +4656,62 @@ body { overflow-x: clip; }
 .load-block .tiles { margin-top: 12px; }
 .load-block .alert { text-align: left; }
 
+/*
+  ---------- what is left of the day, in two numbers ----------
+
+  Under the ring, because that is where the day gets spent: the coach's reading and the line to ask
+  from sit right above it, and it is where the red "you have used today's allowance" used to appear
+  claiming both were gone.
+
+  Two figures side by side rather than a sentence. A sentence with two numbers in it has to be read;
+  two figures with a word under each are seen. They are quiet - the size of the tiles, not of the
+  ring - because this is a budget, and a budget shouted at somebody every time they open the page
+  becomes the subject of the page.
+*/
+.ai-left {
+  margin: 18px auto 0;
+  max-width: 34ch;
+  padding-top: 16px;
+  border-top: 1px solid var(--line-soft);
+  text-align: center;
+}
+.ai-left-head {
+  margin: 0;
+  font-family: var(--cond);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 2.4px;
+  text-transform: uppercase;
+  color: var(--mut);
+}
+.ai-left-pair {
+  display: flex;
+  justify-content: center;
+  gap: 30px;
+  margin-top: 10px;
+}
+/* Una colonna per contatore: la cifra sopra, cosa conta sotto. */
+.ai-left-item { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.ai-left-n {
+  font-family: var(--sans);
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--ink);
+  /* Le cifre in colonna non devono ballare mentre salgono da zero. */
+  font-variant-numeric: tabular-nums;
+}
+.ai-left-label {
+  max-width: 12ch;
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--mut2);
+}
+/* La spiegazione sta chiusa e centrata come tutto il blocco. */
+.ai-left-explain { margin-top: 12px; }
+.ai-left-explain > summary { justify-content: center; font-size: 13px; color: var(--mut); }
+.ai-left-explain .explain-body { text-align: left; }
+
 /* The greeting closes the hero, so it needs air above it now. */
 .hero .greet { margin: 6px 0 4px; }
 

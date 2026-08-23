@@ -17,6 +17,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
@@ -70,7 +71,8 @@ class ImportPipelineIT extends DatabaseIntegrationTestBase {
                 passwordEncoder.encode("correct horse battery staple"),
                 "Test Athlete",
                 Instant.now(),
-                Accent.DEFAULT);
+                Accent.DEFAULT,
+                LocalDate.of(1990, 4, 2));
     }
 
     @Test

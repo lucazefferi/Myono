@@ -8,6 +8,7 @@ import app.koraei.dto.RegistrationResult;
 import app.koraei.security.PasswordPolicy;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.UUID;
 
 import org.slf4j.Logger;
@@ -39,11 +40,22 @@ public class RegistrationService {
 
     private static final Logger securityLog = LoggerFactory.getLogger("SECURITY");
 
+    /**
+     * The youngest an athlete may be to open an account.
+     *
+     * <p>Sixteen, which is the age at which a minor can consent to their own data being processed
+     * under the GDPR in Italy (art. 8 GDPR and art. 2-quinquies of the Codice privacy). This
+     * application asks for health data on the very first screen, and there is no guardian in the
+     * flow to ask instead — so under sixteen the answer is no, not "ask a parent later".
+     */
+    static final int MINIMUM_AGE = 16;
+
     private final UserService users;
     private final PasswordEncoder passwordEncoder;
     private final PasswordPolicy passwordPolicy;
 
-    public RegistrationService(UserService users, PasswordEncoder passwordEncoder, PasswordPolicy passwordPolicy) {
+    public RegistrationService(UserService users, PasswordEncoder passwordEncoder,
+            PasswordPolicy passwordPolicy) {
         this.users = users;
         this.passwordEncoder = passwordEncoder;
         this.passwordPolicy = passwordPolicy;
@@ -59,6 +71,16 @@ public class RegistrationService {
     public RegistrationResult register(RegistrationForm form) {
         if (!form.isPasswordConfirmed()) {
             return RegistrationResult.failed("registration.failed.password-mismatch");
+        }
+
+        // Sedici anni compiuti, e il conto si fa qui perche' e' una domanda su oggi: un'annotazione
+        // sul form non ha un orologio. Il controllo sta prima della password e prima della verifica
+        // sull'email di proposito - chi non puo' iscriversi non deve nemmeno sapere se un indirizzo
+        // e' gia' registrato.
+        if (form.getBirthDate() == null
+                || form.getBirthDate().isAfter(LocalDate.now().minusYears(MINIMUM_AGE))) {
+            securityLog.info("Registration refused: below the minimum age");
+            return RegistrationResult.failed("registration.failed.tooYoung");
         }
 
         PasswordPolicy.ValidationResult passwordCheck = passwordPolicy.validate(form.getPassword());
@@ -82,7 +104,8 @@ public class RegistrationService {
                     // mano diventa il rosa e non un account rifiutato. Non e' una preferenza che
                     // possa essere sbagliata, e non e' il caso di far fallire una registrazione
                     // per un colore.
-                    Accent.fromIdOrDefault(form.getPreferredAccent()));
+                    Accent.fromIdOrDefault(form.getPreferredAccent()),
+                    form.getBirthDate());
             securityLog.info("New account registered userId={}", userId);
             return RegistrationResult.ok();
 

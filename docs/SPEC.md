@@ -186,9 +186,20 @@ informativo senza vendor lock-in.
 
 *Come visitatore voglio creare un account con email e password per accedere alla piattaforma.*
 
-- Campi: email, password, conferma password, nome visualizzato, accettazione privacy
-  policy e **consenso esplicito al trattamento di dati relativi alla salute**
-  (checkbox separata, non pre-selezionata).
+- Campi: email, password, conferma password, nome visualizzato, **[v1.1] data di
+  nascita**, accettazione privacy policy e **consenso esplicito al trattamento di dati
+  relativi alla salute** (checkbox separata, non pre-selezionata).
+- **[v1.1] Età minima 16 anni, verificata e non dichiarata.** Chi non li ha compiuti non
+  completa l'iscrizione. È l'età a cui in Italia un minore presta da sé il consenso
+  (art. 8 GDPR, art. 2-quinquies del Codice privacy), e qui i dati sulla salute si
+  chiedono dalla prima schermata senza nessun genitore nel percorso a cui chiederli.
+  Il controllo sta in `RegistrationService` e non fra le annotazioni del form: «sedici
+  anni fa» è una domanda su oggi, e un'annotazione non ha un orologio. Corre **prima**
+  della password e prima della verifica sull'email, perché chi non può iscriversi non
+  deve poter dedurre dalla risposta se un indirizzo è già registrato.
+- **[v1.1]** La data di nascita non serve solo al limite: zone di frequenza cardiaca,
+  fabbisogno calorico e punteggio di condizione fisica dipendono dall'età, e chiederla
+  qui è ciò che fa funzionare la prima schermata dopo l'accesso.
 - Password policy: minimo 10 caratteri, massimo 72 (limite BCrypt), nessuna regola di
   composizione arbitraria ma blocco delle password più comuni (lista embedded).
 - Email normalizzata (trim + lowercase) e unica. In caso di email già registrata il
@@ -1278,12 +1289,31 @@ Singola istanza ⇒ `@Scheduled` basta; con 2+ istanze si introdurrà ShedLock.
 
 ## 9.9 Controllo dei costi
 
+**[v1.1]** I valori e i meccanismi com'è oggi. Il conteggio non sta più sui messaggi della chat —
+lo faceva quando la chat era l'unica a chiamare il modello, e ogni funzione nata dopo spendeva senza
+che quel conto la vedesse — ma su `ai_calls`, un registro unico a cui ogni chiamante scrive.
+
 | Livello | Meccanismo | Valore |
 |---|---|---|
-| Utente/minuto | Bucket4j | 10 messaggi |
-| Utente/giorno | Contatore su chat_messages | 100 messaggi |
+| Utente/minuto | Bucket4j | 10 chiamate |
+| Utente/giorno | Contatore su `ai_calls` dalla mezzanotte dell'atleta | 25 interazioni |
+| **Commenti non richiesti/giorno** | Lo stesso registro, con il proprio prefisso | 16 |
 | Processo | Semaforo LLM concorrenti | 20 |
-| Piattaforma/giorno | Somma token × prezzo + kill-switch | soglia configurabile (default 10 €/giorno) |
+| Piattaforma/giorno | Lo stesso registro, su tutti gli atleti | 2000 chiamate |
+
+> **Perché due tetti per atleta e non uno.** I commenti che il coach scrive da solo sotto le schede
+> della home sono lavoro che nessuno ha chiesto: se pescassero dalle venticinque interazioni
+> dell'atleta, aprire la home tre volte spenderebbe la giornata di chi non ha ancora scritto niente.
+> Il tetto dei commenti salta anche il limite al minuto, perché una pagina che riempie cinque
+> pannelli al caricamento non è qualcuno che martella un endpoint.
+
+> **[v1.1] I due contatori sono a schermo.** Sotto l'anello della home, due cifre: quante domande
+> restano e quanti commenti automatici. Nasce da una segnalazione — «mi dice che non posso più fare
+> interazioni AI ma posso comunque mandare messaggi nella chat»: era il comportamento giusto con la
+> frase sbagliata. Un numero solo dovrebbe scegliere quale dei due tetti intende, e sarebbe sbagliato
+> metà delle volte. La lettura conta e non registra mai: consultare un'allowance senza spenderla è
+> esattamente il buco che questa classe esiste per chiudere, e una schermata non deve diventarne
+> l'unico chiamante.
 
 ## 9.10 Resilienza verso il provider
 

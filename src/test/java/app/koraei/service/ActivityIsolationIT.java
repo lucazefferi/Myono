@@ -8,6 +8,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
@@ -190,7 +191,8 @@ class ActivityIsolationIT extends DatabaseIntegrationTestBase {
                 passwordEncoder.encode("correct horse battery staple"),
                 name,
                 Instant.now(),
-                Accent.DEFAULT);
+                Accent.DEFAULT,
+                LocalDate.of(1990, 4, 2));
     }
 
     private void runPipeline(UUID userId) {
