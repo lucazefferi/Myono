@@ -55,26 +55,37 @@ class AiAllowanceTest {
         assertThat(fragment).contains("aiAllowance != null");
 
         assertThat(read(HERO))
-                .as("under the ring and under the line to ask from, which is where the day is spent "
-                        + "and where the refusal that started all this used to appear")
+                .as("on the row under the state, where the instrument panel is - not as a block "
+                        + "that pushes the load figures most of a screen down")
                 .contains("~{fragments/ai-allowance :: counters}");
         assertThat(read(CONTROLLER)).contains("budget.allowance(user.id())");
     }
 
+    /**
+     * The "?" is not decoration here: it is the reason the row is worth showing at all.
+     *
+     * <p>"Bella, ma metti il punto interrogativo per fare capire a cosa servono." Two bare numbers
+     * under a score out of a hundred explain nothing on their own — "why two?" is the whole
+     * question, and it is the one the red banner never answered. The disclosure is the same one the
+     * readiness state above it uses, so the page has one way of explaining itself rather than two.
+     */
     @Test
-    @DisplayName("the page says why there are two numbers, in both languages")
+    @DisplayName("the row opens onto why there are two numbers, in both languages")
     void theExplanationIsThere() throws IOException {
         String fragment = read(FRAGMENT);
-        assertThat(fragment).contains("#{ai.left.explain}").contains("#{ai.left.body}");
+
+        assertThat(fragment)
+                .as("a <details> with the page's own disclosure mark, not a bare row of figures")
+                .contains("<details class=\"explain ai-left\"")
+                .contains("<span class=\"explain-mark\" aria-hidden=\"true\">?</span>")
+                .contains("#{ai.left.body}");
 
         for (String bundle : new String[] {"messages.properties", "messages_it.properties"}) {
             String testo = read(Path.of("src/main/resources/" + bundle));
             assertThat(testo)
                     .as(bundle + " carries every key the fragment asks for")
-                    .contains("ai.left.heading=")
                     .contains("ai.left.questions=")
                     .contains("ai.left.advice=")
-                    .contains("ai.left.explain=")
                     .contains("ai.left.body=");
         }
     }

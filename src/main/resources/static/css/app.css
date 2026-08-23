@@ -4659,58 +4659,41 @@ body { overflow-x: clip; }
 /*
   ---------- what is left of the day, in two numbers ----------
 
-  Under the ring, because that is where the day gets spent: the coach's reading and the line to ask
-  from sit right above it, and it is where the red "you have used today's allowance" used to appear
-  claiming both were gone.
+  On the row under the state, in the same condensed small caps as every other micro-label here, so
+  it reads as part of the instrument panel at the top rather than as a warning about a budget.
 
-  Two figures side by side rather than a sentence. A sentence with two numbers in it has to be read;
-  two figures with a word under each are seen. They are quiet - the size of the tiles, not of the
-  ring - because this is a budget, and a budget shouted at somebody every time they open the page
-  becomes the subject of the page.
+  It was a block with a heading and two labelled columns first: 166 pixels, which pushed the load
+  figures - the ones the ring is made of - most of a screen down. This is twenty-four. The figures
+  keep the accent, because they are the only part anybody actually reads at a glance.
+
+  A <details>, like the state above it: two bare numbers under a score out of a hundred explain
+  nothing on their own, and the "?" is what makes them worth showing.
 */
-.ai-left {
-  margin: 18px auto 0;
-  max-width: 34ch;
-  padding-top: 16px;
-  border-top: 1px solid var(--line-soft);
-  text-align: center;
-}
-.ai-left-head {
-  margin: 0;
+.ai-left { margin-top: 12px; }
+.ai-left > summary { justify-content: center; gap: 14px; }
+.ai-left-item {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
   font-family: var(--cond);
-  font-size: 12.5px;
+  font-size: 11.5px;
   font-weight: 600;
-  letter-spacing: 2.4px;
+  letter-spacing: 2px;
   text-transform: uppercase;
   color: var(--mut);
 }
-.ai-left-pair {
-  display: flex;
-  justify-content: center;
-  gap: 30px;
-  margin-top: 10px;
-}
-/* Una colonna per contatore: la cifra sopra, cosa conta sotto. */
-.ai-left-item { display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .ai-left-n {
   font-family: var(--sans);
-  font-size: 26px;
+  font-size: 15px;
   font-weight: 800;
-  line-height: 1;
-  color: var(--ink);
-  /* Le cifre in colonna non devono ballare mentre salgono da zero. */
+  letter-spacing: 0;
+  color: var(--accent-text);
+  /* Le due cifre non devono ballare mentre salgono da zero. */
   font-variant-numeric: tabular-nums;
 }
-.ai-left-label {
-  max-width: 12ch;
-  font-size: 12px;
-  line-height: 1.35;
-  color: var(--mut2);
-}
-/* La spiegazione sta chiusa e centrata come tutto il blocco. */
-.ai-left-explain { margin-top: 12px; }
-.ai-left-explain > summary { justify-content: center; font-size: 13px; color: var(--mut); }
-.ai-left-explain .explain-body { text-align: left; }
+/* Un filo fra i due, come fra le sei parole della vetrina: dice "sono due conti", non "due frasi". */
+.ai-left-sep { width: 1px; height: 13px; background: var(--line); }
+.ai-left .explain-body { text-align: left; }
 
 /* The greeting closes the hero, so it needs air above it now. */
 .hero .greet { margin: 6px 0 4px; }

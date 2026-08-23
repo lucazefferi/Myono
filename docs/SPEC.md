@@ -1307,8 +1307,11 @@ che quel conto la vedesse — ma su `ai_calls`, un registro unico a cui ogni chi
 > Il tetto dei commenti salta anche il limite al minuto, perché una pagina che riempie cinque
 > pannelli al caricamento non è qualcuno che martella un endpoint.
 
-> **[v1.1] I due contatori sono a schermo.** Sotto l'anello della home, due cifre: quante domande
-> restano e quanti commenti automatici. Nasce da una segnalazione — «mi dice che non posso più fare
+> **[v1.1] I due contatori sono a schermo.** Sulla riga sotto lo stato dell'anello, nello stesso
+> maiuscoletto condensato delle altre microetichette: quante domande restano e quanti commenti
+> automatici, con il «?» che apre la spiegazione — due cifre nude sotto un punteggio su cento non
+> dicono niente da sole, e «perché due?» è esattamente la domanda. La prima versione era un blocco
+> con titolo e due colonne, 166 pixel, e spingeva le cifre del carico mezza schermata più in basso. Nasce da una segnalazione — «mi dice che non posso più fare
 > interazioni AI ma posso comunque mandare messaggi nella chat»: era il comportamento giusto con la
 > frase sbagliata. Un numero solo dovrebbe scegliere quale dei due tetti intende, e sarebbe sbagliato
 > metà delle volte. La lettura conta e non registra mai: consultare un'allowance senza spenderla è

@@ -16,31 +16,39 @@
   meant, and would be wrong about the other half of the time - which is exactly the confusion that
   produced this request.
 
-  Nothing is shown to an account configured without a ceiling: a counter that never moves is furniture.
+  ONE ROW, and that is the second correction. The first version was a block with a heading and two
+  labelled figures: 166 pixels, which pushed the load figures - the ones the ring is made of - most
+  of a screen further down. "Non mi fa impazzire la posizione, sta spostando le card in basso."
+  Chosen from three mockups: the same condensed small caps as every other micro-label on this page,
+  on the row under the state, where it reads as part of the instrument panel rather than as a
+  warning. Twenty-four pixels instead of a hundred and sixty-six.
+
+  THE "?" IS THE POINT of showing them at all. Two bare numbers under a ring of a hundred are not
+  self-explanatory - "why two?" is the whole question - so the row is a <details> with the same
+  disclosure mark the readiness state uses, and the answer is one sentence inside it. Without it
+  this is decoration; with it, it is the explanation the red banner never gave.
+
+  Nothing is shown to an account configured without a ceiling: a counter that never moves is
+  furniture. And nothing is shown on a screen that does not put the allowance on the model.
 */-->
-<div class="ai-left" th:fragment="counters"
-     th:if="${aiAllowance != null and !aiAllowance.unlimited()}">
-    <p class="ai-left-head" th:text="#{ai.left.heading}">Left today</p>
-    <div class="ai-left-pair">
+<details class="explain ai-left" th:fragment="counters"
+         th:if="${aiAllowance != null and !aiAllowance.unlimited()}">
+    <summary>
         <span class="ai-left-item">
             <!--/* Marked to climb from zero when it comes into view, like every other figure on
                  this page. See app.js. */-->
             <span class="ai-left-n" data-countup th:text="${aiAllowance.left()}">25</span>
-            <span class="ai-left-label" th:text="#{ai.left.questions}">your questions</span>
+            <span th:text="#{ai.left.questions}">questions</span>
         </span>
+        <i class="ai-left-sep" aria-hidden="true"></i>
         <span class="ai-left-item">
             <span class="ai-left-n" data-countup th:text="${aiAllowance.adviceLeft()}">16</span>
-            <span class="ai-left-label" th:text="#{ai.left.advice}">coach comments</span>
+            <span th:text="#{ai.left.advice}">comments</span>
         </span>
-    </div>
-    <details class="explain ai-left-explain">
-        <summary>
-            <span th:text="#{ai.left.explain}">Why two?</span>
-            <span class="explain-mark" aria-hidden="true">?</span>
-        </summary>
-        <p class="explain-body" th:text="#{ai.left.body}">Two separate allowances.</p>
-    </details>
-</div>
+        <span class="explain-mark" aria-hidden="true">?</span>
+    </summary>
+    <p class="explain-body" th:text="#{ai.left.body}">Two separate allowances.</p>
+</details>
 
 </body>
 </html>
