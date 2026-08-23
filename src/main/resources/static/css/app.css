@@ -4119,15 +4119,36 @@ input[type="file"]:hover { border-color: var(--accent-line); }
 }
 
 /*
-  Room so the fixed bottom bar never covers anything.
+  Room so the fixed bottom bar never covers anything - e una volta sola.
 
-  The footer needs its own allowance, not the shell's: it is a sibling of
-  .app-shell, so the shell's padding ends above it and the copyright line was
-  landing underneath the bar. --bar-h is the bar's real height (10 + 44 + 14 plus
-  its border), and the safe-area inset covers the home indicator on iOS.
+  Lo spazio per la barra serve a chi sta in fondo alla pagina, e in fondo alla pagina c'e' sempre il
+  pie': e' nel guscio comune, senza condizioni, quindi ogni pagina ce l'ha. Il guscio del contenuto
+  invece non tocca mai la barra, perche' fra i due c'e' il pie' - lo spazio che si teneva era una
+  seconda riserva per un pericolo che aveva gia' qualcun altro, e a schermo erano centottanta pixel
+  di niente fra l'ultima scheda e il pie'.
+
+  Riportato guardando la home: "quando arrivi in fondo alla home... far finire correttamente la
+  home". Adesso il guscio tiene solo il respiro che gli serve per staccarsi dal pie'.
+
+  --bar-h e' l'altezza vera della barra (10 + 44 + 14 piu' il bordo), e l'inserto di sicurezza copre
+  la barretta di casa su iOS.
 */
-.app-shell { padding-bottom: calc(var(--bar-h) + 56px); }
+.app-shell { padding-bottom: 56px; }
 .site-footer { padding-bottom: calc(var(--bar-h) + 28px + env(safe-area-inset-bottom, 0px)); }
+
+/*
+  E la pagina finisce dove finisce.
+
+  "Quando arrivi in fondo alla home fa scorrere ancora e sposta la tab rapida." Non era la barra a
+  scorrere: e' il rimbalzo di fine pagina: trascinando oltre l'ultimo pixel, il browser sposta tutta
+  la pagina - e con lei quello che sta fisso sopra, che si stacca dal fondo dello schermo e sale.
+  Sembra un pezzo di interfaccia che si e' sganciato.
+
+  overscroll-behavior-y: none dice al browser di non fare niente oltre la fine. Si perde il
+  trascinamento per ricaricare su Android, ed e' un prezzo che si paga volentieri: questa e'
+  un'applicazione dove non si ricarica mai a mano, e in cambio la barra sta dove deve.
+*/
+html { overscroll-behavior-y: none; }
 
 /* ---------- logo mark ---------- */
 .logo { display: inline-flex; align-items: center; min-height: 44px; gap: 10px; }
@@ -5184,6 +5205,12 @@ input, select, textarea { color-scheme: inherit; }
   background: var(--field);
   overflow: hidden;
 }
+/* Una etichetta per volta sulla piega dei pasti: il conto quando e' chiusa, "riduci" quando e'
+   aperta. Stessa regola della piega del consiglio, scritta accanto a cio' che governa. */
+.meal-more .meal-more-close,
+.meal-more[open] .meal-more-open { display: none; }
+.meal-more[open] .meal-more-close { display: inline; }
+
 .macro-fill {
   display: block;
   height: 100%;

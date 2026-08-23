@@ -142,6 +142,50 @@ class BottomBarTest {
                 .contains("foto.value = ''");
     }
 
+    /**
+     * The page ends where it ends, and the room for the bar is reserved once.
+     *
+     * <p>"Quando arrivi in fondo alla home fa scorrere ancora e sposta la tab rapida, fissare tab
+     * rapida sotto e far finire correttamente la home" — with two screenshots: a wide empty band
+     * above the footer, and the bar sitting near the top of the screen.
+     *
+     * <p><b>The bar never came loose.</b> It is {@code position: fixed} and always was; what moved
+     * was the whole page. Dragging past the last pixel makes the browser rubber-band the document,
+     * and anything fixed on top of it travels along — which reads as a piece of the interface coming
+     * unstuck. {@code overscroll-behavior-y: none} says there is nothing past the end. The price is
+     * pull-to-refresh on Android, and it is worth paying here: nothing in this application is
+     * reloaded by hand.
+     *
+     * <p><b>And the room was reserved twice.</b> Space for the bar belongs to whatever is last on the
+     * page, and that is always the footer — it is in the shared layout with no condition on it. The
+     * content shell never touches the bar, because the footer is between them, so the allowance it
+     * was keeping was a second guard against a danger somebody else already had: on screen, a hundred
+     * and eighty pixels of nothing between the last card and the footer.
+     */
+    @Test
+    @DisplayName("the footer alone reserves room for the bar, and the page does not scroll past its end")
+    void thePageEndsProperly() throws IOException {
+        String styles = Files.readString(STYLES, StandardCharsets.UTF_8);
+
+        assertThat(styles)
+                .as("the shell only needs to breathe before the footer")
+                .contains(".app-shell { padding-bottom: 56px; }")
+                .as("and the footer carries the bar's height, plus the home indicator on iOS")
+                .contains(".site-footer { padding-bottom: calc(var(--bar-h) + 28px + "
+                        + "env(safe-area-inset-bottom, 0px)); }");
+        assertThat(styles)
+                .as("nothing happens past the last pixel, so the fixed bar stays put")
+                .contains("html { overscroll-behavior-y: none; }");
+
+        // Il pie' e' nel guscio comune e senza condizioni: e' quello che rende sicuro togliere la
+        // riserva al contenuto. Se un giorno diventasse facoltativo, questa riga cadrebbe.
+        String layout = Files.readString(LAYOUT, StandardCharsets.UTF_8);
+        assertThat(layout).contains("<footer class=\"site-footer\">");
+        assertThat(layout.split("<footer", -1).length - 1)
+                .as("one footer, unconditional: every page ends with it")
+                .isEqualTo(1);
+    }
+
     @Test
     @DisplayName("the bar's layout does not depend on how many children it has")
     void theBarCannotGoLopsided() throws IOException {

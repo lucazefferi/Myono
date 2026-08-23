@@ -323,8 +323,13 @@
     </ul>
 
     <details class="meal-more" th:if="${nutrition.hiddenEntries() > 0}">
+        <!--/* Due etichette, una per stato: da chiuso dice quanti pasti nasconde, da aperto dice
+             cosa succede a premerlo di nuovo. "E altri 2" su una lista gia' aperta e' il conto di
+             qualcosa che si sta gia' guardando, e non c'e' piu' niente da contare. */-->
         <summary>
-            <span th:text="#{nutrition.entry.more(${nutrition.hiddenEntries()})}">and 4 more</span>
+            <span class="meal-more-open"
+                  th:text="#{nutrition.entry.more(${nutrition.hiddenEntries()})}">and 4 more</span>
+            <span class="meal-more-close" th:text="#{nutrition.entry.less}">Show less</span>
             <span class="session-detail-mark" aria-hidden="true"></span>
         </summary>
         <ul class="meal-list">
