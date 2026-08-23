@@ -68,19 +68,41 @@
 </ul>
 
 <!--/*
-  And what it adds up to, in a sentence that is allowed to be good news.
+  And what it adds up to. One sentence, and the only reading of the week on the page.
 
-  The card this replaces had one register - what is missing - so a week going well produced a
-  complaint or nothing. Davide: "non deve solo essere negativo e dire cosa manca ma anche cose
-  tipo 'sei a buon punto per completare la settimana programmata'". Five verdicts, computed in
-  Java (WeekAtAGlance.verdict) so the wording cannot drift from the arithmetic, and "behind" means
-  what is left does not fit in the days that remain - not merely that something was missed.
+  There were two, and they contradicted each other in the same card: this box said "hai saltato
+  qualcosa, ma sei ancora in tempo" while the line under the card said "la settimana e' completa".
+  Reported with both circled - "perche' questa discordanza? e' corretto quello sotto, mostriamo solo
+  un'informazione e che sia quella corretta". They were computed from different things: this one
+  counted the rows on the calendar, that one the targets the athlete gave themselves. A run moved
+  from Tuesday to Wednesday breaks a row and meets a target, which is why only one of the two could
+  be right - and it is the one about targets.
+
+  So the sentence now comes from nextWorkout, the same arithmetic that used to print it lower down,
+  and this box - the one with the coloured edge, the one asked to stay - is where it is printed.
+  The columns above keep saying what happened on which day. That is a record, not a verdict.
 */-->
-<p class="week-verdict" th:if="${weekGlance != null and !weekGlance.isEmpty()}"
-   th:classappend="'verdict-' + ${weekGlance.verdict().name().toLowerCase()}"
-   th:text="#{${weekGlance.verdictKey()}(${weekGlance.doneOfPlan()}, ${weekGlance.planned()},
-                                         ${weekGlance.remaining()}, ${weekGlance.daysLeft()})}">
-    You are well on your way to finishing the week.
+<p class="week-verdict verdict-nothing_planned"
+   th:if="${nextWorkout != null and !nextWorkout.hasTargets()}"
+   th:text="#{week.verdict.nothing_planned}">
+    You have not planned anything for this week yet.
+</p>
+<p class="week-verdict verdict-complete" th:if="${nextWorkout != null and nextWorkout.isWeekMet()}"
+   th:text="#{week.verdict.complete}">
+    Your week is done. Anything more is a bonus.
+</p>
+<!--/* What is missing, named discipline by discipline, in the unit its target was written in. It
+     is the same list that used to sit under the card, moved up into the box rather than repeated:
+     one sentence, and the detail inside it. */-->
+<p class="week-verdict verdict-left"
+   th:if="${nextWorkout != null and nextWorkout.hasSomethingLeft()}">
+    <span th:text="#{week.verdict.left}">Still to go this week</span>
+    <span class="week-left-gap" th:each="gap : ${nextWorkout.gaps()}"
+          th:text="${gap.isDistance()}
+                   ? #{week.verdict.left.km(${#numbers.formatDecimal(gap.kmLeft(), 1, 'DEFAULT', 1, 'DEFAULT')},
+                                            #{'sport.' + ${gap.messageSuffix()}})}
+                   : #{week.verdict.left.sessions(${gap.sessionsLeft()},
+                                            #{'sport.' + ${gap.messageSuffix()}})}">7,0 km di corsa</span>
 </p>
 
 </th:block>

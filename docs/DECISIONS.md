@@ -1233,8 +1233,8 @@ non quando cambia il codice. È il difetto di processo che questa sezione ammett
   avanzava. Misurato in pagina: le etichette ne occupavano 106 e alle barre ne restavano 55, e nella
   vista per disciplina, dove sotto ogni settimana ci sono tre percentuali e tre valori, il grafico si
   riduceva a una striscia sopra mezza schermata di numeri. Adesso la zona delle barre ha la sua
-  altezza (140) e le etichette prendono quello che serve loro, sotto: una barra al 70% è passata da
-  38 pixel a 98. Le etichette sono testo da leggere, le barre un disegno da confrontare — e quanto è
+  altezza (poi fissata a 96, come le barre dei sette giorni) e le etichette prendono quello che serve
+  loro, sotto: una barra al 70% è passata da 38 pixel a 67. Le etichette sono testo da leggere, le barre un disegno da confrontare — e quanto è
   alto il disegno non lo possono decidere le righe di testo che gli stanno sotto.
 
 - **Uno screenshot di allenamento nella chat riceve numeri, non una didascalia.** Il caricamento
@@ -1251,3 +1251,59 @@ non quando cambia il codice. È il difetto di processo che questa sezione ammett
   dentro una risposta che sembra tecnica è il modo più rapido di far allenare male qualcuno, ed è
   anche l'errore che un modello commette più volentieri, perché una risposta completa sembra sempre
   migliore di una con un buco.
+
+- **Una sola lettura della settimana, ed è quella sugli obiettivi.** Ce n'erano due, nella stessa
+  carta e a otto righe di distanza: «hai saltato qualcosa, ma sei ancora in tempo: resta 1 seduta e
+  1 giorno» sopra «la settimana è completa, tutto il resto è in più». Segnalate cerchiate entrambe.
+
+  Non erano un bug di calcolo: erano due calcoli diversi, tutti e due corretti su domande diverse.
+  La striscia contava le **righe del calendario** — sette colonne, una spunta per riga — e la riga
+  della domenica restava aperta; la carta sotto contava gli **obiettivi settimanali** che l'atleta
+  si è dato, e quelli erano raggiunti. Una corsa spostata da giovedì a domenica rompe una riga e
+  centra un obiettivo, quindi solo una delle due poteva essere il verdetto.
+
+  È quella sugli obiettivi, e l'ha scelta l'atleta: *«è corretto quello sotto»*. Il conto delle
+  righe non è stato disattivato, è stato tolto — `WeekAtAGlance` adesso porta solo le colonne, e i
+  campi `done`, `planned`, `missed`, `remaining`, `daysLeft` non esistono più. Un secondo modo di
+  giudicare la settimana lasciato in vita è un secondo modo di contraddirsi, e sarebbe tornato in
+  pagina alla prima persona che lo trovava già scritto.
+
+  Il verdetto sta nella casella col bordino colorato, sotto le colonne, perché è lì che è stato
+  chiesto di lasciarlo; le sette colonne continuano a dire cosa è successo in quale giorno. Quello
+  è un **registro**, non un giudizio, e le due cose possono convivere.
+
+- **Le due caselle del carico condividono le righe della griglia (subgrid).** Le cifre partivano da
+  altezze diverse perché «QUESTA SETTIMANA» sta su una riga e «BRUCIATE IN ALLENAMENTO» su due, e la
+  cifra cominciava dove finiva la sua etichetta. Un'altezza minima a mano sull'etichetta sarebbe
+  stata sbagliata alla prima traduzione: con `grid-template-rows: subgrid` le righe le decide la
+  griglia madre e valgono per entrambe. Per questo ogni casella ha esattamente tre figli — etichetta,
+  cifra, piede — e per questo il piede è un contenitore: quello che ci sta dentro cambia, il numero
+  di righe no.
+
+  Sotto la percentuale resta **una riga sola** e il resto va dietro a «e altre N», lo stesso
+  controllo della lista dei pasti: cinque discipline incolonnate rendevano quella casella tre volte
+  più alta di quella accanto. La riga in evidenza è la prima nell'ordine che l'atleta ha dato alle
+  sue discipline, non quella più indietro — una riga che cambia disciplina da un giorno all'altro
+  non è leggibile a colpo d'occhio.
+
+- **Una sola altezza per tutte le barre: 96 pixel.** Il volume settimanale era stato portato a 140
+  per non restare schiacciato, e a quel punto era il disegno più alto della pagina. Il riferimento
+  l'ha dato l'atleta: «adeguale all'altezza dei tuoi ultimi sette giorni», che sono 96 da sempre.
+
+  E la stessa modifica ha chiuso un difetto vero: `.session-bars` fissava l'altezza sul
+  **contenitore** (120) mentre l'altezza vera stava sulla barra (140), quindi venti pixel uscivano
+  dall'alto e coprivano il comando «SEDUTA PER SEDUTA». L'altezza appartiene a una cosa sola, e ora
+  è la barra.
+
+- **«Espandi» diventa «Riduci».** Un comando dice cosa succede a premerlo, non in che stato si
+  trova: due etichette e il foglio di stile ne nasconde una, com'è già per «e altri 4» dei pasti.
+
+- **L'anello dà un colpo quando finisce di disegnarsi, e le scintille se ne vanno.** Il colpo è una
+  scala del 6% sul gruppo dei tre cerchi — non un cambio di `r`, perché la lunghezza del tratteggio
+  (389,6) è la circonferenza di un raggio 62 calcolata a mano e cambiare il raggio disegnerebbe
+  l'arco sull'angolo sbagliato. Parte a 2,45s, cioè nello stesso istante dei raggi.
+
+  Le scintille dovevano adeguarsi al nuovo raggio per non finire sotto l'anello: il gruppo intero si
+  allarga del 16% attorno al centro per tutta la durata, quindi si allontanano mentre si spengono —
+  che è anche cosa distingue un fuoco d'artificio da una decorazione che compare e sparisce. La base
+  dei raggi è passata da x=139 a x=142 perché al colmo del colpo il bordo esterno arriva a 140,8.

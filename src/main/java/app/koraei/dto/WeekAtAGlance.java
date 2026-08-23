@@ -19,13 +19,16 @@ import java.util.Locale;
  * planned sessions, their own workouts, and a subtraction. That matters for where it sits — first on
  * the page — because a card that costs nothing can be drawn every time without a budget guarding it.
  *
- * <p><b>And it is allowed to say good news.</b> The old card had one register, "what is missing", so a
- * week going well produced either silence or a complaint. Davide: <i>"non deve solo essere negativo e
- * dire cosa manca ma anche cose tipo 'sei a buon punto per completare la settimana programmata'"</i>.
- * The verdict below is an enum with five states and the encouraging ones are the common ones.
+ * <p><b>It draws the week; it does not judge it.</b> It used to do both, from its own count of
+ * planned rows done, missed and outstanding — and that count disagreed on screen with the one the
+ * card below made from the athlete's weekly targets: <i>"hai saltato qualcosa"</i> over <i>"la
+ * settimana e' completa"</i>. A session moved from Thursday to Friday is a broken row and a met
+ * target, so only one of the two could be the verdict, and it is the one about targets. It lives on
+ * {@link NextWorkout}; the counters that fed the other one are gone rather than left to rot.
+ *
+ * <p>What is left here is the record: which day had what on it, and what became of it.
  */
-public record WeekAtAGlance(List<Day> days, int done, int planned, int missed, int remaining,
-        int daysLeft) {
+public record WeekAtAGlance(List<Day> days) {
 
     /**
      * What became of a day.
@@ -110,68 +113,15 @@ public record WeekAtAGlance(List<Day> days, int done, int planned, int missed, i
     }
 
     /**
-     * How the week is going, as one of five things worth saying.
+     * Nothing planned and nothing done: there is no week here to draw.
      *
-     * <p>Ordered as the sentence would be read rather than as the arithmetic falls out, because the
-     * order is the argument: nothing planned is a different conversation from behind, and finished is
-     * a different one from on track.
+     * <p>Read off the columns themselves rather than from a separate tally. It is the same
+     * condition it always was — a day with nothing planned and nothing recorded is a REST column,
+     * so seven of them is an empty week — and one fewer number that can fall out of step with what
+     * is on screen.
      */
-    public enum Verdict {
-        /** Nothing written down for the week at all. */
-        NOTHING_PLANNED,
-        /** Every planned session done. */
-        COMPLETE,
-        /** Some done, the rest still ahead, and there are days enough for them. */
-        ON_TRACK,
-        /** Something was missed, but what is left still fits in the days that remain. */
-        RECOVERABLE,
-        /** More sessions left than days to do them in. */
-        BEHIND
-    }
-
-    public boolean hasPlan() {
-        return planned > 0;
-    }
-
-    /**
-     * The reading of the week, computed rather than written.
-     *
-     * <p>"Behind" is the last thing checked and the narrowest: it means what is left cannot fit in the
-     * days that remain, not merely that something was missed. An athlete who skipped Tuesday and has
-     * Thursday, Friday and Saturday free is not behind — they have a session to move, and telling them
-     * otherwise on a Wednesday is the failure this whole area was reported for.
-     */
-    public Verdict verdict() {
-        if (!hasPlan()) {
-            return Verdict.NOTHING_PLANNED;
-        }
-        if (remaining == 0) {
-            return missed == 0 ? Verdict.COMPLETE : Verdict.RECOVERABLE;
-        }
-        if (remaining > daysLeft) {
-            return Verdict.BEHIND;
-        }
-        return missed > 0 ? Verdict.RECOVERABLE : Verdict.ON_TRACK;
-    }
-
-    /** The message key for the verdict, so the wording lives in the bundle and not in Java. */
-    public String verdictKey() {
-        return "week.verdict." + verdict().name().toLowerCase(Locale.ROOT);
-    }
-
-    /** Nothing planned and nothing done: there is no week here to draw. */
     public boolean isEmpty() {
-        return planned == 0 && done == 0;
+        return days.stream().allMatch(day -> day.state() == State.REST);
     }
 
-    /**
-     * Sessions of the plan that were completed.
-     *
-     * <p>Not the number of workouts. Reported as "7 sedute su 3", which is what counting every
-     * activity against a plan of three produces — and it reads as a fault, because it is one. The
-     * sentence under the strip is about the plan, so both of its figures have to be about the plan.
-     */
-    public int doneOfPlan() {
-        return Math.min(done, planned);
-    }
 }

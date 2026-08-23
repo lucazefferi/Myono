@@ -84,22 +84,19 @@
 
     <th:block th:unless="${nextWorkout.restAdvised()}">
 
-        <!--/* One line per discipline still short of what the athlete asked of themselves. The unit
-             follows the sport, decided in one place: a runner's week is kilometres, an evening in
-             the gym is a session. */-->
-        <ul class="next-gaps" th:if="${!#lists.isEmpty(nextWorkout.gaps())}">
-            <li th:each="gap : ${nextWorkout.gaps()}" class="next-gap">
-                <span class="next-gap-sport"
-                      th:text="#{'sport.' + ${gap.messageSuffix()}}">Running</span>
-                <span class="next-gap-left" th:if="${gap.isDistance()}"
-                      th:text="#{next.kmLeft(${#numbers.formatDecimal(gap.kmLeft(), 1, 1)})}">7.0 km to go</span>
-                <span class="next-gap-left" th:unless="${gap.isDistance()}"
-                      th:text="#{next.sessionsLeft(${gap.sessionsLeft()})}">2 sessions to go</span>
-            </li>
-        </ul>
+        <!--/*
+          ---------- removed: the second reading of the week ----------
 
-        <p class="muted next-nothing" th:if="${#lists.isEmpty(nextWorkout.gaps())}"
-           th:text="#{next.weekMet}">Your week is done. Anything more is a bonus.</p>
+          A list of what was still short, and under it "la settimana e' completa" when it was empty.
+          Both are gone from here, and neither is lost: they are the box under the seven columns
+          now, which is where the athlete asked for them - "lascia solo box di sopra, quello con
+          bordino colorato".
+
+          It is worth writing down why they could not simply both stay. The box above counted
+          calendar rows and this counted weekly targets, so on any week where a session moved day
+          they said opposite things, in the same card, eight lines apart. Two readings of one week
+          is not twice the information: it is a card the athlete cannot believe.
+        */-->
     </th:block>
 
     <!--/*

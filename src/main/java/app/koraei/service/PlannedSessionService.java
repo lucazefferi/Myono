@@ -278,9 +278,6 @@ public class PlannedSessionService {
                 .toList();
 
         List<WeekAtAGlance.Day> days = new ArrayList<>();
-        int done = 0;
-        int missed = 0;
-        int remaining = 0;
         // Workouts still looking for a session to belong to, so one workout closes one session.
         List<Activity> loose = new ArrayList<>(unplanned);
 
@@ -310,19 +307,16 @@ public class PlannedSessionService {
 
                 if (session.isDone() || matching != null) {
                     trained = true;
-                    done++;
                     sports.put(session.sportSuffix(), false);
                 } else if (!session.isOpen() || dayOfColumn.isBefore(today)) {
                     // Skipped on purpose, or the day went by with nothing recorded. One mark either
                     // way: the session did not happen. Skipped counts on the day it was skipped,
                     // today included - an athlete who has dropped today's run has dropped it.
                     plannedAndGone = true;
-                    missed++;
                     // merge, non put: se la stessa disciplina risulta gia' fatta oggi, resta fatta.
                     sports.merge(session.sportSuffix(), true, (gia, adesso) -> gia && adesso);
                 } else {
                     plannedAhead = true;
-                    remaining++;
                     sports.putIfAbsent(session.sportSuffix(), false);
                 }
             }
@@ -351,8 +345,7 @@ public class PlannedSessionService {
                     state));
         }
 
-        return new WeekAtAGlance(List.copyOf(days), done, plan.size(), missed, remaining,
-                week.daysLeft(today));
+        return new WeekAtAGlance(List.copyOf(days));
     }
 
     /**

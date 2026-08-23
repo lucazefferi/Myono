@@ -68,16 +68,38 @@ class ReadinessSparkTest {
                 .as("the arc animates up to the value the server wrote, which only a from-only "
                         + "keyframe can do - the stylesheet does not know the score")
                 .contains("@keyframes gauge-draw { from { stroke-dashoffset: 389.6; } }");
-        assertThat(css).contains(".gauge-hero.is-visible .gauge-ray { animation: gauge-ray .75s");
+        assertThat(css).contains(".gauge-hero.is-visible .gauge-ray { animation: gauge-ray .9s");
         // La scintilla scocca quando l'arco si ferma, non a meta' disegno: se il ritardo non
         // seguisse la durata, allungare l'anello la lascerebbe indietro - e il battito partirebbe
         // sopra un anello ancora in movimento.
-        assertThat(css).contains("cubic-bezier(.15, .7, .3, 1) 2.45s;");
+        assertThat(css).contains("cubic-bezier(.12, .7, .25, 1) 2.45s;");
+
+        // ---------- il colpo dell'anello, e le scintille che gli stanno fuori ----------
+        //
+        // "Quando finisce di caricare cerchio, contestualmente all'apparizione delle scintille,
+        // cerchio deve fare come una sorta di battito." Stesso istante dei raggi - 2,45 - perche' e'
+        // l'anello che li spinge fuori: se partisse dopo sarebbero due animazioni sulla stessa
+        // figura invece di una sola cosa che scoppia.
+        assertThat(css).contains(
+                ".gauge-hero.is-visible .gauge-ring { animation: gauge-beat .6s cubic-bezier(.2, .8, .3, 1) 2.45s; }");
+        assertThat(css)
+                .as("il raggio torna a quello di prima: e' un colpo, non una taglia nuova")
+                .contains("@keyframes gauge-beat {")
+                .contains("30% { transform: scale(1.06); }");
+        assertThat(css)
+                .as("e tutto il gruppo delle scintille si allontana dal centro, che e' cio' che le "
+                        + "tiene fuori dall'anello mentre si gonfia")
+                .contains(".gauge-hero.is-visible .gauge-spark { animation: gauge-burst")
+                .contains("100% { transform: scale(1.16); }");
+        assertThat(hero)
+                .as("e partono da 142, non da 139: al colmo del colpo il bordo esterno arriva a 140,8")
+                .contains("class=\"gauge-ray\" x=\"142\"")
+                .doesNotContain("class=\"gauge-ray\" x=\"139\"");
 
         // Spento a riposo e fermo per chi ha chiesto meno movimento.
         assertThat(css).contains(".gauge-ray, .gauge-star { fill: var(--accent); opacity: 0; }");
         int movimento = css.indexOf("@media (prefers-reduced-motion: no-preference) {\n"
-                + "  /* Tutto parte quando l'arco si ferma");
+                + "  .gauge-hero.is-visible .gauge-spark { animation: gauge-burst");
         assertThat(movimento).as("the spark only runs where movement is welcome").isGreaterThan(0);
     }
 

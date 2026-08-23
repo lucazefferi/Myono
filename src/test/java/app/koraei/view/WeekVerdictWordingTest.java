@@ -2,19 +2,19 @@ package app.koraei.view;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.text.MessageFormat;
 import java.util.Locale;
 import java.util.ResourceBundle;
-import java.text.MessageFormat;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * "Restano 1 sedute e 2 giorni", which is not Italian.
+ * "Restano 1 sedute", which is not Italian.
  *
- * <p>Reported from production with a screenshot of the home. The verdict under the week strip is
- * built from counts, and the counts reach one on the last day of nearly every week — so the
- * sentence that an athlete sees most often was the broken one.
+ * <p>Reported from production with a screenshot of the home. The verdict under the week strip counts
+ * things, and a count reaches one on the last day of nearly every week — so the sentence an athlete
+ * sees most often was the broken one.
  *
  * <p>Fixed in the bundle rather than in Java, with {@code MessageFormat}'s choice format, because
  * the agreement is a property of the language and not of the arithmetic: English needs a different
@@ -23,6 +23,10 @@ import org.junit.jupiter.api.Test;
  *
  * <p>Read through {@link ResourceBundle} and formatted for real, not matched against the pattern:
  * a choice format that is subtly malformed throws at render time and looks fine in a diff.
+ *
+ * <p>The keys changed when the page went down to one verdict — the counts are now per discipline
+ * rather than per calendar row — and the fault they guard against did not, so the test followed the
+ * keys.
  */
 class WeekVerdictWordingTest {
 
@@ -33,61 +37,52 @@ class WeekVerdictWordingTest {
         return new MessageFormat(pattern, locale).format(arguments);
     }
 
-    /** Arguments are (done, planned, sessionsLeft, daysLeft) — see {@code WeekAtAGlance}. */
+    /** Arguments are (sessionsLeft, the discipline's own name). */
     @Test
-    @DisplayName("one session left reads \"resta 1 seduta\", never \"restano 1 sedute\"")
+    @DisplayName("one session left reads \"1 seduta\", never \"1 sedute\"")
     void italianAgreesInTheSingular() {
-        String una = render(IT, "week.verdict.recoverable", 2, 3, 1, 2);
+        assertThat(render(IT, "week.verdict.left.sessions", 1, "palestra"))
+                .contains("1 seduta di palestra")
+                .doesNotContain("1 sedute");
 
-        assertThat(una).contains("resta 1 seduta").doesNotContain("1 sedute");
-        assertThat(una).contains("2 giorni");
-
-        String unGiorno = render(IT, "week.verdict.recoverable", 2, 3, 2, 1);
-        assertThat(unGiorno).contains("restano 2 sedute").contains("1 giorno").doesNotContain("1 giorni");
-    }
-
-    /** The other three verdicts carry the same counts and had the same fault. */
-    @Test
-    @DisplayName("every verdict that counts sessions or days agrees with its own number")
-    void theOtherVerdictsAgreeToo() {
-        assertThat(render(IT, "week.verdict.behind", 1, 4, 1, 1))
-                .contains("Resta 1 seduta")
-                .contains("solo 1 giorno")
-                .doesNotContain("1 sedute")
-                .doesNotContain("1 giorni");
-
-        assertThat(render(IT, "week.verdict.on_track", 2, 3, 1, 1))
-                .contains("Ne resta 1")
-                .contains("1 giorno davanti")
-                .doesNotContain("1 giorni");
+        assertThat(render(IT, "week.verdict.left.sessions", 3, "palestra"))
+                .as("and the plural branch still prints the figure - a choice written as"
+                        + " \"1<sedute di {1}\" is grammatical and silently loses the number")
+                .contains("3 sedute di palestra");
     }
 
     /** English splits in a different place, which is the whole reason this lives in the bundles. */
     @Test
     @DisplayName("English agrees on its own terms")
     void englishAgreesToo() {
-        assertThat(render(Locale.ENGLISH, "week.verdict.recoverable", 2, 3, 1, 1))
-                .contains("1 session")
-                .contains("1 day")
-                .doesNotContain("1 sessions")
-                .doesNotContain("1 days");
+        assertThat(render(Locale.ENGLISH, "week.verdict.left.sessions", 1, "gym"))
+                .contains("1 session of gym")
+                .doesNotContain("1 sessions");
 
-        assertThat(render(Locale.ENGLISH, "week.verdict.recoverable", 1, 4, 3, 2))
-                .contains("3 sessions")
-                .contains("2 days");
+        assertThat(render(Locale.ENGLISH, "week.verdict.left.sessions", 2, "gym"))
+                .contains("2 sessions of gym");
+    }
+
+    /** Kilometres do not agree with anything, but they still have to name their discipline. */
+    @Test
+    @DisplayName("the distance line carries both its figure and its sport")
+    void theDistanceLineNamesItsSport() {
+        assertThat(render(IT, "week.verdict.left.km", "7,0", "corsa")).isEqualTo("7,0 km di corsa");
+        assertThat(render(Locale.ENGLISH, "week.verdict.left.km", "7.0", "running"))
+                .isEqualTo("7.0 km of running");
     }
 
     /**
-     * And the plural branch still prints the figure.
+     * And the finished week is the sentence the athlete themselves picked.
      *
-     * <p>The failure this guards against is a choice format written as {@code 1<restano sedute} —
-     * grammatical, and silently missing the number the sentence exists to carry.
+     * <p>It was on the page already, printed by the card below the strip, next to a contradicting
+     * one printed by the strip: <i>"e' corretto quello sotto"</i>. Kept word for word so the fix is
+     * the one that was asked for.
      */
     @Test
-    @DisplayName("the plural branch keeps the number in it")
-    void thePluralStillCounts() {
-        assertThat(render(IT, "week.verdict.recoverable", 1, 5, 4, 3))
-                .contains("restano 4 sedute")
-                .contains("3 giorni");
+    @DisplayName("a met week keeps the wording that was chosen for it")
+    void theCompleteWeekKeepsItsWords() {
+        assertThat(render(IT, "week.verdict.complete"))
+                .isEqualTo("La settimana è completa. Tutto il resto è in più.");
     }
 }

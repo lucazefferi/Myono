@@ -41,6 +41,10 @@ class PlanCardFoldTest {
                         + " left it open and the browser remembers")
                 .doesNotContain("data-remember=\"plans\" open");
         assertThat(card).contains("#{plan.expand}");
+        assertThat(card)
+                .as("\"una volta espanso deve diventare riduci\": un comando dice cosa succede a"
+                        + " premerlo, non in che stato si trova")
+                .contains("#{plan.collapse}");
     }
 
     /** The title and its "?" stay visible, so a closed card still says what it is. */

@@ -85,16 +85,20 @@ public class NextWorkoutService {
                 week.since(userId, startOfWeek(userId));
 
         List<NextWorkout.Gap> gaps = new ArrayList<>();
+        boolean hasTargets = false;
         for (AthleteDiscipline discipline : users.getDisciplines(userId)) {
             if (!discipline.hasTarget()) {
                 // Declaring a sport without a number is a normal thing to do, and inventing a
                 // target for them would be putting words in their mouth on the front page.
                 continue;
             }
+            // Counted whether or not it produces a gap: it is what tells "the week is met" apart
+            // from "there is no week here", and an empty gap list alone cannot.
+            hasTargets = true;
             gapFor(discipline, done.get(discipline.sport())).ifPresent(gaps::add);
         }
 
-        return new NextWorkout(gaps, idlePlan(userId), restAdvised);
+        return new NextWorkout(gaps, hasTargets, idlePlan(userId), restAdvised);
     }
 
     /**

@@ -43,7 +43,11 @@
     */-->
     <details class="card-fold" data-remember="plans">
         <summary>
-            <span th:text="#{plan.expand}">Expand</span>
+            <!--/* Due etichette, una per stato. "Una volta espanso deve diventare riduci": un
+            comando che dice "espandi" su una carta gia' aperta descrive quello che e' appena
+            successo, non quello che succede a premerlo. Il CSS ne nasconde una delle due. */-->
+            <span class="card-fold-open" th:text="#{plan.expand}">Expand</span>
+            <span class="card-fold-close" th:text="#{plan.collapse}">Collapse</span>
             <span class="session-detail-mark" aria-hidden="true"></span>
             <span class="card-fold-count" th:if="${planCount != null and planCount > 0}"
                   th:text="${planCount}">7</span>

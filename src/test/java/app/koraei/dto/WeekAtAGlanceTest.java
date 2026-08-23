@@ -9,66 +9,41 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * The reading of the week, and the rule that keeps it honest in both directions.
+ * The seven columns: what each day carried, and what became of it.
  *
- * <p>The card this replaces had one register — what is missing — so a week going well produced a
- * complaint or nothing at all. Davide: <i>"non deve solo essere negativo e dire cosa manca ma anche
- * cose tipo 'sei a buon punto per completare la settimana programmata'"</i>. Five verdicts, and the
- * encouraging ones are the common ones.
+ * <p><b>The verdict is not here any more.</b> This used to compute one, from its own count of rows
+ * done, missed and outstanding, and that count disagreed on screen with the one the card below made
+ * from the athlete's weekly targets — <i>"hai saltato qualcosa"</i> printed eight lines above <i>"la
+ * settimana e' completa"</i>. A session moved from Thursday to Friday breaks a row and meets a
+ * target, so only one of the two could be the verdict. It is {@code NextWorkout}'s, and its tests
+ * are there.
  *
- * <p>The narrow one is "behind", and it is narrow on purpose: it means what is left cannot fit in the
- * days that remain, not merely that something was missed. Somebody who skipped Tuesday and has three
- * free days is not behind — they have a session to move — and telling them otherwise on a Wednesday
- * is the failure this whole area was reported for.
+ * <p>What is left is a record of the week, and the rule that keeps a record honest: one mark per
+ * day, and each discipline carrying its own outcome under it.
  */
 class WeekAtAGlanceTest {
 
-    private static WeekAtAGlance week(int done, int planned, int missed, int remaining, int daysLeft) {
-        return new WeekAtAGlance(List.of(), done, planned, missed, remaining, daysLeft);
-    }
-
-    @Test
-    @DisplayName("nothing planned is its own answer, not a complaint")
-    void nothingPlanned() {
-        assertThat(week(0, 0, 0, 0, 5).verdict())
-                .isEqualTo(WeekAtAGlance.Verdict.NOTHING_PLANNED);
-        assertThat(week(0, 0, 0, 0, 5).isEmpty()).isTrue();
-    }
-
-    @Test
-    @DisplayName("every session done is a finished week")
-    void complete() {
-        assertThat(week(4, 4, 0, 0, 2).verdict()).isEqualTo(WeekAtAGlance.Verdict.COMPLETE);
-    }
-
-    /** The common case, and the one the old card had no words for. */
-    @Test
-    @DisplayName("some done, the rest still ahead: on track")
-    void onTrack() {
-        assertThat(week(2, 5, 0, 3, 4).verdict()).isEqualTo(WeekAtAGlance.Verdict.ON_TRACK);
-    }
-
     /**
-     * Davide's own Thursday: Monday run, Tuesday weights, Wednesday rest, Thursday's run skipped, and
-     * Saturday and Sunday still to come.
+     * An empty week is seven rest columns, read off the columns themselves.
+     *
+     * <p>It used to be a pair of counters kept alongside them. Same condition, one fewer number that
+     * could fall out of step with what is drawn.
      */
     @Test
-    @DisplayName("a missed session with room left is recoverable, not behind")
-    void recoverable() {
-        WeekAtAGlance thursday = week(2, 5, 1, 2, 4);
+    @DisplayName("nothing planned and nothing done is an empty week")
+    void emptyIsReadOffTheColumns() {
+        LocalDate monday = LocalDate.of(2026, 8, 17);
+        List<WeekAtAGlance.Day> quiet = java.util.stream.IntStream.range(0, 7)
+                .mapToObj(i -> new WeekAtAGlance.Day(monday.plusDays(i), List.of(),
+                        WeekAtAGlance.State.REST))
+                .toList();
 
-        assertThat(thursday.verdict()).isEqualTo(WeekAtAGlance.Verdict.RECOVERABLE);
-        assertThat(thursday.verdictKey()).isEqualTo("week.verdict.recoverable");
-    }
+        assertThat(new WeekAtAGlance(quiet).isEmpty()).isTrue();
 
-    /** And behind means the arithmetic does not fit, which is the only thing it may mean. */
-    @Test
-    @DisplayName("behind is more sessions than days, and nothing else")
-    void behind() {
-        assertThat(week(1, 5, 0, 4, 2).verdict()).isEqualTo(WeekAtAGlance.Verdict.BEHIND);
-        assertThat(week(1, 5, 0, 2, 2).verdict())
-                .as("exactly enough days is not behind")
-                .isEqualTo(WeekAtAGlance.Verdict.ON_TRACK);
+        List<WeekAtAGlance.Day> withARun = new java.util.ArrayList<>(quiet);
+        withARun.set(2, new WeekAtAGlance.Day(monday.plusDays(2),
+                List.of(new WeekAtAGlance.Sport("running", false)), WeekAtAGlance.State.DONE));
+        assertThat(new WeekAtAGlance(withARun).isEmpty()).isFalse();
     }
 
     /**
@@ -97,22 +72,6 @@ class WeekAtAGlanceTest {
         assertThat(wednesday.isRest()).isTrue();
         assertThat(new WeekAtAGlance.Day(thursday, List.of(), WeekAtAGlance.State.AHEAD)
                 .isToday(thursday)).isTrue();
-    }
-
-    /**
-     * The sentence counts the plan, and only the plan.
-     *
-     * <p>Reported as "Sei a buon punto: 7 sedute su 3", which is what counting every workout against
-     * a plan of three produces. Both figures in one sentence have to be about the same thing.
-     */
-    @Test
-    @DisplayName("a week with more workouts than planned sessions still reads sensibly")
-    void theSentenceCountsThePlan() {
-        WeekAtAGlance busy = week(7, 3, 0, 1, 1);
-
-        assertThat(busy.doneOfPlan()).isEqualTo(3);
-        assertThat(busy.done()).as("the raw count is still there for anything that wants it")
-                .isEqualTo(7);
     }
 
     /**

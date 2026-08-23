@@ -22,16 +22,42 @@ import app.koraei.model.SportType;
  * <p>No model call. "Which session is missing this week" is arithmetic, not an opinion, and paying a
  * provider to do subtraction would be both slower and less reliable than doing it.
  *
+ * <p><b>And it is the only reading of the week on the page.</b> There were two, one under the seven
+ * columns and one on this card, computed from different things and therefore free to disagree — as
+ * they did, on screen, in the same card: <i>"hai saltato qualcosa, ma sei ancora in tempo"</i> above
+ * <i>"la settimana e' completa"</i>. The one counting calendar rows was the wrong one, because a
+ * week is not a set of rows that must each be ticked: it is a set of targets the athlete gave
+ * themselves, and a run done on Wednesday instead of Tuesday met the target. So the verdict is
+ * computed here, from these gaps, and printed once.
+ *
  * @param gaps        one per discipline the athlete declared a target for and has not yet met
+ * @param hasTargets  whether they declared any target at all. Without it an empty gap list would
+ *                    mean two opposite things — the week is met, or there is no week to measure
  * @param plan        the gym schedule longest untouched, or null when there are none
  * @param restAdvised true when the week's load is well above the athlete's usual, in which case the
  *                    honest next session is none
  */
-public record NextWorkout(List<Gap> gaps, PlanDue plan, boolean restAdvised) {
+public record NextWorkout(List<Gap> gaps, boolean hasTargets, PlanDue plan, boolean restAdvised) {
 
     /** Nothing to say: no targets set, everything already done, and no schedule waiting. */
     public boolean isEmpty() {
         return gaps.isEmpty() && plan == null && !restAdvised;
+    }
+
+    /**
+     * The week's targets are all met.
+     *
+     * <p>Recomputed on every render from what has actually been recorded, which is what the athlete
+     * asked for — <i>"che sia quella corretta, fornita dopo ogni allenamento"</i>. A workout that
+     * lands closes the gap it fills, and this turns true the next time the page is drawn.
+     */
+    public boolean isWeekMet() {
+        return hasTargets && gaps.isEmpty();
+    }
+
+    /** Targets declared and something still outstanding: the only case that lists anything. */
+    public boolean hasSomethingLeft() {
+        return hasTargets && !gaps.isEmpty();
     }
 
     /**

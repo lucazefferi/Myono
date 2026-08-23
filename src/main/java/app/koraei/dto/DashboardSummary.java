@@ -284,6 +284,31 @@ public record DashboardSummary(
             return disciplines.stream().filter(DisciplineProgress::exists).toList();
         }
 
+        /**
+         * The one row the tile shows before the athlete opens anything.
+         *
+         * <p>Five rows under a percentage made the left tile three times taller than the one beside
+         * it, which is what the athlete circled in red: two boxes side by side, one of them a
+         * paragraph. So the tile shows the first row and counts the others.
+         *
+         * <p>The first, not the one furthest behind. Picking "the worst" would move the line from
+         * one day to the next, and a figure that changes which thing it measures is a figure nobody
+         * can read at a glance. This is the order the athlete themselves gave their disciplines on
+         * the goals page: their main sport leads.
+         *
+         * @return null when there is nothing to show at all
+         */
+        public DisciplineProgress leadCounter() {
+            var rows = counters();
+            return rows.isEmpty() ? null : rows.get(0);
+        }
+
+        /** Everything {@link #leadCounter()} left out, in the same order. */
+        public List<DisciplineProgress> otherCounters() {
+            var rows = counters();
+            return rows.size() <= 1 ? List.of() : rows.subList(1, rows.size());
+        }
+
         /** No plan on file, which sends every figure back to the historical basis. */
         public static PlannedWeek none() {
             return new PlannedWeek(List.of());
