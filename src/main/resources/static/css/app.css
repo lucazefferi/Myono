@@ -5198,11 +5198,15 @@ input, select, textarea { color-scheme: inherit; }
   ---------- e le barre si riempiono ----------
 
   "Le linee del monitor nutrizionale devono crescere da sx verso dx con le stesse tempistiche
-  dell'anello all'inizio - portale a 1 sec tutte."
+  dell'anello all'inizio - portale a 1 sec tutte." E poi: "falle caricare in due secondi anziche' in
+  un secondo, ma solo quelle."
 
-  Stessa durata e stessa curva dell'anello della condizione fisica, cosi' le due figure che l'atleta
-  guarda per prime si muovono con lo stesso passo. Tutte e quattro insieme: sono i quattro pezzi di
-  una giornata sola, e sfalsarle direbbe che uno viene prima dell'altro.
+  Due secondi, quindi, mentre l'anello resta a uno. La stessa curva pero' si', perche' e' quella a
+  dare il carattere del movimento: quello che cambia e' che una barra ha una lunghezza da percorrere e
+  la si guarda percorrerla, mentre l'anello e' un numero che si posa.
+
+  Tutte e quattro insieme: sono i quattro pezzi di una giornata sola, e sfalsarle direbbe che uno
+  viene prima dell'altro.
 
   La classe la mette app.js quando la lista entra nello schermo - la scheda alimentare sta sotto alla
   piega, e una barra che si riempie mentre nessuno la guarda e' una barra che nessuno vede riempirsi.
@@ -5210,7 +5214,7 @@ input, select, textarea { color-scheme: inherit; }
   stata: e' per questo che si aggiunge una regola invece di toglierla.
 */
 @media (prefers-reduced-motion: no-preference) {
-  .macro-list.is-visible .macro-fill { animation: macro-grow 1s cubic-bezier(.2, .75, .3, 1); }
+  .macro-list.is-visible .macro-fill { animation: macro-grow 2s cubic-bezier(.2, .75, .3, 1); }
 }
 /* Solo il "from": il valore d'arrivo e' quello calcolato sull'elemento, cioe' la larghezza che la
    classe fill-N gli ha dato. Come per l'anello, e' l'unico modo di animare fino a un numero che il

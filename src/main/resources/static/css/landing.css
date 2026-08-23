@@ -725,6 +725,19 @@ p.lp-signout {
       legato alla PROPRIA posizione nella finestra, quindi entra quando gli tocca. Non c'e' un
       ritardo da calcolare - e' lo scorrimento a fare l'ordine.
 
+      QUANTO DURA, in un'animazione che non ha una durata. Legata allo scorrimento, la "durata" e'
+      quanta strada si percorre mentre avviene, e si dichiara come un tratto di una delle fasi. La
+      prima versione usava la fase di ENTRATA, ed e' li' l'errore: quella fase e' lunga quanto il
+      blocco, non quanto la finestra - una scheda alta 170 pixel entrava tutta in 170 pixel di
+      scorrimento, e allargarne la percentuale non poteva cambiare granche'. "Adesso e' troppo veloce,
+      quasi non si vede l'animazione": era vero, e raddoppiare i numeri dentro alla fase sbagliata
+      lasciava la comparsa in 143 pixel invece che in 71.
+
+      Adesso il tratto sta nella fase lunga - dal primo istante in cui il blocco tocca lo schermo
+      all'ultimo in cui lo lascia, cioe' finestra piu' blocco - e ne usa il primo 38%: su un telefono
+      sono quasi quattrocento pixel di scorrimento, e la scheda arriva a posto quando e' a meta'
+      schermo. Misurato, non stimato.
+
       Quarantadue pixel: abbastanza da vedere da dove arriva, non abbastanza da attraversare lo
       schermo. E nessuna traslazione orizzontale sul <body>, perche' il blocco parte da dentro il suo
       contenitore e non da fuori pagina - un elemento che entra da oltre il bordo destro allargherebbe
@@ -733,7 +746,7 @@ p.lp-signout {
     .lp-head, .lp-card, .lp-step, .lp-row, .lp-fact, .lp-plan, .lp-split > *, .lp-pillar {
       animation: lp-entra linear both;
       animation-timeline: view();
-      animation-range: entry 4% entry 46%;
+      animation-range: cover 2% cover 38%;
     }
     /*
       E dentro a una fila, uno dopo l'altro.
@@ -745,11 +758,11 @@ p.lp-signout {
     */
     .lp-cards--2 > .lp-card:nth-child(even),
     .lp-cards--3 > .lp-card:nth-child(3n+2),
-    .lp-pillar:nth-child(3n+2) { animation-range: entry 9% entry 51%; }
+    .lp-pillar:nth-child(3n+2) { animation-range: cover 8% cover 44%; }
     .lp-cards--3 > .lp-card:nth-child(3n),
-    .lp-pillar:nth-child(3n) { animation-range: entry 14% entry 56%; }
+    .lp-pillar:nth-child(3n) { animation-range: cover 14% cover 50%; }
     /* Il piano Pro dopo il gratuito, che e' l'ordine in cui si leggono. */
-    .lp-plan--featured { animation-range: entry 9% entry 51%; }
+    .lp-plan--featured { animation-range: cover 8% cover 44%; }
   }
 }
 @keyframes lp-entra {
@@ -852,13 +865,13 @@ p.lp-signout {
     .lp-tick, .lp-facts, .lp-fineprint {
       animation: lp-entra linear both;
       animation-timeline: view();
-      animation-range: entry 4% entry 46%;
+      animation-range: cover 2% cover 38%;
     }
     /* Il trattino dell'occhiello si allunga da sinistra mentre la sezione arriva. */
     .lp-eyebrow::before {
       animation: lp-riga linear both;
       animation-timeline: view();
-      animation-range: entry 6% entry 40%;
+      animation-range: cover 6% cover 40%;
     }
     /* La parallasse del telefono, mentre lo si supera. */
     .lp-phone svg {
