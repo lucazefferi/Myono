@@ -2198,6 +2198,20 @@ input[type="file"] {
 }
 
 /* ---------- weekly volume bars ---------- */
+/*
+  L'altezza appartiene alle barre, non alla colonna intera.
+
+  Erano 160 pixel per tutto - barre piu' etichette - con le barre a "flex: 1", cioe' a prendersi
+  quello che avanzava. Misurato in pagina: le etichette ne occupavano 106 e alle barre ne restavano
+  55, e nella vista per disciplina, dove sotto ogni settimana ci sono tre percentuali e tre valori,
+  il grafico si riduceva a una striscia di qualche pixel sopra mezza schermata di numeri.
+  "Perche' il volume settimanale e' cosi' schiacciato?" - per questo.
+
+  Adesso la zona delle barre ha la sua altezza fissa e le etichette prendono lo spazio che serve
+  loro, sotto. La carta cresce di quel tanto, che e' il prezzo giusto: le etichette sono testo da
+  leggere, le barre sono un disegno da confrontare, e chi decide quanto e' alto il disegno non
+  possono essere le righe di testo che gli stanno sotto.
+*/
 .volume-bars {
   list-style: none;
   display: flex;
@@ -2205,7 +2219,6 @@ input[type="file"] {
   gap: 8px;
   padding: 0;
   margin: 18px 0 0;
-  height: 160px;
 }
 .volume-week {
   flex: 1;
@@ -2213,9 +2226,15 @@ input[type="file"] {
   flex-direction: column;
   align-items: center;
   justify-content: flex-end;
-  height: 100%;
 }
-.volume-bar { width: 100%; flex: 1; display: flex; align-items: flex-end; position: relative; }
+.volume-bar {
+  width: 100%;
+  height: 140px;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: flex-end;
+  position: relative;
+}
 /*
   ---------- the target, drawn ----------
 

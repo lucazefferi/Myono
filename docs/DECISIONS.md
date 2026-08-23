@@ -1210,3 +1210,44 @@ non quando cambia il codice. È il difetto di processo che questa sezione ammett
   Cancellazione e revoca del consenso restano immediate: sono affermazioni locali sul nostro
   database, costano due query, e l'API Agreement dà 48 ore per una cancellazione — non è una cosa da
   far dipendere da una coda che si svuota.
+
+- **Perché un poller e non un ascolto sulla tabella.** Domanda giusta, e la risposta merita di stare
+  scritta: la coda si interroga ogni dieci secondi, non viene svegliata. L'alternativa esiste ed è
+  `LISTEN/NOTIFY` di PostgreSQL — chi scrive notifica, chi ascolta tiene una connessione aperta — e
+  non è stata scelta per tre motivi. Tiene occupata una connessione del pool in permanenza. Le
+  notifiche non sono durevoli: se l'ascoltatore è disconnesso in quel momento, quella notifica è
+  persa, quindi serve comunque un giro periodico di recupero e ci si ritrova con due meccanismi da
+  mantenere invece di uno. E non si guadagna niente di percepibile, perché dieci secondi sono
+  invisibili accanto ai minuti che Strava impiega a mandare l'evento dopo che l'atleta ha salvato
+  l'allenamento.
+
+  **Quanto costa chiedere a vuoto**, visto che è la parte che dà fastidio a guardarla: una lettura su
+  un indice **parziale**, che esiste solo sulle righe `PENDING`. Quasi sempre sono zero, quindi è la
+  scansione di un indice vuoto — microsecondi, 8.640 volte al giorno. È lo stesso conto che regge la
+  coda degli import .FIT, che gira da sempre a cinque secondi sulla stessa struttura (`import_jobs`,
+  `FOR UPDATE SKIP LOCKED`, un `@Scheduled`). Due code, un solo meccanismo: quello che si impara su
+  una vale per l'altra.
+
+- **Il volume settimanale era schiacciato perché l'altezza apparteneva alla colonna, non alle
+  barre.** Centosessanta pixel per tutto — barre più etichette — con le barre a prendersi quello che
+  avanzava. Misurato in pagina: le etichette ne occupavano 106 e alle barre ne restavano 55, e nella
+  vista per disciplina, dove sotto ogni settimana ci sono tre percentuali e tre valori, il grafico si
+  riduceva a una striscia sopra mezza schermata di numeri. Adesso la zona delle barre ha la sua
+  altezza (140) e le etichette prendono quello che serve loro, sotto: una barra al 70% è passata da
+  38 pixel a 98. Le etichette sono testo da leggere, le barre un disegno da confrontare — e quanto è
+  alto il disegno non lo possono decidere le righe di testo che gli stanno sotto.
+
+- **Uno screenshot di allenamento nella chat riceve numeri, non una didascalia.** Il caricamento
+  c'era già; mancava l'istruzione, e senza istruzione il modello faceva quello che gli era stato
+  chiesto: due frasi su cosa si vede. «Vedo lo screenshot di una corsa di 8 km» non è un allenatore.
+
+  Ora, quando l'immagine è un allenamento, il coach nomina le cifre — distanza, passo, frequenza
+  media e massima, dislivello, cadenza, parziali, serie e carichi — dice cosa significano insieme e
+  chiude con una cosa da fare la prossima volta. Il tetto della risposta sale di conseguenza (500
+  token e 400 caratteri erano tarati su due frasi). Per tutto il resto restano due frasi: non è una
+  licenza per scrivere un tema sulla fotografia di un ginocchio.
+
+  **La regola che conta più delle altre: una cifra che non si legge non esiste.** Un passo inventato
+  dentro una risposta che sembra tecnica è il modo più rapido di far allenare male qualcuno, ed è
+  anche l'errore che un modello commette più volentieri, perché una risposta completa sembra sempre
+  migliore di una con un buco.

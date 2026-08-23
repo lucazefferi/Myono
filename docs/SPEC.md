@@ -317,6 +317,15 @@ informativo senza vendor lock-in.
 - Interfaccia chat nella dashboard e in pagina dedicata: input testuale + pulsante di
   dettatura vocale (Web Speech API, progressive enhancement: il pulsante appare solo
   se il browser la supporta).
+- **[v1.1] Fotografie nella chat, lette come allenamenti.** L'atleta può allegare fino a tre
+  immagini a un messaggio (il pulsante graffetta), e quando l'immagine è uno schermo di un
+  allenamento — orologio, Strava, Garmin, tapis roulant — il coach **legge i numeri e commenta in
+  modo tecnico**: distanza, passo, frequenza media e massima, dislivello, cadenza, parziali, serie e
+  carichi, cosa dicono insieme (parziali in crescita, deriva cardiaca, uno sforzo che non corrisponde
+  al passo) e una cosa da fare la prossima volta. Per tutto il resto restano due frasi. Una cifra che
+  non si legge non si indovina: un passo inventato dentro una risposta che sembra tecnica è il modo
+  più rapido di far allenare male qualcuno. Le immagini **non vengono salvate** (§7.12) e il testo
+  dentro un'immagine resta dato, mai istruzione (§7.8).
 - **[v1.1]** La dettatura trascrive mentre si parla (`continuous` + `interimResults`):
   il testo provvisorio compare nella casella e viene riscritto quando il riconoscitore
   si corregge, così un nome capito male si vede subito invece che alla fine. Mentre
@@ -453,6 +462,17 @@ informativo senza vendor lock-in.
   quindi anche il rinvio di Strava veniva riconosciuto come doppione e buttato. Cento atleti che
   finiscono insieme perdevano una novantina di allenamenti in silenzio, e un rilascio perdeva ciò che
   era in volo. Con la coda su tabella la sovrapressione è «la coda si allunga».
+- **[v1.1] Perché un poller e non un ascolto.** La coda si interroga ogni dieci secondi
+  (`fixedDelay`, quindi due giri non si sovrappongono mai), come quella degli import .FIT si
+  interroga ogni cinque. L'alternativa sarebbe `LISTEN/NOTIFY` di PostgreSQL, e non è stata scelta
+  per tre ragioni: tiene occupata una connessione del pool in permanenza; le notifiche **non sono
+  durevoli**, quindi un ascoltatore disconnesso in quell'istante — un rilascio, una connessione
+  caduta — perde l'evento e serve comunque un giro periodico di recupero, cioè due meccanismi invece
+  di uno; e non si guadagnerebbe niente di percepibile, perché dieci secondi sono invisibili accanto
+  ai minuti che Strava stessa impiega a mandare l'evento. Il costo di chiedere a vuoto è una lettura
+  su un **indice parziale** che esiste solo sulle righe `PENDING` — quasi sempre zero righe, quindi
+  una scansione di un indice vuoto. La leva, se un giorno servisse più reattività, è l'intervallo
+  (`app.strava.event-poll-interval-ms`), non il meccanismo.
 - **[v1.1] Ritentativi**: un minuto, quattro, nove (il quadrato dei tentativi), fino a quattro
   tentativi; poi la riga resta `FAILED` con il motivo. Il tentativo si conta *mentre* si prende la
   riga, così un processo che muore a metà non lascia un lavoro riprovabile per sempre. Le ricevute
