@@ -69,11 +69,12 @@ class FigureStyleTest {
                 .containsSubsequence("prefers-reduced-motion", "return;", "querySelectorAll");
 
         assertThat(js)
-                .as("only a plain integer, so no figure is reformatted by a locale guess")
-                .contains("!/^\\d+$/.test(element.textContent.trim())");
+                .as("a value with a thousands separator is left alone, so no figure is reformatted "
+                        + "by a guess at the athlete's language - see everyCounterCounts for the rest")
+                .contains("(\\d+(?:[.,]\\d)?)");
         assertThat(js)
                 .as("and it finishes exactly on the value it read")
-                .contains("element.textContent = String(target);");
+                .contains("scrivi(target);");
         assertThat(js)
                 .as("once per element: the hero is swapped in again on every import poll")
                 .contains("element.dataset.countupDone");
@@ -94,6 +95,50 @@ class FigureStyleTest {
         assertThat(Files.readString(NUTRITION, StandardCharsets.UTF_8))
                 .contains("data-countup")
                 .contains("th:text=\"${nutrition.totalKcal()}\"");
+    }
+
+    /**
+     * Every counter counts, not only the two that are plain integers.
+     *
+     * <p>"Ogni contatore, che sia di percentuale che sia numerico a calorie eccetera, non deve avere
+     * il valore fisso ma deve avere un contatore come quello che ha il cerchio."
+     *
+     * <p>The reason it was only two is that the old reader accepted {@code ^\d+$} and nothing else,
+     * and almost no figure on screen is a bare integer: they are "47%", they are "78,4", they carry
+     * their unit beside them. So the text is split into what comes before the number, the number,
+     * and what comes after; only the middle is counted, and the other two are put back on every
+     * frame — which is how the per cent sign stays put while the figure climbs.
+     *
+     * <p>Two things stay deliberately out. A value with a thousands separator is left alone, because
+     * rewriting it each frame means deciding whether this athlete writes 2.909 or 2,909 — guessing a
+     * language the page already knows and this script does not. And a zero does not animate: there
+     * is nothing to travel, and a zero that "arrives" is a zero that flickers.
+     */
+    @Test
+    @DisplayName("percentages, decimals and figures with a unit all count up; separators do not")
+    void everyCounterCounts() throws IOException {
+        String js = Files.readString(JS, StandardCharsets.UTF_8);
+
+        // Prima, il numero, dopo: e' quella la forma che rende contabile "47%" e "78,4".
+        assertThat(js).contains("var NUMERO = /^([^\\d-]*?)(\\d+(?:[.,]\\d)?)(\\D*)$/;");
+        assertThat(js)
+                .as("the separator it puts back is the one it found, so 78,4 never becomes 78.4")
+                .contains("var separatore = pezzi[2].indexOf(',') >= 0 ? ',' : '.';");
+        assertThat(js)
+                .as("nothing to travel, nothing to animate")
+                .contains("if (!(target > 0)) {");
+
+        // E i contatori che l'atleta guarda per primi lo dichiarano.
+        String hero = Files.readString(HERO, StandardCharsets.UTF_8);
+        assertThat(hero)
+                .as("the week's percentage")
+                .contains("<b data-countup th:text=\"${summary.weekPercent()} + '%'\">")
+                .as("and what today's training burned")
+                .contains("<b data-countup th:text=\"${energy.trainedKcal()}\">");
+        assertThat(Files.readString(NUTRITION, StandardCharsets.UTF_8))
+                .as("the amount eaten of each macro - the target beside it is a limit, and a still "
+                        + "number next to a moving one is what makes the moving one readable")
+                .contains("<span data-countup th:text=\"${macro.rounded()}\">");
     }
 
     /**

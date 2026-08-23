@@ -103,7 +103,10 @@
                 <span th:text="#{'nutrition.macro.' + ${macro.id()}}">Carbohydrate</span>
             </span>
             <span class="macro-amount">
-                <span th:text="${macro.rounded()}">0</span>
+                <!--/* Solo la quantita' assunta sale: il bersaglio accanto e' un limite, non un
+                     progresso, e un numero fermo di fianco a uno che corre e' cio' che rende
+                     leggibile il secondo. */-->
+                <span data-countup th:text="${macro.rounded()}">0</span>
                 <span th:if="${macro.target() != null}"
                       th:text="' / ' + ${macro.target()} + ' ' + ${macro.unit()}"> / 300 g</span>
                 <span th:if="${macro.target() == null}" th:text="' ' + ${macro.unit()}"> g</span>

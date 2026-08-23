@@ -1672,21 +1672,55 @@
    *   found it, so with scripts unavailable the number is simply there;
    * - prefers-reduced-motion is honoured and nothing moves at all. Animated numbers are a genuine
    *   problem for vestibular disorders, and this one is worth nobody's headache;
-   * - only integers. A figure with a decimal point, a unit or a thousands separator is left alone
-   *   rather than reformatted by a guess at the athlete's locale.
+   * - un numero con il separatore delle migliaia viene lasciato fermo, invece di essere riscritto a
+   *   ogni fotogramma indovinando la lingua dell'atleta. Percentuali, unita' attaccate e una cifra
+   *   decimale invece si contano: vedi countUp.
    *
    * Marked done on the element, because the dashboard's hero is swapped in again when an import
    * finishes and a number that re-animates on every background poll would be a flicker with no
    * meaning.
    */
+  /*
+   * Cosa sa contare.
+   *
+   * All'inizio solo numeri interi puri. "Ogni contatore, che sia di percentuale che sia numerico a
+   * calorie eccetera, non deve avere il valore fisso ma deve avere un contatore come quello che ha
+   * il cerchio": e sullo schermo i contatori quasi mai sono interi puri - sono "80%", sono "7,5",
+   * sono "2.909". Quindi il testo si spezza in tre: quello che viene prima, il numero, quello che
+   * viene dopo. Si conta il numero e si riattaccano gli altri due a ogni fotogramma.
+   *
+   * Il numero puo' avere UNA cifra decimale, con la virgola o con il punto secondo la lingua della
+   * pagina, e quella lo stesso separatore lo rimette. Due decimali non li conta nessuno guardando.
+   *
+   * Un valore con il separatore delle migliaia resta escluso, ed e' voluto: rimetterlo a ogni
+   * fotogramma vuol dire decidere se l'atleta scrive 2.909 o 2,909, cioe' indovinare una lingua che
+   * la pagina gia' conosce e questo script no. Meglio un numero fermo che un numero sbagliato.
+   */
+  var NUMERO = /^([^\d-]*?)(\d+(?:[.,]\d)?)(\D*)$/;
+
   function countUp(element) {
-    var target = parseInt(element.textContent.trim(), 10);
-    if (element.dataset.countupDone || !/^\d+$/.test(element.textContent.trim()) || target <= 0) {
+    var testo = element.textContent.trim();
+    var pezzi = NUMERO.exec(testo);
+    if (element.dataset.countupDone || !pezzi) {
       return;
+    }
+    var prima = pezzi[1];
+    var dopo = pezzi[3];
+    var separatore = pezzi[2].indexOf(',') >= 0 ? ',' : '.';
+    var decimali = /[.,]/.test(pezzi[2]) ? 1 : 0;
+    var target = parseFloat(pezzi[2].replace(',', '.'));
+    if (!(target > 0)) {
+      return; // zero non ha niente da percorrere, e un negativo non e' un contatore
     }
     element.dataset.countupDone = '1';
     var started = null;
     var DURATION = 500;
+
+    /** Il numero come deve leggersi: stesso separatore e stesse cifre del valore di partenza. */
+    function scrivi(valore) {
+      var testo = decimali ? valore.toFixed(1).replace('.', separatore) : String(Math.round(valore));
+      element.textContent = prima + testo + dopo;
+    }
 
     function frame(now) {
       if (started === null) {
@@ -1696,11 +1730,11 @@
       // Eased out: fast at first and settling onto the value, which reads as arriving rather than
       // as a counter being wound.
       var eased = 1 - Math.pow(1 - progress, 3);
-      element.textContent = String(Math.round(target * eased));
+      scrivi(target * eased);
       if (progress < 1) {
         requestAnimationFrame(frame);
       } else {
-        element.textContent = String(target);
+        scrivi(target);
       }
     }
     requestAnimationFrame(frame);

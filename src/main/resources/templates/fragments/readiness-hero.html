@@ -235,8 +235,13 @@
                     <span th:replace="~{fragments/icons :: icon('volume')}"></span>
                     <span th:text="#{dashboard.load.thisWeek}">This week</span>
                 </span>
+                <!--/* data-countup, come l'anello sopra: "ogni contatore, che sia di percentuale
+                     che sia numerico a calorie eccetera, non deve avere il valore fisso ma deve
+                     avere un contatore come quello che ha il cerchio". Il segno di percentuale resta
+                     attaccato mentre il numero sale - lo script conta la cifra e rimette quello che
+                     le sta intorno. */-->
                 <span class="tile-value">
-                    <b th:text="${summary.weekPercent()} + '%'">88%</b>
+                    <b data-countup th:text="${summary.weekPercent()} + '%'">88%</b>
                 </span>
                 <!--/* "delle 6 sedute che ti sei dato", not "della tua settimana tipo": the tile is
                      a fraction and it has to name its own denominator. */-->
@@ -284,7 +289,7 @@
                     <span th:text="#{dashboard.load.spend}">Burned in training</span>
                 </span>
                 <span class="tile-value">
-                    <b th:text="${energy.trainedKcal()}">720</b>
+                    <b data-countup th:text="${energy.trainedKcal()}">720</b>
                     <em th:text="#{dashboard.load.spendUnit}">kcal</em>
                 </span>
                 <span class="tile-hint" th:if="${energy.hasTraining()}"

@@ -61,7 +61,10 @@
         </div>
 
         <p class="weight-now">
-            <span class="weight-now-value" th:text="${#numbers.formatDecimal(trend.weightKg(), 1, 1)}">78,0</span>
+            <!--/* Con una cifra decimale, e lo script la conta come tale: il separatore che rimette
+                 e' quello che trova, cosi' "78,0" non diventa "78.0" a meta' corsa. */-->
+            <span class="weight-now-value" data-countup
+                  th:text="${#numbers.formatDecimal(trend.weightKg(), 1, 1)}">78,0</span>
             <span class="weight-now-unit">kg</span>
             <span class="weight-now-day" th:text="${trend.dayLabel()}">14/08</span>
         </p>
