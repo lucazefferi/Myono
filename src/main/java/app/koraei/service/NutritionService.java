@@ -88,6 +88,20 @@ public class NutritionService {
      *
      * <p>The zone comes off the profile this method already reads, so knowing which day it is costs
      * no extra query.
+     *
+     * <h2>The day of eating, not the calendar day</h2>
+     *
+     * <p>This read {@code clock.today}, and everything that writes here has always used
+     * {@code clock.dayOfEating}. The two agree for nineteen hours a day and disagree for five: from
+     * local midnight to 05:00 a meal is filed under the evening it belongs to - yesterday's date -
+     * and the card was asking for today's. So between midnight and five the counters stayed at zero
+     * while the meal was safely in the database, and the coach's line about it appeared underneath,
+     * because that comes back from the estimate rather than from the day.
+     *
+     * <p>Reported by Davide at 03:20 with a screenshot: "commenta il pasto caricato ma non lo
+     * calcola". Nothing was lost and nothing needed repairing - the two halves of one card were
+     * using two definitions of "today", which is the exact failure {@link AthleteClock} was written
+     * to end, and this was the last reader still on the wrong one.
      */
     @Transactional(readOnly = true)
     public NutritionDay today(UUID userId) {
@@ -96,7 +110,7 @@ public class NutritionService {
         // account already in the persistence context.
         MacroTargetForm own = users.getMacroTargets(userId);
         var profile = users.getProfile(userId);
-        LocalDate day = clock.today(profile);
+        LocalDate day = clock.dayOfEating(profile);
         var targetsForDay = targets.forProfile(profile, goals.findFor(userId)).overriddenBy(own);
         List<NutritionDay.Entry> rows =
                 entries.findByUserIdAndLoggedOnOrderByCreatedAtDesc(userId, day).stream()

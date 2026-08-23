@@ -103,6 +103,45 @@ class BottomBarTest {
                 .contains("dove.form.requestSubmit()");
     }
 
+    /**
+     * Sent means gone from the box.
+     *
+     * <p>"Quando invio un messaggio non deve rimanere il testo nel box scrittura." It stayed, and
+     * the reason is the thing that makes the chat quick: HTMX swaps the thread and not the form
+     * under it, so the box is the same element from one message to the next and nobody had ever
+     * emptied it. The athlete saw their question twice — once in the new bubble and once still in
+     * the field — and a second press of the arrow sent it again.
+     *
+     * <p>The condition is the half worth guarding. Cleared only when the request actually
+     * succeeded: if the network drops mid-send, what is in the box is the only copy of it that
+     * exists, and tidying it away would throw the athlete's words out at the moment they need to
+     * try again.
+     */
+    @Test
+    @DisplayName("a sent message leaves the box empty, and a failed one leaves it alone")
+    void theComposerEmptiesOnlyOnASend() throws IOException {
+        String script = Files.readString(SCRIPT, StandardCharsets.UTF_8);
+
+        int block = script.indexOf("Mandato il messaggio, la casella si svuota.");
+        assertThat(block).as("the block that empties the composer").isGreaterThan(0);
+        String rules = script.substring(block);
+
+        assertThat(rules)
+                .as("hung on the request rather than on the swap: the form is not in what is swapped")
+                .contains("htmx:afterRequest")
+                .as("and only for the chat's own form")
+                .contains("contains('chat-form')");
+        assertThat(rules)
+                .as("nothing is thrown away when the send failed")
+                .contains("if (!event.detail.successful)");
+        assertThat(rules)
+                .as("the box goes back to one line, not to the height the long question gave it")
+                .contains("casella.style.height = 'auto'");
+        assertThat(rules)
+                .as("and the photograph went with the message, so it stops being attached")
+                .contains("foto.value = ''");
+    }
+
     @Test
     @DisplayName("the bar's layout does not depend on how many children it has")
     void theBarCannotGoLopsided() throws IOException {

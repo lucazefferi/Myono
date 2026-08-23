@@ -1938,3 +1938,45 @@
   document.addEventListener('DOMContentLoaded', all_avvio);
   document.body.addEventListener('htmx:afterSwap', all_avvio);
 })();
+
+/*
+  Mandato il messaggio, la casella si svuota.
+
+  "Quando invio un messaggio non deve rimanere il testo nel box scrittura." Restava, e il motivo e'
+  la cosa che rende la chat veloce: HTMX sostituisce solo il filo dei messaggi, non il modulo sotto,
+  quindi la casella e' sempre la stessa e nessuno l'aveva mai svuotata. Il risultato e' la domanda
+  scritta due volte sullo schermo - una nella bolla appena arrivata e una ancora nel campo - e la
+  seconda pressione della freccia che la manda daccapo.
+
+  Solo se la richiesta e' andata a buon fine. Se la rete cade a meta' invio, quello che si e'
+  scritto e' l'unica copia che esiste: cancellarlo per pulizia sarebbe buttare via il lavoro di chi
+  scrive proprio nel momento in cui serve riprovare.
+
+  Anche la foto: e' partita con il messaggio, e un allegato che resta scelto verrebbe rimandato con
+  la domanda successiva. L'evento "change" e' finto apposta, perche' e' quello che spegne il nome
+  del file e il bottone "analizza" - svuotare il campo senza avvisarli lascerebbe scritto a schermo
+  il nome di una foto che non c'e' piu'.
+*/
+(function () {
+  'use strict';
+
+  document.body.addEventListener('htmx:afterRequest', function (event) {
+    var modulo = event.detail && event.detail.elt;
+    if (!modulo || !modulo.classList || !modulo.classList.contains('chat-form')) {
+      return;
+    }
+    if (!event.detail.successful) {
+      return; // non e' partita: quello che c'e' scritto e' l'unica copia
+    }
+    var casella = modulo.querySelector('#chat-input');
+    if (casella) {
+      casella.value = '';
+      casella.style.height = 'auto'; // e torna alta una riga, come da vuota
+    }
+    var foto = modulo.querySelector('input[type="file"]');
+    if (foto && foto.value) {
+      foto.value = '';
+      foto.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+  });
+})();
