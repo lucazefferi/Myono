@@ -292,6 +292,11 @@ public class PlannedSessionService {
             // in programma due volte i pesi e ne fa una ha fatto i pesi, e una riga rossa su "pesi"
             // in un giorno in cui e' stato in palestra e' la stessa bugia al contrario.
             java.util.LinkedHashMap<String, Boolean> sports = new java.util.LinkedHashMap<>();
+            // I chilometri previsti, per disciplina, sommati sul giorno: "nelle corse ci va messo
+            // quanti km sono previsti". Vengono solo dal programma - un allenamento registrato ma
+            // non programmato non ha una previsione da mostrare, e inventargliene una qui vorrebbe
+            // dire scrivere sotto "Corsa" una cifra che nessuno ha deciso.
+            java.util.LinkedHashMap<String, java.math.BigDecimal> km = new java.util.LinkedHashMap<>();
             boolean trained = false;
             boolean plannedAndGone = false;
             boolean plannedAhead = false;
@@ -304,6 +309,10 @@ public class PlannedSessionService {
                 // application's own rule for closing a plan, applied at read time as well, so the
                 // strip cannot draw a cross on a day the athlete demonstrably trained.
                 Activity matching = claim(loose, session, dayOfColumn, zone);
+
+                if (session.distanceKm() != null) {
+                    km.merge(session.sportSuffix(), session.distanceKm(), java.math.BigDecimal::add);
+                }
 
                 if (session.isDone() || matching != null) {
                     trained = true;
@@ -340,7 +349,8 @@ public class PlannedSessionService {
                     : WeekAtAGlance.State.REST;
             days.add(new WeekAtAGlance.Day(dayOfColumn,
                     sports.entrySet().stream()
-                            .map(riga -> new WeekAtAGlance.Sport(riga.getKey(), riga.getValue()))
+                            .map(riga -> new WeekAtAGlance.Sport(riga.getKey(), riga.getValue(),
+                                    km.get(riga.getKey())))
                             .toList(),
                     state));
         }

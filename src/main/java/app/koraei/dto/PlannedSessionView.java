@@ -163,7 +163,14 @@ public record PlannedSessionView(
      * thread-safe, and a static instance shared across requests would eventually format one
      * athlete's kilometres with another's separator — a bug that appears only under load and looks
      * like nothing at all in a test.
+     *
+     * <p>Public because the seven-column strip prints kilometres too, and a second rule for writing
+     * "7" and "7,5" would be a second rule to keep in step with this one.
      */
+    public static String kilometres(BigDecimal km, Locale locale) {
+        return format(km, locale);
+    }
+
     private static String format(BigDecimal km, Locale locale) {
         if (km == null) {
             return "";

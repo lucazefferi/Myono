@@ -14,6 +14,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import app.koraei.dto.WeightChart;
 import app.koraei.dto.WeightTrend;
 import app.koraei.model.UserAccount;
 import app.koraei.model.WeightEntry;
@@ -100,9 +101,9 @@ public class WeightLogService {
         return null;
     }
 
-    /** Every reading in the chart's window, oldest first, capped so the columns stay readable. */
+    /** Every reading in the chart's window, oldest first, capped so the dots stay readable. */
     @Transactional(readOnly = true)
-    public List<WeightTrend.Point> history(UUID userId) {
+    public WeightChart history(UUID userId) {
         List<WeightEntry> found =
                 entries.findByKeyUserIdAndKeyWeighedOnGreaterThanEqualOrderByKeyWeighedOnDesc(
                         userId, clock.today(userId).minusDays(DAYS_ON_CHART));
@@ -111,39 +112,25 @@ public class WeightLogService {
 
         List<WeightEntry> oldestFirst = new ArrayList<>(newestFirst);
         oldestFirst.sort(Comparator.comparing(WeightEntry::getWeighedOn));
-        return toPoints(oldestFirst);
+        return WeightChart.of(
+                oldestFirst.stream().map(WeightEntry::getWeighedOn).toList(),
+                oldestFirst.stream().map(WeightEntry::getWeightKg).toList());
     }
 
-    /**
-     * The readings turned into columns.
+    /*
+     * ---------- rimosso: le colonne scalate fra la piu' leggera e la piu' pesante ----------
      *
-     * <p>The height is the reading's place between the lightest and the heaviest in the window, not
-     * its share of an axis starting at zero. A weight chart drawn from zero is four months of
-     * near-identical columns — everything an adult weighs is within a few per cent of everything else
-     * they weigh — which is a chart that hides the only thing it was drawn to show. The two ends are
-     * labelled on the card so the scale is stated rather than implied.
+     * Ogni barra era alta quanto il posto della sua lettura fra la minima e la massima della
+     * finestra. E' un grafico difendibile - un asse da zero schiaccerebbe quattro mesi di pesate in
+     * quattro mesi di colonne identiche - ma qui era quello sbagliato: con tre letture dentro mezzo
+     * chilo disegnava una colonna piena, una un po' piu' alta e un mozzicone, cioe' un crollo che
+     * non c'e' stato. Detto guardandolo: "non ha senso cosi'".
+     *
+     * Adesso l'asse e' fisso da 0 a 100 con una riga ogni 20, e la geometria la calcola
+     * WeightChart. Le cifre esatte - il peso, i due scarti, la distanza dall'obiettivo - stanno
+     * scritte sopra al disegno: il disegno serve a dire "fermo", "sale" o "scende" senza mentire
+     * sulla misura.
      */
-    private static List<WeightTrend.Point> toPoints(List<WeightEntry> oldestFirst) {
-        if (oldestFirst.isEmpty()) {
-            return List.of();
-        }
-        BigDecimal lightest = oldestFirst.stream().map(WeightEntry::getWeightKg)
-                .min(BigDecimal::compareTo).orElseThrow();
-        BigDecimal heaviest = oldestFirst.stream().map(WeightEntry::getWeightKg)
-                .max(BigDecimal::compareTo).orElseThrow();
-        double span = heaviest.subtract(lightest).doubleValue();
-
-        List<WeightTrend.Point> points = new ArrayList<>();
-        for (WeightEntry entry : oldestFirst) {
-            // A flat run of identical weights would divide by zero. Half height for all of them,
-            // which is the honest drawing of "nothing changed" - a full or empty bar would suggest
-            // a direction that is not there.
-            double height = span <= 0 ? 50
-                    : 15 + 85 * (entry.getWeightKg().subtract(lightest).doubleValue() / span);
-            points.add(new WeightTrend.Point(entry.getWeighedOn(), entry.getWeightKg(), height));
-        }
-        return points;
-    }
 
     /**
      * The latest reading and what it has done lately.

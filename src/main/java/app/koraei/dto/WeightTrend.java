@@ -75,22 +75,12 @@ public record WeightTrend(LocalDate on, BigDecimal weightKg, BigDecimal overWeek
         return change == null ? null : change.abs().setScale(1, RoundingMode.HALF_UP);
     }
 
-    /**
-     * One weigh-in on the chart.
+    /*
+     * ---------- rimosso: il record Point ----------
      *
-     * @param heightPercent where this reading sits between the lightest and the heaviest in the
-     *                      window — see WeightLogService for why it is not a share of an axis from zero
+     * Portava il giorno, il peso e un'altezza in percentuale fra la lettura piu' leggera e la piu'
+     * pesante della finestra. Il grafico adesso e' a punti uniti da una linea su un asse fisso 0-100
+     * kg, quindi quella percentuale non e' piu' l'altezza di niente: la geometria la calcola
+     * WeightChart, ed e' l'unico posto che la conosce.
      */
-    public record Point(LocalDate day, BigDecimal weightKg, double heightPercent) {
-
-        public String dayLabel() {
-            return DAY.format(day);
-        }
-
-        /** The stylesheet's height classes, in fives, like every other chart here. */
-        public String heightClass() {
-            int clamped = (int) Math.max(0, Math.min(100, Math.round(heightPercent)));
-            return "line-" + Math.round(clamped / 5.0) * 5;
-        }
-    }
 }

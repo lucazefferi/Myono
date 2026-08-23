@@ -6641,9 +6641,33 @@ body.is-dragging-session * {
 .weight-target { margin: 0 0 12px; font-size: 13px; color: var(--mut); }
 .weight-empty { margin-top: 12px; }
 
-/* Forty columns on a 390px screen, so each one is a few pixels wide and carries no label of its
-   own - the two ends are named under the chart instead. See the template for why. */
-.weight-bars .day-col { min-width: 0; }
+/*
+  Il grafico delle pesate: punti uniti da una linea, su un asse fisso da 0 a 100 kg.
+
+  Le coordinate stanno negli attributi dell'SVG - le calcola WeightChart - e qui restano soltanto i
+  colori e gli spessori, che e' l'unica parte che deve cambiare col tema. La larghezza e' quella
+  della carta e l'altezza la decide il viewBox, quindi il disegno si adatta al telefono senza che
+  nessun numero sia scritto due volte.
+*/
+.weight-chart { display: block; width: 100%; height: auto; margin: 4px 0 0; overflow: visible; }
+/* Le righe dell'asse stanno dietro: sono un riferimento, non un dato. */
+.weight-grid { stroke: var(--line-soft); stroke-width: 1; }
+.weight-grid-label {
+  fill: var(--mut2);
+  font-family: var(--cond);
+  font-size: 10px;
+  letter-spacing: .5px;
+}
+/* La linea non ha riempimento: e' una spezzata aperta, e senza questo il browser la chiude e la
+   colora di nero. */
+.weight-line {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.weight-dot { fill: var(--accent); stroke: var(--bg); stroke-width: 1.5; }
 .weight-span {
   display: flex;
   justify-content: space-between;
@@ -6946,17 +6970,28 @@ body.is-dragging-session * {
   pointer-events: none;
 }
 .agenda-item-done { opacity: .6; }
+/* In fondo a destra, e i puntini li disegna il foglio di stile: il contenuto di uno
+   pseudo-elemento non fa parte del documento, quindi sotto il dito non c'e' testo che una pressione
+   lunga possa selezionare. E' lo stesso rimedio - e lo stesso disegno - di .proposal-grip. */
 .agenda-grip {
   flex: 0 0 auto;
+  order: 9;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   min-width: 32px;
   min-height: 44px;
   color: var(--mut2);
+  font-size: 18px;
+  letter-spacing: -2px;
   cursor: grab;
   touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
 }
+.agenda-grip::before { content: "\28FF"; }
+.agenda-grip:active { cursor: grabbing; }
 .agenda-item-main { flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
 .agenda-sport { font-size: 14px; }
 .agenda-detail { font-family: var(--cond); font-size: 12px; color: var(--mut); }
@@ -7463,6 +7498,11 @@ body.is-dragging-session * {
   overflow-wrap: anywhere;
 }
 .day-rest .week-sport { color: var(--mut2); }
+/* Ogni disciplina e' una riga della colonna, e i chilometri previsti stanno sotto il suo nome:
+   piu' piccoli e in grigio, perche' la parola dice cosa si fa e la cifra quanto. La riga rossa del
+   saltato li prende insieme, ed e' giusto - a non essere successa e' la seduta intera. */
+.week-sport > span { display: block; }
+.week-km { font-size: 10.5px; letter-spacing: 0; color: var(--mut); }
 /*
   La disciplina programmata e non fatta, barrata di rosso.
 

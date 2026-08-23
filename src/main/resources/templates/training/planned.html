@@ -408,10 +408,6 @@
                      th:classappend="${booked.isDone()} ? 'agenda-item-done' : ''"
                      th:attr="data-session=${booked.id()}">
 
-                    <!--/* The grip is the only thing that starts a drag: with touch-action on the whole
-                         row the page could not be scrolled by touching a session. */-->
-                    <span class="agenda-grip" aria-hidden="true">⠿</span>
-
                     <span class="agenda-item-main">
                         <span class="agenda-sport"
                               th:text="#{'sport.' + ${booked.sportSuffix()}}">Run</span>
@@ -460,6 +456,27 @@
                         <span th:text="#{planned.session.actions}">Change</span>
                         <span class="session-detail-mark" aria-hidden="true"></span>
                     </label>
+
+                    <!--/*
+                      La presa per trascinare, in fondo a destra.
+
+                      Stava all'inizio della riga ed e' stata spostata guardandola: "i comandi per
+                      spostare i giorni devono stare a destra non a sinistra". A destra e' anche dove
+                      la mettono le liste riordinabili dei telefoni, quindi e' il posto in cui un
+                      pollice la cerca gia'.
+
+                      Spostata nel documento e non con "order": la riga va a capo quando "gestisci"
+                      si apre, e un ordine visivo diverso da quello del documento avrebbe messo la
+                      presa dopo il corpo aperto, cioe' da sola su una seconda riga. Resta comunque
+                      dopo la casella di spunta, perche' "~" guarda solo in avanti e il corpo si apre
+                      da li'.
+
+                      touch-action: none e' solo su di lei, cosi' trascinarla non fa scorrere la
+                      pagina mentre il resto della riga continua a farlo. Ed e' vuota di proposito:
+                      i puntini li disegna il foglio di stile, quindi sotto il dito non c'e' testo a
+                      cui una pressione lunga possa aggrapparsi.
+                    */-->
+                    <span class="agenda-grip" aria-hidden="true"></span>
 
                     <div class="agenda-manage-body">
                         <form class="agenda-move" method="post"

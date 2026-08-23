@@ -56,9 +56,17 @@
           toglie al giorno il credito per una seduta che non c'e' stata.
         */-->
         <span class="week-sport">
+            <!--/* Il nome della disciplina e, sotto, i chilometri previsti: "nelle corse ci va messo
+                 quanti km sono previsti". "Corsa" il martedi' e "Corsa" la domenica erano la stessa
+                 parola per sette chilometri e ventuno, e la colonna non aveva modo di distinguerle.
+                 Solo dove il programma porta una distanza - una seduta scritta in minuti non ne ha
+                 una, e la palestra non ne ha mai. */-->
             <span th:each="sport : ${col.sports()}"
-                  th:classappend="${sport.missed()} ? 'week-sport-missed' : ''"
-                  th:text="#{'sport.short.' + ${sport.name()}}">Corsa</span>
+                  th:classappend="${sport.missed()} ? 'week-sport-missed' : ''">
+                <span th:text="#{'sport.short.' + ${sport.name()}}">Corsa</span>
+                <span class="week-km" th:if="${sport.hasKm()}"
+                      th:text="${sport.kmLabel(#locale)} + ' km'">7 km</span>
+            </span>
             <span th:if="${col.isRest()}" class="week-rest-word"
                   th:text="#{dashboard.days.rest}">rest</span>
         </span>

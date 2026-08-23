@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Locale;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -42,8 +43,41 @@ class WeekAtAGlanceTest {
 
         List<WeekAtAGlance.Day> withARun = new java.util.ArrayList<>(quiet);
         withARun.set(2, new WeekAtAGlance.Day(monday.plusDays(2),
-                List.of(new WeekAtAGlance.Sport("running", false)), WeekAtAGlance.State.DONE));
+                List.of(new WeekAtAGlance.Sport("running", false, null)), WeekAtAGlance.State.DONE));
         assertThat(new WeekAtAGlance(withARun).isEmpty()).isFalse();
+    }
+
+
+    /**
+     * I chilometri previsti, sotto il nome della disciplina.
+     *
+     * <p>Chiesto guardando la striscia: <i>"nelle corse ci va messo quanti km sono previsti"</i>.
+     * "Corsa" il martedi' e "Corsa" la domenica erano la stessa parola per sette chilometri e
+     * ventuno.
+     */
+    @Test
+    @DisplayName("una disciplina porta i chilometri previsti, e solo dove ce ne sono")
+    void aSportCarriesItsPlannedDistance() {
+        WeekAtAGlance.Sport corsa =
+                new WeekAtAGlance.Sport("running", false, new java.math.BigDecimal("7.5"));
+        WeekAtAGlance.Sport palestra = new WeekAtAGlance.Sport("strength", false, null);
+
+        assertThat(corsa.hasKm()).isTrue();
+        assertThat(corsa.kmLabel(Locale.ITALY)).isEqualTo("7,5");
+        assertThat(corsa.kmLabel(Locale.UK))
+                .as("la stessa cifra, nella lingua di chi guarda")
+                .isEqualTo("7.5");
+        assertThat(new WeekAtAGlance.Sport("running", false, new java.math.BigDecimal("7.0"))
+                .kmLabel(Locale.ITALY))
+                .as("nessun decimale quando e' tondo, come ovunque altrove")
+                .isEqualTo("7");
+
+        assertThat(palestra.hasKm())
+                .as("la palestra non si misura in chilometri e la colonna non deve fingere")
+                .isFalse();
+        assertThat(new WeekAtAGlance.Sport("walking", false, java.math.BigDecimal.ZERO).hasKm())
+                .as("nemmeno uno zero: e' una distanza che nessuno ha programmato")
+                .isFalse();
     }
 
     /**
@@ -57,8 +91,8 @@ class WeekAtAGlanceTest {
     void theColumnsKnowWhereTheyAre() {
         LocalDate thursday = LocalDate.of(2026, 8, 20);
         WeekAtAGlance.Day monday = new WeekAtAGlance.Day(LocalDate.of(2026, 8, 17),
-                List.of(new WeekAtAGlance.Sport("running", false),
-                        new WeekAtAGlance.Sport("strength", false)),
+                List.of(new WeekAtAGlance.Sport("running", false, null),
+                        new WeekAtAGlance.Sport("strength", false, null)),
                 WeekAtAGlance.State.DONE);
         WeekAtAGlance.Day wednesday = new WeekAtAGlance.Day(LocalDate.of(2026, 8, 19),
                 List.of(), WeekAtAGlance.State.REST);
@@ -90,9 +124,9 @@ class WeekAtAGlanceTest {
     @DisplayName("un giorno allenato dice anche quale disciplina non e' successa")
     void aTrainedDayStillNamesWhatWasMissed() {
         WeekAtAGlance.Day friday = new WeekAtAGlance.Day(LocalDate.of(2026, 8, 21),
-                List.of(new WeekAtAGlance.Sport("running", true),
-                        new WeekAtAGlance.Sport("strength", false),
-                        new WeekAtAGlance.Sport("walking", false)),
+                List.of(new WeekAtAGlance.Sport("running", true, null),
+                        new WeekAtAGlance.Sport("strength", false, null),
+                        new WeekAtAGlance.Sport("walking", false, null)),
                 WeekAtAGlance.State.DONE);
 
         assertThat(friday.isDone()).as("si e' allenato, quindi il giorno prende la spunta").isTrue();

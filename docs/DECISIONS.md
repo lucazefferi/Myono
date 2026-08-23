@@ -1307,3 +1307,56 @@ non quando cambia il codice. È il difetto di processo che questa sezione ammett
   allarga del 16% attorno al centro per tutta la durata, quindi si allontanano mentre si spengono —
   che è anche cosa distingue un fuoco d'artificio da una decorazione che compare e sparisce. La base
   dei raggi è passata da x=139 a x=142 perché al colmo del colpo il bordo esterno arriva a 140,8.
+
+- **La presa per trascinare una seduta sta a destra.** *«I comandi per spostare i giorni devono
+  stare a destra non a sinistra.»* È anche il lato su cui la mettono le liste riordinabili dei
+  telefoni, quindi è dove un pollice la cerca già.
+
+  Spostata nel documento e non con `order`: la riga dell'agenda va a capo quando «gestisci» si apre,
+  e un ordine visivo diverso da quello del documento avrebbe mandato la presa dopo il corpo aperto,
+  cioè da sola su una seconda riga. Resta comunque **dopo la casella di spunta**, perché il
+  combinatore `~` guarda solo in avanti ed è quella casella ad aprire «gestisci». Misurato: presa a
+  310–342 px su una riga che finisce a 353.
+
+  Nell'occasione i puntini sono passati dal markup a un `::before`, come già faceva la presa della
+  proposta: il contenuto di uno pseudo-elemento non fa parte del documento, quindi sotto il dito non
+  c'è testo che una pressione lunga possa selezionare — il gesto che apriva «Copia | Cerca con
+  Google» sopra la settimana mentre il trascinamento andava avanti sotto.
+
+- **Le sette colonne dicono anche quanti chilometri sono previsti.** *«Nelle corse ci va messo quanti
+  km sono previsti.»* «Corsa» il martedì e «Corsa» la domenica erano la stessa parola per sette
+  chilometri e ventuno, e la colonna non aveva modo di distinguerle.
+
+  Vengono **solo dal programma**: un allenamento registrato ma non programmato non ha una previsione
+  da mostrare, e inventargliene una vorrebbe dire scrivere sotto «Corsa» una cifra che nessuno ha
+  deciso. Sommati quando un giorno porta due volte la stessa disciplina, perché la colonna è una riga
+  per disciplina e l'atleta le farà entrambe. La formattazione è quella di `PlannedSessionView`
+  — «7» quando è tondo, «7,5» quando non lo è, con il separatore della lingua di chi guarda — presa
+  in prestito invece che riscritta.
+
+- **Il grafico del peso è a punti uniti da una linea, su un asse fisso 0–100 kg con una riga ogni
+  20.** *«Non ha senso così.»* Erano colonne alte quanto il posto della lettura fra la più leggera e
+  la più pesante della finestra: con tre pesate dentro mezzo chilo disegnavano una colonna piena, una
+  più alta e un mozzicone, cioè un crollo che non c'è stato.
+
+  **L'asse fisso è la sostanza della modifica.** Su 0–100 mezzo chilo vale mezzo punto di altezza e
+  si vede per quello che è: i punti stanno appena sopra la riga degli 80 e la linea è quasi piatta,
+  che è quello che la settimana è stata davvero. Le cifre esatte — il peso, i due scarti, la distanza
+  dall'obiettivo — sono scritte sopra al disegno: la precisione sta nei numeri, il disegno serve a
+  dire «fermo», «sale» o «scende» senza mentire sulla misura.
+
+  La geometria la calcola `WeightChart` e arriva già come attributi dell'SVG: la nostra
+  Content-Security-Policy non ammette né stile né script in linea, quindi è l'unico grafico
+  disegnabile — la stessa ragione per cui l'anello porta il proprio scostamento come attributo. Le
+  coordinate sono formattate con `Locale.ROOT`, perché una virgola decimale italiana dentro un punto
+  di una polilinea sarebbero due punti.
+
+  Una pesata sola non viene unita a niente: due punti fanno una linea, uno fa una misura, e un
+  segmento orizzontale tirato attraverso un punto solo racconterebbe una stabilità che nessuno ha
+  osservato. Sopra i cento chili il punto si appoggia alla riga in cima invece di uscire dal riquadro
+  e farsi tagliare via.
+
+  **Niente `<title>` dentro ai punti.** Era la scorciatoia per un suggerimento al tocco, e manda la
+  pagina in 500: il parser di Thymeleaf tratta `<title>` come elemento speciale dell'intestazione e
+  la variabile del ciclo non arriva dentro. Non è una perdita — su un telefono non esiste il
+  passaggio del dito sopra un punto da tre pixel.

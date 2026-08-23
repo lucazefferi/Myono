@@ -103,26 +103,51 @@
         </p>
 
         <!--/*
-          The readings, oldest on the left. Same columns as the seven-day chart on the dashboard, so
-          there is one drawing of "a bar per day" in this application and not two.
+          Le pesate, la piu' vecchia a sinistra: un punto ciascuna e una linea che li unisce.
 
-          No date under each column. Thirty of them on a 390px screen is a date every twelve pixels:
-          the first version printed them rotated and they overlapped into a grey smear - readable as
-          "there are some dates here" and as nothing else. The two ends are named underneath instead,
-          which is the whole of what a reader needs to place the chart in time, and each column keeps
-          its own date in the title attribute for anyone who taps it.
+          Erano colonne alte quanto il posto della lettura fra la piu' leggera e la piu' pesante
+          della finestra, e con tre pesate dentro mezzo chilo disegnavano un crollo: "non ha senso
+          cosi', metti grafico a punti con linea che li unisce e metti in scala da 0 a 100 con
+          scarti di 20 kg". L'asse fisso e' la parte che conta - mezzo chilo, su 0-100, si vede per
+          quello che e'.
+
+          Le coordinate arrivano gia' calcolate come attributi: la nostra Content-Security-Policy non
+          ammette ne' stile ne' script in linea, quindi un SVG i cui numeri stanno negli attributi e'
+          l'unico disegnabile - la stessa ragione per cui l'anello porta il suo scostamento come
+          attributo.
+
+          Nessuna data sotto ogni punto: trenta pesate su uno schermo da 390 pixel sono una data ogni
+          dodici, e la prima versione le stampava ruotate finche' non diventavano una macchia grigia.
+          I due estremi sono scritti sotto, che e' quanto serve per collocare il disegno nel tempo.
+
+          E nessun <title> dentro ai punti, che sarebbe stata la scorciatoia per un suggerimento al
+          tocco: il parser di Thymeleaf tratta <title> come elemento speciale dell'intestazione e la
+          variabile del ciclo non arriva dentro - pagina 500, verificata. Non e' una perdita: su un
+          telefono non esiste il passaggio del dito sopra un punto da tre pixel, e le cifre che
+          contano - il peso di oggi, i due scarti, la distanza dall'obiettivo - sono scritte sopra
+          al disegno a caratteri interi.
         */-->
-        <ul class="day-bars weight-bars" th:unless="${#lists.isEmpty(weightHistory)}">
-            <li th:each="point : ${weightHistory}" class="day-col"
-                th:title="${point.dayLabel()} + ' · ' + ${point.weightKg()} + ' kg'">
-                <span class="day-bar">
-                    <span class="day-fill" th:classappend="${point.heightClass()}"></span>
-                </span>
-            </li>
-        </ul>
-        <p class="weight-span" th:unless="${#lists.isEmpty(weightHistory)}">
-            <span th:text="${weightHistory[0].dayLabel()}">16/07</span>
-            <span th:text="${weightHistory[weightHistory.size() - 1].dayLabel()}">15/08</span>
+        <svg class="weight-chart" th:unless="${weightHistory.isEmpty()}"
+             th:attr="viewBox=${weightHistory.viewBox()}" role="img" focusable="false"
+             th:attrappend="aria-label=#{weight.trend.heading}">
+            <!--/* Le righe dell'asse e il numero al loro capo sinistro. */-->
+            <g th:each="rule : ${weightHistory.grid()}">
+                <line class="weight-grid"
+                      th:attr="x1=${weightHistory.gridLeft()}, x2=${weightHistory.gridRight()},
+                               y1=${rule.y()}, y2=${rule.y()}"/>
+                <text class="weight-grid-label" x="24" th:attr="y=${rule.y()}"
+                      text-anchor="end" dominant-baseline="middle" th:text="${rule.kg()}">80</text>
+            </g>
+            <!--/* Solo da due pesate in su: una linea orizzontale tirata attraverso un punto solo
+                 racconterebbe una stabilita' che nessuno ha misurato. */-->
+            <polyline class="weight-line" th:if="${!weightHistory.line().isEmpty()}"
+                      th:attr="points=${weightHistory.line()}"/>
+            <circle class="weight-dot" th:each="dot : ${weightHistory.dots()}" r="3.5"
+                    th:attr="cx=${dot.cx()}, cy=${dot.cy()}"/>
+        </svg>
+        <p class="weight-span" th:unless="${weightHistory.isEmpty()}">
+            <span th:text="${weightHistory.dots()[0].day()}">16/07</span>
+            <span th:text="${weightHistory.dots()[weightHistory.dots().size() - 1].day()}">15/08</span>
         </p>
     </section>
 
