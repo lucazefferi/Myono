@@ -898,3 +898,99 @@ anybody except the browser console.
   Both selectors — the server-written attribute and the radio on the public pages — are grouped into
   one rule rather than repeated. Five surface values is more than enough for two copies to diverge,
   and the way that would show is the vetrina previewing a palette the application does not have.
+
+- **The day of eating turns at 03:00; the waking day still turns at 05:00.** Two boundaries, because
+  they answer two different questions. A plate finished at half past midnight belongs to the evening
+  somebody is still having, so `dayOfEating` files it under yesterday — moved from 05:00 to 03:00 on
+  the grounds that by three even a long dinner is over, and anything eaten after that is breakfast.
+  `wakingDay` stayed at 05:00: it decides when the morning advice is written and when the week rolls,
+  and those belong to when a person gets up, not to when they stop eating.
+
+  The reason this is written down is the defect that revealed it. The nutrition card commented on a
+  meal it did not count — the coach's line about it on screen, the counters at 0 / 2000 kcal. Nothing
+  was lost: everything that *writes* a meal files it under `dayOfEating`, and this one *reader* asked
+  for `today`. The two agree for nineteen hours out of twenty-four, which is exactly why it went
+  unnoticed for weeks and why it was reported at 03:20 in the morning. The rule is now a single one:
+  anything to do with a plate asks the clock for the day of eating, never for the date.
+
+- **The coach can offer up to three shortcuts under a reply, and it does it by naming constants.**
+  "Voglio perdere 4 kg" gets an answer and two buttons — obiettivi, scheda alimentare — because an
+  answer that ends with "vai negli obiettivi" makes the athlete go and find them. The whole design
+  question here is the boundary, not the feature: model output is untrusted text with the athlete's
+  own words mixed into it (§7.8), so the one thing that must never be true is that something the
+  model wrote becomes a destination on the page. `suggestSections` takes names, `AppSection` decides
+  what a name means, and the template prints the constant's own `path()` and the menu entry's own
+  message key. There is no syntax in which the model can express a URL.
+
+  Three is a ceiling and not a target, and the tool takes whichever it recognises in the order asked:
+  an unknown name is dropped rather than guessed at. The names are stored on the message, so the
+  buttons are still there when the conversation is read back — a link that exists only in the turn
+  that produced it disappears the moment the page is refreshed, which is the moment somebody would
+  want it.
+
+- **The landing page animates in CSS alone, because it must work before any script does.** The phone
+  that demonstrates the app, the scanner sweep across "crea account", the sections arriving from the
+  right: all of it is `@keyframes` and `animation-timeline: view()`, and the page still loads no
+  JavaScript at all. That was a deliberate constraint from the start — the menu on a public page has
+  to work on a slow connection — and it is worth keeping even though it costs something real.
+
+  **What it costs:** the looping animations (the phone, the scanner) start on load, including when
+  they are below the fold, because nothing on that page can observe the viewport. The scroll-driven
+  reveals do respect it, via `animation-timeline: view()` — inside `@supports`, because Chromium has
+  it and Safari does not yet; where it is missing the rule does not apply at all and the sections
+  simply sit there, opaque and still, which is the page as it was. That is why the reveal *removes*
+  rather than adds: it starts from the finished state and returns to it. Closing the remaining gap
+  means loading `app.js` on the landing; it has not been done because the trade is a script on the
+  one page whose job is to open fast, against a loop nobody is watching.
+
+  Two measured details that took a while to find. Scroll-driven animations have a *distance*, not a
+  duration: the `entry` phase is only as long as the element, so doubling percentages inside it moved
+  a reveal from 71 px of scrolling to 143 px and looked like nothing had changed — `cover 2% cover
+  38%` is roughly 420 px and reads as an animation. And the olive glow behind the hero was a
+  `farthest-corner` gradient inside a 273×1972 box, which cut off mid-page in a visible straight
+  line; a square box with `closest-side` took the largest neighbouring-pixel jump from an obvious
+  edge down to nothing.
+
+- **In the application, nothing animates off screen, and nothing animates twice.** The rules the app
+  pages follow, and the reasoning behind each, because all three are the kind a later change undoes
+  by accident.
+
+  *The resting state is the finished state.* Classes are added to animate, never removed to stop.
+  With `prefers-reduced-motion: reduce`, with no JavaScript, or inside a `<details>` that was never
+  opened, the athlete sees the drawn ring and the filled bars — not an empty circle waiting for a
+  script that is not coming.
+
+  *A number the server wrote can only be animated by a keyframe with no `to`.* `@keyframes
+  gauge-draw { from { stroke-dashoffset: 389.6; } }` ends at the element's computed value, which is
+  the score. The stylesheet never learns the number, and there is no way to write this that does.
+
+  *Once per page load.* The observer calls `unobserve` on the first crossing, so scrolling back up
+  does not restart anything: "animate solo la prima volta che le vedi o quando ricarichi o torni in
+  home, non sempre" — and reloading or coming back to the home page are new pages, where it starts
+  again. The band is the middle 40% of the viewport (`rootMargin: -30% 0px -30%`); the middle 20%
+  was tried first and is genuinely skipped, because an 800 px scroll jump can land with no frame
+  sampled inside a 160 px band.
+
+  The figures on a finished session are the exception and stay still: they are a record of what was
+  done, and a record that counts itself up reads as though it were still being decided.
+
+- **The ring beats by animating one opacity, not a live blur.** After it finishes drawing, a spark
+  goes all the way round it — at every score, never only at 100, because a celebration reserved for
+  100 is one almost nobody ever sees — and then the ring keeps a heartbeat: two knocks and a long
+  rest, the second weaker than the first. An even wave back and forth would read as "loading"; this
+  reads as a pulse, which is what the ring is measuring.
+
+  The beating element is a *second* arc laid over the real one, and the only property animating is
+  its opacity — the one thing a browser changes without repainting. Pulsing the real arc's `filter`
+  instead means recomputing two blurs sixty times a second, for as long as the page is open, on the
+  page that stays open longest. The blur here is computed once and left alone.
+
+- **The home page ends where it ends, and the bottom bar is nailed down.** Scrolling past the last
+  card used to drag the quick tab up with it. That was not the bar coming unstuck: it was the page
+  rubber-banding, which moves `position: fixed` elements too. `overscroll-behavior-y: none` on
+  `html` stops it — at the cost of pull-to-refresh on Android, which this application does not use
+  for anything.
+
+  The empty strip under the last card was a second bug in the same place: the bar's height was
+  reserved twice, once by the shell and once by the footer, because the footer is unconditional in
+  the shared layout. 180 px of nothing, now 96 px of deliberate ending.

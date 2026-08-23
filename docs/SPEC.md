@@ -306,12 +306,26 @@ informativo senza vendor lock-in.
 - Interfaccia chat nella dashboard e in pagina dedicata: input testuale + pulsante di
   dettatura vocale (Web Speech API, progressive enhancement: il pulsante appare solo
   se il browser la supporta).
+- **[v1.1]** La dettatura trascrive mentre si parla (`continuous` + `interimResults`):
+  il testo provvisorio compare nella casella e viene riscritto quando il riconoscitore
+  si corregge, così un nome capito male si vede subito invece che alla fine. Mentre
+  ascolta, il microfono *è* il pulsante d'invio: una seconda pressione chiude la
+  dettatura e manda la domanda, senza spostare il pollice. Alla fine di un invio
+  riuscito la casella si svuota (solo se riuscito: un errore di rete non deve
+  cancellare quello che l'atleta ha appena dettato).
 - Invio senza ricaricamento pagina (HTMX → fragment Thymeleaf). Indicatore "il coach
   sta scrivendo…" durante l'elaborazione.
 - Il backend risponde applicando la pipeline RAG + Tool Calling (§9): l'AI non accede
   mai al DB direttamente, usa solo tool Java con `userId` imposto dal server.
 - Rate limit: 10 messaggi/minuto e 100 messaggi/giorno per utente, con messaggio di
   cortesia al superamento.
+- **[v1.1]** Sotto una risposta il coach può proporre fino a tre **collegamenti rapidi**
+  alle sezioni dove quello che è stato detto si mette in pratica: «voglio perdere 4 kg»
+  porta a obiettivi e scheda alimentare. Il modello sceglie *quali* schermate (tool
+  `suggestSections`, §9.4) nominando costanti dell'enum `AppSection`; i percorsi sono
+  nostri e nulla di ciò che il modello scrive può diventare una destinazione (§7.8).
+  I nomi accettati sono persistiti sul messaggio, così i bottoni restano quando la
+  conversazione viene riletta.
 - Cronologia persistita per conversazione; l'utente può iniziare una nuova
   conversazione. Le risposte del modello sono renderizzate da Markdown a HTML
   *sanificato lato server* (§7.8).
@@ -1113,6 +1127,7 @@ coppie); (5) messaggio utente corrente. Budget: input troncato a ~8.000 token.
 | `searchTrainingMemory(query)` | testo | Ricordi rilevanti con date | ai_memory (RAG) |
 | `saveAthleteNote(content)` | testo ≤ 500 char | Conferma | ai_memory (CHAT_NOTE) |
 | `getWeeklyPlanContext()` | — | Carico recente, recupero, obiettivi | analytics + user |
+| **[v1.1]** `suggestSections(sections)` | 1–3 nomi di `AppSection` | I nomi accettati | — (nessuna, è un'intenzione) |
 
 I tool ritornano record serializzati in JSON compatto con unità esplicite nei nomi
 (`distanceKm`, `avgPaceSecPerKm`): il modello non deve indovinare le unità.
@@ -1131,6 +1146,14 @@ dichiarata. Calcolato all'import e persistito su `activities.training_load`.
 > in risposta — evita di persistere piani strutturati (fuori scope MVP) mantenendo la
 > funzionalità. (3) TRIMP persistito all'import invece che calcolato al volo: è funzione
 > di dati immutabili.
+
+> **[v1.1] `suggestSections` non legge e non scrive nulla:** è l'unico tool il cui
+> effetto è sull'interfaccia, non sui dati. Raccoglie i nomi in `ToolContext` (la
+> chiave `SECTIONS_KEY`, come `USER_ID_KEY`: `CoachTools` è un singleton e il turno è
+> l'unico posto dove può stare uno stato per-richiesta), scarta ciò che non è una
+> costante, toglie i doppioni e si ferma a tre — una risposta che finisce con sei
+> bottoni è il menu che questi devono evitare. Vale l'ultima chiamata, non la somma:
+> un modello che cambia idea a metà risposta ottiene quello che ha deciso per ultimo.
 
 ## 9.5 RAG sulla memoria semantica
 
@@ -1230,6 +1253,12 @@ JPA (niente lazy loading in render, contratti espliciti, ArchUnit lo verifica).
 - **Web Speech API** (dettatura): pulsante microfono visibile solo se il browser
   supporta l'API; il riconoscimento riempie l'input testo. **Nessun audio lascia il
   browser** verso i nostri server.
+- **[v1.1]** Va cercata sotto entrambi i nomi (`SpeechRecognition` e
+  `webkitSpeechRecognition`): Chromium espone il primo, Safari solo il secondo.
+  Trascrizione dal vivo con `continuous = true` e `interimResults = true`; il pezzo
+  provvisorio viene sostituito a ogni correzione del riconoscitore, quello definitivo
+  resta. Safari chiude comunque la sessione dopo qualche secondo di silenzio: la si
+  riapre finché il microfono è acceso, e si smette quando lo spegne l'atleta.
 
 ## 10.5 UX di base, accessibilità, i18n
 
@@ -1239,6 +1268,17 @@ JPA (niente lazy loading in render, contratti espliciti, ArchUnit lo verifica).
   annunciata con `aria-live="polite"`.
 - **[v1.1]** Tutte le stringhe in `messages.properties` (inglese, default) e
   `messages_it.properties` (italiano).
+- **[v1.1] Movimento.** Tre regole, verificate dai test di vista. (1) *Lo stato a
+  riposo è lo stato finito*: le classi si **aggiungono** per animare, mai si tolgono
+  per fermare — senza JavaScript, dentro una piega chiusa o con
+  `prefers-reduced-motion: reduce`, si vede il disegno completo e non una barra vuota.
+  (2) Niente parte fuori dallo schermo: `IntersectionObserver` con
+  `rootMargin: -30% 0px -30%` (la fascia centrale del viewport) accende l'elemento
+  quando ci si arriva, e `unobserve` lo lascia acceso — ricaricare o rientrare in home
+  sono pagine nuove, e lì si ricomincia. (3) Ogni cifra sale da zero
+  (`[data-countup]`), e i valori che il server scrive si animano con `@keyframes`
+  senza `to`: il fotogramma finale è il valore calcolato, che il foglio di stile non
+  conosce.
 
 ---
 
