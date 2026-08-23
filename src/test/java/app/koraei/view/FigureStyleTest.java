@@ -180,6 +180,33 @@ class FigureStyleTest {
     }
 
     /**
+     * The readings of a finished session do not count. They are readings.
+     *
+     * <p>"Queste cifre lasciale fisse altrimenti si crea troppa confusione" — said with a screenshot
+     * of the last session: 2,1 km, 9:38/km, Zona 2 · 122 bpm, 15 serie, 1h 1min.
+     *
+     * <p>They never did, and this test is here so they never start. The line it draws is the one
+     * worth having: a counter animates something that ACCUMULATES — the score being reached today,
+     * the calories eaten so far, the percentage of the week done. These are measurements of
+     * something already over, and winding them up says the walk is getting longer while you look at
+     * it. Some of them cannot even be counted honestly: a pace of 9:38/km climbing from zero is a
+     * pace that was never run, and "Zona 2 · 122 bpm" and "1h 1min" carry two numbers each.
+     */
+    @Test
+    @DisplayName("the figures of a finished session stay still, because they are not progress")
+    void aFinishedSessionDoesNotCount() throws IOException {
+        Path lastSession = Path.of("src/main/resources/templates/fragments/last-session.html");
+        Path history = Path.of("src/main/resources/templates/fragments/workout-history.html");
+
+        for (Path fragment : new Path[] {lastSession, history}) {
+            assertThat(Files.readString(fragment, StandardCharsets.UTF_8))
+                    .as(fragment.getFileName() + " reports a session that is over, not a total "
+                            + "still growing: nothing in it may be wound up from zero")
+                    .doesNotContain("data-countup");
+        }
+    }
+
+    /**
      * A validation message goes away when the field is right.
      *
      * <p>Reported from production with a photograph of the sign-in page: press the button with the form
