@@ -182,6 +182,51 @@ class AiBudgetGuardTest {
         assertThat(counter("daily_cap")).isZero();
     }
 
+    /**
+     * The two ceilings are two, and the sentence on the screen has to say so.
+     *
+     * <p>Asked from production with a screenshot: "mi dice che non posso più fare interazioni AI ma
+     * posso comunque mandare messaggi nella chat e ricevere risposta, è normale?". It is — that is
+     * the design. Advice nobody asked for has its own smaller allowance, so a home page filling
+     * several panels on load cannot spend the day before the athlete has typed anything; their own
+     * questions come out of a separate, larger one.
+     *
+     * <p>What was wrong is what it said. "Hai esaurito le interazioni AI di oggi" claims the whole
+     * allowance is gone, which is false at the moment it appears and is exactly why it was reported
+     * as a possible defect. The message and the rule are one thing: this holds both.
+     */
+    @Test
+    @DisplayName("the advice ceiling stops the unasked-for comments and leaves the questions alone")
+    void theAdviceCeilingIsItsOwn() throws java.io.IOException {
+        // Quattro commenti automatici, cioe' il tetto dell'avviso; zero interazioni sue.
+        when(calls.countWithPrefixFor(any(), any(Instant.class), anyString())).thenReturn(4L);
+        when(calls.countCappedFor(any(), any(Instant.class), anyString(), anyString())).thenReturn(0L);
+        when(calls.countCappedAcrossAllUsers(any(Instant.class), anyString())).thenReturn(0L);
+
+        assertThat(guard.adviceAllowance(athlete))
+                .as("the box comments stop")
+                .isEqualTo(AiBudgetGuard.Refusal.DAILY_CAP_REACHED);
+        assertThat(counter("advice_cap")).isEqualTo(1);
+
+        assertThat(guard.checkAllowance(athlete))
+                .as("and the athlete can still ask, which is the whole point of two ceilings")
+                .isNull();
+
+        for (java.nio.file.Path bundle : java.util.List.of(
+                java.nio.file.Path.of("src/main/resources/messages.properties"),
+                java.nio.file.Path.of("src/main/resources/messages_it.properties"))) {
+            String riga = java.nio.file.Files.readString(bundle, java.nio.charset.StandardCharsets.UTF_8)
+                    .lines()
+                    .filter(l -> l.startsWith("dashboard.comment.error.dailyCap="))
+                    .findFirst()
+                    .orElseThrow();
+            assertThat(riga)
+                    .as("%s must not tell somebody who can still ask that they cannot", bundle)
+                    .doesNotContain("esaurito le interazioni")
+                    .doesNotContain("used today's AI allowance");
+        }
+    }
+
     @Test
     @DisplayName("below the platform ceiling nothing is refused")
     void allowsBelowThePlatformCap() {
