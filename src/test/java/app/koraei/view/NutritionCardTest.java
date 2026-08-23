@@ -100,7 +100,7 @@ class NutritionCardTest {
     /**
      * The day the figures belong to, named above them.
      *
-     * <p>A day of eating runs 05:00 to 05:00, so at one in the morning this card correctly shows what
+     * <p>A day of eating runs 03:00 to 03:00, so at one in the morning this card correctly shows what
      * the athlete would call yesterday. Without the day named, that is indistinguishable from a
      * counter that failed to reset — and it would be reported as one.
      */

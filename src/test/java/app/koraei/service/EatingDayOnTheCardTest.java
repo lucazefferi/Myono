@@ -36,7 +36,7 @@ import app.koraei.util.IdGenerator;
  * said 0 / 2000 kcal.
  *
  * <p>Nothing was lost. Everything that writes a meal files it under {@code dayOfEating} — the day
- * turns at 05:00, because the plate somebody finishes at half past midnight belongs to the evening
+ * turns at 03:00, because the plate somebody finishes at half past midnight belongs to the evening
  * they are still having — and this one reader was asking for {@code today}. The two agree for
  * nineteen hours out of twenty-four, which is exactly why it went unnoticed: the bug is only visible
  * to somebody using the application in the small hours.

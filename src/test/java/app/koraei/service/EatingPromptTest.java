@@ -232,9 +232,9 @@ class EatingPromptTest {
 
     /** The boundary is stated, so the coach and the counter agree about which day they mean. */
     @Test
-    @DisplayName("the prompt names the day of eating and its 05:00 boundary")
+    @DisplayName("the prompt names the day of eating and its 03:00 boundary")
     void theDayIsStated() throws IOException {
-        assertThat(source()).contains("a day of eating here runs from 05:00 to 05:00");
+        assertThat(source()).contains("a day of eating here runs from 03:00 to 03:00");
     }
 
     /**

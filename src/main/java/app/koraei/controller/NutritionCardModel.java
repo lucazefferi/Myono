@@ -63,7 +63,7 @@ public class NutritionCardModel {
         model.addAttribute("nutritionHistory", nutrition.recentDays(userId));
         // The name of the day the counter is about, in the athlete's language.
         //
-        // Not decoration. A day of eating runs 05:00 to 05:00, so at one in the morning this card
+        // Not decoration. A day of eating runs 03:00 to 03:00, so at one in the morning this card
         // shows figures the athlete would call yesterday's, correctly — and without the day named
         // above it that reads as a counter that failed to reset. The name is what makes the boundary
         // explain itself, on the one screen where it could otherwise look like a fault.

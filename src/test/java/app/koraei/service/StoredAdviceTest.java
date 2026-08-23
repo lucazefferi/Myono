@@ -37,7 +37,7 @@ import app.koraei.repository.UserGoalRepository;
  * the way out of the service: three controllers read through this one method, and a rule applied in
  * two of the three is the version an athlete finds.
  *
- * <p>The day the eating card is measured against is the day of eating, which begins at 05:00 — so
+ * <p>The day the eating card is measured against is the day of eating, which begins at 03:00 — so
  * these tests also pin the boundary itself, and the fact that both boundaries come off a single
  * reading of the athlete's zone.
  */
@@ -95,29 +95,55 @@ class StoredAdviceTest {
     /**
      * The boundary itself, at the hours it matters, through the real arithmetic.
      *
-     * <p>04:30 is still the day before's eating — somebody finishing a late dinner has not started
-     * tomorrow — and 05:30 is not. These two are the only interesting cases the rule has, and the
-     * reason {@code dayOfEatingAt} is a function of a named moment rather than of {@code now()}: mixed
-     * with the wall clock, the one case the boundary exists for could only be asserted by running the
-     * suite at half past four in the morning.
+     * <p>02:30 is still the day before's eating — somebody finishing a late dinner has not started
+     * tomorrow — and 03:30 is not. These are the only interesting cases the rule has, and the reason
+     * {@code dayOfEatingAt} is a function of a named moment rather than of {@code now()}: mixed with
+     * the wall clock, the one case the boundary exists for could only be asserted by running the
+     * suite at half past two in the morning.
+     *
+     * <p>Three and not five since Davide moved it: "modifichiamo orario di aggiornamento alle 03:00
+     * ora locale". 04:30, which used to be yesterday, is now firmly the new day — kept here as its
+     * own assertion, because it is the hour the change is actually about.
      */
     @Test
-    @DisplayName("half past four in the morning still belongs to yesterday's eating")
-    void theBoundaryIsFiveInTheMorning() {
+    @DisplayName("half past two in the morning still belongs to yesterday's eating")
+    void theBoundaryIsThreeInTheMorning() {
         ZoneId rome = ZoneId.of("Europe/Rome");
 
         assertThat(AthleteClock.dayOfEatingAt(
-                        LocalDate.of(2026, 8, 4).atTime(4, 30).atZone(rome)))
+                        LocalDate.of(2026, 8, 4).atTime(2, 30).atZone(rome)))
                 .as("a late dinner belongs to the evening it is part of")
                 .isEqualTo(LocalDate.of(2026, 8, 3));
         assertThat(AthleteClock.dayOfEatingAt(
-                        LocalDate.of(2026, 8, 4).atTime(5, 30).atZone(rome)))
+                        LocalDate.of(2026, 8, 4).atTime(3, 30).atZone(rome)))
                 .as("breakfast starts the new one")
                 .isEqualTo(LocalDate.of(2026, 8, 4));
         assertThat(AthleteClock.dayOfEatingAt(
-                        LocalDate.of(2026, 8, 4).atTime(5, 0).atZone(rome)))
-                .as("05:00 exactly is the new day, not the old one")
+                        LocalDate.of(2026, 8, 4).atTime(3, 0).atZone(rome)))
+                .as("03:00 exactly is the new day, not the old one")
                 .isEqualTo(LocalDate.of(2026, 8, 4));
+        assertThat(AthleteClock.dayOfEatingAt(
+                        LocalDate.of(2026, 8, 4).atTime(4, 30).atZone(rome)))
+                .as("04:30 used to be yesterday and is the reason the hour moved")
+                .isEqualTo(LocalDate.of(2026, 8, 4));
+    }
+
+    /**
+     * The athlete's own day did not move with it.
+     *
+     * <p>They shared a constant until now, so this is what says they no longer do: the week's wrap-up
+     * still turns at 05:00, which is the hour Davide named for it — "aggiornamento alle 05:00 così
+     * evitiamo problema orario utc" — while the eating counter turns two hours earlier. Without an
+     * assertion here, moving one of them again silently moves the other back.
+     */
+    @Test
+    @DisplayName("the eating day turns at 03:00 and the athlete's own day still at 05:00")
+    void theTwoBoundariesAreSeparate() {
+        ZoneId rome = ZoneId.of("Europe/Rome");
+        var fourThirty = LocalDate.of(2026, 8, 4).atTime(4, 30).atZone(rome);
+
+        assertThat(AthleteClock.dayOfEatingAt(fourThirty)).isEqualTo(LocalDate.of(2026, 8, 4));
+        assertThat(AthleteClock.wakingDayAt(fourThirty)).isEqualTo(LocalDate.of(2026, 8, 3));
     }
 
     /**
@@ -157,7 +183,7 @@ class StoredAdviceTest {
      * Each athlete's own day, not the server's.
      *
      * <p>Both boundaries come off one zone lookup, which is the point of the assertion: asking the
-     * clock per box would be five reads of the same row and — worse — a page that straddles 05:00
+     * clock per box would be five reads of the same row and — worse — a page that straddles 03:00
      * mid-render, showing a counter for one day under advice about another.
      */
     @Test

@@ -30,7 +30,7 @@ import app.koraei.repository.UserAccountRepository;
  * two numbers on the same screen come to disagree about which day it is.
  *
  * <p>Two boundaries, not one, and both live here for that reason. The calendar day turns at local
- * midnight and dates almost everything. A day of <em>eating</em> turns at 05:00, because the plate
+ * midnight and dates almost everything. A day of <em>eating</em> turns at 03:00, because the plate
  * somebody finishes at half past midnight belongs to the evening they are still having — see
  * {@link #dayOfEating}. Keeping the second one in this class is what stops it being reimplemented as
  * "today minus a few hours" somewhere further down.
@@ -86,7 +86,7 @@ public class AthleteClock {
     }
 
     /**
-     * When a day of eating begins: five in the morning, where the athlete is.
+     * When a day of eating begins: three in the morning, where the athlete is.
      *
      * <p>Not midnight, and the difference is the whole point. Somebody who finishes dinner at half
      * past midnight has not started tomorrow's eating — they are still finishing today's, and a
@@ -95,11 +95,29 @@ public class AthleteClock {
      * asked to talk about has to be the same day the counter is showing, or the two disagree on the
      * one screen they share.
      *
-     * <p>Five is late enough to be after the latest realistic meal and early enough to be before the
-     * earliest realistic breakfast. Anyone eating at 04:30 is having a late night, not an early
-     * morning, and anyone eating at 05:30 is having breakfast.
+     * <p>Three and not five, chosen by Davide: "il monitor deve mostrare i dati del giorno precedente
+     * fino alle 5 — modifichiamo orario di aggiornamento alle 03:00 ora locale". Both hours are after
+     * the latest realistic meal and before the earliest realistic breakfast; what separates them is
+     * who is inconvenienced by being on the wrong side. At five, somebody up early sees a card still
+     * counting last night against yesterday's targets for the first hour of their morning. At three,
+     * a plate finished at 02:30 is still yesterday's — which covers a late dinner and a night out —
+     * and the counter has turned over before anybody is eating breakfast.
      */
-    public static final LocalTime DAY_OF_EATING_BEGINS = LocalTime.of(5, 0);
+    public static final LocalTime DAY_OF_EATING_BEGINS = LocalTime.of(3, 0);
+
+    /**
+     * When the athlete's own day begins: five in the morning, where they are.
+     *
+     * <p>A different hour from the one above since the eating boundary moved, and it was always a
+     * different decision — the comment on {@link #wakingDay} said so while the two shared a constant,
+     * which is the arrangement where moving one silently moves the other. Davide named this one:
+     * "aggiornamento alle 05:00 così evitiamo problema orario utc", for the week's own wrap-up.
+     *
+     * <p>It is the later of the two on purpose. Being told on Monday at 04:00 that last week is over
+     * is a message arriving before the week it talks about has finished being lived; a nutrition
+     * counter turning over at the same hour costs at most one plate on the wrong day.
+     */
+    public static final LocalTime WAKING_DAY_BEGINS = LocalTime.of(5, 0);
 
     /**
      * Which day of eating the athlete is currently in.
@@ -128,8 +146,9 @@ public class AthleteClock {
     /**
      * The day the athlete considers themselves to be in, which is not the same as the date.
      *
-     * <p>Same hour as the day of eating and a different decision, which is why it is a different
-     * method rather than a second caller of that one. What they share is the observation that a
+     * <p>A different decision from the day of eating, which is why it is a different method rather
+     * than a second caller of that one - and, since that boundary moved to 03:00, a different hour
+     * as well. What they share is the observation that a
      * calendar date turns at an hour when people are awake and in the middle of an evening: somebody
      * looking at their phone at half past midnight on a Sunday night has not started Monday, whatever
      * the date says.
@@ -150,7 +169,7 @@ public class AthleteClock {
 
     /** The arithmetic on its own, so the hour it exists for can be tested at that hour. */
     static LocalDate wakingDayAt(ZonedDateTime moment) {
-        return dayBeginningAt(moment, DAY_OF_EATING_BEGINS);
+        return dayBeginningAt(moment, WAKING_DAY_BEGINS);
     }
 
     /**

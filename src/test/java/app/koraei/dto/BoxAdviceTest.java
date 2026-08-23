@@ -153,9 +153,9 @@ class BoxAdviceTest {
      * The morning advice, as the rule that produces it.
      *
      * <p>This is the whole mechanism, and it is deliberately not a scheduled job. The card's advice is
-     * dated by the day of eating, so at 05:00 the stored day stops being the current one, this returns
+     * dated by the day of eating, so at 03:00 the stored day stops being the current one, this returns
      * true, and the first visit after that writes it. An athlete who does not open the application
-     * that day is charged nothing — which a 05:00 job over every account would have charged for all of
+     * that day is charged nothing — which a 03:00 job over every account would have charged for all of
      * them, every day, read or not.
      */
     @Test
