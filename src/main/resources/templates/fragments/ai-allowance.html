@@ -16,38 +16,44 @@
   meant, and would be wrong about the other half of the time - which is exactly the confusion that
   produced this request.
 
-  ONE ROW, and that is the second correction. The first version was a block with a heading and two
-  labelled figures: 166 pixels, which pushed the load figures - the ones the ring is made of - most
-  of a screen further down. "Non mi fa impazzire la posizione, sta spostando le card in basso."
-  Chosen from three mockups: the same condensed small caps as every other micro-label on this page,
-  on the row under the state, where it reads as part of the instrument panel rather than as a
-  warning. Twenty-four pixels instead of a hundred and sixty-six.
+  IN THE MENU, and that is the third position it has had. On the home it was first a block with a
+  heading and two labelled columns - 166 pixels - and then one row under the state; both pushed the
+  load figures, the ones the ring is made of, down the page. Here it pushes nothing: the home is
+  exactly what it was before the counters existed, and there is room to write the two numbers large
+  enough to read at a glance.
 
-  THE "?" IS THE POINT of showing them at all. Two bare numbers under a ring of a hundred are not
-  self-explanatory - "why two?" is the whole question - so the row is a <details> with the same
-  disclosure mark the readiness state uses, and the answer is one sentence inside it. Without it
-  this is decoration; with it, it is the explanation the red banner never gave.
+  What it costs is that they have to be looked for, and that is precisely why the "?" stays: whoever
+  opens the drawer finds both the figures and the reason there are two of them.
 
   Nothing is shown to an account configured without a ceiling: a counter that never moves is
   furniture. And nothing is shown on a screen that does not put the allowance on the model.
 */-->
 <details class="explain ai-left" th:fragment="counters"
          th:if="${aiAllowance != null and !aiAllowance.unlimited()}">
+    <!--/* Le due cifre stanno DENTRO al <summary>, che e' la parte sempre visibile: aprire il menu
+         deve mostrarle, e il "?" deve spiegarle. Se stessero nel corpo si vedrebbero solo dopo aver
+         premuto, e i contatori che si nascondono sono contatori che non esistono. */-->
     <summary>
-        <span class="ai-left-item">
-            <!--/* Marked to climb from zero when it comes into view, like every other figure on
-                 this page. See app.js. */-->
-            <span class="ai-left-n" data-countup th:text="${aiAllowance.left()}">25</span>
-            <span th:text="#{ai.left.questions}">questions</span>
-        </span>
-        <i class="ai-left-sep" aria-hidden="true"></i>
-        <span class="ai-left-item">
-            <span class="ai-left-n" data-countup th:text="${aiAllowance.adviceLeft()}">16</span>
-            <span th:text="#{ai.left.advice}">comments</span>
-        </span>
+        <span class="ai-left-head" th:text="#{ai.left.heading}">Left today</span>
         <span class="explain-mark" aria-hidden="true">?</span>
+        <span class="ai-left-pair">
+            <span class="ai-left-item">
+                <span class="ai-left-n" th:text="${aiAllowance.left()}">25</span>
+                <span class="ai-left-label" th:text="#{ai.left.questions}">your questions</span>
+            </span>
+            <span class="ai-left-item">
+                <span class="ai-left-n" th:text="${aiAllowance.adviceLeft()}">16</span>
+                <span class="ai-left-label" th:text="#{ai.left.advice}">coach comments</span>
+            </span>
+        </span>
     </summary>
-    <p class="explain-body" th:text="#{ai.left.body}">Two separate allowances.</p>
+    <!--/* I due tetti arrivano dal server come parametri, non scritti nella frase: sono due valori
+         di configurazione (app.ai.daily-user-call-cap e daily-box-advice-cap), e una riga di copy
+         che li ripete a mano diventa falsa il giorno in cui uno dei due cambia. */-->
+    <p class="explain-body"
+       th:text="#{ai.left.body(${aiAllowance.cap()}, ${aiAllowance.adviceCap()})}">
+        Two separate allowances.
+    </p>
 </details>
 
 </body>

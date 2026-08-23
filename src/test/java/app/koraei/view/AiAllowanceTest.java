@@ -26,10 +26,9 @@ class AiAllowanceTest {
 
     private static final Path FRAGMENT =
             Path.of("src/main/resources/templates/fragments/ai-allowance.html");
-    private static final Path HERO =
-            Path.of("src/main/resources/templates/fragments/readiness-hero.html");
-    private static final Path CONTROLLER =
-            Path.of("src/main/java/app/koraei/controller/DashboardController.java");
+    private static final Path LAYOUT = Path.of("src/main/resources/templates/layout.html");
+    private static final Path ADVICE =
+            Path.of("src/main/java/app/koraei/controller/AiAllowanceAdvice.java");
 
     private static String read(Path path) throws IOException {
         return Files.readString(path, StandardCharsets.UTF_8);
@@ -45,20 +44,33 @@ class AiAllowanceTest {
                 .contains("th:text=\"${aiAllowance.left()}\"")
                 .as("and the one the coach spends on comments nobody asked for")
                 .contains("th:text=\"${aiAllowance.adviceLeft()}\"");
-        assertThat(fragment.split("data-countup", -1).length - 1)
-                .as("both climb from zero like every other figure on this page")
-                .isEqualTo(2);
+        // Niente conteggio da zero qui: si accende quando entra nello schermo, e questo vive in
+        // un pannello che si apre gia' sul proprio contenuto - ripartirebbe da zero a ogni apertura,
+        // che si legge come un caricamento e non come un residuo.
+        assertThat(fragment).doesNotContain("data-countup");
 
         // Un conto che non scende non e' un conto: all'account senza tetto non si mostra niente.
         assertThat(fragment).contains("!aiAllowance.unlimited()");
         // E niente esplode sulle schermate che non lo mettono nel modello.
         assertThat(fragment).contains("aiAllowance != null");
 
-        assertThat(read(HERO))
-                .as("on the row under the state, where the instrument panel is - not as a block "
-                        + "that pushes the load figures most of a screen down")
-                .contains("~{fragments/ai-allowance :: counters}");
-        assertThat(read(CONTROLLER)).contains("budget.allowance(user.id())");
+        // In cima al menu, che sta nel layout: sulla home lo si e' provato come blocco e come riga,
+        // e tutte e due le volte spingeva in basso le cifre di cui l'anello e' fatto.
+        String layout = read(LAYOUT);
+        int testataDelMenu = layout.indexOf("<div class=\"menu-head\">");
+        int contatori = layout.indexOf("~{fragments/ai-allowance :: counters}");
+        int primaVoce = layout.indexOf("th:href=\"@{/dashboard}\"", testataDelMenu);
+        assertThat(contatori).as("the drawer draws it").isGreaterThan(0);
+        assertThat(contatori)
+                .as("in the drawer, above the eleven destinations rather than buried under them")
+                .isGreaterThan(testataDelMenu)
+                .isLessThan(primaVoce);
+
+        // Il menu sta nel layout, quindi la lettura vale per ogni pagina e non per la sola home:
+        // e' un'advice e non una riga in un controller.
+        assertThat(read(ADVICE))
+                .contains("@ModelAttribute(\"aiAllowance\")")
+                .contains("budget.allowance(user.id())");
     }
 
     /**
@@ -77,8 +89,22 @@ class AiAllowanceTest {
         assertThat(fragment)
                 .as("a <details> with the page's own disclosure mark, not a bare row of figures")
                 .contains("<details class=\"explain ai-left\"")
-                .contains("<span class=\"explain-mark\" aria-hidden=\"true\">?</span>")
-                .contains("#{ai.left.body}");
+                .contains("<span class=\"explain-mark\" aria-hidden=\"true\">?</span>");
+
+        // Le cifre stanno nel <summary>: aprire il menu le mostra, il "?" le spiega. Nel corpo
+        // comparirebbero solo dopo una pressione, e un contatore che si nasconde non conta.
+        int sommario = fragment.indexOf("<summary>");
+        int corpo = fragment.indexOf("</summary>");
+        assertThat(fragment.indexOf("${aiAllowance.left()}")).isBetween(sommario, corpo);
+        assertThat(fragment.indexOf("${aiAllowance.adviceLeft()}")).isBetween(sommario, corpo);
+
+        // "Nel commento che apre il ? devi mettere che sono 16 e 25": i due tetti si dicono, ma
+        // arrivano dal server. Sono valori di configurazione, e una frase che li ripete a mano
+        // diventa falsa il giorno in cui uno dei due cambia - il modo peggiore di sbagliare, perche'
+        // resta scritta con l'aria di essere giusta.
+        assertThat(fragment)
+                .as("the sentence is given the two ceilings rather than repeating them")
+                .contains("#{ai.left.body(${aiAllowance.cap()}, ${aiAllowance.adviceCap()})}");
 
         for (String bundle : new String[] {"messages.properties", "messages_it.properties"}) {
             String testo = read(Path.of("src/main/resources/" + bundle));
@@ -87,6 +113,19 @@ class AiAllowanceTest {
                     .contains("ai.left.questions=")
                     .contains("ai.left.advice=")
                     .contains("ai.left.body=");
+
+            String frase = testo.lines()
+                    .filter(l -> l.startsWith("ai.left.body="))
+                    .findFirst()
+                    .orElseThrow();
+            assertThat(frase)
+                    .as(bundle + " says how many of each there are, from the placeholders")
+                    .contains("{0}")
+                    .contains("{1}");
+            assertThat(frase)
+                    .as("and never writes the numbers into the prose, where they would go stale")
+                    .doesNotContain("25")
+                    .doesNotContain("16");
         }
     }
 }

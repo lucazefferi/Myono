@@ -4659,41 +4659,46 @@ body { overflow-x: clip; }
 /*
   ---------- what is left of the day, in two numbers ----------
 
-  On the row under the state, in the same condensed small caps as every other micro-label here, so
-  it reads as part of the instrument panel at the top rather than as a warning about a budget.
+  In the drawer, above the eleven destinations. It was on the home first - a block, then a row under
+  the state - and both times the objection was the same: it pushed the load figures, the ones the
+  ring is made of, down the page. Here it pushes nothing at all, and there is room to set the two
+  numbers large enough to read at a glance.
 
-  It was a block with a heading and two labelled columns first: 166 pixels, which pushed the load
-  figures - the ones the ring is made of - most of a screen down. This is twenty-four. The figures
-  keep the accent, because they are the only part anybody actually reads at a glance.
-
-  A <details>, like the state above it: two bare numbers under a score out of a hundred explain
-  nothing on their own, and the "?" is what makes them worth showing.
+  The figures live inside the <summary>, which is the part that is always visible: opening the menu
+  has to show them, and the "?" is there to explain them. Put them in the body and they would only
+  appear after a press, and a counter that hides is a counter that does not exist.
 */
-.ai-left { margin-top: 12px; }
-.ai-left > summary { justify-content: center; gap: 14px; }
-.ai-left-item {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 6px;
+.ai-left {
+  margin: 0 4px 14px;
+  padding: 13px 15px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line-soft);
+  background: var(--field-soft);
+}
+.ai-left > summary { flex-wrap: wrap; gap: 8px; }
+.ai-left-head {
   font-family: var(--cond);
   font-size: 11.5px;
   font-weight: 600;
-  letter-spacing: 2px;
+  letter-spacing: 2.2px;
   text-transform: uppercase;
   color: var(--mut);
 }
+/* Su tutta la riga successiva: e' un <span> e non un <div> perche' sta dentro a <summary>, che
+   accetta solo contenuto di testo. */
+.ai-left-pair { flex: 0 0 100%; display: flex; gap: 26px; margin-top: 4px; }
+.ai-left-item { display: flex; flex-direction: column; }
 .ai-left-n {
   font-family: var(--sans);
-  font-size: 15px;
+  font-size: 24px;
   font-weight: 800;
-  letter-spacing: 0;
-  color: var(--accent-text);
-  /* Le due cifre non devono ballare mentre salgono da zero. */
+  line-height: 1;
+  color: var(--ink);
+  /* Le due cifre non devono ballare quando cambiano di larghezza. */
   font-variant-numeric: tabular-nums;
 }
-/* Un filo fra i due, come fra le sei parole della vetrina: dice "sono due conti", non "due frasi". */
-.ai-left-sep { width: 1px; height: 13px; background: var(--line); }
-.ai-left .explain-body { text-align: left; }
+.ai-left-label { margin-top: 3px; font-size: 12px; line-height: 1.3; color: var(--mut2); }
+.ai-left .explain-body { margin-top: 10px; }
 
 /* The greeting closes the hero, so it needs air above it now. */
 .hero .greet { margin: 6px 0 4px; }

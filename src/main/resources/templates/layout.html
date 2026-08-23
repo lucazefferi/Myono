@@ -227,6 +227,15 @@
         <label for="menu-toggle" class="rbtn menu-close" th:attr="aria-label=#{nav.close}">×</label>
     </div>
 
+    <!--/* I due tetti giornalieri, in cima al menu.
+
+         Erano sulla home, prima come blocco e poi come riga sotto l'anello, e tutte e due le volte
+         il problema era lo stesso: spingevano in basso le cifre di cui l'anello e' fatto. Qui non
+         spingono niente - la home torna esattamente com'era - e c'e' lo spazio per scriverli
+         grandi. Il costo e' che vanno cercati, ed e' per questo che il "?" resta: chi apre il menu
+         trova sia i numeri sia il perche' sono due. */-->
+    <div th:replace="~{fragments/ai-allowance :: counters}"></div>
+
     <!--/*
       Eleven destinations, one line each, every one of them a link.
 
