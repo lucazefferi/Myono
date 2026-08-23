@@ -30,44 +30,89 @@ import java.util.Locale;
  * for the attribute it goes into, with {@link Locale#ROOT} so a comma from an Italian locale can
  * never reach a coordinate.
  */
-public record WeightChart(List<Dot> dots, String line, List<Grid> grid) {
+public record WeightChart(List<Dot> dots, String line, List<Grid> grid, String targetY) {
 
     private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("dd/MM");
 
     /** The drawing's own coordinate space. Wider than tall, like the card it sits in. */
     private static final int WIDTH = 320;
     private static final int HEIGHT = 140;
-    /** Room on the left for "100", "80"… and a little air at top and bottom for the dots. */
-    private static final double LEFT = 30;
+    /** Room on the left for "77,5" — four glyphs, not two — and air at top and bottom for the dots. */
+    private static final double LEFT = 34;
     private static final double RIGHT = WIDTH - 8;
     private static final double TOP = 12;
     private static final double BOTTOM = HEIGHT - 22;
 
     /**
-     * The axis the athlete asked for: forty to a hundred kilogrammes, a line every ten.
+     * The axis: fifteen kilogrammes either side of where the athlete is now.
      *
-     * <p>It started at nought, which was the first answer to a chart whose axis moved with the
-     * readings — and nought is a weight nobody has. Sixty kilogrammes of empty space under the line
-     * pushed every dot into the top third and threw away most of the drawing. Forty is still well
-     * below any adult on this application, so the line cannot be mistaken for a scale that flatters
-     * a change, and it gives back three fifths of the height: half a kilo is now a little under one
-     * per cent of the drawing instead of half of one.
+     * <p>Three goes at this, and the last one is the right one. It began by scaling itself to the
+     * lightest and heaviest reading in the window, which turned half a kilo into a cliff. Then it was
+     * pinned at 0–100, which is honest and mostly empty — nought is a weight nobody has. Then 40–100,
+     * which is still forty kilogrammes of nothing under the line for somebody at eighty-two.
      *
-     * <p>Ten rather than twenty for the same reason — with a shorter axis, a rule every twenty would
-     * be four lines in the whole chart, and the rules are what let somebody read a height off it.
+     * <p>Now it follows the athlete: <i>"uno scarto da -15 kg a +15 kg del peso attuale arrotondato
+     * al peso intero più vicino (es io 82 kg mediana 80, limite basso 65 alto 95)"</i>, and then,
+     * looking at it, <i>"anzi ±10 kg con scarti da 2,5 kg"</i>. The middle of the drawing is where
+     * they are, and the twenty kilogrammes around it are the range a person actually moves through —
+     * which is the width at which a real change is visible and an invented one still is not.
+     *
+     * <p><b>Rounded to the nearest ten, not to the nearest whole.</b> That is what makes the axis
+     * hold still: a whole-kilogramme median would shift every time the scales moved, so the same
+     * week would be drawn against a different set of rules from one morning to the next, and two
+     * screenshots a day apart could not be compared. On tens it moves only when the athlete has
+     * genuinely moved, and the worked example lands exactly where it was said to — 82,6 kg to a
+     * median of 80, low 65, high 95.
+     *
+     * <p>The rules are drawn every two and a half kilogrammes across the twenty: nine of them, with
+     * the median exactly on the middle one. Ten would have been four lines in the whole chart, and
+     * the rules are what let somebody read a height off it.
      */
-    public static final int TOP_KG = 100;
-    public static final int BOTTOM_KG = 40;
-    public static final int STEP_KG = 10;
+    public static final BigDecimal HALF_RANGE_KG = BigDecimal.TEN;
+    /** The median is rounded to a multiple of this. */
+    public static final int MEDIAN_STEP_KG = 10;
+    /** And the rules are drawn every this many kilogrammes across the range. */
+    public static final BigDecimal STEP_KG = new BigDecimal("2.5");
 
-    /** One weigh-in: a dot on the line, with its day and figure for the tooltip. */
-    public record Dot(String cx, String cy, String day, String kg) {}
+    /**
+     * One weigh-in: a dot on the line, its day and figure, and when it lights up.
+     *
+     * @param lightsAt the class carrying this dot's share of the two seconds the line takes to run,
+     *                 so it appears as the line arrives at it rather than before
+     */
+    public record Dot(String cx, String cy, String day, String kg, String lightsAt) {}
 
-    /** One horizontal rule and the number printed at its left end. */
-    public record Grid(int kg, String y) {}
+    /**
+     * One horizontal rule and the number printed at its left end.
+     *
+     * <p>The figure is kept as a number rather than pre-printed, because a rule every two and a half
+     * kilogrammes puts halves on the axis — "77,5" for one athlete and "77.5" for another — and the
+     * separator belongs to the language of whoever is looking, which is a property of the request
+     * and not of the chart.
+     */
+    public record Grid(BigDecimal kg, String y) {
+
+        /** Written the way distances are written everywhere else here: one decimal, none if whole. */
+        public String kgLabel(java.util.Locale locale) {
+            return PlannedSessionView.kilometres(kg, locale);
+        }
+    }
 
     public boolean isEmpty() {
         return dots.isEmpty();
+    }
+
+    /**
+     * Whether there is a goal to draw across the chart.
+     *
+     * <p>False when none is set, and also when the goal is outside the twenty kilogrammes on show:
+     * a line pinned to the top edge would read as "the goal is up there somewhere", which is a claim
+     * about the distance rather than a drawing of it. Somebody thirty kilogrammes from their goal
+     * has the figure written above the chart, in words, where it can say how far without pretending
+     * to be a position.
+     */
+    public boolean hasTarget() {
+        return targetY != null;
     }
 
     /** The viewBox, so the template names no number of its own. */
@@ -91,28 +136,73 @@ public record WeightChart(List<Dot> dots, String line, List<Grid> grid) {
      * measurement, and a horizontal stroke drawn through one dot would claim a week of stability
      * that has not been observed.
      */
-    public static WeightChart of(List<LocalDate> days, List<BigDecimal> kilos) {
-        List<Grid> grid = new ArrayList<>();
-        for (int kg = TOP_KG; kg >= BOTTOM_KG; kg -= STEP_KG) {
-            grid.add(new Grid(kg, coordinate(yOf(kg))));
-        }
+    public static WeightChart of(List<LocalDate> days, List<BigDecimal> kilos, BigDecimal targetKg) {
         if (days.isEmpty() || days.size() != kilos.size()) {
-            return new WeightChart(List.of(), "", grid);
+            // No axis either: without a reading there is no "now" to centre it on, and a chart of
+            // rules around a weight nobody has entered would be furniture.
+            return new WeightChart(List.of(), "", List.of(), null);
+        }
+
+        // "Il peso attuale": the newest reading, which is the last one in a list that arrives oldest
+        // first. Not the mean of the window - the athlete is standing at the latest figure, and that
+        // is the one the drawing should be built around.
+        BigDecimal median = roundToStep(kilos.get(kilos.size() - 1));
+        BigDecimal bottom = median.subtract(HALF_RANGE_KG);
+        BigDecimal top = median.add(HALF_RANGE_KG);
+
+        // In BigDecimal and not in doubles: stepping by 2,5 in floating point drifts, and the axis
+        // would print "77,499999" on the day the drift crossed a rounding boundary.
+        List<Grid> grid = new ArrayList<>();
+        for (BigDecimal kg = top; kg.compareTo(bottom) >= 0; kg = kg.subtract(STEP_KG)) {
+            grid.add(new Grid(kg.stripTrailingZeros(),
+                    coordinate(yOf(kg.doubleValue(), bottom, top))));
         }
 
         List<Dot> dots = new ArrayList<>();
         StringBuilder line = new StringBuilder();
         for (int i = 0; i < days.size(); i++) {
             double x = xOf(i, days.size());
-            double y = yOf(kilos.get(i).doubleValue());
+            double y = yOf(kilos.get(i).doubleValue(), bottom, top);
             dots.add(new Dot(coordinate(x), coordinate(y), DAY.format(days.get(i)),
-                    kilos.get(i).toPlainString()));
+                    kilos.get(i).toPlainString(), lightsAt(i, days.size())));
             if (i > 0) {
                 line.append(' ');
             }
             line.append(coordinate(x)).append(',').append(coordinate(y));
         }
-        return new WeightChart(List.copyOf(dots), dots.size() > 1 ? line.toString() : "", grid);
+        // La riga dell'obiettivo, verde, per tutta la larghezza - ma solo se l'obiettivo cade
+        // dentro all'asse. Fuori, la si disegnerebbe schiacciata contro un bordo, dove direbbe
+        // "l'obiettivo e' da quella parte" invece di dire dov'e': la frase sopra al grafico lo dice
+        // in chilogrammi, che e' il modo giusto di dire una distanza che non ci sta nel disegno.
+        String targetY = null;
+        if (targetKg != null && targetKg.compareTo(bottom) >= 0 && targetKg.compareTo(top) <= 0) {
+            targetY = coordinate(yOf(targetKg.doubleValue(), bottom, top));
+        }
+
+        return new WeightChart(List.copyOf(dots), dots.size() > 1 ? line.toString() : "",
+                List.copyOf(grid), targetY);
+    }
+
+    /** To the nearest ten, away from zero, which for a body weight is simply "up on a five". */
+    private static BigDecimal roundToStep(BigDecimal kg) {
+        return BigDecimal.valueOf(
+                Math.round(kg.doubleValue() / MEDIAN_STEP_KG) * (long) MEDIAN_STEP_KG);
+    }
+
+    /**
+     * The class that says when this dot lights up, in twentieths of the line's run.
+     *
+     * <p>A delay per dot cannot be a style attribute — our Content-Security Policy forbids those —
+     * so it is a class, and the stylesheet holds twenty-one of them. It is the same device as the
+     * {@code line-N} heights used by every other chart here, and for exactly the same reason.
+     *
+     * <p>Twentieths because the dots are evenly spaced across the drawing and the line is close to
+     * horizontal, so how far along the line a dot sits is very nearly how far across it sits. Five
+     * per cent of two seconds is a tenth of a second: finer than that is below what anybody sees.
+     */
+    private static String lightsAt(int index, int count) {
+        int percent = count <= 1 ? 0 : (int) Math.round(index * 100.0 / (count - 1));
+        return "lights-" + (Math.round(percent / 5.0) * 5);
     }
 
     private static double xOf(int index, int count) {
@@ -121,15 +211,21 @@ public record WeightChart(List<Dot> dots, String line, List<Grid> grid) {
     }
 
     /**
-     * Kilogrammes to a vertical coordinate, with the axis pinned at forty and a hundred.
+     * Kilogrammes to a vertical coordinate, against the axis this athlete's chart was built with.
      *
      * <p>Clamped at both ends rather than allowed off the drawing: a reading outside the axis would
      * otherwise be plotted above or below the box and clipped away, which draws a line that appears
      * to stop for no reason. A dot outside sits on the nearest rule instead, and the figure printed
      * above the chart — which is the exact one — says what it really was.
+     *
+     * <p>Outside is a real case now that the axis is twenty kilogrammes wide: somebody who has lost
+     * twenty since the first reading in the window will have that first dot on the top rule. It is
+     * the price of an axis that shows this week rather than this year, and the two dates under the
+     * chart say which window is being drawn.
      */
-    private static double yOf(double kg) {
-        double share = (kg - BOTTOM_KG) / (double) (TOP_KG - BOTTOM_KG);
+    private static double yOf(double kg, BigDecimal bottomKg, BigDecimal topKg) {
+        double low = bottomKg.doubleValue();
+        double share = (kg - low) / (topKg.doubleValue() - low);
         return BOTTOM - (BOTTOM - TOP) * Math.max(0, Math.min(1, share));
     }
 

@@ -6668,6 +6668,94 @@ body.is-dragging-session * {
   stroke-linecap: round;
 }
 .weight-dot { fill: var(--accent); stroke: var(--bg); stroke-width: 1.5; }
+/*
+  L'obiettivo, in verde e piu' sottile della linea del peso.
+
+  Verde perche' e' l'unico colore di questa applicazione che vuol dire "arrivato" e non appartiene a
+  nessuna disciplina, e perche' il colore e' l'unica cosa che la distingue: non puo' essere
+  tratteggiata, dato che il tratteggio serve gia' a disegnarla da sinistra a destra. Piu' sottile e
+  un po' trasparente per la stessa ragione - e' una soglia, non una seconda serie di dati.
+
+  Il colore non passa dall'accento: l'accento cambia con il tema scelto dall'atleta, e un obiettivo
+  che diventa rosa o arancione a seconda della giornata smette di essere riconoscibile a colpo
+  d'occhio.
+*/
+.weight-target-line {
+  stroke: var(--ok);
+  stroke-width: 1.5;
+  opacity: .85;
+}
+
+/*
+  ---------- la linea corre da sinistra a destra e accende i punti che incontra ----------
+
+  "Crea animazione della linea del grafico che scorre da sx verso dx toccando i vari punti, in 2 sec."
+
+  Il disegno vero e' il tratteggio: la linea porta un trattino lungo quanto se stessa, e spostarlo
+  da un capo all'altro la scopre da un'estremita'. Quello che rende la cosa possibile senza sapere
+  quanto e' lunga - la lunghezza dipende da quante pesate ci sono e da quanto salgono e scendono - e'
+  pathLength="100" nel markup: il percorso dichiara di essere lungo cento, e cento e' un numero che
+  un fotogramma CSS puo' scrivere per chiunque.
+
+  Il fotogramma ha solo "from". Il valore d'arrivo e' quello scritto nell'attributo, cioe' zero, cioe'
+  la linea intera: e' lo stesso espediente dell'anello della condizione fisica, ed e' anche cio' che
+  tiene il disegno giusto da fermo. Chi ha chiesto meno movimento, chi ha gli script spenti e chi
+  arriva a pagina gia' scorsa vede la linea completa, non una linea a meta'.
+
+  Lineare e non ammorbidita: e' una cosa che avanza a velocita' costante lungo un asse del tempo,
+  non un oggetto che parte e si ferma. Un'accelerazione qui farebbe sembrare che i giorni al centro
+  siano passati piu' in fretta.
+*/
+@media (prefers-reduced-motion: no-preference) {
+  /* La riga dell'obiettivo corre con quella del peso: "che corre da sx a dx come la linea del
+     peso". Stessa durata e stessa andatura - sono la stessa cosa vista due volte, dove sei e dove
+     volevi essere, e due andature diverse le farebbero leggere come due grafici sovrapposti. */
+  .weight-chart.is-visible .weight-line,
+  .weight-chart.is-visible .weight-target-line { animation: weight-draw 2s linear; }
+}
+@keyframes weight-draw { from { stroke-dashoffset: 100; } }
+
+/*
+  E i punti si accendono quando la linea li raggiunge.
+
+  Il ritardo e' una classe, non uno stile in linea, perche' la nostra Content-Security-Policy non
+  ammette il secondo: ventuno regole, una ogni cinque per cento dei due secondi, che e' un decimo di
+  secondo - piu' fine di cosi' non lo vede nessuno. E' lo stesso espediente delle altezze "line-N"
+  che tutti gli altri grafici usano qui dentro, per la stessa ragione.
+
+  Da fermi i punti sono opachi, come la linea: l'animazione li porta da invisibili a visibili, quindi
+  senza animazione ci sono e basta.
+*/
+@media (prefers-reduced-motion: no-preference) {
+  .weight-chart.is-visible .weight-dot { animation: weight-dot-in .25s ease-out backwards; }
+  .weight-chart.is-visible .lights-0 { animation-delay: 0s; }
+  .weight-chart.is-visible .lights-5 { animation-delay: .1s; }
+  .weight-chart.is-visible .lights-10 { animation-delay: .2s; }
+  .weight-chart.is-visible .lights-15 { animation-delay: .3s; }
+  .weight-chart.is-visible .lights-20 { animation-delay: .4s; }
+  .weight-chart.is-visible .lights-25 { animation-delay: .5s; }
+  .weight-chart.is-visible .lights-30 { animation-delay: .6s; }
+  .weight-chart.is-visible .lights-35 { animation-delay: .7s; }
+  .weight-chart.is-visible .lights-40 { animation-delay: .8s; }
+  .weight-chart.is-visible .lights-45 { animation-delay: .9s; }
+  .weight-chart.is-visible .lights-50 { animation-delay: 1s; }
+  .weight-chart.is-visible .lights-55 { animation-delay: 1.1s; }
+  .weight-chart.is-visible .lights-60 { animation-delay: 1.2s; }
+  .weight-chart.is-visible .lights-65 { animation-delay: 1.3s; }
+  .weight-chart.is-visible .lights-70 { animation-delay: 1.4s; }
+  .weight-chart.is-visible .lights-75 { animation-delay: 1.5s; }
+  .weight-chart.is-visible .lights-80 { animation-delay: 1.6s; }
+  .weight-chart.is-visible .lights-85 { animation-delay: 1.7s; }
+  .weight-chart.is-visible .lights-90 { animation-delay: 1.8s; }
+  .weight-chart.is-visible .lights-95 { animation-delay: 1.9s; }
+  .weight-chart.is-visible .lights-100 { animation-delay: 2s; }
+}
+/* Un soffio piu' grande nell'istante in cui la linea lo tocca, e poi la sua misura: e' cio' che fa
+   leggere il punto come acceso dalla linea invece che comparso li' per conto suo. */
+@keyframes weight-dot-in {
+  from { opacity: 0; r: 1; }
+  60% { opacity: 1; r: 5; }
+}
 .weight-span {
   display: flex;
   justify-content: space-between;

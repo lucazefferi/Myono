@@ -114,7 +114,8 @@ public class WeightLogService {
         oldestFirst.sort(Comparator.comparing(WeightEntry::getWeighedOn));
         return WeightChart.of(
                 oldestFirst.stream().map(WeightEntry::getWeighedOn).toList(),
-                oldestFirst.stream().map(WeightEntry::getWeightKg).toList());
+                oldestFirst.stream().map(WeightEntry::getWeightKg).toList(),
+                targetOf(userId));
     }
 
     /*

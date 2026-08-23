@@ -1334,20 +1334,27 @@ non quando cambia il codice. È il difetto di processo che questa sezione ammett
   — «7» quando è tondo, «7,5» quando non lo è, con il separatore della lingua di chi guarda — presa
   in prestito invece che riscritta.
 
-- **Il grafico del peso è a punti uniti da una linea, su un asse fisso 40–100 kg con una riga ogni
-  10.** *«Non ha senso così.»* Erano colonne alte quanto il posto della lettura fra la più leggera e
+- **Il grafico del peso è a punti uniti da una linea, su un asse che segue l'atleta: ±10 kg dal peso
+  attuale, con una riga ogni 2,5.** *«Non ha senso così.»* Erano colonne alte quanto il posto della lettura fra la più leggera e
   la più pesante della finestra: con tre pesate dentro mezzo chilo disegnavano una colonna piena, una
   più alta e un mozzicone, cioè un crollo che non c'è stato.
 
-  **L'asse fisso è la sostanza della modifica.** Partiva da zero — prima risposta a un grafico il cui
-  asse si muoveva con le letture — e zero è un peso che nessuno ha: quaranta chili di spazio vuoto
-  sotto la linea spingevano tutti i punti nel terzo alto e buttavano via la maggior parte del
-  disegno. *«Fallo partire da 40 e scatti di 10.»* Quaranta è comunque sotto qualunque adulto, quindi
-  la scala non può essere scambiata per una che lusinga il cambiamento, e restituisce tre quinti
-  dell'altezza. Le righe passano a dieci per la stessa ragione: su un asse più corto, una ogni venti
-  sarebbero quattro righe in tutto, e sono le righe a permettere di leggerci un'altezza.
+  **L'asse è la sostanza della modifica, e ci sono voluti tre giri.** Partiva da zero — prima
+  risposta a un grafico il cui asse si muoveva con le letture — e zero è un peso che nessuno ha.
+  Poi 40–100, che per chi ne pesa 82 sono ancora quaranta chili di niente sotto la linea. Ora segue
+  l'atleta: *«uno scarto da -15 kg a +15 kg del peso attuale arrotondato al peso intero più vicino
+  (es io 82 kg mediana 80, limite basso 65 alto 95)»*, e subito dopo *«anzi ±10 kg con scarti da
+  2,5 kg»*. Il centro del disegno è dove sta l'atleta, e i venti chili attorno sono l'intervallo in
+  cui una persona si muove davvero.
 
-  Su 40–100 mezzo chilo vale poco meno dell'uno per cento dell'altezza e si vede per quello che è: i punti stanno appena sopra la riga degli 80 e la linea è quasi piatta,
+  **La mediana è arrotondata ai dieci, non al chilo**, ed è questo a tenere fermo l'asse: su un
+  arrotondamento al chilo la stessa settimana verrebbe disegnata contro righe diverse da una mattina
+  all'altra, e due schermate a un giorno di distanza non sarebbero confrontabili. Le righe invece
+  sono ogni 2,5 — nove in tutto, con la mediana esattamente su quella di mezzo — perché a dieci ne
+  resterebbero tre, e sono le righe a permettere di leggerci un'altezza. Le mezze si scrivono nella
+  lingua di chi guarda («77,5» o «77.5»), quindi l'etichetta resta un numero fino all'ultimo.
+
+  Su ±10 mezzo chilo vale due punti e mezzo per cento dell'altezza e si vede per quello che è: i punti stanno appena sopra la riga degli 80 e la linea è quasi piatta,
   che è quello che la settimana è stata davvero. Le cifre esatte — il peso, i due scarti, la distanza
   dall'obiettivo — sono scritte sopra al disegno: la precisione sta nei numeri, il disegno serve a
   dire «fermo», «sale» o «scende» senza mentire sulla misura.
@@ -1360,20 +1367,46 @@ non quando cambia il codice. È il difetto di processo che questa sezione ammett
 
   Una pesata sola non viene unita a niente: due punti fanno una linea, uno fa una misura, e un
   segmento orizzontale tirato attraverso un punto solo racconterebbe una stabilità che nessuno ha
-  osservato. Fuori dall'asse il punto si appoggia alla riga più vicina — quella dei cento sopra,
-  quella dei quaranta sotto, e sotto i quaranta è un caso che esiste perché il vincolo del database
-  accetta da venticinque chili in su — invece di uscire dal riquadro e farsi tagliare via: una linea
-  che si interrompe senza motivo è peggio di una che tocca il bordo.
+  osservato. Fuori dall'asse il punto si appoggia alla riga più vicina invece di uscire dal riquadro
+  e farsi tagliare via — con venti chili di larghezza è un caso che capita davvero, a chi ne ha persi
+  quindici da quando è cominciata la finestra — perché una linea che si interrompe senza motivo è
+  peggio di una che tocca il bordo. E senza nessuna pesata non c'è nemmeno l'asse: sette righe
+  attorno a un peso che nessuno ha inserito sarebbero arredamento.
+
+  **La linea corre da sinistra a destra in due secondi e accende i punti che incontra**, e con lei
+  corre la riga verde dell'obiettivo. Il disegno è un tratteggio lungo quanto la linea che viene
+  spostato da un capo all'altro; quello che lo rende possibile senza conoscere la lunghezza vera —
+  che dipende da quante pesate ci sono e da quanto salgono e scendono, quindi cambia da un atleta
+  all'altro — è `pathLength="100"`: il percorso dichiara di essere lungo cento, e cento è un numero
+  che un fotogramma CSS può scrivere per chiunque. Il fotogramma ha solo `from`, come l'anello della
+  condizione fisica, quindi **da fermo il disegno è quello giusto**: chi ha chiesto meno movimento,
+  chi ha gli script spenti e chi arriva a pagina già scorsa vede la linea intera.
+
+  I ritardi dei punti sono ventuno classi, una ogni cinque per cento dei due secondi, perché un
+  ritardo per punto non può essere uno stile in linea — stessa ragione, e stesso espediente, delle
+  altezze `line-N` di ogni altro grafico qui dentro.
+
+  **La riga dell'obiettivo è verde e si disegna solo se l'obiettivo cade dentro all'asse.** Fuori
+  sarebbe una riga schiacciata contro un bordo, che dice «l'obiettivo è da quella parte» invece di
+  dire dov'è: chi ne ha trenta da perdere ha la cifra scritta sopra al grafico, in chilogrammi, che è
+  il modo giusto di dire una distanza che nel disegno non ci sta. Il verde non passa dall'accento —
+  l'accento cambia con il tema scelto dall'atleta, e un obiettivo che diventa rosa o arancione a
+  seconda della giornata smette di essere riconoscibile a colpo d'occhio — e non può essere
+  tratteggiata, perché il tratteggio serve già a disegnarla.
 
   **Niente `<title>` dentro ai punti.** Era la scorciatoia per un suggerimento al tocco, e manda la
   pagina in 500: il parser di Thymeleaf tratta `<title>` come elemento speciale dell'intestazione e
   la variabile del ciclo non arriva dentro. Non è una perdita — su un telefono non esiste il
   passaggio del dito sopra un punto da tre pixel.
 
-- **Il nome del giorno apre la colonna della settimana.** *«Nome del giorno della settimana in alto
-  per primo sopra le altre info, sotto i cerchi con le spunte.»* Stava in fondo, e finché sotto la
-  spunta c'era una parola sola stava bene lì. Poi sono arrivati i chilometri previsti e i nomi delle
-  discipline sono diventati due o tre righe: il giorno finiva a un'altezza diversa in ogni colonna,
-  quindi per leggere la settimana bisognava cercarlo sette volte. In cima è allo stesso posto in
-  tutte e sette — le colonne sono celle di una griglia, quindi alte uguali — ed è anche l'ordine in
-  cui si legge una cosa del genere: «questo è martedì» prima di «ed è andata così».
+- **L'ordine della colonna della settimana: cerchio, giorno, allenamento.** Dettato riga per riga —
+  *«cerchio per le spunte / giorno / allenamento programmato, eseguito o saltato»*.
+
+  Il giorno stava in fondo, e finché sotto la spunta c'era una parola sola stava bene lì. Poi sono
+  arrivati i chilometri previsti e i nomi delle discipline sono diventati due o tre righe: il giorno
+  finiva a un'altezza diversa in ogni colonna, quindi per leggere la settimana bisognava cercarlo
+  sette volte. Al primo tentativo è salito troppo, sopra il cerchio, ed è stato corretto: **il segno
+  è la cosa che si guarda per prima** scorrendo la striscia — sette cerchi in fila si leggono senza
+  leggere — e il giorno serve subito dopo, per dire a quale di quei sette si sta guardando. Le
+  colonne sono celle di una griglia, quindi alte uguali: cerchi e giorni restano incolonnati fra loro
+  qualunque cosa ci sia scritto sotto.

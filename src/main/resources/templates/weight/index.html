@@ -127,7 +127,10 @@
           contano - il peso di oggi, i due scarti, la distanza dall'obiettivo - sono scritte sopra
           al disegno a caratteri interi.
         */-->
-        <svg class="weight-chart" th:unless="${weightHistory.isEmpty()}"
+        <!--/* data-when-seen: la linea comincia a correre quando il grafico e' inquadrato. La carta
+             sta sotto il modulo della pesata, quindi quasi sempre e' fuori schermo al caricamento -
+             senza questo l'atleta ci arriverebbe scorrendo e la troverebbe gia' disegnata. */-->
+        <svg class="weight-chart" th:unless="${weightHistory.isEmpty()}" data-when-seen
              th:attr="viewBox=${weightHistory.viewBox()}" role="img" focusable="false"
              th:attrappend="aria-label=#{weight.trend.heading}">
             <!--/* Le righe dell'asse e il numero al loro capo sinistro. */-->
@@ -135,14 +138,50 @@
                 <line class="weight-grid"
                       th:attr="x1=${weightHistory.gridLeft()}, x2=${weightHistory.gridRight()},
                                y1=${rule.y()}, y2=${rule.y()}"/>
-                <text class="weight-grid-label" x="24" th:attr="y=${rule.y()}"
-                      text-anchor="end" dominant-baseline="middle" th:text="${rule.kg()}">80</text>
+                <text class="weight-grid-label" x="26" th:attr="y=${rule.y()}"
+                      text-anchor="end" dominant-baseline="middle"
+                      th:text="${rule.kgLabel(#locale)}">77,5</text>
             </g>
-            <!--/* Solo da due pesate in su: una linea orizzontale tirata attraverso un punto solo
-                 racconterebbe una stabilita' che nessuno ha misurato. */-->
+            <!--/*
+              La riga dell'obiettivo, verde, per tutta la larghezza del grafico.
+
+              Corre da sinistra a destra come quella del peso e nello stesso tempo: sono la stessa
+              cosa vista due volte - dove sei e dove volevi essere - e disegnarle con due andature
+              diverse le farebbe leggere come due grafici sovrapposti. Stesso espediente, per la
+              stessa ragione: pathLength="100" rende il tratteggio indipendente dalla lunghezza vera,
+              e lo scostamento a zero nell'attributo tiene giusta la riga da ferma.
+
+              Solo quando l'obiettivo cade dentro all'asse. Fuori, sarebbe una riga schiacciata
+              contro un bordo che dice "e' da quella parte" invece di dire dov'e', e la frase sopra
+              al grafico lo dice gia' in chilogrammi.
+            */-->
+            <line class="weight-target-line" th:if="${weightHistory.hasTarget()}"
+                  pathLength="100" stroke-dasharray="100" stroke-dashoffset="0"
+                  th:attr="x1=${weightHistory.gridLeft()}, x2=${weightHistory.gridRight()},
+                           y1=${weightHistory.targetY()}, y2=${weightHistory.targetY()}"/>
+
+            <!--/*
+              Solo da due pesate in su: una linea orizzontale tirata attraverso un punto solo
+              racconterebbe una stabilita' che nessuno ha misurato.
+
+              pathLength="100" e' quello che rende animabile il disegno senza sapere quanto e' lunga
+              la linea. La lunghezza vera dipende da quante pesate ci sono e da quanto salgono e
+              scendono, cioe' cambia da un atleta all'altro e da un giorno all'altro, e un fotogramma
+              CSS non puo' conoscerla. Dichiarando che il percorso "e' lungo 100", tratteggio e
+              scostamento si calcolano su quella scala per chiunque.
+
+              Lo scostamento a zero sta nell'attributo, quindi il disegno fermo e' quello giusto: chi
+              ha chiesto meno movimento, chi ha gli script spenti e chi arriva a pagina gia' scorsa
+              vede la linea intera. L'animazione parte da 100 e arriva li'.
+            */-->
             <polyline class="weight-line" th:if="${!weightHistory.line().isEmpty()}"
+                      pathLength="100" stroke-dasharray="100" stroke-dashoffset="0"
                       th:attr="points=${weightHistory.line()}"/>
+            <!--/* Ogni punto si accende quando la linea lo raggiunge. Il ritardo e' una classe e non
+                 uno stile in linea: la nostra Content-Security-Policy non ammette il secondo, ed e'
+                 lo stesso espediente delle altezze "line-N" di tutti gli altri grafici. */-->
             <circle class="weight-dot" th:each="dot : ${weightHistory.dots()}" r="3.5"
+                    th:classappend="${dot.lightsAt()}"
                     th:attr="cx=${dot.cx()}, cy=${dot.cy()}"/>
         </svg>
         <p class="weight-span" th:unless="${weightHistory.isEmpty()}">

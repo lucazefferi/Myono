@@ -11,17 +11,18 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * Ogni colonna della settimana si presenta: prima il giorno, poi com'e' andato.
+ * L'ordine della colonna, dettato riga per riga: <i>"cerchio per le spunte / giorno / allenamento
+ * programmato, eseguito o saltato"</i>.
  *
- * <p><i>"Nome del giorno della settimana in alto per primo sopra le altre info, sotto i cerchi con
- * le spunte."</i> Il giorno stava in fondo, e finche' sotto la spunta c'era una parola sola stava
- * bene dov'era. Poi sono arrivati i chilometri previsti, e i nomi delle discipline sono diventati due
- * o tre righe: il giorno finiva a un'altezza diversa in ogni colonna, quindi per leggere la settimana
- * bisognava cercarlo sette volte.
+ * <p>Il giorno stava in fondo. E' salito perche' con i chilometri previsti i nomi delle discipline
+ * sono diventati due o tre righe, quindi il giorno finiva a un'altezza diversa in ogni colonna e per
+ * leggere la settimana bisognava cercarlo sette volte. Al primo tentativo e' salito troppo, sopra il
+ * cerchio, ed e' stato corretto: il segno e' la cosa che si guarda per prima scorrendo la striscia -
+ * sette cerchi in fila si leggono senza leggere - e il giorno serve subito dopo, per dire a quale di
+ * quei sette si sta guardando.
  *
- * <p>In cima e' allo stesso posto in tutte e sette - le colonne sono celle di una griglia, quindi
- * alte uguali - ed e' anche l'ordine in cui si legge una cosa del genere: "questo e' martedi'" prima
- * di "ed e' andata cosi'".
+ * <p>Le colonne sono celle di una griglia, quindi alte uguali: cerchi e giorni restano incolonnati
+ * fra loro qualunque cosa ci sia scritto sotto.
  */
 class WeekStripOrderTest {
 
@@ -33,17 +34,17 @@ class WeekStripOrderTest {
     }
 
     @Test
-    @DisplayName("il giorno, poi il segno, poi le discipline")
-    void theDayComesFirst() throws IOException {
+    @DisplayName("il cerchio, poi il giorno, poi l'allenamento")
+    void theMarkComesFirst() throws IOException {
         String strip = read();
 
-        int weekday = strip.indexOf("class=\"week-weekday\"");
         int mark = strip.indexOf("class=\"week-mark\"");
+        int weekday = strip.indexOf("class=\"week-weekday\"");
         int sport = strip.indexOf("class=\"week-sport\"");
 
-        assertThat(weekday).isGreaterThan(0);
-        assertThat(weekday).as("il nome del giorno apre la colonna").isLessThan(mark);
-        assertThat(mark).as("poi il cerchio con la spunta").isLessThan(sport);
+        assertThat(mark).isGreaterThan(0);
+        assertThat(mark).as("il cerchio con la spunta apre la colonna").isLessThan(weekday);
+        assertThat(weekday).as("poi il giorno").isLessThan(sport);
     }
 
     /** Scritto una volta sola: due nomi del giorno in una colonna sarebbero due da tenere in pari. */
