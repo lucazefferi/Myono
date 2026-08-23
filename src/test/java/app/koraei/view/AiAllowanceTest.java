@@ -26,7 +26,8 @@ class AiAllowanceTest {
 
     private static final Path FRAGMENT =
             Path.of("src/main/resources/templates/fragments/ai-allowance.html");
-    private static final Path HOME = Path.of("src/main/resources/templates/dashboard/index.html");
+    private static final Path HERO =
+            Path.of("src/main/resources/templates/fragments/readiness-hero.html");
     private static final Path CONTROLLER =
             Path.of("src/main/java/app/koraei/controller/DashboardController.java");
 
@@ -53,8 +54,9 @@ class AiAllowanceTest {
         // E niente esplode sulle schermate che non lo mettono nel modello.
         assertThat(fragment).contains("aiAllowance != null");
 
-        assertThat(read(HOME))
-                .as("under the ring, where the day is spent and where the refusal used to appear")
+        assertThat(read(HERO))
+                .as("under the ring and under the line to ask from, which is where the day is spent "
+                        + "and where the refusal that started all this used to appear")
                 .contains("~{fragments/ai-allowance :: counters}");
         assertThat(read(CONTROLLER)).contains("budget.allowance(user.id())");
     }

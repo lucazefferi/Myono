@@ -214,6 +214,11 @@
                 Based on your recent load against your usual weekly volume.
             </p>
         </th:block>
+
+        <!--/* I due contatori dei tetti giornalieri, subito sotto la riga per chiedere: e' il punto
+             in cui si spende, ed e' dove compariva il messaggio che li dichiarava finiti tutti e
+             due insieme. Non compare dove aiAllowance non e' nel modello. */-->
+        <div th:replace="~{fragments/ai-allowance :: counters}"></div>
     </div>
 
 
