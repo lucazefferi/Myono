@@ -6,8 +6,8 @@ import app.koraei.service.strava.StravaSubscription;
 import app.koraei.service.strava.StravaSyncService;
 import app.koraei.util.RateLimiter;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.io.IOException;
 import java.time.Duration;
 import java.util.Map;
 import org.springframework.http.ResponseEntity;
@@ -74,7 +74,7 @@ public class StravaWebhookController {
         final WebhookEvent event;
         try {
             event = json.readValue(rawBody, WebhookEvent.class);
-        } catch (JsonProcessingException malformed) {
+        } catch (IOException malformed) {
             return ResponseEntity.badRequest().build();
         }
 
