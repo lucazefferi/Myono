@@ -3116,6 +3116,34 @@ a.memory-card:hover .memory-more { color: var(--accent-text); }
 .bubble-text p { margin: 0 0 8px; }
 .bubble-text p:last-child { margin-bottom: 0; }
 .bubble-text ul, .bubble-text ol { margin: 6px 0; padding-left: 20px; }
+/*
+  ---------- una risposta con dentro delle sezioni ----------
+
+  Le risposte del coach erano prosa e basta: il prompt vietava titoli ed elenchi. Ora li chiede -
+  "le interazioni e la qualita' delle risposte devono essere simili a questa come approfondimenti,
+  lunghezza e utilita'" - quindi la bolla deve saperli disegnare, altrimenti arrivano e sembrano
+  testo qualunque.
+
+  h4 e non h3: il ripulitore consente h4, h5 e h6 e butta via gli altri, quindi un "###" del modello
+  perderebbe il tag e resterebbe una riga di testo indistinguibile. Il prompt chiede quattro cancelli
+  per questo, e queste due regole sono l'altra meta' dello stesso accordo.
+
+  Piu' aria sopra che sotto: un titolo appartiene a quello che introduce, non a quello che lo
+  precede, e la distanza e' come si vede senza leggere.
+*/
+.bubble-text h4, .bubble-text h5, .bubble-text h6 {
+  margin: 18px 0 6px;
+  font-family: var(--cond);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: .6px;
+  color: var(--ink);
+}
+.bubble-text > h4:first-child { margin-top: 0; }
+.bubble-text li { margin: 0 0 5px; }
+.bubble-text li:last-child { margin-bottom: 0; }
+/* L'etichetta in neretto che apre ogni punto: e' quella che rende scorribile un elenco di cinque. */
+.bubble-text strong { color: var(--ink); font-weight: 700; }
 .bubble-text code {
   background: var(--track);
   padding: 1px 6px;

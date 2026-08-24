@@ -14,6 +14,7 @@ import org.springframework.ai.chat.messages.AssistantMessage;
 import org.springframework.ai.chat.messages.Message;
 import org.springframework.ai.chat.messages.UserMessage;
 import org.springframework.ai.chat.model.ChatResponse;
+import org.springframework.ai.chat.prompt.ChatOptions;
 import org.springframework.ai.content.Media;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.beans.factory.ObjectProvider;
@@ -67,6 +68,16 @@ public class ChatService {
     private final ChatRepository conversations;
     private final ChatMessageRepository messages;
     private final MemoryService memory;
+    /**
+     * How long one answer may be.
+     *
+     * <p>Sits here rather than in {@code application.properties}: the property is the default for
+     * every call in the application, and most of them - the comment under a dashboard card, the
+     * gym coach's paragraph - are meant to be a few lines. This is the one surface asked for the
+     * opposite.
+     */
+    private static final int MAX_REPLY_TOKENS = 1400;
+
     private final CoachPrompt prompt;
     private final CoachReplyRenderer renderer;
     private final AiBudgetGuard budget;
@@ -266,6 +277,21 @@ public class ChatService {
         var speaks = language.of(userId);
         String speak = language.instructionFor(speaks);
         return client.prompt()
+                // Il tetto della risposta, qui e non nella configurazione condivisa.
+                //
+                // Quello globale e' 700 token e serve ai commenti sotto le carte, che devono restare
+                // di poche righe: alzarlo di la' avrebbe allungato anche quelli, che e' il contrario
+                // di cio' che sono. La chat e' l'unica superficie a cui e' stato chiesto il
+                // contrario - "le interazioni e la qualita' delle risposte devono essere simili a
+                // questa come approfondimenti, lunghezza e utilita'" - quindi il valore sta sulla
+                // chiamata che deve cambiare.
+                //
+                // Millequattrocento perche' la forma chiesta dal prompt - lettura dei numeri,
+                // meccanismo, sezione con tre-cinque punti, domanda finale - sta in duecentocinquanta
+                // o quattrocento parole, e in italiano una parola costa piu' di un token. E' un
+                // tetto, non una quota: si paga quello che il modello scrive davvero, e a una
+                // domanda breve continua a rispondere breve perche' e' il prompt a chiederlo.
+                .options(ChatOptions.builder().maxTokens(MAX_REPLY_TOKENS).build())
                 .system(speak
                         + prompt.systemPrompt(users.getCoachTones(userId))
                         + language.registerFor(speaks)

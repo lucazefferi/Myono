@@ -1566,3 +1566,39 @@ non quando cambia il codice. È il difetto di processo che questa sezione ammett
   Trovato leggendo il `selectorText` dal CSSOM invece che il file — il file era perfetto, il browser
   no. Un test scorre il foglio e vieta `\n`, `\t` e `\r` letterali: costa una lettura e rende il
   difetto impossibile.
+
+- **Le risposte del coach in chat: da sei-otto frasi a una consulenza.** Chiesto con accanto una
+  risposta vera — *«le interazioni e la qualità delle risposte dei coach devono essere simili a
+  questa come approfondimenti, lunghezza ed utilità»* — e il prompt diceva l'esatto contrario:
+  *«at most 6-8 sentences»*, *«no numbered lists of tips, no headings»*. È un ribaltamento, non una
+  limatura.
+
+  **La forma chiesta ha quattro parti**, e sono le quattro che rendevano utile la risposta indicata:
+  (a) rileggere i numeri dell'atleta e dire cosa significano insieme — «5,01 km a 5:23 dopo tre mesi
+  senza stop» è un fatto, «il fiato regge un ritmo che le tue articolazioni stanno ancora imparando a
+  sostenere» è la lettura, ed è la lettura che serviva; (b) **il meccanismo**, una o due frasi sul
+  perché — muscoli e sistema cardiovascolare in settimane, tendini e cartilagini in quattro-sei mesi
+  — perché una regola senza il suo meccanismo è una cosa da obbedire, con il meccanismo è una cosa da
+  applicare da soli la volta dopo; (c) una sezione con tre-cinque punti, **ognuno con una cifra**
+  dentro, perché un punto senza numero è un'opinione; (d) **una sola domanda** in fondo, quella che
+  renderebbe migliore la risposta successiva.
+
+  **La regola che è sopravvissuta è la più importante**: mai una risposta che andrebbe bene per
+  chiunque. Vale più di prima, non meno — quattrocento parole sono il posto più comodo in cui una
+  risposta generica può nascondersi, e il prompt adesso lo dice con queste parole.
+
+  **Il tetto dei token è sulla chiamata della chat, non nella configurazione condivisa.** Quello
+  globale è 700 e serve ai commenti sotto le carte, che devono restare di poche righe: alzarlo lì
+  avrebbe allungato anche quelli. 1400 sulla chat, che è un tetto e non una quota — si paga quello
+  che il modello scrive davvero, e a una domanda breve continua a rispondere breve perché è il prompt
+  a chiederlo.
+
+  **Quattro cancelli e non tre**, ed è un accordo fra tre file: il ripulitore consente `h4`, `h5` e
+  `h6` e scarta gli altri, quindi un `###` perderebbe il tag e resterebbe una riga di testo
+  indistinguibile. Il prompt chiede `####` per questo, e la bolla lo disegna. Un test tiene insieme
+  i tre: se uno cambia da solo, i titoli spariscono senza che niente fallisca.
+
+  **Il costo va detto:** una risposta lunga costa più di una corta, e la riserva giornaliera è la
+  stessa. Venticinque domande al giorno di questa forma costano più di venticinque risposte da sei
+  frasi — è il prezzo della qualità che è stata chiesta, ed è anche il motivo per cui il tetto è
+  rimasto sulla sola chat.

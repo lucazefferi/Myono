@@ -189,12 +189,26 @@ class CoachPromptTest {
                 .contains("do not call a tool");
     }
 
+    /**
+     * La regola che e' sopravvissuta al ribaltamento, e quella che e' caduta.
+     *
+     * <p>L'elenco di consigli era vietato, ed e' stato chiesto: <i>"le interazioni e la qualita'
+     * delle risposte devono essere simili a questa come approfondimenti, lunghezza e utilita'"</i>,
+     * con accanto una consulenza fatta di sezioni e punti. Quindi il divieto non c'e' piu'.
+     *
+     * <p>Il divieto della risposta generica invece resta, ed e' <b>piu'</b> importante di prima:
+     * quattrocento parole sono il posto piu' comodo in cui una risposta che vale per chiunque puo'
+     * nascondersi. Il prompt lo dice con queste parole, e questo controllo tiene ferme tutte e due
+     * le meta' - quella che e' rimasta e quella che se n'e' andata.
+     */
     @Test
-    @DisplayName("the answer style forbids the generic answer and the list of tips")
-    void refusesTheListicle() {
+    @DisplayName("il divieto della risposta generica resta; quello dell'elenco no")
+    void stillRefusesTheGenericAnswerButNotTheList() {
         assertThat(prompt.systemPrompt())
                 .contains("Never give an answer that would fit any athlete")
-                .contains("No numbered lists of tips");
+                .contains("length is the usual way a")
+                .contains("generic answer disguises itself")
+                .doesNotContain("No numbered lists of tips");
     }
 
     private static DashboardSummary summaryWith(ActivitySummary... rows) {
