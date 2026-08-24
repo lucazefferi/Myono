@@ -28,6 +28,15 @@
     <title th:text="#{landing.title}">Koræi — the coach that has read every one of your workouts</title>
     <meta name="description" th:attr="content=#{landing.description}"
           content="An AI training coach that reads your real workouts.">
+    <!--/*
+      Verifica di proprieta' del dominio: un servizio esterno chiede di trovare questa stringa
+      nella <head> di https://koraei-production.up.railway.app/, che e' questa pagina, e la legge
+      una volta sola per confermare che chi la rivendica ha accesso al sito. Non e' configurazione,
+      non fa niente a runtime e non riguarda nessun atleta - e' un valore fisso che serve a una
+      macchina, e sta qui perche' la radice del sito e' la vetrina.
+    */-->
+    <meta name="barrion-site-verification"
+          content="barrion-site-verification=a1b52ba6d39676ea32352c8a90332eb5">
     <link rel="icon" href="/favicon.ico" sizes="32x32">
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" th:href="@{/css/app.css}">
