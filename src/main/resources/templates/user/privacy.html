@@ -7,22 +7,10 @@
 <body>
 <main class="app-shell">
     <div class="card">
-        <h1 class="page-title" th:text="#{privacy.export.heading}">Download your data</h1>
-        <p class="muted" th:text="#{privacy.export.body}">
-            A ZIP with your profile, activities, coach memory, conversations and original files.
-        </p>
-        <div class="alert alert-error" th:if="${param.error != null}" th:text="#{privacy.export.rateLimited}">
-            One export a day.
-        </div>
-        <!--/* Il documento sta di la': qui ci sono i diritti che si esercitano, li' l'informazione
-             contro cui si esercitano. Un collegamento fra i due, in tutte e due i versi. */-->
+        <h1 class="page-title" th:text="#{privacy.title}">Your data</h1>
         <p class="consent-link">
             <a th:href="@{/privacy-policy}" th:text="#{legal.privacy.link}">Privacy notice</a>
         </p>
-
-        <form th:action="@{/privacy/export}" method="post">
-            <button class="btn btn-secondary" type="submit" th:text="#{privacy.export.button}">Download</button>
-        </form>
     </div>
 
     <div class="card">
