@@ -36,24 +36,48 @@
     <summary>
         <span class="ai-left-head" th:text="#{ai.left.heading}">Left today</span>
         <span class="explain-mark" aria-hidden="true">?</span>
+        <!--/* Due riserve, due barre. "Invece di un contatore mettine due, con una barra di
+             progresso percentuale": la cifra dice quanto resta, la barra dice quanto resta rispetto
+             a quanto c'era - che e' l'informazione che una cifra da sola non da'. Ventidue puo'
+             essere quasi tutto o quasi niente, e finche' il tetto non e' scritto da nessuna parte
+             solo la barra lo racconta.
+
+             La larghezza arriva come classe e non come stile in linea: la nostra
+             Content-Security-Policy non ammette il secondo. Sono le stesse fill-N delle barre dei
+             macro, che da oggi non appartengono piu' a quelle. */-->
         <span class="ai-left-pair">
             <span class="ai-left-item">
                 <span class="ai-left-n" th:text="${aiAllowance.left()}">25</span>
                 <span class="ai-left-label" th:text="#{ai.left.questions}">your questions</span>
+                <span class="ai-left-track">
+                    <span class="ai-left-fill"
+                          th:classappend="'fill-' + ${aiAllowance.leftPercent()}"></span>
+                </span>
             </span>
             <span class="ai-left-item">
                 <span class="ai-left-n" th:text="${aiAllowance.adviceLeft()}">16</span>
                 <span class="ai-left-label" th:text="#{ai.left.advice}">coach comments</span>
+                <span class="ai-left-track">
+                    <span class="ai-left-fill ai-left-fill--advice"
+                          th:classappend="'fill-' + ${aiAllowance.advicePercent()}"></span>
+                </span>
             </span>
         </span>
     </summary>
-    <!--/* I due tetti arrivano dal server come parametri, non scritti nella frase: sono due valori
-         di configurazione (app.ai.daily-user-call-cap e daily-box-advice-cap), e una riga di copy
-         che li ripete a mano diventa falsa il giorno in cui uno dei due cambia. */-->
-    <p class="explain-body"
-       th:text="#{ai.left.body(${aiAllowance.cap()}, ${aiAllowance.adviceCap()})}">
-        Two separate allowances.
-    </p>
+    <!--/*
+      La frase non dice piu' quante interazioni ci sono in un giorno.
+
+      Le diceva, e c'era una ragione: i due tetti arrivavano dal server come parametri, cosi' una
+      riga di copy non poteva diventare falsa il giorno in cui la configurazione cambiava. Sono
+      state tolte per una ragione diversa e dichiarata: "nel ? non specificare quante interazioni
+      puoi fare, questo ci permette di tenere sulle spine lo user e di invogliare a comprare il
+      premium".
+
+      Quello che resta e' la parte che serve davvero a chi apre il "?": perche' le riserve sono due
+      e non una, e quando si riazzerano. I numeri continuano a esistere - sono le due cifre qui
+      sopra, e le barre dicono a che punto sono - semplicemente il totale non e' piu' scritto.
+    */-->
+    <p class="explain-body" th:text="#{ai.left.body}">Two separate allowances.</p>
 </details>
 
 </body>

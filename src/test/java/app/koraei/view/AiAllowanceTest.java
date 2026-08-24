@@ -98,13 +98,26 @@ class AiAllowanceTest {
         assertThat(fragment.indexOf("${aiAllowance.left()}")).isBetween(sommario, corpo);
         assertThat(fragment.indexOf("${aiAllowance.adviceLeft()}")).isBetween(sommario, corpo);
 
-        // "Nel commento che apre il ? devi mettere che sono 16 e 25": i due tetti si dicono, ma
-        // arrivano dal server. Sono valori di configurazione, e una frase che li ripete a mano
-        // diventa falsa il giorno in cui uno dei due cambia - il modo peggiore di sbagliare, perche'
-        // resta scritta con l'aria di essere giusta.
+        // Una barra per cifra, e la larghezza arriva come classe: la Content-Security-Policy non
+        // ammette stili in linea, quindi senza la classe la barra resterebbe a zero per tutti.
         assertThat(fragment)
-                .as("the sentence is given the two ceilings rather than repeating them")
-                .contains("#{ai.left.body(${aiAllowance.cap()}, ${aiAllowance.adviceCap()})}");
+                .as("due barre, una per riserva")
+                .contains("'fill-' + ${aiAllowance.leftPercent()}")
+                .contains("'fill-' + ${aiAllowance.advicePercent()}");
+        assertThat(fragment.indexOf("aiAllowance.leftPercent()"))
+                .as("anche le barre stanno nel sommario, accanto alla cifra che accompagnano")
+                .isBetween(sommario, corpo);
+
+        // I due tetti NON si dicono piu'. Li diceva - arrivavano dal server come parametri, cosi'
+        // una frase non poteva diventare falsa quando la configurazione cambiava - e sono stati
+        // tolti per una ragione diversa e dichiarata: "nel ? non specificare quante interazioni puoi
+        // fare, questo ci permette di tenere sulle spine lo user e di invogliare a comprare il
+        // premium". Quello che resta e' perche' le riserve sono due e quando si riazzerano.
+        assertThat(fragment)
+                .as("nessun parametro nella frase: il totale non si dichiara piu'")
+                .contains("th:text=\"#{ai.left.body}\"")
+                .doesNotContain("aiAllowance.cap()")
+                .doesNotContain("aiAllowance.adviceCap()");
 
         for (String bundle : new String[] {"messages.properties", "messages_it.properties"}) {
             String testo = read(Path.of("src/main/resources/" + bundle));
@@ -119,11 +132,11 @@ class AiAllowanceTest {
                     .findFirst()
                     .orElseThrow();
             assertThat(frase)
-                    .as(bundle + " says how many of each there are, from the placeholders")
-                    .contains("{0}")
-                    .contains("{1}");
-            assertThat(frase)
-                    .as("and never writes the numbers into the prose, where they would go stale")
+                    .as(bundle + " non dice quante ne restano in un giorno, ne' a mano ne' da un "
+                            + "segnaposto: e' la richiesta, ed e' anche il motivo per cui le due "
+                            + "barre esistono - dicono a che punto si e' senza dire di quanto")
+                    .doesNotContain("{0}")
+                    .doesNotContain("{1}")
                     .doesNotContain("25")
                     .doesNotContain("16");
         }

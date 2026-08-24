@@ -1499,3 +1499,37 @@ non quando cambia il codice. È il difetto di processo che questa sezione ammett
   continuano a esistere e a essere scritte quando una stima le porta: quello che qualcuno aveva già
   registrato non si perde, e riaccendere la barra un giorno è una modifica al template. Toglierle
   sarebbe una migrazione distruttiva, che nessuno ha chiesto.
+
+- **Due campi affiancati partono dalla stessa altezza.** *«Devono essere allineati, attualmente le
+  input non lo sono.»* Nel modulo per programmare a mano, ORA cominciava dodici pixel più in basso
+  di GIORNO, e CHILOMETRI più in basso di DISCIPLINA.
+
+  Erano quei dodici pixel, e venivano da una regola scritta per un caso diverso: lo stacco fra campi
+  **impilati** era `.planned-field + .planned-field`, che però è vero anche per due campi
+  **affiancati** dentro una `.planned-row` — il secondo di ogni coppia prendeva un margine sopra e
+  scendeva rispetto al primo. `form >` distingue i due casi, perché i campi impilati sono figli
+  diretti del modulo, e dentro alla riga la spaziatura la dà il gap. Misurato prima e dopo: 26 pixel
+  di schermo di scarto, cioè esattamente i dodici del margine, ora zero.
+
+  Il difetto era in **due** moduli: quello per programmare e quello per correggere una seduta già
+  programmata usano le stesse classi. Una regola sola, quindi due correzioni.
+
+- **La riserva giornaliera: due contatori con una barra ciascuno, e il totale non si dichiara più.**
+  *«Invece di un contatore mettine due, con una barra di progresso percentuale tipo quella che hai tu
+  Claude, e nel ? non specificare quante interazioni puoi fare — questo ci permette di tenere sulle
+  spine lo user e di invogliare a comprare il premium.»*
+
+  La barra dice quello che la cifra da sola non può dire: ventidue può essere quasi tutto o quasi
+  niente. Si riempie con quello che **resta** e non con quello che è stato speso, perché sta sotto la
+  cifra che dice quanto resta — una barra che si svuota mentre il numero accanto scende è la stessa
+  frase detta due volte, una che si riempie mentre il numero scende sono due frasi che sembrano
+  contraddirsi.
+
+  Il «?» diceva i due tetti, e c'era una ragione tecnica per cui li diceva **bene**: arrivavano dal
+  server come parametri, così una riga di copy non poteva diventare falsa il giorno in cui la
+  configurazione cambiava. Sono stati tolti per una ragione commerciale, dichiarata, che è un'altra
+  cosa: quello che resta nel «?» è perché le riserve sono due e quando si riazzerano, e le due barre
+  raccontano a che punto si è senza dire di quanto.
+
+  Le larghezze `fill-N` hanno smesso di appartenere alle barre dei macro: erano l'unica cosa che
+  avrebbe dovuto essere scritta due volte, e ora sono una famiglia sola per tutta l'applicazione.

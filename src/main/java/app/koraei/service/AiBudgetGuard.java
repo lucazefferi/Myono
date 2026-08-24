@@ -271,7 +271,37 @@ public class AiBudgetGuard {
      * @param unlimited true for a configured account, which has no ceiling of its own to show
      */
     public record Allowance(long left, long cap, long adviceLeft, long adviceCap,
-            boolean unlimited) {}
+            boolean unlimited) {
+
+        /**
+         * How much of each allowance is still there, as a percentage, for the two bars.
+         *
+         * <p>Asked for looking at the drawer: <i>"invece di un contatore mettine due, con una barra
+         * di progresso percentuale"</i>. It is the share <b>remaining</b> and not the share spent,
+         * because it sits directly under the figure that says what remains — a bar that empties
+         * while the number beside it falls is one statement made twice, and a bar that fills while
+         * the number falls is two statements that look like a contradiction.
+         *
+         * <p>Rounded to fives because the width arrives as a class: our Content-Security Policy
+         * allows no inline style, so the stylesheet holds twenty-one widths and the server picks
+         * one. It is the same device the nutrition bars use, and now literally the same classes.
+         */
+        public int leftPercent() {
+            return shareOf(left, cap);
+        }
+
+        public int advicePercent() {
+            return shareOf(adviceLeft, adviceCap);
+        }
+
+        private static int shareOf(long remaining, long ceiling) {
+            if (ceiling <= 0) {
+                return 0;
+            }
+            long clamped = Math.max(0, Math.min(ceiling, remaining));
+            return (int) (Math.round(clamped * 100.0 / ceiling / 5) * 5);
+        }
+    }
 
     /** Both counters, at this moment, for this athlete. */
     public Allowance allowance(UUID userId) {

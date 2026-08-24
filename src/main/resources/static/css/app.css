@@ -4917,8 +4917,10 @@ body { overflow-x: clip; }
 }
 /* Su tutta la riga successiva: e' un <span> e non un <div> perche' sta dentro a <summary>, che
    accetta solo contenuto di testo. */
-.ai-left-pair { flex: 0 0 100%; display: flex; gap: 26px; margin-top: 4px; }
-.ai-left-item { display: flex; flex-direction: column; }
+/* Su tutta la riga successiva, e le due colonne larghe uguali: due barre di larghezze diverse non
+   si confrontano, e confrontarle e' l'unica cosa per cui una barra esiste. */
+.ai-left-pair { flex: 0 0 100%; display: flex; gap: 18px; margin-top: 4px; }
+.ai-left-item { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; }
 .ai-left-n {
   font-family: var(--sans);
   font-size: 24px;
@@ -4929,6 +4931,44 @@ body { overflow-x: clip; }
   font-variant-numeric: tabular-nums;
 }
 .ai-left-label { margin-top: 3px; font-size: 12px; line-height: 1.3; color: var(--mut2); }
+/*
+  ---------- e sotto ogni cifra, quanto ne resta ----------
+
+  "Invece di un contatore mettine due, con una barra di progresso percentuale."
+
+  La barra dice quello che la cifra da sola non puo' dire: ventidue puo' essere quasi tutto o quasi
+  niente, e da quando il "?" non scrive piu' i totali e' l'unica cosa che lo racconta.
+
+  Si riempie con quello che RESTA, non con quello che e' stato speso, perche' sta sotto la cifra che
+  dice quanto resta: una barra che si svuota mentre il numero accanto scende e' la stessa frase detta
+  due volte, una che si riempie mentre il numero scende sono due frasi che sembrano contraddirsi.
+
+  Due colori, gli stessi delle due cifre a cui appartengono: l'accento per le domande dell'atleta, un
+  grigio piu' quieto per i commenti che il coach scrive da solo - sono la riserva di cui l'atleta non
+  decide, e non devono competere con la sua.
+
+  min-height sulla riga: senza, la casella collassa e non si vede nulla. E' un <span> perche' sta
+  dentro a <summary>, che accetta solo contenuto di testo.
+*/
+.ai-left-track {
+  display: block;
+  width: 100%;
+  height: 4px;
+  margin-top: 8px;
+  border-radius: 999px;
+  background: var(--track);
+  overflow: hidden;
+}
+.ai-left-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--accent);
+  /* Cresce dal proprio bordo sinistro: dal centro direbbe "si sta gonfiando" invece di
+     "si sta riempiendo". */
+  transform-origin: left center;
+}
+.ai-left-fill--advice { background: var(--mut2); }
 .ai-left .explain-body { margin-top: 10px; }
 
 /* The greeting closes the hero, so it needs air above it now. */
@@ -5552,28 +5592,32 @@ input, select, textarea { color-scheme: inherit; }
 @keyframes macro-grow { from { transform: scaleX(0); } }
 /* Width from a class, never a style attribute: script-src/style-src 'self' with no
    'unsafe-inline' blocks an inline style, and every bar would sit at zero. Five per cent
-   steps are finer than the eye reads on a 4px bar. */
-.macro-fill.fill-0 { width: 0%; }
-.macro-fill.fill-5 { width: 5%; }
-.macro-fill.fill-10 { width: 10%; }
-.macro-fill.fill-15 { width: 15%; }
-.macro-fill.fill-20 { width: 20%; }
-.macro-fill.fill-25 { width: 25%; }
-.macro-fill.fill-30 { width: 30%; }
-.macro-fill.fill-35 { width: 35%; }
-.macro-fill.fill-40 { width: 40%; }
-.macro-fill.fill-45 { width: 45%; }
-.macro-fill.fill-50 { width: 50%; }
-.macro-fill.fill-55 { width: 55%; }
-.macro-fill.fill-60 { width: 60%; }
-.macro-fill.fill-65 { width: 65%; }
-.macro-fill.fill-70 { width: 70%; }
-.macro-fill.fill-75 { width: 75%; }
-.macro-fill.fill-80 { width: 80%; }
-.macro-fill.fill-85 { width: 85%; }
-.macro-fill.fill-90 { width: 90%; }
-.macro-fill.fill-95 { width: 95%; }
-.macro-fill.fill-100 { width: 100%; }
+   steps are finer than the eye reads on a 4px bar.
+
+   Non piu' legate a .macro-fill: le usa anche la riserva giornaliera nel menu, ed erano l'unica
+   cosa che avrebbe dovuto essere scritta due volte. Una famiglia di larghezze per tutta
+   l'applicazione, e chi ne aggiunge una terza non deve copiare ventuno righe. */
+.fill-0 { width: 0%; }
+.fill-5 { width: 5%; }
+.fill-10 { width: 10%; }
+.fill-15 { width: 15%; }
+.fill-20 { width: 20%; }
+.fill-25 { width: 25%; }
+.fill-30 { width: 30%; }
+.fill-35 { width: 35%; }
+.fill-40 { width: 40%; }
+.fill-45 { width: 45%; }
+.fill-50 { width: 50%; }
+.fill-55 { width: 55%; }
+.fill-60 { width: 60%; }
+.fill-65 { width: 65%; }
+.fill-70 { width: 70%; }
+.fill-75 { width: 75%; }
+.fill-80 { width: 80%; }
+.fill-85 { width: 85%; }
+.fill-90 { width: 90%; }
+.fill-95 { width: 95%; }
+.fill-100 { width: 100%; }
 
 /* ---------- log a meal ----------
    One row: camera, description, send. The camera is a label wrapping a hidden file input,
@@ -6272,7 +6316,17 @@ input, select, textarea { color-scheme: inherit; }
 /* Two or three inputs abreast where they are short - a day beside a time - and wrapping rather than
    shrinking on the narrowest phones, because a date input squeezed below about 120px hides its own
    calendar button. */
-.planned-row { display: flex; flex-wrap: wrap; gap: 0 12px; }
+/*
+  Una riga di campi affiancati.
+
+  gap su tutte e due gli assi, non solo su quello orizzontale: tre campi su uno schermo stretto
+  vanno a capo, e senza spaziatura verticale la seconda riga finisce appiccicata alla prima.
+
+  align-items: start, perche' i campi non devono stirarsi all'altezza del piu' alto: quello che
+  conta e' che comincino tutti dallo stesso punto, che e' esattamente cio' che l'atleta guarda -
+  "devono essere allineati, attualmente le input non lo sono".
+*/
+.planned-row { display: flex; flex-wrap: wrap; align-items: start; gap: 12px; }
 .planned-field { display: block; flex: 1 1 130px; min-width: 130px; }
 .planned-field input, .planned-field select { width: 100%; }
 .planned-form .btn { margin-top: 16px; align-self: flex-start; }
@@ -7730,8 +7784,22 @@ body.is-dragging-session * {
 :where(.form-section) { margin-top: 22px; }
 
 /* Due righe di modulo di seguito. */
+/*
+  Lo stacco fra un campo e il successivo, e il difetto che ci stava dentro.
+
+  "Devono essere allineati, attualmente le input non lo sono": nel modulo per programmare a mano,
+  ORA partiva dodici pixel piu' in basso di GIORNO, e CHILOMETRI piu' in basso di DISCIPLINA.
+
+  Erano questi dodici pixel. La regola serve ai campi IMPILATI - scheda, appunto - e diceva
+  ".planned-field + .planned-field", che pero' e' vero anche per due campi AFFIANCATI dentro a una
+  .planned-row: il secondo di ogni coppia prendeva un margine sopra e scendeva rispetto al primo.
+  Misurato in pagina prima e dopo: 26 pixel di schermo, cioe' esattamente i dodici del margine.
+
+  "form >" e' quello che li distingue: i campi impilati sono figli diretti del modulo, quelli
+  affiancati stanno dentro alla riga, e dentro alla riga la spaziatura la da' il gap.
+*/
 :where(.planned-row + .planned-row, .planned-row + .planned-field,
-       .planned-field + .planned-field) { margin-top: 12px; }
+       form > .planned-field + .planned-field) { margin-top: 12px; }
 :where(.planned-propose + .planned-form) { margin-top: 20px; }
 
 /*
