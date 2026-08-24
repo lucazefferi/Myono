@@ -72,7 +72,6 @@ public class NutritionTargets {
     private static final double FAT_ENERGY_SHARE = 0.25;
 
     /** Millilitres of water per kilogram per day, before accounting for sweat. */
-    private static final int WATER_ML_PER_KG = 35;
 
     private static final int KCAL_PER_G_PROTEIN = 4;
     private static final int KCAL_PER_G_CARB = 4;
@@ -151,9 +150,8 @@ public class NutritionTargets {
         // and a negative carbohydrate target would be nonsense on a progress bar.
         int remaining = kcal - protein * KCAL_PER_G_PROTEIN - fat * KCAL_PER_G_FAT;
         int carbs = Math.max(0, remaining / KCAL_PER_G_CARB);
-        int waterMl = (int) Math.round(weight * WATER_ML_PER_KG);
 
-        return new Targets(kcal, carbs, protein, fat, waterMl);
+        return new Targets(kcal, carbs, protein, fat);
     }
 
     /**
@@ -191,7 +189,6 @@ public class NutritionTargets {
     private static final int MAX_PROTEIN_G = 500;
     private static final int MAX_CARBS_G = 1500;
     private static final int MAX_FAT_G = 400;
-    private static final int MAX_WATER_ML = 10_000;
 
     /**
      * Checks a set of athlete-set ceilings before anything is stored.
@@ -206,8 +203,7 @@ public class NutritionTargets {
         if (outside(form.getKcal(), MIN_KCAL, MAX_KCAL)
                 || outside(form.getProteinG(), 0, MAX_PROTEIN_G)
                 || outside(form.getCarbsG(), 0, MAX_CARBS_G)
-                || outside(form.getFatG(), 0, MAX_FAT_G)
-                || outside(form.getWaterMl(), 0, MAX_WATER_ML)) {
+                || outside(form.getFatG(), 0, MAX_FAT_G)) {
             return "nutrition.targets.error.range";
         }
         return null;
@@ -246,11 +242,10 @@ public class NutritionTargets {
      * <p>{@code none()} is a value rather than a null so the card has one thing to ask: "is there a
      * target for this?" A null would make four separate places responsible for remembering.
      */
-    public record Targets(Integer kcal, Integer carbsG, Integer proteinG, Integer fatG,
-            Integer waterMl) {
+    public record Targets(Integer kcal, Integer carbsG, Integer proteinG, Integer fatG) {
 
         public static Targets none() {
-            return new Targets(null, null, null, null, null);
+            return new Targets(null, null, null, null);
         }
 
         /** True when the profile supported an estimate, so the card can draw progress bars. */
@@ -275,8 +270,7 @@ public class NutritionTargets {
                     own.getKcal() != null ? own.getKcal() : kcal,
                     own.getCarbsG() != null ? own.getCarbsG() : carbsG,
                     own.getProteinG() != null ? own.getProteinG() : proteinG,
-                    own.getFatG() != null ? own.getFatG() : fatG,
-                    own.getWaterMl() != null ? own.getWaterMl() : waterMl);
+                    own.getFatG() != null ? own.getFatG() : fatG);
         }
     }
 }

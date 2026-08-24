@@ -34,7 +34,7 @@ class NutritionDayTest {
 
     private static NutritionDay day(List<NutritionDay.Entry> entries) {
         return new NutritionDay(LocalDate.now(), entries,
-                new NutritionDay.Targets(2400, 300, 140, 70, 2700, false));
+                new NutritionDay.Targets(2400, 300, 140, 70, false));
     }
 
     @Test
@@ -49,7 +49,6 @@ class NutritionDayTest {
         assertThat(today.totalCarbsG()).isEqualByComparingTo("65");
         // The second entry has no protein: 38, not 38 plus a zero that was never measured.
         assertThat(today.totalProteinG()).isEqualByComparingTo("38");
-        assertThat(today.totalWaterMl()).isEqualTo(500);
     }
 
     @Test
@@ -60,7 +59,7 @@ class NutritionDayTest {
         assertThat(today.isEmpty()).isTrue();
         assertThat(today.totalKcal()).isZero();
         assertThat(today.totalCarbsG()).isEqualByComparingTo("0");
-        assertThat(today.macros()).hasSize(4);
+        assertThat(today.macros()).hasSize(3);
     }
 
     @Test
@@ -80,10 +79,19 @@ class NutritionDayTest {
         assertThat(NutritionDay.percent(null, 2400)).isZero();
     }
 
+    /**
+     * Tre barre, e l'idratazione non c'e' piu'.
+     *
+     * <p>"Rimuovi idratazione da monitor nutrizionale." Era l'unica delle quattro che misurava una
+     * cosa che questa applicazione non puo' vedere: chilocalorie, carboidrati, proteine e grassi
+     * arrivano da una fotografia o da quello che l'atleta ha scritto, i millilitri d'acqua da
+     * nessuno dei due - nessuno fotografa un bicchiere d'acqua. Restava a zero quasi sempre, e
+     * faceva sembrare rotte anche le altre tre.
+     */
     @Test
-    @DisplayName("the four bars come out in the order the card draws them, each with its own id")
+    @DisplayName("le tre barre escono nell'ordine in cui la carta le disegna, ognuna con il suo id")
     void macrosCarryTheirOwnIdentity() {
         assertThat(day(List.of()).macros()).extracting(NutritionDay.Macro::id)
-                .containsExactly("carbs", "protein", "fat", "water");
+                .containsExactly("carbs", "protein", "fat");
     }
 }

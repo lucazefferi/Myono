@@ -40,7 +40,7 @@ public record NutritionDay(LocalDate day, List<Entry> entries, Targets targets) 
      *               typed and a number we guessed deserve different amounts of trust
      */
     public record Targets(Integer kcal, Integer carbsG, Integer proteinG, Integer fatG,
-            Integer waterMl, boolean custom) {
+            boolean custom) {
 
         public boolean exist() {
             return kcal != null;
@@ -61,10 +61,6 @@ public record NutritionDay(LocalDate day, List<Entry> entries, Targets targets) 
 
     public BigDecimal totalFatG() {
         return sum(Entry::fatG);
-    }
-
-    public int totalWaterMl() {
-        return entries.stream().filter(e -> e.waterMl() != null).mapToInt(Entry::waterMl).sum();
     }
 
     private BigDecimal sum(java.util.function.Function<Entry, BigDecimal> field) {
@@ -111,20 +107,32 @@ public record NutritionDay(LocalDate day, List<Entry> entries, Targets targets) 
         return (int) Math.min(100, Math.round(amount.doubleValue() * 100.0 / target));
     }
 
-    /** The four bars, in the order the card draws them, so the template holds no list of its own. */
+    /**
+     * The three bars, in the order the card draws them, so the template holds no list of its own.
+     *
+     * <p><b>There were four, and hydration is gone from the monitor.</b> It was the only bar
+     * measuring something this application cannot see: kilocalories, carbohydrate, protein and fat
+     * come from a photograph or from what the athlete typed, and millilitres of water come from
+     * neither — nobody photographs a glass of water, so the bar sat at zero for most people on most
+     * days and made the other three look like part of a broken set.
+     *
+     * <p>What is stored does not change: a meal logged with a drink in it still keeps its
+     * millilitres on the entry. It is the monitor that stops claiming to measure something it was
+     * never being told — the bar, its target, and the box for setting that target, which is a
+     * setting whose effect had nowhere left to appear.
+     */
     public List<Macro> macros() {
         return List.of(
                 new Macro("carbs", totalCarbsG(), targets.carbsG(), "g"),
                 new Macro("protein", totalProteinG(), targets.proteinG(), "g"),
-                new Macro("fat", totalFatG(), targets.fatG(), "g"),
-                new Macro("water", totalWaterMl(), targets.waterMl(), "ml"));
+                new Macro("fat", totalFatG(), targets.fatG(), "g"));
     }
 
     /**
      * One bar.
      *
-     * @param id the CSS and message-key suffix — carbs, protein, fat, water — which is what gives
-     *           each row its own colour without the template naming any colour itself
+     * @param id the CSS and message-key suffix — carbs, protein, fat — which is what gives each row
+     *           its own colour without the template naming any colour itself
      */
     public record Macro(String id, Number amount, Integer target, String unit) {
 

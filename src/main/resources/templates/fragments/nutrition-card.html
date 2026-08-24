@@ -173,10 +173,10 @@
                    th:field="*{fatG}"
                    th:attr="placeholder=${nutritionEstimate.fatG()}">
 
-            <label for="target-water" th:text="#{nutrition.macro.water}">Water (ml)</label>
-            <input type="number" id="target-water" min="0" max="10000" step="50"
-                   th:field="*{waterMl}"
-                   th:attr="placeholder=${nutritionEstimate.waterMl()}">
+            <!--/* Rimossa la casella dell'idratazione insieme alla sua barra: "rimuovi idratazione
+                 da monitor nutrizionale". Un bersaglio che si puo' impostare e che poi non compare
+                 da nessuna parte e' peggio di nessun bersaglio - e' un numero che l'atleta crede di
+                 aver messo al lavoro. */-->
 
             <p class="muted macro-edit-hint" th:text="#{nutrition.targets.hint}">
                 Leave a box empty to have it worked out from your profile.

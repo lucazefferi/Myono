@@ -340,8 +340,7 @@ public class UserService {
                 account.getTargetKcal(),
                 account.getTargetProteinG() == null ? null : account.getTargetProteinG().intValue(),
                 account.getTargetCarbsG() == null ? null : account.getTargetCarbsG().intValue(),
-                account.getTargetFatG() == null ? null : account.getTargetFatG().intValue(),
-                account.getTargetWaterMl());
+                account.getTargetFatG() == null ? null : account.getTargetFatG().intValue());
     }
 
     /**
@@ -366,7 +365,9 @@ public class UserService {
         account.setTargetProteinG(shortOrNull(form.getProteinG()));
         account.setTargetCarbsG(shortOrNull(form.getCarbsG()));
         account.setTargetFatG(shortOrNull(form.getFatG()));
-        account.setTargetWaterMl(form.getWaterMl());
+        // target_water_ml non si tocca piu': l'idratazione non e' piu' nel monitor, quindi non c'e'
+        // piu' un modulo che la scriva. La colonna resta com'e' - quello che qualcuno aveva gia'
+        // impostato non si perde, e non c'e' nessun posto in cui possa ricomparire da sola.
         return null;
     }
 

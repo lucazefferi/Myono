@@ -51,7 +51,6 @@ class NutritionTargetsTest {
         assertThat(only.exist()).isTrue();
         assertThat(only.kcal()).isPositive();
         assertThat(only.proteinG()).isEqualTo(140);   // 78 kg at 1.8 g/kg
-        assertThat(only.waterMl()).isEqualTo(2730);   // 78 kg at 35 ml/kg
     }
 
     /**
@@ -101,14 +100,13 @@ class NutritionTargetsTest {
     void overrideReplacesOneFieldAtATime() {
         var derived = targets.forProfile(profile("80", "180", LocalDate.of(1990, 5, 1)));
 
-        var own = new MacroTargetForm(null, 200, null, null, null);
+        var own = new MacroTargetForm(null, 200, null, null);
         var result = derived.overriddenBy(own);
 
         assertThat(result.proteinG()).isEqualTo(200);
         assertThat(result.kcal()).isEqualTo(derived.kcal());
         assertThat(result.carbsG()).isEqualTo(derived.carbsG());
         assertThat(result.fatG()).isEqualTo(derived.fatG());
-        assertThat(result.waterMl()).isEqualTo(derived.waterMl());
     }
 
     /**
@@ -135,7 +133,7 @@ class NutritionTargetsTest {
         var none = targets.forProfile(profile(null, "180", LocalDate.of(1990, 5, 1)));
         assertThat(none.exist()).isFalse();
 
-        var result = none.overriddenBy(new MacroTargetForm(2500, null, null, null, null));
+        var result = none.overriddenBy(new MacroTargetForm(2500, null, null, null));
 
         assertThat(result.exist()).isTrue();
         assertThat(result.kcal()).isEqualTo(2500);
@@ -149,15 +147,15 @@ class NutritionTargetsTest {
     @Test
     @DisplayName("plausible ceilings are accepted and a typed extra zero is not")
     void rejectsOnlyTheImplausible() {
-        assertThat(NutritionTargets.reject(new MacroTargetForm(3000, 200, 450, 90, 3500))).isNull();
+        assertThat(NutritionTargets.reject(new MacroTargetForm(3000, 200, 450, 90))).isNull();
         assertThat(NutritionTargets.reject(new MacroTargetForm())).isNull();
 
-        assertThat(NutritionTargets.reject(new MacroTargetForm(null, 2000, null, null, null)))
+        assertThat(NutritionTargets.reject(new MacroTargetForm(null, 2000, null, null)))
                 .isEqualTo("nutrition.targets.error.range");
-        assertThat(NutritionTargets.reject(new MacroTargetForm(80_000, null, null, null, null)))
+        assertThat(NutritionTargets.reject(new MacroTargetForm(80_000, null, null, null)))
                 .isEqualTo("nutrition.targets.error.range");
         // Below the floor as well as above the ceiling: 100 kcal a day is a typo, not a diet.
-        assertThat(NutritionTargets.reject(new MacroTargetForm(100, null, null, null, null)))
+        assertThat(NutritionTargets.reject(new MacroTargetForm(100, null, null, null)))
                 .isEqualTo("nutrition.targets.error.range");
     }
 

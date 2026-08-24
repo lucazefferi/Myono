@@ -151,22 +151,34 @@ class FigureStyleTest {
      * that is off screen when the page opens will have finished before the eye gets there whatever
      * its duration. What is needed is that it does not start at all until it is in view.
      *
-     * <p>Two rules keep it honest. Only what is BELOW the fold is zeroed and deferred — a figure
-     * already on screen counts straight away, because blanking a number somebody is reading is worse
-     * than not animating it. And "below", not "not visible": a figure inside a closed fold never
-     * enters the viewport, so zeroing it would leave it at zero for good.
+     * <p>Two rules keep it honest. Only what starts BELOW the band is zeroed and deferred — a figure
+     * already inside it, or above it, counts straight away, because blanking a number somebody is
+     * reading is worse than not animating it, and a figure above the band never comes back to it.
+     * And it must be rendered, not merely invisible: a figure inside a closed fold never enters the
+     * viewport at all, so zeroing it would leave it at zero for good.
+     *
+     * <p><b>The line was the bottom of the screen and is now the bottom of the central band.</b>
+     * "TUTTE le animazioni devono partire quando sono circa a centro schermo, o in alto se presenti
+     * già in apertura, altrimenti rischiamo che l'utente non le veda e avvengano fuori schermo."
+     * The old test caught the figures below the fold and missed the whole middle class — the ones on
+     * screen at load but near the bottom edge, which finish before anybody scrolls to them. Same
+     * predicate for the counters and for the drawings, so the two cannot drift.
      */
     @Test
-    @DisplayName("a figure below the fold waits to be scrolled to, and one already in view does not")
+    @DisplayName("a figure below the central band waits to be scrolled to, one inside or above it does not")
     void countersWaitToBeSeen() throws IOException {
         String js = Files.readString(JS, StandardCharsets.UTF_8);
 
         assertThat(js)
-                .as("below the fold, and rendered - not merely invisible")
-                .contains("return box.width > 0 && box.top > (window.innerHeight || 0);");
+                .as("sotto la fascia centrale, e disegnata - non semplicemente invisibile")
+                .contains("return box.top > altezza * (1 - FASCIA);")
+                .contains("if (box.width <= 0) {");
         assertThat(js)
                 .as("anything else counts immediately, as it always did")
-                .contains("if (!osservatore || !sottoLaPiega(element)) {");
+                .contains("if (!osservatore || !daAspettare(element)) {");
+        assertThat(js)
+                .as("la stessa prova governa anche i disegni, o le due strade divergono")
+                .contains("if (!osservatoreFigure || !daAspettare(element)) {");
         assertThat(js)
                 .as("the real value is kept on the element before the text is zeroed: it is the only "
                         + "copy left, and it has to survive an observer that never fires")

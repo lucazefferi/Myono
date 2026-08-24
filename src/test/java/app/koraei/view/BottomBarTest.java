@@ -152,9 +152,16 @@ class BottomBarTest {
      * <p><b>The bar never came loose.</b> It is {@code position: fixed} and always was; what moved
      * was the whole page. Dragging past the last pixel makes the browser rubber-band the document,
      * and anything fixed on top of it travels along — which reads as a piece of the interface coming
-     * unstuck. {@code overscroll-behavior-y: none} says there is nothing past the end. The price is
-     * pull-to-refresh on Android, and it is worth paying here: nothing in this application is
-     * reloaded by hand.
+     * unstuck. The first fix was {@code overscroll-behavior-y: none}, which says there is nothing
+     * past the end.
+     *
+     * <p><b>That rule is gone, and this test now holds the opposite.</b> The price of it was
+     * pull-to-refresh, called worth paying here, and it was not: <i>"perché non funziona più il
+     * refresh scrollando in basso la scheda, e rimettilo"</i>. There is no middle setting — the
+     * bounce at the bottom and the pull at the top are one browser behaviour seen at the two ends of
+     * the page, and {@code contain} drops the pull as well — so the property is left at its default
+     * and the rule is asserted absent, which is what stops it being reintroduced by somebody reading
+     * the paragraph above and not this one.
      *
      * <p><b>And the room was reserved twice.</b> Space for the bar belongs to whatever is last on the
      * page, and that is always the footer — it is in the shared layout with no condition on it. The
@@ -174,8 +181,11 @@ class BottomBarTest {
                 .contains(".site-footer { padding-bottom: calc(var(--bar-h) + 28px + "
                         + "env(safe-area-inset-bottom, 0px)); }");
         assertThat(styles)
-                .as("nothing happens past the last pixel, so the fixed bar stays put")
-                .contains("html { overscroll-behavior-y: none; }");
+                .as("il trascinamento per ricaricare e' un gesto del telefono e resta acceso: "
+                        + "overscroll-behavior lo governa insieme al rimbalzo di fine pagina, "
+                        + "quindi spegnere il secondo spegne il primo")
+                .doesNotContain("overscroll-behavior-y: none;")
+                .doesNotContain("overscroll-behavior-y: contain;");
 
         // Il pie' e' nel guscio comune e senza condizioni: e' quello che rende sicuro togliere la
         // riserva al contenuto. Se un giorno diventasse facoltativo, questa riga cadrebbe.

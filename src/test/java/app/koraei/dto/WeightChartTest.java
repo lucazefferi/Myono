@@ -19,7 +19,7 @@ import org.junit.jupiter.api.Test;
  * linea che li unisce e metti in scala da 0 a 100 con scarti di 20 kg"</i> — e poi, visto il
  * disegno: <i>"andamento peso fallo partire da 40 e scatti di 10"</i>, e infine
  * <i>"uno scarto da -15 kg a +15 kg del peso attuale"</i>, e infine <i>"anzi
- * ±10 kg con scarti da 2,5 kg"</i>. Ogni volta lo stesso difetto in forma piu' piccola: spazio vuoto
+ * ±10 kg con scarti da 2,5 kg"</i>, e infine <i>"limiti a ±5 kg con intervalli da 2 kg"</i>. Ogni volta lo stesso difetto in forma piu' piccola: spazio vuoto
  * sotto la linea che schiaccia i punti in cima. Adesso l'asse segue l'atleta.
  *
  * <p>Quello che questi controlli tengono fermo e' la parte che un ritocco successivo romperebbe in
@@ -42,37 +42,46 @@ class WeightChartTest {
                 targetKg == null ? null : new BigDecimal(targetKg));
     }
 
-    /** Dieci chili sopra e sotto la mediana, con una riga ogni due e mezzo: nove in tutto. */
+    /**
+     * Cinque chili sopra e sotto la mediana, con una riga ogni due: cinque righe.
+     *
+     * <p>Le righe stanno a ±4 e non a ±5 perche' partono dalla mediana e vanno in fuori di due alla
+     * volta: cosi' quella centrale cade sempre esattamente sulla mediana, e i limiti restano quelli
+     * chiesti anche se non sono multipli del passo. Il chilo che avanza sopra e sotto e' aria, ed e'
+     * anche cio' che tiene i punti staccati dal bordo del disegno.
+     */
     @Test
-    @DisplayName("l'asse sta dieci chili sopra e sotto il peso di adesso")
+    @DisplayName("l'asse sta cinque chili sopra e sotto il peso di adesso")
     void theAxisFollowsTheAthlete() {
         List<WeightChart.Grid> grid = of("82.0").grid();
 
         assertThat(grid).extracting(g -> g.kg().toPlainString())
-                .containsExactly("90", "87.5", "85", "82.5", "80", "77.5", "75", "72.5", "70");
-        assertThat(grid.get(4).kg().intValue())
+                .containsExactly("86", "84", "82", "80", "78");
+        assertThat(grid.get(2).kg().intValue())
                 .as("la mediana cade esattamente sulla riga di mezzo")
-                .isEqualTo(80);
+                .isEqualTo(82);
         assertThat(Double.parseDouble(grid.get(0).y()))
                 .as("la riga piu' alta e' quella con la y piu' piccola")
-                .isLessThan(Double.parseDouble(grid.get(8).y()));
+                .isLessThan(Double.parseDouble(grid.get(4).y()));
     }
 
     /**
-     * I mezzi chili si leggono nella lingua di chi guarda.
+     * L'etichetta si scrive nella lingua di chi guarda.
      *
-     * <p>E' la ragione per cui l'etichetta resta un numero fino all'ultimo invece di essere scritta
-     * qui: "77,5" per un italiano e "77.5" per un inglese, e il separatore appartiene alla richiesta,
-     * non al grafico.
+     * <p>Con righe intere non si vede, ed e' proprio per questo che il numero resta un numero fino
+     * all'ultimo: il passo e' gia' cambiato tre volte - 20, 10, 2,5, 2 - e a mezzo chilo di distanza
+     * "77,5" e "77.5" sono due cose diverse per due atleti diversi.
      */
     @Test
-    @DisplayName("le righe intere non portano decimali, le mezze si')")
+    @DisplayName("l'etichetta si scrive nella lingua di chi guarda")
     void theRulesAreWrittenForWhoeverIsLooking() {
         List<WeightChart.Grid> grid = of("82.0").grid();
 
-        assertThat(grid.get(4).kgLabel(Locale.ITALY)).isEqualTo("80");
-        assertThat(grid.get(5).kgLabel(Locale.ITALY)).isEqualTo("77,5");
-        assertThat(grid.get(5).kgLabel(Locale.UK)).isEqualTo("77.5");
+        assertThat(grid.get(2).kgLabel(Locale.ITALY)).isEqualTo("82");
+        assertThat(new WeightChart.Grid(new java.math.BigDecimal("77.5"), "0")
+                .kgLabel(Locale.ITALY)).isEqualTo("77,5");
+        assertThat(new WeightChart.Grid(new java.math.BigDecimal("77.5"), "0")
+                .kgLabel(Locale.UK)).isEqualTo("77.5");
     }
 
     /**
@@ -82,25 +91,32 @@ class WeightChartTest {
      * della bilancia: la stessa settimana verrebbe disegnata contro righe diverse da una mattina
      * all'altra, e due schermate a un giorno di distanza non sarebbero confrontabili.
      */
+    /**
+     * A scatti di due, ed e' dovuto scendere con l'asse.
+     *
+     * <p>Era ai dieci, giusto per un asse largo trenta o venti chili e sbagliato per uno largo
+     * dieci: chi pesa 84,9 avrebbe avuto mediana 80 e si sarebbe trovato sulla riga piu' alta del
+     * proprio grafico, e un etto in piu' avrebbe ribaltato tutto il disegno a 85-95 mettendolo su
+     * quella piu' bassa. Ai due l'atleta non e' mai a piu' di un chilo dal centro, l'asse si muove
+     * comunque a scatti e non di continuo, e la mediana cade sempre su una riga.
+     */
     @Test
-    @DisplayName("la mediana si muove a scatti di dieci, non a ogni etto")
+    @DisplayName("la mediana si muove a scatti di due, non a ogni etto")
     void theMedianHoldsStill() {
-        assertThat(of("82.6").grid().get(4).kg().intValue())
-                .as("il caso vero: 82,6 kg, mediana 80, come detto")
-                .isEqualTo(80);
-        assertThat(of("79.1").grid().get(4).kg().intValue())
-                .as("tre chili e mezzo in meno e l'asse non si e' mosso")
-                .isEqualTo(80);
-        assertThat(of("74.4").grid().get(4).kg().intValue())
-                .as("e sotto i 75 scatta")
-                .isEqualTo(70);
+        assertThat(of("82.6").grid().get(2).kg().intValue()).isEqualTo(82);
+        assertThat(of("82.9").grid().get(2).kg().intValue())
+                .as("tre etti in piu' e l'asse non si e' mosso")
+                .isEqualTo(82);
+        assertThat(of("84.9").grid().get(2).kg().intValue())
+                .as("e chi sta a 84,9 e' al centro del proprio grafico, non sul bordo")
+                .isEqualTo(84);
     }
 
     /** Costruito sull'ultima pesata, non sulla prima: e' li' che l'atleta si trova adesso. */
     @Test
     @DisplayName("l'asse e' centrato sulla pesata piu' recente")
     void theAxisIsBuiltOnTheNewestReading() {
-        assertThat(of("95.0", "90.0", "72.2").grid().get(4).kg().intValue()).isEqualTo(70);
+        assertThat(of("95.0", "90.0", "72.2").grid().get(2).kg().intValue()).isEqualTo(72);
     }
 
     /**
@@ -118,9 +134,9 @@ class WeightChartTest {
         double bassa = Double.parseDouble(dots.get(2).cy());
 
         assertThat(bassa - alta)
-                .as("mezzo chilo su un asse di venti vale due punti e mezzo per cento "
-                        + "dell'altezza: visibile, e non un crollo")
-                .isBetween(1.5, 4.0);
+                .as("mezzo chilo su un asse di dieci vale cinque per cento dell'altezza: "
+                        + "visibile, e non un crollo")
+                .isBetween(3.0, 8.0);
     }
 
     /** Una pesata e' una misura, due sono una linea. */
@@ -166,14 +182,14 @@ class WeightChartTest {
     void aReadingOutsideTheAxisSitsOnTheNearestRule() {
         WeightChart sceso = of("112.0", "80.0");
 
-        assertThat(sceso.dots().get(0).cy())
-                .as("centododici contro un asse 70-90: sta sulla riga in cima")
-                .isEqualTo(sceso.grid().get(0).y());
+        assertThat(Double.parseDouble(sceso.dots().get(0).cy()))
+                .as("centododici contro un asse 75-85: sta al bordo alto, sopra la riga piu' alta")
+                .isLessThan(Double.parseDouble(sceso.grid().get(0).y()));
 
         WeightChart salito = of("40.0", "80.0");
-        assertThat(salito.dots().get(0).cy())
-                .as("e quaranta sta su quella in fondo")
-                .isEqualTo(salito.grid().get(8).y());
+        assertThat(Double.parseDouble(salito.dots().get(0).cy()))
+                .as("e quaranta sta al bordo basso, sotto la riga piu' bassa")
+                .isGreaterThan(Double.parseDouble(salito.grid().get(4).y()));
     }
 
     /**
@@ -213,16 +229,16 @@ class WeightChartTest {
     @Test
     @DisplayName("l'obiettivo si disegna solo se cade dentro all'asse")
     void theTargetIsDrawnOnlyWhenItIsOnTheChart() {
-        WeightChart dentro = withTarget("78.0", "83.0", "82.6");
+        WeightChart dentro = withTarget("81.0", "83.0", "82.6");
 
         assertThat(dentro.hasTarget()).isTrue();
         assertThat(Double.parseDouble(dentro.targetY()))
-                .as("fra la riga dei 77,5 e quella degli 80, dove cade 78")
-                .isBetween(Double.parseDouble(dentro.grid().get(4).y()),
-                        Double.parseDouble(dentro.grid().get(5).y()));
+                .as("fra la riga degli 80 e quella degli 82, dove cade 81")
+                .isBetween(Double.parseDouble(dentro.grid().get(2).y()),
+                        Double.parseDouble(dentro.grid().get(3).y()));
 
-        assertThat(withTarget("60.0", "83.0", "82.6").hasTarget())
-                .as("sessanta contro un asse 70-90: non si disegna")
+        assertThat(withTarget("70.0", "83.0", "82.6").hasTarget())
+                .as("settanta contro un asse 77-87: non si disegna")
                 .isFalse();
         assertThat(of("83.0", "82.6").hasTarget())
                 .as("e senza obiettivo non c'e' niente da disegnare")

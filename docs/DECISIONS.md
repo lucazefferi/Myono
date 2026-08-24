@@ -1451,3 +1451,51 @@ non quando cambia il codice. È il difetto di processo che questa sezione ammett
   Da tenere presente sul report in sé: era una scansione **Light non autenticata**, quindi 40 test di
   configurazione e zero su SQLi, XSS, injection o autorizzazione. «Rischio medio, 0 critici» dice che
   le intestazioni sono a posto, non che l'applicazione sia stata provata.
+
+- **Le animazioni partono al centro dello schermo, o subito se sono già lì o più in alto.** *«TUTTE
+  le animazioni devono partire quando sono circa a centro schermo, o in alto se presenti già in
+  apertura, altrimenti rischiamo che l'utente non le veda e avvengano fuori schermo.»*
+
+  Il meccanismo c'era già — chi porta `data-when-seen` prende `is-visible` quando entra nella fascia
+  centrale — ma la scorciatoia per «è già in pagina, parti subito» usava la prova sbagliata: *sotto
+  la piega*, cioè sotto il bordo dello schermo. Sbagliava tutto il ceto di mezzo: le figure già in
+  pagina al caricamento ma vicine al bordo basso partivano immediatamente e finivano prima che
+  qualcuno ci arrivasse scorrendo. È il caso del grafico del peso, che sta sotto il modulo della
+  pesata.
+
+  Ora il confine è uno solo, il bordo **basso** della fascia centrale, e vale per i contatori e per i
+  disegni: chi comincia sotto quel bordo aspetta, chi comincia dentro la fascia o sopra parte subito
+  — e per chi sta sopra è anche l'unica occasione, perché scorrendo si allontana dalla fascia invece
+  di avvicinarsi.
+
+- **Il trascinamento per ricaricare è tornato, e `overscroll-behavior-y: none` è andato via.** Era
+  stato messo per il rimbalzo di fine pagina che sollevava la barra in basso, e il commento di allora
+  diceva che perdere il refresh era «un prezzo che si paga volentieri». Non lo era. E non c'è una via
+  di mezzo: il rimbalzo in fondo e il trascinamento in cima sono lo stesso comportamento del browser
+  visto ai due capi della pagina, `contain` toglie comunque il refresh, quindi resta il predefinito.
+  Se la barra tornasse a sollevarsi, la strada è compensare il rimbalzo dentro `--viewport-bottom` —
+  dove oggi lo scarto negativo viene azzerato di proposito — e non spegnere di nuovo un gesto del
+  telefono.
+
+- **La spiegazione dell'anello dice cosa significa il numero, non come è calcolato.** Diceva «un
+  punteggio unico ricavato da quei due numeri, alto quando la settimana assomiglia alle tue solite»:
+  vera e inutile, perché descriveva l'aritmetica a chi voleva sapere se allenarsi oggi. Ora parte da
+  lì e dà tre appigli — 95/100 fresco, 65/100 allenati senza esagerare, 20/100 riposa — e solo dopo
+  spiega che il punteggio scende in tutte e due le direzioni. Il limite dichiarato resta dov'era: non
+  sa nulla di sonno, stress o malattia.
+
+- **L'idratazione esce dal monitor nutrizionale.** Era l'unica delle quattro barre che misurava una
+  cosa che l'applicazione non può vedere: chilocalorie, carboidrati, proteine e grassi arrivano da
+  una fotografia o da quello che l'atleta scrive, i millilitri d'acqua da nessuno dei due — nessuno
+  fotografa un bicchiere d'acqua. Restava a zero quasi sempre, e faceva sembrare rotte anche le altre
+  tre.
+
+  Via con lei la casella per impostarne il bersaglio: **un bersaglio che non compare da nessuna parte
+  è peggio di nessun bersaglio**, è un numero che l'atleta crede di aver messo al lavoro. Quindi
+  quattro campi invece di cinque nel modulo, il bersaglio derivato dal peso non si calcola più, e la
+  riga d'idratazione sparisce anche dallo storico dei sette giorni.
+
+  **Le colonne del database restano.** `users.target_water_ml` e `nutrition_entries.water_ml`
+  continuano a esistere e a essere scritte quando una stima le porta: quello che qualcuno aveva già
+  registrato non si perde, e riaccendere la barra un giorno è una modifica al template. Toglierle
+  sarebbe una migrazione distruttiva, che nessuno ha chiesto.

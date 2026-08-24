@@ -72,7 +72,7 @@ class EatingDayOnTheCardTest {
         when(clock.today(profile)).thenReturn(CALENDAR_DAY);
         when(clock.dayOfEating(profile)).thenReturn(DAY_OF_EATING);
         when(targets.forProfile(any(), anyList()))
-                .thenReturn(new NutritionTargets.Targets(2000, 278, 185, 66, 2909));
+                .thenReturn(new NutritionTargets.Targets(2000, 278, 185, 66));
         when(entries.findByUserIdAndLoggedOnOrderByCreatedAtDesc(ATHLETE, DAY_OF_EATING))
                 .thenReturn(List.of());
 

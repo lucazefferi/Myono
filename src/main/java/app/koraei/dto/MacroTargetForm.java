@@ -3,6 +3,11 @@ package app.koraei.dto;
 /**
  * The athlete's own ceilings for the nutrition monitor, as the form carries them.
  *
+ * <p>There were five and there are four: hydration is gone from the monitor, and a ceiling that
+ * cannot be seen anywhere is worse than none — it is a number the athlete believes they have put to
+ * work. What was already stored in {@code users.target_water_ml} is left alone rather than dropped:
+ * nothing reads it, and nothing loses it either.
+ *
  * <p>Every field is an {@link Integer} and every one may be null, because null is the ordinary state
  * and it means something precise: "work this one out for me". An empty field therefore goes back to
  * the estimate rather than setting a ceiling of zero, which is what an athlete clearing a box
@@ -19,23 +24,20 @@ public class MacroTargetForm {
     private Integer proteinG;
     private Integer carbsG;
     private Integer fatG;
-    private Integer waterMl;
 
     public MacroTargetForm() {
     }
 
-    public MacroTargetForm(Integer kcal, Integer proteinG, Integer carbsG, Integer fatG,
-            Integer waterMl) {
+    public MacroTargetForm(Integer kcal, Integer proteinG, Integer carbsG, Integer fatG) {
         this.kcal = kcal;
         this.proteinG = proteinG;
         this.carbsG = carbsG;
         this.fatG = fatG;
-        this.waterMl = waterMl;
     }
 
-    /** True when the athlete has overridden at least one of the five. */
+    /** True when the athlete has overridden at least one of the four. */
     public boolean hasAny() {
-        return kcal != null || proteinG != null || carbsG != null || fatG != null || waterMl != null;
+        return kcal != null || proteinG != null || carbsG != null || fatG != null;
     }
 
     public Integer getKcal() {
@@ -68,13 +70,5 @@ public class MacroTargetForm {
 
     public void setFatG(Integer fatG) {
         this.fatG = fatG;
-    }
-
-    public Integer getWaterMl() {
-        return waterMl;
-    }
-
-    public void setWaterMl(Integer waterMl) {
-        this.waterMl = waterMl;
     }
 }

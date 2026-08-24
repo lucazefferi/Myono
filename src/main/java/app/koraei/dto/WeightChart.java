@@ -51,28 +51,33 @@ public record WeightChart(List<Dot> dots, String line, List<Grid> grid, String t
      * pinned at 0–100, which is honest and mostly empty — nought is a weight nobody has. Then 40–100,
      * which is still forty kilogrammes of nothing under the line for somebody at eighty-two.
      *
-     * <p>Now it follows the athlete: <i>"uno scarto da -15 kg a +15 kg del peso attuale arrotondato
-     * al peso intero più vicino (es io 82 kg mediana 80, limite basso 65 alto 95)"</i>, and then,
-     * looking at it, <i>"anzi ±10 kg con scarti da 2,5 kg"</i>. The middle of the drawing is where
-     * they are, and the twenty kilogrammes around it are the range a person actually moves through —
-     * which is the width at which a real change is visible and an invented one still is not.
+     * <p>Now it follows the athlete: <i>"uno scarto da -15 kg a +15 kg del peso attuale"</i>, then
+     * <i>"anzi ±10 kg con scarti da 2,5 kg"</i>, and finally <i>"imposta limiti a ±5 kg con
+     * intervalli da 2 kg"</i>. The middle of the drawing is where they are, and ten kilogrammes is
+     * the width at which a week's worth of change is legible without being invented.
      *
-     * <p><b>Rounded to the nearest ten, not to the nearest whole.</b> That is what makes the axis
-     * hold still: a whole-kilogramme median would shift every time the scales moved, so the same
-     * week would be drawn against a different set of rules from one morning to the next, and two
-     * screenshots a day apart could not be compared. On tens it moves only when the athlete has
-     * genuinely moved, and the worked example lands exactly where it was said to — 82,6 kg to a
-     * median of 80, low 65, high 95.
+     * <p><b>Rounded, so the axis holds still.</b> A median taken straight from the scales would
+     * shift by a hundred grammes every morning, so the same week would be drawn against a different
+     * set of rules from one day to the next and two screenshots could not be compared. Rounding is
+     * what stops that: it moves only when the athlete has genuinely moved.
      *
-     * <p>The rules are drawn every two and a half kilogrammes across the twenty: nine of them, with
-     * the median exactly on the middle one. Ten would have been four lines in the whole chart, and
-     * the rules are what let somebody read a height off it.
+     * <p><b>To the nearest two, and that had to change with the range.</b> It was tens, which was
+     * right for an axis thirty or twenty kilogrammes wide and is wrong for one that is ten: somebody
+     * at 84,9 kg would get a median of 80 and sit on the very top rule of their own chart, and a
+     * hundred grammes more would flip the whole drawing to 85–95 and put them on the bottom one. On
+     * twos the athlete is never more than a kilogramme from the middle, the axis still moves in
+     * steps rather than continuously, and the median always lands exactly on a rule — because the
+     * rules are on the same two-kilogramme grid.
+     *
+     * <p>The rules are drawn every two across the ten: five of them, the middle one under the
+     * athlete, and a kilogramme of air above the top rule and below the bottom one so the dots never
+     * touch the edge of the drawing.
      */
-    public static final BigDecimal HALF_RANGE_KG = BigDecimal.TEN;
-    /** The median is rounded to a multiple of this. */
-    public static final int MEDIAN_STEP_KG = 10;
+    public static final BigDecimal HALF_RANGE_KG = new BigDecimal("5");
+    /** The median is rounded to a multiple of this, which is also the spacing of the rules. */
+    public static final int MEDIAN_STEP_KG = 2;
     /** And the rules are drawn every this many kilogrammes across the range. */
-    public static final BigDecimal STEP_KG = new BigDecimal("2.5");
+    public static final BigDecimal STEP_KG = new BigDecimal("2");
 
     /**
      * One weigh-in: a dot on the line, its day and figure, and when it lights up.
@@ -152,8 +157,13 @@ public record WeightChart(List<Dot> dots, String line, List<Grid> grid, String t
 
         // In BigDecimal and not in doubles: stepping by 2,5 in floating point drifts, and the axis
         // would print "77,499999" on the day the drift crossed a rounding boundary.
+        // Dalla mediana in fuori, non dal limite in dentro: cosi' la riga centrale cade sempre
+        // esattamente sulla mediana, e i limiti restano quelli chiesti anche quando non sono
+        // multipli del passo - sopra la riga piu' alta e sotto la piu' bassa resta un chilo d'aria,
+        // che e' anche cio' che tiene i punti staccati dal bordo del disegno.
         List<Grid> grid = new ArrayList<>();
-        for (BigDecimal kg = top; kg.compareTo(bottom) >= 0; kg = kg.subtract(STEP_KG)) {
+        for (BigDecimal kg = median.add(HALF_RANGE_KG.divideToIntegralValue(STEP_KG).multiply(STEP_KG));
+                kg.compareTo(bottom) >= 0; kg = kg.subtract(STEP_KG)) {
             grid.add(new Grid(kg.stripTrailingZeros(),
                     coordinate(yOf(kg.doubleValue(), bottom, top))));
         }

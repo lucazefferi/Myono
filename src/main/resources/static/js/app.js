@@ -1806,9 +1806,38 @@
   var osservatore = osservatoreCon({ threshold: 0.5 }, countUp);
 
   /** Vero quando l'elemento e' disegnato e sta sotto al bordo inferiore dello schermo. */
-  function sottoLaPiega(element) {
+  /*
+    ---------- quando una figura deve aspettare, e quando puo' partire subito ----------
+
+    "TUTTE le animazioni devono partire quando sono circa a centro schermo, o in alto se presenti
+    gia' in apertura, altrimenti rischiamo che l'utente non le veda e avvengano fuori schermo."
+
+    Sono due casi e un solo confine, ed e' il bordo BASSO della fascia centrale:
+
+    - una figura che comincia SOTTO quel bordo aspetta. Non e' ancora guardata - e' spuntata dal
+      fondo, o e' fuori schermo del tutto - e l'osservatore la fara' partire quando entrera' nella
+      fascia. Qui rientra il grafico del peso, che sta sotto il modulo della pesata: era in pagina
+      all'apertura, quindi partiva subito, e chi ci arrivava scorrendo lo trovava gia' disegnato -
+      "l'animazione deve partire quando e' a centro schermo".
+
+    - una figura che comincia DENTRO la fascia, o SOPRA di essa, parte subito. E' sotto gli occhi
+      adesso, e per quella sopra e' anche l'unica occasione: scorrendo si allontana dalla fascia
+      invece di avvicinarsi, quindi aspettare vorrebbe dire non partire mai. E' l'anello in cima
+      alla home.
+
+    La prova era "sta sotto la piega", cioe' sotto il bordo dello schermo: sbagliava tutto il ceto di
+    mezzo, le figure gia' in pagina ma in fondo, che sono esattamente quelle che l'atleta non fa in
+    tempo a vedere.
+  */
+  var FASCIA = 0.3;
+
+  function daAspettare(element) {
     var box = element.getBoundingClientRect();
-    return box.width > 0 && box.top > (window.innerHeight || 0);
+    if (box.width <= 0) {
+      return false;
+    }
+    var altezza = window.innerHeight || 0;
+    return box.top > altezza * (1 - FASCIA);
   }
 
   function guarda(element) {
@@ -1816,7 +1845,7 @@
     if (!parti) {
       return;
     }
-    if (!osservatore || !sottoLaPiega(element)) {
+    if (!osservatore || !daAspettare(element)) {
       countUp(element);
       return;
     }
@@ -1860,6 +1889,9 @@
    * quello finito, sempre.
    */
   var osservatoreFigure = osservatoreCon(
+      // -30% da sopra e da sotto: la stessa FASCIA della prova qui sopra, scritta nell'unita' che
+      // l'osservatore capisce. Cambiarne una sola sconnette le due strade - la figura che parte
+      // subito e quella che parte scorrendo seguirebbero due regole diverse.
       { rootMargin: '-30% 0px -30% 0px', threshold: 0 },
       function (element) {
         element.classList.add('is-visible');
@@ -1867,7 +1899,7 @@
 
   function quandoInquadrate(root) {
     (root || document).querySelectorAll('[data-when-seen]').forEach(function (element) {
-      if (!osservatoreFigure || !sottoLaPiega(element)) {
+      if (!osservatoreFigure || !daAspettare(element)) {
         element.classList.add('is-visible');
         return;
       }

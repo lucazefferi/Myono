@@ -118,7 +118,7 @@ public class NutritionService {
                         .toList();
         return new NutritionDay(day, rows, new NutritionDay.Targets(targetsForDay.kcal(),
                 targetsForDay.carbsG(), targetsForDay.proteinG(), targetsForDay.fatG(),
-                targetsForDay.waterMl(), own.hasAny()));
+                own.hasAny()));
     }
 
     /**
@@ -132,7 +132,7 @@ public class NutritionService {
     public NutritionDay.Targets estimatedTargets(UUID userId) {
         var estimate = targets.forProfile(users.getProfile(userId), goals.findFor(userId));
         return new NutritionDay.Targets(estimate.kcal(), estimate.carbsG(), estimate.proteinG(),
-                estimate.fatG(), estimate.waterMl(), false);
+                estimate.fatG(), false);
     }
 
     /**

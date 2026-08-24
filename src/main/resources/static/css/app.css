@@ -4287,18 +4287,26 @@ input[type="file"]:hover { border-color: var(--accent-line); }
 .site-footer { padding-bottom: calc(var(--bar-h) + 28px + env(safe-area-inset-bottom, 0px)); }
 
 /*
-  E la pagina finisce dove finisce.
+  ---------- rimosso: html { overscroll-behavior-y: none } ----------
 
-  "Quando arrivi in fondo alla home fa scorrere ancora e sposta la tab rapida." Non era la barra a
-  scorrere: e' il rimbalzo di fine pagina: trascinando oltre l'ultimo pixel, il browser sposta tutta
-  la pagina - e con lei quello che sta fisso sopra, che si stacca dal fondo dello schermo e sale.
-  Sembra un pezzo di interfaccia che si e' sganciato.
+  C'era per il rimbalzo di fine pagina: "quando arrivi in fondo alla home fa scorrere ancora e
+  sposta la tab rapida". Trascinando oltre l'ultimo pixel il browser sposta tutta la pagina, e con
+  lei quello che sta fisso sopra, che si stacca dal fondo dello schermo e sale.
 
-  overscroll-behavior-y: none dice al browser di non fare niente oltre la fine. Si perde il
-  trascinamento per ricaricare su Android, ed e' un prezzo che si paga volentieri: questa e'
-  un'applicazione dove non si ricarica mai a mano, e in cambio la barra sta dove deve.
+  Toglierla era il prezzo, e il commento di allora lo diceva: "si perde il trascinamento per
+  ricaricare, ed e' un prezzo che si paga volentieri". Non lo era: "perche' non funziona piu' il
+  refresh scrollando in basso la scheda, e rimettilo".
+
+  E non c'e' una via di mezzo. Il rimbalzo in fondo e il trascinamento per ricaricare in cima sono
+  lo stesso comportamento del browser visto ai due capi della pagina, e overscroll-behavior li
+  governa insieme: "none" li spegne tutti e due, "contain" toglie comunque il trascinamento per
+  ricaricare, e solo il valore predefinito li lascia tutti e due. Quindi resta il predefinito, che e'
+  nessuna regola.
+
+  Se la barra in basso dovesse tornare a sollevarsi in fondo alla home, la strada e' compensare il
+  rimbalzo dentro a --viewport-bottom - dove oggi lo scarto negativo viene azzerato di proposito,
+  vedi gap() in app.js - e non spegnere di nuovo un gesto del telefono.
 */
-html { overscroll-behavior-y: none; }
 
 /* ---------- logo mark ---------- */
 .logo { display: inline-flex; align-items: center; min-height: 44px; gap: 10px; }
@@ -5340,7 +5348,6 @@ input, select, textarea { color-scheme: inherit; }
 .macro-carbs  { --macro: var(--accent); }
 .macro-protein { --macro: #2ee6ff; }
 .macro-fat     { --macro: #ffc233; }
-.macro-water   { --macro: #7fe3ff; }
 
 .nutrition-head {
   display: flex;

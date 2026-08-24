@@ -20,14 +20,14 @@ import java.util.List;
  *              zeros that might be a bug
  */
 public record NutritionHistoryDay(LocalDate day, int kcal, BigDecimal carbsG, BigDecimal proteinG,
-        BigDecimal fatG, int waterMl, int meals) {
+        BigDecimal fatG, int meals) {
 
     public static NutritionHistoryDay of(LocalDate day, List<NutritionDay.Entry> entries) {
         // No targets, so a Targets with nothing in it: this is only ever asked for its totals.
         NutritionDay totals = new NutritionDay(day, entries,
-                new NutritionDay.Targets(null, null, null, null, null, false));
+                new NutritionDay.Targets(null, null, null, null, false));
         return new NutritionHistoryDay(day, totals.totalKcal(), totals.totalCarbsG(),
-                totals.totalProteinG(), totals.totalFatG(), totals.totalWaterMl(), entries.size());
+                totals.totalProteinG(), totals.totalFatG(), entries.size());
     }
 
     /** Nothing logged. The row says so in words rather than showing four zeros. */
