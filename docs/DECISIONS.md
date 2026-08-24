@@ -1533,3 +1533,36 @@ non quando cambia il codice. È il difetto di processo che questa sezione ammett
 
   Le larghezze `fill-N` hanno smesso di appartenere alle barre dei macro: erano l'unica cosa che
   avrebbe dovuto essere scritta due volte, e ora sono una famiglia sola per tutta l'applicazione.
+
+- **Il pannello della riserva rifatto sul riferimento: nome a sinistra, «N% utilizzato» a destra,
+  barra larga quanto il pannello.** La prima versione erano due colonnine strette con una barretta
+  ciascuna: di quella schermata aveva preso l'idea e non la forma, e due barre larghe cinquanta pixel
+  non si confrontano con niente. *«Deve essere una cosa del genere, graficamente come è su Claude.»*
+
+  **La barra si riempie con quello che è stato speso**, e per una revisione faceva il contrario. Una
+  barra che si svuota legge come una batteria, che è una cosa che si possiede; una che si riempie
+  legge come un contatore, che è una cosa che si consuma. Qui è la seconda.
+
+  **La percentuale è l'unica cifra sul pannello.** I conteggi c'erano — «25 domande tue» — e
+  contraddicevano l'istruzione che ha prodotto il resto: il «?» era stato svuotato dei tetti perché
+  l'atleta non sappia quante ne ha, e un titolo che diceva 25 lo rivelava in corpo più grande della
+  frase che lo stava nascondendo. Il colore avvisa in tre gradini — quieto, ambra a 70, rosso a 90 —
+  perché il punto di un colore qui è che si noti senza essere letto, e una tinta che scivola dell'uno
+  per cento alla volta è una tinta che nessuno nota. `--warn` è stato dichiarato accanto a `--ok` e
+  `--danger` invece di essere inventato sul posto.
+
+- **`\n` in un foglio di stile non è spazzatura: è un selettore.** Segnalato come una spaziatura —
+  *«lunedì è troppo attaccato alla frase sopra»* — ed era un'altra cosa. Fra `.diet-empty` e
+  `.agenda-hint` c'era una riga con due caratteri, una barra rovesciata e una enne, finita lì da
+  un'elaborazione di testo che non l'aveva convertita in un a capo vero (commit `492c415`).
+
+  In CSS `\n` è la lettera `n` scritta in fuga, quindi il browser leggeva un identificatore, ci
+  attaccava quello che seguiva e otteneva `n .agenda-hint` — che non corrisponde a nulla.
+  **Quella regola non si applicava da settimane**: niente margine e niente dimensione del carattere,
+  e sembrava una spaziatura sbagliata.
+
+  Quello che rende il difetto cattivo è che non si vede: il file resta valido, le graffe restano
+  bilanciate, ogni altra regola funziona, e l'unica traccia è una regola che non si applica.
+  Trovato leggendo il `selectorText` dal CSSOM invece che il file — il file era perfetto, il browser
+  no. Un test scorre il foglio e vieta `\n`, `\t` e `\r` letterali: costa una lettura e rende il
+  difetto impossibile.

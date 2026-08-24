@@ -35,15 +35,18 @@ class AiAllowanceTest {
     }
 
     @Test
-    @DisplayName("both ceilings are on the page, each with its own figure")
+    @DisplayName("both ceilings are on the page, each as its own meter")
     void theHomeShowsBothCounters() throws IOException {
         String fragment = read(FRAGMENT);
 
         assertThat(fragment)
                 .as("the athlete's own allowance")
-                .contains("th:text=\"${aiAllowance.left()}\"")
+                .contains("#{ai.left.used(${aiAllowance.usedPercent()})}")
                 .as("and the one the coach spends on comments nobody asked for")
-                .contains("th:text=\"${aiAllowance.adviceLeft()}\"");
+                .contains("#{ai.left.used(${aiAllowance.adviceUsedPercent()})}");
+        assertThat(fragment.split("class=\"ai-left-track\"", -1).length - 1)
+                .as("una barra per riserva, e due riserve")
+                .isEqualTo(2);
         // Niente conteggio da zero qui: si accende quando entra nello schermo, e questo vive in
         // un pannello che si apre gia' sul proprio contenuto - ripartirebbe da zero a ogni apertura,
         // che si legge come un caricamento e non come un residuo.
@@ -95,18 +98,24 @@ class AiAllowanceTest {
         // comparirebbero solo dopo una pressione, e un contatore che si nasconde non conta.
         int sommario = fragment.indexOf("<summary>");
         int corpo = fragment.indexOf("</summary>");
-        assertThat(fragment.indexOf("${aiAllowance.left()}")).isBetween(sommario, corpo);
-        assertThat(fragment.indexOf("${aiAllowance.adviceLeft()}")).isBetween(sommario, corpo);
+        assertThat(fragment.indexOf("${aiAllowance.usedPercent()}")).isBetween(sommario, corpo);
+        assertThat(fragment.indexOf("${aiAllowance.adviceUsedPercent()}")).isBetween(sommario, corpo);
+
+        // E nessun conteggio assoluto: erano "25 domande tue", e rivelavano il tetto in corpo piu'
+        // grande della frase che lo stava nascondendo.
+        assertThat(fragment)
+                .as("solo percentuali: un conteggio direbbe quante ne hai in un giorno")
+                .doesNotContain("${aiAllowance.left()}")
+                .doesNotContain("${aiAllowance.adviceLeft()}");
 
         // Una barra per cifra, e la larghezza arriva come classe: la Content-Security-Policy non
         // ammette stili in linea, quindi senza la classe la barra resterebbe a zero per tutti.
         assertThat(fragment)
-                .as("due barre, una per riserva")
-                .contains("'fill-' + ${aiAllowance.leftPercent()}")
-                .contains("'fill-' + ${aiAllowance.advicePercent()}");
-        assertThat(fragment.indexOf("aiAllowance.leftPercent()"))
-                .as("anche le barre stanno nel sommario, accanto alla cifra che accompagnano")
-                .isBetween(sommario, corpo);
+                .as("due barre, una per riserva, e il colore che avvisa quando si riempiono")
+                .contains("'fill-' + ${aiAllowance.usedPercent()}")
+                .contains("'fill-' + ${aiAllowance.adviceUsedPercent()}")
+                .contains("${aiAllowance.usedLevel()}")
+                .contains("${aiAllowance.adviceUsedLevel()}");
 
         // I due tetti NON si dicono piu'. Li diceva - arrivavano dal server come parametri, cosi'
         // una frase non poteva diventare falsa quando la configurazione cambiava - e sono stati

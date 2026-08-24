@@ -209,6 +209,10 @@
   --danger: #ff5c5c;
   --danger-ink: #ffb3b3;
   --ok: #7ee787;
+  /* Il gradino di mezzo fra --ok e --danger: "ne resta, ma non tanto". Dichiarato qui accanto agli
+     altri due perche' un colore semantico che vive in un solo punto del foglio e' un colore che il
+     prossimo reinventa leggermente diverso. */
+  --warn: #f0b429;
 
   --r: 22px;
   --r-sm: 16px;
@@ -321,6 +325,8 @@
   --danger: #c62828;
   --danger-ink: #8c1d1d;
   --ok: #1a7f37;
+  /* Piu' scuro del gemello notturno: su fondo chiaro un ambra brillante non si legge. */
+  --warn: #a35c00;
 
 }
 
@@ -4917,44 +4923,37 @@ body { overflow-x: clip; }
 }
 /* Su tutta la riga successiva: e' un <span> e non un <div> perche' sta dentro a <summary>, che
    accetta solo contenuto di testo. */
-/* Su tutta la riga successiva, e le due colonne larghe uguali: due barre di larghezze diverse non
-   si confrontano, e confrontarle e' l'unica cosa per cui una barra esiste. */
-.ai-left-pair { flex: 0 0 100%; display: flex; gap: 18px; margin-top: 4px; }
-.ai-left-item { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; }
-.ai-left-n {
-  font-family: var(--sans);
-  font-size: 24px;
-  font-weight: 800;
-  line-height: 1;
-  color: var(--ink);
-  /* Le due cifre non devono ballare quando cambiano di larghezza. */
-  font-variant-numeric: tabular-nums;
-}
-.ai-left-label { margin-top: 3px; font-size: 12px; line-height: 1.3; color: var(--mut2); }
 /*
-  ---------- e sotto ogni cifra, quanto ne resta ----------
+  ---------- due misuratori, uno per riserva ----------
 
-  "Invece di un contatore mettine due, con una barra di progresso percentuale."
+  "Deve essere una cosa del genere, graficamente come e' su Claude", con la schermata d'uso a
+  fianco: ogni riserva e' una riga larga quanto il pannello - il nome a sinistra, "N% utilizzato" a
+  destra - e sotto una barra piena per tutta la larghezza. La prima versione erano due colonnine
+  strette con una barretta ciascuna: aveva preso l'idea di quella schermata e non la forma, e due
+  barre larghe cinquanta pixel non si confrontano con niente.
 
-  La barra dice quello che la cifra da sola non puo' dire: ventidue puo' essere quasi tutto o quasi
-  niente, e da quando il "?" non scrive piu' i totali e' l'unica cosa che lo racconta.
+  La barra si riempie con quello che e' stato SPESO. Una che si svuota legge come una batteria, che
+  e' una cosa che si possiede; una che si riempie legge come un contatore, che e' una cosa che si
+  consuma. Qui e' la seconda.
 
-  Si riempie con quello che RESTA, non con quello che e' stato speso, perche' sta sotto la cifra che
-  dice quanto resta: una barra che si svuota mentre il numero accanto scende e' la stessa frase detta
-  due volte, una che si riempie mentre il numero scende sono due frasi che sembrano contraddirsi.
-
-  Due colori, gli stessi delle due cifre a cui appartengono: l'accento per le domande dell'atleta, un
-  grigio piu' quieto per i commenti che il coach scrive da solo - sono la riserva di cui l'atleta non
-  decide, e non devono competere con la sua.
-
-  min-height sulla riga: senza, la casella collassa e non si vede nulla. E' un <span> perche' sta
-  dentro a <summary>, che accetta solo contenuto di testo.
+  Su tutta la riga successiva al titolo, e in colonna: sono <span> e non <div> perche' stanno dentro
+  a <summary>, che accetta solo contenuto di testo.
 */
+.ai-left-meters { flex: 0 0 100%; display: flex; flex-direction: column; gap: 14px; margin-top: 10px; }
+.ai-left-meter { display: flex; flex-direction: column; gap: 7px; }
+.ai-left-line { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.ai-left-what { font-size: 13.5px; color: var(--ink); }
+.ai-left-pct {
+  font-size: 12.5px;
+  color: var(--mut);
+  /* Le percentuali non devono ballare da 5% a 100%. */
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
 .ai-left-track {
   display: block;
   width: 100%;
-  height: 4px;
-  margin-top: 8px;
+  height: 6px;
   border-radius: 999px;
   background: var(--track);
   overflow: hidden;
@@ -4964,11 +4963,17 @@ body { overflow-x: clip; }
   height: 100%;
   border-radius: 999px;
   background: var(--accent);
-  /* Cresce dal proprio bordo sinistro: dal centro direbbe "si sta gonfiando" invece di
-     "si sta riempiendo". */
-  transform-origin: left center;
 }
-.ai-left-fill--advice { background: var(--mut2); }
+/*
+  E il colore avvisa, in tre gradini e non con una sfumatura: il punto di un colore qui e' che si
+  noti senza essere letto, e una tinta che scivola dell'uno per cento alla volta e' una tinta che
+  nessuno nota. Il giallo a settanta, il rosso a novanta - dove "ne resta parecchio" ha smesso di
+  essere vero per la riserva di una giornata.
+*/
+.ai-left-fill--low { background: var(--warn); }
+.ai-left-fill--spent { background: var(--danger); }
+/* Una volta sola, sotto tutte e due: le riserve si riazzerano insieme. */
+.ai-left-reset { font-size: 12px; line-height: 1.3; color: var(--mut2); }
 .ai-left .explain-body { margin-top: 10px; }
 
 /* The greeting closes the hero, so it needs air above it now. */
@@ -6948,7 +6953,6 @@ body.is-dragging-session * {
 }
 /* Nessun margine proprio: e' una sezione della pagina e segue il passo delle altre. */
 .diet-empty { font-size: 13px; }
-\n
 /*
   ---------- the week, as seven rows ----------
 
@@ -6959,7 +6963,10 @@ body.is-dragging-session * {
   The grip is the only thing with touch-action: none. On the whole row the page could not be
   scrolled by touching a session, which is a worse problem than a drag that needs aiming.
 */
-.agenda-hint { margin: 0 0 12px; font-size: 12px; line-height: 1.5; }
+/* Ventidue e non dodici: lunedi' era troppo attaccato alla frase sopra. La sua riga non e' un
+   paragrafo che segue un altro paragrafo, e' l'inizio di una lista - e una lista che comincia alla
+   stessa distanza a cui vanno a capo le righe della frase sopra sembra l'ultima riga della frase. */
+.agenda-hint { margin: 0 0 22px; font-size: 12px; line-height: 1.5; }
 .agenda-week { list-style: none; margin: 0; padding: 0; }
 .agenda-day {
   padding: 8px 0 8px 10px;

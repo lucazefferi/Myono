@@ -36,32 +36,54 @@
     <summary>
         <span class="ai-left-head" th:text="#{ai.left.heading}">Left today</span>
         <span class="explain-mark" aria-hidden="true">?</span>
-        <!--/* Due riserve, due barre. "Invece di un contatore mettine due, con una barra di
-             progresso percentuale": la cifra dice quanto resta, la barra dice quanto resta rispetto
-             a quanto c'era - che e' l'informazione che una cifra da sola non da'. Ventidue puo'
-             essere quasi tutto o quasi niente, e finche' il tetto non e' scritto da nessuna parte
-             solo la barra lo racconta.
+        <!--/*
+          Due righe, come la schermata d'uso che l'atleta gia' conosce: titolo a sinistra, "N%
+          utilizzato" a destra, e sotto una barra larga quanto il pannello. Indicata come
+          riferimento - "deve essere una cosa del genere, graficamente come e' su Claude" - dopo una
+          prima versione a due colonnine strette, che di quella schermata aveva preso l'idea e non la
+          forma.
 
-             La larghezza arriva come classe e non come stile in linea: la nostra
-             Content-Security-Policy non ammette il secondo. Sono le stesse fill-N delle barre dei
-             macro, che da oggi non appartengono piu' a quelle. */-->
-        <span class="ai-left-pair">
-            <span class="ai-left-item">
-                <span class="ai-left-n" th:text="${aiAllowance.left()}">25</span>
-                <span class="ai-left-label" th:text="#{ai.left.questions}">your questions</span>
+          Percentuale e basta, nessun conteggio. Le cifre c'erano - "25 domande tue" - e
+          contraddicevano l'istruzione che ha prodotto tutto il resto: il "?" e' stato svuotato dei
+          tetti perche' l'atleta non sappia quante ne ha, e un titolo che diceva 25 lo rivelava in
+          corpo piu' grande della frase che lo stava nascondendo. Una percentuale dice a che punto
+          della giornata si e' senza dire quanto e' lunga la giornata.
+
+          La larghezza arriva come classe e non come stile in linea: la nostra
+          Content-Security-Policy non ammette il secondo. Sono le stesse fill-N delle barre dei
+          macro.
+        */-->
+        <span class="ai-left-meters">
+            <span class="ai-left-meter">
+                <span class="ai-left-line">
+                    <span class="ai-left-what" th:text="#{ai.left.questions}">your questions</span>
+                    <span class="ai-left-pct"
+                          th:text="#{ai.left.used(${aiAllowance.usedPercent()})}">40% used</span>
+                </span>
                 <span class="ai-left-track">
                     <span class="ai-left-fill"
-                          th:classappend="'fill-' + ${aiAllowance.leftPercent()}"></span>
+                          th:classappend="'fill-' + ${aiAllowance.usedPercent()}
+                                          + ' ' + ${aiAllowance.usedLevel()}"></span>
                 </span>
             </span>
-            <span class="ai-left-item">
-                <span class="ai-left-n" th:text="${aiAllowance.adviceLeft()}">16</span>
-                <span class="ai-left-label" th:text="#{ai.left.advice}">coach comments</span>
+
+            <span class="ai-left-meter">
+                <span class="ai-left-line">
+                    <span class="ai-left-what" th:text="#{ai.left.advice}">coach comments</span>
+                    <span class="ai-left-pct"
+                          th:text="#{ai.left.used(${aiAllowance.adviceUsedPercent()})}">10% used</span>
+                </span>
                 <span class="ai-left-track">
-                    <span class="ai-left-fill ai-left-fill--advice"
-                          th:classappend="'fill-' + ${aiAllowance.advicePercent()}"></span>
+                    <span class="ai-left-fill"
+                          th:classappend="'fill-' + ${aiAllowance.adviceUsedPercent()}
+                                          + ' ' + ${aiAllowance.adviceUsedLevel()}"></span>
                 </span>
             </span>
+
+            <!--/* Una volta sola, e non sotto ogni barra: le due riserve si riazzerano insieme, alla
+                 mezzanotte dell'atleta. Ripeterlo due volte sarebbe la stessa frase scritta due
+                 volte per somigliare a una schermata dove i due tempi sono diversi. */-->
+            <span class="ai-left-reset" th:text="#{ai.left.reset}">Resets at midnight</span>
         </span>
     </summary>
     <!--/*
@@ -74,8 +96,7 @@
       premium".
 
       Quello che resta e' la parte che serve davvero a chi apre il "?": perche' le riserve sono due
-      e non una, e quando si riazzerano. I numeri continuano a esistere - sono le due cifre qui
-      sopra, e le barre dicono a che punto sono - semplicemente il totale non e' piu' scritto.
+      e non una. Quando si riazzerano lo dice il pannello, sotto le barre.
     */-->
     <p class="explain-body" th:text="#{ai.left.body}">Two separate allowances.</p>
 </details>

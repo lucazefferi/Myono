@@ -274,32 +274,62 @@ public class AiBudgetGuard {
             boolean unlimited) {
 
         /**
-         * How much of each allowance is still there, as a percentage, for the two bars.
+         * How much of each allowance has been <b>spent</b>, as a percentage, for the two bars.
          *
-         * <p>Asked for looking at the drawer: <i>"invece di un contatore mettine due, con una barra
-         * di progresso percentuale"</i>. It is the share <b>remaining</b> and not the share spent,
-         * because it sits directly under the figure that says what remains — a bar that empties
-         * while the number beside it falls is one statement made twice, and a bar that fills while
-         * the number falls is two statements that look like a contradiction.
+         * <p>Spent and not remaining, and it was the other way round for one revision. The panel was
+         * shown a reference — the usage screen the athlete already knows from Claude — and there the
+         * bar fills as the allowance goes: <i>"25% utilizzato"</i> with a quarter of the track
+         * coloured. A bar that empties reads as a battery, which is a thing you own; a bar that
+         * fills reads as a meter, which is a thing you are spending. The second is what this is.
+         *
+         * <p><b>And it is the only figure on the panel now.</b> The counts were there — "25 domande
+         * tue" — and they contradicted the instruction that produced the rest of this change: the
+         * "?" was emptied of the ceilings so the athlete would not know how many they get, and a
+         * headline saying 25 gave it away in larger type than the sentence that was hiding it. A
+         * percentage says how far through the day they are without saying how long the day is.
          *
          * <p>Rounded to fives because the width arrives as a class: our Content-Security Policy
          * allows no inline style, so the stylesheet holds twenty-one widths and the server picks
-         * one. It is the same device the nutrition bars use, and now literally the same classes.
+         * one. It is the same device the nutrition bars use, and literally the same classes.
          */
-        public int leftPercent() {
-            return shareOf(left, cap);
+        public int usedPercent() {
+            return spentShareOf(left, cap);
         }
 
-        public int advicePercent() {
-            return shareOf(adviceLeft, adviceCap);
+        public int adviceUsedPercent() {
+            return spentShareOf(adviceLeft, adviceCap);
         }
 
-        private static int shareOf(long remaining, long ceiling) {
+        /**
+         * The modifier the bar takes, so a nearly spent allowance looks like one.
+         *
+         * <p>Three steps and not a gradient: the point of a colour here is that it is noticed
+         * without being read, and a hue that drifts by one per cent a time is a hue nobody notices.
+         * Eighty per cent is where "there is plenty" stops being true for a day's allowance.
+         */
+        public String usedLevel() {
+            return levelOf(usedPercent());
+        }
+
+        public String adviceUsedLevel() {
+            return levelOf(adviceUsedPercent());
+        }
+
+        private static String levelOf(int used) {
+            if (used >= 90) {
+                return "ai-left-fill--spent";
+            }
+            return used >= 70 ? "ai-left-fill--low" : "";
+        }
+
+        private static int spentShareOf(long remaining, long ceiling) {
             if (ceiling <= 0) {
+                // No ceiling means nothing has been spent against one. An empty bar is the honest
+                // drawing; a full one would say the opposite of the truth.
                 return 0;
             }
-            long clamped = Math.max(0, Math.min(ceiling, remaining));
-            return (int) (Math.round(clamped * 100.0 / ceiling / 5) * 5);
+            long spent = ceiling - Math.max(0, Math.min(ceiling, remaining));
+            return (int) (Math.round(spent * 100.0 / ceiling / 5) * 5);
         }
     }
 
