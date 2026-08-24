@@ -79,7 +79,7 @@ the server's public IP address. Do this *before* the first start: Caddy proves
 domain ownership to Let's Encrypt by answering a request on that name, so the
 DNS must already resolve.
 
-Verify with `dig +short coach.example.com` — it must print your server's IP.
+Verify with `dig +short coach.example.com` — it must print the server's IP.
 
 ### 2.3 Clone and configure
 
@@ -274,9 +274,9 @@ PostgreSQL service.
 ### 7.3 The volume
 
 Railway containers have an ephemeral filesystem. Without a volume the uploaded
-`.FIT` files disappear on every redeploy, and this fails *quietly*: the database
-survives, the dashboard keeps working, and only the GDPR export silently stops
-including the original files — the one thing nobody checks.
+`.FIT` files disappear on every redeploy. The database can survive and activity
+summaries can keep working, which makes the loss easy to miss, but the original
+source files are gone and can no longer be used for reprocessing or recovery.
 
 On the application service, add a Railway volume mounted at **`/data/fit`**.
 
@@ -382,10 +382,10 @@ Each step tells you something the next one cannot.
    session: `SELECT extname FROM pg_extension;` should list `timescaledb` and
    `vector`. If the application started, they are — V1 could not have run
    otherwise.
-4. **The volume is mounted.** Import a `.FIT` file, then redeploy, then open the
-   privacy page and export. If the ZIP still contains `fit-files/`, the volume is
-   working. This is the check that catches the silent failure in 7.3, and it is
-   the only way to catch it.
+4. **The volume is mounted.** Import a `.FIT` file, redeploy, then open the same
+   activity again. The activity summary must still be present, and the original
+   file must still exist under the mounted `/data/fit` storage path. This catches
+   the silent source-file loss described in 7.3.
 5. **The coach answers.** Ask it something with a number in the answer — "how far
    did I run this week?" — and compare with the dashboard. Matching figures mean
    it is calling the tools; a confident wrong number means it is not, and that is
@@ -503,9 +503,8 @@ end-user support, and without the variable the footer link is simply absent.
 elevation, calories. It does not return the original `.FIT` file, and this
 integration does not fetch per-second streams. So an activity imported from
 Strava has a row, a training-load score and a place in the readiness calculation,
-but **no second-by-second chart and no stored file** — and therefore nothing in
-the GDPR export beyond its summary. Manual `.FIT` upload remains the higher-fidelity
-path, which is why it has not been removed.
+but **no second-by-second chart and no stored file**. Manual `.FIT` upload remains
+the higher-fidelity path, which is why it has not been removed.
 
 ### 7.8 What this deployment does not have
 
