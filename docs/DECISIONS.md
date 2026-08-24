@@ -1602,3 +1602,47 @@ non quando cambia il codice. È il difetto di processo che questa sezione ammett
   stessa. Venticinque domande al giorno di questa forma costano più di venticinque risposte da sei
   frasi — è il prezzo della qualità che è stata chiesta, ed è anche il motivo per cui il tetto è
   rimasto sulla sola chat.
+
+- **Pulizia: codice morto, colonne morte, e un controllo OWASP che non ha trovato niente.** Chiesto
+  in una riga sola — *«fai una pulizia del codice morto, fai un controllo WASP ten, fai un controllo
+  generale del codice, elimina tabelle non necessarie, colonne non necessarie, eccetera»* — e vale la
+  pena dire prima di tutto quello che **non** è stato fatto: nessuna tabella è stata eliminata,
+  perché tutte e ventotto sono lette da qualcosa. Contarle e dire "sono tutte vive" è un risultato,
+  non un lavoro mancato.
+
+  **L'idratazione se ne va davvero, non solo dallo schermo.** La barra era già stata tolta dal
+  monitor; restavano `nutrition_entries.water_ml` e `users.target_water_ml`, scritte da nessuno e
+  lette da nessuno. V56 le lascia cadere. È una migrazione **distruttiva** e il file lo dice: i
+  millilitri già registrati non tornano. Erano stati tenuti apposta finché l'istruzione riguardava la
+  sola schermata — adesso la pulizia è stata chiesta, e una colonna che nessuna riga di codice nomina
+  più è un campo che il prossimo schema deve spiegare a chi lo legge.
+
+  **Le due formule che erano diventate una copia sola.** `NutritionTargets` calcolava Mifflin-St
+  Jeor due volte: una dentro `forProfile`, una in un metodo pubblico `restingKcal` che nessuno
+  chiamava più — la quarta casella della dashboard mostra ormai il solo allenamento, non "base più
+  allenamento". Due espressioni che si limitavano a essere d'accordo. Adesso è un metodo solo, di
+  pacchetto: `forProfile` è l'unico chiamante, e il test che verifica che un taglio non scenda mai
+  sotto il metabolismo basale confronta il target con **la stessa aritmetica** da cui è stato
+  costruito, invece che con una seconda copia.
+
+  **Il resto è piccolo e vale elencarlo perché è il tipo di cosa che nessuno nota:** sedici import
+  inutilizzati nel codice di produzione e due nei test; `AthleteProfile.ASSUMED_RESTING_HR`, un
+  duplicato mai usato di `TrainingLoadCalculator.DEFAULT_RESTING_HR`;
+  `PlannedSessionService.DAYS_ON_AGENDA`, dichiarato pubblico e chiamato da niente; due selettori
+  morti (`.activity-row`, `.activity-metrics`) rimasti dentro due regole vive dopo che le classi
+  erano sparite dai template. Nessun metodo privato inutilizzato, nessun template irraggiungibile —
+  quelli dell'onboarding sembrano tali solo perché il nome della vista si compone a runtime.
+
+  **Il controllo OWASP non ha trovato niente da correggere**, ed è scritto per intero in
+  `docs/SECURITY-REVIEW.md` con quello che è stato guardato area per area: i trentanove endpoint con
+  un id nel percorso uno per uno, i quattro `th:utext` risaliti fino a chi scrive la colonna, la
+  cifratura dei token Strava, l'allow-list delle fotografie. Un capitolo che dice "tutto a posto"
+  senza dire dove ha guardato non serve a nessuno.
+
+  **L'unica cosa aggiunta è un guardrail**, e sta dove il rischio è che un domani sembri innocuo:
+  `PublicPathsTest` fissa per intero l'elenco dei percorsi pubblici e la riga che chiude tutti gli
+  altri. La regola forte di `SecurityConfig` è che si nega per difetto — un controller aggiunto
+  domani è autenticato perché nessuno ha detto il contrario — e l'unico modo di aggirarla è
+  aggiungere una riga a quell'elenco: due secondi di scrittura dentro una modifica che parla d'altro.
+  Adesso costa anche una motivazione in un file il cui unico argomento è chi può leggere senza
+  password.

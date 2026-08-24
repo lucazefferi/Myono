@@ -113,16 +113,9 @@ public class NutritionTargets {
             return Targets.none();
         }
         double weight = profile.weightKg().doubleValue();
-        double height = profile.heightCm() == null
-                ? DEFAULT_HEIGHT_CM : profile.heightCm().doubleValue();
-        int age = ageOf(profile.birthDate());
 
-        // Mifflin-St Jeor, with the athlete's own constant when they have told us: +5 for men, -161
-        // for women, and the midpoint of the two when they have not. That gap is 166 kcal a day -
-        // more than the meal somebody would skip to hit a target - which is why the question is asked
-        // rather than averaged away.
-        double restingKcal = 10 * weight + 6.25 * height - 5 * age + sexConstant(profile);
-        // And their own activity factor rather than one constant for everybody: sedentary to six
+        double restingKcal = restingKcal(profile);
+        // Their own activity factor rather than one constant for everybody: sedentary to six
         // sessions a week is 1.2 to 1.725, which on a 1700 kcal resting rate is nearly 900 kcal.
         double maintenance = restingKcal * profile.activityFactor();
 
@@ -155,25 +148,27 @@ public class NutritionTargets {
     }
 
     /**
-     * What the athlete spends existing, before any training: resting metabolism, rounded.
+     * What the athlete spends existing, before any training: resting metabolism, Mifflin-St Jeor.
      *
-     * <p>Deliberately the resting figure and not the {@link #forProfile} energy target, which already
-     * has the activity factor folded in. The fourth tile on the dashboard shows expenditure as
-     * "base + training", and it can only do that honestly if the base excludes the training —
-     * otherwise the day's workout would be counted twice, once inside the multiplier and once beside
-     * it.
+     * <p>With the athlete's own constant when they have told us: +5 for men, -161 for women, and the
+     * midpoint of the two when they have not. That gap is 166 kcal a day — more than the meal
+     * somebody would skip to hit a target — which is why the question is asked rather than averaged
+     * away. Height falls back to {@link #DEFAULT_HEIGHT_CM} for the same reason a missing weight
+     * does not: a target is worth computing from three figures out of four.
      *
-     * @return kcal a day at rest, or null when the profile has no weight to compute it from
+     * <p>One method rather than the formula written twice. It used to be public and copied inline
+     * into {@link #forProfile}, which meant the floor a cut is held to and the figure the rest of
+     * the application could ask for were two expressions that happened to agree. Package-private
+     * now: {@code forProfile} is the only caller, and the test in this package asserts the floor
+     * against the same arithmetic the target was built from rather than a second copy of it.
+     *
+     * @return kcal a day at rest; the caller has already established the profile has a weight
      */
-    public Integer restingKcal(AthleteProfile profile) {
-        if (profile == null || profile.weightKg() == null || profile.weightKg().signum() <= 0) {
-            return null;
-        }
+    double restingKcal(AthleteProfile profile) {
         double weight = profile.weightKg().doubleValue();
         double height = profile.heightCm() == null
                 ? DEFAULT_HEIGHT_CM : profile.heightCm().doubleValue();
-        return (int) Math.round(10 * weight + 6.25 * height - 5 * ageOf(profile.birthDate())
-                + sexConstant(profile));
+        return 10 * weight + 6.25 * height - 5 * ageOf(profile.birthDate()) + sexConstant(profile);
     }
 
     /**

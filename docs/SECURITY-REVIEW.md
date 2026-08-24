@@ -225,3 +225,31 @@ backstop none of this can talk its way around.
 7. The platform-wide daily cap now exists.
 8. `LogHygieneTest`, `BottomBarTest`, and the metering and isolation tests keep the properties above
    from regressing quietly.
+
+---
+
+## Second pass — agosto 2026
+
+Rifatto per intero su richiesta: *«fai un controllo WASP ten, fai un controllo generale del codice,
+elimina tabelle non necessarie, colonne non necessarie»*. Il risultato onesto è che **non è emerso
+niente da correggere**, e vale la pena scrivere che cosa è stato guardato, perché un capitolo che
+dice "tutto a posto" senza dire dove ha guardato non serve al prossimo che apre il file.
+
+| Area | Come è stata verificata | Esito |
+| --- | --- | --- |
+| A01 | Tutti i 39 endpoint con un id nel percorso, uno per uno: ognuno passa `currentUser.get().id()` accanto all'id, e il servizio dietro lo pretende. `ImportJobQueue.find` non è raggiungibile dal web — la usa solo il poller. | invariato |
+| A02 | BCrypt 12 col prefisso `{bcrypt}`; i token Strava in AES-GCM con IV casuale da 12 byte e tag a 128 bit; nessun segreto in un file tracciato — tutti da variabile d'ambiente con default vuoto. | invariato |
+| A03 | Nessuna query costruita per concatenazione: l'unico `JdbcTemplate` usa `batchUpdate` con parametri. I quattro `th:utext` rimasti mostrano tutti HTML già passato dal ripulitore OWASP (`reply.safeHtml()`, `boxAdvice.html()`, la chat, il tracker) — verificato risalendo a chi scrive le colonne. | invariato |
+| A04 | Registrazione e accesso hanno ceilings separati (`register:ip:` a ora, `login:ip:` e `login:ip-email:` al minuto); le due riserve AI restano quelle di sempre. | invariato |
+| A05 | `server.error.include-stacktrace=never`, actuator su una porta sua con quattro endpoint in sola lettura, CSP con `object-src 'none'`, devtools `optional` ed escluso dal jar. | invariato |
+| A06 | Boot 3.5.16, nessuna dipendenza pinnata a mano indietro rispetto al BOM. | invariato |
+| A07 | Rotazione della sessione all'accesso, `invalidSessionUrl`, tre sessioni per atleta, cookie `HttpOnly` + `Secure` + `SameSite=Lax` — sessione, remember-me e lingua. | invariato |
+| A08 | Ogni fotografia passa da `AiPhotoRules.reject` prima di un solo byte verso il modello: tipo dichiarato contro allow-list, 10 MB, e tutto quello che torna dal modello passa da `sanitize`. Nessuna immagine viene mai riservita. | invariato |
+| A09 | Nessuna riga di log contiene una password o un token: le sole righe che le nominano dicono *che* un tentativo è fallito, con l'id dell'atleta. | invariato |
+| A10 | L'unica destinazione esterna è Strava, e viene dalla configurazione. | invariato |
+
+**Aggiunto un solo guardrail**, dove il rischio è che una modifica futura sembri innocua:
+`PublicPathsTest` fissa per intero l'elenco dei percorsi raggiungibili senza password e la riga
+`.anyRequest().authenticated()`. Allargare la superficie anonima adesso vuol dire modificare anche
+un file il cui unico argomento è quello, e scriverci accanto il perché. `WebSecurityIT` prova già
+che le regole si comportano, ma richiede Docker e non gira a ogni build; questo sì.

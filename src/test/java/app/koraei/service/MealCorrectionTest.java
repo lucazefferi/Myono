@@ -80,7 +80,7 @@ class MealCorrectionTest {
     void theFiguresAreWorkedOutAgain() {
         when(estimates.estimate(eq(ATHLETE), eq("100 g di carne di manzo grigliata"), any()))
                 .thenReturn(new MealEstimate("100 g di carne di manzo grigliata", 370,
-                        BigDecimal.ZERO, new BigDecimal("40.0"), new BigDecimal("23.0"), 0,
+                        BigDecimal.ZERO, new BigDecimal("40.0"), new BigDecimal("23.0"),
                         "Meno grasso di prima.", null));
 
         var result = service.correct(ATHLETE, ENTRY,
@@ -108,7 +108,7 @@ class MealCorrectionTest {
     @DisplayName("the reuse key is rewritten to the corrected words")
     void theKeyFollowsTheWords() {
         when(estimates.estimate(any(), anyString(), any()))
-                .thenReturn(new MealEstimate("x", 370, null, null, null, null, null, null));
+                .thenReturn(new MealEstimate("x", 370, null, null, null, null, null));
 
         service.correct(ATHLETE, ENTRY, new MealCorrectionForm("100 g di carne di manzo grigliata"));
 
@@ -167,7 +167,7 @@ class MealCorrectionTest {
     @DisplayName("an unreadable correction changes nothing and says why")
     void anUnreadableCorrectionKeepsTheOldRow() {
         when(estimates.estimate(any(), anyString(), any()))
-                .thenReturn(new MealEstimate(null, null, null, null, null, null, null,
+                .thenReturn(new MealEstimate(null, null, null, null, null, null,
                         "nutrition.error.providerDown"));
 
         var result = service.correct(ATHLETE, ENTRY, new MealCorrectionForm("qwertyuiop"));
@@ -194,7 +194,7 @@ class MealCorrectionTest {
     private static NutritionEntry entry(String description, int kcal, NutritionSource source) {
         return new NutritionEntry(UUID.randomUUID(), ATHLETE, LocalDate.of(2026, 8, 20),
                 description, NutritionService.reuseKey(description, List.of()), kcal,
-                new BigDecimal("0.0"), new BigDecimal("60.0"), new BigDecimal("35.0"), 0,
+                new BigDecimal("0.0"), new BigDecimal("60.0"), new BigDecimal("35.0"),
                 source, false);
     }
 }

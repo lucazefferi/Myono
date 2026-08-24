@@ -10,7 +10,7 @@ import java.math.BigDecimal;
  * should be told "I could not read that" and keep their day's log, not meet an error page
  * (spec §9.10).
  *
- * <p>Every macro is nullable and that is deliberate. "Two glasses of water" has hydration and
+ * <p>Every macro is nullable and that is deliberate. A plate photographed from above has
  * nothing else; a photograph may give kcal and fat and no honest number for the rest. Null means
  * "not known", which a zero would misreport as "none".
  *
@@ -25,7 +25,7 @@ import java.math.BigDecimal;
  * @param messageKey  i18n key explaining why there is no estimate; null on success
  */
 public record MealEstimate(String description, Integer kcal, BigDecimal carbsG, BigDecimal proteinG,
-        BigDecimal fatG, Integer waterMl, String advice, String messageKey) {
+        BigDecimal fatG, String advice, String messageKey) {
 
     /**
      * What a plausible meal may contain, past which a figure is a misread rather than a meal.
@@ -39,7 +39,6 @@ public record MealEstimate(String description, Integer kcal, BigDecimal carbsG, 
      */
     public static final int MAX_KCAL = 10_000;
     public static final BigDecimal MAX_MACRO_G = new BigDecimal("2000");
-    public static final int MAX_WATER_ML = 20_000;
 
     /** As long as the column, so a description is cut rather than failing an insert. */
     public static final int MAX_DESCRIPTION = 300;
@@ -48,7 +47,7 @@ public record MealEstimate(String description, Integer kcal, BigDecimal carbsG, 
     public static final int MAX_ADVICE = 300;
 
     public static MealEstimate unavailable(String messageKey) {
-        return new MealEstimate(null, null, null, null, null, null, null, messageKey);
+        return new MealEstimate(null, null, null, null, null, null, messageKey);
     }
 
     /** True when the model had something to say about the meal beyond counting it. */
@@ -63,6 +62,6 @@ public record MealEstimate(String description, Integer kcal, BigDecimal carbsG, 
 
     /** True when nothing at all was estimated — a row like this is not worth storing. */
     public boolean isEmpty() {
-        return kcal == null && carbsG == null && proteinG == null && fatG == null && waterMl == null;
+        return kcal == null && carbsG == null && proteinG == null && fatG == null;
     }
 }

@@ -28,7 +28,7 @@ public record NutritionDay(LocalDate day, List<Entry> entries, Targets targets) 
      *               to economise on interactions and this is where economising is visible
      */
     public record Entry(UUID id, String description, Integer kcal, BigDecimal carbsG,
-            BigDecimal proteinG, BigDecimal fatG, Integer waterMl, NutritionSource source,
+            BigDecimal proteinG, BigDecimal fatG, NutritionSource source,
             boolean reused, Instant loggedAt) {
     }
 

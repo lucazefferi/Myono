@@ -26,7 +26,6 @@ import app.koraei.dto.NextWorkout;
 import app.koraei.dto.NutritionDay;
 import app.koraei.dto.NutritionHistoryDay;
 import app.koraei.dto.PlannedSessionView;
-import app.koraei.dto.WeightTrend;
 import app.koraei.dto.WorkoutSessionSummary;
 import app.koraei.model.CoachTone;
 import app.koraei.dto.WeekAtAGlance;

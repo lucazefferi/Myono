@@ -48,7 +48,7 @@ class MealAdviceTest {
     void theOpinionIsParsed() {
         MealEstimate meal = parser().parse("""
                 {"description":"150 g pollo, 60 g orzo","kcal":420,"carbsG":45,"proteinG":38,
-                 "fatG":8,"waterMl":null,
+                 "fatG":8,
                  "advice":"Proteine alte e grassi bassi: aggiungi verdura per saziarti."}
                 """);
 
@@ -67,7 +67,7 @@ class MealAdviceTest {
     @DisplayName("a reply with no advice still logs the meal")
     void theFiguresDoNotDependOnIt() {
         MealEstimate meal = parser().parse(
-                "{\"description\":\"Un bicchiere d'acqua\",\"waterMl\":250}");
+                "{\"description\":\"Una mela\",\"kcal\":95,\"carbsG\":25}");
 
         assertThat(meal.isEstimated()).isTrue();
         assertThat(meal.hasAdvice()).isFalse();

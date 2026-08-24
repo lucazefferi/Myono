@@ -158,7 +158,7 @@ public class NutritionService {
         NutritionEntry known = key == null ? null : entries.lastMatching(userId, key).orElse(null);
         if (known != null) {
             store(userId, new MealEstimate(known.getDescription(), known.getKcal(),
-                    known.getCarbsG(), known.getProteinG(), known.getFatG(), known.getWaterMl(),
+                    known.getCarbsG(), known.getProteinG(), known.getFatG(),
                     null, null), key, known.getSource(), true);
             log.info("Nutrition entry reused for user {}, no interaction spent", userId);
             // No opinion with it: nothing was asked of a model, so there is nothing new to say. The
@@ -259,7 +259,7 @@ public class NutritionService {
         NutritionEntry known = key == null ? null : entries.lastMatching(userId, key).orElse(null);
         if (known != null) {
             rewrite(userId, entryId, key, new MealEstimate(known.getDescription(), known.getKcal(),
-                    known.getCarbsG(), known.getProteinG(), known.getFatG(), known.getWaterMl(),
+                    known.getCarbsG(), known.getProteinG(), known.getFatG(),
                     null, null), known.getSource(), true);
             log.info("Nutrition entry corrected for user {} from a known meal, nothing spent",
                     userId);
@@ -300,7 +300,7 @@ public class NutritionService {
             // understood the meal to be, since that is what the figures are for, and what is matched
             // on is what was typed, since that is what will be typed again.
             entry.reestimatedAs(figures.description(), key, figures.kcal(), figures.carbsG(),
-                    figures.proteinG(), figures.fatG(), figures.waterMl(), source, reused);
+                    figures.proteinG(), figures.fatG(), source, reused);
             entries.save(entry);
         });
     }
@@ -352,7 +352,7 @@ public class NutritionService {
             boolean reused) {
         entries.save(new NutritionEntry(ids.newId(), userId, clock.dayOfEating(userId),
                 estimate.description(), key, estimate.kcal(), estimate.carbsG(),
-                estimate.proteinG(), estimate.fatG(), estimate.waterMl(), source, reused));
+                estimate.proteinG(), estimate.fatG(), source, reused));
         log.info("Nutrition entry logged for user {} from {}", userId, source);
     }
 
@@ -375,7 +375,7 @@ public class NutritionService {
 
     private static NutritionDay.Entry toEntry(NutritionEntry entry) {
         return new NutritionDay.Entry(entry.getId(), entry.getDescription(), entry.getKcal(),
-                entry.getCarbsG(), entry.getProteinG(), entry.getFatG(), entry.getWaterMl(),
+                entry.getCarbsG(), entry.getProteinG(), entry.getFatG(),
                 entry.getSource(), entry.isReused(), entry.getCreatedAt());
     }
 }

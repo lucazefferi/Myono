@@ -1,0 +1,95 @@
+package app.koraei.security;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+/**
+ * The list of paths anybody can reach without signing in, pinned to what it is meant to be.
+ *
+ * <p>Every other rule in {@code SecurityConfig} is deny-by-default, and deny-by-default is the
+ * strong part: a controller added tomorrow is authenticated because nobody said otherwise. The one
+ * way past it is this list, and adding a line to it is two seconds of typing that opens a page to
+ * the whole internet — which is exactly the kind of change that looks harmless in a diff about
+ * something else.
+ *
+ * <p>So the list is asserted whole rather than checked for anything in particular. Widening it now
+ * means editing this test too, in a file whose only subject is what strangers may read, and the
+ * reason has to be written down here beside the path.
+ *
+ * <p>Read from the source rather than from a running application on purpose: {@code WebSecurityIT}
+ * proves the rules behave, but it needs Docker and does not run on every build. This one always
+ * does.
+ */
+class PublicPathsTest {
+
+    private static final Path SOURCE =
+            Path.of("src/main/java/app/koraei/config/SecurityConfig.java");
+
+    /**
+     * Four kinds of thing, and nothing else.
+     *
+     * <ul>
+     *   <li><b>The way in</b> — {@code /login} and its throttled twin, {@code /register}.
+     *   <li><b>The vetrina</b> — {@code /}, and {@code /privacy-policy}, which the registration form
+     *       asks people to accept: a consent given against a document behind a password is not an
+     *       informed consent.
+     *   <li><b>A machine callback</b> — {@code /webhooks/strava}, which cannot hold a session and is
+     *       checked by its subscription id instead.
+     *   <li><b>Decoration shipped in the jar</b> — stylesheets, scripts, fonts, artwork, the error
+     *       pages. Uploads are deliberately absent: those are served per owner by their own
+     *       controller.
+     * </ul>
+     */
+    private static final List<String> EXPECTED = List.of(
+            "/", "/login", "/login/throttled", "/register", "/privacy-policy",
+            "/webhooks/strava",
+            "/css/**", "/js/**", "/vendor/**", "/fonts/**", "/img/**",
+            "/favicon.ico", "/error/**");
+
+    @Test
+    @DisplayName("nothing is public that is not on the list")
+    void thePublicSurfaceIsExactlyThis() throws IOException {
+        assertThat(permitAllPaths()).containsExactlyInAnyOrderElementsOf(EXPECTED);
+    }
+
+    /**
+     * And the rule that makes the list meaningful: everything else needs a password.
+     *
+     * <p>Without this line a future edit could keep the list exactly as it is and still open the
+     * application, by changing what happens to the requests that are not on it.
+     */
+    @Test
+    @DisplayName("every other request is authenticated")
+    void everythingElseIsClosed() throws IOException {
+        assertThat(source()).contains(".anyRequest().authenticated()");
+    }
+
+    /** The string literals inside the {@code requestMatchers(...).permitAll()} call. */
+    private static List<String> permitAllPaths() throws IOException {
+        String source = source();
+        int start = source.indexOf(".requestMatchers(");
+        int end = source.indexOf(".permitAll()", start);
+        assertThat(start).as("the permitAll block is still where this test looks").isNotNegative();
+        assertThat(end).as("the permitAll block is still where this test looks").isGreaterThan(start);
+
+        List<String> paths = new java.util.ArrayList<>();
+        Matcher literal = Pattern.compile("\"([^\"]+)\"").matcher(source.substring(start, end));
+        while (literal.find()) {
+            paths.add(literal.group(1));
+        }
+        return paths;
+    }
+
+    private static String source() throws IOException {
+        return Files.readString(SOURCE, StandardCharsets.UTF_8);
+    }
+}

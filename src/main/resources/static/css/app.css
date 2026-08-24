@@ -2516,42 +2516,6 @@ input[type="file"] {
   text-transform: uppercase;
 }
 
-/* ---------- activity list ---------- */
-.activity-list { list-style: none; padding: 0; margin: 0; }
-.activity-row { border-bottom: 1px solid var(--line-soft); }
-.activity-row:last-child { border-bottom: none; }
-.activity-link { display: block; padding: 15px 0; color: var(--ink); }
-.activity-link:hover { text-decoration: none; }
-.activity-link:hover .activity-sport { color: var(--accent-text); }
-.activity-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
-.activity-sport {
-  font-family: var(--cond);
-  font-weight: 600;
-  font-size: 16px;
-  letter-spacing: 1.8px;
-  text-transform: uppercase;
-}
-.activity-date { color: var(--mut); font-size: 13px; }
-.activity-metrics {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 14px;
-  margin-top: 6px;
-  color: var(--mut);
-  font-size: 14px;
-}
-
-/* Where the workout came from. Pushed to the end of the row, quieter than the numbers beside it:
-   it answers "is my watch still syncing?" and is not something anybody reads first. */
-.activity-origin {
-  margin-left: auto;
-  font-family: var(--cond);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 1.4px;
-  text-transform: uppercase;
-  color: var(--mut2);
-}
 
 /* "estimate", on the expenditure tile. Quiet, but present on the number itself rather than only in
    the note below - somebody reading the tile alone must still see it.
@@ -2996,21 +2960,6 @@ a.memory-card:hover .memory-more { color: var(--accent-text); }
 .memory-edit textarea { margin: 8px 0; }
 .memory-add { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line-soft); }
 
-.filter-form { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 14px; align-items: end; }
-.filter-form label { margin: 12px 0 8px; }
-.filter-form button { grid-column: 1 / -1; }
-
-.pager {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-top: 18px;
-  font-family: var(--cond);
-  font-size: 14px;
-  letter-spacing: 1.6px;
-  text-transform: uppercase;
-}
-.pager-position { color: var(--mut); }
 
 /* ---------- activity detail ---------- */
 .detail-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
@@ -3064,10 +3013,8 @@ a.memory-card:hover .memory-more { color: var(--accent-text); }
   text-transform: uppercase;
   color: var(--mut);
 }
-.badge-pending, .badge-running { color: var(--accent-text); border-color: var(--accent-line); background: var(--accent-soft); }
-.badge-completed { color: var(--ok); border-color: rgba(126, 231, 135, .4); }
+.badge-pending { color: var(--accent-text); border-color: var(--accent-line); background: var(--accent-soft); }
 .badge-failed { color: var(--danger); border-color: rgba(255, 92, 92, .4); }
-.badge-duplicate { color: var(--mut2); }
 
 .upload-results { list-style: none; padding: 0; margin: 0 0 16px; font-size: 14px; }
 .upload-results li {
@@ -4461,8 +4408,8 @@ input[type="file"]:hover { border-color: var(--accent-line); }
    on <body> is what several mobile browsers treat as a reason to stop honouring position: fixed
    on the page. `clip` cuts the overflow off without creating one. */
 body { overflow-x: clip; }
-.card, .bubble, .job, .memory, .activity-row { min-width: 0; }
-.bubble-text, .memory-text, .job-name, .activity-metrics, .muted, p {
+.card, .bubble, .job, .memory { min-width: 0; }
+.bubble-text, .memory-text, .job-name, .muted, p {
   overflow-wrap: anywhere;
   word-break: break-word;
 }
@@ -4472,29 +4419,6 @@ body { overflow-x: clip; }
 .job-time { font-family: var(--cond); font-size: 12px; letter-spacing: 1.4px; color: var(--mut2); }
 .upload-results li span:first-child { min-width: 0; overflow-wrap: anywhere; }
 
-/* ---------- pagination ---------- */
-.pager {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  gap: 12px;
-  margin-top: 20px;
-  padding-top: 16px;
-  border-top: 1px solid var(--line-soft);
-}
-.pager a {
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  padding: 9px 16px;
-  color: var(--mut);
-  white-space: nowrap;
-}
-.pager a:hover { border-color: var(--accent-line); color: var(--accent-text); text-decoration: none; }
-/* First link sits left, second right, and the counter stays centred even when
-   one of the two is missing on the first or last page. */
-.pager a:first-of-type { justify-self: start; }
-.pager a:last-of-type { justify-self: end; }
-.pager-position { grid-column: 2; justify-self: center; color: var(--mut); white-space: nowrap; }
 
 /* ---------- readiness ring ---------- */
 /*
@@ -6187,31 +6111,6 @@ input, select, textarea { color-scheme: inherit; }
 .set-label > .ico { width: 13px; height: 13px; color: var(--ico-tint, var(--accent)); }
 
 /* ---------- what is left of the week ---------- */
-/*
-  The one card that says what to do, so it is allowed to be plain: a list of
-  shortfalls and, if a schedule has gone cold, its name and the button. No
-  chart, no ring, nothing to interpret.
-*/
-.next-workout .next-gaps { list-style: none; margin: 0; padding: 0; }
-.next-gap {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 11px 0;
-  border-bottom: 1px solid var(--line-soft);
-}
-.next-gap:last-child { border-bottom: none; }
-.next-gap-sport { font-size: 15.5px; font-weight: 600; color: var(--ink); }
-.next-gap-left {
-  font-family: var(--cond);
-  font-size: 14px;
-  letter-spacing: 1.2px;
-  text-transform: uppercase;
-  color: var(--accent-ink);
-  white-space: nowrap;
-}
-.next-nothing { margin: 0; }
 
 /* Rest is the whole card when it applies, so it gets the weight of a statement
    rather than of a row. */

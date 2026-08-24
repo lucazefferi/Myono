@@ -11,7 +11,6 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 
 import app.koraei.model.Accent;
 import app.koraei.model.Background;
-import app.koraei.model.SupportedLanguage;
 import app.koraei.model.Theme;
 import app.koraei.service.AthleteClock;
 import app.koraei.util.LookCookie;

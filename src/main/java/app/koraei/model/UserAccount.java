@@ -141,8 +141,6 @@ public class UserAccount {
     @Column(name = "target_fat_g")
     private Short targetFatG;
 
-    @Column(name = "target_water_ml")
-    private Integer targetWaterMl;
 
     /**
      * When the athlete explicitly consented to processing health data (GDPR art. 9). Required at
@@ -408,13 +406,6 @@ public class UserAccount {
         this.targetFatG = targetFatG;
     }
 
-    public Integer getTargetWaterMl() {
-        return targetWaterMl;
-    }
-
-    public void setTargetWaterMl(Integer targetWaterMl) {
-        this.targetWaterMl = targetWaterMl;
-    }
 
     public SupportedLanguage getPreferredLanguage() {
         // Parsed defensively: if the column ever held an unexpected value, the UI falls back to the

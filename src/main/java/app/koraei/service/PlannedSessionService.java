@@ -506,9 +506,6 @@ public class PlannedSessionService {
                 .toList();
     }
 
-    /** How many rows one week of the agenda draws. Seven, because a week is seven days. */
-    public static final int DAYS_ON_AGENDA = 7;
-
     // ---------- il mese, come calendario ----------
 
     /**

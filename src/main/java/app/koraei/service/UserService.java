@@ -365,9 +365,8 @@ public class UserService {
         account.setTargetProteinG(shortOrNull(form.getProteinG()));
         account.setTargetCarbsG(shortOrNull(form.getCarbsG()));
         account.setTargetFatG(shortOrNull(form.getFatG()));
-        // target_water_ml non si tocca piu': l'idratazione non e' piu' nel monitor, quindi non c'e'
-        // piu' un modulo che la scriva. La colonna resta com'e' - quello che qualcuno aveva gia'
-        // impostato non si perde, e non c'e' nessun posto in cui possa ricomparire da sola.
+        // Quattro campi e non piu' cinque: l'idratazione e' uscita dal monitor, e la colonna che
+        // ne teneva il bersaglio e' stata tolta con la migrazione V56.
         return null;
     }
 

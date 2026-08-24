@@ -58,9 +58,6 @@ public record AthleteProfile(
          */
         boolean onboardingPending) {
 
-    /** Default resting heart rate assumed when the athlete has not declared one (spec §9.4). */
-    public static final int ASSUMED_RESTING_HR = 60;
-
     public static AthleteProfile from(UserAccount account) {
         return new AthleteProfile(
                 account.getDisplayName(),

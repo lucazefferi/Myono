@@ -223,7 +223,9 @@ class NutritionTargetsTest {
 
         var cutting = targets.forProfile(athlete, List.of(AthleteGoal.WEIGHT_LOSS));
 
-        assertThat(cutting.kcal()).isGreaterThanOrEqualTo(targets.restingKcal(athlete));
+        // Rounded the same way forProfile rounds its own total, so the two figures are comparable.
+        assertThat(cutting.kcal())
+                .isGreaterThanOrEqualTo((int) Math.round(targets.restingKcal(athlete)));
     }
 
     /** No goals at all is the behaviour every existing caller had, and it must not have moved. */

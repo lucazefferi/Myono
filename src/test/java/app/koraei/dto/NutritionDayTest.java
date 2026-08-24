@@ -14,9 +14,10 @@ import org.junit.jupiter.api.Test;
 /**
  * Summing a day, and the two things that would quietly corrupt the total.
  *
- * <p>The first is treating a null macro as zero. "Two glasses of water" has hydration and nothing
- * else; counting its missing protein as 0 g is arithmetically identical here but semantically wrong
- * everywhere it is averaged, which is the same reason V1 stores a missing power reading as null.
+ * <p>The first is treating a null macro as zero. A plate photographed from above gives kcal and
+ * little else; counting its missing protein as 0 g is arithmetically identical here but
+ * semantically wrong everywhere it is averaged, which is the same reason V1 stores a missing power
+ * reading as null.
  *
  * <p>The second is a bar wider than its track. Eating over the target is normal, and a fill of 140%
  * is a rendering bug — the number beside the bar already says the athlete went over.
@@ -24,12 +25,12 @@ import org.junit.jupiter.api.Test;
 class NutritionDayTest {
 
     private static NutritionDay.Entry entry(Integer kcal, String carbs, String protein,
-            String fat, Integer waterMl) {
+            String fat) {
         return new NutritionDay.Entry(UUID.randomUUID(), "150 g pollo", kcal,
                 carbs == null ? null : new BigDecimal(carbs),
                 protein == null ? null : new BigDecimal(protein),
                 fat == null ? null : new BigDecimal(fat),
-                waterMl, NutritionSource.TEXT, false, Instant.now());
+                NutritionSource.TEXT, false, Instant.now());
     }
 
     private static NutritionDay day(List<NutritionDay.Entry> entries) {
@@ -41,9 +42,9 @@ class NutritionDayTest {
     @DisplayName("totals add up what is known and skip what is not")
     void sumsOnlyWhatIsKnown() {
         NutritionDay today = day(List.of(
-                entry(420, "45", "38", "8", null),
-                entry(180, "20", null, "4", null),
-                entry(null, null, null, null, 500)));
+                entry(420, "45", "38", "8"),
+                entry(180, "20", null, "4"),
+                entry(null, null, null, null)));
 
         assertThat(today.totalKcal()).isEqualTo(600);
         assertThat(today.totalCarbsG()).isEqualByComparingTo("65");

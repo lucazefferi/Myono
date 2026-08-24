@@ -80,9 +80,6 @@ public class NutritionEntry {
     @Column(name = "fat_g", precision = 6, scale = 1)
     private BigDecimal fatG;
 
-    @Column(name = "water_ml")
-    private Integer waterMl;
-
     @Enumerated(EnumType.STRING)
     @Column(name = "source", nullable = false, length = 12)
     private NutritionSource source;
@@ -106,7 +103,7 @@ public class NutritionEntry {
 
     public NutritionEntry(UUID id, UUID userId, LocalDate loggedOn, String description,
             String descriptionKey, Integer kcal, BigDecimal carbsG, BigDecimal proteinG,
-            BigDecimal fatG, Integer waterMl, NutritionSource source, boolean reused) {
+            BigDecimal fatG, NutritionSource source, boolean reused) {
         this.id = id;
         this.userId = userId;
         this.loggedOn = loggedOn;
@@ -116,7 +113,6 @@ public class NutritionEntry {
         this.carbsG = carbsG;
         this.proteinG = proteinG;
         this.fatG = fatG;
-        this.waterMl = waterMl;
         this.source = source;
         this.reused = reused;
     }
@@ -135,7 +131,7 @@ public class NutritionEntry {
      * the athlete's own numbers and still say so.
      */
     public void reestimatedAs(String description, String descriptionKey, Integer kcal,
-            BigDecimal carbsG, BigDecimal proteinG, BigDecimal fatG, Integer waterMl,
+            BigDecimal carbsG, BigDecimal proteinG, BigDecimal fatG,
             NutritionSource source, boolean reused) {
 
         this.description = description;
@@ -144,14 +140,13 @@ public class NutritionEntry {
         this.carbsG = carbsG;
         this.proteinG = proteinG;
         this.fatG = fatG;
-        this.waterMl = waterMl;
         this.source = source;
         this.reused = reused;
     }
 
     /** True when nothing usable was estimated — a row like this is not worth storing. */
     public boolean isEmpty() {
-        return kcal == null && carbsG == null && proteinG == null && fatG == null && waterMl == null;
+        return kcal == null && carbsG == null && proteinG == null && fatG == null;
     }
 
     public UUID getId() {
@@ -191,9 +186,6 @@ public class NutritionEntry {
         return fatG;
     }
 
-    public Integer getWaterMl() {
-        return waterMl;
-    }
 
     public NutritionSource getSource() {
         return source;

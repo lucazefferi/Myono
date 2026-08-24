@@ -5,8 +5,9 @@ package app.koraei.dto;
  *
  * <p>There were five and there are four: hydration is gone from the monitor, and a ceiling that
  * cannot be seen anywhere is worse than none — it is a number the athlete believes they have put to
- * work. What was already stored in {@code users.target_water_ml} is left alone rather than dropped:
- * nothing reads it, and nothing loses it either.
+ * work. La colonna che lo teneva - {@code users.target_water_ml} - e' stata tolta con la migrazione
+ * V56, quando la pulizia e' stata chiesta: una colonna che nessun codice nomina piu' e' un campo che
+ * il prossimo schema deve spiegare a chi lo legge.
  *
  * <p>Every field is an {@link Integer} and every one may be null, because null is the ordinary state
  * and it means something precise: "work this one out for me". An empty field therefore goes back to
