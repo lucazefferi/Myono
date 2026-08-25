@@ -3,10 +3,13 @@ package app.koraei.service;
 import app.koraei.config.ImportExecutorConfig;
 import app.koraei.exception.FitParsingException;
 import app.koraei.model.ImportJob;
+import app.koraei.service.ImportJobQueue.ClaimedJob;
 
 import java.time.Duration;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -20,21 +23,14 @@ import org.springframework.stereotype.Component;
 /**
  * Drives the import queue: claims pending jobs, hands them to workers, records the outcome.
  *
- * <p>Polling every few seconds instead of reacting to an event is a deliberate simplification. It
- * needs no broker and keeps no in-memory backlog, it survives restarts by construction, and at MVP
- * volumes the few seconds between upload and processing are invisible next to the parsing itself
- * (spec §8.2).
- *
- * <p>The database is the queue and the executor is only the set of workers. A row is claimed only
- * when one of those workers is actually free; it must never sit {@code RUNNING} merely because a
- * Java executor accepted it into an in-memory waiting list.
+ * <p>The database is the durable queue. {@link #activeJobs} is deliberately not another queue: it
+ * only records which claimed ids this single JVM is executing so the crash-recovery watchdog does
+ * not mistake a legitimate long import for a dead process.
  */
 @Component
 public class ImportJobPoller {
 
     private static final Logger log = LoggerFactory.getLogger(ImportJobPoller.class);
-
-    /** A job still RUNNING after this long means the process holding it died. */
     private static final Duration STUCK_AFTER = Duration.ofMinutes(10);
 
     private final ImportJobQueue queue;
@@ -42,6 +38,7 @@ public class ImportJobPoller {
     private final ThreadPoolTaskExecutor executor;
     private final ImportMetrics metrics;
     private final short maxAttempts;
+    private final Set<UUID> activeJobs = ConcurrentHashMap.newKeySet();
 
     public ImportJobPoller(
             ImportJobQueue queue,
@@ -64,83 +61,82 @@ public class ImportJobPoller {
             return;
         }
 
-        List<UUID> claimed = queue.claim(freeWorkers);
-        for (UUID jobId : claimed) {
+        List<ClaimedJob> claimed = queue.claim(freeWorkers);
+        for (ClaimedJob claim : claimed) {
+            // Mark active before submission. Even the tiny gap between executor acceptance and the
+            // worker starting must not look abandoned to the watchdog.
+            activeJobs.add(claim.jobId());
             try {
-                executor.execute(() -> process(jobId));
+                executor.execute(() -> process(claim));
             } catch (TaskRejectedException rejected) {
-                // Capacity can only change in a tiny window between measuring and submitting. The
-                // database row has already been claimed, so put it back immediately rather than
-                // waiting ten minutes for the watchdog. This was not an import attempt and must not
-                // consume one of the file's retry attempts.
-                log.warn("FIT worker rejected claimed job {}; returning it to PENDING", jobId);
-                queue.transition(jobId, ImportJob::releaseUnstartedClaim);
+                activeJobs.remove(claim.jobId());
+                log.warn("FIT worker rejected claimed job {}; returning it to PENDING", claim.jobId());
+                queue.transition(claim, ImportJob::releaseUnstartedClaim);
             }
         }
     }
 
-    /**
-     * Processes one claimed job through to a terminal state.
-     *
-     * <p>Nothing is allowed to escape this method. A job left in {@code RUNNING} by an uncaught
-     * exception would show the athlete a spinner that never resolves, until the watchdog eventually
-     * notices — so every path ends by recording either success, a retry, or a failure.
-     */
-    private void process(UUID jobId) {
-        ImportJob job = queue.find(jobId).orElse(null);
-        if (job == null) {
-            log.warn("Claimed job {} vanished before processing", jobId);
-            return;
-        }
-
+    /** Processes one claimed attempt through to a terminal or retry state. */
+    private void process(ClaimedJob claim) {
         long startedAt = System.nanoTime();
         try {
-            UUID activityId = importService.importJob(job);
-            queue.transition(jobId, j -> j.markCompleted(activityId));
-            metrics.recordJob(elapsedSince(startedAt), "COMPLETED");
+            ImportJob job = queue.find(claim.jobId()).orElse(null);
+            if (job == null) {
+                log.warn("Claimed FIT job {} vanished before processing", claim.jobId());
+                return;
+            }
+            if (!job.isOwnedBy(claim.token())) {
+                log.warn("FIT job {} started with a stale claim; skipping it", claim.jobId());
+                return;
+            }
 
-        } catch (FitParsingException e) {
-            // The file itself is the problem, so retrying cannot help.
-            log.info("Job {} rejected: {}", jobId, e.getMessage());
-            queue.transition(jobId, j -> j.markFailed("The file is damaged or not a recognised activity file."));
-            metrics.recordJob(elapsedSince(startedAt), "FAILED");
-
-        } catch (RuntimeException e) {
-            handleTransientFailure(job, e);
-            metrics.recordJob(elapsedSince(startedAt), "RETRY");
+            try {
+                UUID activityId = importService.importJob(job);
+                if (queue.transition(claim, j -> j.markCompleted(activityId))) {
+                    metrics.recordJob(elapsedSince(startedAt), "COMPLETED");
+                }
+            } catch (FitParsingException e) {
+                log.info("Job {} rejected: {}", claim.jobId(), e.getMessage());
+                if (queue.transition(claim, j -> j.markFailed(
+                        "The file is damaged or not a recognised activity file."))) {
+                    metrics.recordJob(elapsedSince(startedAt), "FAILED");
+                }
+            } catch (RuntimeException e) {
+                handleTransientFailure(claim, job, e);
+                metrics.recordJob(elapsedSince(startedAt), "RETRY");
+            }
+        } finally {
+            activeJobs.remove(claim.jobId());
         }
     }
 
-    private java.time.Duration elapsedSince(long startNanos) {
-        return java.time.Duration.ofNanos(System.nanoTime() - startNanos);
+    private Duration elapsedSince(long startNanos) {
+        return Duration.ofNanos(System.nanoTime() - startNanos);
     }
 
-    /**
-     * Something other than the file failed — a brief database outage, a full disk. Those recover,
-     * so the job returns to the queue until its attempt budget runs out.
-     */
-    private void handleTransientFailure(ImportJob job, RuntimeException e) {
+    private void handleTransientFailure(ClaimedJob claim, ImportJob job, RuntimeException e) {
         if (job.getAttempts() >= maxAttempts) {
             log.error("Job {} failed permanently after {} attempts", job.getId(), job.getAttempts(), e);
-            queue.transition(job.getId(), j -> j.markFailed("Import failed. Please try uploading the file again."));
+            queue.transition(claim, j -> j.markFailed(
+                    "Import failed. Please try uploading the file again."));
         } else {
             log.warn("Job {} failed on attempt {}, will retry", job.getId(), job.getAttempts(), e);
-            queue.transition(job.getId(), j -> j.markForRetry("Temporary problem, retrying."));
+            queue.transition(claim, j -> j.markForRetry("Temporary problem, retrying."));
         }
     }
 
     /**
-     * Recovers jobs abandoned by a crashed process (spec §8.2).
+     * Recovers jobs abandoned by a crashed process.
      *
-     * <p>Without this, a restart in the middle of an import would strand a row in {@code RUNNING}
-     * permanently. It is crash recovery now, not normal back-pressure: jobs waiting for capacity
-     * remain PENDING and are never visible here.
+     * <p>Age alone is not proof of abandonment: a valid import may legitimately exceed ten minutes.
+     * The watchdog therefore excludes ids that this JVM is still executing. After a process crash or
+     * restart that set is empty and the durable RUNNING rows become recoverable.
      */
     @Scheduled(fixedDelayString = "${app.import.watchdog-interval-ms:120000}")
     public void requeueStuckJobs() {
-        int recovered = queue.requeueStuck(STUCK_AFTER, maxAttempts);
+        int recovered = queue.requeueStuck(STUCK_AFTER, maxAttempts, Set.copyOf(activeJobs));
         if (recovered > 0) {
-            log.warn("Re-queued {} job(s) stuck in RUNNING", recovered);
+            log.warn("Re-queued {} abandoned FIT job(s)", recovered);
         }
     }
 }
