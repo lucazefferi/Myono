@@ -35,7 +35,9 @@ jobs:
           cache: maven
 
       - name: Build, test and verify
-        run: mvn -B verify -Psecurity-scan
+        run: |
+          set -o pipefail
+          mvn -B verify -Psecurity-scan 2>&1 | tee target/build.log
 
       - name: Publish test and security reports
         if: always()
@@ -46,4 +48,5 @@ jobs:
             target/surefire-reports/
             target/failsafe-reports/
             target/dependency-check-report.html
+            target/build.log
           if-no-files-found: ignore
