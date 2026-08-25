@@ -21,6 +21,8 @@ import app.koraei.repository.PlanProposalRepository;
  * <p>This does not remove rollback from the workflow. Durable database phases still run in short
  * transactions; only the network wait sits between them. In particular, finishing a workout commits
  * the workout before asking the provider, while caching the AI summary is a separate transaction.
+ * The training planner follows the same rule: the provider call is outside a transaction, while
+ * replacing the old proposal with the new one is still one atomic transactional operation.
  */
 class ExternalAiTransactionBoundaryTest {
 
