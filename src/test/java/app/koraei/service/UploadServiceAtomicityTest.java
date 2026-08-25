@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
+import org.springframework.transaction.annotation.Transactional;
 
 import app.koraei.dto.UploadResult;
 import app.koraei.dto.UploadedFile;
@@ -21,6 +22,14 @@ import app.koraei.util.IdGenerator;
 
 /** Filesystem writes are compensated when the authoritative DB insert does not survive. */
 class UploadServiceAtomicityTest {
+
+    @Test
+    void batchEntryPointDoesNotOwnOneDatabaseTransaction() throws Exception {
+        assertThat(UploadService.class.getMethod("queue", UUID.class, List.class)
+                .isAnnotationPresent(Transactional.class))
+                .as("each file needs an independent DB transaction because filesystem writes cannot roll back")
+                .isFalse();
+    }
 
     @Test
     void concurrentDuplicateDeletesOnlyItsOwnStoredCopy() {
