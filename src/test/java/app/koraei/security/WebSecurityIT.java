@@ -2,8 +2,10 @@ package app.koraei.security;
 
 import app.koraei.DatabaseIntegrationTestBase;
 import app.koraei.RequiresDocker;
+import app.koraei.repository.UserAccountRepository;
 import app.koraei.util.RateLimiter;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -36,6 +38,9 @@ class WebSecurityIT extends DatabaseIntegrationTestBase {
 
     @Autowired
     private RateLimiter rateLimiter;
+
+    @Autowired
+    private UserAccountRepository userAccounts;
 
     @BeforeEach
     void resetRateLimits() {
@@ -126,8 +131,10 @@ class WebSecurityIT extends DatabaseIntegrationTestBase {
     @Test
     @DisplayName("a POST without a CSRF token is rejected before registration")
     void rejectsPostWithoutCsrfToken() throws Exception {
+        String email = "csrf-rejected@example.com";
+
         mockMvc.perform(post("/register")
-                        .param("email", "athlete@example.com")
+                        .param("email", email)
                         .param("password", "correct horse battery")
                         .param("confirmPassword", "correct horse battery")
                         .param("displayName", "Athlete")
@@ -139,6 +146,8 @@ class WebSecurityIT extends DatabaseIntegrationTestBase {
                 // never reaches successful registration.
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/login?expired"));
+
+        assertThat(userAccounts.existsByEmailIgnoreCase(email)).isFalse();
     }
 
     @Test
