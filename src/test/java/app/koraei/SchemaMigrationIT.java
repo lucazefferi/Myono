@@ -56,14 +56,19 @@ class SchemaMigrationIT extends DatabaseIntegrationTestBase {
     }
 
     @Test
-    @DisplayName("the daily continuous aggregate exists")
-    void continuousAggregateExists() {
-        Integer count = jdbc.queryForObject(
+    @DisplayName("unused wrist data and daily aggregate are absent")
+    void unusedSchemaObjectsAreRemoved() {
+        Integer wristColumns = jdbc.queryForObject(
+                "SELECT count(*) FROM information_schema.columns "
+                        + "WHERE table_name = 'users' AND column_name = 'wrist_cm'",
+                Integer.class);
+        Integer dailyAggregates = jdbc.queryForObject(
                 "SELECT count(*) FROM timescaledb_information.continuous_aggregates "
                         + "WHERE view_name = 'daily_activity_stats'",
                 Integer.class);
 
-        assertThat(count).isEqualTo(1);
+        assertThat(wristColumns).isZero();
+        assertThat(dailyAggregates).isZero();
     }
 
     @Test
