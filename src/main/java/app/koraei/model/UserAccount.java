@@ -73,33 +73,9 @@ public class UserAccount {
     @Column(name = "target_weight_kg", precision = 5, scale = 2)
     private BigDecimal targetWeightKg;
 
-    /**
-     * Waist and wrist, in centimetres, both optional.
-     *
-     * <p>Kept as measurements and nothing more. No body-fat percentage is derived from them:
-     * circumference methods carry an error of four to five percentage points on an individual and
-     * need inputs this profile does not ask for, and printing a figure like that beside a banner
-     * saying we give no health advice would be a contradiction the athlete would notice. A waist
-     * that shrinks while weight holds is already the interesting signal, and it needs no inference.
-     */
+    /** Waist circumference in centimetres; optional input to the body-fat estimate. */
     @Column(name = "waist_cm", precision = 5, scale = 1)
     private BigDecimal waistCm;
-
-    /*
-     * The wrist is mapped and unreachable, and this note is here until a migration removes it.
-     *
-     * V14 added wrist_cm beside waist_cm for a frame-size estimate that was never built. The waist is
-     * fully wired - a field on the profile form, an input on the profile page, a service that writes
-     * it - and the wrist has none of that: no input anywhere in the interface, and, until this audit,
-     * a getter and a setter that nothing called. So the column has been NULL for every athlete since
-     * the day it was created and would have stayed that way.
-     *
-     * The accessors are gone. The field stays mapped only because dropping the column is a schema
-     * change and belongs in a migration of its own rather than as a side effect of deleting two
-     * methods - there is no data to lose, so it is safe whenever somebody wants to do it.
-     */
-    @Column(name = "wrist_cm", precision = 5, scale = 1)
-    private BigDecimal wristCm;
 
     /**
      * Sex and weekly activity level: inputs to the formulas, not decoration.

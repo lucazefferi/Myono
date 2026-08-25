@@ -130,17 +130,13 @@ string would need a converter for no benefit. Same for `watchdog-interval-ms`.
 
 ## 2. Specified but not yet implemented
 
-- **The tool-calling loop is unbounded, and the daily cap cannot see it.**
-  `AiBudgetGuard` counts *user messages* (100/day), but one message can drive
-  several model calls: each tool the model invokes is another billed round trip,
-  and `OpenAiChatModel` recurses while the response asks for tools, with no
-  iteration ceiling in Spring AI 1.1.8. A message needing eight tool round trips
-  is nine billed calls and still counts as one against the cap. No runaway has
-  been observed — our tools are read-only, deterministic, and few — but the
-  multiplier is real and our own accounting is blind to it. Until this is capped
-  in code, the backstop belongs at the provider: a hard monthly budget limit on
-  the OpenAI account, which is the only control a bug in our own limiter cannot
-  defeat.
+- **Tool-call cost still needs a provider-level backstop.** `AiCoachToolCatalog` is now an
+  explicit allow-list and mutating note update/close operations are not exposed to the model, but one
+  user message can still require more than one provider round trip while tools are being resolved.
+  The application budgets requests, yet provider-side hard monthly spending limits remain the final
+  guardrail against a regression or library-level loop until per-round tool-call accounting has an
+  explicit iteration ceiling.
+
 
 Not disagreements — simply work that belongs to a later phase. Listed so nothing
 quietly disappears.
@@ -149,7 +145,7 @@ quietly disappears.
 |------|------|--------|
 | Custom metrics (`import.job.duration`, `import.samples.inserted`, `ai.tokens`, …) | §12.1 | ✅ done in F5 |
 | JaCoCo coverage floor, OWASP Dependency-Check | §14.1, §14.8 | ✅ done in F5 |
-| Export and account deletion | RF-12 | ✅ done in F5 |
+| Account deletion/reset | RF-12 | ✅ done; synchronous self-service export intentionally removed, access/portability handled on request |
 | Nightly insight batch | §9.8 | ✅ done in F5 |
 | Per-file parse timeout (60 s) | §7.7 | Open — the 500k sample cap is in place, the wall-clock timeout is not |
 | Invalidate other sessions on password change | §7.2 | Open |
@@ -167,21 +163,13 @@ quietly disappears.
 
 ---
 
-### 1.9 GDPR export is streamed, not generated as a background job
-**Spec (RF-12):** export produced asynchronously with the import job mechanism,
-files kept for seven days then cleaned up.
-**Implemented:** the ZIP is built during the request and streamed straight to the
-browser.
+### 1.9 Synchronous self-service GDPR export intentionally removed
+**Spec (RF-12):** an asynchronous downloadable export.
+**Implemented:** no self-service archive endpoint. Password-confirmed account deletion and recorded-data reset remain; access and portability requests are handled through the privacy-notice contact process.
 
-**Why:** the asynchronous design needs the finished archive — a complete copy of
-someone's health data — written to a volume, protected, and later deleted by a
-job that must not fail silently. At MVP volumes assembling it takes well under a
-second, so the whole apparatus buys nothing and leaves a sensitive artefact
-lying around. One export per athlete per day keeps the cost bounded.
+**Why:** generating a complete health-data archive inside a web request creates an unbounded database, memory and filesystem job as an account grows. A safe downloadable export would need bounded/asynchronous generation, protected temporary storage and expiry/retry handling. Until that architecture exists, the product must not promise an in-app ZIP.
 
-**Revisit if:** an athlete's history grows large enough that the request times
-out. The obvious first step is then a job, and the expiry problem comes back
-with it.
+**Operational requirement:** this does not remove GDPR access or portability duties. The contact workflow and legal response deadlines remain mandatory.
 
 ---
 
@@ -1687,3 +1675,20 @@ non quando cambia il codice. È il difetto di processo che questa sezione ammett
 **Why:** `JpaRepository.save()` may defer a unique-constraint violation until flush/commit, outside a local catch. With one transaction around a whole batch that could roll back already-queued rows while their files remained on disk. Explicit conflict handling turns a duplicate into a normal result at the exact database statement that decides it, and per-file transactions keep unrelated uploads independent.
 
 **Filesystem boundary:** PostgreSQL and the local volume cannot participate in one atomic transaction. Cleanup is therefore an explicit compensating action, not claimed atomicity. Cleanup failures are surfaced rather than silently leaving unreferenced athlete data. The separate memory/streaming limits of HTTP upload are not changed by this decision.
+
+
+---
+
+## 2026-08-25 — Security review: data minimisation and dependency scanning
+
+### Unused personal-data schema is removed rather than kept for hypothetical features
+
+**Decision:** `users.wrist_cm` is removed by V58 because no released application path can read or write it. The migration first refuses to continue if any non-NULL value exists, so unexpected production data is never silently discarded. The unused `daily_activity_stats` Timescale continuous aggregate is also dropped because no runtime query reads it; source telemetry and activity summaries remain unchanged.
+
+**Why:** unused health-data fields increase the privacy surface, and unused continuous aggregates consume refresh work and storage while creating schema developers can mistakenly treat as authoritative. Historical Flyway files are never edited; cleanup is forward-only so deployed checksum history remains valid.
+
+### Dependency vulnerability scanning is a blocking CI control
+
+**Decision:** pull requests and `main` builds run the `security-scan` Maven profile, using OWASP Dependency-Check 13.0.0 and failing on CVSS 7.0 or higher after the repository's narrow documented suppressions. The generated HTML report is uploaded with test artifacts.
+
+**Why:** the profile already existed, but the workflow did not activate it. A security control documented as CI-enforced but silently skipped is worse than an explicit manual check because it creates false confidence.
