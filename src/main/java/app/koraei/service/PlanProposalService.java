@@ -237,9 +237,7 @@ public class PlanProposalService {
             return "planned.propose.error.notUsable";
         }
         // One at a time: a second week on screen beside the first is a decision nobody asked to make.
-        proposals.deleteByUserId(userId);
-        proposals.flush();
-        proposals.save(proposal);
+        proposals.replaceForUser(userId, proposal);
         log.info("Proposed {} sessions to user {}", proposal.getSessions().size(), userId);
         return null;
     }
