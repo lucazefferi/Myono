@@ -7,7 +7,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import app.koraei.service.CoachClient;
-import app.koraei.service.CoachTools;
+import app.koraei.service.CoachToolCatalog;
 
 /**
  * Wires the coach's model client (spec §9.2).
@@ -22,8 +22,9 @@ public class AiConfig {
     /**
      * Builds the client the coach talks through.
      *
-     * <p>The tool catalogue is attached here, once, so no caller can accidentally offer the model a
-     * different set of capabilities than the one that has been reviewed.
+     * <p>The reviewed tool catalogue is attached here, once, so no caller can accidentally offer
+     * the model a different set of capabilities. In particular the application may contain methods
+     * for editing or resolving notes, but only {@link CoachToolCatalog} is exposed to the model.
      *
      * <p>The model arrives through an {@link ObjectProvider} rather than as a direct parameter
      * guarded by {@code @ConditionalOnBean}. That annotation is only reliable inside
@@ -39,13 +40,13 @@ public class AiConfig {
      * catalogue it can spend money exploring.
      */
     @Bean
-    CoachClient coachClient(ObjectProvider<ChatModel> chatModel, CoachTools coachTools) {
+    CoachClient coachClient(ObjectProvider<ChatModel> chatModel, CoachToolCatalog toolCatalog) {
         ChatModel model = chatModel.getIfAvailable();
         if (model == null) {
             return new CoachClient(null, null);
         }
         return new CoachClient(
-                ChatClient.builder(model).defaultTools(coachTools).build(),
+                ChatClient.builder(model).defaultTools(toolCatalog).build(),
                 ChatClient.builder(model).build());
     }
 }

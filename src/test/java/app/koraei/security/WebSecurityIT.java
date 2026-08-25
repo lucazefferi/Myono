@@ -1,11 +1,11 @@
 package app.koraei.security;
 
-
-
 import app.koraei.DatabaseIntegrationTestBase;
 import app.koraei.RequiresDocker;
+import app.koraei.repository.UserAccountRepository;
 import app.koraei.util.RateLimiter;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -22,7 +22,6 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.web.servlet.MockMvc;
 
-
 /**
  * Security behaviour that must hold for every request, independent of any feature (spec §7.3–§7.5,
  * §13.4). These are blocking tests: a regression here is a security regression.
@@ -32,11 +31,16 @@ import org.springframework.test.web.servlet.MockMvc;
 @RequiresDocker
 class WebSecurityIT extends DatabaseIntegrationTestBase {
 
+    private static final String ADULT_BIRTH_DATE = "1990-01-01";
+
     @Autowired
     private MockMvc mockMvc;
 
     @Autowired
     private RateLimiter rateLimiter;
+
+    @Autowired
+    private UserAccountRepository userAccounts;
 
     @BeforeEach
     void resetRateLimits() {
@@ -125,16 +129,25 @@ class WebSecurityIT extends DatabaseIntegrationTestBase {
     }
 
     @Test
-    @DisplayName("a POST without a CSRF token is rejected")
+    @DisplayName("a POST without a CSRF token is rejected before registration")
     void rejectsPostWithoutCsrfToken() throws Exception {
+        String email = "csrf-rejected@example.com";
+
         mockMvc.perform(post("/register")
-                        .param("email", "athlete@example.com")
+                        .param("email", email)
                         .param("password", "correct horse battery")
                         .param("confirmPassword", "correct horse battery")
                         .param("displayName", "Athlete")
+                        .param("birthDate", ADULT_BIRTH_DATE)
                         .param("privacyAccepted", "true")
                         .param("healthConsent", "true"))
-                .andExpect(status().isForbidden());
+                // Anonymous access-denied responses deliberately go to a fresh form rather than a
+                // dead-end 403. The important property is that the request is rejected by CSRF and
+                // never reaches successful registration.
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/login?expired"));
+
+        assertThat(userAccounts.existsByEmailIgnoreCase(email)).isFalse();
     }
 
     @Test
@@ -145,8 +158,10 @@ class WebSecurityIT extends DatabaseIntegrationTestBase {
                         .param("password", "correct horse battery")
                         .param("confirmPassword", "correct horse battery")
                         .param("displayName", "Athlete")
+                        .param("birthDate", ADULT_BIRTH_DATE)
                         .param("privacyAccepted", "true")
                         .param("healthConsent", "true"))
-                .andExpect(status().is3xxRedirection());
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/login"));
     }
 }

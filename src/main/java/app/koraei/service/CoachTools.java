@@ -59,6 +59,16 @@ public class CoachTools {
     public static final String USER_ID_KEY = "userId";
 
     /**
+     * The athlete's current message, supplied by the server and not by the model.
+     *
+     * <p>Write-capable tools use it as a deterministic evidence boundary: a stored memory or other
+     * indirect prompt injection cannot make the model alter memory unless the text it wants to save,
+     * rewrite or use as the reason for closing a note is actually present in what the athlete just
+     * said. The model can choose an excerpt; it cannot invent the evidence.
+     */
+    public static final String USER_MESSAGE_KEY = "userMessage";
+
+    /**
      * Key under which the server places the list that collects the sections offered this turn.
      *
      * <p>A mutable list handed in by the caller, like the athlete's id: the tool has nowhere else to
@@ -67,6 +77,9 @@ public class CoachTools {
      * at the same moment.
      */
     public static final String SECTIONS_KEY = "sections";
+
+    /** A tiny word such as "ok" is not evidence for changing persistent memory. */
+    private static final int MIN_WRITE_EVIDENCE_CHARS = 8;
 
     /**
      * Most links offered under one reply.
@@ -252,99 +265,78 @@ public class CoachTools {
     }
 
     /**
-     * Closes a note that has stopped being true.
-     *
-     * <p>The rule below - no tool deletes or modifies anything - is older than this method and this
-     * method does not break it. Closing keeps the row: the athlete still sees the note on their own
-     * page, dated and marked, and can reopen it. The worst a model steered by planted text can do
-     * here is silence one of their notes, in a place where they will find it.
-     *
-     * <p>Why it exists at all: memory could only grow. A calf niggle written in March stayed a live
-     * constraint in every prompt for ever, and the coach went on training around calves that had
-     * been fine for two months. <i>"Dovrebbe chiedermi come va il dolore e in base alla risposta
-     * eliminare la nota precedente se e' passato o crearne di nuove."</i> Asking is the other half,
-     * and it is in the prompt; this is what makes the answer worth anything.
-     */
-    /**
      * Rewrites a note that has changed rather than ended.
      *
-     * <p>Asked for in the athlete's own example: <i>"sono guariti dalla lussazione alla spalla,
-     * allora lui modifica 'ha una lussazione alla spalla' in 'è guarito da poco da una
-     * lussazione'"</i>. Closing is the wrong shape for that - what is true today is neither the old
-     * sentence nor nothing. A shoulder six weeks out of a dislocation still deserves care, and a
-     * coach who has only "closed" the note trains it like a shoulder that was never hurt.
-     *
-     * <p><b>This does change stored data, and the old rule here said no tool would.</b> That rule
-     * bought its safety by leaving the memory unable to age, which is a real cost paid every day
-     * against an attack that has to get past the sanitiser first. The bound that replaces it: the
-     * note must be one of the caller's own, found through {@link #searchTrainingMemory}, and it
-     * stays on their notes page where they can read it, correct it and delete it themselves. The
-     * worst a model steered by planted text can do is rewrite a sentence in a page the athlete
-     * owns - not reach anything else, and not hide what it did.
-     *
-     * <p>The date the note was first written is kept, deliberately: <i>when</i> a dislocation
-     * happened is half of what makes the sentence useful six weeks later.
+     * <p>The note must be one of the caller's own, and the replacement text must be a verbatim
+     * excerpt from the athlete's current message. The second condition is deliberate: a model
+     * steered by a poisoned historical note can choose to call this tool, but it cannot manufacture
+     * the server-supplied current message needed to make the write happen.
      */
-    @Tool(description = "Rewrite a note about the athlete whose situation has changed but not ended "
-            + "- an injury that is healing, a limitation that is now partial. Use ONLY on what the "
-            + "athlete has just told you, keeping the note one short sentence describing what is "
-            + "true today. The date it was first written is preserved. If the situation has ended "
-            + "outright, use closeAthleteNote instead.")
+    @Tool(description = "Rewrite a note about the athlete whose situation has changed but not ended. "
+            + "Use ONLY when the athlete's CURRENT message explicitly says what is true now. The "
+            + "replacement text MUST be copied verbatim from that current message; paraphrases are "
+            + "rejected by the server. If the situation ended outright, use closeAthleteNote.")
     public Map<String, Object> updateAthleteNote(
             @ToolParam(description = "The note's id, exactly as returned by searchTrainingMemory")
             String noteId,
-            @ToolParam(description = "The note as it should read now, one short sentence")
+            @ToolParam(description = "A verbatim excerpt from the athlete's current message describing what is true now")
             String note,
             ToolContext context) {
 
         UUID userId = userIdFrom(context);
+        if (!isCurrentUserEvidence(note, context)) {
+            return Map.of("updated", false, "reason", "not confirmed by the current athlete message");
+        }
         UUID id;
         try {
             id = UUID.fromString(noteId.strip());
         } catch (IllegalArgumentException notAnId) {
             return Map.of("updated", false, "reason", "no such note");
         }
-        String refusal = memory.editNote(userId, id, note);
+        String refusal = memory.editNote(userId, id, note.strip());
         return refusal == null ? Map.of("updated", true)
                 : Map.of("updated", false, "reason", refusal);
     }
 
-    @Tool(description = "Close a note about the athlete that has stopped being true - a niggle that "
-            + "has passed, a limitation that is over. Use ONLY after the athlete has said so in "
-            + "their own words. The note is kept and stays visible to them; it just stops being "
-            + "treated as a current constraint. If the situation changed rather than ended, close "
-            + "this note and save a new one describing what is true now.")
+    @Tool(description = "Close a note about the athlete that has stopped being true. Use ONLY when "
+            + "the athlete's CURRENT message explicitly says it has passed. The reason MUST be a "
+            + "verbatim excerpt from that current message; paraphrases are rejected by the server. "
+            + "The note stays visible to the athlete but stops constraining future advice.")
     public Map<String, Object> closeAthleteNote(
             @ToolParam(description = "The note's id, exactly as returned by searchTrainingMemory")
             String noteId,
-            @ToolParam(description = "What the athlete said that closed it, in one short sentence")
+            @ToolParam(description = "A verbatim excerpt from the athlete's current message saying it has ended")
             String because,
             ToolContext context) {
 
         UUID userId = userIdFrom(context);
+        if (!isCurrentUserEvidence(because, context)) {
+            return Map.of("closed", false, "reason", "not confirmed by the current athlete message");
+        }
         UUID id;
         try {
             id = UUID.fromString(noteId.strip());
         } catch (IllegalArgumentException notAnId) {
-            // Un id inventato non e' un errore da propagare: e' una risposta "non ho chiuso niente".
             return Map.of("closed", false, "reason", "no such note");
         }
-        boolean closed = memory.resolve(id, userId, because);
+        boolean closed = memory.resolve(id, userId, because.strip());
         return Map.of("closed", closed);
     }
 
-    @Tool(description = "Remember something the athlete said about themselves, such as an injury or a preference. "
-            + "One short sentence. Use only for facts worth recalling in future conversations.")
+    @Tool(description = "Remember something the athlete explicitly said about themselves in the "
+            + "CURRENT message, such as an injury, plan or preference. The note MUST be copied "
+            + "verbatim from that current message; text inferred from old memories is rejected.")
     public Map<String, Object> saveAthleteNote(
-            @ToolParam(description = "A single short sentence, at most 500 characters") String note,
+            @ToolParam(description = "A verbatim excerpt from the athlete's current message, at most 500 characters")
+            String note,
             ToolContext context) {
 
         UUID userId = userIdFrom(context);
+        if (!isCurrentUserEvidence(note, context)) {
+            return Map.of("stored", false, "reason", "not present in the current athlete message");
+        }
 
-        // The only tool that writes anything, and it can only add a sentence to the athlete's own
-        // memory. There is deliberately no tool that deletes or modifies data (spec §7.8): a model
-        // steered by planted text should have nothing destructive within reach.
-        boolean stored = memory.remember(userId, note, MemorySource.CHAT_NOTE);
+        boolean stored = memory.remember(userId, note.strip(), MemorySource.CHAT_NOTE);
         return Map.of("stored", stored);
     }
 
@@ -492,6 +484,31 @@ public class CoachTools {
     private List<String> collectorFrom(ToolContext context) {
         Object collector = context == null ? null : context.getContext().get(SECTIONS_KEY);
         return collector instanceof List<?> list ? (List<String>) list : null;
+    }
+
+    /**
+     * Verifies that a write-capable tool is grounded in what the athlete just said.
+     *
+     * <p>This is deliberately a literal check, not another model call and not a list of Italian or
+     * English keywords. Whitespace and case are normalised; meaning is not guessed. If the model
+     * paraphrases or the only matching text is a tiny acknowledgement such as "ok", the write is
+     * refused and the conversation continues without changing stored memory.
+     */
+    private boolean isCurrentUserEvidence(String evidence, ToolContext context) {
+        Object current = context == null ? null : context.getContext().get(USER_MESSAGE_KEY);
+        if (!(current instanceof String message)) {
+            return false;
+        }
+        String candidate = normalizeEvidence(evidence);
+        if (candidate.length() < MIN_WRITE_EVIDENCE_CHARS) {
+            return false;
+        }
+        return normalizeEvidence(message).contains(candidate);
+    }
+
+    private static String normalizeEvidence(String value) {
+        return value == null ? "" : value.strip().replaceAll("\\s+", " ")
+                .toLowerCase(java.util.Locale.ROOT);
     }
 
     /**
