@@ -26,8 +26,9 @@ import app.koraei.model.MemorySource;
  * it had never been hurt. <b>New</b> writes another note.
  *
  * <p>What is pinned here is the part that is not the model's judgement: that closing keeps the row
- * rather than destroying it, that a note answers whether it is still true, and that both writes are
- * scoped to the athlete who owns them.
+ * rather than destroying it, that a note answers whether it is still true, that both writes are
+ * scoped to the athlete who owns them, and that the model cannot mutate memory from historical
+ * context alone — the current athlete message must contain the evidence for the change.
  */
 class CoachMemoryLifecycleTest {
 
@@ -47,13 +48,12 @@ class CoachMemoryLifecycleTest {
     /**
      * The rules that make the tools safe, read off the source rather than trusted.
      *
-     * <p>This is the file where the old absolute — no tool writes, no tool deletes — was traded for
-     * something narrower, and the trade only holds if the narrower thing is actually written down.
-     * Both writes take an id that has to have come back from a search, both go through the service
-     * that scopes every statement by the athlete, and neither deletes anything.
+     * <p>Closing and rewriting are intentionally possible, but they are bounded twice: the service
+     * scopes the write by the server-supplied athlete id, and the proposed text/reason must be
+     * grounded in the current athlete message. Neither operation deletes a note.
      */
     @Test
-    @DisplayName("the coach can close and rewrite a note, and cannot delete one")
+    @DisplayName("the coach can close and rewrite a note only from current-message evidence")
     void theToolsAreBoundedAsDocumented() throws Exception {
         String tools = java.nio.file.Files.readString(
                 java.nio.file.Path.of("src/main/java/app/koraei/service/CoachTools.java"));
@@ -62,10 +62,13 @@ class CoachMemoryLifecycleTest {
                 .contains("closeAthleteNote");
         assertThat(tools).as("rewriting exists and is what a changed one gets")
                 .contains("updateAthleteNote");
+        assertThat(tools).as("mutations must be grounded in the current athlete message")
+                .contains("isCurrentUserEvidence(note, context)")
+                .contains("isCurrentUserEvidence(because, context)");
         assertThat(tools).as("closing goes through the service, which scopes by athlete")
-                .contains("memory.resolve(id, userId, because)");
+                .contains("memory.resolve(id, userId, because.strip())");
         assertThat(tools).as("rewriting does too")
-                .contains("memory.editNote(userId, id, note)");
+                .contains("memory.editNote(userId, id, note.strip())");
         assertThat(tools)
                 .as("no tool may delete a note: that stays the athlete's own act, on their page")
                 .doesNotContain("memory.forget(");
