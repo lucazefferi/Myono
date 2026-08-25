@@ -1,16 +1,20 @@
 package app.koraei.controller;
 
+import app.koraei.security.StravaWebhookSignatureVerifier;
 import app.koraei.service.strava.StravaProperties;
 import app.koraei.service.strava.StravaSubscription;
 import app.koraei.service.strava.StravaSyncService;
 import app.koraei.util.RateLimiter;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import java.io.IOException;
 import java.time.Duration;
 import java.util.Map;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -22,14 +26,19 @@ public class StravaWebhookController {
     private final StravaSubscription subscription;
     private final StravaSyncService sync;
     private final RateLimiter rateLimiter;
+    private final StravaWebhookSignatureVerifier signatures;
+    private final ObjectMapper json;
 
     public StravaWebhookController(
             StravaProperties properties, StravaSubscription subscription,
-            StravaSyncService sync, RateLimiter rateLimiter) {
+            StravaSyncService sync, RateLimiter rateLimiter,
+            StravaWebhookSignatureVerifier signatures, ObjectMapper json) {
         this.properties = properties;
         this.subscription = subscription;
         this.sync = sync;
         this.rateLimiter = rateLimiter;
+        this.signatures = signatures;
+        this.json = json;
     }
 
     @GetMapping("/webhooks/strava")
@@ -46,20 +55,31 @@ public class StravaWebhookController {
     }
 
     @PostMapping("/webhooks/strava")
-    public ResponseEntity<Void> event(@RequestBody WebhookEvent event) {
-        // This is abuse control, not authentication: Strava publishes no request signature.
+    public ResponseEntity<Void> event(
+            @RequestHeader(value = "X-Strava-Signature", required = false) String signature,
+            @RequestBody byte[] rawBody) {
+        // Cheap abuse control first, before either HMAC work or JSON parsing.
         if (!rateLimiter.tryConsume("webhook:strava", 300, Duration.ofMinutes(1))) {
             return ResponseEntity.status(429).build();
         }
-        // Strava does not sign event bodies. Checking the subscription id is the strongest
-        // documented routing check; the worker still fetches authoritative data with the token.
-        //
-        // Read from StravaSubscription rather than from the configuration, because the id cannot be
-        // configured before it exists: a subscription is created against a deployment that is
-        // already answering, so the value only becomes known at runtime. Until one is registered
-        // this is zero and every event is refused, which is the same safe default as before - the
-        // difference is that the application now goes and registers one instead of waiting for
-        // somebody to notice.
+
+        // Authentication is over the exact bytes Strava sent. Never deserialize and re-serialize
+        // before checking the HMAC: JSON whitespace and key ordering are not stable representations.
+        // A missing signing secret also fails closed, leaving manual sync available but push events
+        // disabled until production is configured correctly.
+        if (!signatures.verify(signature, rawBody)) {
+            return ResponseEntity.status(403).build();
+        }
+
+        final WebhookEvent event;
+        try {
+            event = json.readValue(rawBody, WebhookEvent.class);
+        } catch (IOException malformed) {
+            return ResponseEntity.badRequest().build();
+        }
+
+        // The subscription id remains a useful routing check after cryptographic authentication:
+        // it prevents an authentic event for a different subscription being processed here.
         if (!subscription.registered() || event.subscriptionId() != subscription.id()) {
             return ResponseEntity.status(403).build();
         }
@@ -93,8 +113,7 @@ public class StravaWebhookController {
         /**
          * Whether this event says the athlete has withdrawn our access.
          *
-         * <p>Strava sends the flag as the *string* "false", not a JSON boolean, which is exactly
-         * the sort of detail that turns into a revocation silently ignored. Compared as text, and
+         * <p>Strava sends the flag as the string "false", not a JSON boolean. Compared as text, and
          * only "false" counts — anything else is treated as still authorized, because wrongly
          * deleting an athlete's history is the worse mistake of the two.
          */
