@@ -1681,11 +1681,11 @@ non quando cambia il codice. È il difetto di processo che questa sezione ammett
 
 ## 2026-08-25 — Security review: data minimisation and dependency scanning
 
-### Historical wrist measurements are retained; the unused aggregate is removed
+### Unused wrist measurements and aggregate are removed forward-only
 
-**Decision:** V58 keeps `users.wrist_cm` and removes only the unused `daily_activity_stats` Timescale continuous aggregate. V14 shipped a wrist field in the goals form and `UserService` persisted it. A later profile refactor stopped exposing that field, and no current calculation reads it, but values collected by the released form remain in production. The column stays outside the current application model so no new value is written; the privacy notice continues to disclose the stored measurement.
+**Decision:** V58 removes the unused `daily_activity_stats` Timescale continuous aggregate without touching user data. V59 then drops `users.wrist_cm`, after confirming that the product owner does not need the historical values. V14 had exposed the field in the goals form and `UserService` persisted it, which is why the first cleanup attempt correctly found non-NULL production rows. A later profile refactor removed that input, and the Navy body-fat equation implemented by `BodyComposition` uses waist, neck and height, plus hips for women—not wrist circumference.
 
-**Why:** production data disproved the assumption that the column had always been empty. A startup migration must neither delete legitimate historical health data nor make the whole application unavailable because those values exist. Removing them later requires an explicit product and retention decision; the aggregate can be removed now because it contains only derived data and has no runtime reader.
+**Why:** a wrist measurement must not be added ad hoc to a validated equation under the assumption that one more input makes it more precise. With no current feature or formula reading the value and no retention requirement, keeping sensitive data would only enlarge the privacy surface. V59 is separate because V58 has already been applied; deployed Flyway migrations are never rewritten after successful production application.
 
 ### Dependency vulnerability scanning is a blocking CI control
 

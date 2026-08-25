@@ -56,8 +56,8 @@ class SchemaMigrationIT extends DatabaseIntegrationTestBase {
     }
 
     @Test
-    @DisplayName("historical wrist measurements remain and the unused daily aggregate is absent")
-    void schemaCleanupPreservesCollectedData() {
+    @DisplayName("unused wrist measurement and daily aggregate are absent")
+    void unusedSchemaObjectsAreRemoved() {
         Integer wristColumns = jdbc.queryForObject(
                 "SELECT count(*) FROM information_schema.columns "
                         + "WHERE table_name = 'users' AND column_name = 'wrist_cm'",
@@ -67,7 +67,7 @@ class SchemaMigrationIT extends DatabaseIntegrationTestBase {
                         + "WHERE view_name = 'daily_activity_stats'",
                 Integer.class);
 
-        assertThat(wristColumns).isOne();
+        assertThat(wristColumns).isZero();
         assertThat(dailyAggregates).isZero();
     }
 
