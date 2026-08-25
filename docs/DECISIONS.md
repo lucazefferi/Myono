@@ -1667,3 +1667,23 @@ non quando cambia il codice. È il difetto di processo che questa sezione ammett
 
 **Scope:** this decision hardens the current single-instance deployment. Distributed scheduler locks, distributed rate limiting, shared caches, cross-instance AI concurrency and other multi-instance concerns are intentionally deferred until the application is scaled beyond one replica.
 
+
+---
+
+## 2026-08-25 — Concurrency hardening: FIT claim fencing and upload races
+
+### A FIT worker owns one explicit claim token
+
+**Decision:** every transition to `RUNNING` assigns a fresh UUID `claim_token`. A worker receives `(jobId, claimToken)`, and completion/retry/failure locks the row and applies only while that token is still the row's current owner. The watchdog does not recover ids that the current JVM still has in its active-worker set; age alone is not evidence that a long import is dead.
+
+**Why:** the old ten-minute watchdog could requeue a legitimate slow import, after which the original worker could overwrite the state of the newer attempt. A persisted token makes attempt ownership explicit and auditable. The process-local active set prevents the single production replica from cloning work that is demonstrably still executing, while an actual restart naturally clears that set and leaves abandoned database rows recoverable.
+
+**Scope:** this is deliberately a single-replica invariant. The active-worker set is process-local and is not presented as a distributed lease. Before multiple application replicas are enabled, FIT ownership must move to a database lease/heartbeat model that all replicas share.
+
+### PostgreSQL settles concurrent duplicate FIT uploads
+
+**Decision:** `(user_id, file_sha256)` remains the authoritative deduplication boundary. Upload uses `INSERT ... ON CONFLICT DO NOTHING` in a short per-file transaction; the preceding `exists` query is only an optimization. A losing concurrent request deletes only the server-generated file it wrote. If the database insert fails, the service compensates the filesystem write before propagating the failure.
+
+**Why:** `JpaRepository.save()` may defer a unique-constraint violation until flush/commit, outside a local catch. With one transaction around a whole batch that could roll back already-queued rows while their files remained on disk. Explicit conflict handling turns a duplicate into a normal result at the exact database statement that decides it, and per-file transactions keep unrelated uploads independent.
+
+**Filesystem boundary:** PostgreSQL and the local volume cannot participate in one atomic transaction. Cleanup is therefore an explicit compensating action, not claimed atomicity. Cleanup failures are surfaced rather than silently leaving unreferenced athlete data. The separate memory/streaming limits of HTTP upload are not changed by this decision.
