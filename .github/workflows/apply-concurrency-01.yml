@@ -20,19 +20,19 @@ jobs:
           fetch-depth: 0
 
       - name: Apply exact source and decision updates
-        shell: python
         run: |
+          python3 <<'PY'
           from pathlib import Path
 
-          planner = Path('src/main/java/app/koraei/service/PlanProposalService.java')
+          planner = Path("src/main/java/app/koraei/service/PlanProposalService.java")
           text = planner.read_text()
-          old = '''    @Transactional
+          old = """    @Transactional
     /** Senza novita' da riferire: e' la porta che usa il percorso di primo accesso. */
     public String propose(UUID userId) {
         return propose(userId, null);
     }
-'''
-          new = '''    /**
+"""
+          new = """    /**
      * Senza novita' da riferire: e' la porta che usa il percorso di primo accesso.
      *
      * <p>Intentionally not transactional. The delegated method calls an external AI provider, so
@@ -42,34 +42,53 @@ jobs:
     public String propose(UUID userId) {
         return propose(userId, null);
     }
-'''
+"""
           if text.count(old) != 1:
-              raise SystemExit('PlanProposalService expected block not found exactly once')
+              raise SystemExit("PlanProposalService expected block not found exactly once")
           planner.write_text(text.replace(old, new, 1))
 
-          test = Path('src/test/java/app/koraei/service/ImportJobPollerBackPressureTest.java')
+          test = Path("src/test/java/app/koraei/service/ImportJobPollerBackPressureTest.java")
           text = test.read_text()
-          if 'import static org.mockito.ArgumentMatchers.anyInt;' not in text:
+          if "import static org.mockito.ArgumentMatchers.anyInt;" not in text:
               text = text.replace(
-                  'import static org.mockito.ArgumentMatchers.any;\n',
-                  'import static org.mockito.ArgumentMatchers.any;\nimport static org.mockito.ArgumentMatchers.anyInt;\n',
+                  "import static org.mockito.ArgumentMatchers.any;\n",
+                  "import static org.mockito.ArgumentMatchers.any;\nimport static org.mockito.ArgumentMatchers.anyInt;\n",
                   1)
-          if 'verify(queue, never()).claim(any(Integer.class));' not in text:
-              raise SystemExit('Back-pressure test expected matcher not found')
-          test.write_text(text.replace(
-              'verify(queue, never()).claim(any(Integer.class));',
-              'verify(queue, never()).claim(anyInt());',
-              1))
+          old_matcher = "verify(queue, never()).claim(any(Integer.class));"
+          if old_matcher not in text:
+              raise SystemExit("Back-pressure test expected matcher not found")
+          test.write_text(text.replace(old_matcher, "verify(queue, never()).claim(anyInt());", 1))
 
-          decisions = Path('docs/DECISIONS.md')
+          decisions = Path("docs/DECISIONS.md")
           text = decisions.read_text()
-          marker = '## 2026-08-25 — Concurrency hardening: external AI and FIT back-pressure'
+          marker = "## 2026-08-25 — Concurrency hardening: external AI and FIT back-pressure"
           if marker not in text:
-              entry = '''\n\n---\n\n## 2026-08-25 — Concurrency hardening: external AI and FIT back-pressure\n\n### External provider calls do not own database transactions\n\n**Decision:** a call to an external AI provider must not run inside a database transaction. The application prepares any JPA-backed input in a short transaction, converts it to immutable data, commits, performs the network call, and opens another short transaction only when a result has to be persisted. Where the state may have changed while the provider was answering, the result is cached only if the current state still matches the snapshot that was sent.\n\n**Why:** the datasource pool is deliberately small. A model response can take seconds and its latency is outside our control; holding a database connection for that wait lets a handful of slow AI requests starve unrelated pages and background work. Provider failure must also never roll back a durable action such as finishing a workout.\n\n**Applied to:** chat turns, gym exercise feedback, gym session summaries, and training-plan proposals.\n\n### The database is the only FIT import backlog\n\n**Decision:** `import_jobs` is the durable FIT queue. The FIT executor has two workers and no in-memory waiting queue. The poller claims at most the number of workers that are free at that moment. If the executor still rejects a claim because capacity changed in the submission window, the job is returned immediately to `PENDING` and the unstarted claim does not consume an attempt. Manual Strava sync uses a separate bounded executor so it cannot occupy FIT worker capacity.\n\n**Why:** a row marked `RUNNING` must mean a worker is actually processing it, not that it is waiting invisibly in JVM memory. Bursts therefore lengthen the durable database queue instead of creating false-running jobs that depend on the watchdog to recover. Separating manual provider sync also keeps one workload from stealing the capacity reserved for another.\n\n**Scope:** this decision hardens the current single-instance deployment. Distributed scheduler locks, distributed rate limiting, shared caches, cross-instance AI concurrency and other multi-instance concerns are intentionally deferred until the application is scaled beyond one replica.\n'''
-              decisions.write_text(text.rstrip() + entry + '\n')
+              entry = """
 
-          workflow = Path('.github/workflows/apply-concurrency-01.yml')
-          workflow.unlink()
+---
+
+## 2026-08-25 — Concurrency hardening: external AI and FIT back-pressure
+
+### External provider calls do not own database transactions
+
+**Decision:** a call to an external AI provider must not run inside a database transaction. The application prepares any JPA-backed input in a short transaction, converts it to immutable data, commits, performs the network call, and opens another short transaction only when a result has to be persisted. Where the state may have changed while the provider was answering, the result is cached only if the current state still matches the snapshot that was sent.
+
+**Why:** the datasource pool is deliberately small. A model response can take seconds and its latency is outside our control; holding a database connection for that wait lets a handful of slow AI requests starve unrelated pages and background work. Provider failure must also never roll back a durable action such as finishing a workout.
+
+**Applied to:** chat turns, gym exercise feedback, gym session summaries, and training-plan proposals.
+
+### The database is the only FIT import backlog
+
+**Decision:** `import_jobs` is the durable FIT queue. The FIT executor has two workers and no in-memory waiting queue. The poller claims at most the number of workers that are free at that moment. If the executor still rejects a claim because capacity changed in the submission window, the job is returned immediately to `PENDING` and the unstarted claim does not consume an attempt. Manual Strava sync uses a separate bounded executor so it cannot occupy FIT worker capacity.
+
+**Why:** a row marked `RUNNING` must mean a worker is actually processing it, not that it is waiting invisibly in JVM memory. Bursts therefore lengthen the durable database queue instead of creating false-running jobs that depend on the watchdog to recover. Separating manual provider sync also keeps one workload from stealing the capacity reserved for another.
+
+**Scope:** this decision hardens the current single-instance deployment. Distributed scheduler locks, distributed rate limiting, shared caches, cross-instance AI concurrency and other multi-instance concerns are intentionally deferred until the application is scaled beyond one replica.
+"""
+              decisions.write_text(text.rstrip() + entry + "\n")
+
+          Path(".github/workflows/apply-concurrency-01.yml").unlink()
+          PY
 
       - name: Commit transformed files
         run: |
