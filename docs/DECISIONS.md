@@ -1697,7 +1697,7 @@ dependency has a published vulnerability with CVSS 7.0 or higher.
 
 The `.github/workflows/ci.yml` workflow runs for pull requests targeting `main` and pushes to
 `main` or `claude/**`. GitHub provisions an Ubuntu runner, checks out the exact commit, installs
-Temurin JDK 21 with the Maven dependency cache, and executes:
+Temurin JDK 21, restores separate Maven and Dependency-Check caches, and executes:
 
 ```text
 mvn -B verify -Psecurity-scan
@@ -1707,8 +1707,9 @@ This single Maven invocation exercises compilation, unit tests, Testcontainers i
 Flyway migrations, architecture and coverage checks, then the dependency scan. `set -o pipefail`
 keeps Maven's exit status authoritative while `tee` captures `target/build.log`. Test reports,
 the Dependency-Check HTML report and the build log are uploaded even when the build fails. The job
-has a 45-minute timeout, and a newer commit on the same branch cancels the superseded run. CI only
-validates the commit; Railway deployment is a separate GitHub integration.
+has a 120-minute timeout so a cold NVD import can finish, and a newer commit on the same branch
+cancels the superseded run. CI only validates the commit; Railway deployment is a separate GitHub
+integration, so the security scan neither holds the production process down nor gates that deploy.
 
 **NVD data and secret:** Dependency-Check obtains CVE and CVSS data from the U.S. National
 Vulnerability Database API. The NVD key is stored only as the GitHub Actions repository secret
@@ -1718,6 +1719,16 @@ The POM's `nvdApiKeyEnvironmentVariable` setting tells Dependency-Check to read 
 variable. The key is never committed to Git, written to an artifact or exposed to checkout,
 setup-java or artifact-upload actions. A successful scan therefore verifies both that the secret is
 available to the workflow and that NVD accepts it.
+
+**NVD cache lifecycle:** the POM deliberately places Dependency-Check's runner-local H2 database
+at `${user.home}/.cache/dependency-check` (including `odc.mv.db`), separate from both Maven's
+POM-keyed dependency cache and Koraei's PostgreSQL database. It never occupies a Railway volume.
+GitHub runners are ephemeral, so Actions stores that directory with an OS-, architecture- and
+Dependency-Check-major-version-specific UTC-dated key. `restore-keys` retrieves the newest earlier
+snapshot even after a `pom.xml` change. A completed cold run therefore seeds later runs, which
+restore the snapshot and download only NVD deltas. A run cancelled before the cache post-step does
+not preserve its partial database; the longer cold-run timeout prevents the initial import from
+repeatedly restarting.
 
 **Enforcement boundary:** a workflow file can produce a red or green check, but it cannot by itself
 forbid a merge or a direct push. That policy belongs to GitHub branch protection or repository

@@ -332,6 +332,7 @@
                         <version>12.2.2</version>
                         <configuration>
                             <nvdApiKeyEnvironmentVariable>NVD_API_KEY</nvdApiKeyEnvironmentVariable>
+                            <dataDirectory>${user.home}/.cache/dependency-check</dataDirectory>
                             <failBuildOnCVSS>7.0</failBuildOnCVSS>
                             <suppressionFiles>
                                 <suppressionFile>.dependency-check-suppressions.xml</suppressionFile>

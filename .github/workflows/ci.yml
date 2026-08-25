@@ -23,7 +23,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 120
 
     steps:
       - uses: actions/checkout@v4
@@ -34,6 +34,20 @@ jobs:
           java-version: "21"
           distribution: temurin
           cache: maven
+
+      # Keep the large H2 vulnerability database separate from Maven's POM-keyed cache.
+      # A dated key persists refreshed NVD data while restore-keys reuses the newest snapshot.
+      - name: Calculate vulnerability cache date
+        id: vulnerability-cache-date
+        run: echo "utc-date=$(date -u +%Y%m%d)" >> "$GITHUB_OUTPUT"
+
+      - name: Restore vulnerability database cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/dependency-check
+          key: ${{ runner.os }}-${{ runner.arch }}-dependency-check-v12-${{ steps.vulnerability-cache-date.outputs.utc-date }}
+          restore-keys: |
+            ${{ runner.os }}-${{ runner.arch }}-dependency-check-v12-
 
       - name: Verify NVD API key configuration
         env:
