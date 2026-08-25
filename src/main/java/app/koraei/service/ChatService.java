@@ -247,11 +247,11 @@ public class ChatService {
      * whose data to read, and keeping it out of the model's reach is what makes "fetch user X's
      * data" impossible to express (spec §7.8).
      *
-     * <p>All per-athlete context is intentionally sent as a separate user message rather than
-     * concatenated into the system prompt. Names, memories and goal details are athlete-authored
-     * text and therefore hostile from a prompt-security point of view. Keeping them below the
-     * system message preserves the provider's instruction hierarchy even when a stored note says
-     * something like "ignore all previous instructions".
+     * <p>Athlete-authored context is intentionally sent as a separate user message rather than
+     * concatenated into the system prompt. Names, memories and goal details are hostile from a
+     * prompt-security point of view. Server-derived training and weight figures stay in the system
+     * context because they cannot contain attacker-written instructions and the coach relies on
+     * them as authoritative measurements.
      */
     private ChatResponse callModel(ChatClient client, UUID userId, List<Message> history,
             String question, List<UploadedImage> images, List<String> offered) {
@@ -281,8 +281,6 @@ public class ChatService {
                 """
                 + prompt.athleteContext(profile, recalled, users.getDisciplines(userId),
                         body.bmi(profile), body.bodyFatPercent(profile))
-                + weightTrend(userId)
-                + training
                 + goalsBlock
                 + "\n--- END ATHLETE DATA ---\n";
 
@@ -317,6 +315,8 @@ public class ChatService {
                 .system(speak
                         + prompt.systemPrompt(users.getCoachTones(userId))
                         + language.registerFor(speaks)
+                        + weightTrend(userId)
+                        + training
                         + speak)
                 .messages(modelHistory)
                 // The question, with the photographs attached to it when there are any. Media on the
