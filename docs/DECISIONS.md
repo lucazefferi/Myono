@@ -1687,8 +1687,45 @@ non quando cambia il codice. È il difetto di processo che questa sezione ammett
 
 **Why:** a wrist measurement must not be added ad hoc to a validated equation under the assumption that one more input makes it more precise. With no current feature or formula reading the value and no retention requirement, keeping sensitive data would only enlarge the privacy surface. V59 is separate because V58 has already been applied; deployed Flyway migrations are never rewritten after successful production application.
 
-### Dependency vulnerability scanning is a blocking CI control
+### Build, CI and dependency scanning form one explicit chain
 
-**Decision:** pull requests and `main` builds run the `security-scan` Maven profile, using OWASP Dependency-Check 13.0.0 and failing on CVSS 7.0 or higher after the repository's narrow documented suppressions. The generated HTML report is uploaded with test artifacts.
+**Decision:** Maven owns the build contract and GitHub Actions orchestrates it. A normal local
+`mvn verify` compiles the application and runs the unit and integration-test lifecycle without
+downloading the vulnerability database. The opt-in `security-scan` profile in `pom.xml` adds
+OWASP Dependency-Check 12.2.2, applies the repository's reviewed suppression file and fails when a
+dependency has a published vulnerability with CVSS 7.0 or higher.
 
-**Why:** the profile already existed, but the workflow did not activate it. A security control documented as CI-enforced but silently skipped is worse than an explicit manual check because it creates false confidence.
+The `.github/workflows/ci.yml` workflow runs for pull requests targeting `main` and pushes to
+`main` or `claude/**`. GitHub provisions an Ubuntu runner, checks out the exact commit, installs
+Temurin JDK 21 with the Maven dependency cache, and executes:
+
+```text
+mvn -B verify -Psecurity-scan
+```
+
+This single Maven invocation exercises compilation, unit tests, Testcontainers integration tests,
+Flyway migrations, architecture and coverage checks, then the dependency scan. `set -o pipefail`
+keeps Maven's exit status authoritative while `tee` captures `target/build.log`. Test reports,
+the Dependency-Check HTML report and the build log are uploaded even when the build fails. The job
+has a 45-minute timeout, and a newer commit on the same branch cancels the superseded run. CI only
+validates the commit; Railway deployment is a separate GitHub integration.
+
+**NVD data and secret:** Dependency-Check obtains CVE and CVSS data from the U.S. National
+Vulnerability Database API. The NVD key is stored only as the GitHub Actions repository secret
+`NVD_API_KEY`. The workflow maps that secret into an environment variable for two steps: a
+non-printing preflight rejects a missing or empty value, then Maven runs with the same variable.
+The POM's `nvdApiKeyEnvironmentVariable` setting tells Dependency-Check to read that environment
+variable. The key is never committed to Git, written to an artifact or exposed to checkout,
+setup-java or artifact-upload actions. A successful scan therefore verifies both that the secret is
+available to the workflow and that NVD accepts it.
+
+**Enforcement boundary:** a workflow file can produce a red or green check, but it cannot by itself
+forbid a merge or a direct push. That policy belongs to GitHub branch protection or repository
+rulesets. At the time of this decision, `main` is not protected and no status check is required, so
+the CI is diagnostic rather than a guaranteed merge gate. If CI must be blocking, repository
+settings must require the workflow's `build` check and restrict direct pushes.
+
+**Why:** keeping the build mechanics in Maven makes local and CI verification use the same
+lifecycle; keeping the NVD credential in GitHub Secrets avoids putting a long-lived key in source
+control; and documenting the separate branch-policy boundary prevents a YAML comment from creating
+false confidence about merge protection.

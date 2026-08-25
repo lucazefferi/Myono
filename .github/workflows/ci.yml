@@ -1,6 +1,7 @@
 # Continuous integration (spec §14.8).
 #
-# Everything here is blocking: if the pipeline is red the change does not merge.
+# Every validation below fails the workflow when red. Whether that check actually blocks a merge
+# is controlled separately by GitHub branch protection or repository rulesets.
 # Integration tests run against the real TimescaleDB image through
 # Testcontainers, so migrations, the hypertable and the HNSW index are exercised
 # rather than mocked. The security-scan profile also runs OWASP Dependency-Check;
@@ -34,7 +35,18 @@ jobs:
           distribution: temurin
           cache: maven
 
+      - name: Verify NVD API key configuration
+        env:
+          NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
+        run: |
+          if [ -z "${NVD_API_KEY:-}" ]; then
+            echo "::error::Repository secret NVD_API_KEY is not configured"
+            exit 1
+          fi
+
       - name: Build, test and verify
+        env:
+          NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
         run: |
           set -o pipefail
           mkdir -p target
