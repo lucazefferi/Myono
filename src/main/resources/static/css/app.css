@@ -7856,10 +7856,11 @@ details.proposal-move-by-hand[open] > summary {
 }
 .write-confirm input { flex: 0 0 auto; margin-top: 2px; }
 
-/* Il collegamento all'informativa, sotto la spunta che chiede di accettarla e nella pagina dei
-   propri dati. Rientrato quanto il testo della spunta, cosi' si legge come parte di quella riga e
-   non come un capoverso nuovo. */
-.consent-link { margin: -4px 0 14px 30px; font-size: 14px; }
+/* Il collegamento all'informativa. Nella pagina dei propri dati parte dal filo del titolo; nel
+   modulo di registrazione, quando segue la spunta, rientra quanto il testo della casella e si legge
+   come parte di quella riga invece che come un capoverso nuovo. */
+.consent-link { margin: -4px 0 14px; font-size: 14px; }
+.checkbox-row + .consent-link { margin-left: 30px; }
 
 /*
   Una nota che non e' piu' vera.
