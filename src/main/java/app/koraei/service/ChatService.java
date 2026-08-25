@@ -19,7 +19,6 @@ import org.springframework.ai.content.Media;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import app.koraei.dto.ChatReply;
 import app.koraei.dto.UploadedImage;
@@ -45,6 +44,10 @@ import app.koraei.util.IdGenerator;
  *   <li><b>Store both messages with their token cost</b> — history for next time, and a measured
  *       rather than estimated bill.
  * </ol>
+ *
+ * <p>The provider call deliberately has no surrounding database transaction. Repository writes
+ * before and after it use their own short transactions, so a slow AI response never occupies one
+ * of the application's limited database connections while waiting on the network.
  *
  * <p>If anything goes wrong — no API key, provider down, budget exhausted — the athlete gets a
  * plain message and every other feature keeps working. The chat is the only part of the
@@ -143,7 +146,6 @@ public class ChatService {
      * @return the reply, or an explanatory message when the coach cannot answer right now. This
      *     method does not throw for provider problems: a broken chat must not become a broken page
      */
-    @Transactional
     public ChatReply ask(UUID userId, UUID conversationId, String question) {
         return ask(userId, conversationId, question, List.of());
     }
@@ -167,7 +169,6 @@ public class ChatService {
      * @param images at most {@link PhotoReadingService#MAX_PHOTOS}, each checked against the same
      *               type and size rules every other image in the application passes
      */
-    @Transactional
     public ChatReply ask(UUID userId, UUID conversationId, String question,
             List<UploadedImage> images) {
         String cleaned = question == null ? "" : question.strip();
