@@ -1,7 +1,5 @@
 package app.koraei.service;
 
-
-
 import app.koraei.model.Accent;
 import app.koraei.DatabaseIntegrationTestBase;
 import app.koraei.RequiresDocker;
@@ -18,8 +16,12 @@ import java.nio.file.Path;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -29,37 +31,20 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
-
-/**
- * End-to-end coverage of the import pipeline (spec §13.3): upload, queue, parse, store.
- *
- * <p>Runs against the real TimescaleDB image, so the telemetry insert really goes into the
- * hypertable and the deduplication constraint is really enforced — the two things a mocked test
- * would have quietly skipped.
- */
+/** End-to-end coverage of the FIT upload, durable queue, parser and telemetry store. */
 @SpringBootTest
 @RequiresDocker
 class ImportPipelineIT extends DatabaseIntegrationTestBase {
 
     private static final Path FIXTURES = Path.of("src/test/resources/fixtures");
 
-    @Autowired
-    private UploadService uploadService;
-
-    @Autowired
-    private ImportJobPoller poller;
-
-    @Autowired
-    private ImportJobService importJobs;
-
-    @Autowired
-    private UserService users;
-
-    @Autowired
-    private PasswordEncoder passwordEncoder;
-
-    @Autowired
-    private JdbcTemplate jdbc;
+    @Autowired private UploadService uploadService;
+    @Autowired private ImportJobPoller poller;
+    @Autowired private ImportJobService importJobs;
+    @Autowired private UserService users;
+    @Autowired private PasswordEncoder passwordEncoder;
+    @Autowired private JdbcTemplate jdbc;
+    @Autowired private FitFileStorage storage;
 
     private UUID athleteId;
 
@@ -79,17 +64,14 @@ class ImportPipelineIT extends DatabaseIntegrationTestBase {
     @DisplayName("an uploaded file becomes an activity with all its telemetry")
     void importsActivityAndTelemetry() throws IOException {
         List<UploadResult> results = upload("running.fit");
-
         assertThat(results).singleElement()
                 .satisfies(result -> assertThat(result.outcome()).isEqualTo(UploadResult.Outcome.QUEUED));
 
         runPipelineUntilSettled();
 
-        // The fixture is a 30-minute run: one sample per second.
         Integer samples = jdbc.queryForObject(
                 "SELECT count(*) FROM telemetry_samples WHERE user_id = ?", Integer.class, athleteId);
         assertThat(samples).isEqualTo(1800);
-
         assertThat(jdbc.queryForObject(
                 "SELECT sport_type FROM activities WHERE user_id = ?", String.class, athleteId))
                 .isEqualTo("RUNNING");
@@ -103,12 +85,8 @@ class ImportPipelineIT extends DatabaseIntegrationTestBase {
     void computesTrainingLoad() throws IOException {
         upload("running.fit");
         runPipelineUntilSettled();
-
         Double load = jdbc.queryForObject(
                 "SELECT training_load FROM activities WHERE user_id = ?", Double.class, athleteId);
-
-        // The fixture has heart-rate data, so a score must exist; the exact value is covered by
-        // the calculator's own unit tests.
         assertThat(load).isNotNull().isPositive();
     }
 
@@ -119,15 +97,54 @@ class ImportPipelineIT extends DatabaseIntegrationTestBase {
         runPipelineUntilSettled();
 
         List<UploadResult> second = upload("running.fit");
-
-        // Re-uploading is a normal thing to do when importing history in batches, so it must be
-        // harmless rather than an error (spec RF-05).
         assertThat(second).singleElement()
                 .satisfies(result -> assertThat(result.outcome()).isEqualTo(UploadResult.Outcome.DUPLICATE));
 
         Integer activities = jdbc.queryForObject(
                 "SELECT count(*) FROM activities WHERE user_id = ?", Integer.class, athleteId);
         assertThat(activities).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("simultaneous copies of one FIT create one job and one stored file")
+    void concurrentDuplicateUploadIsAtomic() throws Exception {
+        byte[] bytes = Files.readAllBytes(FIXTURES.resolve("running.fit"));
+        int callers = 8;
+        CountDownLatch ready = new CountDownLatch(callers);
+        CountDownLatch start = new CountDownLatch(1);
+        var executor = Executors.newFixedThreadPool(callers);
+        List<Future<UploadResult>> futures = new ArrayList<>();
+
+        try {
+            for (int i = 0; i < callers; i++) {
+                futures.add(executor.submit(() -> {
+                    ready.countDown();
+                    start.await();
+                    return uploadService.queue(
+                            athleteId, List.of(new UploadedFile("running.fit", bytes))).getFirst();
+                }));
+            }
+            ready.await();
+            start.countDown();
+
+            List<UploadResult> results = new ArrayList<>();
+            for (Future<UploadResult> future : futures) {
+                results.add(future.get());
+            }
+
+            assertThat(results).filteredOn(r -> r.outcome() == UploadResult.Outcome.QUEUED).hasSize(1);
+            assertThat(results).filteredOn(r -> r.outcome() == UploadResult.Outcome.DUPLICATE).hasSize(callers - 1);
+            assertThat(jdbc.queryForObject(
+                    "SELECT count(*) FROM import_jobs WHERE user_id = ?", Integer.class, athleteId))
+                    .isEqualTo(1);
+
+            try (var files = Files.list(storage.directoryFor(athleteId))) {
+                assertThat(files.filter(Files::isRegularFile).count()).isEqualTo(1);
+            }
+        } finally {
+            start.countDown();
+            executor.shutdownNow();
+        }
     }
 
     @Test
@@ -139,10 +156,8 @@ class ImportPipelineIT extends DatabaseIntegrationTestBase {
         assertThat(importJobs.recentFor(athleteId)).singleElement()
                 .satisfies(job -> {
                     assertThat(job.status()).isEqualTo("FAILED");
-                    // The athlete gets a sentence they can act on, never a stack trace (RF-06).
                     assertThat(job.errorMessage()).isNotNull().doesNotContain("Exception");
                 });
-
         assertThat(jdbc.queryForObject(
                 "SELECT count(*) FROM activities WHERE user_id = ?", Integer.class, athleteId)).isZero();
         assertThat(jdbc.queryForObject(
@@ -154,7 +169,6 @@ class ImportPipelineIT extends DatabaseIntegrationTestBase {
     void batchToleratesOneBadFile() throws IOException {
         List<UploadResult> results = upload("running.fit", "corrupt.fit", "cycling-no-power.fit");
         assertThat(results).hasSize(3);
-
         runPipelineUntilSettled();
 
         List<ImportJobView> jobs = importJobs.recentFor(athleteId);
@@ -168,31 +182,22 @@ class ImportPipelineIT extends DatabaseIntegrationTestBase {
     void missingMetricsStayNull() throws IOException {
         upload("cycling-no-power.fit");
         runPipelineUntilSettled();
-
         Integer withPower = jdbc.queryForObject(
                 "SELECT count(*) FROM telemetry_samples WHERE user_id = ? AND power_w IS NOT NULL",
                 Integer.class, athleteId);
-
-        // Storing zero would look like real data and drag the athlete's averages down.
         assertThat(withPower).isZero();
         assertThat(jdbc.queryForObject(
                 "SELECT avg_power_w FROM activities WHERE user_id = ?", Integer.class, athleteId)).isNull();
     }
 
     private List<UploadResult> upload(String... fixtureNames) throws IOException {
-        List<UploadedFile> files = new java.util.ArrayList<>();
+        List<UploadedFile> files = new ArrayList<>();
         for (String name : fixtureNames) {
             files.add(new UploadedFile(name, Files.readAllBytes(FIXTURES.resolve(name))));
         }
         return uploadService.queue(athleteId, files);
     }
 
-    /**
-     * Drives the poller until no job is left queued or running.
-     *
-     * <p>Polling the state rather than sleeping a fixed interval keeps the test fast when work
-     * finishes quickly and stable when the container is slow.
-     */
     private void runPipelineUntilSettled() {
         await().atMost(Duration.ofSeconds(60))
                 .pollInterval(Duration.ofMillis(200))
