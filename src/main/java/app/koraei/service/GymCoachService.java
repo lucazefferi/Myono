@@ -18,6 +18,11 @@ import app.koraei.model.WorkoutSession;
  * {@link AiBudgetGuard} ledger, the same concurrency limit, and the same sanitising step before
  * anything reaches a page (spec §7.8, §9.9, §9.10).
  *
+ * <p>The prompt context can be prepared separately from the provider call. That split is deliberate:
+ * callers that own a database transaction build an immutable {@link String} snapshot while their
+ * entities are attached, commit, and only then call the external provider. A slow model therefore
+ * never holds a database connection open just to keep a JPA entity readable.
+ *
  * <p>If anything goes wrong — no provider, budget exhausted, the call itself fails — the caller
  * gets an explanatory key and the workout keeps working without a comment. Nothing here throws.
  */
@@ -45,12 +50,32 @@ public class GymCoachService {
         if (!exercise.hasDeviation()) {
             return GymCoachReply.unavailable("gym.error.noDeviation");
         }
-        return ask(userId, "gym-feedback", prompt.exerciseContext(exercise));
+        return exerciseFeedback(userId, exerciseContext(exercise));
+    }
+
+    /** Executes a previously snapshotted exercise request, with no JPA entity kept alive. */
+    public GymCoachReply exerciseFeedback(UUID userId, String context) {
+        return ask(userId, "gym-feedback", context);
     }
 
     /** Analyses the whole session at "Termina Allenamento": every exercise, once. */
     public GymCoachReply sessionSummary(UUID userId, WorkoutSession session) {
-        return ask(userId, "gym-summary", prompt.sessionContext(session));
+        return sessionSummary(userId, sessionContext(session));
+    }
+
+    /** Executes a previously snapshotted session request, with no JPA entity kept alive. */
+    public GymCoachReply sessionSummary(UUID userId, String context) {
+        return ask(userId, "gym-summary", context);
+    }
+
+    /** Pure snapshot used inside a short transaction before an exercise AI call. */
+    String exerciseContext(WorkoutExerciseLog exercise) {
+        return prompt.exerciseContext(exercise);
+    }
+
+    /** Pure snapshot used inside a short transaction before a session AI call. */
+    String sessionContext(WorkoutSession session) {
+        return prompt.sessionContext(session);
     }
 
     /**
