@@ -13,7 +13,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.ai.tool.annotation.Tool;
 
-/** Regression tests for the capabilities the conversational model is allowed to invoke. */
+/** Regression tests for the capabilities the conversational AI is allowed to invoke. */
 class AiCoachToolCatalogBoundaryTest {
 
     @Test
@@ -30,8 +30,19 @@ class AiCoachToolCatalogBoundaryTest {
     }
 
     @Test
-    @DisplayName("the tool-enabled ChatClient registers only the reviewed catalogue")
-    void aiConfigDoesNotRegisterCoachToolsDirectly() throws Exception {
+    @DisplayName("CoachTools contains business logic but declares no AI tools")
+    void coachToolsDoesNotExposeSpringAiTools() {
+        Set<String> accidentallyExposed = Stream.of(CoachTools.class.getDeclaredMethods())
+                .filter(method -> method.isAnnotationPresent(Tool.class))
+                .map(Method::getName)
+                .collect(Collectors.toSet());
+
+        assertThat(accidentallyExposed).isEmpty();
+    }
+
+    @Test
+    @DisplayName("the tool-enabled ChatClient registers only the explicit AI catalogue")
+    void aiConfigRegistersOnlyAiCoachToolCatalog() throws Exception {
         String config = Files.readString(Path.of("src/main/java/app/koraei/config/AiConfig.java"));
 
         assertThat(config)
