@@ -1681,11 +1681,11 @@ non quando cambia il codice. È il difetto di processo che questa sezione ammett
 
 ## 2026-08-25 — Security review: data minimisation and dependency scanning
 
-### Unused personal-data schema is removed rather than kept for hypothetical features
+### Historical wrist measurements are retained; the unused aggregate is removed
 
-**Decision:** `users.wrist_cm` is removed by V58 because no released application path can read or write it. The migration first refuses to continue if any non-NULL value exists, so unexpected production data is never silently discarded. The unused `daily_activity_stats` Timescale continuous aggregate is also dropped because no runtime query reads it; source telemetry and activity summaries remain unchanged.
+**Decision:** V58 keeps `users.wrist_cm` and removes only the unused `daily_activity_stats` Timescale continuous aggregate. V14 shipped a wrist field in the goals form and `UserService` persisted it. A later profile refactor stopped exposing that field, and no current calculation reads it, but values collected by the released form remain in production. The column stays outside the current application model so no new value is written; the privacy notice continues to disclose the stored measurement.
 
-**Why:** unused health-data fields increase the privacy surface, and unused continuous aggregates consume refresh work and storage while creating schema developers can mistakenly treat as authoritative. Historical Flyway files are never edited; cleanup is forward-only so deployed checksum history remains valid.
+**Why:** production data disproved the assumption that the column had always been empty. A startup migration must neither delete legitimate historical health data nor make the whole application unavailable because those values exist. Removing them later requires an explicit product and retention decision; the aggregate can be removed now because it contains only derived data and has no runtime reader.
 
 ### Dependency vulnerability scanning is a blocking CI control
 
