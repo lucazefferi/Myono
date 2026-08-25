@@ -463,7 +463,9 @@ class PlanProposalTest {
     @DisplayName("asking again replaces the week on screen rather than adding to it")
     void oneProposalAtATime() throws IOException {
         assertThat(read(MIGRATION)).contains("CONSTRAINT uq_plan_proposal_user UNIQUE (user_id)");
-        assertThat(read(SERVICE)).contains("proposals.deleteByUserId(userId);\n        proposals.flush();");
+        assertThat(read(SERVICE))
+                .as("the service delegates replacement to the atomic repository operation")
+                .contains("proposals.replaceForUser(userId, proposal);");
     }
 
     /**

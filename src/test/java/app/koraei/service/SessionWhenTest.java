@@ -18,6 +18,7 @@ import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import app.koraei.model.WorkoutSession;
 import app.koraei.repository.TrainingPlanRepository;
@@ -57,7 +58,7 @@ class SessionWhenTest {
 
         service = new WorkoutSessionService(
                 sessions, mock(TrainingPlanRepository.class), mock(IdGenerator.class),
-                mock(GymCoachService.class), history, clock);
+                mock(GymCoachService.class), history, clock, mock(TransactionTemplate.class));
     }
 
     /**

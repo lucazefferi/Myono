@@ -110,6 +110,26 @@ public class ImportJob {
         this.attempts++;
     }
 
+    /**
+     * A claim was made but no worker accepted it, so it was never an import attempt.
+     *
+     * <p>This is different from {@link #markForRetry}: retry means parsing actually started and
+     * failed, while executor rejection means the process had no capacity after all. Returning the
+     * row to PENDING also gives the attempt back, otherwise a busy executor could exhaust a file's
+     * retry budget without reading one byte of it.
+     */
+    public void releaseUnstartedClaim() {
+        if (status != Status.RUNNING) {
+            return;
+        }
+        this.status = Status.PENDING;
+        this.startedAt = null;
+        this.errorMessage = null;
+        if (this.attempts > 0) {
+            this.attempts--;
+        }
+    }
+
     public void markCompleted(UUID activityId) {
         this.status = Status.COMPLETED;
         this.activityId = activityId;

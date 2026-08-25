@@ -1646,3 +1646,24 @@ non quando cambia il codice. È il difetto di processo che questa sezione ammett
   aggiungere una riga a quell'elenco: due secondi di scrittura dentro una modifica che parla d'altro.
   Adesso costa anche una motivazione in un file il cui unico argomento è chi può leggere senza
   password.
+
+---
+
+## 2026-08-25 — Concurrency hardening: external AI and FIT back-pressure
+
+### External provider calls do not own database transactions
+
+**Decision:** a call to an external AI provider must not run inside a database transaction. The application prepares any JPA-backed input in a short transaction, converts it to immutable data, commits, performs the network call, and opens another short transaction only when a result has to be persisted. Where the state may have changed while the provider was answering, the result is cached only if the current state still matches the snapshot that was sent.
+
+**Why:** the datasource pool is deliberately small. A model response can take seconds and its latency is outside our control; holding a database connection for that wait lets a handful of slow AI requests starve unrelated pages and background work. Provider failure must also never roll back a durable action such as finishing a workout.
+
+**Applied to:** chat turns, gym exercise feedback, gym session summaries, and training-plan proposals.
+
+### The database is the only FIT import backlog
+
+**Decision:** `import_jobs` is the durable FIT queue. The FIT executor has two workers and no in-memory waiting queue. The poller claims at most the number of workers that are free at that moment. If the executor still rejects a claim because capacity changed in the submission window, the job is returned immediately to `PENDING` and the unstarted claim does not consume an attempt. Manual Strava sync uses a separate bounded executor so it cannot occupy FIT worker capacity.
+
+**Why:** a row marked `RUNNING` must mean a worker is actually processing it, not that it is waiting invisibly in JVM memory. Bursts therefore lengthen the durable database queue instead of creating false-running jobs that depend on the watchdog to recover. Separating manual provider sync also keeps one workload from stealing the capacity reserved for another.
+
+**Scope:** this decision hardens the current single-instance deployment. Distributed scheduler locks, distributed rate limiting, shared caches, cross-instance AI concurrency and other multi-instance concerns are intentionally deferred until the application is scaled beyond one replica.
+

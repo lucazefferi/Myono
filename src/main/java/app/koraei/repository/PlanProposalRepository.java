@@ -4,6 +4,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.transaction.annotation.Transactional;
 
 import app.koraei.model.PlanProposal;
 
@@ -21,8 +22,22 @@ public interface PlanProposalRepository extends JpaRepository<PlanProposal, UUID
     /**
      * Clears whatever was being proposed.
      *
-     * <p>Used before writing a new one and after one is accepted or discarded. The sessions go with
-     * it through the cascade, so there is no second statement anybody can forget.
+     * <p>Used after one is accepted or discarded. The sessions go with it through the cascade, so
+     * there is no second statement anybody can forget.
      */
     void deleteByUserId(UUID userId);
+
+    /**
+     * Atomically replaces the current proposal after an external AI call has completed.
+     *
+     * <p>The network wait deliberately happens outside a database transaction, but replacing the
+     * durable result is still one database operation from the application's point of view. If the
+     * new proposal cannot be saved, the deletion of the old one rolls back with it.
+     */
+    @Transactional
+    default void replaceForUser(UUID userId, PlanProposal proposal) {
+        deleteByUserId(userId);
+        flush();
+        save(proposal);
+    }
 }

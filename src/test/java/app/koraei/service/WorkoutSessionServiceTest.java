@@ -17,6 +17,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.data.domain.Pageable;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import app.koraei.model.TrainingPlan;
 import app.koraei.model.WorkoutSession;
@@ -58,7 +59,8 @@ class WorkoutSessionServiceTest {
         when(clock.zoneOf(org.mockito.ArgumentMatchers.any(UUID.class)))
                 .thenReturn(java.time.ZoneId.of("Europe/Rome"));
         service = new WorkoutSessionService(
-                sessions, plans, ids, mock(GymCoachService.class), history, clock);
+                sessions, plans, ids, mock(GymCoachService.class), history, clock,
+                mock(TransactionTemplate.class));
 
         TrainingPlan plan = new TrainingPlan(planId, athlete, "Push Day");
         plan.addExercise(UUID.randomUUID(), "Panca piana", null)

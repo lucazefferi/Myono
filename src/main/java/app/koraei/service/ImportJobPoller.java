@@ -1,7 +1,5 @@
 package app.koraei.service;
 
-
-
 import app.koraei.config.ImportExecutorConfig;
 import app.koraei.exception.FitParsingException;
 import app.koraei.model.ImportJob;
@@ -9,45 +7,46 @@ import app.koraei.model.ImportJob;
 import java.time.Duration;
 import java.util.List;
 import java.util.UUID;
-import java.util.concurrent.Executor;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.task.TaskRejectedException;
 import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.stereotype.Component;
-
 
 /**
  * Drives the import queue: claims pending jobs, hands them to workers, records the outcome.
  *
  * <p>Polling every few seconds instead of reacting to an event is a deliberate simplification. It
- * needs no broker and keeps no in-memory state, it survives restarts by construction, and at MVP
+ * needs no broker and keeps no in-memory backlog, it survives restarts by construction, and at MVP
  * volumes the few seconds between upload and processing are invisible next to the parsing itself
  * (spec §8.2).
+ *
+ * <p>The database is the queue and the executor is only the set of workers. A row is claimed only
+ * when one of those workers is actually free; it must never sit {@code RUNNING} merely because a
+ * Java executor accepted it into an in-memory waiting list.
  */
 @Component
 public class ImportJobPoller {
 
     private static final Logger log = LoggerFactory.getLogger(ImportJobPoller.class);
 
-    /** Jobs claimed per tick; matches the worker pool so none sit idle and none pile up. */
-    private static final int CLAIM_BATCH = 4;
-
     /** A job still RUNNING after this long means the process holding it died. */
     private static final Duration STUCK_AFTER = Duration.ofMinutes(10);
 
     private final ImportJobQueue queue;
     private final FitImportService importService;
-    private final Executor executor;
+    private final ThreadPoolTaskExecutor executor;
     private final ImportMetrics metrics;
     private final short maxAttempts;
 
     public ImportJobPoller(
             ImportJobQueue queue,
             FitImportService importService,
-            @Qualifier(ImportExecutorConfig.EXECUTOR_BEAN) Executor executor,
+            @Qualifier(ImportExecutorConfig.FIT_EXECUTOR_BEAN) ThreadPoolTaskExecutor executor,
             ImportMetrics metrics,
             @Value("${app.import.max-attempts:3}") short maxAttempts) {
         this.queue = queue;
@@ -57,12 +56,26 @@ public class ImportJobPoller {
         this.maxAttempts = maxAttempts;
     }
 
-    /** Claims queued jobs and dispatches each to a worker thread. */
+    /** Claims no more rows than can start processing immediately. */
     @Scheduled(fixedDelayString = "${app.import.poll-interval-ms:5000}")
     public void pollQueue() {
-        List<UUID> claimed = queue.claim(CLAIM_BATCH);
+        int freeWorkers = Math.max(0, executor.getMaxPoolSize() - executor.getActiveCount());
+        if (freeWorkers == 0) {
+            return;
+        }
+
+        List<UUID> claimed = queue.claim(freeWorkers);
         for (UUID jobId : claimed) {
-            executor.execute(() -> process(jobId));
+            try {
+                executor.execute(() -> process(jobId));
+            } catch (TaskRejectedException rejected) {
+                // Capacity can only change in a tiny window between measuring and submitting. The
+                // database row has already been claimed, so put it back immediately rather than
+                // waiting ten minutes for the watchdog. This was not an import attempt and must not
+                // consume one of the file's retry attempts.
+                log.warn("FIT worker rejected claimed job {}; returning it to PENDING", jobId);
+                queue.transition(jobId, ImportJob::releaseUnstartedClaim);
+            }
         }
     }
 
@@ -120,7 +133,8 @@ public class ImportJobPoller {
      * Recovers jobs abandoned by a crashed process (spec §8.2).
      *
      * <p>Without this, a restart in the middle of an import would strand a row in {@code RUNNING}
-     * permanently.
+     * permanently. It is crash recovery now, not normal back-pressure: jobs waiting for capacity
+     * remain PENDING and are never visible here.
      */
     @Scheduled(fixedDelayString = "${app.import.watchdog-interval-ms:120000}")
     public void requeueStuckJobs() {

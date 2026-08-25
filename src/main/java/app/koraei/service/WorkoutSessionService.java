@@ -12,6 +12,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import app.koraei.dto.GymCoachReply;
 import app.koraei.dto.SetFields;
@@ -39,6 +40,11 @@ import app.koraei.util.IdGenerator;
  * a finished session, because the tracker's job — logging a set in real time — is over, and the
  * finished recap must keep saying what actually happened during the workout, not what someone
  * changed on the page afterwards.
+ *
+ * <p>External AI calls are the deliberate exception to the ordinary transaction-per-method shape.
+ * For them this service snapshots the attached entities in a short transaction, commits, calls the
+ * provider with plain strings, then opens a second short transaction only if there is a result to
+ * cache. Waiting on the network must never reserve a database connection.
  */
 @Service
 public class WorkoutSessionService {
@@ -79,6 +85,7 @@ public class WorkoutSessionService {
     private final GymCoachService coach;
     private final InAppWorkoutHistory history;
     private final AthleteClock clock;
+    private final TransactionTemplate transactions;
 
     public WorkoutSessionService(
             WorkoutSessionRepository sessions,
@@ -86,13 +93,15 @@ public class WorkoutSessionService {
             IdGenerator ids,
             GymCoachService coach,
             InAppWorkoutHistory history,
-            AthleteClock clock) {
+            AthleteClock clock,
+            TransactionTemplate transactions) {
         this.sessions = sessions;
         this.plans = plans;
         this.ids = ids;
         this.coach = coach;
         this.history = history;
         this.clock = clock;
+        this.transactions = transactions;
     }
 
     /**
@@ -386,51 +395,96 @@ public class WorkoutSessionService {
     /**
      * Asks the coach to comment on one exercise's deviations, and caches the answer.
      *
+     * <p>The entity is read and converted into an immutable prompt string inside a short transaction.
+     * The provider call happens after that transaction commits. If the workout changes while the
+     * answer is in flight, the response is still returned to the request that asked for it but is not
+     * cached against the newer state.
+     *
      * @return the comment, or empty when the exercise does not belong to this session
      */
-    @Transactional
     public Optional<GymCoachReply> requestExerciseFeedback(UUID userId, UUID sessionId, UUID exerciseLogId) {
-        return sessions.findByIdAndUserId(sessionId, userId)
-                .flatMap(session -> session.exercise(exerciseLogId))
-                .map(exercise -> {
-                    GymCoachReply reply = coach.exerciseFeedback(userId, exercise);
-                    if (reply.isAnswered()) {
-                        exercise.recordFeedback(reply.safeHtml());
-                    }
-                    return reply;
-                });
+        ExerciseFeedbackSnapshot snapshot = transactions.execute(status ->
+                sessions.findByIdAndUserId(sessionId, userId)
+                        .flatMap(session -> session.exercise(exerciseLogId))
+                        .map(exercise -> exercise.hasDeviation()
+                                ? new ExerciseFeedbackSnapshot(true, coach.exerciseContext(exercise))
+                                : new ExerciseFeedbackSnapshot(false, null))
+                        .orElse(null));
+        if (snapshot == null) {
+            return Optional.empty();
+        }
+        if (!snapshot.hasDeviation()) {
+            return Optional.of(GymCoachReply.unavailable("gym.error.noDeviation"));
+        }
+
+        GymCoachReply reply = coach.exerciseFeedback(userId, snapshot.context());
+        if (reply.isAnswered()) {
+            transactions.executeWithoutResult(status ->
+                    sessions.findByIdAndUserId(sessionId, userId)
+                            .flatMap(session -> session.exercise(exerciseLogId))
+                            .filter(WorkoutExerciseLog::hasDeviation)
+                            .filter(exercise -> snapshot.context().equals(coach.exerciseContext(exercise)))
+                            .ifPresent(exercise -> exercise.recordFeedback(reply.safeHtml())));
+        }
+        return Optional.of(reply);
     }
 
     /**
      * "Termina Allenamento": closes the session and asks the coach for one closing analysis.
      *
-     * <p>The session is marked finished regardless of whether the coach can answer — a provider
-     * outage must not trap the athlete on a workout they are done with (spec §9.10).
+     * <p>The durable workout state commits before the external provider is contacted. A slow or
+     * unavailable coach can therefore neither hold a database connection nor roll back a workout the
+     * athlete has already finished. The summary is cached afterwards only if the session still
+     * matches the snapshot the model actually saw.
      *
      * @return empty when the session does not belong to this athlete
      */
-    @Transactional
     public Optional<GymCoachReply> finish(UUID userId, UUID sessionId, String notes) {
-        return sessions.findByIdAndUserId(sessionId, userId).map(session -> {
-            if (session.isFinished()) {
-                return GymCoachReply.answered(session.getAiSummary());
-            }
-            session.updateNotes(clean(notes, 2000));
-            session.finish();
-            // The schedule learns from the workout, before anything else happens: see
-            // writeBackInto. It is deliberately not conditional on the coach answering.
-            writeBackInto(userId, session);
-            // Into the one history, before the coach is asked anything. The workout must reach the
-            // dashboard whether or not the provider answers - a workout that only appears when the
-            // AI is available is a workout the athlete cannot rely on having recorded.
-            history.record(userId, session);
+        FinishSnapshot snapshot = transactions.execute(status ->
+                sessions.findByIdAndUserId(sessionId, userId).map(session -> {
+                    if (session.isFinished()) {
+                        return FinishSnapshot.finished(session.getAiSummary());
+                    }
+                    session.updateNotes(clean(notes, 2000));
+                    session.finish();
+                    // The schedule learns from the workout before the transaction commits. It is
+                    // deliberately not conditional on the coach answering.
+                    writeBackInto(userId, session);
+                    // Into the one history before any network call. The workout must reach the
+                    // dashboard whether or not the provider answers.
+                    history.record(userId, session);
+                    return FinishSnapshot.toSummarise(coach.sessionContext(session));
+                }).orElse(null));
 
-            GymCoachReply reply = coach.sessionSummary(userId, session);
-            if (reply.isAnswered()) {
-                session.recordSummary(reply.safeHtml());
-            }
-            return reply;
-        });
+        if (snapshot == null) {
+            return Optional.empty();
+        }
+        if (snapshot.alreadyFinished()) {
+            return Optional.of(GymCoachReply.answered(snapshot.existingSummary()));
+        }
+
+        GymCoachReply reply = coach.sessionSummary(userId, snapshot.context());
+        if (reply.isAnswered()) {
+            transactions.executeWithoutResult(status ->
+                    sessions.findByIdAndUserId(sessionId, userId)
+                            .filter(WorkoutSession::isFinished)
+                            .filter(session -> session.getAiSummary() == null)
+                            .filter(session -> snapshot.context().equals(coach.sessionContext(session)))
+                            .ifPresent(session -> session.recordSummary(reply.safeHtml())));
+        }
+        return Optional.of(reply);
+    }
+
+    private record ExerciseFeedbackSnapshot(boolean hasDeviation, String context) {}
+
+    private record FinishSnapshot(boolean alreadyFinished, String existingSummary, String context) {
+        static FinishSnapshot finished(String summary) {
+            return new FinishSnapshot(true, summary, null);
+        }
+
+        static FinishSnapshot toSummarise(String context) {
+            return new FinishSnapshot(false, null, context);
+        }
     }
 
     /**
