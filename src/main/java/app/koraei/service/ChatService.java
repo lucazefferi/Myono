@@ -332,9 +332,13 @@ public class ChatService {
                                 .toArray(Media[]::new));
                     }
                 })
-                // Due valori, e nessuno dei due e' visibile al modello: chi sta parlando, e la
-                // lista dove finiscono le sezioni che decide di proporre.
-                .toolContext(Map.of(CoachTools.USER_ID_KEY, userId, CoachTools.SECTIONS_KEY, offered))
+                // Three values, none exposed as model arguments: who is speaking, the exact current
+                // athlete message used to ground write-capable tools, and the list of sections the
+                // model may offer under its reply.
+                .toolContext(Map.of(
+                        CoachTools.USER_ID_KEY, userId,
+                        CoachTools.USER_MESSAGE_KEY, question,
+                        CoachTools.SECTIONS_KEY, offered))
                 .call()
                 .chatResponse();
     }
