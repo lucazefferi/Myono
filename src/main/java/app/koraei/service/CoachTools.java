@@ -62,9 +62,6 @@ public class CoachTools {
      */
     public static final String SECTIONS_KEY = "sections";
 
-    /** A tiny word such as "ok" is not evidence for changing persistent memory. */
-    private static final int MIN_WRITE_EVIDENCE_CHARS = 8;
-
     /**
      * Most links offered under one reply.
      *
@@ -424,10 +421,10 @@ public class CoachTools {
     /**
      * Verifies that a write-capable tool is grounded in what the athlete just said.
      *
-     * <p>This is deliberately a literal check, not another model call and not a list of Italian or
-     * English keywords. Whitespace and case are normalised; meaning is not guessed. If the model
-     * paraphrases or the only matching text is a tiny acknowledgement such as "ok", the write is
-     * refused and the conversation continues without changing stored memory.
+     * <p>This is deliberately a literal check, not another model call. Whitespace and case are
+     * normalised; meaning is not guessed. Short facts such as "vegan" and "5 km" remain valid because
+     * the security boundary is their verbatim presence in the current message, not their length.
+     * Blank text is rejected so an empty substring can never count as evidence.
      */
     private boolean isCurrentUserEvidence(String evidence, ToolContext context) {
         Object current = context == null ? null : context.getContext().get(USER_MESSAGE_KEY);
@@ -435,7 +432,7 @@ public class CoachTools {
             return false;
         }
         String candidate = normalizeEvidence(evidence);
-        if (candidate.length() < MIN_WRITE_EVIDENCE_CHARS) {
+        if (candidate.isBlank()) {
             return false;
         }
         return normalizeEvidence(message).contains(candidate);

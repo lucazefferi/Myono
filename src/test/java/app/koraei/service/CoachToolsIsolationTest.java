@@ -89,12 +89,14 @@ class CoachToolsIsolationTest {
     @DisplayName("no tool accepts a user id as a parameter")
     void noToolExposesTheTenant() {
         // The core guarantee. If a tool ever took a userId argument, the model could be talked
-        // into supplying someone else's - so the absence is asserted mechanically rather than by
-        // reading the code.
-        for (Method method : CoachTools.class.getDeclaredMethods()) {
+        // into supplying someone else's - so inspect the catalogue actually registered with the
+        // ChatClient and also prove that the reflection check did not silently inspect zero tools.
+        int exposedToolCount = 0;
+        for (Method method : AiCoachToolCatalog.class.getDeclaredMethods()) {
             if (!method.isAnnotationPresent(Tool.class)) {
                 continue;
             }
+            exposedToolCount++;
             for (var parameter : method.getParameters()) {
                 boolean looksLikeATenant = parameter.getType() == UUID.class
                         || parameter.getName().toLowerCase().contains("user")
@@ -105,6 +107,9 @@ class CoachToolsIsolationTest {
                         .isFalse();
             }
         }
+        assertThat(exposedToolCount)
+                .as("the registered AI catalogue must expose at least one @Tool method")
+                .isPositive();
     }
 
     @Test
@@ -150,6 +155,32 @@ class CoachToolsIsolationTest {
 
         assertThat(result.get("stored")).isEqualTo(true);
         verify(memory).remember(eq(athlete), eq(sentence), eq(MemorySource.CHAT_NOTE));
+    }
+
+    @Test
+    @DisplayName("short facts copied from the current message can be remembered")
+    void writeToolAcceptsShortVerbatimFacts() {
+        when(memory.remember(any(), any(), any())).thenReturn(true);
+        ToolContext context = contextFor(athlete, "Sono vegan e oggi ho corso 5 km.");
+
+        Map<String, Object> preference = tools.saveAthleteNote("vegan", context);
+        Map<String, Object> distance = tools.saveAthleteNote("5 km", context);
+
+        assertThat(preference.get("stored")).isEqualTo(true);
+        assertThat(distance.get("stored")).isEqualTo(true);
+        verify(memory).remember(eq(athlete), eq("vegan"), eq(MemorySource.CHAT_NOTE));
+        verify(memory).remember(eq(athlete), eq("5 km"), eq(MemorySource.CHAT_NOTE));
+    }
+
+    @Test
+    @DisplayName("blank text is never accepted as current-message evidence")
+    void writeToolRejectsBlankEvidence() {
+        Map<String, Object> result = tools.saveAthleteNote(
+                "   ",
+                contextFor(athlete, "Ordinary current athlete message"));
+
+        assertThat(result.get("stored")).isEqualTo(false);
+        verify(memory, never()).remember(any(), any(), any());
     }
 
     @Test
