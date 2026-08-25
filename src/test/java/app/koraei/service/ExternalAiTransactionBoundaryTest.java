@@ -8,11 +8,16 @@ import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * External model calls wait on a network we do not control. They must not inherit a database
  * transaction from their public entry point, otherwise one slow provider response can reserve one
  * Hikari connection for seconds and turn AI latency into an application-wide database outage.
+ *
+ * <p>This does not remove rollback from the workflow. Durable database phases still run in short
+ * transactions; only the network wait sits between them. In particular, finishing a workout commits
+ * the workout before asking the provider, while caching the AI summary is a separate transaction.
  */
 class ExternalAiTransactionBoundaryTest {
 
@@ -26,6 +31,13 @@ class ExternalAiTransactionBoundaryTest {
                 "requestExerciseFeedback", UUID.class, UUID.class, UUID.class));
         assertNotTransactional(WorkoutSessionService.class.getMethod(
                 "finish", UUID.class, UUID.class, String.class));
+    }
+
+    @Test
+    void gymWorkflowKeepsExplicitShortTransactionsAroundTheNetworkBoundary() throws Exception {
+        assertThat(WorkoutSessionService.class.getDeclaredField("transactions").getType())
+                .as("gym DB phases keep rollback through an explicit short TransactionTemplate")
+                .isEqualTo(TransactionTemplate.class);
     }
 
     @Test
