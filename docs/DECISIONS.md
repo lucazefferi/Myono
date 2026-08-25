@@ -1707,9 +1707,11 @@ This single Maven invocation exercises compilation, unit tests, Testcontainers i
 Flyway migrations, architecture and coverage checks, then the dependency scan. `set -o pipefail`
 keeps Maven's exit status authoritative while `tee` captures `target/build.log`. Test reports,
 the Dependency-Check HTML report and the build log are uploaded even when the build fails. The job
-has a 120-minute timeout so a cold NVD import can finish, and a newer commit on the same branch
-cancels the superseded run. CI only validates the commit; Railway deployment is a separate GitHub
-integration, so the security scan neither holds the production process down nor gates that deploy.
+uses the GitHub-hosted runner maximum of 360 minutes for a cold NVD import, and a newer
+commit on the same branch cancels the superseded run. GitHub does not permit a longer single hosted
+job. Railway remains a separate GitHub integration, but its “Wait for CI” option is enabled: the
+current production deployment stays online while CI runs, and a new deployment starts only after
+the checks succeed.
 
 **NVD data and secret:** Dependency-Check obtains CVE and CVSS data from the U.S. National
 Vulnerability Database API. The NVD key is stored only as the GitHub Actions repository secret
@@ -1727,8 +1729,9 @@ GitHub runners are ephemeral, so Actions stores that directory with an OS-, arch
 Dependency-Check-major-version-specific UTC-dated key. `restore-keys` retrieves the newest earlier
 snapshot even after a `pom.xml` change. A completed cold run therefore seeds later runs, which
 restore the snapshot and download only NVD deltas. A run cancelled before the cache post-step does
-not preserve its partial database; the longer cold-run timeout prevents the initial import from
-repeatedly restarting.
+not preserve its partial database. The six-hour hosted-runner ceiling is the largest available
+window for the initial import; if NVD still cannot finish, a self-hosted bootstrap or a maintained
+NVD mirror is required instead of increasing this timeout further.
 
 **Enforcement boundary:** a workflow file can produce a red or green check, but it cannot by itself
 forbid a merge or a direct push. That policy belongs to GitHub branch protection or repository
