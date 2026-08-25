@@ -167,8 +167,13 @@ public class PlanProposalService {
      *
      * @return null when a proposal was written, or a message key saying why there is none
      */
-    @Transactional
-    /** Senza novita' da riferire: e' la porta che usa il percorso di primo accesso. */
+    /**
+     * Senza novita' da riferire: e' la porta che usa il percorso di primo accesso.
+     *
+     * <p>Intentionally not transactional. The delegated method calls an external AI provider, so
+     * keeping a database transaction open here would reserve a Hikari connection for the whole
+     * network wait. Database reads and the final proposal write use their own short transactions.
+     */
     public String propose(UUID userId) {
         return propose(userId, null);
     }
