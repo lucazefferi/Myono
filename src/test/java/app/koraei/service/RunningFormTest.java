@@ -93,16 +93,16 @@ class RunningFormTest {
      * The chat can only use a figure it is told about.
      *
      * <p>A model picks a tool by reading its description, and "recent training" did not sound like
-     * somewhere cadence would be. The description names it now — and names what genuinely is not
-     * there, so the honest refusal stays honest.
+     * somewhere cadence would be. The AI catalogue owns that description now — and names what
+     * genuinely is not there, so the honest refusal stays honest.
      */
     @Test
-    @DisplayName("the tool says it carries cadence, and says what it does not carry")
+    @DisplayName("the AI tool says it carries cadence, and says what it does not carry")
     void theToolAdvertisesWhatItHas() throws IOException {
-        String tools = read("src/main/java/app/koraei/service/CoachTools.java");
+        String catalog = read("src/main/java/app/koraei/service/AiCoachToolCatalog.java");
 
-        assertThat(tools).contains("cadenceStepsPerMinute (both feet) and strideLengthMetres");
-        assertThat(tools)
+        assertThat(catalog).contains("cadenceStepsPerMinute (both feet) and strideLengthMetres");
+        assertThat(catalog)
                 .as("ground contact time is in no source this application reads, and saying so is "
                         + "better than a model guessing at a plausible number")
                 .contains("Ground contact time and vertical oscillation are NOT available");

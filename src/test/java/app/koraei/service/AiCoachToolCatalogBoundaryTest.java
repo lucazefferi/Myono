@@ -13,13 +13,13 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.ai.tool.annotation.Tool;
 
-/** Regression tests for the capabilities the conversational model is allowed to invoke. */
-class CoachToolCatalogBoundaryTest {
+/** Regression tests for the capabilities the conversational AI is allowed to invoke. */
+class AiCoachToolCatalogBoundaryTest {
 
     @Test
     @DisplayName("the AI catalogue is append-only for persistent memory")
     void modelCannotRewriteCloseOrDeleteExistingNotes() {
-        Set<String> exposed = Stream.of(CoachToolCatalog.class.getDeclaredMethods())
+        Set<String> exposed = Stream.of(AiCoachToolCatalog.class.getDeclaredMethods())
                 .filter(method -> method.isAnnotationPresent(Tool.class))
                 .map(Method::getName)
                 .collect(Collectors.toSet());
@@ -30,12 +30,23 @@ class CoachToolCatalogBoundaryTest {
     }
 
     @Test
-    @DisplayName("the tool-enabled ChatClient registers only the reviewed catalogue")
-    void aiConfigDoesNotRegisterCoachToolsDirectly() throws Exception {
+    @DisplayName("CoachTools contains business logic but declares no AI tools")
+    void coachToolsDoesNotExposeSpringAiTools() {
+        Set<String> accidentallyExposed = Stream.of(CoachTools.class.getDeclaredMethods())
+                .filter(method -> method.isAnnotationPresent(Tool.class))
+                .map(Method::getName)
+                .collect(Collectors.toSet());
+
+        assertThat(accidentallyExposed).isEmpty();
+    }
+
+    @Test
+    @DisplayName("the tool-enabled ChatClient registers only the explicit AI catalogue")
+    void aiConfigRegistersOnlyAiCoachToolCatalog() throws Exception {
         String config = Files.readString(Path.of("src/main/java/app/koraei/config/AiConfig.java"));
 
         assertThat(config)
-                .contains("CoachToolCatalog toolCatalog")
+                .contains("AiCoachToolCatalog toolCatalog")
                 .contains("defaultTools(toolCatalog)")
                 .doesNotContain("defaultTools(coachTools)");
     }

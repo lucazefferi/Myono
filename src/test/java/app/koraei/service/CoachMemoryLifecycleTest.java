@@ -15,7 +15,7 @@ import app.koraei.model.MemorySource;
  * A note is allowed to end, and to change, and the difference between the two matters.
  *
  * <p>The application keeps lifecycle operations for explicit athlete/UI actions. The conversational
- * model is deliberately more restricted: {@link CoachToolCatalog} exposes append/search, but not
+ * model is deliberately more restricted: {@link AiCoachToolCatalog} exposes append/search, but not
  * rewrite, close or delete. These tests pin the underlying lifecycle semantics and their tenant
  * boundaries; the separate catalogue boundary test pins what the model can actually invoke.
  */

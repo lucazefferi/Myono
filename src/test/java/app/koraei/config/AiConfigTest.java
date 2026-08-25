@@ -11,7 +11,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import app.koraei.service.CoachClient;
-import app.koraei.service.CoachToolCatalog;
+import app.koraei.service.AiCoachToolCatalog;
 import app.koraei.service.CoachTools;
 
 /**
@@ -39,7 +39,7 @@ class AiConfigTest {
                 .withBean(ChatModel.class, () -> mock(ChatModel.class))
                 .run(context -> {
                     assertThat(context).hasSingleBean(CoachClient.class);
-                    assertThat(context).hasSingleBean(CoachToolCatalog.class);
+                    assertThat(context).hasSingleBean(AiCoachToolCatalog.class);
                     CoachClient coach = context.getBean(CoachClient.class);
                     assertThat(coach.isAvailable()).isTrue();
                     assertThat(coach.get()).isPresent();
@@ -74,8 +74,8 @@ class AiConfigTest {
         }
 
         @Bean
-        CoachToolCatalog coachToolCatalog(CoachTools coachTools) {
-            return new CoachToolCatalog(coachTools);
+        AiCoachToolCatalog coachToolCatalog(CoachTools coachTools) {
+            return new AiCoachToolCatalog(coachTools);
         }
     }
 }
