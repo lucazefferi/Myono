@@ -75,13 +75,12 @@ public class SecurityConfig {
      * plugin content this application will never have a use for. Stating "none" costs a dozen
      * characters and closes it in every browser rather than in most.
      *
-     * <p>The same scan also flagged {@code script-src 'self'} as "problematic if you host JSONP,
-     * Angular or user-uploaded files". None of the three is true here, and it is worth writing down
-     * why rather than leaving the finding to be rediscovered: there is no JSONP endpoint, no
-     * framework that evaluates strings from the page, and <b>uploaded images are never served
-     * back</b> — a photograph exists for the length of one request and is never stored (§7.7). The
-     * alternative the scanner suggests, nonces, would mean generating one per response and putting
-     * it on every script tag, which buys nothing when there are no inline scripts to permit.
+     * <p>The same scan also flagged {@code script-src 'self'} as risky when an application
+     * serves user-controlled script-capable content from its own origin. Koræi does not: there is
+     * no JSONP endpoint or framework that evaluates page strings. Profile photos are decoded and
+     * re-encoded as JPEG before storage and are served only through the authenticated owner-scoped
+     * controller; meal and schedule images are not stored. None becomes a same-origin script asset.
+     * Nonces would therefore add response-wide complexity without permitting any inline script.
      */
     private static final String CONTENT_SECURITY_POLICY =
             "default-src 'self'; script-src 'self'; style-src 'self'; "

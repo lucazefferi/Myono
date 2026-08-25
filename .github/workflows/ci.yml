@@ -3,7 +3,8 @@
 # Everything here is blocking: if the pipeline is red the change does not merge.
 # Integration tests run against the real TimescaleDB image through
 # Testcontainers, so migrations, the hypertable and the HNSW index are exercised
-# rather than mocked.
+# rather than mocked. The security-scan profile also runs OWASP Dependency-Check;
+# keeping the profile explicit preserves fast local builds without silently skipping it in CI.
 
 name: CI
 
@@ -21,7 +22,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
 
     steps:
       - uses: actions/checkout@v4
@@ -34,9 +35,12 @@ jobs:
           cache: maven
 
       - name: Build, test and verify
-        run: mvn -B verify
+        run: |
+          set -o pipefail
+          mkdir -p target
+          mvn -B verify -Psecurity-scan 2>&1 | tee target/build.log
 
-      - name: Publish test report
+      - name: Publish test and security reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -44,4 +48,6 @@ jobs:
           path: |
             target/surefire-reports/
             target/failsafe-reports/
+            target/dependency-check-report.html
+            target/build.log
           if-no-files-found: ignore
