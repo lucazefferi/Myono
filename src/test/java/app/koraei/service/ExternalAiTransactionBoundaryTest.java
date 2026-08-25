@@ -10,6 +10,9 @@ import org.junit.jupiter.api.Test;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 
+import app.koraei.model.PlanProposal;
+import app.koraei.repository.PlanProposalRepository;
+
 /**
  * External model calls wait on a network we do not control. They must not inherit a database
  * transaction from their public entry point, otherwise one slow provider response can reserve one
@@ -45,6 +48,15 @@ class ExternalAiTransactionBoundaryTest {
         assertNotTransactional(PlanProposalService.class.getMethod("propose", UUID.class));
         assertNotTransactional(PlanProposalService.class.getMethod(
                 "propose", UUID.class, String.class));
+    }
+
+    @Test
+    void trainingPlanReplacementKeepsDeleteAndSaveInOneTransaction() throws Exception {
+        Method replace = PlanProposalRepository.class.getMethod(
+                "replaceForUser", UUID.class, PlanProposal.class);
+        assertThat(replace.isAnnotationPresent(Transactional.class))
+                .as("replacing a proposal must roll back the old delete if the new save fails")
+                .isTrue();
     }
 
     private static void assertNotTransactional(Method method) {
