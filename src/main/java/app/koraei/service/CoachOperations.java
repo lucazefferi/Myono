@@ -57,7 +57,7 @@ public class CoachOperations {
     private final ChatRepository conversations;
     private final CoachPendingActions pending;
     private final UserService users;
-    private final NutritionService nutrition;
+    private final ObjectProvider<NutritionService> nutrition;
     private final DietPlanStore diets;
     private final PlannedSessionService planned;
     private final TrainingPlanService trainingPlans;
@@ -66,12 +66,12 @@ public class CoachOperations {
     private final ObjectMapper json;
 
     /**
-     * The two AI writers are lazy providers to avoid a configuration cycle: the tool catalogue is
-     * needed to construct the tool-enabled ChatClient, while those writers themselves use the
-     * no-tools ChatClient. They are resolved only after startup, when a tool is actually called.
+     * AI-backed collaborators are lazy providers to avoid configuration cycles: the tool catalogue
+     * constructs the tool-enabled ChatClient, while meal estimation and the two writers use the
+     * no-tools client. They are resolved only after startup, when the corresponding tool is called.
      */
     public CoachOperations(ChatRepository conversations, CoachPendingActions pending,
-            UserService users, NutritionService nutrition, DietPlanStore diets,
+            UserService users, ObjectProvider<NutritionService> nutrition, DietPlanStore diets,
             PlannedSessionService planned, TrainingPlanService trainingPlans,
             ObjectProvider<PlanProposalService> weekWriters,
             ObjectProvider<GymPlanWriter> gymWriters, ObjectMapper json) {
@@ -90,7 +90,8 @@ public class CoachOperations {
     /** Today, the previous seven days, and the current written diet, only when requested. */
     public Map<String, Object> getNutritionContext(ToolContext context) {
         UUID userId = userIdFrom(context);
-        NutritionDay today = nutrition.today(userId);
+        NutritionService nutritionReader = nutrition.getObject();
+        NutritionDay today = nutritionReader.today(userId);
         WrittenDiet diet = diets.current(userId);
 
         Map<String, Object> result = new LinkedHashMap<>();
@@ -103,7 +104,7 @@ public class CoachOperations {
                         "proteinG", today.totalProteinG(),
                         "fatG", today.totalFatG()),
                 "targets", today.targets()));
-        result.put("previousSevenDays", nutrition.recentDays(userId));
+        result.put("previousSevenDays", nutritionReader.recentDays(userId));
         result.put("currentDietPlan", diet == null ? "none" : diet);
         return result;
     }

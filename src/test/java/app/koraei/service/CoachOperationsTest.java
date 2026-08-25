@@ -51,7 +51,9 @@ class CoachOperationsTest {
         gymWriter = mock(GymPlanWriter.class);
         ObjectProvider<PlanProposalService> weekWriters = mock(ObjectProvider.class);
         ObjectProvider<GymPlanWriter> gymWriters = mock(ObjectProvider.class);
+        ObjectProvider<NutritionService> nutrition = mock(ObjectProvider.class);
         when(gymWriters.getObject()).thenReturn(gymWriter);
+        when(nutrition.getObject()).thenReturn(mock(NutritionService.class));
 
         conversation = new ChatConversation(conversationId, athlete, "change my plan");
         when(conversations.lockByIdAndUserId(conversationId, athlete))
@@ -64,7 +66,7 @@ class CoachOperationsTest {
                 conversations,
                 pending,
                 users,
-                mock(NutritionService.class),
+                nutrition,
                 mock(DietPlanStore.class),
                 mock(PlannedSessionService.class),
                 mock(TrainingPlanService.class),
