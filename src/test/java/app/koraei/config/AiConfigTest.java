@@ -11,6 +11,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import app.koraei.service.CoachClient;
+import app.koraei.service.CoachToolCatalog;
 import app.koraei.service.CoachTools;
 
 /**
@@ -38,6 +39,7 @@ class AiConfigTest {
                 .withBean(ChatModel.class, () -> mock(ChatModel.class))
                 .run(context -> {
                     assertThat(context).hasSingleBean(CoachClient.class);
+                    assertThat(context).hasSingleBean(CoachToolCatalog.class);
                     CoachClient coach = context.getBean(CoachClient.class);
                     assertThat(coach.isAvailable()).isTrue();
                     assertThat(coach.get()).isPresent();
@@ -60,14 +62,20 @@ class AiConfigTest {
     }
 
     /**
-     * The real {@link CoachTools} needs half the service layer; the client only needs something to
-     * register as a tool holder, and registration is what is under test here.
+     * The real {@link CoachTools} needs half the service layer. The config test supplies a mock of
+     * that implementation but wraps it in the real reviewed catalogue, because the catalogue itself
+     * is now part of the production security boundary and must not be bypassed by the fixture.
      */
     @Configuration
     static class StubTools {
         @Bean
         CoachTools coachTools() {
             return mock(CoachTools.class);
+        }
+
+        @Bean
+        CoachToolCatalog coachToolCatalog(CoachTools coachTools) {
+            return new CoachToolCatalog(coachTools);
         }
     }
 }
