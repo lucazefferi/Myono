@@ -1,6 +1,7 @@
 package app.koraei.model;
 
 import java.time.Instant;
+import java.util.Objects;
 import java.util.UUID;
 
 import jakarta.persistence.Column;
@@ -25,22 +26,10 @@ public class ImportJob {
 
     /** Where a job is in its life cycle; mirrors the CHECK constraint in the migration. */
     public enum Status {
-        /** Waiting to be picked up by the poller. */
         PENDING,
-        /** Claimed by a worker and being processed right now. */
         RUNNING,
-        /** Telemetry and activity stored successfully. */
         COMPLETED,
-        /** Gave up after repeated failures; {@code errorMessage} explains why, in plain language. */
         FAILED,
-        /**
-         * The same file had already been imported by this athlete, so nothing was re-imported.
-         *
-         * <p>Nothing sets this today: a duplicate is recognised by its hash at upload time and
-         * never becomes a job at all — see {@code UploadResult.Outcome.DUPLICATE}, which is what
-         * the athlete is actually shown. Kept because the CHECK constraint in the migration lists
-         * it and this enum mirrors that constraint.
-         */
         DUPLICATE
     }
 
@@ -59,11 +48,7 @@ public class ImportJob {
     @Column(name = "stored_path", nullable = false, length = 255)
     private String storedPath;
 
-    /**
-     * Hash of the file contents. Together with the unique constraint on {@code (user_id,
-     * file_sha256)} this is what makes re-uploading the same file harmless — a property that will
-     * matter again for provider webhooks, which guarantee at-least-once delivery.
-     */
+    /** SHA-256 deduplication key, unique together with {@code userId}. */
     @Column(name = "file_sha256", nullable = false, length = 64)
     private String fileSha256;
 
@@ -77,6 +62,16 @@ public class ImportJob {
 
     @Column(name = "attempts", nullable = false)
     private short attempts;
+
+    /**
+     * Fencing token for the current RUNNING attempt.
+     *
+     * <p>A token is created for every claim and cleared when that claim ends. A worker may mutate
+     * the row only while this value still equals the token it received. That prevents an old worker
+     * from completing or retrying a newer claim after watchdog recovery.
+     */
+    @Column(name = "claim_token")
+    private UUID claimToken;
 
     /** Set once the import succeeds, so the UI can link straight to the new workout. */
     @Column(name = "activity_id")
@@ -103,27 +98,28 @@ public class ImportJob {
         this.fileSha256 = fileSha256;
     }
 
-    /** Marks the job as claimed by a worker. */
-    public void markRunning() {
+    /** Marks the job as claimed by exactly one worker attempt. */
+    public void markRunning(UUID token) {
         this.status = Status.RUNNING;
+        this.claimToken = Objects.requireNonNull(token, "claim token");
         this.startedAt = Instant.now();
         this.attempts++;
     }
 
+    /** True only while {@code token} owns the current RUNNING attempt. */
+    public boolean isOwnedBy(UUID token) {
+        return status == Status.RUNNING && claimToken != null && claimToken.equals(token);
+    }
+
     /**
      * A claim was made but no worker accepted it, so it was never an import attempt.
-     *
-     * <p>This is different from {@link #markForRetry}: retry means parsing actually started and
-     * failed, while executor rejection means the process had no capacity after all. Returning the
-     * row to PENDING also gives the attempt back, otherwise a busy executor could exhaust a file's
-     * retry budget without reading one byte of it.
      */
     public void releaseUnstartedClaim() {
         if (status != Status.RUNNING) {
             return;
         }
         this.status = Status.PENDING;
-        this.startedAt = null;
+        clearClaim();
         this.errorMessage = null;
         if (this.attempts > 0) {
             this.attempts--;
@@ -135,6 +131,7 @@ public class ImportJob {
         this.activityId = activityId;
         this.errorMessage = null;
         this.finishedAt = Instant.now();
+        this.claimToken = null;
     }
 
     /** Gives up permanently, recording a message the athlete can actually act on. */
@@ -142,12 +139,18 @@ public class ImportJob {
         this.status = Status.FAILED;
         this.errorMessage = userSafeMessage;
         this.finishedAt = Instant.now();
+        this.claimToken = null;
     }
 
     /** Returns the job to the queue for another attempt. */
     public void markForRetry(String userSafeMessage) {
         this.status = Status.PENDING;
         this.errorMessage = userSafeMessage;
+        clearClaim();
+    }
+
+    private void clearClaim() {
+        this.claimToken = null;
         this.startedAt = null;
     }
 
@@ -156,51 +159,17 @@ public class ImportJob {
         return status == Status.PENDING || status == Status.RUNNING;
     }
 
-    public UUID getId() {
-        return id;
-    }
-
-    public UUID getUserId() {
-        return userId;
-    }
-
-    public String getOriginalFilename() {
-        return originalFilename;
-    }
-
-    public String getStoredPath() {
-        return storedPath;
-    }
-
-    public String getFileSha256() {
-        return fileSha256;
-    }
-
-    public Status getStatus() {
-        return status;
-    }
-
-    public String getErrorMessage() {
-        return errorMessage;
-    }
-
-    public short getAttempts() {
-        return attempts;
-    }
-
-    public UUID getActivityId() {
-        return activityId;
-    }
-
-    public Instant getCreatedAt() {
-        return createdAt;
-    }
-
-    public Instant getStartedAt() {
-        return startedAt;
-    }
-
-    public Instant getFinishedAt() {
-        return finishedAt;
-    }
+    public UUID getId() { return id; }
+    public UUID getUserId() { return userId; }
+    public String getOriginalFilename() { return originalFilename; }
+    public String getStoredPath() { return storedPath; }
+    public String getFileSha256() { return fileSha256; }
+    public Status getStatus() { return status; }
+    public String getErrorMessage() { return errorMessage; }
+    public short getAttempts() { return attempts; }
+    public UUID getClaimToken() { return claimToken; }
+    public UUID getActivityId() { return activityId; }
+    public Instant getCreatedAt() { return createdAt; }
+    public Instant getStartedAt() { return startedAt; }
+    public Instant getFinishedAt() { return finishedAt; }
 }
