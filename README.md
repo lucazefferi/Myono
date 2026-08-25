@@ -14,15 +14,14 @@ The current implementation includes authentication and account controls, athlete
 gym planning and tracking, nutrition features, AI chat and memory, EN/IT localisation, security
 controls, metrics and production deployment configuration.
 
-The production behaviour for privacy/account controls is documented in
-[`docs/PRODUCTION-SCOPE.md`](docs/PRODUCTION-SCOPE.md). In particular, Koræi does **not** expose a
-self-service synchronous ZIP export endpoint. Account deletion and recorded-data reset remain
-self-service and password-confirmed; access/portability requests are handled through the contact
-channel described in the privacy notice.
+Current production behaviour, including privacy/account controls, is documented in
+[`DEPLOYMENT.md`](DEPLOYMENT.md). Koræi does **not** expose a self-service synchronous ZIP export
+endpoint. Account deletion and recorded-data reset remain self-service and password-confirmed;
+access/portability requests are handled through the contact channel described in the privacy notice.
 
 `docs/SPEC.md` and `docs/DECISIONS.md` contain design history as well as current decisions. They are
 useful context, but a historical statement that a feature was implemented does not override current
-code or `docs/PRODUCTION-SCOPE.md`.
+code or `DEPLOYMENT.md`.
 
 ## Running locally
 
