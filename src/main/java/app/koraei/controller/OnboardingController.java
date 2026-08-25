@@ -392,10 +392,6 @@ public class OnboardingController {
      * from the athlete's allowance and takes several seconds, and a wizard that made the call on its own
      * would spend it for somebody who was only passing through.
      *
-     * <p>The two-argument service entry point is intentional even when there is no news: it has no
-     * surrounding database transaction, so waiting on the external provider cannot reserve a Hikari
-     * connection for several seconds.
-     *
      * <p>On success the setup goes to its closing screen, which offers the plan to look at. The proposal
      * is a proposal: nothing is in their week until they accept it on {@code /planned}, session by
      * session.
@@ -403,7 +399,7 @@ public class OnboardingController {
     @PostMapping("/welcome/plan")
     public String proposePlan(Model model) {
         UUID userId = currentUser.get().id();
-        String refusal = proposals.propose(userId, null);
+        String refusal = proposals.propose(userId);
         if (refusal != null) {
             model.addAttribute("errorKey", refusal);
             return render(OnboardingStep.PLAN, model);
