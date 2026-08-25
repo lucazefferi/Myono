@@ -1,33 +1,25 @@
 package app.koraei.service;
 
-
-
 import app.koraei.dto.UploadResult;
 import app.koraei.dto.UploadedFile;
-import app.koraei.model.ImportJob;
 import app.koraei.repository.ImportJobRepository;
 import app.koraei.util.IdGenerator;
 
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 
 /**
- * Accepts uploaded files and puts them on the queue (RF-04, RF-05).
+ * Accepts uploaded files and puts them on the durable FIT queue (RF-04, RF-05).
  *
- * <p>This runs inside the HTTP request, so it does as little as possible: validate, hash, write to
- * disk, insert a row. Parsing thousands of telemetry samples happens later on a worker (spec §8.2),
- * which is what lets the response come back in well under a second even for twenty files.
- *
- * <p>Each file is independent — one corrupt file in a batch of twenty must not stop the other
- * nineteen, so failures are recorded per job rather than raised.
+ * <p>Each file is independent. There is deliberately no transaction around the whole batch: one
+ * database failure must not roll back queue rows already created for other files while their bytes
+ * remain on disk. Each insert owns its own short repository transaction instead.
  */
 @Service
 public class UploadService {
@@ -47,14 +39,7 @@ public class UploadService {
         this.idGenerator = idGenerator;
     }
 
-    /**
-     * Queues a batch of uploaded files.
-     *
-     * @param userId the owner, resolved server-side by the controller
-     * @param files  the uploaded files; already limited in size and count by the servlet container
-     * @return one result per file, in the order received, so the UI can report on each
-     */
-    @Transactional
+    /** Queues each uploaded file independently and returns results in request order. */
     public List<UploadResult> queue(UUID userId, List<UploadedFile> files) {
         List<UploadResult> results = new ArrayList<>(files.size());
         for (UploadedFile file : files) {
@@ -75,21 +60,34 @@ public class UploadService {
 
         String hash = storage.sha256(content);
         if (jobs.existsByUserIdAndFileSha256(userId, hash)) {
-            // Already imported. Not an error: re-uploading the same file is a normal thing to do
-            // when importing history in batches, and it must stay harmless (spec RF-05).
+            // Fast path only. Correctness still comes from the unique constraint in the atomic
+            // insert below because another request can race after this check.
             return UploadResult.duplicate(originalName);
         }
 
         UUID jobId = idGenerator.newId();
         String storedPath = storage.store(userId, jobId, content);
-        ImportJob job = new ImportJob(jobId, userId, originalName, storedPath, hash);
 
+        final int inserted;
         try {
-            jobs.save(job);
-        } catch (DataIntegrityViolationException e) {
-            // Two uploads of the same file racing each other: the unique constraint on
-            // (user_id, file_sha256) is the only place that can settle it. Clean up the file we
-            // just wrote, since the winning job already has its own copy.
+            inserted = jobs.insertPendingIfAbsent(
+                    jobId, userId, originalName, storedPath, hash, Instant.now());
+        } catch (RuntimeException databaseFailure) {
+            // Filesystem and PostgreSQL cannot share one transaction. Compensate the file write so
+            // a failed DB insert does not leave unreferenced health data on disk. Preserve the DB
+            // exception as the primary failure if cleanup itself also fails.
+            try {
+                storage.delete(storedPath);
+            } catch (RuntimeException cleanupFailure) {
+                databaseFailure.addSuppressed(cleanupFailure);
+                log.error("Could not clean stored FIT file {} after database failure", storedPath, cleanupFailure);
+            }
+            throw databaseFailure;
+        }
+
+        if (inserted == 0) {
+            // A concurrent request with the same (user, hash) won the unique constraint. Each upload
+            // has its own server-generated path, so deleting this path cannot touch the winner.
             storage.delete(storedPath);
             return UploadResult.duplicate(originalName);
         }
@@ -97,12 +95,7 @@ public class UploadService {
         return UploadResult.queued(originalName, jobId);
     }
 
-    /**
-     * Strips directory separators and control characters from the display name.
-     *
-     * <p>The name is never used to build a path — that is handled by generating one server-side —
-     * but it is shown in the UI and written to logs, so it should not carry surprises.
-     */
+    /** Strips directory separators and control characters from the display-only filename. */
     private String sanitizeForDisplay(String rawName) {
         if (rawName == null || rawName.isBlank()) {
             return "unnamed.fit";
