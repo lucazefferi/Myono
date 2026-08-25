@@ -1,7 +1,5 @@
 package app.koraei.service;
 
-
-
 import app.koraei.model.ImportJob;
 import app.koraei.repository.ImportJobRepository;
 
@@ -9,6 +7,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
 
@@ -20,17 +19,24 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * The transactional half of the import queue: claiming jobs and recording their outcome.
+ * The transactional half of the FIT import queue: claiming jobs and recording their outcome.
  *
- * <p>Separate from {@link ImportJobPoller} for a concrete reason, not tidiness. Spring applies
- * {@code @Transactional} through a proxy, so a method calling another method of the same object
- * bypasses it entirely — the annotation would silently do nothing. Putting these operations in
- * their own bean means every call arrives through the proxy and really runs in a transaction.
+ * <p>Every RUNNING attempt has a claim token. Worker transitions lock the row and verify that token
+ * before changing it, so a stale worker can never overwrite a newer attempt.
  */
 @Component
 public class ImportJobQueue {
 
     private static final Logger log = LoggerFactory.getLogger(ImportJobQueue.class);
+
+    /** Immutable capability handed to one worker for one concrete attempt. */
+    public record ClaimedJob(UUID jobId, UUID token) {
+        public ClaimedJob {
+            if (jobId == null || token == null) {
+                throw new IllegalArgumentException("FIT claim requires job id and token");
+            }
+        }
+    }
 
     private final ImportJobRepository jobs;
 
@@ -38,20 +44,16 @@ public class ImportJobQueue {
         this.jobs = jobs;
     }
 
-    /**
-     * Claims up to {@code batchSize} queued jobs and marks them {@code RUNNING}.
-     *
-     * <p>Short by design: the row locks taken by {@code FOR UPDATE SKIP LOCKED} last until this
-     * transaction commits, and holding them across the seconds an import takes would make
-     * concurrent workers queue up behind each other instead of working in parallel.
-     *
-     * @return the ids of the claimed jobs, safe to hand to worker threads
-     */
+    /** Claims up to {@code batchSize} queued jobs and assigns each a fresh fencing token. */
     @Transactional
-    public List<UUID> claim(int batchSize) {
-        List<ImportJob> claimed = jobs.claimPending(ImportJob.Status.PENDING, PageRequest.of(0, batchSize));
-        claimed.forEach(ImportJob::markRunning);
-        return claimed.stream().map(ImportJob::getId).toList();
+    public List<ClaimedJob> claim(int batchSize) {
+        List<ImportJob> claimed = jobs.claimPending(
+                ImportJob.Status.PENDING, PageRequest.of(0, batchSize));
+        return claimed.stream().map(job -> {
+            UUID token = UUID.randomUUID();
+            job.markRunning(token);
+            return new ClaimedJob(job.getId(), token);
+        }).toList();
     }
 
     @Transactional(readOnly = true)
@@ -60,39 +62,53 @@ public class ImportJobQueue {
     }
 
     /**
-     * Applies a terminal state transition to a job.
+     * Applies a state transition only if this worker still owns the RUNNING attempt.
      *
-     * <p>{@code REQUIRES_NEW} is essential here: when an import fails, its transaction is already
-     * marked for rollback, and reusing it would roll back the status update too — leaving the job
-     * looking untouched and the athlete with no explanation.
+     * <p>The row lock makes token-check + mutation one atomic operation. Returning {@code false}
+     * means the claim became stale (for example after watchdog recovery), so the caller must not
+     * pretend it completed the newer attempt.
      */
     @Transactional(propagation = Propagation.REQUIRES_NEW)
-    public void transition(UUID jobId, Consumer<ImportJob> change) {
-        jobs.findById(jobId).ifPresentOrElse(
-                job -> {
-                    change.accept(job);
-                    jobs.save(job);
-                },
-                () -> log.warn("Job {} disappeared before its status could be recorded", jobId));
+    public boolean transition(ClaimedJob claim, Consumer<ImportJob> change) {
+        Optional<ImportJob> found = jobs.findForUpdateById(claim.jobId());
+        if (found.isEmpty()) {
+            log.warn("FIT job {} disappeared before its status could be recorded", claim.jobId());
+            return false;
+        }
+
+        ImportJob job = found.get();
+        if (!job.isOwnedBy(claim.token())) {
+            log.warn("Ignoring stale FIT worker transition for job {}", claim.jobId());
+            return false;
+        }
+
+        change.accept(job);
+        return true;
     }
 
     /**
-     * Returns jobs abandoned by a crashed process to the queue.
+     * Recovers RUNNING jobs that are old and are not actually executing in this JVM.
      *
-     * @param stuckAfter how long a job may stay {@code RUNNING} before being considered abandoned
-     * @param maxAttempts attempts after which a job is failed instead of retried
-     * @return how many jobs were recovered
+     * <p>The active-id exclusion is intentionally process-local because production currently has
+     * one replica. After a crash/restart the set is empty, so abandoned rows are recoverable. A live
+     * long-running import is left alone no matter how old its {@code started_at} becomes.
      */
     @Transactional
-    public int requeueStuck(Duration stuckAfter, short maxAttempts) {
-        List<ImportJob> stuck = jobs.findStuck(ImportJob.Status.RUNNING, Instant.now().minus(stuckAfter));
-        stuck.forEach(job -> {
+    public int requeueStuck(Duration stuckAfter, short maxAttempts, Set<UUID> activeJobIds) {
+        List<ImportJob> stuck = jobs.findStuckForUpdate(
+                ImportJob.Status.RUNNING, Instant.now().minus(stuckAfter));
+        int recovered = 0;
+        for (ImportJob job : stuck) {
+            if (activeJobIds.contains(job.getId())) {
+                continue;
+            }
             if (job.getAttempts() >= maxAttempts) {
                 job.markFailed("Import was interrupted too many times.");
             } else {
                 job.markForRetry("Import was interrupted, retrying.");
             }
-        });
-        return stuck.size();
+            recovered++;
+        }
+        return recovered;
     }
 }
