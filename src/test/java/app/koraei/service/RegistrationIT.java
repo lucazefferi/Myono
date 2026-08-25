@@ -1,7 +1,5 @@
 package app.koraei.service;
 
-
-
 import app.koraei.DatabaseIntegrationTestBase;
 import app.koraei.RequiresDocker;
 import app.koraei.repository.UserAccountRepository;
@@ -24,7 +22,6 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
-
 /** End-to-end coverage of registration and login (RF-01, RF-02, spec §13.3). */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -32,6 +29,7 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 class RegistrationIT extends DatabaseIntegrationTestBase {
 
     private static final String GOOD_PASSWORD = "correct horse battery staple";
+    private static final String ADULT_BIRTH_DATE = "1990-01-01";
 
     @Autowired
     private MockMvc mockMvc;
@@ -91,6 +89,7 @@ class RegistrationIT extends DatabaseIntegrationTestBase {
                         .param("password", "password123")
                         .param("confirmPassword", "password123")
                         .param("displayName", "Athlete")
+                        .param("birthDate", ADULT_BIRTH_DATE)
                         .param("privacyAccepted", "true")
                         .param("healthConsent", "true"))
                 .andExpect(model().attribute("errorKey", "password.too-common"));
@@ -107,6 +106,7 @@ class RegistrationIT extends DatabaseIntegrationTestBase {
                         .param("password", GOOD_PASSWORD)
                         .param("confirmPassword", GOOD_PASSWORD)
                         .param("displayName", "Athlete")
+                        .param("birthDate", ADULT_BIRTH_DATE)
                         .param("privacyAccepted", "true")
                         .param("healthConsent", "false"))
                 .andExpect(status().isOk());
@@ -149,6 +149,7 @@ class RegistrationIT extends DatabaseIntegrationTestBase {
                 .param("password", GOOD_PASSWORD)
                 .param("confirmPassword", GOOD_PASSWORD)
                 .param("displayName", "Test Athlete")
+                .param("birthDate", ADULT_BIRTH_DATE)
                 .param("privacyAccepted", "true")
                 .param("healthConsent", "true");
     }
