@@ -37,6 +37,7 @@ jobs:
       - name: Build, test and verify
         run: |
           set -o pipefail
+          mkdir -p target
           mvn -B verify -Psecurity-scan 2>&1 | tee target/build.log
 
       - name: Publish test and security reports
