@@ -9,7 +9,7 @@ import org.springframework.ai.tool.annotation.ToolParam;
 import org.springframework.stereotype.Service;
 
 /**
- * Explicit catalogue of capabilities that may be exposed to the conversational model.
+ * Explicit AI capability catalogue exposed to the conversational model.
  *
  * <p>This boundary is intentionally separate from {@link CoachTools}. The application may have
  * ordinary Java methods for editing or resolving athlete notes, but that does not make those
@@ -22,11 +22,11 @@ import org.springframework.stereotype.Service;
  * athlete actions in the application UI.
  */
 @Service
-public class CoachToolCatalog {
+public class AiCoachToolCatalog {
 
     private final CoachTools tools;
 
-    public CoachToolCatalog(CoachTools tools) {
+    public AiCoachToolCatalog(CoachTools tools) {
         this.tools = tools;
     }
 

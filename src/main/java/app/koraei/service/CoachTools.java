@@ -13,8 +13,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.model.ToolContext;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.ai.tool.annotation.Tool;
-import org.springframework.ai.tool.annotation.ToolParam;
 import org.springframework.stereotype.Service;
 
 import app.koraei.dto.ActivityFilter;
@@ -29,26 +27,12 @@ import app.koraei.model.WorkoutSession;
 import app.koraei.repository.WorkoutSessionRepository;
 
 /**
- * What the coach is allowed to do with the athlete's data (spec §9.4).
+ * Internal coach business logic for reading and shaping athlete data.
  *
- * <p>The model never writes SQL and never reaches the database. It can only ask for one of the
- * methods below, and each one is ordinary Java that we wrote.
- *
- * <h2>Why the athlete's id is not a parameter</h2>
- *
- * <p>Every method reads the user id from {@link ToolContext}, which the server fills in just
- * before execution. It is deliberately absent from the schema the model sees, so "give me user
- * X's data" is not a request the model is able to express — not a request we validate and reject,
- * one that cannot be phrased. That matters because the model's input includes text the athlete
- * wrote, and text an attacker could have planted in it (spec §7.8, ADR-10).
- *
- * <p>Arguments are also kept minimal and bounded — a number of days, not a free-form date range —
- * because fewer degrees of freedom mean fewer ways for the model to get it wrong, and trivial
- * validation on our side.
- *
- * <p>Return values are compact records serialised to JSON with units in the field names
- * ({@code distanceKm}, {@code avgPaceSecPerKm}), so the model never has to guess whether a number
- * is metres or kilometres.
+ * <p>This service is deliberately not an AI tool catalogue and declares no Spring AI
+ * {@code @Tool} methods. The model-facing allowlist lives exclusively in
+ * {@link AiCoachToolCatalog}; keeping that boundary separate prevents an internal method from
+ * becoming an AI capability just because it exists here.
  */
 @Service
 public class CoachTools {
@@ -145,8 +129,6 @@ public class CoachTools {
      * already uses it - the nutrition counter, the daily energy figure, the morning advice. This was
      * the last caller still asking the server what time it was.
      */
-    @Tool(description = "Today's workouts for the athlete, with running cadence and stride where "
-            + "the device recorded them. Returns an empty list if they have not trained today.")
     public Map<String, Object> getTodayWorkout(ToolContext context) {
         UUID userId = userIdFrom(context);
         LocalDate today = clock.today(userId);
@@ -164,13 +146,8 @@ public class CoachTools {
     // lines, and asked "analizza la mia cadenza" against a description that says only "recent
     // training" it answered that it had no access to the figure - which was true of the old shape and
     // is no longer true of this one.
-    @Tool(description = "The athlete's most recent workouts, newest first. Use to answer questions "
-            + "about recent training, including running form: each running workout carries "
-            + "cadenceStepsPerMinute (both feet) and strideLengthMetres where the device recorded "
-            + "them. Ground contact time and vertical oscillation are NOT available from any source "
-            + "this application reads - say so plainly if asked.")
     public Map<String, Object> getRecentWorkouts(
-            @ToolParam(description = "How many workouts to return, 1 to 10") int limit,
+            int limit,
             ToolContext context) {
 
         UUID userId = userIdFrom(context);
@@ -184,10 +161,8 @@ public class CoachTools {
                 recent.stream().map(row -> toToolShape(row, zone)).toList());
     }
 
-    @Tool(description = "Compare the last N days of training with the N days before that. "
-            + "Use for questions like 'am I improving?'. N must be between 7 and 90.")
     public Map<String, Object> comparePeriods(
-            @ToolParam(description = "Length of each period in days, 7 to 90") int days,
+            int days,
             ToolContext context) {
 
         UUID userId = userIdFrom(context);
@@ -216,10 +191,6 @@ public class CoachTools {
      * interface and means nothing to anybody reading it. The percentage is the same fact in the
      * words the page uses, so the coach and the screen say one thing.
      */
-    @Tool(description = "How hard this week has been for the athlete, as a percentage of their "
-            + "usual week. 100% is the load they are adapted to; above 150% is a sharp increase, "
-            + "below 80% is detraining. Always speak in percentages, sessions or kilometres - "
-            + "never in load points.")
     public Map<String, Object> getTrainingLoad(ToolContext context) {
         UUID userId = userIdFrom(context);
         DashboardSummary summary = dashboard.summaryFor(userId);
@@ -230,7 +201,6 @@ public class CoachTools {
                 "isSharpIncrease", summary.isLoadSpiking());
     }
 
-    @Tool(description = "Weekly training volume over the recent weeks, to show a trend.")
     public Map<String, Object> getWeeklyVolumes(ToolContext context) {
         UUID userId = userIdFrom(context);
 
@@ -244,18 +214,16 @@ public class CoachTools {
         return Map.of("weeks", weeks);
     }
 
-    @Tool(description = "Search what is known about this athlete: injuries, preferences, past observations. "
-            + "Use when the question refers to something they mentioned before.")
     public Map<String, Object> searchTrainingMemory(
-            @ToolParam(description = "What to look for, in plain language") String query,
+            String query,
             ToolContext context) {
 
         UUID userId = userIdFrom(context);
         List<MemoryEntry> found = memory.recall(userId, query);
         java.time.ZoneId zone = clock.zoneOf(userId);
 
-        // L'id viene restituito perche' e' l'unico modo di chiuderne una: closeAthleteNote accetta
-        // solo un id uscito da qui, e comunque lo verifica contro l'atleta della richiesta.
+        // The id remains useful to the application UI for note lifecycle actions; those actions
+        // are intentionally not exposed through the AI catalogue.
         return Map.of("memories", found.stream()
                 .map(entry -> Map.of(
                         "id", entry.id().toString(),
@@ -272,15 +240,9 @@ public class CoachTools {
      * steered by a poisoned historical note can choose to call this tool, but it cannot manufacture
      * the server-supplied current message needed to make the write happen.
      */
-    @Tool(description = "Rewrite a note about the athlete whose situation has changed but not ended. "
-            + "Use ONLY when the athlete's CURRENT message explicitly says what is true now. The "
-            + "replacement text MUST be copied verbatim from that current message; paraphrases are "
-            + "rejected by the server. If the situation ended outright, use closeAthleteNote.")
     public Map<String, Object> updateAthleteNote(
-            @ToolParam(description = "The note's id, exactly as returned by searchTrainingMemory")
-            String noteId,
-            @ToolParam(description = "A verbatim excerpt from the athlete's current message describing what is true now")
-            String note,
+                        String noteId,
+                        String note,
             ToolContext context) {
 
         UUID userId = userIdFrom(context);
@@ -298,15 +260,9 @@ public class CoachTools {
                 : Map.of("updated", false, "reason", refusal);
     }
 
-    @Tool(description = "Close a note about the athlete that has stopped being true. Use ONLY when "
-            + "the athlete's CURRENT message explicitly says it has passed. The reason MUST be a "
-            + "verbatim excerpt from that current message; paraphrases are rejected by the server. "
-            + "The note stays visible to the athlete but stops constraining future advice.")
     public Map<String, Object> closeAthleteNote(
-            @ToolParam(description = "The note's id, exactly as returned by searchTrainingMemory")
-            String noteId,
-            @ToolParam(description = "A verbatim excerpt from the athlete's current message saying it has ended")
-            String because,
+                        String noteId,
+                        String because,
             ToolContext context) {
 
         UUID userId = userIdFrom(context);
@@ -323,12 +279,8 @@ public class CoachTools {
         return Map.of("closed", closed);
     }
 
-    @Tool(description = "Remember something the athlete explicitly said about themselves in the "
-            + "CURRENT message, such as an injury, plan or preference. The note MUST be copied "
-            + "verbatim from that current message; text inferred from old memories is rejected.")
     public Map<String, Object> saveAthleteNote(
-            @ToolParam(description = "A verbatim excerpt from the athlete's current message, at most 500 characters")
-            String note,
+                        String note,
             ToolContext context) {
 
         UUID userId = userIdFrom(context);
@@ -340,9 +292,6 @@ public class CoachTools {
         return Map.of("stored", stored);
     }
 
-    @Tool(description = "Context for planning the coming week: how hard this week has been as a "
-            + "percentage of the athlete's usual week, how many sessions they have done, and their "
-            + "goals. Speak in percentages, sessions and kilometres - never in load points.")
     public Map<String, Object> getWeeklyPlanContext(ToolContext context) {
         UUID userId = userIdFrom(context);
         DashboardSummary summary = dashboard.summaryFor(userId);
@@ -359,12 +308,6 @@ public class CoachTools {
                 "sessionsLast7Days", summary.recentActivities().size());
     }
 
-    @Tool(description = "The athlete's recent gym workouts logged in this app from the schedule "
-            + "builder — strength training, not running or cycling. Each entry shows the schedule "
-            + "followed, how much of it was completed, which exercises were actually trained "
-            + "differently from the plan, and anything the athlete wrote down during or after the "
-            + "workout. Use this alongside their goals when they ask about their gym training or want "
-            + "their recommended training adjusted; returns an empty list if they have not logged one.")
     public Map<String, Object> getGymTrainingContext(ToolContext context) {
         UUID userId = userIdFrom(context);
         List<WorkoutSession> recent = workoutSessions.findByUserIdOrderByStartedAtDesc(
@@ -440,16 +383,8 @@ public class CoachTools {
      * <p>It writes nothing to the athlete's data. It fills in a list the server handed to it, which
      * the caller reads after the answer is complete.
      */
-    @Tool(description = "Offer the athlete a shortcut to the screens where what they just said is "
-            + "acted on - use it when they state a plan, a target or a change rather than ask a "
-            + "question, and name one to three of: GOALS (what they are training for, races, "
-            + "targets), SCHEDULED (the week's planned sessions), AI_PLAN (have a training plan "
-            + "written), GYM_PLANS (gym schedules and loads), HISTORY (what they have done), DIET "
-            + "(the eating plan), WEIGHT (weight over time), NOTES (what the coach knows about "
-            + "them), CONNECTIONS (Strava and other syncs). Do not mention the links in your text.")
     public Map<String, Object> suggestSections(
-            @ToolParam(description = "One to three section names from the list, most useful first")
-            List<String> sections,
+                        List<String> sections,
             ToolContext context) {
 
         List<String> collector = collectorFrom(context);

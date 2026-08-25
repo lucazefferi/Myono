@@ -14,12 +14,12 @@ import org.junit.jupiter.api.Test;
 import org.springframework.ai.tool.annotation.Tool;
 
 /** Regression tests for the capabilities the conversational model is allowed to invoke. */
-class CoachToolCatalogBoundaryTest {
+class AiCoachToolCatalogBoundaryTest {
 
     @Test
     @DisplayName("the AI catalogue is append-only for persistent memory")
     void modelCannotRewriteCloseOrDeleteExistingNotes() {
-        Set<String> exposed = Stream.of(CoachToolCatalog.class.getDeclaredMethods())
+        Set<String> exposed = Stream.of(AiCoachToolCatalog.class.getDeclaredMethods())
                 .filter(method -> method.isAnnotationPresent(Tool.class))
                 .map(Method::getName)
                 .collect(Collectors.toSet());
@@ -35,7 +35,7 @@ class CoachToolCatalogBoundaryTest {
         String config = Files.readString(Path.of("src/main/java/app/koraei/config/AiConfig.java"));
 
         assertThat(config)
-                .contains("CoachToolCatalog toolCatalog")
+                .contains("AiCoachToolCatalog toolCatalog")
                 .contains("defaultTools(toolCatalog)")
                 .doesNotContain("defaultTools(coachTools)");
     }
