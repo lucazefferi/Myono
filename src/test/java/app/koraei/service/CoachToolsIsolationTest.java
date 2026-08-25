@@ -231,3 +231,4 @@ class CoachToolsIsolationTest {
         verify(memory).recall(eq(athlete), eq("knee"));
     }
 }
+

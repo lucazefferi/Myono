@@ -41,6 +41,7 @@ class AiPromptBoundaryTest {
         assertThat(source)
                 .contains("UNTRUSTED ATHLETE CONTEXT")
                 .contains("new UserMessage(untrustedContext)")
-                .contains("CoachTools.USER_MESSAGE_KEY, question");
+                .contains("CoachTools.USER_MESSAGE_KEY, question")
+                .contains("CoachOperations.CONVERSATION_ID_KEY, conversationId");
     }
 }

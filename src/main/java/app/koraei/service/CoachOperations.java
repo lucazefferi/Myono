@@ -1,0 +1,535 @@
+package app.koraei.service;
+
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+
+import org.springframework.ai.chat.model.ToolContext;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+import app.koraei.dto.AthleteDiscipline;
+import app.koraei.dto.GoalsForm;
+import app.koraei.dto.NutritionDay;
+import app.koraei.dto.WrittenDiet;
+import app.koraei.model.AthleteGoal;
+import app.koraei.model.ChatConversation;
+import app.koraei.model.SportType;
+import app.koraei.repository.ChatRepository;
+import app.koraei.repository.UserGoalRepository.SelectedGoal;
+
+/**
+ * Read and write capabilities used only by the explicit AI tool catalogue.
+ *
+ * <p>Reads are bounded. Writes are two-phase: a server-generated immutable payload is stored on
+ * the current conversation, then a later turn may apply exactly that payload after a strict,
+ * server-verified confirmation. No method accepts an athlete id or conversation id from the model.
+ */
+@Service
+public class CoachOperations {
+
+    /** Server-only tool context key. It is never a model parameter. */
+    public static final String CONVERSATION_ID_KEY = "conversationId";
+
+    private static final String GOALS_UPDATE = "GOALS_UPDATE";
+    private static final String GYM_PLAN_CREATE = "GYM_PLAN_CREATE";
+
+    private static final Set<String> AFFIRMATIVE = Set.of(
+            "si", "sì", "confermo", "procedi", "approvo",
+            "si procedi", "sì procedi", "confermo le modifiche");
+    private static final Set<String> NEGATIVE = Set.of(
+            "no", "annulla", "non procedere", "lascia stare", "rifiuto");
+
+    private static final BigDecimal MAX_WEEKLY_KM = new BigDecimal("2000");
+    private static final int MAX_WEEKLY_SESSIONS = 21;
+
+    private final ChatRepository conversations;
+    private final CoachPendingActions pending;
+    private final UserService users;
+    private final ObjectProvider<NutritionService> nutrition;
+    private final DietPlanStore diets;
+    private final PlannedSessionService planned;
+    private final TrainingPlanService trainingPlans;
+    private final ObjectProvider<PlanProposalService> weekWriters;
+    private final ObjectProvider<GymPlanWriter> gymWriters;
+    private final ObjectMapper json;
+
+    /**
+     * AI-backed collaborators are lazy providers to avoid configuration cycles: the tool catalogue
+     * constructs the tool-enabled ChatClient, while meal estimation and the two writers use the
+     * no-tools client. They are resolved only after startup, when the corresponding tool is called.
+     */
+    public CoachOperations(ChatRepository conversations, CoachPendingActions pending,
+            UserService users, ObjectProvider<NutritionService> nutrition, DietPlanStore diets,
+            PlannedSessionService planned, TrainingPlanService trainingPlans,
+            ObjectProvider<PlanProposalService> weekWriters,
+            ObjectProvider<GymPlanWriter> gymWriters, ObjectMapper json) {
+        this.conversations = conversations;
+        this.pending = pending;
+        this.users = users;
+        this.nutrition = nutrition;
+        this.diets = diets;
+        this.planned = planned;
+        this.trainingPlans = trainingPlans;
+        this.weekWriters = weekWriters;
+        this.gymWriters = gymWriters;
+        this.json = json;
+    }
+
+    /** Today, the previous seven days, and the current written diet, only when requested. */
+    public Map<String, Object> getNutritionContext(ToolContext context) {
+        UUID userId = userIdFrom(context);
+        NutritionService nutritionReader = nutrition.getObject();
+        NutritionDay today = nutritionReader.today(userId);
+        WrittenDiet diet = diets.current(userId);
+
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("today", Map.of(
+                "day", today.day(),
+                "meals", today.entries(),
+                "totals", Map.of(
+                        "kcal", today.totalKcal(),
+                        "carbsG", today.totalCarbsG(),
+                        "proteinG", today.totalProteinG(),
+                        "fatG", today.totalFatG()),
+                "targets", today.targets()));
+        result.put("previousSevenDays", nutritionReader.recentDays(userId));
+        result.put("currentDietPlan", diet == null ? "none" : diet);
+        return result;
+    }
+
+    /** Open sessions through next week and recently missed sessions, both already tenant-scoped. */
+    public Map<String, Object> getPlannedTraining(ToolContext context) {
+        UUID userId = userIdFrom(context);
+        return Map.of(
+                "upcoming", planned.weekAhead(userId),
+                "recentlyMissed", planned.missed(userId));
+    }
+
+    /** At most ten recent cards; weights are athlete-authored values already stored in the app. */
+    public Map<String, Object> getGymPlans(ToolContext context) {
+        return Map.of("plans", trainingPlans.forCoach(userIdFrom(context)));
+    }
+
+    /**
+     * Generates a safe weekly proposal. It remains outside planned_sessions until the athlete
+     * reviews and accepts the selected sessions on the existing planning screen.
+     */
+    public Map<String, Object> draftTrainingWeek(String currentMessageExcerpt, ToolContext context) {
+        UUID userId = userIdFrom(context);
+        PlanProposalService writer = weekWriters.getObject();
+        var existing = writer.current(userId);
+        if (existing.isPresent()) {
+            return weekDraftResult("already_exists", existing.get());
+        }
+
+        String news = verbatimExcerptOrNull(currentMessageExcerpt, currentMessageFrom(context));
+        String error = writer.propose(userId, news);
+        if (error != null) {
+            return Map.of("status", "not_created", "reason", error);
+        }
+        return writer.current(userId)
+                .map(week -> weekDraftResult("draft_created", week))
+                .orElseGet(() -> Map.of("status", "not_created", "reason", "empty_draft"));
+    }
+
+    /**
+     * Builds the complete future goals snapshot and stores it for confirmation, without writing it.
+     *
+     * @param goalIds null keeps the current set; otherwise it is the complete desired goal set
+     * @param targetWeightKg null/KEEP keeps it, CLEAR removes it, otherwise a decimal kg value
+     * @param disciplineChanges only rows to change; selected=false removes one
+     */
+    public Map<String, Object> proposeGoalChanges(List<String> goalIds, String targetWeightKg,
+            List<DisciplineTarget> disciplineChanges, ToolContext context) {
+        UUID userId = userIdFrom(context);
+        UUID conversationId = conversationIdFrom(context);
+        if (goalIds == null && targetWeightKg == null && disciplineChanges == null) {
+            return Map.of("status", "rejected", "reason", "no_change_requested");
+        }
+
+        GoalsForm current = users.getGoalsForm(userId);
+        List<SelectedGoal> selected = desiredGoals(current.selectedWithDetails(), goalIds);
+        if (selected == null) {
+            return Map.of("status", "rejected", "reason", "unknown_goal");
+        }
+        BigDecimal target;
+        try {
+            target = desiredTarget(current.getTargetWeightKg(), targetWeightKg);
+        } catch (IllegalArgumentException invalid) {
+            return Map.of("status", "rejected", "reason", "invalid_target_weight");
+        }
+        List<AthleteDiscipline> disciplines =
+                desiredDisciplines(current.selectedDisciplines(), disciplineChanges);
+        if (disciplines == null) {
+            return Map.of("status", "rejected", "reason", "invalid_discipline_target");
+        }
+        boolean weightGoal = selected.stream().map(SelectedGoal::goal)
+                .anyMatch(AthleteGoal::needsTargetWeight);
+        if (target != null && !weightGoal) {
+            return Map.of("status", "rejected", "reason", "target_weight_requires_weight_goal");
+        }
+
+        GoalPayload payload = new GoalPayload(selected, target, disciplines);
+        String refusal = users.validateGoals(userId, payload.toForm());
+        if (refusal != null) {
+            return Map.of("status", "rejected", "reason", refusal);
+        }
+        String summary = goalSummary(payload);
+        return storePending(userId, conversationId, GOALS_UPDATE, payload, summary);
+    }
+
+    /**
+     * Generates exact gym cards as an inert draft, then stores that draft for confirmation.
+     *
+     * <p>The provider call happens before the short pending-action transaction. No database
+     * connection is held while waiting for the model.
+     */
+    public Map<String, Object> proposeGymPlans(int days, ToolContext context) {
+        UUID userId = userIdFrom(context);
+        UUID conversationId = conversationIdFrom(context);
+        Instant now = Instant.now();
+        var already = pending.current(userId, conversationId, now);
+        if (already.isPresent()) {
+            return pendingResult(false, already.get());
+        }
+
+        GymPlanWriter.Draft draft = gymWriters.getObject().draft(userId, days);
+        if (draft.failed()) {
+            return Map.of("status", "not_created", "reason", draft.errorKey());
+        }
+        GymDraftPayload payload = new GymDraftPayload(draft.days());
+        return storePending(userId, conversationId, GYM_PLAN_CREATE, payload,
+                gymSummary(draft.days()));
+    }
+
+    /**
+     * Applies the one pending action only when this turn is an unambiguous confirmation.
+     *
+     * <p>The model supplies no type, id or payload. A pessimistic lock and clearing inside the same
+     * transaction make two simultaneous confirmations exactly-once.
+     */
+    @Transactional
+    public Map<String, Object> confirmPendingChange(ToolContext context) {
+        UUID userId = userIdFrom(context);
+        UUID conversationId = conversationIdFrom(context);
+        if (!AFFIRMATIVE.contains(normalizeDecision(currentMessageFrom(context)))) {
+            return Map.of("status", "not_applied", "reason", "explicit_confirmation_required");
+        }
+
+        Instant now = Instant.now();
+        ChatConversation conversation = conversations.lockByIdAndUserId(conversationId, userId)
+                .orElseThrow(() -> new IllegalStateException(
+                        "Coach confirmation executed outside its athlete conversation"));
+        if (!conversation.hasActivePendingAction(now, CoachPendingActions.LIFETIME)) {
+            conversation.clearPendingAction();
+            return Map.of("status", "not_applied", "reason", "no_live_proposal");
+        }
+
+        String summary = conversation.getPendingActionSummary();
+        Map<String, Object> result;
+        try {
+            result = switch (conversation.getPendingActionType()) {
+                case GOALS_UPDATE -> applyGoals(userId, conversation.getPendingActionPayload());
+                case GYM_PLAN_CREATE -> applyGymPlans(userId, conversation.getPendingActionPayload());
+                default -> Map.of("status", "not_applied", "reason", "unknown_action");
+            };
+        } catch (JsonProcessingException corrupt) {
+            result = Map.of("status", "not_applied", "reason", "invalid_stored_proposal");
+        }
+        conversation.clearPendingAction();
+        if (!"applied".equals(result.get("status"))) {
+            return result;
+        }
+        Map<String, Object> answer = new LinkedHashMap<>(result);
+        answer.put("summary", summary);
+        return answer;
+    }
+
+    /** Cancels only when the athlete's current message is an explicit refusal. */
+    @Transactional
+    public Map<String, Object> cancelPendingChange(ToolContext context) {
+        UUID userId = userIdFrom(context);
+        UUID conversationId = conversationIdFrom(context);
+        if (!NEGATIVE.contains(normalizeDecision(currentMessageFrom(context)))) {
+            return Map.of("status", "not_cancelled", "reason", "explicit_cancellation_required");
+        }
+        ChatConversation conversation = conversations.lockByIdAndUserId(conversationId, userId)
+                .orElseThrow(() -> new IllegalStateException(
+                        "Coach cancellation executed outside its athlete conversation"));
+        boolean existed = conversation.getPendingActionType() != null;
+        conversation.clearPendingAction();
+        return Map.of("status", existed ? "cancelled" : "nothing_to_cancel");
+    }
+
+    private Map<String, Object> applyGoals(UUID userId, String document)
+            throws JsonProcessingException {
+        GoalPayload payload = json.readValue(document, GoalPayload.class);
+        String refusal = users.validateGoals(userId, payload.toForm());
+        if (refusal != null) {
+            return Map.of("status", "not_applied", "reason", refusal);
+        }
+        String writeRefusal = users.updateGoals(userId, payload.toForm());
+        return writeRefusal == null
+                ? Map.of("status", "applied", "action", "goals_updated")
+                : Map.of("status", "not_applied", "reason", writeRefusal);
+    }
+
+    private Map<String, Object> applyGymPlans(UUID userId, String document)
+            throws JsonProcessingException {
+        GymDraftPayload payload = json.readValue(document, GymDraftPayload.class);
+        GymPlanWriter.Written written = gymWriters.getObject().applyDraft(userId, payload.days());
+        return written.failed()
+                ? Map.of("status", "not_applied", "reason", written.errorKey())
+                : Map.of("status", "applied", "action", "gym_plans_created",
+                        "plans", written.days(), "exercises", written.exercises());
+    }
+
+    private Map<String, Object> storePending(UUID userId, UUID conversationId, String type,
+            Object payload, String summary) {
+        final String document;
+        try {
+            document = json.writeValueAsString(payload);
+        } catch (JsonProcessingException impossible) {
+            return Map.of("status", "not_created", "reason", "proposal_serialization_failed");
+        }
+        CoachPendingActions.Proposed proposed = pending.propose(
+                userId, conversationId, type, document, summary, Instant.now());
+        return pendingResult(proposed.stored(), proposed.pending());
+    }
+
+    private static Map<String, Object> pendingResult(
+            boolean stored, CoachPendingActions.Pending action) {
+        return Map.of(
+                "status", stored ? "confirmation_required" : "pending_proposal_exists",
+                "summary", action.summary(),
+                "expiresAt", action.expiresAt().toString());
+    }
+
+    private static Map<String, Object> weekDraftResult(
+            String status, PlanProposalService.ProposedWeek week) {
+        return Map.of(
+                "status", status,
+                "rationale", week.rationale() == null ? "" : week.rationale(),
+                "sessions", week.sessions(),
+                "restDays", week.restDays(),
+                "requiresUiAcceptance", true);
+    }
+
+    private static List<SelectedGoal> desiredGoals(
+            List<SelectedGoal> current, List<String> requested) {
+        if (requested == null) {
+            return current;
+        }
+        Map<AthleteGoal, SelectedGoal> existing = new LinkedHashMap<>();
+        current.forEach(goal -> existing.put(goal.goal(), goal));
+        Set<AthleteGoal> wanted = new LinkedHashSet<>();
+        for (String id : requested) {
+            AthleteGoal goal = AthleteGoal.fromId(id);
+            if (goal == null) {
+                return null;
+            }
+            wanted.add(goal);
+        }
+        return wanted.stream().sorted()
+                .map(goal -> existing.getOrDefault(goal,
+                        new SelectedGoal(goal, null, null, null)))
+                .toList();
+    }
+
+    private static BigDecimal desiredTarget(BigDecimal current, String requested) {
+        if (requested == null || requested.isBlank()
+                || "KEEP".equalsIgnoreCase(requested.strip())) {
+            return current;
+        }
+        if ("CLEAR".equalsIgnoreCase(requested.strip())) {
+            return null;
+        }
+        try {
+            return new BigDecimal(requested.strip().replace(',', '.'));
+        } catch (NumberFormatException invalid) {
+            throw new IllegalArgumentException("Invalid target weight", invalid);
+        }
+    }
+
+    private static List<AthleteDiscipline> desiredDisciplines(
+            List<AthleteDiscipline> current, List<DisciplineTarget> changes) {
+        if (changes == null) {
+            return current;
+        }
+        Map<SportType, AthleteDiscipline> desired = new LinkedHashMap<>();
+        current.forEach(row -> desired.put(row.sport(), row));
+        Set<SportType> touched = new LinkedHashSet<>();
+        for (DisciplineTarget change : changes) {
+            if (change == null) {
+                return null;
+            }
+            SportType sport = declarableSport(change.sport());
+            if (sport == null || !touched.add(sport)) {
+                return null;
+            }
+            if (Boolean.FALSE.equals(change.selected())) {
+                desired.remove(sport);
+                continue;
+            }
+            if (change.weeklyKm() != null && (change.weeklyKm().signum() < 0
+                    || change.weeklyKm().compareTo(MAX_WEEKLY_KM) > 0)) {
+                return null;
+            }
+            if (change.weeklySessions() != null && (change.weeklySessions() < 0
+                    || change.weeklySessions() > MAX_WEEKLY_SESSIONS)) {
+                return null;
+            }
+            AthleteDiscipline before = desired.get(sport);
+            BigDecimal weeklyKm = !sport.isDistanceBased() ? null
+                    : change.weeklyKm() != null ? change.weeklyKm()
+                    : before == null ? null : before.weeklyKm();
+            Integer weeklySessions = change.weeklySessions() != null
+                    ? change.weeklySessions()
+                    : before == null ? null : before.weeklySessions();
+            desired.put(sport, new AthleteDiscipline(
+                    sport,
+                    weeklyKm,
+                    weeklySessions,
+                    before == null ? null : before.sameDayAs()));
+        }
+        return SportType.declarable().stream()
+                .map(desired::get).filter(java.util.Objects::nonNull).toList();
+    }
+
+    private static SportType declarableSport(String id) {
+        if (id == null) {
+            return null;
+        }
+        return SportType.declarable().stream()
+                .filter(sport -> sport.id().equalsIgnoreCase(id.strip())
+                        || sport.name().equalsIgnoreCase(id.strip()))
+                .findFirst().orElse(null);
+    }
+
+    private static String goalSummary(GoalPayload payload) {
+        String goals = payload.goals().isEmpty() ? "nessuno"
+                : payload.goals().stream().map(row -> row.goal().id())
+                        .collect(java.util.stream.Collectors.joining(", "));
+        String target = payload.targetWeightKg() == null ? "nessuno"
+                : payload.targetWeightKg().stripTrailingZeros().toPlainString() + " kg";
+        String disciplines = payload.disciplines().isEmpty() ? "nessuna"
+                : payload.disciplines().stream()
+                        .map(CoachOperations::disciplineSummary)
+                        .collect(java.util.stream.Collectors.joining("; "));
+        return "Aggiornare obiettivi a [" + goals + "], peso target " + target
+                + ", discipline settimanali [" + disciplines + "].";
+    }
+
+    private static String disciplineSummary(AthleteDiscipline row) {
+        List<String> targets = new ArrayList<>();
+        if (row.weeklySessions() != null) {
+            targets.add(row.weeklySessions() + " sedute");
+        }
+        if (row.weeklyKm() != null) {
+            targets.add(row.weeklyKm().stripTrailingZeros().toPlainString() + " km");
+        }
+        return row.sport().id() + (targets.isEmpty() ? "" : " " + String.join(", ", targets));
+    }
+
+    private static String gymSummary(List<GymPlanWriter.Day> days) {
+        StringBuilder summary = new StringBuilder("Creare ")
+                .append(days.size()).append(" nuove schede palestra: ");
+        for (int dayIndex = 0; dayIndex < days.size(); dayIndex++) {
+            if (dayIndex > 0) {
+                summary.append("; ");
+            }
+            GymPlanWriter.Day day = days.get(dayIndex);
+            summary.append(day.name()).append(" [");
+            for (int exerciseIndex = 0; exerciseIndex < day.exercises().size(); exerciseIndex++) {
+                if (exerciseIndex > 0) {
+                    summary.append(", ");
+                }
+                var exercise = day.exercises().get(exerciseIndex);
+                summary.append(exercise.name()).append(": ")
+                        .append(exercise.sets().size()).append(" serie");
+                List<String> reps = exercise.sets().stream()
+                        .map(set -> set.reps() == null ? "libere" : set.reps())
+                        .toList();
+                if (!reps.isEmpty()) {
+                    summary.append(" (").append(String.join("/", reps)).append(")");
+                }
+            }
+            summary.append(']');
+        }
+        summary.append(". I carichi restano vuoti e saranno scelti dall'atleta.");
+        return summary.toString();
+    }
+
+    private static String verbatimExcerptOrNull(String candidate, String message) {
+        if (candidate == null || candidate.isBlank()) {
+            return null;
+        }
+        String cleaned = candidate.strip();
+        return normalizeEvidence(message).contains(normalizeEvidence(cleaned)) ? cleaned : null;
+    }
+
+    private static String normalizeEvidence(String value) {
+        return value == null ? "" : value.strip().replaceAll("\\s+", " ")
+                .toLowerCase(Locale.ROOT);
+    }
+
+    private static String normalizeDecision(String value) {
+        // A trailing question mark makes "sì?" a question, not an authorization. Full stops and
+        // exclamation marks only change emphasis and may be discarded safely.
+        return normalizeEvidence(value).replaceAll("[.!]+$", "").strip();
+    }
+
+    private static UUID userIdFrom(ToolContext context) {
+        Object value = context == null ? null : context.getContext().get(CoachTools.USER_ID_KEY);
+        if (!(value instanceof UUID id)) {
+            throw new IllegalStateException("Tool executed without an athlete in the context");
+        }
+        return id;
+    }
+
+    private static UUID conversationIdFrom(ToolContext context) {
+        Object value = context == null ? null : context.getContext().get(CONVERSATION_ID_KEY);
+        if (!(value instanceof UUID id)) {
+            throw new IllegalStateException("Operational tool executed without a conversation");
+        }
+        return id;
+    }
+
+    private static String currentMessageFrom(ToolContext context) {
+        Object value = context == null ? null : context.getContext().get(CoachTools.USER_MESSAGE_KEY);
+        if (!(value instanceof String message)) {
+            throw new IllegalStateException("Operational tool executed without the current message");
+        }
+        return message;
+    }
+
+    /** Partial discipline patch used by the model; selected=false removes the discipline. */
+    public record DisciplineTarget(
+            String sport, BigDecimal weeklyKm, Integer weeklySessions, Boolean selected) {
+    }
+
+    /** Immutable, serialisable snapshot applied after confirmation. */
+    public record GoalPayload(List<SelectedGoal> goals, BigDecimal targetWeightKg,
+            List<AthleteDiscipline> disciplines) {
+
+        GoalsForm toForm() {
+            return GoalsForm.of(goals, targetWeightKg, disciplines);
+        }
+    }
+
+    /** Exact generated cards, still inert while stored here. */
+    public record GymDraftPayload(List<GymPlanWriter.Day> days) {
+    }
+}

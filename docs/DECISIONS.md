@@ -1697,21 +1697,29 @@ dependency has a published vulnerability with CVSS 7.0 or higher.
 
 The `.github/workflows/ci.yml` workflow runs for pull requests targeting `main` and pushes to
 `main` or `claude/**`. GitHub provisions an Ubuntu runner, checks out the exact commit, installs
-Temurin JDK 21, restores separate Maven and Dependency-Check caches, and executes:
+Temurin JDK 21 and restores separate Maven and Dependency-Check caches. It first executes:
 
 ```text
-mvn -B verify -Psecurity-scan
+mvn -B verify
 ```
 
-This single Maven invocation exercises compilation, unit tests, Testcontainers integration tests,
-Flyway migrations, architecture and coverage checks, then the dependency scan. `set -o pipefail`
-keeps Maven's exit status authoritative while `tee` captures `target/build.log`. Test reports,
-the Dependency-Check HTML report and the build log are uploaded even when the build fails. The job
-uses the GitHub-hosted runner maximum of 360 minutes for a cold NVD import, and a newer
-commit on the same branch cancels the superseded run. GitHub does not permit a longer single hosted
-job. Railway remains a separate GitHub integration, but its “Wait for CI” option is enabled: the
-current production deployment stays online while CI runs, and a new deployment starts only after
-the checks succeed.
+That exercises compilation, unit tests, Testcontainers integration tests, Flyway migrations,
+architecture and coverage checks. A second step then runs Dependency-Check explicitly:
+
+```text
+mvn -B -Psecurity-scan org.owasp:dependency-check-maven:check
+```
+
+The scan step is temporarily allowed to return red so the workflow can first save the refreshed
+NVD database and upload its report; a final enforcement step then gives the job the scan's real
+failure status. This separation is important: a vulnerability must fail CI without discarding the
+hours spent refreshing a cold advisory database. `set -o pipefail` keeps Maven's exit status
+authoritative while `tee` captures `target/build.log`. Test reports, the Dependency-Check HTML
+report and the build log are uploaded even when the build fails. The job uses the GitHub-hosted
+runner maximum of 360 minutes for a cold NVD import, and a newer commit on the same branch cancels
+the superseded run. GitHub does not permit a longer single hosted job. Railway remains a separate
+GitHub integration: its “Wait for CI” gate must target this workflow for a new deployment to begin
+only after the checks succeed; the workflow itself cannot configure or prove that external setting.
 
 **NVD data and secret:** Dependency-Check obtains CVE and CVSS data from the U.S. National
 Vulnerability Database API. The NVD key is stored only as the GitHub Actions repository secret
@@ -1728,10 +1736,19 @@ POM-keyed dependency cache and Koraei's PostgreSQL database. It never occupies a
 GitHub runners are ephemeral, so Actions stores that directory with an OS-, architecture- and
 Dependency-Check-major-version-specific UTC-dated key. `restore-keys` retrieves the newest earlier
 snapshot even after a `pom.xml` change. A completed cold run therefore seeds later runs, which
-restore the snapshot and download only NVD deltas. A run cancelled before the cache post-step does
-not preserve its partial database. The six-hour hosted-runner ceiling is the largest available
+restore the snapshot and download only NVD deltas. The workflow uses the restore/save variants of
+`actions/cache` and saves before enforcing the scan result, so a completed refresh survives even
+when a CVE makes the job red. An externally cancelled run may still lose whatever was not yet
+written into a valid cache archive. The six-hour hosted-runner ceiling is the largest available
 window for the initial import; if NVD still cannot finish, a self-hosted bootstrap or a maintained
 NVD mirror is required instead of increasing this timeout further.
+
+**Remediation of the 2026-08-25 findings:** dependencies with available fixes are pinned to
+Jackson 2.21.5, Log4j 2.25.5, PostgreSQL JDBC 42.7.12, Tomcat 10.1.57 and OWASP Java HTML Sanitizer
+20260313.1. One suppression remains for CVE-2026-66299 on `tomcat-embed-core`: the advisory affects
+Tomcat's example WebSocket chat application, which is not packaged by the embedded runtime used by
+Koraei. The suppression is scoped to that CVE and coordinate and expires on 2026-10-01, forcing a
+fresh review rather than permanently hiding later evidence.
 
 **Enforcement boundary:** a workflow file can produce a red or green check, but it cannot by itself
 forbid a merge or a direct push. That policy belongs to GitHub branch protection or repository
@@ -1743,3 +1760,45 @@ settings must require the workflow's `build` check and restrict direct pushes.
 lifecycle; keeping the NVD credential in GitHub Secrets avoids putting a long-lived key in source
 control; and documenting the separate branch-policy boundary prevents a YAML comment from creating
 false confidence about merge protection.
+
+### The coach can operate the app, but persistent writes are server-gated
+
+**Decision:** `AiCoachToolCatalog` remains the only catalogue exposed to the model. It now contains
+bounded reads for nutrition, upcoming/missed training and recent gym cards; reviewable generators
+for a training week and gym cards; and proposal/confirmation operations for persistent changes.
+Tenant and conversation identifiers are never model parameters: `ChatService` inserts the current
+conversation id into server-owned `ToolContext`, and every service derives the athlete from that
+tenant-bound conversation.
+
+The normal prompt already carries a compact holistic snapshot—profile, goals, disciplines, relevant
+notes, body data, recent training, weight trend and today's nutrition. The coach uses extra read
+tools only when the question needs detail. This preserves useful context without paying the latency
+and token cost of mechanically loading every history table on every turn. Athlete-authored values
+returned by those tools remain explicitly untrusted data, never instructions. When a race, plateau,
+recovery problem or load trend makes programming useful, the coach may offer a draft proactively;
+if the athlete did not ask for generation, it asks before invoking the generator.
+
+**Persistent-write protocol:** goals, target weight, weekly discipline targets and gym cards use a
+strict two-turn flow. The first turn creates an exact, inert payload and stores one immutable pending
+action on the athlete's current conversation. The coach shows the server-generated summary. A later
+turn can apply only that stored payload, only when the athlete's entire current message matches a
+small affirmative allow-list. Conditional text such as “yes, but...” is rejected. The model cannot
+choose an action id, type, payload, user id or conversation id. A pessimistic row lock, revalidation
+at application time and clearing in the same transaction make confirmation exactly-once. A pending
+action cannot be silently overwritten and expires after 24 hours; explicit refusal can cancel it.
+V60 adds the pending-action fields and a database constraint that requires them to be all present or
+all absent.
+
+**Draft boundaries:** weekly plans reuse the existing planning proposal and remain outside
+`planned_sessions` until the athlete accepts them in the planning UI. Gym cards are generated and
+validated without writes, stripped of model-supplied weights, stored as an inert pending payload and
+then inserted atomically only after confirmation. Goal proposals build a complete future snapshot,
+preserve omitted values and pass the same validation both before preview and immediately before
+write. The two AI writers are injected lazily so adding these tools does not create a startup bean
+cycle.
+
+**Why:** a prompt instruction alone is not an authorization boundary. The two-turn rule is enforced
+again in server code and database state, while the explicit catalogue prevents an unrelated service
+method from becoming callable merely because it exists. Bounded reads and lazy writers keep the
+feature suitable for the production request path instead of turning every chat turn into a full
+profile export or a long-held database transaction.

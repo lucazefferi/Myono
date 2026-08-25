@@ -11,6 +11,7 @@ import app.koraei.model.TrainingPlanExercise;
 import app.koraei.repository.TrainingPlanRepository;
 import app.koraei.util.IdGenerator;
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -47,6 +48,14 @@ public class TrainingPlanService {
      */
     private static final int MAX_PLANS_PER_USER = 50;
 
+    /** Enough context for the coach without sending all fifty possible schedules to the model. */
+    private static final int MAX_PLANS_FOR_COACH = 10;
+
+    /** Hard bounds for a model-produced schedule, rechecked when the confirmed draft is stored. */
+    private static final int MAX_COACH_PLANS_PER_DRAFT = 6;
+    private static final int MAX_EXERCISES_PER_PLAN = 12;
+    private static final int MAX_SETS_PER_EXERCISE = 12;
+
     private final TrainingPlanRepository plans;
     private final IdGenerator ids;
     private final RestPeriod rest;
@@ -77,6 +86,14 @@ public class TrainingPlanService {
                 .map(TrainingPlanService::toView).toList();
     }
 
+    /** The bounded, most relevant slice exposed to the conversational coach. */
+    @Transactional(readOnly = true)
+    public List<TrainingPlanView> forCoach(UUID userId) {
+        return plans.findByUserIdOrderByUpdatedAtDesc(
+                        userId, PageRequest.of(0, MAX_PLANS_FOR_COACH))
+                .stream().map(TrainingPlanService::toView).toList();
+    }
+
     /** How many there are, so the dashboard knows whether the list holds more than it showed. */
     @Transactional(readOnly = true)
     public long count(UUID userId) {
@@ -102,6 +119,63 @@ public class TrainingPlanService {
         TrainingPlan plan = new TrainingPlan(ids.newId(), userId, clean(name, "Scheda", 120));
         plans.save(plan);
         return Optional.of(plan.getId());
+    }
+
+    /**
+     * Stores a confirmed coach draft as new gym schedules in one transaction.
+     *
+     * <p>No partially-created split: capacity and every structural bound are checked before the
+     * first aggregate is saved. Loads supplied by a model are discarded even if they somehow make
+     * it past the draft parser; an athlete chooses their own starting weights.
+     *
+     * @return what was written, or empty when the draft is invalid or the account lacks capacity
+     */
+    @Transactional
+    public Optional<CoachPlansWritten> createCoachPlans(
+            UUID userId, List<CoachPlanDraft> drafts) {
+        if (drafts == null || drafts.isEmpty()
+                || drafts.size() > MAX_COACH_PLANS_PER_DRAFT
+                || plans.countByUserId(userId) + drafts.size() > MAX_PLANS_PER_USER) {
+            return Optional.empty();
+        }
+        for (CoachPlanDraft draft : drafts) {
+            if (draft == null || draft.exercises() == null || draft.exercises().isEmpty()
+                    || draft.exercises().size() > MAX_EXERCISES_PER_PLAN
+                    || draft.exercises().stream().anyMatch(exercise ->
+                            exercise == null || exercise.name() == null
+                                    || exercise.name().isBlank() || exercise.sets() == null
+                                    || exercise.sets().isEmpty()
+                                    || exercise.sets().size() > MAX_SETS_PER_EXERCISE
+                                    || exercise.sets().stream()
+                                            .anyMatch(java.util.Objects::isNull))) {
+                return Optional.empty();
+            }
+        }
+
+        List<TrainingPlan> created = new ArrayList<>(drafts.size());
+        int exerciseCount = 0;
+        for (CoachPlanDraft draft : drafts) {
+            TrainingPlan plan =
+                    new TrainingPlan(ids.newId(), userId, clean(draft.name(), "Scheda", 120));
+            for (ScannedExercise exercise : draft.exercises()) {
+                TrainingPlanExercise added = plan.addExercise(
+                        ids.newId(), exerciseName(exercise.name()), null);
+                for (ScannedSet set : exercise.sets()) {
+                    if (set == null) {
+                        continue;
+                    }
+                    String reps = clean(set.reps(), null, 20);
+                    added.addSet(ids.newId(), reps, null,
+                            rest.fillIfMissing(reps, set.restSeconds()));
+                }
+                exerciseCount++;
+            }
+            created.add(plan);
+        }
+        plans.saveAll(created);
+        log.info("Stored {} confirmed coach gym plans with {} exercises for user {}",
+                created.size(), exerciseCount, userId);
+        return Optional.of(new CoachPlansWritten(created.size(), exerciseCount));
     }
 
     @Transactional
@@ -325,6 +399,14 @@ public class TrainingPlanService {
                         .map(set -> new PlanSetView(set.getId(), set.getPosition(), set.getReps(),
                                 set.getWeightKg(), set.getRestSeconds()))
                         .toList());
+    }
+
+    /** One day in a generated draft; still inert until {@link #createCoachPlans} is called. */
+    public record CoachPlanDraft(String name, List<ScannedExercise> exercises) {
+    }
+
+    /** Counts returned after the all-or-nothing write. */
+    public record CoachPlansWritten(int plans, int exercises) {
     }
 
 }

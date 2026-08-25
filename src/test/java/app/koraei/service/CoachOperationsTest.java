@@ -1,0 +1,206 @@
+package app.koraei.service;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.ai.chat.model.ToolContext;
+import org.springframework.beans.factory.ObjectProvider;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+import app.koraei.dto.GoalsForm;
+import app.koraei.dto.AthleteDiscipline;
+import app.koraei.dto.ScannedSchedule.ScannedExercise;
+import app.koraei.dto.ScannedSchedule.ScannedSet;
+import app.koraei.model.ChatConversation;
+import app.koraei.model.SportType;
+import app.koraei.repository.ChatRepository;
+
+/**
+ * The operational boundary: proposing is inert, confirmation is server-bound and exactly once.
+ */
+class CoachOperationsTest {
+
+    private final UUID athlete = UUID.randomUUID();
+    private final UUID conversationId = UUID.randomUUID();
+
+    private ChatRepository conversations;
+    private UserService users;
+    private GymPlanWriter gymWriter;
+    private CoachOperations operations;
+    private ChatConversation conversation;
+
+    @SuppressWarnings("unchecked")
+    @BeforeEach
+    void setUp() {
+        conversations = mock(ChatRepository.class);
+        users = mock(UserService.class);
+        gymWriter = mock(GymPlanWriter.class);
+        ObjectProvider<PlanProposalService> weekWriters = mock(ObjectProvider.class);
+        ObjectProvider<GymPlanWriter> gymWriters = mock(ObjectProvider.class);
+        ObjectProvider<NutritionService> nutrition = mock(ObjectProvider.class);
+        when(gymWriters.getObject()).thenReturn(gymWriter);
+        when(nutrition.getObject()).thenReturn(mock(NutritionService.class));
+
+        conversation = new ChatConversation(conversationId, athlete, "change my plan");
+        when(conversations.lockByIdAndUserId(conversationId, athlete))
+                .thenReturn(java.util.Optional.of(conversation));
+        when(conversations.findByIdAndUserId(conversationId, athlete))
+                .thenReturn(java.util.Optional.of(conversation));
+
+        CoachPendingActions pending = new CoachPendingActions(conversations);
+        operations = new CoachOperations(
+                conversations,
+                pending,
+                users,
+                nutrition,
+                mock(DietPlanStore.class),
+                mock(PlannedSessionService.class),
+                mock(TrainingPlanService.class),
+                weekWriters,
+                gymWriters,
+                new ObjectMapper());
+    }
+
+    private ToolContext context(String currentMessage) {
+        return new ToolContext(Map.of(
+                CoachTools.USER_ID_KEY, athlete,
+                CoachOperations.CONVERSATION_ID_KEY, conversationId,
+                CoachTools.USER_MESSAGE_KEY, currentMessage));
+    }
+
+    @Test
+    @DisplayName("a goals proposal writes nothing before a later exact confirmation")
+    void goalsNeedALaterExactConfirmationAndApplyOnce() {
+        when(users.getGoalsForm(athlete))
+                .thenReturn(GoalsForm.of(List.of(), null, List.of()));
+        when(users.validateGoals(eq(athlete), any(GoalsForm.class))).thenReturn(null);
+        when(users.updateGoals(eq(athlete), any(GoalsForm.class))).thenReturn(null);
+
+        Map<String, Object> proposed = operations.proposeGoalChanges(
+                List.of("MARATHON"),
+                null,
+                List.of(new CoachOperations.DisciplineTarget(
+                        "RUNNING", new BigDecimal("40"), 3, true)),
+                context("Portami a tre corse e 40 km, obiettivo maratona."));
+
+        assertThat(proposed.get("status")).isEqualTo("confirmation_required");
+        assertThat(conversation.getPendingActionType()).isEqualTo("GOALS_UPDATE");
+        verify(users, never()).updateGoals(any(), any());
+
+        Map<String, Object> conditional =
+                operations.confirmPendingChange(context("Sì, ma solo se sto bene."));
+        assertThat(conditional)
+                .containsEntry("status", "not_applied")
+                .containsEntry("reason", "explicit_confirmation_required");
+        assertThat(conversation.getPendingActionType()).isEqualTo("GOALS_UPDATE");
+        verify(users, never()).updateGoals(any(), any());
+
+        Map<String, Object> questioning = operations.confirmPendingChange(context("Sì?"));
+        assertThat(questioning)
+                .containsEntry("status", "not_applied")
+                .containsEntry("reason", "explicit_confirmation_required");
+        assertThat(conversation.getPendingActionType()).isEqualTo("GOALS_UPDATE");
+        verify(users, never()).updateGoals(any(), any());
+
+        Map<String, Object> confirmed = operations.confirmPendingChange(context("Sì."));
+        assertThat(confirmed)
+                .containsEntry("status", "applied")
+                .containsEntry("action", "goals_updated");
+        assertThat(conversation.getPendingActionType()).isNull();
+        verify(users).updateGoals(eq(athlete), any(GoalsForm.class));
+
+        Map<String, Object> repeated = operations.confirmPendingChange(context("Confermo"));
+        assertThat(repeated)
+                .containsEntry("status", "not_applied")
+                .containsEntry("reason", "no_live_proposal");
+        verify(users).updateGoals(eq(athlete), any(GoalsForm.class));
+    }
+
+    @Test
+    @DisplayName("generated gym cards stay inert until confirmation")
+    void gymDraftIsNotStoredBeforeConfirmation() {
+        List<GymPlanWriter.Day> draft = List.of(new GymPlanWriter.Day(
+                "Gambe",
+                List.of(new ScannedExercise(
+                        "Squat",
+                        List.of(new ScannedSet("5", null, (short) 120))))));
+        when(gymWriter.draft(athlete, 1))
+                .thenReturn(new GymPlanWriter.Draft(draft, null));
+        when(gymWriter.applyDraft(athlete, draft))
+                .thenReturn(new GymPlanWriter.Written(1, 1, null));
+
+        Map<String, Object> proposed =
+                operations.proposeGymPlans(1, context("Preparami una scheda gambe."));
+
+        assertThat(proposed.get("status")).isEqualTo("confirmation_required");
+        assertThat(conversation.getPendingActionType()).isEqualTo("GYM_PLAN_CREATE");
+        verify(gymWriter, never()).applyDraft(any(), any());
+
+        Map<String, Object> confirmed = operations.confirmPendingChange(context("Procedi"));
+
+        assertThat(confirmed)
+                .containsEntry("status", "applied")
+                .containsEntry("action", "gym_plans_created");
+        verify(gymWriter).applyDraft(eq(athlete), any());
+    }
+
+    @Test
+    @DisplayName("a live proposal is never silently replaced by another tool call")
+    void liveProposalMustBeConfirmedOrCancelledFirst() {
+        when(users.getGoalsForm(athlete))
+                .thenReturn(GoalsForm.of(List.of(), null, List.of()));
+        when(users.validateGoals(eq(athlete), any(GoalsForm.class))).thenReturn(null);
+
+        Map<String, Object> first = operations.proposeGoalChanges(
+                List.of("MARATHON"), null, null,
+                context("Imposta la maratona come obiettivo."));
+        String firstSummary = (String) first.get("summary");
+
+        Map<String, Object> second = operations.proposeGoalChanges(
+                List.of("RUN_5K"), null, null,
+                context("Anzi, imposta i 5 km."));
+
+        assertThat(second)
+                .containsEntry("status", "pending_proposal_exists")
+                .containsEntry("summary", firstSummary);
+        assertThat(conversation.getPendingActionPayload()).contains("MARATHON");
+        assertThat(conversation.getPendingActionPayload()).doesNotContain("RUN_5K");
+        verify(users, never()).updateGoals(any(), any());
+    }
+
+    @Test
+    @DisplayName("an omitted discipline field preserves the athlete's current value")
+    void partialDisciplinePatchDoesNotClearOtherTargets() {
+        when(users.getGoalsForm(athlete)).thenReturn(GoalsForm.of(
+                List.of(),
+                null,
+                List.of(new AthleteDiscipline(
+                        SportType.RUNNING, new BigDecimal("40"), 3))));
+        when(users.validateGoals(eq(athlete), any(GoalsForm.class))).thenReturn(null);
+
+        operations.proposeGoalChanges(
+                null,
+                null,
+                List.of(new CoachOperations.DisciplineTarget(
+                        "RUNNING", null, 4, true)),
+                context("Porta la corsa a quattro sedute."));
+
+        assertThat(conversation.getPendingActionPayload())
+                .contains("\"weeklyKm\":40")
+                .contains("\"weeklySessions\":4");
+    }
+}
