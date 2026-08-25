@@ -1,5 +1,6 @@
 package app.koraei.service.strava;
 
+import app.koraei.config.ImportExecutorConfig;
 import app.koraei.dto.NewActivity;
 import app.koraei.dto.StravaConnection;
 import app.koraei.event.ActivityImportedEvent;
@@ -54,7 +55,8 @@ public class StravaSyncService {
     public StravaSyncService(StravaConnectionRepository connections, StravaEventQueue queue,
             ActivityRepository activities,
             ActivityService activityService, StravaClient client, TokenCipher cipher, IdGenerator ids,
-            @Qualifier("fitImportExecutor") Executor executor, TrainingLoadCalculator trainingLoad,
+            @Qualifier(ImportExecutorConfig.STRAVA_SYNC_EXECUTOR_BEAN) Executor executor,
+            TrainingLoadCalculator trainingLoad,
             UserService users, ApplicationEventPublisher events, DashboardService dashboard,
             TransactionTemplate transactions) {
         this.connections = connections;
@@ -100,7 +102,7 @@ public class StravaSyncService {
         } catch (RejectedExecutionException queueFull) {
             // The reservation set the row to SYNCING; without this the connection would stay
             // there until the cooldown expires, showing a sync that never actually started.
-            connections.failed(connection.id(), "Import queue is full");
+            connections.failed(connection.id(), "Sync queue is full");
             return false;
         }
         return true;
