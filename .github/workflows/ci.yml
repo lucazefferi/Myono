@@ -23,6 +23,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    # 360 minutes is GitHub's hard maximum for a hosted runner.
     timeout-minutes: 360
 
     steps:
@@ -42,7 +43,8 @@ jobs:
         run: echo "utc-date=$(date -u +%Y%m%d)" >> "$GITHUB_OUTPUT"
 
       - name: Restore vulnerability database cache
-        uses: actions/cache@v4
+        id: vulnerability-cache
+        uses: actions/cache/restore@v4
         with:
           path: ~/.cache/dependency-check
           key: ${{ runner.os }}-${{ runner.arch }}-dependency-check-v12-${{ steps.vulnerability-cache-date.outputs.utc-date }}
@@ -58,13 +60,30 @@ jobs:
             exit 1
           fi
 
-      - name: Build, test and verify
+      - name: Build and test
+        run: |
+          set -o pipefail
+          mkdir -p target
+          mvn -B verify 2>&1 | tee target/build.log
+
+      # The advisory download is deliberately a separate, allowed-to-fail step. This lets the
+      # refreshed database and HTML report be saved before the workflow is marked red for a CVE.
+      - name: Check dependencies for vulnerabilities
+        id: vulnerability-scan
+        continue-on-error: true
         env:
           NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
         run: |
           set -o pipefail
-          mkdir -p target
-          mvn -B verify -Psecurity-scan 2>&1 | tee target/build.log
+          mvn -B -Psecurity-scan org.owasp:dependency-check-maven:check \
+            2>&1 | tee -a target/build.log
+
+      - name: Save refreshed vulnerability database cache
+        if: always() && steps.vulnerability-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.cache/dependency-check
+          key: ${{ steps.vulnerability-cache.outputs.cache-primary-key }}
 
       - name: Publish test and security reports
         if: always()
@@ -77,3 +96,9 @@ jobs:
             target/dependency-check-report.html
             target/build.log
           if-no-files-found: ignore
+
+      - name: Enforce vulnerability scan result
+        if: steps.vulnerability-scan.outcome == 'failure'
+        run: |
+          echo "::error::OWASP Dependency-Check found a blocking vulnerability or could not complete"
+          exit 1

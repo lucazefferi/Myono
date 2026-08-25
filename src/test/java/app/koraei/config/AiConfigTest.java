@@ -12,6 +12,7 @@ import org.springframework.context.annotation.Configuration;
 
 import app.koraei.service.CoachClient;
 import app.koraei.service.AiCoachToolCatalog;
+import app.koraei.service.CoachOperations;
 import app.koraei.service.CoachTools;
 
 /**
@@ -74,8 +75,13 @@ class AiConfigTest {
         }
 
         @Bean
-        AiCoachToolCatalog coachToolCatalog(CoachTools coachTools) {
-            return new AiCoachToolCatalog(coachTools);
+        CoachOperations coachOperations() {
+            return mock(CoachOperations.class);
+        }
+
+        @Bean
+        AiCoachToolCatalog coachToolCatalog(CoachTools coachTools, CoachOperations coachOperations) {
+            return new AiCoachToolCatalog(coachTools, coachOperations);
         }
     }
 }

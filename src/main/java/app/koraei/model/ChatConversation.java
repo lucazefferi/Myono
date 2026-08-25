@@ -1,5 +1,6 @@
 package app.koraei.model;
 
+import java.time.Duration;
 import java.time.Instant;
 import java.util.UUID;
 
@@ -36,6 +37,25 @@ public class ChatConversation {
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt = Instant.now();
 
+    /**
+     * One exact operation waiting for the athlete's confirmation.
+     *
+     * <p>The payload is produced and validated by the server; the model never sends it back when
+     * executing. Keeping it on the conversation binds a bare "sì" to the proposal that was shown in
+     * this thread, rather than letting it approve an unrelated or reconstructed request.
+     */
+    @Column(name = "pending_action_type", length = 40)
+    private String pendingActionType;
+
+    @Column(name = "pending_action_payload", columnDefinition = "text")
+    private String pendingActionPayload;
+
+    @Column(name = "pending_action_summary", columnDefinition = "text")
+    private String pendingActionSummary;
+
+    @Column(name = "pending_action_created_at")
+    private Instant pendingActionCreatedAt;
+
     protected ChatConversation() {
     }
 
@@ -65,5 +85,46 @@ public class ChatConversation {
 
     public Instant getCreatedAt() {
         return createdAt;
+    }
+
+    public void proposeAction(String type, String payload, String summary, Instant now) {
+        if (type == null || type.isBlank() || payload == null || payload.isBlank()
+                || summary == null || summary.isBlank() || now == null) {
+            throw new IllegalArgumentException("A pending coach action must be complete");
+        }
+        pendingActionType = type;
+        pendingActionPayload = payload;
+        pendingActionSummary = summary;
+        pendingActionCreatedAt = now;
+    }
+
+    /** Whether the complete proposal is still confirmable at {@code now}. */
+    public boolean hasActivePendingAction(Instant now, Duration lifetime) {
+        return pendingActionType != null && pendingActionPayload != null
+                && pendingActionSummary != null && pendingActionCreatedAt != null
+                && !pendingActionCreatedAt.plus(lifetime).isBefore(now);
+    }
+
+    public void clearPendingAction() {
+        pendingActionType = null;
+        pendingActionPayload = null;
+        pendingActionSummary = null;
+        pendingActionCreatedAt = null;
+    }
+
+    public String getPendingActionType() {
+        return pendingActionType;
+    }
+
+    public String getPendingActionPayload() {
+        return pendingActionPayload;
+    }
+
+    public String getPendingActionSummary() {
+        return pendingActionSummary;
+    }
+
+    public Instant getPendingActionCreatedAt() {
+        return pendingActionCreatedAt;
     }
 }

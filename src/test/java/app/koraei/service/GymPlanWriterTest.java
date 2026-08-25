@@ -173,3 +173,4 @@ class GymPlanWriterTest {
         verify(budget, never()).recordCall(any(), any());
     }
 }
+

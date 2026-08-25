@@ -30,6 +30,35 @@ class AiCoachToolCatalogBoundaryTest {
     }
 
     @Test
+    @DisplayName("the explicit catalogue exposes reviewed reads, drafts and confirmation only")
+    void operationalCapabilitiesAreExplicitlyAllowlisted() {
+        Set<String> exposed = Stream.of(AiCoachToolCatalog.class.getDeclaredMethods())
+                .filter(method -> method.isAnnotationPresent(Tool.class))
+                .map(Method::getName)
+                .collect(Collectors.toSet());
+
+        assertThat(exposed).containsExactlyInAnyOrder(
+                "getTodayWorkout",
+                "getRecentWorkouts",
+                "comparePeriods",
+                "getTrainingLoad",
+                "getWeeklyVolumes",
+                "searchTrainingMemory",
+                "saveAthleteNote",
+                "getWeeklyPlanContext",
+                "getGymTrainingContext",
+                "getNutritionContext",
+                "getPlannedTraining",
+                "getGymPlans",
+                "draftTrainingWeek",
+                "proposeGoalChanges",
+                "proposeGymPlans",
+                "confirmPendingChange",
+                "cancelPendingChange",
+                "suggestSections");
+    }
+
+    @Test
     @DisplayName("CoachTools contains business logic but declares no AI tools")
     void coachToolsDoesNotExposeSpringAiTools() {
         Set<String> accidentallyExposed = Stream.of(CoachTools.class.getDeclaredMethods())

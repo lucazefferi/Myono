@@ -221,7 +221,8 @@ public class ChatService {
             // e non dentro: dopo la chiamata e' l'unico posto da cui si puo' leggere quello che il
             // modello ha scelto, e uno strumento non ha modo di restituire niente al chiamante.
             List<String> offered = new ArrayList<>();
-            ChatResponse response = callModel(client, userId, history, cleaned, photos, offered);
+            ChatResponse response = callModel(
+                    client, userId, conversation.getId(), history, cleaned, photos, offered);
             String answer = response.getResult().getOutput().getText();
 
             ChatMessage reply = storeMessage(conversation, userId, ChatMessage.Role.ASSISTANT, answer);
@@ -254,7 +255,8 @@ public class ChatService {
      * context because they cannot contain attacker-written instructions and the coach relies on
      * them as authoritative measurements.
      */
-    private ChatResponse callModel(ChatClient client, UUID userId, List<Message> history,
+    private ChatResponse callModel(ChatClient client, UUID userId, UUID conversationId,
+            List<Message> history,
             String question, List<UploadedImage> images, List<String> offered) {
 
         var profile = users.getProfile(userId);
@@ -333,11 +335,13 @@ public class ChatService {
                                 .toArray(Media[]::new));
                     }
                 })
-                // Three values, none exposed as model arguments: who is speaking, the exact current
-                // athlete message used to ground write-capable tools, and the list of sections the
-                // model may offer under its reply.
+                // Four values, none exposed as model arguments: who is speaking, which server-owned
+                // conversation contains the immutable pending action, the exact current athlete
+                // message used to ground write-capable tools, and the list of sections the model may
+                // offer under its reply.
                 .toolContext(Map.of(
                         CoachTools.USER_ID_KEY, userId,
+                        CoachOperations.CONVERSATION_ID_KEY, conversationId,
                         CoachTools.USER_MESSAGE_KEY, question,
                         CoachTools.SECTIONS_KEY, offered))
                 .call()

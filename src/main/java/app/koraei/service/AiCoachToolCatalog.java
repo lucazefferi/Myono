@@ -25,9 +25,11 @@ import org.springframework.stereotype.Service;
 public class AiCoachToolCatalog {
 
     private final CoachTools tools;
+    private final CoachOperations operations;
 
-    public AiCoachToolCatalog(CoachTools tools) {
+    public AiCoachToolCatalog(CoachTools tools, CoachOperations operations) {
         this.tools = tools;
+        this.operations = operations;
     }
 
     @Tool(description = "Today's workouts for the athlete, with running cadence and stride where "
@@ -101,6 +103,83 @@ public class AiCoachToolCatalog {
             + "their recommended training adjusted; returns an empty list if they have not logged one.")
     public Map<String, Object> getGymTrainingContext(ToolContext context) {
         return tools.getGymTrainingContext(context);
+    }
+
+    @Tool(description = "The athlete's nutrition context on demand: today's meals and targets, "
+            + "totals for the previous seven days, and the current written diet plan. Use only "
+            + "when nutrition is relevant; today's compact totals are already in the base context.")
+    public Map<String, Object> getNutritionContext(ToolContext context) {
+        return operations.getNutritionContext(context);
+    }
+
+    @Tool(description = "What the athlete has actually scheduled: open sessions through the end "
+            + "of next week and recently missed sessions. Use before proposing dates or claiming "
+            + "that a day is free.")
+    public Map<String, Object> getPlannedTraining(ToolContext context) {
+        return operations.getPlannedTraining(context);
+    }
+
+    @Tool(description = "The athlete's existing gym cards, at most the ten most recently changed, "
+            + "with exercises, sets and athlete-authored loads. Use before proposing another card "
+            + "or discussing changes to an existing one.")
+    public Map<String, Object> getGymPlans(ToolContext context) {
+        return operations.getGymPlans(context);
+    }
+
+    @Tool(description = "Generate a seven-day training proposal from the athlete's full app "
+            + "context. This creates only a reviewable draft: no calendar session is written until "
+            + "the athlete accepts it on the planning screen. If a draft already exists, return it "
+            + "instead of overwriting it.")
+    public Map<String, Object> draftTrainingWeek(
+            @ToolParam(description = "Optional verbatim excerpt from the CURRENT athlete message "
+                    + "describing what changed this week; invented or historical text is ignored",
+                    required = false)
+            String currentMessageExcerpt,
+            ToolContext context) {
+        return operations.draftTrainingWeek(currentMessageExcerpt, context);
+    }
+
+    @Tool(description = "Prepare, but DO NOT execute, changes to goals, target weight or weekly "
+            + "discipline targets. The server validates and stores the complete future snapshot, "
+            + "then returns an exact summary that MUST be shown to the athlete with a request for "
+            + "explicit confirmation. Null fields mean keep the current value.")
+    public Map<String, Object> proposeGoalChanges(
+            @ToolParam(description = "Complete desired goal ids, or null to keep current goals",
+                    required = false)
+            List<String> goalIds,
+            @ToolParam(description = "Target kg as a decimal, KEEP/null to preserve, or CLEAR to "
+                    + "remove it", required = false)
+            String targetWeightKg,
+            @ToolParam(description = "Only discipline rows to change. Each row has sport, optional "
+                    + "weeklyKm, optional weeklySessions, and selected=false to remove it",
+                    required = false)
+            List<CoachOperations.DisciplineTarget> disciplineChanges,
+            ToolContext context) {
+        return operations.proposeGoalChanges(
+                goalIds, targetWeightKg, disciplineChanges, context);
+    }
+
+    @Tool(description = "Generate exact new gym cards as a draft, with exercises, reps and rests "
+            + "but never starting weights. Nothing is saved to the athlete's cards yet. Return the "
+            + "server summary, show it clearly, and ask for explicit confirmation.")
+    public Map<String, Object> proposeGymPlans(
+            @ToolParam(description = "Number of gym days/cards, 1 to 6") int days,
+            ToolContext context) {
+        return operations.proposeGymPlans(days, context);
+    }
+
+    @Tool(description = "Apply the single pending change in THIS conversation. Call only on a "
+            + "later turn where the athlete explicitly confirms the exact summary already shown. "
+            + "This tool accepts no action type, payload, id or athlete identity; the server loads "
+            + "the immutable proposal and rejects ambiguous confirmations.")
+    public Map<String, Object> confirmPendingChange(ToolContext context) {
+        return operations.confirmPendingChange(context);
+    }
+
+    @Tool(description = "Cancel the single pending change in THIS conversation. Call only when "
+            + "the athlete's current message explicitly refuses or cancels it.")
+    public Map<String, Object> cancelPendingChange(ToolContext context) {
+        return operations.cancelPendingChange(context);
     }
 
     @Tool(description = "Offer the athlete a shortcut to the screens where what they just said is "

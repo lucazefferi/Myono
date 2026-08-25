@@ -122,22 +122,35 @@ public class GymPlanWriter {
      * @param days     how many training days, clamped to 1..{@link #MOST_DAYS}
      */
     public Written write(UUID userId, UUID intoPlan, int days) {
+        Draft draft = draft(userId, days);
+        return draft.failed() ? Written.problem(draft.errorKey())
+                : store(userId, intoPlan, draft.days());
+    }
+
+    /**
+     * Generates and validates gym cards without touching the athlete's schedules.
+     *
+     * <p>This is the conversational coach's proposal phase. The exact exercises are serialised as a
+     * pending action and shown to the athlete; only a later, explicit confirmation calls
+     * {@link #applyDraft}. The external provider wait deliberately happens outside a transaction.
+     */
+    public Draft draft(UUID userId, int days) {
         int wanted = Math.max(1, Math.min(MOST_DAYS, days));
 
         ChatClient client = coach.withoutTools().orElse(null);
         if (client == null) {
-            return Written.problem("plan.write.error.unavailable");
+            return Draft.problem("plan.write.error.unavailable");
         }
         AiBudgetGuard.Refusal refusal = budget.checkAllowance(userId);
         if (refusal != null) {
-            return Written.problem(switch (refusal) {
+            return Draft.problem(switch (refusal) {
                 case TOO_FAST -> "plan.write.error.tooFast";
                 case DAILY_CAP_REACHED -> "plan.write.error.dailyCap";
                 case SYSTEM_BUSY -> "plan.write.error.busy";
             });
         }
         if (!budget.tryAcquireCallSlot()) {
-            return Written.problem("plan.write.error.busy");
+            return Draft.problem("plan.write.error.busy");
         }
         budget.recordCall(userId, "gym-plan");
 
@@ -160,16 +173,31 @@ public class GymPlanWriter {
         } catch (RuntimeException e) {
             log.warn("Writing a gym schedule failed for user {}: {}", userId, e.toString());
             metrics.recordChat(System.currentTimeMillis() - start, false, null, null);
-            return Written.problem("plan.write.error.providerDown");
+            return Draft.problem("plan.write.error.providerDown");
         } finally {
             budget.releaseCallSlot();
         }
 
         List<Day> written = parse(reply, wanted);
         if (written.isEmpty()) {
-            return Written.problem("plan.write.error.notUsable");
+            return Draft.problem("plan.write.error.notUsable");
         }
-        return store(userId, intoPlan, written);
+        return new Draft(List.copyOf(written), null);
+    }
+
+    /**
+     * Applies a previously generated draft as new cards, all or nothing.
+     *
+     * <p>The draft is validated again by {@link TrainingPlanService}; in particular all model
+     * weights are removed at the final write boundary too.
+     */
+    public Written applyDraft(UUID userId, List<Day> days) {
+        List<TrainingPlanService.CoachPlanDraft> drafts = days == null ? List.of() : days.stream()
+                .map(day -> new TrainingPlanService.CoachPlanDraft(day.name(), day.exercises()))
+                .toList();
+        return plans.createCoachPlans(userId, drafts)
+                .map(result -> new Written(result.plans(), result.exercises(), null))
+                .orElseGet(() -> Written.problem("plan.write.error.notUsable"));
     }
 
     /**
@@ -185,6 +213,9 @@ public class GymPlanWriter {
      * ceiling.
      */
     private Written store(UUID userId, UUID intoPlan, List<Day> days) {
+        if (intoPlan == null) {
+            return applyDraft(userId, days);
+        }
         int exercises = 0;
         int stored = 0;
         for (int index = 0; index < days.size(); index++) {
@@ -373,6 +404,18 @@ public class GymPlanWriter {
      * @param exercises in the order they should be done
      */
     public record Day(String name, List<ScannedExercise> exercises) {
+    }
+
+    /** A validated but inert proposal. */
+    public record Draft(List<Day> days, String errorKey) {
+
+        static Draft problem(String errorKey) {
+            return new Draft(List.of(), errorKey);
+        }
+
+        public boolean failed() {
+            return errorKey != null;
+        }
     }
 
     /**

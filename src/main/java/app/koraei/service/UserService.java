@@ -219,6 +219,21 @@ public class UserService {
     }
 
     /**
+     * Applies every goals-page guardrail without writing anything.
+     *
+     * <p>The conversational coach uses this before it stores a proposal for confirmation. Showing
+     * an athlete a change, accepting their confirmation, and only then discovering that the target
+     * is invalid would turn confirmation into a best-effort promise. The same private rule is used
+     * by the real write below, so preview and execution cannot drift.
+     *
+     * @return null when the complete form is valid, or the same message key the page would show
+     */
+    @Transactional(readOnly = true)
+    public String validateGoals(UUID userId, GoalsForm form) {
+        return goalsRefusal(require(userId), form);
+    }
+
+    /**
      * Saves the goals page.
      *
      * <p>The guardrail runs before anything is written, and a refusal writes nothing at all — not the
@@ -233,6 +248,23 @@ public class UserService {
     @Transactional
     public String updateGoals(UUID userId, GoalsForm form) {
         UserAccount account = require(userId);
+        String refusal = goalsRefusal(account, form);
+        if (refusal != null) {
+            return refusal;
+        }
+
+        BigDecimal target = form.wantsWeightTarget() ? form.getTargetWeightKg() : null;
+        account.setTargetWeightKg(target);
+        goals.replaceAll(userId, form.selectedWithDetails());
+        // The weekly targets moved here from the profile: they are intentions, they belong with the
+        // goals they serve, and they are the denominator of the dashboard's percentage.
+        disciplines.replaceAll(userId, form.selectedDisciplines());
+        dashboard.invalidate(userId);
+        return null;
+    }
+
+    /** One source of truth for both the confirmation preview and the committed write. */
+    private String goalsRefusal(UserAccount account, GoalsForm form) {
         /*
           Dimagrire e mettere massa sono l'uno il contrario dell'altro.
 
@@ -255,13 +287,6 @@ public class UserService {
         if (refusal != null) {
             return refusal;
         }
-
-        account.setTargetWeightKg(target);
-        goals.replaceAll(userId, form.selectedWithDetails());
-        // The weekly targets moved here from the profile: they are intentions, they belong with the
-        // goals they serve, and they are the denominator of the dashboard's percentage.
-        disciplines.replaceAll(userId, form.selectedDisciplines());
-        dashboard.invalidate(userId);
         return null;
     }
 
