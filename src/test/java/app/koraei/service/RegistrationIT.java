@@ -115,13 +115,13 @@ class RegistrationIT extends DatabaseIntegrationTestBase {
     }
 
     @Test
-    @DisplayName("registered users can sign in, and wrong passwords are refused")
+    @DisplayName("freshly registered users can sign in and are sent through onboarding")
     void loginWorksAfterRegistration() throws Exception {
         mockMvc.perform(registration("login@example.com"));
 
         mockMvc.perform(formLogin("/login").user("login@example.com").password(GOOD_PASSWORD))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/dashboard"));
+                .andExpect(redirectedUrl("/welcome"));
 
         mockMvc.perform(formLogin("/login").user("login@example.com").password("wrong password here"))
                 .andExpect(redirectedUrl("/login?error"));
