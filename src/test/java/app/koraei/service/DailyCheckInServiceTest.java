@@ -131,8 +131,10 @@ class DailyCheckInServiceTest {
     @DisplayName("a check-up updated less than 48 hours ago is recent")
     void recentWindowIncludesAnythingStrictlyNewerThanCutoff() {
         UUID athlete = UUID.randomUUID();
+        DailyCheckIn stored = storedAt(NOW.minusSeconds(48 * 60 * 60 - 1));
+
         when(repository.findLatestByUserId(athlete))
-                .thenReturn(Optional.of(storedAt(NOW.minusSeconds(48 * 60 * 60 - 1))));
+                .thenReturn(Optional.of(stored));
 
         assertThat(service.recent(athlete)).isPresent();
     }
@@ -141,8 +143,10 @@ class DailyCheckInServiceTest {
     @DisplayName("the exact 48-hour boundary and older records are excluded")
     void recentWindowIsStrict() {
         UUID athlete = UUID.randomUUID();
+        DailyCheckIn stored = storedAt(NOW.minusSeconds(48 * 60 * 60));
+
         when(repository.findLatestByUserId(athlete))
-                .thenReturn(Optional.of(storedAt(NOW.minusSeconds(48 * 60 * 60))));
+                .thenReturn(Optional.of(stored));
 
         assertThat(service.recent(athlete)).isEmpty();
     }
