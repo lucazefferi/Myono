@@ -46,6 +46,9 @@ public enum AppSection {
     /** Weight over time, and the target. */
     WEIGHT("/weight", "chat.link.weight"),
 
+    /** Today's five subjective recovery signals. */
+    CHECK_IN("/dashboard#daily-check-in", "chat.link.checkIn"),
+
     /** What the coach has written down about them. */
     NOTES("/memory", "chat.link.notes"),
 
