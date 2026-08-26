@@ -63,8 +63,7 @@
         <span class="checkin-area-summary-label" th:text="#{checkin.area.summary}">DOMS areas</span>
         <span class="checkin-area-summary-values">
             <span th:each="area, state : ${dailyCheckIn.sorenessAreas()}"
-                  th:text="${#messages.msg(area.messageKey())}
-                           + (${state.last} ? '' : ' · ')">Legs</span>
+                  th:text="${#messages.msg(area.messageKey()) + (state.last ? '' : ' · ')}">Legs</span>
         </span>
     </div>
 
