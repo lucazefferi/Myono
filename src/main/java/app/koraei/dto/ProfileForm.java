@@ -35,8 +35,9 @@ public class ProfileForm {
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
     private LocalDate birthDate;
 
-    @DecimalMin(value = "20.0", message = "{validation.weight.range}")
-    @DecimalMax(value = "300.0", message = "{validation.weight.range}")
+    // Same bounds as WeightEntry: a value accepted here must also fit today's weight log.
+    @DecimalMin(value = "25.0", message = "{validation.weight.range}")
+    @DecimalMax(value = "400.0", message = "{validation.weight.range}")
     private BigDecimal weightKg;
 
     @DecimalMin(value = "80.0", message = "{validation.height.range}")

@@ -81,11 +81,14 @@ public class UserService {
       c'erano ancora, tenute per un quarto d'ora.
     */
     private final DashboardService dashboard;
+    /** Keeps the current profile weight and today's single daily reading as one fact. */
+    private final WeightLogService weights;
 
     public UserService(UserAccountRepository users, UserDisciplineRepository disciplines,
             UserGoalRepository goals, WeightGuardrail guardrail,
             PasswordEncoder passwordEncoder, IdGenerator idGenerator,
-            PersistentTokenRepository rememberedDevices, DashboardService dashboard) {
+            PersistentTokenRepository rememberedDevices, DashboardService dashboard,
+            WeightLogService weights) {
         this.rememberedDevices = rememberedDevices;
         this.users = users;
         this.disciplines = disciplines;
@@ -94,6 +97,7 @@ public class UserService {
         this.passwordEncoder = passwordEncoder;
         this.idGenerator = idGenerator;
         this.dashboard = dashboard;
+        this.weights = weights;
     }
 
     /**
@@ -168,7 +172,21 @@ public class UserService {
         UserAccount account = require(userId);
         account.setDisplayName(form.getDisplayName().trim());
         account.setBirthDate(form.getBirthDate());
-        account.setWeightKg(form.getWeightKg());
+
+        BigDecimal requestedWeight = form.getWeightKg();
+        BigDecimal previousWeight = account.getWeightKg();
+        if (requestedWeight == null) {
+            // Clearing the current profile value is not a weigh-in and must not erase history.
+            account.setWeightKg(null);
+        } else if (previousWeight == null || previousWeight.compareTo(requestedWeight) != 0) {
+            // WeightLogService owns rounding, validation and the one-row-per-local-day upsert. Calling
+            // it here makes the reverse direction as strong as a weigh-in: both writes share this
+            // transaction, so a profile save cannot leave today's chart on another value.
+            String refusal = weights.record(userId, requestedWeight);
+            if (refusal != null) {
+                throw new IllegalArgumentException("Validated profile weight was rejected: " + refusal);
+            }
+        }
         account.setHeightCm(form.getHeightCm());
         account.setMaxHr(form.getMaxHr());
         // Validated against the enums here, so a hand-made request can only ever clear them: an

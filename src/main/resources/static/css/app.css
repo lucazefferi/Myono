@@ -5120,15 +5120,23 @@ input, select, textarea { color-scheme: inherit; }
 
   Sotto la barra in alto, non sopra: quella e' fissa e la coprirebbe.
 */
+/*
+  One success language everywhere. Page-level saves used .alert-success while the plan builder and
+  exercise tracker used .saved-flash, so the same completed action moved around and changed colour
+  between screens. All transient save confirmations now share the plan builder's green top toast.
+  z-index 100 is above the header, drawers and overlays in this stylesheet (the next highest is 41).
+*/
+.alert-success,
+.note-saved,
 .saved-flash {
   position: fixed;
   top: calc(var(--bar-h) + 10px);
   left: 12px;
   right: 12px;
-  z-index: 60;
+  z-index: 100;
   width: fit-content;
   max-width: calc(100% - 24px);
-  margin-inline: auto;
+  margin: 0 auto;
   padding: 13px 18px;
   border: 1px solid color-mix(in srgb, var(--ok) 45%, transparent);
   border-radius: var(--r-sm);
@@ -5138,6 +5146,7 @@ input, select, textarea { color-scheme: inherit; }
   font-weight: 600;
   text-align: center;
   color: var(--ok);
+  pointer-events: none;
   animation: saved-fade 4s ease-out forwards;
 }
 @keyframes saved-fade {
@@ -5148,6 +5157,8 @@ input, select, textarea { color-scheme: inherit; }
 /* For anybody who has asked for less movement it simply stays: a message that never fades is a
    smaller imposition than one that does, and this one is three words. */
 @media (prefers-reduced-motion: reduce) {
+  .alert-success,
+  .note-saved,
   .saved-flash { animation: none; }
 }
 
