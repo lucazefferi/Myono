@@ -7,6 +7,7 @@ import java.time.LocalTime;
 import java.time.Period;
 import java.time.ZoneOffset;
 import java.util.List;
+import java.util.Locale;
 import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
@@ -16,6 +17,7 @@ import app.koraei.dto.AthleteDiscipline;
 import app.koraei.dto.AthleteProfile;
 import app.koraei.dto.CoachTones;
 import app.koraei.dto.DashboardSummary;
+import app.koraei.dto.DailyCheckInView;
 import app.koraei.dto.MemoryEntry;
 import app.koraei.dto.NutritionDay;
 import app.koraei.repository.UserGoalRepository.SelectedGoal;
@@ -481,4 +483,40 @@ public class CoachPrompt {
 
         return block.toString();
     }
+
+    /**
+     * Compact subjective context from the athlete's current waking day.
+     *
+     * <p>Direction is named on every scale because a bare 5 means the opposite for motivation and
+     * fatigue. No composite score is invented: these are five self-reports, not a validated
+     * physiological index, and the load-derived readiness calculation keeps its own meaning.
+     */
+    public String dailyCheckIn(DailyCheckInView checkIn) {
+        if (checkIn == null) {
+            return "\nDAILY CHECK-IN (subjective self-report)\n"
+                    + "- Not completed for the athlete's current waking day.\n";
+        }
+
+        StringBuilder block = new StringBuilder(
+                "\nDAILY CHECK-IN (subjective self-report; context, not diagnosis or load score)\n");
+        block.append("- Sleep quality: ").append(checkIn.sleepQuality())
+                .append("/5 (higher is better)\n");
+        block.append("- General fatigue: ").append(checkIn.fatigueLevel())
+                .append("/5 (higher is worse)\n");
+        block.append("- Muscle soreness / DOMS: ").append(checkIn.sorenessLevel())
+                .append("/5 (higher is worse)\n");
+        if (checkIn.hasSorenessAreas()) {
+            block.append("- DOMS areas: ").append(checkIn.sorenessAreas().stream()
+                    .map(area -> area.name().toLowerCase(Locale.ROOT).replace('_', ' '))
+                    .sorted()
+                    .collect(Collectors.joining(", ")))
+                    .append('\n');
+        }
+        block.append("- Stress: ").append(checkIn.stressLevel())
+                .append("/5 (higher is worse)\n");
+        block.append("- Motivation: ").append(checkIn.motivationLevel())
+                .append("/5 (higher is better)\n");
+        return block.toString();
+    }
+
 }
