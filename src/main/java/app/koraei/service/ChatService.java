@@ -91,6 +91,7 @@ public class ChatService {
     private final IdGenerator idGenerator;
     private final AthleteClock clock;
     private final WeightLogService weights;
+    private final CoachActionTurns actionTurns;
 
     /**
      * The weight and where it is going, for the chat.
@@ -122,12 +123,14 @@ public class ChatService {
             AthleteLanguage language,
             CoachTopicPolicy topicPolicy,
             AthleteClock clock,
-            WeightLogService weights) {
+            WeightLogService weights,
+            CoachActionTurns actionTurns) {
         // Lazy: with no API key there is no ChatClient bean, and the application must still start.
         this.language = language;
         this.topicPolicy = topicPolicy;
         this.clock = clock;
         this.weights = weights;
+        this.actionTurns = actionTurns;
         this.coach = coach;
         this.conversations = conversations;
         this.messages = messages;
@@ -192,6 +195,18 @@ public class ChatService {
             }
         }
 
+        // A one-word decision over a server-bound proposal is not another AI question. Resolve it
+        // before topic, budget and provider checks: "sì" must apply the exact summary already shown,
+        // even when the provider is unavailable, and must never depend on the model choosing the
+        // confirmation tool instead of proposing the same change again.
+        if (photos.isEmpty()) {
+            Optional<CoachActionTurns.ResolvedAction> action =
+                    actionTurns.resolve(userId, conversationId, cleaned);
+            if (action.isPresent()) {
+                return storeResolvedAction(userId, conversationId, cleaned, action.get());
+            }
+        }
+
         // A deterministic perimeter runs before budget checks and before provider lookup. A rejected
         // general-knowledge prompt therefore cannot consume a call or rely on the model choosing to
         // obey a sentence in its own prompt.
@@ -211,6 +226,8 @@ public class ChatService {
         }
 
         ChatConversation conversation = resolveConversation(userId, conversationId, cleaned);
+        Optional<CoachPendingActions.Pending> pendingBefore =
+                actionTurns.current(userId, conversation.getId());
 
         // History first, then store. The other order sent the question twice: it was written to
         // the database, the history was then read back from the database with the new row in it,
@@ -234,12 +251,31 @@ public class ChatService {
             ChatResponse response = callModel(
                     client, userId, conversation.getId(), history, cleaned, photos, offered);
             String answer = response.getResult().getOutput().getText();
-            if (topicPolicy.containsExplicitOffTopic(answer)) {
+            boolean rejectedOutput = topicPolicy.containsExplicitOffTopic(answer);
+            if (rejectedOutput) {
                 // The system prompt is a strong instruction, not an authorization boundary. If the
                 // provider still names an explicit forbidden subject, do not persist or render it.
                 log.warn("Coach output crossed the topic ring-fence for user {}; replacing it", userId);
                 answer = topicPolicy.refusalFor(language.of(userId));
                 offered.clear();
+                // A tool may have prepared a write before the final text crossed the boundary. Its
+                // summary was never shown, so leaving it confirmable would violate the two-turn rule.
+                if (pendingBefore.isEmpty()
+                        && actionTurns.current(userId, conversation.getId()).isPresent()) {
+                    actionTurns.clear(userId, conversation.getId());
+                }
+            }
+
+            // Tool selection is model-driven; confirmation wording is not. Whenever this turn has
+            // created the first live proposal, replace the prose with the server's exact immutable
+            // summary and one localised question. The later "sì" can therefore refer to only this.
+            if (!rejectedOutput && pendingBefore.isEmpty()) {
+                Optional<CoachPendingActions.Pending> proposed =
+                        actionTurns.current(userId, conversation.getId());
+                if (proposed.isPresent()) {
+                    answer = actionTurns.confirmationPrompt(userId, proposed.get());
+                    offered.clear();
+                }
             }
 
             ChatMessage reply = storeMessage(conversation, userId, ChatMessage.Role.ASSISTANT, answer);
@@ -251,7 +287,12 @@ public class ChatService {
 
         } catch (RuntimeException e) {
             // Provider down, timeout, malformed response: the athlete is told plainly, and the
-            // question they asked is still in their history.
+            // question they asked is still in their history. A proposal created before that failure
+            // is cleared because its exact summary never reached the athlete.
+            if (pendingBefore.isEmpty()
+                    && actionTurns.current(userId, conversation.getId()).isPresent()) {
+                actionTurns.clear(userId, conversation.getId());
+            }
             log.warn("Coach reply failed for user {}: {}", userId, e.toString());
             return ChatReply.unavailableInThread(conversation.getId(), "chat.error.providerDown");
         } finally {
@@ -430,6 +471,19 @@ public class ChatService {
     private ChatMessage storeMessage(ChatConversation conversation, UUID userId, ChatMessage.Role role, String text) {
         return messages.save(new ChatMessage(
                 idGenerator.newId(), conversation.getId(), userId, role, text));
+    }
+
+    /** Stores a confirmation/cancellation turn that needed no provider call. */
+    private ChatReply storeResolvedAction(UUID userId, UUID conversationId, String question,
+            CoachActionTurns.ResolvedAction action) {
+        ChatConversation conversation = resolveConversation(userId, conversationId, question);
+        storeMessage(conversation, userId, ChatMessage.Role.USER, question);
+        ChatMessage reply =
+                storeMessage(conversation, userId, ChatMessage.Role.ASSISTANT, action.markdown());
+        reply.offerSections(action.sections());
+        messages.save(reply);
+        return ChatReply.answered(
+                conversation.getId(), renderer.toSafeHtml(action.markdown()));
     }
 
     /**
