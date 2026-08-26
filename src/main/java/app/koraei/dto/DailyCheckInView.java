@@ -2,6 +2,8 @@ package app.koraei.dto;
 
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.Collections;
+import java.util.EnumSet;
 import java.util.Set;
 
 import app.koraei.model.SorenessArea;
@@ -20,7 +22,9 @@ public record DailyCheckInView(
         Instant updatedAt) {
 
     public DailyCheckInView {
-        sorenessAreas = sorenessAreas == null ? Set.of() : Set.copyOf(sorenessAreas);
+        sorenessAreas = sorenessAreas == null || sorenessAreas.isEmpty()
+                ? Set.of()
+                : Collections.unmodifiableSet(EnumSet.copyOf(sorenessAreas));
     }
 
     public boolean hasSorenessAreas() {
