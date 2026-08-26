@@ -16,10 +16,10 @@ import org.springframework.stereotype.Service;
  * methods model capabilities. Only methods declared here are registered on the tool-enabled
  * {@code ChatClient}.
  *
- * <p>Persistent memory is append-only from the model's point of view: it may save a verbatim
- * excerpt of the athlete's current message through {@link #saveAthleteNote(String, ToolContext)},
- * but it cannot rewrite, close or delete existing notes. Those lifecycle actions remain explicit
- * athlete actions in the application UI.
+ * <p>Persistent memory is append-only except for one narrow lifecycle action: the model may delete
+ * an old note only after a same-turn search and an explicit resolution statement copied from the
+ * current athlete message. The server still owns identity, evidence and search-result validation;
+ * the model never receives a general-purpose delete capability.
  */
 @Service
 public class AiCoachToolCatalog {
@@ -88,10 +88,19 @@ public class AiCoachToolCatalog {
         return tools.saveAthleteNote(note, context);
     }
 
-    @Tool(name = "delete_user_note", description = "Delete one existing athlete note after the athlete explicitly confirms in the CURRENT message that the problem is resolved. The id must come from searchTrainingMemory. The server verifies ownership and the confirmation; never provide a user id. Do not use for an old note merely because it is old.")
+    @Tool(
+            name = "delete_user_note",
+            description = "Delete one existing athlete note only after the athlete explicitly "
+                    + "confirms in the CURRENT message that the problem is resolved. The id must "
+                    + "come from searchTrainingMemory in this same turn. The server verifies the "
+                    + "search result, ownership and confirmation; never provide a user id. Age "
+                    + "alone never authorises deletion.")
     public Map<String, Object> deleteUserNote(
-            @ToolParam(description = "The note id returned by searchTrainingMemory") String noteId,
-            @ToolParam(description = "A verbatim excerpt from the CURRENT athlete message confirming the problem is resolved") String confirmation,
+            @ToolParam(description = "The note id returned by searchTrainingMemory in this turn")
+            String noteId,
+            @ToolParam(description = "A verbatim excerpt from the CURRENT athlete message that "
+                    + "unambiguously confirms the problem is resolved")
+            String confirmation,
             ToolContext context) {
         return tools.deleteUserNote(noteId, confirmation, context);
     }

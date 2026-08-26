@@ -1,4 +1,4 @@
--- One keyboard-free subjective check-in for each athlete-local waking day.
+-- One keyboard-free subjective check-up for each athlete-local waking day.
 --
 -- These are health-adjacent self-reports, not objective sensor readings. They deliberately do not
 -- enter the existing readiness calculation: the coach may use them as context, while the load ring

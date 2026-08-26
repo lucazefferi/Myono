@@ -1,13 +1,17 @@
 package app.koraei.service;
 
+import java.text.Normalizer;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
+import java.util.regex.Pattern;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -63,6 +67,15 @@ public class CoachTools {
     public static final String SECTIONS_KEY = "sections";
 
     /**
+     * Mutable, request-local set of memory ids returned by {@code searchTrainingMemory}.
+     *
+     * <p>A destructive memory call must prove that its id came from a search in the same model
+     * turn. Keeping the set in {@link ToolContext}, rather than on this singleton service, prevents
+     * one athlete's concurrent chat from authorising another athlete's deletion.
+     */
+    public static final String SEARCHED_MEMORY_IDS_KEY = "searchedMemoryIds";
+
+    /**
      * Most links offered under one reply.
      *
      * <p>Three is already generous. "Voglio perdere 4kg" has two right answers - the goals and the
@@ -89,6 +102,29 @@ public class CoachTools {
      * "spalla dolorante, scesa a 40" and everything else anybody types between two sets.
      */
     private static final int MAX_NOTE_CHARS = 300;
+
+    private static final Pattern AMBIGUOUS_RESOLUTION = Pattern.compile(
+            "\\b(?:non|not)\\b(?:\\s+[a-z0-9]+){0,5}\\s+"
+                    + "(?:risolto|risolta|guarito|guarita|passato|passata|sparito|sparita"
+                    + "|resolved|healed|gone|recovered)\\b"
+                    + "|\\b(?:ancora (?:dolore|fastidio|male)"
+                    + "|continua|persiste|rimane|quasi|migliorat[oa]?"
+                    + "|still (?:hurts|painful|sore)"
+                    + "|pain (?:continues|persists|remains)"
+                    + "|almost|improving)\\b"
+                    + "|\\b(?:ma|pero|but)\\b.*\\b(?:dolore|fastidio|male|hurts|pain|sore"
+                    + "|tornat[oa]|ritornat[oa]|returned|back|recurred)\\b"
+                    + "|\\b(?:ora|adesso|now)\\b.*\\b(?:dolore|fastidio|male|hurts|pain|sore"
+                    + "|tornat[oa]|ritornat[oa]|returned|back|recurred)\\b");
+
+    private static final Pattern EXPLICIT_RESOLUTION = Pattern.compile(
+            "\\b(?:risolto|risolta|guarito|guarita|passato|passata|sparito|sparita"
+                    + "|resolved|healed|gone|recovered|pain free)\\b"
+                    + "|\\bnon (?:mi )?(?:fa|da) piu (?:male|fastidio)\\b"
+                    + "|\\bnon ho piu (?:dolore|fastidio)\\b"
+                    + "|\\bno longer (?:hurts|painful)\\b"
+                    + "|\\bno (?:more )?pain\\b"
+                    + "|\\bdoesn t hurt anymore\\b");
 
     private final ActivityQueryService activities;
     private final DashboardService dashboard;
@@ -218,14 +254,28 @@ public class CoachTools {
         UUID userId = userIdFrom(context);
         List<MemoryEntry> found = memory.recall(userId, query);
         java.time.ZoneId zone = clock.zoneOf(userId);
+        LocalDate today = clock.today(userId);
 
-        // The id remains useful to the application UI for note lifecycle actions; those actions
-        // are intentionally not exposed through the AI catalogue.
+        Set<UUID> searchedIds = searchedMemoryIdsFrom(context);
+        if (searchedIds != null) {
+            found.stream().map(MemoryEntry::id).forEach(searchedIds::add);
+        }
+
         return Map.of("memories", found.stream()
                 .map(entry -> Map.of(
                         "id", entry.id().toString(),
                         "date", dayOf(entry.createdAt(), zone),
-                        "ageDays", Math.max(0, java.time.Duration.between(entry.createdAt(), java.time.Instant.now()).toDays()),
+                        "updatedDate", dayOf(entry.updatedAt(), zone),
+                        "ageDays", Math.max(
+                                0,
+                                ChronoUnit.DAYS.between(
+                                        entry.createdAt().atZone(zone).toLocalDate(),
+                                        today)),
+                        "updatedAgeDays", Math.max(
+                                0,
+                                ChronoUnit.DAYS.between(
+                                        entry.updatedAt().atZone(zone).toLocalDate(),
+                                        today)),
                         "note", entry.content()))
                 .toList());
     }
@@ -239,8 +289,8 @@ public class CoachTools {
      * the server-supplied current message needed to make the write happen.
      */
     public Map<String, Object> updateAthleteNote(
-                        String noteId,
-                        String note,
+            String noteId,
+            String note,
             ToolContext context) {
 
         UUID userId = userIdFrom(context);
@@ -259,8 +309,8 @@ public class CoachTools {
     }
 
     public Map<String, Object> closeAthleteNote(
-                        String noteId,
-                        String because,
+            String noteId,
+            String because,
             ToolContext context) {
 
         UUID userId = userIdFrom(context);
@@ -278,7 +328,7 @@ public class CoachTools {
     }
 
     public Map<String, Object> saveAthleteNote(
-                        String note,
+            String note,
             ToolContext context) {
 
         UUID userId = userIdFrom(context);
@@ -290,22 +340,68 @@ public class CoachTools {
         return Map.of("stored", stored);
     }
 
-    /** Deletes an existing note only after the current athlete message explicitly confirms it is resolved. */
+    /**
+     * Deletes one note only after current-message confirmation and a same-turn memory search.
+     *
+     * <p>Age never authorises deletion. A note id must have been returned by
+     * {@link #searchTrainingMemory(String, ToolContext)} in this exact request, the confirmation
+     * must be a literal excerpt of the athlete's current message, and that excerpt must be an
+     * unambiguous resolution statement. Any missing or ambiguous evidence fails closed.
+     */
     public Map<String, Object> deleteUserNote(String noteId, String confirmation, ToolContext context) {
         UUID userId = userIdFrom(context);
-        if (!isCurrentUserEvidence(confirmation, context) || !looksLikeResolution(confirmation)) {
-            return Map.of("deleted", false, "reason", "resolution not confirmed by current athlete message");
+        Object currentMessage = context == null
+                ? null
+                : context.getContext().get(USER_MESSAGE_KEY);
+        if (!isCurrentUserEvidence(confirmation, context)
+                || !explicitlyConfirmsResolution(confirmation)
+                || !(currentMessage instanceof String message)
+                || !explicitlyConfirmsResolution(message)) {
+            return Map.of(
+                    "deleted",
+                    false,
+                    "reason",
+                    "resolution not confirmed by current athlete message");
         }
+
         UUID id;
-        try { id = UUID.fromString(noteId.strip()); }
-        catch (IllegalArgumentException invalidId) { return Map.of("deleted", false, "reason", "no such note"); }
+        try {
+            id = UUID.fromString(noteId == null ? "" : noteId.strip());
+        } catch (IllegalArgumentException invalidId) {
+            return Map.of("deleted", false, "reason", "no such note");
+        }
+
+        Set<UUID> searchedIds = searchedMemoryIdsFrom(context);
+        if (searchedIds == null || !searchedIds.contains(id)) {
+            return Map.of(
+                    "deleted",
+                    false,
+                    "reason",
+                    "note was not returned by a current-turn memory search");
+        }
+
         boolean deleted = memory.forget(id, userId);
         return Map.of("deleted", deleted);
     }
 
-    private static boolean looksLikeResolution(String text) {
-        String value = text == null ? "" : text.toLowerCase(java.util.Locale.ROOT);
-        return value.matches(".*(risolt|passat|sparit|non.*fastidio|non.*dolore|guarit|resolved|healed|gone|no longer hurts|no longer painful|no pain).* ".trim());
+    private static boolean explicitlyConfirmsResolution(String text) {
+        String value = normalizeResolutionEvidence(text);
+        return !value.isBlank()
+                && !AMBIGUOUS_RESOLUTION.matcher(value).find()
+                && EXPLICIT_RESOLUTION.matcher(value).find();
+    }
+
+    private static String normalizeResolutionEvidence(String value) {
+        if (value == null) {
+            return "";
+        }
+        String decomposed = Normalizer.normalize(value, Normalizer.Form.NFD);
+        return decomposed
+                .replaceAll("\\p{M}+", "")
+                .toLowerCase(java.util.Locale.ROOT)
+                .replaceAll("[^a-z0-9]+", " ")
+                .strip()
+                .replaceAll("\\s+", " ");
     }
 
     public Map<String, Object> getWeeklyPlanContext(ToolContext context) {
@@ -400,7 +496,7 @@ public class CoachTools {
      * the caller reads after the answer is complete.
      */
     public Map<String, Object> suggestSections(
-                        List<String> sections,
+            List<String> sections,
             ToolContext context) {
 
         List<String> collector = collectorFrom(context);
@@ -435,6 +531,14 @@ public class CoachTools {
     private List<String> collectorFrom(ToolContext context) {
         Object collector = context == null ? null : context.getContext().get(SECTIONS_KEY);
         return collector instanceof List<?> list ? (List<String>) list : null;
+    }
+
+    @SuppressWarnings("unchecked")
+    private Set<UUID> searchedMemoryIdsFrom(ToolContext context) {
+        Object ids = context == null
+                ? null
+                : context.getContext().get(SEARCHED_MEMORY_IDS_KEY);
+        return ids instanceof Set<?> set ? (Set<UUID>) set : null;
     }
 
     /**

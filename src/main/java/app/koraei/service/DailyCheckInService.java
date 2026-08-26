@@ -1,8 +1,8 @@
 package app.koraei.service;
 
+import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
-import java.time.LocalDate;
 import java.util.EnumSet;
 import java.util.Optional;
 import java.util.Set;
@@ -22,27 +22,43 @@ import app.koraei.repository.DailyCheckInRepository;
 /** Application service for the athlete's subjective daily check-up. */
 @Service
 public class DailyCheckInService {
+
     private static final Logger log = LoggerFactory.getLogger(DailyCheckInService.class);
     private static final Duration RECENT_WINDOW = Duration.ofHours(48);
-    private final DailyCheckInRepository checkIns;
-    private final AthleteClock clock;
 
-    public DailyCheckInService(DailyCheckInRepository checkIns, AthleteClock clock) {
+    private final DailyCheckInRepository checkIns;
+    private final AthleteClock athleteClock;
+    private final Clock wallClock;
+
+    public DailyCheckInService(DailyCheckInRepository checkIns, AthleteClock athleteClock) {
+        this(checkIns, athleteClock, Clock.systemUTC());
+    }
+
+    /** Package-private clock injection keeps the exact 48-hour boundary deterministic in tests. */
+    DailyCheckInService(
+            DailyCheckInRepository checkIns,
+            AthleteClock athleteClock,
+            Clock wallClock) {
         this.checkIns = checkIns;
-        this.clock = clock;
+        this.athleteClock = athleteClock;
+        this.wallClock = wallClock;
     }
 
     @Transactional(readOnly = true)
     public Optional<DailyCheckInView> today(UUID userId) {
-        return checkIns.findByKeyUserIdAndKeyCheckInDate(userId, clock.wakingDay(userId)).map(this::viewOf);
+        return checkIns.findByKeyUserIdAndKeyCheckInDate(
+                        userId,
+                        athleteClock.wakingDay(userId))
+                .map(this::viewOf);
     }
 
-    /** Latest updated check-up, exposed only while its server timestamp is inside the 48-hour window. */
+    /** Returns the latest record only while its server update time is strictly under 48 hours old. */
     @Transactional(readOnly = true)
     public Optional<DailyCheckInView> recent(UUID userId) {
-        Instant cutoff = Instant.now().minus(RECENT_WINDOW);
-        return checkIns.findLatestByUserId(userId).filter(row -> row.getUpdatedAt() != null
-                && row.getUpdatedAt().isAfter(cutoff)).map(this::viewOf);
+        Instant cutoff = Instant.now(wallClock).minus(RECENT_WINDOW);
+        return checkIns.findLatestByUserId(userId)
+                .filter(row -> row.getUpdatedAt() != null && row.getUpdatedAt().isAfter(cutoff))
+                .map(this::viewOf);
     }
 
     @Transactional
@@ -50,19 +66,35 @@ public class DailyCheckInService {
         if (userId == null || form == null || !form.isComplete()) {
             throw new IllegalArgumentException("All daily check-up metrics are required");
         }
+
         int sleep = level(form.getSleepQuality());
         int fatigue = level(form.getFatigueLevel());
         int soreness = level(form.getSorenessLevel());
         int stress = level(form.getStressLevel());
         int motivation = level(form.getMotivationLevel());
+
         Set<SorenessArea> submitted = form.getSorenessAreas();
         EnumSet<SorenessArea> areas = submitted == null || submitted.isEmpty()
-                ? EnumSet.noneOf(SorenessArea.class) : EnumSet.copyOf(submitted);
-        if (soreness == 1) areas.clear();
+                ? EnumSet.noneOf(SorenessArea.class)
+                : EnumSet.copyOf(submitted);
+        if (soreness <= 1) {
+            areas.clear();
+        }
+
         String feedback = cleanFeedback(form.getFeedback());
-        int changed = checkIns.upsert(userId, clock.wakingDay(userId), sleep, fatigue, soreness,
-                stress, motivation, SorenessArea.maskOf(areas), feedback);
-        if (changed != 1) throw new IllegalStateException("Daily check-up upsert affected " + changed + " rows");
+        int changed = checkIns.upsert(
+                userId,
+                athleteClock.wakingDay(userId),
+                sleep,
+                fatigue,
+                soreness,
+                stress,
+                motivation,
+                SorenessArea.maskOf(areas),
+                feedback);
+        if (changed != 1) {
+            throw new IllegalStateException("Daily check-up upsert affected " + changed + " rows");
+        }
         log.info("Daily check-up saved for user {}", userId);
     }
 
@@ -72,15 +104,29 @@ public class DailyCheckInService {
         }
         return value;
     }
+
     private static String cleanFeedback(String value) {
-        if (value == null) return null;
+        if (value == null) {
+            return null;
+        }
         String cleaned = value.strip();
+        if (cleaned.length() > DailyCheckIn.MAX_FEEDBACK_LENGTH) {
+            throw new IllegalArgumentException("Daily check-up feedback is too long");
+        }
         return cleaned.isEmpty() ? null : cleaned;
     }
+
     private DailyCheckInView viewOf(DailyCheckIn row) {
-        return new DailyCheckInView(row.getCheckInDate(), row.getSleepQuality(), row.getFatigueLevel(),
-                row.getSorenessLevel(), row.getStressLevel(), row.getMotivationLevel(),
-                SorenessArea.fromMask(row.getSorenessAreasMask()), row.getFeedback(),
-                row.getCreatedAt(), row.getUpdatedAt());
+        return new DailyCheckInView(
+                row.getCheckInDate(),
+                row.getSleepQuality(),
+                row.getFatigueLevel(),
+                row.getSorenessLevel(),
+                row.getStressLevel(),
+                row.getMotivationLevel(),
+                SorenessArea.fromMask(row.getSorenessAreasMask()),
+                row.getFeedback(),
+                row.getCreatedAt(),
+                row.getUpdatedAt());
     }
 }

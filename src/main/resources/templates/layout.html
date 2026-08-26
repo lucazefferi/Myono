@@ -345,7 +345,9 @@
        th:attr="aria-current=${currentPath == '/diet'} ? 'page' : null" th:text="#{menu.diet}">Eating plan</a>
     <a th:href="@{/weight}"
        th:attr="aria-current=${currentPath == '/weight'} ? 'page' : null" th:text="#{menu.weight}">Weight</a>
-    <a th:href="@{/dashboard#daily-check-in}" th:text="#{menu.checkIn}">Daily check-in</a>
+    <a th:href="@{/check-up}"
+       th:attr="aria-current=${currentPath == '/check-up'} ? 'page' : null"
+       th:text="#{menu.checkIn}">Daily check-up</a>
 
     <!--/*
       Il caricamento dei file .FIT non era nell'elenco dettato, e resta lo stesso - accanto alle

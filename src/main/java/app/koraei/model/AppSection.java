@@ -11,7 +11,7 @@ public enum AppSection {
     HISTORY("/sessions", "chat.link.history"),
     DIET("/diet", "chat.link.diet"),
     WEIGHT("/weight", "chat.link.weight"),
-    CHECK_IN("/check-up", "chat.link.checkUp"),
+    CHECK_IN("/check-up", "chat.link.checkIn"),
     NOTES("/memory", "chat.link.notes"),
     CONNECTIONS("/connections", "chat.link.connections");
 

@@ -446,8 +446,10 @@ public class MemoryService {
     /**
      * Forgets one memory at the athlete's request.
      *
-     * <p>Deletion stays the athlete's own act, from their own page. What the coach can do is
-     * {@link #resolve}: close a note without destroying it.
+     * <p>The normal path is the athlete's own Notes page. The coach has one narrow equivalent for
+     * a stale injury note: the catalogue first requires a same-turn search and the athlete's
+     * explicit current-message confirmation that it is resolved. This service still performs the
+     * decisive tenant-scoped delete, so neither path can delete another athlete's row.
      *
      * @return true when something was deleted; false covers both "no such memory" and "not yours"
      */

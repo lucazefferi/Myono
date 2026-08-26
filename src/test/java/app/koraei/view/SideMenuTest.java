@@ -92,7 +92,7 @@ class SideMenuTest {
                 .contains("th:href=\"@{/chat}\"")
                 .contains("th:href=\"@{/plans}\"")
                 .contains("th:href=\"@{/profile}\"")
-                .contains("th:href=\"@{/dashboard#daily-check-in}\"");
+                .contains("th:href=\"@{/check-up}\"");
     }
 
     /**

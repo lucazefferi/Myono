@@ -64,8 +64,17 @@ public class MemoryController {
      * that is merely absent ever gets found.
      */
     private void putListOnModel(Model model, CurrentUser user, String errorKey) {
+        putListOnModel(model, user, errorKey, null);
+    }
+
+    private void putListOnModel(
+            Model model,
+            CurrentUser user,
+            String errorKey,
+            String successKey) {
         model.addAttribute("memories", memory.listOldestFirst(user.id()));
         model.addAttribute("memoryError", errorKey);
+        model.addAttribute("memorySuccess", successKey);
         // Whether to draw the photograph control at all. There is nothing to press when no provider
         // is configured, and a button that can only fail is worse than no button.
         model.addAttribute("canReadPhotos", photos.isAvailable());
@@ -180,7 +189,7 @@ public class MemoryController {
             String htmxRequest, Model model, RedirectAttributes redirectAttributes) {
 
         if (htmxRequest != null) {
-            putListOnModel(model, user, errorKey);
+            putListOnModel(model, user, errorKey, errorKey == null ? successKey : null);
             return "fragments/memory-list :: memoryList";
         }
         if (errorKey != null) {
@@ -191,20 +200,6 @@ public class MemoryController {
         return "redirect:/memory";
     }
 
-    /**
-     * Deletes one memory.
-     *
-     * <p>A missing id and someone else's id behave identically: the list comes back unchanged.
-     * There is nothing to learn by guessing.
-     *
-     * <p>Two ways of answering, for one reason: memories are shown on the dashboard as well as on
-     * their own page. Redirecting to {@code /memory} threw the athlete off the dashboard they were
-     * reading, in order to show them a page they had not asked for. When the request comes from
-     * HTMX the list alone comes back and the swap happens where they are standing; without
-     * JavaScript the redirect is still the only sane answer to a form post.
-     *
-     * @param htmxRequest set by HTMX on requests it makes; absent for a plain form post
-     */
     /**
      * Puts a closed note back among the live ones.
      *
@@ -227,7 +222,11 @@ public class MemoryController {
         boolean reopened = memory.reopen(id, user.id());
 
         if (htmxRequest != null) {
-            model.addAttribute("memories", memory.listOldestFirst(user.id()));
+            putListOnModel(
+                    model,
+                    user,
+                    null,
+                    reopened ? "memory.reopened" : null);
             return "fragments/memory-list :: memoryList";
         }
         if (reopened) {
@@ -236,6 +235,13 @@ public class MemoryController {
         return "redirect:/memory";
     }
 
+    /**
+     * Deletes one memory, scoped by both id and authenticated athlete.
+     *
+     * <p>A missing id and someone else's id behave identically: the list comes back unchanged.
+     * HTMX receives the same complete fragment model as add/edit, so photo controls and feedback
+     * do not disappear after the swap.
+     */
     @PostMapping("/memory/{id}/delete")
     public String forget(
             @PathVariable UUID id,
@@ -247,7 +253,11 @@ public class MemoryController {
         boolean forgotten = memory.forget(id, user.id());
 
         if (htmxRequest != null) {
-            model.addAttribute("memories", memory.listOldestFirst(user.id()));
+            putListOnModel(
+                    model,
+                    user,
+                    null,
+                    forgotten ? "memory.deleted" : null);
             return "fragments/memory-list :: memoryList";
         }
 

@@ -1,22 +1,30 @@
 package app.koraei.view;
 
 import static org.assertj.core.api.Assertions.assertThat;
+
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.regex.Pattern;
+
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /** Source-level contract for the daily check-up UX and security boundaries. */
 class DailyCheckInComponentTest {
-    private static final Path TEMPLATE = Path.of("src/main/resources/templates/fragments/daily-check-in.html");
+    private static final Path TEMPLATE =
+            Path.of("src/main/resources/templates/fragments/daily-check-in.html");
+    private static final Path PAGE = Path.of("src/main/resources/templates/check-up/index.html");
+    private static final Path DASHBOARD = Path.of("src/main/resources/templates/dashboard/index.html");
     private static final Path STYLES = Path.of("src/main/resources/static/css/checkin.css");
     private static final Path SCRIPT = Path.of("src/main/resources/static/js/checkin.js");
-    private static final Path CONTROLLER = Path.of("src/main/java/app/koraei/controller/DailyCheckInController.java");
-    private static final Path REPOSITORY = Path.of("src/main/java/app/koraei/repository/DailyCheckInRepository.java");
-    private static final Path MIGRATION = Path.of("src/main/resources/db/migration/V61__daily_check_in.sql");
+    private static final Path CONTROLLER =
+            Path.of("src/main/java/app/koraei/controller/DailyCheckInController.java");
+    private static final Path REPOSITORY =
+            Path.of("src/main/java/app/koraei/repository/DailyCheckInRepository.java");
+    private static final Path MIGRATION =
+            Path.of("src/main/resources/db/migration/V61__daily_check_in.sql");
 
     @Test
     @DisplayName("five required tap scales plus optional feedback collect the check-up")
@@ -32,9 +40,37 @@ class DailyCheckInComponentTest {
     @Test
     @DisplayName("DOMS areas are hidden and disabled until soreness is greater than one")
     void domsAreasNeedMoreThanOne() throws IOException {
+        String html = read(TEMPLATE);
         String script = read(SCRIPT);
-        assertThat(script).contains("Number(selected.value) > 1")
-                .contains("input.disabled = !enabled").contains("domsAreas.hidden = !enabled");
+        assertThat(html)
+                .contains("th:hidden=\"${checkInForm.sorenessLevel == null "
+                        + "or checkInForm.sorenessLevel <= 1}\"")
+                .contains("th:disabled=\"${checkInForm.sorenessLevel == null "
+                        + "or checkInForm.sorenessLevel <= 1}\"");
+        assertThat(script)
+                .contains("Number(selected.value) > 1")
+                .contains("input.disabled = !enabled")
+                .contains("domsAreas.hidden = !enabled")
+                .contains("if (!enabled) input.checked = false");
+    }
+
+    @Test
+    @DisplayName("home hides a saved check-up while the dedicated page always allows editing")
+    void homeAndDedicatedPageHaveDistinctFlows() throws IOException {
+        String html = read(TEMPLATE);
+        String page = read(PAGE);
+        String dashboard = read(DASHBOARD);
+
+        assertThat(html)
+                .contains("standaloneCheckUp == true or dailyCheckIn == null")
+                .contains("dailyCheckIn == null or standaloneCheckUp == true")
+                .contains("${standaloneCheckUp == true} ? @{/check-up} : @{/check-in}")
+                .doesNotContain("#strings.replace")
+                .doesNotContain("#{checkup.");
+        assertThat(page).contains("#{checkin.title}").contains("#{checkin.saved}");
+        assertThat(dashboard)
+                .contains("th:if=\"${checkUpSaved}\"")
+                .contains("#{checkin.saved}");
     }
 
     @Test
@@ -56,13 +92,19 @@ class DailyCheckInComponentTest {
         String migration = read(MIGRATION);
         assertThat(controller).contains("currentUser.get().id()").doesNotContain("@RequestParam");
         assertThat(repository).contains("findByKeyUserIdAndKeyCheckInDate")
-                .contains("findLatestByUserId").contains("ON CONFLICT (user_id, check_in_date) DO UPDATE");
+                .contains("findLatestByUserId")
+                .contains("ON CONFLICT (user_id, check_in_date) DO UPDATE");
         assertThat(migration).contains("PRIMARY KEY (user_id, check_in_date)")
                 .contains("REFERENCES users(id) ON DELETE CASCADE")
                 .contains("CHECK (sleep_quality BETWEEN 1 AND 5)")
                 .contains("CHECK (soreness_areas_mask BETWEEN 0 AND 511)");
     }
 
-    private static String read(Path path) throws IOException { return Files.readString(path, StandardCharsets.UTF_8); }
-    private static long occurrences(String text, String needle) { return Pattern.compile(Pattern.quote(needle)).matcher(text).results().count(); }
+    private static String read(Path path) throws IOException {
+        return Files.readString(path, StandardCharsets.UTF_8);
+    }
+
+    private static long occurrences(String text, String needle) {
+        return Pattern.compile(Pattern.quote(needle)).matcher(text).results().count();
+    }
 }
