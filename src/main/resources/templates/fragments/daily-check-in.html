@@ -2,8 +2,9 @@
 <!--/* Daily check-up: five required taps, optional feedback, no health data in logs. */-->
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <body>
-<section class="card daily-checkin-card" id="daily-check-in" data-checkin-card
-         th:fragment="card">
+<section class="card daily-checkin-card" id="daily-check-in" data-checkin-card hx-preserve="true"
+         th:fragment="card"
+         th:classappend="${standaloneCheckUp == true} ? '' : 'daily-checkin-card--home'">
     <div class="card-head checkin-card-head">
         <div>
             <p class="eyebrow" th:text="#{checkin.eyebrow}">TODAY · 20 SEC</p>
@@ -159,7 +160,8 @@
                         <div class="checkin-area-chips">
                             <label class="checkin-area-chip"
                                    th:each="area : ${T(app.koraei.model.SorenessArea).values()}">
-                                <input type="checkbox" th:field="*{sorenessAreas}" th:value="${area}"
+                                <input type="checkbox" name="sorenessAreas" th:value="${area.name()}"
+                                       th:checked="${checkInForm.sorenessAreas != null and checkInForm.sorenessAreas.contains(area)}"
                                        th:disabled="${checkInForm.sorenessLevel == null or checkInForm.sorenessLevel <= 1}">
                                 <span th:text="${#messages.msg(area.messageKey())}">Legs</span>
                             </label>

@@ -86,7 +86,7 @@
       on the standalone /import page.
     */-->
     <th:block th:if="${refreshHero}">
-        <div th:replace="~{fragments/readiness-hero :: hero(true)}"></div>
+        <div th:replace="~{fragments/readiness-hero :: hero(true, ~{})}"></div>
     </th:block>
 </th:block>
 

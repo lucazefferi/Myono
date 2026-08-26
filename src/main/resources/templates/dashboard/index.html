@@ -64,13 +64,12 @@
         <span class="setup-banner-cta" th:text="#{dashboard.weekWrap.action}">Plan it</span>
     </a>
 
-    <div th:replace="~{fragments/readiness-hero :: hero(false)}"></div>
+    <div th:replace="~{fragments/readiness-hero :: hero(false, ~{fragments/daily-check-in :: card})}"></div>
 
     <!--/* Subjective state follows objective load: close enough to compare, never merged into the
          same score. Opening it uses a focused bottom sheet, so the dashboard remains concise. */-->
     <div class="alert alert-success" role="status" th:if="${checkUpSaved}"
          th:text="#{checkin.saved}">Daily check-up saved.</div>
-    <div th:replace="~{fragments/daily-check-in :: card}"></div>
 
     <!--/*
       ---------- the order of this page ----------

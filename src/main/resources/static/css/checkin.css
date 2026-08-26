@@ -11,6 +11,28 @@
   scroll-margin-top: calc(var(--bar-h) + 16px);
 }
 
+/* On Home this sits inside the readiness block, so it is deliberately a little denser than the
+   standalone editor card without shrinking touch targets or the bottom sheet. */
+.daily-checkin-card--home {
+  margin-top: 10px;
+  padding: 17px 16px;
+  border-radius: calc(var(--r) - 4px);
+}
+
+.daily-checkin-card--home .card-h { font-size: 21px; }
+.daily-checkin-card--home .checkin-state {
+  min-height: 29px;
+  padding: 4px 8px;
+  font-size: 11px;
+}
+.daily-checkin-card--home .checkin-intro {
+  margin: 6px 0 12px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.daily-checkin-card--home .checkin-snapshot { margin-bottom: 10px; }
+.daily-checkin-card--home .checkin-snapshot-item { padding: 7px 3px 6px; }
+
 .checkin-card-head {
   align-items: flex-start;
   gap: 14px;

@@ -19,7 +19,7 @@
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <body>
 
-<th:block th:fragment="hero(oob)">
+<th:block th:fragment="hero(oob, checkUp)">
 <!--/*
   The readiness ring is the first thing on the page.
 
@@ -238,6 +238,16 @@
         </th:block>
 
     </div>
+
+
+    <!--/* The dashboard passes the compact Check-up as a slot so it sits after readiness and
+         before the load figures. During an out-of-band import refresh, the stable placeholder lets
+         HTMX preserve the already-rendered form and its state instead of requiring health-adjacent
+         values in the polling response. */-->
+    <th:block th:unless="${oob}">
+        <th:block th:insert="${checkUp}"></th:block>
+    </th:block>
+    <section id="daily-check-in" hx-preserve="true" th:if="${oob}"></section>
 
 
     <!--/*
