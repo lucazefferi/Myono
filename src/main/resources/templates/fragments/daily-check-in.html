@@ -3,8 +3,7 @@
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <body>
 <section class="card daily-checkin-card" id="daily-check-in" data-checkin-card
-         th:fragment="card"
-         th:if="${standaloneCheckUp == true or dailyCheckIn == null}">
+         th:fragment="card">
     <div class="card-head checkin-card-head">
         <div>
             <p class="eyebrow" th:text="#{checkin.eyebrow}">TODAY · 20 SEC</p>
