@@ -28,7 +28,10 @@ public class DailyCheckIn {
     @Column(name = "updated_at", nullable = false, insertable = false, updatable = false) private Instant updatedAt;
 
     protected DailyCheckIn() { }
-
+    public DailyCheckIn(UUID userId, LocalDate day, int sleepQuality, int fatigueLevel,
+            int sorenessLevel, int stressLevel, int motivationLevel, int sorenessAreasMask) {
+        this(userId, day, sleepQuality, fatigueLevel, sorenessLevel, stressLevel, motivationLevel, sorenessAreasMask, null);
+    }
     public DailyCheckIn(UUID userId, LocalDate day, int sleepQuality, int fatigueLevel,
             int sorenessLevel, int stressLevel, int motivationLevel, int sorenessAreasMask,
             String feedback) {
@@ -38,22 +41,15 @@ public class DailyCheckIn {
         this.sorenessLevel = level(sorenessLevel);
         this.stressLevel = level(stressLevel);
         this.motivationLevel = level(motivationLevel);
-        if (sorenessAreasMask < 0 || (sorenessAreasMask & ~SorenessArea.KNOWN_MASK) != 0) {
-            throw new IllegalArgumentException("Unknown soreness-area mask");
-        }
+        if (sorenessAreasMask < 0 || (sorenessAreasMask & ~SorenessArea.KNOWN_MASK) != 0) throw new IllegalArgumentException("Unknown soreness-area mask");
         this.sorenessAreasMask = sorenessAreasMask;
         this.feedback = cleanFeedback(feedback);
     }
-
     private static short level(int value) {
         if (value < 1 || value > 5) throw new IllegalArgumentException("Check-up levels must be between 1 and 5");
         return (short) value;
     }
-    private static String cleanFeedback(String value) {
-        if (value == null) return null;
-        String cleaned = value.strip();
-        return cleaned.isEmpty() ? null : cleaned;
-    }
+    private static String cleanFeedback(String value) { if (value == null) return null; String cleaned = value.strip(); return cleaned.isEmpty() ? null : cleaned; }
     public UUID getUserId() { return key.userId(); }
     public LocalDate getCheckInDate() { return key.checkInDate(); }
     public int getSleepQuality() { return sleepQuality; }
@@ -65,19 +61,14 @@ public class DailyCheckIn {
     public String getFeedback() { return feedback; }
     public Instant getCreatedAt() { return createdAt; }
     public Instant getUpdatedAt() { return updatedAt; }
-
-    @Embeddable
-    public static class Key implements Serializable {
+    @Embeddable public static class Key implements Serializable {
         @Column(name = "user_id", nullable = false, updatable = false) private UUID userId;
         @Column(name = "check_in_date", nullable = false, updatable = false) private LocalDate checkInDate;
         protected Key() { }
         Key(UUID userId, LocalDate checkInDate) { this.userId = userId; this.checkInDate = checkInDate; }
         UUID userId() { return userId; }
         LocalDate checkInDate() { return checkInDate; }
-        @Override public boolean equals(Object other) {
-            return other instanceof Key key && Objects.equals(userId, key.userId)
-                    && Objects.equals(checkInDate, key.checkInDate);
-        }
+        @Override public boolean equals(Object other) { return other instanceof Key key && Objects.equals(userId, key.userId) && Objects.equals(checkInDate, key.checkInDate); }
         @Override public int hashCode() { return Objects.hash(userId, checkInDate); }
     }
 }
