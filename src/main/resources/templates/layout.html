@@ -54,6 +54,7 @@
     <link rel="icon" href="/favicon.ico" sizes="32x32">
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" th:href="@{/css/app.css}">
+    <link rel="stylesheet" th:href="@{/css/checkin.css}">
     <link rel="stylesheet" th:href="@{/css/footer.css}">
 </head>
 <!--/*
@@ -344,6 +345,7 @@
        th:attr="aria-current=${currentPath == '/diet'} ? 'page' : null" th:text="#{menu.diet}">Eating plan</a>
     <a th:href="@{/weight}"
        th:attr="aria-current=${currentPath == '/weight'} ? 'page' : null" th:text="#{menu.weight}">Weight</a>
+    <a th:href="@{/dashboard#daily-check-in}" th:text="#{menu.checkIn}">Daily check-in</a>
 
     <!--/*
       Il caricamento dei file .FIT non era nell'elenco dettato, e resta lo stesso - accanto alle
@@ -610,5 +612,6 @@
 */-->
 <script th:src="@{/vendor/htmx.min.js}" defer></script>
 <script th:src="@{/js/app.js}" defer></script>
+<script th:src="@{/js/checkin.js}" defer></script>
 </body>
 </html>
