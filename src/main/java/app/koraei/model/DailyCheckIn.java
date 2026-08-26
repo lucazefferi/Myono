@@ -61,12 +61,22 @@ public class DailyCheckIn {
     public DailyCheckIn(UUID userId, LocalDate day, int sleepQuality, int fatigueLevel,
             int sorenessLevel, int stressLevel, int motivationLevel, int sorenessAreasMask) {
         this.key = new Key(userId, day);
-        this.sleepQuality = (short) sleepQuality;
-        this.fatigueLevel = (short) fatigueLevel;
-        this.sorenessLevel = (short) sorenessLevel;
-        this.stressLevel = (short) stressLevel;
-        this.motivationLevel = (short) motivationLevel;
+        this.sleepQuality = level(sleepQuality);
+        this.fatigueLevel = level(fatigueLevel);
+        this.sorenessLevel = level(sorenessLevel);
+        this.stressLevel = level(stressLevel);
+        this.motivationLevel = level(motivationLevel);
+        if (sorenessAreasMask < 0 || (sorenessAreasMask & ~SorenessArea.KNOWN_MASK) != 0) {
+            throw new IllegalArgumentException("Unknown soreness-area mask");
+        }
         this.sorenessAreasMask = sorenessAreasMask;
+    }
+
+    private static short level(int value) {
+        if (value < 1 || value > 5) {
+            throw new IllegalArgumentException("Daily check-in levels must be between 1 and 5");
+        }
+        return (short) value;
     }
 
     public UUID getUserId() {
