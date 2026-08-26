@@ -109,7 +109,7 @@ public class DailyCheckInForm {
     }
 
     public void setSorenessAreas(Set<SorenessArea> sorenessAreas) {
-        this.sorenessAreas = sorenessAreas == null
+        this.sorenessAreas = sorenessAreas == null || sorenessAreas.isEmpty()
                 ? EnumSet.noneOf(SorenessArea.class)
                 : EnumSet.copyOf(sorenessAreas);
     }
