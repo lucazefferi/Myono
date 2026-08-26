@@ -54,6 +54,16 @@ public class CoachPendingActions {
         return new Proposed(true, Pending.of(conversation));
     }
 
+    /**
+     * Clears a proposal that must not remain confirmable, such as one produced during a provider
+     * turn whose final answer was rejected before the athlete could see its summary.
+     */
+    @Transactional
+    public void clear(UUID userId, UUID conversationId) {
+        conversations.lockByIdAndUserId(conversationId, userId)
+                .ifPresent(ChatConversation::clearPendingAction);
+    }
+
     public record Pending(String type, String payload, String summary, Instant createdAt) {
 
         static Pending of(ChatConversation conversation) {

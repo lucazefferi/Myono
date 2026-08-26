@@ -36,6 +36,12 @@ class QuickLinkTest {
             Path.of("src/main/resources/templates/fragments/chat-messages.html");
     private static final Path PROMPT =
             Path.of("src/main/java/app/koraei/service/CoachPrompt.java");
+    private static final Path STYLES =
+            Path.of("src/main/resources/static/css/app.css");
+    private static final Path ENGLISH =
+            Path.of("src/main/resources/messages.properties");
+    private static final Path ITALIAN =
+            Path.of("src/main/resources/messages_it.properties");
 
     private final CoachTools tools = new CoachTools(null, null, null, null, null, null);
 
@@ -126,4 +132,30 @@ class QuickLinkTest {
                 .as("and told not to write them into the prose, which the page already draws")
                 .contains("never write the links into your");
     }
+    @Test
+    @DisplayName("chat links use short translated labels and the selected theme colour")
+    void linksAreCompactAndThemeAware() throws IOException {
+        assertThat(AppSection.GOALS.labelKey()).isEqualTo("chat.link.goals");
+        assertThat(AppSection.GYM_PLANS.labelKey()).isEqualTo("chat.link.gym");
+        assertThat(AppSection.SCHEDULED.labelKey()).isEqualTo("chat.link.week");
+
+        String english = Files.readString(ENGLISH, StandardCharsets.UTF_8);
+        String italian = Files.readString(ITALIAN, StandardCharsets.UTF_8);
+        assertThat(english)
+                .contains("chat.link.goals=Goals")
+                .contains("chat.link.gym=Gym plans")
+                .contains("chat.link.week=Week");
+        assertThat(italian)
+                .contains("chat.link.goals=Obiettivi")
+                .contains("chat.link.gym=Schede")
+                .contains("chat.link.week=Settimana");
+
+        String styles = Files.readString(STYLES, StandardCharsets.UTF_8);
+        assertThat(styles)
+                .contains(".bubble-link {")
+                .contains("color: var(--accent-text)")
+                .contains("font-weight: 600")
+                .doesNotContain("min-height: 36px;\n  padding: 0 14px;");
+    }
+
 }
