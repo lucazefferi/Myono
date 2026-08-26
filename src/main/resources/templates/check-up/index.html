@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
+<head><title th:text="#{checkup.title}">Daily check-up</title></head>
+<body>
+<main class="app-shell checkup-page">
+    <div class="page-head">
+        <div><p class="eyebrow" th:text="#{checkup.eyebrow}">TODAY · 20 SEC</p><h1 class="page-title" th:text="#{checkup.title}">Daily check-up</h1></div>
+        <a class="btn btn-secondary" th:href="@{/dashboard}" th:text="#{checkup.back}">Dashboard</a>
+    </div>
+    <div class="alert alert-success" role="status" th:if="${checkUpSaved}" th:text="#{checkup.saved}">Daily check-up saved.</div>
+    <div th:replace="~{fragments/daily-check-in :: card}"></div>
+</main>
+</body>
+</html>
