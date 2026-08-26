@@ -19,6 +19,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.ai.chat.model.ToolContext;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.context.support.ResourceBundleMessageSource;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -30,6 +31,7 @@ import app.koraei.dto.ScannedSchedule.ScannedSet;
 import app.koraei.model.ChatConversation;
 import app.koraei.model.PlannedStatus;
 import app.koraei.model.SportType;
+import app.koraei.model.SupportedLanguage;
 import app.koraei.repository.ChatRepository;
 
 /**
@@ -44,6 +46,7 @@ class CoachOperationsTest {
     private UserService users;
     private GymPlanWriter gymWriter;
     private PlanProposalService weekWriter;
+    private AthleteLanguage language;
     private CoachOperations operations;
     private ChatConversation conversation;
 
@@ -54,12 +57,17 @@ class CoachOperationsTest {
         users = mock(UserService.class);
         gymWriter = mock(GymPlanWriter.class);
         weekWriter = mock(PlanProposalService.class);
+        language = mock(AthleteLanguage.class);
         ObjectProvider<PlanProposalService> weekWriters = mock(ObjectProvider.class);
         ObjectProvider<GymPlanWriter> gymWriters = mock(ObjectProvider.class);
         ObjectProvider<NutritionService> nutrition = mock(ObjectProvider.class);
         when(weekWriters.getObject()).thenReturn(weekWriter);
         when(gymWriters.getObject()).thenReturn(gymWriter);
         when(nutrition.getObject()).thenReturn(mock(NutritionService.class));
+        when(language.of(athlete)).thenReturn(SupportedLanguage.ITALIAN);
+        ResourceBundleMessageSource messageSource = new ResourceBundleMessageSource();
+        messageSource.setBasename("messages");
+        messageSource.setDefaultEncoding("UTF-8");
 
         conversation = new ChatConversation(conversationId, athlete, "change my plan");
         when(conversations.lockByIdAndUserId(conversationId, athlete))
@@ -78,7 +86,9 @@ class CoachOperationsTest {
                 mock(TrainingPlanService.class),
                 weekWriters,
                 gymWriters,
-                new ObjectMapper());
+                new ObjectMapper(),
+                language,
+                messageSource);
     }
 
     private ToolContext context(String currentMessage) {
@@ -97,13 +107,17 @@ class CoachOperationsTest {
         when(users.updateGoals(eq(athlete), any(GoalsForm.class))).thenReturn(null);
 
         Map<String, Object> proposed = operations.proposeGoalChanges(
-                List.of("MARATHON"),
-                null,
+                List.of("RUN_5K", "RUN_10K", "HALF_MARATHON", "BODYBUILDING", "WEIGHT_GAIN"),
+                "78",
                 List.of(new CoachOperations.DisciplineTarget(
                         "RUNNING", new BigDecimal("40"), 3, true)),
                 context("Portami a tre corse e 40 km, obiettivo maratona."));
 
         assertThat(proposed.get("status")).isEqualTo("confirmation_required");
+        assertThat(proposed.get("summary").toString())
+                .contains("5k", "10k", "Mezza maratona", "Bodybuilding", "Prendere peso")
+                .contains("peso obiettivo 78 kg", "Corsa 3 sedute, 40 km")
+                .doesNotContain("RUN_5K", "RUNNING", "STRENGTH");
         assertThat(conversation.getPendingActionType()).isEqualTo("GOALS_UPDATE");
         verify(users, never()).updateGoals(any(), any());
 
@@ -137,6 +151,26 @@ class CoachOperationsTest {
     }
 
     @Test
+    @DisplayName("operation summaries follow the athlete language instead of Java enum names")
+    void summaryIsEnglishWhenTheAthleteUsesEnglish() {
+        when(language.of(athlete)).thenReturn(SupportedLanguage.ENGLISH);
+        when(users.getGoalsForm(athlete))
+                .thenReturn(GoalsForm.of(List.of(), null, List.of()));
+        when(users.validateGoals(eq(athlete), any(GoalsForm.class))).thenReturn(null);
+
+        Map<String, Object> proposed = operations.proposeGoalChanges(
+                List.of("MARATHON"),
+                null,
+                List.of(new CoachOperations.DisciplineTarget(
+                        "RUNNING", new BigDecimal("40"), 3, true)),
+                context("Set marathon, three runs and 40 km."));
+
+        assertThat(proposed.get("summary").toString())
+                .contains("Update goals", "Marathon", "Running", "3 sessions", "40 km")
+                .doesNotContain("Aggiornare", "MARATHON", "RUNNING");
+    }
+
+    @Test
     @DisplayName("generated gym cards stay inert until confirmation")
     void gymDraftIsNotStoredBeforeConfirmation() {
         List<GymPlanWriter.Day> draft = List.of(new GymPlanWriter.Day(
@@ -153,6 +187,8 @@ class CoachOperationsTest {
                 operations.proposeGymPlans(1, context("Preparami una scheda gambe."));
 
         assertThat(proposed.get("status")).isEqualTo("confirmation_required");
+        assertThat(proposed.get("summary").toString())
+                .contains("Creare schede palestra", "Gambe", "1 serie");
         assertThat(conversation.getPendingActionType()).isEqualTo("GYM_PLAN_CREATE");
         verify(gymWriter, never()).applyDraft(any(), any());
 
@@ -182,6 +218,9 @@ class CoachOperationsTest {
                 operations.draftTrainingWeek(null, context("Crea la prossima settimana."));
 
         assertThat(proposed).containsEntry("status", "confirmation_required");
+        assertThat(proposed.get("summary").toString())
+                .contains("attività programmate", "Corsa", "8 km")
+                .doesNotContain("RUNNING");
         assertThat(conversation.getPendingActionType()).isEqualTo("TRAINING_WEEK_CREATE");
         assertThat(conversation.getPendingActionPayload()).contains(sessionId.toString());
         verify(weekWriter, never()).accept(any(), any(), any());
