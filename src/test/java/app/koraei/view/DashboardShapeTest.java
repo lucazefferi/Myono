@@ -40,12 +40,13 @@ class DashboardShapeTest {
      * schedule follows the plan it belongs to rather than sitting between them.
      */
     @Test
-    @DisplayName("the cards run plan, schedule, eating, then the record newest-first")
+    @DisplayName("the cards run readiness, check-in, decisions, then the record newest-first")
     void theCardsAreInDecisionOrder() throws IOException {
         String page = read(DASHBOARD);
 
         List<String> expected = List.of(
                 "readiness-hero :: hero",       // can I train today
+                "daily-check-in :: card",        // how do I feel today
                 "next-workout :: nextWorkout",  // what do I do now
                 "plan-card :: planCard",        // what am I meant to do
                 "nutrition-card :: nutritionCard", // what have I eaten
