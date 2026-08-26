@@ -2,7 +2,7 @@
 <!--/* Daily check-up: five required taps, optional feedback, no health data in logs. */-->
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <body>
-<section class="card daily-checkin-card" id="daily-check-in" th:fragment="card"
+<section class="card daily-checkin-card" id="daily-check-in" data-checkin-card th:fragment="card"
          th:if="${standaloneCheckUp or dailyCheckIn == null}">
     <div class="alert alert-success" role="status" th:if="${checkUpSaved}" th:text="${#strings.replace(#messages.msg('checkin.saved'), 'check-in', 'check-up')}">Daily check-up saved.</div>
     <div class="card-head checkin-card-head">
