@@ -1799,87 +1799,129 @@ paraphrases; the output check catches explicit leakage. New bypasses must become
 to escape the old policy. Moving the first decision into ordinary Java makes the common rejection
 independent of model compliance and prevents an out-of-scope turn from consuming a paid call.
 
-## 2026-08-26 — Daily check-in: five taps, subjective by design
+## 2026-08-26 — Daily Check-up: fast input, fresh context and guarded memory maintenance
 
-### The twenty-second interaction is a focused bottom sheet
+### “Check-up” is the product name; historical technical identifiers remain stable
 
-The check-in asks exactly five things: sleep quality, general fatigue, muscle soreness/DOMS, stress
-and motivation. It deliberately asks for **no note**. Free text would open the keyboard, move the
-controls under it, turn a five-tap ritual into a small form and add athlete-authored prompt content
-for little daily value. DOMS location is still useful, so it is captured through nine fixed
-anatomical chips: neck, shoulders, back, chest, arms, core, glutes, legs and calves.
+All user-facing Italian and English copy calls the feature **Check-up**. Existing Java types,
+message-key prefixes, the Home POST endpoint `/check-in` and the immutable `V61` filename keep their
+historical `check-in` spelling. Renaming those internals would add migration and compatibility risk
+without improving the interface. The dedicated read/edit route is `/check-up`.
 
-Five segmented radio scales were chosen over sliders. A slider always has a thumb somewhere, so it
-cannot distinguish “the athlete chose 3” from “the browser rendered the default 3”. Radio groups
-begin genuinely unanswered, need one tap rather than a precise drag and retain native keyboard and
-screen-reader semantics. Every target is at least 44 px; endpoint words explain the direction, while
-selected colour runs green→warning→red according to meaning. A high number is good for sleep and
-motivation and adverse for fatigue, DOMS and stress.
+This decision supersedes the first draft of this section, which deliberately excluded free text.
+The implemented product requirement adds one optional feedback field while keeping the five metrics
+keyboard-free and completable first.
 
-The dashboard card stays short and opens a native `<dialog>` styled as a bottom sheet. This keeps
-repeated controls near the thumb and gives focus containment, Escape dismissal and backdrop
-semantics without reimplementing a modal. Progress is both visual and an ARIA progressbar. The final
-button is disabled until all five radio groups contain a choice. DOMS areas appear only when DOMS is
-above “none” and are optional, because forcing an anatomy choice for diffuse soreness would create
-false data.
+### The twenty-second interaction remains five explicit taps
 
-Micro-interactions are plain CSS: 120 ms press scaling, a 150 ms selected-state bounce, a 140 ms
-colour/glow transition, a 180 ms sheet entrance and a compact saving check. They live in
-`static/css/checkin.css`; `static/js/checkin.js` only opens/closes the sheet, counts completion,
-reveals/clears the DOMS chips and switches the saving state. There is no animation dependency and no
-hard-coded translated JavaScript string. `prefers-reduced-motion: reduce` removes the animations
-and transitions. The server remains authoritative if script is altered.
+The Check-up asks for sleep quality, general fatigue, muscle soreness/DOMS, stress and motivation.
+Each metric uses five segmented radio choices instead of a slider. A slider always renders a value,
+whereas an unanswered radio group lets the application distinguish “chosen” from “never touched”.
+The save action stays disabled until all five metrics have an explicit answer. Touch targets are at
+least 44 px and endpoint copy makes the direction of every scale clear.
 
-### Subjective context does not redefine readiness
+DOMS locations use nine fixed anatomical chips. They are hidden and disabled while DOMS is 1 and
+become interactive only when DOMS is strictly greater than 1. Returning to 1 clears all selected
+areas. This rule is repeated in Java and PostgreSQL so a modified request cannot retain stale areas.
+The chips remain optional because diffuse soreness should not force false anatomical precision.
 
-The existing readiness ring describes training load. A morning self-report describes how the
-athlete feels. Both are useful precisely because they are different: silently averaging them would
-create an unvalidated number, obscure whether a warning came from workload or perception and make
-the same ring change meaning after this release. Therefore v1 stores and displays all five values
-independently and computes no composite score.
+An optional textarea follows the rapid controls and accepts at most 500 characters. It is the only
+control that may open the keyboard; leaving it empty never blocks the five-tap flow. Its content is
+athlete-authored, health-adjacent and therefore untrusted prompt data. It is length-checked at the
+HTTP, service and database boundaries and its contents are never written to application logs.
 
-The card sits immediately below the objective ring so the two views can be compared, with explicit
-copy saying the check-in does not overwrite it. The coach receives a compact block naming every
-value and its direction. The block labels itself “subjective self-report; context, not diagnosis or
-load score”. Security instructions forbid the model from inventing a medical/readiness composite.
-High DOMS calls for cautious training language and for distinguishing expected post-training
-soreness from sharp, sudden or worsening pain; it never authorises an injury diagnosis.
+The component is a native `<dialog>` styled as a mobile bottom sheet. It retains browser focus
+containment, Escape dismissal and backdrop semantics. Micro-interactions are limited to 120–180 ms
+CSS transforms, opacity, colour and shadow; `prefers-reduced-motion` disables them. On the Home the
+card is the first content block immediately below the readiness ring, keeping objective load and
+subjective state adjacent but visibly separate. After a Home save, the completed card disappears
+instead of occupying dashboard space. `/check-up` always shows today's summary and keeps an explicit
+path to reopen and edit it. Both POST paths use PRG and the shared green top-layer save toast.
 
-### One athlete, one waking day, one atomic row
+### Subjective context stays separate from objective readiness
 
-`daily_check_ins` has the composite primary key `(user_id, check_in_date)`. The date is
-`AthleteClock.wakingDay(userId)`, whose local boundary is 05:00: a check-in at 01:00 belongs to the
-evening the athlete is still living, and a browser cannot submit an older or another date.
-`DailyCheckInController` accepts no user id and no date; the authenticated id comes from
-`CurrentUserProvider`.
+The existing readiness ring describes training load; the Check-up describes how the athlete feels.
+No composite medical or readiness score is calculated. Keeping the five values separate preserves
+their meaning and prevents an unvalidated subjective formula from silently changing the load ring.
 
-The repository performs one PostgreSQL `INSERT ... ON CONFLICT ... DO UPDATE`. This avoids the
-find-then-insert race produced by a double tap, two tabs or two app instances. Every level is bounded
-to 1–5 by Bean Validation, repeated service checks and named database CHECK constraints. DOMS areas
-are a typed `SorenessArea` enum encoded as a nine-bit mask, with a database range check and a rule
-that level 1 cannot retain stale areas. No arbitrary text reaches storage or the prompt, and logs
-record only that a save happened—not the health-adjacent answers.
+When available, the coach receives a `RECENT DAILY CHECK-UP` block containing the five directed
+scales, selected DOMS areas, optional feedback and server timestamps. It is the highest-priority
+**subjective** context for today's micro-cycle, but it cannot override medical boundaries or replace
+objective readiness. DOMS above 2 together with stress or fatigue at 4–5, or another adverse signal,
+requires a proactive proposal to reduce load, recalculate the session or use recovery before adding
+more work. The model must not invent a score.
 
-The foreign key cascades on account deletion. `AccountResetRepository` explicitly includes the new
-table so the password-confirmed “reset recorded data” operation tells the truth. Reads always include
-both athlete id and server-derived day. Creation and correction return through PRG to the card anchor
-and use the same fixed green, top-layer success toast as every other save.
+The source is structurally invisible in the reply: the coach must not say that it read a Check-up,
+queried a database or received a system block. It uses the information naturally and empathetically.
+If no fresh block exists, it falls back to the standard objective-readiness context and does not
+imply that a subjective report exists.
+
+### One athlete, one waking day and a strict 48-hour freshness boundary
+
+`daily_check_ins` has primary key `(user_id, check_in_date)`. The server derives both values:
+`CurrentUserProvider` supplies the authenticated athlete and `AthleteClock.wakingDay(userId)` applies
+the 05:00 local boundary. The browser cannot choose another athlete or date.
+
+The repository uses one PostgreSQL `INSERT ... ON CONFLICT ... DO UPDATE`. Double taps, tabs and app
+instances therefore converge on one row. `created_at` preserves original creation and `updated_at`
+changes on correction. Scale ranges, the DOMS mask and feedback length are constrained in both Java
+and SQL. Account deletion and the password-confirmed data reset include this table.
+
+`DailyCheckInService.recent()` reads the athlete's latest row ordered by `updated_at DESC` and exposes
+it only when `updated_at > now - 48 hours`. A row exactly 48 hours old is expired. Editing today's row
+updates that same record and renews freshness; no derived “temporary note” is created. An expired
+Check-up is omitted from the prompt and may not be reconstructed from conversation memory.
+
+### Permanent Notes are timestamped, investigated and deleted only with current consent
+
+`ai_memory` retains truthful `created_at` and `updated_at` values. `V62` backfills historical
+`updated_at` from each row's real creation time before adding `NOT NULL`, then a trigger touches it on
+future updates. This avoids making all old injuries look newly recorded at deployment.
+
+Old injury, pain or limitation notes are not silently treated as permanent truth. From 56 days the
+coach investigates whether the limitation is still active; by 84 days the question is mandatory
+unless a sufficiently recent update explicitly reconfirms it. The question is investigation, not a
+diagnosis or clearance to train.
+
+Deletion requires explicit, unambiguous resolution in the athlete's **current** message. The coach
+must first call `searchTrainingMemory` in the same turn and may then call the explicitly registered
+`delete_user_note` tool only with a matching returned UUID and a verbatim confirmation excerpt.
+Server code independently verifies the current message, rejects negated or qualified language,
+requires the same-turn searched-id set and deletes with `WHERE id = ? AND user_id = ?`. Age, note
+content, old chat text and model inference never authorise deletion. The athlete receives success
+confirmation only after the tenant-scoped delete succeeds.
+
+The permanent-note creation path is `POST /memory` → `MemoryController` → `MemoryService` →
+`AiMemoryRepository` → PostgreSQL. `MemoryPersistenceFlowIT` exercises that path with the real
+database, and `scripts/debug-memory-note-flow.sh` provides an authenticated environment smoke test
+without logging note contents or credentials.
+
+### Applied Flyway migrations are immutable, including comments
+
+`V61` and `V62` are already recorded in production and must never be edited in place. Flyway hashes
+SQL comments as well as executable statements. A user-facing rename from “Check-in” to “Check-up”
+once changed only the first comment of `V61`, producing checksum `-199671042` while production held
+`-1627582022` and preventing startup. The correct recovery restored the exact original file; it did
+not run `flyway repair` or rewrite database history.
+
+Future schema changes use a new version (`V63`, `V64`, ...). UI naming changes belong in templates,
+translation bundles and product documentation, not historical SQL. `AppliedMigrationChecksumTest`
+locks the production checksums of `V61` and `V62` so CI rejects accidental drift before deployment.
 
 ### Module map and verification
 
-The implementation is intentionally split by responsibility:
-
 - `DailyCheckInForm` is the nullable HTTP form and validation boundary.
-- `DailyCheckInService` owns day selection, defence-in-depth validation and sanitisation.
-- `DailyCheckInRepository` owns the tenant-scoped read and atomic upsert.
+- `DailyCheckInService` owns waking-day selection, freshness and defence-in-depth validation.
+- `DailyCheckInRepository` owns tenant-scoped reads and the atomic upsert.
 - `DailyCheckInView` is the immutable object allowed into templates and prompt construction.
-- `fragments/daily-check-in.html`, `checkin.css` and `checkin.js` form the UI component.
-- `CoachPrompt`, `SecureCoachPrompt` and `CoachTopicPolicy` carry and constrain AI use.
-- V61 owns schema constraints; both message bundles own all visible English/Italian copy.
+- `fragments/daily-check-in.html`, `checkin.css` and `checkin.js` form the reusable UI component.
+- `templates/check-up/index.html` is the dedicated read/edit section.
+- `CoachPrompt`, `SecureCoachPrompt`, `AiCoachToolCatalog` and `CoachTools` define AI use and tool
+  authorization.
+- `V61` owns the original table; `V62` owns feedback and reliable permanent-note update timestamps.
+- `docs/CHECKUP.md` contains the operational contract, exact prompt block and JSON tool schema.
 
-Tests cover service isolation and invalid levels, DOMS sanitisation, prompt directionality, the
-five-metric/no-keyboard component contract, native-dialog/accessibility hooks, reduced motion,
-database constraints, GDPR reset coverage, menu reachability, safe chat links and topic-gate
-acceptance. This is the minimum set that protects the reasons above rather than only exercising a
-happy-path save.
-
+Tests cover the five required choices, optional feedback, DOMS gating, Home dismissal, dedicated
+editing, translations, tenant isolation, upsert and timestamp semantics, the exact 48-hour boundary,
+prompt invisibility and thresholds, old-note investigation, negations, same-turn tool authorization,
+the UI→API→PostgreSQL note path, migration application and immutable production checksums.
