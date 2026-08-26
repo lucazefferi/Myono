@@ -191,3 +191,18 @@ Età e contenuto storico non autorizzano mai la cancellazione.
 - Controller → Service → Repository resta l'unico percorso di scrittura.
 - La finestra di 48 ore usa un `Clock` iniettabile nei test per verificare anche il limite esatto.
 - I test coprono UX, traduzioni, tenant isolation, upsert, timestamp, negazioni e allowlist dei tool.
+
+### Immutabilità delle migrazioni applicate
+
+`V61` e `V62` sono già registrate nella cronologia Flyway di produzione e non devono più essere
+modificate, nemmeno nei commenti: Flyway include anche questi ultimi nel checksum. Ogni futura
+evoluzione dello schema deve usare una nuova versione progressiva (`V63`, `V64`, ...), senza
+`repair` automatici o riscrittura della cronologia.
+
+Le rinomine esclusivamente visive, come “Check-in” → “Check-up”, appartengono a template, bundle
+di traduzione e documentazione applicativa: non devono propagarsi retroattivamente nei file SQL.
+
+`AppliedMigrationChecksumTest` conserva i checksum applicati in produzione e fa fallire la CI se
+una delle due risorse cambia accidentalmente. L'aggiornamento di questi valori è ammesso soltanto
+come procedura operativa esplicita e verificata sul database, mai come soluzione automatica a una
+validation failure.
