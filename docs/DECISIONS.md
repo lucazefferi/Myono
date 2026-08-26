@@ -1799,3 +1799,87 @@ paraphrases; the output check catches explicit leakage. New bypasses must become
 to escape the old policy. Moving the first decision into ordinary Java makes the common rejection
 independent of model compliance and prevents an out-of-scope turn from consuming a paid call.
 
+## 2026-08-26 — Daily check-in: five taps, subjective by design
+
+### The twenty-second interaction is a focused bottom sheet
+
+The check-in asks exactly five things: sleep quality, general fatigue, muscle soreness/DOMS, stress
+and motivation. It deliberately asks for **no note**. Free text would open the keyboard, move the
+controls under it, turn a five-tap ritual into a small form and add athlete-authored prompt content
+for little daily value. DOMS location is still useful, so it is captured through nine fixed
+anatomical chips: neck, shoulders, back, chest, arms, core, glutes, legs and calves.
+
+Five segmented radio scales were chosen over sliders. A slider always has a thumb somewhere, so it
+cannot distinguish “the athlete chose 3” from “the browser rendered the default 3”. Radio groups
+begin genuinely unanswered, need one tap rather than a precise drag and retain native keyboard and
+screen-reader semantics. Every target is at least 44 px; endpoint words explain the direction, while
+selected colour runs green→warning→red according to meaning. A high number is good for sleep and
+motivation and adverse for fatigue, DOMS and stress.
+
+The dashboard card stays short and opens a native `<dialog>` styled as a bottom sheet. This keeps
+repeated controls near the thumb and gives focus containment, Escape dismissal and backdrop
+semantics without reimplementing a modal. Progress is both visual and an ARIA progressbar. The final
+button is disabled until all five radio groups contain a choice. DOMS areas appear only when DOMS is
+above “none” and are optional, because forcing an anatomy choice for diffuse soreness would create
+false data.
+
+Micro-interactions are plain CSS: 120 ms press scaling, a 150 ms selected-state bounce, a 140 ms
+colour/glow transition, a 180 ms sheet entrance and a compact saving check. They live in
+`static/css/checkin.css`; `static/js/checkin.js` only opens/closes the sheet, counts completion,
+reveals/clears the DOMS chips and switches the saving state. There is no animation dependency and no
+hard-coded translated JavaScript string. `prefers-reduced-motion: reduce` removes the animations
+and transitions. The server remains authoritative if script is altered.
+
+### Subjective context does not redefine readiness
+
+The existing readiness ring describes training load. A morning self-report describes how the
+athlete feels. Both are useful precisely because they are different: silently averaging them would
+create an unvalidated number, obscure whether a warning came from workload or perception and make
+the same ring change meaning after this release. Therefore v1 stores and displays all five values
+independently and computes no composite score.
+
+The card sits immediately below the objective ring so the two views can be compared, with explicit
+copy saying the check-in does not overwrite it. The coach receives a compact block naming every
+value and its direction. The block labels itself “subjective self-report; context, not diagnosis or
+load score”. Security instructions forbid the model from inventing a medical/readiness composite.
+High DOMS calls for cautious training language and for distinguishing expected post-training
+soreness from sharp, sudden or worsening pain; it never authorises an injury diagnosis.
+
+### One athlete, one waking day, one atomic row
+
+`daily_check_ins` has the composite primary key `(user_id, check_in_date)`. The date is
+`AthleteClock.wakingDay(userId)`, whose local boundary is 05:00: a check-in at 01:00 belongs to the
+evening the athlete is still living, and a browser cannot submit an older or another date.
+`DailyCheckInController` accepts no user id and no date; the authenticated id comes from
+`CurrentUserProvider`.
+
+The repository performs one PostgreSQL `INSERT ... ON CONFLICT ... DO UPDATE`. This avoids the
+find-then-insert race produced by a double tap, two tabs or two app instances. Every level is bounded
+to 1–5 by Bean Validation, repeated service checks and named database CHECK constraints. DOMS areas
+are a typed `SorenessArea` enum encoded as a nine-bit mask, with a database range check and a rule
+that level 1 cannot retain stale areas. No arbitrary text reaches storage or the prompt, and logs
+record only that a save happened—not the health-adjacent answers.
+
+The foreign key cascades on account deletion. `AccountResetRepository` explicitly includes the new
+table so the password-confirmed “reset recorded data” operation tells the truth. Reads always include
+both athlete id and server-derived day. Creation and correction return through PRG to the card anchor
+and use the same fixed green, top-layer success toast as every other save.
+
+### Module map and verification
+
+The implementation is intentionally split by responsibility:
+
+- `DailyCheckInForm` is the nullable HTTP form and validation boundary.
+- `DailyCheckInService` owns day selection, defence-in-depth validation and sanitisation.
+- `DailyCheckInRepository` owns the tenant-scoped read and atomic upsert.
+- `DailyCheckInView` is the immutable object allowed into templates and prompt construction.
+- `fragments/daily-check-in.html`, `checkin.css` and `checkin.js` form the UI component.
+- `CoachPrompt`, `SecureCoachPrompt` and `CoachTopicPolicy` carry and constrain AI use.
+- V61 owns schema constraints; both message bundles own all visible English/Italian copy.
+
+Tests cover service isolation and invalid levels, DOMS sanitisation, prompt directionality, the
+five-metric/no-keyboard component contract, native-dialog/accessibility hooks, reduced motion,
+database constraints, GDPR reset coverage, menu reachability, safe chat links and topic-gate
+acceptance. This is the minimum set that protects the reasons above rather than only exercising a
+happy-path save.
+
