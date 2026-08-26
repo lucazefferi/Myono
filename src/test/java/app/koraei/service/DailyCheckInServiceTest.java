@@ -151,6 +151,7 @@ class DailyCheckInServiceTest {
         assertThat(service.recent(athlete)).isEmpty();
     }
 
+    // Build this mock before repository stubbing: nested Mockito stubbing is invalid.
     private static DailyCheckIn storedAt(Instant updatedAt) {
         DailyCheckIn stored = mock(DailyCheckIn.class);
         when(stored.getCheckInDate()).thenReturn(LocalDate.of(2026, 8, 24));
