@@ -44,12 +44,15 @@ public class CoachOperations {
 
     private static final String GOALS_UPDATE = "GOALS_UPDATE";
     private static final String GYM_PLAN_CREATE = "GYM_PLAN_CREATE";
+    private static final String TRAINING_WEEK_CREATE = "TRAINING_WEEK_CREATE";
 
     private static final Set<String> AFFIRMATIVE = Set.of(
-            "si", "sì", "confermo", "procedi", "approvo",
+            "si", "sì", "confermo", "procedi", "approvo", "ok", "okay", "va bene",
+            "fallo", "certo", "yes", "sure", "yes please", "do it", "sounds good",
             "si procedi", "sì procedi", "confermo le modifiche");
     private static final Set<String> NEGATIVE = Set.of(
-            "no", "annulla", "non procedere", "lascia stare", "rifiuto");
+            "no", "annulla", "non procedere", "lascia stare", "rifiuto",
+            "cancel", "do not proceed", "don't proceed", "no thanks");
 
     private static final BigDecimal MAX_WEEKLY_KM = new BigDecimal("2000");
     private static final int MAX_WEEKLY_SESSIONS = 21;
@@ -123,25 +126,38 @@ public class CoachOperations {
     }
 
     /**
-     * Generates a safe weekly proposal. It remains outside planned_sessions until the athlete
-     * reviews and accepts the selected sessions on the existing planning screen.
+     * Generates a reviewable weekly draft and binds its exact sessions to a later confirmation.
+     *
+     * <p>The draft itself is not the athlete's calendar. Only a later explicit confirmation copies
+     * its sessions into {@code planned_sessions}; cancellation leaves the calendar unchanged.
      */
     public Map<String, Object> draftTrainingWeek(String currentMessageExcerpt, ToolContext context) {
         UUID userId = userIdFrom(context);
-        PlanProposalService writer = weekWriters.getObject();
-        var existing = writer.current(userId);
-        if (existing.isPresent()) {
-            return weekDraftResult("already_exists", existing.get());
+        UUID conversationId = conversationIdFrom(context);
+        Instant now = Instant.now();
+        var already = pending.current(userId, conversationId, now);
+        if (already.isPresent()) {
+            return pendingResult(false, already.get());
         }
 
-        String news = verbatimExcerptOrNull(currentMessageExcerpt, currentMessageFrom(context));
-        String error = writer.propose(userId, news);
-        if (error != null) {
-            return Map.of("status", "not_created", "reason", error);
+        PlanProposalService writer = weekWriters.getObject();
+        var week = writer.current(userId);
+        if (week.isEmpty()) {
+            String news = verbatimExcerptOrNull(currentMessageExcerpt, currentMessageFrom(context));
+            String error = writer.propose(userId, news);
+            if (error != null) {
+                return Map.of("status", "not_created", "reason", error);
+            }
+            week = writer.current(userId);
         }
-        return writer.current(userId)
-                .map(week -> weekDraftResult("draft_created", week))
-                .orElseGet(() -> Map.of("status", "not_created", "reason", "empty_draft"));
+        if (week.isEmpty() || week.get().sessions().isEmpty()) {
+            return Map.of("status", "not_created", "reason", "empty_draft");
+        }
+
+        WeekDraftPayload payload = new WeekDraftPayload(
+                week.get().sessions().stream().map(session -> session.id()).toList());
+        return storePending(userId, conversationId, TRAINING_WEEK_CREATE, payload,
+                weekSummary(week.get()));
     }
 
     /**
@@ -214,6 +230,18 @@ public class CoachOperations {
                 gymSummary(draft.days()));
     }
 
+    /** Classifies only a complete, unambiguous decision; everything else remains conversation. */
+    PendingDecision pendingDecision(String currentMessage) {
+        String normalized = normalizeDecision(currentMessage);
+        if (AFFIRMATIVE.contains(normalized)) {
+            return PendingDecision.CONFIRM;
+        }
+        if (NEGATIVE.contains(normalized)) {
+            return PendingDecision.CANCEL;
+        }
+        return PendingDecision.NONE;
+    }
+
     /**
      * Applies the one pending action only when this turn is an unambiguous confirmation.
      *
@@ -224,7 +252,7 @@ public class CoachOperations {
     public Map<String, Object> confirmPendingChange(ToolContext context) {
         UUID userId = userIdFrom(context);
         UUID conversationId = conversationIdFrom(context);
-        if (!AFFIRMATIVE.contains(normalizeDecision(currentMessageFrom(context)))) {
+        if (pendingDecision(currentMessageFrom(context)) != PendingDecision.CONFIRM) {
             return Map.of("status", "not_applied", "reason", "explicit_confirmation_required");
         }
 
@@ -243,6 +271,8 @@ public class CoachOperations {
             result = switch (conversation.getPendingActionType()) {
                 case GOALS_UPDATE -> applyGoals(userId, conversation.getPendingActionPayload());
                 case GYM_PLAN_CREATE -> applyGymPlans(userId, conversation.getPendingActionPayload());
+                case TRAINING_WEEK_CREATE ->
+                    applyTrainingWeek(userId, conversation.getPendingActionPayload());
                 default -> Map.of("status", "not_applied", "reason", "unknown_action");
             };
         } catch (JsonProcessingException corrupt) {
@@ -262,13 +292,16 @@ public class CoachOperations {
     public Map<String, Object> cancelPendingChange(ToolContext context) {
         UUID userId = userIdFrom(context);
         UUID conversationId = conversationIdFrom(context);
-        if (!NEGATIVE.contains(normalizeDecision(currentMessageFrom(context)))) {
+        if (pendingDecision(currentMessageFrom(context)) != PendingDecision.CANCEL) {
             return Map.of("status", "not_cancelled", "reason", "explicit_cancellation_required");
         }
         ChatConversation conversation = conversations.lockByIdAndUserId(conversationId, userId)
                 .orElseThrow(() -> new IllegalStateException(
                         "Coach cancellation executed outside its athlete conversation"));
         boolean existed = conversation.getPendingActionType() != null;
+        if (TRAINING_WEEK_CREATE.equals(conversation.getPendingActionType())) {
+            weekWriters.getObject().discard(userId);
+        }
         conversation.clearPendingAction();
         return Map.of("status", existed ? "cancelled" : "nothing_to_cancel");
     }
@@ -296,6 +329,19 @@ public class CoachOperations {
                         "plans", written.days(), "exercises", written.exercises());
     }
 
+    private Map<String, Object> applyTrainingWeek(UUID userId, String document)
+            throws JsonProcessingException {
+        WeekDraftPayload payload = json.readValue(document, WeekDraftPayload.class);
+        if (payload.sessionIds() == null || payload.sessionIds().isEmpty()) {
+            return Map.of("status", "not_applied", "reason", "empty_week");
+        }
+        int accepted = weekWriters.getObject().accept(userId, payload.sessionIds(), Map.of());
+        return accepted == 0
+                ? Map.of("status", "not_applied", "reason", "week_no_longer_available")
+                : Map.of("status", "applied", "action", "training_week_created",
+                        "sessions", accepted);
+    }
+
     private Map<String, Object> storePending(UUID userId, UUID conversationId, String type,
             Object payload, String summary) {
         final String document;
@@ -315,16 +361,6 @@ public class CoachOperations {
                 "status", stored ? "confirmation_required" : "pending_proposal_exists",
                 "summary", action.summary(),
                 "expiresAt", action.expiresAt().toString());
-    }
-
-    private static Map<String, Object> weekDraftResult(
-            String status, PlanProposalService.ProposedWeek week) {
-        return Map.of(
-                "status", status,
-                "rationale", week.rationale() == null ? "" : week.rationale(),
-                "sessions", week.sessions(),
-                "restDays", week.restDays(),
-                "requiresUiAcceptance", true);
     }
 
     private static List<SelectedGoal> desiredGoals(
@@ -472,6 +508,17 @@ public class CoachOperations {
         return summary.toString();
     }
 
+    private static String weekSummary(PlanProposalService.ProposedWeek week) {
+        String sessions = week.sessions().stream().map(session -> {
+            String amount = session.hasDistance()
+                    ? " " + session.distanceKm().stripTrailingZeros().toPlainString() + " km"
+                    : session.hasDuration() ? " " + session.durationMin() + " min" : "";
+            return session.plannedOn() + " " + session.sport().id() + amount;
+        }).collect(java.util.stream.Collectors.joining("; "));
+        return "Aggiungere " + week.sessions().size()
+                + " allenamenti alla settimana: " + sessions + ".";
+    }
+
     private static String verbatimExcerptOrNull(String candidate, String message) {
         if (candidate == null || candidate.isBlank()) {
             return null;
@@ -531,5 +578,15 @@ public class CoachOperations {
 
     /** Exact generated cards, still inert while stored here. */
     public record GymDraftPayload(List<GymPlanWriter.Day> days) {
+    }
+
+    /** Exact ids of the generated weekly draft that may be copied into the calendar once. */
+    public record WeekDraftPayload(List<UUID> sessionIds) {
+    }
+
+    enum PendingDecision {
+        CONFIRM,
+        CANCEL,
+        NONE
     }
 }
