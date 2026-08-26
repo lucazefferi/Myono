@@ -164,6 +164,24 @@ class BottomBarAndSavedTest {
                 .contains("redirect.addFlashAttribute(\"savedExerciseId\", exerciseId);");
     }
 
+    @Test
+    @DisplayName("every save confirmation uses the same green toast above the interface")
+    void allSaveConfirmationsShareTheTopLayer() throws IOException {
+        String css = withoutComments(read(CSS));
+        String selector = ".alert-success,\n.note-saved,\n.saved-flash {";
+
+        assertThat(css).contains(selector);
+        int start = css.indexOf(selector);
+        String toast = css.substring(start, css.indexOf('}', start));
+
+        assertThat(toast)
+                .contains("position: fixed;")
+                .contains("top: calc(var(--bar-h) + 10px);")
+                .contains("z-index: 100;")
+                .contains("color: var(--ok);")
+                .contains("pointer-events: none;");
+    }
+
     /** It goes away on its own: a confirmation that stays is furniture nobody reads. */
     @Test
     @DisplayName("the confirmation fades out, except for anybody who asked for less movement")
@@ -172,6 +190,7 @@ class BottomBarAndSavedTest {
 
         assertThat(css).contains("animation: saved-fade 4s ease-out forwards;");
         assertThat(css).contains("@keyframes saved-fade");
-        assertThat(css).contains(".saved-flash { animation: none; }");
+        assertThat(css).contains(
+                ".alert-success,\n  .note-saved,\n  .saved-flash { animation: none; }");
     }
 }
