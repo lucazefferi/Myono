@@ -127,9 +127,10 @@ public class AiCoachToolCatalog {
     }
 
     @Tool(description = "Generate a seven-day training proposal from the athlete's full app "
-            + "context. This creates only a reviewable draft: no calendar session is written until "
-            + "the athlete accepts it on the planning screen. If a draft already exists, return it "
-            + "instead of overwriting it.")
+            + "context. This creates only a reviewable draft and binds its exact sessions to this "
+            + "conversation. Return the server summary and ask for explicit confirmation; no "
+            + "calendar session is written before the athlete confirms on a later chat turn. If a "
+            + "draft already exists, return it instead of overwriting it.")
     public Map<String, Object> draftTrainingWeek(
             @ToolParam(description = "Optional verbatim excerpt from the CURRENT athlete message "
                     + "describing what changed this week; invented or historical text is ignored",
@@ -168,8 +169,9 @@ public class AiCoachToolCatalog {
         return operations.proposeGymPlans(days, context);
     }
 
-    @Tool(description = "Apply the single pending change in THIS conversation. Call only on a "
-            + "later turn where the athlete explicitly confirms the exact summary already shown. "
+    @Tool(description = "Apply the single pending goal, gym-card or training-week change in THIS "
+            + "conversation. Call only on a later turn where the athlete explicitly confirms the "
+            + "exact summary already shown. "
             + "This tool accepts no action type, payload, id or athlete identity; the server loads "
             + "the immutable proposal and rejects ambiguous confirmations.")
     public Map<String, Object> confirmPendingChange(ToolContext context) {
