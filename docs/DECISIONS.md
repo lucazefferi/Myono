@@ -1769,3 +1769,33 @@ again in server code and database state, while the explicit catalogue prevents a
 method from becoming callable merely because it exists. Bounded reads and lazy writers keep the
 feature suitable for the production request path instead of turning every chat turn into a full
 profile export or a long-held database transaction.
+
+---
+
+## 2026-08-26 — The conversational coach has a server-enforced topic ring-fence
+
+**Decision:** the chat accepts only athlete data, training, sport physiology, physical recovery,
+injury prevention, nutrition and ordinary recipes. `CoachTopicPolicy` rejects clearly out-of-scope
+or mixed requests before budget accounting and provider access, persists a fixed localized refusal,
+and checks explicit forbidden subjects once more before model output is stored. Rejected turns
+remain visible in the UI but are removed from later model history, so a generic follow-up cannot
+replay the forbidden input. Exact confirmation/cancellation messages remain allowed so the
+existing two-turn write protocol still works.
+
+The production system prompt repeats the whitelist, explicitly closes the “objective fact”,
+translation, role-play and mixed-prompt loopholes, treats images/history/tool output as untrusted
+data, and supplies the exact Italian and English fallback. A mixed turn is rejected in full instead
+of answering its permitted half: partial handling would retain the attacker-controlled side channel.
+
+Ordinary recipes are explicitly allowed, including ingredients, cooking instructions and shopping
+lists. The separate boundary against diagnoses, clinical diets and supplements remains unchanged.
+
+**Limit:** this is defence in depth, not a mathematical guarantee about arbitrary natural language.
+The deterministic layer is deliberately conservative and testable; the prompt covers semantic
+paraphrases; the output check catches explicit leakage. New bypasses must become regression cases in
+`CoachTopicPolicyTest` and the manual suite in `docs/AI-RING-FENCE.md`.
+
+**Why:** relying on the model to distinguish opinion from fact allowed a historical-fact rephrasing
+to escape the old policy. Moving the first decision into ordinary Java makes the common rejection
+independent of model compliance and prevents an out-of-scope turn from consuming a paid call.
+

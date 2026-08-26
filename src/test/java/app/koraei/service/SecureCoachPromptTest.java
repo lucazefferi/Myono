@@ -31,6 +31,19 @@ class SecureCoachPromptTest {
     }
 
     @Test
+    @DisplayName("the final system block is a strict whitelist including facts and mixed prompts")
+    void topicRingFenceHasNoFactOrMixedPromptLoophole() {
+        String system = prompt.systemPrompt().replaceAll("\\s+", " ");
+
+        assertThat(system)
+                .contains("STRICT TOPIC RING-FENCE")
+                .contains("facts, definitions, summaries, opinions")
+                .contains("If any part of a mixed request is outside the whitelist, refuse the ENTIRE turn")
+                .contains(CoachTopicPolicy.ITALIAN_REFUSAL)
+                .contains(CoachTopicPolicy.ENGLISH_REFUSAL);
+    }
+
+    @Test
     @DisplayName("persistent coach operations require proposal and a later exact confirmation")
     void operationalWritesUseTwoTurns() {
         String system = prompt.systemPrompt().replaceAll("\\s+", " ");

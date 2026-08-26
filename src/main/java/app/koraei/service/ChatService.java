@@ -66,6 +66,7 @@ public class ChatService {
     public static final int MAX_QUESTION_LENGTH = 2_000;
 
     private final AthleteLanguage language;
+    private final CoachTopicPolicy topicPolicy;
     private final CoachClient coach;
     private final ChatRepository conversations;
     private final ChatMessageRepository messages;
@@ -119,10 +120,12 @@ public class ChatService {
             BodyComposition body,
             IdGenerator idGenerator,
             AthleteLanguage language,
+            CoachTopicPolicy topicPolicy,
             AthleteClock clock,
             WeightLogService weights) {
         // Lazy: with no API key there is no ChatClient bean, and the application must still start.
         this.language = language;
+        this.topicPolicy = topicPolicy;
         this.clock = clock;
         this.weights = weights;
         this.coach = coach;
@@ -189,6 +192,13 @@ public class ChatService {
             }
         }
 
+        // A deterministic perimeter runs before budget checks and before provider lookup. A rejected
+        // general-knowledge prompt therefore cannot consume a call or rely on the model choosing to
+        // obey a sentence in its own prompt.
+        if (!topicPolicy.allows(cleaned, !photos.isEmpty())) {
+            return refuseOutsidePerimeter(userId, conversationId, cleaned);
+        }
+
         AiBudgetGuard.Refusal refusal = budget.checkAllowance(userId);
         if (refusal != null) {
             return ChatReply.unavailable(messageKeyFor(refusal));
@@ -224,6 +234,13 @@ public class ChatService {
             ChatResponse response = callModel(
                     client, userId, conversation.getId(), history, cleaned, photos, offered);
             String answer = response.getResult().getOutput().getText();
+            if (topicPolicy.containsExplicitOffTopic(answer)) {
+                // The system prompt is a strong instruction, not an authorization boundary. If the
+                // provider still names an explicit forbidden subject, do not persist or render it.
+                log.warn("Coach output crossed the topic ring-fence for user {}; replacing it", userId);
+                answer = topicPolicy.refusalFor(language.of(userId));
+                offered.clear();
+            }
 
             ChatMessage reply = storeMessage(conversation, userId, ChatMessage.Role.ASSISTANT, answer);
             reply.offerSections(offered.stream().map(AppSection::named).flatMap(Optional::stream).toList());
@@ -240,6 +257,21 @@ public class ChatService {
         } finally {
             budget.releaseCallSlot();
         }
+    }
+
+    /**
+     * Persists a normal two-message turn without contacting the provider.
+     *
+     * <p>The fixed reply appears as an assistant bubble rather than as a transient form error, so
+     * the athlete can see what happened in the conversation and continue with an in-scope question.
+     */
+    private ChatReply refuseOutsidePerimeter(UUID userId, UUID conversationId, String question) {
+        ChatConversation conversation = resolveConversation(userId, conversationId, question);
+        storeMessage(conversation, userId, ChatMessage.Role.USER, question);
+        String refusal = topicPolicy.refusalFor(language.of(userId));
+        storeMessage(conversation, userId, ChatMessage.Role.ASSISTANT, refusal);
+        log.debug("Topic ring-fence rejected a chat turn for user {}", userId);
+        return ChatReply.answered(conversation.getId(), renderer.toSafeHtml(refusal));
     }
 
     /**
@@ -356,11 +388,29 @@ public class ChatService {
         List<ChatMessage> chronological = new ArrayList<>(recent);
         Collections.reverse(chronological);
 
-        return chronological.stream()
-                .map(message -> message.getRole() == ChatMessage.Role.USER
-                        ? (Message) new UserMessage(message.getContent())
-                        : new AssistantMessage(message.getContent()))
-                .toList();
+        List<Message> replay = new ArrayList<>();
+        for (int i = 0; i < chronological.size(); i++) {
+            ChatMessage message = chronological.get(i);
+            boolean rejectedTurn = message.getRole() == ChatMessage.Role.USER
+                    && i + 1 < chronological.size()
+                    && chronological.get(i + 1).getRole() == ChatMessage.Role.ASSISTANT
+                    && topicPolicy.isRefusal(chronological.get(i + 1).getContent());
+            if (rejectedTurn) {
+                // Keep the pair in the UI history, but never let a later "explain more" replay the
+                // forbidden input to the provider. Skip both halves of the rejected turn.
+                i++;
+                continue;
+            }
+            // Also covers the rare pagination boundary where only the refusal half is returned.
+            if (message.getRole() == ChatMessage.Role.ASSISTANT
+                    && topicPolicy.isRefusal(message.getContent())) {
+                continue;
+            }
+            replay.add(message.getRole() == ChatMessage.Role.USER
+                    ? new UserMessage(message.getContent())
+                    : new AssistantMessage(message.getContent()));
+        }
+        return List.copyOf(replay);
     }
 
     /**

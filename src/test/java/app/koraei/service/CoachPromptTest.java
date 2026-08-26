@@ -74,6 +74,17 @@ class CoachPromptTest {
     }
 
     @Test
+    @DisplayName("ordinary recipes are allowed without turning into clinical diet prescriptions")
+    void allowsRecipesButNotClinicalDiets() {
+        assertThat(prompt.systemPrompt())
+                .contains("ordinary non-clinical recipes")
+                .contains("ingredients, cooking methods and a")
+                .contains("shopping list")
+                .contains("clinical nutrition question")
+                .contains("qualified nutrition professional");
+    }
+
+    @Test
     @DisplayName("the prompt does not leak identifiers to the provider")
     void sendsNoIdentifiers() {
         AthleteProfile athlete = profile("Luca", LocalDate.now().minusYears(35), 185);
