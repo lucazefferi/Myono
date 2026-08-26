@@ -26,31 +26,31 @@ import java.util.Optional;
 public enum AppSection {
 
     /** What they are training for: races, targets, the weekly volume per sport. */
-    GOALS("/goals", "menu.goals"),
+    GOALS("/goals", "chat.link.goals"),
 
     /** The seven-day agenda of what is planned. */
-    SCHEDULED("/planned", "menu.scheduled"),
+    SCHEDULED("/planned", "chat.link.week"),
 
     /** Where a training plan gets written for them. */
-    AI_PLAN("/planned#propose", "menu.aiPlan"),
+    AI_PLAN("/planned#propose", "chat.link.aiPlan"),
 
     /** Gym schedules: the exercises, the loads, the tracker. */
-    GYM_PLANS("/plans", "nav.plan"),
+    GYM_PLANS("/plans", "chat.link.gym"),
 
     /** What they have actually done. */
-    HISTORY("/sessions", "menu.history"),
+    HISTORY("/sessions", "chat.link.history"),
 
     /** The eating plan, with its dishes and grammages. */
-    DIET("/diet", "menu.diet"),
+    DIET("/diet", "chat.link.diet"),
 
     /** Weight over time, and the target. */
-    WEIGHT("/weight", "menu.weight"),
+    WEIGHT("/weight", "chat.link.weight"),
 
     /** What the coach has written down about them. */
-    NOTES("/memory", "menu.memory"),
+    NOTES("/memory", "chat.link.notes"),
 
     /** Strava and the other syncs. */
-    CONNECTIONS("/connections", "menu.sync");
+    CONNECTIONS("/connections", "chat.link.connections");
 
     private final String path;
     private final String labelKey;
