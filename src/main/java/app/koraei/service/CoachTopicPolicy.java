@@ -83,7 +83,8 @@ public class CoachTopicPolicy {
             "threshold", "zona", "zone", "cadenza", "cadence", "potenza", "watt", "readiness",
             "recupero", "recovery", "riposo", "rest", "sonno", "sleep", "stanco",
             "stanchezza", "tired", "fatica", "fatigue", "benessere", "wellbeing", "stress",
-            "stressato", "stressata", "energia", "energy", "dolore", "pain", "infortunio",
+            "stressato", "stressata", "energia", "energy", "dolore", "pain", "doms",
+            "motivazione", "motivation", "infortunio",
             "injury", "muscolo", "muscoli", "muscle", "tendine", "tendon", "articolazione",
             "joint", "fisiologia", "physiology", "mobilita", "mobility", "stretching",
             "riscaldamento", "warmup", "defaticamento", "prevenzione", "performance",
@@ -105,6 +106,9 @@ public class CoachTopicPolicy {
             "corpo", "body", "vita", "waist", "fianchi", "hips", "collo", "neck",
             "biometria", "biometrics", "statistiche", "statistics", "profilo", "profile",
             "obiettivi", "goals", "note", "dashboard", "strava", "garmin", "fit");
+
+    private static final Set<String> DOMAIN_PHRASES = Set.of(
+            "check in", "daily check in", "check giornaliero", "check quotidiano");
 
     private static final Set<String> PHOTO_WORDS = Set.of(
             "foto", "photo", "immagine", "image");
@@ -171,7 +175,7 @@ public class CoachTopicPolicy {
         }
 
         Set<String> words = wordsOf(normalized);
-        if (containsForbidden(normalized, words) || !containsDomain(words, hasImages)) {
+        if (containsForbidden(normalized, words) || !containsDomain(normalized, words, hasImages)) {
             return false;
         }
 
@@ -212,11 +216,14 @@ public class CoachTopicPolicy {
             return true;
         }
         Set<String> words = wordsOf(normalized);
-        return !containsForbidden(normalized, words) && containsDomain(words, hasImages);
+        return !containsForbidden(normalized, words) && containsDomain(normalized, words, hasImages);
     }
 
-    private static boolean containsDomain(Set<String> words, boolean hasImages) {
-        return matches(words, DOMAIN_WORDS, DOMAIN_PREFIXES)
+    private static boolean containsDomain(
+            String normalized, Set<String> words, boolean hasImages) {
+        String padded = " " + normalized + " ";
+        return DOMAIN_PHRASES.stream().anyMatch(phrase -> padded.contains(" " + phrase + " "))
+                || matches(words, DOMAIN_WORDS, DOMAIN_PREFIXES)
                 || (hasImages && words.stream().anyMatch(PHOTO_WORDS::contains));
     }
 
