@@ -225,6 +225,7 @@ public class CoachTools {
                 .map(entry -> Map.of(
                         "id", entry.id().toString(),
                         "date", dayOf(entry.createdAt(), zone),
+                        "ageDays", Math.max(0, java.time.Duration.between(entry.createdAt(), java.time.Instant.now()).toDays()),
                         "note", entry.content()))
                 .toList());
     }
