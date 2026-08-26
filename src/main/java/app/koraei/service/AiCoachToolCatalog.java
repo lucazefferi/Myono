@@ -88,7 +88,7 @@ public class AiCoachToolCatalog {
         return tools.saveAthleteNote(note, context);
     }
 
-    @Tool(description = "Delete one existing athlete note after the athlete explicitly confirms in the CURRENT message that the problem is resolved. The id must come from searchTrainingMemory. The server verifies ownership and the confirmation; never provide a user id. Do not use for an old note merely because it is old.")
+    @Tool(name = "delete_user_note", description = "Delete one existing athlete note after the athlete explicitly confirms in the CURRENT message that the problem is resolved. The id must come from searchTrainingMemory. The server verifies ownership and the confirmation; never provide a user id. Do not use for an old note merely because it is old.")
     public Map<String, Object> deleteUserNote(
             @ToolParam(description = "The note id returned by searchTrainingMemory") String noteId,
             @ToolParam(description = "A verbatim excerpt from the CURRENT athlete message confirming the problem is resolved") String confirmation,
