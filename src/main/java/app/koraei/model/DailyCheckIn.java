@@ -31,19 +31,19 @@ public class DailyCheckIn {
     private Key key;
 
     @Column(name = "sleep_quality", nullable = false)
-    private int sleepQuality;
+    private short sleepQuality;
 
     @Column(name = "fatigue_level", nullable = false)
-    private int fatigueLevel;
+    private short fatigueLevel;
 
     @Column(name = "soreness_level", nullable = false)
-    private int sorenessLevel;
+    private short sorenessLevel;
 
     @Column(name = "stress_level", nullable = false)
-    private int stressLevel;
+    private short stressLevel;
 
     @Column(name = "motivation_level", nullable = false)
-    private int motivationLevel;
+    private short motivationLevel;
 
     @Column(name = "soreness_areas_mask", nullable = false)
     private int sorenessAreasMask;
@@ -61,11 +61,11 @@ public class DailyCheckIn {
     public DailyCheckIn(UUID userId, LocalDate day, int sleepQuality, int fatigueLevel,
             int sorenessLevel, int stressLevel, int motivationLevel, int sorenessAreasMask) {
         this.key = new Key(userId, day);
-        this.sleepQuality = sleepQuality;
-        this.fatigueLevel = fatigueLevel;
-        this.sorenessLevel = sorenessLevel;
-        this.stressLevel = stressLevel;
-        this.motivationLevel = motivationLevel;
+        this.sleepQuality = (short) sleepQuality;
+        this.fatigueLevel = (short) fatigueLevel;
+        this.sorenessLevel = (short) sorenessLevel;
+        this.stressLevel = (short) stressLevel;
+        this.motivationLevel = (short) motivationLevel;
         this.sorenessAreasMask = sorenessAreasMask;
     }
 
