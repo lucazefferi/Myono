@@ -9,6 +9,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -23,9 +24,11 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import app.koraei.dto.GoalsForm;
 import app.koraei.dto.AthleteDiscipline;
+import app.koraei.dto.PlannedSessionView;
 import app.koraei.dto.ScannedSchedule.ScannedExercise;
 import app.koraei.dto.ScannedSchedule.ScannedSet;
 import app.koraei.model.ChatConversation;
+import app.koraei.model.PlannedStatus;
 import app.koraei.model.SportType;
 import app.koraei.repository.ChatRepository;
 
@@ -40,6 +43,7 @@ class CoachOperationsTest {
     private ChatRepository conversations;
     private UserService users;
     private GymPlanWriter gymWriter;
+    private PlanProposalService weekWriter;
     private CoachOperations operations;
     private ChatConversation conversation;
 
@@ -49,9 +53,11 @@ class CoachOperationsTest {
         conversations = mock(ChatRepository.class);
         users = mock(UserService.class);
         gymWriter = mock(GymPlanWriter.class);
+        weekWriter = mock(PlanProposalService.class);
         ObjectProvider<PlanProposalService> weekWriters = mock(ObjectProvider.class);
         ObjectProvider<GymPlanWriter> gymWriters = mock(ObjectProvider.class);
         ObjectProvider<NutritionService> nutrition = mock(ObjectProvider.class);
+        when(weekWriters.getObject()).thenReturn(weekWriter);
         when(gymWriters.getObject()).thenReturn(gymWriter);
         when(nutrition.getObject()).thenReturn(mock(NutritionService.class));
 
@@ -156,6 +162,37 @@ class CoachOperationsTest {
                 .containsEntry("status", "applied")
                 .containsEntry("action", "gym_plans_created");
         verify(gymWriter).applyDraft(eq(athlete), any());
+    }
+
+    @Test
+    @DisplayName("a generated week is copied to the calendar only after chat confirmation")
+    void weekDraftIsNotScheduledBeforeConfirmation() {
+        UUID sessionId = UUID.randomUUID();
+        LocalDate day = LocalDate.of(2026, 9, 1);
+        PlannedSessionView session = new PlannedSessionView(
+                sessionId, SportType.RUNNING, day, null, new BigDecimal("8.0"), null,
+                null, null, "Corsa facile", PlannedStatus.PLANNED, null, null);
+        PlanProposalService.ProposedWeek week = new PlanProposalService.ProposedWeek(
+                "Settimana equilibrata", List.of(session), List.of(),
+                List.of(new PlanProposalService.ProposedDay(day, List.of(session))));
+        when(weekWriter.current(athlete)).thenReturn(java.util.Optional.of(week));
+        when(weekWriter.accept(athlete, List.of(sessionId), Map.of())).thenReturn(1);
+
+        Map<String, Object> proposed =
+                operations.draftTrainingWeek(null, context("Crea la prossima settimana."));
+
+        assertThat(proposed).containsEntry("status", "confirmation_required");
+        assertThat(conversation.getPendingActionType()).isEqualTo("TRAINING_WEEK_CREATE");
+        assertThat(conversation.getPendingActionPayload()).contains(sessionId.toString());
+        verify(weekWriter, never()).accept(any(), any(), any());
+
+        Map<String, Object> confirmed = operations.confirmPendingChange(context("Sì"));
+
+        assertThat(confirmed)
+                .containsEntry("status", "applied")
+                .containsEntry("action", "training_week_created")
+                .containsEntry("sessions", 1);
+        verify(weekWriter).accept(athlete, List.of(sessionId), Map.of());
     }
 
     @Test
