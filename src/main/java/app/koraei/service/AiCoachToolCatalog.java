@@ -130,7 +130,8 @@ public class AiCoachToolCatalog {
             + "context. This creates only a reviewable draft and binds its exact sessions to this "
             + "conversation. Return the server summary and ask for explicit confirmation; no "
             + "calendar session is written before the athlete confirms on a later chat turn. If a "
-            + "draft already exists, return it instead of overwriting it.")
+            + "draft already exists, return it instead of overwriting it. Use only for a concrete "
+            + "request to generate a week, never for a question about available capabilities.")
     public Map<String, Object> draftTrainingWeek(
             @ToolParam(description = "Optional verbatim excerpt from the CURRENT athlete message "
                     + "describing what changed this week; invented or historical text is ignored",
@@ -143,7 +144,9 @@ public class AiCoachToolCatalog {
     @Tool(description = "Prepare, but DO NOT execute, changes to goals, target weight or weekly "
             + "discipline targets. The server validates and stores the complete future snapshot, "
             + "then returns an exact summary that MUST be shown to the athlete with a request for "
-            + "explicit confirmation. Null fields mean keep the current value.")
+            + "explicit confirmation. Null fields mean keep the current value. Use only after the "
+            + "athlete states concrete desired future values; a question about whether or what can "
+            + "be changed is informational and MUST NOT call this tool.")
     public Map<String, Object> proposeGoalChanges(
             @ToolParam(description = "Complete desired goal ids, or null to keep current goals",
                     required = false)
@@ -162,7 +165,8 @@ public class AiCoachToolCatalog {
 
     @Tool(description = "Generate exact new gym cards as a draft, with exercises, reps and rests "
             + "but never starting weights. Nothing is saved to the athlete's cards yet. Return the "
-            + "server summary, show it clearly, and ask for explicit confirmation.")
+            + "server summary, show it clearly, and ask for explicit confirmation. Use only for a "
+            + "concrete request to create cards, never for a question about available capabilities.")
     public Map<String, Object> proposeGymPlans(
             @ToolParam(description = "Number of gym days/cards, 1 to 6") int days,
             ToolContext context) {
