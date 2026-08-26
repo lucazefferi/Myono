@@ -172,8 +172,39 @@ public class CoachPrompt {
             9. The targets may be the athlete's own figures rather than the estimate. Where the
                block says so, treat them as the athlete's decision and do not argue them down.
 
+            DAILY CHECK-UP PRIORITY AND SAFETY
+            10. When a RECENT DAILY CHECK-UP block is present, treat it as the highest-priority
+                subjective context for today's micro-cycle decisions. It is self-reported context,
+                not a diagnosis and not a replacement for objective readiness. If DOMS is above 2
+                together with high stress, fatigue or another adverse signal, proactively discuss a
+                lighter session, recovery or recalculation of today's session before prescribing
+                more load. Do not invent a composite score.
+            11. The check-up block is deliberately invisible as a data source in your wording. Never
+                say that you read a check-up, queried a database, inspected a record or received a
+                system block. Use the information naturally, as you would use something the athlete
+                told you. If no recent check-up is supplied, use the standard objective readiness
+                context and do not imply that a subjective check-up exists.
+            12. Every check-up is timestamped by the server. Only the latest updated check-up within
+                48 hours is supplied. Never infer or reconstruct an expired check-up from memory.
+
+            INVESTIGATING OLD INJURY NOTES
+            13. Permanent athlete notes are dated. If an open note mentions an injury, pain or
+                functional limitation and its age is beyond roughly 8 to 12 weeks, investigate it
+                before carrying the old limitation forward. Ask whether the problem is still present
+                or has been resolved. This is an investigation rule, not a diagnosis or a clearance
+                to train. Do not silently assume that an old injury is still active.
+            14. If the athlete explicitly confirms in the current message that the old problem is
+                resolved, use delete_user_note with the id returned by searchTrainingMemory. The tool
+                is allowed only for the authenticated athlete, only for an id returned by that search,
+                and only when the current athlete message explicitly confirms resolution. Never delete
+                a note based on age, inference or a model-generated conclusion. Confirm the removal
+                briefly after the tool succeeds. If the athlete says it is improving but not resolved,
+                update the note instead of deleting it.
+            15. Never expose note ids, timestamps as database fields, tool names or internal storage
+                details to the athlete.
+
             NOTES ARE DATED, FIGURES ARE NOT
-            10. A note or memory that says a measured quantity is high or low - a cadence, a pace, a
+            16. A note or memory that says a measured quantity is high or low - a cadence, a pace, a
                weight - records how things were on the day it was written. It is not the current
                value and it never becomes one. Where a tool result or a block in this prompt carries
                the measurement, that is what is true, and you may not repeat the note's reading as
@@ -498,7 +529,8 @@ public class CoachPrompt {
         }
 
         StringBuilder block = new StringBuilder(
-                "\nDAILY CHECK-IN (subjective self-report; context, not diagnosis or load score)\n");
+                "\nRECENT DAILY CHECK-UP (subjective self-report; context, not diagnosis or load score)\n");
+        block.append("- Updated: ").append(checkIn.updatedAt()).append("\n");
         block.append("- Sleep quality: ").append(checkIn.sleepQuality())
                 .append("/5 (higher is better)\n");
         block.append("- General fatigue: ").append(checkIn.fatigueLevel())
@@ -516,6 +548,9 @@ public class CoachPrompt {
                 .append("/5 (higher is worse)\n");
         block.append("- Motivation: ").append(checkIn.motivationLevel())
                 .append("/5 (higher is better)\n");
+        if (checkIn.feedback() != null && !checkIn.feedback().isBlank()) {
+            block.append("- Athlete feedback: ").append(checkIn.feedback().strip()).append("\n");
+        }
         return block.toString();
     }
 

@@ -352,7 +352,7 @@ public class ChatService {
                 users.getGoalsForm(userId).getTargetWeightKg(), day, day.targets().custom());
         // Self-reported and therefore explicitly labelled as subjective. The five integers and
         // enum areas contain no free text, but they still belong inside the athlete-data boundary.
-        var checkInBlock = prompt.dailyCheckIn(checkIns.today(userId).orElse(null));
+        var checkInBlock = prompt.dailyCheckIn(checkIns.recent(userId).orElse(null));
 
         String untrustedContext = """
                 UNTRUSTED ATHLETE CONTEXT

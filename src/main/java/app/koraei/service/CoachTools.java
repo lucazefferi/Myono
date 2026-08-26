@@ -289,6 +289,24 @@ public class CoachTools {
         return Map.of("stored", stored);
     }
 
+    /** Deletes an existing note only after the current athlete message explicitly confirms it is resolved. */
+    public Map<String, Object> deleteUserNote(String noteId, String confirmation, ToolContext context) {
+        UUID userId = userIdFrom(context);
+        if (!isCurrentUserEvidence(confirmation, context) || !looksLikeResolution(confirmation)) {
+            return Map.of("deleted", false, "reason", "resolution not confirmed by current athlete message");
+        }
+        UUID id;
+        try { id = UUID.fromString(noteId.strip()); }
+        catch (IllegalArgumentException invalidId) { return Map.of("deleted", false, "reason", "no such note"); }
+        boolean deleted = memory.forget(id, userId);
+        return Map.of("deleted", deleted);
+    }
+
+    private static boolean looksLikeResolution(String text) {
+        String value = text == null ? "" : text.toLowerCase(java.util.Locale.ROOT);
+        return value.matches(".*(risolt|passat|sparit|non.*fastidio|non.*dolore|guarit|resolved|healed|gone|no longer hurts|no longer painful|no pain).* ".trim());
+    }
+
     public Map<String, Object> getWeeklyPlanContext(ToolContext context) {
         UUID userId = userIdFrom(context);
         DashboardSummary summary = dashboard.summaryFor(userId);
