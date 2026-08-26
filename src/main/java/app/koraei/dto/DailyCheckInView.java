@@ -8,9 +8,7 @@ import java.util.Set;
 
 import app.koraei.model.SorenessArea;
 
-/**
- * Immutable view of a daily check-in. JPA entities never cross into templates or prompt builders.
- */
+/** Immutable, template-safe view of one daily check-up. */
 public record DailyCheckInView(
         LocalDate day,
         int sleepQuality,
@@ -19,22 +17,15 @@ public record DailyCheckInView(
         int stressLevel,
         int motivationLevel,
         Set<SorenessArea> sorenessAreas,
+        String feedback,
+        Instant createdAt,
         Instant updatedAt) {
 
     public DailyCheckInView {
         sorenessAreas = sorenessAreas == null || sorenessAreas.isEmpty()
-                ? Set.of()
-                : Collections.unmodifiableSet(EnumSet.copyOf(sorenessAreas));
+                ? Set.of() : Collections.unmodifiableSet(EnumSet.copyOf(sorenessAreas));
+        feedback = feedback == null || feedback.isBlank() ? null : feedback.strip();
     }
-
-    public boolean hasSorenessAreas() {
-        return !sorenessAreas.isEmpty();
-    }
-
-    /**
-     * High DOMS is a reason for cautious wording, not a diagnosis or an automatic readiness score.
-     */
-    public boolean needsRecoveryCaution() {
-        return sorenessLevel >= 4;
-    }
+    public boolean hasSorenessAreas() { return !sorenessAreas.isEmpty(); }
+    public boolean needsRecoveryCaution() { return sorenessLevel >= 4; }
 }
