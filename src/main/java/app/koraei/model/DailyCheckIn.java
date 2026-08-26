@@ -12,20 +12,12 @@ import jakarta.persistence.EmbeddedId;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 
-/**
- * One athlete's subjective state for one waking day.
- *
- * <p>The five values are deliberately kept separate from the load-derived readiness score. Sleep,
- * fatigue, DOMS, stress and motivation are self-reports: useful context for a coach, but not
- * measurements that should silently rewrite an objective training-load calculation.
- *
- * <p>A composite key makes the real invariant the identity: one athlete, one perceived day, one
- * mutable check-in. The repository writes it with an atomic PostgreSQL upsert, so two tabs cannot
- * create duplicates.
- */
+/** One athlete's subjective state for one athlete-local waking day. */
 @Entity
 @Table(name = "daily_check_ins")
 public class DailyCheckIn {
+
+    public static final int MAX_FEEDBACK_LENGTH = 500;
 
     @EmbeddedId
     private Key key;
@@ -48,6 +40,9 @@ public class DailyCheckIn {
     @Column(name = "soreness_areas_mask", nullable = false)
     private int sorenessAreasMask;
 
+    @Column(name = "feedback", length = MAX_FEEDBACK_LENGTH)
+    private String feedback;
+
     @Column(name = "created_at", nullable = false, insertable = false, updatable = false)
     private Instant createdAt;
 
@@ -55,11 +50,39 @@ public class DailyCheckIn {
     private Instant updatedAt;
 
     protected DailyCheckIn() {
-        // JPA
     }
 
-    public DailyCheckIn(UUID userId, LocalDate day, int sleepQuality, int fatigueLevel,
-            int sorenessLevel, int stressLevel, int motivationLevel, int sorenessAreasMask) {
+    public DailyCheckIn(
+            UUID userId,
+            LocalDate day,
+            int sleepQuality,
+            int fatigueLevel,
+            int sorenessLevel,
+            int stressLevel,
+            int motivationLevel,
+            int sorenessAreasMask) {
+        this(
+                userId,
+                day,
+                sleepQuality,
+                fatigueLevel,
+                sorenessLevel,
+                stressLevel,
+                motivationLevel,
+                sorenessAreasMask,
+                null);
+    }
+
+    public DailyCheckIn(
+            UUID userId,
+            LocalDate day,
+            int sleepQuality,
+            int fatigueLevel,
+            int sorenessLevel,
+            int stressLevel,
+            int motivationLevel,
+            int sorenessAreasMask,
+            String feedback) {
         this.key = new Key(userId, day);
         this.sleepQuality = level(sleepQuality);
         this.fatigueLevel = level(fatigueLevel);
@@ -69,14 +92,29 @@ public class DailyCheckIn {
         if (sorenessAreasMask < 0 || (sorenessAreasMask & ~SorenessArea.KNOWN_MASK) != 0) {
             throw new IllegalArgumentException("Unknown soreness-area mask");
         }
+        if (sorenessLevel == 1 && sorenessAreasMask != 0) {
+            throw new IllegalArgumentException("DOMS areas require a soreness level above one");
+        }
         this.sorenessAreasMask = sorenessAreasMask;
+        this.feedback = cleanFeedback(feedback);
     }
 
     private static short level(int value) {
         if (value < 1 || value > 5) {
-            throw new IllegalArgumentException("Daily check-in levels must be between 1 and 5");
+            throw new IllegalArgumentException("Check-up levels must be between 1 and 5");
         }
         return (short) value;
+    }
+
+    private static String cleanFeedback(String value) {
+        if (value == null) {
+            return null;
+        }
+        String cleaned = value.strip();
+        if (cleaned.length() > MAX_FEEDBACK_LENGTH) {
+            throw new IllegalArgumentException("Check-up feedback is too long");
+        }
+        return cleaned.isEmpty() ? null : cleaned;
     }
 
     public UUID getUserId() {
@@ -111,6 +149,10 @@ public class DailyCheckIn {
         return sorenessAreasMask;
     }
 
+    public String getFeedback() {
+        return feedback;
+    }
+
     public Instant getCreatedAt() {
         return createdAt;
     }
@@ -129,7 +171,6 @@ public class DailyCheckIn {
         private LocalDate checkInDate;
 
         protected Key() {
-            // JPA
         }
 
         Key(UUID userId, LocalDate checkInDate) {

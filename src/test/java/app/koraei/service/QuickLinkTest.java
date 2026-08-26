@@ -61,7 +61,7 @@ class QuickLinkTest {
 
         assertThat(AppSection.GOALS.path()).isEqualTo("/goals");
         assertThat(AppSection.DIET.path()).isEqualTo("/diet");
-        assertThat(AppSection.CHECK_IN.path()).isEqualTo("/dashboard#daily-check-in");
+        assertThat(AppSection.CHECK_IN.path()).isEqualTo("/check-up");
     }
 
     @Test
@@ -147,12 +147,12 @@ class QuickLinkTest {
                 .contains("chat.link.goals=Goals")
                 .contains("chat.link.gym=Gym plans")
                 .contains("chat.link.week=Week")
-                .contains("chat.link.checkIn=Check-in");
+                .contains("chat.link.checkIn=Check-up");
         assertThat(italian)
                 .contains("chat.link.goals=Obiettivi")
                 .contains("chat.link.gym=Schede")
                 .contains("chat.link.week=Settimana")
-                .contains("chat.link.checkIn=Check-in");
+                .contains("chat.link.checkIn=Check-up");
 
         String styles = Files.readString(STYLES, StandardCharsets.UTF_8);
         assertThat(styles)

@@ -62,7 +62,7 @@ public class AiMemoryRepository {
         // Solo le note aperte: una nota chiusa e' una cosa che era vera, e ricordare al coach un
         // fastidio passato e' esattamente il difetto per cui si e' potuta chiudere.
         return jdbc.query("""
-                SELECT id, content, source, created_at, resolved_at,
+                SELECT id, content, source, created_at, updated_at, resolved_at,
                        embedding <=> ?::vector AS distance
                 FROM ai_memory
                 WHERE user_id = ?
@@ -83,7 +83,7 @@ public class AiMemoryRepository {
      */
     public List<MemoryEntry> findAll(UUID userId, int limit) {
         return jdbc.query("""
-                SELECT id, content, source, created_at, resolved_at, 0.0 AS distance
+                SELECT id, content, source, created_at, updated_at, resolved_at, 0.0 AS distance
                 FROM ai_memory
                 WHERE user_id = ?
                 ORDER BY resolved_at IS NOT NULL, created_at DESC
@@ -95,7 +95,7 @@ public class AiMemoryRepository {
     /** The open ones only: what still binds a recommendation, newest first. */
     public List<MemoryEntry> findOpen(UUID userId, int limit) {
         return jdbc.query("""
-                SELECT id, content, source, created_at, resolved_at, 0.0 AS distance
+                SELECT id, content, source, created_at, updated_at, resolved_at, 0.0 AS distance
                 FROM ai_memory
                 WHERE user_id = ? AND resolved_at IS NULL
                 ORDER BY created_at DESC
@@ -137,6 +137,7 @@ public class AiMemoryRepository {
                 rs.getString("content"),
                 MemorySource.valueOf(rs.getString("source")),
                 rs.getTimestamp("created_at").toInstant(),
+                rs.getTimestamp("updated_at").toInstant(),
                 resolved == null ? null : resolved.toInstant(),
                 rs.getDouble("distance"));
     }

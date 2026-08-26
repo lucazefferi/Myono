@@ -1,37 +1,24 @@
 <!DOCTYPE html>
-<!--
-  The twenty-second daily check-in.
-
-  It is a card on the dashboard and a native modal bottom sheet when opened. Native <dialog> gives
-  keyboard focus containment, Escape-to-close and a semantic backdrop without a UI library. The
-  five answers are radio groups with no default on a new day: one tap per metric, but never a value
-  the athlete did not actually choose. DOMS areas are optional controlled chips and there is no
-  free-text surface.
-
-  The subjective answers remain visibly separate from the objective load-readiness ring above.
--->
+<!--/* Daily check-up: five required taps, optional feedback, no health data in logs. */-->
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <body>
 <section class="card daily-checkin-card" id="daily-check-in" data-checkin-card
-         th:fragment="card">
-    <div class="alert alert-success" role="status" th:if="${checkInSaved}"
-         th:text="#{checkin.saved}">Daily check-in saved.</div>
-
+         th:fragment="card"
+         th:if="${standaloneCheckUp == true or dailyCheckIn == null}">
     <div class="card-head checkin-card-head">
         <div>
             <p class="eyebrow" th:text="#{checkin.eyebrow}">TODAY · 20 SEC</p>
-            <h2 class="card-h" th:text="#{checkin.title}">Daily check-in</h2>
+            <h2 class="card-h" th:text="#{checkin.title}">Daily check-up</h2>
         </div>
-        <span class="checkin-state" th:classappend="${dailyCheckIn != null} ? ' is-done' : ''">
+        <span class="checkin-state"
+              th:classappend="${dailyCheckIn != null} ? ' is-done' : ''">
             <span class="checkin-state-dot" aria-hidden="true"></span>
-            <span th:text="${dailyCheckIn != null} ? #{checkin.done} : #{checkin.pending}">
-                Pending
-            </span>
+            <span th:text="${dailyCheckIn != null} ? #{checkin.done} : #{checkin.pending}">Pending</span>
         </span>
     </div>
 
     <p class="checkin-intro" th:text="#{checkin.intro}">
-        Five taps give your coach today's subjective context without changing the load score.
+        Five taps give your coach today's subjective context.
     </p>
 
     <div class="checkin-snapshot" th:if="${dailyCheckIn != null}"
@@ -73,20 +60,24 @@
         Strong soreness: favour a cautious session and distinguish DOMS from sharp pain.
     </p>
 
+    <a class="btn btn-secondary checkin-edit-link"
+       th:if="${dailyCheckIn != null and standaloneCheckUp != true}"
+       th:href="@{/check-up}" th:text="#{checkin.edit}">Edit check-up</a>
     <button class="btn btn-primary checkin-open" type="button" data-checkin-open
+            th:if="${dailyCheckIn == null or standaloneCheckUp == true}"
             th:text="${dailyCheckIn == null} ? #{checkin.start} : #{checkin.edit}">
-        Start
+        Start check-up
     </button>
 
     <dialog class="checkin-dialog" data-checkin-dialog
             aria-labelledby="checkin-dialog-title"
             th:attr="data-open-on-error=${checkInErrorKey != null}">
-        <form class="checkin-form" data-checkin-form th:action="@{/check-in}" method="post"
-              th:object="${checkInForm}">
+        <form class="checkin-form" data-checkin-form method="post" th:object="${checkInForm}"
+              th:action="${standaloneCheckUp == true} ? @{/check-up} : @{/check-in}">
             <header class="checkin-dialog-head">
                 <div>
                     <p class="eyebrow" th:text="#{checkin.eyebrow}">TODAY · 20 SEC</p>
-                    <h2 id="checkin-dialog-title" th:text="#{checkin.title}">Daily check-in</h2>
+                    <h2 id="checkin-dialog-title" th:text="#{checkin.title}">Daily check-up</h2>
                 </div>
                 <button class="checkin-close" type="button" data-checkin-close
                         th:attr="aria-label=#{checkin.close}">
@@ -94,8 +85,8 @@
                 </button>
             </header>
 
-            <div class="checkin-progress"
-                 role="progressbar" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0"
+            <div class="checkin-progress" role="progressbar" aria-valuemin="0"
+                 aria-valuemax="5" aria-valuenow="0"
                  th:attr="aria-label=#{checkin.progress}">
                 <span class="checkin-progress-bars" aria-hidden="true">
                     <span></span><span></span><span></span><span></span><span></span>
@@ -103,8 +94,8 @@
                 <span class="checkin-progress-count" data-checkin-progress-count>0/5</span>
             </div>
 
-            <div class="alert alert-error checkin-error" role="alert" th:if="${checkInErrorKey}"
-                 th:text="#{${checkInErrorKey}}">
+            <div class="alert alert-error checkin-error" role="alert"
+                 th:if="${checkInErrorKey}" th:text="#{${checkInErrorKey}}">
                 Choose all five values.
             </div>
 
@@ -115,7 +106,7 @@
                         <small th:text="#{checkin.metric.sleep.hint}">How restorative was it?</small>
                     </legend>
                     <div class="checkin-scale" data-direction="positive">
-                        <label class="checkin-choice" th:each="level : ${#numbers.sequence(1, 5)}">
+                        <label class="checkin-choice" th:each="level : ${#numbers.sequence(1,5)}">
                             <input type="radio" th:field="*{sleepQuality}" th:value="${level}" required>
                             <span class="checkin-choice-face" th:text="${level}">1</span>
                         </label>
@@ -132,7 +123,7 @@
                         <small th:text="#{checkin.metric.fatigue.hint}">How drained do you feel?</small>
                     </legend>
                     <div class="checkin-scale" data-direction="negative">
-                        <label class="checkin-choice" th:each="level : ${#numbers.sequence(1, 5)}">
+                        <label class="checkin-choice" th:each="level : ${#numbers.sequence(1,5)}">
                             <input type="radio" th:field="*{fatigueLevel}" th:value="${level}" required>
                             <span class="checkin-choice-face" th:text="${level}">1</span>
                         </label>
@@ -149,9 +140,9 @@
                         <small th:text="#{checkin.metric.soreness.hint}">Normal post-training soreness</small>
                     </legend>
                     <div class="checkin-scale" data-direction="negative">
-                        <label class="checkin-choice" th:each="level : ${#numbers.sequence(1, 5)}">
-                            <input type="radio" th:field="*{sorenessLevel}" th:value="${level}" required
-                                   data-checkin-doms-level>
+                        <label class="checkin-choice" th:each="level : ${#numbers.sequence(1,5)}">
+                            <input type="radio" th:field="*{sorenessLevel}" th:value="${level}"
+                                   required data-checkin-doms-level>
                             <span class="checkin-choice-face" th:text="${level}">1</span>
                         </label>
                     </div>
@@ -159,16 +150,18 @@
                         <span th:text="#{checkin.scale.soreness.low}">None</span>
                         <span th:text="#{checkin.scale.soreness.high}">Very strong</span>
                     </div>
-
-                    <div class="checkin-doms-areas" data-checkin-doms-areas
-                         role="group" aria-labelledby="checkin-area-label">
+                    <div class="checkin-doms-areas" data-checkin-doms-areas role="group"
+                         aria-labelledby="checkin-area-label"
+                         th:hidden="${checkInForm.sorenessLevel == null or checkInForm.sorenessLevel <= 1}"
+                         th:attr="aria-disabled=${checkInForm.sorenessLevel == null or checkInForm.sorenessLevel <= 1}">
                         <p id="checkin-area-label" th:text="#{checkin.area.question}">
                             Where do you feel it? Optional.
                         </p>
                         <div class="checkin-area-chips">
                             <label class="checkin-area-chip"
                                    th:each="area : ${T(app.koraei.model.SorenessArea).values()}">
-                                <input type="checkbox" th:field="*{sorenessAreas}" th:value="${area}">
+                                <input type="checkbox" th:field="*{sorenessAreas}" th:value="${area}"
+                                       th:disabled="${checkInForm.sorenessLevel == null or checkInForm.sorenessLevel <= 1}">
                                 <span th:text="${#messages.msg(area.messageKey())}">Legs</span>
                             </label>
                         </div>
@@ -181,7 +174,7 @@
                         <small th:text="#{checkin.metric.stress.hint}">Mental and daily load</small>
                     </legend>
                     <div class="checkin-scale" data-direction="negative">
-                        <label class="checkin-choice" th:each="level : ${#numbers.sequence(1, 5)}">
+                        <label class="checkin-choice" th:each="level : ${#numbers.sequence(1,5)}">
                             <input type="radio" th:field="*{stressLevel}" th:value="${level}" required>
                             <span class="checkin-choice-face" th:text="${level}">1</span>
                         </label>
@@ -198,7 +191,7 @@
                         <small th:text="#{checkin.metric.motivation.hint}">Desire to train today</small>
                     </legend>
                     <div class="checkin-scale" data-direction="positive">
-                        <label class="checkin-choice" th:each="level : ${#numbers.sequence(1, 5)}">
+                        <label class="checkin-choice" th:each="level : ${#numbers.sequence(1,5)}">
                             <input type="radio" th:field="*{motivationLevel}" th:value="${level}" required>
                             <span class="checkin-choice-face" th:text="${level}">1</span>
                         </label>
@@ -208,19 +201,27 @@
                         <span th:text="#{checkin.scale.motivation.high}">Strong</span>
                     </div>
                 </fieldset>
+
+                <div class="checkin-feedback">
+                    <label for="checkup-feedback" th:text="#{checkin.feedback.label}">Anything else?</label>
+                    <textarea id="checkup-feedback" th:field="*{feedback}" maxlength="500" rows="3"
+                              th:attr="placeholder=#{checkin.feedback.placeholder},aria-describedby='checkup-feedback-hint'"></textarea>
+                    <small id="checkup-feedback-hint" th:text="#{checkin.feedback.hint}">
+                        Optional context for your coach.
+                    </small>
+                </div>
             </div>
 
             <p class="checkin-boundary" th:text="#{checkin.boundary}">
-                Subjective context only: it does not overwrite the load-derived readiness score.
+                Subjective context only; it does not change the load-derived readiness score.
             </p>
-
             <div class="checkin-save-row">
                 <button class="btn btn-primary checkin-submit" type="submit" data-checkin-submit
                         th:disabled="${!checkInForm.complete}"
                         th:attr="data-saving-label=#{checkin.saving}">
                     <span data-checkin-save-label
                           th:text="${dailyCheckIn == null} ? #{checkin.save} : #{checkin.update}">
-                        Save today's check-in
+                        Save today's check-up
                     </span>
                     <span class="checkin-save-mark" aria-hidden="true">✓</span>
                 </button>

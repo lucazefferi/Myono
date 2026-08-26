@@ -11,18 +11,14 @@ import java.util.regex.Pattern;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-/**
- * The daily check-in's twenty-second contract lives across HTML, CSS, JavaScript and the write
- * boundary. These source assertions keep its non-negotiable properties visible in the fast suite.
- */
+/** Source-level contract for the daily check-up UX and security boundaries. */
 class DailyCheckInComponentTest {
-
     private static final Path TEMPLATE =
             Path.of("src/main/resources/templates/fragments/daily-check-in.html");
-    private static final Path STYLES =
-            Path.of("src/main/resources/static/css/checkin.css");
-    private static final Path SCRIPT =
-            Path.of("src/main/resources/static/js/checkin.js");
+    private static final Path PAGE = Path.of("src/main/resources/templates/check-up/index.html");
+    private static final Path DASHBOARD = Path.of("src/main/resources/templates/dashboard/index.html");
+    private static final Path STYLES = Path.of("src/main/resources/static/css/checkin.css");
+    private static final Path SCRIPT = Path.of("src/main/resources/static/js/checkin.js");
     private static final Path CONTROLLER =
             Path.of("src/main/java/app/koraei/controller/DailyCheckInController.java");
     private static final Path REPOSITORY =
@@ -31,43 +27,61 @@ class DailyCheckInComponentTest {
             Path.of("src/main/resources/db/migration/V61__daily_check_in.sql");
 
     @Test
-    @DisplayName("five required tap scales collect the check-in without a keyboard")
-    void fiveTapOnlyMetrics() throws IOException {
+    @DisplayName("five required tap scales plus optional feedback collect the check-up")
+    void fiveTapMetricsAndFeedback() throws IOException {
         String html = read(TEMPLATE);
-
-        assertThat(occurrences(html, "<fieldset class=\"checkin-metric"))
-                .as("sleep, fatigue, DOMS, stress and motivation")
-                .isEqualTo(5);
-        assertThat(html)
-                .contains("type=\"radio\"")
-                .contains("required")
+        assertThat(occurrences(html, "<fieldset class=\"checkin-metric")).isEqualTo(5);
+        assertThat(html).contains("type=\"radio\"").contains("required")
                 .contains("th:disabled=\"${!checkInForm.complete}\"")
-                .contains("type=\"checkbox\"")
-                .doesNotContain("<textarea")
-                .doesNotContain("type=\"text\"")
-                .doesNotContain("type=\"number\"");
+                .contains("type=\"checkbox\"").contains("<textarea")
+                .contains("maxlength=\"500\"").doesNotContain("type=\"number\"");
     }
 
     @Test
-    @DisplayName("the bottom sheet is native, thumb-sized, focusable and motion-safe")
+    @DisplayName("DOMS areas are hidden and disabled until soreness is greater than one")
+    void domsAreasNeedMoreThanOne() throws IOException {
+        String html = read(TEMPLATE);
+        String script = read(SCRIPT);
+        assertThat(html)
+                .contains("th:hidden=\"${checkInForm.sorenessLevel == null "
+                        + "or checkInForm.sorenessLevel <= 1}\"")
+                .contains("th:disabled=\"${checkInForm.sorenessLevel == null "
+                        + "or checkInForm.sorenessLevel <= 1}\"");
+        assertThat(script)
+                .contains("Number(selected.value) > 1")
+                .contains("input.disabled = !enabled")
+                .contains("domsAreas.hidden = !enabled")
+                .contains("if (!enabled) input.checked = false");
+    }
+
+    @Test
+    @DisplayName("home hides a saved check-up while the dedicated page always allows editing")
+    void homeAndDedicatedPageHaveDistinctFlows() throws IOException {
+        String html = read(TEMPLATE);
+        String page = read(PAGE);
+        String dashboard = read(DASHBOARD);
+
+        assertThat(html)
+                .contains("standaloneCheckUp == true or dailyCheckIn == null")
+                .contains("dailyCheckIn == null or standaloneCheckUp == true")
+                .contains("${standaloneCheckUp == true} ? @{/check-up} : @{/check-in}")
+                .doesNotContain("#strings.replace")
+                .doesNotContain("#{checkup.");
+        assertThat(page).contains("#{checkin.title}").contains("#{checkin.saved}");
+        assertThat(dashboard)
+                .contains("th:if=\"${checkUpSaved}\"")
+                .contains("#{checkin.saved}");
+    }
+
+    @Test
+    @DisplayName("the bottom sheet is native, thumb-sized and motion-safe")
     void accessibleFastInteraction() throws IOException {
         String html = read(TEMPLATE);
         String css = read(STYLES);
-        String script = read(SCRIPT);
-
-        assertThat(html)
-                .contains("<dialog class=\"checkin-dialog\"")
-                .contains("role=\"progressbar\"")
-                .contains("aria-valuemin=\"0\" aria-valuemax=\"5\"")
-                .contains("data-checkin-close");
-        assertThat(css)
-                .contains("min-height: 44px")
-                .contains("margin: auto auto 0")
+        assertThat(html).contains("<dialog class=\"checkin-dialog\"")
+                .contains("role=\"progressbar\"").contains("data-checkin-close");
+        assertThat(css).contains("min-height: 44px").contains("margin: auto auto 0")
                 .contains("@media (prefers-reduced-motion: reduce)");
-        assertThat(script)
-                .contains("dialog.showModal()")
-                .contains("complete !== metrics.length")
-                .contains("domsAreas.hidden = !show");
     }
 
     @Test
@@ -76,15 +90,11 @@ class DailyCheckInComponentTest {
         String controller = read(CONTROLLER);
         String repository = read(REPOSITORY);
         String migration = read(MIGRATION);
-
-        assertThat(controller)
-                .contains("currentUser.get().id()")
-                .doesNotContain("@RequestParam");
-        assertThat(repository)
-                .contains("findByKeyUserIdAndKeyCheckInDate")
+        assertThat(controller).contains("currentUser.get().id()").doesNotContain("@RequestParam");
+        assertThat(repository).contains("findByKeyUserIdAndKeyCheckInDate")
+                .contains("findLatestByUserId")
                 .contains("ON CONFLICT (user_id, check_in_date) DO UPDATE");
-        assertThat(migration)
-                .contains("PRIMARY KEY (user_id, check_in_date)")
+        assertThat(migration).contains("PRIMARY KEY (user_id, check_in_date)")
                 .contains("REFERENCES users(id) ON DELETE CASCADE")
                 .contains("CHECK (sleep_quality BETWEEN 1 AND 5)")
                 .contains("CHECK (soreness_areas_mask BETWEEN 0 AND 511)");

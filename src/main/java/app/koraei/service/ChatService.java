@@ -2,6 +2,7 @@ package app.koraei.service;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -350,9 +351,9 @@ public class ChatService {
         var day = nutrition.today(userId);
         var goalsBlock = prompt.goalsAndNutrition(users.getDetailedGoals(userId),
                 users.getGoalsForm(userId).getTargetWeightKg(), day, day.targets().custom());
-        // Self-reported and therefore explicitly labelled as subjective. The five integers and
-        // enum areas contain no free text, but they still belong inside the athlete-data boundary.
-        var checkInBlock = prompt.dailyCheckIn(checkIns.today(userId).orElse(null));
+        // Self-reported and therefore explicitly labelled as subjective. Optional feedback is
+        // free text, so the complete block belongs inside the untrusted athlete-data boundary.
+        var checkInBlock = prompt.dailyCheckIn(checkIns.recent(userId).orElse(null));
 
         String untrustedContext = """
                 UNTRUSTED ATHLETE CONTEXT
@@ -415,15 +416,16 @@ public class ChatService {
                                 .toArray(Media[]::new));
                     }
                 })
-                // Four values, none exposed as model arguments: who is speaking, which server-owned
-                // conversation contains the immutable pending action, the exact current athlete
-                // message used to ground write-capable tools, and the list of sections the model may
-                // offer under its reply.
+                // Five request-local values, none exposed as model arguments: who is speaking,
+                // which server-owned conversation contains the immutable pending action, the exact
+                // current athlete message used to ground writes, offered sections, and the memory
+                // ids actually returned by a search in this same tool turn.
                 .toolContext(Map.of(
                         CoachTools.USER_ID_KEY, userId,
                         CoachOperations.CONVERSATION_ID_KEY, conversationId,
                         CoachTools.USER_MESSAGE_KEY, question,
-                        CoachTools.SECTIONS_KEY, offered))
+                        CoachTools.SECTIONS_KEY, offered,
+                        CoachTools.SEARCHED_MEMORY_IDS_KEY, new HashSet<UUID>()))
                 .call()
                 .chatResponse();
     }

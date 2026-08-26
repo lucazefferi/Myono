@@ -1,5 +1,5 @@
 /*
- * Daily check-in component.
+ * Daily check-up component.
  *
  * Kept separate from app.css because the card, bottom sheet and five tap scales form one bounded
  * component. No animation library is needed: transform, opacity and colour transitions are enough
@@ -391,6 +391,42 @@
 .checkin-area-chip input:focus-visible + span {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
+}
+
+.checkin-feedback {
+  display: grid;
+  gap: 7px;
+  padding: 16px 0 4px;
+}
+
+.checkin-feedback label {
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.checkin-feedback textarea {
+  width: 100%;
+  min-height: 88px;
+  resize: vertical;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-2);
+  color: var(--ink);
+  line-height: 1.45;
+  transition: border-color 120ms ease, box-shadow 120ms ease;
+}
+
+.checkin-feedback textarea:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+
+.checkin-feedback small {
+  color: var(--mut2);
+  font-size: 12px;
+  line-height: 1.4;
 }
 
 .checkin-boundary {

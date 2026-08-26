@@ -12,6 +12,11 @@
 
 <div th:fragment="memoryList" id="memory-list">
 
+    <div class="alert alert-success" role="status" th:if="${memorySuccess}"
+         th:text="#{${memorySuccess}}">
+        Saved.
+    </div>
+
     <div class="alert alert-error" th:if="${memoryError}" th:text="#{${memoryError}}">
         That note could not be saved.
     </div>

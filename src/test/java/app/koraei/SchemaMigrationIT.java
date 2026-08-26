@@ -78,7 +78,7 @@ class SchemaMigrationIT extends DatabaseIntegrationTestBase {
         // tenant directly. A new table without it would break that guarantee.
         List<String> tenantTables =
                 List.of("activities", "import_jobs", "telemetry_samples", "ai_memory",
-                        "chat_conversations", "chat_messages");
+                        "chat_conversations", "chat_messages", "daily_check_ins");
 
         for (String table : tenantTables) {
             Integer count = jdbc.queryForObject(
@@ -99,5 +99,27 @@ class SchemaMigrationIT extends DatabaseIntegrationTestBase {
                 Integer.class);
 
         assertThat(count).isPositive();
+    }
+
+    @Test
+    @DisplayName("permanent notes and daily check-ups carry reliable creation/update timestamps")
+    void athleteContextTablesAreTimestamped() {
+        for (String table : List.of("ai_memory", "daily_check_ins")) {
+            Integer count = jdbc.queryForObject(
+                    "SELECT count(*) FROM information_schema.columns "
+                            + "WHERE table_name = ? "
+                            + "AND column_name IN ('created_at', 'updated_at') "
+                            + "AND is_nullable = 'NO'",
+                    Integer.class,
+                    table);
+            assertThat(count).as("%s timestamps", table).isEqualTo(2);
+        }
+
+        Integer trigger = jdbc.queryForObject(
+                "SELECT count(*) FROM information_schema.triggers "
+                        + "WHERE event_object_table = 'ai_memory' "
+                        + "AND trigger_name = 'trg_ai_memory_updated_at'",
+                Integer.class);
+        assertThat(trigger).isEqualTo(1);
     }
 }

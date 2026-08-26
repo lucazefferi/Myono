@@ -3,19 +3,14 @@ package app.koraei.dto;
 import java.util.EnumSet;
 import java.util.Set;
 
+import app.koraei.model.DailyCheckIn;
 import app.koraei.model.SorenessArea;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
-/**
- * The five tap-only answers submitted by the daily check-in.
- *
- * <p>All values are nullable until touched. That distinction is intentional: a default value would
- * let an athlete submit an answer they never chose. Bean Validation guards the HTTP boundary and
- * the service repeats the range check as defence in depth.
- */
+/** Form boundary for today's five-tap check-up and optional athlete feedback. */
 public class DailyCheckInForm {
 
     @NotNull
@@ -46,6 +41,9 @@ public class DailyCheckInForm {
     @Size(max = 9)
     private Set<SorenessArea> sorenessAreas = EnumSet.noneOf(SorenessArea.class);
 
+    @Size(max = DailyCheckIn.MAX_FEEDBACK_LENGTH)
+    private String feedback;
+
     public static DailyCheckInForm from(DailyCheckInView view) {
         DailyCheckInForm form = new DailyCheckInForm();
         form.sleepQuality = view.sleepQuality();
@@ -56,12 +54,17 @@ public class DailyCheckInForm {
         form.sorenessAreas = view.sorenessAreas().isEmpty()
                 ? EnumSet.noneOf(SorenessArea.class)
                 : EnumSet.copyOf(view.sorenessAreas());
+        form.feedback = view.feedback();
         return form;
     }
 
+    /** No metric is preselected, so this only becomes true after five deliberate choices. */
     public boolean isComplete() {
-        return sleepQuality != null && fatigueLevel != null && sorenessLevel != null
-                && stressLevel != null && motivationLevel != null;
+        return sleepQuality != null
+                && fatigueLevel != null
+                && sorenessLevel != null
+                && stressLevel != null
+                && motivationLevel != null;
     }
 
     public Integer getSleepQuality() {
@@ -112,5 +115,13 @@ public class DailyCheckInForm {
         this.sorenessAreas = sorenessAreas == null || sorenessAreas.isEmpty()
                 ? EnumSet.noneOf(SorenessArea.class)
                 : EnumSet.copyOf(sorenessAreas);
+    }
+
+    public String getFeedback() {
+        return feedback;
+    }
+
+    public void setFeedback(String feedback) {
+        this.feedback = feedback;
     }
 }
