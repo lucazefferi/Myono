@@ -26,10 +26,14 @@ class CoachTopicPolicyTest {
             "vegan",
             "5 km",
             "Confronta le mie statistiche Strava con questa settimana",
+            "Cosa posso modificare dei miei obiettivi?",
+            "Quali aspetti del mio profilo puoi aggiornare?",
+            "Che modifiche puoi fare alla mia scheda?",
+            "Can the coach change my training goals?",
             "How should I recover after a heavy leg workout?",
             "What should I cook for a high-protein dinner?"
     })
-    @DisplayName("fitness, athlete data, recovery, nutrition and recipes stay inside the fence")
+    @DisplayName("fitness, athlete data, app capabilities, recovery, nutrition and recipes stay inside the fence")
     void allowsOnlyProductTopics(String question) {
         assertThat(policy.allows(question)).isTrue();
     }

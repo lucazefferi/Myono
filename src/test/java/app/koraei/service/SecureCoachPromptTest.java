@@ -56,4 +56,18 @@ class SecureCoachPromptTest {
                 .contains("resolved by the server before another model call")
                 .contains("never execution");
     }
+
+    @Test
+    @DisplayName("capability questions are in scope but cannot start a mutation")
+    void capabilityQuestionsAreInformational() {
+        String system = prompt.systemPrompt().replaceAll("\\s+", " ");
+
+        assertThat(system)
+                .contains("what you can view, create or change in the athlete's own goals")
+                .contains("explicitly inside this whitelist")
+                .contains("by intent, not by matching fixed wording")
+                .contains("has not stated concrete new values or content to save")
+                .contains("call no draft, proposal or write tool")
+                .contains("A mutation proposal starts only after the athlete supplies a concrete desired change");
+    }
 }
