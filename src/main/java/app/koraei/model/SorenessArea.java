@@ -1,5 +1,6 @@
 package app.koraei.model;
 
+import java.util.Collections;
 import java.util.EnumSet;
 import java.util.Set;
 
@@ -64,6 +65,8 @@ public enum SorenessArea {
                 found.add(area);
             }
         }
-        return Set.copyOf(found);
+        return found.isEmpty()
+                ? Set.of()
+                : Collections.unmodifiableSet(EnumSet.copyOf(found));
     }
 }
