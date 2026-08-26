@@ -91,6 +91,7 @@ public class ChatService {
     private final IdGenerator idGenerator;
     private final AthleteClock clock;
     private final WeightLogService weights;
+    private final DailyCheckInService checkIns;
     private final CoachActionTurns actionTurns;
 
     /**
@@ -124,12 +125,14 @@ public class ChatService {
             CoachTopicPolicy topicPolicy,
             AthleteClock clock,
             WeightLogService weights,
+            DailyCheckInService checkIns,
             CoachActionTurns actionTurns) {
         // Lazy: with no API key there is no ChatClient bean, and the application must still start.
         this.language = language;
         this.topicPolicy = topicPolicy;
         this.clock = clock;
         this.weights = weights;
+        this.checkIns = checkIns;
         this.actionTurns = actionTurns;
         this.coach = coach;
         this.conversations = conversations;
@@ -347,6 +350,9 @@ public class ChatService {
         var day = nutrition.today(userId);
         var goalsBlock = prompt.goalsAndNutrition(users.getDetailedGoals(userId),
                 users.getGoalsForm(userId).getTargetWeightKg(), day, day.targets().custom());
+        // Self-reported and therefore explicitly labelled as subjective. The five integers and
+        // enum areas contain no free text, but they still belong inside the athlete-data boundary.
+        var checkInBlock = prompt.dailyCheckIn(checkIns.today(userId).orElse(null));
 
         String untrustedContext = """
                 UNTRUSTED ATHLETE CONTEXT
@@ -358,6 +364,7 @@ public class ChatService {
                 + prompt.athleteContext(profile, recalled, users.getDisciplines(userId),
                         body.bmi(profile), body.bodyFatPercent(profile))
                 + goalsBlock
+                + checkInBlock
                 + "\n--- END ATHLETE DATA ---\n";
 
         List<Message> modelHistory = new ArrayList<>(history);
