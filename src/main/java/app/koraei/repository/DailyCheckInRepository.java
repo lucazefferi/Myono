@@ -1,0 +1,53 @@
+package app.koraei.repository;
+
+import java.time.LocalDate;
+import java.util.Optional;
+import java.util.UUID;
+
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.Repository;
+import org.springframework.data.repository.query.Param;
+
+import app.koraei.model.DailyCheckIn;
+
+/**
+ * Persistence for one check-in per athlete and waking day.
+ *
+ * <p>Every read carries the athlete id. The write is one atomic upsert rather than a
+ * find-then-insert sequence, so concurrent taps or two open tabs cannot race into a duplicate row.
+ */
+public interface DailyCheckInRepository
+        extends Repository<DailyCheckIn, DailyCheckIn.Key> {
+
+    Optional<DailyCheckIn> findByKeyUserIdAndKeyCheckInDate(UUID userId, LocalDate checkInDate);
+
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query(value = """
+            INSERT INTO daily_check_ins (
+                user_id, check_in_date, sleep_quality, fatigue_level, soreness_level,
+                stress_level, motivation_level, soreness_areas_mask, created_at, updated_at
+            ) VALUES (
+                :userId, :day, CAST(:sleepQuality AS smallint), CAST(:fatigueLevel AS smallint),
+                CAST(:sorenessLevel AS smallint), CAST(:stressLevel AS smallint),
+                CAST(:motivationLevel AS smallint), :areasMask, NOW(), NOW()
+            )
+            ON CONFLICT (user_id, check_in_date) DO UPDATE SET
+                sleep_quality = EXCLUDED.sleep_quality,
+                fatigue_level = EXCLUDED.fatigue_level,
+                soreness_level = EXCLUDED.soreness_level,
+                stress_level = EXCLUDED.stress_level,
+                motivation_level = EXCLUDED.motivation_level,
+                soreness_areas_mask = EXCLUDED.soreness_areas_mask,
+                updated_at = NOW()
+            """, nativeQuery = true)
+    int upsert(
+            @Param("userId") UUID userId,
+            @Param("day") LocalDate day,
+            @Param("sleepQuality") int sleepQuality,
+            @Param("fatigueLevel") int fatigueLevel,
+            @Param("sorenessLevel") int sorenessLevel,
+            @Param("stressLevel") int stressLevel,
+            @Param("motivationLevel") int motivationLevel,
+            @Param("areasMask") int areasMask);
+}
