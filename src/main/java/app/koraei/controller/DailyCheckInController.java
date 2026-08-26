@@ -18,24 +18,20 @@ import jakarta.validation.Valid;
 public class DailyCheckInController {
     private final DailyCheckInService checkIns;
     private final CurrentUserProvider currentUser;
-
     public DailyCheckInController(DailyCheckInService checkIns, CurrentUserProvider currentUser) {
         this.checkIns = checkIns;
         this.currentUser = currentUser;
     }
-
     @GetMapping("/check-up")
     public String page(Model model) {
-        var userId = currentUser.get().id();
-        var today = checkIns.today(userId).orElse(null);
+        var today = checkIns.today(currentUser.get().id()).orElse(null);
         model.addAttribute("dailyCheckIn", today);
+        model.addAttribute("standaloneCheckUp", true);
         if (!model.containsAttribute("checkInForm")) {
-            model.addAttribute("checkInForm", today == null ? new DailyCheckInForm()
-                    : DailyCheckInForm.from(today));
+            model.addAttribute("checkInForm", today == null ? new DailyCheckInForm() : DailyCheckInForm.from(today));
         }
         return "check-up/index";
     }
-
     @PostMapping({"/check-up", "/check-in"})
     public String save(@Valid @ModelAttribute("checkInForm") DailyCheckInForm form,
             BindingResult validation, RedirectAttributes redirect) {
@@ -53,8 +49,5 @@ public class DailyCheckInController {
         }
         return destination();
     }
-
-    private static String destination() {
-        return "redirect:/check-up";
-    }
+    private static String destination() { return "redirect:/check-up"; }
 }
