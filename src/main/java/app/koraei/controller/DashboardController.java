@@ -15,12 +15,14 @@ import app.koraei.security.CurrentUser;
 import app.koraei.security.CurrentUserProvider;
 import app.koraei.dto.ActivitySummary;
 import app.koraei.dto.DailyEnergy;
+import app.koraei.dto.DailyCheckInForm;
 import app.koraei.dto.AthleteDiscipline;
 import app.koraei.dto.DashboardSummary;
 import app.koraei.dto.MemoryEntry;
 import app.koraei.model.AthleteGoal;
 import app.koraei.model.SportType;
 import app.koraei.service.DailyEnergyService;
+import app.koraei.service.DailyCheckInService;
 import app.koraei.service.DashboardCommentService;
 import app.koraei.service.DashboardService;
 import app.koraei.service.LastSessionsService;
@@ -48,6 +50,7 @@ public class DashboardController {
     private final NextWorkoutService nextWorkout;
     private final PlannedSessionService planned;
     private final DailyEnergyService dailyEnergy;
+    private final DailyCheckInService checkIns;
     private final LastSessionsService lastSessions;
     private final DashboardCommentService boxComments;
     private final UserService users;
@@ -74,6 +77,7 @@ public class DashboardController {
             NextWorkoutService nextWorkout,
             PlannedSessionService planned,
             DailyEnergyService dailyEnergy,
+            DailyCheckInService checkIns,
             LastSessionsService lastSessions,
             DashboardCommentService boxComments,
             UserService users,
@@ -89,6 +93,7 @@ public class DashboardController {
         this.nextWorkout = nextWorkout;
         this.planned = planned;
         this.dailyEnergy = dailyEnergy;
+        this.checkIns = checkIns;
         this.lastSessions = lastSessions;
         this.boxComments = boxComments;
         this.users = users;
@@ -117,6 +122,17 @@ public class DashboardController {
         model.addAttribute("displayName", user.displayName());
         DashboardSummary summary = dashboard.summaryFor(user.id());
         model.addAttribute("summary", summary);
+
+        // Five subjective signals for the athlete's current waking day. A flashed form wins after
+        // invalid input, otherwise today's existing answers prefill the editor. The separate model
+        // attribute keeps this self-report visibly and semantically apart from the load score above.
+        var dailyCheckIn = checkIns.today(user.id()).orElse(null);
+        model.addAttribute("dailyCheckIn", dailyCheckIn);
+        if (!model.containsAttribute("checkInForm")) {
+            model.addAttribute("checkInForm", dailyCheckIn == null
+                    ? new DailyCheckInForm()
+                    : DailyCheckInForm.from(dailyCheckIn));
+        }
 
         // Last-session card. The zone is derived from the athlete's own maximum rather than stored,
         // so correcting the maximum on the profile corrects every zone figure at once; without a
