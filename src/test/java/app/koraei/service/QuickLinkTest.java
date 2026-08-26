@@ -61,6 +61,7 @@ class QuickLinkTest {
 
         assertThat(AppSection.GOALS.path()).isEqualTo("/goals");
         assertThat(AppSection.DIET.path()).isEqualTo("/diet");
+        assertThat(AppSection.CHECK_IN.path()).isEqualTo("/dashboard#daily-check-in");
     }
 
     @Test
@@ -138,17 +139,20 @@ class QuickLinkTest {
         assertThat(AppSection.GOALS.labelKey()).isEqualTo("chat.link.goals");
         assertThat(AppSection.GYM_PLANS.labelKey()).isEqualTo("chat.link.gym");
         assertThat(AppSection.SCHEDULED.labelKey()).isEqualTo("chat.link.week");
+        assertThat(AppSection.CHECK_IN.labelKey()).isEqualTo("chat.link.checkIn");
 
         String english = Files.readString(ENGLISH, StandardCharsets.UTF_8);
         String italian = Files.readString(ITALIAN, StandardCharsets.UTF_8);
         assertThat(english)
                 .contains("chat.link.goals=Goals")
                 .contains("chat.link.gym=Gym plans")
-                .contains("chat.link.week=Week");
+                .contains("chat.link.week=Week")
+                .contains("chat.link.checkIn=Check-in");
         assertThat(italian)
                 .contains("chat.link.goals=Obiettivi")
                 .contains("chat.link.gym=Schede")
-                .contains("chat.link.week=Settimana");
+                .contains("chat.link.week=Settimana")
+                .contains("chat.link.checkIn=Check-in");
 
         String styles = Files.readString(STYLES, StandardCharsets.UTF_8);
         assertThat(styles)

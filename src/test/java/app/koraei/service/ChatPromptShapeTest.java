@@ -71,4 +71,20 @@ class ChatPromptShapeTest {
                 .as("it has to be in the system message, where the rest of the context is")
                 .contains("+ training");
     }
+    @Test
+    @DisplayName("today's subjective check-in stays inside the untrusted athlete-data boundary")
+    void checkInTravelsAsBoundedContext() throws IOException {
+        String source = source();
+
+        int begins = source.indexOf("--- BEGIN ATHLETE DATA ---");
+        int checkIn = source.indexOf("prompt.dailyCheckIn(checkIns.today(userId).orElse(null))");
+        int appended = source.indexOf("+ checkInBlock");
+        int ends = source.indexOf("--- END ATHLETE DATA ---");
+
+        assertThat(checkIn).isNotNegative();
+        assertThat(begins).isNotNegative().isLessThan(appended);
+        assertThat(appended).isLessThan(ends);
+    }
+
+
 }

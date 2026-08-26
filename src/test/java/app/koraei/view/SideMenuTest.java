@@ -51,7 +51,7 @@ class SideMenuTest {
     }
 
     /**
-     * Fifteen, and each one a line rather than a heading with things under it.
+     * Sixteen, and each one a line rather than a heading with things under it.
      *
      * <p>The number is a style rule, not a target: the menu was once a table of contents with
      * sub-entries and sub-sub-entries, and this is what keeps it a list somebody can glance down.
@@ -63,7 +63,7 @@ class SideMenuTest {
      * the shortcut for a thumb; the menu is the index for a name.
      */
     @Test
-    @DisplayName("fifteen entries, and every one of them leaves the menu")
+    @DisplayName("sixteen entries, and every one of them leaves the menu")
     void listsFlatEntries() throws IOException {
         String drawer = drawer();
 
@@ -76,8 +76,8 @@ class SideMenuTest {
         long links = Pattern.compile("<a th:href=\"@\\{[^}]+}\"").matcher(entries).results().count();
 
         assertThat(links)
-                .as("the menu is fifteen destinations, one line each")
-                .isEqualTo(15);
+                .as("the menu is sixteen destinations, one line each")
+                .isEqualTo(16);
         // Una voce sola per "cosa ho fatto", e non due. Lo storico legge le due tabelle in una
         // UNION - palestra e attivita' importate, in ordine di data, deduplicate - quindi un
         // secondo elenco degli stessi allenamenti sotto un secondo nome era un elenco di troppo:
@@ -91,7 +91,8 @@ class SideMenuTest {
                 .contains("th:href=\"@{/dashboard}\"")
                 .contains("th:href=\"@{/chat}\"")
                 .contains("th:href=\"@{/plans}\"")
-                .contains("th:href=\"@{/profile}\"");
+                .contains("th:href=\"@{/profile}\"")
+                .contains("th:href=\"@{/dashboard#daily-check-in}\"");
     }
 
     /**

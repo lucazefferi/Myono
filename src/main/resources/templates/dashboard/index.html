@@ -66,12 +66,17 @@
 
     <div th:replace="~{fragments/readiness-hero :: hero(false)}"></div>
 
+    <!--/* Subjective state follows objective load: close enough to compare, never merged into the
+         same score. Opening it uses a focused bottom sheet, so the dashboard remains concise. */-->
+    <div th:replace="~{fragments/daily-check-in :: card}"></div>
+
     <!--/*
       ---------- the order of this page ----------
 
       Ordered by how soon the athlete has to decide something, nearest first:
 
         hero        can I train today       readiness, and the load figures it is made of
+        check-in    how do I feel today      five subjective, tap-only signals for the coach
         next        what do I do now        the week at a glance, and today's sessions
         schedules   what am I meant to do   the one card with a button that starts something
         nutrition   what have I eaten       asked several times a day, all day

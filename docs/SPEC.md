@@ -487,6 +487,41 @@ informativo senza vendor lock-in.
   sono lavoro che nessuno ha chiesto, e non devono poter consumare la giornata di chi non ha ancora
   scritto niente.
 
+### RF-21 — Check-in giornaliero soggettivo
+
+- **Scopo:** raccogliere in circa venti secondi cinque segnali dichiarati dall'atleta: qualità del
+  sonno, stanchezza generale, indolenzimento muscolare/DOMS, stress e motivazione. Non sono misure
+  cliniche né dati del sensore.
+- **Interazione:** nessuna tastiera e nessun testo libero. Ogni metrica usa una scala a cinque
+  pulsanti da almeno 44 px, priva di un valore iniziale; il bottone finale rimane disabilitato finché
+  tutte e cinque le scelte non sono state effettuate. Le aree DOMS sono chip opzionali scelti da un
+  vocabolario chiuso.
+- **Superficie:** una card compatta sotto il readiness hero apre un bottom sheet basato sul
+  `<dialog>` nativo. Focus trap ed Escape sono quindi forniti dalla piattaforma; il riepilogo resta
+  visibile nella dashboard dopo il salvataggio. Il menu e i link brevi della chat puntano a
+  `/dashboard#daily-check-in`.
+- **Micro-interazioni:** tap/press da 120–150 ms, transizione colore coerente con la direzione della
+  scala, apertura da 180 ms, avanzamento 0/5 e check di salvataggio. Nessuna libreria di animazione;
+  `prefers-reduced-motion` rimuove animazioni e transizioni non necessarie.
+- **Persistenza:** una sola riga mutabile per `(user_id, check_in_date)`; la data è il
+  `wakingDay` dell'atleta (confine locale delle 05:00) e non arriva mai dal browser. Un upsert
+  PostgreSQL atomico evita duplicati da doppio tap o schede concorrenti.
+- **Validazione e privacy:** livelli 1–5 vincolati nel form, nel servizio e nel database; identità
+  presa esclusivamente dalla sessione; CSRF attivo; aree DOMS codificate da enum, non testo
+  arbitrario; nessun valore sanitario viene scritto nei log. Cancellazione account usa
+  `ON DELETE CASCADE`; “azzera dati registrati” include `daily_check_ins`.
+- **Semantica:** i cinque valori restano separati. In particolare un 5 è positivo per sonno e
+  motivazione, negativo per stanchezza, DOMS e stress. La v1 non calcola un punteggio composito e non
+  modifica il readiness derivato dal carico, evitando falsa precisione e due significati diversi
+  nello stesso anello.
+- **Coach:** il check-in odierno entra nel contesto dell'AI come self-report esplicitamente
+  soggettivo, dentro il confine dei dati atleta. Il coach può usarlo per contestualizzare il consiglio
+  ma non diagnosticare; DOMS elevati richiedono prudenza e la distinzione fra normale indolenzimento
+  e dolore acuto, improvviso o in peggioramento.
+- **Localizzazione e feedback:** tutto il copy è presente in inglese e italiano. Creazione e modifica
+  usano lo stesso toast verde globale, in cima alla viewport e sopra gli altri livelli z, delle altre
+  azioni di salvataggio.
+
 ## 2.3 Flussi funzionali chiave
 
 ### 2.3.1 Import dello storico (happy path)
@@ -537,6 +572,22 @@ informativo senza vendor lock-in.
 > generare insight on-demand a ogni apertura della dashboard.
 
 ---
+
+
+### 2.3.4 Check-in giornaliero
+
+1. La dashboard legge `daily_check_ins` con `user_id` autenticato e `wakingDay` calcolato lato
+   server. Se esiste, mostra un riepilogo e precompila l'editor; altrimenti nessuna scala è scelta.
+2. L'atleta apre il bottom sheet e tocca una risposta per ciascuna delle cinque metriche. Il browser
+   aggiorna soltanto progressione, aree DOMS e feedback visivo; non decide identità, data o validità.
+3. `POST /check-in`, protetto da CSRF, riceve solo il DTO validato. Il servizio ripete le
+   precondizioni e converte le aree enum in una maschera controllata.
+4. Un unico `INSERT ... ON CONFLICT (user_id, check_in_date) DO UPDATE` crea o corregge il dato
+   odierno. I CHECK del database rifiutano livelli e bit impossibili anche se gli strati precedenti
+   venissero aggirati.
+5. Il redirect torna a `/dashboard#daily-check-in`, mostra il toast verde e il nuovo riepilogo. Le
+   successive domande in chat ricevono le cinque scale con la loro direzione, senza un punteggio
+   sintetico inventato.
 
 # 3. Requisiti non funzionali
 

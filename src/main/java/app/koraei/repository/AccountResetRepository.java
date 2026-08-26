@@ -52,6 +52,7 @@ public class AccountResetRepository {
         "workout_sessions",
         "training_plans",
         "nutrition_entries",
+        "daily_check_ins",
         "chat_messages",
         "chat_conversations",
         "ai_memory",
