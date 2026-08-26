@@ -144,7 +144,7 @@ quietly disappears.
 | Item | Spec | Status |
 |------|------|--------|
 | Custom metrics (`import.job.duration`, `import.samples.inserted`, `ai.tokens`, …) | §12.1 | ✅ done in F5 |
-| JaCoCo coverage floor, OWASP Dependency-Check | §14.1, §14.8 | ✅ done in F5 |
+| JaCoCo coverage floor | §14.1, §14.8 | ✅ done in F5; the blocking NVD scan was removed from CI on 2026-08-26 because its cold synchronization made delivery impractically slow |
 | Account deletion/reset | RF-12 | ✅ done; synchronous self-service export intentionally removed, access/portability handled on request |
 | Nightly insight batch | §9.8 | ✅ done in F5 |
 | Per-file parse timeout (60 s) | §7.7 | Open — the 500k sample cap is in place, the wall-clock timeout is not |
@@ -1679,7 +1679,7 @@ non quando cambia il codice. È il difetto di processo che questa sezione ammett
 
 ---
 
-## 2026-08-25 — Security review: data minimisation and dependency scanning
+## 2026-08-25 — Security review: data minimisation and dependency hardening
 
 ### Unused wrist measurements and aggregate are removed forward-only
 
@@ -1687,68 +1687,35 @@ non quando cambia il codice. È il difetto di processo che questa sezione ammett
 
 **Why:** a wrist measurement must not be added ad hoc to a validated equation under the assumption that one more input makes it more precise. With no current feature or formula reading the value and no retention requirement, keeping sensitive data would only enlarge the privacy surface. V59 is separate because V58 has already been applied; deployed Flyway migrations are never rewritten after successful production application.
 
-### Build, CI and dependency scanning form one explicit chain
+### NVD dependency scanning is removed from CI (2026-08-26)
 
-**Decision:** Maven owns the build contract and GitHub Actions orchestrates it. A normal local
-`mvn verify` compiles the application and runs the unit and integration-test lifecycle without
-downloading the vulnerability database. The opt-in `security-scan` profile in `pom.xml` adds
-OWASP Dependency-Check 12.2.2, applies the repository's reviewed suppression file and fails when a
-dependency has a published vulnerability with CVSS 7.0 or higher.
-
-The `.github/workflows/ci.yml` workflow runs for pull requests targeting `main` and pushes to
-`main` or `claude/**`. GitHub provisions an Ubuntu runner, checks out the exact commit, installs
-Temurin JDK 21 and restores separate Maven and Dependency-Check caches. It first executes:
+**Decision (supersedes the Dependency-Check setup added on 2026-08-25):** Maven owns the
+build contract and GitHub Actions orchestrates the same lifecycle used locally. CI runs:
 
 ```text
 mvn -B verify
 ```
 
-That exercises compilation, unit tests, Testcontainers integration tests, Flyway migrations,
-architecture and coverage checks. A second step then runs Dependency-Check explicitly:
+That command compiles the application and runs unit tests, Testcontainers integration tests,
+Flyway migrations, architecture rules and the JaCoCo coverage floor. The workflow keeps Maven's
+dependency cache, captures `target/build.log`, uploads test reports even on failure and uses a
+45-minute timeout. Railway remains a separate GitHub integration: its “Wait for CI” gate must
+target this workflow for a new deployment to begin only after the checks succeed; the workflow
+itself cannot configure or prove that external setting.
 
-```text
-mvn -B -Psecurity-scan org.owasp:dependency-check-maven:check
-```
+CI no longer invokes OWASP Dependency-Check, downloads the NVD database, reads
+`NVD_API_KEY`, manages a Dependency-Check H2 cache or publishes a vulnerability report. The
+`security-scan` Maven profile and its suppression file were removed as dead configuration. The
+repository therefore has **no automated dependency-vulnerability gate at this point**; this is an
+explicit availability and feedback-speed tradeoff, not a claim that dependency risk disappeared.
+A future scanner must avoid a multi-hour cold database synchronization before it can become a
+blocking check.
 
-The scan step is temporarily allowed to return red so the workflow can first save the refreshed
-NVD database and upload its report; a final enforcement step then gives the job the scan's real
-failure status. This separation is important: a vulnerability must fail CI without discarding the
-hours spent refreshing a cold advisory database. `set -o pipefail` keeps Maven's exit status
-authoritative while `tee` captures `target/build.log`. Test reports, the Dependency-Check HTML
-report and the build log are uploaded even when the build fails. The job uses the GitHub-hosted
-runner maximum of 360 minutes for a cold NVD import, and a newer commit on the same branch cancels
-the superseded run. GitHub does not permit a longer single hosted job. Railway remains a separate
-GitHub integration: its “Wait for CI” gate must target this workflow for a new deployment to begin
-only after the checks succeed; the workflow itself cannot configure or prove that external setting.
-
-**NVD data and secret:** Dependency-Check obtains CVE and CVSS data from the U.S. National
-Vulnerability Database API. The NVD key is stored only as the GitHub Actions repository secret
-`NVD_API_KEY`. The workflow maps that secret into an environment variable for two steps: a
-non-printing preflight rejects a missing or empty value, then Maven runs with the same variable.
-The POM's `nvdApiKeyEnvironmentVariable` setting tells Dependency-Check to read that environment
-variable. The key is never committed to Git, written to an artifact or exposed to checkout,
-setup-java or artifact-upload actions. A successful scan therefore verifies both that the secret is
-available to the workflow and that NVD accepts it.
-
-**NVD cache lifecycle:** the POM deliberately places Dependency-Check's runner-local H2 database
-at `${user.home}/.cache/dependency-check` (including `odc.mv.db`), separate from both Maven's
-POM-keyed dependency cache and Koraei's PostgreSQL database. It never occupies a Railway volume.
-GitHub runners are ephemeral, so Actions stores that directory with an OS-, architecture- and
-Dependency-Check-major-version-specific UTC-dated key. `restore-keys` retrieves the newest earlier
-snapshot even after a `pom.xml` change. A completed cold run therefore seeds later runs, which
-restore the snapshot and download only NVD deltas. The workflow uses the restore/save variants of
-`actions/cache` and saves before enforcing the scan result, so a completed refresh survives even
-when a CVE makes the job red. An externally cancelled run may still lose whatever was not yet
-written into a valid cache archive. The six-hour hosted-runner ceiling is the largest available
-window for the initial import; if NVD still cannot finish, a self-hosted bootstrap or a maintained
-NVD mirror is required instead of increasing this timeout further.
-
-**Remediation of the 2026-08-25 findings:** dependencies with available fixes are pinned to
-Jackson 2.21.5, Log4j 2.25.5, PostgreSQL JDBC 42.7.12, Tomcat 10.1.57 and OWASP Java HTML Sanitizer
-20260313.1. One suppression remains for CVE-2026-66299 on `tomcat-embed-core`: the advisory affects
-Tomcat's example WebSocket chat application, which is not packaged by the embedded runtime used by
-Koraei. The suppression is scoped to that CVE and coordinate and expires on 2026-10-01, forcing a
-fresh review rather than permanently hiding later evidence.
+**Remediation retained:** the security version pins introduced after the 2026-08-25 review remain:
+Jackson 2.21.5, Log4j 2.25.5, PostgreSQL JDBC 42.7.12, Tomcat 10.1.57 and OWASP Java HTML
+Sanitizer 20260313.1. They stay grouped in `pom.xml` for deliberate review when the Spring Boot
+baseline changes. The former CVE suppression was tool-specific and was deleted with the scanner;
+removing a suppression does not assert that its advisory is no longer relevant.
 
 **Enforcement boundary:** a workflow file can produce a red or green check, but it cannot by itself
 forbid a merge or a direct push. That policy belongs to GitHub branch protection or repository
@@ -1756,10 +1723,10 @@ rulesets. At the time of this decision, `main` is not protected and no status ch
 the CI is diagnostic rather than a guaranteed merge gate. If CI must be blocking, repository
 settings must require the workflow's `build` check and restrict direct pushes.
 
-**Why:** keeping the build mechanics in Maven makes local and CI verification use the same
-lifecycle; keeping the NVD credential in GitHub Secrets avoids putting a long-lived key in source
-control; and documenting the separate branch-policy boundary prevents a YAML comment from creating
-false confidence about merge protection.
+**Why:** repeated NVD synchronization took hours on GitHub's hosted runner and dominated the
+delivery path. Removing it restores useful CI feedback while preserving compilation, tests,
+migrations, architecture and coverage checks. The cost is loss of automated software-composition
+analysis until a faster replacement is deliberately selected and configured.
 
 ### The coach can operate the app, but persistent writes are server-gated
 

@@ -2,10 +2,8 @@
 #
 # Every validation below fails the workflow when red. Whether that check actually blocks a merge
 # is controlled separately by GitHub branch protection or repository rulesets.
-# Integration tests run against the real TimescaleDB image through
-# Testcontainers, so migrations, the hypertable and the HNSW index are exercised
-# rather than mocked. The security-scan profile also runs OWASP Dependency-Check;
-# keeping the profile explicit preserves fast local builds without silently skipping it in CI.
+# Integration tests run against the real TimescaleDB image through Testcontainers, so migrations,
+# the hypertable and the HNSW index are exercised rather than mocked.
 
 name: CI
 
@@ -23,8 +21,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    # 360 minutes is GitHub's hard maximum for a hosted runner.
-    timeout-minutes: 360
+    timeout-minutes: 45
 
     steps:
       - uses: actions/checkout@v4
@@ -36,56 +33,13 @@ jobs:
           distribution: temurin
           cache: maven
 
-      # Keep the large H2 vulnerability database separate from Maven's POM-keyed cache.
-      # A dated key persists refreshed NVD data while restore-keys reuses the newest snapshot.
-      - name: Calculate vulnerability cache date
-        id: vulnerability-cache-date
-        run: echo "utc-date=$(date -u +%Y%m%d)" >> "$GITHUB_OUTPUT"
-
-      - name: Restore vulnerability database cache
-        id: vulnerability-cache
-        uses: actions/cache/restore@v4
-        with:
-          path: ~/.cache/dependency-check
-          key: ${{ runner.os }}-${{ runner.arch }}-dependency-check-v12-${{ steps.vulnerability-cache-date.outputs.utc-date }}
-          restore-keys: |
-            ${{ runner.os }}-${{ runner.arch }}-dependency-check-v12-
-
-      - name: Verify NVD API key configuration
-        env:
-          NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
-        run: |
-          if [ -z "${NVD_API_KEY:-}" ]; then
-            echo "::error::Repository secret NVD_API_KEY is not configured"
-            exit 1
-          fi
-
       - name: Build and test
         run: |
           set -o pipefail
           mkdir -p target
           mvn -B verify 2>&1 | tee target/build.log
 
-      # The advisory download is deliberately a separate, allowed-to-fail step. This lets the
-      # refreshed database and HTML report be saved before the workflow is marked red for a CVE.
-      - name: Check dependencies for vulnerabilities
-        id: vulnerability-scan
-        continue-on-error: true
-        env:
-          NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
-        run: |
-          set -o pipefail
-          mvn -B -Psecurity-scan org.owasp:dependency-check-maven:check \
-            2>&1 | tee -a target/build.log
-
-      - name: Save refreshed vulnerability database cache
-        if: always() && steps.vulnerability-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
-        with:
-          path: ~/.cache/dependency-check
-          key: ${{ steps.vulnerability-cache.outputs.cache-primary-key }}
-
-      - name: Publish test and security reports
+      - name: Publish test reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -93,12 +47,5 @@ jobs:
           path: |
             target/surefire-reports/
             target/failsafe-reports/
-            target/dependency-check-report.html
             target/build.log
           if-no-files-found: ignore
-
-      - name: Enforce vulnerability scan result
-        if: steps.vulnerability-scan.outcome == 'failure'
-        run: |
-          echo "::error::OWASP Dependency-Check found a blocking vulnerability or could not complete"
-          exit 1

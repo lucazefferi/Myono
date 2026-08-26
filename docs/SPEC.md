@@ -1059,8 +1059,8 @@ Interagisce solo con tool Java tipizzati.
 
 - Segreti (DB, `OPENAI_API_KEY`) esclusivamente via variabili d'ambiente / file `.env`
   non versionato. Nessun segreto in repository, log o messaggi d'errore.
-- Supply chain: Dependabot; OWASP Dependency-Check in CI con soglia CVSS ≥ 7 bloccante;
-  immagini Docker scansionate (Trivy).
+- Supply chain: versioni di sicurezza centralizzate nel POM e revisione manuale delle
+  dipendenze; immagini Docker scansionate (Trivy).
 - Audit log applicativo (logger dedicato `SECURITY`): login riusciti/falliti, cambi
   password, cancellazioni account, export, superamenti di rate limit — con userId e IP,
   mai con payload.
@@ -1095,7 +1095,7 @@ messaggio neutro e `correlationId` per il supporto.
 | A03 Injection | JPA/JdbcTemplate solo con bind parameter; AI senza accesso SQL; escaping Thymeleaf + sanitizer HTML |
 | A04 Insecure Design | Threat model §7.1; idempotenza import; rate limiting; cap costi AI |
 | A05 Security Misconfiguration | CSP severa; Actuator segregato; error page pulite |
-| A06 Vulnerable Components | Dependency-Check bloccante in CI; Dependabot; immagini minime |
+| A06 Vulnerable Components | Versioni di sicurezza centralizzate nel POM; revisione manuale delle dipendenze; immagini minime |
 | A07 Identification & Auth Failures | Password policy NIST; throttling; session fixation protection; messaggi generici |
 | A08 Software & Data Integrity | Build riproducibile in CI; immagini per digest; Flyway con checksum; nessun asset da CDN terze |
 | A09 Logging & Monitoring Failures | Audit log sicurezza; metriche+alert su login falliti e rate limit; correlationId |
@@ -1643,9 +1643,8 @@ o query analitiche.
 
 ## 14.1 Build
 
-Maven wrapper; plugin: enforcer (versioni JDK/Maven), Spotless, JaCoCo (soglie), OWASP
-Dependency-Check, spring-boot (layered jar). Un solo modulo Maven: la modularità è per
-package (§4.3).
+Maven wrapper; plugin: enforcer (versioni JDK/Maven), Spotless, JaCoCo (soglie) e
+spring-boot (layered jar). Un solo modulo Maven: la modularità è per package (§4.3).
 
 ## 14.2 Immagine Docker
 
@@ -1706,8 +1705,8 @@ Rilascio: tag → CI → immagine → `docker compose pull && up -d`.
 
 ## 14.8 CI/CD (GitHub Actions)
 
-1. **PR**: build + unit/slice/integration (Testcontainers) + ArchUnit + JaCoCo +
-   Spotless check + Dependency-Check. Tutto bloccante.
+1. **PR**: build + unit/slice/integration (Testcontainers) + ArchUnit + JaCoCo.
+   Tutto bloccante.
 2. **Tag**: build immagine, scan Trivy, push registry, deploy su staging; promozione
    manuale a prod.
 
@@ -1722,7 +1721,7 @@ Rilascio: tag → CI → immagine → `docker compose pull && up -d`.
 | **F2 — Import** | 2 sett. | RF-04/05/06: upload multiplo, coda job SKIP LOCKED, parser FIT, batch insert, dedup, watchdog, polling UI | 20 file storici importati < 2 min; idempotenza dimostrata | ✅ completata |
 | **F3 — Consultazione** | 2 sett. | RF-07/08/09: liste, dettaglio con grafici (LTTB), zone FC, dashboard, cache | Implementata; NFR-P1/P6 da misurare su staging | ✅ completata |
 | **F4 — Coach AI** | 2,5 sett. | RF-10/11: Spring AI, catalogo tool, RAG, memoria, sanificazione output, rate limit e budget | Test isolamento tool verdi; eval 15 domande ancora da eseguire (serve una chiave API) | ✅ completata |
-| **F5 — Hardening** | 1 sett. | RF-12 (export/delete), audit log, metriche, insight notturni, JaCoCo e scansione vulnerabilità | Checklist §7 in gran parte completa; k6 e prova di restore ancora aperti | ✅ in gran parte |
+| **F5 — Hardening** | 1 sett. | RF-12 (export/delete), audit log, metriche, insight notturni, JaCoCo e revisione dipendenze | Checklist §7 in gran parte completa; k6 e prova di restore ancora aperti | ✅ in gran parte |
 | **F6 — Beta** | 0,5 sett. | Bugfix, contenuti (privacy policy), onboarding utenti pilota | Go-live beta chiusa | ⏳ |
 
 L'ordine è deliberato: l'import prima della consultazione (senza dati veri, dashboard e
