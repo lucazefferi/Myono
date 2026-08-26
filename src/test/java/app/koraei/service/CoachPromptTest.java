@@ -76,7 +76,9 @@ class CoachPromptTest {
     @Test
     @DisplayName("ordinary recipes are allowed without turning into clinical diet prescriptions")
     void allowsRecipesButNotClinicalDiets() {
-        assertThat(prompt.systemPrompt())
+        String system = prompt.systemPrompt().replaceAll("\\s+", " ");
+
+        assertThat(system)
                 .contains("ordinary non-clinical recipes")
                 .contains("ingredients, cooking methods and a")
                 .contains("shopping list")
