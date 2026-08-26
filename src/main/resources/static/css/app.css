@@ -3142,6 +3142,19 @@ a.memory-card:hover .memory-more { color: var(--accent-text); }
   outline-offset: 3px;
 }
 
+/* A pending coach write has two unambiguous choices, kept beside the proposal. */
+.chat-action-choices {
+  display: flex;
+  gap: 10px;
+  width: min(100%, 280px);
+  margin: 12px 0 4px;
+}
+.chat-action-choices .btn {
+  flex: 1 1 0;
+  width: auto;
+  margin: 0;
+}
+
 /*
   scroll-margin-bottom, and it is load-bearing rather than cosmetic.
 
