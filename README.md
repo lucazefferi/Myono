@@ -11,8 +11,9 @@ no Redis or message broker required for the core product.
 
 The current implementation includes authentication and account controls, athlete profile and goals,
 `.FIT` import, Strava connection and automatic sync, activity history, training/readiness analytics,
-gym planning and tracking, nutrition features, AI chat and memory, EN/IT localisation, security
-controls, metrics and production deployment configuration.
+gym planning and tracking, nutrition features, a tap-only daily check-in for sleep, fatigue, DOMS,
+stress and motivation, AI chat and memory, EN/IT localisation, security controls, metrics and
+production deployment configuration.
 
 Current production behaviour, including privacy/account controls, is documented in
 [`DEPLOYMENT.md`](DEPLOYMENT.md). Koræi does **not** expose a self-service synchronous ZIP export
@@ -86,6 +87,8 @@ objects out of business services where they do not belong.
 - Passwords are BCrypt-hashed and password input is length-bounded.
 - Strava OAuth tokens are encrypted at rest with AES-GCM using an environment-supplied key.
 - Flyway owns schema migrations; Hibernate validates rather than mutating production schema.
+- Daily check-ins are scoped to the authenticated athlete and server-derived waking day; their
+  subjective values remain separate from the objective load-readiness calculation.
 - Uploaded files and images are validated/processed server-side rather than trusted by extension or
   browser MIME type alone.
 - Security headers, throttling, stack-trace suppression and management-port separation are part of
