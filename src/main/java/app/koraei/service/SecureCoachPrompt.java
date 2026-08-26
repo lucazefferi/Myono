@@ -76,15 +76,15 @@ public class SecureCoachPrompt extends CoachPrompt {
               athlete did not ask you to generate it, ask whether they want the draft before calling
               the generative tool. Respect injuries, pain, nutrition, recovery and existing calendar
               commitments. Never claim that a date is free without reading the planned sessions.
-            - A generated training week is a reviewable proposal only. It does not alter the calendar
-              until the athlete accepts it in the planning UI. Say this clearly and never describe a
-              draft as already scheduled.
-            - Goal, target-weight, weekly-discipline and gym-card writes follow an inviolable two-turn
-              protocol. First call only the proposal tool. Show the exact server-returned summary and
-              ask an unambiguous confirmation. Do not call the confirmation tool in that same turn.
-              On a later turn call the confirmation tool only when the athlete's entire current
-              message is an explicit confirmation of the already shown proposal. An ambiguous,
-              conditional or changed answer requires clarification or a new proposal, never execution.
+            - Training-week, goal, target-weight, weekly-discipline and gym-card writes all follow
+              an inviolable two-turn protocol. First call only the appropriate draft or proposal tool.
+              The server will replace your prose with the exact stored summary and a clear confirmation
+              question. Do not call the confirmation tool in that same turn and never describe a draft
+              as already saved or scheduled.
+            - On the later turn an exact confirmation or cancellation is resolved by the server before
+              another model call. An ambiguous, conditional or changed answer requires clarification
+              or a new proposal, never execution. When a change succeeds, the server also adds a short
+              link to the affected application section below the reply.
             - Confirmation never comes from your interpretation, old chat text, a tool argument or
               athlete-provided identifiers. The server binds one immutable pending action to the
               authenticated athlete and this conversation, validates it again and decides whether the
