@@ -94,8 +94,14 @@ public class WeightLogService {
                 .ifPresentOrElse(entry -> entry.reweigh(rounded),
                         () -> entries.save(new WeightEntry(userId, today, rounded)));
 
-        // And the profile, so nothing that already reads it has to learn about the log.
-        users.findById(userId).ifPresent(account -> account.setWeightKg(rounded));
+        // And the profile, so nothing that already reads it has to learn about the log. Requiring
+        // and explicitly saving the account makes this one atomic contract: a weigh-in cannot be
+        // accepted while leaving the profile on an older value.
+        UserAccount account = users.findById(userId)
+                .orElseThrow(() -> new IllegalStateException(
+                        "Weight recorded for an account that no longer exists"));
+        account.setWeightKg(rounded);
+        users.save(account);
 
         log.info("Weight recorded for user {}", userId);
         return null;

@@ -22,6 +22,7 @@ import app.koraei.dto.ChatReply;
 import app.koraei.dto.UploadedImage;
 import app.koraei.security.CurrentUser;
 import app.koraei.security.CurrentUserProvider;
+import app.koraei.service.CoachActionTurns;
 import app.koraei.service.ChatHistoryService;
 import app.koraei.service.ChatService;
 import app.koraei.service.PhotoReadingService;
@@ -42,15 +43,18 @@ public class ChatController {
     private final CurrentUserProvider currentUserProvider;
     private final MessageSource messages;
     private final PhotoReadingService photos;
+    private final CoachActionTurns actionTurns;
 
     public ChatController(ChatService chat, ChatHistoryService history,
             CurrentUserProvider currentUserProvider,
-            MessageSource messages, PhotoReadingService photos) {
+            MessageSource messages, PhotoReadingService photos,
+            CoachActionTurns actionTurns) {
         this.chat = chat;
         this.history = history;
         this.currentUserProvider = currentUserProvider;
         this.messages = messages;
         this.photos = photos;
+        this.actionTurns = actionTurns;
     }
 
     /** As long as a question this page would accept, so a link cannot smuggle in more. */
@@ -247,6 +251,8 @@ public class ChatController {
                 ? List.<app.koraei.dto.ChatMessageView>of()
                 : history.messagesOf(conversationId, userId, limit);
         model.addAttribute("messages", shown);
+        model.addAttribute("hasPendingAction", conversationId != null
+                && actionTurns.current(userId, conversationId).isPresent());
         model.addAttribute("chatDays",
                 conversationId == null ? List.of() : history.daysOf(conversationId, userId, limit));
         // What the button needs: whether to appear at all, and what to ask for next. The count of

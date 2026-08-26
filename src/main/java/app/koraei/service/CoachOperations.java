@@ -2,6 +2,8 @@ package app.koraei.service;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.time.format.DateTimeFormatter;
+import java.time.format.FormatStyle;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -13,6 +15,7 @@ import java.util.UUID;
 
 import org.springframework.ai.chat.model.ToolContext;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.context.MessageSource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -67,6 +70,8 @@ public class CoachOperations {
     private final ObjectProvider<PlanProposalService> weekWriters;
     private final ObjectProvider<GymPlanWriter> gymWriters;
     private final ObjectMapper json;
+    private final AthleteLanguage language;
+    private final MessageSource messages;
 
     /**
      * AI-backed collaborators are lazy providers to avoid configuration cycles: the tool catalogue
@@ -77,7 +82,8 @@ public class CoachOperations {
             UserService users, ObjectProvider<NutritionService> nutrition, DietPlanStore diets,
             PlannedSessionService planned, TrainingPlanService trainingPlans,
             ObjectProvider<PlanProposalService> weekWriters,
-            ObjectProvider<GymPlanWriter> gymWriters, ObjectMapper json) {
+            ObjectProvider<GymPlanWriter> gymWriters, ObjectMapper json,
+            AthleteLanguage language, MessageSource messages) {
         this.conversations = conversations;
         this.pending = pending;
         this.users = users;
@@ -88,6 +94,8 @@ public class CoachOperations {
         this.weekWriters = weekWriters;
         this.gymWriters = gymWriters;
         this.json = json;
+        this.language = language;
+        this.messages = messages;
     }
 
     /** Today, the previous seven days, and the current written diet, only when requested. */
@@ -157,7 +165,7 @@ public class CoachOperations {
         WeekDraftPayload payload = new WeekDraftPayload(
                 week.get().sessions().stream().map(session -> session.id()).toList());
         return storePending(userId, conversationId, TRAINING_WEEK_CREATE, payload,
-                weekSummary(week.get()));
+                weekSummary(week.get(), localeFor(userId)));
     }
 
     /**
@@ -202,7 +210,7 @@ public class CoachOperations {
         if (refusal != null) {
             return Map.of("status", "rejected", "reason", refusal);
         }
-        String summary = goalSummary(payload);
+        String summary = goalSummary(payload, localeFor(userId));
         return storePending(userId, conversationId, GOALS_UPDATE, payload, summary);
     }
 
@@ -227,7 +235,7 @@ public class CoachOperations {
         }
         GymDraftPayload payload = new GymDraftPayload(draft.days());
         return storePending(userId, conversationId, GYM_PLAN_CREATE, payload,
-                gymSummary(draft.days()));
+                gymSummary(draft.days(), localeFor(userId)));
     }
 
     /** Classifies only a complete, unambiguous decision; everything else remains conversation. */
@@ -454,69 +462,99 @@ public class CoachOperations {
                 .findFirst().orElse(null);
     }
 
-    private static String goalSummary(GoalPayload payload) {
-        String goals = payload.goals().isEmpty() ? "nessuno"
-                : payload.goals().stream().map(row -> row.goal().id())
+    private String goalSummary(GoalPayload payload, Locale locale) {
+        String goals = payload.goals().isEmpty()
+                ? message(locale, "chat.action.summary.noGoals")
+                : payload.goals().stream().map(row -> goalSummary(row, locale))
                         .collect(java.util.stream.Collectors.joining(", "));
-        String target = payload.targetWeightKg() == null ? "nessuno"
+        String target = payload.targetWeightKg() == null
+                ? message(locale, "chat.action.summary.noTargetWeight")
                 : payload.targetWeightKg().stripTrailingZeros().toPlainString() + " kg";
-        String disciplines = payload.disciplines().isEmpty() ? "nessuna"
+        String disciplines = payload.disciplines().isEmpty()
+                ? message(locale, "chat.action.summary.noDisciplines")
                 : payload.disciplines().stream()
-                        .map(CoachOperations::disciplineSummary)
+                        .map(row -> disciplineSummary(row, locale))
                         .collect(java.util.stream.Collectors.joining("; "));
-        return "Aggiornare obiettivi a [" + goals + "], peso target " + target
-                + ", discipline settimanali [" + disciplines + "].";
+        return message(locale, "chat.action.summary.goals", goals, target, disciplines);
     }
 
-    private static String disciplineSummary(AthleteDiscipline row) {
+    private String goalSummary(SelectedGoal row, Locale locale) {
+        String label = message(locale, "goals.goal." + row.goal().messageSuffix());
+        List<String> details = new ArrayList<>();
+        if (row.detailText() != null && !row.detailText().isBlank()) {
+            details.add(row.detailText().strip());
+        }
+        if (row.obstacles() != null) {
+            details.add(message(locale, "chat.action.summary.obstacles", row.obstacles()));
+        }
+        if (row.distanceKm() != null) {
+            details.add(row.distanceKm() + " km");
+        }
+        return details.isEmpty() ? label : label + " (" + String.join(", ", details) + ")";
+    }
+
+    private String disciplineSummary(AthleteDiscipline row, Locale locale) {
         List<String> targets = new ArrayList<>();
         if (row.weeklySessions() != null) {
-            targets.add(row.weeklySessions() + " sedute");
+            targets.add(message(locale, "chat.action.summary.sessions", row.weeklySessions()));
         }
         if (row.weeklyKm() != null) {
             targets.add(row.weeklyKm().stripTrailingZeros().toPlainString() + " km");
         }
-        return row.sport().id() + (targets.isEmpty() ? "" : " " + String.join(", ", targets));
+        String sport = message(locale, "sport." + row.sport().name().toLowerCase(Locale.ROOT));
+        return sport + (targets.isEmpty() ? "" : " " + String.join(", ", targets));
     }
 
-    private static String gymSummary(List<GymPlanWriter.Day> days) {
-        StringBuilder summary = new StringBuilder("Creare ")
-                .append(days.size()).append(" nuove schede palestra: ");
+    private String gymSummary(List<GymPlanWriter.Day> days, Locale locale) {
+        StringBuilder detail = new StringBuilder();
         for (int dayIndex = 0; dayIndex < days.size(); dayIndex++) {
             if (dayIndex > 0) {
-                summary.append("; ");
+                detail.append("; ");
             }
             GymPlanWriter.Day day = days.get(dayIndex);
-            summary.append(day.name()).append(" [");
+            detail.append(day.name()).append(" [");
             for (int exerciseIndex = 0; exerciseIndex < day.exercises().size(); exerciseIndex++) {
                 if (exerciseIndex > 0) {
-                    summary.append(", ");
+                    detail.append(", ");
                 }
                 var exercise = day.exercises().get(exerciseIndex);
-                summary.append(exercise.name()).append(": ")
-                        .append(exercise.sets().size()).append(" serie");
+                detail.append(exercise.name()).append(": ")
+                        .append(message(locale, "chat.action.summary.sets",
+                                exercise.sets().size()));
                 List<String> reps = exercise.sets().stream()
-                        .map(set -> set.reps() == null ? "libere" : set.reps())
+                        .map(set -> set.reps() == null
+                                ? message(locale, "chat.action.summary.freeReps")
+                                : set.reps())
                         .toList();
                 if (!reps.isEmpty()) {
-                    summary.append(" (").append(String.join("/", reps)).append(")");
+                    detail.append(" (").append(String.join("/", reps)).append(")");
                 }
             }
-            summary.append(']');
+            detail.append(']');
         }
-        summary.append(". I carichi restano vuoti e saranno scelti dall'atleta.");
-        return summary.toString();
+        return message(locale, "chat.action.summary.gym", days.size(), detail);
     }
 
-    private static String weekSummary(PlanProposalService.ProposedWeek week) {
+    private String weekSummary(PlanProposalService.ProposedWeek week, Locale locale) {
+        DateTimeFormatter date = DateTimeFormatter.ofLocalizedDate(FormatStyle.SHORT)
+                .withLocale(locale);
         String sessions = week.sessions().stream().map(session -> {
             String amount = session.hasDistance()
                     ? " " + session.distanceKm().stripTrailingZeros().toPlainString() + " km"
                     : session.hasDuration() ? " " + session.durationMin() + " min" : "";
-            return session.plannedOn() + " " + session.sport().id() + amount;
+            String sport = message(locale,
+                    "sport." + session.sport().name().toLowerCase(Locale.ROOT));
+            return date.format(session.plannedOn()) + " " + sport + amount;
         }).collect(java.util.stream.Collectors.joining("; "));
-        return "Aggiungere " + week.sessions().size()
-                + " allenamenti alla settimana: " + sessions + ".";
+        return message(locale, "chat.action.summary.week", week.sessions().size(), sessions);
+    }
+
+    private Locale localeFor(UUID userId) {
+        return language.of(userId).toLocale();
+    }
+
+    private String message(Locale locale, String key, Object... arguments) {
+        return messages.getMessage(key, arguments, locale);
     }
 
     private static String verbatimExcerptOrNull(String candidate, String message) {
