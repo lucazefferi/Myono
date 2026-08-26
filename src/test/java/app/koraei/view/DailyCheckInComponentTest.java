@@ -74,6 +74,19 @@ class DailyCheckInComponentTest {
     }
 
     @Test
+    @DisplayName("home places the daily Check-up directly below the readiness ring")
+    void checkUpFollowsReadinessRing() throws IOException {
+        String dashboard = read(DASHBOARD);
+        int readinessRing = dashboard.indexOf("fragments/readiness-hero :: hero(false)");
+        int dailyCheckUp = dashboard.indexOf("fragments/daily-check-in :: card");
+        int remainingHomeContent = dashboard.indexOf("what is left of the week");
+
+        assertThat(readinessRing).isNotNegative();
+        assertThat(dailyCheckUp).isGreaterThan(readinessRing);
+        assertThat(remainingHomeContent).isGreaterThan(dailyCheckUp);
+    }
+
+    @Test
     @DisplayName("the bottom sheet is native, thumb-sized and motion-safe")
     void accessibleFastInteraction() throws IOException {
         String html = read(TEMPLATE);
