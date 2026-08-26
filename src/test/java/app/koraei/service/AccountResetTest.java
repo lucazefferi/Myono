@@ -36,7 +36,8 @@ class AccountResetTest {
      */
     private static final List<String> HANGS_OFF_USERS = List.of(
             "activities", "ai_calls", "ai_memory", "chat_conversations",
-            "chat_messages", "dashboard_comments", "import_jobs", "nutrition_entries",
+            "chat_messages", "daily_check_ins", "dashboard_comments", "import_jobs",
+            "nutrition_entries",
             "provider_connections", "telemetry_samples", "training_plans", "user_disciplines",
             "user_goals", "user_photos", "workout_sessions");
 
