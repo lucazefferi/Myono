@@ -31,8 +31,19 @@
     <details class="card weight-reminder-card" id="weight-reminders"
              th:attr="open=${weightReminderSaved} ? 'open' : null">
         <summary class="weight-reminder-summary">
-            <span class="card-h" role="heading" aria-level="2"
-                  th:text="#{weight.reminder.heading}">Home reminder</span>
+            <span class="weight-reminder-heading">
+                <span class="card-h" role="heading" aria-level="2"
+                      th:text="#{weight.reminder.heading}">Home reminder</span>
+                <button class="explain-mark weight-reminder-help" type="button"
+                        aria-describedby="weight-reminder-tooltip">
+                    <span aria-hidden="true">?</span>
+                    <span class="sr-only" th:text="#{weight.reminder.help}">About Home reminders</span>
+                </button>
+                <span class="weight-reminder-tooltip" id="weight-reminder-tooltip" role="tooltip"
+                      th:text="#{weight.reminder.intro}">
+                    Choose the days on which Home should remind you to weigh in.
+                </span>
+            </span>
             <span class="session-detail-mark" aria-hidden="true"></span>
         </summary>
         <div class="weight-reminder-content">

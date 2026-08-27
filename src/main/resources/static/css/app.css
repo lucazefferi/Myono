@@ -7954,6 +7954,48 @@ details.proposal-move-by-hand[open] > summary {
   color: var(--accent-text);
   text-shadow: 0 0 12px color-mix(in srgb, var(--accent) 32%, transparent);
 }
+.weight-reminder-heading {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  gap: 8px;
+}
+.weight-reminder-help {
+  padding: 0;
+  cursor: help;
+}
+.weight-reminder-tooltip {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 10px);
+  left: 0;
+  width: min(280px, calc(100vw - 72px));
+  padding: 10px 12px;
+  border: 1px solid var(--accent-line);
+  border-radius: 10px;
+  background: var(--surface-2);
+  box-shadow: var(--shadow-card);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.45;
+  text-shadow: none;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(-4px);
+  transition: opacity 120ms ease, transform 120ms ease, visibility 120ms;
+}
+.weight-reminder-heading:focus-within .weight-reminder-tooltip,
+.weight-reminder-help:hover + .weight-reminder-tooltip {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .weight-reminder-tooltip { transition: none; }
+}
 
 
 /* The weight schedule is the first, compact disclosure on /weight. Native <details> keeps it
