@@ -7950,6 +7950,10 @@ details.proposal-move-by-hand[open] > summary {
 .weight-reminder-hint { margin: 10px 0 12px; font-size: 12px; line-height: 1.45; }
 .weight-reminder-form .btn { width: 100%; }
 .dashboard-weight-reminder { margin-top: 0; }
+.dashboard-weight-reminder .setup-banner-text {
+  color: var(--accent-text);
+  font-weight: 600;
+}
 
 
 /* The weight schedule is the first, compact disclosure on /weight. Native <details> keeps it
