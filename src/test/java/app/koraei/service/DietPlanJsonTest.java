@@ -2,6 +2,8 @@ package app.koraei.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.time.DayOfWeek;
+
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -75,6 +77,47 @@ class DietPlanJsonTest {
         assertThat(parse("Certo! Ecco la tua dieta:").exists()).isFalse();
         assertThat(parse("{\"meals\":[]}").exists()).isFalse();
         assertThat(parse(null).exists()).isFalse();
+    }
+
+
+    @Test
+    @DisplayName("weekday blocks remain separate when a weekly sheet is parsed")
+    void weekdayBoundariesArePreserved() {
+        WrittenDiet diet = parse("""
+                {"days":[
+                  {"day":"MONDAY","meals":[
+                    {"name":"Cena","dishes":[{"food":"Manzo","amount":"180 g"}]}]},
+                  {"day":"TUESDAY","meals":[
+                    {"name":"Colazione","dishes":[{"food":"Pancake","amount":"1 porzione"}]},
+                    {"name":"Pranzo","dishes":[{"food":"Riso","amount":"100 g"}]}]}]}
+                """);
+
+        assertThat(diet.mealsFor(DayOfWeek.MONDAY))
+                .extracting(WrittenDiet.Meal::name)
+                .containsExactly("Cena");
+        assertThat(diet.mealsFor(DayOfWeek.TUESDAY))
+                .extracting(WrittenDiet.Meal::name)
+                .containsExactly("Colazione", "Pranzo");
+        assertThat(diet.mealsFor(DayOfWeek.MONDAY))
+                .extracting(WrittenDiet.Meal::name)
+                .doesNotContain("Colazione", "Pranzo");
+    }
+
+    @Test
+    @DisplayName("duplicate and unknown weekday blocks cannot be appended")
+    void malformedDayBlocksAreContained() {
+        WrittenDiet diet = parse("""
+                {"days":[
+                  {"day":"MONDAY","meals":[
+                    {"name":"Cena","dishes":[{"food":"Manzo"}]}]},
+                  {"day":"MONDAY","meals":[
+                    {"name":"Colazione duplicata","dishes":[{"food":"Pancake"}]}]},
+                  {"day":"FUNDAY","meals":[
+                    {"name":"Intruso","dishes":[{"food":"Pane"}]}]}]}
+                """);
+
+        assertThat(diet.meals()).extracting(WrittenDiet.Meal::name)
+                .containsExactly("Cena");
     }
 
     /** Nothing arrives from a model unbounded. */

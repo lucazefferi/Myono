@@ -1944,3 +1944,22 @@ correcting the weight refreshes that row's `updated_at`, so the link disappears 
 unchanged. Controller inputs contain neither user id nor date; identity comes from the security
 context and date/zone from `AthleteClock`. The detailed operational contract is in
 `docs/WEIGHT-REMINDERS.md`.
+
+## 2026-08-27 — I giorni del piano alimentare sono confini di dominio
+
+La scansione del piano usava un contratto piatto, `{"meals":[...]}`. Era sufficiente per un foglio
+giornaliero, ma non aveva un posto in cui rappresentare il passaggio da lunedì a martedì: Vision
+poteva leggere correttamente le intestazioni e il parser finiva comunque per salvare un’unica lista.
+Il risultato osservato era la colazione del martedì accodata sotto la cena del lunedì.
+
+L’output Vision è ora gerarchico: `days[]`, con identificatori canonici `MONDAY`…`SUNDAY` e
+`EVERY_DAY` soltanto per un foglio senza intestazioni settimanali. I nomi localizzati restano
+presentazione; non diventano mai chiavi di dominio. Il parser apre e chiude ogni blocco
+indipendentemente, ignora giorni sconosciuti e blocchi duplicati, applica i limiti per singola
+giornata e non usa il vecchio campo piatto quando `days` è presente.
+
+Il documento normalizzato mantiene un giorno canonico su ogni pasto. `DietToday` filtra sul
+`DayOfWeek` della giornata alimentare (confine alle 03:00 locali) prima che i dati arrivino a Thymeleaf; il template non
+può quindi mostrare pasti di un’altra giornata. La pagina completa raggruppa gli stessi dati per
+giorno e traduce soltanto le etichette. I piani storici privi del campo giorno restano validi come
+piani quotidiani ricorrenti, evitando una migrazione distruttiva del JSON già salvato.

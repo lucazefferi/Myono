@@ -58,8 +58,9 @@ public class DietPlanController {
         model.addAttribute("diet", plan);
         // What to eat today, read against the athlete's own clock rather than the server's - the
         // whole point of the box is that it says which meal is next, and "next" is a local question.
+        java.time.ZoneId zone = clock.zoneOf(userId);
         model.addAttribute("dietToday", DietToday.of(plan,
-                java.time.LocalTime.now(clock.zoneOf(userId))));
+                clock.dayOfEating(zone).getDayOfWeek(), java.time.LocalTime.now(zone)));
         model.addAttribute("dietScanAvailable", scanner.isAvailable());
         return "diet/index";
     }

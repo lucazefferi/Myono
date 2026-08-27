@@ -6,6 +6,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.DayOfWeek;
 import java.time.Instant;
 import java.time.LocalTime;
 import java.util.List;
@@ -106,6 +107,21 @@ class DietTodayTest {
                 .isEqualTo("Riso basmati 100 g, Tonno al naturale 120 g");
     }
 
+
+    @Test
+    @DisplayName("today contains only meals assigned to the selected weekday")
+    void todayStopsAtTheWeekdayBoundary() {
+        WrittenDiet weekly = plan(
+                meal(DayOfWeek.MONDAY, "Cena", "20:00"),
+                meal(DayOfWeek.TUESDAY, "Colazione", "07:30"),
+                meal(DayOfWeek.TUESDAY, "Pranzo", "13:00"));
+
+        DietToday monday = DietToday.of(weekly, DayOfWeek.MONDAY, LocalTime.of(18, 0));
+
+        assertThat(monday.meals()).extracting(DietToday.Meal::name)
+                .containsExactly("Cena");
+    }
+
     /** No plan, no box. This is the whole of "solo per chi carica piano alimentare". */
     @Test
     @DisplayName("without a plan there is nothing to show")
@@ -135,7 +151,11 @@ class DietTodayTest {
     }
 
     private static WrittenDiet.Meal meal(String name, String at) {
-        return new WrittenDiet.Meal(name, at, List.of(
+        return meal(null, name, at);
+    }
+
+    private static WrittenDiet.Meal meal(DayOfWeek day, String name, String at) {
+        return new WrittenDiet.Meal(day, name, at, List.of(
                 new WrittenDiet.Dish("Riso basmati", "100 g"),
                 new WrittenDiet.Dish("Tonno al naturale", "120 g")), 700, null);
     }

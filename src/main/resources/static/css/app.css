@@ -8039,3 +8039,14 @@ details.macro-edit[open] > summary { margin-left: -8px; }
 @media (prefers-reduced-motion: reduce) {
   .weight-reminder-summary .session-detail-mark { transition: none; }
 }
+
+/* A scanned weekly diet is seven closed visual blocks, never one uninterrupted meal stream. */
+.diet-plan-day + .diet-plan-day { margin-top: 18px; }
+.diet-plan-day-label {
+  margin: 4px 0 2px;
+  font-family: var(--cond);
+  font-size: 14px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--accent-text);
+}

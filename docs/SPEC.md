@@ -438,7 +438,7 @@ informativo senza vendor lock-in.
 
 - Peso: registrazione nel tempo, andamento e bersaglio; il coach e il monitor nutrizionale leggono
   entrambi lo stesso dato.
-- Scheda alimentare: un piano scritto dal modello con piatti e grammature, rigenerabile.
+- Scheda alimentare: trascrizione da fotografie del piano del nutrizionista. I piani settimanali sono salvati con giorni canonici e «Oggi mangi» seleziona soltanto il giorno locale dell’atleta.
 
 ### RF-18 — Discipline e obiettivi
 

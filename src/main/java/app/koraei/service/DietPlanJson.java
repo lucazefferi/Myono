@@ -1,7 +1,10 @@
 package app.koraei.service;
 
+import java.time.DayOfWeek;
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.List;
+import java.util.Locale;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -14,14 +17,13 @@ import app.koraei.dto.WrittenDiet;
 /**
  * Reads a model's reply into an eating plan, and refuses whatever is not one.
  *
- * <p>Shared, because there are two ways a plan arrives and they must produce the same thing: the
- * coach writing one from the athlete's figures, and a photograph of the sheet a nutritionist gave
- * them. The JSON contract is identical - the second is asked to transcribe into the same shape - so
- * a second reader would be a second set of caps, a second decision about a meal with no dishes in
- * it, and eventually two plans that render differently for the same reason.
+ * <p>The Vision contract is hierarchical: weekday blocks are parsed independently and every meal is
+ * tagged with the canonical day of its block. The stored document is normalised to one bounded list
+ * because that is the shape the existing page already understands; the tag preserves the boundary.
  *
- * <p>Same reasoning, and the same shape, as {@link GymExercisesJson}: one place that turns a reply
- * into rows, whether the reply came from a prompt or from a photograph.
+ * <p>The legacy top-level {@code meals} array remains readable for plans already stored before
+ * weekday-aware scanning. It means one recurring day and never participates when {@code days} is
+ * present, so a malformed new reply cannot bypass the weekday boundary through the old field.
  */
 final class DietPlanJson {
 
@@ -30,38 +32,15 @@ final class DietPlanJson {
     private DietPlanJson() {
     }
 
-    /**
-     * Turns the reply into a plan, keeping only what is well-formed and within the caps.
-     *
-     * <p>Package-private so the tests can put a reply through it directly: everything interesting
-     * here is what it does with a bad one, and reaching it through a mocked model would test the mock.
-     *
-     * <p>A meal with no dish is dropped rather than shown empty, and a dish with no food name is not
-     * a dish. The amount is allowed to be missing on a single dish without losing the meal — the rule
-     * says every dish carries one, and a plan that is ninety per cent right is still worth reading.
-     */
     static WrittenDiet read(ObjectMapper json, String reply) {
         if (reply == null || reply.isBlank()) {
             return empty();
         }
         try {
             JsonNode root = json.readTree(AiPhotoRules.stripFences(reply));
-            List<WrittenDiet.Meal> meals = new ArrayList<>();
-            for (JsonNode node : root.path("meals")) {
-                if (meals.size() >= WrittenDiet.MAX_MEALS) {
-                    break;
-                }
-                List<WrittenDiet.Dish> dishes = dishesIn(node.path("dishes"));
-                if (dishes.isEmpty()) {
-                    continue;
-                }
-                meals.add(new WrittenDiet.Meal(
-                        text(node.path("name"), WrittenDiet.MAX_NAME),
-                        text(node.path("at"), 8),
-                        dishes,
-                        wholeNumber(node.path("kcal"), 5_000),
-                        text(node.path("alternative"), 200)));
-            }
+            List<WrittenDiet.Meal> meals = root.has("days")
+                    ? mealsByDay(root.path("days"))
+                    : mealsIn(root.path("meals"), null);
             if (meals.isEmpty()) {
                 return empty();
             }
@@ -77,6 +56,84 @@ final class DietPlanJson {
             log.info("Diet plan reply was not usable JSON: {}", e.toString());
             return empty();
         }
+    }
+
+    /**
+     * Parses each weekday as an isolated block.
+     *
+     * <p>Duplicate blocks are ignored after the first valid one instead of being appended. If at
+     * least one real weekday exists, EVERY_DAY is ignored: a reply cannot combine a recurring block
+     * with named weekdays and thereby leak meals into every day.
+     */
+    private static List<WrittenDiet.Meal> mealsByDay(JsonNode nodes) {
+        if (!nodes.isArray()) {
+            return List.of();
+        }
+
+        boolean hasWeekday = false;
+        for (JsonNode node : nodes) {
+            DayTag tag = dayTag(node.path("day"));
+            if (tag.valid() && tag.day() != null) {
+                hasWeekday = true;
+                break;
+            }
+        }
+
+        List<WrittenDiet.Meal> meals = new ArrayList<>();
+        EnumSet<DayOfWeek> seen = EnumSet.noneOf(DayOfWeek.class);
+        boolean everyDaySeen = false;
+        for (JsonNode node : nodes) {
+            DayTag tag = dayTag(node.path("day"));
+            if (!tag.valid() || (hasWeekday && tag.day() == null)) {
+                continue;
+            }
+            if (tag.day() == null) {
+                if (everyDaySeen) {
+                    continue;
+                }
+                everyDaySeen = true;
+            } else if (!seen.add(tag.day())) {
+                continue;
+            }
+            meals.addAll(mealsIn(node.path("meals"), tag.day()));
+        }
+        return List.copyOf(meals);
+    }
+
+    private static DayTag dayTag(JsonNode node) {
+        if (!node.isTextual()) {
+            return DayTag.INVALID;
+        }
+        String value = AiPhotoRules.sanitize(node.asText("")).toUpperCase(Locale.ROOT);
+        if ("EVERY_DAY".equals(value)) {
+            return new DayTag(true, null);
+        }
+        try {
+            return new DayTag(true, DayOfWeek.valueOf(value));
+        } catch (IllegalArgumentException unknownDay) {
+            return DayTag.INVALID;
+        }
+    }
+
+    private static List<WrittenDiet.Meal> mealsIn(JsonNode nodes, DayOfWeek day) {
+        List<WrittenDiet.Meal> meals = new ArrayList<>();
+        for (JsonNode node : nodes) {
+            if (meals.size() >= WrittenDiet.MAX_MEALS) {
+                break;
+            }
+            List<WrittenDiet.Dish> dishes = dishesIn(node.path("dishes"));
+            if (dishes.isEmpty()) {
+                continue;
+            }
+            meals.add(new WrittenDiet.Meal(
+                    day,
+                    text(node.path("name"), WrittenDiet.MAX_NAME),
+                    text(node.path("at"), 8),
+                    dishes,
+                    wholeNumber(node.path("kcal"), 5_000),
+                    text(node.path("alternative"), 200)));
+        }
+        return List.copyOf(meals);
     }
 
     private static List<WrittenDiet.Dish> dishesIn(JsonNode node) {
@@ -121,5 +178,9 @@ final class DietPlanJson {
     private static Short shortNumber(JsonNode node) {
         Integer value = wholeNumber(node, 2_000);
         return value == null ? null : value.shortValue();
+    }
+
+    private record DayTag(boolean valid, DayOfWeek day) {
+        private static final DayTag INVALID = new DayTag(false, null);
     }
 }

@@ -107,8 +107,8 @@
       Asked for by Davide: "aggiungo un box sopra [il] piano alimentare che dice cosa devi mangiare
       quel giorno, solo per chi carica piano alimentare".
 
-      A plan from a nutritionist is a day rather than a week - the same meals repeat - so "today" is
-      the sheet read against the clock. What somebody wants at eleven in the morning is not the whole
+      A plan may contain one recurring day or a complete week. "Today" is the athlete-local weekday
+      selected on the server before the sheet is rendered. What somebody wants at eleven in the morning is not the whole
       plan but the next thing on it, which is the one meal marked here.
 
       One line per meal, not the list of dishes with their grammages: that is the card immediately
@@ -181,29 +181,33 @@
               because that is how somebody reads a plan in a kitchen: down the left for the food,
               across for how much.
             */-->
-            <div class="diet-meal" th:each="meal : ${diet.meals()}">
-                <div class="diet-meal-head">
-                    <span class="diet-meal-name" th:text="${meal.name()}">Colazione</span>
-                    <span class="diet-meal-at" th:if="${meal.hasTime()}" th:text="${meal.at()}">07:30</span>
-                    <span class="diet-meal-kcal" th:if="${meal.hasKcal()}"
-                          th:text="${meal.kcal()} + ' kcal'">620 kcal</span>
+            <section class="diet-plan-day" th:each="planDay : ${diet.days()}">
+                <h3 class="diet-plan-day-label" th:if="${planDay.hasWeekday()}"
+                    th:text="#{${planDay.messageKey()}}">Monday</h3>
+                <div class="diet-meal" th:each="meal : ${planDay.meals()}">
+                    <div class="diet-meal-head">
+                        <span class="diet-meal-name" th:text="${meal.name()}">Colazione</span>
+                        <span class="diet-meal-at" th:if="${meal.hasTime()}" th:text="${meal.at()}">07:30</span>
+                        <span class="diet-meal-kcal" th:if="${meal.hasKcal()}"
+                              th:text="${meal.kcal()} + ' kcal'">620 kcal</span>
+                    </div>
+                    <ul class="diet-dishes">
+                        <li th:each="dish : ${meal.dishes()}">
+                            <span class="diet-food" th:text="${dish.food()}">Fiocchi d'avena</span>
+                            <span class="diet-amount" th:if="${dish.hasAmount()}"
+                                  th:text="${dish.amount()}">80 g</span>
+                        </li>
+                    </ul>
+                    <!--/* The swap, folded: it is worth having and it is not what you read first. */-->
+                    <details class="diet-alt" th:if="${meal.hasAlternative()}">
+                        <summary>
+                            <span th:text="#{diet.plan.alternative}">In alternativa</span>
+                            <span class="session-detail-mark" aria-hidden="true"></span>
+                        </summary>
+                        <p th:text="${meal.alternative()}">Pane integrale 80 g…</p>
+                    </details>
                 </div>
-                <ul class="diet-dishes">
-                    <li th:each="dish : ${meal.dishes()}">
-                        <span class="diet-food" th:text="${dish.food()}">Fiocchi d'avena</span>
-                        <span class="diet-amount" th:if="${dish.hasAmount()}"
-                              th:text="${dish.amount()}">80 g</span>
-                    </li>
-                </ul>
-                <!--/* The swap, folded: it is worth having and it is not what you read first. */-->
-                <details class="diet-alt" th:if="${meal.hasAlternative()}">
-                    <summary>
-                        <span th:text="#{diet.plan.alternative}">In alternativa</span>
-                        <span class="session-detail-mark" aria-hidden="true"></span>
-                    </summary>
-                    <p th:text="${meal.alternative()}">Pane integrale 80 g…</p>
-                </details>
-            </div>
+            </section>
 
             <p class="diet-notes" th:if="${diet.hasNote()}" th:text="${diet.note()}">
                 How to use the plan.
