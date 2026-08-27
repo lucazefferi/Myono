@@ -7950,3 +7950,30 @@ details.proposal-move-by-hand[open] > summary {
 .weight-reminder-hint { margin: 10px 0 12px; font-size: 12px; line-height: 1.45; }
 .weight-reminder-form .btn { width: 100%; }
 .dashboard-weight-reminder { margin-top: 0; }
+
+
+/* The weight schedule is the first, compact disclosure on /weight. Native <details> keeps it
+   operable without JavaScript; the arrow and focus treatment match the other app disclosures. */
+.weight-reminder-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  list-style: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.weight-reminder-summary::-webkit-details-marker { display: none; }
+.weight-reminder-summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+.weight-reminder-card[open] > .weight-reminder-summary { margin-bottom: 14px; }
+.weight-reminder-card[open] > .weight-reminder-summary .session-detail-mark {
+  transform: rotate(-135deg) translateY(3px);
+}
+.weight-reminder-content { min-width: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .weight-reminder-summary .session-detail-mark { transition: none; }
+}

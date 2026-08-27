@@ -26,6 +26,42 @@
     <div class="alert alert-success" role="status" th:if="${weightReminderSaved}"
          th:text="#{weight.reminder.saved}">Weight reminder updated.</div>
 
+    <!--/* First task on the page, folded until the athlete chooses to configure it. The values
+         remain stable weekday enums; only their labels are translated. */-->
+    <details class="card weight-reminder-card" id="weight-reminders"
+             th:attr="open=${weightReminderSaved} ? 'open' : null">
+        <summary class="weight-reminder-summary">
+            <span class="card-h" role="heading" aria-level="2"
+                  th:text="#{weight.reminder.heading}">Home reminder</span>
+            <span class="session-detail-mark" aria-hidden="true"></span>
+        </summary>
+        <div class="weight-reminder-content">
+            <p class="muted weight-reminder-intro" th:text="#{weight.reminder.intro}">
+                Choose the days on which Home should remind you to weigh in.
+            </p>
+            <form class="weight-reminder-form" th:action="@{/weight/reminders}" method="post">
+                <fieldset>
+                    <legend class="sr-only" th:text="#{weight.reminder.days}">Reminder days</legend>
+                    <div class="weight-reminder-days">
+                        <label class="weight-reminder-day"
+                               th:each="day : ${T(java.time.DayOfWeek).values()}">
+                            <input type="checkbox" name="days" th:value="${day.name()}"
+                                   th:checked="${weightReminderDays.contains(day)}">
+                            <span th:text="#{'weight.reminder.day.' + ${#strings.toLowerCase(day.name())}}">
+                                Mon
+                            </span>
+                        </label>
+                    </div>
+                </fieldset>
+                <p class="muted weight-reminder-hint" th:text="#{weight.reminder.hint}">
+                    Leave every day unselected to disable the reminder.
+                </p>
+                <button class="btn btn-primary" type="submit"
+                        th:text="#{weight.reminder.save}">Save reminder</button>
+            </form>
+        </div>
+    </details>
+
     <!--/* ---------- weighing in ---------- */-->
     <section class="card" id="weight-entry">
         <div class="card-head">
@@ -52,39 +88,6 @@
         <p class="muted weight-note" th:text="#{weight.log.note}">
             One reading a day; a second replaces the first.
         </p>
-    </section>
-
-    <!--/* A weekly preference, not a scheduled job: Home derives the reminder from the athlete's
-         local weekday and today's weight-entry update timestamp. */-->
-    <section class="card" id="weight-reminders">
-        <div class="card-head">
-            <div class="card-title-row">
-                <h2 class="card-h" th:text="#{weight.reminder.heading}">Home reminder</h2>
-            </div>
-        </div>
-        <p class="muted weight-reminder-intro" th:text="#{weight.reminder.intro}">
-            Choose the days on which Home should remind you to weigh in.
-        </p>
-        <form class="weight-reminder-form" th:action="@{/weight/reminders}" method="post">
-            <fieldset>
-                <legend class="sr-only" th:text="#{weight.reminder.days}">Reminder days</legend>
-                <div class="weight-reminder-days">
-                    <label class="weight-reminder-day"
-                           th:each="day : ${T(java.time.DayOfWeek).values()}">
-                        <input type="checkbox" name="days" th:value="${day.name()}"
-                               th:checked="${weightReminderDays.contains(day)}">
-                        <span th:text="#{'weight.reminder.day.' + ${#strings.toLowerCase(day.name())}}">
-                            Mon
-                        </span>
-                    </label>
-                </div>
-            </fieldset>
-            <p class="muted weight-reminder-hint" th:text="#{weight.reminder.hint}">
-                Leave every day unselected to disable the reminder.
-            </p>
-            <button class="btn btn-primary" type="submit"
-                    th:text="#{weight.reminder.save}">Save reminder</button>
-        </form>
     </section>
 
     <!--/* ---------- what it has been doing ---------- */-->

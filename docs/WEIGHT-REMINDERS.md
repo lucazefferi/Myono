@@ -26,6 +26,8 @@ stato “dismissed”: il prossimo giorno selezionato fa ricomparire automaticam
 
 ## UX
 
-I sette giorni sono chip touch da almeno 44 px. Il salvataggio usa il toast verde condiviso. In Home
+La configurazione dei giorni è la prima card della pagina `/weight` ed è una disclosure nativa
+apribile e richiudibile; dopo il salvataggio resta aperta per mostrare immediatamente la scelta. I
+sette giorni sono chip touch da almeno 44 px e il salvataggio usa il toast verde condiviso. In Home
 il promemoria è il primo banner e collega direttamente a `/weight#weight-entry`; non può essere
 chiuso manualmente perché la sua unica condizione di completamento è la pesata odierna.
