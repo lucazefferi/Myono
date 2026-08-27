@@ -55,14 +55,16 @@ class DailyCheckInComponentTest {
     }
 
     @Test
-    @DisplayName("home keeps a saved check-up visible while the dedicated page allows editing")
-    void homeAndDedicatedPageKeepEditingAvailable() throws IOException {
+    @DisplayName("home hides a saved check-up while the dedicated page keeps editing available")
+    void homeAndDedicatedPageHaveDistinctFlows() throws IOException {
         String html = read(TEMPLATE);
         String page = read(PAGE);
         String dashboard = read(DASHBOARD);
 
         assertThat(html)
-                .doesNotContain("th:if=\"${standaloneCheckUp == true or dailyCheckIn == null}\"")
+                .contains("th:if=\"${standaloneCheckUp == true or dailyCheckIn == null}\"")
+                .contains("<details class=\"checkin-disclosure\"")
+                .contains("<summary class=\"checkin-card-toggle\"")
                 .contains("dailyCheckIn == null or standaloneCheckUp == true")
                 .contains("${standaloneCheckUp == true} ? @{/check-up} : @{/check-in}")
                 .doesNotContain("#strings.replace")

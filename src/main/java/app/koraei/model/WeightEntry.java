@@ -43,6 +43,9 @@ public class WeightEntry {
     @Column(name = "created_at", nullable = false, insertable = false, updatable = false)
     private Instant createdAt;
 
+    @Column(name = "updated_at", nullable = false, insertable = false)
+    private Instant updatedAt;
+
     protected WeightEntry() {
         // JPA
     }
@@ -68,9 +71,14 @@ public class WeightEntry {
         return createdAt;
     }
 
-    /** The later reading of a day wins — see the class comment. */
+    public Instant getUpdatedAt() {
+        return updatedAt;
+    }
+
+    /** The later reading of a day wins and refreshes that day's reminder state. */
     public void reweigh(BigDecimal weightKg) {
         this.weightKg = weightKg;
+        this.updatedAt = Instant.now();
     }
 
     /**

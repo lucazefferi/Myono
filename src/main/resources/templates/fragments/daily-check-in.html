@@ -4,18 +4,24 @@
 <body>
 <section class="card daily-checkin-card" id="daily-check-in" data-checkin-card hx-preserve="true"
          th:fragment="card"
+         th:if="${standaloneCheckUp == true or dailyCheckIn == null}"
          th:classappend="${standaloneCheckUp == true} ? '' : 'daily-checkin-card--home'">
-    <div class="card-head checkin-card-head">
-        <div>
-            <p class="eyebrow" th:text="#{checkin.eyebrow}">TODAY · 20 SEC</p>
-            <h2 class="card-h" th:text="#{checkin.title}">Daily check-up</h2>
-        </div>
-        <span class="checkin-state"
-              th:classappend="${dailyCheckIn != null} ? ' is-done' : ''">
-            <span class="checkin-state-dot" aria-hidden="true"></span>
-            <span th:text="${dailyCheckIn != null} ? #{checkin.done} : #{checkin.pending}">Pending</span>
-        </span>
-    </div>
+    <details class="checkin-disclosure"
+             th:attr="open=${standaloneCheckUp == true or checkInErrorKey != null} ? 'open' : null">
+        <summary class="checkin-card-toggle">
+            <span class="checkin-card-heading">
+                <span class="eyebrow" th:text="#{checkin.eyebrow}">TODAY · 20 SEC</span>
+                <span class="card-h" role="heading" aria-level="2"
+                      th:text="#{checkin.title}">Daily check-up</span>
+            </span>
+            <span class="checkin-state"
+                  th:classappend="${dailyCheckIn != null} ? ' is-done' : ''">
+                <span class="checkin-state-dot" aria-hidden="true"></span>
+                <span th:text="${dailyCheckIn != null} ? #{checkin.done} : #{checkin.pending}">Pending</span>
+                <span class="checkin-disclosure-mark" aria-hidden="true"></span>
+            </span>
+        </summary>
+        <div class="checkin-card-body">
 
     <p class="checkin-intro" th:text="#{checkin.intro}">
         Five taps give your coach today's subjective context.
@@ -68,6 +74,9 @@
             th:text="${dailyCheckIn == null} ? #{checkin.start} : #{checkin.edit}">
         Start check-up
     </button>
+
+        </div>
+    </details>
 
     <dialog class="checkin-dialog" data-checkin-dialog
             aria-labelledby="checkin-dialog-title"

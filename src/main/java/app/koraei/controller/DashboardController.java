@@ -31,6 +31,7 @@ import app.koraei.service.NextWorkoutService;
 import app.koraei.service.PlannedSessionService;
 import app.koraei.service.TrainingPlanService;
 import app.koraei.service.UserService;
+import app.koraei.service.WeightLogService;
 import app.koraei.service.WorkoutSessionService;
 import app.koraei.service.strava.StravaProperties;
 import app.koraei.service.strava.StravaSubscription;
@@ -53,6 +54,7 @@ public class DashboardController {
     private final DailyCheckInService checkIns;
     private final LastSessionsService lastSessions;
     private final DashboardCommentService boxComments;
+    private final WeightLogService weights;
     private final UserService users;
     private final TrainingPlanService plans;
     private final WorkoutSessionService workouts;
@@ -80,6 +82,7 @@ public class DashboardController {
             DailyCheckInService checkIns,
             LastSessionsService lastSessions,
             DashboardCommentService boxComments,
+            WeightLogService weights,
             UserService users,
             TrainingPlanService plans,
             WorkoutSessionService workouts,
@@ -96,6 +99,7 @@ public class DashboardController {
         this.checkIns = checkIns;
         this.lastSessions = lastSessions;
         this.boxComments = boxComments;
+        this.weights = weights;
         this.users = users;
         this.plans = plans;
         this.workouts = workouts;
@@ -122,6 +126,9 @@ public class DashboardController {
         model.addAttribute("displayName", user.displayName());
         DashboardSummary summary = dashboard.summaryFor(user.id());
         model.addAttribute("summary", summary);
+        // A selected local weekday produces one top-level reminder until the weight row itself was
+        // updated today. It is derived on every render, so there is no stale dismissed flag.
+        model.addAttribute("weightReminderDue", weights.reminderDue(user.id()));
 
         // Five subjective signals for the athlete's current waking day. A flashed form wins after
         // invalid input, otherwise today's existing answers prefill the editor. The separate model

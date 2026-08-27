@@ -1,6 +1,8 @@
 package app.koraei.controller;
 
 import java.math.BigDecimal;
+import java.time.DayOfWeek;
+import java.util.Set;
 import java.util.UUID;
 
 import org.springframework.stereotype.Controller;
@@ -40,6 +42,7 @@ public class WeightController {
         UUID userId = currentUser.get().id();
         model.addAttribute("trend", weights.trendFor(userId));
         model.addAttribute("weightHistory", weights.history(userId));
+        model.addAttribute("weightReminderDays", weights.reminderDays(userId));
         return "weight/index";
     }
 
@@ -52,6 +55,15 @@ public class WeightController {
      *
      * @param weightKg what they typed; the service refuses anything outside a human range
      */
+    @PostMapping("/weight/reminders")
+    public String reminders(
+            @RequestParam(value = "days", required = false) Set<DayOfWeek> days,
+            RedirectAttributes redirect) {
+        weights.saveReminderDays(currentUser.get().id(), days);
+        redirect.addFlashAttribute("weightReminderSaved", true);
+        return "redirect:/weight#weight-reminders";
+    }
+
     @PostMapping("/weight")
     public String record(@RequestParam(value = "weightKg", required = false) BigDecimal weightKg,
             RedirectAttributes redirect) {

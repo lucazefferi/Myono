@@ -16,6 +16,18 @@
 <body>
 <main class="app-shell">
 
+    <!--/* Derived from the athlete's weekday preference and today's weight-entry update timestamp.
+         It is a link, not a dismissible flag: completing today's weight is what removes it. */-->
+    <a class="setup-banner dashboard-weight-reminder" th:if="${weightReminderDue}"
+       th:href="@{/weight#weight-entry}">
+        <span class="setup-banner-text" th:text="#{dashboard.weightReminder}">
+            Today is one of your weigh-in days.
+        </span>
+        <span class="setup-banner-cta" th:text="#{dashboard.weightReminder.action}">
+            Log weight
+        </span>
+    </a>
+
     <!--/*
       No goals chosen, said on the page they land on.
 

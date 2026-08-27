@@ -56,6 +56,10 @@ public class UserAccount {
     @Column(name = "weight_kg", precision = 5, scale = 2)
     private BigDecimal weightKg;
 
+    /** Monday-to-Sunday Home reminder preference, encoded as seven stable bits. */
+    @Column(name = "weight_reminder_days_mask", nullable = false)
+    private short weightReminderDaysMask;
+
     @Column(name = "height_cm", precision = 5, scale = 2)
     private BigDecimal heightCm;
 
@@ -283,6 +287,15 @@ public class UserAccount {
 
     public void setWeightKg(BigDecimal weightKg) {
         this.weightKg = weightKg;
+    }
+
+    public int getWeightReminderDaysMask() {
+        return weightReminderDaysMask;
+    }
+
+    public void setWeightReminderDaysMask(int mask) {
+        WeightReminderSchedule.validate(mask);
+        this.weightReminderDaysMask = (short) mask;
     }
 
     public BigDecimal getHeightCm() {

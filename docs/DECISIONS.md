@@ -1830,14 +1830,13 @@ control that may open the keyboard; leaving it empty never blocks the five-tap f
 athlete-authored, health-adjacent and therefore untrusted prompt data. It is length-checked at the
 HTTP, service and database boundaries and its contents are never written to application logs.
 
-The component is a native `<dialog>` styled as a mobile bottom sheet. It retains browser focus
+The editor is a native `<dialog>` styled as a mobile bottom sheet. It retains browser focus
 containment, Escape dismissal and backdrop semantics. Micro-interactions are limited to 120–180 ms
-CSS transforms, opacity, colour and shadow; `prefers-reduced-motion` disables them. On the Home the
-card is the first content block immediately below the readiness ring, keeping objective load and
-subjective state adjacent but visibly separate. After a Home save, the card remains in that position
-and switches to today's summary with an explicit edit action. `/check-up` shows the same summary and
-keeps a direct path to reopen the editor. Both POST paths use PRG and the shared green top-layer save
-toast.
+CSS transforms, opacity, colour and shadow; `prefers-reduced-motion` disables them. On Home, only a
+pending Check-up is rendered: a compact native disclosure immediately below the readiness state word
+(“rested”, “tired”, and similar). It can be expanded or closed and disappears after a successful
+save. `/check-up` always keeps today's summary and edit path; its completion state remains in the
+card's upper-right corner. Both POST paths use PRG and the shared green top-layer save toast.
 
 ### Subjective context stays separate from objective readiness
 
@@ -1926,3 +1925,22 @@ Tests cover the five required choices, optional feedback, DOMS gating, the persi
 editing, translations, tenant isolation, upsert and timestamp semantics, the exact 48-hour boundary,
 prompt invisibility and thresholds, old-note investigation, negations, same-turn tool authorization,
 the UI→API→PostgreSQL note path, migration application and immutable production checksums.
+
+
+## 2026-08-27 — Weight reminders are derived from schedule and the weight row
+
+The reminder is a weekly preference rather than a notification queue or a dismissible task. The
+athlete selects zero or more weekdays in `/weight`; zero disables the feature. Stable
+`DayOfWeek` names cross the HTTP boundary while message bundles translate only the visible labels.
+The selection is stored as a constrained seven-bit mask on the tenant-owned user row.
+
+Home shows one top-level link to `/weight#weight-entry` when the athlete's local calendar weekday is
+selected and today's `weight_entries` row has not been updated during that local date. Saving or
+correcting the weight refreshes that row's `updated_at`, so the link disappears without a separate
+“dismissed” flag and reappears automatically on the next selected weekday. The account's general
+`updated_at` is deliberately not used: changing a display name must not masquerade as weighing in.
+
+`V63` adds the schedule mask and the weight-specific update timestamp. Existing Flyway files remain
+unchanged. Controller inputs contain neither user id nor date; identity comes from the security
+context and date/zone from `AthleteClock`. The detailed operational contract is in
+`docs/WEIGHT-REMINDERS.md`.

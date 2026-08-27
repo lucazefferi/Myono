@@ -2,11 +2,14 @@ package app.koraei.service;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.DayOfWeek;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 import org.slf4j.Logger;
@@ -18,6 +21,7 @@ import app.koraei.dto.WeightChart;
 import app.koraei.dto.WeightTrend;
 import app.koraei.model.UserAccount;
 import app.koraei.model.WeightEntry;
+import app.koraei.model.WeightReminderSchedule;
 import app.koraei.repository.UserAccountRepository;
 import app.koraei.repository.WeightEntryRepository;
 
@@ -107,6 +111,51 @@ public class WeightLogService {
         return null;
     }
 
+    /** The translated UI renders these stable enum values as weekday chips. */
+    @Transactional(readOnly = true)
+    public Set<DayOfWeek> reminderDays(UUID userId) {
+        return WeightReminderSchedule.daysOf(
+                requireAccount(userId).getWeightReminderDaysMask());
+    }
+
+    /** Replaces the athlete's whole weekly reminder preference; an empty set disables it. */
+    @Transactional
+    public void saveReminderDays(UUID userId, Set<DayOfWeek> days) {
+        UserAccount account = requireAccount(userId);
+        account.setWeightReminderDaysMask(WeightReminderSchedule.maskOf(days));
+        users.save(account);
+        log.info("Weight reminder schedule updated for user {}", userId);
+    }
+
+    /**
+     * Whether Home should ask for today's weight.
+     *
+     * <p>The weekday must be selected and today's tenant-scoped row must have been updated during
+     * the athlete's current local date. Reading the weight row's timestamp—not the account's—means
+     * changing a name or another profile field cannot accidentally dismiss the reminder.
+     */
+    @Transactional(readOnly = true)
+    public boolean reminderDue(UUID userId) {
+        UserAccount account = requireAccount(userId);
+        int mask = account.getWeightReminderDaysMask();
+        if (mask == 0) {
+            return false;
+        }
+
+        LocalDate today = clock.today(userId);
+        if (!WeightReminderSchedule.includes(mask, today.getDayOfWeek())) {
+            return false;
+        }
+
+        return entries.findByKeyUserIdAndKeyWeighedOn(userId, today)
+                .map(entry -> {
+                    Instant updatedAt = entry.getUpdatedAt();
+                    return updatedAt == null
+                            || !today.equals(updatedAt.atZone(clock.zoneOf(userId)).toLocalDate());
+                })
+                .orElse(true);
+    }
+
     /** Every reading in the chart's window, oldest first, capped so the dots stay readable. */
     @Transactional(readOnly = true)
     public WeightChart history(UUID userId) {
@@ -179,5 +228,11 @@ public class WeightLogService {
 
     private BigDecimal targetOf(UUID userId) {
         return users.findById(userId).map(UserAccount::getTargetWeightKg).orElse(null);
+    }
+
+    private UserAccount requireAccount(UUID userId) {
+        return users.findById(userId)
+                .orElseThrow(() -> new IllegalStateException(
+                        "Weight settings requested for an account that no longer exists"));
     }
 }

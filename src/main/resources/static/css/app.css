@@ -7903,3 +7903,50 @@ details.proposal-move-by-hand[open] > summary {
   color: var(--mut2);
 }
 .memory-closed-note { margin: 4px 0 0; font-size: 13px; }
+
+
+/* ---------- weekly weight reminder ---------- */
+.weight-reminder-intro { margin: 0 0 14px; line-height: 1.5; }
+.weight-reminder-form fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.weight-reminder-days {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.weight-reminder-day { position: relative; min-width: 0; cursor: pointer; }
+.weight-reminder-day input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.weight-reminder-day span {
+  display: grid;
+  min-height: 44px;
+  place-items: center;
+  padding: 7px 5px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-2);
+  color: var(--mut);
+  font-family: var(--cond);
+  font-size: 12px;
+  letter-spacing: .7px;
+  text-transform: uppercase;
+  transition: transform 120ms ease, color 140ms ease, border-color 140ms ease,
+              background-color 140ms ease, box-shadow 140ms ease;
+}
+.weight-reminder-day:active span { transform: scale(.94); }
+.weight-reminder-day input:checked + span {
+  border-color: var(--accent);
+  color: var(--accent-text);
+  background: var(--accent-soft);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 16%, transparent);
+}
+.weight-reminder-day input:focus-visible + span {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.weight-reminder-hint { margin: 10px 0 12px; font-size: 12px; line-height: 1.45; }
+.weight-reminder-form .btn { width: 100%; }
+.dashboard-weight-reminder { margin-top: 0; }

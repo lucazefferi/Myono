@@ -28,9 +28,10 @@ sovrascriverlo, il readiness score oggettivo derivato dal carico.
   e non impedisce mai il salvataggio delle cinque metriche rapide.
 - Salva si abilita soltanto dopo cinque scelte esplicite. Le micro-interazioni durano 120–180 ms e
   usano soltanto `transform`, `opacity`, colore e ombra; `prefers-reduced-motion` le disattiva.
-- Dopo un salvataggio dalla Home, la card resta subito sotto l'anello e mostra il riepilogo odierno
-  con l'azione di modifica. La pagina `/check-up`, raggiungibile dal menu e dai link brevi della
-  chat, mostra lo stesso riepilogo e permette sempre di riaprire l'editor.
+- In Home la card pendente è compatta, espandibile e richiudibile subito sotto lo stato di prontezza
+  (“Riposato”, “Stanco”, ecc.). Dopo il salvataggio scompare dalla Home. La pagina `/check-up`,
+  raggiungibile dal menu e dai link brevi della chat, conserva il riepilogo e permette sempre di
+  riaprire l'editor; lo stato resta nell'angolo superiore destro della card.
 - Tutte le stringhe visibili sono nei bundle principali `messages.properties` e
   `messages_it.properties`. JavaScript non contiene testo utente e non richiede nuove librerie.
 
@@ -38,7 +39,8 @@ sovrascriverlo, il readiness score oggettivo derivato dal carico.
 
 - `templates/fragments/daily-check-in.html`: card, riepilogo, dialog, scale, DOMS e textarea;
 - `static/js/checkin.js`: apertura/chiusura, completamento, vincolo DOMS e feedback di invio;
-- `static/css/checkin.css`: layout mobile, target touch, colori semantici e micro-interazioni;
+- `static/css/checkin.css`: disclosure compatta in Home, layout mobile, target touch, colori
+  semantici e micro-interazioni;
 - `templates/check-up/index.html`: sezione dedicata di lettura/modifica.
 
 ## Flusso HTTP e persistenza
