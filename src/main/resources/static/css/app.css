@@ -7920,6 +7920,9 @@ details.proposal-move-by-hand[open] > summary {
   padding-left: 16px;
 }
 
+/* Il pulsante dei target nutrizionali resta appena dentro il binario quando il pannello e' aperto. */
+details.macro-edit[open] > summary { margin-left: -8px; }
+
 /*
   La spunta che conferma di aggiungere in fondo a una scheda che ha gia' degli esercizi.
 
