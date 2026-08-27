@@ -3998,6 +3998,11 @@ input[type="file"]:hover { border-color: var(--accent-line); }
 .appearance .swatch-ice,
 .accent-choice .swatch-ice { background: linear-gradient(135deg, #0a1017 50%, #4fe3b0 50%); }
 
+/* In the compact header icon, keep the diagonal fill out of the translucent border. Otherwise the
+   coloured half leaks through as two small arcs where the diagonal meets the circle. */
+.appearance > summary .swatch-volt,
+.appearance > summary .swatch-ice { background-clip: padding-box; }
+
 /*
   La fila di pallini delle pagine pubbliche: forma, misura e anello.
 
