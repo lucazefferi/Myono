@@ -59,6 +59,16 @@
     */-->
     <p class="nutrition-dayname" th:text="${nutritionDayName}">Tuesday</p>
 
+    <a class="nutrition-plan-shortcut" th:href="@{/diet}">
+        <span class="nutrition-plan-shortcut-title"
+              th:text="#{nutrition.plan.today.title}">What should I eat today?</span>
+        <span class="nutrition-plan-shortcut-hint"
+              th:text="#{nutrition.plan.today.hint}">
+            Check what today's eating plan has in store.
+        </span>
+        <span class="nutrition-plan-shortcut-arrow" aria-hidden="true">→</span>
+    </a>
+
     <div class="nutrition-head">
         <!--/* The explainer keeps its "?" but drops its heading: the accordion's own summary already
              names the card, and two titles one under the other read as a rendering mistake. */-->

@@ -5865,6 +5865,56 @@ input, select, textarea { color-scheme: inherit; }
   color: var(--mut2);
 }
 
+/* A compact door from today's consumed totals to what the athlete planned to eat. The whole row is
+   one touch target; the second line explains the destination before navigation. */
+.nutrition-plan-shortcut {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "title arrow"
+    "hint arrow";
+  align-items: center;
+  gap: 2px 12px;
+  min-height: 56px;
+  margin: 7px 0 2px;
+  padding: 9px 12px;
+  border: 1px solid var(--accent-line);
+  border-radius: 12px;
+  background: var(--accent-soft);
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.nutrition-plan-shortcut:hover {
+  border-color: var(--accent-text);
+  text-decoration: none;
+}
+.nutrition-plan-shortcut:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.nutrition-plan-shortcut-title {
+  grid-area: title;
+  color: var(--accent-text);
+  font-size: 14.5px;
+  font-weight: 700;
+}
+.nutrition-plan-shortcut-hint {
+  grid-area: hint;
+  color: var(--mut);
+  font-size: 11.5px;
+  line-height: 1.35;
+}
+.nutrition-plan-shortcut-arrow {
+  grid-area: arrow;
+  color: var(--accent-text);
+  font-size: 20px;
+  transition: transform 120ms ease;
+}
+.nutrition-plan-shortcut:hover .nutrition-plan-shortcut-arrow { transform: translateX(3px); }
+@media (prefers-reduced-motion: reduce) {
+  .nutrition-plan-shortcut-arrow { transition: none; }
+}
+
 /* ---------- the week behind ---------- */
 .nutrition-history { margin-top: 14px; }
 .nutrition-history > summary {
