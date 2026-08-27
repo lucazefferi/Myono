@@ -7950,9 +7950,9 @@ details.proposal-move-by-hand[open] > summary {
 .weight-reminder-hint { margin: 10px 0 12px; font-size: 12px; line-height: 1.45; }
 .weight-reminder-form .btn { width: 100%; }
 .dashboard-weight-reminder { margin-top: 0; }
-.dashboard-weight-reminder .setup-banner-text {
+.weight-reminder-summary .card-h {
   color: var(--accent-text);
-  font-weight: 600;
+  text-shadow: 0 0 12px color-mix(in srgb, var(--accent) 32%, transparent);
 }
 
 
