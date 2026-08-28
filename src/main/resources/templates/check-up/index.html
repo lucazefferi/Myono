@@ -9,7 +9,6 @@
             <p class="eyebrow" th:text="#{checkin.eyebrow}">TODAY · 20 SEC</p>
             <h1 class="page-title" th:text="#{checkin.title}">Daily check-up</h1>
         </div>
-        <a class="btn btn-secondary" th:href="@{/dashboard}" th:text="#{nav.home}">Dashboard</a>
     </div>
     <div class="alert alert-success" role="status" th:if="${checkUpSaved}"
          th:text="#{checkin.saved}">Daily check-up saved.</div>
