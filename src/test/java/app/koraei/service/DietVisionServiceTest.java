@@ -133,7 +133,7 @@ class DietVisionServiceTest {
         String source = sourceQuietly();
 
         assertThat(source).contains("DietPlanJson.read(json, reply)");
-        assertThat(source).contains("store.keep(userId, read, DietPlanSource.SCANNED)");
+        assertThat(source).contains("store.replace(userId, read, DietPlanSource.SCANNED)");
     }
 
     @Test
