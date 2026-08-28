@@ -1,5 +1,9 @@
 package app.koraei.service;
 
+import java.time.DayOfWeek;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 
 import org.slf4j.Logger;
@@ -89,5 +93,137 @@ public class DietPlanStore {
                 written.carbsG(), written.fatG(), source));
         log.info("Kept a {} eating plan of {} meal(s) for user {}",
                 source, written.meals().size(), userId);
+    }
+
+    /**
+     * Replaces every plan previously stored for this athlete with one newly imported plan.
+     *
+     * <p>Serialization happens before deletion. If the normalized document cannot be serialized,
+     * the current plan remains untouched; the UI may therefore truthfully describe a successful
+     * import as a permanent replacement.
+     */
+    @Transactional
+    public boolean replace(UUID userId, WrittenDiet written, DietPlanSource source) {
+        String document = serialize(userId, written);
+        if (document == null) {
+            return false;
+        }
+        plans.deleteAllByUserId(userId);
+        plans.save(new DietPlan(ids.newId(), userId, document, written.kcal(), written.proteinG(),
+                written.carbsG(), written.fatG(), source));
+        log.info("Replaced the eating plan with a {} plan of {} meal(s) for user {}",
+                source, written.meals().size(), userId);
+        return true;
+    }
+
+    /**
+     * Updates one meal in the authenticated athlete's current normalized plan.
+     *
+     * <p>The browser sends a canonical day and an ordinal within that day, never a database id.
+     * Both are resolved only after selecting the current row by tenant id. Food names and amounts
+     * are sanitized with the same one-line rule used for Vision output and bounded by the DTO
+     * limits before the complete JSON document is replaced atomically.
+     */
+    @Transactional
+    public boolean updateMeal(UUID userId, String dayValue, int mealIndex, String name,
+            List<String> foods, List<String> amounts) {
+        if (mealIndex < 0 || foods == null || amounts == null || foods.isEmpty()
+                || foods.size() != amounts.size()
+                || foods.size() > WrittenDiet.MAX_DISHES_PER_MEAL) {
+            return false;
+        }
+
+        DayOfWeek day = null;
+        if (dayValue != null && !dayValue.isBlank()) {
+            try {
+                day = DayOfWeek.valueOf(dayValue.strip().toUpperCase(java.util.Locale.ROOT));
+            } catch (IllegalArgumentException invalidDay) {
+                return false;
+            }
+        }
+
+        DietPlan stored = plans.findFirstByUserIdOrderByCreatedAtDesc(userId).orElse(null);
+        if (stored == null) {
+            return false;
+        }
+
+        WrittenDiet current;
+        try {
+            current = json.readValue(stored.getPlanJson(), WrittenDiet.class);
+        } catch (RuntimeException | com.fasterxml.jackson.core.JsonProcessingException unreadable) {
+            log.warn("Stored diet plan for user {} could not be edited: {}", userId, unreadable.toString());
+            return false;
+        }
+        if (current.meals() == null || current.meals().isEmpty()) {
+            return false;
+        }
+
+        int target = -1;
+        int ordinal = 0;
+        for (int i = 0; i < current.meals().size(); i++) {
+            if (Objects.equals(current.meals().get(i).day(), day)) {
+                if (ordinal == mealIndex) {
+                    target = i;
+                    break;
+                }
+                ordinal++;
+            }
+        }
+        if (target < 0) {
+            return false;
+        }
+
+        String safeName = requiredLine(name, WrittenDiet.MAX_NAME);
+        if (safeName == null) {
+            return false;
+        }
+        List<WrittenDiet.Dish> dishes = new ArrayList<>();
+        for (int i = 0; i < foods.size(); i++) {
+            String food = requiredLine(foods.get(i), WrittenDiet.MAX_FOOD);
+            if (food == null) {
+                return false;
+            }
+            dishes.add(new WrittenDiet.Dish(food, optionalLine(amounts.get(i), WrittenDiet.MAX_AMOUNT)));
+        }
+
+        WrittenDiet.Meal previous = current.meals().get(target);
+        List<WrittenDiet.Meal> changedMeals = new ArrayList<>(current.meals());
+        changedMeals.set(target, new WrittenDiet.Meal(previous.day(), safeName, previous.at(),
+                List.copyOf(dishes), previous.kcal(), previous.alternative()));
+        WrittenDiet changed = new WrittenDiet(current.writtenAt(), current.kcal(), current.proteinG(),
+                current.carbsG(), current.fatG(), List.copyOf(changedMeals), current.note(),
+                current.source());
+
+        String document = serialize(userId, changed);
+        if (document == null) {
+            return false;
+        }
+        stored.replacePlanJson(document);
+        plans.save(stored);
+        log.info("Updated meal {} of day {} in the eating plan for user {}",
+                mealIndex, day == null ? "EVERY_DAY" : day, userId);
+        return true;
+    }
+
+    private String requiredLine(String value, int max) {
+        String safe = optionalLine(value, max);
+        return safe == null || safe.isBlank() ? null : safe;
+    }
+
+    private String optionalLine(String value, int max) {
+        String safe = AiPhotoRules.sanitize(value);
+        if (safe.isBlank()) {
+            return null;
+        }
+        return safe.length() > max ? safe.substring(0, max) : safe;
+    }
+
+    private String serialize(UUID userId, WrittenDiet written) {
+        try {
+            return json.writeValueAsString(written);
+        } catch (RuntimeException | com.fasterxml.jackson.core.JsonProcessingException e) {
+            log.warn("Could not serialise the diet plan for user {}: {}", userId, e.toString());
+            return null;
+        }
     }
 }
