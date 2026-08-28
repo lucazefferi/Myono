@@ -28,4 +28,7 @@ public interface DietPlanRepository extends JpaRepository<DietPlan, UUID> {
     List<DietPlan> findByUserIdOrderByCreatedAtAsc(UUID userId, Pageable page);
 
     long countByUserId(UUID userId);
+
+    /** Permanent replacement on a new import, scoped to the authenticated tenant. */
+    void deleteAllByUserId(UUID userId);
 }
