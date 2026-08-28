@@ -41,10 +41,10 @@ class DailyCheckInPromptTest {
     }
 
     @Test
-    @DisplayName("an absent recent check-up falls back to objective readiness")
-    void saysWhenNoRecentCheckUpExists() {
+    @DisplayName("an absent current-day check-up falls back to objective readiness")
+    void saysWhenNoCurrentDayCheckUpExists() {
         assertThat(prompt.dailyCheckIn(null))
-                .contains("No recent check-up was supplied")
+                .contains("No check-up for the current waking day was supplied")
                 .contains("use standard objective readiness");
     }
 
@@ -55,8 +55,8 @@ class DailyCheckInPromptTest {
 
         assertThat(system)
                 .contains("stress >= 4, fatigue >= 4")
-                .contains("strictly less than 48 hours old")
-                .contains("Never infer or reconstruct an expired check-up")
+                .contains("check_in_date matches the current athlete-local waking day")
+                .contains("Never infer, reconstruct or carry a check-up into another waking day")
                 .contains("Never say that you read a check-up")
                 .contains("createdAgeDays is at least 56")
                 .contains("By 84 days this question is mandatory")
