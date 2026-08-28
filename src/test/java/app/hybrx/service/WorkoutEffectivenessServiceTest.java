@@ -1,0 +1,222 @@
+package app.hybrx.service;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.temporal.ChronoUnit;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+
+import app.hybrx.dto.ActivityFilter;
+import app.hybrx.dto.ActivitySummary;
+import app.hybrx.dto.GymCoachReply;
+import app.hybrx.model.Activity;
+import app.hybrx.model.SportType;
+import app.hybrx.model.WorkoutEffectiveness;
+import app.hybrx.repository.ActivityQueryRepository;
+import app.hybrx.repository.ActivityRepository;
+
+/**
+ * The grade on the last-session card: when it is asked for, when it is not, and what it is given.
+ *
+ * <p>Two things are being protected here, and neither is the arithmetic — there is none.
+ *
+ * <p>The first is the athlete's money. This costs a model call, so it happens once per workout and
+ * never again, and it does not happen at all for a session there is nothing to compare with. A test
+ * is the only place that can say "and no call was made".
+ *
+ * <p>The second is the answer itself. The whole point of the feature is that the grade is relative
+ * to <em>this</em> athlete — their 6 km at 6:32/km is a good session because they usually run 5 km —
+ * so the prompt has to carry their earlier sessions in the same sport. A prompt without them would
+ * still produce a word, and the word would be a judgement against runners in general.
+ */
+class WorkoutEffectivenessServiceTest {
+
+    private static final UUID ATHLETE = UUID.randomUUID();
+    private static final UUID WORKOUT = UUID.randomUUID();
+    private static final Instant WHEN = Instant.parse("2026-08-02T17:34:00Z");
+
+    private ActivityRepository activities;
+    private ActivityQueryRepository history;
+    private OneShotCoach coach;
+    private WorkoutEffectivenessService service;
+
+    @BeforeEach
+    void setUp() {
+        activities = mock(ActivityRepository.class);
+        history = mock(ActivityQueryRepository.class);
+        coach = mock(OneShotCoach.class);
+        AthleteClock clock = mock(AthleteClock.class);
+        when(clock.zoneOf(any(UUID.class))).thenReturn(ZoneId.of("Europe/Rome"));
+        service = new WorkoutEffectivenessService(activities, history, coach, clock);
+    }
+
+    @Test
+    @DisplayName("the coach's word is stored, so the second visit costs nothing")
+    void theGradeIsWrittenOnce() {
+        givenTheRun();
+        givenEarlierRuns(3);
+        givenTheCoachAnswers("BUONA");
+
+        assertThat(service.grade(ATHLETE, WORKOUT)).isEqualTo(WorkoutEffectiveness.GOOD);
+        verify(activities).recordEffectiveness(WORKOUT, ATHLETE, WorkoutEffectiveness.GOOD);
+    }
+
+    @Test
+    @DisplayName("a workout already graded is not graded again")
+    void anAlreadyGradedWorkoutIsNotReassessed() {
+        Activity run = givenTheRun();
+        run.setEffectiveness(WorkoutEffectiveness.EXCELLENT);
+
+        assertThat(service.grade(ATHLETE, WORKOUT)).isEqualTo(WorkoutEffectiveness.EXCELLENT);
+        verify(coach, never()).askForAdvice(any(), anyString(), anyString(), anyString(), any());
+    }
+
+    @Test
+    @DisplayName("one earlier session is not a trend, and nothing is asked")
+    void tooLittleHistoryCostsNothing() {
+        givenTheRun();
+        givenEarlierRuns(1);
+
+        assertThat(service.grade(ATHLETE, WORKOUT)).isNull();
+        verify(coach, never()).askForAdvice(any(), anyString(), anyString(), anyString(), any());
+        assertThat(service.ratingFor(ATHLETE, WORKOUT).pending())
+                .as("and the card must not offer to ask on every single page load")
+                .isFalse();
+    }
+
+    @Test
+    @DisplayName("another athlete's workout id grades nothing and spends nothing")
+    void aForeignWorkoutIsNotGraded() {
+        when(activities.findByIdAndUserId(WORKOUT, ATHLETE)).thenReturn(Optional.empty());
+
+        assertThat(service.grade(ATHLETE, WORKOUT)).isNull();
+        assertThat(service.ratingFor(ATHLETE, WORKOUT).exists()).isFalse();
+        verify(coach, never()).askForAdvice(any(), anyString(), anyString(), anyString(), any());
+    }
+
+    @Test
+    @DisplayName("an answer that is not one of the five words stores nothing")
+    void anUnusableAnswerIsNotStored() {
+        givenTheRun();
+        givenEarlierRuns(3);
+        givenTheCoachAnswers("I would need more context to judge this session.");
+
+        assertThat(service.grade(ATHLETE, WORKOUT)).isNull();
+        verify(activities, never()).recordEffectiveness(any(), any(), any());
+    }
+
+    @Test
+    @DisplayName("a coach who cannot answer stores nothing and leaves the tile empty")
+    void aRefusalIsNotAGrade() {
+        givenTheRun();
+        givenEarlierRuns(3);
+        when(coach.askForAdvice(any(), anyString(), anyString(), anyString(), any()))
+                .thenReturn(GymCoachReply.unavailable("dashboard.comment.error.dailyCap"));
+
+        assertThat(service.grade(ATHLETE, WORKOUT)).isNull();
+        verify(activities, never()).recordEffectiveness(any(), any(), any());
+    }
+
+    /**
+     * The athlete's example, as a prompt. Their earlier runs are 5 km; this one is 6 km at a slower
+     * pace. Both facts have to be in front of the coach or the grade is a judgement about running in
+     * general.
+     */
+    @Test
+    @DisplayName("the prompt carries this session and the athlete's earlier ones in the same sport")
+    void thePromptIsAboutThisAthlete() {
+        givenTheRun();
+        givenEarlierRuns(3);
+        givenTheCoachAnswers("GOOD");
+
+        service.grade(ATHLETE, WORKOUT);
+
+        ArgumentCaptor<String> context = ArgumentCaptor.forClass(String.class);
+        verify(coach).askForAdvice(eq(ATHLETE), anyString(), anyString(), context.capture(), any());
+        assertThat(context.getValue())
+                .contains("THE SESSION TO GRADE")
+                .contains("6.0 km")
+                .contains("6:32 per km")
+                .contains("THEIR EARLIER RUNNING SESSIONS")
+                .contains("5.0 km");
+    }
+
+    @Test
+    @DisplayName("only sessions that came before it count as its history")
+    void laterSessionsAreNotItsTrend() {
+        givenTheRun();
+        // A backfill lands a fortnight at once and a file uploaded today can be last month's race,
+        // so the rows above this one in the list are not the same set as what it came after - and
+        // only the second set is a trend.
+        when(history.findPage(eq(ATHLETE), any(ActivityFilter.class), anyInt(), eq(0)))
+                .thenReturn(List.of(earlierRun(-2), earlierRun(-1), earlierRun(5)));
+
+        assertThat(service.ratingFor(ATHLETE, WORKOUT).pending())
+                .as("one genuinely earlier session is not enough to judge against")
+                .isFalse();
+    }
+
+    @Test
+    @DisplayName("the history is read for the same sport, not for everything the athlete does")
+    void theComparisonIsWithinTheSport() {
+        givenTheRun();
+        givenEarlierRuns(3);
+        givenTheCoachAnswers("GOOD");
+
+        service.grade(ATHLETE, WORKOUT);
+
+        ArgumentCaptor<ActivityFilter> filter = ArgumentCaptor.forClass(ActivityFilter.class);
+        verify(history).findPage(eq(ATHLETE), filter.capture(), anyInt(), eq(0));
+        assertThat(filter.getValue().sportType())
+                .as("a gym session is no evidence about a run")
+                .isEqualTo(SportType.RUNNING.id());
+    }
+
+    /** 6 km at 6:32/km, which is the run on the athlete's own screenshot. */
+    private Activity givenTheRun() {
+        Activity run = new Activity(WORKOUT, ATHLETE, WHEN, SportType.RUNNING.id());
+        run.setDistanceMeters(new BigDecimal("6000.0"));
+        run.setDurationSeconds(2352);
+        run.setAvgPaceSecondsPerKm(new BigDecimal("392.0"));
+        run.setAvgHr((short) 161);
+        when(activities.findByIdAndUserId(WORKOUT, ATHLETE)).thenReturn(Optional.of(run));
+        return run;
+    }
+
+    /** That many 5 km runs, all before the one being graded. */
+    private void givenEarlierRuns(int howMany) {
+        when(history.findPage(eq(ATHLETE), any(ActivityFilter.class), anyInt(), eq(0)))
+                .thenReturn(java.util.stream.IntStream.rangeClosed(1, howMany)
+                        .mapToObj(days -> earlierRun(days))
+                        .toList());
+    }
+
+    /** One 5 km run, that many days before the session being graded. A negative number is after it. */
+    private static ActivitySummary earlierRun(int daysBefore) {
+        return new ActivitySummary(UUID.randomUUID(),
+                WHEN.minus(daysBefore, ChronoUnit.DAYS), SportType.RUNNING.id(), null,
+                1800, 5000.0, 360.0, 155, 170, null, null, null, null, "STRAVA", null);
+    }
+
+    private void givenTheCoachAnswers(String answer) {
+        when(coach.askForAdvice(any(), anyString(), anyString(), anyString(), any()))
+                .thenReturn(GymCoachReply.answered("<p>" + answer + "</p>"));
+    }
+}

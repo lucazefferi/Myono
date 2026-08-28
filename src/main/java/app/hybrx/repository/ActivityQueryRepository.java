@@ -1,0 +1,587 @@
+package app.hybrx.repository;
+
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Timestamp;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.ZoneOffset;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Repository;
+
+import app.hybrx.dto.ActivityFilter;
+import app.hybrx.dto.ActivitySummary;
+import app.hybrx.model.Activity;
+import app.hybrx.model.SportType;
+
+/**
+ * Read queries for activity lists and dashboard figures.
+ *
+ * <p>Separate from {@link ActivityRepository} (Spring Data, used for writes and single lookups)
+ * because these are reporting queries: they select a handful of columns, aggregate, and never need
+ * an entity. Running them through JPA would build objects only to discard them.
+ *
+ * <p><b>Every method takes a user id and every SQL statement filters on it.</b> That is not a
+ * convention here, it is the thing standing between one athlete and another's medical data (spec
+ * §7.6). Values are always bound as parameters — no SQL is ever assembled from user input.
+ */
+@Repository
+public class ActivityQueryRepository {
+
+    private final JdbcTemplate jdbc;
+
+    public ActivityQueryRepository(JdbcTemplate jdbc) {
+        this.jdbc = jdbc;
+    }
+
+    /**
+     * One page of the athlete's activities, newest first.
+     *
+     * <p>Matches the {@code (user_id, start_time DESC)} index exactly, so PostgreSQL uses it for
+     * both the filtering and the ordering and never sorts a result set in memory.
+     *
+     * @param limit  page size, already validated by the caller
+     * @param offset rows to skip
+     */
+    public List<ActivitySummary> findPage(UUID userId, ActivityFilter filter, int limit, int offset) {
+        StringBuilder sql = new StringBuilder(
+                "SELECT " + SUMMARY_COLUMNS + " FROM activities WHERE user_id = ?\n");
+        List<Object> params = new ArrayList<>();
+        params.add(userId);
+        appendFilters(sql, params, filter);
+
+        sql.append(" ORDER BY start_time DESC LIMIT ? OFFSET ?");
+        params.add(limit);
+        params.add(offset);
+
+        return jdbc.query(sql.toString(), this::mapSummary, params.toArray());
+    }
+
+    /**
+     * Sum of training load over a recent window, used for the acute:chronic ratio (RF-09).
+     *
+     * @param days how far back to look from now
+     * @return the total, or 0 when there is nothing recorded
+     */
+    public double trainingLoadOverLastDays(UUID userId, int days) {
+        Double total = jdbc.queryForObject("""
+                SELECT COALESCE(sum(training_load), 0)
+                FROM activities
+                WHERE user_id = ? AND start_time >= now() - make_interval(days => ?)
+                """, Double.class, userId, days);
+        return total != null ? total : 0.0;
+    }
+
+    /**
+     * How much of each sport since a given instant: sessions and distance.
+     *
+     * <p>For measuring the week against what the athlete said their week would be. Sessions and
+     * distance, because those are the two units a target is written in — "three gym sessions" and
+     * "fifteen kilometres of running" — and converting one into the other would invent a
+     * conversion nobody asked for. Returning only the count is what made a running target
+     * expressed in kilometres invisible.
+     *
+     * <p>The instant comes from the caller because a week begins at the athlete's own Monday
+     * midnight, and this class has no idea where they are.
+     *
+     * @return sport type to its totals, containing only sports actually trained
+     */
+    public Map<String, WeekTotals> weekTotalsBySportSince(UUID userId, Instant from) {
+        Map<String, WeekTotals> totals = new HashMap<>();
+        jdbc.query("""
+                SELECT sport_type,
+                       count(*)                     AS sessions,
+                       COALESCE(sum(distance_m), 0) AS meters
+                FROM activities
+                WHERE user_id = ? AND start_time >= ?
+                GROUP BY sport_type
+                """,
+                rs -> {
+                    totals.put(rs.getString("sport_type"),
+                            new WeekTotals(rs.getInt("sessions"), rs.getDouble("meters")));
+                },
+                userId, Timestamp.from(from));
+        return totals;
+    }
+
+    /** What one sport added up to in a week: how many times, and how far. */
+    public record WeekTotals(int sessions, double distanceMeters) {
+    }
+
+    /**
+     * Everything trained since a given instant, reduced to what the energy tile needs.
+     *
+     * <p>For the expenditure tile, which is asked for "today" — and today begins at the athlete's
+     * own midnight, so the caller passes the instant rather than this method assuming one.
+     *
+     * <p>A query rather than a sum over the recent-activities list, which is what the dashboard used
+     * to do. That list is capped at a handful of rows for the card that draws it, so a fourth
+     * workout in a day was silently not counted, and after a few days of not training the figure
+     * sometimes came from activities that were no longer today's at all. Both faults look identical
+     * from the outside: a number that will not move.
+     *
+     * <p>Rows rather than a {@code sum()}, because a null calorie figure is not a zero. Strava's
+     * bulk endpoint does not return calories at all, so summing in SQL counted a synced athlete's
+     * entire training week as costing nothing. The caller estimates what the provider left out —
+     * see {@link app.hybrx.service.DailyEnergyService}. There are only ever a handful of rows in a
+     * day, which is what makes reading them affordable.
+     *
+     * @return one row per workout, in no particular order
+     */
+    public List<TrainedEnergy> energySince(UUID userId, Instant since) {
+        return jdbc.query("""
+                SELECT sport_type, duration_s, moving_time_s, calories, source
+                FROM activities
+                WHERE user_id = ? AND start_time >= ?
+                """,
+                (rs, row) -> new TrainedEnergy(
+                        SportType.normalize(rs.getString("sport_type")),
+                        firstPositive(rs.getObject("moving_time_s", Integer.class),
+                                rs.getObject("duration_s", Integer.class)),
+                        rs.getObject("calories", Integer.class),
+                        rs.getString("source")),
+                userId, java.sql.Timestamp.from(since));
+    }
+
+    /**
+     * One workout, as the energy tile sees it.
+     *
+     * @param sport           what was done, for the MET when there is no measured figure
+     * @param durationSeconds moving time where the provider recorded one, elapsed otherwise
+     * @param providerKcal    the figure stored for this workout, or null when there is none
+     * @param source          where the row came from, which decides whether that figure was
+     *                        measured by anything
+     */
+    public record TrainedEnergy(SportType sport, Integer durationSeconds, Integer providerKcal,
+            String source) {
+
+        /**
+         * Whether this figure was measured by something other than us.
+         *
+         * <p>The source has to be part of the answer. A workout tracked in the application stores a
+         * calorie figure too — our own MET estimate, written when the session is saved — so "there
+         * is a number in the column" was reading as "a device measured it", and a day of nothing but
+         * gym sessions was presented as measured without the estimate marker. The stored figure is
+         * only somebody else's when somebody else produced it.
+         */
+        public boolean isMeasured() {
+            return providerKcal != null && !app.hybrx.model.Activity.SOURCE_IN_APP.equals(source);
+        }
+    }
+
+    /** Moving time when there is one, elapsed time otherwise; null when neither is usable. */
+    private static Integer firstPositive(Integer preferred, Integer fallback) {
+        if (preferred != null && preferred > 0) {
+            return preferred;
+        }
+        return fallback != null && fallback > 0 ? fallback : null;
+    }
+
+    /**
+     * Weekly distance totals for the bar chart on the dashboard.
+     *
+     * <p>Grouped in the database rather than in Java: returning 8 rows instead of every activity
+     * of the last two months keeps this cheap no matter how much the athlete trains.
+     *
+     * <p>Weeks begin on the athlete's Monday, not on UTC's. {@code date_trunc('week', ...)} truncates
+     * in the database session's zone, which is UTC — so between midnight and 02:00 Rome time on a
+     * Monday, UTC is still Sunday and this reported the previous week. Two hours a week during which
+     * the chart, and every percentage taken from it, disagreed with the "this week" tile beside it
+     * (which has always used the athlete's zone). Reported at 01:15 on a Monday: the tile said 0%
+     * and the coach quoted 34%.
+     *
+     * <p>The zone is a bind parameter rather than interpolated. It comes from the athlete's profile,
+     * which is ultimately something a browser told us, and {@code AT TIME ZONE} takes a parameter
+     * perfectly well — there is no reason for a value of that provenance to reach a statement as
+     * text.
+     *
+     * <p>Every week in the window comes back, including the ones with no training in them. They used
+     * to be absent, which made the chart lie by omission: five bars side by side read as five
+     * consecutive weeks, and the labels 22/06, 06/07, 13/07 skip a fortnight between them. A
+     * progression drawn that way looks steeper than it was. The weeks are generated first and the
+     * training joined onto them, so a quiet week is a bar at zero and says so.
+     *
+     * <p>The distance counts only the sports the athlete set a kilometre target for. Reported: 14 km
+     * of running and a 1.5 km walk shown as 16 km against a 12 km running goal. A walk is training
+     * and belongs in the session count and the duration - it is not part of a running target, and
+     * counting it there makes the one figure the card exists for wrong. With no target declared
+     * nothing is filtered, because the fallback basis is the athlete's own median distance and
+     * narrowing what feeds it would move the yardstick along with the measurement.
+     *
+     * @param zone the athlete's own zone, which decides where each week starts and ends
+     * @param countedSports sport ids whose distance counts towards the target; empty means all
+     * @return one row per week in the window, oldest first, including weeks with nothing in them
+     */
+    public List<WeeklyVolume> weeklyVolumes(UUID userId, int weeks, ZoneId zone, List<String> countedSports) {
+        String athleteZone = zone.getId();
+        // null, not an empty array: the filter below is written to be skipped entirely when there
+        // is nothing to filter by, and an empty array would match no sport at all - every bar zero.
+        String[] sports = countedSports == null || countedSports.isEmpty()
+                ? null : countedSports.toArray(String[]::new);
+
+        return jdbc.query("""
+                WITH week_series AS (
+                    SELECT generate_series(
+                             date_trunc('week', now() AT TIME ZONE ?) - make_interval(weeks => ?),
+                             date_trunc('week', now() AT TIME ZONE ?),
+                             interval '1 week') AS week_local
+                )
+                SELECT (w.week_local AT TIME ZONE ?) AS week_start,
+                       -- The casts are load-bearing. Written as "? IS NULL" the driver sends an
+                       -- untyped null, Postgres has nothing to infer a type from, and the whole
+                       -- statement is rejected: "could not determine data type of parameter $5".
+                       -- It only happened when the array *was* null - that is, for an athlete who
+                       -- has declared no kilometre target - so it never showed up until a new
+                       -- account opened its dashboard, and then the page was a 500.
+                       COALESCE(sum(a.distance_m)
+                                FILTER (WHERE ?::text[] IS NULL
+                                        OR a.sport_type = ANY(?::text[])), 0) AS meters,
+                       COALESCE(sum(a.duration_s), 0) AS seconds,
+                       count(a.id)                    AS sessions
+                FROM week_series w
+                LEFT JOIN activities a
+                       ON a.user_id = ?
+                      AND date_trunc('week', a.start_time AT TIME ZONE ?) = w.week_local
+                GROUP BY w.week_local
+                ORDER BY w.week_local
+                """,
+                (rs, row) -> new WeeklyVolume(
+                        rs.getTimestamp("week_start").toInstant(),
+                        rs.getDouble("meters"),
+                        rs.getInt("seconds"),
+                        rs.getInt("sessions")),
+                athleteZone, weeks, athleteZone, athleteZone, sports, sports, userId, athleteZone);
+    }
+
+    /**
+     * The same weeks, split by discipline: one row per week per sport asked for.
+     *
+     * <p>What the card needs to draw a bar per discipline side by side. The grid is built first -
+     * every week crossed with every sport - and the training joined onto it, so a discipline the
+     * athlete did nothing in that week is a row of zeros rather than a gap. Same reason the weekly
+     * series is generated: a missing row and a zero look identical in a list and completely
+     * different in a chart.
+     *
+     * <p>One statement rather than one per discipline. Two sports over nine weeks is eighteen rows;
+     * as eighteen queries it would be eighteen network round trips on a page that has a 300 ms
+     * budget.
+     *
+     * @param sports the disciplines to report, in any order; an empty list returns nothing, which is
+     *     correct - there is no chart to draw for an athlete who has declared no discipline
+     */
+    public List<SportWeek> weeklyVolumesBySport(
+            UUID userId, int weeks, ZoneId zone, List<String> sports) {
+
+        if (sports == null || sports.isEmpty()) {
+            return List.of();
+        }
+        String athleteZone = zone.getId();
+        String[] wanted = sports.toArray(String[]::new);
+
+        return jdbc.query("""
+                WITH week_series AS (
+                    SELECT generate_series(
+                             date_trunc('week', now() AT TIME ZONE ?) - make_interval(weeks => ?),
+                             date_trunc('week', now() AT TIME ZONE ?),
+                             interval '1 week') AS week_local
+                ), grid AS (
+                    SELECT w.week_local, s.sport
+                    FROM week_series w CROSS JOIN unnest(?) AS s(sport)
+                )
+                SELECT (g.week_local AT TIME ZONE ?) AS week_start,
+                       g.sport                        AS sport_type,
+                       COALESCE(sum(a.distance_m), 0) AS meters,
+                       COALESCE(sum(a.duration_s), 0) AS seconds,
+                       count(a.id)                    AS sessions
+                FROM grid g
+                LEFT JOIN activities a
+                       ON a.user_id = ? AND a.sport_type = g.sport
+                      AND date_trunc('week', a.start_time AT TIME ZONE ?) = g.week_local
+                GROUP BY g.week_local, g.sport
+                ORDER BY g.week_local, g.sport
+                """,
+                (rs, row) -> new SportWeek(
+                        rs.getTimestamp("week_start").toInstant(),
+                        rs.getString("sport_type"),
+                        rs.getDouble("meters"),
+                        rs.getInt("seconds"),
+                        rs.getInt("sessions")),
+                athleteZone, weeks, athleteZone, wanted, athleteZone, userId, athleteZone);
+    }
+
+    /** One discipline's totals in one week. */
+    public record SportWeek(Instant weekStart, String sportType, double distanceMeters,
+            int durationSeconds, int sessions) {
+    }
+
+    /** A single week's totals. */
+    public record WeeklyVolume(Instant weekStart, double distanceMeters, int durationSeconds, int sessions) {
+    }
+
+    /**
+     * The athlete's most recent sessions in the sport they train most, newest first reversed to
+     * oldest first for drawing.
+     *
+     * <p>The weekly chart hides the shape of a week: four easy runs and one long one add up to the
+     * same bar as five identical ones. This is the same question at a different resolution.
+     *
+     * <p>One sport, because a bar chart mixing eight kilometres of running with forty of cycling is
+     * a chart about nothing. Which sport is not a setting: it is whichever they have recorded most
+     * over the window, worked out in the same statement.
+     */
+    public List<SessionDistance> recentSessionDistances(UUID userId, int sessions, int overDays) {
+        return jdbc.query("""
+                WITH main_sport AS (
+                    SELECT sport_type FROM activities
+                    WHERE user_id = ? AND start_time >= now() - make_interval(days => ?)
+                      AND distance_m > 0
+                    GROUP BY sport_type ORDER BY count(*) DESC, sport_type LIMIT 1
+                )
+                SELECT start_time, distance_m FROM activities
+                WHERE user_id = ? AND distance_m > 0
+                  AND sport_type = (SELECT sport_type FROM main_sport)
+                ORDER BY start_time DESC
+                LIMIT ?
+                """,
+                (rs, row) -> new SessionDistance(
+                        rs.getTimestamp("start_time").toInstant(),
+                        rs.getDouble("distance_m")),
+                userId, overDays, userId, sessions);
+    }
+
+    /** One session, reduced to when it happened and how far it went. */
+    public record SessionDistance(Instant startedAt, double distanceMeters) {
+    }
+
+    /**
+     * The last runs that came with a cadence, newest first.
+     *
+     * <p>Reported from production: the coach kept telling the athlete his cadence was at the lower
+     * limit, when the recent runs had been well inside the range — <i>"continua a parlarmi di cadenza
+     * media bassa ma negli ultimi allenamenti era molto meglio, deve verificare a OGNI allenamento
+     * TUTTI i dati disponibili e adeguarsi"</i>. It was reading a note somebody had written months
+     * before, because no cadence figure was ever put in front of it; the only cure for a coach
+     * quoting an old reading is a current one beside it.
+     *
+     * <p>Runs only, and only those with a cadence. A run without one is a row the coach can say
+     * nothing about, and cycling cadence is a different quantity measured at the crank.
+     *
+     * <p>Distance and duration come too, because stride length is the other half of the pair that
+     * matters and it is arithmetic over these three — no column holds it.
+     */
+    public List<RunningForm> recentRunningForm(UUID userId, int sessions) {
+        return jdbc.query("""
+                SELECT start_time, avg_cadence, distance_m, duration_s
+                FROM activities
+                WHERE user_id = ? AND sport_type = ? AND avg_cadence IS NOT NULL AND avg_cadence > 0
+                ORDER BY start_time DESC
+                LIMIT ?
+                """,
+                (rs, row) -> new RunningForm(
+                        rs.getTimestamp("start_time").toInstant(),
+                        rs.getInt("avg_cadence"),
+                        nullableDouble(rs, "distance_m"),
+                        nullableInt(rs, "duration_s")),
+                userId, SportType.RUNNING.id(), sessions);
+    }
+
+    /**
+     * One run's form, as the device stored it.
+     *
+     * @param avgCadence <b>per leg</b>, which is how both Strava and a Garmin FIT session record it.
+     *     Doubling it is {@code app.hybrx.service.RunningForm}'s job and must happen before any of
+     *     this reaches a prompt, or the coach reads 88 where the athlete ran 176
+     */
+    public record RunningForm(Instant startedAt, int avgCadence, Double distanceMeters,
+            Integer durationSeconds) {
+    }
+
+    /**
+     * The athlete's best time at each classic distance, as activity id to distance id.
+     *
+     * <p>Four buckets, with a tolerance either side, because nobody's watch stops at exactly 10.00 km:
+     * 5k, 10k, half and marathon. An activity in a bucket is a personal best when no other activity of
+     * the same sport in the same bucket was faster.
+     *
+     * <p>Two rules keep the badge honest, and both are in the SQL rather than in a comment:
+     *
+     * <ul>
+     *   <li><b>partitioned by sport.</b> The fastest 10 km of the athlete's life on a bicycle is not
+     *       their 10 km running record. Mixing them would hand a cyclist a running PB they never ran;
+     *   <li><b>at least two attempts.</b> With one 10 km run in the account, that run is trivially the
+     *       best one and calling it a record means nothing. A record is something you beat.
+     * </ul>
+     *
+     * <p>Ordered by duration then id, so the tie between two identical times resolves the same way on
+     * every read rather than moving the badge between two rows at random.
+     *
+     * <p>Total time, not moving time: it is the figure the history list already prints beside the
+     * distance, and a badge that disagreed with the number next to it would be worse than no badge.
+     * Moving time is also null for most imported activities.
+     *
+     * <p>One statement over the whole account rather than a query per row. An athlete with a thousand
+     * activities has at most four records, and the window functions do the counting in the database.
+     */
+    public Map<UUID, String> personalBests(UUID userId) {
+        Map<UUID, String> bests = new LinkedHashMap<>();
+        jdbc.query("""
+                WITH bucketed AS (
+                    SELECT a.id, a.sport_type, a.duration_s,
+                           CASE WHEN a.distance_m BETWEEN 4700  AND 5500  THEN '5k'
+                                WHEN a.distance_m BETWEEN 9500  AND 10900 THEN '10k'
+                                WHEN a.distance_m BETWEEN 20500 AND 22000 THEN 'half'
+                                WHEN a.distance_m BETWEEN 41500 AND 43500 THEN 'marathon'
+                           END AS bucket
+                      FROM activities a
+                     WHERE a.user_id = ?
+                       AND a.distance_m IS NOT NULL
+                       AND a.duration_s IS NOT NULL
+                       AND a.duration_s > 0
+                ), ranked AS (
+                    SELECT id, bucket,
+                           row_number() OVER (
+                               PARTITION BY sport_type, bucket ORDER BY duration_s, id) AS place,
+                           count(*) OVER (PARTITION BY sport_type, bucket) AS attempts
+                      FROM bucketed
+                     WHERE bucket IS NOT NULL
+                )
+                SELECT id, bucket FROM ranked WHERE place = 1 AND attempts >= 2
+                """,
+                rs -> {
+                    bests.put(rs.getObject("id", UUID.class), rs.getString("bucket"));
+                },
+                userId);
+        return bests;
+    }
+
+    /**
+     * Every workout since a cutoff, newest first, capped.
+     *
+     * <p>For the last-session card, which groups by the day trained rather than by sport: the
+     * athlete asked to see the last day they trained and, behind one control, the day before it.
+     * Which rows fall on which day is a question about their own time zone, so the grouping happens
+     * in Java where the zone is known — see LastSessionsService.
+     *
+     * <p>It replaces a DISTINCT ON (sport_type) query that returned the newest workout in each
+     * discipline. That answered a different question, and the card that asked it drew a heading per
+     * sport where the athlete wanted a day.
+     *
+     * <p>One pass over the {@code (user_id, start_time DESC)} index. The cap is a guard rather than
+     * a page size: two days of training is a handful of rows, and the limit only matters for an
+     * athlete who logged dozens in one day.
+     *
+     * @param since the oldest start time worth reading, so a card about this week does not scan a
+     *              year of history
+     * @param limit the most rows to return, newest first
+     */
+    public List<ActivitySummary> since(UUID userId, Instant since, int limit) {
+        // Newlines around the column list, spelled out. A text block strips the trailing space from
+        // every line, so "SELECT " + the columns runs together as "SELECTid, start_time, ..." and
+        // the columns run into the FROM at the other end. Neither is a compile error; the first
+        // thing that says so is Postgres, at runtime, on the athlete's dashboard.
+        return jdbc.query("SELECT\n" + SUMMARY_COLUMNS + "\n" + """
+                FROM activities
+                WHERE user_id = ? AND start_time >= ?
+                ORDER BY start_time DESC
+                LIMIT ?
+                """,
+                this::mapSummary,
+                userId, java.sql.Timestamp.from(since), limit);
+    }
+
+    /** Appends optional filters as bound parameters. */
+    private void appendFilters(StringBuilder sql, List<Object> params, ActivityFilter filter) {
+        if (filter == null) {
+            return;
+        }
+        if (filter.sportType() != null && !filter.sportType().isBlank()) {
+            sql.append(" AND sport_type = ?");
+            params.add(filter.sportType());
+        }
+        if (filter.from() != null) {
+            sql.append(" AND start_time >= ?");
+            params.add(java.sql.Timestamp.from(filter.from().atStartOfDay(ZoneOffset.UTC).toInstant()));
+        }
+        if (filter.to() != null) {
+            // Inclusive of the whole end day, which is what a person means by "up to the 14th".
+            sql.append(" AND start_time < ?");
+            params.add(java.sql.Timestamp.from(
+                    filter.to().plusDays(1).atStartOfDay(ZoneOffset.UTC).toInstant()));
+        }
+    }
+
+    /**
+     * The columns {@link #mapSummary} reads, in one place because two queries feed it.
+     *
+     * <p>They did not share this, and the consequence reached production. A column was added to the
+     * summary, to the mapper and to the paged query, and the dashboard's own query went on selecting
+     * the old list. The mapper then asked a result set for a column that was not in it, which is not
+     * a compile error, not a unit-test failure
+     * (every test here mocks this interface) and not a startup failure. It is one page throwing at
+     * runtime, in front of the athlete.
+     *
+     * <p>Sharing the list makes the next column one edit instead of two, and makes forgetting the
+     * second one impossible rather than merely unlikely.
+     */
+    private static final String SUMMARY_COLUMNS = """
+            id, start_time, sport_type, title, duration_s, distance_m,
+            avg_pace_s_km, avg_hr, max_hr, training_load, avg_cadence, avg_power_w,
+            calories, source, external_id""";
+
+    private ActivitySummary mapSummary(ResultSet rs, int rowNum) throws SQLException {
+        String source = rs.getString("source");
+        return new ActivitySummary(
+                rs.getObject("id", UUID.class),
+                rs.getTimestamp("start_time").toInstant(),
+                rs.getString("sport_type"),
+                rs.getString("title"),
+                nullableInt(rs, "duration_s"),
+                nullableDouble(rs, "distance_m"),
+                nullableDouble(rs, "avg_pace_s_km"),
+                nullableInt(rs, "avg_hr"),
+                nullableInt(rs, "max_hr"),
+                nullableDouble(rs, "training_load"),
+                nullableInt(rs, "avg_cadence"),
+                nullableInt(rs, "avg_power_w"),
+                nullableInt(rs, "calories"),
+                source,
+                inAppSessionId(source, rs.getString("external_id")));
+    }
+
+    /**
+     * The workout session behind an in-app row.
+     *
+     * <p>Only for {@code IN_APP}, and parsed rather than trusted: {@code external_id} holds a
+     * Strava id for one source and a file hash for another, so reading it as a session id anywhere
+     * else would be wrong. A value that is not a UUID yields null rather than an exception — a
+     * malformed row must not be able to take the whole history page down.
+     */
+    private static UUID inAppSessionId(String source, String externalId) {
+        if (!Activity.SOURCE_IN_APP.equals(source) || externalId == null) {
+            return null;
+        }
+        try {
+            return UUID.fromString(externalId);
+        } catch (IllegalArgumentException notAUuid) {
+            return null;
+        }
+    }
+
+    /** {@code getInt} turns SQL NULL into 0, which would look like a real measurement. */
+    private Integer nullableInt(ResultSet rs, String column) throws SQLException {
+        int value = rs.getInt(column);
+        return rs.wasNull() ? null : value;
+    }
+
+    private Double nullableDouble(ResultSet rs, String column) throws SQLException {
+        double value = rs.getDouble(column);
+        return rs.wasNull() ? null : value;
+    }
+}

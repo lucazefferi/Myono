@@ -1,0 +1,1210 @@
+package app.hybrx.service;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.ZoneId;
+import java.time.format.DateTimeParseException;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.context.event.EventListener;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import app.hybrx.dto.PlannedSessionForm;
+import app.hybrx.dto.PlannedSessionView;
+import app.hybrx.dto.WeekAtAGlance;
+import app.hybrx.dto.TrainingPlanView;
+import app.hybrx.event.ActivityImportedEvent;
+import app.hybrx.event.ActivityRemovedEvent;
+import app.hybrx.model.Activity;
+import app.hybrx.model.PlannedSession;
+import app.hybrx.model.PlannedStatus;
+import app.hybrx.model.SportType;
+import app.hybrx.repository.ActivityRepository;
+import app.hybrx.repository.PlannedSessionRepository;
+
+/**
+ * What the athlete has written down for the days ahead.
+ *
+ * <p>The application could say what happened, and what a week still owed in total. It could not say
+ * "Thursday, easy 8 km" — so every card that wanted to talk about the future inferred it from a
+ * weekly subtraction, and the coach was explicitly forbidden from naming a day, because a sentence
+ * about "your session at six" built out of arithmetic is the coach telling the athlete something
+ * nobody told it. This service is where somebody actually tells it.
+ *
+ * <p><b>Nothing here costs a completion.</b> Writing down Thursday is not a question for a model, and
+ * a form that billed the athlete for saving a row would be indefensible. The AI interaction counter
+ * is untouched by everything in this class.
+ *
+ * <p><b>Nothing is ticked off by hand.</b> A workout that lands on a day a session was planned for,
+ * in the same discipline, fulfils it — imported from Strava, or finished in the app. An athlete who
+ * has to mark their own plan complete stops doing it within a week, and then the plan is a list of
+ * things that never happened.
+ */
+@Service
+public class PlannedSessionService {
+
+    private static final Logger log = LoggerFactory.getLogger(PlannedSessionService.class);
+
+    /**
+     * How far ahead somebody can plan, and how far back a plan can be entered.
+     *
+     * <p>A year forward covers a marathon build and the race itself. Backwards is for the athlete
+     * who writes up last week on Sunday evening, which is a real habit — but a session planned three
+     * years ago is a typo in the year field, and accepting it puts a row in the list that nothing
+     * will ever resolve.
+     */
+    private static final int MOST_DAYS_AHEAD = 366;
+    private static final int MOST_DAYS_BEHIND = 31;
+
+    /** Bounds on the two figures, matching the CHECK constraints in the migration. */
+    private static final BigDecimal SHORTEST_KM = new BigDecimal("0.1");
+    private static final BigDecimal LONGEST_KM = new BigDecimal("500");
+    private static final int SHORTEST_MINUTES = 5;
+    private static final int LONGEST_MINUTES = 600;
+
+    /** Longest note, matching the column. Long enough for "portati le scarpe da trail". */
+    private static final int LONGEST_NOTE = 300;
+
+    /**
+     * How many open sessions one athlete may hold.
+     *
+     * <p>Not a business rule — a bound. Every page that reads this list reads all of it, and a
+     * script filling the table would make the dashboard slow for the one account and the database
+     * larger for everybody.
+     */
+    private static final int MOST_OPEN_SESSIONS = 200;
+
+    /** The window the agenda page shows: last week, so nothing missed disappears, and a month ahead. */
+    private static final int AGENDA_DAYS_BEHIND = 7;
+    private static final int AGENDA_DAYS_AHEAD = 31;
+
+    private final PlannedSessionRepository sessions;
+    private final ActivityRepository activities;
+    private final TrainingPlanService plans;
+    private final AthleteClock clock;
+    private final DashboardService dashboard;
+
+    public PlannedSessionService(PlannedSessionRepository sessions, ActivityRepository activities,
+            TrainingPlanService plans, AthleteClock clock, DashboardService dashboard) {
+        this.sessions = sessions;
+        this.activities = activities;
+        this.plans = plans;
+        this.clock = clock;
+        this.dashboard = dashboard;
+    }
+
+    // ---------- reading ----------
+
+    /**
+     * The agenda: last week and the month ahead, in the order the athlete reads it.
+     *
+     * <p>A week backwards on purpose. A session nobody did and nobody skipped is the most useful line
+     * on this page, and a list that started at today would quietly become a record of successes.
+     */
+    @Transactional(readOnly = true)
+    public List<PlannedSessionView> agenda(UUID userId) {
+        LocalDate today = clock.today(userId);
+        return view(userId, sessions.between(userId,
+                today.minusDays(AGENDA_DAYS_BEHIND), today.plusDays(AGENDA_DAYS_AHEAD)));
+    }
+
+    /**
+     * The week as day rows, Monday first.
+     *
+     * <p>The agenda has always been a list, which answers "what have I got planned" and not the
+     * question an athlete actually asks it — "which day is free". A list of four sessions does not
+     * say which three days are empty; seven rows say it by construction, because a day with nothing
+     * in it is a row with nothing in it and cannot claim otherwise. It is the same trick the proposed
+     * week uses one card up, and Davide asked for the agenda to work the same way.
+     *
+     * <p><b>Monday to Sunday, not seven days from today.</b> This grid used to start on today, on the
+     * argument that a planning surface should not spend rows on days that have happened. Reported
+     * from production as a "NO!", and the report is right: a rolling grid has no week in it. An
+     * athlete on a Saturday with one run left cannot see that they have all but closed a week,
+     * because the four sessions that made the week are behind the left edge — and the days it does
+     * show belong to two different weeks, so nothing on the screen adds up to a target. The days
+     * already gone are the point: they are what the week amounts to.
+     *
+     * <p>Next week is appended once this one is closing, on the Saturday and the Sunday — otherwise
+     * an athlete planning the week ahead, which is exactly what they are doing at the weekend, would
+     * accept a plan and watch it land nowhere they can see.
+     */
+    @Transactional(readOnly = true)
+    public List<AgendaDay> week(UUID userId) {
+        LocalDate today = clock.today(userId);
+        TrainingWeek week = TrainingWeek.containing(today);
+        // Sette righe, sempre. Nel fine settimana ne comparivano quattordici, per dare un posto dove
+        // atterrare a chi stava programmando la settimana dopo; adesso quel posto e' il calendario
+        // del mese qui sotto, che lo mostra tutto invece di sette giorni scelti dal giorno in cui
+        // capita di guardare. Chiesto cosi': "la settimana prossima deve mostrare calendario del
+        // mese completo".
+        LocalDate last = week.sunday();
+
+        List<PlannedSession> booked = sessions.between(userId, week.monday(), last);
+        List<PlannedSessionView> found = view(userId, booked);
+
+        // What actually happened on the days already gone.
+        //
+        // Reported by Davide: the rows behind today said "riposo" on days he had trained. They were
+        // right about the plan and wrong about the week - this grid is built from planned_sessions,
+        // and a workout done without having been planned first is in neither that table nor this
+        // list. A row that says "rest" on a day somebody ran is worse than no row at all, and it was
+        // the reason the days behind today were worth drawing in the first place.
+        //
+        // Only up to today, and only what is not already accounted for: a session the athlete
+        // planned and then completed is closed by the activity that completed it, so listing that
+        // activity again would draw the same workout twice on one day.
+        // Read off the entities rather than the views: the view is what the page draws and it does
+        // not carry the link, deliberately - nothing on screen needs an activity id.
+        java.util.Set<UUID> alreadyShown = booked.stream()
+                .map(PlannedSession::getDoneActivityId)
+                .filter(java.util.Objects::nonNull)
+                .collect(java.util.stream.Collectors.toSet());
+        ZoneId zone = clock.zoneOf(userId);
+        List<Activity> done = activities.findByUserIdAndStartTimeBetweenOrderByStartTimeAsc(
+                        userId,
+                        week.monday().atStartOfDay(zone).toInstant(),
+                        today.atStartOfDay(zone).toInstant())
+                .stream()
+                .filter(activity -> !alreadyShown.contains(activity.getId()))
+                .toList();
+
+        List<AgendaDay> days = new ArrayList<>();
+        for (LocalDate day = week.monday(); !day.isAfter(last); day = day.plusDays(1)) {
+            LocalDate dayOfRow = day;
+            days.add(new AgendaDay(dayOfRow,
+                    found.stream()
+                            .filter(session -> session.plannedOn().equals(dayOfRow))
+                            .toList(),
+                    done.stream()
+                            .filter(activity -> activity.getStartTime().atZone(zone).toLocalDate()
+                                    .equals(dayOfRow))
+                            .map(DoneRow::of)
+                            .toList()));
+        }
+        return days;
+    }
+
+    /**
+     * One workout that actually happened, for a day the agenda has already passed.
+     *
+     * <p>Its own small shape rather than the whole {@link Activity}: the row shows a discipline and
+     * one figure, and handing an entity to a template is how a template ends up deciding what a
+     * figure means. Deliberately not a {@link PlannedSessionView} either — nothing here can be moved,
+     * skipped or deleted, and a type that carries those affordances would invite them onto the page.
+     */
+    public record DoneRow(SportType sport, java.math.BigDecimal distanceKm, Integer durationMin) {
+
+        static DoneRow of(Activity activity) {
+            java.math.BigDecimal km = activity.getDistanceMeters() == null ? null
+                    : activity.getDistanceMeters()
+                            .divide(new java.math.BigDecimal("1000"), 1,
+                                    java.math.RoundingMode.HALF_UP);
+            Integer minutes = activity.getDurationSeconds() == null ? null
+                    : activity.getDurationSeconds() / 60;
+            // The column is a string; SportType.normalize falls back for anything a provider sends that
+            // this application has no name for, so an unusual sport is drawn rather than dropped.
+            return new DoneRow(SportType.normalize(activity.getSportType()), km, minutes);
+        }
+
+        /** The i18n key suffix, so the template names no sport of its own. */
+        public String sportSuffix() {
+            return sport.name().toLowerCase(java.util.Locale.ROOT);
+        }
+
+        public boolean hasDistance() {
+            return distanceKm != null && distanceKm.signum() > 0;
+        }
+
+        public boolean hasDuration() {
+            return durationMin != null && durationMin > 0;
+        }
+
+        /** The athlete's own decimal separator: 8,4 km in Italian and 8.4 km in English. */
+        public String distanceLabel(java.util.Locale locale) {
+            return String.format(locale, "%.1f", distanceKm);
+        }
+    }
+
+    /**
+     * This calendar week as seven columns, with what became of each session.
+     *
+     * <p>Asked for by Davide, and drawn by him: the same seven-column shape as the chart underneath
+     * it, the weekday under each column and the planned discipline above it, with a tick on the
+     * sessions done and a cross on the ones that were not. The card it replaces said the same thing
+     * in a paragraph of what was missing, and a paragraph is not something you read at a glance.
+     *
+     * <p>Built from both halves of the week, because either alone lies. The planned sessions say what
+     * was meant to happen and what became of it; the activities say what actually happened, including
+     * the workouts nobody planned first — and a strip built only from the plan would print an empty
+     * Monday for somebody who ran on it. Anything that closed a planned session is left out of the
+     * second list so one workout is one mark.
+     *
+     * <p>Seven columns and only seven: this is the week the athlete is in. The agenda is where the
+     * week ahead is planned, and this is a reading of the one being lived.
+     *
+     * <p>Free: two bounded reads and a subtraction. Nothing here spends a completion, which is why it
+     * can sit at the top of the page and be right every time it is drawn.
+     */
+    @Transactional(readOnly = true)
+    public WeekAtAGlance thisWeek(UUID userId) {
+        LocalDate today = clock.today(userId);
+        TrainingWeek week = TrainingWeek.containing(today);
+        ZoneId zone = clock.zoneOf(userId);
+
+        List<PlannedSession> booked = sessions.between(userId, week.monday(), week.sunday());
+        List<PlannedSessionView> plan = view(userId, booked);
+
+        java.util.Set<UUID> closed = booked.stream()
+                .map(PlannedSession::getDoneActivityId)
+                .filter(java.util.Objects::nonNull)
+                .collect(java.util.stream.Collectors.toSet());
+        List<Activity> unplanned = activities.findByUserIdAndStartTimeBetweenOrderByStartTimeAsc(
+                        userId,
+                        week.monday().atStartOfDay(zone).toInstant(),
+                        week.sunday().plusDays(1).atStartOfDay(zone).toInstant())
+                .stream()
+                .filter(activity -> !closed.contains(activity.getId()))
+                .toList();
+
+        List<WeekAtAGlance.Day> days = new ArrayList<>();
+        // Workouts still looking for a session to belong to, so one workout closes one session.
+        List<Activity> loose = new ArrayList<>(unplanned);
+
+        for (LocalDate day = week.monday(); !day.isAfter(week.sunday()); day = day.plusDays(1)) {
+            LocalDate dayOfColumn = day;
+
+            // What the day was for, each discipline named once. A day with two gym sessions on it is
+            // still a day of "pesi" - reported as "non capisco perché conta due volte pesi", and the
+            // athlete was right that a column is no place to count.
+            //
+            // Il valore dice se quella disciplina e' saltata. Fatto vince sempre su saltato: chi ha
+            // in programma due volte i pesi e ne fa una ha fatto i pesi, e una riga rossa su "pesi"
+            // in un giorno in cui e' stato in palestra e' la stessa bugia al contrario.
+            java.util.LinkedHashMap<String, Boolean> sports = new java.util.LinkedHashMap<>();
+            // I chilometri previsti, per disciplina, sommati sul giorno: "nelle corse ci va messo
+            // quanti km sono previsti". Vengono solo dal programma - un allenamento registrato ma
+            // non programmato non ha una previsione da mostrare, e inventargliene una qui vorrebbe
+            // dire scrivere sotto "Corsa" una cifra che nessuno ha deciso.
+            java.util.LinkedHashMap<String, java.math.BigDecimal> km = new java.util.LinkedHashMap<>();
+            boolean trained = false;
+            boolean plannedAndGone = false;
+            boolean plannedAhead = false;
+
+            for (PlannedSessionView session : plan) {
+                if (!session.plannedOn().equals(dayOfColumn)) {
+                    continue;
+                }
+                // A workout on the same day in the same discipline fulfils the session - the
+                // application's own rule for closing a plan, applied at read time as well, so the
+                // strip cannot draw a cross on a day the athlete demonstrably trained.
+                Activity matching = claim(loose, session, dayOfColumn, zone);
+
+                if (session.distanceKm() != null) {
+                    km.merge(session.sportSuffix(), session.distanceKm(), java.math.BigDecimal::add);
+                }
+
+                if (session.isDone() || matching != null) {
+                    trained = true;
+                    sports.put(session.sportSuffix(), false);
+                } else if (!session.isOpen() || dayOfColumn.isBefore(today)) {
+                    // Skipped on purpose, or the day went by with nothing recorded. One mark either
+                    // way: the session did not happen. Skipped counts on the day it was skipped,
+                    // today included - an athlete who has dropped today's run has dropped it.
+                    plannedAndGone = true;
+                    // merge, non put: se la stessa disciplina risulta gia' fatta oggi, resta fatta.
+                    sports.merge(session.sportSuffix(), true, (gia, adesso) -> gia && adesso);
+                } else {
+                    plannedAhead = true;
+                    sports.putIfAbsent(session.sportSuffix(), false);
+                }
+            }
+
+            for (Activity activity : List.copyOf(loose)) {
+                if (activity.getStartTime().atZone(zone).toLocalDate().equals(dayOfColumn)) {
+                    // Un allenamento registrato e' un fatto: sovrascrive anche una riga rossa messa
+                    // poco fa da una seduta della stessa disciplina rimasta aperta.
+                    sports.put(SportType.normalize(activity.getSportType()).name()
+                            .toLowerCase(Locale.ROOT), false);
+                    trained = true;
+                    loose.remove(activity);
+                }
+            }
+
+            // One state for the day, and training beats everything: a day with a workout on it is a
+            // day that happened, whatever else was also written down for it.
+            WeekAtAGlance.State state = trained ? WeekAtAGlance.State.DONE
+                    : plannedAndGone ? WeekAtAGlance.State.MISSED
+                    : plannedAhead ? WeekAtAGlance.State.AHEAD
+                    : WeekAtAGlance.State.REST;
+            days.add(new WeekAtAGlance.Day(dayOfColumn,
+                    sports.entrySet().stream()
+                            .map(riga -> new WeekAtAGlance.Sport(riga.getKey(), riga.getValue(),
+                                    km.get(riga.getKey())))
+                            .toList(),
+                    state));
+        }
+
+        return new WeekAtAGlance(List.copyOf(days));
+    }
+
+    /**
+     * The application's rule for when a workout closes a planned session, in one place.
+     *
+     * <p>A workout on the same day in the same discipline fulfils the session, whether or not anybody
+     * ticked anything: nothing here is marked off by hand. Applied at read time as well as when a
+     * workout lands, so a strip cannot draw a cross on a day the athlete demonstrably trained.
+     *
+     * <p>The workout is <em>consumed</em>: it is taken out of the list, so two sessions on one day
+     * cannot both be closed by the same run. That is why this takes a mutable list and why it is one
+     * method rather than a predicate — the removal and the decision are the same act, and separating
+     * them is how a session gets counted twice.
+     *
+     * @param loose   workouts not yet claimed by any session; the match is removed from it
+     * @return the workout that closes this session, or null when nothing does
+     */
+    private static Activity claim(
+            List<Activity> loose, PlannedSessionView session, LocalDate day, ZoneId zone) {
+
+        if (session.isDone()) {
+            return null;
+        }
+        Activity matching = loose.stream()
+                .filter(a -> a.getStartTime().atZone(zone).toLocalDate().equals(day))
+                .filter(a -> SportType.normalize(a.getSportType()) == session.sport())
+                .findFirst()
+                .orElse(null);
+        if (matching != null) {
+            loose.remove(matching);
+        }
+        return matching;
+    }
+
+    /**
+     * How well the athlete kept to their plan, per discipline, over whole past weeks.
+     *
+     * <p>Written for the habit insights, which used to be produced from a list of weekly distances and
+     * nothing else — so the model invented behaviour it had no way of knowing, and told an athlete who
+     * had run on the Sunday that he <i>"tende a saltare le sessioni di corsa"</i>. If the coach is
+     * going to say somebody skips sessions, this is the count that has to say so first.
+     *
+     * <p><b>Whole weeks that are over, only.</b> The window ends last Sunday and never includes the
+     * current week, which makes the second half of the same complaint impossible by construction: a
+     * session planned for today cannot be counted as missed, because today is not in the window at
+     * all. A habit is not a thing you can read off the day you are standing in anyway.
+     *
+     * <p>The same fulfilment rule as the week strip — see {@link #claim} — so the two cannot disagree
+     * about whether a session happened.
+     *
+     * @param weeks how many completed weeks to read back over
+     * @return one entry per discipline the athlete booked anything in; empty when nothing was planned
+     */
+    @Transactional(readOnly = true)
+    public Map<SportType, Adherence> adherence(UUID userId, int weeks) {
+        LocalDate today = clock.today(userId);
+        ZoneId zone = clock.zoneOf(userId);
+        LocalDate lastSunday = TrainingWeek.containing(today).monday().minusDays(1);
+        LocalDate from = lastSunday.minusWeeks(weeks).plusDays(1);
+
+        List<PlannedSession> booked = sessions.between(userId, from, lastSunday);
+        if (booked.isEmpty()) {
+            return Map.of();
+        }
+        List<PlannedSessionView> plan = view(userId, booked);
+
+        java.util.Set<UUID> closed = booked.stream()
+                .map(PlannedSession::getDoneActivityId)
+                .filter(java.util.Objects::nonNull)
+                .collect(java.util.stream.Collectors.toSet());
+        List<Activity> loose = new ArrayList<>(
+                activities.findByUserIdAndStartTimeBetweenOrderByStartTimeAsc(
+                                userId,
+                                from.atStartOfDay(zone).toInstant(),
+                                lastSunday.plusDays(1).atStartOfDay(zone).toInstant())
+                        .stream()
+                        .filter(activity -> !closed.contains(activity.getId()))
+                        .toList());
+
+        Map<SportType, int[]> counts = new java.util.EnumMap<>(SportType.class);
+        for (PlannedSessionView session : plan) {
+            boolean done = session.isDone()
+                    || claim(loose, session, session.plannedOn(), zone) != null;
+            int[] tally = counts.computeIfAbsent(session.sport(), sport -> new int[2]);
+            tally[0]++;
+            if (!done) {
+                // Every day in the window is in the past, so anything not done is a session that did
+                // not happen - deliberately skipped or quietly let go, which as a habit is the same.
+                tally[1]++;
+            }
+        }
+
+        Map<SportType, Adherence> adherence = new java.util.EnumMap<>(SportType.class);
+        counts.forEach((sport, tally) -> adherence.put(sport, new Adherence(tally[0], tally[1])));
+        return Map.copyOf(adherence);
+    }
+
+    /**
+     * One discipline's record against its own plan.
+     *
+     * @param planned sessions booked in the window
+     * @param missed  how many of them did not happen
+     */
+    public record Adherence(int planned, int missed) {
+
+        public int done() {
+            return planned - missed;
+        }
+    }
+
+    /**
+     * The sessions the week grid does not draw.
+     *
+     * <p>Reported by Davide about the agenda page: <i>"ripete le stesse cose e non si capisce a cosa
+     * dovrebbe servire"</i>. The grid and the list below it were the same sessions rendered twice,
+     * because the list was the original view and the grid was added beside it without anybody
+     * deciding which of the two owned a session.
+     *
+     * <p>The grid owns the week — that is the question the page is opened with. This is the
+     * remainder, and both halves of it are real: something planned further ahead than the grid
+     * reaches, and something left before this Monday that was neither done nor deliberately skipped.
+     * A session in the second group is the most useful line on the page and the one a grid of the
+     * current week cannot show.
+     *
+     * <p>Sessions before this Monday that <em>were</em> resolved are left out. They are history, the
+     * grid has moved past them, and a list of finished work is not a thing to act on.
+     */
+    @Transactional(readOnly = true)
+    public List<PlannedSessionView> outsideTheWeek(UUID userId) {
+        LocalDate today = clock.today(userId);
+        TrainingWeek week = TrainingWeek.containing(today);
+        // La griglia adesso e' sempre una settimana sola, quindi il confine e' la sua domenica.
+        // Cio' che cade dopo lo si vede segnato nel calendario del mese e lo si legge per esteso
+        // qui: il calendario dice quando, questa lista dice cosa.
+        LocalDate lastOnGrid = week.sunday();
+
+        // Its own read rather than a filter over agenda(). That window runs back seven days from
+        // TODAY, which on a Sunday reaches only as far as this Monday - so the unresolved sessions
+        // this list exists to surface could never appear in it. The window here is measured from the
+        // week's own Monday, which is the boundary the grid uses.
+        return view(userId, sessions.between(userId,
+                        week.monday().minusDays(AGENDA_DAYS_BEHIND),
+                        today.plusDays(AGENDA_DAYS_AHEAD)))
+                .stream()
+                .filter(session -> session.plannedOn().isAfter(lastOnGrid)
+                        || (session.plannedOn().isBefore(week.monday())
+                                && session.isOverdue(today)))
+                .toList();
+    }
+
+    // ---------- il mese, come calendario ----------
+
+    /**
+     * The month the page draws under the week, as whole weeks of seven days.
+     *
+     * <p>It replaces the second block of day rows that used to appear at the weekend. Those rows
+     * were seven days chosen by the day somebody happened to look — on a Saturday you saw next week,
+     * on a Wednesday you saw nothing at all — and what an athlete planning ahead actually wants is
+     * the shape of the month: which weekends are free, where the race is, how far the block runs.
+     * Asked for in those words: "la settimana prossima deve mostrare calendario del mese completo".
+     *
+     * <p>Whole weeks rather than the month's own days, because a calendar with a ragged first row is
+     * not a calendar: the grid starts on the Monday on or before the first, and ends on the Sunday
+     * on or after the last, so every row is seven cells and the columns are weekdays all the way
+     * down. The days that spill in from the months either side are drawn quieter and are still real
+     * days — something planned on one of them is shown, because hiding it would make the calendar
+     * lie about the week it is part of.
+     *
+     * <p>Marks, not contents. A cell says how many sessions are on that day and nothing else: at
+     * seven columns on a phone there is room for a number and no room for a discipline, and the
+     * detail already has two places to live — this week's rows above, and the list below for
+     * everything beyond them.
+     */
+    @Transactional(readOnly = true)
+    public MonthGrid month(UUID userId) {
+        LocalDate today = clock.today(userId);
+        java.time.YearMonth month = java.time.YearMonth.from(today);
+        LocalDate first = month.atDay(1).with(java.time.temporal.TemporalAdjusters
+                .previousOrSame(java.time.DayOfWeek.MONDAY));
+        LocalDate last = lastDayOnTheCalendar(today);
+
+        // One read for the whole grid, counted by day. The cells only ever show a count, so the
+        // views are never built: this is the one place on the page that touches six weeks of rows,
+        // and turning each of them into a view to then discard it would be work nobody sees.
+        java.util.Map<LocalDate, Long> byDay = sessions.between(userId, first, last).stream()
+                .filter(session -> session.getStatus() != PlannedStatus.SKIPPED)
+                .collect(java.util.stream.Collectors.groupingBy(
+                        PlannedSession::getPlannedOn, java.util.stream.Collectors.counting()));
+
+        List<MonthCell> cells = new ArrayList<>();
+        for (LocalDate day = first; !day.isAfter(last); day = day.plusDays(1)) {
+            cells.add(new MonthCell(day,
+                    java.time.YearMonth.from(day).equals(month),
+                    day.equals(today),
+                    day.isBefore(today),
+                    byDay.getOrDefault(day, 0L).intValue()));
+        }
+        return new MonthGrid(month, cells);
+    }
+
+    /**
+     * The last day the page's calendar reaches, which is also as far as a session may be moved.
+     *
+     * <p>One method because two answers would drift: a grid that draws a day nobody may move a
+     * session onto is a day that rejects a drag with no way to know it would, and the opposite is a
+     * move that lands somewhere the page cannot show.
+     */
+    private static LocalDate lastDayOnTheCalendar(LocalDate today) {
+        return java.time.YearMonth.from(today).atEndOfMonth()
+                .with(java.time.temporal.TemporalAdjusters.nextOrSame(java.time.DayOfWeek.SUNDAY));
+    }
+
+    /** The month as a calendar: the month it is, and its cells in whole weeks of seven. */
+    public record MonthGrid(java.time.YearMonth month, List<MonthCell> cells) {
+
+        /** The month's name, for the heading over the grid. */
+        public String label(java.util.Locale locale) {
+            return month.getMonth().getDisplayName(java.time.format.TextStyle.FULL, locale)
+                    + " " + month.getYear();
+        }
+
+        /**
+         * The seven weekday initials over the columns, starting on Monday.
+         *
+         * <p>Built from the locale rather than written into the template, so the Italian reads
+         * L M M G V S D and the English M T W T F S S without a second list to keep in step.
+         */
+        public List<String> weekdays(java.util.Locale locale) {
+            List<String> names = new ArrayList<>();
+            for (int i = 0; i < 7; i++) {
+                names.add(java.time.DayOfWeek.MONDAY.plus(i)
+                        .getDisplayName(java.time.format.TextStyle.NARROW, locale));
+            }
+            return names;
+        }
+    }
+
+    /** One day on that calendar. */
+    public record MonthCell(LocalDate day, boolean inMonth, boolean isToday, boolean isPast,
+            int sessions) {
+
+        /** The number in the cell. */
+        public int number() {
+            return day.getDayOfMonth();
+        }
+
+        /** Whether the day can be planned into: today or later, and nothing else. */
+        public boolean isPlannable() {
+            return !isPast;
+        }
+
+        /** The value the day link puts in the form's date field. */
+        public String isoDay() {
+            return day.toString();
+        }
+    }
+
+    /**
+     * Where the athlete is in the turn of the week, for the homepage's invitation to plan.
+     *
+     * <p>Two days and two different sentences, because they are two different facts. Davide, on the
+     * Sunday: <i>"Oggi è domenica quindi 'la tua settimana finisce stasera, vuoi programmare la
+     * prossima?' E domani che è lunedì 'la tua settimana è finita, vuoi programmare la nuova
+     * settimana?'"</i>. The first version said "è finita" on a Sunday afternoon, to somebody whose
+     * week had a day left in it — the message was wrong about the one thing it was about.
+     */
+    public enum WeekWrapUp {
+
+        /** Nothing to say. Either it is midweek, or the week ahead is already planned. */
+        NONE,
+
+        /** Sunday: the week ends tonight, and the one to plan is the one starting tomorrow. */
+        ENDS_TONIGHT,
+
+        /** Monday: the week is over, and the one to plan is the one that has just begun. */
+        IS_OVER
+    }
+
+    /**
+     * Whether to invite the athlete to plan, and in which of the two wordings.
+     *
+     * <p>A week that ends without the next one being thought about is how a plan stops being
+     * followed, and the turn of the week is when somebody has the five minutes.
+     *
+     * <p><b>The day is the waking day, not the date.</b> Asked for by Davide — "aggiornamento alle
+     * 05:00 così evitiamo problema orario utc" — and it is the same reason the eating counter turns
+     * at five: somebody looking at their phone at half past midnight on a Sunday night has not
+     * started Monday, and telling them their week is over is telling them something they can see is
+     * untrue. {@link AthleteClock#wakingDay} is where that hour lives, in the athlete's own zone,
+     * which is also the answer to the UTC half of his worry.
+     *
+     * <p>The second condition is what keeps it from nagging: it appears only while the week being
+     * offered is still empty, so accepting a plan makes it go away by itself. There is nothing to
+     * dismiss and nothing stored — the banner <em>is</em> the state.
+     *
+     * <p>Saturday says nothing, deliberately. The planner already plans next week from the Saturday,
+     * but neither sentence is true on it: the week does not end that night and it is not over. An
+     * invitation worded wrongly is worse than one day of silence.
+     *
+     * <p>Free: one bounded read of a small table.
+     */
+    @Transactional(readOnly = true)
+    public WeekWrapUp weekWrapUp(UUID userId) {
+        LocalDate today = clock.wakingDay(userId);
+        TrainingWeek week = TrainingWeek.containing(today);
+
+        // On Sunday the week to plan is the next one; on Monday it is the one that has just started,
+        // which is this one. Everything else is midweek and has nothing to say.
+        TrainingWeek toPlan;
+        WeekWrapUp wording;
+        switch (today.getDayOfWeek()) {
+            case SUNDAY -> {
+                toPlan = week.next();
+                wording = WeekWrapUp.ENDS_TONIGHT;
+            }
+            case MONDAY -> {
+                toPlan = week;
+                wording = WeekWrapUp.IS_OVER;
+            }
+            default -> {
+                return WeekWrapUp.NONE;
+            }
+        }
+        return sessions.between(userId, toPlan.monday(), toPlan.sunday()).isEmpty()
+                ? wording
+                : WeekWrapUp.NONE;
+    }
+
+    /**
+     * Moves one session to another day, changing nothing else about it.
+     *
+     * <p>A separate operation from {@link #update}, which takes the whole form. Moving a session is
+     * the one edit that happens by dragging, and dragging cannot supply a distance, a note and a
+     * routine — it supplies a day. Going through the full update would mean the drag script
+     * reconstructing every other field to send it back unchanged, and a field it got wrong would be
+     * silently lost.
+     *
+     * <p>Bounded to the same window the agenda draws. A day outside it is not something the interface
+     * can produce, so it is a request that did not come from the interface.
+     *
+     * @return null when it moved, or a message key explaining why it did not
+     */
+    @Transactional
+    public String moveTo(UUID userId, UUID sessionId, LocalDate day) {
+        if (day == null) {
+            return "planned.error.noDay";
+        }
+        LocalDate today = clock.today(userId);
+        // Fino alla fine del calendario che la pagina disegna, non piu' fino all'ultima riga della
+        // griglia: il calendario del mese arriva piu' lontano di quanto arrivasse la seconda
+        // settimana di righe, quindi spostare una seduta puo' arrivare piu' lontano di prima.
+        LocalDate last = lastDayOnTheCalendar(today);
+        // Never backwards: the rows behind today are there to be read, not to be planned into.
+        if (day.isBefore(today) || day.isAfter(last)) {
+            return "planned.error.dayOutOfRange";
+        }
+        PlannedSession session = sessions.findByIdAndUserId(sessionId, userId).orElse(null);
+        if (session == null) {
+            return "planned.error.notFound";
+        }
+        session.moveTo(day);
+        log.info("Planned session moved for user {}", userId);
+        return null;
+    }
+
+    /**
+     * One day of the agenda.
+     *
+     * @param sessions what is planned on it, which is empty for most days of most weeks and that is
+     *                 the point of drawing them
+     */
+    public record AgendaDay(LocalDate day, List<PlannedSessionView> sessions, List<DoneRow> done) {
+
+        /**
+         * Nothing on the row at all.
+         *
+         * <p>Counts what was done as well as what was planned, which is the fix to the row that read
+         * "riposo" on a day its owner had run: the CSS shows the rest label on a free row, so a day
+         * with a workout on it and no plan behind it has to stop being free.
+         */
+        public boolean isFree() {
+            return sessions.isEmpty() && done.isEmpty();
+        }
+
+        public boolean isToday(LocalDate today) {
+            return day.equals(today);
+        }
+
+        /**
+         * A day of this week that has already gone.
+         *
+         * <p>Drawn quieter and not offered as a target: a session cannot be moved into Tuesday on a
+         * Saturday. The row still has to be there — it is what the week amounts to — but it is a
+         * record, and a record is not somewhere to drop things.
+         */
+        public boolean isPast(LocalDate today) {
+            return day.isBefore(today);
+        }
+
+        public String dayName(java.util.Locale locale) {
+            return day.getDayOfWeek().getDisplayName(java.time.format.TextStyle.FULL, locale);
+        }
+
+        public String dayLabel() {
+            return day.format(java.time.format.DateTimeFormatter.ofPattern("dd/MM", java.util.Locale.ROOT));
+        }
+    }
+
+    /**
+     * The next session still ahead of them, for the dashboard.
+     *
+     * <p>One, never a list: the card answers "what do I do now", and three answers to that is no
+     * answer. Counted from today rather than from this minute, so a session planned for this morning
+     * is still the next one at eleven o'clock.
+     */
+    @Transactional(readOnly = true)
+    public Optional<PlannedSessionView> next(UUID userId) {
+        List<PlannedSession> open = sessions.nextOpen(userId, clock.today(userId));
+        return open.isEmpty() ? Optional.empty() : Optional.of(view(userId, open).get(0));
+    }
+
+    /**
+     * The open sessions from today to the end of next week, for the coach's context.
+     *
+     * <p>Not the whole agenda: advice is about now, and a race in November is something the goals
+     * already say. Overdue sessions are deliberately excluded here — they are about the past, and
+     * {@link #missed(UUID)} states them as what they are.
+     *
+     * <p>To the end of <em>next</em> week rather than seven days out, so that a plan accepted for the
+     * week ahead is visible to the coach on the day it was accepted. Asked on a Saturday, this
+     * application plans next week; a horizon of seven days would have hidden the second half of the
+     * plan it had just written, and the coach would have proposed it again. Which week each of these
+     * sessions belongs to is decided by whoever reads the list — {@code appendPlanCoverage} filters
+     * to this week's Sunday, because a session booked for next Tuesday does not cover this week.
+     */
+    @Transactional(readOnly = true)
+    public List<PlannedSessionView> weekAhead(UUID userId) {
+        LocalDate today = clock.today(userId);
+        return view(userId, sessions.between(userId, today,
+                        TrainingWeek.containing(today).next().sunday())).stream()
+                .filter(PlannedSessionView::isOpen)
+                .toList();
+    }
+
+    /**
+     * Sessions whose day has passed with nothing recorded and nothing skipped.
+     *
+     * <p>Its own read because it is its own fact. "Planned three, did none" is a different
+     * conversation from "planned nothing", and the coach can only have it if somebody says so.
+     */
+    @Transactional(readOnly = true)
+    public List<PlannedSessionView> missed(UUID userId) {
+        LocalDate today = clock.today(userId);
+        return view(userId, sessions.between(userId, today.minusDays(AGENDA_DAYS_BEHIND), today))
+                .stream()
+                .filter(session -> session.isOverdue(today))
+                .toList();
+    }
+
+    /**
+     * What was planned for today, whatever became of it.
+     *
+     * <p>The other half of the post-workout reading, and the reason it is a separate read from
+     * {@link #weekAhead}: that one is about what is still to come, and this is about the day being
+     * judged. Every status, deliberately — a session done, one skipped and one still open at eight in
+     * the evening are three different things to say about the same day, and a filter here would let
+     * the coach describe a day as unplanned when the athlete had planned three sessions and dropped
+     * them.
+     */
+    @Transactional(readOnly = true)
+    public List<PlannedSessionView> plannedFor(UUID userId, LocalDate day) {
+        return view(userId, sessions.between(userId, day, day));
+    }
+
+    /**
+     * A digest of everything the coach is told about the days ahead.
+     *
+     * <p>What makes the advice refresh when a session is planned, moved or done. The rule the
+     * fingerprints follow is that a box's fingerprint has to cover exactly the facts its prompt was
+     * built from — so this covers every field the context block states, and nothing else: change the
+     * day, the discipline, the distance or the status and the advice is rewritten; change nothing and
+     * no completion is spent.
+     *
+     * <p>Also the answer to "why is the advice still talking about a session I already did": the
+     * status is in here, so fulfilling one moves the digest.
+     */
+    @Transactional(readOnly = true)
+    public String fingerprint(UUID userId) {
+        LocalDate today = clock.today(userId);
+        StringBuilder digest = new StringBuilder();
+        for (PlannedSession session : sessions.between(userId,
+                today.minusDays(AGENDA_DAYS_BEHIND), today.plusDays(AGENDA_DAYS_AHEAD))) {
+            digest.append(session.getPlannedOn()).append('@').append(session.getPlannedAt())
+                    .append(':').append(session.getSport())
+                    .append(':').append(session.getDistanceKm())
+                    .append('/').append(session.getDurationMin())
+                    .append(':').append(session.getStatus())
+                    .append('|');
+        }
+        return digest.isEmpty() ? "none" : digest.toString();
+    }
+
+    // ---------- writing ----------
+
+    /**
+     * Writes down a session.
+     *
+     * @return null when it was saved, or a message key naming what was wrong with it
+     */
+    @Transactional
+    public String schedule(UUID userId, PlannedSessionForm form) {
+        Parsed parsed = parse(userId, form, null);
+        if (parsed.errorKey() != null) {
+            return parsed.errorKey();
+        }
+        if (sessions.countByUserIdAndStatus(userId, PlannedStatus.PLANNED) >= MOST_OPEN_SESSIONS) {
+            return "planned.error.tooMany";
+        }
+        PlannedSession session = new PlannedSession(userId);
+        session.describe(parsed.sport(), parsed.day(), parsed.time(), parsed.distanceKm(),
+                parsed.durationMin(), parsed.planId(), parsed.note());
+        sessions.save(session);
+        trainingChanged(userId);
+        return null;
+    }
+
+    /**
+     * Moves or re-describes one.
+     *
+     * <p>An id that is not this athlete's changes nothing and reports nothing in particular: there is
+     * no answer here worth guessing for.
+     */
+    @Transactional
+    public String update(UUID userId, UUID sessionId, PlannedSessionForm form) {
+        Optional<PlannedSession> found = sessions.findByIdAndUserId(sessionId, userId);
+        if (found.isEmpty()) {
+            return "planned.error.gone";
+        }
+        // La disciplina che la seduta ha gia' passa comunque. Le tre programmabili sono quelle che
+        // si possono scegliere oggi; una pedalata scritta prima che quella lista esistesse - o
+        // accettata da una settimana del coach, che segue le discipline dichiarate e non queste -
+        // deve poter essere spostata di giorno senza che salvarla la trasformi in una corsa o la
+        // faccia rifiutare.
+        Parsed parsed = parse(userId, form, found.get().getSport());
+        if (parsed.errorKey() != null) {
+            return parsed.errorKey();
+        }
+        found.get().describe(parsed.sport(), parsed.day(), parsed.time(), parsed.distanceKm(),
+                parsed.durationMin(), parsed.planId(), parsed.note());
+        trainingChanged(userId);
+        return null;
+    }
+
+    /**
+     * Writes a session the athlete has accepted from a proposal.
+     *
+     * <p>Separate from {@link #schedule} because the values do not come from a form: they have
+     * already been parsed, bounded and checked against the athlete's own disciplines by the service
+     * that read them out of the coach's reply. Sending them back through the string parser would
+     * mean formatting numbers into text in order to parse them again, and a decimal separator
+     * chosen for a human would decide whether a session was accepted.
+     *
+     * <p>Package-private on purpose: accepting a proposal is the only caller, and a public method
+     * that writes a plan without going through the form's validation is not something a controller
+     * should be able to reach for.
+     */
+    @Transactional
+    void adopt(UUID userId, SportType sport, LocalDate day, LocalTime time,
+            BigDecimal distanceKm, Short durationMin, String note) {
+
+        PlannedSession session = new PlannedSession(userId);
+        session.describe(sport, day, time, distanceKm, durationMin, null, note);
+        sessions.save(session);
+        trainingChanged(userId);
+    }
+
+    /** Removes one entirely: the athlete deciding it should never have been written down. */
+    @Transactional
+    public void remove(UUID userId, UUID sessionId) {
+        sessions.findByIdAndUserId(sessionId, userId).ifPresent(session -> {
+            sessions.delete(session);
+            trainingChanged(userId);
+        });
+    }
+
+    /**
+     * The athlete deciding not to do it — kept, not deleted.
+     *
+     * <p>Three skipped strength sessions is something a coach needs to see. A deleted row is a week
+     * that looks like it was never planned.
+     */
+    @Transactional
+    public void skip(UUID userId, UUID sessionId) {
+        sessions.findByIdAndUserId(sessionId, userId).ifPresent(session -> {
+            session.skip();
+            trainingChanged(userId);
+        });
+    }
+
+    /** Back to planned, for the athlete who skipped by mistake or did it after all. */
+    @Transactional
+    public void reopen(UUID userId, UUID sessionId) {
+        sessions.findByIdAndUserId(sessionId, userId).ifPresent(session -> {
+            session.reopen();
+            trainingChanged(userId);
+        });
+    }
+
+    // ---------- fulfilment ----------
+
+    /**
+     * Marks a planned session done when a workout lands that matches it.
+     *
+     * <p>Every route in: an upload, a Strava sync, a webhook, a session finished in the app. They all
+     * publish {@link ActivityImportedEvent} already, so this needed no new plumbing — and listening
+     * rather than being called means the importers do not have to know this feature exists.
+     *
+     * <p>Matched on the athlete's own calendar day and the discipline, never on the clock. Somebody
+     * who planned 07:00 and ran at 09:30 did the session; requiring the hour to agree would leave the
+     * plan permanently unfulfilled and teach the athlete to stop planning.
+     *
+     * <p>The oldest open match, one workout to one session. Two runs on a day with two planned close
+     * one each; two runs on a day with one planned close it once, and the second run is training on
+     * top of the plan — which is a fact worth keeping distinct rather than double-counting.
+     */
+    @EventListener
+    @Transactional
+    public void onWorkoutRecorded(ActivityImportedEvent event) {
+        activities.findByIdAndUserId(event.activityId(), event.userId()).ifPresent(activity -> {
+            ZoneId zone = clock.zoneOf(event.userId());
+            LocalDate day = activity.getStartTime().atZone(zone).toLocalDate();
+            SportType sport = SportType.normalize(activity.getSportType());
+            List<PlannedSession> open = sessions.findByUserIdAndPlannedOnAndSportAndStatus(
+                    event.userId(), day, sport, PlannedStatus.PLANNED);
+            if (open.isEmpty()) {
+                return;
+            }
+            open.get(0).fulfilledBy(activity.getId());
+            // No dashboard eviction here: the event that brought us in already evicts it, and the
+            // advice fingerprint is read fresh on the next page load.
+        });
+    }
+
+    /**
+     * And the other direction: a workout deleted un-ticks the session it had closed.
+     *
+     * <p>"Fatto" against a workout that no longer exists is the same defect the athlete reported on the
+     * weekly tile, one screen over: a deleted workout still being counted. Worse here, because the
+     * agenda would go on saying the session was done while the history shows nothing, and "what is left
+     * this week" is built from exactly this.
+     *
+     * <p>Matched on the activity id, not on the day. Only the session this workout actually closed goes
+     * back to open; a second session on the same day, closed by a different workout, is untouched.
+     *
+     * <p>Back to PLANNED rather than to SKIPPED. The athlete deleted a record of training, which says
+     * nothing about whether they intend to do it - and a plan quietly marked skipped is a plan the coach
+     * would stop proposing.
+     */
+    @EventListener
+    @Transactional
+    public void onWorkoutRemoved(ActivityRemovedEvent event) {
+        sessions.findByUserIdAndDoneActivityId(event.userId(), event.activityId())
+                .forEach(session -> {
+                    session.reopen();
+                    log.info("Planned session {} reopened: the workout that closed it was deleted",
+                            session.getId());
+                });
+    }
+
+    // ---------- the plumbing ----------
+
+    /**
+     * Everything that has to happen because the athlete's training changed.
+     *
+     * <p>The standing rule for this application is that every piece of AI advice takes a change of
+     * training into account. Planning Thursday is such a change, so the cached dashboard figures go —
+     * the summary is what the freshness check reads — and the advice is then rewritten on the next
+     * page load because {@link #fingerprint} has moved. No completion is spent here; one is spent
+     * when the athlete next looks at the page, which is the only time it can be read.
+     */
+    private void trainingChanged(UUID userId) {
+        dashboard.invalidate(userId);
+    }
+
+    /**
+     * The rows as the pages want them: the gym routines' names, and what was actually recorded.
+     *
+     * <p>Two batch lookups for the whole list rather than two per row. A week of sessions all
+     * pointing at the same routine would otherwise be seven reads of the same record, and each
+     * closed session would be another read for the workout that closed it — the shape of slowness
+     * that only appears once somebody uses the feature properly.
+     *
+     * <p>Both lookups are skipped entirely when nothing in the list needs them, which is the common
+     * case: an agenda of sessions still ahead has no routines and no recorded workouts.
+     */
+    private List<PlannedSessionView> view(UUID userId, List<PlannedSession> rows) {
+        Map<UUID, String> names = new HashMap<>();
+        if (rows.stream().anyMatch(session -> session.getPlanId() != null)) {
+            for (TrainingPlanView plan : plans.all(userId)) {
+                names.put(plan.id(), plan.name());
+            }
+        }
+
+        List<UUID> recorded = rows.stream()
+                .map(PlannedSession::getDoneActivityId)
+                .filter(java.util.Objects::nonNull)
+                .toList();
+        Map<UUID, Activity> workouts = new HashMap<>();
+        if (!recorded.isEmpty()) {
+            activities.findByUserIdAndIdIn(userId, recorded)
+                    .forEach(workout -> workouts.put(workout.getId(), workout));
+        }
+
+        List<PlannedSessionView> views = new ArrayList<>(rows.size());
+        for (PlannedSession session : rows) {
+            Activity done = workouts.get(session.getDoneActivityId());
+            views.add(PlannedSessionView.of(session, names.get(session.getPlanId()),
+                    kilometresOf(done), minutesOf(done)));
+        }
+        return views;
+    }
+
+    /**
+     * The recorded distance in kilometres, to one decimal, or null when there is none.
+     *
+     * <p>A workout without a distance is normal rather than missing data: an hour of lifting has no
+     * kilometres, and a zero here would read as "went out and covered nothing".
+     */
+    private static BigDecimal kilometresOf(Activity workout) {
+        if (workout == null || workout.getDistanceMeters() == null
+                || workout.getDistanceMeters().signum() <= 0) {
+            return null;
+        }
+        return workout.getDistanceMeters()
+                .divide(BigDecimal.valueOf(1000), 1, java.math.RoundingMode.HALF_UP);
+    }
+
+    /** The recorded length in whole minutes, rounded, or null when the workout carries none. */
+    private static Integer minutesOf(Activity workout) {
+        if (workout == null || workout.getDurationSeconds() == null
+                || workout.getDurationSeconds() <= 0) {
+            return null;
+        }
+        return Math.round(workout.getDurationSeconds() / 60f);
+    }
+
+    /** A form that has been believed, or the reason it was not. */
+    private record Parsed(LocalDate day, LocalTime time, SportType sport, BigDecimal distanceKm,
+            Short durationMin, UUID planId, String note, String errorKey) {
+
+        static Parsed rejected(String errorKey) {
+            return new Parsed(null, null, null, null, null, null, null, errorKey);
+        }
+    }
+
+    /**
+     * Turns what the athlete typed into something worth storing, or says what was wrong with it.
+     *
+     * <p>Every check returns a key rather than throwing, because none of these is an exceptional
+     * condition — they are all things a person does while filling in a form on a phone, and each one
+     * deserves a sentence above the field rather than an error page.
+     */
+    private Parsed parse(UUID userId, PlannedSessionForm form, SportType alreadyStored) {
+        LocalDate day;
+        try {
+            day = LocalDate.parse(form.day().strip());
+        } catch (RuntimeException notADate) {
+            return Parsed.rejected("planned.error.day");
+        }
+        LocalDate today = clock.today(userId);
+        if (day.isBefore(today.minusDays(MOST_DAYS_BEHIND))
+                || day.isAfter(today.plusDays(MOST_DAYS_AHEAD))) {
+            return Parsed.rejected("planned.error.dayRange");
+        }
+
+        LocalTime time = null;
+        if (isFilled(form.time())) {
+            try {
+                time = LocalTime.parse(form.time().strip());
+            } catch (DateTimeParseException notATime) {
+                return Parsed.rejected("planned.error.time");
+            }
+        }
+
+        SportType sport;
+        try {
+            sport = SportType.valueOf(form.sport().strip().toUpperCase(java.util.Locale.ROOT));
+        } catch (RuntimeException notASport) {
+            return Parsed.rejected("planned.error.sport");
+        }
+        if (!SportType.plannable().contains(sport) && sport != alreadyStored) {
+            // Il modulo ne offre tre e il server ne accetta tre: una tendina non e' un controllo,
+            // e senza questa riga bastava cambiare il valore inviato per programmare una nuotata.
+            // L'eccezione e' la disciplina che la seduta ha gia': vedi update().
+            return Parsed.rejected("planned.error.sport");
+        }
+
+        BigDecimal distanceKm = null;
+        if (isFilled(form.distanceKm())) {
+            try {
+                // A comma is what an Italian keyboard offers for a decimal point, and rejecting it
+                // would be rejecting the athlete's own numbers.
+                distanceKm = new BigDecimal(form.distanceKm().strip().replace(',', '.'))
+                        .setScale(1, java.math.RoundingMode.HALF_UP);
+            } catch (NumberFormatException notANumber) {
+                return Parsed.rejected("planned.error.distance");
+            }
+            if (distanceKm.compareTo(SHORTEST_KM) < 0 || distanceKm.compareTo(LONGEST_KM) > 0) {
+                return Parsed.rejected("planned.error.distance");
+            }
+        }
+
+        Short durationMin = null;
+        if (isFilled(form.durationMin())) {
+            int minutes;
+            try {
+                minutes = Integer.parseInt(form.durationMin().strip());
+            } catch (NumberFormatException notANumber) {
+                return Parsed.rejected("planned.error.duration");
+            }
+            if (minutes < SHORTEST_MINUTES || minutes > LONGEST_MINUTES) {
+                return Parsed.rejected("planned.error.duration");
+            }
+            durationMin = (short) minutes;
+        }
+
+        UUID planId = null;
+        if (isFilled(form.planId())) {
+            try {
+                planId = UUID.fromString(form.planId().strip());
+            } catch (IllegalArgumentException notAnId) {
+                return Parsed.rejected("planned.error.plan");
+            }
+            // Checked against this athlete's own routines, so an id from anywhere else is refused
+            // rather than stored and then rendered as a name they never wrote (spec §7.6).
+            if (plans.find(userId, planId).isEmpty()) {
+                return Parsed.rejected("planned.error.plan");
+            }
+        }
+
+        String note = isFilled(form.note()) ? form.note().strip() : null;
+        if (note != null && note.length() > LONGEST_NOTE) {
+            note = note.substring(0, LONGEST_NOTE);
+        }
+
+        return new Parsed(day, time, sport, distanceKm, durationMin, planId, note, null);
+    }
+
+    private static boolean isFilled(String value) {
+        return value != null && !value.isBlank();
+    }
+}

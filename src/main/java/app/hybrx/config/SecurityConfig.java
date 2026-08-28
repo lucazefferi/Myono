@@ -1,0 +1,395 @@
+package app.hybrx.config;
+
+
+
+import app.hybrx.security.LanguageAwareAuthenticationSuccessHandler;
+import app.hybrx.security.LoginThrottleFilter;
+
+import java.util.Map;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.actuate.autoconfigure.security.servlet.EndpointRequest;
+import org.springframework.boot.web.servlet.FilterRegistrationBean;
+import java.time.Duration;
+import javax.sql.DataSource;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.web.authentication.rememberme.JdbcTokenRepositoryImpl;
+import org.springframework.security.web.authentication.rememberme.PersistentTokenBasedRememberMeServices;
+import org.springframework.security.web.authentication.rememberme.PersistentTokenRepository;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.core.annotation.Order;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.annotation.web.configurers.RequestCacheConfigurer;
+import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.DelegatingPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.access.AccessDeniedHandler;
+import org.springframework.security.web.access.AccessDeniedHandlerImpl;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter;
+import org.springframework.security.web.session.HttpSessionEventPublisher;
+import org.springframework.security.web.util.matcher.AndRequestMatcher;
+import org.springframework.security.web.util.matcher.RequestMatcher;
+
+/**
+ * Central security configuration (spec Appendix C, §7.2–§7.5).
+ *
+ * <p>Design decisions worth knowing before changing anything here:
+ *
+ * <ul>
+ *   <li><b>Deny by default</b> — only the login/registration pages and static assets are public;
+ *       every new endpoint is authenticated unless someone deliberately opens it.
+ *   <li><b>Server-side sessions, no JWT</b> — the frontend is server-rendered on the same origin,
+ *       so a session cookie is both simpler and safer than a token in the browser: instant
+ *       revocation, no refresh-token dance, CSRF handled natively (spec §1.6).
+ *   <li><b>CSRF stays on for {@code /api/**}</b> — those endpoints are called by the browser with
+ *       the session cookie, which makes them exactly as forgeable as a form. Turning CSRF off
+ *       there "because they are APIs" would open the hole the protection exists to close (§7.4).
+ *   <li><b>Strict CSP with no {@code unsafe-inline}</b> — affordable because all assets are
+ *       self-hosted and templates carry no inline scripts or styles (§5.2, §7.5).
+ * </ul>
+ */
+@Configuration
+@EnableWebSecurity
+@EnableMethodSecurity
+public class SecurityConfig {
+
+    private static final org.slf4j.Logger log =
+            org.slf4j.LoggerFactory.getLogger(SecurityConfig.class);
+
+    /**
+     * CSP mirrors spec §7.5. {@code microphone=(self)} in Permissions-Policy enables voice dictation.
+     *
+     * <p>{@code object-src 'none'} was added after a scan of production asked for it, and it is
+     * worth having even though {@code default-src 'self'} already covers it: {@code object-src} is
+     * one of the directives that does <em>not</em> fall back to {@code default-src} in every engine,
+     * and what it governs — {@code <object>}, {@code <embed>}, {@code <applet>} — is a class of
+     * plugin content this application will never have a use for. Stating "none" costs a dozen
+     * characters and closes it in every browser rather than in most.
+     *
+     * <p>The same scan also flagged {@code script-src 'self'} as risky when an application
+     * serves user-controlled script-capable content from its own origin. Hybrx does not: there is
+     * no JSONP endpoint or framework that evaluates page strings. Profile photos are decoded and
+     * re-encoded as JPEG before storage and are served only through the authenticated owner-scoped
+     * controller; meal and schedule images are not stored. None becomes a same-origin script asset.
+     * Nonces would therefore add response-wide complexity without permitting any inline script.
+     */
+    private static final String CONTENT_SECURITY_POLICY =
+            "default-src 'self'; script-src 'self'; style-src 'self'; "
+                    + "img-src 'self' data:; connect-src 'self'; object-src 'none'; "
+                    + "frame-ancestors 'none'; base-uri 'self'; form-action 'self'";
+
+    private static final String PERMISSIONS_POLICY = "microphone=(self), geolocation=(), camera=()";
+
+    /**
+     * The management port, and only the management port.
+     *
+     * <p>Measured before this existed: every endpoint on 9091 answered <b>302 to /login</b>, because
+     * the chain below covers every request on every port and there is no athlete to sign in as on a
+     * port that serves no login page. Two consequences, both real. The container health check in
+     * {@code compose.yml} fetches {@code /actuator/health} and greps for UP; a redirect to a login
+     * page never contains UP, so the application container could never become healthy. And nothing
+     * could scrape the metrics — including {@code ai.refusals}, the number that says a spending
+     * limit is doing its job.
+     *
+     * <p>Scoped by {@code getLocalPort()} rather than by path alone. That is the whole safety
+     * argument: the permissive rule can only ever apply to traffic that arrived on the management
+     * port, which §7.11 keeps unpublished, so no proxy misconfiguration can turn this into a public
+     * metrics endpoint. Only four endpoints are exposed at all
+     * ({@code management.endpoints.web.exposure.include}) and each is a read; none carries personal
+     * data — counters, timers, and health status.
+     *
+     * <p>CSRF stays on and sessions are stateless, which together mean any state-changing request
+     * here is refused: no token can be supplied without a session, so a future endpoint exposed by
+     * accident is still not something a POST can operate.
+     */
+    @Bean
+    @Order(1)
+    SecurityFilterChain managementChain(
+            HttpSecurity http,
+            @Value("${management.server.port:-1}") int managementPort) throws Exception {
+
+        RequestMatcher arrivedOnManagementPort = request -> request.getLocalPort() == managementPort;
+        return http
+                .securityMatcher(new AndRequestMatcher(
+                        EndpointRequest.toAnyEndpoint(), arrivedOnManagementPort))
+                .authorizeHttpRequests(auth -> auth.anyRequest().permitAll())
+                .sessionManagement(session -> session
+                        .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .requestCache(RequestCacheConfigurer::disable)
+                .build();
+    }
+
+    /**
+     * What to do with a refusal, decided by whether anybody is signed in.
+     *
+     * <p>Anonymous: send them to the sign-in page with a reason. That covers the case this was
+     * written for — a sign-in form whose CSRF token belongs to a session that no longer exists — and
+     * every other anonymous refusal too, which all have the same remedy.
+     *
+     * <p>Signed in: the ordinary 403. Somebody asking for a page that is not theirs gets told so,
+     * and bouncing them to sign in would be both wrong and confusing, since they already are.
+     *
+     * <p>A redirect rather than a forward, so the browser lands on {@code /login} with a fresh token
+     * in the page. Forwarding would re-render the form inside the failed POST, and the second attempt
+     * would fail for the same reason as the first.
+     */
+    private static AccessDeniedHandler staleFormOr403() {
+        AccessDeniedHandlerImpl refuse = new AccessDeniedHandlerImpl();
+        refuse.setErrorPage("/error/403");
+        return (request, response, denied) -> {
+            Authentication who = SecurityContextHolder.getContext().getAuthentication();
+            boolean anonymous = who == null || !who.isAuthenticated()
+                    || who instanceof AnonymousAuthenticationToken;
+            if (anonymous) {
+                response.sendRedirect(request.getContextPath() + "/login?expired");
+                return;
+            }
+            refuse.handle(request, response, denied);
+        };
+    }
+
+    @Bean
+    SecurityFilterChain filterChain(
+            HttpSecurity http,
+            LoginThrottleFilter loginThrottleFilter,
+            LanguageAwareAuthenticationSuccessHandler successHandler,
+            PersistentTokenBasedRememberMeServices rememberMeServices)
+            throws Exception {
+        return http
+                .authorizeHttpRequests(auth -> auth
+                        // Static assets are public because the sign-in page needs them. Fonts are
+                        // on this list for a reason worth stating: a font request that gets
+                        // redirected to the login page returns HTML, the browser rejects it as a
+                        // malformed font, and the sign-in page silently falls back to system type.
+                        //
+                        // /img/** is the same story with a worse ending. The stylesheet paints the
+                        // background artwork on the sign-in page too; left authenticated, that
+                        // request was redirected to /login and became Spring Security's *saved
+                        // request*, so the first thing an athlete saw after typing their password
+                        // was the raw SVG file. Found by logging in. These files are decoration
+                        // shipped in the jar - there is nothing in them to protect. Uploads are not
+                        // here: those are served by their own controller, per owner.
+                        // "/" is the vetrina: what the application does, before anybody is asked
+                        // for a password. LandingController sends a signed-in athlete on to the
+                        // dashboard, which is authenticated as it always was.
+                        // "/privacy-policy" e' l'informativa, e deve stare qui: il modulo di
+                        // registrazione chiede di spuntare "accetto l'informativa privacy", e un
+                        // consenso dato contro un documento chiuso dietro una password non e' un
+                        // consenso informato. Da non confondere con "/privacy", che sono i dati
+                        // dell'atleta - quella resta autenticata, come e' giusto.
+                        .requestMatchers(
+                                "/", "/login", "/login/throttled", "/register", "/privacy-policy",
+                                "/webhooks/strava",
+                                "/css/**", "/js/**", "/vendor/**", "/fonts/**", "/img/**",
+                                "/favicon.ico", "/error/**")
+                        .permitAll()
+                        .anyRequest().authenticated())
+                // Strava cannot know our session CSRF token. This exception is deliberately
+                // limited to its machine callback; every browser endpoint remains protected.
+                .csrf(csrf -> csrf.ignoringRequestMatchers("/webhooks/strava"))
+                .formLogin(form -> form
+                        .loginPage("/login")
+                        // The handler applies the athlete's saved UI language, then forwards to the
+                        // originally requested page (or the dashboard).
+                        .successHandler(successHandler)
+                        .failureUrl("/login?error")
+                        .permitAll())
+                /*
+                  "Mantieni l'accesso", and the reason it is worth having here beyond convenience:
+                  this deployment restarts on every release, so every session dies with it. Without a
+                  remembered device an athlete is signed out by our deploys, several times a week.
+
+                  The persistent scheme, never the hash-based one. See V49 for why: the cookie is a
+                  series and a token, the token is rotated on every use, a stolen cookie is detectable
+                  and the whole series is invalidated when it is, and revoking one is a DELETE.
+
+                  Thirty days. Long enough to be the point of the feature, short enough that a phone
+                  left in a drawer does not stay signed in for a year.
+                 */
+                .rememberMe(remember -> remember.rememberMeServices(rememberMeServices))
+                .logout(logout -> logout
+                        .logoutUrl("/logout")
+                        // Alla vetrina, non al form di accesso. Chi esce non sta cercando di
+                        // rientrare - se lo stesse facendo non sarebbe uscito - e un modulo di
+                        // credenziali come risposta a "esci" e' l'unica pagina che non risponde
+                        // alla cosa appena chiesta. La conferma la porta il parametro, che la
+                        // vetrina rende come una riga sotto la barra.
+                        .logoutSuccessUrl("/?loggedOut")
+                        .invalidateHttpSession(true)
+                        // The remembered device goes with the session. Spring's logout handler does
+                        // the delete through the token repository; the cookie is cleared here as
+                        // well, so a browser that never sends it back cannot be signed in by a row
+                        // nobody could reach to remove.
+                        .deleteCookies("JSESSIONID", "hybrx-remember"))
+                // A stale sign-in form is a retry, not a dead end.
+                //
+                // Reported from production: "a volte quando accedi mi porta su questa pagina" -
+                // Accesso negato - "dopodiché premendo torna alla dashboard chiede di reinserire le
+                // credenziali". Both halves are the same event. The sign-in page carries a CSRF token
+                // belonging to a session; when that session is gone - it expired, or the server
+                // restarted, which on this deployment happens on every release - posting the form
+                // fails the CSRF check, and an access denied for an anonymous visitor was being
+                // rendered as a 403 page with no way forward. The button on it goes to the
+                // dashboard, which is authenticated, so it lands back on sign-in: hence "it asks for
+                // my credentials again".
+                //
+                // The rule is about WHO is being refused, not about which URL. An anonymous refusal
+                // is somebody who needs to sign in and is sent to do it, with the reason. A refusal
+                // for somebody already signed in is a real 403 - a page that is not theirs - and it
+                // still renders as one.
+                .exceptionHandling(handling -> handling.accessDeniedHandler(staleFormOr403()))
+                .sessionManagement(session -> session
+                        // A brand-new session id is issued at login, so a session fixed by an
+                        // attacker before login becomes worthless. This is Spring's default;
+                        // stated explicitly so it reads as a decision, not an accident.
+                        .sessionFixation(fixation -> fixation.migrateSession())
+                        // The same event arriving by the other door: a cookie for a session the
+                        // server no longer has. Without this it is a silent new session and the
+                        // athlete is left wondering why they were signed out.
+                        .invalidSessionUrl("/login?expired")
+                        .maximumSessions(3))
+                .headers(headers -> headers
+                        .contentSecurityPolicy(csp -> csp.policyDirectives(CONTENT_SECURITY_POLICY))
+                        .httpStrictTransportSecurity(hsts -> hsts
+                                .maxAgeInSeconds(31_536_000)
+                                .includeSubDomains(true))
+                        .referrerPolicy(referrer -> referrer.policy(ReferrerPolicyHeaderWriter.ReferrerPolicy.NO_REFERRER))
+                        .permissionsPolicy(permissions -> permissions.policy(PERMISSIONS_POLICY)))
+                // Throttle runs before authentication so brute-force attempts never reach BCrypt.
+                .addFilterBefore(loginThrottleFilter, UsernamePasswordAuthenticationFilter.class)
+                .build();
+    }
+
+    /**
+     * Tells the session registry when a session ends.
+     *
+     * <p>Required by {@code maximumSessions(3)} above, and it was missing. The registry that
+     * enforces the limit is populated when someone signs in and emptied only when it is told a
+     * session was destroyed — and nothing was telling it. A session that ended by timing out, or by
+     * the athlete simply closing the browser, stayed in it for the life of the process.
+     *
+     * <p>Two consequences, both real. The count was wrong: three sessions opened over a month from
+     * three devices, all long expired, still filled the allowance, so the next sign-in force-expired
+     * a session the athlete was actually using. And the registry grew without bound — a map of dead
+     * sessions that nothing ever removed, in a process meant to run for weeks.
+     *
+     * <p>Spring Boot registers listener beans with the servlet container by itself, so declaring it
+     * is the whole fix.
+     */
+
+
+    /**
+     * The key the scheme stamps its own authentication with, and why there is nothing to configure.
+     *
+     * <p>It was an environment variable for about an hour, and making it mandatory took production
+     * down. The reasoning came from the other remember-me scheme: where the cookie is a signed
+     * username, the key is what makes it unforgeable, every instance must agree on it, and a missing
+     * one is fatal. That is not this scheme. Here the cookie carries a series and a token checked
+     * against a row in {@code persistent_logins}; the key never leaves the process, and only stamps
+     * the authentication object so that the provider — in the same JVM — recognises its own work.
+     *
+     * <p>So it is generated once per instance: 256 bits of SecureRandom, stronger than anything
+     * typed into a dashboard. A remembered device survives a restart that generates a new one,
+     * because it is proved by its row and not by this value. Verified in a browser against the
+     * running application rather than assumed.
+     *
+     * <p>Which leaves nothing to set, nothing to rotate and nothing to leak. Removed from the
+     * properties, from the deployment guide and from every environment: an optional variable that
+     * changes nothing is still one more thing somebody has to read about before deploying.
+     */
+    private static String rememberMeKey() {
+        byte[] random = new byte[32];
+        new java.security.SecureRandom().nextBytes(random);
+        return java.util.Base64.getEncoder().encodeToString(random);
+    }
+
+    /**
+     * Where a remembered device is written down.
+     *
+     * <p>Spring's own JDBC repository against the table V49 creates, whose column names are that
+     * class's contract rather than ours to pick. {@code setCreateTableOnStartup} is deliberately not
+     * called: schema belongs to Flyway, and a repository that quietly creates its own table is a
+     * second source of truth about the database.
+     */
+    @Bean
+    PersistentTokenRepository rememberMeTokenRepository(DataSource dataSource) {
+        JdbcTokenRepositoryImpl tokens = new JdbcTokenRepositoryImpl();
+        tokens.setDataSource(dataSource);
+        return tokens;
+    }
+
+    /**
+     * The remember-me service itself, and every decision in it is about the cookie.
+     *
+     * <p><b>Secure and HttpOnly.</b> This cookie is a credential: script must not be able to read it,
+     * and it must never cross plain HTTP. Secure is conditional only because the local build runs on
+     * http://127.0.0.1 — set it unconditionally there and nothing can be tested. In production the
+     * property is true and the flag is on.
+     *
+     * <p><b>SameSite=Lax</b>, set through the cookie customiser rather than left to the default. A
+     * remembered device should sign somebody in when they follow a link to the application, and never
+     * when another site makes a request on their behalf.
+     *
+     * <p><b>A name of our own.</b> The default is "remember-me", which says what it is to anybody
+     * reading a cookie jar; "hybrx-remember" says whose it is, and the logout handler above clears
+     * the same name.
+     */
+    @Bean
+    PersistentTokenBasedRememberMeServices rememberMeServices(
+            @Value("${app.security.remember-me-days:30}") int days,
+            @Value("${app.security.cookie-secure:true}") boolean secure,
+            UserDetailsService users,
+            PersistentTokenRepository tokens) {
+
+        PersistentTokenBasedRememberMeServices services =
+                new PersistentTokenBasedRememberMeServices(rememberMeKey(), users, tokens);
+        services.setParameter("remember-me");
+        services.setCookieName("hybrx-remember");
+        services.setTokenValiditySeconds((int) Duration.ofDays(days).toSeconds());
+        services.setUseSecureCookie(secure);
+        return services;
+    }
+
+    @Bean
+    HttpSessionEventPublisher httpSessionEventPublisher() {
+        return new HttpSessionEventPublisher();
+    }
+
+    /**
+     * Stops Spring Boot from also registering {@link LoginThrottleFilter} as a plain servlet
+     * filter.
+     *
+     * <p>Being a {@code @Component}, it would otherwise sit both in the servlet chain and in the
+     * security chain. {@code OncePerRequestFilter} would keep it from running twice, but relying on
+     * that leaves the execution order ambiguous. This way there is exactly one registration, placed
+     * deliberately before authentication.
+     */
+    @Bean
+    FilterRegistrationBean<LoginThrottleFilter> disableAutoRegistration(LoginThrottleFilter filter) {
+        FilterRegistrationBean<LoginThrottleFilter> registration = new FilterRegistrationBean<>(filter);
+        registration.setEnabled(false);
+        return registration;
+    }
+
+    /**
+     * BCrypt at strength 12 (spec §7.2): costly enough to make cracking a stolen dump
+     * uneconomical, fast enough (~200–300 ms) not to hurt login.
+     *
+     * <p>Wrapped in a {@link DelegatingPasswordEncoder} so hashes carry a {@code {bcrypt}} prefix.
+     * That prefix is what makes a future migration to another algorithm painless: both formats can
+     * coexist in the table while users are re-hashed on their next successful login.
+     */
+    @Bean
+    PasswordEncoder passwordEncoder() {
+        return new DelegatingPasswordEncoder("bcrypt", Map.of("bcrypt", new BCryptPasswordEncoder(12)));
+    }
+}

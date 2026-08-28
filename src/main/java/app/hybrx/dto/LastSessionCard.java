@@ -1,0 +1,64 @@
+package app.hybrx.dto;
+
+/**
+ * One discipline's most recent workout, with everything the card prints about it.
+ *
+ * <p>The card used to draw a single workout — the newest of all of them — and for an athlete who
+ * both lifts and runs that answers half the question. The morning after a gym session, the run their
+ * weekly kilometres are judged against was not on the dashboard at all. So the card draws one of
+ * these per discipline, and this record is what one block needs: the workout, the two things derived
+ * from the athlete's own profile and history, and the sets, which only a gym session has.
+ *
+ * <p>Assembled once per render rather than looked up from the template. A view that asks four
+ * services for four figures per block is a view doing the controller's job, and it is how a page ends
+ * up issuing a query per tile.
+ *
+ * @param activity      the workout itself
+ * @param zone          which heart-rate zone the average sat in, or null when the athlete has no
+ *                      maximum on file and for a session that recorded no heart rate at all
+ * @param rating        the coach's grade for it, or the fact that it is worth asking for one
+ * @param completedSets how many sets were ticked off, for a workout tracked in the application;
+ *                      null for anything that arrived from a watch, which has no sets to count
+ */
+public record LastSessionCard(ActivitySummary activity, Integer zone, WorkoutRating rating,
+        Integer completedSets) {
+
+    /**
+     * Whether to print the sets figure.
+     *
+     * <p>A gym session with nothing ticked off is a session that was started and abandoned, and "0
+     * serie" on the dashboard is worse than the tile not being there: the card's rule everywhere else
+     * is that a figure with no reading behind it is left out rather than shown as a zero.
+     */
+    public boolean hasSets() {
+        return completedSets != null && completedSets > 0;
+    }
+
+    /**
+     * Whether to print the duration instead of distance and pace.
+     *
+     * <p>The two are alternatives, not additions, and that is what keeps the grid at four tiles for
+     * every kind of workout. A run says how far and how fast, and its duration is the two divided; a
+     * session in the weights room has no distance at all, and how long it took is the only thing left
+     * that says how much of it there was.
+     */
+    public boolean showsDuration() {
+        return activity.durationSeconds() != null && activity.durationSeconds() > 0
+                && (activity.distanceMeters() == null || activity.distanceMeters() <= 0);
+    }
+
+    /**
+     * "1h 12min", or "48min" under the hour. Minutes alone read badly past ninety of them.
+     *
+     * <p>Never "0min". A workout that was started and finished lasted some time, and a zero on the
+     * card reads as a fault rather than as a short session — the same rule the calorie estimate
+     * follows, and the one that keeps the sets tile away when nothing was ticked off.
+     */
+    public String describeDuration() {
+        int minutes = Math.max(activity.durationSeconds() / 60, 1);
+        if (minutes < 60) {
+            return minutes + "min";
+        }
+        return minutes / 60 + "h " + minutes % 60 + "min";
+    }
+}

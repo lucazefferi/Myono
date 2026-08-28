@@ -1,6 +1,6 @@
 # Deployment guide
 
-This is the authoritative guide for running Koræi in production. It covers current product behaviour,
+This is the authoritative guide for running Hybrx in production. It covers current product behaviour,
 privacy/account controls, infrastructure, backups, Railway/VPS configuration, verification and
 provider integrations.
 
@@ -12,14 +12,14 @@ current code and this guide describe the production build.
 
 ## 1. Current production scope
 
-Koræi is a server-rendered Java 21 / Spring Boot application backed by PostgreSQL with TimescaleDB
+Hybrx is a server-rendered Java 21 / Spring Boot application backed by PostgreSQL with TimescaleDB
 and pgvector. The production application includes authentication, athlete profile and goals, `.FIT`
 import, Strava sync, activity history, training/readiness analytics, gym planning/tracking, nutrition,
 AI chat and memory, EN/IT localisation, metrics and account controls.
 
 ### 1.1 Account and privacy controls
 
-Koræi does **not** expose a synchronous self-service ZIP export endpoint. The former
+Hybrx does **not** expose a synchronous self-service ZIP export endpoint. The former
 `POST /privacy/export` route and ZIP-generation code were removed because a very large account should
 not be able to turn a single browser request into an unbounded database, memory and filesystem job.
 
@@ -47,7 +47,7 @@ At minimum:
 
 | Service | Why |
 | --- | --- |
-| Java application container | Runs Koræi |
+| Java application container | Runs Hybrx |
 | PostgreSQL with TimescaleDB + pgvector | Primary data, telemetry and vector memory |
 | Persistent storage mounted at `/data/fit` | Original uploaded `.FIT` files |
 | HTTPS/public domain | Secure browser sessions and OAuth callbacks |
@@ -87,8 +87,8 @@ name resolves to the server before requesting a certificate.
 ### 3.3 Clone and configure
 
 ```bash
-git clone https://github.com/lucazefferi/koraei.git /opt/koraei
-cd /opt/koraei
+git clone https://github.com/lucazefferi/hybrx.git /opt/hybrx
+cd /opt/hybrx
 cp .env.example .env
 nano .env
 ```
@@ -109,7 +109,7 @@ docker compose logs -f app
 For later releases:
 
 ```bash
-cd /opt/koraei
+cd /opt/hybrx
 git pull
 docker compose up -d --build
 ```
@@ -127,8 +127,8 @@ Back up both the database and the original `.FIT` storage.
 Example database dump:
 
 ```bash
-30 2 * * * cd /opt/koraei && docker compose exec -T db \
-  pg_dump -U koraei -Fc koraei > /backups/koraei-$(date +\%F).dump
+30 2 * * * cd /opt/hybrx && docker compose exec -T db \
+  pg_dump -U hybrx -Fc hybrx > /backups/hybrx-$(date +\%F).dump
 ```
 
 Copy backups off the application host. A backup on the same disk as the database does not protect
@@ -137,7 +137,7 @@ against disk/server loss.
 Test restoring regularly, for example into a disposable database:
 
 ```bash
-docker compose exec -T db pg_restore -U koraei -d aicoach_test --clean < backup.dump
+docker compose exec -T db pg_restore -U hybrx -d aicoach_test --clean < backup.dump
 ```
 
 Also back up the `fit_storage` volume (or the platform volume mounted at `/data/fit`). It contains the

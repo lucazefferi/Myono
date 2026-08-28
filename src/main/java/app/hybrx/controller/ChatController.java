@@ -1,0 +1,270 @@
+package app.hybrx.controller;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import app.hybrx.dto.ChatReply;
+import app.hybrx.dto.UploadedImage;
+import app.hybrx.security.CurrentUser;
+import app.hybrx.security.CurrentUserProvider;
+import app.hybrx.service.CoachActionTurns;
+import app.hybrx.service.ChatHistoryService;
+import app.hybrx.service.ChatService;
+import app.hybrx.service.PhotoReadingService;
+
+/**
+ * The chat screen (RF-10).
+ *
+ * <p>Sending a message returns only the thread fragment, so the page never reloads. The same
+ * fragment renders on a full page load, which keeps the markup for a message defined once.
+ */
+@Controller
+public class ChatController {
+
+    private static final Logger log = LoggerFactory.getLogger(ChatController.class);
+
+    private final ChatService chat;
+    private final ChatHistoryService history;
+    private final CurrentUserProvider currentUserProvider;
+    private final MessageSource messages;
+    private final PhotoReadingService photos;
+    private final CoachActionTurns actionTurns;
+
+    public ChatController(ChatService chat, ChatHistoryService history,
+            CurrentUserProvider currentUserProvider,
+            MessageSource messages, PhotoReadingService photos,
+            CoachActionTurns actionTurns) {
+        this.chat = chat;
+        this.history = history;
+        this.currentUserProvider = currentUserProvider;
+        this.messages = messages;
+        this.photos = photos;
+        this.actionTurns = actionTurns;
+    }
+
+    /** As long as a question this page would accept, so a link cannot smuggle in more. */
+    private static final int MAX_PREFILLED_QUESTION = 2000;
+
+    /**
+     * The chat, on its own screen.
+     *
+     * @param ask a question carried in from a suggestion on the dashboard. It lands in the input
+     *            already typed, for the athlete to send or edit - never sent for them. Arriving on
+     *            a page that has already spent a billed call on a question nobody has read is not
+     *            something a link should be able to do. Rendered with {@code th:value}, so it is
+     *            escaped like any other request parameter, and cut here to the length the field
+     *            itself accepts.
+     */
+    @GetMapping("/chat")
+    public String chatPage(@RequestParam(name = "ask", required = false) String ask, Model model) {
+        CurrentUser user = currentUserProvider.get();
+        UUID latest = history.mostRecentConversationId(user.id()).orElse(null);
+        model.addAttribute("ask", ask == null ? null
+                : ask.strip().substring(0, Math.min(ask.strip().length(), MAX_PREFILLED_QUESTION)));
+        return renderThread(model, user.id(), latest);
+    }
+
+    /**
+     * A question asked from the dashboard: sent here, read on the chat page.
+     *
+     * <p>The card on the dashboard used to carry the question across without sending it — the
+     * athlete typed, arrived on /chat with their own words sitting in the input, and had to press
+     * send a second time. Reported as the card not doing anything. This sends it.
+     *
+     * <p>A POST, and that is what makes sending it allowed at all: the rule the old links obeyed is
+     * that a GET must never spend a billed call, because a browser may follow one nobody asked for
+     * — a prefetch, a scanner, a restored tab. A POST happens because somebody pressed something.
+     *
+     * <p>Redirect rather than a rendered page, so the answer lives at the conversation's own URL.
+     * Refreshing it re-reads the thread instead of asking the question again, and the back button
+     * goes to the dashboard rather than to a resubmission warning.
+     *
+     * <p>It continues the most recent conversation, exactly as typing the same words on the chat
+     * page would. A question asked from the dashboard is not a different kind of question, and
+     * starting a thread for each one would leave the athlete with a list of one-line conversations
+     * and no way to follow anything up.
+     */
+    @PostMapping("/chat/ask")
+    public String askFromDashboard(@RequestParam(name = "ask", required = false) String ask,
+            RedirectAttributes redirect) {
+
+        CurrentUser user = currentUserProvider.get();
+        String question = ask == null ? "" : ask.strip();
+        if (question.isEmpty()) {
+            // An empty send is a slip, not a request. Open the chat and charge nothing for it.
+            return "redirect:/chat";
+        }
+        if (question.length() > MAX_PREFILLED_QUESTION) {
+            question = question.substring(0, MAX_PREFILLED_QUESTION);
+        }
+
+        UUID latest = history.mostRecentConversationId(user.id()).orElse(null);
+        ChatReply reply = chat.ask(user.id(), latest, question, List.of());
+
+        // The reply's own id when it has one, for the same reason sendMessage prefers it: a
+        // provider error after the thread was created still has to land on that thread, or the
+        // question is stored where the athlete cannot reach it.
+        UUID thread = reply.conversationId() != null ? reply.conversationId() : latest;
+        if (!reply.isAnswered()) {
+            // Carried across the redirect so the failure is explained on the page that shows the
+            // question, rather than the athlete arriving at their own words and silence.
+            redirect.addFlashAttribute("errorKey", reply.messageKey());
+        }
+        return thread == null ? "redirect:/chat" : "redirect:/chat/" + thread;
+    }
+
+    /**
+     * One conversation by its id.
+     *
+     * <p>Ownership is checked before anything is read. Every query below already filters by user,
+     * so a stranger's id produced an empty thread rather than a leak — but it produced it with a
+     * 200 and with that id in the hidden field the form posts back, which made one check at the
+     * far end of the write path the only thing standing between the two athletes. Refusing here
+     * matches how every other addressable thing in the application behaves.
+     */
+    @GetMapping("/chat/{conversationId}")
+    public String conversation(@PathVariable UUID conversationId, Model model) {
+        CurrentUser user = currentUserProvider.get();
+        history.requireOwned(conversationId, user.id());
+        return renderThread(model, user.id(), conversationId);
+    }
+
+    /**
+     * The same thread with a page of older messages added, for the button at the top of it.
+     *
+     * <p>The whole thread comes back rather than just the older chunk. Day headings are computed
+     * over the set being drawn, so prepending a chunk would print a day's heading twice whenever
+     * the page boundary fell inside a day — and it keeps one rendering path for the thread instead
+     * of two that have to agree.
+     *
+     * <p>A GET, because it reads. {@code shown} is a hint about what is already on screen and is
+     * clamped in the service: it arrives in a query string, so a number somebody typed must not be
+     * able to ask this application to render a hundred thousand rows.
+     */
+    @GetMapping("/chat/{conversationId}/earlier")
+    public String earlier(@PathVariable UUID conversationId,
+            @RequestParam(name = "shown", defaultValue = "0") int shown, Model model) {
+
+        CurrentUser user = currentUserProvider.get();
+        history.requireOwned(conversationId, user.id());
+        putThreadOnModel(model, user.id(), conversationId, ChatHistoryService.nextPage(shown));
+        return "fragments/chat-messages :: threadRefresh";
+    }
+
+    /**
+     * Sends a question and returns the updated thread — the thread alone.
+     *
+     * <p>This used to return {@code "chat/index"}, the whole page. The form posts with
+     * {@code hx-target="#thread"}, so HTMX dutifully swapped an entire page — navbar, hero, chat
+     * card and all — inside the chat card, and the interface appeared twice, nested. The two GET
+     * handlers below genuinely do want the full page; only this one does not, which is why the
+     * model population and the view name are now separate.
+     *
+     * <p>Renders the same fragment when the coach could not answer, so the athlete sees their own
+     * message plus an explanation rather than an error page.
+     */
+    @PostMapping("/chat/messages")
+    public String sendMessage(
+            @RequestParam(required = false) String message,
+            @RequestParam(name = "photo", required = false) List<MultipartFile> photos,
+            @RequestParam(required = false) UUID conversationId,
+            Model model) {
+
+        CurrentUser user = currentUserProvider.get();
+        List<UploadedImage> images = imagesIn(photos);
+        // A photograph with nothing written is a whole turn: "look at this" is what people do with a
+        // camera. The thread still needs a line of text under the athlete's name, because the image
+        // is not kept - so one is supplied here, in their language, from the bundle. Doing it in the
+        // controller rather than in the service keeps interface wording out of the service layer and
+        // out of the database's only copy of what they said.
+        String said = message == null || message.isBlank()
+                ? (images.isEmpty() ? message : messages.getMessage(
+                        "chat.photo.sent", null, LocaleContextHolder.getLocale()))
+                : message;
+        ChatReply reply = chat.ask(user.id(), conversationId, said, images);
+
+        // The reply's own id when it has one - it is authoritative, including on failures that
+        // happened after the thread was created. Falling back to the incoming id lost the thread
+        // on every provider error, so the question was stored and then unreachable.
+        UUID thread = reply.conversationId() != null ? reply.conversationId() : conversationId;
+        model.addAttribute("errorKey", reply.messageKey());
+        putThreadOnModel(model, user.id(), thread);
+        return "fragments/chat-messages :: threadRefresh";
+    }
+
+    /**
+     * The uploads, read into memory once.
+     *
+     * <p>{@code getBytes()} rather than a stream because every image is base64-encoded into the
+     * request to the model anyway, and the size is capped twice before this: by Spring's multipart
+     * limit, and by the image rules the service applies before a byte is sent.
+     *
+     * <p>Empty parts are dropped rather than rejected: a browser sends an empty file part for a file
+     * input nobody filled in, and that is not an error worth a message.
+     */
+    private List<UploadedImage> imagesIn(List<MultipartFile> photos) {
+        if (photos == null || photos.isEmpty()) {
+            return List.of();
+        }
+        List<UploadedImage> images = new ArrayList<>();
+        for (MultipartFile photo : photos) {
+            if (photo == null || photo.isEmpty()) {
+                continue;
+            }
+            try {
+                images.add(new UploadedImage(photo.getContentType(), photo.getBytes()));
+            } catch (java.io.IOException unreadable) {
+                log.warn("Could not read an image attached to a chat message: {}", unreadable.toString());
+            }
+        }
+        return images;
+    }
+
+    /** Puts one conversation on the model and returns the full page that draws it. */
+    private String renderThread(Model model, UUID userId, UUID conversationId) {
+        putThreadOnModel(model, userId, conversationId);
+        return "chat/index";
+    }
+
+    private void putThreadOnModel(Model model, UUID userId, UUID conversationId) {
+        putThreadOnModel(model, userId, conversationId, ChatHistoryService.firstPage());
+    }
+
+    private void putThreadOnModel(Model model, UUID userId, UUID conversationId, int limit) {
+        model.addAttribute("conversationId", conversationId);
+        var shown = conversationId == null
+                ? List.<app.hybrx.dto.ChatMessageView>of()
+                : history.messagesOf(conversationId, userId, limit);
+        model.addAttribute("messages", shown);
+        model.addAttribute("hasPendingAction", conversationId != null
+                && actionTurns.current(userId, conversationId).isPresent());
+        model.addAttribute("chatDays",
+                conversationId == null ? List.of() : history.daysOf(conversationId, userId, limit));
+        // What the button needs: whether to appear at all, and what to ask for next. The count of
+        // messages actually drawn, not the limit that was requested - a conversation of sixty asked
+        // for a hundred still has sixty on screen, and the next request must say so.
+        model.addAttribute("shownCount", shown.size());
+        model.addAttribute("hasEarlier", conversationId != null
+                && history.hasEarlierThan(conversationId, userId, shown.size()));
+        model.addAttribute("conversations",
+                history.recentConversations(userId, PageRequest.of(0, 10)));
+        // Whether to draw the clip. Nothing to attach a photograph to when no provider is
+        // configured, and a control that can only fail is worse than no control.
+        model.addAttribute("canSendPhotos", photos.isAvailable());
+    }
+}

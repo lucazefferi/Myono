@@ -30,8 +30,8 @@ services:
     env_file: .env
     environment:
       SPRING_PROFILES_ACTIVE: prod
-      DB_URL: jdbc:postgresql://db:5432/${POSTGRES_DB:-koraei}
-      DB_USER: ${POSTGRES_USER:-koraei}
+      DB_URL: jdbc:postgresql://db:5432/${POSTGRES_DB:-hybrx}
+      DB_USER: ${POSTGRES_USER:-hybrx}
       DB_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
       APP_STORAGE_PATH: /data/fit
     volumes:
@@ -52,13 +52,13 @@ services:
     image: timescale/timescaledb-ha:pg16
     restart: unless-stopped
     environment:
-      POSTGRES_DB: ${POSTGRES_DB:-koraei}
-      POSTGRES_USER: ${POSTGRES_USER:-koraei}
+      POSTGRES_DB: ${POSTGRES_DB:-hybrx}
+      POSTGRES_USER: ${POSTGRES_USER:-hybrx}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
     volumes:
       - pgdata:/home/postgres/pgdata
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-koraei}"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-hybrx}"]
       interval: 10s
       timeout: 5s
       retries: 10

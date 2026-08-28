@@ -1,4 +1,4 @@
-# Security review — Koræi
+# Security review — Hybrx
 
 Reviewed against the OWASP Top 10 (2021) and the per-athlete spending limits, on the branch that
 became `main` at the time of writing. Every claim below was **measured against a running instance**
@@ -143,7 +143,7 @@ CSRF is on for every browser endpoint including `/api/**`, which are called with
 and are therefore exactly as forgeable as a form. Measured: a POST without a token is refused with
 403. The one exception is the Strava webhook, a machine callback that cannot know our token; it
 verifies that the event's athlete id belongs to the connection it claims, so an unsigned public
-callback cannot attach another athlete's activity to a Koræi account.
+callback cannot attach another athlete's activity to a Hybrx account.
 
 ## A09 — Logging and monitoring → **one defect, fixed**
 

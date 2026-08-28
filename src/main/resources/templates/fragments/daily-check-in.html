@@ -168,7 +168,7 @@
                         </p>
                         <div class="checkin-area-chips">
                             <label class="checkin-area-chip"
-                                   th:each="area : ${T(app.koraei.model.SorenessArea).values()}">
+                                   th:each="area : ${T(app.hybrx.model.SorenessArea).values()}">
                                 <input type="checkbox" name="sorenessAreas" th:value="${area.name()}"
                                        th:checked="${checkInForm.sorenessAreas != null and checkInForm.sorenessAreas.contains(area)}"
                                        th:disabled="${checkInForm.sorenessLevel == null or checkInForm.sorenessLevel <= 1}">

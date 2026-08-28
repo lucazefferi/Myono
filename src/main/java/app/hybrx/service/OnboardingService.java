@@ -1,0 +1,304 @@
+package app.hybrx.service;
+
+import java.util.List;
+import java.util.UUID;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import app.hybrx.dto.AthleteDiscipline;
+import app.hybrx.dto.AthleteProfile;
+import app.hybrx.exception.NotFoundException;
+import app.hybrx.model.MemorySource;
+import app.hybrx.model.OnboardingStep;
+import app.hybrx.model.Sex;
+import app.hybrx.model.SportType;
+import app.hybrx.model.UserAccount;
+import app.hybrx.repository.UserAccountRepository;
+import app.hybrx.repository.UserDisciplineRepository;
+import app.hybrx.repository.UserGoalRepository;
+import app.hybrx.service.strava.StravaProperties;
+import app.hybrx.service.strava.StravaSyncService;
+
+/**
+ * The guided setup: which question comes next, which ones this athlete is asked at all, and when to
+ * stop asking.
+ *
+ * <p><b>The step is derived, never stored.</b> A stored cursor is the obvious design and it drifts: the
+ * athlete can fill their profile from /profile, declare disciplines from /goals, build a schedule from
+ * /plans or connect Strava from the dashboard, and a wizard that remembered "you are on step 2" would
+ * then ask for a weight it already has. Reading the account each time costs a handful of small queries
+ * on a page nobody opens twice, and it can never be wrong.
+ *
+ * <p>The only thing stored is whether the setup is open at all — {@code onboarding_done_at}, null while
+ * it is. Finishing and dismissing write the same timestamp on purpose: both mean "do not put this in
+ * front of me again", and the difference between them is not something the application should act on.
+ * What is still missing keeps being said by the setup banners, which is their job.
+ *
+ * <p>Three rules shape the walk, and each answers a way the first version could go wrong:
+ *
+ * <ul>
+ *   <li><b>a satisfied question is skipped</b>, never shown empty — the reason the step is derived;
+ *   <li><b>a question that does not apply is not asked.</b> The gym schedule is a question about
+ *       equipment an athlete who runs does not use, and the AI plan cannot be offered on a deployment
+ *       with no model configured. Both are left out of the walk and out of the progress indicator, so
+ *       nobody counts eight dots and answers seven;
+ *   <li><b>two questions are required</b> — the body figures and the disciplines — and the setup will
+ *       not jump past them. Not because a first-run wizard should trap anybody: the way out is at the
+ *       bottom of every screen. Because the setup <em>ends</em> by asking the coach for a week of
+ *       training, and a week built with no weight and no declared sport is a week built on nothing.
+ * </ul>
+ *
+ * <p>Everything else has a "later" on it, and the cost of skipping is stated on the screen that asks,
+ * in the terms it costs: without a weight there are no calories, without a target there are no
+ * percentages, without the three circumferences there is a BMI but no body-fat estimate.
+ */
+@Service
+public class OnboardingService {
+
+    private final UserAccountRepository users;
+    private final UserDisciplineRepository disciplines;
+    private final UserGoalRepository goals;
+    private final TrainingHistoryService history;
+    private final TrainingPlanService plans;
+    private final ProfilePhotoService photos;
+    private final StravaSyncService strava;
+    private final StravaProperties stravaProperties;
+    private final PlanProposalService proposals;
+    private final PlannedSessionService planned;
+    private final MemoryService memory;
+
+    /**
+     * Eleven collaborators, and every one of them answers exactly one question: "has this already been
+     * done?". None of the work is here — the setup owns no data of its own, which is the whole design.
+     */
+    public OnboardingService(UserAccountRepository users, UserDisciplineRepository disciplines,
+            UserGoalRepository goals, TrainingHistoryService history, TrainingPlanService plans,
+            ProfilePhotoService photos, StravaSyncService strava, StravaProperties stravaProperties,
+            PlanProposalService proposals, PlannedSessionService planned, MemoryService memory) {
+        this.users = users;
+        this.disciplines = disciplines;
+        this.goals = goals;
+        this.history = history;
+        this.plans = plans;
+        this.photos = photos;
+        this.strava = strava;
+        this.stravaProperties = stravaProperties;
+        this.proposals = proposals;
+        this.planned = planned;
+        this.memory = memory;
+    }
+
+    /** Whether the guided setup is still open for this athlete. */
+    @Transactional(readOnly = true)
+    public boolean isOpen(UUID userId) {
+        return require(userId).getOnboardingDoneAt() == null;
+    }
+
+    /**
+     * The first step that still has something to ask, or {@link OnboardingStep#DONE}.
+     *
+     * <p>Called with the step the athlete has just finished, so the answer is always <em>forwards</em>:
+     * a weight typed into step BODY leaves that step complete and the next unanswered one is SHAPE.
+     * Passing WELCOME asks "where should this athlete start", which is the same question.
+     *
+     * <p>Steps already satisfied are skipped rather than shown empty, and steps that do not apply to
+     * this athlete are skipped whether they are satisfied or not.
+     */
+    @Transactional(readOnly = true)
+    public OnboardingStep nextAfter(UUID userId, OnboardingStep current) {
+        OnboardingStep[] all = OnboardingStep.values();
+        for (int i = current.ordinal() + 1; i < all.length; i++) {
+            if (all[i] == OnboardingStep.DONE) {
+                return all[i];
+            }
+            if (appliesTo(userId, all[i]) && !isSatisfied(userId, all[i])) {
+                return all[i];
+            }
+        }
+        return OnboardingStep.DONE;
+    }
+
+    /**
+     * Whether a step's question has already been answered.
+     *
+     * <p>Each answer is read where the application actually keeps it — the profile's own completeness
+     * rule, the disciplines table, the goals table, the schedules, the photograph, the connection, the
+     * training history — rather than from a flag the wizard set. That is what makes the setup agree with
+     * the rest of the application instead of having an opinion of its own.
+     */
+    @Transactional(readOnly = true)
+    public boolean isSatisfied(UUID userId, OnboardingStep step) {
+        return switch (step) {
+            // The same rule the setup banner uses: weight, height, sex, lifestyle, and a heart rate
+            // it can either read or derive. One definition of "this profile can support an estimate".
+            case BODY -> !AthleteProfile.from(require(userId)).isIncomplete();
+            case SHAPE -> hasCircumferences(userId);
+            case SPORTS -> !disciplines.findFor(userId).isEmpty();
+            case GOALS -> !goals.findFor(userId).isEmpty();
+            case GYM -> plans.count(userId) > 0;
+            // A note the athlete deliberately wrote - not one the application derived for them. The
+            // goals screen stores their sentence as a PROFILE note, and counting that would mean an
+            // athlete who described their goals in prose was never asked the one question that is
+            // about everything else: the shoulder, the night shift, the gluten.
+            case NOTES -> memory.listAll(userId).stream()
+                    .anyMatch(note -> note.source() == MemorySource.CHAT_NOTE);
+            case PHOTO -> photos.hasPhoto(userId);
+            // Either door counts. A connected account will fill the history by itself in a minute or
+            // two, and an uploaded file has already filled it — asking again in either case would be
+            // asking about a decision the athlete has visibly made.
+            case SYNC -> connected(userId) || history.count(userId) > 0;
+            // A proposal waiting to be looked at, or sessions in the plan already — which is what a
+            // proposal becomes once it is accepted, and also what an athlete who wrote their own week
+            // by hand has. Both mean "there is a plan"; only one of them came from the coach.
+            case PLAN -> proposals.current(userId).isPresent() || !planned.weekAhead(userId).isEmpty();
+            case WELCOME, DONE -> true;
+        };
+    }
+
+    /**
+     * Whether this athlete is asked this question at all.
+     *
+     * <p>Two are conditional, and both would otherwise be a question with no useful answer:
+     *
+     * <ul>
+     *   <li>the gym schedule, only for an athlete who declared a strength discipline. Somebody who
+     *       ticked running and nothing else has no schedule to photograph;
+     *   <li>the coach's plan, only where a model is configured. On a deployment without one the button
+     *       could only ever return "unavailable", and a step whose single action always fails is worse
+     *       than one that was never offered.
+     * </ul>
+     */
+    @Transactional(readOnly = true)
+    public boolean appliesTo(UUID userId, OnboardingStep step) {
+        return switch (step) {
+            case GYM -> disciplines.findFor(userId).stream()
+                    .map(AthleteDiscipline::sport)
+                    .anyMatch(sport -> sport == SportType.STRENGTH);
+            case PLAN -> proposals.isAvailable();
+            default -> true;
+        };
+    }
+
+    /**
+     * The four figures the setup will not walk past: birth date, weight, height, sex.
+     *
+     * <p>Deliberately not the profile's full completeness rule, which also wants a lifestyle. That one
+     * decides whether the estimates are any good; this one decides whether the setup can continue, and
+     * a gate standing on an optional field is a gate an athlete cannot open — they would press Continue
+     * and be handed the same screen back with nothing to fix.
+     *
+     * <p>One definition, read twice: by the gate below, and by the controller that refuses the BODY form
+     * without them. Two would let the form accept what the gate then rejects.
+     */
+    @Transactional(readOnly = true)
+    public boolean hasEssentials(UUID userId) {
+        AthleteProfile profile = AthleteProfile.from(require(userId));
+        return profile.birthDate() != null
+                && profile.weightKg() != null
+                && profile.heightCm() != null
+                && profile.sex() != null;
+    }
+
+    /**
+     * The required question still unanswered before the one being asked for, or null when there is
+     * none.
+     *
+     * <p>This is what "so the athlete does not skip a step" means in practice. Typing
+     * {@code /welcome/plan} into the address bar, or arriving there from a stale tab, sends them back to
+     * the first required screen instead of to a coach that has nothing to work with. It looks backwards
+     * only in that one case; walking the setup in order never meets it.
+     */
+    @Transactional(readOnly = true)
+    public OnboardingStep gateBefore(UUID userId, OnboardingStep wanted) {
+        for (OnboardingStep step : OnboardingStep.values()) {
+            if (step.ordinal() >= wanted.ordinal()) {
+                return null;
+            }
+            if (step.required() && !requiredAnswerPresent(userId, step)) {
+                return step;
+            }
+        }
+        return null;
+    }
+
+    /** Every step this athlete is asked, with its state, for the progress indicator. */
+    @Transactional(readOnly = true)
+    public List<StepState> progress(UUID userId, OnboardingStep current) {
+        return java.util.Arrays.stream(OnboardingStep.values())
+                .filter(OnboardingStep::asksSomething)
+                .filter(step -> appliesTo(userId, step))
+                .map(step -> new StepState(step, isSatisfied(userId, step), step == current))
+                .toList();
+    }
+
+    /**
+     * Closes the guided setup, whether it was finished or waved away.
+     *
+     * <p>Idempotent, and deliberately so: the last screen and the "later" link both land here, and an
+     * athlete who presses the browser's back button and finishes again should not have the date moved.
+     */
+    @Transactional
+    public void close(UUID userId) {
+        UserAccount account = require(userId);
+        if (account.getOnboardingDoneAt() == null) {
+            account.markOnboardingDone();
+        }
+    }
+
+    /**
+     * Opens it again, for an athlete who asks to be walked through a second time.
+     *
+     * <p>Not reachable from the interface today. It exists because "close" is otherwise a one-way door
+     * on an account, and because support answering "can I redo the setup?" with "no" would be a silly
+     * answer to a reasonable question.
+     */
+    @Transactional
+    public void reopen(UUID userId) {
+        require(userId).reopenOnboarding();
+    }
+
+    /**
+     * Whether the three circumferences the body-fat estimate needs are on file.
+     *
+     * <p>The hip only for a woman, and that is the formula rather than a preference: the U.S. Navy
+     * estimate takes neck and waist for a man and neck, waist and hip for a woman. Asking every athlete
+     * for a measurement half of them will never have used, and then calling the step incomplete because
+     * it is missing, is how an optional question starts nagging.
+     */
+    private boolean hasCircumferences(UUID userId) {
+        AthleteProfile profile = AthleteProfile.from(require(userId));
+        if (profile.waistCm() == null || profile.neckCm() == null) {
+            return false;
+        }
+        return profile.sex() != Sex.FEMALE || profile.hipCm() != null;
+    }
+
+    /** Whether a sync is set up. Never asked when the connector is not configured on this server. */
+    private boolean connected(UUID userId) {
+        return stravaProperties.enabled() && strava.connection(userId) != null;
+    }
+
+    /** What a required step has to hold before the setup will go past it. */
+    private boolean requiredAnswerPresent(UUID userId, OnboardingStep step) {
+        return switch (step) {
+            case BODY -> hasEssentials(userId);
+            case SPORTS -> !disciplines.findFor(userId).isEmpty();
+            default -> true;
+        };
+    }
+
+    private UserAccount require(UUID userId) {
+        return users.findById(userId).orElseThrow(() -> new NotFoundException("User not found"));
+    }
+
+    /**
+     * One dot in the progress indicator.
+     *
+     * @param step      which question
+     * @param satisfied whether the account already holds an answer to it
+     * @param current   whether this is the screen being looked at
+     */
+    public record StepState(OnboardingStep step, boolean satisfied, boolean current) {
+    }
+}

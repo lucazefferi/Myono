@@ -1,0 +1,148 @@
+package app.hybrx.dto;
+
+import app.hybrx.model.NutritionSource;
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.UUID;
+
+/**
+ * One day of eating, as the card reads it.
+ *
+ * <p>Totals are summed here rather than in SQL because every one of them has to treat null as
+ * "unknown" and not as zero, and because the card needs both the total and the rows it came from —
+ * a number an athlete cannot break down is a number they cannot correct.
+ *
+ * @param targets the day's targets, which may be {@link Targets#exist()} false when the profile has
+ *                no weight; the card then shows amounts without a ceiling rather than progress
+ *                against a figure invented from nothing
+ */
+public record NutritionDay(LocalDate day, List<Entry> entries, Targets targets) {
+
+    /**
+     * One logged meal or drink.
+     *
+     * @param reused true when these figures were copied from an earlier entry of the athlete's own
+     *               instead of being estimated again — shown on the row, because the athlete is asked
+     *               to economise on interactions and this is where economising is visible
+     */
+    public record Entry(UUID id, String description, Integer kcal, BigDecimal carbsG,
+            BigDecimal proteinG, BigDecimal fatG, NutritionSource source,
+            boolean reused, Instant loggedAt) {
+    }
+
+    /**
+     * The day's targets, or nothing at all when the profile cannot support an estimate.
+     *
+     * @param custom true when at least one of these is a figure the athlete set themselves rather
+     *               than one derived from their profile - the card says so, because a number you
+     *               typed and a number we guessed deserve different amounts of trust
+     */
+    public record Targets(Integer kcal, Integer carbsG, Integer proteinG, Integer fatG,
+            boolean custom) {
+
+        public boolean exist() {
+            return kcal != null;
+        }
+    }
+
+    public int totalKcal() {
+        return entries.stream().filter(e -> e.kcal() != null).mapToInt(Entry::kcal).sum();
+    }
+
+    public BigDecimal totalCarbsG() {
+        return sum(Entry::carbsG);
+    }
+
+    public BigDecimal totalProteinG() {
+        return sum(Entry::proteinG);
+    }
+
+    public BigDecimal totalFatG() {
+        return sum(Entry::fatG);
+    }
+
+    private BigDecimal sum(java.util.function.Function<Entry, BigDecimal> field) {
+        return entries.stream().map(field).filter(java.util.Objects::nonNull)
+                .reduce(BigDecimal.ZERO, BigDecimal::add).setScale(0, java.math.RoundingMode.HALF_UP);
+    }
+
+    /**
+     * How many of the day's entries are behind the fold.
+     *
+     * <p>The card shows the newest meal and hides the rest, so the control that reveals them has to
+     * say how many there are: "e altri 4" is a reason to press it, "espandi" is not. Zero when there
+     * is nothing hidden, and the control is not drawn at all.
+     */
+    public int hiddenEntries() {
+        return Math.max(0, entries.size() - 1);
+    }
+
+    /** The newest entry, which is the one always on screen. */
+    public Entry newestEntry() {
+        return entries.isEmpty() ? null : entries.get(0);
+    }
+
+    /** Everything under it, in the same order. */
+    public List<Entry> olderEntries() {
+        return entries.size() <= 1 ? List.of() : entries.subList(1, entries.size());
+    }
+
+    public boolean isEmpty() {
+        return entries.isEmpty();
+    }
+
+    /**
+     * How full a bar should be, 0 to 100.
+     *
+     * <p>Capped at 100 rather than allowed to overflow: a bar wider than its track is a rendering
+     * bug, and the number beside it already says the athlete went over. Zero when there is no target,
+     * so a bar with nothing to measure against stays empty instead of looking complete.
+     */
+    public static int percent(Number amount, Integer target) {
+        if (target == null || target <= 0 || amount == null) {
+            return 0;
+        }
+        return (int) Math.min(100, Math.round(amount.doubleValue() * 100.0 / target));
+    }
+
+    /**
+     * The three bars, in the order the card draws them, so the template holds no list of its own.
+     *
+     * <p><b>There were four, and hydration is gone from the monitor.</b> It was the only bar
+     * measuring something this application cannot see: kilocalories, carbohydrate, protein and fat
+     * come from a photograph or from what the athlete typed, and millilitres of water come from
+     * neither — nobody photographs a glass of water, so the bar sat at zero for most people on most
+     * days and made the other three look like part of a broken set.
+     *
+     * <p>What is stored does not change: a meal logged with a drink in it still keeps its
+     * millilitres on the entry. It is the monitor that stops claiming to measure something it was
+     * never being told — the bar, its target, and the box for setting that target, which is a
+     * setting whose effect had nowhere left to appear.
+     */
+    public List<Macro> macros() {
+        return List.of(
+                new Macro("carbs", totalCarbsG(), targets.carbsG(), "g"),
+                new Macro("protein", totalProteinG(), targets.proteinG(), "g"),
+                new Macro("fat", totalFatG(), targets.fatG(), "g"));
+    }
+
+    /**
+     * One bar.
+     *
+     * @param id the CSS and message-key suffix — carbs, protein, fat — which is what gives each row
+     *           its own colour without the template naming any colour itself
+     */
+    public record Macro(String id, Number amount, Integer target, String unit) {
+
+        public int percent() {
+            return NutritionDay.percent(amount, target);
+        }
+
+        /** Rounded for display: nobody logs a third of a gram. */
+        public long rounded() {
+            return Math.round(amount.doubleValue());
+        }
+    }
+}

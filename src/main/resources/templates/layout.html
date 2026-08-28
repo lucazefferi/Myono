@@ -50,7 +50,7 @@
       console honest — a console full of expected errors is where a real one hides.
     */-->
     <meta name="htmx-config" content='{"includeIndicatorStyles":false,"allowEval":false}'>
-    <title th:replace="${title}">Koræi</title>
+    <title th:replace="${title}">Hybrx</title>
     <link rel="icon" href="/favicon.ico" sizes="32x32">
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" th:href="@{/css/app.css}">
@@ -289,7 +289,7 @@
       piatte - nessun titolo, nessuna piega, niente da aprire per vedere cosa c'e' dentro - ma sono
       in cinque blocchi, e i blocchi sono le cinque domande che uno si fa arrivando qui:
 
-        cosa alleno      obiettivi, cosa ho in programma, la settimana che scrive Koræi, le schede,
+        cosa alleno      obiettivi, cosa ho in programma, la settimana che scrive Hybrx, le schede,
                          cos'e' successo davvero. E' il ciclo intero, nell'ordine in cui accade:
                          si decide, si programma, si esegue, si guarda indietro.
         chi mi allena    il coach, la conversazione con lui, e cio' che si ricorda di me. La chat
@@ -336,7 +336,7 @@
     <a th:href="@{/coach}"
        th:attr="aria-current=${currentPath == '/coach'} ? 'page' : null" th:text="#{menu.coach}">Your coach</a>
     <a th:href="@{/chat}"
-       th:attr="aria-current=${currentPath == '/chat'} ? 'page' : null" th:text="#{menu.chat}">Talk to Koræi</a>
+       th:attr="aria-current=${currentPath == '/chat'} ? 'page' : null" th:text="#{menu.chat}">Talk to Hybrx</a>
     <a th:href="@{/memory}"
        th:attr="aria-current=${currentPath == '/memory'} ? 'page' : null" th:text="#{menu.memory}">AI notes</a>
 
@@ -409,7 +409,7 @@
 <footer class="site-footer">
     <div class="footer-inner">
         <div class="footer-brand">
-            <span class="footer-logo">Koræi</span>
+            <span class="footer-logo">Hybrx</span>
             <span class="footer-tagline" th:text="#{footer.tagline}">AI training coach</span>
         </div>
 
@@ -429,7 +429,7 @@
 
         <p class="footer-copy"
            th:text="#{footer.copyright(${#dates.year(#dates.createNow())})}">
-            © 2026 Koræi. All rights reserved.
+            © 2026 Hybrx. All rights reserved.
         </p>
     </div>
 </footer>
@@ -578,7 +578,7 @@
   The confirmation asked before anything is deleted.
 
   It used to be the browser's own confirm(). Davide's reading of it was "sembra un bug", and he was
-  right to read it that way: the native dialogue opens with "koraei-production.up.railway.app dice",
+  right to read it that way: the native dialogue opens with "hybrx-production.up.railway.app dice",
   which is the browser talking about a website, not the application talking to the athlete. Its two
   buttons are the browser's words in the browser's language, so an Italian interface on an English
   phone asks "Sei sicuro?" and then offers "OK" and "Cancel".

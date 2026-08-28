@@ -1,0 +1,76 @@
+package app.hybrx.controller;
+
+import java.math.BigDecimal;
+import java.time.DayOfWeek;
+import java.util.Set;
+import java.util.UUID;
+
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import app.hybrx.security.CurrentUserProvider;
+import app.hybrx.service.WeightLogService;
+
+/**
+ * The scales: one number in, and what the numbers have been doing.
+ *
+ * <p>A page of its own rather than a card on the dashboard. Weighing in is a thing done once a week
+ * before breakfast, not something read while looking at a training chart — and the dashboard is the
+ * screen this batch of work is meant to be shortening, not lengthening. It is in the drawer and
+ * linked from the profile, where the weight already is.
+ *
+ * <p>No method takes a user id from the request: it comes from the security context every time, and
+ * every query underneath carries it (spec §7.6).
+ */
+@Controller
+public class WeightController {
+
+    private final WeightLogService weights;
+    private final CurrentUserProvider currentUser;
+
+    public WeightController(WeightLogService weights, CurrentUserProvider currentUser) {
+        this.weights = weights;
+        this.currentUser = currentUser;
+    }
+
+    @GetMapping("/weight")
+    public String page(Model model) {
+        UUID userId = currentUser.get().id();
+        model.addAttribute("trend", weights.trendFor(userId));
+        model.addAttribute("weightHistory", weights.history(userId));
+        model.addAttribute("weightReminderDays", weights.reminderDays(userId));
+        return "weight/index";
+    }
+
+    /**
+     * Records today's weight.
+     *
+     * <p>A plain form post and a redirect, not an HTMX swap. There is nothing here to keep in place:
+     * the whole page is about this one number, and after typing it the athlete wants to see the chart
+     * with it in.
+     *
+     * @param weightKg what they typed; the service refuses anything outside a human range
+     */
+    @PostMapping("/weight/reminders")
+    public String reminders(
+            @RequestParam(value = "days", required = false) Set<DayOfWeek> days,
+            RedirectAttributes redirect) {
+        weights.saveReminderDays(currentUser.get().id(), days);
+        redirect.addFlashAttribute("weightReminderSaved", true);
+        return "redirect:/weight#weight-reminders";
+    }
+
+    @PostMapping("/weight")
+    public String record(@RequestParam(value = "weightKg", required = false) BigDecimal weightKg,
+            RedirectAttributes redirect) {
+        String errorKey = weights.record(currentUser.get().id(), weightKg);
+        if (errorKey != null) {
+            redirect.addFlashAttribute("weightError", errorKey);
+        }
+        return "redirect:/weight";
+    }
+}

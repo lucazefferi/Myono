@@ -1,0 +1,478 @@
+package app.hybrx.service;
+
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.ai.embedding.EmbeddingModel;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+
+import app.hybrx.dto.MemoryEntry;
+import app.hybrx.model.MemorySource;
+import app.hybrx.repository.AiMemoryRepository;
+import app.hybrx.util.IdGenerator;
+
+/**
+ * The only way in or out of the coach's memory (RF-11, spec §9.5).
+ *
+ * <p>Everything that reads or writes memories goes through here, which is what makes the tenant
+ * filter enforceable: there is exactly one place to get it wrong, and it is this one.
+ *
+ * <p>Memories are single sentences rather than transcripts. A short, self-contained fact makes one
+ * clean embedding and retrieves precisely; a paragraph averages several ideas into a vector that
+ * matches everything vaguely and nothing well.
+ */
+@Service
+public class MemoryService {
+
+    private static final Logger log = LoggerFactory.getLogger(MemoryService.class);
+
+    /** Memories retrieved by similarity to the question (spec §9.5). */
+    private static final int RETRIEVE_LIMIT = 5;
+
+    /**
+     * Memories always included, most recent first, whatever the question is about.
+     *
+     * <p>This exists because similarity alone does not make a coach that remembers. Asked "what do
+     * you know about me?", no stored note resembles the question, so nothing was retrieved and the
+     * coach appeared to have forgotten everything it had just been told. The same gap hid a
+     * reported injury from every question that was not phrased about that injury — which is exactly
+     * when it most needs mentioning.
+     *
+     * <p>Three, not more: the recent notes are context, not the answer, and a system prompt padded
+     * with old chatter both costs tokens and dilutes the question.
+     */
+    private static final int ALWAYS_INCLUDE_RECENT = 3;
+
+    /** Longest memory accepted, matching the spec's tool contract. */
+    public static final int MAX_CONTENT_LENGTH = 500;
+
+    /**
+     * How close two notes have to be before the second one is treated as a repeat.
+     *
+     * <p>Cosine distance, so 0.12 is a similarity of 0.88 — near-paraphrase territory. Deliberately
+     * far tighter than the recall threshold: recall wants everything on the subject, this wants only
+     * "we have already said this", and a loose value here would suppress a real new observation for
+     * sharing a topic with an old one.
+     */
+    private static final double DUPLICATE_DISTANCE = 0.12;
+
+    /** Ceiling per athlete; beyond it, the oldest generated insights are pruned. */
+    private static final int MAX_MEMORIES_PER_USER = 500;
+
+    /**
+     * How many machine-written memories one athlete keeps.
+     *
+     * <p>Below {@link #MAX_MEMORIES_PER_USER} on purpose: that one bounds what is read back, this
+     * one bounds what the application writes, and leaving room between them means an athlete's own
+     * notes are never crowded out by a year of nightly insights.
+     */
+    private static final int MAX_GENERATED_PER_USER = 300;
+
+    /**
+     * How many notes an athlete may write by hand.
+     *
+     * <p>Well above what a person accumulates deliberately, and it is not a rationing decision: it
+     * is what stops a stuck form-resubmit, or a script with a valid session, from filling a table
+     * nobody is watching. Unlike the generated ceiling above, reaching this one refuses the write
+     * rather than deleting anything - nothing a person typed is discarded to make room.
+     */
+    private static final int MAX_ATHLETE_NOTES = 200;
+
+    private final AiMemoryRepository memories;
+    private final ObjectProvider<EmbeddingModel> embeddingModel;
+    private final AiBudgetGuard budget;
+    private final IdGenerator idGenerator;
+    private final double maxDistance;
+
+    public MemoryService(
+            AiMemoryRepository memories,
+            ObjectProvider<EmbeddingModel> embeddingModel,
+            AiBudgetGuard budget,
+            IdGenerator idGenerator,
+            @Value("${app.ai.memory.similarity-threshold:0.70}") double similarityThreshold) {
+        this.memories = memories;
+        // Injected lazily: with no API key configured there is no embedding model, and the rest of
+        // the application must still start and work (spec §9.10).
+        this.embeddingModel = embeddingModel;
+        this.budget = budget;
+        this.idGenerator = idGenerator;
+        // Callers think in similarity (1 = identical); pgvector measures distance (0 = identical).
+        this.maxDistance = 1.0 - similarityThreshold;
+    }
+
+    /**
+     * What the coach should have in mind for this question.
+     *
+     * <p>Two sources, deliberately. The most recent notes are always included, because a coach that
+     * only recalls what resembles the question is not one an athlete would recognise: it could not
+     * answer "what do you know about me?", and it would stay silent about an injury reported
+     * yesterday unless the next question happened to be phrased about that injury. On top of those
+     * come the notes most similar to what was actually asked, which is what makes a note from eight
+     * months ago surface at the right moment.
+     *
+     * <p>Both queries are per-athlete and indexed — {@code (user_id, created_at DESC)} for the
+     * recent ones, the HNSW index for the similar ones — so this is two cheap reads, not a scan.
+     *
+     * @return up to {@value #ALWAYS_INCLUDE_RECENT} recent memories plus up to
+     *     {@value #RETRIEVE_LIMIT} relevant ones, without duplicates, newest first within each
+     *     group. Empty when the athlete has no memories at all. An empty result is always safe: the
+     *     coach simply answers without that context
+     */
+    public List<MemoryEntry> recall(UUID userId, String question) {
+        // Kept in insertion order and de-duplicated by id: a note can be both recent and relevant,
+        // and sending it twice would only waste tokens and make it look doubly important.
+        Map<UUID, MemoryEntry> selected = new LinkedHashMap<>();
+
+        for (MemoryEntry recent : memories.findAll(userId, ALWAYS_INCLUDE_RECENT)) {
+            selected.put(recent.id(), recent);
+        }
+        for (MemoryEntry relevant : findRelevant(userId, question)) {
+            selected.putIfAbsent(relevant.id(), relevant);
+        }
+        return List.copyOf(selected.values());
+    }
+
+    /**
+     * The notes closest to the question, or none when the question cannot be embedded.
+     *
+     * <p>Separate from {@link #recall} so that losing the embedding model — no key, provider down —
+     * costs the similarity search and nothing else. The recent notes still reach the coach.
+     */
+    private List<MemoryEntry> findRelevant(UUID userId, String question) {
+        EmbeddingModel model = embeddingModel.getIfAvailable();
+        if (model == null || question == null || question.isBlank()) {
+            return List.of();
+        }
+        // Recorded, never refused. An embedding is a billed call, so it belongs in the ledger -
+        // it went to the provider unmetered until recently, and the cap could not bound what it
+        // could not see. But it is part of an interaction that has already passed the gate, never
+        // an interaction of its own, so the cap has no business stopping it: refusing here would
+        // mean paying for a completion and then discarding what it needed to be any good.
+        //
+        // Nothing unbounded follows from that. A recall only happens inside a completion, and
+        // completions are what the daily cap counts - so capping those bounds these too.
+        budget.recordCall(userId, AiBudgetGuard.UNCAPPED_PREFIX + "recall");
+        try {
+            return memories.findSimilar(userId, model.embed(question), maxDistance, RETRIEVE_LIMIT);
+        } catch (RuntimeException e) {
+            // Losing memory degrades the answer; failing the request would lose it entirely.
+            log.warn("Memory recall failed for user {}: {}", userId, e.toString());
+            return List.of();
+        }
+    }
+
+    /**
+     * Remembers something about an athlete.
+     *
+     * @param content a single short sentence; longer text is rejected rather than truncated, since
+     *                half a sentence can change its meaning
+     * @return true when it was stored
+     */
+    public boolean remember(UUID userId, String content, MemorySource source) {
+        EmbeddingModel model = embeddingModel.getIfAvailable();
+        if (model == null) {
+            return false;
+        }
+        String cleaned = content == null ? "" : content.strip();
+        if (cleaned.isBlank() || cleaned.length() > MAX_CONTENT_LENGTH) {
+            return false;
+        }
+        // Recorded, never refused - and here the reason is sharper than for recall. Every caller
+        // reaches this line having just paid for a completion whose answer is the thing being
+        // stored. Refusing the embedding would throw away a call already billed, which is worse
+        // for the budget than making it.
+        budget.recordCall(userId, AiBudgetGuard.UNCAPPED_PREFIX + "write");
+
+        try {
+            memories.save(idGenerator.newId(), userId, cleaned, model.embed(cleaned), source);
+            pruneIfNeeded(userId);
+            return true;
+        } catch (RuntimeException e) {
+            log.warn("Could not store memory for user {}: {}", userId, e.toString());
+            return false;
+        }
+    }
+
+    /**
+     * The same, unless the coach has already written something that says it.
+     *
+     * <p>Reported from production: two observations a day apart, <i>"tende a interrompere
+     * frequentemente le sessioni"</i> and <i>"tende a saltare le sessioni di corsa"</i>. Different
+     * words, one claim, and both of them wrong — but even a right one twice is a memory list that
+     * fills with the same sentence, and a coach that repeats itself.
+     *
+     * <p>The check is a similarity search, not a string comparison, because that is the failure: a
+     * model asked the same question a week apart writes the same thing in different words. The
+     * embedding needed to store the note is the one used to look for a neighbour, so this costs
+     * nothing beyond the write it was going to do anyway.
+     *
+     * <p>{@link #DUPLICATE_DISTANCE} is much tighter than the threshold recall uses. Recall wants
+     * anything related to the question; this wants "we have already said this", and set loosely it
+     * would silence a genuinely new observation for being on the same subject as an old one.
+     *
+     * @return true when it was stored; false when nothing was stored, whether because it was a
+     *     duplicate or because the write failed
+     */
+    public boolean rememberIfNew(UUID userId, String content, MemorySource source) {
+        EmbeddingModel model = embeddingModel.getIfAvailable();
+        if (model == null) {
+            return false;
+        }
+        String cleaned = content == null ? "" : content.strip();
+        if (cleaned.isBlank() || cleaned.length() > MAX_CONTENT_LENGTH) {
+            return false;
+        }
+        budget.recordCall(userId, AiBudgetGuard.UNCAPPED_PREFIX + "write");
+
+        try {
+            float[] embedding = model.embed(cleaned);
+            List<MemoryEntry> alreadySaid =
+                    memories.findSimilar(userId, embedding, DUPLICATE_DISTANCE, 1);
+            if (!alreadySaid.isEmpty()) {
+                log.info("Memory for user {} not stored: it repeats one written on {}",
+                        userId, alreadySaid.get(0).createdAt());
+                return false;
+            }
+            memories.save(idGenerator.newId(), userId, cleaned, embedding, source);
+            pruneIfNeeded(userId);
+            return true;
+        } catch (RuntimeException e) {
+            log.warn("Could not store memory for user {}: {}", userId, e.toString());
+            return false;
+        }
+    }
+
+    /**
+     * A note the athlete wrote themselves, from the notes page.
+     *
+     * <p>Stored as {@code CHAT_NOTE}, which is the source for "something the athlete asked the coach
+     * to keep" — so it sits outside the pruning that bounds machine-written insights. Nothing an
+     * athlete deliberately typed is ever deleted to make room.
+     *
+     * <p>Two limits, and they are different from the ones on a question. Writing a note costs an
+     * embedding, about a five-hundredth of a completion, so charging it against the daily allowance
+     * of questions would be wrong by a factor of five hundred — but it is athlete-initiated and
+     * therefore loopable, so the per-minute limiter applies and the table has a ceiling of its own.
+     * The call is written to the ledger either way: not capped is not the same as not measured.
+     *
+     * @return null when it was stored, or a message key explaining why it was not
+     */
+    public String addNote(UUID userId, String content) {
+        return addNote(userId, content, MemorySource.CHAT_NOTE);
+    }
+
+    /**
+     * The same, said by something other than the athlete typing it into the notes page.
+     *
+     * <p>{@link MemorySource#PROFILE} is for a note the application derived from what they told it
+     * elsewhere - the sentence they wrote about their goals during the setup is the first of them. It
+     * matters beyond bookkeeping: the setup asks "is there anything else I should know" and decides
+     * whether to ask by looking for a note the athlete deliberately wrote, so a note it created on their
+     * behalf must not answer that question for them.
+     *
+     * <p>The ceiling still counts only {@code CHAT_NOTE}. Derived notes are few and are not the ones an
+     * athlete would be upset to lose.
+     */
+    public String addNote(UUID userId, String content, MemorySource source) {
+        String cleaned = content == null ? "" : content.strip();
+        if (cleaned.isBlank()) {
+            return "memory.error.empty";
+        }
+        if (cleaned.length() > MAX_CONTENT_LENGTH) {
+            return "memory.error.tooLong";
+        }
+        String refusal = refusalFor(userId);
+        if (refusal != null) {
+            return refusal;
+        }
+        if (memories.countBySourceFor(userId, MemorySource.CHAT_NOTE) >= MAX_ATHLETE_NOTES) {
+            return "memory.error.tooMany";
+        }
+
+        EmbeddingModel model = embeddingModel.getIfAvailable();
+        if (model == null) {
+            // The vector column is NOT NULL, so with no model there is genuinely nowhere to put the
+            // note. Saying so is better than accepting it and losing it.
+            return "memory.error.unavailable";
+        }
+        budget.recordCall(userId, "note");
+
+        try {
+            memories.save(idGenerator.newId(), userId, cleaned, model.embed(cleaned), source);
+            return null;
+        } catch (RuntimeException e) {
+            log.warn("Could not store a note for user {}: {}", userId, e.toString());
+            return "memory.error.unavailable";
+        }
+    }
+
+    /**
+     * Rewrites a note the athlete is correcting.
+     *
+     * <p>Any memory may be edited, including one the coach wrote about them. That is the point of
+     * the page: an athlete reading "tends to fade after 60 minutes" and knowing it was a bad week is
+     * entitled to fix it, and a record you can only delete is one people delete rather than correct.
+     *
+     * <p>The vector is recomputed with the text — see {@code AiMemoryRepository.updateContent} for
+     * why leaving the old one would be worse than refusing the edit.
+     *
+     * @return null when it was saved, or a message key explaining why it was not
+     */
+    public String editNote(UUID userId, UUID memoryId, String content) {
+        String cleaned = content == null ? "" : content.strip();
+        if (cleaned.isBlank()) {
+            return "memory.error.empty";
+        }
+        if (cleaned.length() > MAX_CONTENT_LENGTH) {
+            return "memory.error.tooLong";
+        }
+        String refusal = refusalFor(userId);
+        if (refusal != null) {
+            return refusal;
+        }
+
+        EmbeddingModel model = embeddingModel.getIfAvailable();
+        if (model == null) {
+            return "memory.error.unavailable";
+        }
+        budget.recordCall(userId, "note");
+
+        try {
+            // A false return is an id that is not this athlete's, which is not an error worth
+            // explaining: the list simply comes back unchanged.
+            memories.updateContent(memoryId, userId, cleaned, model.embed(cleaned));
+            return null;
+        } catch (RuntimeException e) {
+            log.warn("Could not edit a note for user {}: {}", userId, e.toString());
+            return "memory.error.unavailable";
+        }
+    }
+
+    /**
+     * The shared allowance, applied to a note the athlete is writing.
+     *
+     * <p>One counter for everything an athlete asks the application to do with the model — questions,
+     * meal photos, schedule scans and now notes. The alternative was a second limiter here on the
+     * grounds that an embedding costs a five-hundredth of a completion, and that would have been
+     * cheaper and worse: two limiters mean two places to reason about, two to get wrong, and a
+     * feature that can be looped without appearing in the number anybody watches. The daily
+     * allowance is generous enough that charging a note as an interaction costs nobody anything.
+     *
+     * @return a message key when the write should be refused, or null to go ahead
+     */
+    private String refusalFor(UUID userId) {
+        AiBudgetGuard.Refusal refusal = budget.checkAllowance(userId);
+        if (refusal == null) {
+            return null;
+        }
+        return refusal == AiBudgetGuard.Refusal.TOO_FAST
+                ? "memory.error.tooFast"
+                : "memory.error.dailyLimit";
+    }
+
+    /** Everything the coach remembers, newest first, for the cards that show one of them (RF-11). */
+    public List<MemoryEntry> listAll(UUID userId) {
+        return memories.findAll(userId, MAX_MEMORIES_PER_USER);
+    }
+
+    /**
+     * The same notes, oldest first, for the page where they are written.
+     *
+     * <p>/memory reads like a conversation: you arrive at the bottom, where the box you type into
+     * is, and the note you added a moment ago is the one just above it. Newest-first put the
+     * composer at the end of a list whose top was the thing you had only just written, so the page
+     * scrolled away from itself every time you used it.
+     *
+     * <p>Reversed here rather than in a second query: the cap is applied by the repository as
+     * "the {@value #MAX_MEMORIES_PER_USER} newest", and asking for the oldest instead would quietly
+     * mean a different set of notes on a full account.
+     */
+    public List<MemoryEntry> listOldestFirst(UUID userId) {
+        List<MemoryEntry> newestFirst = new java.util.ArrayList<>(listAll(userId));
+        java.util.Collections.reverse(newestFirst);
+        return newestFirst;
+    }
+
+    /** Only the notes still true: what the coach must not contradict when it advises. */
+    public List<MemoryEntry> listOpen(UUID userId) {
+        return memories.findOpen(userId, MAX_MEMORIES_PER_USER);
+    }
+
+    /**
+     * Marks a note as no longer true, with the athlete's own words for why.
+     *
+     * <p>The half of memory that was missing. A note could be born and could be deleted, and
+     * neither is what happens to a niggle: <i>"ha in nota che soffro i polpacci, dovrebbe chiedermi
+     * come va il dolore e in base alla risposta eliminare la nota precedente se e' passato"</i>. A
+     * complaint that has passed is not a mistake to erase, it is a fact with an end date - and the
+     * coach that keeps working around it in May is a coach reading March.
+     *
+     * <p>Closing keeps the row. The athlete sees it among their notes, marked and dated, and can
+     * reopen it the day the calves come back. What changes is only that the prompt stops carrying
+     * it as a live constraint.
+     *
+     * @param because what the athlete said that closed it, for the note's own record
+     * @return true when a note of theirs was actually closed
+     */
+    public boolean resolve(UUID memoryId, UUID userId, String because) {
+        boolean closed = memories.resolve(memoryId, userId, trimmed(because));
+        if (closed) {
+            log.info("Memory {} closed for user {}", memoryId, userId);
+        }
+        return closed;
+    }
+
+    /** Puts a closed note back among the live ones. */
+    public boolean reopen(UUID memoryId, UUID userId) {
+        return memories.reopen(memoryId, userId);
+    }
+
+    /** At most one line, and never null: the reason is stored beside the note, not analysed. */
+    private static String trimmed(String because) {
+        if (because == null || because.isBlank()) {
+            return null;
+        }
+        String oneLine = because.strip().replaceAll("\\s+", " ");
+        return oneLine.length() <= MAX_CONTENT_LENGTH ? oneLine
+                : oneLine.substring(0, MAX_CONTENT_LENGTH);
+    }
+
+    /**
+     * Forgets one memory at the athlete's request.
+     *
+     * <p>The normal path is the athlete's own Notes page. The coach has one narrow equivalent for
+     * a stale injury note: the catalogue first requires a same-turn search and the athlete's
+     * explicit current-message confirmation that it is resolved. This service still performs the
+     * decisive tenant-scoped delete, so neither path can delete another athlete's row.
+     *
+     * @return true when something was deleted; false covers both "no such memory" and "not yours"
+     */
+    public boolean forget(UUID memoryId, UUID userId) {
+        return memories.deleteByIdAndUserId(memoryId, userId);
+    }
+
+    /**
+     * Keeps what the application writes about an athlete bounded.
+     *
+     * <p>Only generated memories are counted and only generated memories are dropped. Measuring
+     * one set and deleting from another is what made the old version a no-op for anybody whose
+     * notes outnumbered their insights: the trigger fired and the delete found nothing past its
+     * offset.
+     *
+     * <p>Notes the athlete asked the coach to remember are outside this entirely. They grow slowly,
+     * because each one takes a deliberate act, and no storage limit justifies deleting something a
+     * person said to keep.
+     */
+    private void pruneIfNeeded(UUID userId) {
+        if (memories.countGeneratedFor(userId) > MAX_GENERATED_PER_USER) {
+            int removed = memories.pruneOldestGenerated(userId, MAX_GENERATED_PER_USER);
+            log.debug("Pruned {} generated memories for user {}", removed, userId);
+        }
+    }
+}

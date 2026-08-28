@@ -5,7 +5,7 @@ set -euo pipefail
 #
 # Usage:
 #   BASE_URL=http://localhost:8080 \
-#   COOKIE_JAR=/tmp/koraei.cookies \
+#   COOKIE_JAR=/tmp/hybrx.cookies \
 #   CSRF_TOKEN='...' \
 #   USER_ID='00000000-0000-0000-0000-000000000000' \
 #   DB_URL='postgresql://...' \
@@ -35,13 +35,13 @@ if [[ ! -r "$COOKIE_JAR" ]]; then
   exit 1
 fi
 
-TEST_MARKER="koraei-smoke-$(date +%s)-${RANDOM}"
+TEST_MARKER="hybrx-smoke-$(date +%s)-${RANDOM}"
 TEMP_ROOT="${TMPDIR:-${XDG_RUNTIME_DIR:-.}}"
 if [[ ! -d "$TEMP_ROOT" || ! -w "$TEMP_ROOT" ]]; then
   echo "FAIL: no writable temporary directory" >&2
   exit 1
 fi
-RESPONSE_FILE="$(mktemp "$TEMP_ROOT/koraei-memory-response.XXXXXX")"
+RESPONSE_FILE="$(mktemp "$TEMP_ROOT/hybrx-memory-response.XXXXXX")"
 
 cleanup() {
   psql "$DB_URL" \

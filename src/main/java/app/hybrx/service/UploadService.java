@@ -1,0 +1,106 @@
+package app.hybrx.service;
+
+import app.hybrx.dto.UploadResult;
+import app.hybrx.dto.UploadedFile;
+import app.hybrx.repository.ImportJobRepository;
+import app.hybrx.util.IdGenerator;
+
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
+
+/**
+ * Accepts uploaded files and puts them on the durable FIT queue (RF-04, RF-05).
+ *
+ * <p>Each file is independent. There is deliberately no transaction around the whole batch: one
+ * database failure must not roll back queue rows already created for other files while their bytes
+ * remain on disk. Each insert owns its own short repository transaction instead.
+ */
+@Service
+public class UploadService {
+
+    private static final Logger log = LoggerFactory.getLogger(UploadService.class);
+
+    private final ImportJobRepository jobs;
+    private final FitFileValidator validator;
+    private final FitFileStorage storage;
+    private final IdGenerator idGenerator;
+
+    public UploadService(
+            ImportJobRepository jobs, FitFileValidator validator, FitFileStorage storage, IdGenerator idGenerator) {
+        this.jobs = jobs;
+        this.validator = validator;
+        this.storage = storage;
+        this.idGenerator = idGenerator;
+    }
+
+    /** Queues each uploaded file independently and returns results in request order. */
+    public List<UploadResult> queue(UUID userId, List<UploadedFile> files) {
+        List<UploadResult> results = new ArrayList<>(files.size());
+        for (UploadedFile file : files) {
+            results.add(queueOne(userId, file));
+        }
+        return results;
+    }
+
+    private UploadResult queueOne(UUID userId, UploadedFile file) {
+        String originalName = sanitizeForDisplay(file.filename());
+        byte[] content = file.content();
+
+        FitFileValidator.Rejection rejection = validator.validate(file.filename(), content);
+        if (rejection != null) {
+            log.info("Rejected upload from user {}: {}", userId, rejection);
+            return UploadResult.rejected(originalName, rejection);
+        }
+
+        String hash = storage.sha256(content);
+        if (jobs.existsByUserIdAndFileSha256(userId, hash)) {
+            // Fast path only. Correctness still comes from the unique constraint in the atomic
+            // insert below because another request can race after this check.
+            return UploadResult.duplicate(originalName);
+        }
+
+        UUID jobId = idGenerator.newId();
+        String storedPath = storage.store(userId, jobId, content);
+
+        final int inserted;
+        try {
+            inserted = jobs.insertPendingIfAbsent(
+                    jobId, userId, originalName, storedPath, hash, Instant.now());
+        } catch (RuntimeException databaseFailure) {
+            // Filesystem and PostgreSQL cannot share one transaction. Compensate the file write so
+            // a failed DB insert does not leave unreferenced health data on disk. Preserve the DB
+            // exception as the primary failure if cleanup itself also fails.
+            try {
+                storage.delete(storedPath);
+            } catch (RuntimeException cleanupFailure) {
+                databaseFailure.addSuppressed(cleanupFailure);
+                log.error("Could not clean stored FIT file {} after database failure", storedPath, cleanupFailure);
+            }
+            throw databaseFailure;
+        }
+
+        if (inserted == 0) {
+            // A concurrent request with the same (user, hash) won the unique constraint. Each upload
+            // has its own server-generated path, so deleting this path cannot touch the winner.
+            storage.delete(storedPath);
+            return UploadResult.duplicate(originalName);
+        }
+
+        return UploadResult.queued(originalName, jobId);
+    }
+
+    /** Strips directory separators and control characters from the display-only filename. */
+    private String sanitizeForDisplay(String rawName) {
+        if (rawName == null || rawName.isBlank()) {
+            return "unnamed.fit";
+        }
+        String cleaned = rawName.replaceAll("[\\p{Cntrl}/\\\\]", "_").trim();
+        return cleaned.length() > 255 ? cleaned.substring(0, 255) : cleaned;
+    }
+}

@@ -1,6 +1,6 @@
-# Koræi — AI Personal Training Coach
+# Hybrx — AI Personal Training Coach
 
-Koræi is a server-rendered training application that imports workout data, combines it with the
+Hybrx is a server-rendered training application that imports workout data, combines it with the
 athlete's profile and goals, and uses that context for training analytics and an AI coach.
 
 Current stack: Java 21 · Spring Boot 3 · Thymeleaf · PostgreSQL 16 · TimescaleDB · pgvector.
@@ -16,7 +16,7 @@ stress and motivation, AI chat and memory, EN/IT localisation, security controls
 production deployment configuration.
 
 Current production behaviour, including privacy/account controls, is documented in
-[`DEPLOYMENT.md`](DEPLOYMENT.md). Koræi does **not** expose a self-service synchronous ZIP export
+[`DEPLOYMENT.md`](DEPLOYMENT.md). Hybrx does **not** expose a self-service synchronous ZIP export
 endpoint. Account deletion and recorded-data reset remain self-service and password-confirmed;
 access/portability requests are handled through the contact channel described in the privacy notice.
 
@@ -61,7 +61,7 @@ Never commit real credentials. `.env.example` contains names and generation guid
 
 ## Code organisation
 
-The Java code uses a conventional layered package structure under `app.koraei`:
+The Java code uses a conventional layered package structure under `app.hybrx`:
 
 ```text
 config/       application and security configuration

@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  What Koræi remembers about the athlete.
+  What Hybrx remembers about the athlete.
 
   Extracted into a fragment so the dashboard section and the standalone /memory
   page render from one definition - the same reason the chat thread and the
@@ -139,7 +139,7 @@
         -->
         <input type="file" id="memory-photo" name="photo" accept="image/*" multiple>
         <p class="muted memory-photo-hint" th:text="#{memory.photo.hint}">
-            Koræi reads it and proposes a note. The photo is not saved.
+            Hybrx reads it and proposes a note. The photo is not saved.
         </p>
         <button class="btn btn-secondary" type="submit" th:text="#{memory.photo.submit}">Read the photo</button>
         <span class="muted htmx-indicator waiting-wrap" id="memory-photo-wait">
@@ -152,7 +152,7 @@
     <div class="ai-feedback memory-photo-reading" th:if="${photoReading != null and photoReading.isRead()}">
         <span class="set-label">
             <span th:replace="~{fragments/icons :: icon('ai')}"></span>
-            <span th:text="#{memory.photo.read}">Koræi read</span>
+            <span th:text="#{memory.photo.read}">Hybrx read</span>
         </span>
         <!--/* th:text: this sentence came from a model reading an image somebody else printed. */-->
         <div class="ai-feedback-body" th:text="${photoReading.reading()}">A shoulder scan.</div>

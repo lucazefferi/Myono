@@ -1,0 +1,139 @@
+package app.hybrx.security;
+
+
+
+import app.hybrx.util.ClientIpResolver;
+import app.hybrx.util.RateLimiter;
+
+import java.io.IOException;
+import java.time.Duration;
+import java.util.Locale;
+
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Component;
+import org.springframework.web.filter.OncePerRequestFilter;
+import org.springframework.web.util.UrlPathHelper;
+
+
+/**
+ * Throttles login attempts before authentication happens (spec §7.2, §7.9).
+ *
+ * <p>Two limits apply together: a tight one per (IP, email) pair that stops password guessing
+ * against one account, and a looser one per IP that stops credential stuffing spread across many
+ * accounts. Both are needed — either alone leaves an obvious way around.
+ *
+ * <p>Note this deliberately protects the endpoint rather than making the password hash cheaper:
+ * BCrypt stays at strength 12 and the flood is stopped here instead.
+ */
+@Component
+public class LoginThrottleFilter extends OncePerRequestFilter {
+
+    private static final Logger securityLog = LoggerFactory.getLogger("SECURITY");
+    private static final String LOGIN_PATH = "/login";
+
+    /** Where a refused attempt is forwarded, to be drawn as the sign-in page. See {@code refuse}. */
+    private static final String THROTTLED_VIEW = "/login/throttled";
+    private static final Duration WINDOW = Duration.ofMinutes(1);
+
+    private final RateLimiter rateLimiter;
+    private final ClientIpResolver clientIpResolver;
+    private final long perIpAndEmail;
+    private final long perIp;
+
+    public LoginThrottleFilter(
+            RateLimiter rateLimiter,
+            ClientIpResolver clientIpResolver,
+            @Value("${app.ratelimit.login-per-minute-per-ip-email:5}") long perIpAndEmail,
+            @Value("${app.ratelimit.login-per-minute-per-ip:30}") long perIp) {
+        this.rateLimiter = rateLimiter;
+        this.clientIpResolver = clientIpResolver;
+        this.perIpAndEmail = perIpAndEmail;
+        this.perIp = perIp;
+    }
+
+    @Override
+    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
+            throws ServletException, IOException {
+
+        if (!isLoginSubmission(request)) {
+            chain.doFilter(request, response);
+            return;
+        }
+
+        String ip = clientIpResolver.resolve(request);
+        String email = normalizedEmail(request.getParameter("username"));
+
+        // Non-short-circuit '&': both buckets must be charged for this attempt, otherwise an
+        // attacker who trips the first limit would stop consuming tokens from the second.
+        boolean allowed = rateLimiter.tryConsume("login:ip:" + ip, perIp, WINDOW)
+                & rateLimiter.tryConsume("login:ip-email:" + ip + "|" + email, perIpAndEmail, WINDOW);
+
+        if (!allowed) {
+            // Audit trail carries the IP but never the submitted password (spec §7.10).
+            securityLog.warn("Login rate limit exceeded ip={} emailHash={}", ip, email.hashCode());
+            refuse(request, response);
+            return;
+        }
+
+        chain.doFilter(request, response);
+    }
+
+    /**
+     * Refuses the attempt, and gives the person something they can read.
+     *
+     * <p>This used to write one line of {@code text/plain}: an unstyled English sentence on a white
+     * page, in an application whose athlete had chosen Italian, with no way back to the form except
+     * the browser's back button. Somebody who mistypes their password four times is overwhelmingly
+     * likely to be the account's owner having a bad morning, and what they got looked like the site
+     * was broken. It was reported as exactly that.
+     *
+     * <p>Still a 429, and still refused before authentication: the status is what monitoring and the
+     * security log key on, and none of that changes. Only what the browser draws does — the sign-in
+     * page, in their language, with the reason on it.
+     *
+     * <p>A forward rather than a redirect, for two reasons. A redirect would turn the refusal into a
+     * 302 and lose the status; and the reason for the refusal would have to travel in the URL, where
+     * it would survive bookmarking and reload into a message about something that is no longer true.
+     *
+     * <p>The forward goes to its own path because the dispatcher keeps the method: this is a POST,
+     * and the sign-in page is a {@code @GetMapping}. {@code Retry-After} says how long in the one
+     * place a machine will look for it.
+     */
+    private void refuse(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+        response.setStatus(HttpStatus.TOO_MANY_REQUESTS.value());
+        response.setHeader("Retry-After", String.valueOf(WINDOW.toSeconds()));
+        request.getRequestDispatcher(THROTTLED_VIEW).forward(request, response);
+    }
+
+    /**
+     * Whether this is the sign-in form being submitted.
+     *
+     * <p>The path is taken as the path <em>within the application</em> rather than from
+     * {@code getServletPath()}, and that is not a tidy-up: the old comparison worked in a container
+     * and silently did nothing under MockMvc, which sets the request URI and leaves the servlet path
+     * empty. So the throttle protected production while the one test that could have proved it —
+     * {@code RegistrationIT.throttlesRepeatedLoginFailures} — watched every attempt sail past and
+     * reported the sixth as allowed.
+     *
+     * <p>A filter that behaves differently depending on who is calling it cannot be tested, and a
+     * security control that cannot be tested is one nobody can say is still working. This shape is
+     * the same in both, and it keeps working under a context path, which the servlet path also did.
+     */
+    private boolean isLoginSubmission(HttpServletRequest request) {
+        return HttpMethod.POST.matches(request.getMethod())
+                && LOGIN_PATH.equals(UrlPathHelper.defaultInstance.getPathWithinApplication(request));
+    }
+
+    private String normalizedEmail(String raw) {
+        return raw == null ? "" : raw.trim().toLowerCase(Locale.ROOT);
+    }
+}

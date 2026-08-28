@@ -88,7 +88,7 @@ prerequisite. CI always has Docker, so integration coverage is never lost there.
 ### 1.7 Root package and layered (MVC) structure
 **Spec (§4.1, §4.3, Appendix A):** root package `app.aicoach`, package-by-feature
 (`importer/`, `activity/`, `ai/` …), with ArchUnit enforcing module boundaries.
-**Implemented:** root package `app.koraei`, and a classic layered structure —
+**Implemented:** root package `app.hybrx`, and a classic layered structure —
 `controller`, `service`, `repository`, `model`, `dto`, plus `config`, `security`,
 `exception`, `event`, `util`.
 
@@ -155,7 +155,7 @@ quietly disappears.
 | k6 load tests | §13.7 | Open — needs a staging environment with realistic data |
 | Backup and restore drill | §14.5 | Open — documented in DEPLOYMENT.md, never rehearsed |
 | Strava: daily reconciliation job | AUTOMATIC_SYNC step 2 | Open — without it, a webhook Strava never re-sends is a workout that only "Sync now" recovers |
-| Strava: `provider_events` retention | AUTOMATIC_SYNC step 2 | Partly closed — disconnecting now deletes that athlete's rows. Still open: nothing removes them by age, and deleting the Koræi account without disconnecting first leaves them behind, because they key on the Strava athlete id and no cascade reaches them (§7.12) |
+| Strava: `provider_events` retention | AUTOMATIC_SYNC step 2 | Partly closed — disconnecting now deletes that athlete's rows. Still open: nothing removes them by age, and deleting the Hybrx account without disconnecting first leaves them behind, because they key on the Strava athlete id and no cascade reaches them (§7.12) |
 | Strava: activity update and delete events | AUTOMATIC_SYNC step 2 | ✅ done — `create`, `update`, `delete` and deauthorization are all handled |
 | Strava: official logo in the attribution | API Brand Guidelines | Open — the credit and links are in place as text; the Guidelines specify their logo image, which has to be downloaded from Strava's brand kit and cannot be produced here |
 | Strava: activity list pagination | — | Open — the first sync reads one page (100 activities over 30 days), enough in practice, silently truncating if not |
@@ -697,7 +697,7 @@ anybody except the browser console.
 - **`/` is a public landing page, and the dashboard moved to `/dashboard` alone.**
   Until now the address of the application was the dashboard, so somebody who had
   never signed up typed the domain and met a password box: no sentence about what
-  Koræi is, what it will not do, or what it costs. A product that has to be
+  Hybrx is, what it will not do, or what it costs. A product that has to be
   explained before it is worth an account cannot open on a form. `LandingController`
   answers `/` and does one thing — send an athlete who already has an account to
   their dashboard, and everybody else to the vetrina. The check is
@@ -772,7 +772,7 @@ anybody except the browser console.
   real field, the full 44 stays.
 
 - **The agenda page shows the week first, then asks its questions.** The three intake questions and
-  the "ask Koræi for a week" button opened the page, so the first thing an athlete met was a
+  the "ask Hybrx for a week" button opened the page, so the first thing an athlete met was a
   questionnaire. Asked to be turned round — "La tua settimana deve essere per prima poi le tre
   domande" — and it reads better that way too: the page is opened to see how the week stands, and
   both forms under it are what to do *after* looking. The questions stay attached to the button that
@@ -807,7 +807,7 @@ anybody except the browser console.
   discipline in the list and the parser accepts it, so moving one to another day cannot silently
   turn it into a run.
 
-- **"Chiedi una settimana a Koræi" moved to the top of the agenda, closed, and took the disciplines
+- **"Chiedi una settimana a Hybrx" moved to the top of the agenda, closed, and took the disciplines
   in with it.** It was the last thing on the page, open, with its three questions spread out under
   it — four fields and an expensive button below the week, the calendar and the manual form. Asked
   to be turned round: "mettilo in alto per primo compresso… Così togliamo dal fondo che è inutile",
@@ -1009,7 +1009,7 @@ non quando cambia il codice. È il difetto di processo che questa sezione ammett
 
 - **La tabella `box_questions` è stata cancellata, e con dentro le domande di persone vere.** Nasceva
   quando sotto ogni scheda della home c'era una riga per chiedere; da quando le cinque vie per
-  parlare con Koræi sono diventate una, nessuno la scriveva né la leggeva. La scelta è stata fatta
+  parlare con Hybrx sono diventate una, nessuno la scriveva né la leggeva. La scelta è stata fatta
   sapendo cosa si perdeva: tenere dati che nessuna pagina mostra non è prudenza, è un archivio in
   più da proteggere e da dichiarare nell'informativa. Dal giorno del cambio ogni domanda vive nella
   chat, esportabile e cancellabile come tutto il resto. Nello stesso commit il nome è uscito

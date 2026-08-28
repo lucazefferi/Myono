@@ -1,5 +1,5 @@
 /*
- * Koræi — visual system.
+ * Hybrx — visual system.
  *
  * Ported from the reference mockup (index.html): the same shapes, spacing, glow
  * and typography, with the palette narrowed to black and neon pink. Cyan
@@ -633,7 +633,7 @@ nav.top button:hover { border-color: var(--accent-line); color: var(--accent-tex
   a sentence addressed to a person, and a centred sentence under a big number
   reads as a caption for that number instead.
 */
-/* Directly under the brand, so it reads as "Koraei — hello, Luca" and not as a
+/* Directly under the brand, so it reads as "Hybrx — hello, Luca" and not as a
    caption for whatever comes next. */
 /* An h1 since the wordmark left the hero, so it is sized here rather than inheriting the
    browser's 2em heading. Same 21px it has always been - it reads as a greeting, not a banner. */
@@ -2583,7 +2583,7 @@ input[type="file"] {
    Between paragraphs only: nothing above the first one, which would push the text off its own
    card. */
 .ai-feedback-body > p + p { margin-top: 10px; }
-/* Left, inside a centred hero. The ring, its state word and the "Koræi dice" label are centred and
+/* Left, inside a centred hero. The ring, its state word and the "Hybrx dice" label are centred and
    should be; a paragraph of six lines is text to read, and centred text to read has a ragged left
    edge for the eye to find on every line. */
 .readiness .ai-feedback-body { text-align: left; }
@@ -3333,7 +3333,7 @@ a.memory-card:hover .memory-more { color: var(--accent-text); }
   `.htmx-indicator { display: none }` in this file and has exactly the same specificity - one class
   each - so the later rule won and every indicator was permanently visible. The nutrition card said
   "sto stimando" with a fork animating beside it on a page where nothing had been uploaded; the
-  chat said "Koræi sta scrivendo" with nobody writing. An animation that is always running is not a
+  chat said "Hybrx sta scrivendo" with nobody writing. An animation that is always running is not a
   loading state, it is a decoration that lies.
 
   So the hidden state is restated at two classes, which beats the flex, and the shown state at
@@ -4316,13 +4316,13 @@ input[type="file"]:hover { border-color: var(--accent-line); }
   ---------- the mark ----------
 
   Replicated from the official logo: a ring whose stroke runs from the accent at its foot to the
-  second brand colour at its head, beside "Koræi" with the same run across the last two letters.
+  second brand colour at its head, beside "Hybrx" with the same run across the last two letters.
 
   The ring is an inline SVG rather than a bordered box, because a border cannot hold a gradient
   without a masking trick that behaves differently in three browsers. The gradient stops read the CSS
   custom properties, so the mark follows the athlete's palette with nothing duplicated per colour.
 
-  Mixed case, not KORÆI. The official mark is "Koræi", and the application was shouting it.
+  Mixed case, not HYBRX. The official mark is "Hybrx", and the application was shouting it.
 */
 .logo-ring { width: 24px; height: 24px; display: block; overflow: visible; }
 /* The gradient's two ends. Declared here rather than as stop-color="var(--accent)" on the element,
@@ -4341,7 +4341,7 @@ input[type="file"]:hover { border-color: var(--accent-line); }
   chosen palette rather than a flat block of one colour. The middle is mixed rather than declared,
   which is what keeps a fifth accent from needing a fifth line here.
 
-  Outside the page the mark does not change and must not: /img/koraei-logo.svg and the favicon are
+  Outside the page the mark does not change and must not: /img/hybrx-logo.svg and the favicon are
   fetched on their own, with no page and no custom properties around them, and they stay the brand's
   pink through violet to blue. So the printed mark, the browser tab and anything we send out are one
   logo; the header is that logo in the athlete's colour.
@@ -4368,7 +4368,7 @@ input[type="file"]:hover { border-color: var(--accent-line); }
   where the property is unsupported the letters vanish entirely. So the colour is set first and
   cleared only inside @supports, which leaves a solid brand pink as the fallback rather than nothing.
 
-  The stops match /img/koraei-logo.svg exactly, including the pink hold at 30%: over five letters an
+  The stops match /img/hybrx-logo.svg exactly, including the pink hold at 30%: over five letters an
   even run turns the "o" violet a whole letter early.
 */
 .logo-word {
@@ -7238,7 +7238,7 @@ body.is-dragging-session * {
 /* ---------- the confirmation dialogue ----------
 
    One dialogue for every deletion in the application (layout.html, app.js). The browser's own
-   confirm() said "koraei-production.up.railway.app dice" above the question and offered its own two
+   confirm() said "hybrx-production.up.railway.app dice" above the question and offered its own two
    words underneath, which reads as a fault rather than as a question. This is the same question in
    the application's type and colours, with "Annulla" and "Conferma" from the message bundle.
 

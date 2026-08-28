@@ -68,7 +68,7 @@
           stesso schermo, uno che apre e uno che spende un'interazione, sarebbero indistinguibili.
         */-->
         <summary class="btn btn-primary propose-open">
-            <span th:text="#{planned.propose.ask}">Ask Koræi for a week</span>
+            <span th:text="#{planned.propose.ask}">Ask Hybrx for a week</span>
             <span class="session-detail-mark" aria-hidden="true"></span>
         </summary>
 
@@ -144,7 +144,7 @@
                         <select th:id="'pair-' + ${row.sport}"
                                 th:field="*{disciplines[__${i.index}__].sameDayAs}">
                             <option value="" th:text="#{planned.propose.sameDay.none}">on its own</option>
-                            <option th:each="other : ${T(app.koraei.model.SportType).declarable()}"
+                            <option th:each="other : ${T(app.hybrx.model.SportType).declarable()}"
                                     th:if="${other.name() != row.sport}"
                                     th:value="${other.id()}"
                                     th:text="#{'sport.' + ${#strings.toLowerCase(other.name())}}">Gym</option>
@@ -154,7 +154,7 @@
             </ul>
 
             <button class="btn btn-primary" type="submit"
-                    th:text="#{planned.propose.ask}">Ask Koræi for a week</button>
+                    th:text="#{planned.propose.ask}">Ask Hybrx for a week</button>
             <!--/* Dice quanto costa. E' l'unico controllo della pagina che spende un'interazione, e
                  un bottone che addebita in silenzio e' un bottone che si impara a non premere. */-->
             <span class="muted planned-propose-cost" th:text="#{planned.propose.cost}">
@@ -166,7 +166,7 @@
     <!--/*
       The week the coach proposes, before any of it is the athlete's.
 
-      IN CIMA, e non in fondo. "La settimana che Koraei suggerisce deve stare in alto per prima,
+      IN CIMA, e non in fondo. "La settimana che Hybrx suggerisce deve stare in alto per prima,
       sotto la settimana passata, poi calendario e la sezione per inserire manualmente, in questo
       ordine." E' l'unica cosa in questa pagina che chiede una decisione - accettare o scartare -
       e stava sotto una settimana, un calendario e un modulo: chi la riceveva doveva scorrere tre
@@ -188,7 +188,7 @@
     <section class="card proposal" id="propose" th:if="${proposal != null}">
         <div class="card-head">
             <span class="card-eyebrow" th:text="#{planned.propose.eyebrow}">Proposed</span>
-            <h2 th:text="#{planned.propose.heading}">The week Koræi suggests</h2>
+            <h2 th:text="#{planned.propose.heading}">The week Hybrx suggests</h2>
         </div>
 
         <p class="proposal-rationale" th:if="${proposal.hasRationale()}"

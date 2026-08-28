@@ -116,18 +116,18 @@
             <li th:if="${trend.overWeek() != null}">
                 <span class="weight-change-span" th:text="#{weight.trend.week}">7 days</span>
                 <span class="weight-change-word"
-                      th:text="#{'weight.trend.' + ${T(app.koraei.dto.WeightTrend).directionOf(trend.overWeek())}}">down</span>
+                      th:text="#{'weight.trend.' + ${T(app.hybrx.dto.WeightTrend).directionOf(trend.overWeek())}}">down</span>
                 <span class="weight-change-size"
-                      th:if="${T(app.koraei.dto.WeightTrend).directionOf(trend.overWeek()) != 'steady'}"
-                      th:text="${#numbers.formatDecimal(T(app.koraei.dto.WeightTrend).sizeOf(trend.overWeek()), 1, 1)} + ' kg'">1,2 kg</span>
+                      th:if="${T(app.hybrx.dto.WeightTrend).directionOf(trend.overWeek()) != 'steady'}"
+                      th:text="${#numbers.formatDecimal(T(app.hybrx.dto.WeightTrend).sizeOf(trend.overWeek()), 1, 1)} + ' kg'">1,2 kg</span>
             </li>
             <li th:if="${trend.overMonth() != null}">
                 <span class="weight-change-span" th:text="#{weight.trend.month}">30 days</span>
                 <span class="weight-change-word"
-                      th:text="#{'weight.trend.' + ${T(app.koraei.dto.WeightTrend).directionOf(trend.overMonth())}}">down</span>
+                      th:text="#{'weight.trend.' + ${T(app.hybrx.dto.WeightTrend).directionOf(trend.overMonth())}}">down</span>
                 <span class="weight-change-size"
-                      th:if="${T(app.koraei.dto.WeightTrend).directionOf(trend.overMonth()) != 'steady'}"
-                      th:text="${#numbers.formatDecimal(T(app.koraei.dto.WeightTrend).sizeOf(trend.overMonth()), 1, 1)} + ' kg'">1,2 kg</span>
+                      th:if="${T(app.hybrx.dto.WeightTrend).directionOf(trend.overMonth()) != 'steady'}"
+                      th:text="${#numbers.formatDecimal(T(app.hybrx.dto.WeightTrend).sizeOf(trend.overMonth()), 1, 1)} + ' kg'">1,2 kg</span>
             </li>
         </ul>
         <p class="muted" th:unless="${trend.hasTrend()}" th:text="#{weight.trend.tooSoon}">

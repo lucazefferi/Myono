@@ -1,0 +1,95 @@
+package app.hybrx.repository;
+
+import java.util.UUID;
+
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Repository;
+
+/**
+ * Erases everything one athlete has recorded, leaving the account standing.
+ *
+ * <p>Deliberately not {@code deleteAll()} on ten Spring Data repositories. This is a destructive
+ * operation whose whole value is that it misses nothing, and ten calls in ten places is ten chances
+ * to forget one when a table is added. Here it is one list, in one file, in an order the foreign
+ * keys accept — and the test that walks the schema is what keeps the list honest.
+ *
+ * <p><b>Three things are deliberately not deleted, and each has a reason.</b>
+ *
+ * <ul>
+ *   <li><b>{@code ai_calls}</b>, the spending ledger. It is what the daily cap is counted from, so
+ *       clearing it would hand the athlete a fresh twenty-five interactions on demand — a reset
+ *       button that is also a way around the limit. The ledger is a record of what was billed, not
+ *       of what the athlete did, and a bill does not stop existing because the training was erased.
+ *   <li><b>{@code user_photos}</b>, {@code user_goals}, {@code user_disciplines} and the profile
+ *       itself. These are who the athlete is and what they are training for, not what they have
+ *       done. Somebody starting their season again wants an empty history, not to re-enter their
+ *       height.
+ *   <li><b>{@code provider_connections}</b>. Unlinking somebody's Strava account without being
+ *       asked is a surprise, and the card that connects it also disconnects it. Note the
+ *       consequence and state it in the interface: the next sync brings history back.
+ * </ul>
+ */
+@Repository
+public class AccountResetRepository {
+
+    /**
+     * The tables, in the order they are cleared.
+     *
+     * <p>Parents before nothing: every dependent row here falls by {@code ON DELETE CASCADE} from
+     * one of these, so the list holds only the tables that hang directly off {@code users}.
+     * {@code telemetry_samples} rows go with their activity, the plan's exercises and sets with the
+     * plan, a session's notes and set logs with the session, and a conversation's messages with the
+     * conversation.
+     *
+     * <p>{@code import_jobs} is cleared explicitly rather than left to the {@code SET NULL} on its
+     * activity: a job whose activity has gone is a row saying a file was once imported, pointing at
+     * nothing.
+     */
+    private static final String[] TABLES = {
+        "telemetry_samples",
+        "import_jobs",
+        "activities",
+        "workout_sessions",
+        "training_plans",
+        "nutrition_entries",
+        "daily_check_ins",
+        "chat_messages",
+        "chat_conversations",
+        "ai_memory",
+        "dashboard_comments",
+    };
+
+    /**
+     * The list, for the test that checks it against the schema.
+     *
+     * <p>A constant like this is exactly the kind that rots: a table added next year is a table
+     * this quietly stops clearing, and the athlete is told their data is gone when some of it is
+     * not. Exposing it is what lets a test say "every table under users is either here or named as
+     * deliberately kept".
+     */
+    public static java.util.List<String> clearedTables() {
+        return java.util.List.of(TABLES);
+    }
+
+    private final JdbcTemplate jdbc;
+
+    public AccountResetRepository(JdbcTemplate jdbc) {
+        this.jdbc = jdbc;
+    }
+
+    /**
+     * Deletes this athlete's recorded data.
+     *
+     * <p>Every statement filters on the user id and nothing else is ever interpolated — the table
+     * names come from the constant above, never from a caller.
+     *
+     * @return how many rows went, for the log line
+     */
+    public int deleteRecordedDataOf(UUID userId) {
+        int removed = 0;
+        for (String table : TABLES) {
+            removed += jdbc.update("DELETE FROM " + table + " WHERE user_id = ?", userId);
+        }
+        return removed;
+    }
+}
