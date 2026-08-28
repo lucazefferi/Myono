@@ -126,6 +126,8 @@ class DailyCheckInComponentTest {
                 .contains("<polyline class=\"checkin-chart-line\"")
                 .contains("<table class=\"sr-only\"")
                 .contains("data-checkin-trend-point")
+                .contains("aria-label=|${point.accessibleLabel()} · ${point.value()}/5|")
+                .doesNotContain("<title th:text=\"|${point.day()}")
                 .doesNotContain("combinedScore");
         assertThat(css)
                 .contains(".checkin-trend--sleep")
