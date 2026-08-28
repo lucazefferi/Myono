@@ -2,6 +2,7 @@ package app.koraei.dto;
 
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
+import java.time.format.DateTimeFormatter;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
@@ -23,6 +24,11 @@ public record DailyCheckInTrendView(
         LocalDate endDate,
         LocalDate middleDate,
         List<Series> series) {
+
+    private static final DateTimeFormatter SHORT_DATE =
+            DateTimeFormatter.ofPattern("dd/MM", Locale.ROOT);
+    private static final DateTimeFormatter FULL_DATE =
+            DateTimeFormatter.ofPattern("dd/MM/yyyy", Locale.ROOT);
 
     private static final double LEFT = 20.0;
     private static final double RIGHT = 300.0;
@@ -63,6 +69,18 @@ public record DailyCheckInTrendView(
                 endDate,
                 startDate.plusDays((days - 1L) / 2L),
                 series);
+    }
+
+    public String startLabel() {
+        return SHORT_DATE.format(startDate);
+    }
+
+    public String middleLabel() {
+        return SHORT_DATE.format(middleDate);
+    }
+
+    public String endLabel() {
+        return SHORT_DATE.format(endDate);
     }
 
     public boolean hasData() {
@@ -157,6 +175,14 @@ public record DailyCheckInTrendView(
         public Point {
             sorenessAreas = sorenessAreas == null ? Set.of() : Set.copyOf(sorenessAreas);
             feedback = feedback == null || feedback.isBlank() ? null : feedback.strip();
+        }
+
+        public String label() {
+            return SHORT_DATE.format(day);
+        }
+
+        public String accessibleLabel() {
+            return FULL_DATE.format(day);
         }
 
         public boolean hasSorenessAreas() {
