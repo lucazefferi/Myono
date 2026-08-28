@@ -86,8 +86,7 @@
                                     th:attr="cx=${point.x()},cy=${point.y()}" r="10"></circle>
                             <circle class="checkin-chart-point-core"
                                     th:attr="cx=${point.x()},cy=${point.y()}" r="3.2"></circle>
-                            <title th:text="${when.formatDate(point.day(), 'd MMM')
-                                    + ' · ' + point.value() + '/5'}">26 Aug · 3/5</title>
+                            <title th:text="|${when.formatDate(point.day(), 'd MMM')} · ${point.value()}/5|">26 Aug · 3/5</title>
                         </g>
                     </svg>
                     <div class="checkin-trend-dates" aria-hidden="true">
@@ -101,7 +100,7 @@
                     <span data-checkin-trend-output-date
                           th:text="${when.formatDate(series.latest().day(), 'd MMM')}">26 Aug</span>
                     <strong data-checkin-trend-output-value
-                            th:text="${series.latest().value() + '/5'}">3/5</strong>
+                            th:text="|${series.latest().value()}/5|">3/5</strong>
                     <span data-checkin-trend-output-detail
                           th:hidden="${series.metric().cssName() != 'soreness'
                                   or !series.latest().hasSorenessAreas()}">
@@ -117,7 +116,7 @@
                          th:attr="data-point-index=${pointState.index}">
                         <span data-copy-date
                               th:text="${when.formatDate(point.day(), 'd MMM')}">26 Aug</span>
-                        <span data-copy-value th:text="${point.value() + '/5'}">3/5</span>
+                        <span data-copy-value th:text="|${point.value()}/5|">3/5</span>
                         <span data-copy-detail
                               th:if="${series.metric().cssName() == 'soreness'
                                       and point.hasSorenessAreas()}">
@@ -137,7 +136,7 @@
                         <th scope="row" th:text="${when.formatDate(point.day(), 'd MMM yyyy')}">
                             26 Aug 2026
                         </th>
-                        <td th:text="${point.value() + '/5'}">3/5</td>
+                        <td th:text="|${point.value()}/5|">3/5</td>
                     </tr>
                     </tbody>
                 </table>
