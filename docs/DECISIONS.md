@@ -1978,7 +1978,9 @@ sola durata della richiesta Vision: non hanno una tabella, una colonna o un perc
 database rimane esclusivamente il documento JSON normalizzato necessario a mostrare il piano:
 giorni canonici, pasti, nomi degli alimenti, porzioni, alternative e note trascritte.
 
-Ogni pasto del documento corrente è modificabile dalla pagina. Il form invia giorno canonico e
-posizione del pasto, non un id di utente o un id di piano; il servizio risolve la riga esclusivamente
+Ogni pasto del documento corrente è modificabile dalla pagina, compresa l’alternativa facoltativa.
+La scheda di scansione è un pannello nativo chiuso per impostazione predefinita, così non occupa
+l’intera prima schermata quando l’atleta vuole soltanto leggere o correggere il piano. Il form invia
+giorno canonico e posizione del pasto, non un id di utente o un id di piano; il servizio risolve la riga esclusivamente
 dentro l’ultimo piano del tenant autenticato, sanifica e limita ogni campo e sostituisce il JSON in
 modo atomico. Fonte, proprietario e data di creazione non cambiano durante una correzione.
