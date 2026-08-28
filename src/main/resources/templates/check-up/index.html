@@ -10,9 +10,144 @@
             <h1 class="page-title" th:text="#{checkin.title}">Daily check-up</h1>
         </div>
     </div>
+
     <div class="alert alert-success" role="status" th:if="${checkUpSaved}"
          th:text="#{checkin.saved}">Daily check-up saved.</div>
     <div th:replace="~{fragments/daily-check-in :: card}"></div>
+
+    <section id="checkup-history" class="card checkin-history"
+             th:if="${checkInHistory != null}">
+        <div class="checkin-history-head">
+            <div>
+                <p class="eyebrow" th:text="#{checkin.trend.eyebrow}">HISTORY</p>
+                <h2 class="card-h" th:text="#{checkin.trend.title}">Trends</h2>
+            </div>
+            <nav class="checkin-range" th:attr="aria-label=#{checkin.trend.range}">
+                <a th:href="@{/check-up(range=7)}"
+                   th:classappend="${checkInHistory.days() == 7} ? ' is-active'"
+                   th:attr="aria-current=${checkInHistory.days() == 7 ? 'page' : null}"
+                   th:text="#{checkin.trend.days7}">7 days</a>
+                <a th:href="@{/check-up(range=30)}"
+                   th:classappend="${checkInHistory.days() == 30} ? ' is-active'"
+                   th:attr="aria-current=${checkInHistory.days() == 30 ? 'page' : null}"
+                   th:text="#{checkin.trend.days30}">30 days</a>
+                <a th:href="@{/check-up(range=90)}"
+                   th:classappend="${checkInHistory.days() == 90} ? ' is-active'"
+                   th:attr="aria-current=${checkInHistory.days() == 90 ? 'page' : null}"
+                   th:text="#{checkin.trend.days90}">90 days</a>
+            </nav>
+        </div>
+
+        <p class="checkin-history-intro" th:text="#{checkin.trend.intro}">
+            Each signal keeps its own 1–5 scale; no combined readiness score is created.
+        </p>
+
+        <div class="checkin-history-empty" th:unless="${checkInHistory.hasData()}">
+            <p th:text="#{checkin.trend.empty}">
+                Complete a few daily Check-ups to see your trends here.
+            </p>
+        </div>
+
+        <div class="checkin-trend-list" th:if="${checkInHistory.hasData()}">
+            <article class="checkin-trend"
+                     th:each="series : ${checkInHistory.series()}"
+                     th:classappend="${' checkin-trend--' + series.metric().cssName()}"
+                     data-checkin-trend-series>
+                <header class="checkin-trend-head">
+                    <h3 th:text="${#messages.msg(series.metric().messageKey())}">
+                        Sleep quality
+                    </h3>
+                    <span th:text="${series.metric().positive()
+                            ? #messages.msg('checkin.trend.higherBetter')
+                            : #messages.msg('checkin.trend.higherWorse')}">
+                        Higher is better
+                    </span>
+                </header>
+
+                <div class="checkin-chart-wrap">
+                    <svg class="checkin-chart" viewBox="0 0 320 100"
+                         role="img"
+                         th:attr="aria-label=${#messages.msg(series.metric().messageKey())}">
+                        <line class="checkin-chart-grid" x1="20" x2="300" y1="14" y2="14"></line>
+                        <line class="checkin-chart-grid" x1="20" x2="300" y1="50" y2="50"></line>
+                        <line class="checkin-chart-grid" x1="20" x2="300" y1="86" y2="86"></line>
+                        <text class="checkin-chart-axis" x="3" y="18">5</text>
+                        <text class="checkin-chart-axis" x="3" y="54">3</text>
+                        <text class="checkin-chart-axis" x="3" y="90">1</text>
+                        <polyline class="checkin-chart-line"
+                                  th:attr="points=${series.polyline()}"></polyline>
+                        <g class="checkin-chart-point"
+                           th:each="point, pointState : ${series.points()}"
+                           th:classappend="${pointState.last} ? ' is-selected'"
+                           tabindex="0" role="button" data-checkin-trend-point
+                           th:attr="data-point-index=${pointState.index},
+                                    aria-pressed=${pointState.last}">
+                            <circle class="checkin-chart-point-hit"
+                                    th:attr="cx=${point.x()},cy=${point.y()}" r="10"></circle>
+                            <circle class="checkin-chart-point-core"
+                                    th:attr="cx=${point.x()},cy=${point.y()}" r="3.2"></circle>
+                            <title th:text="${when.formatDate(point.day(), 'd MMM')
+                                    + ' · ' + point.value() + '/5'}">26 Aug · 3/5</title>
+                        </g>
+                    </svg>
+                    <div class="checkin-trend-dates" aria-hidden="true">
+                        <span th:text="${when.formatDate(checkInHistory.startDate(), 'd MMM')}">29 Jul</span>
+                        <span th:text="${when.formatDate(checkInHistory.middleDate(), 'd MMM')}">12 Aug</span>
+                        <span th:text="${when.formatDate(checkInHistory.endDate(), 'd MMM')}">26 Aug</span>
+                    </div>
+                </div>
+
+                <div class="checkin-trend-tooltip" data-checkin-trend-output aria-live="polite">
+                    <span data-checkin-trend-output-date
+                          th:text="${when.formatDate(series.latest().day(), 'd MMM')}">26 Aug</span>
+                    <strong data-checkin-trend-output-value
+                            th:text="${series.latest().value() + '/5'}">3/5</strong>
+                    <span data-checkin-trend-output-detail
+                          th:hidden="${series.metric().cssName() != 'soreness'
+                                  or !series.latest().hasSorenessAreas()}">
+                        <span th:each="area, areaState : ${series.latest().sorenessAreas()}"
+                              th:text="${#messages.msg(area.messageKey())
+                                      + (areaState.last ? '' : ', ')}">Legs</span>
+                    </span>
+                </div>
+
+                <div hidden>
+                    <div data-checkin-trend-copy
+                         th:each="point, pointState : ${series.points()}"
+                         th:attr="data-point-index=${pointState.index}">
+                        <span data-copy-date
+                              th:text="${when.formatDate(point.day(), 'd MMM')}">26 Aug</span>
+                        <span data-copy-value th:text="${point.value() + '/5'}">3/5</span>
+                        <span data-copy-detail
+                              th:if="${series.metric().cssName() == 'soreness'
+                                      and point.hasSorenessAreas()}">
+                            <span th:each="area, areaState : ${point.sorenessAreas()}"
+                                  th:text="${#messages.msg(area.messageKey())
+                                          + (areaState.last ? '' : ', ')}">Legs</span>
+                        </span>
+                    </div>
+                </div>
+
+                <table class="sr-only">
+                    <caption th:text="${#messages.msg(series.metric().messageKey())}">
+                        Sleep quality
+                    </caption>
+                    <tbody>
+                    <tr th:each="point : ${series.points()}">
+                        <th scope="row" th:text="${when.formatDate(point.day(), 'd MMM yyyy')}">
+                            26 Aug 2026
+                        </th>
+                        <td th:text="${point.value() + '/5'}">3/5</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </article>
+        </div>
+
+        <p class="checkin-history-footnote" th:text="#{checkin.trend.footnote}">
+            Historical values come from completed daily Check-ups.
+        </p>
+    </section>
 </main>
 </body>
 </html>
