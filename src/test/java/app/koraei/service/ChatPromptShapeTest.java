@@ -72,12 +72,12 @@ class ChatPromptShapeTest {
                 .contains("+ training");
     }
     @Test
-    @DisplayName("only today's check-up stays inside the untrusted athlete-data boundary")
+    @DisplayName("the latest non-expired check-up stays inside the untrusted athlete-data boundary")
     void checkInTravelsAsBoundedContext() throws IOException {
         String source = source();
 
         int begins = source.indexOf("--- BEGIN ATHLETE DATA ---");
-        int checkIn = source.indexOf("prompt.dailyCheckIn(checkIns.today(userId).orElse(null))");
+        int checkIn = source.indexOf("prompt.dailyCheckIn(checkIns.recent(userId).orElse(null))");
         int appended = source.indexOf("+ checkInBlock");
         int ends = source.indexOf("--- END ATHLETE DATA ---");
 
