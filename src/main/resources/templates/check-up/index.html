@@ -86,19 +86,19 @@
                                     th:attr="cx=${point.x()},cy=${point.y()}" r="10"></circle>
                             <circle class="checkin-chart-point-core"
                                     th:attr="cx=${point.x()},cy=${point.y()}" r="3.2"></circle>
-                            <title th:text="|${point.label()} · ${point.value()}/5|">26 Aug · 3/5</title>
+                            <title th:text="|${point.day()} · ${point.value()}/5|">26 Aug · 3/5</title>
                         </g>
                     </svg>
                     <div class="checkin-trend-dates" aria-hidden="true">
-                        <span th:text="${checkInHistory.startLabel()}">29 Jul</span>
-                        <span th:text="${checkInHistory.middleLabel()}">12 Aug</span>
-                        <span th:text="${checkInHistory.endLabel()}">26 Aug</span>
+                        <span th:text="${checkInHistory.startDate()}">29 Jul</span>
+                        <span th:text="${checkInHistory.middleDate()}">12 Aug</span>
+                        <span th:text="${checkInHistory.endDate()}">26 Aug</span>
                     </div>
                 </div>
 
                 <div class="checkin-trend-tooltip" data-checkin-trend-output aria-live="polite">
                     <span data-checkin-trend-output-date
-                          th:text="${series.latest().label()}">26 Aug</span>
+                          th:text="${series.latest().day()}">26 Aug</span>
                     <strong data-checkin-trend-output-value
                             th:text="|${series.latest().value()}/5|">3/5</strong>
                     <span data-checkin-trend-output-detail
@@ -115,7 +115,7 @@
                          th:each="point, pointState : ${series.points()}"
                          th:attr="data-point-index=${pointState.index}">
                         <span data-copy-date
-                              th:text="${point.label()}">26 Aug</span>
+                              th:text="${point.day()}">26 Aug</span>
                         <span data-copy-value th:text="|${point.value()}/5|">3/5</span>
                         <span data-copy-detail
                               th:if="${series.metric().cssName() == 'soreness'
@@ -133,7 +133,7 @@
                     </caption>
                     <tbody>
                     <tr th:each="point : ${series.points()}">
-                        <th scope="row" th:text="${point.accessibleLabel()}">
+                        <th scope="row" th:text="${point.day()}">
                             26 Aug 2026
                         </th>
                         <td th:text="|${point.value()}/5|">3/5</td>
