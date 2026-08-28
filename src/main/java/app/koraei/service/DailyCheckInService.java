@@ -4,6 +4,7 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.EnumSet;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -15,6 +16,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import app.koraei.dto.DailyCheckInForm;
+import app.koraei.dto.DailyCheckInTrendView;
 import app.koraei.dto.DailyCheckInView;
 import app.koraei.model.DailyCheckIn;
 import app.koraei.model.SorenessArea;
@@ -52,6 +54,23 @@ public class DailyCheckInService {
                         userId,
                         athleteClock.wakingDay(userId))
                 .map(this::viewOf);
+    }
+
+    /**
+     * Returns a bounded, tenant-scoped history for the dedicated chart.
+     *
+     * <p>The requested range is allow-listed again here even though the controller already
+     * normalises it. Dates and identity are derived by the server, never accepted from the browser.
+     */
+    @Transactional(readOnly = true)
+    public DailyCheckInTrendView history(UUID userId, int requestedDays) {
+        int days = requestedDays == 7 || requestedDays == 90 ? requestedDays : 30;
+        var endDate = athleteClock.wakingDay(userId);
+        var startDate = endDate.minusDays(days - 1L);
+        List<DailyCheckInView> rows = checkIns.findHistory(userId, startDate, endDate).stream()
+                .map(this::viewOf)
+                .toList();
+        return DailyCheckInTrendView.of(days, endDate, rows);
     }
 
     /** Returns the latest record only while its server update time is strictly under 48 hours old. */

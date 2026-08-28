@@ -38,10 +38,13 @@ sovrascriverlo, il readiness score oggettivo derivato dal carico.
 ### Moduli frontend
 
 - `templates/fragments/daily-check-in.html`: card, riepilogo, dialog, scale, DOMS e textarea;
-- `static/js/checkin.js`: apertura/chiusura, completamento, vincolo DOMS e feedback di invio;
+- `static/js/checkin.js`: apertura/chiusura, completamento, vincolo DOMS, feedback di invio e
+  selezione accessibile dei punti dello storico;
 - `static/css/checkin.css`: disclosure compatta in Home, layout mobile, target touch, colori
-  semantici e micro-interazioni;
-- `templates/check-up/index.html`: sezione dedicata di lettura/modifica.
+  semantici, micro-interazioni e small multiple dello storico;
+- `templates/check-up/index.html`: sezione dedicata di lettura/modifica e grafici 7/30/90 giorni;
+- `DailyCheckInTrendView`: modello immutabile che trasforma date e valori 1–5 in coordinate SVG
+  senza inventare un punteggio aggregato.
 
 ## Flusso HTTP e persistenza
 
@@ -56,6 +59,30 @@ Il browser non invia mai `user_id` né la data da salvare. Il controller prende 
 `INSERT ... ON CONFLICT DO UPDATE` mantiene una sola riga mutabile per atleta e giorno locale:
 `created_at` conserva la prima creazione, mentre `updated_at` cambia a ogni modifica. Scale, mask
 DOMS e lunghezza del feedback sono vincolati anche nel database.
+
+## Storico e grafici
+
+I Check-up completati restano in `daily_check_ins` come storico dell'atleta: non esiste una
+scadenza automatica. Il reset dei dati e la cancellazione dell'account li rimuovono secondo i
+confini già documentati. Correggere la giornata corrente aggiorna la stessa riga e non crea un
+duplicato.
+
+La pagina `/check-up` mostra intervalli allow-listed di 7, 30 o 90 giorni. Il browser sceglie solo
+l'intervallo; `user_id`, data finale e data iniziale vengono derivati lato server da
+`CurrentUserProvider` e `AthleteClock`. La query applica contemporaneamente tenant e intervallo,
+ordina per `check_in_date` e non restituisce righe di altri atleti o date future.
+
+Le cinque metriche sono cinque small multiple SVG distinti sulla scala originale 1–5. Sonno e
+motivazione dichiarano che un valore alto è migliore; stanchezza, DOMS e stress dichiarano
+l'opposto. Non viene calcolato alcun readiness soggettivo o punteggio medio. Le ascisse rispettano i
+giorni reali, quindi una giornata senza Check-up rimane un vuoto temporale invece di diventare un
+dato inventato.
+
+Ogni punto è raggiungibile con tocco, mouse, Invio e barra spaziatrice. Il dettaglio mostra data e
+valore; per i DOMS mostra anche i distretti anatomici tradotti. Un titolo SVG e una tabella
+visivamente nascosta mantengono i valori leggibili con tecnologie assistive e senza JavaScript.
+Colori, date, etichette e periodi sono nei bundle IT/EN; nessuna libreria grafica esterna viene
+caricata.
 
 ## Finestra rigorosa di 48 ore
 

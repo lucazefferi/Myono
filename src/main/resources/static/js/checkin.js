@@ -66,6 +66,54 @@
     syncCompletion();
     if (dialog.dataset.openOnError === 'true') openDialog(dialog);
   }
-  function start() { document.querySelectorAll('[data-checkin-card]').forEach(initialise); }
+  function initialiseTrendSeries(series) {
+    var output = series.querySelector('[data-checkin-trend-output]');
+    if (!output) return;
+    var outputDate = output.querySelector('[data-checkin-trend-output-date]');
+    var outputValue = output.querySelector('[data-checkin-trend-output-value]');
+    var outputDetail = output.querySelector('[data-checkin-trend-output-detail]');
+    var points = Array.prototype.slice.call(
+      series.querySelectorAll('[data-checkin-trend-point]')
+    );
+
+    function select(point) {
+      var index = point.getAttribute('data-point-index');
+      var copy = series.querySelector(
+        '[data-checkin-trend-copy][data-point-index="' + index + '"]'
+      );
+      if (!copy) return;
+      var copyDate = copy.querySelector('[data-copy-date]');
+      var copyValue = copy.querySelector('[data-copy-value]');
+      var copyDetail = copy.querySelector('[data-copy-detail]');
+
+      points.forEach(function (candidate) {
+        var selected = candidate === point;
+        candidate.classList.toggle('is-selected', selected);
+        candidate.setAttribute('aria-pressed', String(selected));
+      });
+      if (outputDate && copyDate) outputDate.textContent = copyDate.textContent;
+      if (outputValue && copyValue) outputValue.textContent = copyValue.textContent;
+      if (outputDetail) {
+        var detail = copyDetail ? copyDetail.textContent.trim() : '';
+        outputDetail.textContent = detail;
+        outputDetail.hidden = detail.length === 0;
+      }
+    }
+
+    points.forEach(function (point) {
+      point.addEventListener('click', function () { select(point); });
+      point.addEventListener('keydown', function (event) {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          select(point);
+        }
+      });
+    });
+  }
+
+  function start() {
+    document.querySelectorAll('[data-checkin-card]').forEach(initialise);
+    document.querySelectorAll('[data-checkin-trend-series]').forEach(initialiseTrendSeries);
+  }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();

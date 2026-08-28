@@ -12,6 +12,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.EnumSet;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -125,6 +126,48 @@ class DailyCheckInServiceTest {
         assertThat(result.orElseThrow().sorenessAreas())
                 .containsExactly(SorenessArea.SHOULDERS);
         verify(repository).findByKeyUserIdAndKeyCheckInDate(athlete, day);
+    }
+
+    @Test
+    @DisplayName("history is bounded by the authenticated athlete and server-derived waking day")
+    void readsBoundedTenantHistory() {
+        UUID athlete = UUID.randomUUID();
+        LocalDate end = LocalDate.of(2026, 8, 26);
+        LocalDate start = end.minusDays(89);
+        DailyCheckIn stored = new DailyCheckIn(
+                athlete,
+                end.minusDays(2),
+                4,
+                2,
+                3,
+                2,
+                5,
+                SorenessArea.maskOf(EnumSet.of(SorenessArea.LEGS)));
+
+        when(athleteClock.wakingDay(athlete)).thenReturn(end);
+        when(repository.findHistory(athlete, start, end)).thenReturn(List.of(stored));
+
+        var history = service.history(athlete, 90);
+
+        assertThat(history.days()).isEqualTo(90);
+        assertThat(history.series()).hasSize(5);
+        assertThat(history.series().get(2).latest().sorenessAreas())
+                .containsExactly(SorenessArea.LEGS);
+        verify(repository).findHistory(athlete, start, end);
+    }
+
+    @Test
+    @DisplayName("unsupported history ranges fall back to thirty days")
+    void normalisesHistoryRange() {
+        UUID athlete = UUID.randomUUID();
+        LocalDate end = LocalDate.of(2026, 8, 26);
+        LocalDate start = end.minusDays(29);
+
+        when(athleteClock.wakingDay(athlete)).thenReturn(end);
+        when(repository.findHistory(athlete, start, end)).thenReturn(List.of());
+
+        assertThat(service.history(athlete, 365).days()).isEqualTo(30);
+        verify(repository).findHistory(athlete, start, end);
     }
 
     @Test

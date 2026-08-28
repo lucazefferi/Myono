@@ -69,7 +69,10 @@ class DailyCheckInComponentTest {
                 .contains("${standaloneCheckUp == true} ? @{/check-up} : @{/check-in}")
                 .doesNotContain("#strings.replace")
                 .doesNotContain("#{checkup.");
-        assertThat(page).contains("#{checkin.title}").contains("#{checkin.saved}");
+        assertThat(page)
+                .contains("#{checkin.title}")
+                .contains("#{checkin.saved}")
+                .doesNotContain("#{nav.home}");
         assertThat(dashboard)
                 .contains("th:if=\"${checkUpSaved}\"")
                 .contains("#{checkin.saved}");
@@ -92,14 +95,46 @@ class DailyCheckInComponentTest {
         String controller = read(CONTROLLER);
         String repository = read(REPOSITORY);
         String migration = read(MIGRATION);
-        assertThat(controller).contains("currentUser.get().id()").doesNotContain("@RequestParam");
+        assertThat(controller)
+                .contains("currentUser.get().id()")
+                .contains("@RequestParam(name = \"range\"")
+                .doesNotContain("@RequestParam(\"userId\"")
+                .doesNotContain("@RequestParam(\"day\"");
         assertThat(repository).contains("findByKeyUserIdAndKeyCheckInDate")
+                .contains("findHistory")
+                .contains("check_in_date BETWEEN :startDate AND :endDate")
                 .contains("findLatestByUserId")
                 .contains("ON CONFLICT (user_id, check_in_date) DO UPDATE");
         assertThat(migration).contains("PRIMARY KEY (user_id, check_in_date)")
                 .contains("REFERENCES users(id) ON DELETE CASCADE")
                 .contains("CHECK (sleep_quality BETWEEN 1 AND 5)")
                 .contains("CHECK (soreness_areas_mask BETWEEN 0 AND 511)");
+    }
+
+    @Test
+    @DisplayName("history uses five separate accessible series and bounded period controls")
+    void historyChartsStaySeparateAndAccessible() throws IOException {
+        String page = read(PAGE);
+        String css = read(STYLES);
+        String script = read(SCRIPT);
+
+        assertThat(page)
+                .contains("checkin.trend.days7")
+                .contains("checkin.trend.days30")
+                .contains("checkin.trend.days90")
+                .contains("th:each=\"series : ${checkInHistory.series()}\"")
+                .contains("<polyline class=\"checkin-chart-line\"")
+                .contains("<table class=\"sr-only\"")
+                .contains("data-checkin-trend-point")
+                .doesNotContain("combinedScore");
+        assertThat(css)
+                .contains(".checkin-trend--sleep")
+                .contains(".checkin-trend--soreness")
+                .contains("@media (max-width: 620px)");
+        assertThat(script)
+                .contains("initialiseTrendSeries")
+                .contains("event.key === 'Enter'")
+                .contains("event.key === ' '");
     }
 
     private static String read(Path path) throws IOException {
