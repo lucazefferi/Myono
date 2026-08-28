@@ -24,6 +24,9 @@
     <div class="alert alert-error" th:if="${dietError}" th:text="#{${dietError}}">
         That did not work.
     </div>
+    <div class="alert alert-success" th:if="${dietSuccess}" th:text="#{${dietSuccess}}">
+        Saved.
+    </div>
 
     <!--/*
       ---------- the sheet a professional wrote ----------
@@ -47,9 +50,14 @@
         <p class="muted diet-lead" th:text="#{diet.scan.lead}">
             Photograph the sheet your nutritionist gave you.
         </p>
+        <p class="diet-replace-warning" th:if="${diet != null and diet.exists()}"
+           th:text="#{diet.scan.replaceWarning}">
+            Importing a new plan permanently replaces the current one.
+        </p>
 
         <form th:action="@{/diet/scan}" method="post" enctype="multipart/form-data"
-              data-waiting="scan-wait">
+              data-waiting="scan-wait"
+              th:attr="data-confirm=${diet != null and diet.exists()} ? #{diet.scan.replaceConfirm} : null">
             <!--/* A label wrapping a hidden file input, so tapping the row opens the camera with no
                  script at all. multiple, because a plan is often two or three sides. */-->
             <label class="btn btn-secondary" for="diet-photo" th:text="#{diet.scan.choose}">
@@ -69,6 +77,9 @@
 
         <p class="muted diet-scan-note" th:text="#{diet.scan.note}">
             It is copied as written: nothing is corrected or added.
+        </p>
+        <p class="muted diet-scan-privacy" th:text="#{diet.scan.privacy}">
+            The original images are processed once and are not stored.
         </p>
     </section>
 
@@ -184,7 +195,7 @@
             <section class="diet-plan-day" th:each="planDay : ${diet.days()}">
                 <h3 class="diet-plan-day-label" th:if="${planDay.hasWeekday()}"
                     th:text="#{${planDay.messageKey()}}">Monday</h3>
-                <div class="diet-meal" th:each="meal : ${planDay.meals()}">
+                <div class="diet-meal" th:each="meal, mealStat : ${planDay.meals()}">
                     <div class="diet-meal-head">
                         <span class="diet-meal-name" th:text="${meal.name()}">Colazione</span>
                         <span class="diet-meal-at" th:if="${meal.hasTime()}" th:text="${meal.at()}">07:30</span>
@@ -198,6 +209,41 @@
                                   th:text="${dish.amount()}">80 g</span>
                         </li>
                     </ul>
+
+                    <!--/* Each meal edits as one bounded unit: its name and every existing dish row.
+                         The server resolves the day/ordinal only inside the authenticated athlete's
+                         current plan and rewrites the normalized JSON atomically. */-->
+                    <details class="diet-edit">
+                        <summary>
+                            <span th:text="#{diet.edit.action}">Edit</span>
+                            <span class="session-detail-mark" aria-hidden="true"></span>
+                        </summary>
+                        <form class="diet-edit-form" th:action="@{/diet/meal}" method="post">
+                            <input type="hidden" name="day"
+                                   th:value="${planDay.day() == null ? '' : planDay.day().name()}">
+                            <input type="hidden" name="mealIndex" th:value="${mealStat.index}">
+                            <label class="diet-edit-meal-name">
+                                <span th:text="#{diet.edit.meal}">Meal name</span>
+                                <input type="text" name="name" maxlength="60" required
+                                       th:value="${meal.name()}">
+                            </label>
+                            <div class="diet-edit-dish" th:each="dish : ${meal.dishes()}">
+                                <label>
+                                    <span th:text="#{diet.edit.food}">Food</span>
+                                    <input type="text" name="food" maxlength="120" required
+                                           th:value="${dish.food()}">
+                                </label>
+                                <label>
+                                    <span th:text="#{diet.edit.amount}">Portion</span>
+                                    <input type="text" name="amount" maxlength="40"
+                                           th:value="${dish.amount()}">
+                                </label>
+                            </div>
+                            <button class="btn btn-secondary diet-edit-save" type="submit"
+                                    th:text="#{diet.edit.save}">Save changes</button>
+                        </form>
+                    </details>
+
                     <!--/* The swap, folded: it is worth having and it is not what you read first. */-->
                     <details class="diet-alt" th:if="${meal.hasAlternative()}">
                         <summary>
