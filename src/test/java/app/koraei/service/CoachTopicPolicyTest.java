@@ -32,6 +32,7 @@ class CoachTopicPolicyTest {
             "Come interpreti stanchezza e DOMS nel check giornaliero?",
             "How does today's daily check-in look?",
             "Cosa ne pensi del check-up di oggi?",
+            "Cosa ne pensi del check di ieri?",
             "Come valuti il mio checkup giornaliero?",
             "Cosa ne pensi del chekup di oggi?",
             "What do you think about today's check-up?",
