@@ -8050,3 +8050,67 @@ details.macro-edit[open] > summary { margin-left: -8px; }
   text-transform: uppercase;
   color: var(--accent-text);
 }
+
+
+/* ---------- editable imported eating plan ---------- */
+.diet-replace-warning {
+  margin: 14px 0;
+  padding: 12px 14px;
+  border: 1px solid color-mix(in srgb, var(--danger) 55%, var(--line));
+  border-radius: var(--r-sm);
+  background: color-mix(in srgb, var(--danger) 9%, transparent);
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.diet-scan-privacy { margin-top: 6px; }
+.diet-edit { margin-top: 4px; border-top: 1px dashed var(--line-soft); }
+.diet-edit > summary {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  cursor: pointer;
+  list-style: none;
+  font-family: var(--cond);
+  font-size: 12px;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--accent-text);
+}
+.diet-edit > summary::-webkit-details-marker { display: none; }
+.diet-edit[open] > summary .session-detail-mark {
+  transform: rotate(-135deg) translateY(3px);
+}
+.diet-edit-form {
+  margin: 0 0 10px;
+  padding: 12px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-sm);
+  background: color-mix(in srgb, var(--surface-2) 78%, transparent);
+}
+.diet-edit-form label {
+  margin: 0;
+  font-family: var(--cond);
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--mut);
+}
+.diet-edit-form input[type="text"] {
+  margin-top: 6px;
+  padding: 11px 13px;
+  font-family: var(--sans);
+  font-size: 14px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.diet-edit-meal-name { display: block; margin-bottom: 12px !important; }
+.diet-edit-dish {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(92px, 0.34fr);
+  gap: 8px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line-soft);
+}
+.diet-edit-save { width: 100%; margin-top: 12px; }
