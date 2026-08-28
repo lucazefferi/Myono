@@ -16,15 +16,6 @@ public interface DailyCheckInRepository extends Repository<DailyCheckIn, DailyCh
 
     Optional<DailyCheckIn> findByKeyUserIdAndKeyCheckInDate(UUID userId, LocalDate checkInDate);
 
-    @Query(value = """
-            SELECT *
-            FROM daily_check_ins
-            WHERE user_id = :userId
-            ORDER BY updated_at DESC, check_in_date DESC
-            LIMIT 1
-            """, nativeQuery = true)
-    Optional<DailyCheckIn> findLatestByUserId(@Param("userId") UUID userId);
-
     @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query(value = """
             INSERT INTO daily_check_ins (

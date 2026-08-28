@@ -84,7 +84,7 @@ public class CoachTopicPolicy {
             "recupero", "recovery", "riposo", "rest", "sonno", "sleep", "stanco",
             "stanchezza", "tired", "fatica", "fatigue", "benessere", "wellbeing", "stress",
             "stressato", "stressata", "energia", "energy", "dolore", "pain", "doms",
-            "motivazione", "motivation", "infortunio",
+            "motivazione", "motivation", "checkup", "chekup", "infortunio",
             "injury", "muscolo", "muscoli", "muscle", "tendine", "tendon", "articolazione",
             "joint", "fisiologia", "physiology", "mobilita", "mobility", "stretching",
             "riscaldamento", "warmup", "defaticamento", "prevenzione", "performance",
@@ -108,7 +108,8 @@ public class CoachTopicPolicy {
             "obiettivi", "goals", "note", "dashboard", "strava", "garmin", "fit");
 
     private static final Set<String> DOMAIN_PHRASES = Set.of(
-            "check in", "daily check in", "check giornaliero", "check quotidiano");
+            "check in", "daily check in", "check giornaliero", "check quotidiano",
+            "check up", "daily check up", "checkup giornaliero", "check up giornaliero");
 
     private static final Set<String> PHOTO_WORDS = Set.of(
             "foto", "photo", "immagine", "image");
