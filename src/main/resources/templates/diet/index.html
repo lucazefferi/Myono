@@ -42,7 +42,11 @@
     <details class="card diet-scan-card" th:if="${dietScanAvailable}">
         <summary class="diet-scan-summary">
             <span th:replace="~{fragments/icons :: icon('camera')}"></span>
-            <h2 class="card-h" th:text="#{diet.scan.heading}">Scan your plan</h2>
+            <h2 class="card-h">
+                <span th:text="#{diet.scan.heading.prefix}">Scan the plan from your</span>
+                <span class="diet-scan-heading-accent"
+                      th:text="#{diet.scan.heading.emphasis}">nutritionist</span>
+            </h2>
             <span class="session-detail-mark" aria-hidden="true"></span>
         </summary>
         <div class="diet-scan-content">
@@ -211,6 +215,15 @@
                         </li>
                     </ul>
 
+                    <!--/* The swap, folded: it is worth having and it is not what you read first. */-->
+                    <details class="diet-alt" th:if="${meal.hasAlternative()}">
+                        <summary>
+                            <span th:text="#{diet.plan.alternative}">In alternativa</span>
+                            <span class="session-detail-mark" aria-hidden="true"></span>
+                        </summary>
+                        <p th:text="${meal.alternative()}">Pane integrale 80 g…</p>
+                    </details>
+
                     <!--/* Each meal edits as one bounded unit: its name and every existing dish row.
                          The server resolves the day/ordinal only inside the authenticated athlete's
                          current plan and rewrites the normalized JSON atomically. */-->
@@ -248,15 +261,6 @@
                             <button class="btn btn-secondary diet-edit-save" type="submit"
                                     th:text="#{diet.edit.save}">Save changes</button>
                         </form>
-                    </details>
-
-                    <!--/* The swap, folded: it is worth having and it is not what you read first. */-->
-                    <details class="diet-alt" th:if="${meal.hasAlternative()}">
-                        <summary>
-                            <span th:text="#{diet.plan.alternative}">In alternativa</span>
-                            <span class="session-detail-mark" aria-hidden="true"></span>
-                        </summary>
-                        <p th:text="${meal.alternative()}">Pane integrale 80 g…</p>
                     </details>
                 </div>
             </section>
