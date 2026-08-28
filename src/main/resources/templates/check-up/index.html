@@ -81,12 +81,12 @@
                            th:classappend="${pointState.last} ? ' is-selected'"
                            tabindex="0" role="button" data-checkin-trend-point
                            th:attr="data-point-index=${pointState.index},
-                                    aria-pressed=${pointState.last}">
+                                    aria-pressed=${pointState.last},
+                                    aria-label=|${point.accessibleLabel()} · ${point.value()}/5|">
                             <circle class="checkin-chart-point-hit"
                                     th:attr="cx=${point.x()},cy=${point.y()}" r="10"></circle>
                             <circle class="checkin-chart-point-core"
                                     th:attr="cx=${point.x()},cy=${point.y()}" r="3.2"></circle>
-                            <title th:text="|${point.day()} · ${point.value()}/5|">26 Aug · 3/5</title>
                         </g>
                     </svg>
                     <div class="checkin-trend-dates" aria-hidden="true">
