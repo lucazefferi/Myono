@@ -34,7 +34,7 @@ public class DietPlan {
     @Column(name = "user_id", nullable = false, updatable = false)
     private UUID userId;
 
-    @Column(name = "plan_json", nullable = false, updatable = false)
+    @Column(name = "plan_json", nullable = false)
     private String planJson;
 
     @Column(name = "kcal", updatable = false)
@@ -83,6 +83,14 @@ public class DietPlan {
 
     public String getPlanJson() {
         return planJson;
+    }
+
+    /** Replaces only the normalized editable document; ownership, source and creation stay fixed. */
+    public void replacePlanJson(String planJson) {
+        if (planJson == null || planJson.isBlank()) {
+            throw new IllegalArgumentException("planJson is required");
+        }
+        this.planJson = planJson;
     }
 
     public Integer getKcal() {
