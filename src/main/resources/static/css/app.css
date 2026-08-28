@@ -8097,7 +8097,8 @@ details.macro-edit[open] > summary { margin-left: -8px; }
   text-transform: uppercase;
   color: var(--mut);
 }
-.diet-edit-form input[type="text"] {
+.diet-edit-form input[type="text"],
+.diet-edit-form textarea {
   margin-top: 6px;
   padding: 11px 13px;
   font-family: var(--sans);
@@ -8114,3 +8115,36 @@ details.macro-edit[open] > summary { margin-left: -8px; }
   border-top: 1px solid var(--line-soft);
 }
 .diet-edit-save { width: 100%; margin-top: 12px; }
+
+
+/* The scanner is a native disclosure and deliberately has no open attribute in the template. */
+.diet-scan-summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  cursor: pointer;
+  list-style: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.diet-scan-summary::-webkit-details-marker { display: none; }
+.diet-scan-summary .card-h { flex: 1 1 auto; margin: 0; }
+.diet-scan-summary .session-detail-mark { flex: 0 0 auto; }
+.diet-scan-card[open] > .diet-scan-summary {
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line-soft);
+}
+.diet-scan-card[open] > .diet-scan-summary .session-detail-mark {
+  transform: rotate(-135deg) translateY(3px);
+}
+.diet-scan-content { padding-top: 2px; }
+.diet-edit-alternative {
+  display: block;
+  margin-top: 12px !important;
+  padding-top: 12px;
+  border-top: 1px solid var(--line-soft);
+}
+.diet-edit-alternative textarea {
+  min-height: 82px;
+  resize: vertical;
+}

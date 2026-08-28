@@ -131,7 +131,7 @@ final class DietPlanJson {
                     text(node.path("at"), 8),
                     dishes,
                     wholeNumber(node.path("kcal"), 5_000),
-                    text(node.path("alternative"), 200)));
+                    text(node.path("alternative"), WrittenDiet.MAX_ALTERNATIVE)));
         }
         return List.copyOf(meals);
     }

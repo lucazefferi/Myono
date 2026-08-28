@@ -94,10 +94,12 @@ public class DietPlanController {
     public String updateMeal(@RequestParam(defaultValue = "") String day,
             @RequestParam int mealIndex,
             @RequestParam String name,
+            @RequestParam(defaultValue = "") String alternative,
             @RequestParam(value = "food", required = false) List<String> foods,
             @RequestParam(value = "amount", required = false) List<String> amounts,
             RedirectAttributes redirect) {
-        boolean updated = store.updateMeal(currentUser.get().id(), day, mealIndex, name, foods, amounts);
+        boolean updated = store.updateMeal(currentUser.get().id(), day, mealIndex, name,
+                alternative, foods, amounts);
         redirect.addFlashAttribute(updated ? "dietSuccess" : "dietError",
                 updated ? "diet.edit.saved" : "diet.edit.error");
         return "redirect:/diet";
