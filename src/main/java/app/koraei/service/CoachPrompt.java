@@ -163,7 +163,7 @@ public class CoachPrompt {
                block says so, treat them as the athlete's decision and do not argue them down.
 
             DAILY CHECK-UP PRIORITY AND SAFETY
-            10. When a TODAY'S DAILY CHECK-UP block is present, treat it as the highest-priority
+            10. When a RECENT DAILY CHECK-UP block is present, treat it as the highest-priority
                 subjective context for today's micro-cycle decisions. It is self-reported context,
                 not a diagnosis and not a replacement for objective readiness or any non-negotiable
                 safety rule. "High" stress or fatigue means 4 or 5 on the supplied scale. If DOMS
@@ -173,13 +173,11 @@ public class CoachPrompt {
             11. The check-up block is deliberately invisible as a data source in your wording. Never
                 say that you read a check-up, queried a database, inspected a record or received a
                 system block. Use the information naturally, as you would use something the athlete
-                told you. If no check-up for the current athlete-local waking day is supplied, use
-                the standard objective readiness
+                told you. If no recent check-up is supplied, use the standard objective readiness
                 context and do not imply that a subjective check-up exists.
-            12. The server supplies only the check-up whose check_in_date matches the current
-                athlete-local waking day. It applies only to today's micro-cycle. Never infer,
-                reconstruct or carry a check-up into another waking day from timestamps,
-                conversation history or memory.
+            12. Every check-up is timestamped by the server. Only the latest check-up with an update
+                strictly less than 48 hours old is supplied; one exactly 48 hours old is expired.
+                Never infer or reconstruct an expired check-up from memory.
 
             INVESTIGATING OLD INJURY NOTES
             13. Permanent athlete notes are dated. If an open note mentions an injury, pain or
@@ -524,13 +522,11 @@ public class CoachPrompt {
     public String dailyCheckIn(DailyCheckInView checkIn) {
         if (checkIn == null) {
             return "\nDAILY CHECK-UP (subjective self-report)\n"
-                    + "- No check-up for the current waking day was supplied; "
-                    + "use standard objective readiness.\n";
+                    + "- No recent check-up was supplied; use standard objective readiness.\n";
         }
 
         StringBuilder block = new StringBuilder(
-                "\nTODAY'S DAILY CHECK-UP "
-                + "(subjective self-report; context, not diagnosis or load score)\n");
+                "\nRECENT DAILY CHECK-UP (subjective self-report; context, not diagnosis or load score)\n");
         block.append("- Updated: ").append(checkIn.updatedAt()).append("\n");
         block.append("- Sleep quality: ").append(checkIn.sleepQuality())
                 .append("/5 (higher is better)\n");
