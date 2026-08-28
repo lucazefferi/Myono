@@ -39,13 +39,13 @@
       The photographs go with the request and are gone when it ends: no file, no column, nothing to
       delete. A picture of a document from a clinic is not something to keep on our disk.
     */-->
-    <section class="card" th:if="${dietScanAvailable}">
-        <div class="card-head">
-            <div class="card-title-row">
-                <span th:replace="~{fragments/icons :: icon('camera')}"></span>
-                <h2 class="card-h" th:text="#{diet.scan.heading}">Scan your plan</h2>
-            </div>
-        </div>
+    <details class="card diet-scan-card" th:if="${dietScanAvailable}">
+        <summary class="diet-scan-summary">
+            <span th:replace="~{fragments/icons :: icon('camera')}"></span>
+            <h2 class="card-h" th:text="#{diet.scan.heading}">Scan your plan</h2>
+            <span class="session-detail-mark" aria-hidden="true"></span>
+        </summary>
+        <div class="diet-scan-content">
 
         <p class="muted diet-lead" th:text="#{diet.scan.lead}">
             Photograph the sheet your nutritionist gave you.
@@ -81,7 +81,8 @@
         <p class="muted diet-scan-privacy" th:text="#{diet.scan.privacy}">
             The original images are processed once and are not stored.
         </p>
-    </section>
+        </div>
+    </details>
 
     <!--/*
       ---------- why there is no button that writes one ----------
@@ -239,6 +240,11 @@
                                            th:value="${dish.amount()}">
                                 </label>
                             </div>
+                            <label class="diet-edit-alternative">
+                                <span th:text="#{diet.edit.alternative}">Alternative</span>
+                                <textarea name="alternative" maxlength="200" rows="3"
+                                          th:text="${meal.alternative()}"></textarea>
+                            </label>
                             <button class="btn btn-secondary diet-edit-save" type="submit"
                                     th:text="#{diet.edit.save}">Save changes</button>
                         </form>
