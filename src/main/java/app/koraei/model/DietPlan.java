@@ -18,9 +18,9 @@ import jakarta.persistence.Table;
  * the totals beside it are the same figures the document carries, kept as columns so the card can
  * show what a plan adds up to without parsing it.
  *
- * <p>Immutable once written. A plan is not corrected, it is replaced: asking for a new one is one AI
- * interaction and the old one stays on file, so nobody loses a plan they preferred by asking for
- * another.
+ * <p>Ownership, source and creation time are immutable. A newly imported sheet replaces the current
+ * document, while corrections made from the page update only the normalized JSON for that same row.
+ * The uploaded image is never part of this entity.
  */
 @Entity
 @Table(name = "diet_plans")
@@ -34,7 +34,7 @@ public class DietPlan {
     @Column(name = "user_id", nullable = false, updatable = false)
     private UUID userId;
 
-    @Column(name = "plan_json", nullable = false, updatable = false)
+    @Column(name = "plan_json", nullable = false)
     private String planJson;
 
     @Column(name = "kcal", updatable = false)
@@ -83,6 +83,14 @@ public class DietPlan {
 
     public String getPlanJson() {
         return planJson;
+    }
+
+    /** Replaces only the normalized editable document; ownership, source and creation stay fixed. */
+    public void replacePlanJson(String planJson) {
+        if (planJson == null || planJson.isBlank()) {
+            throw new IllegalArgumentException("planJson is required");
+        }
+        this.planJson = planJson;
     }
 
     public Integer getKcal() {

@@ -160,7 +160,9 @@ public class DietVisionService {
         if (!read.exists()) {
             return "diet.scan.error.notReadable";
         }
-        store.keep(userId, read, DietPlanSource.SCANNED);
+        if (!store.replace(userId, read, DietPlanSource.SCANNED)) {
+            return "diet.error.save";
+        }
         log.info("Read a nutritionist's plan for user {} from {} page(s)", userId, media.size());
         return null;
     }
