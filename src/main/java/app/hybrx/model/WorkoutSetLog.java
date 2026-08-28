@@ -1,0 +1,162 @@
+package app.hybrx.model;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import java.math.BigDecimal;
+import java.util.Objects;
+import java.util.UUID;
+
+/**
+ * One set as it was actually trained, next to what the template said it should be.
+ *
+ * <p>The {@code planned*} columns are a snapshot taken once, when the athlete pressed "Esegui": a
+ * copy of {@link TrainingPlanSet}'s reps, weight and rest at that moment, frozen from then on. The
+ * plain columns are what actually happened, and start out equal to the snapshot — the tracker does
+ * not begin with blank fields, it begins with the plan, ready to be changed where reality differs.
+ *
+ * <p>{@link #isDeviated()} is therefore a comparison of two columns on the same row, not a join
+ * back to a template that may since have been edited or deleted. That is the point of copying
+ * rather than referencing: the plan can change shape next week without rewriting what this session
+ * says was done today.
+ */
+@Entity
+@Table(name = "workout_set_logs")
+public class WorkoutSetLog {
+
+    @Id
+    @Column(name = "id", nullable = false, updatable = false)
+    private UUID id;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "exercise_note_id", nullable = false, updatable = false)
+    private WorkoutExerciseLog exerciseLog;
+
+    @Column(name = "position", nullable = false)
+    private short position;
+
+    @Column(name = "planned_reps", length = 20, updatable = false)
+    private String plannedReps;
+
+    @Column(name = "planned_weight_kg", precision = 6, scale = 2, updatable = false)
+    private BigDecimal plannedWeightKg;
+
+    @Column(name = "planned_rest_seconds", updatable = false)
+    private Short plannedRestSeconds;
+
+    @Column(name = "reps", length = 20)
+    private String reps;
+
+    @Column(name = "weight_kg", precision = 6, scale = 2)
+    private BigDecimal weightKg;
+
+    @Column(name = "rest_seconds")
+    private Short restSeconds;
+
+    @Column(name = "completed", nullable = false)
+    private boolean completed;
+
+    protected WorkoutSetLog() {
+        // for JPA
+    }
+
+    /** Copies a template set into a fresh log row: planned and actual start out identical. */
+    WorkoutSetLog(UUID id, WorkoutExerciseLog exerciseLog, short position,
+            String reps, BigDecimal weightKg, Short restSeconds) {
+        this(id, exerciseLog, position, reps, weightKg, restSeconds, true);
+    }
+
+    /**
+     * One log row, and whether the figures given are also what was planned.
+     *
+     * <p>They are, for a set copied from the schedule when the workout starts. They are not for a set
+     * added during the workout: nobody planned it, so there is nothing for it to have deviated from.
+     * Seeding the planned columns from what was just done would print "PIANO 12 × 15 kg" under an
+     * exercise the schedule has never heard of — reported from a phone, and it is worse than untidy:
+     * {@link #isDeviated} would then read every added set as performed exactly to plan.
+     */
+    WorkoutSetLog(UUID id, WorkoutExerciseLog exerciseLog, short position,
+            String reps, BigDecimal weightKg, Short restSeconds, boolean fromPlan) {
+        this.id = id;
+        this.exerciseLog = exerciseLog;
+        this.position = position;
+        if (fromPlan) {
+            this.plannedReps = reps;
+            this.plannedWeightKg = weightKg;
+            this.plannedRestSeconds = restSeconds;
+        }
+        this.reps = reps;
+        this.weightKg = weightKg;
+        this.restSeconds = restSeconds;
+    }
+
+    /** Records what the athlete actually did for this set. */
+    public void update(String reps, BigDecimal weightKg, Short restSeconds) {
+        this.reps = reps;
+        this.weightKg = weightKg;
+        this.restSeconds = restSeconds;
+    }
+
+    /** Flips the tick. One action for both directions, because a mis-tap must be undoable. */
+    public void toggle() {
+        this.completed = !this.completed;
+    }
+
+    /** Whether what actually happened differs from what the template said it would be. */
+    public boolean isDeviated() {
+        return !Objects.equals(reps, plannedReps)
+                || !equalWeight(weightKg, plannedWeightKg)
+                || !Objects.equals(restSeconds, plannedRestSeconds);
+    }
+
+    /**
+     * {@link BigDecimal#equals} treats 10.0 and 10.00 as different, which is exactly the kind of
+     * difference a database round-trip introduces and an athlete never asked for.
+     */
+    private static boolean equalWeight(BigDecimal a, BigDecimal b) {
+        if (a == null || b == null) {
+            return a == b;
+        }
+        return a.compareTo(b) == 0;
+    }
+
+    public UUID getId() {
+        return id;
+    }
+
+    public short getPosition() {
+        return position;
+    }
+
+    public String getPlannedReps() {
+        return plannedReps;
+    }
+
+    public BigDecimal getPlannedWeightKg() {
+        return plannedWeightKg;
+    }
+
+    public Short getPlannedRestSeconds() {
+        return plannedRestSeconds;
+    }
+
+    public String getReps() {
+        return reps;
+    }
+
+    public BigDecimal getWeightKg() {
+        return weightKg;
+    }
+
+    public Short getRestSeconds() {
+        return restSeconds;
+    }
+
+    public boolean isCompleted() {
+        return completed;
+    }
+}

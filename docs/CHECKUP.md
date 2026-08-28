@@ -118,7 +118,7 @@ anche lo smoke test autenticato:
 
 ```bash
 BASE_URL=http://localhost:8080 \
-COOKIE_JAR=/tmp/koraei.cookies \
+COOKIE_JAR=/tmp/hybrx.cookies \
 CSRF_TOKEN='token-della-sessione' \
 USER_ID='uuid-dello-stesso-account' \
 DB_URL='postgresql://...' \

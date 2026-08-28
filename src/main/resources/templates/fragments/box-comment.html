@@ -45,7 +45,7 @@
   section. Wrapping is the fix, and having it in one place means it is right in one place.
 */-->
 <th:block th:fragment="forBox(boxName)"
-          th:with="box=${T(app.koraei.model.DashboardBox).valueOf(boxName)},
+          th:with="box=${T(app.hybrx.model.DashboardBox).valueOf(boxName)},
                    boxAdvice=${boxComments == null ? null : boxComments.get(box)},
                    boxCommentPending=${boxPending != null and boxPending.contains(box)}">
     <div th:replace="~{fragments/box-comment :: comment}"></div>
@@ -73,14 +73,14 @@
     <!--/* Waiting for today's advice. A line of text rather than a spinner: the athlete is reading
          the numbers above, and this says what the empty space is going to become. */-->
     <p class="muted box-comment-wait" th:if="${boxCommentPending}"
-       th:text="#{dashboard.comment.thinking}">Koræi is looking at this…</p>
+       th:text="#{dashboard.comment.thinking}">Hybrx is looking at this…</p>
 
     <!--/* th:utext, and it is safe for one reason: every path that puts a value here has run it
          through CoachReplyRenderer, which is what turns model output into the small set of tags
          this is allowed to contain. Nothing else writes to this field. */-->
     <div class="ai-feedback" th:if="${boxAdvice != null}"
          th:classappend="${boxAdvice.isLong()} ? ' advice-fold' : ''">
-        <span class="set-label" th:text="#{dashboard.comment.heading}">Koræi says</span>
+        <span class="set-label" th:text="#{dashboard.comment.heading}">Hybrx says</span>
         <!--/*
           Three lines, then "Espandi".
 

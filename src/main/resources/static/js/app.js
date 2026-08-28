@@ -309,7 +309,7 @@
    * microfono premendo l'icona al centro della tab rapida": ha ragione, il gesto e' uno solo.
    *
    * Quindi il bersaglio e' il campo che la pagina ha: quello della chat dove c'e' la chat, la riga
-   * "chiedi a Koraei" sulla home. In quest'ordine perche' la chat non ha mai le due cose insieme e
+   * "chiedi a Hybrx" sulla home. In quest'ordine perche' la chat non ha mai le due cose insieme e
    * il campo della chat e' il piu' specifico dei due. Su una pagina che non ha ne' l'uno ne'
    * l'altro non si tocca niente e il microfono resta il collegamento che il markup ha gia' fatto:
    * un bottone che ascolta senza un posto dove scrivere non avrebbe dove mettere la frase.
@@ -596,7 +596,7 @@
  * deleted anything.
  *
  * The question is asked in the application's own dialogue (see layout.html) and
- * not in window.confirm, which announces itself as "koraei-production.up.railway
+ * not in window.confirm, which announces itself as "hybrx-production.up.railway
  * .app dice" and offers the browser's own two words in the browser's own
  * language. That reads as something going wrong rather than as a question being
  * asked.
@@ -988,7 +988,7 @@
       return;
     }
     fold.dataset.rememberBound = '1';
-    var key = 'koraei.fold.' + fold.getAttribute('data-remember');
+    var key = 'hybrx.fold.' + fold.getAttribute('data-remember');
     try {
       var saved = localStorage.getItem(key);
       if (saved === 'open' || saved === 'closed') {

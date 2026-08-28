@@ -1,0 +1,50 @@
+package app.hybrx.controller;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
+import java.util.Optional;
+import java.util.UUID;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+import app.hybrx.model.Role;
+import app.hybrx.security.CurrentUser;
+import app.hybrx.security.CurrentUserProvider;
+
+/**
+ * Who "/" is for.
+ *
+ * <p>The whole point of the public page is that a visitor meets the product before the password
+ * box. The whole point of the redirect is that an athlete who already has an account never does:
+ * being shown the sales pitch every time you open the app is the fault this replaces, in reverse.
+ *
+ * <p>Two branches, so two tests. There is nothing else in the method, and that is deliberate — the
+ * decision is worth a class of its own precisely because it is the one thing standing between a
+ * signed-in athlete and their week.
+ */
+class LandingControllerTest {
+
+    private final CurrentUserProvider users = mock(CurrentUserProvider.class);
+    private final LandingController controller = new LandingController(users);
+
+    @Test
+    @DisplayName("a visitor with no account gets the public page")
+    void anonymousSeesTheLanding() {
+        when(users.find()).thenReturn(Optional.empty());
+
+        assertThat(controller.landing()).isEqualTo("landing");
+    }
+
+    /** Including a remembered device, which is authenticated without anybody typing a password. */
+    @Test
+    @DisplayName("an athlete who is already signed in goes straight to the dashboard")
+    void signedInGoesToTheDashboard() {
+        when(users.find()).thenReturn(Optional.of(
+                new CurrentUser(UUID.randomUUID(), "athlete@hybrx.app", "Athlete", Role.USER)));
+
+        assertThat(controller.landing()).isEqualTo("redirect:/dashboard");
+    }
+}

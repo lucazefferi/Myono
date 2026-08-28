@@ -33,7 +33,7 @@ Everything below is **hierarchy**, not execution.
 What occupied it, counting only what was actually painted:
 
 ```
-@240   53px  h1 "Koræi"            <- the wordmark, again
+@240   53px  h1 "Hybrx"            <- the wordmark, again
 @299   32px  "Ciao, <name>"
 @334  228px  the readiness ring, 100/100
 @572   21px  "PRONTO"  + ?
@@ -76,12 +76,12 @@ justification, and those two have to stay together. "Next workout" (#39) goes di
 once it exists.
 
 The coach card dropped to seventh deliberately — every card above it already carries its own line
-to Koræi, and this one is the doorway to the full thread.
+to Hybrx, and this one is the doorway to the full thread.
 
 ## 4. The same two blocks, five times each — **done**
 
-Going down the page there are **five identical "KORÆI DICE" blocks** and **five identical "Chiedi a
-Koræi" inputs**, one per card. Each makes sense alone; in a column they read as noise, and the
+Going down the page there are **five identical "HYBRX DICE" blocks** and **five identical "Chiedi a
+Hybrx" inputs**, one per card. Each makes sense alone; in a column they read as noise, and the
 repeated input makes the page look like a form.
 
 **Done:** each input is folded into a `<details>` and opens on a tap. The saving is visual weight
@@ -153,6 +153,6 @@ the total but where things are, and everything worth acting on moved up.
 - **#39, "next workout"** — the answer to the question people open the app to ask. Nothing here
   substitutes for it; the reordering only cleared the space it goes into.
 - The wordmark is duplicated on **every other authenticated page** too — every standalone route
-  carries `<h1 class="brand">Koræi</h1>` under a header that already shows it. Left alone here
+  carries `<h1 class="brand">Hybrx</h1>` under a header that already shows it. Left alone here
   because on those pages it is the only `h1`, and promoting each page's own heading is a separate,
   wider change.

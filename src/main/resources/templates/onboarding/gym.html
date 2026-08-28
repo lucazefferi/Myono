@@ -2,7 +2,7 @@
 <!--
   Question five, and only for an athlete who said they train in a gym.
 
-  A running plan is a distance and a pace, and Koræi can propose one from the weekly target alone. A gym
+  A running plan is a distance and a pace, and Hybrx can propose one from the weekly target alone. A gym
   session is exercises, sets, reps and loads, and no amount of context invents somebody's schedule: it is
   either photographed off the sheet they already train from, or typed in. Which is why this step exists at
   all - without a schedule, "gym" in a proposed week is a word with no session behind it, and the tracker
@@ -27,7 +27,7 @@
 
         <div class="step-body">
             <p class="muted" th:text="#{onboarding.gym.intro}">
-                Photograph the sheet you already train from, or type it in. Koræi cannot invent your
+                Photograph the sheet you already train from, or type it in. Hybrx cannot invent your
                 schedule.
             </p>
 
@@ -46,7 +46,7 @@
 
               Photographing a sheet and typing one in both assume a schedule exists somewhere. Reported
               by Davide: an athlete who has never had one could do neither, which made this step a dead
-              end for exactly the person the application is for. So Koræi writes it - one schedule per
+              end for exactly the person the application is for. So Hybrx writes it - one schedule per
               day, as many days as they said they train - and the two below stay for everybody who
               already has a schedule of their own.
             */-->
@@ -54,7 +54,7 @@
                   class="onboarding-gym-ai">
                 <button class="btn btn-primary btn-block" type="submit"
                         th:text="#{onboarding.gym.write(${gymWriteDays})}">
-                    Have Koræi write it
+                    Have Hybrx write it
                 </button>
                 <p class="muted" th:text="#{onboarding.gym.writeCost}">
                     One interaction from today's allowance. You can change every exercise afterwards.

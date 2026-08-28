@@ -40,7 +40,7 @@
     <!--/*
       The greeting is the page's heading, and the wordmark is gone from here.
 
-      It used to open with <h1 class="brand">Koræi</h1> at 53px - measured 200px below the KORÆI in
+      It used to open with <h1 class="brand">Hybrx</h1> at 53px - measured 200px below the HYBRX in
       the top bar, on the same screen. The brand was being said twice before anything about the
       athlete's training was said once, and the first screen of a phone is 844px: every pixel spent
       on it is a pixel the load tiles do not get. The header keeps the mark; this keeps the person.
@@ -231,7 +231,7 @@
           spent, a ring with no explanation under it is worse than a general one - and it is what
           keeps the page working with the provider down.
         */-->
-        <th:block th:with="loadBox=${T(app.koraei.model.DashboardBox).LOAD},
+        <th:block th:with="loadBox=${T(app.hybrx.model.DashboardBox).LOAD},
                            hasLoadAdvice=${boxComments != null and boxComments.get(loadBox) != null},
                            loadAdvicePending=${boxPending != null and boxPending.contains(loadBox)}">
             <th:block th:if="${hasLoadAdvice or loadAdvicePending}">

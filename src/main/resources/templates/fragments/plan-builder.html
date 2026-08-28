@@ -109,7 +109,7 @@
       form and send the filename instead of the photo.
     */-->
     <!--/*
-      ---------- "scrivila tu, Koræi" ----------
+      ---------- "scrivila tu, Hybrx" ----------
 
       The third door, and the one an athlete who has never had a schedule needs. The two above it -
       photograph the sheet, or type it in - both assume a schedule already exists somewhere; reported
@@ -120,13 +120,13 @@
       printout will read past it to the scanner they are looking for.
 
       How many days is a choice, not a guess, and it is pre-filled with what they declared as their
-      strength sessions a week - so the schedule and the week Koræi proposes agree about how often they
+      strength sessions a week - so the schedule and the week Hybrx proposes agree about how often they
       train. A plain select and a submit: several seconds and possibly three new schedules is a page
       load, not a swap, and it works with scripting off.
     */-->
     <section class="card magic-write" id="magic-write" th:if="${writeAvailable}">
         <div class="card-top">
-            <h3 th:text="#{plan.write.heading}">Have Koræi write it</h3>
+            <h3 th:text="#{plan.write.heading}">Have Hybrx write it</h3>
         </div>
         <!--/*
           Due testi, e non uno con una frase in piu': la carta dice una cosa diversa a seconda che la
@@ -134,7 +134,7 @@
 
           Su una scheda vuota e' quello che ha sempre detto. Su una scheda che ha gia' degli esercizi
           diceva ancora "non hai ancora una scheda?" mentre invece AGGIUNGE: il primo giorno che
-          Koraei scrive finisce qui dentro, in fondo a quelli che ci sono, e gli altri giorni
+          Hybrx scrive finisce qui dentro, in fondo a quelli che ci sono, e gli altri giorni
           diventano schede nuove. Nessuno se lo aspettava leggendo la carta, ed e' esattamente la
           domanda che e' arrivata - "cosa fa se la eseguo mentre sto vedendo una scheda gia' fatta?".
 
@@ -142,7 +142,7 @@
           scritto da una macchina tutto il resto della pagina.
         */-->
         <p class="muted" th:if="${#lists.isEmpty(plan.exercises())}" th:text="#{plan.write.explain}">
-            No schedule yet? Koræi writes one from your goals and how often you train.
+            No schedule yet? Hybrx writes one from your goals and how often you train.
         </p>
         <p class="muted scan-warning" th:unless="${#lists.isEmpty(plan.exercises())}"
            th:text="${plan.exercises().size() == 1}

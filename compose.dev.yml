@@ -14,13 +14,13 @@ services:
     ports:
       - "5432:5432"
     environment:
-      POSTGRES_DB: koraei
-      POSTGRES_USER: koraei
-      POSTGRES_PASSWORD: koraei   # local only; production reads it from .env
+      POSTGRES_DB: hybrx
+      POSTGRES_USER: hybrx
+      POSTGRES_PASSWORD: hybrx   # local only; production reads it from .env
     volumes:
       - pgdata_dev:/home/postgres/pgdata
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U koraei"]
+      test: ["CMD-SHELL", "pg_isready -U hybrx"]
       interval: 10s
       timeout: 5s
       retries: 10

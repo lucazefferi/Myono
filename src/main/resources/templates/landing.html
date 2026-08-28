@@ -4,7 +4,7 @@
 
   Non usa layout.html di proposito. Quel guscio è l'applicazione - barra in alto, barra in basso,
   drawer, tema dell'atleta - e qui non c'è nessun atleta: c'è una persona che non sa ancora cosa
-  sia Koræi e che deve poterlo capire prima che le si chieda una password. Quindi questa pagina ha
+  sia Hybrx e che deve poterlo capire prima che le si chieda una password. Quindi questa pagina ha
   il suo scheletro, la sua navigazione e i suoi due bottoni: accedi, oppure crea un account.
 
   Prende però i colori, i caratteri e il marchio dall'applicazione vera, caricando app.css prima
@@ -25,12 +25,12 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title th:text="#{landing.title}">Koræi — the coach that has read every one of your workouts</title>
+    <title th:text="#{landing.title}">Hybrx — the coach that has read every one of your workouts</title>
     <meta name="description" th:attr="content=#{landing.description}"
           content="An AI training coach that reads your real workouts.">
     <!--/*
       Verifica di proprieta' del dominio: un servizio esterno chiede di trovare questa stringa
-      nella <head> di https://koraei-production.up.railway.app/, che e' questa pagina, e la legge
+      nella <head> di https://hybrx-production.up.railway.app/, che e' questa pagina, e la legge
       una volta sola per confermare che chi la rivendica ha accesso al sito. Non e' configurazione,
       non fa niente a runtime e non riguarda nessun atleta - e' un valore fisso che serve a una
       macchina, e sta qui perche' la radice del sito e' la vetrina.
@@ -280,7 +280,7 @@
 
                     <!-- barra in alto: marchio e menu -->
                     <circle class="lp-phone__ring-mark" cx="34" cy="42" r="7"/>
-                    <text class="lp-phone__brand" x="47" y="46">Koræi</text>
+                    <text class="lp-phone__brand" x="47" y="46">Hybrx</text>
                     <rect class="lp-phone__line" x="176" y="38" width="14" height="2" rx="1"/>
                     <rect class="lp-phone__line" x="176" y="43" width="14" height="2" rx="1"/>
 
@@ -619,7 +619,7 @@
     </div>
 
     <div class="lp-wrap lp-footer__bottom">
-        <span th:text="#{footer.copyright(${#dates.year(#dates.createNow())})}">© 2026 Koræi.</span>
+        <span th:text="#{footer.copyright(${#dates.year(#dates.createNow())})}">© 2026 Hybrx.</span>
         <span th:text="#{footer.dataNotice}">Your training data stays yours.</span>
         <!--/* L'informativa nel piede, che e' il posto dove la si cerca - e sulla vetrina, che e' la
              pagina che si legge prima di consegnare qualcosa. */-->

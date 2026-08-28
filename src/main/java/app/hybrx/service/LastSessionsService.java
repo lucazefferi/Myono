@@ -1,0 +1,139 @@
+package app.hybrx.service;
+
+import java.time.Duration;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import app.hybrx.dto.ActivitySummary;
+import app.hybrx.dto.LastSessionCard;
+import app.hybrx.dto.TrainingDay;
+import app.hybrx.repository.ActivityQueryRepository;
+import app.hybrx.repository.WorkoutSessionRepository;
+
+/**
+ * The last-session card's contents: the last day the athlete trained, and the day before it.
+ *
+ * <p>A day, not a discipline. This was one workout — the newest of all of them — then the newest in
+ * each sport, and the athlete reported the second version from his phone: three headings, one per
+ * discipline, over three folds. What he asked for is the last day he trained shown whole, and the
+ * day before it behind one control.
+ *
+ * <p>A day is how training is remembered. "Yesterday I ran" and "Wednesday I did weights and a walk"
+ * are the two things somebody actually wants back from the card, and both of them are days. The
+ * per-discipline version could not say either: on a Wednesday of weights and a walk it drew two
+ * blocks that looked like two separate answers, and it silently dropped the second run of a day.
+ *
+ * <p>Here rather than in the controller because a block is four figures from four places — the
+ * workout, the athlete's heart-rate zones, the coach's grade, and the sets ticked off in the tracker —
+ * and a template that fetches those itself is a page that issues a query per tile.
+ */
+@Service
+public class LastSessionsService {
+
+    /**
+     * How far back to look for the last day trained.
+     *
+     * <p>Thirty days. Without a window a single hike in April would sit on the dashboard for ever
+     * under "last session", which is the opposite of what the card is for; with one, an athlete who
+     * stops training sees the card empty itself rather than keep showing a month-old day as though
+     * it were news.
+     */
+    static final int WINDOW_DAYS = 30;
+
+    /**
+     * How many days to draw.
+     *
+     * <p>Two: the last one and the one before it, which is exactly what was asked for. Any more and
+     * the card stops being "what did I just do" and becomes the history page that is already one tap
+     * below it.
+     */
+    static final int DAYS_SHOWN = 2;
+
+    /**
+     * The most rows to read before grouping.
+     *
+     * <p>A guard, not a page size. Two days of training is a handful of rows; this only bites for an
+     * athlete who logged dozens in a single day, and it bites by truncating that day rather than by
+     * failing. Read generously enough that the second day is always complete.
+     */
+    static final int ROWS_READ = 40;
+
+    private final ActivityQueryRepository activities;
+    private final WorkoutSessionRepository sessions;
+    private final WorkoutEffectivenessService effectiveness;
+    private final HeartRateZoneCalculator zones;
+    private final UserService users;
+    private final AthleteClock clock;
+
+    public LastSessionsService(ActivityQueryRepository activities,
+            WorkoutSessionRepository sessions, WorkoutEffectivenessService effectiveness,
+            HeartRateZoneCalculator zones, UserService users, AthleteClock clock) {
+        this.activities = activities;
+        this.sessions = sessions;
+        this.effectiveness = effectiveness;
+        this.zones = zones;
+        this.users = users;
+        this.clock = clock;
+    }
+
+    /** The last day the athlete trained and the one before it, newest first. */
+    @Transactional(readOnly = true)
+    public List<TrainingDay> forAthlete(UUID userId) {
+        Instant since = Instant.now().minus(Duration.ofDays(WINDOW_DAYS));
+        // The maximum is read once for the whole card rather than per block: it is the same athlete
+        // in every one of them, and the zones are derived from their profile rather than stored, so
+        // correcting the maximum corrects every figure on the page at once.
+        int[] zoneBounds = zoneBoundsFor(userId);
+        // Their zone, for the same reason: a workout at half past midnight in Rome belongs to a day
+        // they would call today, and to yesterday in UTC. Grouping by the wrong one cuts a day in
+        // half and shows the halves as two.
+        ZoneId zone = clock.zoneOf(userId);
+
+        // Insertion-ordered, and the query is already newest-first, so the days come out newest
+        // first and each day's workouts keep that order inside it.
+        Map<LocalDate, List<LastSessionCard>> byDay = new LinkedHashMap<>();
+        for (ActivitySummary workout : activities.since(userId, since, ROWS_READ)) {
+            LocalDate day = workout.startTime().atZone(zone).toLocalDate();
+            if (!byDay.containsKey(day) && byDay.size() == DAYS_SHOWN) {
+                // A third day. Everything after it is older still, so there is nothing left to read.
+                break;
+            }
+            byDay.computeIfAbsent(day, key -> new ArrayList<>()).add(new LastSessionCard(
+                    workout,
+                    zoneBounds == null ? null : workout.zoneOf(zoneBounds),
+                    effectiveness.ratingFor(userId, workout.id()),
+                    setsIn(userId, workout)));
+        }
+
+        return byDay.entrySet().stream()
+                .map(entry -> new TrainingDay(entry.getKey(), List.copyOf(entry.getValue())))
+                .toList();
+    }
+
+    /** The zone floors for this athlete's own maximum, or null when they have not given one. */
+    private int[] zoneBoundsFor(UUID userId) {
+        try {
+            Integer maxHr = users.getProfile(userId).effectiveMaxHr();
+            return maxHr == null ? null : zones.zoneBounds(maxHr);
+        } catch (RuntimeException noProfile) {
+            return null;
+        }
+    }
+
+    /** The sets ticked off, for a workout tracked here; null for one that arrived from a watch. */
+    private Integer setsIn(UUID userId, ActivitySummary workout) {
+        if (workout.inAppSessionId() == null) {
+            return null;
+        }
+        return (int) sessions.countCompletedSets(workout.inAppSessionId(), userId);
+    }
+}

@@ -1,0 +1,657 @@
+package app.hybrx.service;
+
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.function.Consumer;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
+
+import app.hybrx.dto.GymCoachReply;
+import app.hybrx.dto.SetFields;
+import app.hybrx.dto.WorkoutExerciseLogView;
+import app.hybrx.dto.WorkoutSessionSummary;
+import app.hybrx.dto.WorkoutSessionView;
+import app.hybrx.dto.WorkoutSetLogView;
+import app.hybrx.model.TrainingPlan;
+import app.hybrx.model.WorkoutExerciseLog;
+import app.hybrx.model.WorkoutSession;
+import app.hybrx.model.WorkoutSetLog;
+import app.hybrx.repository.TrainingPlanRepository;
+import app.hybrx.repository.WorkoutSessionRepository;
+import app.hybrx.util.IdGenerator;
+
+/**
+ * A workout from "Esegui Scheda" to "Termina Allenamento": start it, log against it, close it.
+ *
+ * <p>Every method starts from a session belonging to the caller, found by {@code (id, userId)}.
+ * Exercise logs and set logs are then reached inside that object, so an id from somebody else's
+ * workout simply is not there and the operation does nothing (spec §7.6) — the same isolation
+ * {@code TrainingPlanService} gets from being one aggregate.
+ *
+ * <p>Once a session is finished it is read-only here: every write method below is a no-op against
+ * a finished session, because the tracker's job — logging a set in real time — is over, and the
+ * finished recap must keep saying what actually happened during the workout, not what someone
+ * changed on the page afterwards.
+ *
+ * <p>External AI calls are the deliberate exception to the ordinary transaction-per-method shape.
+ * For them this service snapshots the attached entities in a short transaction, commits, calls the
+ * provider with plain strings, then opens a second short transaction only if there is a result to
+ * cache. Waiting on the network must never reserve a database connection.
+ */
+@Service
+public class WorkoutSessionService {
+
+    /** How many workouts one page of the history holds. */
+    public static final int PAGE_SIZE = 30;
+
+    /** How many the dashboard shows before sending the athlete to the full history. */
+    public static final int RECENT_ON_DASHBOARD = 3;
+
+    /**
+     * A ceiling on stored workouts per athlete.
+     *
+     * <p>Five hundred is roughly two years for someone in the gym four or five times a week, so it
+     * is not a limit anybody trains into. Like {@code MAX_PLANS_PER_USER} it is not a product
+     * opinion — it is the only thing standing between a stuck form-resubmit, or a script pressing
+     * "Esegui" in a loop, and a table nobody is watching.
+     */
+    static final int MAX_SESSIONS_PER_USER = 500;
+
+    /**
+     * How many exercises one workout may hold, planned and added together.
+     *
+     * <p>Thirty is a long session nobody trains past. Like the ceilings above it is not a product
+     * opinion: adding an exercise mid-workout is a button, and a button is something a stuck retry
+     * can press in a loop.
+     */
+    static final int MAX_EXERCISES_PER_SESSION = 30;
+
+    /** How many sets one exercise may hold. Twenty is a drop-set pyramid and then some. */
+    static final int MAX_SETS_PER_EXERCISE = 20;
+
+    private static final Logger log = LoggerFactory.getLogger(WorkoutSessionService.class);
+
+    private final WorkoutSessionRepository sessions;
+    private final TrainingPlanRepository plans;
+    private final IdGenerator ids;
+    private final GymCoachService coach;
+    private final InAppWorkoutHistory history;
+    private final AthleteClock clock;
+    private final TransactionTemplate transactions;
+
+    public WorkoutSessionService(
+            WorkoutSessionRepository sessions,
+            TrainingPlanRepository plans,
+            IdGenerator ids,
+            GymCoachService coach,
+            InAppWorkoutHistory history,
+            AthleteClock clock,
+            TransactionTemplate transactions) {
+        this.sessions = sessions;
+        this.plans = plans;
+        this.ids = ids;
+        this.coach = coach;
+        this.history = history;
+        this.clock = clock;
+        this.transactions = transactions;
+    }
+
+    /**
+     * How far back a session may be moved.
+     *
+     * <p>Correcting yesterday's date is the case this exists for; a session moved two years back is
+     * either a typo or an attempt to rewrite a history the figures are built on. A year is generous
+     * for the first and refuses the second, and the number is here rather than in the controller
+     * because it is a rule about training, not about a form.
+     */
+    private static final java.time.Period FURTHEST_BACK = java.time.Period.ofYears(1);
+
+    /** Whether a corrected moment is one this application will store. */
+    private static boolean isPlausible(java.time.LocalDateTime when, java.time.ZoneId zone) {
+        java.time.ZonedDateTime moment = when.atZone(zone);
+        java.time.ZonedDateTime now = java.time.ZonedDateTime.now(zone);
+        return !moment.isAfter(now) && !moment.isBefore(now.minus(FURTHEST_BACK));
+    }
+
+    /**
+     * Corrects when a session happened.
+     *
+     * <p>The gap that made this necessary: the start was stamped when the athlete pressed the
+     * button, which is right for training tracked live and wrong for training written up
+     * afterwards. A Friday gym session logged on the Sunday landed in Sunday's week, Sunday's
+     * volume, Sunday's readiness figure and every sentence the coach built on them.
+     *
+     * <p>Interpreted in the athlete's own zone: they type "venerdì alle 18:30", which is a wall
+     * clock, and the same wall clock is a different instant in Rome and in Denver.
+     *
+     * <p>Refused rather than clamped when the moment is in the future or further back than
+     * {@link #FURTHEST_BACK}. Clamping would silently store a date nobody chose, and this is the
+     * field everything else is computed from.
+     *
+     * @return true when the session moved; false when it is not this athlete's, or the moment is
+     *     one this refuses
+     */
+    @Transactional
+    public boolean moveTo(UUID userId, UUID sessionId, java.time.LocalDateTime when) {
+        if (when == null) {
+            return false;
+        }
+        java.time.ZoneId zone = clock.zoneOf(userId);
+        if (!isPlausible(when, zone)) {
+            return false;
+        }
+        java.time.Instant moment = when.atZone(zone).toInstant();
+        return sessions.findByIdAndUserId(sessionId, userId).map(session -> {
+            session.moveTo(moment);
+            // The activity built from this session has to move with it, or the same training shows
+            // two different dates on two screens - which reads as two workouts.
+            history.moveTo(userId, session);
+            log.info("Moved workout session {} for user {}", sessionId, userId);
+            return true;
+        }).orElse(false);
+    }
+
+    /**
+     * "Esegui Scheda": snapshots the template into a fresh log the athlete can track against.
+     *
+     * @return the new session's id, or empty when the schedule does not belong to this athlete
+     */
+    @Transactional
+    public Optional<UUID> start(UUID userId, UUID planId) {
+        return plans.findByIdAndUserId(planId, userId).map(plan -> {
+            makeRoom(userId);
+            WorkoutSession session = new WorkoutSession(ids.newId(), userId, plan.getId(), plan.getName());
+            copyInto(session, plan);
+            sessions.save(session);
+            return session.getId();
+        });
+    }
+
+    /**
+     * Drops the oldest workouts so the new one fits under {@link #MAX_SESSIONS_PER_USER}.
+     *
+     * <p>A rolling register: past five hundred, starting the 501st retires the first. The
+     * alternative — refusing to start — would block today's training because of a workout from two
+     * years ago, which is the wrong way round for a limit that exists to bound a table rather than
+     * to ration anything.
+     *
+     * <p>Oldest by {@code startedAt}, whether finished or not. Pruning only finished ones sounds
+     * kinder and defeats the purpose: the case this cap is for is a loop pressing "Esegui", and
+     * every session it creates is unfinished, so there would be nothing eligible to retire and the
+     * table would grow anyway. An unfinished workout old enough to be the oldest of five hundred
+     * was abandoned, not in progress — the one being tracked right now is always the newest.
+     */
+    private void makeRoom(UUID userId) {
+        long stored = sessions.countByUserId(userId);
+        if (stored < MAX_SESSIONS_PER_USER) {
+            return;
+        }
+        int excess = (int) (stored - MAX_SESSIONS_PER_USER + 1);
+        List<WorkoutSession> oldest =
+                sessions.findByUserIdOrderByStartedAtAsc(userId, PageRequest.of(0, excess));
+        sessions.deleteAll(oldest);
+        // Their rows in the activity history go too, for the same reason a hand deletion takes
+        // one: a history entry whose workout has been retired links to nothing.
+        oldest.forEach(session -> history.forget(userId, session.getId()));
+        log.info("User {} is at the workout ceiling ({}); retired the {} oldest",
+                userId, MAX_SESSIONS_PER_USER, oldest.size());
+    }
+
+    private void copyInto(WorkoutSession session, TrainingPlan plan) {
+        plan.getExercises().forEach(exercise -> {
+            WorkoutExerciseLog exerciseLog =
+                    session.addExercise(ids.newId(), exercise.getId(), exercise.getName());
+            exercise.getSets().forEach(set ->
+                    exerciseLog.addSet(ids.newId(), set.getReps(), set.getWeightKg(), set.getRestSeconds()));
+        });
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<WorkoutSessionView> find(UUID userId, UUID sessionId) {
+        return sessions.findByIdAndUserId(sessionId, userId).map(WorkoutSessionService::toView);
+    }
+
+    /**
+     * The athlete's logged workouts, newest first — the history page.
+     *
+     * <p>Paged rather than unbounded. Someone training four times a week has two hundred of these
+     * after a year, and a list page has no business loading a year of set logs to draw thirty rows.
+     */
+    @Transactional(readOnly = true)
+    public List<WorkoutSessionSummary> history(UUID userId, int page) {
+        return sessions.findByUserIdOrderByStartedAtDesc(
+                        userId, PageRequest.of(Math.max(page, 0), PAGE_SIZE))
+                .stream().map(WorkoutSessionService::toSummary).toList();
+    }
+
+    /** The most recent few, for the dashboard card. */
+    @Transactional(readOnly = true)
+    public List<WorkoutSessionSummary> recent(UUID userId) {
+        return sessions.findByUserIdOrderByStartedAtDesc(userId, PageRequest.of(0, RECENT_ON_DASHBOARD))
+                .stream().map(WorkoutSessionService::toSummary).toList();
+    }
+
+    /** How many there are in total, so the history knows whether there is another page. */
+    @Transactional(readOnly = true)
+    public long count(UUID userId) {
+        return sessions.countByUserId(userId);
+    }
+
+    /**
+     * Deletes one logged workout, and everything logged under it.
+     *
+     * <p>A session started by mistake, or a schedule pressed twice, is noise in a history the coach
+     * reads — and an athlete who cannot remove it learns to distrust the whole list.
+     *
+     * <p>The cascade is not written here and that is deliberate: {@code WorkoutSession} owns its
+     * exercises with {@code cascade = ALL, orphanRemoval = true}, each exercise owns its sets the
+     * same way, and both foreign keys are {@code ON DELETE CASCADE} in the schema. Deleting the root
+     * is therefore complete by construction, at both levels — a hand-written "delete the sets, then
+     * the exercises, then the session" would be a third place to keep in step with the other two.
+     *
+     * <p>Found by {@code (id, userId)}, so somebody else's id simply is not there. Nothing is
+     * thrown for an unknown one either: a page left open whose Delete refers to a workout already
+     * gone should do nothing, not show a stack trace.
+     *
+     * @return whether anything was deleted
+     */
+    @Transactional
+    public boolean delete(UUID userId, UUID sessionId) {
+        return sessions.findByIdAndUserId(sessionId, userId).map(session -> {
+            sessions.delete(session);
+            // And its row in the activity history, which would otherwise be a link to a workout
+            // that no longer exists.
+            history.forget(userId, sessionId);
+            log.info("Workout session {} deleted for user {}", sessionId, userId);
+            return true;
+        }).orElse(false);
+    }
+
+    /**
+     * Saves a whole exercise: every set's figures, and optionally one tick.
+     *
+     * <p>One call, because the tracker is one form per exercise. It was one per set, plus one per
+     * tick, and Davide reported the three "SALVA" buttons that produced. Merging them fixed more than
+     * the clutter: a figure typed and not yet saved was lost the moment anything else on the page was
+     * pressed, because that re-rendered the tracker from the database.
+     *
+     * <p>The order matters. The figures are written first and the tick second, so ticking a set saves
+     * what is in its fields at the same time — which is the gesture an athlete actually makes: type
+     * the weight, then tick it off.
+     *
+     * <p>A set id the exercise does not hold is skipped. A stale page, or a crafted payload, cannot
+     * write into another exercise's sets this way — the lookup goes through this exercise, which was
+     * itself reached through the caller's own session.
+     *
+     * <p>No-op once the workout is finished, like every other write here.
+     *
+     * @param values what was typed, keyed by set id
+     * @param toggle the set to flip afterwards, or null when nothing is being ticked
+     */
+    @Transactional
+    public void saveExercise(UUID userId, UUID sessionId, UUID exerciseLogId,
+            Map<UUID, SetFields> values, UUID toggle) {
+        withOpenExercise(userId, sessionId, exerciseLogId, exercise -> {
+            if (values != null) {
+                values.forEach((setId, typed) -> exercise.set(setId).ifPresent(set ->
+                        set.update(typed.reps(), typed.weightKg(), typed.restSeconds())));
+            }
+            if (toggle != null) {
+                exercise.set(toggle).ifPresent(WorkoutSetLog::toggle);
+            }
+        });
+    }
+
+    /** Saves the athlete's free-text note for one exercise. No-op once the workout is finished. */
+    @Transactional
+    public void updateExerciseNote(UUID userId, UUID sessionId, UUID exerciseLogId, String note) {
+        withOpenExercise(userId, sessionId, exerciseLogId, exercise -> exercise.updateNote(clean(note, 500)));
+    }
+
+    /**
+     * Adds an exercise the schedule did not have, mid-workout.
+     *
+     * <p>Asked for by Davide: the rack you wanted was taken, or you felt like one more, and until now
+     * the only way to record it was to stop, edit the schedule, and start the workout again — losing
+     * everything already ticked off. An exercise added here carries no {@code planExerciseId}, which
+     * is what marks it as belonging to this session rather than to the schedule, and is what
+     * {@link #adoptIntoPlan} later reads to offer it for keeping.
+     *
+     * <p>No sets: the athlete adds them as they go, which is how an unplanned exercise actually
+     * happens — you do a set, then decide whether there is another one in you.
+     *
+     * @return the new exercise's id, or empty when the session is not the caller's, is finished, or
+     *         already holds as many exercises as one workout may
+     */
+    @Transactional
+    public Optional<UUID> addExercise(UUID userId, UUID sessionId, String name) {
+        String cleanName = clean(name, 120);
+        if (cleanName == null) {
+            return Optional.empty();
+        }
+        return sessions.findByIdAndUserId(sessionId, userId)
+                .filter(session -> !session.isFinished())
+                .filter(session -> session.getExercises().size() < MAX_EXERCISES_PER_SESSION)
+                .map(session -> session.addExercise(ids.newId(), null, cleanName).getId());
+    }
+
+    /**
+     * Adds one set under an exercise, mid-workout.
+     *
+     * <p>For the exercises added above, and for a planned one where the athlete got a fourth set out
+     * of themselves. Both cases are the same write.
+     *
+     * <p>The planned columns stay empty on purpose. They are what {@code isDeviated} compares
+     * against, and a set nobody planned cannot deviate from a plan — seeding them from what was just
+     * done would make every added set read as "exactly as planned", which is the opposite of true.
+     */
+    @Transactional
+    public void addSet(UUID userId, UUID sessionId, UUID exerciseLogId,
+            String reps, BigDecimal weightKg, Short restSeconds) {
+        withOpenExercise(userId, sessionId, exerciseLogId, exercise -> {
+            if (exercise.getSets().size() >= MAX_SETS_PER_EXERCISE) {
+                return;
+            }
+            exercise.addUnplannedSet(ids.newId(), clean(reps, 20), weightKg, restSeconds)
+                    // Ticked by construction: it is being written down because it was done.
+                    .toggle();
+        });
+    }
+
+    /**
+     * Removes an exercise from the workout in progress.
+     *
+     * <p>Only one added during the session. A planned exercise stays on the card even when it is
+     * skipped, because the fact that it was skipped is information the coach reads — deleting it
+     * would make a half-done workout look like a complete one, which is a bug this application has
+     * already had once (see the finished-recap comment in workout-tracker.html).
+     *
+     * @return whether anything was removed
+     */
+    @Transactional
+    public boolean removeAddedExercise(UUID userId, UUID sessionId, UUID exerciseLogId) {
+        return sessions.findByIdAndUserId(sessionId, userId)
+                .filter(session -> !session.isFinished())
+                .map(session -> session.removeAddedExercise(exerciseLogId))
+                .orElse(false);
+    }
+
+    /** Saves the athlete's free-text note for the session as a whole. */
+    @Transactional
+    public void updateSessionNote(UUID userId, UUID sessionId, String notes) {
+        sessions.findByIdAndUserId(sessionId, userId)
+                .filter(session -> !session.isFinished())
+                .ifPresent(session -> session.updateNotes(clean(notes, 2000)));
+    }
+
+    /**
+     * Asks the coach to comment on one exercise's deviations, and caches the answer.
+     *
+     * <p>The entity is read and converted into an immutable prompt string inside a short transaction.
+     * The provider call happens after that transaction commits. If the workout changes while the
+     * answer is in flight, the response is still returned to the request that asked for it but is not
+     * cached against the newer state.
+     *
+     * @return the comment, or empty when the exercise does not belong to this session
+     */
+    public Optional<GymCoachReply> requestExerciseFeedback(UUID userId, UUID sessionId, UUID exerciseLogId) {
+        ExerciseFeedbackSnapshot snapshot = transactions.execute(status ->
+                sessions.findByIdAndUserId(sessionId, userId)
+                        .flatMap(session -> session.exercise(exerciseLogId))
+                        .map(exercise -> exercise.hasDeviation()
+                                ? new ExerciseFeedbackSnapshot(true, coach.exerciseContext(exercise))
+                                : new ExerciseFeedbackSnapshot(false, null))
+                        .orElse(null));
+        if (snapshot == null) {
+            return Optional.empty();
+        }
+        if (!snapshot.hasDeviation()) {
+            return Optional.of(GymCoachReply.unavailable("gym.error.noDeviation"));
+        }
+
+        GymCoachReply reply = coach.exerciseFeedback(userId, snapshot.context());
+        if (reply.isAnswered()) {
+            transactions.executeWithoutResult(status ->
+                    sessions.findByIdAndUserId(sessionId, userId)
+                            .flatMap(session -> session.exercise(exerciseLogId))
+                            .filter(WorkoutExerciseLog::hasDeviation)
+                            .filter(exercise -> snapshot.context().equals(coach.exerciseContext(exercise)))
+                            .ifPresent(exercise -> exercise.recordFeedback(reply.safeHtml())));
+        }
+        return Optional.of(reply);
+    }
+
+    /**
+     * "Termina Allenamento": closes the session and asks the coach for one closing analysis.
+     *
+     * <p>The durable workout state commits before the external provider is contacted. A slow or
+     * unavailable coach can therefore neither hold a database connection nor roll back a workout the
+     * athlete has already finished. The summary is cached afterwards only if the session still
+     * matches the snapshot the model actually saw.
+     *
+     * @return empty when the session does not belong to this athlete
+     */
+    public Optional<GymCoachReply> finish(UUID userId, UUID sessionId, String notes) {
+        FinishSnapshot snapshot = transactions.execute(status ->
+                sessions.findByIdAndUserId(sessionId, userId).map(session -> {
+                    if (session.isFinished()) {
+                        return FinishSnapshot.finished(session.getAiSummary());
+                    }
+                    session.updateNotes(clean(notes, 2000));
+                    session.finish();
+                    // The schedule learns from the workout before the transaction commits. It is
+                    // deliberately not conditional on the coach answering.
+                    writeBackInto(userId, session);
+                    // Into the one history before any network call. The workout must reach the
+                    // dashboard whether or not the provider answers.
+                    history.record(userId, session);
+                    return FinishSnapshot.toSummarise(coach.sessionContext(session));
+                }).orElse(null));
+
+        if (snapshot == null) {
+            return Optional.empty();
+        }
+        if (snapshot.alreadyFinished()) {
+            return Optional.of(GymCoachReply.answered(snapshot.existingSummary()));
+        }
+
+        GymCoachReply reply = coach.sessionSummary(userId, snapshot.context());
+        if (reply.isAnswered()) {
+            transactions.executeWithoutResult(status ->
+                    sessions.findByIdAndUserId(sessionId, userId)
+                            .filter(WorkoutSession::isFinished)
+                            .filter(session -> session.getAiSummary() == null)
+                            .filter(session -> snapshot.context().equals(coach.sessionContext(session)))
+                            .ifPresent(session -> session.recordSummary(reply.safeHtml())));
+        }
+        return Optional.of(reply);
+    }
+
+    private record ExerciseFeedbackSnapshot(boolean hasDeviation, String context) {}
+
+    private record FinishSnapshot(boolean alreadyFinished, String existingSummary, String context) {
+        static FinishSnapshot finished(String summary) {
+            return new FinishSnapshot(true, summary, null);
+        }
+
+        static FinishSnapshot toSummarise(String context) {
+            return new FinishSnapshot(false, null, context);
+        }
+    }
+
+    /**
+     * Carries what was actually lifted back into the schedule, so next time starts from it.
+     *
+     * <p>Asked for by Davide: <i>"quando eseguo e modifico carichi, rep o riposi deve salvarli nella
+     * scheda e modificarla per le prossime volte"</i>. Progressive overload is the whole point of
+     * writing a load down, and a schedule that keeps proposing 40 kg after three weeks of 50 is a
+     * schedule the athlete stops reading.
+     *
+     * <p><b>At the end, not as you go, and the reason is the deviation badge.</b> Rewriting the plan
+     * the moment a field is saved would make the plan equal to what was just done — so nothing would
+     * ever read as different from the plan again, the "modificato" badge would never appear, and
+     * "Chiedi al coach" would have nothing to comment on. Those exist because the gap between planned
+     * and done is the interesting part. Closing it at the end keeps the gap visible for the whole
+     * session and still leaves the schedule updated for next time.
+     *
+     * <p><b>Only sets that were ticked.</b> A logged set starts as a copy of the planned one, so an
+     * untouched set reads back as a perfect execution of the plan — writing those back would be the
+     * plan overwriting itself with itself, and worse, a workout abandoned after two sets would push
+     * the remaining plan's own values back over themselves as though they had been performed.
+     *
+     * <p>Matched by position within the exercise, which is what the copy at start used. An exercise
+     * added during the session has no {@code planExerciseId} and is skipped here — those are offered
+     * separately, by name, in {@link #adoptIntoPlan}.
+     */
+    private void writeBackInto(UUID userId, WorkoutSession session) {
+        if (session.getPlanId() == null) {
+            return;
+        }
+        plans.findByIdAndUserId(session.getPlanId(), userId).ifPresent(plan -> {
+            boolean changed = false;
+            for (WorkoutExerciseLog exercise : session.getExercises()) {
+                if (exercise.getPlanExerciseId() == null) {
+                    continue;
+                }
+                var planExercise = plan.exercise(exercise.getPlanExerciseId());
+                if (planExercise.isEmpty()) {
+                    // The schedule was edited since the workout started and this exercise is gone.
+                    // Nothing to write back to; the workout keeps its own record either way.
+                    continue;
+                }
+                List<app.hybrx.model.TrainingPlanSet> planSets = planExercise.get().getSets();
+                for (WorkoutSetLog set : exercise.getSets()) {
+                    if (!set.isCompleted()) {
+                        continue;
+                    }
+                    int index = set.getPosition() - 1;
+                    if (index < 0 || index >= planSets.size()) {
+                        // A set added during the session, past the end of the planned ones. It goes
+                        // into the schedule only if the athlete adopts the exercise; a fourth set on
+                        // an exercise planned for three is this workout's business.
+                        continue;
+                    }
+                    planSets.get(index).update(set.getReps(), set.getWeightKg(), set.getRestSeconds());
+                    changed = true;
+                }
+            }
+            if (changed) {
+                plan.touch();
+                log.info("Schedule {} updated from workout {}", plan.getId(), session.getId());
+            }
+        });
+    }
+
+    /**
+     * Keeps the exercises the athlete ticked, adding them to the schedule they were added during.
+     *
+     * <p>The second half of what was asked for: <i>"alla fine un messaggio deve chiedermi di
+     * spuntare gli esercizi nuovi che voglio salvare in quella scheda"</i>. Asking rather than
+     * assuming, because both answers are common — a substitution because a rack was taken is
+     * this-workout-only, and a movement you have decided to keep belongs in the schedule.
+     *
+     * <p>Only exercises with no {@code planExerciseId}, and only those named in the request, so a
+     * stale page cannot adopt something twice or adopt a planned exercise into a duplicate. Their
+     * sets travel with them, with what was actually done as the new plan's figures.
+     *
+     * @param exerciseLogIds which of the session's added exercises to keep
+     * @return how many were added to the schedule
+     */
+    @Transactional
+    public int adoptIntoPlan(UUID userId, UUID sessionId, List<UUID> exerciseLogIds) {
+        if (exerciseLogIds == null || exerciseLogIds.isEmpty()) {
+            return 0;
+        }
+        return sessions.findByIdAndUserId(sessionId, userId)
+                .filter(session -> session.getPlanId() != null)
+                .flatMap(session -> plans.findByIdAndUserId(session.getPlanId(), userId)
+                        .map(plan -> adopt(session, plan, exerciseLogIds)))
+                .orElse(0);
+    }
+
+    private int adopt(WorkoutSession session, TrainingPlan plan, List<UUID> wanted) {
+        int added = 0;
+        for (WorkoutExerciseLog exercise : session.getExercises()) {
+            if (exercise.getPlanExerciseId() != null || !wanted.contains(exercise.getId())) {
+                continue;
+            }
+            var planExercise = plan.addExercise(ids.newId(), exercise.getExerciseName(), null);
+            for (WorkoutSetLog set : exercise.getSets()) {
+                planExercise.addSet(ids.newId(), set.getReps(), set.getWeightKg(), set.getRestSeconds());
+            }
+            // Linked, so the same exercise cannot be adopted a second time from a page left open,
+            // and so the next workout's write-back finds it.
+            exercise.linkToPlanExercise(planExercise.getId());
+            added++;
+        }
+        if (added > 0) {
+            plan.touch();
+            log.info("{} exercise(s) from workout {} kept in schedule {}",
+                    added, session.getId(), plan.getId());
+        }
+        return added;
+    }
+
+    /**
+     * Stops offering the added exercises for keeping, without keeping any of them.
+     *
+     * <p>"Nessuno di questi" is an answer, and it has to be recordable — otherwise the prompt comes
+     * back on every visit to a workout that is already closed, which is a question the athlete has
+     * answered being asked again for ever.
+     */
+    @Transactional
+    public void declineAdoption(UUID userId, UUID sessionId) {
+        sessions.findByIdAndUserId(sessionId, userId)
+                .ifPresent(WorkoutSession::adoptionAnswered);
+    }
+
+    private void withOpenExercise(UUID userId, UUID sessionId, UUID exerciseLogId,
+            Consumer<WorkoutExerciseLog> action) {
+        sessions.findByIdAndUserId(sessionId, userId)
+                .filter(session -> !session.isFinished())
+                .flatMap(session -> session.exercise(exerciseLogId))
+                .ifPresent(action);
+    }
+
+    private static String clean(String value, int maxLength) {
+        if (value == null || value.isBlank()) {
+            return null;
+        }
+        String trimmed = value.strip();
+        return trimmed.length() <= maxLength ? trimmed : trimmed.substring(0, maxLength);
+    }
+
+    private static WorkoutSessionSummary toSummary(WorkoutSession session) {
+        return new WorkoutSessionSummary(session.getId(), session.getPlanName(),
+                session.getStartedAt(), session.getFinishedAt(),
+                session.completedSets(), session.totalSets(), session.deviatedExerciseCount(),
+                session.getNotes() != null && !session.getNotes().isBlank());
+    }
+
+    private static WorkoutSessionView toView(WorkoutSession session) {
+        return new WorkoutSessionView(session.getId(), session.getPlanId(), session.getPlanName(),
+                session.getStartedAt(), session.getFinishedAt(), session.getNotes(), session.getAiSummary(),
+                session.awaitingAdoption(),
+                session.getExercises().stream().map(WorkoutSessionService::toView).toList());
+    }
+
+    private static WorkoutExerciseLogView toView(WorkoutExerciseLog exercise) {
+        return new WorkoutExerciseLogView(exercise.getId(), exercise.getExerciseName(),
+                exercise.getNote(), exercise.getAiFeedback(), exercise.isAddedDuringSession(),
+                exercise.getSets().stream().map(WorkoutSessionService::toView).toList());
+    }
+
+    private static WorkoutSetLogView toView(WorkoutSetLog set) {
+        return new WorkoutSetLogView(set.getId(), set.getPosition(),
+                set.getPlannedReps(), set.getPlannedWeightKg(), set.getPlannedRestSeconds(),
+                set.getReps(), set.getWeightKg(), set.getRestSeconds(), set.isCompleted());
+    }
+}

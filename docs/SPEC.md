@@ -719,7 +719,7 @@ solo tramite interfacce di servizio ed eventi applicativi in-process.
 | `web` | Controller MVC e REST, form/DTO di presentazione, fragment Thymeleaf, error handling | — |
 | `common` | Tipi condivisi (CurrentUser, eccezioni, utilità), configurazioni trasversali | — |
 
-> **[v1.1] Struttura a layer.** Il root package è `app.koraei` e il progetto è
+> **[v1.1] Struttura a layer.** Il root package è `app.hybrx` e il progetto è
 > organizzato per layer (`controller`/`service`/`repository`/`model`/`dto`),
 > non per feature come previsto dalla v1.0. Le regole ArchUnit sono state
 > riscritte di conseguenza: verificano la direzione delle dipendenze tra layer
@@ -1874,12 +1874,12 @@ l'identità applicativa resta il record `users`.
 # Appendice A — Struttura del progetto
 
 **[v1.1]** Rispetto alla v1.0 l'organizzazione è cambiata in due modi: il root
-package è `app.koraei` (nome del prodotto) e ogni modulo di feature ripete
+package è `app.hybrx` (nome del prodotto) e ogni modulo di feature ripete
 internamente lo stesso schema MVC.
 
 ```
-src/main/java/app/koraei/
-  KoraeiApplication.java
+src/main/java/app/hybrx/
+  HybrxApplication.java
   config/        configurazione Spring: security, locale, executor, filtri
   controller/    endpoint MVC e REST - sottili: bind, chiamata al service, vista
   service/       logica di business; unico layer che tocca i repository
@@ -1909,7 +1909,7 @@ limiti multipart 25/120 MB, sessione 30 min, cache Caffeine, porta di management
 # Appendice C — SecurityConfig di riferimento
 
 L'implementazione autoritativa è
-[`SecurityConfig.java`](../src/main/java/app/koraei/auth/SecurityConfig.java):
+[`SecurityConfig.java`](../src/main/java/app/hybrx/auth/SecurityConfig.java):
 deny-by-default, form login con success handler che applica la lingua dell'atleta,
 logout con invalidazione, session fixation `migrateSession`, massimo 3 sessioni, CSP e
 HSTS, `DelegatingPasswordEncoder` con BCrypt(12), filtro di throttling registrato prima

@@ -1,0 +1,477 @@
+package app.hybrx.service;
+
+import java.time.Duration;
+import java.util.Arrays;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.Collectors;
+import java.time.Instant;
+import java.util.UUID;
+import java.util.concurrent.Semaphore;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+
+import app.hybrx.model.AiCall;
+import app.hybrx.repository.AiCallRepository;
+import app.hybrx.repository.UserAccountRepository;
+import app.hybrx.util.IdGenerator;
+import app.hybrx.util.RateLimiter;
+
+/**
+ * Keeps AI spending predictable (spec §9.9), across every feature that calls the model.
+ *
+ * <p>The expected cost of this application is a few euros a month. These limits do not exist for
+ * the average case — they exist for the two situations that actually empty a budget: someone
+ * abusing a feature, and a bug that loops. Four independent limits, so no single mistake removes
+ * them all:
+ *
+ * <ol>
+ *   <li><b>10 calls a minute per athlete</b> — stops a script hammering an endpoint.
+ *   <li><b>25 interactions a day per athlete</b> — counted from {@link AiCallRepository} since the
+ *       athlete's own local midnight, so a restart does not hand anyone a fresh allowance and the
+ *       day resets when their day does. One interaction is one completion, whatever
+ *       it produced: a question, a note, a meal read from a photograph, a schedule read from ten of
+ *       them. The photo cases count once and not once per image, because every picture in an upload
+ *       travels in the same request — which is both what the athlete means by "an upload" and what
+ *       the provider bills.
+ *   <li><b>20 concurrent calls across the process</b> — bounds what the provider can bill at any
+ *       one instant, and stops a traffic spike turning into a queue of paid requests.
+ *   <li><b>A daily cap for the whole platform</b> — the same ledger, counted across every athlete.
+ *       This one bounds the deployment rather than the person: the per-athlete cap does nothing
+ *       about a hundred accounts, or about a bug that walks a list of athletes calling the model for
+ *       each, which is the shape of every nightly job here. It used to say "handled by the caller
+ *       reading token totals", and no caller did.
+ * </ol>
+ *
+ * <p>The chat used to be the only caller, so the daily cap was counted from stored chat messages —
+ * which meant a second feature calling the model without writing one, the gym coach's deviation
+ * feedback and session summary, spent budget that count never saw. It is now counted from
+ * {@link AiCall}, one shared ledger every caller writes to via {@link #recordCall}, so the limit
+ * protects the athlete's total spend rather than one feature's.
+ *
+ * <p>Refusing a request is always preferable to an unbounded bill: the athlete sees a polite
+ * message and can try again shortly.
+ */
+@Service
+public class AiBudgetGuard {
+
+    private static final Logger securityLog = LoggerFactory.getLogger("SECURITY");
+
+    private final AiCallRepository calls;
+    private final RateLimiter rateLimiter;
+    private final IdGenerator ids;
+    private final AiMetrics metrics;
+    private final AthleteClock clock;
+    private final UserAccountRepository accounts;
+    private final Set<String> unlimitedEmails;
+    /** Resolved once per account per process: the lookup below is a read we do not want per call. */
+    private final Map<UUID, Boolean> unlimitedByUser = new ConcurrentHashMap<>();
+    private final long callsPerMinute;
+    private final long callsPerDay;
+    private final long adviceCallsPerDay;
+    private final long platformCallsPerDay;
+    private final Semaphore concurrentCalls;
+
+    public AiBudgetGuard(
+            AiCallRepository calls,
+            RateLimiter rateLimiter,
+            IdGenerator ids,
+            AiMetrics metrics,
+            AthleteClock clock,
+            UserAccountRepository accounts,
+            @Value("${app.ai.unlimited-accounts:}") String unlimitedAccounts,
+            @Value("${app.ratelimit.ai-per-minute:10}") long callsPerMinute,
+            @Value("${app.ai.daily-user-call-cap:25}") long callsPerDay,
+            @Value("${app.ai.daily-box-advice-cap:16}") long adviceCallsPerDay,
+            @Value("${app.ai.daily-platform-call-cap:2000}") long platformCallsPerDay,
+            @Value("${app.ai.max-concurrent-calls:20}") int maxConcurrentCalls) {
+        this.calls = calls;
+        this.rateLimiter = rateLimiter;
+        this.ids = ids;
+        this.metrics = metrics;
+        this.clock = clock;
+        this.accounts = accounts;
+        this.unlimitedEmails = parseEmails(unlimitedAccounts);
+        this.callsPerMinute = callsPerMinute;
+        if (!unlimitedEmails.isEmpty()) {
+            // The count, never the addresses: this log goes wherever logs go, and an email is a
+            // person. An operator who needs to check which accounts they listed can read their own
+            // configuration.
+            securityLog.warn("AI daily cap disabled for {} configured account(s)",
+                    unlimitedEmails.size());
+        }
+        this.callsPerDay = callsPerDay;
+        this.adviceCallsPerDay = adviceCallsPerDay;
+        this.platformCallsPerDay = platformCallsPerDay;
+        this.concurrentCalls = new Semaphore(maxConcurrentCalls);
+    }
+
+    /**
+     * Prefix marking a call that is billed but does not consume the athlete's daily allowance.
+     *
+     * <p>Only embeddings. One costs about a five-hundredth of a completion and is part of a single
+     * interaction rather than an interaction of its own — an athlete asking one question makes one
+     * completion and one embedding to recall their notes. Counting the embedding against the cap
+     * would halve the questions they can ask in order to control 0.2% of the bill.
+     *
+     * <p>They are still written to the ledger. "Not capped" is not "not measured": the total in
+     * {@link AiCallRepository#countByUserIdAndCreatedAtAfter} is the real spend, and the day
+     * embeddings stop being negligible, the number is already there to see it.
+     *
+     * <p>Uncapped in both directions, which is the part that is easy to get wrong. An embedding is
+     * neither counted against the cap nor refused by it: every one of them happens inside a
+     * completion that has already passed the gate, so refusing one would mean paying for that
+     * completion and then throwing away the notes it needed — the ledger poorer and the answer
+     * worse. Nothing unbounded follows, because a completion is what the cap counts and every
+     * embedding hangs off one.
+     */
+    public static final String UNCAPPED_PREFIX = "embed:";
+
+    /**
+     * Prefix marking work the application does on the athlete's behalf, paid for separately.
+     *
+     * <p>The advice under the dashboard boxes. The athlete did not ask for it — it appears because
+     * they finished a run, or because the week turned — and charging it to the twenty-five
+     * interactions they use for questions means a day spent before they have typed anything. It
+     * gets its own daily ceiling, {@code app.ai.daily-box-advice-cap}, and everything else still
+     * applies: the platform-wide limit, the concurrency slots, and a row in the ledger, so its real
+     * cost is as visible as any other.
+     *
+     * <p>Bounded twice over. This ceiling is the deployment's; the per-box limit of two a day is
+     * the one that stops any single section spending it. The default of sixteen comes from four
+     * boxes that rewrite unasked, twice each, plus the four the first visit of the day writes:
+     * an athlete who runs in the morning and lifts in the evening needs twelve, and a ceiling that
+     * cut them off mid-day would read as a broken page rather than as a budget.
+     */
+    public static final String ADVICE_PREFIX = "advice:";
+
+    /** Why a request was refused, so the caller can show the right message. */
+    public enum Refusal {
+        /** Too many calls in the last minute. */
+        TOO_FAST,
+        /** Daily allowance used up. */
+        DAILY_CAP_REACHED,
+        /** The process is already handling as many model calls as it will. */
+        SYSTEM_BUSY
+    }
+
+    /**
+     * Checks the per-athlete limits before any work is done.
+     *
+     * @return the reason to refuse, or null when the request may proceed
+     */
+    public Refusal checkAllowance(UUID userId) {
+        if (!rateLimiter.tryConsume("ai:minute:" + userId, callsPerMinute, Duration.ofMinutes(1))) {
+            securityLog.info("AI rate limit hit userId={}", userId);
+            metrics.recordRefusal("too_fast");
+            return Refusal.TOO_FAST;
+        }
+        return dailyCap(userId);
+    }
+
+    /**
+     * The daily cap alone, without spending a token of the per-minute limit.
+     *
+     * <p>For calls the athlete did not initiate one at a time: a nightly insight, a compaction at
+     * 03:30, an embedding that belongs to a request already counted. A per-minute limit is a
+     * defence against someone hammering an endpoint, and a batch job walking a list of athletes is
+     * not that — subjecting it to the same limit would make it refuse work for no reason. The daily
+     * cap still applies, which is the limit that actually bounds the bill.
+     *
+     * <p>Private, and it stays private: a way to consult the cap without recording the call is the
+     * exact hole this class exists to close. Batch callers use {@link #reserve}, which checks and
+     * records in one step; interactive ones use {@link #checkAllowance}. There used to be a public
+     * {@code dailyAllowance} door onto this method, for the dashboard boxes — they went to
+     * {@link #adviceAllowance} instead and nothing ever called it.
+     */
+    private Refusal dailyCap(UUID userId) {
+        if (isUnlimited(userId)) {
+            // Exempt from their own cap, never from the deployment's. This used to return null
+            // here, which skipped the platform ceiling below with it - so the one limit that
+            // bounds the operator's bill however many accounts exist did not apply to the very
+            // accounts allowed to call without counting. Both the configuration comment and the
+            // paragraph above promised otherwise.
+            return platformCeiling();
+        }
+        // The athlete's own midnight, not a rolling twenty-four hours.
+        //
+        // A rolling window means the allowance never resets: somebody who spent it over an evening
+        // gets one interaction back at a time, at whatever o'clock they spent each of them, and
+        // there is no moment at which they have a fresh day. "Resets at midnight" is what a daily
+        // limit means to the person subject to it.
+        //
+        // Their midnight, from their time zone, for the same reason the expenditure tile uses it:
+        // in Rome the server's midnight is one or two in the morning, so a UTC day would hand out
+        // the new allowance in the middle of the night and cut the evening short.
+        Instant since = clock.startOfToday(userId);
+        long today = calls.countCappedFor(userId, since, UNCAPPED_PREFIX + "%", ADVICE_PREFIX + "%");
+        if (today >= callsPerDay) {
+            securityLog.info("AI daily cap reached userId={} count={}", userId, today);
+            metrics.recordRefusal("daily_cap");
+            return Refusal.DAILY_CAP_REACHED;
+        }
+
+        return platformCeiling();
+    }
+
+    /**
+     * The ceiling for the whole deployment, which every kind of call passes through.
+     *
+     * <p>The per-athlete cap bounds one person; it does nothing about a hundred people, or about a
+     * bug that walks a list of athletes calling the model for each - and the nightly jobs are
+     * exactly that shape. This is the number that cannot be exceeded however many accounts exist,
+     * and it is the reason the advice allowance is separate from the athlete's rather than
+     * unbounded.
+     *
+     * <p>The athlete sees the same message as their own cap, deliberately. "The platform is out of
+     * budget" tells them something they cannot act on and that is nobody's business but the
+     * operator's; the experience is identical either way, no AI until it resets. The log line and
+     * the metric tag are distinct, so whoever runs this can tell the two apart in the one place
+     * where the difference matters.
+     *
+     * <p>A rolling twenty-four hours, unlike the athlete's day. It protects the operator's bill
+     * rather than anybody's expectations, athletes are spread across time zones, and there is no
+     * one midnight that is theirs.
+     */
+    private Refusal platformCeiling() {
+        if (platformCallsPerDay > 0) {
+            long platformToday = calls.countCappedAcrossAllUsers(
+                    Instant.now().minus(Duration.ofDays(1)), UNCAPPED_PREFIX + "%");
+            if (platformToday >= platformCallsPerDay) {
+                securityLog.warn("AI platform daily cap reached: {} calls in 24h, limit {}",
+                        platformToday, platformCallsPerDay);
+                metrics.recordRefusal("platform_cap");
+                return Refusal.DAILY_CAP_REACHED;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * What is left of both allowances today, for the athlete to see.
+     *
+     * <p>Asked for on the home page: "metti un contatore delle interazioni rimanenti giornaliero,
+     * sia commenti automatici che domande". Two ceilings means two counters — one number would have
+     * to pick which of the two it means, and either choice is wrong half the time.
+     *
+     * <p>Read-only by construction: it counts, it never records, and nothing decides anything from
+     * what it returns. That matters because {@link #dailyCap} is private on purpose — a way to
+     * consult the cap without recording the call is the hole this class exists to close — and this
+     * is a screen, not a caller. The refusals stay where they are.
+     *
+     * @param left how many of the athlete's own interactions remain, never below zero
+     * @param cap the athlete's daily allowance, so the screen can say "3 of 25"
+     * @param adviceLeft how many unasked-for comments the coach may still write today
+     * @param adviceCap that allowance
+     * @param unlimited true for a configured account, which has no ceiling of its own to show
+     */
+    public record Allowance(long left, long cap, long adviceLeft, long adviceCap,
+            boolean unlimited) {
+
+        /**
+         * How much of each allowance has been <b>spent</b>, as a percentage, for the two bars.
+         *
+         * <p>Spent and not remaining, and it was the other way round for one revision. The panel was
+         * shown a reference — the usage screen the athlete already knows from Claude — and there the
+         * bar fills as the allowance goes: <i>"25% utilizzato"</i> with a quarter of the track
+         * coloured. A bar that empties reads as a battery, which is a thing you own; a bar that
+         * fills reads as a meter, which is a thing you are spending. The second is what this is.
+         *
+         * <p><b>And it is the only figure on the panel now.</b> The counts were there — "25 domande
+         * tue" — and they contradicted the instruction that produced the rest of this change: the
+         * "?" was emptied of the ceilings so the athlete would not know how many they get, and a
+         * headline saying 25 gave it away in larger type than the sentence that was hiding it. A
+         * percentage says how far through the day they are without saying how long the day is.
+         *
+         * <p>Rounded to fives because the width arrives as a class: our Content-Security Policy
+         * allows no inline style, so the stylesheet holds twenty-one widths and the server picks
+         * one. It is the same device the nutrition bars use, and literally the same classes.
+         */
+        public int usedPercent() {
+            return spentShareOf(left, cap);
+        }
+
+        public int adviceUsedPercent() {
+            return spentShareOf(adviceLeft, adviceCap);
+        }
+
+        /**
+         * The modifier the bar takes, so a nearly spent allowance looks like one.
+         *
+         * <p>Three steps and not a gradient: the point of a colour here is that it is noticed
+         * without being read, and a hue that drifts by one per cent a time is a hue nobody notices.
+         * Eighty per cent is where "there is plenty" stops being true for a day's allowance.
+         */
+        public String usedLevel() {
+            return levelOf(usedPercent());
+        }
+
+        public String adviceUsedLevel() {
+            return levelOf(adviceUsedPercent());
+        }
+
+        private static String levelOf(int used) {
+            if (used >= 90) {
+                return "ai-left-fill--spent";
+            }
+            return used >= 70 ? "ai-left-fill--low" : "";
+        }
+
+        private static int spentShareOf(long remaining, long ceiling) {
+            if (ceiling <= 0) {
+                // No ceiling means nothing has been spent against one. An empty bar is the honest
+                // drawing; a full one would say the opposite of the truth.
+                return 0;
+            }
+            long spent = ceiling - Math.max(0, Math.min(ceiling, remaining));
+            return (int) (Math.round(spent * 100.0 / ceiling / 5) * 5);
+        }
+    }
+
+    /** Both counters, at this moment, for this athlete. */
+    public Allowance allowance(UUID userId) {
+        if (isUnlimited(userId)) {
+            return new Allowance(callsPerDay, callsPerDay, adviceCallsPerDay, adviceCallsPerDay,
+                    true);
+        }
+        Instant since = clock.startOfToday(userId);
+        long spent = calls.countCappedFor(userId, since, UNCAPPED_PREFIX + "%", ADVICE_PREFIX + "%");
+        long spentOnAdvice = calls.countWithPrefixFor(userId, since, ADVICE_PREFIX + "%");
+        // Mai sotto zero: il conteggio puo' superare il tetto di uno, perche' la chiamata si
+        // registra quando parte e il controllo era passato un istante prima. "-1 domande" e' un
+        // numero che non vuol dire niente per chi lo legge.
+        return new Allowance(
+                Math.max(0, callsPerDay - spent), callsPerDay,
+                Math.max(0, adviceCallsPerDay - spentOnAdvice), adviceCallsPerDay,
+                false);
+    }
+
+    /**
+     * The separate allowance for advice the athlete did not ask for.
+     *
+     * <p>Its own ceiling, and then the platform's. Not the athlete's twenty-five, which is for
+     * their questions and their photographs; not the per-minute limiter, because a page filling
+     * five panels on load is not somebody hammering a button. The caller records the call.
+     */
+    public Refusal adviceAllowance(UUID userId) {
+        if (isUnlimited(userId)) {
+            return platformCeiling();
+        }
+        long spent = calls.countWithPrefixFor(
+                userId, clock.startOfToday(userId), ADVICE_PREFIX + "%");
+        if (spent >= adviceCallsPerDay) {
+            metrics.recordRefusal("advice_cap");
+            return Refusal.DAILY_CAP_REACHED;
+        }
+        return platformCeiling();
+    }
+
+    /**
+     * Checks the daily cap and, when there is room, records the call in one step.
+     *
+     * <p>For the callers that make exactly one model call and have nothing to do between deciding
+     * and doing. Three of them used to make that call without touching this class at all — the
+     * nightly insight, the nightly compaction, and every embedding — so an athlete's real daily
+     * total could exceed the cap that was supposed to bound it, silently, because nothing was
+     * counting.
+     *
+     * @return the reason to refuse, or null when the call may proceed and has been recorded
+     */
+    public Refusal reserve(UUID userId, String feature) {
+        Refusal refusal = dailyCap(userId);
+        if (refusal == null) {
+            recordCall(userId, feature);
+        }
+        return refusal;
+    }
+
+    /**
+     * Records that a call is being made, against the shared daily ledger.
+     *
+     * <p>Written once the call is attempted (a slot has been acquired), not only once it succeeds:
+     * a provider that fails on every attempt is still spending the athlete's allowance of attempts,
+     * and a bug that retries in a loop is exactly the case this cap exists to catch.
+     *
+     * @param feature a short tag identifying the caller, for the metric breakdown — "chat",
+     *                "gym-feedback", "gym-summary"
+     */
+    public void recordCall(UUID userId, String feature) {
+        calls.save(new AiCall(ids.newId(), userId, feature));
+    }
+
+    /**
+     * Whether this account is exempt from the daily cap.
+     *
+     * <p>For the people building the application. Testing a coach means asking it things, and
+     * twenty-five interactions is an afternoon — a founder who cannot exercise their own product
+     * without waiting for midnight will end up testing it less than they should.
+     *
+     * <p>Configured by email, in {@code AI_UNLIMITED_ACCOUNTS}, comma separated. Configuration
+     * rather than a column, deliberately: this is a property of the deployment, not of the person,
+     * and an operator can see the whole list in one place instead of querying for it. It also
+     * cannot be granted by anything the application itself does — there is no code path, and no
+     * compromised session, that adds an account to it.
+     *
+     * <p>Exempt from the <em>cap</em> and nothing else. The per-minute limiter and the concurrency
+     * slots still apply, because those bound abuse and stability rather than spending, and the
+     * platform-wide ceiling still applies, because that is the number protecting the bill however
+     * many accounts exist. Every call is still written to the ledger, so an exempt account's real
+     * spend is as visible as anyone else's.
+     */
+    private boolean isUnlimited(UUID userId) {
+        if (unlimitedEmails.isEmpty()) {
+            // The common case, and it costs nothing: no configuration, no lookup.
+            return false;
+        }
+        return unlimitedByUser.computeIfAbsent(userId, id -> accounts.findById(id)
+                .map(account -> unlimitedEmails.contains(
+                        account.getEmail().toLowerCase(Locale.ROOT)))
+                .orElse(false));
+    }
+
+    /** Lower-cased, blanks dropped — emails are stored lower-cased and typed by hand here. */
+    private static Set<String> parseEmails(String configured) {
+        if (configured == null || configured.isBlank()) {
+            return Set.of();
+        }
+        return Arrays.stream(configured.split(","))
+                .map(String::strip)
+                .filter(entry -> !entry.isEmpty())
+                .map(entry -> entry.toLowerCase(Locale.ROOT))
+                .collect(Collectors.toUnmodifiableSet());
+    }
+
+    /**
+     * Reserves one of the process-wide call slots.
+     *
+     * <p>Does not wait: if every slot is taken the request is refused immediately. Queueing would
+     * hold a thread and a database connection while the athlete stares at a spinner, and would
+     * still end in a timeout.
+     *
+     * @return true when a slot was taken and must later be released
+     */
+    public boolean tryAcquireCallSlot() {
+        boolean acquired = concurrentCalls.tryAcquire();
+        if (!acquired) {
+            // Counted here rather than at each caller: this is the one place the answer is "no",
+            // and every SYSTEM_BUSY refusal in the application starts with it.
+            metrics.recordRefusal("system_busy");
+        }
+        return acquired;
+    }
+
+    /** Releases a slot taken by {@link #tryAcquireCallSlot}. Always call this in a finally block. */
+    public void releaseCallSlot() {
+        concurrentCalls.release();
+    }
+
+    /** Slots currently free, exposed for metrics and tests. */
+    public int availableCallSlots() {
+        return concurrentCalls.availablePermits();
+    }
+}

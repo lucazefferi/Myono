@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Koræi">
-  <title>Koræi</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Hybrx">
+  <title>Hybrx</title>
   <!--
     The mark reduced to what survives at 16 pixels: the ring, in the brand's own run from pink at its
     foot to blue at its head. The wordmark is not here because five letters in a 16 px square is a
@@ -9,7 +9,7 @@
     with no page and no CSS variables around it, and stop-color="var(--accent)" resolves to black
     against a black tile.
 
-    The colours match /img/koraei-logo.svg and the --mark-* tokens in app.css. They do not follow the
+    The colours match /img/hybrx-logo.svg and the --mark-* tokens in app.css. They do not follow the
     athlete's chosen accent: the logo is the logo.
   -->
   <defs>
