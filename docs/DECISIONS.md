@@ -1963,3 +1963,22 @@ Il documento normalizzato mantiene un giorno canonico su ogni pasto. `DietToday`
 può quindi mostrare pasti di un’altra giornata. La pagina completa raggruppa gli stessi dati per
 giorno e traduce soltanto le etichette. I piani storici privi del campo giorno restano validi come
 piani quotidiani ricorrenti, evitando una migrazione distruttiva del JSON già salvato.
+
+
+## 2026-08-28 — La scheda alimentare importata è una sola ed è modificabile
+
+Una nuova scansione sostituisce definitivamente la scheda alimentare corrente. L’interfaccia lo
+dichiara prima dell’invio e richiede conferma quando un piano esiste già; il backend serializza prima
+il nuovo documento e solo dopo elimina i piani precedenti nella stessa transazione, così un errore
+non può lasciare l’atleta senza la vecchia scheda e senza la nuova. Non esiste quindi uno storico
+nascosto di piani importati.
+
+Il file originale non viene conservato. Le immagini caricate sono byte mantenuti in memoria per la
+sola durata della richiesta Vision: non hanno una tabella, una colonna o un percorso su disco. Nel
+database rimane esclusivamente il documento JSON normalizzato necessario a mostrare il piano:
+giorni canonici, pasti, nomi degli alimenti, porzioni, alternative e note trascritte.
+
+Ogni pasto del documento corrente è modificabile dalla pagina. Il form invia giorno canonico e
+posizione del pasto, non un id di utente o un id di piano; il servizio risolve la riga esclusivamente
+dentro l’ultimo piano del tenant autenticato, sanifica e limita ogni campo e sostituisce il JSON in
+modo atomico. Fonte, proprietario e data di creazione non cambiano durante una correzione.
