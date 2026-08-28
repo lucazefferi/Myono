@@ -126,7 +126,7 @@ public class DietPlanStore {
      */
     @Transactional
     public boolean updateMeal(UUID userId, String dayValue, int mealIndex, String name,
-            List<String> foods, List<String> amounts) {
+            String alternative, List<String> foods, List<String> amounts) {
         if (mealIndex < 0 || foods == null || amounts == null || foods.isEmpty()
                 || foods.size() != amounts.size()
                 || foods.size() > WrittenDiet.MAX_DISHES_PER_MEAL) {
@@ -189,7 +189,8 @@ public class DietPlanStore {
         WrittenDiet.Meal previous = current.meals().get(target);
         List<WrittenDiet.Meal> changedMeals = new ArrayList<>(current.meals());
         changedMeals.set(target, new WrittenDiet.Meal(previous.day(), safeName, previous.at(),
-                List.copyOf(dishes), previous.kcal(), previous.alternative()));
+                List.copyOf(dishes), previous.kcal(),
+                optionalLine(alternative, WrittenDiet.MAX_ALTERNATIVE)));
         WrittenDiet changed = new WrittenDiet(current.writtenAt(), current.kcal(), current.proteinG(),
                 current.carbsG(), current.fatG(), List.copyOf(changedMeals), current.note(),
                 current.source());
