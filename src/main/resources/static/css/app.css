@@ -8148,3 +8148,10 @@ details.macro-edit[open] > summary { margin-left: -8px; }
   min-height: 82px;
   resize: vertical;
 }
+
+
+/* Only the profession word carries the selected theme; the rest of the heading stays neutral. */
+.diet-scan-heading-accent {
+  color: var(--accent-text);
+  text-shadow: 0 0 12px color-mix(in srgb, var(--accent) 42%, transparent);
+}
