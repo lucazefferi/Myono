@@ -1,6 +1,7 @@
 package app.koraei.repository;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -15,6 +16,18 @@ import app.koraei.model.DailyCheckIn;
 public interface DailyCheckInRepository extends Repository<DailyCheckIn, DailyCheckIn.Key> {
 
     Optional<DailyCheckIn> findByKeyUserIdAndKeyCheckInDate(UUID userId, LocalDate checkInDate);
+
+    @Query(value = """
+            SELECT *
+            FROM daily_check_ins
+            WHERE user_id = :userId
+              AND check_in_date BETWEEN :startDate AND :endDate
+            ORDER BY check_in_date ASC
+            """, nativeQuery = true)
+    List<DailyCheckIn> findHistory(
+            @Param("userId") UUID userId,
+            @Param("startDate") LocalDate startDate,
+            @Param("endDate") LocalDate endDate);
 
     @Query(value = """
             SELECT *
