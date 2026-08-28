@@ -6,6 +6,7 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import app.koraei.dto.DailyCheckInForm;
@@ -31,9 +32,13 @@ public class DailyCheckInController {
 
     /** Dedicated page for reading or editing today's check-up. */
     @GetMapping("/check-up")
-    public String page(Model model) {
-        var today = checkIns.today(currentUser.get().id()).orElse(null);
+    public String page(
+            @RequestParam(name = "range", defaultValue = "30") String requestedRange,
+            Model model) {
+        var userId = currentUser.get().id();
+        var today = checkIns.today(userId).orElse(null);
         model.addAttribute("dailyCheckIn", today);
+        model.addAttribute("checkInHistory", checkIns.history(userId, historyRange(requestedRange)));
         model.addAttribute("standaloneCheckUp", true);
         if (!model.containsAttribute("checkInForm")) {
             model.addAttribute(
@@ -79,6 +84,16 @@ public class DailyCheckInController {
             carryValidationFailure(form, redirect);
         }
         return destination;
+    }
+
+    private static int historyRange(String requestedRange) {
+        if ("7".equals(requestedRange)) {
+            return 7;
+        }
+        if ("90".equals(requestedRange)) {
+            return 90;
+        }
+        return 30;
     }
 
     private static void carryValidationFailure(
