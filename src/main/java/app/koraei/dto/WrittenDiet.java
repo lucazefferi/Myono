@@ -30,6 +30,7 @@ public record WrittenDiet(Instant writtenAt, Integer kcal, Short proteinG, Short
     public static final int MAX_NAME = 60;
     public static final int MAX_AMOUNT = 40;
     public static final int MAX_FOOD = 120;
+    public static final int MAX_ALTERNATIVE = 200;
     public static final int MAX_NOTE = 600;
 
     public boolean exists() {
