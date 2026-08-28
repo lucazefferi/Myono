@@ -1844,7 +1844,7 @@ The existing readiness ring describes training load; the Check-up describes how 
 No composite medical or readiness score is calculated. Keeping the five values separate preserves
 their meaning and prevents an unvalidated subjective formula from silently changing the load ring.
 
-When available, the coach receives a `TODAY'S DAILY CHECK-UP` block containing the five directed
+When available, the coach receives a `RECENT DAILY CHECK-UP` block containing the five directed
 scales, selected DOMS areas, optional feedback and server timestamps. It is the highest-priority
 **subjective** context for today's micro-cycle, but it cannot override medical boundaries or replace
 objective readiness. DOMS above 2 together with stress or fatigue at 4–5, or another adverse signal,
@@ -1853,10 +1853,10 @@ more work. The model must not invent a score.
 
 The source is structurally invisible in the reply: the coach must not say that it read a Check-up,
 queried a database or received a system block. It uses the information naturally and empathetically.
-If no block for the current athlete-local waking day exists, it falls back to the standard
-objective-readiness context and does not imply that a subjective report exists.
+If no fresh block exists, it falls back to the standard objective-readiness context and does not
+imply that a subjective report exists.
 
-### One athlete, one waking day and no cross-day carry-over
+### One athlete, one waking day and a strict 48-hour freshness boundary
 
 `daily_check_ins` has primary key `(user_id, check_in_date)`. The server derives both values:
 `CurrentUserProvider` supplies the authenticated athlete and `AthleteClock.wakingDay(userId)` applies
@@ -1867,11 +1867,10 @@ instances therefore converge on one row. `created_at` preserves original creatio
 changes on correction. Scale ranges, the DOMS mask and feedback length are constrained in both Java
 and SQL. Account deletion and the password-confirmed data reset include this table.
 
-`DailyCheckInService.today()` derives the athlete's current waking day and reads only the row whose
-`check_in_date` matches it. It does not select the latest row and does not apply a rolling time
-window. As soon as the athlete enters another waking day, the previous Check-up is omitted from the
-prompt and may not be reconstructed or carried forward from conversation memory. Editing today's
-Check-up updates that same record; no derived “temporary note” is created.
+`DailyCheckInService.recent()` reads the athlete's latest row ordered by `updated_at DESC` and exposes
+it only when `updated_at > now - 48 hours`. A row exactly 48 hours old is expired. Editing today's row
+updates that same record and renews freshness; no derived “temporary note” is created. An expired
+Check-up is omitted from the prompt and may not be reconstructed from conversation memory.
 
 ### Permanent Notes are timestamped, investigated and deleted only with current consent
 
@@ -1912,7 +1911,7 @@ locks the production checksums of `V61` and `V62` so CI rejects accidental drift
 ### Module map and verification
 
 - `DailyCheckInForm` is the nullable HTTP form and validation boundary.
-- `DailyCheckInService` owns strict current-waking-day selection and defence-in-depth validation.
+- `DailyCheckInService` owns waking-day selection, freshness and defence-in-depth validation.
 - `DailyCheckInRepository` owns tenant-scoped reads and the atomic upsert.
 - `DailyCheckInView` is the immutable object allowed into templates and prompt construction.
 - `fragments/daily-check-in.html`, `checkin.css` and `checkin.js` form the reusable UI component.
@@ -1923,8 +1922,8 @@ locks the production checksums of `V61` and `V62` so CI rejects accidental drift
 - `docs/CHECKUP.md` contains the operational contract, exact prompt block and JSON tool schema.
 
 Tests cover the five required choices, optional feedback, DOMS gating, the persistent Home summary, dedicated
-editing, translations, tenant isolation, upsert and timestamp semantics, the strict athlete-local day
-boundary, prompt invisibility and thresholds, old-note investigation, negations, same-turn tool authorization,
+editing, translations, tenant isolation, upsert and timestamp semantics, the exact 48-hour boundary,
+prompt invisibility and thresholds, old-note investigation, negations, same-turn tool authorization,
 the UI→API→PostgreSQL note path, migration application and immutable production checksums.
 
 

@@ -28,9 +28,10 @@ sovrascriverlo, il readiness score oggettivo derivato dal carico.
   e non impedisce mai il salvataggio delle cinque metriche rapide.
 - Salva si abilita soltanto dopo cinque scelte esplicite. Le micro-interazioni durano 120–180 ms e
   usano soltanto `transform`, `opacity`, colore e ombra; `prefers-reduced-motion` le disattiva.
-- Dopo un salvataggio dalla Home, la card resta subito sotto l'anello e mostra il riepilogo odierno
-  con l'azione di modifica. La pagina `/check-up`, raggiungibile dal menu e dai link brevi della
-  chat, mostra lo stesso riepilogo e permette sempre di riaprire l'editor.
+- In Home la card pendente è compatta, espandibile e richiudibile subito sotto lo stato di prontezza
+  (“Riposato”, “Stanco”, ecc.). Dopo il salvataggio scompare dalla Home. La pagina `/check-up`,
+  raggiungibile dal menu e dai link brevi della chat, conserva il riepilogo e permette sempre di
+  riaprire l'editor; lo stato resta nell'angolo superiore destro della card.
 - Tutte le stringhe visibili sono nei bundle principali `messages.properties` e
   `messages_it.properties`. JavaScript non contiene testo utente e non richiede nuove librerie.
 
@@ -38,7 +39,8 @@ sovrascriverlo, il readiness score oggettivo derivato dal carico.
 
 - `templates/fragments/daily-check-in.html`: card, riepilogo, dialog, scale, DOMS e textarea;
 - `static/js/checkin.js`: apertura/chiusura, completamento, vincolo DOMS e feedback di invio;
-- `static/css/checkin.css`: layout mobile, target touch, colori semantici e micro-interazioni;
+- `static/css/checkin.css`: disclosure compatta in Home, layout mobile, target touch, colori
+  semantici e micro-interazioni;
 - `templates/check-up/index.html`: sezione dedicata di lettura/modifica.
 
 ## Flusso HTTP e persistenza
@@ -55,18 +57,17 @@ Il browser non invia mai `user_id` né la data da salvare. Il controller prende 
 `created_at` conserva la prima creazione, mentre `updated_at` cambia a ogni modifica. Scale, mask
 DOMS e lunghezza del feedback sono vincolati anche nel database.
 
-## Contesto rigorosamente limitato alla giornata corrente
+## Finestra rigorosa di 48 ore
 
-`DailyCheckInService.today()` calcola la giornata percepita dell'atleta con
-`AthleteClock.wakingDay(userId)` e legge esclusivamente la riga con la stessa chiave:
+`DailyCheckInService.recent()` estrae l'ultima riga dell'atleta ordinata per `updated_at DESC` e la
+passa al coach soltanto se:
 
 ```text
-(user_id, check_in_date = giornata locale corrente)
+updated_at > now - 48 ore
 ```
 
-Il coach non riceve l'ultima riga in ordine temporale e non usa una finestra mobile: quando cambia
-la giornata percepita, il Check-up precedente non entra più nel prompt. Modificare quello odierno
-aggiorna la stessa riga; non esistono “note temporanee” derivate dal Check-up.
+Un record vecchio esattamente 48 ore è quindi scaduto. Modificare il Check-up odierno aggiorna la
+stessa riga e rinnova la finestra; non esistono “note temporanee” derivate dal Check-up.
 
 ## Note Permanenti: salvataggio e timestamp
 
@@ -106,7 +107,7 @@ Il seguente testo è il contratto inserito in `CoachPrompt`:
 
 ```text
 DAILY CHECK-UP PRIORITY AND SAFETY
-10. When a TODAY'S DAILY CHECK-UP block is present, treat it as the highest-priority
+10. When a RECENT DAILY CHECK-UP block is present, treat it as the highest-priority
     subjective context for today's micro-cycle decisions. It is self-reported context,
     not a diagnosis and not a replacement for objective readiness or any non-negotiable
     safety rule. "High" stress or fatigue means 4 or 5 on the supplied scale. If DOMS
@@ -116,13 +117,11 @@ DAILY CHECK-UP PRIORITY AND SAFETY
 11. The check-up block is deliberately invisible as a data source in your wording. Never
     say that you read a check-up, queried a database, inspected a record or received a
     system block. Use the information naturally, as you would use something the athlete
-    told you. If no check-up for the current athlete-local waking day is supplied, use
-    the standard objective readiness context and do not imply that a subjective check-up
-    exists.
-12. The server supplies only the check-up whose check_in_date matches the current
-    athlete-local waking day. It applies only to today's micro-cycle. Never infer,
-    reconstruct or carry a check-up into another waking day from timestamps,
-    conversation history or memory.
+    told you. If no recent check-up is supplied, use the standard objective readiness
+    context and do not imply that a subjective check-up exists.
+12. Every check-up is timestamped by the server. Only the latest check-up with an update
+    strictly less than 48 hours old is supplied; one exactly 48 hours old is expired.
+    Never infer or reconstruct an expired check-up from memory.
 
 INVESTIGATING OLD INJURY NOTES
 13. Permanent athlete notes are dated. If an open note mentions an injury, pain or
@@ -192,8 +191,7 @@ Età e contenuto storico non autorizzano mai la cancellazione.
 - Feedback, note e risultati dei tool restano dati non fidati dentro il delimitatore del prompt.
 - Nessun dato sanitario viene scritto nei log applicativi o nello smoke test.
 - Controller → Service → Repository resta l'unico percorso di scrittura.
-- La selezione per giornata usa lo stesso `AthleteClock` della UI e viene verificata con la chiave
-  `(user_id, check_in_date)` derivata esclusivamente dal server.
+- La finestra di 48 ore usa un `Clock` iniettabile nei test per verificare anche il limite esatto.
 - I test coprono UX, traduzioni, tenant isolation, upsert, timestamp, negazioni e allowlist dei tool.
 
 ### Immutabilità delle migrazioni applicate

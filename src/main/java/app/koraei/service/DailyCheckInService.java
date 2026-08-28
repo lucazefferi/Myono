@@ -1,5 +1,8 @@
 package app.koraei.service;
 
+import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.EnumSet;
 import java.util.Optional;
 import java.util.Set;
@@ -7,6 +10,7 @@ import java.util.UUID;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,12 +25,25 @@ import app.koraei.repository.DailyCheckInRepository;
 public class DailyCheckInService {
 
     private static final Logger log = LoggerFactory.getLogger(DailyCheckInService.class);
+    private static final Duration RECENT_WINDOW = Duration.ofHours(48);
+
     private final DailyCheckInRepository checkIns;
     private final AthleteClock athleteClock;
+    private final Clock wallClock;
 
+    @Autowired
     public DailyCheckInService(DailyCheckInRepository checkIns, AthleteClock athleteClock) {
+        this(checkIns, athleteClock, Clock.systemUTC());
+    }
+
+    /** Package-private clock injection keeps the exact 48-hour boundary deterministic in tests. */
+    DailyCheckInService(
+            DailyCheckInRepository checkIns,
+            AthleteClock athleteClock,
+            Clock wallClock) {
         this.checkIns = checkIns;
         this.athleteClock = athleteClock;
+        this.wallClock = wallClock;
     }
 
     @Transactional(readOnly = true)
@@ -34,6 +51,15 @@ public class DailyCheckInService {
         return checkIns.findByKeyUserIdAndKeyCheckInDate(
                         userId,
                         athleteClock.wakingDay(userId))
+                .map(this::viewOf);
+    }
+
+    /** Returns the latest record only while its server update time is strictly under 48 hours old. */
+    @Transactional(readOnly = true)
+    public Optional<DailyCheckInView> recent(UUID userId) {
+        Instant cutoff = Instant.now(wallClock).minus(RECENT_WINDOW);
+        return checkIns.findLatestByUserId(userId)
+                .filter(row -> row.getUpdatedAt() != null && row.getUpdatedAt().isAfter(cutoff))
                 .map(this::viewOf);
     }
 

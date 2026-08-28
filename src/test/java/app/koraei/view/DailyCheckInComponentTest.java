@@ -55,14 +55,16 @@ class DailyCheckInComponentTest {
     }
 
     @Test
-    @DisplayName("home hides a saved check-up while the dedicated page always allows editing")
+    @DisplayName("home hides a saved check-up while the dedicated page keeps editing available")
     void homeAndDedicatedPageHaveDistinctFlows() throws IOException {
         String html = read(TEMPLATE);
         String page = read(PAGE);
         String dashboard = read(DASHBOARD);
 
         assertThat(html)
-                .contains("standaloneCheckUp == true or dailyCheckIn == null")
+                .contains("th:if=\"${standaloneCheckUp == true or dailyCheckIn == null}\"")
+                .contains("<details class=\"checkin-disclosure\"")
+                .contains("<summary class=\"checkin-card-toggle\"")
                 .contains("dailyCheckIn == null or standaloneCheckUp == true")
                 .contains("${standaloneCheckUp == true} ? @{/check-up} : @{/check-in}")
                 .doesNotContain("#strings.replace")
@@ -92,6 +94,7 @@ class DailyCheckInComponentTest {
         String migration = read(MIGRATION);
         assertThat(controller).contains("currentUser.get().id()").doesNotContain("@RequestParam");
         assertThat(repository).contains("findByKeyUserIdAndKeyCheckInDate")
+                .contains("findLatestByUserId")
                 .contains("ON CONFLICT (user_id, check_in_date) DO UPDATE");
         assertThat(migration).contains("PRIMARY KEY (user_id, check_in_date)")
                 .contains("REFERENCES users(id) ON DELETE CASCADE")
