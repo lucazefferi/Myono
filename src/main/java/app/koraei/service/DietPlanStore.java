@@ -23,10 +23,10 @@ import app.koraei.util.IdGenerator;
 /**
  * Keeps the athlete's eating plans, whoever wrote them.
  *
- * <p>Two things produce one now — the coach writing from their figures, and a photograph of a
- * nutritionist's sheet — and both store it the same way, retire the same oldest row at the same
- * ceiling, and read it back through the same parser. That is why this is a class and not two copies
- * of six lines: the second copy is the one that would stop retiring anything.
+ * <p>Every source is read through the same normalized JSON parser. A newly imported professional
+ * sheet deliberately replaces every older plan, while the legacy writer path may retain its bounded
+ * history. Keeping both policies here makes the retention boundary explicit instead of hiding it in
+ * controllers or model callbacks.
  */
 @Service
 public class DietPlanStore {
