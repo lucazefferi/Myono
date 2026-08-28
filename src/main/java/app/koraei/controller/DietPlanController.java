@@ -79,7 +79,27 @@ public class DietPlanController {
         String errorKey = scanner.scan(currentUser.get().id(), read(photos));
         if (errorKey != null) {
             redirect.addFlashAttribute("dietError", errorKey);
+        } else {
+            redirect.addFlashAttribute("dietSuccess", "diet.scan.saved");
         }
+        return "redirect:/diet";
+    }
+
+    /**
+     * Updates one meal of the current plan without accepting either a plan id or a user id from
+     * the request. The day and the ordinal identify a row only inside the authenticated athlete's
+     * latest plan; the store validates both again before writing the complete normalized document.
+     */
+    @PostMapping("/diet/meal")
+    public String updateMeal(@RequestParam(defaultValue = "") String day,
+            @RequestParam int mealIndex,
+            @RequestParam String name,
+            @RequestParam(value = "food", required = false) List<String> foods,
+            @RequestParam(value = "amount", required = false) List<String> amounts,
+            RedirectAttributes redirect) {
+        boolean updated = store.updateMeal(currentUser.get().id(), day, mealIndex, name, foods, amounts);
+        redirect.addFlashAttribute(updated ? "dietSuccess" : "dietError",
+                updated ? "diet.edit.saved" : "diet.edit.error");
         return "redirect:/diet";
     }
 
