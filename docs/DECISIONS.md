@@ -1984,3 +1984,26 @@ l’intera prima schermata quando l’atleta vuole soltanto leggere o correggere
 giorno canonico e posizione del pasto, non un id di utente o un id di piano; il servizio risolve la riga esclusivamente
 dentro l’ultimo piano del tenant autenticato, sanifica e limita ogni campo e sostituisce il JSON in
 modo atomico. Fonte, proprietario e data di creazione non cambiano durante una correzione.
+
+## 2026-08-28 — Lo storico Check-up usa cinque small multiple, non un punteggio unico
+
+I Check-up giornalieri sono già record storici, uno per atleta e giornata percepita, e non hanno una
+scadenza automatica. La pagina dedicata li rende leggibili su intervalli 7, 30 o 90 giorni senza
+creare una seconda tabella o duplicare i dati. Il reset dei dati e la cancellazione account restano
+i confini di eliminazione.
+
+Il browser può scegliere soltanto uno dei tre intervalli. Identità, giornata finale e data iniziale
+sono derivate dal server; `DailyCheckInRepository.findHistory` applica nella stessa query
+`user_id` e `check_in_date BETWEEN startDate AND endDate`. Questo mantiene lo storico dentro il
+tenant autenticato e impedisce che parametri HTTP diventino un selettore di utente o di date
+arbitrarie.
+
+La visualizzazione non calcola un readiness soggettivo. Sonno, stanchezza, DOMS, stress e
+motivazione conservano cinque serie distinte sulla scala 1–5, con la direzione esplicitata per ogni
+grafico. Le coordinate orizzontali derivano dalla data reale e non dall'indice della riga, così i
+giorni mancanti non vengono compressi o interpolati come osservazioni esistenti.
+
+Gli SVG sono server-rendered e non richiedono una dipendenza grafica esterna. JavaScript migliora
+l'interazione dei punti per tocco e tastiera, ma titoli SVG e tabelle visivamente nascoste mantengono
+i valori accessibili senza script. Le aree DOMS restano il vocabolario chiuso già tradotto; il
+grafico non espone identificatori interni né modifica la finestra di 48 ore usata dal coach.
