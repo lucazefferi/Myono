@@ -122,7 +122,7 @@ class DailyCheckInComponentTest {
                 .contains("checkin.trend.days7")
                 .contains("checkin.trend.days30")
                 .contains("checkin.trend.days90")
-                .contains("th:each=\"series : \${checkInHistory.series()}\"")
+                .contains("th:each=\"series : ${checkInHistory.series()}\"")
                 .contains("<polyline class=\"checkin-chart-line\"")
                 .contains("<table class=\"sr-only\"")
                 .contains("data-checkin-trend-point")
