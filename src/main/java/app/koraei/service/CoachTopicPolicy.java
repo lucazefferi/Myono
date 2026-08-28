@@ -84,7 +84,7 @@ public class CoachTopicPolicy {
             "recupero", "recovery", "riposo", "rest", "sonno", "sleep", "stanco",
             "stanchezza", "tired", "fatica", "fatigue", "benessere", "wellbeing", "stress",
             "stressato", "stressata", "energia", "energy", "dolore", "pain", "doms",
-            "motivazione", "motivation", "checkup", "chekup", "infortunio",
+            "motivazione", "motivation", "check", "checkup", "chekup", "infortunio",
             "injury", "muscolo", "muscoli", "muscle", "tendine", "tendon", "articolazione",
             "joint", "fisiologia", "physiology", "mobilita", "mobility", "stretching",
             "riscaldamento", "warmup", "defaticamento", "prevenzione", "performance",
