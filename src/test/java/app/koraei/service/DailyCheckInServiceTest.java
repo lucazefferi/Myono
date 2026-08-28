@@ -7,7 +7,10 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
+import java.time.Clock;
+import java.time.Instant;
 import java.time.LocalDate;
+import java.time.ZoneOffset;
 import java.util.EnumSet;
 import java.util.Optional;
 import java.util.UUID;
@@ -23,6 +26,8 @@ import app.koraei.repository.DailyCheckInRepository;
 
 class DailyCheckInServiceTest {
 
+    private static final Instant NOW = Instant.parse("2026-08-26T12:00:00Z");
+
     private DailyCheckInRepository repository;
     private AthleteClock athleteClock;
     private DailyCheckInService service;
@@ -31,7 +36,10 @@ class DailyCheckInServiceTest {
     void setUp() {
         repository = mock(DailyCheckInRepository.class);
         athleteClock = mock(AthleteClock.class);
-        service = new DailyCheckInService(repository, athleteClock);
+        service = new DailyCheckInService(
+                repository,
+                athleteClock,
+                Clock.fixed(NOW, ZoneOffset.UTC));
     }
 
     @Test
@@ -117,6 +125,44 @@ class DailyCheckInServiceTest {
         assertThat(result.orElseThrow().sorenessAreas())
                 .containsExactly(SorenessArea.SHOULDERS);
         verify(repository).findByKeyUserIdAndKeyCheckInDate(athlete, day);
+    }
+
+    @Test
+    @DisplayName("a check-up updated less than 48 hours ago is recent")
+    void recentWindowIncludesAnythingStrictlyNewerThanCutoff() {
+        UUID athlete = UUID.randomUUID();
+        DailyCheckIn stored = storedAt(NOW.minusSeconds(48 * 60 * 60 - 1));
+
+        when(repository.findLatestByUserId(athlete))
+                .thenReturn(Optional.of(stored));
+
+        assertThat(service.recent(athlete)).isPresent();
+    }
+
+    @Test
+    @DisplayName("the exact 48-hour boundary and older records are excluded")
+    void recentWindowIsStrict() {
+        UUID athlete = UUID.randomUUID();
+        DailyCheckIn stored = storedAt(NOW.minusSeconds(48 * 60 * 60));
+
+        when(repository.findLatestByUserId(athlete))
+                .thenReturn(Optional.of(stored));
+
+        assertThat(service.recent(athlete)).isEmpty();
+    }
+
+    // Build this mock before repository stubbing: nested Mockito stubbing is invalid.
+    private static DailyCheckIn storedAt(Instant updatedAt) {
+        DailyCheckIn stored = mock(DailyCheckIn.class);
+        when(stored.getCheckInDate()).thenReturn(LocalDate.of(2026, 8, 24));
+        when(stored.getSleepQuality()).thenReturn(3);
+        when(stored.getFatigueLevel()).thenReturn(3);
+        when(stored.getSorenessLevel()).thenReturn(3);
+        when(stored.getStressLevel()).thenReturn(3);
+        when(stored.getMotivationLevel()).thenReturn(3);
+        when(stored.getCreatedAt()).thenReturn(updatedAt.minusSeconds(60));
+        when(stored.getUpdatedAt()).thenReturn(updatedAt);
+        return stored;
     }
 
     private static DailyCheckInForm completeForm(
