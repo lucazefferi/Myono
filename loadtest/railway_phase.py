@@ -186,7 +186,9 @@ def metrics_summary(samples, errors):
         values = [sample[key] for sample in samples if key in sample]
         if values:
             maxima[key] = max(values)
-            if key.endswith("_total") or key.endswith("_count") or key.endswith("_sum"):
+            metric_name = key.split("{", 1)[0]
+            if (metric_name.endswith("_total") or metric_name.endswith("_count")
+                    or metric_name.endswith("_sum")):
                 deltas[key] = values[-1] - values[0]
     return {
         "samples": len(samples),
