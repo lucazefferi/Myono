@@ -437,7 +437,14 @@ public class OnboardingController {
      */
     @PostMapping("/welcome/close")
     public String close(@RequestParam(required = false) String to) {
-        onboarding.close(currentUser.get().id());
+        UUID userId = currentUser.get().id();
+        if (!onboarding.close(userId)) {
+            // Refused while a required question is open: back to the question, which is where the
+            // athlete has to be anyway. The button that got here is not drawn in that state — this
+            // catches the stale tab and the hand-made request, like every other gate in this walk.
+            return "redirect:/welcome/" + onboarding.firstMissingRequired(userId)
+                    .map(OnboardingStep::id).orElse("body");
+        }
         return "redirect:" + (EXITS.contains(to) ? to : "/dashboard");
     }
 
@@ -529,6 +536,11 @@ public class OnboardingController {
         // Whether this screen's own question is already answered, for the steps that can say so:
         // "you already have a schedule", "your picture is set".
         model.addAttribute("stepDone", onboarding.isSatisfied(userId, step));
+        // Whether "più tardi" is offered at all. It is not while a required question is still open:
+        // the gate refuses it anyway, and a button that does nothing is worse than no button — the
+        // athlete presses it, lands back on the same screen and reads the application as broken
+        // rather than as firm.
+        model.addAttribute("canLeaveSetup", onboarding.firstMissingRequired(userId).isEmpty());
 
         var profile = users.getProfile(userId);
         model.addAttribute("profile", profile);

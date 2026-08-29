@@ -360,6 +360,10 @@ class OnboardingTest {
     @Test
     @DisplayName("finishing and saying later are the same thing, and both stick")
     void closingIsIdempotent() {
+        // Answered first: closing is refused while a required question is open — that refusal is
+        // what stops "later" being a way out of the two questions everything else is built on.
+        fillTheProfile();
+        declare(SportType.RUNNING);
         assertThat(onboarding.isOpen(ATHLETE)).isTrue();
 
         onboarding.close(ATHLETE);
@@ -373,6 +377,64 @@ class OnboardingTest {
 
         onboarding.reopen(ATHLETE);
         assertThat(onboarding.isOpen(ATHLETE)).isTrue();
+    }
+
+    /**
+     * "Più tardi" was the way out of the two questions everything else is built on.
+     *
+     * <p>Reported: <i>"mi fa fare l'onboarding ma me lo fa skippare, questo non deve succedere"</i>.
+     * The walk already refused to jump forward past these two; what nothing refused was leaving
+     * altogether, and leaving wrote the done-date — which was the only thing between a new account and
+     * a dashboard with no weight and no declared sport behind every figure on it.
+     */
+    @Test
+    @DisplayName("the setup cannot be closed while a required question is unanswered")
+    void thereIsNoWayOutOfTheRequiredQuestions() {
+        assertThat(onboarding.close(ATHLETE)).as("nothing answered yet").isFalse();
+        assertThat(onboarding.isOpen(ATHLETE)).isTrue();
+        assertThat(account.getOnboardingDoneAt()).isNull();
+
+        fillTheProfile();
+        assertThat(onboarding.close(ATHLETE)).as("the body figures alone are not both of them").isFalse();
+
+        declare(SportType.RUNNING);
+        assertThat(onboarding.close(ATHLETE)).as("and now it is").isTrue();
+        assertThat(onboarding.isOpen(ATHLETE)).isFalse();
+    }
+
+    /** Which question is owed, so the gate can send them to it rather than to the first screen. */
+    @Test
+    @DisplayName("it names the required question still owed, in the order they are asked")
+    void itNamesTheQuestionStillOwed() {
+        assertThat(onboarding.firstMissingRequired(ATHLETE)).contains(OnboardingStep.BODY);
+
+        fillTheProfile();
+        assertThat(onboarding.firstMissingRequired(ATHLETE)).contains(OnboardingStep.SPORTS);
+
+        declare(SportType.RUNNING);
+        assertThat(onboarding.firstMissingRequired(ATHLETE)).isEmpty();
+    }
+
+    /**
+     * The other half of what was asked: <i>"se dopo aver fatto l'onboarding cancello qualcosa di
+     * necessario ovviamente deve apparire l'alert in home come già succede"</i>. Deleting a weight
+     * afterwards reopens nothing and locks nothing — it is a banner, and the setup stays closed.
+     */
+    @Test
+    @DisplayName("deleting something necessary afterwards does not reopen the setup")
+    void afterwardsItIsOnlyEverABanner() {
+        fillTheProfile();
+        declare(SportType.RUNNING);
+        onboarding.close(ATHLETE);
+
+        account.setWeightKg(null);
+
+        assertThat(onboarding.firstMissingRequired(ATHLETE))
+                .as("the answer really is missing again")
+                .contains(OnboardingStep.BODY);
+        assertThat(onboarding.isOpen(ATHLETE))
+                .as("but the setup is over, and the gate reads this")
+                .isFalse();
     }
 
     /** The progress indicator counts the questions this athlete is asked, and only those. */

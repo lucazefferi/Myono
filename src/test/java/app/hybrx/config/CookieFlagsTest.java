@@ -36,7 +36,7 @@ class CookieFlagsTest {
     /** Come li scrive l'applicazione in produzione, dove il traffico e' cifrato. */
     private static jakarta.servlet.http.Cookie langCookie() {
         var resolver = (org.springframework.web.servlet.i18n.CookieLocaleResolver)
-                new LocaleConfig(new PersistLanguageInterceptor(null, null)).localeResolver(IN_PRODUCTION);
+                new LocaleConfig(new PersistLanguageInterceptor(null, null), null).localeResolver(IN_PRODUCTION);
         MockHttpServletResponse response = new MockHttpServletResponse();
         resolver.setLocaleContext(new MockHttpServletRequest(), response,
                 new org.springframework.context.i18n.SimpleLocaleContext(java.util.Locale.ITALIAN));
@@ -72,7 +72,7 @@ class CookieFlagsTest {
     @DisplayName("in locale, su http, il flag Secure resta giu'")
     void locallyItIsNotSecure() {
         var resolver = (org.springframework.web.servlet.i18n.CookieLocaleResolver)
-                new LocaleConfig(new PersistLanguageInterceptor(null, null)).localeResolver(false);
+                new LocaleConfig(new PersistLanguageInterceptor(null, null), null).localeResolver(false);
         MockHttpServletResponse response = new MockHttpServletResponse();
         resolver.setLocaleContext(new MockHttpServletRequest(), response,
                 new org.springframework.context.i18n.SimpleLocaleContext(java.util.Locale.ITALIAN));

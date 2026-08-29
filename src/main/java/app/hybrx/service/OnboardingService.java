@@ -1,6 +1,7 @@
 package app.hybrx.service;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.stereotype.Service;
@@ -89,7 +90,14 @@ public class OnboardingService {
         this.memory = memory;
     }
 
-    /** Whether the guided setup is still open for this athlete. */
+    /**
+     * Whether the guided setup is still open for this athlete.
+     *
+     * <p>Also what the gate reads before it holds a new account inside the walk. False the moment the
+     * setup is closed — finished or waved away — and from then on what is missing is said by the
+     * banners rather than blocking anything, which is the difference between a first run and an
+     * athlete who deleted a weight six months in.
+     */
     @Transactional(readOnly = true)
     public boolean isOpen(UUID userId) {
         return require(userId).getOnboardingDoneAt() == null;
@@ -222,6 +230,34 @@ public class OnboardingService {
         return null;
     }
 
+    /**
+     * The first required question this athlete has not answered, or empty when there is none.
+     *
+     * <p>What holds a new account inside the setup. Reported: <i>"se mi iscrivo con un profilo nuovo
+     * mi fa fare l'onboarding ma me lo fa skippare, questo non deve succedere: finché non completo non
+     * posso accedere ad altre sezioni o pagine"</i>. The walk already refused to jump forward past
+     * these two; what it did not refuse was leaving altogether, so "più tardi" was a way out of a
+     * question the whole application is built on.
+     *
+     * <p>Only the required two — the body figures and the disciplines — and that is not a softening of
+     * what was asked. Everything else on the walk is genuinely optional, some of it is not even offered
+     * on every account (a gym schedule to a runner, an AI week with no model configured), and a gate
+     * standing on an optional answer is a gate nobody can open. These two are what the coach cannot
+     * work without.
+     *
+     * <p>It says nothing about whether the setup was closed. That is the caller's question, and the
+     * answer differs: during the first walk this blocks the rest of the application, and afterwards it
+     * is a banner on the home page — which is what the athlete asked for, because deleting a weight
+     * six months in should say so, not lock them out.
+     */
+    @Transactional(readOnly = true)
+    public Optional<OnboardingStep> firstMissingRequired(UUID userId) {
+        return java.util.Arrays.stream(OnboardingStep.values())
+                .filter(OnboardingStep::required)
+                .filter(step -> !requiredAnswerPresent(userId, step))
+                .findFirst();
+    }
+
     /** Every step this athlete is asked, with its state, for the progress indicator. */
     @Transactional(readOnly = true)
     public List<StepState> progress(UUID userId, OnboardingStep current) {
@@ -239,11 +275,19 @@ public class OnboardingService {
      * athlete who presses the browser's back button and finishes again should not have the date moved.
      */
     @Transactional
-    public void close(UUID userId) {
+    public boolean close(UUID userId) {
+        if (firstMissingRequired(userId).isPresent()) {
+            // Not while the two required questions are open. "Later" is an honest offer for the
+            // optional half of the walk and was a hole underneath the required half: it wrote the
+            // done-date, and the done-date was the only thing standing between a brand-new account
+            // and the whole application with no weight and no declared sport in it.
+            return false;
+        }
         UserAccount account = require(userId);
         if (account.getOnboardingDoneAt() == null) {
             account.markOnboardingDone();
         }
+        return true;
     }
 
     /**

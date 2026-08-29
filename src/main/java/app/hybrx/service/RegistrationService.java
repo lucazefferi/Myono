@@ -3,6 +3,7 @@ package app.hybrx.service;
 
 
 import app.hybrx.dto.RegistrationForm;
+import app.hybrx.model.AccountAge;
 import app.hybrx.model.Accent;
 import app.hybrx.dto.RegistrationResult;
 import app.hybrx.security.PasswordPolicy;
@@ -40,15 +41,8 @@ public class RegistrationService {
 
     private static final Logger securityLog = LoggerFactory.getLogger("SECURITY");
 
-    /**
-     * The youngest an athlete may be to open an account.
-     *
-     * <p>Sixteen, which is the age at which a minor can consent to their own data being processed
-     * under the GDPR in Italy (art. 8 GDPR and art. 2-quinquies of the Codice privacy). This
-     * application asks for health data on the very first screen, and there is no guardian in the
-     * flow to ask instead — so under sixteen the answer is no, not "ask a parent later".
-     */
-    static final int MINIMUM_AGE = 16;
+    /** The youngest an athlete may be, and why — one definition, in {@link AccountAge}. */
+    static final int MINIMUM_AGE = AccountAge.MINIMUM;
 
     private final UserService users;
     private final PasswordEncoder passwordEncoder;
@@ -77,8 +71,7 @@ public class RegistrationService {
         // sul form non ha un orologio. Il controllo sta prima della password e prima della verifica
         // sull'email di proposito - chi non puo' iscriversi non deve nemmeno sapere se un indirizzo
         // e' gia' registrato.
-        if (form.getBirthDate() == null
-                || form.getBirthDate().isAfter(LocalDate.now().minusYears(MINIMUM_AGE))) {
+        if (!AccountAge.oldEnough(form.getBirthDate())) {
             securityLog.info("Registration refused: below the minimum age");
             return RegistrationResult.failed("registration.failed.tooYoung");
         }

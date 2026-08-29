@@ -1,0 +1,127 @@
+package app.hybrx.controller;
+
+import java.util.List;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Component;
+import org.springframework.web.servlet.HandlerInterceptor;
+
+import app.hybrx.model.OnboardingStep;
+import app.hybrx.security.CurrentUserProvider;
+import app.hybrx.service.OnboardingService;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+
+/**
+ * Holds a brand-new account inside the guided setup until it has answered the questions the rest of
+ * the application is built on.
+ *
+ * <p>Reported: <i>"se mi iscrivo con un profilo nuovo mi fa fare l'onboarding ma me lo fa skippare,
+ * questo non deve succedere: finché non completo non posso accedere ad altre sezioni o pagine"</i>.
+ * The walk already refused to jump <em>forward</em> past its two required questions; what nothing
+ * refused was walking out of it. "Più tardi" wrote the done-date, and the done-date was all that
+ * stood between a new account and a dashboard with no weight and no declared discipline behind every
+ * figure on it.
+ *
+ * <p><b>It stops applying the moment the setup is closed</b>, and that is the other half of what was
+ * asked: <i>"se dopo aver fatto l'onboarding cancello qualcosa di necessario ovviamente deve apparire
+ * l'alert in home come già succede"</i>. Deleting a weight six months in is not a reason to be locked
+ * out of the application; it is a reason to be told. The setup banners already do that, in place.
+ *
+ * <p>An interceptor rather than a check in each controller. There are forty-odd routes and the ones
+ * that would be forgotten are exactly the ones nothing links to yet — which is how a gate becomes a
+ * suggestion. Here there is one rule and no way to be outside it.
+ */
+@Component
+public class OnboardingGate implements HandlerInterceptor {
+
+    /**
+     * What stays reachable while the gate is closed.
+     *
+     * <p>Three kinds of thing, and each would be a trap if it were not here. The setup itself,
+     * obviously. The ways out of the account — signing out, and {@code /privacy}, which is where the
+     * "delete my account" button lives, because an athlete who decides against this on the second
+     * screen must not have to answer three questions in order to leave. And the documents somebody
+     * may want to read before answering anything: the privacy notice above all, since every question
+     * behind this gate is about a body.
+     *
+     * <p>And the assets, which are the reason this list is longer than it looks like it should be. A
+     * stylesheet is served by a handler like anything else, so an interceptor that redirects it
+     * redirects the setup screen's own CSS — and the athlete meets the first question as unstyled
+     * black text on white. A gate that breaks the page it sends people to is not a gate.
+     */
+    private static final List<String> ALWAYS_OPEN = List.of(
+            "/welcome", "/logout", "/privacy", "/privacy-policy", "/legal", "/error",
+            "/css", "/js", "/fonts", "/img", "/vendor", "/favicon.ico");
+
+    private static final Logger log = LoggerFactory.getLogger(OnboardingGate.class);
+
+    private final OnboardingService onboarding;
+    private final CurrentUserProvider currentUser;
+
+    public OnboardingGate(OnboardingService onboarding, CurrentUserProvider currentUser) {
+        this.onboarding = onboarding;
+        this.currentUser = currentUser;
+    }
+
+    @Override
+    public boolean preHandle(HttpServletRequest request, HttpServletResponse response,
+            Object handler) throws Exception {
+
+        String path = request.getRequestURI();
+        if (isAlwaysOpen(path)) {
+            return true;
+        }
+        // find(), not get(): the gate runs on every dispatch, including the ones nobody has signed in
+        // for, and a provider that throws for an anonymous request would turn the login page into an
+        // error page.
+        var user = currentUser.find();
+        if (user.isEmpty()) {
+            return true;
+        }
+
+        try {
+            if (!onboarding.isOpen(user.get().id())) {
+                return true;
+            }
+            return onboarding.firstMissingRequired(user.get().id())
+                    .map(step -> {
+                        redirect(response, request, step);
+                        return false;
+                    })
+                    .orElse(true);
+        } catch (RuntimeException e) {
+            // An account that is not there any more - a remembered device whose account was deleted -
+            // must not turn every page into an error page. Signing out is what fixes that state, and
+            // this gate standing in front of it would make it unreachable.
+            log.warn("Onboarding gate skipped: could not read the setup state", e);
+            return true;
+        }
+    }
+
+    private static boolean isAlwaysOpen(String path) {
+        return ALWAYS_OPEN.stream()
+                .anyMatch(open -> path.equals(open) || path.startsWith(open + "/"));
+    }
+
+    /**
+     * Back to the question, and it has to answer an HTMX request in HTMX's own terms.
+     *
+     * <p>A 302 to a swapping request is followed by the browser and the resulting page is pasted into
+     * whatever fragment asked — so a card would end up holding a whole document. {@code HX-Redirect}
+     * is how HTMX is told to navigate instead, and it is the only reason this method is longer than
+     * one line.
+     */
+    private void redirect(HttpServletResponse response, HttpServletRequest request,
+            OnboardingStep step) {
+        String target = request.getContextPath() + "/welcome/" + step.id();
+        if (request.getHeader("HX-Request") != null) {
+            response.setHeader("HX-Redirect", target);
+            response.setStatus(HttpServletResponse.SC_NO_CONTENT);
+            return;
+        }
+        response.setStatus(HttpServletResponse.SC_FOUND);
+        response.setHeader("Location", target);
+    }
+}

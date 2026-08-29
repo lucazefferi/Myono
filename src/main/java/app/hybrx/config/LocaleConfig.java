@@ -13,6 +13,8 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.LocaleResolver;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+
+import app.hybrx.controller.OnboardingGate;
 import org.springframework.web.servlet.i18n.LocaleChangeInterceptor;
 
 
@@ -77,9 +79,11 @@ public class LocaleConfig implements WebMvcConfigurer {
     }
 
     private final PersistLanguageInterceptor persistLanguage;
+    private final OnboardingGate onboardingGate;
 
-    public LocaleConfig(PersistLanguageInterceptor persistLanguage) {
+    public LocaleConfig(PersistLanguageInterceptor persistLanguage, OnboardingGate onboardingGate) {
         this.persistLanguage = persistLanguage;
+        this.onboardingGate = onboardingGate;
     }
 
     @Bean
@@ -98,5 +102,10 @@ public class LocaleConfig implements WebMvcConfigurer {
         // After the one above, deliberately: it reads the language that interceptor settled on,
         // already clamped to a supported one, rather than the raw query string.
         registry.addInterceptor(persistLanguage);
+        // And last: the gate that holds a brand-new account inside the guided setup. After the two
+        // language interceptors so that the setup screen it sends them to is drawn in the language
+        // they just picked - a gate that fired first would redirect before ?lang= had been read, and
+        // the athlete would answer the first question in the wrong language.
+        registry.addInterceptor(onboardingGate);
     }
 }

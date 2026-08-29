@@ -7,6 +7,7 @@ import app.hybrx.service.UserService;
 
 
 import java.math.BigDecimal;
+import app.hybrx.model.AccountAge;
 import java.time.LocalDate;
 
 import jakarta.validation.constraints.DecimalMax;
@@ -14,6 +15,7 @@ import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Past;
 import jakarta.validation.constraints.Size;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -34,6 +36,25 @@ public class ProfileForm {
     @Past(message = "{validation.birthDate.past}")
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
     private LocalDate birthDate;
+
+    /**
+     * Sixteen, the same rule registration applies — and it was missing here.
+     *
+     * <p>An account could not be opened by anybody younger, and then the guided setup asked for the
+     * date again on its first question and took whatever was typed. Same field, same person, two
+     * answers.
+     *
+     * <p>A method rather than an annotation because the question is about today, and an annotation
+     * has no clock. Null passes: whether the date is required at all is a separate question, asked by
+     * the screen that needs it — a blank field failing with "you are too young" would be an
+     * accusation rather than an error message.
+     *
+     * @return false only for a date that belongs to somebody under {@link AccountAge#MINIMUM}
+     */
+    @AssertTrue(message = "{validation.birthDate.tooYoung}")
+    public boolean isOldEnough() {
+        return birthDate == null || AccountAge.oldEnough(birthDate);
+    }
 
     // Same bounds as WeightEntry: a value accepted here must also fit today's weight log.
     @DecimalMin(value = "25.0", message = "{validation.weight.range}")
