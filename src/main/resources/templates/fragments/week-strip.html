@@ -89,10 +89,17 @@
             */-->
             <span th:each="sport : ${col.sports()}" class="week-sport-item"
                   th:classappend="${sport.missed()} ? 'week-sport-missed' : ''">
+                <!--/*
+                  Il th:replace sta DENTRO l'elemento con th:case, non sopra: th:replace ha
+                  precedenza 100 e th:case 400, quindi messi sullo stesso tag il replace scatta prima
+                  del case e inserisce l'icona sempre, per ogni disciplina, piu' il nome del ramo di
+                  default. Era il bug della striscia - icone triple e il nome spezzato una lettera per
+                  riga. Annidato, il case decide se il ramo esiste e solo allora il replace corre.
+                */-->
                 <span class="week-sport-icon" th:switch="${sport.name()}">
-                    <span th:case="'running'" th:replace="~{fragments/icons :: icon('sport-running')}"></span>
-                    <span th:case="'walking'" th:replace="~{fragments/icons :: icon('sport-walking')}"></span>
-                    <span th:case="'strength'" th:replace="~{fragments/icons :: icon('sport-strength')}"></span>
+                    <span th:case="'running'"><span th:replace="~{fragments/icons :: icon('sport-running')}"></span></span>
+                    <span th:case="'walking'"><span th:replace="~{fragments/icons :: icon('sport-walking')}"></span></span>
+                    <span th:case="'strength'"><span th:replace="~{fragments/icons :: icon('sport-strength')}"></span></span>
                     <span th:case="*" class="week-sport-name"
                           th:text="#{'sport.short.' + ${sport.name()}}">Corsa</span>
                 </span>

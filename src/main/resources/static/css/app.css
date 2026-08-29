@@ -1,10 +1,10 @@
 /*
  * Hybrx — visual system.
  *
- * Redesign (Hybrx-redesign): spostato dallo stile "cyberpunk" a "strumentazione di
- * precisione". Fondo antracite invece del nero assoluto, glow spenti a favore di tinte piene,
- * angoli piu' rigorosi, dati in monospace tabulare e un rosa acceso ma non fluo. Il ciano
- * sopravvive solo dove un secondo colore porta davvero significato.
+ * Ported from the reference mockup (index.html): the same shapes, spacing, glow
+ * and typography, with the palette narrowed to black and neon pink. Cyan
+ * survives only where a second colour genuinely carries meaning, so nothing
+ * competes with the accent.
  *
  * Everything is self-hosted, fonts included, which is what lets the
  * Content-Security-Policy stay at default-src 'self' with no exceptions - and
@@ -152,8 +152,8 @@
   --bar: rgba(20, 20, 24, .98);
   --panel: rgba(30, 31, 36, .99);
   --scrim: rgba(0, 0, 0, .6);
-  --shadow-card: 0 1px 0 rgba(255, 255, 255, .02), 0 2px 10px rgba(0, 0, 0, .28);
-  --shadow-panel: 0 10px 30px rgba(0, 0, 0, .5);
+  --shadow-card: 0 10px 34px rgba(0, 0, 0, .35);
+  --shadow-panel: 0 18px 44px rgba(0, 0, 0, .6);
 
   /*
     THE ACCENT: ONE VALUE PER COLOUR, and it is --accent-base. Everything else on this page is
@@ -164,7 +164,7 @@
     nobody notices for a month. color-mix() does the tuning, and the percentages below were chosen
     by measuring contrast, not by eye - see the light block.
   */
-  --accent-base: #e34a7f;
+  --accent-base: #ff1e8e;
   --accent: var(--accent-base);
 
   /*
@@ -178,9 +178,6 @@
     where this started.
   */
   --accent-2: #4cc9f0;
-  /* Redesign: un accento desaturato per i dati meno critici, cosi' il rosa marca solo
-     la gerarchia alta invece di tingere ogni dettaglio. */
-  --accent-muted: color-mix(in srgb, var(--accent) 45%, var(--mut2));
   --accent-soft: color-mix(in srgb, var(--accent) 9%, transparent);
   --accent-line: color-mix(in srgb, var(--accent) 50%, transparent);
   /* Near-black ink on a filled accent button. Measured against all four bases: dark ink scores
@@ -198,16 +195,16 @@
      on a glyph eats the very edge that makes it a letter - at 13px a number stops being crisp and
      starts being a smudge in the accent colour. Rings, bars, the gauge and the microphone keep it;
      nothing with text in it does. */
-  /* Redesign: i glow sono spenti. Un cruscotto di precisione non emette luce; la separazione
-     la fanno il colore pieno e un'ombra secca, non un alone. Restano token per non rompere le
-     regole che li citano, ma valgono "nessuna ombra". */
-  --glow-accent: none;
-  --glow-accent-strong: none;
+  --glow-accent: 0 0 10px color-mix(in srgb, var(--accent) 55%, transparent),
+                 0 0 26px color-mix(in srgb, var(--accent) 35%, transparent);
+  --glow-accent-strong: 0 0 14px color-mix(in srgb, var(--accent) 80%, transparent),
+                        0 0 44px color-mix(in srgb, var(--accent) 45%, transparent),
+                        0 0 110px color-mix(in srgb, var(--accent) 20%, transparent);
   /* The quiet one. It used to light every button; it now lights one floating control, the chat's
      jump-to-latest, where the shadow is separating a round button from the conversation scrolling
      under it rather than advertising anything. A single tight layer, no wide wash - a page of these
      beside the strong glow's 110px halo is a smear in the accent colour, which is what it became. */
-  --glow-accent-soft: none;
+  --glow-accent-soft: 0 0 12px color-mix(in srgb, var(--accent) 22%, transparent);
 
   --danger: #ff5c5c;
   --danger-ink: #ffb3b3;
@@ -217,8 +214,8 @@
      prossimo reinventa leggermente diverso. */
   --warn: #f0b429;
 
-  --r: 10px;
-  --r-sm: 6px;
+  --r: 22px;
+  --r-sm: 16px;
   --bar-h: 70px;
   /*
     I due caratteri, con un nome ciascuno.
@@ -228,12 +225,8 @@
     giusto arrivava per caso, perche' body e' Manrope. Definito qui, e la pila completa e' scritta
     una volta sola invece che in quattro punti del foglio.
   */
-  --sans: 'Manrope', -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --cond: 'Barlow Condensed', 'Arial Narrow', sans-serif;
-  /* Redesign: i dati grezzi (kcal, km, BPM, percentuali) in monospace tabulare - la
-     sensazione di 'misure vere' da cronometro o foglio di calcolo, non output generato.
-     Stack di sistema, nessun font da spedire. */
-  --mono: ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+  --sans: Impact, 'Haettenschweiler', 'Franklin Gothic Bold', 'Arial Narrow Bold', sans-serif;
+  --cond: Impact, 'Haettenschweiler', 'Franklin Gothic Bold', 'Arial Narrow Bold', sans-serif;
 }
 
 /*
@@ -380,24 +373,25 @@
 :root[data-accent="volt"] { --accent-base: #d7ff2e; --accent-2: #f2f4f7; }
 :root[data-accent="ice"] { --accent-base: #4fe3b0; --accent-2: #7dd3fc; }
 
-/* Asfalto: antracite opaco, non nero. Le carte salgono di un gradino invece di scendere, perche' su
-   un fondo gia' grigio una carta piu' scura sembra un buco. */
+/* Antracite per tutti: chiesto "cambia tutti gli sfondi in antracite". I due fondi speciali che
+   volt e ice portavano - l'asfalto verdastro e l'ardesia bluastra - portano ora lo stesso antracite
+   del tema di base, cosi' lo sfondo non cambia piu' con l'accento scelto. Due blocchi, uno per
+   accento, con gli stessi valori: ognuno tiene entrambi i modi di sceglierlo. */
 :root:not([data-theme="light"])[data-accent="volt"],
 :root:not([data-theme="light"]):not(:has(.lp-theme-light:checked)):has(.accent-pick[value="volt"]:checked) {
-  --bg: #1a1c1e;
-  --surface: #232629;
-  --surface-2: #1e2124;
-  --bar: rgba(26, 28, 30, .97);
-  --panel: rgba(35, 38, 41, .99);
+  --bg: #16161a;
+  --surface: #1e1f24;
+  --surface-2: #191a1f;
+  --bar: rgba(20, 20, 24, .98);
+  --panel: rgba(30, 31, 36, .99);
 }
-/* Ardesia: lo stesso quasi-nero con dentro del blu, cosi' la menta ha da dove staccarsi. */
 :root:not([data-theme="light"])[data-accent="ice"],
 :root:not([data-theme="light"]):not(:has(.lp-theme-light:checked)):has(.accent-pick[value="ice"]:checked) {
-  --bg: #0a1017;
-  --surface: #121a24;
-  --surface-2: #0d141d;
-  --bar: rgba(10, 16, 23, .97);
-  --panel: rgba(18, 26, 36, .99);
+  --bg: #16161a;
+  --surface: #1e1f24;
+  --surface-2: #191a1f;
+  --bar: rgba(20, 20, 24, .98);
+  --panel: rgba(30, 31, 36, .99);
 }
 
 /*
@@ -663,10 +657,8 @@ nav.top button:hover { border-color: var(--accent-line); color: var(--accent-tex
   margin-top: 18px;
   padding: 22px 20px;
   border-radius: var(--r);
-  /* Redesign: fondo pieno e opaco invece del gradiente, bordo da 1px al posto dell'ombra
-     morbida. La carta smette di essere una bolla e diventa un pannello. */
-  background: var(--surface);
-  border: 1px solid var(--line);
+  background: linear-gradient(180deg, var(--surface), var(--surface-2));
+  border: 1px solid var(--line-soft);
   box-shadow: var(--shadow-card);
 }
 /*
@@ -711,7 +703,7 @@ nav.top button:hover { border-color: var(--accent-line); color: var(--accent-tex
 .session-when-value,
 .tile-value,
 .volume-value,
-.zone-pct { font-variant-numeric: tabular-nums; font-family: var(--mono); letter-spacing: -.2px; }
+.zone-pct { font-variant-numeric: tabular-nums; }
 
 /* Uppercase condensed micro-labels: the mockup's signature detail. */
 .microlbl, .metric-label, .tile-label, .bubble-who, label {
@@ -808,8 +800,7 @@ input[type="file"] {
   width: 100%;
   min-height: 44px;
   border: none;
-  /* Redesign: non piu' la pillola tonda da chatbot, ma un comando squadrato. */
-  border-radius: var(--r-sm);
+  border-radius: 999px;
   padding: 16px 20px;
   margin-top: 18px;
   font-family: var(--cond);
@@ -1256,20 +1247,16 @@ input[type="file"] {
   height: 96px;
   display: flex;
   align-items: flex-end;
-  /* Redesign: barre squadrate, tracciate non dipinte. */
-  border-radius: 2px 2px 0 0;
+  border-radius: 8px 8px 0 0;
   background: var(--field);
 }
 .day-fill {
   width: 100%;
   min-height: 3px;
-  /* Redesign: tinta piena e squadrata; i giorni passati al 45%, oggi al 100% (vedi .day-today).
-     I dati sembrano misurati, non dipinti. */
-  border-radius: 2px 2px 0 0;
-  background: var(--accent);
-  opacity: .45;
+  border-radius: 8px 8px 0 0;
+  background: linear-gradient(180deg, var(--accent),
+                              color-mix(in srgb, var(--accent) 35%, transparent));
 }
-.day-today .day-fill { opacity: 1; }
 /* A day with nothing on it keeps its column and loses its ground: the gap is the rest day. */
 .day-rest .day-bar { background: transparent; border-bottom: 1px dashed var(--line); }
 
@@ -1927,13 +1914,10 @@ input[type="file"] {
 .ai-feedback { margin-top: 16px; }
 .ai-feedback-body {
   margin-top: 8px;
-  padding: 12px 15px;
-  /* Redesign: non piu' una bolla colorata come un avviso di terminale, ma un feedback umano -
-     fondo grigio neutro e una sottile linea magenta a sinistra che lo segnala senza gridare. */
-  border-radius: var(--r-sm);
-  background: var(--field-soft);
-  border: 1px solid var(--line);
-  border-left: 2px solid var(--accent);
+  padding: 13px 16px;
+  border-radius: 14px;
+  background: var(--accent-soft);
+  border: 1px solid color-mix(in srgb, var(--accent) 26%, transparent);
   font-size: 14px;
   line-height: 1.55;
 }
@@ -1946,11 +1930,10 @@ input[type="file"] {
 */
 .ai-feedback-box {
   margin-top: 8px;
-  padding: 12px 15px;
-  border-radius: var(--r-sm);
-  background: var(--field-soft);
-  border: 1px solid var(--line);
-  border-left: 2px solid var(--accent);
+  padding: 13px 16px;
+  border-radius: 14px;
+  background: var(--accent-soft);
+  border: 1px solid color-mix(in srgb, var(--accent) 26%, transparent);
 }
 .ai-feedback-box > .ai-feedback-body {
   margin-top: 0;
@@ -4278,8 +4261,11 @@ input[type="file"]:hover { border-color: var(--accent-line); }
   display: flex;
   align-items: center;
   justify-content: center;
-  /* Redesign: fondo pieno e opaco, nessun alone; resta solo l'anello che lo stacca dalla barra. */
-  box-shadow: 0 0 0 5px var(--bar);
+  /* The fluorescent look comes from stacked glows, not from the fill. */
+  box-shadow:
+    0 0 0 6px var(--bar),
+    0 0 26px color-mix(in srgb, var(--accent) 80%, transparent),
+    0 0 70px color-mix(in srgb, var(--accent) 40%, transparent);
 }
 .mic-fab:active { transform: scale(.94); }
 /* It is an <a> in the markup - a link to the coach that script upgrades into a dictation
@@ -4289,10 +4275,9 @@ input[type="file"]:hover { border-color: var(--accent-line); }
 /* Recording state. Movement, not just colour: a ring that keeps expanding is
    what actually reads as "it is listening right now". */
 .mic-fab.listening {
-  background: var(--ink);
-  color: var(--surface);
-  /* Redesign: in ascolto cambia colore, non si illumina; il movimento lo da' l'anello che pulsa. */
-  box-shadow: 0 0 0 5px var(--bar);
+  background: #fff;
+  color: var(--accent-text);
+  box-shadow: 0 0 0 6px var(--bar), 0 0 38px color-mix(in srgb, var(--accent) 100%, transparent), 0 0 100px color-mix(in srgb, var(--accent) 55%, transparent);
 }
 /* Un'icona per volta: microfono da spento, la freccia dell'invio mentre ascolta. Il cambio e' qui
    e non in app.js, che si limita ad accendere e spegnere la classe - due disegni che compaiono e
@@ -4528,8 +4513,12 @@ body { overflow-x: clip; }
   the middle sits on top of it and has to stay crisp.
 */
 .gauge::before {
-  /* Redesign: nessun alone dietro l'anello. Il punteggio e' un dato, non un'insegna al neon. */
-  content: none;
+  content: "";
+  position: absolute;
+  inset: 4%;
+  border-radius: 50%;
+  box-shadow: 0 0 26px color-mix(in srgb, var(--accent) 14%, transparent);
+  pointer-events: none;
 }
 
 /*
@@ -4573,7 +4562,8 @@ body { overflow-x: clip; }
   stroke: var(--accent);
   stroke-width: 10;
   stroke-linecap: round;
-  /* Redesign: arco a tinta piena, senza alone. */
+  filter: drop-shadow(0 0 12px color-mix(in srgb, var(--accent) 70%, transparent))
+          drop-shadow(0 0 30px color-mix(in srgb, var(--accent) 28%, transparent));
   transition: stroke-dashoffset .6s ease;
 }
 /*
@@ -7732,7 +7722,7 @@ body.is-dragging-session * {
 .week-sport-icon .ico { width: 20px; height: 20px; vertical-align: 0; }
 /* Una disciplina senza icona propria tiene il nome breve, condensato come prima. */
 .week-sport-name { display: block; font-family: var(--cond); font-size: 12px; }
-.week-km { display: block; font-size: 10.5px; letter-spacing: 0; color: var(--mut); font-family: var(--mono); }
+.week-km { display: block; font-size: 10.5px; letter-spacing: 0; color: var(--mut); }
 /* "Riposo" e' una parola sola e non deve spezzarsi in "Ripos-o": la colonna eredita overflow-wrap
    dalle discipline, che ora sono icone e non ne hanno piu' bisogno. */
 .week-rest-word { white-space: nowrap; font-family: var(--cond); font-size: 11.5px; }
