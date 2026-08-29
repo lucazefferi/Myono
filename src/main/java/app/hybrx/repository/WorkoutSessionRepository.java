@@ -1,6 +1,7 @@
 package app.hybrx.repository;
 
 import app.hybrx.model.WorkoutSession;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -48,6 +49,24 @@ public interface WorkoutSessionRepository extends JpaRepository<WorkoutSession, 
      */
     List<WorkoutSession> findByUserIdAndPlanIdAndFinishedAtIsNotNullOrderByStartedAtDesc(
             UUID userId, UUID planId, Pageable pageable);
+
+    /**
+     * The workouts this athlete started and has not finished, newest first.
+     *
+     * <p>What the home page's reminder is drawn from.
+     *
+     * <p>No horizon here, and that is the point: nothing in this application ever closes a session
+     * by itself, so a workout the athlete opened and walked away from stays open for good. Hiding it
+     * after a few hours would leave them exactly where Davide was — <i>"mi ritrovo una scheda aperta,
+     * non chiusa, e non c'ho modo di richiuderla"</i>. The reminder gets quieter with age, and its
+     * wording stops claiming the workout is under way, but it never disappears while there is
+     * something to close. Whether it is still running is the caller's judgement, not the query's.
+     *
+     * <p>Paged to one by its caller. On the great majority of dashboard renders this matches nothing;
+     * when it does match, the one session it loads is the one waiting to be dealt with.
+     */
+    List<WorkoutSession> findByUserIdAndFinishedAtIsNullOrderByStartedAtDesc(
+            UUID userId, Pageable pageable);
 
     long countByUserId(UUID userId);
 

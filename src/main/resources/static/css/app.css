@@ -1986,6 +1986,45 @@ input[type="file"] {
 .session-counter-done .session-counter-eyebrow { color: var(--mut2); }
 .session-counter-done .session-counter-time { color: var(--ink-2); }
 
+/*
+  Lo stesso contatore, in home, come promemoria di un allenamento aperto.
+
+  Qui e' un link e per questo e' una scatola: il motivo per cui esiste e' rientrare
+  nell'allenamento, e un riquadro con un collegamento in fondo chiederebbe di mirare a una parola
+  quando basta il riquadro. Il bordo a sinistra resta - e' lo stesso oggetto della schermata
+  dell'allenamento, non un avviso nuovo da imparare.
+*/
+.running-workout {
+  display: flex;
+  text-decoration: none;
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+}
+.running-workout-back {
+  font-family: var(--cond);
+  font-size: 12.5px;
+  letter-spacing: .5px;
+  color: var(--accent-text);
+}
+/* Il giorno in cui e' cominciato, al posto dell'orologio, quando l'orologio non ha piu' senso. */
+.running-workout-since {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+/* Rimasto aperto e non in corso: resta in pagina perche' c'e' qualcosa da chiudere, ma smette di
+   essere la cosa piu' luminosa dello schermo - non e' l'allenamento di adesso. */
+.running-workout-stale {
+  border-color: var(--line);
+  background: transparent;
+}
+.running-workout-stale .session-counter-eyebrow,
+.running-workout-stale .running-workout-back { color: var(--mut2); }
+
 .session-when { margin-top: 10px; }
 .session-when > summary { cursor: pointer; list-style: none; }
 .session-when > summary::-webkit-details-marker { display: none; }

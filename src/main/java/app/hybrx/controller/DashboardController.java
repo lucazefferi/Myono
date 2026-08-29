@@ -220,6 +220,10 @@ public class DashboardController {
         // The condition is a planned session, not a discipline or a preference, so nothing is
         // hidden that the athlete asked to see today - and nothing is lost, because the bar is on
         // every screen.
+        // An allenamento aperto: the reminder under the ring, with its clock and the way back in.
+        // Null almost always, which is why it is a null check and not a card - see the fragment.
+        model.addAttribute("runningWorkout", workouts.inProgress(user.id()).orElse(null));
+
         var gymToday = planned.gymToday(user.id()).orElse(null);
         boolean showPlan = gymToday != null;
         model.addAttribute("showPlan", showPlan);

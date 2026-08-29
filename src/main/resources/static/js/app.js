@@ -2280,13 +2280,15 @@
     return Math.floor(s / 3600) + ':' + due(Math.floor((s % 3600) / 60)) + ':' + due(s % 60);
   }
 
+  // Tutti i contatori in pagina, non uno: ce n'e' uno in cima al tracker e uno nel promemoria della
+  // home, e sono la stessa cifra vista da due schermate diverse.
   function aggiorna() {
-    var scatola = document.querySelector('.session-counter[data-session-running]');
-    if (!scatola) return;
-    var quadrante = scatola.querySelector('[data-session-clock]');
-    var inizio = parseInt(scatola.getAttribute('data-session-started'), 10);
-    if (!quadrante || isNaN(inizio)) return;
-    quadrante.textContent = durata((Date.now() - inizio) / 1000);
+    document.querySelectorAll('.session-counter[data-session-running]').forEach(function (scatola) {
+      var quadrante = scatola.querySelector('[data-session-clock]');
+      var inizio = parseInt(scatola.getAttribute('data-session-started'), 10);
+      if (!quadrante || isNaN(inizio)) return;
+      quadrante.textContent = durata((Date.now() - inizio) / 1000);
+    });
   }
 
   // Nessun contatore in pagina, nessun intervallo: questo script sta in fondo a un file che ogni

@@ -78,6 +78,13 @@
 
     <div th:replace="~{fragments/readiness-hero :: hero(false, ~{fragments/daily-check-in :: card})}"></div>
 
+    <!--/*
+      Un allenamento aperto, subito sotto l'anello: che scheda e', da quanto va, e la via per
+      tornarci dentro. Non renderizza niente quando non c'e' niente in corso, che sono quasi tutti i
+      momenti della settimana.
+    */-->
+    <div th:replace="~{fragments/running-workout :: runningWorkout}"></div>
+
     <!--/* Subjective state follows objective load: close enough to compare, never merged into the
          same score. Opening it uses a focused bottom sheet, so the dashboard remains concise. */-->
     <div class="alert alert-success" role="status" th:if="${checkUpSaved}"

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<!--
+  Un allenamento aperto, in home, subito sotto l'anello.
+
+  Chiesto da Davide: "appena io clicco esegui scheda, in home page subito sotto l'anello deve
+  apparire un reminder con scritto scheda in esecuzione, il nome della scheda, un timer che inizia a
+  contare da quanto tempo e' in esecuzione, in tempo reale, e il collegamento alla scheda in corso".
+
+  E' un link, tutto intero: il motivo per cui esiste e' rientrare nell'allenamento, e un riquadro con
+  un collegamento in fondo chiederebbe di mirare a una parola quando basta il riquadro.
+
+  DUE STATI, e sono due frasi diverse perche' sono due fatti diversi.
+
+  Sotto le sei ore la scheda e' in esecuzione: occhiello nell'accento, orologio che cammina, "da
+  quanto tempo" al secondo. Oltre, non lo e' piu' - nessuno si allena da diciannove ore - e allora il
+  riquadro dice che c'e' un allenamento rimasto aperto, con il giorno in cui e' cominciato, e
+  l'orologio si ferma.
+
+  Quello che NON fa in nessuno dei due casi e' sparire. Niente in questa applicazione chiude una
+  sessione al posto dell'atleta: una lasciata aperta resta aperta, e un promemoria che si arrende
+  dopo qualche ora lascia esattamente lo stato riportato - "mi ritrovo una scheda aperta, non chiusa,
+  e non c'ho modo di richiuderla". Finche' c'e' qualcosa da chiudere, la via per farlo e' qui.
+-->
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<body>
+
+<a th:fragment="runningWorkout" class="running-workout session-counter"
+   th:if="${runningWorkout != null}"
+   th:classappend="${runningWorkout.stillRunning()} ? '' : 'running-workout-stale'"
+   th:href="@{'/sessions/' + ${runningWorkout.id()}}"
+   th:attr="data-session-started=${runningWorkout.startedAtEpochMs()},
+            data-session-running=${runningWorkout.stillRunning()} ? 'yes' : null">
+
+    <span class="session-counter-eyebrow">
+        <span th:if="${runningWorkout.stillRunning()}"
+              th:text="#{session.counter.running}">Running</span>
+        <span th:unless="${runningWorkout.stillRunning()}"
+              th:text="#{session.counter.left}">Left open</span>
+        <span class="session-counter-plan" th:text="${runningWorkout.planName()}">Push Day</span>
+    </span>
+
+    <!--/* In esecuzione: l'orologio, che il server stampa gia' giusto e app.js riscrive ogni
+         secondo. Rimasto aperto: il giorno in cui e' cominciato, perche' "31:12:44" non e' una
+         risposta alla domanda "da quando?". */-->
+    <span class="session-counter-time" data-session-clock
+          th:if="${runningWorkout.stillRunning()}"
+          th:text="${runningWorkout.elapsedLabel()}">0:00:00</span>
+    <span class="running-workout-since" th:unless="${runningWorkout.stillRunning()}"
+          th:text="${when.format(runningWorkout.startedAt(), 'EEE dd/MM HH:mm')}">ven 28/08 19:12</span>
+
+    <span class="running-workout-back">
+        <span th:if="${runningWorkout.stillRunning()}"
+              th:text="#{session.counter.back}">Back to the workout</span>
+        <span th:unless="${runningWorkout.stillRunning()}"
+              th:text="#{session.counter.close}">Open it to finish or delete it</span>
+    </span>
+</a>
+
+</body>
+</html>

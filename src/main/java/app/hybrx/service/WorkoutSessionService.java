@@ -1,6 +1,7 @@
 package app.hybrx.service;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -16,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import app.hybrx.dto.GymCoachReply;
+import app.hybrx.dto.RunningWorkout;
 import app.hybrx.dto.SetFields;
 import app.hybrx.dto.WorkoutExerciseLogView;
 import app.hybrx.dto.WorkoutSessionSummary;
@@ -231,6 +233,38 @@ public class WorkoutSessionService {
             // "Esegui" stays instant.
             exerciseLog.suggestRaise(exercise.getCoachRaiseStepKg());
         });
+    }
+
+    /**
+     * How long a started workout is still described as being under way.
+     *
+     * <p>Six hours. Long enough for any real session including a long break, short enough that one
+     * opened yesterday is not still described as happening. Past it the reminder stays on the page —
+     * there is a workout to close and nothing else will close it — but it stops saying "in
+     * esecuzione" and stops its clock, because both had become untrue.
+     */
+    private static final java.time.Duration STILL_RUNNING = java.time.Duration.ofHours(6);
+
+    /**
+     * The workout that is open, if there is one.
+     *
+     * <p>What the home page's reminder is built from: the schedule's name, a clock, and the way back
+     * into it. The newest unfinished session wins — an athlete can only be in one gym at a time, and
+     * if two are open the one they just pressed "Esegui" on is the one they are standing in.
+     *
+     * <p>It is offered whatever its age, deliberately. Nothing in this application closes a session
+     * on the athlete's behalf, so one left open stays open; a reminder that gave up after a few hours
+     * would leave exactly the state Davide reported — a schedule open, not closed, with no way to
+     * close it. What changes with age is what the reminder says, not whether it is there.
+     */
+    @Transactional(readOnly = true)
+    public Optional<RunningWorkout> inProgress(UUID userId) {
+        Instant fresh = Instant.now().minus(STILL_RUNNING);
+        return sessions.findByUserIdAndFinishedAtIsNullOrderByStartedAtDesc(userId, PageRequest.of(0, 1))
+                .stream()
+                .findFirst()
+                .map(session -> new RunningWorkout(session.getId(), session.getPlanName(),
+                        session.getStartedAt(), session.getStartedAt().isAfter(fresh)));
     }
 
     @Transactional(readOnly = true)
