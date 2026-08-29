@@ -44,10 +44,14 @@ class RunningWorkoutTest {
     private final WorkoutSessionRepository sessions = mock(WorkoutSessionRepository.class);
 
     private WorkoutSessionService service() {
+        return service(mock(InAppWorkoutHistory.class));
+    }
+
+    private WorkoutSessionService service(InAppWorkoutHistory history) {
         return new WorkoutSessionService(sessions,
                 mock(app.hybrx.repository.TrainingPlanRepository.class),
                 mock(app.hybrx.util.IdGenerator.class), mock(GymCoachService.class),
-                mock(InAppWorkoutHistory.class), mock(AthleteClock.class),
+                history, mock(AthleteClock.class),
                 mock(org.springframework.transaction.support.TransactionTemplate.class),
                 mock(LoadProgression.class));
     }
@@ -117,6 +121,42 @@ class RunningWorkoutTest {
         open();
 
         assertThat(service().inProgress(athlete)).isEmpty();
+    }
+
+    /**
+     * The two ways out of a workout, and both have to close it.
+     *
+     * <p>Reported: <i>"se faccio elimina allenamento prima di averlo terminato dà errore e mantiene
+     * scheda aperta e timer in home"</i>. Deleting an unfinished workout used to go looking for the
+     * activity row that is written at "Termina Allenamento" — which for a session that never finished
+     * does not exist. Nothing is asked for now, so the route out of a workout somebody is stuck in is
+     * one delete and nothing else.
+     */
+    @Test
+    @DisplayName("deleting a workout that never finished touches nothing but the workout")
+    void deletingAnUnfinishedWorkoutIsJustTheDelete() {
+        WorkoutSession open = startedAt(Instant.now().minusSeconds(600));
+        when(sessions.findByIdAndUserId(open.getId(), athlete)).thenReturn(java.util.Optional.of(open));
+        InAppWorkoutHistory history = mock(InAppWorkoutHistory.class);
+
+        assertThat(service(history).delete(athlete, open.getId())).isTrue();
+
+        verify(sessions).delete(open);
+        org.mockito.Mockito.verifyNoInteractions(history);
+    }
+
+    /** A finished one does have a companion row in the history, and it goes with it. */
+    @Test
+    @DisplayName("deleting a finished workout also removes its row from the history")
+    void deletingAFinishedWorkoutTidiesUpAfterIt() {
+        WorkoutSession done = startedAt(Instant.now().minusSeconds(3600));
+        done.finish();
+        when(sessions.findByIdAndUserId(done.getId(), athlete)).thenReturn(java.util.Optional.of(done));
+        InAppWorkoutHistory history = mock(InAppWorkoutHistory.class);
+
+        assertThat(service(history).delete(athlete, done.getId())).isTrue();
+
+        verify(history).forget(athlete, done.getId());
     }
 
     /** The reminder's own arithmetic, which is all this record does. */

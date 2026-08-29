@@ -322,8 +322,18 @@ public class WorkoutSessionService {
             sessions.delete(session);
             // And its row in the activity history, which would otherwise be a link to a workout
             // that no longer exists.
-            history.forget(userId, sessionId);
-            log.info("Workout session {} deleted for user {}", sessionId, userId);
+            //
+            //
+            // Only for a workout that finished. The companion activity row is written at "Termina
+            // Allenamento" and at no other moment, so a session deleted before it was ever finished
+            // has nothing to forget — and asking anyway meant a query, an event listener and a cache
+            // eviction on the one path that has to be simplest: getting rid of a workout started by
+            // mistake. Fewer moving parts on the route out of a schedule somebody is stuck in.
+            if (session.getFinishedAt() != null) {
+                history.forget(userId, sessionId);
+            }
+            log.info("Workout session {} deleted for user {} (finished: {})",
+                    sessionId, userId, session.getFinishedAt() != null);
             return true;
         }).orElse(false);
     }

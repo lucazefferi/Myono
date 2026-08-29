@@ -103,6 +103,7 @@ public class WorkoutSessionController {
     @PostMapping("/sessions/{sessionId}/delete")
     public String delete(@PathVariable UUID sessionId,
             @RequestParam(defaultValue = "0") int page,
+            @RequestParam(required = false) String from,
             @RequestHeader(value = "HX-Request", required = false) String htmx,
             Model model) {
 
@@ -110,6 +111,13 @@ public class WorkoutSessionController {
         if (htmx != null) {
             addHistory(model, page);
             return "fragments/workout-history :: historyList";
+        }
+        // Deleted from inside the workout itself: home, not the history list. The workout the
+        // athlete was standing in no longer exists, and the page that shows it is gone with it —
+        // the home is where the "in esecuzione" reminder was, so it is where they can see that the
+        // thing they just deleted has actually gone.
+        if ("tracker".equals(from)) {
+            return "redirect:/dashboard";
         }
         return "redirect:/sessions" + (page > 0 ? "?page=" + page : "");
     }

@@ -328,9 +328,15 @@
           them to another page to get rid of it is a detour for no reason.
 
           No hx-post: this one leaves the page it is on, which is a navigation and not a swap.
+
+          from=tracker manda in home invece che allo storico. Un allenamento cancellato da dentro
+          l'allenamento stesso lascia l'atleta su una pagina che non esiste piu', e la home e' dove
+          stava il promemoria "in esecuzione": tornarci e' vedere che la cosa appena eliminata e'
+          davvero sparita.
         */-->
         <form class="mt-24" th:action="@{'/sessions/' + ${workout.id()} + '/delete'}" method="post"
               th:attr="data-confirm=#{history.deleteConfirm}">
+            <input type="hidden" name="from" value="tracker">
             <button class="btn btn-quiet" type="submit"
                     th:text="#{history.delete}">Delete this workout</button>
         </form>
