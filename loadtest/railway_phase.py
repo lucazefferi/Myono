@@ -36,6 +36,8 @@ UPLOAD_PAYLOAD_KIND = os.environ.get("UPLOAD_PAYLOAD_KIND", "invalid_text")
 UPLOAD_SIZE_BYTES = int(os.environ.get("UPLOAD_SIZE_BYTES", "1024"))
 UPLOAD_FILE_COUNT = int(os.environ.get("UPLOAD_FILE_COUNT", "1"))
 EXTRA_FORM_FIELDS = json.loads(os.environ.get("EXTRA_FORM_FIELDS_JSON", "{}"))
+EXTRA_HEADERS = json.loads(os.environ.get("EXTRA_HEADERS_JSON", "{}"))
+SCENARIOS = json.loads(os.environ.get("SCENARIOS_JSON", "[]"))
 
 
 class CsrfParser(html.parser.HTMLParser):
@@ -179,6 +181,7 @@ def worker(cookie, csrf, deadline):
                 "Cache-Control": "no-cache",
                 "X-Load-Test": RUN_ID,
             }
+            headers.update({str(name): str(value) for name, value in EXTRA_HEADERS.items()})
             if HTTP_METHOD == "POST":
                 headers["Content-Type"] = post_content_type
                 headers["Content-Length"] = str(len(post_body))
@@ -288,8 +291,7 @@ def metrics_summary(samples, errors):
     }
 
 
-def main():
-    cookie, csrf = login_cookie()
+def run_phase(cookie, csrf):
     metric_samples = []
     metric_errors = []
     metric_stop = threading.Event()
@@ -302,8 +304,10 @@ def main():
         )
         metric_thread.start()
     deadline = time.monotonic() + DURATION_SECONDS
+    phase_started = time.perf_counter()
     with concurrent.futures.ThreadPoolExecutor(max_workers=VUS) as pool:
         batches = list(pool.map(lambda _: worker(cookie, csrf, deadline), range(VUS)))
+    wall_seconds = time.perf_counter() - phase_started
     if metric_thread is not None:
         metric_stop.set()
         metric_thread.join(timeout=3.0)
@@ -325,8 +329,10 @@ def main():
         "vus": VUS,
         "requests_per_vu": REQUESTS_PER_VU,
         "duration_s": DURATION_SECONDS,
+        "wall_s": round(wall_seconds, 3),
         "requests": len(rows),
         "rps": round(len(rows) / DURATION_SECONDS, 2),
+        "achieved_rps": round(len(rows) / wall_seconds, 2) if wall_seconds else None,
         "ok": ok,
         "errors": errors,
         "error_rate": round(errors / len(rows), 4) if rows else 1.0,
@@ -357,6 +363,50 @@ def main():
         **metrics_summary(metric_samples, metric_errors),
     }, sort_keys=True), flush=True)
     print(json.dumps(summary, sort_keys=True), flush=True)
+
+
+def configure_scenario(scenario):
+    global TARGET_PATH, VUS, DURATION_SECONDS, TIMEOUT_SECONDS, RUN_ID
+    global HTTP_METHOD, EXPECTED_STATUSES, REQUESTS_PER_VU
+    global UPLOAD_FIELD, UPLOAD_FILENAME, UPLOAD_CONTENT_TYPE
+    global UPLOAD_PAYLOAD_KIND, UPLOAD_SIZE_BYTES, UPLOAD_FILE_COUNT
+    global EXTRA_FORM_FIELDS, EXTRA_HEADERS
+
+    TARGET_PATH = str(scenario.get("path", TARGET_PATH))
+    VUS = int(scenario.get("vus", VUS))
+    DURATION_SECONDS = int(scenario.get("duration_s", DURATION_SECONDS))
+    TIMEOUT_SECONDS = float(scenario.get("timeout_s", TIMEOUT_SECONDS))
+    RUN_ID = str(scenario.get("run_id", RUN_ID))
+    HTTP_METHOD = str(scenario.get("method", HTTP_METHOD)).upper()
+    EXPECTED_STATUSES = {int(item) for item in scenario.get(
+        "expected_statuses", sorted(EXPECTED_STATUSES))}
+    REQUESTS_PER_VU = int(scenario.get("requests_per_vu", REQUESTS_PER_VU))
+    UPLOAD_FIELD = str(scenario.get("upload_field", UPLOAD_FIELD))
+    UPLOAD_FILENAME = str(scenario.get("upload_filename", UPLOAD_FILENAME))
+    UPLOAD_CONTENT_TYPE = str(scenario.get("upload_content_type", UPLOAD_CONTENT_TYPE))
+    UPLOAD_PAYLOAD_KIND = str(scenario.get("upload_payload_kind", UPLOAD_PAYLOAD_KIND))
+    UPLOAD_SIZE_BYTES = int(scenario.get("upload_size_bytes", UPLOAD_SIZE_BYTES))
+    UPLOAD_FILE_COUNT = int(scenario.get("upload_file_count", UPLOAD_FILE_COUNT))
+    EXTRA_FORM_FIELDS = dict(scenario.get("extra_form_fields", {}))
+    EXTRA_HEADERS = dict(scenario.get("headers", {}))
+
+
+def main():
+    cookie, csrf = login_cookie()
+    if not SCENARIOS:
+        run_phase(cookie, csrf)
+        return
+    for index, scenario in enumerate(SCENARIOS):
+        configure_scenario(scenario)
+        print(json.dumps({
+            "event": "hybrx_loadtest_phase_start",
+            "index": index,
+            "run_id": RUN_ID,
+            "path": TARGET_PATH,
+            "method": HTTP_METHOD,
+        }, sort_keys=True), flush=True)
+        run_phase(cookie, csrf)
+        time.sleep(float(scenario.get("pause_after_s", 1)))
 
 
 if __name__ == "__main__":
