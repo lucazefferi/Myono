@@ -78,13 +78,24 @@ def login_cookie():
     )
     with opener.open(request, timeout=TIMEOUT_SECONDS) as response:
         final_url = response.geturl()
-        response.read()
+        final_body = response.read().decode("utf-8", errors="replace")
     if "/login" in urllib.parse.urlparse(final_url).path:
         raise RuntimeError("Login failed")
+    authenticated_parser = CsrfParser()
+    authenticated_parser.feed(final_body)
+    if not authenticated_parser.value:
+        request = urllib.request.Request(
+            BASE_URL + "/dashboard",
+            headers={"User-Agent": "hybrx-loadtest/1.0", "X-Load-Test": RUN_ID},
+        )
+        with opener.open(request, timeout=TIMEOUT_SECONDS) as response:
+            authenticated_parser.feed(response.read().decode("utf-8", errors="replace"))
+    if not authenticated_parser.value:
+        raise RuntimeError("Authenticated CSRF token not found")
     cookie = "; ".join(f"{item.name}={item.value}" for item in jar)
     if not cookie:
         raise RuntimeError("No authenticated session cookie returned")
-    return cookie, parser.value
+    return cookie, authenticated_parser.value
 
 
 def percentile(sorted_values, quantile):
