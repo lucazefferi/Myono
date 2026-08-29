@@ -6,17 +6,27 @@
 </head>
 <body>
 <main class="app-shell">
-    <div class="card">
-        <h1 class="page-title" th:text="#{plan.heading}">Gym schedules</h1>
-        <p class="muted" th:text="#{plan.intro}">
-            One schedule per session. Nothing here counts towards your training load.
-        </p>
-
-        <form class="plan-inline" th:action="@{/plans}" method="post">
-            <label for="plan-name" th:text="#{plan.field.name}">Name</label>
-            <input type="text" id="plan-name" name="name" maxlength="120" required
-                   th:attr="placeholder=#{plan.field.namePlaceholder}">
-            <button class="btn btn-primary" type="submit" th:text="#{plan.create}">Create</button>
+    <!--/*
+      La creazione, compressa. Prima era un campo "Nome della scheda" piu' un bottone Crea a tutta
+      larghezza, che occupavano piu' spazio del resto della pagina; chiesto di stringerli in un "+"
+      di lato. Il nome non si chiede piu' qui: il "+" crea la scheda e porta dritto all'editor
+      dettagliato - dove il nome, gli esercizi e la lettura da foto ci sono gia' - cosi' c'e' un
+      solo posto dove una scheda si compila, invece di due passaggi. Il POST senza nome vale una
+      scheda "Scheda" che si rinomina nell'editor, la stessa cosa che faceva Crea con il campo
+      vuoto.
+    */-->
+    <div class="card plan-head">
+        <div class="plan-head-text">
+            <h1 class="page-title" th:text="#{plan.heading}">Gym schedules</h1>
+            <p class="muted" th:text="#{plan.intro}">
+                One schedule per session. Nothing here counts towards your training load.
+            </p>
+        </div>
+        <form th:action="@{/plans}" method="post" class="plan-new-form">
+            <button class="plan-new" type="submit">
+                <span class="plan-new-plus" aria-hidden="true">+</span>
+                <span class="plan-new-label" th:text="#{plan.createNew}">Create a new schedule</span>
+            </button>
         </form>
     </div>
 

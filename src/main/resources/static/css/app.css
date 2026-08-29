@@ -1620,6 +1620,51 @@ input[type="file"] {
 .plan-add input[type="number"] { flex: 0 0 96px; }
 .plan-add button { flex: 0 0 auto; }
 
+/* ---------- Compact "create a schedule" ----------
+   The name field and the full-width Crea button are gone: creating a schedule is a small "+"
+   beside the heading that lands straight in the detailed editor (name, exercises and photo scan
+   all live there). The row is the title/intro on one side and the pill on the other, wrapping the
+   pill under the text on a narrow screen. */
+.plan-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.plan-head-text { flex: 1 1 240px; min-width: 0; }
+.plan-head-text .page-title { margin-top: 0; }
+.plan-new-form { flex: 0 0 auto; }
+.plan-new {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 14px 7px 8px;
+  border: 1px solid var(--accent-line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--accent-text);
+  font: inherit;
+  font-size: 13px;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.plan-new:hover { border-color: var(--accent); background: var(--accent-soft); }
+.plan-new-plus {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1;
+}
+
 .plan-inline {
   display: flex;
   flex-wrap: wrap;
