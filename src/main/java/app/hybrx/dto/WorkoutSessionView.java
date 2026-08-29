@@ -39,6 +39,37 @@ public record WorkoutSessionView(UUID id, UUID planId, String planName,
                 : java.time.Duration.between(startedAt, finishedAt).toMinutes();
     }
 
+    /**
+     * When the workout started, in epoch milliseconds, for the counter in the tracker.
+     *
+     * <p>A number rather than a formatted time because the only reader is a script, and a script
+     * parsing a printed date is a script that breaks the first time somebody changes the format.
+     */
+    public long startedAtEpochMs() {
+        return startedAt.toEpochMilli();
+    }
+
+    /**
+     * How long this workout has lasted, as {@code h:mm:ss}.
+     *
+     * <p>Rendered by the server so the counter reads correctly before any script runs, and stays
+     * correct if none ever does. On a finished workout this is the final duration and nothing moves
+     * it; while it is running it is the time up to this render, and app.js takes over from there.
+     *
+     * <p>The same subtraction {@link #minutes()} makes, deliberately: the figure ticking upwards
+     * during the session has to be the one that ends up in the recap, or the athlete watches one
+     * number for an hour and is shown another at the end.
+     *
+     * <p>Clamped at zero. An athlete correcting the start time can type one in the future, and a
+     * counter running backwards is a bug that looks like a haunting.
+     */
+    public String elapsedLabel() {
+        java.time.Duration spent = java.time.Duration.between(
+                startedAt, finishedAt != null ? finishedAt : Instant.now());
+        long seconds = Math.max(0L, spent.getSeconds());
+        return "%d:%02d:%02d".formatted(seconds / 3600, (seconds % 3600) / 60, seconds % 60);
+    }
+
     public long completedSets() {
         return exercises.stream().flatMap(e -> e.sets().stream())
                 .filter(WorkoutSetLogView::completed).count();

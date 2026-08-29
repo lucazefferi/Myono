@@ -2253,3 +2253,46 @@
     aggiorna();
   });
 })();
+
+/*
+  Il contatore dell'allenamento in corso.
+
+  Il server stampa l'ora di inizio in millisecondi epoch e la durata gia' calcolata; questo aggiorna
+  la seconda ogni secondo. Senza JavaScript resta la cifra del server, che su una scheda finita e'
+  gia' quella definitiva e su una in corso e' quella al momento del caricamento - una pagina che dice
+  "0:12:30" e non si muove e' meno utile ma non e' sbagliata.
+
+  Un solo intervallo per tutta la pagina, e cerca l'elemento a ogni giro invece di tenerselo: il
+  tracker si fa sostituire intero da HTMX (correggere l'ora di inizio lo rifa' da capo), e un
+  riferimento salvato punterebbe a un nodo che non e' piu' nel documento. Cosi' non serve rilegare
+  niente dopo uno scambio.
+
+  Conta solo finche' data-session-running e' presente. Su un allenamento terminato la cifra e' la
+  durata registrata e non deve muoversi: un numero che sale a scheda chiusa direbbe da quanto e'
+  aperta la pagina, che non e' un dato di allenamento.
+*/
+(function () {
+  'use strict';
+
+  function durata(secondi) {
+    var s = Math.max(0, Math.floor(secondi));
+    var due = function (n) { return n < 10 ? '0' + n : '' + n; };
+    return Math.floor(s / 3600) + ':' + due(Math.floor((s % 3600) / 60)) + ':' + due(s % 60);
+  }
+
+  function aggiorna() {
+    var scatola = document.querySelector('.session-counter[data-session-running]');
+    if (!scatola) return;
+    var quadrante = scatola.querySelector('[data-session-clock]');
+    var inizio = parseInt(scatola.getAttribute('data-session-started'), 10);
+    if (!quadrante || isNaN(inizio)) return;
+    quadrante.textContent = durata((Date.now() - inizio) / 1000);
+  }
+
+  // Nessun contatore in pagina, nessun intervallo: questo script sta in fondo a un file che ogni
+  // schermata carica, e un timer al secondo su tutte le altre sarebbe lavoro per niente.
+  if (!document.querySelector('.session-counter')) return;
+
+  aggiorna();
+  window.setInterval(aggiorna, 1000);
+})();

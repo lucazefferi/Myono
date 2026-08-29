@@ -31,9 +31,49 @@
             <span class="status" id="session-sets-done"
                   th:text="#{plan.setsDone(${workout.completedSets()}, ${workout.totalSets()})}">3 / 12</span>
         </div>
-        <p class="muted" th:if="${workout.isFinished()}" th:text="#{session.finishedBadge}">
-            Workout finished.
-        </p>
+        <!--/*
+          ---------- il contatore ----------
+
+          Chiesto da Davide: "quando si fa esegui una scheda di allenamento deve mostrare la scheda in
+          esecuzione e un timer che parte da zero e conta".
+
+          Che cosa conta, esattamente: il tempo fra l'inizio della sessione e adesso - cioe' la stessa
+          sottrazione che al termine diventa la durata registrata. Non e' un cronometro a parte che
+          potrebbe dire una cosa diversa da quella che finisce nello storico: e' quella cifra, in
+          anticipo. Percio' se l'atleta corregge l'ora di inizio qui sopra, il contatore si sposta con
+          lei, ed e' giusto cosi' - sta mostrando la durata che si sta per registrare.
+
+          Su una sessione finita non conta piu': mostra la durata definitiva e si ferma. Un numero che
+          cresce a scheda chiusa sarebbe una cifra su quanto e' rimasta aperta la pagina.
+
+          data-session-started e' l'inizio in millisecondi epoch. Sta in un attributo perche' il
+          foglio dei messaggi non arriva a uno script e la CSP non ammette JavaScript in linea: il
+          server dice quando, app.js dice quanto. Senza JavaScript resta scritto il valore stampato
+          dal server, che a scheda finita e' gia' la risposta giusta.
+        */-->
+        <div class="session-counter"
+             th:classappend="${workout.isFinished()} ? 'session-counter-done' : ''"
+             th:attr="data-session-started=${workout.startedAtEpochMs()},
+                      data-session-running=${workout.isFinished()} ? null : 'yes'">
+            <span class="session-counter-eyebrow">
+                <span th:if="${workout.isFinished()}" th:text="#{session.counter.done}">Duration</span>
+                <span th:unless="${workout.isFinished()}" th:text="#{session.counter.running}">Running</span>
+                <span class="session-counter-plan" th:text="${workout.planName()}">Push Day</span>
+            </span>
+            <!--/* Il valore stampato dal server e' quello che si vede prima che lo script parta, e
+                 quello che resta se non parte affatto. */-->
+            <span class="session-counter-time" data-session-clock
+                  th:text="${workout.elapsedLabel()}">0:00:00</span>
+            <span class="session-counter-hint">
+                <span th:if="${workout.isFinished()}" th:text="#{session.finishedBadge}">
+                    Workout finished.
+                </span>
+                <span th:unless="${workout.isFinished()}" th:text="#{session.counter.hint}">
+                    Since you opened this schedule. It is the duration that will be recorded.
+                </span>
+            </span>
+        </div>
+
         <p class="muted" th:unless="${workout.isFinished()}" th:text="#{session.inProgress}">
             In progress — edit anything that differs from the plan as you go.
         </p>
