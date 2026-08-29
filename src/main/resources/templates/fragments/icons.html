@@ -145,6 +145,34 @@
         <path d="M12 3s6 6.6 6 10.5a6 6 0 0 1-12 0C6 9.6 12 3 12 3z"/>
     </svg>
 
+    <!--/* ---------- disciplines, for the week strip ----------
+         Three names outgrew their forty-pixel column - "Camminata" broke mid-word - so in the strip
+         the discipline is drawn rather than written. A barbell for the gym, a winged shoe for
+         running, a plain shoe for walking, each beside a screen-reader label. Same monochrome,
+         currentColor line as the rest of the set. */-->
+
+    <!--/* Pesi: a bar with plates. */-->
+    <svg th:case="'sport-strength'" class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 9v6M7 7v10M17 7v10M20 9v6M7 12h10"/>
+    </svg>
+
+    <!--/* Corsa: a winged shoe — the fast one. A sneaker (sole, toe, three laces) with two wings
+         sweeping up and back off the heel, which is the whole difference from the walking shoe. */-->
+    <svg th:case="'sport-running'" class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M8 16h8l3.4 1.1a1.4 1.4 0 0 1-.4 2.7H8z"/>
+        <path d="M10.5 16v-1.8M13 16v-2.4M15.5 16v-1.8"/>
+        <path d="M8 16 3.2 12.4M8.6 13.4 4.4 10.2"/>
+    </svg>
+
+    <!--/* Camminata: a plain shoe, no wings. The absence of the wings is what says "not running". */-->
+    <svg th:case="'sport-walking'" class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 15h9l4.6 1.5a1.5 1.5 0 0 1-.4 2.9H4z"/>
+        <path d="M7 15v-2M10 15v-2.7M13 15v-2"/>
+    </svg>
+
     <!--/*
       Nothing matched. Renders no element at all rather than a placeholder box: a name this file
       does not know is a typo in a template, and an empty space is a quieter way to be wrong than a

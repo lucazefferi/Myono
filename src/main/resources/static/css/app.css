@@ -7709,21 +7709,33 @@ body.is-dragging-session * {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 1px;
+  gap: 6px;
   font-family: var(--cond);
   font-size: 12px;
   letter-spacing: .2px;
   color: var(--ink);
   text-align: center;
-  /* One word per line and never a broken one: "Camminata" is longer than its column. */
+  /* Le discipline ora sono icone e non vanno a capo; l'overflow-wrap resta per il nome breve
+     delle discipline senza icona propria. */
   overflow-wrap: anywhere;
 }
 .day-rest .week-sport { color: var(--mut2); }
-/* Ogni disciplina e' una riga della colonna, e i chilometri previsti stanno sotto il suo nome:
-   piu' piccoli e in grigio, perche' la parola dice cosa si fa e la cifra quanto. La riga rossa del
-   saltato li prende insieme, ed e' giusto - a non essere successa e' la seduta intera. */
-.week-sport > span { display: block; }
-.week-km { font-size: 10.5px; letter-spacing: 0; color: var(--mut); }
+/* Ogni disciplina e' una voce della colonna: l'icona sopra, i chilometri sotto - la cifra non va
+   mai a capo dove la parola andava. */
+.week-sport > .week-sport-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.week-sport-icon { display: inline-flex; align-items: center; justify-content: center; color: var(--ink); }
+.week-sport-icon .ico { width: 20px; height: 20px; vertical-align: 0; }
+/* Una disciplina senza icona propria tiene il nome breve, condensato come prima. */
+.week-sport-name { display: block; font-family: var(--cond); font-size: 12px; }
+.week-km { display: block; font-size: 10.5px; letter-spacing: 0; color: var(--mut); font-family: var(--mono); }
+/* "Riposo" e' una parola sola e non deve spezzarsi in "Ripos-o": la colonna eredita overflow-wrap
+   dalle discipline, che ora sono icone e non ne hanno piu' bisogno. */
+.week-rest-word { white-space: nowrap; font-family: var(--cond); font-size: 11.5px; }
 /*
   La disciplina programmata e non fatta, barrata di rosso.
 
@@ -7740,6 +7752,20 @@ body.is-dragging-session * {
   text-decoration-color: var(--danger);
   text-decoration-thickness: 2px;
   color: var(--mut2);
+}
+/* Il barrato non attraversa un'icona SVG, quindi la seduta saltata si segna sull'icona a parte:
+   spenta e con una riga rossa in diagonale, la stessa cosa che dice il testo barrato accanto. */
+.week-sport-missed .week-sport-icon { position: relative; color: var(--mut2); opacity: .6; }
+.week-sport-missed .week-sport-icon::after {
+  content: "";
+  position: absolute;
+  left: -2px;
+  right: -2px;
+  top: 50%;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--danger);
+  transform: rotate(-18deg);
 }
 .week-weekday {
   font-family: var(--cond);

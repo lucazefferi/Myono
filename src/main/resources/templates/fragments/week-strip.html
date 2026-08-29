@@ -78,9 +78,25 @@
                  parola per sette chilometri e ventuno, e la colonna non aveva modo di distinguerle.
                  Solo dove il programma porta una distanza - una seduta scritta in minuti non ne ha
                  una, e la palestra non ne ha mai. */-->
-            <span th:each="sport : ${col.sports()}"
+            <!--/*
+              La disciplina come icona, non come parola. "Camminata" e "Pesi" sotto una spunta
+              andavano a capo dentro quaranta pixel - "Cammin ata" - e chiesto: "se il testo e'
+              troppo lungo metti delle icone piuttosto (bilanciere pesi, scarpa con ali corsa,
+              scarpa camminata)". Corsa, camminata e pesi sono le tre lunghe e diventano icone; una
+              disciplina senza icona propria (bici, nuoto, trekking) tiene il nome breve. I km
+              restano sotto, che non vanno mai a capo. Un'etichetta invisibile porta il nome allo
+              screen reader, che un'icona da sola non direbbe.
+            */-->
+            <span th:each="sport : ${col.sports()}" class="week-sport-item"
                   th:classappend="${sport.missed()} ? 'week-sport-missed' : ''">
-                <span th:text="#{'sport.short.' + ${sport.name()}}">Corsa</span>
+                <span class="week-sport-icon" th:switch="${sport.name()}">
+                    <span th:case="'running'" th:replace="~{fragments/icons :: icon('sport-running')}"></span>
+                    <span th:case="'walking'" th:replace="~{fragments/icons :: icon('sport-walking')}"></span>
+                    <span th:case="'strength'" th:replace="~{fragments/icons :: icon('sport-strength')}"></span>
+                    <span th:case="*" class="week-sport-name"
+                          th:text="#{'sport.short.' + ${sport.name()}}">Corsa</span>
+                </span>
+                <span class="sr-only" th:text="#{'sport.short.' + ${sport.name()}}">Corsa</span>
                 <span class="week-km" th:if="${sport.hasKm()}"
                       th:text="${sport.kmLabel(#locale)} + ' km'">7 km</span>
             </span>
