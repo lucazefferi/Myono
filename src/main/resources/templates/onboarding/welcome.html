@@ -37,6 +37,19 @@
                 </li>
             </ul>
 
+            <!--/*
+              "Niente di questo e' definitivo", prima ancora di cominciare.
+
+              Chiesto da Davide, su questa schermata e sull'ultima. Qui perche' e' chi sta decidendo
+              se rispondere ad avere bisogno di saperlo: un peso o una data che sembrano scolpiti si
+              scrivono a caso o non si scrivono, e le domande obbligatorie qui sotto sono esattamente
+              quelle che non conviene tirare a indovinare.
+            */-->
+            <p class="setup-note">
+                <span th:text="#{onboarding.editable}">You can change all of this later.</span>
+                <span th:text="#{onboarding.editable.where}">In your profile.</span>
+            </p>
+
             <a class="btn btn-primary btn-block" th:href="@{/welcome/body}"
                th:text="#{onboarding.welcome.start}">Let's start</a>
 

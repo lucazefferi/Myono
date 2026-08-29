@@ -54,7 +54,23 @@
         </div>
 
         <form th:action="@{/profile}" th:object="${form}" method="post">
-            <label for="displayName" th:text="#{field.displayName}">Display name</label>
+            <!--/*
+              Gli stessi campi che la configurazione guidata pretende, segnati anche qui.
+
+              Con una differenza detta a parole nella legenda: qui non bloccano. Cancellare il peso
+              sei mesi dopo e' una cosa che si puo' fare - lo dice l'avviso in home, non una porta
+              sbarrata - ma l'atleta deve sapere che cosa smette di funzionare quando lo fa, prima di
+              farlo e non dopo.
+            */-->
+            <p class="required-legend">
+                <span class="field-req" aria-hidden="true">*</span>
+                <span th:text="#{profile.needed.legend}">The coach reads these.</span>
+            </p>
+
+            <label for="displayName">
+                <span th:text="#{field.displayName}">Display name</span>
+                <span class="field-req" th:attr="title=#{profile.needed.mark}">*</span>
+            </label>
             <input type="text" id="displayName" th:field="*{displayName}" required>
             <div class="field-error" th:if="${#fields.hasErrors('displayName')}" th:errors="*{displayName}"></div>
 
@@ -67,11 +83,17 @@
             <h3 class="form-section" id="biometrics-required"
                 th:text="#{profile.section.required}">Required data</h3>
 
-            <label for="birthDate" th:text="#{field.birthDate}">Date of birth</label>
+            <label for="birthDate">
+                <span th:text="#{field.birthDate}">Date of birth</span>
+                <span class="field-req" th:attr="title=#{profile.needed.mark}">*</span>
+            </label>
             <input type="date" id="birthDate" th:field="*{birthDate}">
             <div class="field-error" th:if="${#fields.hasErrors('birthDate')}" th:errors="*{birthDate}"></div>
 
-            <label for="weightKg" th:text="#{field.weight}">Weight (kg)</label>
+            <label for="weightKg">
+                <span th:text="#{field.weight}">Weight (kg)</span>
+                <span class="field-req" th:attr="title=#{profile.needed.mark}">*</span>
+            </label>
             <input type="number" step="0.1" id="weightKg" th:field="*{weightKg}">
             <div class="field-error" th:if="${#fields.hasErrors('weightKg')}" th:errors="*{weightKg}"></div>
 
@@ -93,11 +115,17 @@
                 Add your neck measurement to estimate body fat.
             </p>
 
-            <label for="heightCm" th:text="#{field.height}">Height (cm)</label>
+            <label for="heightCm">
+                <span th:text="#{field.height}">Height (cm)</span>
+                <span class="field-req" th:attr="title=#{profile.needed.mark}">*</span>
+            </label>
             <input type="number" step="0.1" id="heightCm" th:field="*{heightCm}">
             <div class="field-error" th:if="${#fields.hasErrors('heightCm')}" th:errors="*{heightCm}"></div>
 
-            <label th:text="#{field.sex}">Sex</label>
+            <label>
+                <span th:text="#{field.sex}">Sex</span>
+                <span class="field-req" th:attr="title=#{profile.needed.mark}">*</span>
+            </label>
             <div class="pick-row">
                 <label class="pick" th:each="option : ${sexes}">
                     <input type="radio" th:field="*{sex}" th:value="${option.id()}">

@@ -2041,6 +2041,49 @@ input[type="file"] {
 .running-workout-stale .session-counter-eyebrow,
 .running-workout-stale .running-workout-back { color: var(--mut2); }
 
+/*
+  Quali risposte bloccano, dette prima del rifiuto.
+
+  L'asterisco nell'accento accanto all'etichetta, e una legenda sopra al modulo che dice che cosa
+  significa - un asterisco senza legenda e' una convenzione che si presume, e questa e' la prima
+  schermata dell'applicazione. "facoltativo" a parole sugli altri due campi della stessa schermata:
+  fra cinque campi obbligatori, uno non marcato si legge come uno dimenticato.
+
+  Il titolo sul segno resta per chi legge con uno screen reader; la legenda porta aria-hidden sul suo
+  asterisco perche' li' e' decorazione, il significato e' nella frase accanto.
+*/
+.required-legend {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin: 0 0 14px;
+  font-size: 12.5px;
+  color: var(--mut2);
+}
+.field-req {
+  color: var(--accent-text);
+  font-weight: 700;
+  margin-left: 3px;
+}
+.field-optional {
+  margin-left: 6px;
+  font-family: var(--cond);
+  font-size: 11.5px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--mut2);
+}
+
+/* "Niente di questo e' definitivo", sulla prima schermata della configurazione e sull'ultima. */
+.setup-note {
+  margin-top: 18px;
+  padding-left: 12px;
+  border-left: 2px solid var(--line);
+  font-size: 13px;
+  color: var(--mut2);
+}
+.setup-note a { color: var(--accent-text); }
+
 .session-when { margin-top: 10px; }
 .session-when > summary { cursor: pointer; list-style: none; }
 .session-when > summary::-webkit-details-marker { display: none; }

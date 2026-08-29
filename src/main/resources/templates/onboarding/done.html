@@ -54,6 +54,20 @@
             <p class="muted" th:if="${missing.isEmpty()}"
                th:text="#{onboarding.done.complete}">Everything is answered.</p>
 
+            <!--/*
+              "Niente di questo e' definitivo", detto anche alla fine.
+
+              Chiesto da Davide: il promemoria va sulla prima schermata e su questa. Sulla prima
+              serve a far rispondere - una domanda che sembra irreversibile e' una domanda a cui si
+              risponde male o non si risponde. Qui serve a chi ha risposto in fretta per arrivare in
+              fondo: e' l'ultimo momento in cui possiamo dire dove si torna, e senza questa riga la
+              risposta e' cercare per conto proprio.
+            */-->
+            <p class="setup-note">
+                <span th:text="#{onboarding.editable}">You can change all of this later.</span>
+                <a th:href="@{/profile}" th:text="#{onboarding.editable.where}">In your profile</a>
+            </p>
+
             <form method="post" th:action="@{/welcome/close}">
                 <input type="hidden" name="to" th:if="${hasProposal}" value="/planned">
                 <button class="btn btn-primary btn-block mt-24" type="submit"

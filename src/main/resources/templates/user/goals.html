@@ -68,6 +68,16 @@
             <p class="muted" th:text="#{goals.disciplinesHint}">
                 Pick everything that applies, and say how many sessions a week you are aiming for.
             </p>
+            <!--/*
+              L'unica risposta obbligatoria di questa pagina: almeno una disciplina. E' anche la
+              seconda domanda che la configurazione guidata non lascia saltare, ed e' segnata allo
+              stesso modo li' e qui - lo stesso vincolo detto in due lingue diverse sarebbe due
+              vincoli, per chi legge.
+            */-->
+            <p class="required-legend">
+                <span class="field-req" aria-hidden="true">*</span>
+                <span th:text="#{goals.disciplines.required}">Pick at least one.</span>
+            </p>
             <ul class="discipline-list">
                 <!--/*
                   Le quattro discipline vere: corsa, palestra, camminata, trail. Ognuna con quante

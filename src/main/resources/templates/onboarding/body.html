@@ -31,8 +31,24 @@
                 Weight and height give the calories; the date of birth gives the heart-rate zones.
             </p>
 
+            <!--/*
+              Quali campi sono obbligatori, detto prima di chiederli.
+
+              La procedura gia' rifiutava di andare avanti senza, e lo diceva solo dopo: si premeva
+              "Continua", si tornava sulla stessa schermata e si andava a cercare quale riga si fosse
+              colorata. L'asterisco lo dice prima, la legenda dice che cosa significa, e insieme
+              rendono il rifiuto prevedibile invece che sorprendente.
+            */-->
+            <p class="required-legend">
+                <span class="field-req" aria-hidden="true">*</span>
+                <span th:text="#{onboarding.required.legend}">Required to continue.</span>
+            </p>
+
             <form th:action="@{/welcome/body}" th:object="${bodyForm}" method="post">
-                <label for="displayName" th:text="#{field.displayName}">Display name</label>
+                <label for="displayName">
+                    <span th:text="#{field.displayName}">Display name</span>
+                    <span class="field-req" th:attr="title=#{onboarding.required.mark}">*</span>
+                </label>
                 <input type="text" id="displayName" th:field="*{displayName}" required>
                 <div class="field-error" th:if="${#fields.hasErrors('displayName')}"
                      th:errors="*{displayName}"></div>
@@ -40,7 +56,10 @@
                 <!--/* required on the four the setup insists on, so the browser says so before the
                      round trip. The server refuses them as well: a required attribute is a courtesy,
                      not a rule - it is absent from any request made by hand. */-->
-                <label for="birthDate" th:text="#{field.birthDate}">Date of birth</label>
+                <label for="birthDate">
+                    <span th:text="#{field.birthDate}">Date of birth</span>
+                    <span class="field-req" th:attr="title=#{onboarding.required.mark}">*</span>
+                </label>
                 <input type="date" id="birthDate" th:field="*{birthDate}" required>
                 <div class="field-error" th:if="${#fields.hasErrors('birthDate')}"
                      th:errors="*{birthDate}"></div>
@@ -50,19 +69,28 @@
                     Your age comes from this, so it stays right.
                 </p>
 
-                <label for="weightKg" th:text="#{field.weight}">Weight (kg)</label>
+                <label for="weightKg">
+                    <span th:text="#{field.weight}">Weight (kg)</span>
+                    <span class="field-req" th:attr="title=#{onboarding.required.mark}">*</span>
+                </label>
                 <input type="number" step="0.1" id="weightKg" th:field="*{weightKg}" required>
                 <div class="field-error" th:if="${#fields.hasErrors('weightKg')}"
                      th:errors="*{weightKg}"></div>
 
-                <label for="heightCm" th:text="#{field.height}">Height (cm)</label>
+                <label for="heightCm">
+                    <span th:text="#{field.height}">Height (cm)</span>
+                    <span class="field-req" th:attr="title=#{onboarding.required.mark}">*</span>
+                </label>
                 <input type="number" step="0.1" id="heightCm" th:field="*{heightCm}" required>
                 <div class="field-error" th:if="${#fields.hasErrors('heightCm')}"
                      th:errors="*{heightCm}"></div>
 
                 <!--/* Radios rather than a select, as on the profile page: two options both worth
                      seeing, and a group that works without opening anything. */-->
-                <label th:text="#{field.sex}">Sex</label>
+                <label>
+                    <span th:text="#{field.sex}">Sex</span>
+                    <span class="field-req" th:attr="title=#{onboarding.required.mark}">*</span>
+                </label>
                 <div class="pick-row">
                     <label class="pick" th:each="option : ${sexes}">
                         <input type="radio" th:field="*{sex}" th:value="${option.id()}" required>
@@ -72,7 +100,10 @@
                 <div class="field-error" th:if="${#fields.hasErrors('sex')}" th:errors="*{sex}"></div>
                 <p class="muted" th:text="#{profile.sexHint}">Used by the formulas, nothing else.</p>
 
-                <label for="lifestyle" th:text="#{field.lifestyle}">Lifestyle</label>
+                <label for="lifestyle">
+                    <span th:text="#{field.lifestyle}">Lifestyle</span>
+                    <span class="field-optional" th:text="#{onboarding.optional.mark}">optional</span>
+                </label>
                 <select id="lifestyle" th:field="*{lifestyle}">
                     <option value="" th:text="#{field.lifestyle.unset}">Not stated</option>
                     <option th:each="option : ${lifestyles}" th:value="${option.id()}"
@@ -81,7 +112,10 @@
 
                 <!--/* Optional, and said so: an athlete who has never had it measured should skip this
                      rather than invent a number the training load would then be computed from. */-->
-                <label for="maxHr" th:text="#{field.maxHr}">Max heart rate (bpm)</label>
+                <label for="maxHr">
+                    <span th:text="#{field.maxHr}">Max heart rate (bpm)</span>
+                    <span class="field-optional" th:text="#{onboarding.optional.mark}">optional</span>
+                </label>
                 <input type="number" id="maxHr" th:field="*{maxHr}">
                 <p class="muted" th:text="#{profile.maxHrHint}">Leave empty to estimate it as 220 − age.</p>
                 <div class="field-error" th:if="${#fields.hasErrors('maxHr')}" th:errors="*{maxHr}"></div>
