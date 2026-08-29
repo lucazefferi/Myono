@@ -2084,6 +2084,57 @@ input[type="file"] {
 }
 .setup-note a { color: var(--accent-text); }
 
+/*
+  Il selettore della distanza: due rotelle affiancate, chilometri e centinaia di metri.
+
+  Sono due <select> nativi, quindi sul telefono sono la rotella del sistema e sul desktop due
+  tendine - nessuna riga di JavaScript e nessuna dipendenza per una cosa che il browser fa gia'.
+  L'unita' sta accanto e non dentro all'opzione: dentro si ripeterebbe cento volte nell'elenco.
+*/
+.manual-distance { display: flex; align-items: center; gap: 12px; }
+.manual-wheel { display: flex; align-items: baseline; gap: 6px; }
+.manual-wheel select { width: auto; min-width: 84px; margin: 0; }
+.manual-wheel-unit {
+  font-family: var(--cond);
+  font-size: 13px;
+  letter-spacing: 1px;
+  color: var(--mut2);
+}
+
+/*
+  La risposta del riquadro: registrata, poi il passo, la velocita' e le calorie.
+
+  Un blocco suo e non .alert-success, che in questa applicazione e' un messaggio fisso in cima che
+  svanisce in quattro secondi: giusto per "salvato", sbagliato per tre cifre da leggere. Bordo a
+  sinistra nel verde delle conferme, come il promemoria dell'allenamento aperto ha il suo
+  nell'accento - e' un valore, non un avviso.
+*/
+.manual-result {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 14px;
+  padding: 10px 0 10px 12px;
+  border-left: 3px solid var(--ok);
+}
+.manual-result-said {
+  font-family: var(--cond);
+  font-size: 12px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--ok);
+}
+.manual-result-figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.manual-result-note { font-size: 12.5px; color: var(--mut2); }
+
 .session-when { margin-top: 10px; }
 .session-when > summary { cursor: pointer; list-style: none; }
 .session-when > summary::-webkit-details-marker { display: none; }

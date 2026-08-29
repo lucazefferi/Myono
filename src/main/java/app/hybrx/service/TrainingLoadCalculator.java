@@ -54,6 +54,39 @@ public class TrainingLoadCalculator {
         }
 
         double minutes = durationSeconds / 60.0;
-        return minutes * heartRateReserve * INTENSITY_FACTOR * Math.exp(EXPONENT_FACTOR * heartRateReserve);
+        return trimp(minutes, heartRateReserve);
+    }
+
+    /**
+     * The same score for a session whose intensity was worked out rather than measured.
+     *
+     * <p>For workouts the athlete typed in. There is no heart rate behind them, so the caller
+     * derives the fraction of effort another way — from the pace, see {@link ManualEffort} — and this
+     * applies Banister's own weighting to it. Here rather than there because the formula has one
+     * home: a manual session and an imported one land in the same acute and chronic totals, and two
+     * expressions of one exponential would drift apart the first time either was corrected.
+     *
+     * <p>Clamped to the range a heart-rate reserve can occupy. A fraction above one is an estimate
+     * that overshot, not somebody training beyond their maximum, and the exponential would turn that
+     * overshoot into a very large number.
+     *
+     * @param durationSeconds how long the session lasted
+     * @param intensityFraction how hard it was, 0 to 1, standing in for the heart-rate reserve
+     * @return the estimated TRIMP, or null when there is nothing to compute it from
+     */
+    public Double estimateFromIntensity(Integer durationSeconds, Double intensityFraction) {
+        if (durationSeconds == null || durationSeconds <= 0 || intensityFraction == null) {
+            return null;
+        }
+        double fraction = Math.max(0, Math.min(1, intensityFraction));
+        if (fraction == 0) {
+            return 0.0;
+        }
+        return trimp(durationSeconds / 60.0, fraction);
+    }
+
+    /** Banister's weighting itself, in one place: minutes, weighted exponentially by intensity. */
+    private static double trimp(double minutes, double intensity) {
+        return minutes * intensity * INTENSITY_FACTOR * Math.exp(EXPONENT_FACTOR * intensity);
     }
 }

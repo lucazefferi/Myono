@@ -3,9 +3,6 @@ package app.hybrx.service;
 import app.hybrx.dto.AthleteProfile;
 import app.hybrx.dto.MacroTargetForm;
 import app.hybrx.model.AthleteGoal;
-import app.hybrx.model.Sex;
-import java.time.LocalDate;
-import java.time.Period;
 import java.util.List;
 import org.springframework.stereotype.Service;
 
@@ -77,12 +74,6 @@ public class NutritionTargets {
     private static final int KCAL_PER_G_CARB = 4;
     private static final int KCAL_PER_G_FAT = 9;
 
-    /** Assumed when the profile has no date of birth: old enough to be a conservative estimate. */
-    private static final int DEFAULT_AGE = 35;
-
-    /** Assumed when the profile has no height, in centimetres. */
-    private static final int DEFAULT_HEIGHT_CM = 175;
-
     /**
      * The day's targets, or {@link Targets#none()} when the profile cannot support an estimate.
      *
@@ -153,22 +144,20 @@ public class NutritionTargets {
      * <p>With the athlete's own constant when they have told us: +5 for men, -161 for women, and the
      * midpoint of the two when they have not. That gap is 166 kcal a day — more than the meal
      * somebody would skip to hit a target — which is why the question is asked rather than averaged
-     * away. Height falls back to {@link #DEFAULT_HEIGHT_CM} for the same reason a missing weight
-     * does not: a target is worth computing from three figures out of four.
+     * away. Height and age fall back to a stand-in for the same reason a missing weight does not: a
+     * target is worth computing from three figures out of four.
      *
-     * <p>One method rather than the formula written twice. It used to be public and copied inline
-     * into {@link #forProfile}, which meant the floor a cut is held to and the figure the rest of
-     * the application could ask for were two expressions that happened to agree. Package-private
-     * now: {@code forProfile} is the only caller, and the test in this package asserts the floor
-     * against the same arithmetic the target was built from rather than a second copy of it.
+     * <p>One method rather than the formula written twice, and now one class: it moved to
+     * {@link RestingMetabolism} when the workout estimate needed the same figure — a MET is a
+     * multiple of resting metabolism, so pricing an hour of training against the athlete's own
+     * resting rate is what makes their age, height and sex count. Two copies of Mifflin-St Jeor,
+     * one under the nutrition target and one under the calories of a session, would be two
+     * expressions that happen to agree until one of them is corrected.
      *
      * @return kcal a day at rest; the caller has already established the profile has a weight
      */
     double restingKcal(AthleteProfile profile) {
-        double weight = profile.weightKg().doubleValue();
-        double height = profile.heightCm() == null
-                ? DEFAULT_HEIGHT_CM : profile.heightCm().doubleValue();
-        return 10 * weight + 6.25 * height - 5 * ageOf(profile.birthDate()) + sexConstant(profile);
+        return RestingMetabolism.kcalPerDay(profile);
     }
 
     /**
@@ -209,27 +198,7 @@ public class NutritionTargets {
         return value != null && (value < min || value > max);
     }
 
-    /**
-     * The Mifflin-St Jeor constant for this athlete: +5 for men, -161 for women.
-     *
-     * <p>The midpoint when sex is unstated, which is what this application used for everybody before
-     * the question existed. The gap is 166 kcal a day - more than the meal somebody would skip to hit
-     * a target - which is why it is asked rather than averaged away.
-     */
-    private static double sexConstant(AthleteProfile profile) {
-        if (profile.sex() == null) {
-            return -78;
-        }
-        return profile.sex() == Sex.MALE ? 5 : -161;
-    }
 
-    private static int ageOf(LocalDate birthDate) {
-        if (birthDate == null) {
-            return DEFAULT_AGE;
-        }
-        int years = Period.between(birthDate, LocalDate.now()).getYears();
-        return years > 0 && years < 120 ? years : DEFAULT_AGE;
-    }
 
     /**
      * One day's targets, or nothing at all.

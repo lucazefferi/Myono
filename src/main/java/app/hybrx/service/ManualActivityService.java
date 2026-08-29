@@ -58,19 +58,19 @@ public class ManualActivityService {
 
     private final ActivityRepository activities;
     private final IdGenerator ids;
-    private final WorkoutEnergyEstimate energy;
+    private final ManualEffort effort;
     private final UserService users;
     private final AthleteLanguage language;
     private final org.springframework.context.MessageSource messages;
     private final ApplicationEventPublisher events;
 
     public ManualActivityService(ActivityRepository activities, IdGenerator ids,
-            WorkoutEnergyEstimate energy, UserService users, AthleteLanguage language,
+            ManualEffort effort, UserService users, AthleteLanguage language,
             org.springframework.context.MessageSource messages,
             ApplicationEventPublisher events) {
         this.activities = activities;
         this.ids = ids;
-        this.energy = energy;
+        this.effort = effort;
         this.users = users;
         this.language = language;
         this.messages = messages;
@@ -78,27 +78,32 @@ public class ManualActivityService {
     }
 
     /**
-     * Records one session.
+     * Records one session and hands back what it worked out about it.
      *
-     * @return null when it was written, or a message key saying what the athlete needs to change
+     * @return a {@link Recorded} carrying the refusal to show, or the figures the session yielded
      */
     @Transactional
-    public String record(UUID userId, ManualActivityForm form) {
+    public Recorded record(UUID userId, ManualActivityForm form) {
         SportType sport = sportOf(form == null ? null : form.sport());
         if (sport == null) {
-            return "manual.error.sport";
+            return Recorded.refused("manual.error.sport");
         }
 
         Integer minutes = wholeNumber(form.durationMin());
         if (minutes == null || minutes <= 0 || minutes > MAX_MINUTES) {
-            return "manual.error.duration";
+            return Recorded.refused("manual.error.duration");
         }
 
         BigDecimal km = null;
         if (sport.isDistanceBased()) {
-            km = decimal(form.distanceKm());
-            if (km == null || km.signum() <= 0 || km.compareTo(MAX_KM) > 0) {
-                return "manual.error.distance";
+            // Two columns, one distance. Either may be left at zero - "5 km" and "800 m" are both
+            // whole answers - so they are added and the sum is what has to be a real distance.
+            Integer wholeKm = wholeNumber(form.distanceKm());
+            Integer metres = wholeNumber(form.distanceM());
+            km = BigDecimal.valueOf(wholeKm == null ? 0 : wholeKm)
+                    .add(BigDecimal.valueOf(metres == null ? 0 : metres, 3));
+            if (km.signum() <= 0 || km.compareTo(MAX_KM) > 0) {
+                return Recorded.refused("manual.error.distance");
             }
         }
 
@@ -106,37 +111,71 @@ public class ManualActivityService {
         if (sport == SportType.OTHER) {
             description = clean(form.description());
             if (description.isBlank()) {
-                return "manual.error.description";
+                return Recorded.refused("manual.error.description");
             }
         }
 
         Set<SorenessArea> areas = sport == SportType.STRENGTH ? areasOf(form.areas()) : Set.of();
 
         int durationSeconds = minutes * 60;
-        BigDecimal bodyMass = bodyMassOf(userId);
+        BigDecimal meters = km == null ? null
+                : km.multiply(BigDecimal.valueOf(1000)).setScale(1, RoundingMode.HALF_UP);
 
         Activity activity = new Activity(ids.newId(), userId, Instant.now(), sport.id());
         activity.setSource(Activity.SOURCE_MANUAL);
         activity.setDurationSeconds(durationSeconds);
         activity.setMovingTimeSeconds(durationSeconds);
         activity.setTitle(titleFor(userId, sport, areas, description));
-        if (km != null) {
-            activity.setDistanceMeters(km.multiply(BigDecimal.valueOf(1000))
+        activity.setDistanceMeters(meters);
+
+        // What the session cost, worked out from what was typed: the pace where there is one, the
+        // calories against this athlete's own resting metabolism, and a training load on the same
+        // scale as an imported workout's.
+        //
+        // The load is the one that changed. It used to be left empty on the honest grounds that
+        // TRIMP needs a heart rate - and the consequence was that an athlete could run ten
+        // kilometres, write it down, and watch the readiness ring not move at all. See ManualEffort
+        // for how the intensity is derived instead of guessed. Deleting the row takes it all back
+        // out again: the ratio is recomputed from the rows that remain, never accumulated.
+        ManualEffort.Effort cost = effort.of(sport, meters, durationSeconds,
+                profileOf(userId), sport == SportType.OTHER
+                        ? WorkoutEnergyEstimate.metForDescription(description) : null);
+        activity.setCalories(cost.kcal());
+        activity.setAvgPaceSecondsPerKm(cost.paceSecondsPerKm());
+        if (cost.trainingLoad() != null) {
+            activity.setTrainingLoad(BigDecimal.valueOf(cost.trainingLoad())
                     .setScale(1, RoundingMode.HALF_UP));
         }
-        // Estimated from the duration, never invented: with no weight on file there is no honest
-        // figure, and the field stays empty rather than carrying a made-up one.
-        activity.setCalories(sport == SportType.OTHER
-                ? energy.estimateKcalFor(description, durationSeconds, bodyMass)
-                : energy.estimateKcal(sport, durationSeconds, bodyMass));
-
-        // Deliberately no training load. TRIMP needs a heart rate and this has none; a number
-        // invented here would land in the acute:chronic ratio the athlete is asked to act on.
 
         activities.save(activity);
         events.publishEvent(new ActivityImportedEvent(userId, activity.getId()));
         log.info("Recorded a manual {} activity for user {}", sport.id(), userId);
-        return null;
+        return Recorded.saved(cost);
+    }
+
+    /**
+     * The outcome of one attempt: what to fix, or what the session came to.
+     *
+     * <p>The figures travel back because the athlete asked to see them — <i>"il box deve restituire
+     * la velocità media e calcolare il dispendio calorico"</i> — and because the alternative was the
+     * page reading them back out of the database it had just written to.
+     *
+     * @param errorKey the message to show and nothing written, or null
+     * @param effort   what the session cost, when it was written
+     */
+    public record Recorded(String errorKey, ManualEffort.Effort effort) {
+
+        static Recorded refused(String errorKey) {
+            return new Recorded(errorKey, null);
+        }
+
+        static Recorded saved(ManualEffort.Effort effort) {
+            return new Recorded(null, effort);
+        }
+
+        public boolean isSaved() {
+            return errorKey == null;
+        }
     }
 
     /**
@@ -206,15 +245,6 @@ public class ManualActivityService {
         }
     }
 
-    /** "7,5" and "7.5" are the same distance; which one arrives depends on the keyboard. */
-    private static BigDecimal decimal(String raw) {
-        try {
-            return raw == null || raw.isBlank()
-                    ? null : new BigDecimal(raw.strip().replace(',', '.'));
-        } catch (NumberFormatException notANumber) {
-            return null;
-        }
-    }
 
     /**
      * One plain line, cut to the column.
@@ -235,11 +265,17 @@ public class ManualActivityService {
         return line.length() <= MAX_DESCRIPTION ? line : line.substring(0, MAX_DESCRIPTION);
     }
 
-    private BigDecimal bodyMassOf(UUID userId) {
+    /**
+     * The athlete's profile, or null when it cannot be read.
+     *
+     * <p>Every figure this class estimates degrades on its own when a field is missing — no weight
+     * means no calories, no profile at all means no training load — so a missing profile is a
+     * quieter row, never a failed save.
+     */
+    private app.hybrx.dto.AthleteProfile profileOf(UUID userId) {
         try {
-            return users.getProfile(userId).weightKg();
+            return users.getProfile(userId);
         } catch (RuntimeException e) {
-            // A missing profile is not a reason to lose the session; the estimate is simply absent.
             return null;
         }
     }

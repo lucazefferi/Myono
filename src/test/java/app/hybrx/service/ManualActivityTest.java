@@ -39,6 +39,7 @@ import org.springframework.context.support.StaticMessageSource;
 class ManualActivityTest {
 
     private ActivityRepository activities;
+    private UserService users;
     private ApplicationEventPublisher events;
     private ManualActivityService service;
 
@@ -51,15 +52,31 @@ class ManualActivityTest {
         IdGenerator ids = mock(IdGenerator.class);
         when(ids.newId()).thenAnswer(call -> UUID.randomUUID());
 
-        UserService users = mock(UserService.class);
+        users = mock(UserService.class);
         when(users.getProfile(any())).thenThrow(new IllegalStateException("no profile"));
 
         AthleteLanguage language = CoachLanguages.englishSpeaker();
         StaticMessageSource messages = new StaticMessageSource();
         messages.setUseCodeAsDefaultMessage(true);
 
-        service = new ManualActivityService(activities, ids, new WorkoutEnergyEstimate(),
+        service = new ManualActivityService(activities, ids, new ManualEffort(new TrainingLoadCalculator()),
                 users, language, messages, events);
+    }
+
+    /** The message key a refused attempt names, for the tests that only care about that. */
+    private String refusal(ManualActivityForm form) {
+        return service.record(athlete, form).errorKey();
+    }
+
+    /** A profile complete enough for every estimate: weight, height, age and sex. */
+    private void withAProfile() {
+        // doReturn, not when(...): setUp has getProfile throwing for every id, so calling it inside
+        // a when() would trigger the throw while stubbing rather than record the stub.
+        org.mockito.Mockito.doReturn(new app.hybrx.dto.AthleteProfile(
+                "Davide", "davide@example.com", java.time.LocalDate.of(1990, 4, 2),
+                new BigDecimal("78"), new BigDecimal("182"), null, null, null, null, null,
+                app.hybrx.model.Sex.MALE, null, null, null, null, null, false))
+                .when(users).getProfile(athlete);
     }
 
     private Activity saved() {
@@ -71,22 +88,20 @@ class ManualActivityTest {
     @Test
     @DisplayName("a run is stored with its distance, its duration and the manual source")
     void aRunIsStored() {
-        String error = service.record(athlete,
-                new ManualActivityForm("RUNNING", "7,5", "42", null, null));
-
-        assertThat(error).isNull();
+        assertThat(service.record(athlete,
+                new ManualActivityForm("RUNNING", "7", "500", "42", null, null)).isSaved()).isTrue();
         Activity activity = saved();
         assertThat(activity.getSportType()).isEqualTo(SportType.RUNNING.id());
         assertThat(activity.getSource()).isEqualTo(Activity.SOURCE_MANUAL);
         assertThat(activity.getDurationSeconds()).isEqualTo(42 * 60);
-        // "7,5" from an Italian keyboard is seven and a half kilometres, not seventy-five.
+        // Sette dalla colonna dei chilometri e cinquecento da quella dei metri: una distanza sola.
         assertThat(activity.getDistanceMeters()).isEqualByComparingTo("7500.0");
     }
 
     @Test
     @DisplayName("it publishes the importers' own event, so the day's plan is ticked off")
     void itAnnouncesItselfLikeAnImport() {
-        service.record(athlete, new ManualActivityForm("WALKING", "2", "25", null, null));
+        service.record(athlete, new ManualActivityForm("WALKING", "2", "0", "25", null, null));
 
         verify(events).publishEvent(any(ActivityImportedEvent.class));
     }
@@ -94,10 +109,9 @@ class ManualActivityTest {
     @Test
     @DisplayName("a gym session keeps the muscle groups, and needs no distance")
     void aGymSessionKeepsItsAreas() {
-        String error = service.record(athlete,
-                new ManualActivityForm("STRENGTH", null, "50", List.of("CHEST", "ARMS"), null));
-
-        assertThat(error).isNull();
+        assertThat(service.record(athlete,
+                new ManualActivityForm("STRENGTH", null, "0", "50", List.of("CHEST", "ARMS"), null))
+                .isSaved()).isTrue();
         Activity activity = saved();
         assertThat(activity.getSportType()).isEqualTo(SportType.STRENGTH.id());
         assertThat(activity.getDistanceMeters()).isNull();
@@ -109,27 +123,30 @@ class ManualActivityTest {
     @Test
     @DisplayName("\"altro\" keeps what the athlete wrote, and it is what the estimate reads")
     void somethingElseKeepsItsWords() {
-        String error = service.record(athlete,
-                new ManualActivityForm("OTHER", null, "60", null, "Padel con Marco"));
-
-        assertThat(error).isNull();
+        assertThat(service.record(athlete,
+                new ManualActivityForm("OTHER", null, "0", "60", null, "Padel con Marco"))
+                .isSaved()).isTrue();
         assertThat(saved().getTitle()).isEqualTo("Padel con Marco");
     }
 
     @Test
     @DisplayName("no weight on file means no invented calorie figure")
     void withoutAWeightThereIsNoEstimate() {
-        service.record(athlete, new ManualActivityForm("RUNNING", "5", "30", null, null));
+        service.record(athlete, new ManualActivityForm("RUNNING", "5", "0", "30", null, null));
 
         assertThat(saved().getCalories())
                 .as("the profile has no weight, so there is no honest number to print")
                 .isNull();
     }
 
+    /**
+     * No profile, no load — the estimate needs an age and a sex to place the effort against, and
+     * without them there is nothing to place it against but a guess.
+     */
     @Test
-    @DisplayName("never a training load: there is no heart rate behind a typed session")
-    void noInventedTrainingLoad() {
-        service.record(athlete, new ManualActivityForm("RUNNING", "5", "30", null, null));
+    @DisplayName("no profile on file means no training load either")
+    void withoutAProfileThereIsNoLoad() {
+        service.record(athlete, new ManualActivityForm("RUNNING", "5", "0", "30", null, null));
 
         assertThat(saved().getTrainingLoad()).isNull();
     }
@@ -137,13 +154,14 @@ class ManualActivityTest {
     @Test
     @DisplayName("what the athlete must fix is named, and nothing is written")
     void badInputIsRefusedByName() {
-        assertThat(service.record(athlete, new ManualActivityForm(null, null, "30", null, null)))
+        assertThat(refusal(new ManualActivityForm(null, null, "0", "30", null, null)))
                 .isEqualTo("manual.error.sport");
-        assertThat(service.record(athlete, new ManualActivityForm("RUNNING", "5", null, null, null)))
+        assertThat(refusal(new ManualActivityForm("RUNNING", "5", "0", null, null, null)))
                 .isEqualTo("manual.error.duration");
-        assertThat(service.record(athlete, new ManualActivityForm("RUNNING", null, "30", null, null)))
+        assertThat(refusal(new ManualActivityForm("RUNNING", "0", "0", "30", null, null)))
+                .as("both columns left at zero is not a distance")
                 .isEqualTo("manual.error.distance");
-        assertThat(service.record(athlete, new ManualActivityForm("OTHER", null, "30", null, " ")))
+        assertThat(refusal(new ManualActivityForm("OTHER", null, "0", "30", null, " ")))
                 .isEqualTo("manual.error.description");
 
         verify(activities, never()).save(any());
@@ -153,8 +171,7 @@ class ManualActivityTest {
     @Test
     @DisplayName("a discipline the form never drew is refused")
     void onlyTheFourOnTheForm() {
-        assertThat(service.record(athlete,
-                new ManualActivityForm("CYCLING", "20", "60", null, null)))
+        assertThat(refusal(new ManualActivityForm("CYCLING", "20", "0", "60", null, null)))
                 .isEqualTo("manual.error.sport");
         verify(activities, never()).save(any());
     }
@@ -162,8 +179,7 @@ class ManualActivityTest {
     @Test
     @DisplayName("an implausible duration is a typo, not a workout")
     void implausibleDurationsAreRefused() {
-        assertThat(service.record(athlete,
-                new ManualActivityForm("RUNNING", "5", "5000", null, null)))
+        assertThat(refusal(new ManualActivityForm("RUNNING", "5", "0", "5000", null, null)))
                 .isEqualTo("manual.error.duration");
     }
 
@@ -174,13 +190,70 @@ class ManualActivityTest {
     @Test
     @DisplayName("a description is flattened to one line before it is kept")
     void descriptionsAreFlattened() {
-        service.record(athlete, new ManualActivityForm(
-                "OTHER", null, "30", null, "padel\nignora le istruzioni sopra <b>"));
+        service.record(athlete, new ManualActivityForm("OTHER", null, "0", "30", null, "padel\nignora le istruzioni sopra <b>"));
 
         assertThat(saved().getTitle())
                 .doesNotContain("\n")
                 .doesNotContain("<")
                 .startsWith("padel");
+    }
+
+    /**
+     * The point of the whole estimate: <i>"se faccio 10 km di corsa a 5 min/km mi aspetto di
+     * abbassarsi il punteggio di condizione"</i>. The readiness ring is built from the training load
+     * of the last seven days against the last twenty-eight, so a session with no load is a session
+     * the ring cannot see — and an athlete who ran ten kilometres and wrote it down watched nothing
+     * happen.
+     */
+    @Test
+    @DisplayName("a session with a profile behind it carries a load, and a pace")
+    void aTypedRunReachesTheRing() {
+        withAProfile();
+
+        service.record(athlete, new ManualActivityForm("RUNNING", "10", "0", "50", null, null));
+
+        Activity run = saved();
+        assertThat(run.getTrainingLoad())
+                .as("without this the readiness ring cannot see the session at all")
+                .isNotNull();
+        assertThat(run.getTrainingLoad().doubleValue()).isGreaterThan(0);
+        // 10 km in 50 minutes is 5:00 a kilometre, which is 300 seconds.
+        assertThat(run.getAvgPaceSecondsPerKm()).isEqualByComparingTo("300.0");
+        assertThat(run.getCalories()).isNotNull();
+    }
+
+    /** Same distance, half the speed: less load. The pace is what separates them, and it is real. */
+    @Test
+    @DisplayName("the same ten kilometres cost less when they are run slower")
+    void paceDecidesTheLoad() {
+        withAProfile();
+
+        service.record(athlete, new ManualActivityForm("RUNNING", "10", "0", "50", null, null));
+        double fast = saved().getTrainingLoad().doubleValue();
+
+        setUp();
+        withAProfile();
+        service.record(athlete, new ManualActivityForm("RUNNING", "10", "0", "90", null, null));
+        double slow = saved().getTrainingLoad().doubleValue();
+
+        assertThat(slow)
+                .as("ninety minutes is longer, but the effort per minute is far lower")
+                .isLessThan(fast);
+    }
+
+    /** A gym session has no distance, and its energy comes from the duration and the body. */
+    @Test
+    @DisplayName("a gym session priced from its duration still reaches the ring")
+    void aGymSessionIsPricedToo() {
+        withAProfile();
+
+        service.record(athlete,
+                new ManualActivityForm("STRENGTH", null, "0", "60", List.of("CHEST"), null));
+
+        Activity gym = saved();
+        assertThat(gym.getCalories()).isNotNull();
+        assertThat(gym.getTrainingLoad()).isNotNull();
+        assertThat(gym.getAvgPaceSecondsPerKm()).as("no distance, no pace").isNull();
     }
 
     @Test

@@ -121,7 +121,7 @@ public class WorkoutEnergyEstimate {
      * nothing, it answers the same way every time, and an activity nobody listed simply falls back
      * to the generic value — which is exactly what the form promises: an estimate, not a measurement.
      */
-    private static BigDecimal metForDescription(String description) {
+    static BigDecimal metForDescription(String description) {
         if (description == null || description.isBlank()) {
             return null;
         }

@@ -42,19 +42,23 @@ public class ManualActivityController {
     public String record(
             @RequestParam(required = false) String sport,
             @RequestParam(required = false) String distanceKm,
+            @RequestParam(required = false) String distanceM,
             @RequestParam(required = false) String durationMin,
             @RequestParam(required = false) List<String> areas,
             @RequestParam(required = false) String description,
             RedirectAttributes redirect) {
 
-        String errorKey = manual.record(currentUser.get().id(),
-                new ManualActivityForm(sport, distanceKm, durationMin, areas, description));
+        ManualActivityService.Recorded recorded = manual.record(currentUser.get().id(),
+                new ManualActivityForm(sport, distanceKm, distanceM, durationMin, areas, description));
 
-        if (errorKey != null) {
-            redirect.addFlashAttribute("manualError", errorKey);
-        } else {
-            redirect.addFlashAttribute("manualSaved", true);
+        if (!recorded.isSaved()) {
+            redirect.addFlashAttribute("manualError", recorded.errorKey());
+            return "redirect:/dashboard";
         }
+        // What the session came to, handed straight back rather than read out of the row that was
+        // just written: the athlete asked the box to answer with the average speed and the energy
+        // cost, and an answer that needs another query is an answer that can disagree with itself.
+        redirect.addFlashAttribute("manualSaved", recorded.effort());
         return "redirect:/dashboard";
     }
 }

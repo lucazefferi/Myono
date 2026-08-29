@@ -19,13 +19,43 @@
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <body>
 
-<details th:fragment="manualActivity" class="manual-entry" data-manual-entry>
+<!--/* Riaperto quando c'e' una risposta da leggere: la cifra appena calcolata dentro a un riquadro
+     chiuso e' una cifra che non esiste. */-->
+<details th:fragment="manualActivity" class="manual-entry" data-manual-entry
+         th:attr="open=${manualSaved != null or manualError != null} ? 'open' : null">
     <summary class="manual-entry-open">
         <span class="manual-entry-plus" aria-hidden="true">+</span>
         <span th:text="#{manual.open}">Add an activity by hand</span>
     </summary>
 
     <div class="manual-entry-body">
+        <!--/*
+          Che cosa e' venuto fuori dalla seduta appena scritta.
+
+          Chiesto: "il box deve restituire la velocita' media e calcolare il dispendio calorico". Sta
+          dentro al riquadro e non fra gli avvisi in cima alla pagina, e non e' un dettaglio di
+          posizione: in questa applicazione .alert-success e' un messaggio che compare in alto e
+          svanisce in quattro secondi. Giusto per "salvato", sbagliato per tre cifre da leggere - un
+          passo, una velocita' e un consumo non si guardano di sfuggita mentre spariscono.
+
+          Il passo c'e' solo dove c'e' una distanza; le calorie solo se il profilo ha un peso, e
+          quando manca lo dice invece di tacere: un campo vuoto si legge come un guasto, una frase si
+          legge come una condizione da sistemare.
+        */-->
+        <div class="manual-result" th:if="${manualSaved != null}">
+            <span class="manual-result-said" th:text="#{manual.saved}">Activity recorded.</span>
+            <span class="manual-result-figures">
+                <span th:if="${manualSaved.hasPace()}"
+                      th:text="#{manual.saved.pace(${manualSaved.paceLabel()})}">5:00 /km</span>
+                <span th:if="${manualSaved.hasPace()}"
+                      th:text="#{manual.saved.speed(${manualSaved.speedLabel(#locale)})}">12,0 km/h</span>
+                <span th:if="${manualSaved.kcal() != null}"
+                      th:text="#{manual.saved.kcal(${manualSaved.kcal()})}">620 kcal</span>
+            </span>
+            <span class="manual-result-note" th:if="${manualSaved.kcal() == null}"
+                  th:text="#{manual.saved.noKcal}">No calorie estimate.</span>
+        </div>
+
         <p class="manual-entry-hint" th:text="#{manual.hint}">
             For training nothing recorded.
         </p>
@@ -44,11 +74,44 @@
                 <option value="OTHER" th:text="#{manual.sport.other}">Something else</option>
             </select>
 
-            <!--/* Corsa e camminata: distanza e durata. */-->
+            <!--/*
+              Corsa e camminata: la distanza, in due colonne che si fanno scorrere.
+
+              Chiesto cosi': "menu a tendina scorrevole, tipo gli anni nella scelta rapida della data
+              di nascita, con scatti di 100 m - due colonne separate, una km e una metri". Due <select>
+              nativi, che sul telefono sono esattamente quella rotella e sul desktop due tendine, e
+              nessuna riga di JavaScript per farli funzionare.
+
+              Meglio di un campo libero per un motivo che non e' l'estetica: una distanza che si
+              ricorda non e' mai piu' precisa di cosi'. Nessuno che scrive a memoria la corsa di ieri
+              intende 7,4832 km - e un campo di testo, invece, accetta la virgola sbagliata, il punto,
+              lo zero di troppo e il "7,5km".
+
+              I minuti restano da digitare: "inserire numeri direttamente, sennò con le rotelle è
+              troppo menoso", ed e' vero - una rotella da 1 a 720 e' un'ora di scorrimento.
+            */-->
             <div class="manual-field" data-manual-for="RUNNING WALKING">
-                <label for="manual-km" th:text="#{manual.field.km}">Distance (km)</label>
-                <input id="manual-km" name="distanceKm" type="text" inputmode="decimal"
-                       autocomplete="off" placeholder="7,5">
+                <p class="manual-field-label" th:text="#{manual.field.km}">Distance</p>
+                <div class="manual-distance">
+                    <span class="manual-wheel">
+                        <select id="manual-km" name="distanceKm"
+                                th:attr="aria-label=#{manual.field.km.whole}">
+                            <option th:each="value : ${#numbers.sequence(0, 99)}"
+                                    th:value="${value}" th:text="${value}"
+                                    th:selected="${value == 0}">0</option>
+                        </select>
+                        <span class="manual-wheel-unit" th:text="#{unit.km}">km</span>
+                    </span>
+                    <span class="manual-wheel">
+                        <select id="manual-m" name="distanceM"
+                                th:attr="aria-label=#{manual.field.km.metres}">
+                            <option th:each="value : ${#numbers.sequence(0, 900, 100)}"
+                                    th:value="${value}" th:text="${value}"
+                                    th:selected="${value == 0}">0</option>
+                        </select>
+                        <span class="manual-wheel-unit" th:text="#{unit.metres}">m</span>
+                    </span>
+                </div>
             </div>
 
             <!--/* Altro: che cosa era. La stima delle calorie parte da queste parole. */-->
@@ -74,7 +137,10 @@
                 </div>
             </div>
 
-            <!--/* La durata la chiedono tutte: e' la cifra da cui si stimano le calorie. */-->
+            <!--/*
+              La durata la chiedono tutte, e si digita: e' la cifra da cui si stima l'energia spesa,
+              e per la palestra - dove non c'e' distanza - e' l'unica insieme ai distretti scelti.
+            */-->
             <label for="manual-min" th:text="#{manual.field.minutes}">Duration (minutes)</label>
             <input id="manual-min" name="durationMin" type="number" min="1" max="720"
                    inputmode="numeric" autocomplete="off" placeholder="45" required>
