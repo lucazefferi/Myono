@@ -71,7 +71,7 @@ class AccentTest {
     void isPaintedFromASingleValue(Accent accent) throws IOException {
         String css = Files.readString(STYLESHEET, StandardCharsets.UTF_8);
         if (accent == Accent.DEFAULT) {
-            assertThat(css).as("the default base lives in :root").contains("--accent-base: #ff1e8e");
+            assertThat(css).as("the default base lives in :root").contains("--accent-base: #e34a7f");
             assertThat(css).as("and so does the default head of the gradient")
                     .contains("--accent-2: #4cc9f0");
         } else {
