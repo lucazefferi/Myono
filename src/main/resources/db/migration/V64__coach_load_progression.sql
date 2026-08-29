@@ -20,7 +20,7 @@
 -- consiglio. E' un passo (es. +2,5), non un valore assoluto, cosi' resta valido anche se l'atleta
 -- modifica il carico a mano fra una volta e l'altra.
 ALTER TABLE training_plan_exercises
-    ADD COLUMN coach_raise_step_kg NUMERIC(4,1);
+    ADD COLUMN IF NOT EXISTS coach_raise_step_kg NUMERIC(4,1);
 
 -- Sull'esercizio dentro una SESSIONE in corso: quanto il coach ha alzato il carico all'avvio (il
 -- badge del bicipite con un piu'), e se l'atleta l'ha confermato. NULL su confirmed = ancora da
@@ -28,6 +28,6 @@ ALTER TABLE training_plan_exercises
 -- rifiuto riabbassa i carichi e riporta lo step a NULL, cosi' nessun badge resta per un aumento che
 -- non e' avvenuto.
 ALTER TABLE workout_exercise_notes
-    ADD COLUMN coach_raise_step_kg NUMERIC(4,1);
+    ADD COLUMN IF NOT EXISTS coach_raise_step_kg NUMERIC(4,1);
 ALTER TABLE workout_exercise_notes
-    ADD COLUMN coach_raise_confirmed BOOLEAN;
+    ADD COLUMN IF NOT EXISTS coach_raise_confirmed BOOLEAN;
