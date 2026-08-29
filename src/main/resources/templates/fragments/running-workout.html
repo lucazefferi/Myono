@@ -44,9 +44,17 @@
             <span th:text="#{session.counter.others}">also open</span>
             <span class="session-detail-mark" aria-hidden="true"></span>
         </summary>
-        <th:block th:each="other, state : ${runningWorkouts}">
-            <th:block th:if="${!state.first}"
-                      th:replace="~{fragments/running-workout :: one(${other})}"></th:block>
+        <!--/*
+          La lista senza il primo, tagliata prima del ciclo e non filtrata dentro.
+
+          Qui c'era th:if e th:replace sullo stesso tag, ed e' la trappola che questo progetto ha gia'
+          pagato una volta sulla striscia della settimana: th:replace ha precedenza 100 e th:if 300,
+          quindi la sostituzione avviene per prima e la condizione non viene valutata affatto. Il piu'
+          recente compariva due volte - una sopra e una qui dentro - e sembrava un errore di dati.
+          Vedi WeekStripIconRenderTest, che adesso vieta la combinazione su tutti i template.
+        */-->
+        <th:block th:each="other : ${runningWorkouts.subList(1, runningWorkouts.size())}">
+            <th:block th:replace="~{fragments/running-workout :: one(${other})}"></th:block>
         </th:block>
     </details>
 </div>
