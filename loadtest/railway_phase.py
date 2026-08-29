@@ -106,20 +106,31 @@ def worker(cookie, deadline):
                     "Cookie": cookie,
                     "User-Agent": "hybrx-loadtest/1.0",
                     "Accept": "text/html",
+                    "Accept-Encoding": "gzip",
                     "Cache-Control": "no-cache",
                     "X-Load-Test": RUN_ID,
                 },
             )
             response = connection.getresponse()
             status = response.status
-            response.read()
+            body = response.read()
+            transferred_bytes = len(body)
+            content_encoding = response.getheader("Content-Encoding") or "identity"
         except Exception as exc:
             error = type(exc).__name__
+            transferred_bytes = 0
+            content_encoding = "error"
             if connection is not None:
                 connection.close()
             connection = None
         rows.append(
-            {"ms": (time.perf_counter() - started) * 1000.0, "status": status, "error": error}
+            {
+                "ms": (time.perf_counter() - started) * 1000.0,
+                "status": status,
+                "error": error,
+                "bytes": transferred_bytes,
+                "encoding": content_encoding,
+            }
         )
     if connection is not None:
         connection.close()
@@ -242,6 +253,12 @@ def main():
         "p95_ms": percentile(latencies, 0.95),
         "p99_ms": percentile(latencies, 0.99),
         "max_ms": round(max(latencies), 2) if latencies else None,
+        "mean_bytes": round(statistics.fmean(row["bytes"] for row in rows), 2) if rows else None,
+        "max_bytes": max((row["bytes"] for row in rows), default=None),
+        "content_encodings": {
+            name: sum(1 for row in rows if row["encoding"] == name)
+            for name in sorted({row["encoding"] for row in rows})
+        },
         "status_counts": {
             str(code): sum(1 for row in rows if row["status"] == code)
             for code in sorted({row["status"] for row in rows})
