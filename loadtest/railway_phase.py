@@ -10,6 +10,7 @@ import statistics
 import threading
 import time
 import urllib.parse
+import urllib.error
 import urllib.request
 
 
@@ -38,6 +39,12 @@ UPLOAD_FILE_COUNT = int(os.environ.get("UPLOAD_FILE_COUNT", "1"))
 EXTRA_FORM_FIELDS = json.loads(os.environ.get("EXTRA_FORM_FIELDS_JSON", "{}"))
 EXTRA_HEADERS = json.loads(os.environ.get("EXTRA_HEADERS_JSON", "{}"))
 SCENARIOS = json.loads(os.environ.get("SCENARIOS_JSON", "[]"))
+AUTH_CSRF_PATH = os.environ.get("AUTH_CSRF_PATH", "/privacy")
+
+
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
 
 
 class CsrfParser(html.parser.HTMLParser):
@@ -55,7 +62,8 @@ class CsrfParser(html.parser.HTMLParser):
 
 def login_cookie():
     jar = http.cookiejar.CookieJar()
-    opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar))
+    opener = urllib.request.build_opener(
+        urllib.request.HTTPCookieProcessor(jar), NoRedirect())
     request = urllib.request.Request(
         BASE_URL + "/login",
         headers={"User-Agent": "hybrx-loadtest/1.0", "X-Load-Test": RUN_ID},
@@ -78,16 +86,25 @@ def login_cookie():
             "X-Load-Test": RUN_ID,
         },
     )
-    with opener.open(request, timeout=TIMEOUT_SECONDS) as response:
+    try:
+        response = opener.open(request, timeout=TIMEOUT_SECONDS)
+    except urllib.error.HTTPError as exc:
+        if exc.code not in {301, 302, 303, 307, 308}:
+            raise
+        response = exc
+    with response:
+        status = response.status
+        location = response.headers.get("Location", "")
         final_url = response.geturl()
         final_body = response.read().decode("utf-8", errors="replace")
-    if "/login" in urllib.parse.urlparse(final_url).path:
+    destination = urllib.parse.urlparse(location or final_url).path
+    if status not in {301, 302, 303, 307, 308} or "/login" in destination:
         raise RuntimeError("Login failed")
     authenticated_parser = CsrfParser()
     authenticated_parser.feed(final_body)
     if not authenticated_parser.value:
         request = urllib.request.Request(
-            BASE_URL + "/dashboard",
+            BASE_URL + AUTH_CSRF_PATH,
             headers={"User-Agent": "hybrx-loadtest/1.0", "X-Load-Test": RUN_ID},
         )
         with opener.open(request, timeout=TIMEOUT_SECONDS) as response:
