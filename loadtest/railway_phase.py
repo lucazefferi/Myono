@@ -1,4 +1,5 @@
 import concurrent.futures
+import base64
 import http.client
 import http.cookiejar
 import html.parser
@@ -21,6 +22,20 @@ DURATION_SECONDS = int(os.environ.get("DURATION_SECONDS", "20"))
 TIMEOUT_SECONDS = float(os.environ.get("TIMEOUT_SECONDS", "10"))
 RUN_ID = os.environ.get("RUN_ID", f"hybrx-{int(time.time())}")
 METRICS_URL = os.environ.get("METRICS_URL", "").strip()
+HTTP_METHOD = os.environ.get("HTTP_METHOD", "GET").strip().upper()
+EXPECTED_STATUSES = {
+    int(item.strip())
+    for item in os.environ.get("EXPECTED_STATUSES", "200").split(",")
+    if item.strip()
+}
+REQUESTS_PER_VU = int(os.environ.get("REQUESTS_PER_VU", "0"))
+UPLOAD_FIELD = os.environ.get("UPLOAD_FIELD", "photo")
+UPLOAD_FILENAME = os.environ.get("UPLOAD_FILENAME", "hybrx-load-test.txt")
+UPLOAD_CONTENT_TYPE = os.environ.get("UPLOAD_CONTENT_TYPE", "text/plain")
+UPLOAD_PAYLOAD_KIND = os.environ.get("UPLOAD_PAYLOAD_KIND", "invalid_text")
+UPLOAD_SIZE_BYTES = int(os.environ.get("UPLOAD_SIZE_BYTES", "1024"))
+UPLOAD_FILE_COUNT = int(os.environ.get("UPLOAD_FILE_COUNT", "1"))
+EXTRA_FORM_FIELDS = json.loads(os.environ.get("EXTRA_FORM_FIELDS_JSON", "{}"))
 
 
 class CsrfParser(html.parser.HTMLParser):
@@ -69,7 +84,7 @@ def login_cookie():
     cookie = "; ".join(f"{item.name}={item.value}" for item in jar)
     if not cookie:
         raise RuntimeError("No authenticated session cookie returned")
-    return cookie
+    return cookie, parser.value
 
 
 def percentile(sorted_values, quantile):
@@ -79,13 +94,59 @@ def percentile(sorted_values, quantile):
     return round(sorted_values[index], 2)
 
 
-def worker(cookie, deadline):
+def upload_payload():
+    if UPLOAD_PAYLOAD_KIND == "tiny_png":
+        return base64.b64decode(
+            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Y9Zb9sAAAAASUVORK5CYII="
+        )
+    if UPLOAD_PAYLOAD_KIND == "invalid_fit":
+        seed = b"HYBRX LOAD TEST - deliberately invalid FIT payload\n"
+        return (seed * ((UPLOAD_SIZE_BYTES // len(seed)) + 1))[:UPLOAD_SIZE_BYTES]
+    return b"x" * UPLOAD_SIZE_BYTES
+
+
+def multipart_body(csrf):
+    boundary = "----hybrx-load-test-boundary"
+    chunks = []
+
+    def field(name, value):
+        chunks.extend([
+            f"--{boundary}\r\n".encode(),
+            f'Content-Disposition: form-data; name="{name}"\r\n\r\n'.encode(),
+            str(value).encode(),
+            b"\r\n",
+        ])
+
+    field("_csrf", csrf)
+    for name, value in EXTRA_FORM_FIELDS.items():
+        field(name, value)
+
+    payload = upload_payload()
+    for index in range(UPLOAD_FILE_COUNT):
+        filename = UPLOAD_FILENAME if UPLOAD_FILE_COUNT == 1 else f"{index + 1}-{UPLOAD_FILENAME}"
+        chunks.extend([
+            f"--{boundary}\r\n".encode(),
+            (f'Content-Disposition: form-data; name="{UPLOAD_FIELD}"; '
+             f'filename="{filename}"\r\n').encode(),
+            f"Content-Type: {UPLOAD_CONTENT_TYPE}\r\n\r\n".encode(),
+            payload,
+            b"\r\n",
+        ])
+    chunks.append(f"--{boundary}--\r\n".encode())
+    body = b"".join(chunks)
+    return body, f"multipart/form-data; boundary={boundary}"
+
+
+def worker(cookie, csrf, deadline):
     parsed = urllib.parse.urlparse(BASE_URL)
     port = parsed.port or (443 if parsed.scheme == "https" else 80)
     context = ssl.create_default_context()
     rows = []
     connection = None
-    while time.monotonic() < deadline:
+    completed = 0
+    post_body, post_content_type = multipart_body(csrf) if HTTP_METHOD == "POST" else (b"", "")
+    while (time.monotonic() < deadline
+           and (REQUESTS_PER_VU <= 0 or completed < REQUESTS_PER_VU)):
         started = time.perf_counter()
         status = 0
         error = None
@@ -99,17 +160,22 @@ def worker(cookie, deadline):
                     connection = http.client.HTTPConnection(
                         parsed.hostname, port, timeout=TIMEOUT_SECONDS
                     )
+            headers = {
+                "Cookie": cookie,
+                "User-Agent": "hybrx-loadtest/1.0",
+                "Accept": "text/html",
+                "Accept-Encoding": "gzip",
+                "Cache-Control": "no-cache",
+                "X-Load-Test": RUN_ID,
+            }
+            if HTTP_METHOD == "POST":
+                headers["Content-Type"] = post_content_type
+                headers["Content-Length"] = str(len(post_body))
             connection.request(
-                "GET",
+                HTTP_METHOD,
                 TARGET_PATH,
-                headers={
-                    "Cookie": cookie,
-                    "User-Agent": "hybrx-loadtest/1.0",
-                    "Accept": "text/html",
-                    "Accept-Encoding": "gzip",
-                    "Cache-Control": "no-cache",
-                    "X-Load-Test": RUN_ID,
-                },
+                body=post_body if HTTP_METHOD == "POST" else None,
+                headers=headers,
             )
             response = connection.getresponse()
             status = response.status
@@ -130,8 +196,10 @@ def worker(cookie, deadline):
                 "error": error,
                 "bytes": transferred_bytes,
                 "encoding": content_encoding,
+                "request_bytes": len(post_body) if HTTP_METHOD == "POST" else 0,
             }
         )
+        completed += 1
     if connection is not None:
         connection.close()
     return rows
@@ -210,7 +278,7 @@ def metrics_summary(samples, errors):
 
 
 def main():
-    cookie = login_cookie()
+    cookie, csrf = login_cookie()
     metric_samples = []
     metric_errors = []
     metric_stop = threading.Event()
@@ -224,7 +292,7 @@ def main():
         metric_thread.start()
     deadline = time.monotonic() + DURATION_SECONDS
     with concurrent.futures.ThreadPoolExecutor(max_workers=VUS) as pool:
-        batches = list(pool.map(lambda _: worker(cookie, deadline), range(VUS)))
+        batches = list(pool.map(lambda _: worker(cookie, csrf, deadline), range(VUS)))
     if metric_thread is not None:
         metric_stop.set()
         metric_thread.join(timeout=3.0)
@@ -235,13 +303,16 @@ def main():
             metric_errors.append(final_error)
     rows = [row for batch in batches for row in batch]
     latencies = sorted(row["ms"] for row in rows)
-    ok = sum(1 for row in rows if row["status"] == 200 and row["error"] is None)
+    ok = sum(1 for row in rows if row["status"] in EXPECTED_STATUSES and row["error"] is None)
     errors = len(rows) - ok
     summary = {
         "event": "hybrx_loadtest_summary",
         "run_id": RUN_ID,
         "path": TARGET_PATH,
+        "method": HTTP_METHOD,
+        "expected_statuses": sorted(EXPECTED_STATUSES),
         "vus": VUS,
+        "requests_per_vu": REQUESTS_PER_VU,
         "duration_s": DURATION_SECONDS,
         "requests": len(rows),
         "rps": round(len(rows) / DURATION_SECONDS, 2),
@@ -255,6 +326,7 @@ def main():
         "max_ms": round(max(latencies), 2) if latencies else None,
         "mean_bytes": round(statistics.fmean(row["bytes"] for row in rows), 2) if rows else None,
         "max_bytes": max((row["bytes"] for row in rows), default=None),
+        "request_body_bytes": max((row["request_bytes"] for row in rows), default=0),
         "content_encodings": {
             name: sum(1 for row in rows if row["encoding"] == name)
             for name in sorted({row["encoding"] for row in rows})
