@@ -40,6 +40,19 @@ public class Activity {
      */
     public static final String SOURCE_IN_APP = "IN_APP";
 
+    /**
+     * Marks a session the athlete wrote down by hand, because nothing recorded it.
+     *
+     * <p>Its own source rather than borrowing one of the two above, so a figure a person typed is
+     * never mistaken for one a device measured. That distinction matters where it is read: the
+     * calories are an estimate from a duration, and there is no heart rate and so no training load.
+     *
+     * <p>No {@code externalId}: there is nothing outside to be idempotent against, and two identical
+     * entries are two sessions the athlete chose to write down twice — which is theirs to delete,
+     * not ours to silently merge.
+     */
+    public static final String SOURCE_MANUAL = "MANUAL";
+
     @Id
     @Column(name = "id", nullable = false, updatable = false)
     private UUID id;

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<!--
+  "Inserisci attività manualmente": una seduta che nessuno ha registrato.
+
+  Sta sotto la striscia della settimana perche' e' li' che si vede il buco: il giorno senza spunta
+  e' quello in cui l'atleta ha camminato mezz'ora o ha fatto pesi senza aprire il tracker. Il
+  bottone e' un <details>, quindi si apre in posto senza una pagina nuova e senza una riga di
+  JavaScript per aprirlo - il foglio di stile lo disegna come un comando e il browser fa il resto.
+
+  UNA DISCIPLINA ALLA VOLTA, e la forma del modulo e' cio' che lo garantisce: c'e' un solo menu a
+  tendina, quindi "corsa e poi pesi" non puo' arrivare come una cosa sola. Il promemoria in fondo lo
+  dice a parole, perche' un vincolo che l'interfaccia impone in silenzio e' un vincolo che l'atleta
+  scopre sbagliando.
+
+  I gruppi di campi ci sono tutti nel markup e app.js ne mostra uno solo, quello della disciplina
+  scelta. Senza JavaScript restano visibili tutti: il server ignora comunque i campi che non
+  appartengono alla disciplina scelta, quindi il modulo continua a funzionare.
+-->
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<body>
+
+<details th:fragment="manualActivity" class="manual-entry" data-manual-entry>
+    <summary class="manual-entry-open">
+        <span class="manual-entry-plus" aria-hidden="true">+</span>
+        <span th:text="#{manual.open}">Add an activity by hand</span>
+    </summary>
+
+    <div class="manual-entry-body">
+        <p class="manual-entry-hint" th:text="#{manual.hint}">
+            For training nothing recorded.
+        </p>
+
+        <p class="alert alert-error" th:if="${manualError}" th:text="#{${manualError}}">
+            Something needs changing.
+        </p>
+
+        <form th:action="@{/activities/manual}" method="post" class="manual-entry-form">
+
+            <label for="manual-sport" th:text="#{manual.field.sport}">Discipline</label>
+            <select id="manual-sport" name="sport" data-manual-sport required>
+                <option value="RUNNING" th:text="#{sport.running}">Running</option>
+                <option value="WALKING" th:text="#{sport.walking}">Walking</option>
+                <option value="STRENGTH" th:text="#{sport.strength}">Gym</option>
+                <option value="OTHER" th:text="#{manual.sport.other}">Something else</option>
+            </select>
+
+            <!--/* Corsa e camminata: distanza e durata. */-->
+            <div class="manual-field" data-manual-for="RUNNING WALKING">
+                <label for="manual-km" th:text="#{manual.field.km}">Distance (km)</label>
+                <input id="manual-km" name="distanceKm" type="text" inputmode="decimal"
+                       autocomplete="off" placeholder="7,5">
+            </div>
+
+            <!--/* Altro: che cosa era. La stima delle calorie parte da queste parole. */-->
+            <div class="manual-field" data-manual-for="OTHER">
+                <label for="manual-what" th:text="#{manual.field.description}">What did you do?</label>
+                <input id="manual-what" name="description" type="text" maxlength="120"
+                       autocomplete="off" th:attr="placeholder=#{manual.field.description.hint}">
+            </div>
+
+            <!--/*
+              Palestra: gli stessi gruppi muscolari che il check-up mostra quando i DOMS superano 1,
+              cosi' l'atleta indica lo stesso corpo nei due posti. Facoltativi: la seduta vale anche
+              senza, e la lista serve al coach per sapere che cosa e' stato allenato.
+            */-->
+            <div class="manual-field" data-manual-for="STRENGTH">
+                <p class="manual-field-label" th:text="#{manual.field.areas}">Which muscle groups?</p>
+                <div class="checkin-area-chips">
+                    <label class="checkin-area-chip"
+                           th:each="area : ${T(app.hybrx.model.SorenessArea).values()}">
+                        <input type="checkbox" name="areas" th:value="${area.name()}">
+                        <span th:text="${#messages.msg(area.messageKey())}">Legs</span>
+                    </label>
+                </div>
+            </div>
+
+            <!--/* La durata la chiedono tutte: e' la cifra da cui si stimano le calorie. */-->
+            <label for="manual-min" th:text="#{manual.field.minutes}">Duration (minutes)</label>
+            <input id="manual-min" name="durationMin" type="number" min="1" max="720"
+                   inputmode="numeric" autocomplete="off" placeholder="45" required>
+
+            <p class="manual-entry-note" th:text="#{manual.one-at-a-time}">
+                One activity at a time.
+            </p>
+
+            <button class="btn btn-primary" type="submit" th:text="#{manual.submit}">Save</button>
+        </form>
+    </div>
+</details>
+
+</body>
+</html>

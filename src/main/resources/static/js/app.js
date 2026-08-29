@@ -2214,3 +2214,42 @@
     }
   });
 })();
+
+/*
+  Inserimento manuale di un'attività: mostra i campi della sola disciplina scelta.
+
+  Ogni gruppo di campi porta data-manual-for con le discipline a cui appartiene. Senza JavaScript
+  restano visibili tutti e il modulo funziona lo stesso, perché il server ignora comunque i campi
+  che non appartengono alla disciplina inviata - questo toglie solo il rumore.
+
+  I campi nascosti vengono anche disabilitati: un input nascosto ma abilitato viene comunque
+  inviato, e un "required" su un campo che non si vede è un modulo che si rifiuta di partire senza
+  dire perché.
+*/
+(function () {
+  'use strict';
+  var blocchi = document.querySelectorAll('[data-manual-entry]');
+  if (!blocchi.length) return;
+
+  blocchi.forEach(function (blocco) {
+    var tendina = blocco.querySelector('[data-manual-sport]');
+    var gruppi = Array.prototype.slice.call(blocco.querySelectorAll('[data-manual-for]'));
+    if (!tendina || !gruppi.length) return;
+
+    function aggiorna() {
+      var scelta = tendina.value;
+      gruppi.forEach(function (gruppo) {
+        var suoi = (gruppo.getAttribute('data-manual-for') || '').split(/\s+/);
+        var serve = suoi.indexOf(scelta) >= 0;
+        gruppo.hidden = !serve;
+        gruppo.querySelectorAll('input').forEach(function (campo) {
+          campo.disabled = !serve;
+          if (!serve && campo.type === 'checkbox') campo.checked = false;
+        });
+      });
+    }
+
+    tendina.addEventListener('change', aggiorna);
+    aggiorna();
+  });
+})();

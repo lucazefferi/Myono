@@ -954,16 +954,31 @@ input[type="file"] {
 .strava-card .strava-line { margin-top: 6px; }
 .strava-card .strava-line:first-child { margin-top: 0; }
 
+/*
+  Due comandi che devono stare in pari.
+
+  Erano un flex con `margin-left: auto` sul secondo: su un telefono i due bottoni non ci stavano
+  in riga, andavano a capo, e l'auto-margine spingeva "Disconnetti" all'estremo destro della riga
+  sotto - uno a sinistra in alto, l'altro a destra in basso, disallineati in entrambe le direzioni.
+  Segnalato con lo screenshot.
+
+  Adesso i due moduli si dividono la riga in parti uguali: `flex: 1 1 160px` li tiene affiancati e
+  della stessa larghezza dove c'e' spazio, e quando non ce n'e' vanno a capo occupando l'intera
+  riga ciascuno - quindi allineati sia in orizzontale sia in verticale, in tutti e due i casi.
+  La gerarchia resta dove deve stare, nel riempimento del bottone: pieno per la sincronia di ogni
+  giorno, silenzioso per la disconnessione che cancella lo storico.
+*/
 .strava-actions {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: stretch;
   gap: 10px;
   margin-top: 16px;
 }
-/* Pushed to the far end, away from the thumb that just pressed Sync. On a narrow
-   screen the row wraps and it simply lands on the next line, still last. */
-.strava-actions .strava-danger { margin-left: auto; }
+.strava-actions form { flex: 1 1 160px; display: flex; }
+/* Il margine superiore del bottone e' pensato per una colonna di comandi; qui la riga ha gia' il
+   suo, e lasciarlo disallineerebbe i due moduli fra loro. */
+.strava-actions .btn { margin-top: 0; }
 
 /* The quiet variant: legible, reachable, and not competing for the press. It
    turns red only on hover, when the intention is already there. */
@@ -8302,3 +8317,71 @@ details.macro-edit[open] > summary { margin-left: -8px; }
 .coach-raise-ask-buttons form { flex: 1 1 auto; display: flex; }
 .coach-raise-ask-buttons .btn { width: 100%; }
 .btn-sm { padding: 9px 14px; font-size: 13px; min-height: 40px; }
+
+/* ---------- inserimento manuale di un'attività ----------
+   Un <details> sotto la striscia della settimana: chiuso è un comando discreto con un "+", aperto
+   è il modulo. Nessun JavaScript per aprirlo, così funziona anche se lo script non arriva. */
+.manual-entry {
+  margin-top: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--field-soft);
+}
+.manual-entry-open {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  cursor: pointer;
+  font-family: var(--cond);
+  font-size: 14px;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--accent-text);
+  list-style: none;
+}
+/* Il triangolino nativo se ne va: il "+" dice già che cosa fa il comando. */
+.manual-entry-open::-webkit-details-marker { display: none; }
+.manual-entry-open::marker { content: ""; }
+.manual-entry-plus {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1;
+}
+.manual-entry[open] .manual-entry-plus { transform: rotate(45deg); }
+.manual-entry-body { padding: 0 14px 14px; }
+.manual-entry-hint { margin: 0 0 12px; font-size: 13px; color: var(--mut); }
+.manual-entry-form label,
+.manual-field-label {
+  display: block;
+  margin-top: 12px;
+  font-family: var(--cond);
+  font-size: 12.5px;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--mut);
+}
+.manual-entry-form select,
+.manual-entry-form input[type="text"],
+.manual-entry-form input[type="number"] { width: 100%; margin-top: 4px; }
+.manual-field[hidden] { display: none; }
+/* Il promemoria che conta: una disciplina per volta. Riga laterale, come i messaggi del coach. */
+.manual-entry-note {
+  margin: 14px 0 0;
+  padding: 10px 12px;
+  border-left: 2px solid var(--accent);
+  background: var(--field);
+  border-radius: var(--r-sm);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}

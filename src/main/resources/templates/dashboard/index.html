@@ -151,6 +151,16 @@
 
     <div th:replace="~{fragments/next-workout :: nextWorkout}"></div>
 
+    <!--/*
+      Subito sotto la settimana, perche' e' li' che si vede il buco da riempire: il giorno senza
+      spunta e' quello in cui l'atleta si e' allenato senza che niente lo registrasse.
+    */-->
+    <div th:replace="~{fragments/manual-activity :: manualActivity}"></div>
+
+    <p class="alert alert-success" th:if="${manualSaved}" th:text="#{manual.saved}">
+        Activity recorded.
+    </p>
+
     <!--/* ---------- gym routine ---------- */-->
     <!--/*
       Only for athletes who said they train it, or who already made one.

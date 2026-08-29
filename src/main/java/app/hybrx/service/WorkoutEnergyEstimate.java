@@ -101,7 +101,75 @@ public class WorkoutEnergyEstimate {
      * @param bodyMassKg      the athlete's weight, or null when they have not entered one
      * @return the estimate in kilocalories, or null when it cannot honestly be made
      */
+    /**
+     * The MET of an activity the athlete described in their own words.
+     *
+     * <p>For the "altro" entry on the manual form: somebody writes "padel" or "sci di fondo", and
+     * pricing every one of them at the generic 4.0 would tell a person who played an hour of squash
+     * roughly what it costs to walk around a supermarket. These are the same Compendium figures as
+     * the table above, matched on a stem so singular, plural and the usual Italian and English names
+     * all land together.
+     *
+     * <p>Deterministic on purpose, rather than asking the model what a word is worth. It costs
+     * nothing, it answers the same way every time, and an activity nobody listed simply falls back
+     * to the generic value — which is exactly what the form promises: an estimate, not a measurement.
+     */
+    private static BigDecimal metForDescription(String description) {
+        if (description == null || description.isBlank()) {
+            return null;
+        }
+        String words = description.toLowerCase(java.util.Locale.ROOT);
+        // Ordered from the most energetic down, so a phrase naming two things takes the higher one.
+        if (containsAny(words, "squash", "corda", "rope", "burpee", "hiit", "crossfit")) {
+            return new BigDecimal("10.0");
+        }
+        if (containsAny(words, "calcio", "football", "soccer", "basket", "pallacanestro", "rugby",
+                "arrampic", "climb", "spinning", "kickbox", "boxe", "boxing")) {
+            return new BigDecimal("8.0");
+        }
+        if (containsAny(words, "padel", "tennis", "sci", "ski", "pattin", "skat", "danza", "danc",
+                "arti marziali", "judo", "karate")) {
+            return new BigDecimal("7.0");
+        }
+        if (containsAny(words, "pallavolo", "volley", "golf", "canoa", "kayak", "surf", "vela",
+                "equitazione", "cavallo")) {
+            return new BigDecimal("5.0");
+        }
+        if (containsAny(words, "yoga", "pilates", "stretch", "mobilit", "passeggiat", "giardin")) {
+            return new BigDecimal("3.0");
+        }
+        return null;
+    }
+
+    private static boolean containsAny(String words, String... stems) {
+        for (String stem : stems) {
+            if (words.contains(stem)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * The same estimate, for an activity named in free text rather than picked from the list.
+     *
+     * <p>Falls back to {@link SportType#OTHER}'s generic value when the words match nothing known,
+     * so the caller always gets an answer or a null for the same reasons as everywhere else here.
+     */
+    public Integer estimateKcalFor(String description, Integer durationSeconds,
+            BigDecimal bodyMassKg) {
+        BigDecimal met = metForDescription(description);
+        return met == null
+                ? estimateKcal(SportType.OTHER, durationSeconds, bodyMassKg)
+                : estimateWithMet(met, durationSeconds, bodyMassKg);
+    }
+
     public Integer estimateKcal(SportType sport, Integer durationSeconds, BigDecimal bodyMassKg) {
+        return estimateWithMet(metFor(sport), durationSeconds, bodyMassKg);
+    }
+
+    /** The MET equation itself, once, whichever way the MET value was arrived at. */
+    private Integer estimateWithMet(BigDecimal met, Integer durationSeconds, BigDecimal bodyMassKg) {
         if (durationSeconds == null || durationSeconds <= 0
                 || bodyMassKg == null || bodyMassKg.signum() <= 0) {
             return null;
@@ -111,7 +179,7 @@ public class WorkoutEnergyEstimate {
                 .divide(BigDecimal.valueOf(60), 2, RoundingMode.HALF_UP)
                 .min(BigDecimal.valueOf(MAX_CREDITED_MINUTES));
 
-        BigDecimal kcal = metFor(sport)
+        BigDecimal kcal = met
                 .multiply(ML_OXYGEN_PER_KG_MINUTE)
                 .multiply(bodyMassKg)
                 .divide(KCAL_DIVISOR, 6, RoundingMode.HALF_UP)
