@@ -246,25 +246,38 @@ public class WorkoutSessionService {
     private static final java.time.Duration STILL_RUNNING = java.time.Duration.ofHours(6);
 
     /**
-     * The workout that is open, if there is one.
+     * How many open workouts the home page will list.
+     *
+     * <p>Six. Enough that "ne ho fatti partire tre" is shown in full, and a ceiling on the account
+     * where somebody has pressed "Esegui" thirty times over a year — a reminder that unrolls into a
+     * screenful of abandoned schedules is not a reminder, and the history page is where a long list
+     * belongs.
+     */
+    private static final int MOST_OPEN_SHOWN = 6;
+
+    /**
+     * Every workout that is open, newest first.
      *
      * <p>What the home page's reminder is built from: the schedule's name, a clock, and the way back
-     * into it. The newest unfinished session wins — an athlete can only be in one gym at a time, and
-     * if two are open the one they just pressed "Esegui" on is the one they are standing in.
+     * into each. It was one — the newest — on the reasoning that nobody is in two gyms at once. True
+     * about training and false about the data: <i>"se faccio partire più allenamenti insieme vedo
+     * solo il primo nella home"</i>, and the ones underneath were then unreachable in exactly the way
+     * a single open workout used to be.
      *
-     * <p>It is offered whatever its age, deliberately. Nothing in this application closes a session
-     * on the athlete's behalf, so one left open stays open; a reminder that gave up after a few hours
-     * would leave exactly the state Davide reported — a schedule open, not closed, with no way to
-     * close it. What changes with age is what the reminder says, not whether it is there.
+     * <p>They are offered whatever their age, deliberately. Nothing in this application closes a
+     * session on the athlete's behalf, so one left open stays open; a reminder that gave up after a
+     * few hours would leave a schedule open, not closed, with no way to close it. What changes with
+     * age is what the reminder says about each, not whether it is there.
      */
     @Transactional(readOnly = true)
-    public Optional<RunningWorkout> inProgress(UUID userId) {
+    public List<RunningWorkout> openWorkouts(UUID userId) {
         Instant fresh = Instant.now().minus(STILL_RUNNING);
-        return sessions.findByUserIdAndFinishedAtIsNullOrderByStartedAtDesc(userId, PageRequest.of(0, 1))
+        return sessions.findByUserIdAndFinishedAtIsNullOrderByStartedAtDesc(
+                        userId, PageRequest.of(0, MOST_OPEN_SHOWN))
                 .stream()
-                .findFirst()
                 .map(session -> new RunningWorkout(session.getId(), session.getPlanName(),
-                        session.getStartedAt(), session.getStartedAt().isAfter(fresh)));
+                        session.getStartedAt(), session.getStartedAt().isAfter(fresh)))
+                .toList();
     }
 
     @Transactional(readOnly = true)

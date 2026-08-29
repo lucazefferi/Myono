@@ -1,20 +1,24 @@
 <!DOCTYPE html>
 <!--
-  Un allenamento aperto, in home, subito sotto l'anello.
+  Gli allenamenti aperti, in home, subito sotto l'anello.
 
   Chiesto da Davide: "appena io clicco esegui scheda, in home page subito sotto l'anello deve
   apparire un reminder con scritto scheda in esecuzione, il nome della scheda, un timer che inizia a
-  contare da quanto tempo e' in esecuzione, in tempo reale, e il collegamento alla scheda in corso".
+  contare da quanto tempo e' in esecuzione, in tempo reale, e il collegamento alla scheda in corso" -
+  e poi: "se faccio partire piu' allenamenti insieme vedo solo il primo nella home, invece devo avere
+  la possibilita' di vederli tutti, magari con +1 +2 espandi".
 
-  E' un link, tutto intero: il motivo per cui esiste e' rientrare nell'allenamento, e un riquadro con
-  un collegamento in fondo chiederebbe di mirare a una parola quando basta il riquadro.
+  Il piu' recente sta aperto, gli altri dietro a un "+N". Non tutti in fila per la ragione per cui
+  esiste questo riquadro: e' un promemoria, e un promemoria lungo sette righe e' un elenco. Il primo
+  e' quello che serve quasi sempre - e' quello su cui si e' appena premuto "Esegui" - e gli altri
+  sono quelli da chiudere, che si guardano una volta e poi non piu'.
 
-  DUE STATI, e sono due frasi diverse perche' sono due fatti diversi.
+  Un <details>, quindi nessuna riga di JavaScript per aprirlo, e restano aperti anche senza.
 
-  Sotto le sei ore la scheda e' in esecuzione: occhiello nell'accento, orologio che cammina, "da
-  quanto tempo" al secondo. Oltre, non lo e' piu' - nessuno si allena da diciannove ore - e allora il
-  riquadro dice che c'e' un allenamento rimasto aperto, con il giorno in cui e' cominciato, e
-  l'orologio si ferma.
+  DUE STATI per ognuno, e sono due frasi diverse perche' sono due fatti diversi. Sotto le sei ore la
+  scheda e' in esecuzione: occhiello nell'accento, orologio che cammina. Oltre, non lo e' piu' -
+  nessuno si allena da diciannove ore - e allora dice che c'e' un allenamento rimasto aperto, con il
+  giorno in cui e' cominciato, e l'orologio si ferma.
 
   Quello che NON fa in nessuno dei due casi e' sparire. Niente in questa applicazione chiude una
   sessione al posto dell'atleta: una lasciata aperta resta aperta, e un promemoria che si arrende
@@ -24,34 +28,61 @@
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <body>
 
-<a th:fragment="runningWorkout" class="running-workout session-counter"
-   th:if="${runningWorkout != null}"
-   th:classappend="${runningWorkout.stillRunning()} ? '' : 'running-workout-stale'"
-   th:href="@{'/sessions/' + ${runningWorkout.id()}}"
-   th:attr="data-session-started=${runningWorkout.startedAtEpochMs()},
-            data-session-running=${runningWorkout.stillRunning()} ? 'yes' : null">
+<div th:fragment="runningWorkout" class="running-workouts"
+     th:if="${runningWorkouts != null and !runningWorkouts.isEmpty()}">
+
+    <!--/* Il piu' recente, sempre visibile. */-->
+    <th:block th:replace="~{fragments/running-workout :: one(${runningWorkouts[0]})}"></th:block>
+
+    <!--/* Gli altri, dietro al "+N". Il numero e' quanti sono, non "quanti altri ce ne sono in
+         tutto": la lista che apre e' esattamente quella, e un conteggio che promette piu' righe di
+         quelle che compaiono e' peggio di nessun conteggio. */-->
+    <details class="running-workouts-more" th:if="${runningWorkouts.size() > 1}">
+        <summary>
+            <span class="running-workouts-count"
+                  th:text="'+' + ${runningWorkouts.size() - 1}">+2</span>
+            <span th:text="#{session.counter.others}">also open</span>
+            <span class="session-detail-mark" aria-hidden="true"></span>
+        </summary>
+        <th:block th:each="other, state : ${runningWorkouts}">
+            <th:block th:if="${!state.first}"
+                      th:replace="~{fragments/running-workout :: one(${other})}"></th:block>
+        </th:block>
+    </details>
+</div>
+
+<!--/*
+  Un allenamento aperto: un link, tutto intero.
+
+  Il motivo per cui esiste e' rientrare nell'allenamento, e un riquadro con un collegamento in fondo
+  chiederebbe di mirare a una parola quando basta il riquadro.
+
+  Il tempo lo stampa il server ed e' gia' giusto senza JavaScript; app.js riscrive ogni secondo tutti
+  i quadranti che portano data-session-running, quindi ne conta uno o cinque senza saperlo.
+*/-->
+<a th:fragment="one(workout)" class="running-workout session-counter"
+   th:classappend="${workout.stillRunning()} ? '' : 'running-workout-stale'"
+   th:href="@{'/sessions/' + ${workout.id()}}"
+   th:attr="data-session-started=${workout.startedAtEpochMs()},
+            data-session-running=${workout.stillRunning()} ? 'yes' : null">
 
     <span class="session-counter-eyebrow">
-        <span th:if="${runningWorkout.stillRunning()}"
-              th:text="#{session.counter.running}">Running</span>
-        <span th:unless="${runningWorkout.stillRunning()}"
-              th:text="#{session.counter.left}">Left open</span>
-        <span class="session-counter-plan" th:text="${runningWorkout.planName()}">Push Day</span>
+        <span th:if="${workout.stillRunning()}" th:text="#{session.counter.running}">Running</span>
+        <span th:unless="${workout.stillRunning()}" th:text="#{session.counter.left}">Left open</span>
+        <span class="session-counter-plan" th:text="${workout.planName()}">Push Day</span>
     </span>
 
-    <!--/* In esecuzione: l'orologio, che il server stampa gia' giusto e app.js riscrive ogni
-         secondo. Rimasto aperto: il giorno in cui e' cominciato, perche' "31:12:44" non e' una
-         risposta alla domanda "da quando?". */-->
+    <!--/* In esecuzione: l'orologio. Rimasto aperto: il giorno in cui e' cominciato, perche'
+         "31:12:44" non e' una risposta alla domanda "da quando?". */-->
     <span class="session-counter-time" data-session-clock
-          th:if="${runningWorkout.stillRunning()}"
-          th:text="${runningWorkout.elapsedLabel()}">0:00:00</span>
-    <span class="running-workout-since" th:unless="${runningWorkout.stillRunning()}"
-          th:text="${when.format(runningWorkout.startedAt(), 'EEE dd/MM HH:mm')}">ven 28/08 19:12</span>
+          th:if="${workout.stillRunning()}"
+          th:text="${workout.elapsedLabel()}">0:00:00</span>
+    <span class="running-workout-since" th:unless="${workout.stillRunning()}"
+          th:text="${when.format(workout.startedAt(), 'EEE dd/MM HH:mm')}">ven 28/08 19:12</span>
 
     <span class="running-workout-back">
-        <span th:if="${runningWorkout.stillRunning()}"
-              th:text="#{session.counter.back}">Back to the workout</span>
-        <span th:unless="${runningWorkout.stillRunning()}"
+        <span th:if="${workout.stillRunning()}" th:text="#{session.counter.back}">Back to it</span>
+        <span th:unless="${workout.stillRunning()}"
               th:text="#{session.counter.close}">Open it to finish or delete it</span>
     </span>
 </a>

@@ -68,19 +68,52 @@ class RunningWorkoutTest {
                 .thenReturn(List.of(rows));
     }
 
-    /** The newest open session wins: nobody is in two gyms, and it is the one just pressed. */
+    /** The newest first, because it is the one just pressed. */
     @Test
-    @DisplayName("the workout being tracked is the one that reaches the page")
+    @DisplayName("the workout being tracked reaches the page, at the top")
     void theOpenWorkoutReachesThePage() {
         open(startedAt(Instant.now().minusSeconds(600)));
 
-        assertThat(service().inProgress(athlete))
-                .get()
+        assertThat(service().openWorkouts(athlete))
+                .singleElement()
                 .satisfies(running -> {
                     assertThat(running.planName()).isEqualTo("Push Day");
                     assertThat(running.elapsedLabel()).isEqualTo("0:10:00");
                     assertThat(running.stillRunning()).isTrue();
                 });
+    }
+
+    /**
+     * Reported: <i>"se faccio partire più allenamenti insieme vedo solo il primo nella home, invece
+     * devo avere la possibilità di vederli tutti"</i>. Nobody trains in two gyms at once — which was
+     * the reasoning for showing one — but the data disagrees, and the ones underneath were then
+     * unreachable in exactly the way a single open workout used to be.
+     */
+    @Test
+    @DisplayName("several workouts started together are all offered, newest first")
+    void everyOpenWorkoutIsOffered() {
+        WorkoutSession newest = startedAt(Instant.now().minusSeconds(300));
+        WorkoutSession middle = startedAt(Instant.now().minusSeconds(900));
+        WorkoutSession oldest = startedAt(Instant.now().minus(Duration.ofHours(30)));
+        open(newest, middle, oldest);
+
+        assertThat(service().openWorkouts(athlete))
+                .extracting(app.hybrx.dto.RunningWorkout::id)
+                .containsExactly(newest.getId(), middle.getId(), oldest.getId());
+    }
+
+    /** A reminder that unrolls into a screenful of abandoned schedules is a list, not a reminder. */
+    @Test
+    @DisplayName("the page asks for a bounded number of them, not every one ever opened")
+    void theListIsBounded() {
+        open();
+
+        service().openWorkouts(athlete);
+
+        ArgumentCaptor<Pageable> asked = ArgumentCaptor.forClass(Pageable.class);
+        verify(sessions).findByUserIdAndFinishedAtIsNullOrderByStartedAtDesc(
+                eq(athlete), asked.capture());
+        assertThat(asked.getValue().getPageSize()).isBetween(2, 10);
     }
 
     /**
@@ -96,10 +129,9 @@ class RunningWorkoutTest {
     void anAbandonedWorkoutIsStillReachable() {
         open(startedAt(Instant.now().minus(Duration.ofHours(19))));
 
-        assertThat(service().inProgress(athlete))
+        assertThat(service().openWorkouts(athlete))
                 .as("it must not disappear: it is the only way back to the session to close it")
-                .isPresent()
-                .get()
+                .singleElement()
                 .satisfies(left -> assertThat(left.stillRunning())
                         .as("but nobody has been training for nineteen hours")
                         .isFalse());
@@ -111,7 +143,8 @@ class RunningWorkoutTest {
     void aRecentSessionIsStillRunning() {
         open(startedAt(Instant.now().minus(Duration.ofHours(2))));
 
-        assertThat(service().inProgress(athlete)).get()
+        assertThat(service().openWorkouts(athlete))
+                .singleElement()
                 .satisfies(running -> assertThat(running.stillRunning()).isTrue());
     }
 
@@ -120,7 +153,7 @@ class RunningWorkoutTest {
     void nothingOpenMeansNoReminder() {
         open();
 
-        assertThat(service().inProgress(athlete)).isEmpty();
+        assertThat(service().openWorkouts(athlete)).isEmpty();
     }
 
     /**
@@ -205,11 +238,13 @@ class RunningWorkoutTest {
                 StandardCharsets.UTF_8);
 
         assertThat(fragment)
-                .contains("th:href=\"@{'/sessions/' + ${runningWorkout.id()}}\"")
+                .contains("th:href=\"@{'/sessions/' + ${workout.id()}}\"")
                 .as("the name of the schedule being run")
-                .contains("${runningWorkout.planName()}")
+                .contains("${workout.planName()}")
                 .as("and a figure the server has already worked out, for before the script runs")
-                .contains("${runningWorkout.elapsedLabel()}");
+                .contains("${workout.elapsedLabel()}")
+                .as("the rest behind a +N that opens without a line of script")
+                .contains("'+' + ${runningWorkouts.size() - 1}");
     }
 
     /** Both counters - the home reminder and the tracker's own - are moved by the same script. */
