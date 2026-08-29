@@ -2007,3 +2007,34 @@ Gli SVG sono server-rendered e non richiedono una dipendenza grafica esterna. Ja
 l'interazione dei punti per tocco e tastiera, ma titoli SVG e tabelle visivamente nascoste mantengono
 i valori accessibili senza script. Le aree DOMS restano il vocabolario chiuso già tradotto; il
 grafico non espone identificatori interni né modifica la finestra di 48 ore usata dal coach.
+
+## 2026-08-29 — Le schede palestra hanno un giorno, e la colonna del giorno ha uno sforzo
+
+Tre correzioni arrivate insieme dalla produzione, tutte sulla home.
+
+**Le schede palestra escono dalla home e tornano nel loro giorno.** La carta era mostrata a chiunque
+avesse spuntato una disciplina di forza, o avesse una scheda, o avesse mai registrato un allenamento
+— cioè a tutti, tutti i giorni. `DashboardController` ora la mostra solo quando
+`PlannedSessionService.gymToday` trova una seduta di forza (`STRENGTH` o `TRAINING`) pianificata per
+oggi, in qualunque stato: una seduta già fatta è comunque ciò che oggi era, e togliere la carta
+appena si registra l'allenamento la farebbe sparire proprio quando l'atleta torna a controllare cosa
+ha sollevato. Negli altri giorni le schede restano a un tocco, dalla quarta icona della barra in
+basso, che è su ogni schermata.
+
+Quando la seduta di oggi punta già a una scheda, la carta la nomina e ci porta: `plan.today.eyebrow`
++ il nome, come link a `/plans/{id}`.
+
+**Da fare, quando i limiti dell'AI si sbloccano.** Il coach deve leggere le schede che l'atleta crea
+o fotografa, riconoscerne gli esercizi, capire il focus di ognuna (spinta, tirata, gambe, full body)
+e da lì distribuirle sui giorni della settimana. Oggi il collegamento fra scheda e giorno lo fa a
+mano l'atleta; il pezzo di interfaccia che lo mostra esiste già ed è la riga qui sopra, quindi quando
+il coach saprà collegarle non c'è altro da disegnare. Nota anche in cima a `fragments/plan-card.html`.
+
+**La colonna dei sette giorni misura lo sforzo, non l'orologio.** Era alta quanto i minuti totali del
+giorno, e un'ora di palestra — che è in gran parte il recupero fra le serie — stava due volte e mezza
+sopra una corsa di cinque chilometri che era costata di più: «non c'è coerenza». Ora i minuti di ogni
+attività sono moltiplicati per il suo MET, dalla stessa tabella con cui si stimano le calorie
+(`WorkoutEnergyEstimate.metFor`, resa pubblica per questo). Deliberatamente la stessa: due opinioni
+su quanto vale un'ora di palestra, una sulla pagina dell'alimentazione e una nel grafico sopra,
+darebbero a un solo atleta due risposte a una sola domanda. `DayPoint.minutes` resta il totale
+onesto di orologio; cambia solo l'altezza.

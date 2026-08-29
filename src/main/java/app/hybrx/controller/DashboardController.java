@@ -12,13 +12,11 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
 import app.hybrx.dto.ActivitySummary;
-import app.hybrx.dto.AthleteDiscipline;
 import app.hybrx.dto.DailyCheckInForm;
 import app.hybrx.dto.DailyEnergy;
 import app.hybrx.dto.DashboardSummary;
 import app.hybrx.dto.MemoryEntry;
 import app.hybrx.model.AthleteGoal;
-import app.hybrx.model.SportType;
 import app.hybrx.security.CurrentUser;
 import app.hybrx.security.CurrentUserProvider;
 import app.hybrx.service.DailyCheckInService;
@@ -210,14 +208,23 @@ public class DashboardController {
         model.addAttribute("sessionVolumes", dashboard.recentSessionVolumes(user.id()));
         model.addAttribute("trainedKcal", energy.trainedKcal());
 
-        // Gym routine. Shown only to athletes who said they train it: that is what the
-        // disciplines on the profile decide, and a card about weights is noise to a swimmer.
-        // Someone who already has a routine keeps seeing it even if they later untick the
-        // discipline — hiding the thing they made would look like it had been deleted.
-        List<AthleteDiscipline> disciplines = users.getDisciplines(user.id());
-        var recentPlans = plans.recent(user.id());
-        boolean trainsInGym = disciplines.stream()
-                .anyMatch(d -> d.sport() == SportType.STRENGTH || d.sport() == SportType.TRAINING);
+        // Gym routine. On the home page only on a day the athlete planned to lift, and reachable
+        // every other day from the fourth icon in the bottom bar.
+        //
+        // It used to be shown to anyone who trains strength, or has a schedule, or has ever logged a
+        // workout - which in practice is everybody, every day. Davide asked for it off the home and
+        // onto its day: "falla apparire solo il giorno in cui e' prevista una sessione di pesi. Per
+        // il resto rimarra' accessibile tramite menu rapido in basso." The home page is what to do
+        // today; a library of schedules is not that on the five days a week it is not opened.
+        //
+        // The condition is a planned session, not a discipline or a preference, so nothing is
+        // hidden that the athlete asked to see today - and nothing is lost, because the bar is on
+        // every screen.
+        var gymToday = planned.gymToday(user.id()).orElse(null);
+        boolean showPlan = gymToday != null;
+        model.addAttribute("showPlan", showPlan);
+        // Which session put it there, so the card can name the day rather than merely appearing.
+        model.addAttribute("gymToday", gymToday);
 
         // The goals page decides which areas of the dashboard are switched on. Ticking "bodybuilding"
         // is how an athlete says the gym card is for them, and leaving the weight group empty is how
@@ -237,18 +244,20 @@ public class DashboardController {
         // says so rather than quietly showing a busier dashboard than the athlete will ever want.
         model.addAttribute("nothingChosenYet", nothingChosenYet);
 
-        model.addAttribute("plans", recentPlans);
-        // Which one they did last, so the list can mark it. On a three-day split nobody remembers
-        // whether Tuesday was Push or Pull, and that is the one thing the list can say that decides
-        // what comes next.
-        model.addAttribute("lastRunPlanId", nextWorkout.mostRecentlyRunPlan(user.id()));
-        model.addAttribute("planCount", plans.count(user.id()));
-        // How many workouts have actually been logged, so the card can offer the history -
-        // the only route to the notes an athlete writes mid-workout and the coach's analysis.
-        long workoutCount = workouts.count(user.id());
-        model.addAttribute("workoutCount", workoutCount);
-        model.addAttribute("showPlan", nothingChosenYet || chosen.contains(AthleteGoal.Category.GYM)
-                || trainsInGym || !recentPlans.isEmpty() || workoutCount > 0);
+        // Everything the schedules card reads, and only on the day it is drawn. These four are read
+        // by that card and by nothing else on this page, so on the five days a week it is not a gym
+        // day they were four queries for markup nobody renders.
+        if (showPlan) {
+            model.addAttribute("plans", plans.recent(user.id()));
+            // Which one they did last, so the list can mark it. On a three-day split nobody remembers
+            // whether Tuesday was Push or Pull, and that is the one thing the list can say that
+            // decides what comes next.
+            model.addAttribute("lastRunPlanId", nextWorkout.mostRecentlyRunPlan(user.id()));
+            model.addAttribute("planCount", plans.count(user.id()));
+            // How many workouts have actually been logged, so the card can offer the history -
+            // the only route to the notes an athlete writes mid-workout and the coach's analysis.
+            model.addAttribute("workoutCount", workouts.count(user.id()));
+        }
 
         // Nutrition monitor. Targets come from the profile rather than a stored setting, so the
         // card works the day it ships and cannot disagree with a weight the athlete just corrected.

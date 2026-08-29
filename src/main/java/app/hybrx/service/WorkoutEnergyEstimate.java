@@ -50,8 +50,15 @@ public class WorkoutEnergyEstimate {
      *
      * <p>One table, not one number: pricing an hour's running as an hour's gym work was the other
      * half of the same wrong answer, and it under-counts by more than half.
+     *
+     * <p>Public because it is also what the seven-day chart draws its columns from. That chart used
+     * wall-clock minutes, and an hour of lifting - most of which is the rest between sets - stood
+     * two and a half times taller than a five-kilometre run. Weighting the minutes by this table is
+     * what makes the two comparable, and it has to be the same table: two opinions about what an
+     * hour of the gym is worth, one on the nutrition page and one in the chart above it, is how a
+     * single athlete gets two answers to one question.
      */
-    private static BigDecimal metFor(SportType sport) {
+    public static BigDecimal metFor(SportType sport) {
         if (sport == null) {
             return new BigDecimal("4.0");
         }

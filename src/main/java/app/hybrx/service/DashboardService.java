@@ -183,9 +183,19 @@ public class DashboardService {
      * week would lose the oldest of them; the alternative is an unbounded read on every dashboard, and
      * the honest trade is a bounded query with a ceiling nobody reaches.
      *
-     * <p>Heights are minutes, not kilometres. It is the only figure a run and an hour of lifting share,
-     * and a chart mixing the two would be a chart about nothing - the same reasoning the per-discipline
-     * bars are built on. The amount beside each entry is still in that discipline's own unit.
+     * <p>Heights are minutes weighted by how hard the minute was, not kilometres and not raw
+     * wall-clock time. Kilometres were never an option: they are the only figure a run and an hour of
+     * lifting do not share. Raw minutes were the first answer and the wrong one, reported from
+     * production - "per un giorno in cui e' prevista una sessione di pesi la colonna e' piena al
+     * massimo, per una corsa di cinque chilometri la colonna e' molto bassa, non c'e' coerenza". It
+     * was right: an hour in a gym is mostly the rest between sets, so it stood two and a half times
+     * taller than a five-kilometre run that cost more.
+     *
+     * <p>So each activity's minutes are multiplied by its MET - the same table the calorie estimate
+     * uses, deliberately, because two opinions about what an hour of the gym is worth would give one
+     * athlete two answers on one screen. What the column now means is effort, which is what somebody
+     * comparing their Tuesday with their Thursday is actually asking about. The amount printed beside
+     * each entry is unchanged, and still in that discipline's own unit.
      */
     /**
      * One colour per discipline, and the same one everywhere it appears.
@@ -212,6 +222,9 @@ public class DashboardService {
 
         Map<LocalDate, List<DashboardSummary.DayEntry>> byDay = new HashMap<>();
         Map<LocalDate, Integer> minutesByDay = new HashMap<>();
+        // What the columns are drawn from: minutes priced by how hard they were. Kept apart from the
+        // minutes above, which stay the day's honest wall-clock total for anything that reads them.
+        Map<LocalDate, Double> effortByDay = new HashMap<>();
         // Oldest first inside a day. The query hands them back newest first, which is right for the
         // "recent activities" list it was written for and backwards here: a day reads as the morning
         // run and then the evening gym session, in the order the athlete lived it.
@@ -230,15 +243,18 @@ public class DashboardService {
                             colourOf.getOrDefault(sport.id(), 0)));
             int minutes = activity.durationSeconds() == null ? 0 : activity.durationSeconds() / 60;
             minutesByDay.merge(day, minutes, Integer::sum);
+            effortByDay.merge(day,
+                    minutes * WorkoutEnergyEstimate.metFor(sport).doubleValue(), Double::sum);
         }
 
-        int busiest = minutesByDay.values().stream().mapToInt(Integer::intValue).max().orElse(0);
+        double hardest = effortByDay.values().stream().mapToDouble(Double::doubleValue).max().orElse(0);
         List<DashboardSummary.DayPoint> days = new ArrayList<>();
         for (int back = DAYS_ON_SCREEN - 1; back >= 0; back--) {
             LocalDate day = today.minusDays(back);
             int minutes = minutesByDay.getOrDefault(day, 0);
+            double effort = effortByDay.getOrDefault(day, 0.0);
             days.add(new DashboardSummary.DayPoint(day, minutes,
-                    busiest > 0 ? minutes * 100.0 / busiest : 0,
+                    hardest > 0 ? effort * 100.0 / hardest : 0,
                     List.copyOf(byDay.getOrDefault(day, List.of()))));
         }
         return List.copyOf(days);

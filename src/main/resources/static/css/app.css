@@ -6578,6 +6578,38 @@ input, select, textarea { color-scheme: inherit; }
 }
 
 /*
+  La scheda prevista oggi, in cima alla carta delle schede.
+
+  Stessa forma della seduta pianificata qui sopra - bordo e fondo nell'accento, occhiello piccolo e
+  nome grosso - perche' e' la stessa cosa detta nella carta accanto: e' il collegamento fra il giorno
+  e quello che c'e' da fare. Un'altra forma per la stessa idea sarebbe solo un'altra cosa da imparare.
+*/
+.plan-today {
+  display: block;
+  text-decoration: none;
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+}
+.plan-today-eyebrow {
+  display: block;
+  font-family: var(--cond);
+  font-size: 12px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--accent-text);
+}
+.plan-today-name {
+  display: block;
+  margin-top: 2px;
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+/*
   What was actually recorded, beside what was planned. The comparison is the whole line: "8 km
   planned" is the intention and "7,2 km" is the day, and only the two together say anything.
 

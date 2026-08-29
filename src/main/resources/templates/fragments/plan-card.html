@@ -6,9 +6,18 @@
   and the athlete looking at their dashboard mid-week wants to see where they are, not rearrange
   it. "Esegui" is the one exception - starting today's workout is exactly a dashboard action.
 
-  Shown only to athletes who said they train strength or general fitness - that is what the
-  disciplines on the profile are for - and to anyone who already has a schedule, because hiding
-  something they made would look like it had been deleted.
+  Shown on the home page only on a day the athlete planned to lift. Every other day the schedules
+  live behind the fourth icon of the bottom bar, which is on every screen - see
+  PlannedSessionService.gymToday for why the condition is a planned session and not a preference.
+
+  DA FARE, quando i limiti dell'AI si sbloccano: il coach deve leggere le schede che l'atleta crea o
+  fotografa, riconoscerne gli esercizi e capire il focus di ognuna (spinta, tirata, gambe, full
+  body), e da li' distribuire le schede sui giorni della settimana. Fatto questo, questa riga non
+  dira' piu' soltanto "schede palestra": dira' "scheda prevista oggi: Push Day" e portera' dritta
+  alla scheda programmata, invece di lasciare all'atleta la scelta fra tutte quelle che ha.
+  Il pezzo che gia' funziona e' l'ultimo: quando la seduta di oggi punta a una scheda, il nome e'
+  qui sotto ed e' un link. Quello che manca e' chi collega la scheda al giorno - oggi lo fa a mano
+  l'atleta, domani lo fara' il coach.
 -->
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <body>
@@ -28,6 +37,21 @@
             <a class="card-head-end link-more" th:href="@{/plans}" th:text="#{plan.seeAll}">All</a>
         </div>
     </div>
+
+    <!--/*
+      Quale scheda e' prevista oggi, quando la seduta di oggi ne indica una.
+
+      Solo quando la indica: l'atleta puo' collegare una scheda alla seduta pianificata e in quel caso
+      questa riga e' la risposta alla domanda per cui la carta e' comparsa. Quando non c'e' nessun
+      collegamento la carta resta quello che era - la libreria, nel giorno giusto - e non inventa una
+      scheda che nessuno ha scelto. E' anche la riga che il coach riempira' da solo quando sapra'
+      leggere le schede: vedi il commento in cima.
+    */-->
+    <a class="plan-today" th:if="${gymToday != null and gymToday.hasPlan()}"
+       th:href="@{/plans/{id}(id=${gymToday.planId()})}">
+        <span class="plan-today-eyebrow" th:text="#{plan.today.eyebrow}">Planned today</span>
+        <span class="plan-today-name" th:text="${gymToday.planName()}">Push Day</span>
+    </a>
 
     <!--/*
       ---------- the card, folded ----------

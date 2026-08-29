@@ -777,6 +777,32 @@ public class PlannedSessionService {
      * answer. Counted from today rather than from this minute, so a session planned for this morning
      * is still the next one at eleven o'clock.
      */
+    /**
+     * Today's gym session, when there is one.
+     *
+     * <p>What decides whether the schedules appear on the home page at all. They used to be a card
+     * every athlete who had ever ticked "bodybuilding" saw every day, and Davide asked for the
+     * opposite: "rimuovi la voce schede palestra dalla home e falla apparire solo il giorno in cui e'
+     * prevista una sessione di pesi. Per il resto rimarra' accessibile tramite menu rapido in basso."
+     * The bottom bar's fourth icon is that menu, and it is on every screen, so nothing becomes
+     * unreachable — it stops being a permanent fixture on the one page that should only carry today.
+     *
+     * <p>Strength and general training both count: an athlete who plans "allenamento" and turns up at
+     * a rack is having a gym day, and a card that appeared for one word and not the other would look
+     * broken rather than selective.
+     *
+     * <p>Every status, like {@link #plannedFor}. A session already done is still what today was, and
+     * hiding the schedules the moment the workout is logged would take the card away exactly when the
+     * athlete goes back to check what they lifted.
+     */
+    @Transactional(readOnly = true)
+    public Optional<PlannedSessionView> gymToday(UUID userId) {
+        return plannedFor(userId, clock.today(userId)).stream()
+                .filter(session -> session.sport() == SportType.STRENGTH
+                        || session.sport() == SportType.TRAINING)
+                .findFirst();
+    }
+
     @Transactional(readOnly = true)
     public Optional<PlannedSessionView> next(UUID userId) {
         List<PlannedSession> open = sessions.nextOpen(userId, clock.today(userId));

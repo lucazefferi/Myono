@@ -36,8 +36,11 @@ import org.junit.jupiter.api.Test;
  *       than by counting - an empty row is a rest day and nothing can claim otherwise;
  *   <li><b>the day is the athlete's own.</b> A workout at eleven at night in Rome belongs to that day,
  *       not to the UTC one after it - the same bug that once put times two hours out;
- *   <li><b>the bar is minutes.</b> It is the only figure a run and an hour of lifting share; the
- *       amount beside each entry stays in that discipline's own unit.
+ *   <li><b>the bar is minutes priced by how hard they were.</b> Raw minutes was the first answer and
+ *       came back from production as wrong: an hour of lifting, most of which is the rest between
+ *       sets, stood two and a half times taller than a five-kilometre run that cost more. The
+ *       amount beside each entry stays in that discipline's own unit, and {@code minutes()} stays
+ *       the honest wall-clock total.
  * </ul>
  */
 class SevenDaysTest {
@@ -163,6 +166,56 @@ class SevenDaysTest {
 
         assertThat(week.get(5).isRest()).as("yesterday, at eleven at night").isFalse();
         assertThat(week.get(6).isRest()).as("and today is still untouched").isTrue();
+    }
+
+    /**
+     * The report that changed this chart: "per un giorno in cui e' prevista una sessione di pesi e
+     * l'utente effettivamente esegue la sessione, ricarica la colonna piena al massimo. Quando invece
+     * e' prevista una corsa di cinque chilometri, anche se l'utente ne fa sei, ricarica una colonna
+     * molto bassa. Non c'e' coerenza."
+     *
+     * <p>On wall-clock minutes those two days were 60 and 25, so the run came out at 40% of the gym
+     * day. Priced by MET they are 60 x 3.5 against 25 x 8.3 - within three per cent of each other,
+     * which is what an athlete comparing the two days sees when they think about it.
+     */
+    @Test
+    @DisplayName("an hour of lifting and a five-kilometre run draw the same column")
+    void aGymHourDoesNotTowerOverARun() {
+        List<DashboardSummary.DayPoint> week = days(
+                at(TODAY.minusDays(2), 18, "STRENGTH", 3600, null),
+                at(TODAY, 18, "RUNNING", 1500, 5000.0));
+
+        assertThat(week.get(4).heightClass()).isEqualTo("line-100");
+        assertThat(week.get(6).heightClass())
+                .as("the run cost what the gym hour cost, so it is drawn that tall")
+                .isEqualTo("line-100");
+    }
+
+    /**
+     * The weighting is a correction, not a levelling: two hours in a gym is still a bigger day than
+     * twenty minutes of it, and a long run is still a bigger day than a short one.
+     */
+    @Test
+    @DisplayName("within one discipline the longer day is still the taller one")
+    void lengthStillCounts() {
+        List<DashboardSummary.DayPoint> week = days(
+                at(TODAY.minusDays(2), 18, "STRENGTH", 7200, null),
+                at(TODAY, 18, "STRENGTH", 1800, null));
+
+        assertThat(week.get(4).heightClass()).isEqualTo("line-100");
+        assertThat(week.get(6).heightClass()).isEqualTo("line-25");
+    }
+
+    /**
+     * The bar changed; the figure did not. Anything reading the day's length - the coach among them -
+     * still gets the wall clock, because an hour in a gym is an hour however much it cost.
+     */
+    @Test
+    @DisplayName("the day still reports the minutes it really lasted")
+    void minutesAreStillTheWallClock() {
+        List<DashboardSummary.DayPoint> week = days(at(TODAY, 18, "STRENGTH", 3600, null));
+
+        assertThat(week.get(6).minutes()).isEqualTo(60);
     }
 
     @Test
