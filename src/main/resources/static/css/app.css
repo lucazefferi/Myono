@@ -67,6 +67,46 @@
 }
 
 /*
+  Jost: un geometrico simile a Futura, auto-hostato.
+
+  Chiesto un font come Futura ma presente sia su Android che su Apple. Futura di sistema c'e' su
+  Apple e non su Android, e Impact aveva lo stesso problema. Jost e' un omaggio libero a Futura (SIL
+  Open Font License): incorporato qui come Manrope e Barlow, rende identico su ogni dispositivo e non
+  dipende da cosa c'e' installato. Sta dentro la CSP font-src 'self' perche' e' servito dal jar, e
+  non manda l'indirizzo di nessuno a un CDN di font.
+*/
+@font-face {
+  font-family: 'Jost';
+  src: url('/fonts/jost-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Jost';
+  src: url('/fonts/jost-latin-500-normal.woff2') format('woff2');
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Jost';
+  src: url('/fonts/jost-latin-600-normal.woff2') format('woff2');
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Jost';
+  src: url('/fonts/jost-latin-700-normal.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Jost';
+  src: url('/fonts/jost-latin-800-normal.woff2') format('woff2');
+  font-weight: 800;
+  font-display: swap;
+}
+
+/*
   Colour tokens.
 
   Every colour in this stylesheet comes from here, which is the whole reason a
@@ -225,8 +265,8 @@
     giusto arrivava per caso, perche' body e' Manrope. Definito qui, e la pila completa e' scritta
     una volta sola invece che in quattro punti del foglio.
   */
-  --sans: Futura, 'Futura PT', 'Century Gothic', 'Avenir Next', 'Trebuchet MS', sans-serif;
-  --cond: Futura, 'Futura PT', 'Century Gothic', 'Avenir Next', 'Trebuchet MS', sans-serif;
+  --sans: 'Jost', Futura, 'Century Gothic', 'Avenir Next', sans-serif;
+  --cond: 'Jost', Futura, 'Century Gothic', 'Avenir Next', sans-serif;
 }
 
 /*
