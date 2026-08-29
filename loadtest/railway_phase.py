@@ -6,6 +6,7 @@ import json
 import os
 import ssl
 import statistics
+import threading
 import time
 import urllib.parse
 import urllib.request
@@ -19,6 +20,7 @@ VUS = int(os.environ.get("VUS", "5"))
 DURATION_SECONDS = int(os.environ.get("DURATION_SECONDS", "20"))
 TIMEOUT_SECONDS = float(os.environ.get("TIMEOUT_SECONDS", "10"))
 RUN_ID = os.environ.get("RUN_ID", f"hybrx-{int(time.time())}")
+METRICS_URL = os.environ.get("METRICS_URL", "").strip()
 
 
 class CsrfParser(html.parser.HTMLParser):
@@ -124,11 +126,100 @@ def worker(cookie, deadline):
     return rows
 
 
+def scrape_metrics():
+    if not METRICS_URL:
+        return {}, None
+    try:
+        request = urllib.request.Request(
+            METRICS_URL,
+            headers={"User-Agent": "hybrx-loadtest-metrics/1.0"},
+        )
+        with urllib.request.urlopen(request, timeout=2.0) as response:
+            body = response.read().decode("utf-8", errors="replace")
+        selected = {}
+        for line in body.splitlines():
+            if not line or line.startswith("#") or " " not in line:
+                continue
+            series, raw_value = line.rsplit(" ", 1)
+            name = series.split("{", 1)[0]
+            labels = series[len(name):]
+            wanted = (
+                name.startswith("hikaricp_connections")
+                or (name.startswith("cache_") and 'cache="dashboardSummary"' in labels)
+                or name.startswith("jvm_gc_pause_seconds")
+                or (
+                    name.startswith("http_server_requests_seconds")
+                    and 'uri="/dashboard"' in labels
+                )
+            )
+            if not wanted:
+                continue
+            try:
+                selected[series] = float(raw_value)
+            except ValueError:
+                continue
+        return selected, None
+    except Exception as exc:
+        return {}, type(exc).__name__ + ": " + str(exc)
+
+
+def sample_metrics(stop, samples, errors):
+    while not stop.is_set():
+        values, error = scrape_metrics()
+        if values:
+            samples.append(values)
+        if error:
+            errors.append(error)
+        stop.wait(0.5)
+
+
+def metrics_summary(samples, errors):
+    if not samples:
+        return {
+            "samples": 0,
+            "error": errors[-1] if errors else ("METRICS_URL not set" if not METRICS_URL else None),
+        }
+    keys = sorted({key for sample in samples for key in sample})
+    maxima = {}
+    deltas = {}
+    for key in keys:
+        values = [sample[key] for sample in samples if key in sample]
+        if values:
+            maxima[key] = max(values)
+            if key.endswith("_total") or key.endswith("_count") or key.endswith("_sum"):
+                deltas[key] = values[-1] - values[0]
+    return {
+        "samples": len(samples),
+        "error": errors[-1] if errors else None,
+        "max": maxima,
+        "delta": deltas,
+    }
+
+
 def main():
     cookie = login_cookie()
+    metric_samples = []
+    metric_errors = []
+    metric_stop = threading.Event()
+    metric_thread = None
+    if METRICS_URL:
+        metric_thread = threading.Thread(
+            target=sample_metrics,
+            args=(metric_stop, metric_samples, metric_errors),
+            daemon=True,
+        )
+        metric_thread.start()
     deadline = time.monotonic() + DURATION_SECONDS
     with concurrent.futures.ThreadPoolExecutor(max_workers=VUS) as pool:
         batches = list(pool.map(lambda _: worker(cookie, deadline), range(VUS)))
+    if metric_thread is not None:
+        metric_stop.set()
+        metric_thread.join(timeout=3.0)
+        final_values, final_error = scrape_metrics()
+        if final_values:
+            metric_samples.append(final_values)
+        if final_error:
+            metric_errors.append(final_error)
     rows = [row for batch in batches for row in batch]
     latencies = sorted(row["ms"] for row in rows)
     ok = sum(1 for row in rows if row["status"] == 200 and row["error"] is None)
@@ -158,6 +249,11 @@ def main():
             for name in sorted({row["error"] for row in rows if row["error"]})
         },
     }
+    print(json.dumps({
+        "event": "hybrx_loadtest_metrics",
+        "run_id": RUN_ID,
+        **metrics_summary(metric_samples, metric_errors),
+    }, sort_keys=True), flush=True)
     print(json.dumps(summary, sort_keys=True), flush=True)
 
 
