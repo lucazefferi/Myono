@@ -18,6 +18,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 import app.hybrx.dto.GymCoachReply;
 import app.hybrx.dto.RunningWorkout;
+import app.hybrx.dto.WorkoutStart;
 import app.hybrx.dto.SetFields;
 import app.hybrx.dto.WorkoutExerciseLogView;
 import app.hybrx.dto.WorkoutSessionSummary;
@@ -181,14 +182,30 @@ public class WorkoutSessionService {
      * @return the new session's id, or empty when the schedule does not belong to this athlete
      */
     @Transactional
-    public Optional<UUID> start(UUID userId, UUID planId) {
+    public WorkoutStart start(UUID userId, UUID planId) {
+        // One workout at a time. Asked for after the alternative had been built and looked at:
+        // "facciamo che non puoi far partire più allenamenti in contemporanea e ricevi un alert di
+        // errore se provi, che dice di terminare l'allenamento già avviato".
+        //
+        // The right rule, and for a reason beyond tidiness: two open sessions of the same schedule
+        // are two sets of load figures for one afternoon, and the progression that reads the last
+        // finished runs would be reading a session somebody abandoned halfway. Refusing is also only
+        // fair because the way to clear it is on the home page - the reminder names the open workout
+        // and links into it, where finishing and deleting both live.
+        //
+        // Whatever its age. A session opened last week still holds figures the athlete may want, and
+        // deciding on their behalf that it is stale enough to overwrite is not this method's call.
+        Optional<RunningWorkout> alreadyOpen = inProgress(userId);
+        if (alreadyOpen.isPresent()) {
+            return WorkoutStart.blockedBy(alreadyOpen.get());
+        }
         return plans.findByIdAndUserId(planId, userId).map(plan -> {
             makeRoom(userId);
             WorkoutSession session = new WorkoutSession(ids.newId(), userId, plan.getId(), plan.getName());
             copyInto(session, plan);
             sessions.save(session);
-            return session.getId();
-        });
+            return WorkoutStart.started(session.getId());
+        }).orElseGet(WorkoutStart::noSuchPlan);
     }
 
     /**
@@ -246,38 +263,31 @@ public class WorkoutSessionService {
     private static final java.time.Duration STILL_RUNNING = java.time.Duration.ofHours(6);
 
     /**
-     * How many open workouts the home page will list.
+     * The workout that is open, if there is one.
      *
-     * <p>Six. Enough that "ne ho fatti partire tre" is shown in full, and a ceiling on the account
-     * where somebody has pressed "Esegui" thirty times over a year — a reminder that unrolls into a
-     * screenful of abandoned schedules is not a reminder, and the history page is where a long list
-     * belongs.
-     */
-    private static final int MOST_OPEN_SHOWN = 6;
-
-    /**
-     * Every workout that is open, newest first.
+     * <p>What the home page's reminder is built from — the schedule's name, a clock and the way back
+     * in — and what "Esegui" checks before it starts another.
      *
-     * <p>What the home page's reminder is built from: the schedule's name, a clock, and the way back
-     * into each. It was one — the newest — on the reasoning that nobody is in two gyms at once. True
-     * about training and false about the data: <i>"se faccio partire più allenamenti insieme vedo
-     * solo il primo nella home"</i>, and the ones underneath were then unreachable in exactly the way
-     * a single open workout used to be.
+     * <p>One, and now that is a rule rather than a simplification. It briefly returned a list,
+     * because several could be open at once and only the first was reachable; the answer turned out
+     * to be upstream — <i>"facciamo che non puoi far partire più allenamenti in contemporanea"</i> —
+     * so there is nothing left to list. The query still asks for the newest of however many an older
+     * account already carries, so those accounts work their way clear one closed workout at a time
+     * instead of being stuck behind a list nothing can shorten.
      *
-     * <p>They are offered whatever their age, deliberately. Nothing in this application closes a
-     * session on the athlete's behalf, so one left open stays open; a reminder that gave up after a
-     * few hours would leave a schedule open, not closed, with no way to close it. What changes with
-     * age is what the reminder says about each, not whether it is there.
+     * <p>Offered whatever its age, deliberately. Nothing in this application closes a session on the
+     * athlete's behalf, so one left open stays open; a reminder that gave up after a few hours would
+     * leave a schedule open, not closed, with no way to close it — and now also no way to start
+     * another. What changes with age is what the reminder says, not whether it is there.
      */
     @Transactional(readOnly = true)
-    public List<RunningWorkout> openWorkouts(UUID userId) {
+    public Optional<RunningWorkout> inProgress(UUID userId) {
         Instant fresh = Instant.now().minus(STILL_RUNNING);
-        return sessions.findByUserIdAndFinishedAtIsNullOrderByStartedAtDesc(
-                        userId, PageRequest.of(0, MOST_OPEN_SHOWN))
+        return sessions.findByUserIdAndFinishedAtIsNullOrderByStartedAtDesc(userId, PageRequest.of(0, 1))
                 .stream()
+                .findFirst()
                 .map(session -> new RunningWorkout(session.getId(), session.getPlanName(),
-                        session.getStartedAt(), session.getStartedAt().isAfter(fresh)))
-                .toList();
+                        session.getStartedAt(), session.getStartedAt().isAfter(fresh)));
     }
 
     @Transactional(readOnly = true)

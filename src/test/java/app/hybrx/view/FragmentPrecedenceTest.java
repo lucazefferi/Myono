@@ -77,20 +77,20 @@ class FragmentPrecedenceTest {
     }
 
     /**
-     * The shape that replaced the dead condition in the open-workouts reminder.
+     * The reminder that showed the same workout twice draws one, and only one.
      *
-     * <p>The list is cut before the loop rather than filtered inside it. Filtering inside is what put
-     * the newest workout on the page twice, and it is the version somebody would naturally write
-     * again — so the working shape is worth pinning, not only the broken one worth forbidding.
+     * <p>It listed several behind a "+2" for one revision, and filtered the first out inside the loop
+     * — which is where the precedence trap above bit. The answer turned out to be upstream: only one
+     * workout can be open at a time now, so there is nothing to filter and nothing to stack. This
+     * pins that there is no loop left here to get wrong.
      */
     @Test
-    @DisplayName("the open-workouts list drops the first one before iterating, not during")
-    void theReminderCutsTheListInsteadOfFilteringIt() throws IOException {
+    @DisplayName("the home reminder draws one workout, with no list to filter")
+    void theReminderDrawsExactlyOne() throws IOException {
         String fragment = Files.readString(TEMPLATES.resolve("fragments/running-workout.html"));
 
         assertThat(fragment)
-                .contains("${runningWorkouts.subList(1, runningWorkouts.size())}")
-                .as("and the newest is the one shown above the fold, once")
-                .contains("~{fragments/running-workout :: one(${runningWorkouts[0]})}");
+                .contains("~{fragments/running-workout :: one(${runningWorkout})}")
+                .doesNotContain("th:each");
     }
 }

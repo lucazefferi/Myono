@@ -79,9 +79,10 @@
     <div th:replace="~{fragments/readiness-hero :: hero(false, ~{fragments/daily-check-in :: card})}"></div>
 
     <!--/*
-      Un allenamento aperto, subito sotto l'anello: che scheda e', da quanto va, e la via per
-      tornarci dentro. Non renderizza niente quando non c'e' niente in corso, che sono quasi tutti i
-      momenti della settimana.
+      L'allenamento aperto, subito sotto l'anello: che scheda e', da quanto va, e la via per tornarci
+      dentro. Uno solo, perche' "Esegui" non ne fa partire un secondo finche' questo e' aperto. Non
+      renderizza niente quando non c'e' niente in corso, che sono quasi tutti i momenti della
+      settimana.
     */-->
     <div th:replace="~{fragments/running-workout :: runningWorkout}"></div>
 

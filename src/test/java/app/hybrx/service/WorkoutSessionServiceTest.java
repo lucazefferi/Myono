@@ -79,7 +79,7 @@ class WorkoutSessionServiceTest {
     void keepsEverythingUnderTheCeiling() {
         when(sessions.countByUserId(athlete)).thenReturn(12L);
 
-        assertThat(service.start(athlete, planId)).isPresent();
+        assertThat(service.start(athlete, planId).started()).isTrue();
 
         verify(sessions, never()).deleteAll(any());
     }
@@ -97,7 +97,7 @@ class WorkoutSessionServiceTest {
         when(sessions.findByUserIdOrderByStartedAtAsc(eq(athlete), any(Pageable.class)))
                 .thenReturn(oldest);
 
-        assertThat(service.start(athlete, planId)).isPresent();
+        assertThat(service.start(athlete, planId).started()).isTrue();
 
         verify(sessions).deleteAll(oldest);
         verify(sessions).save(any(WorkoutSession.class));
@@ -172,7 +172,7 @@ class WorkoutSessionServiceTest {
     void refusesSomebodyElsesSchedule() {
         UUID stranger = UUID.randomUUID();
 
-        assertThat(service.start(stranger, planId)).isEmpty();
+        assertThat(service.start(stranger, planId).started()).isFalse();
 
         verify(sessions, never()).save(any());
         verify(sessions, never()).deleteAll(any());

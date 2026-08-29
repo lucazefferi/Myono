@@ -22,6 +22,7 @@ import org.mockito.ArgumentCaptor;
 import org.springframework.data.domain.Pageable;
 
 import app.hybrx.dto.RunningWorkout;
+import app.hybrx.dto.WorkoutStart;
 import app.hybrx.model.WorkoutSession;
 import app.hybrx.repository.WorkoutSessionRepository;
 
@@ -68,14 +69,14 @@ class RunningWorkoutTest {
                 .thenReturn(List.of(rows));
     }
 
-    /** The newest first, because it is the one just pressed. */
+    /** The newest, because on an older account carrying several it is the one to deal with first. */
     @Test
-    @DisplayName("the workout being tracked reaches the page, at the top")
+    @DisplayName("the workout being tracked reaches the page")
     void theOpenWorkoutReachesThePage() {
         open(startedAt(Instant.now().minusSeconds(600)));
 
-        assertThat(service().openWorkouts(athlete))
-                .singleElement()
+        assertThat(service().inProgress(athlete))
+                .get()
                 .satisfies(running -> {
                     assertThat(running.planName()).isEqualTo("Push Day");
                     assertThat(running.elapsedLabel()).isEqualTo("0:10:00");
@@ -84,36 +85,41 @@ class RunningWorkoutTest {
     }
 
     /**
-     * Reported: <i>"se faccio partire più allenamenti insieme vedo solo il primo nella home, invece
-     * devo avere la possibilità di vederli tutti"</i>. Nobody trains in two gyms at once — which was
-     * the reasoning for showing one — but the data disagrees, and the ones underneath were then
-     * unreachable in exactly the way a single open workout used to be.
+     * One workout at a time: <i>"facciamo che non puoi far partire più allenamenti in contemporanea e
+     * ricevi un alert di errore se provi, che dice di terminare l'allenamento già avviato"</i>.
+     *
+     * <p>Not tidiness. Two open sessions of one schedule are two sets of load figures for one
+     * afternoon, and the progression that reads the last finished runs would be reading a session
+     * somebody abandoned halfway through.
      */
     @Test
-    @DisplayName("several workouts started together are all offered, newest first")
-    void everyOpenWorkoutIsOffered() {
-        WorkoutSession newest = startedAt(Instant.now().minusSeconds(300));
-        WorkoutSession middle = startedAt(Instant.now().minusSeconds(900));
-        WorkoutSession oldest = startedAt(Instant.now().minus(Duration.ofHours(30)));
-        open(newest, middle, oldest);
+    @DisplayName("a second workout is refused, and the refusal names the one in the way")
+    void aSecondWorkoutIsRefused() {
+        WorkoutSession alreadyOpen = startedAt(Instant.now().minusSeconds(600));
+        open(alreadyOpen);
 
-        assertThat(service().openWorkouts(athlete))
-                .extracting(app.hybrx.dto.RunningWorkout::id)
-                .containsExactly(newest.getId(), middle.getId(), oldest.getId());
+        WorkoutStart start = service().start(athlete, UUID.randomUUID());
+
+        assertThat(start.started()).isFalse();
+        assertThat(start.wasBlocked()).isTrue();
+        assertThat(start.blockedBy().id()).isEqualTo(alreadyOpen.getId());
+        assertThat(start.blockedBy().planName())
+                .as("named, because \"finish the one already started\" is useless without which one")
+                .isEqualTo("Push Day");
+        verify(sessions, org.mockito.Mockito.never()).save(any(WorkoutSession.class));
     }
 
-    /** A reminder that unrolls into a screenful of abandoned schedules is a list, not a reminder. */
+    /**
+     * Whatever its age. A session opened last week still holds figures the athlete may want, and
+     * deciding on their behalf that it is stale enough to overwrite is not the application's call —
+     * the reminder on the home page is how they clear it, and it never goes quiet.
+     */
     @Test
-    @DisplayName("the page asks for a bounded number of them, not every one ever opened")
-    void theListIsBounded() {
-        open();
+    @DisplayName("even a workout left open days ago blocks a new one")
+    void anOldOpenWorkoutBlocksToo() {
+        open(startedAt(Instant.now().minus(Duration.ofHours(30))));
 
-        service().openWorkouts(athlete);
-
-        ArgumentCaptor<Pageable> asked = ArgumentCaptor.forClass(Pageable.class);
-        verify(sessions).findByUserIdAndFinishedAtIsNullOrderByStartedAtDesc(
-                eq(athlete), asked.capture());
-        assertThat(asked.getValue().getPageSize()).isBetween(2, 10);
+        assertThat(service().start(athlete, UUID.randomUUID()).wasBlocked()).isTrue();
     }
 
     /**
@@ -129,9 +135,9 @@ class RunningWorkoutTest {
     void anAbandonedWorkoutIsStillReachable() {
         open(startedAt(Instant.now().minus(Duration.ofHours(19))));
 
-        assertThat(service().openWorkouts(athlete))
+        assertThat(service().inProgress(athlete))
                 .as("it must not disappear: it is the only way back to the session to close it")
-                .singleElement()
+                .get()
                 .satisfies(left -> assertThat(left.stillRunning())
                         .as("but nobody has been training for nineteen hours")
                         .isFalse());
@@ -143,8 +149,7 @@ class RunningWorkoutTest {
     void aRecentSessionIsStillRunning() {
         open(startedAt(Instant.now().minus(Duration.ofHours(2))));
 
-        assertThat(service().openWorkouts(athlete))
-                .singleElement()
+        assertThat(service().inProgress(athlete)).get()
                 .satisfies(running -> assertThat(running.stillRunning()).isTrue());
     }
 
@@ -153,7 +158,7 @@ class RunningWorkoutTest {
     void nothingOpenMeansNoReminder() {
         open();
 
-        assertThat(service().openWorkouts(athlete)).isEmpty();
+        assertThat(service().inProgress(athlete)).isEmpty();
     }
 
     /**
@@ -242,9 +247,7 @@ class RunningWorkoutTest {
                 .as("the name of the schedule being run")
                 .contains("${workout.planName()}")
                 .as("and a figure the server has already worked out, for before the script runs")
-                .contains("${workout.elapsedLabel()}")
-                .as("the rest behind a +N that opens without a line of script")
-                .contains("'+' + ${runningWorkouts.size() - 1}");
+                .contains("${workout.elapsedLabel()}");
     }
 
     /** Both counters - the home reminder and the tracker's own - are moved by the same script. */

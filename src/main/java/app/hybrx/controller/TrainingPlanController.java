@@ -1,5 +1,6 @@
 package app.hybrx.controller;
 
+import app.hybrx.dto.WorkoutStart;
 import app.hybrx.dto.UploadedImage;
 import app.hybrx.dto.PlanSaveForm;
 import app.hybrx.dto.ScannedSchedule;
@@ -329,12 +330,23 @@ public class TrainingPlanController {
      *
      * <p>A schedule that is not the caller's, or one the service refuses for some other reason,
      * sends the athlete back to the library rather than into a broken tracker page.
+     *
+     * <p>One workout at a time. Pressing "Esegui" with one already open is refused and says so, by
+     * name, with the way back into it — a second tracker would be two sets of figures for one
+     * afternoon, and the athlete would have to guess which one their notes belong to. The alert
+     * carries the open workout itself rather than a message key, because "termina l'allenamento già
+     * avviato" is only useful if it also says which one and how to reach it.
      */
     @PostMapping("/plans/{planId}/execute")
-    public String execute(@PathVariable UUID planId) {
-        return sessions.start(currentUser.get().id(), planId)
-                .map(sessionId -> "redirect:/sessions/" + sessionId)
-                .orElse("redirect:/plans");
+    public String execute(@PathVariable UUID planId, RedirectAttributes redirect) {
+        WorkoutStart start = sessions.start(currentUser.get().id(), planId);
+        if (start.started()) {
+            return "redirect:/sessions/" + start.sessionId();
+        }
+        if (start.wasBlocked()) {
+            redirect.addFlashAttribute("workoutAlreadyRunning", start.blockedBy());
+        }
+        return "redirect:/plans";
     }
 
     private String answer(UUID planId, String errorKey, String htmx, Model model) {

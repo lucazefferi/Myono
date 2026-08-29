@@ -220,9 +220,11 @@ public class DashboardController {
         // The condition is a planned session, not a discipline or a preference, so nothing is
         // hidden that the athlete asked to see today - and nothing is lost, because the bar is on
         // every screen.
-        // Gli allenamenti aperti: il promemoria sotto l'anello, con l'orologio di ognuno e la via per
-        // rientrarci. Quasi sempre vuoto, che e' il motivo per cui e' una lista e non una carta.
-        model.addAttribute("runningWorkouts", workouts.openWorkouts(user.id()));
+        // L'allenamento aperto: il promemoria sotto l'anello, con il suo orologio e la via per
+        // rientrarci. Uno solo, perche' uno solo puo' essercene - "Esegui" rifiuta di partire quando
+        // ce n'e' gia' uno. Nullo quasi sempre, che e' il motivo per cui e' un controllo e non una
+        // carta.
+        model.addAttribute("runningWorkout", workouts.inProgress(user.id()).orElse(null));
 
         var gymToday = planned.gymToday(user.id()).orElse(null);
         boolean showPlan = gymToday != null;

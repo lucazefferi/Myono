@@ -6,6 +6,24 @@
 </head>
 <body>
 <main class="app-shell">
+
+    <!--/*
+      "Hai gia' un allenamento in corso": il rifiuto di "Esegui" quando ce n'e' uno aperto.
+
+      Un allenamento alla volta, chiesto esplicitamente. L'avviso non si limita a dirlo: nomina la
+      scheda che sta bloccando e porta dentro all'allenamento, dove concluderlo o eliminarlo. Un
+      messaggio che dice "termina quello gia' avviato" senza dire quale ne' dove, in un'applicazione
+      dove quell'allenamento poteva essere aperto la settimana scorsa, e' un vicolo cieco con l'aria
+      di una spiegazione.
+    */-->
+    <a class="alert alert-error running-blocked" th:if="${workoutAlreadyRunning != null}"
+       th:href="@{'/sessions/' + ${workoutAlreadyRunning.id()}}">
+        <span th:text="#{session.alreadyRunning(${workoutAlreadyRunning.planName()})}">
+            You already have a workout open.
+        </span>
+        <span class="running-blocked-go" th:text="#{session.alreadyRunning.go}">Open it</span>
+    </a>
+
     <!--/*
       La creazione, compressa. Prima era un campo "Nome della scheda" piu' un bottone Crea a tutta
       larghezza, che occupavano piu' spazio del resto della pagina; chiesto di stringerli in un "+"

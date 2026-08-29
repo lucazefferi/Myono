@@ -1,21 +1,18 @@
 <!DOCTYPE html>
 <!--
-  Gli allenamenti aperti, in home, subito sotto l'anello.
+  L'allenamento aperto, in home, subito sotto l'anello.
 
   Chiesto da Davide: "appena io clicco esegui scheda, in home page subito sotto l'anello deve
   apparire un reminder con scritto scheda in esecuzione, il nome della scheda, un timer che inizia a
-  contare da quanto tempo e' in esecuzione, in tempo reale, e il collegamento alla scheda in corso" -
-  e poi: "se faccio partire piu' allenamenti insieme vedo solo il primo nella home, invece devo avere
-  la possibilita' di vederli tutti, magari con +1 +2 espandi".
+  contare da quanto tempo e' in esecuzione, in tempo reale, e il collegamento alla scheda in corso".
 
-  Il piu' recente sta aperto, gli altri dietro a un "+N". Non tutti in fila per la ragione per cui
-  esiste questo riquadro: e' un promemoria, e un promemoria lungo sette righe e' un elenco. Il primo
-  e' quello che serve quasi sempre - e' quello su cui si e' appena premuto "Esegui" - e gli altri
-  sono quelli da chiudere, che si guardano una volta e poi non piu'.
+  UNO SOLO, perche' uno solo puo' essercene: "Esegui" rifiuta di partire quando ce n'e' gia' uno
+  aperto e dice quale. Per un momento qui c'era una pila con un "+2 espandi", costruita quando piu'
+  allenamenti potevano convivere; la risposta era a monte, e adesso non c'e' piu' niente da
+  impilare. Su un account che ne porta gia' diversi da prima si vede il piu' recente, e chiudendolo
+  compare il successivo - uno alla volta, fino a pulito.
 
-  Un <details>, quindi nessuna riga di JavaScript per aprirlo, e restano aperti anche senza.
-
-  DUE STATI per ognuno, e sono due frasi diverse perche' sono due fatti diversi. Sotto le sei ore la
+  DUE STATI, e sono due frasi diverse perche' sono due fatti diversi. Sotto le sei ore la
   scheda e' in esecuzione: occhiello nell'accento, orologio che cammina. Oltre, non lo e' piu' -
   nessuno si allena da diciannove ore - e allora dice che c'e' un allenamento rimasto aperto, con il
   giorno in cui e' cominciato, e l'orologio si ferma.
@@ -28,36 +25,9 @@
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <body>
 
-<div th:fragment="runningWorkout" class="running-workouts"
-     th:if="${runningWorkouts != null and !runningWorkouts.isEmpty()}">
-
-    <!--/* Il piu' recente, sempre visibile. */-->
-    <th:block th:replace="~{fragments/running-workout :: one(${runningWorkouts[0]})}"></th:block>
-
-    <!--/* Gli altri, dietro al "+N". Il numero e' quanti sono, non "quanti altri ce ne sono in
-         tutto": la lista che apre e' esattamente quella, e un conteggio che promette piu' righe di
-         quelle che compaiono e' peggio di nessun conteggio. */-->
-    <details class="running-workouts-more" th:if="${runningWorkouts.size() > 1}">
-        <summary>
-            <span class="running-workouts-count"
-                  th:text="'+' + ${runningWorkouts.size() - 1}">+2</span>
-            <span th:text="#{session.counter.others}">also open</span>
-            <span class="session-detail-mark" aria-hidden="true"></span>
-        </summary>
-        <!--/*
-          La lista senza il primo, tagliata prima del ciclo e non filtrata dentro.
-
-          Qui c'era th:if e th:replace sullo stesso tag, ed e' la trappola che questo progetto ha gia'
-          pagato una volta sulla striscia della settimana: th:replace ha precedenza 100 e th:if 300,
-          quindi la sostituzione avviene per prima e la condizione non viene valutata affatto. Il piu'
-          recente compariva due volte - una sopra e una qui dentro - e sembrava un errore di dati.
-          Vedi WeekStripIconRenderTest, che adesso vieta la combinazione su tutti i template.
-        */-->
-        <th:block th:each="other : ${runningWorkouts.subList(1, runningWorkouts.size())}">
-            <th:block th:replace="~{fragments/running-workout :: one(${other})}"></th:block>
-        </th:block>
-    </details>
-</div>
+<th:block th:fragment="runningWorkout" th:if="${runningWorkout != null}">
+    <th:block th:replace="~{fragments/running-workout :: one(${runningWorkout})}"></th:block>
+</th:block>
 
 <!--/*
   Un allenamento aperto: un link, tutto intero.
@@ -65,8 +35,9 @@
   Il motivo per cui esiste e' rientrare nell'allenamento, e un riquadro con un collegamento in fondo
   chiederebbe di mirare a una parola quando basta il riquadro.
 
-  Il tempo lo stampa il server ed e' gia' giusto senza JavaScript; app.js riscrive ogni secondo tutti
-  i quadranti che portano data-session-running, quindi ne conta uno o cinque senza saperlo.
+  Il tempo lo stampa il server ed e' gia' giusto senza JavaScript; app.js riscrive ogni secondo i
+  quadranti che portano data-session-running - qui e in cima al tracker, che sono la stessa cifra
+  vista da due schermate.
 */-->
 <a th:fragment="one(workout)" class="running-workout session-counter"
    th:classappend="${workout.stillRunning()} ? '' : 'running-workout-stale'"
