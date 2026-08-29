@@ -106,6 +106,24 @@ public class WorkoutSetLog {
         this.completed = !this.completed;
     }
 
+    /**
+     * Shifts this set's planned load by {@code delta}, carrying the actual with it while the athlete
+     * has not yet changed it themselves. Used to apply and to undo the coach's suggested increase:
+     * a positive delta at start, a negative one on a decline. A set with no planned weight — a
+     * bodyweight movement — is left alone, and the result is floored at zero so an undo cannot go
+     * negative.
+     */
+    void shiftLoad(BigDecimal delta) {
+        if (plannedWeightKg == null || delta == null) {
+            return;
+        }
+        boolean actualUntouched = equalWeight(weightKg, plannedWeightKg);
+        plannedWeightKg = plannedWeightKg.add(delta).max(BigDecimal.ZERO);
+        if (actualUntouched) {
+            this.weightKg = plannedWeightKg;
+        }
+    }
+
     /** Whether what actually happened differs from what the template said it would be. */
     public boolean isDeviated() {
         return !Objects.equals(reps, plannedReps)

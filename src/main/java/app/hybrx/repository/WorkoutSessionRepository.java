@@ -30,6 +30,14 @@ public interface WorkoutSessionRepository extends JpaRepository<WorkoutSession, 
      */
     List<WorkoutSession> findByUserIdOrderByStartedAtAsc(UUID userId, Pageable pageable);
 
+    /**
+     * Every finished run of one schedule, oldest first — the load history the progression analysis
+     * reads when a workout is finished. Finished only: an abandoned session carries no verdict on
+     * whether the athlete is ready to go heavier.
+     */
+    List<WorkoutSession> findByUserIdAndPlanIdAndFinishedAtIsNotNullOrderByStartedAtAsc(
+            UUID userId, UUID planId);
+
     long countByUserId(UUID userId);
 
     /**

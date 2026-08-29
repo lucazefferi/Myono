@@ -40,6 +40,17 @@ public class TrainingPlanExercise {
     private String notes;
 
     /**
+     * The increment the coach will suggest adding to this exercise's load the next time the schedule
+     * is run, or null when no increase is due.
+     *
+     * <p>Written when a workout is finished, from the progression of past runs, so it is ready and
+     * costs the next execution nothing (see {@link LoadProgression}). A step rather than an absolute
+     * target, so it stays right even if the athlete edits the load by hand in between.
+     */
+    @Column(name = "coach_raise_step_kg", precision = 4, scale = 1)
+    private java.math.BigDecimal coachRaiseStepKg;
+
+    /**
      * Loaded in batches, which is the difference between a page that opens and one that crawls.
      *
      * <p>An eager collection with no batching is fetched with its own query per parent: the workout
@@ -150,5 +161,18 @@ public class TrainingPlanExercise {
 
     public List<TrainingPlanSet> getSets() {
         return sets;
+    }
+
+    /** The increment the coach will suggest next run, or null when no increase is due. */
+    public java.math.BigDecimal getCoachRaiseStepKg() {
+        return coachRaiseStepKg;
+    }
+
+    /**
+     * Records the progression verdict for this exercise: a step to suggest next run, or null to
+     * clear a suggestion that no longer holds. Written on finishing a workout, read on starting one.
+     */
+    public void setCoachRaiseStep(java.math.BigDecimal stepKg) {
+        this.coachRaiseStepKg = stepKg;
     }
 }

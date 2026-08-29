@@ -240,6 +240,27 @@ public class WorkoutSessionController {
         return answer(sessionId, null, null, htmx, model);
     }
 
+    /**
+     * The athlete confirms the coach's suggested heavier load for one exercise. The badge stays;
+     * the prompt goes. The card is redrawn so the confirmation controls disappear.
+     */
+    @PostMapping("/sessions/{sessionId}/exercises/{exerciseId}/raise/confirm")
+    public String confirmRaise(@PathVariable UUID sessionId, @PathVariable UUID exerciseId,
+            @RequestHeader(value = "HX-Request", required = false) String htmx, Model model) {
+        sessions.confirmRaise(currentUser.get().id(), sessionId, exerciseId);
+        return answerWithCard(sessionId, exerciseId, null, htmx, model);
+    }
+
+    /**
+     * The athlete keeps the previous load: the loads drop back by the step and the badge clears.
+     */
+    @PostMapping("/sessions/{sessionId}/exercises/{exerciseId}/raise/decline")
+    public String declineRaise(@PathVariable UUID sessionId, @PathVariable UUID exerciseId,
+            @RequestHeader(value = "HX-Request", required = false) String htmx, Model model) {
+        sessions.declineRaise(currentUser.get().id(), sessionId, exerciseId);
+        return answerWithCard(sessionId, exerciseId, null, htmx, model);
+    }
+
     @PostMapping("/sessions/{sessionId}/exercises/{exerciseId}/note")
     public String updateNote(@PathVariable UUID sessionId, @PathVariable UUID exerciseId,
             @RequestParam(required = false) String note,

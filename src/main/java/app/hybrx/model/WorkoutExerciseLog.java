@@ -66,6 +66,18 @@ public class WorkoutExerciseLog {
     private String aiFeedback;
 
     /**
+     * How much the coach raised this exercise's load when the workout started, or null when it did
+     * not. Non-null is what draws the 💪+ badge; {@link #coachRaiseConfirmed} says whether the
+     * athlete has answered the confirmation yet.
+     */
+    @Column(name = "coach_raise_step_kg", precision = 4, scale = 1)
+    private BigDecimal coachRaiseStepKg;
+
+    /** Null while the raise is still awaiting the athlete's confirmation; true once accepted. */
+    @Column(name = "coach_raise_confirmed")
+    private Boolean coachRaiseConfirmed;
+
+    /**
      * Loaded in batches, which is the difference between a page that opens and one that crawls.
      *
      * <p>An eager collection with no batching is fetched with its own query per parent: the workout
@@ -170,6 +182,56 @@ public class WorkoutExerciseLog {
     /** Stores the coach's cached comment on this exercise's deviations. */
     public void recordFeedback(String feedback) {
         this.aiFeedback = feedback;
+    }
+
+    /**
+     * Applies the coach's suggested increase to this exercise at the start of a workout: every set's
+     * load goes up by {@code stepKg}, and the exercise is marked as raised and awaiting the athlete's
+     * confirmation. Does nothing for a null or non-positive step.
+     */
+    public void suggestRaise(BigDecimal stepKg) {
+        if (stepKg == null || stepKg.signum() <= 0) {
+            return;
+        }
+        this.coachRaiseStepKg = stepKg;
+        this.coachRaiseConfirmed = null;
+        sets.forEach(set -> set.shiftLoad(stepKg));
+    }
+
+    /** The athlete keeps the heavier load: the badge stays, the prompt goes. */
+    public void confirmRaise() {
+        if (coachRaiseStepKg != null) {
+            this.coachRaiseConfirmed = Boolean.TRUE;
+        }
+    }
+
+    /**
+     * The athlete keeps the previous load: every set drops back by the step, and the raise is erased
+     * so no badge remains for an increase that did not happen.
+     */
+    public void declineRaise() {
+        if (coachRaiseStepKg == null) {
+            return;
+        }
+        BigDecimal step = coachRaiseStepKg;
+        sets.forEach(set -> set.shiftLoad(step.negate()));
+        this.coachRaiseStepKg = null;
+        this.coachRaiseConfirmed = null;
+    }
+
+    /** True when the coach raised this exercise's load — draws the badge, whether confirmed or not. */
+    public boolean wasRaisedByCoach() {
+        return coachRaiseStepKg != null;
+    }
+
+    /** True while a raise is still waiting for the athlete to confirm or decline it. */
+    public boolean isRaisePending() {
+        return coachRaiseStepKg != null && coachRaiseConfirmed == null;
+    }
+
+    /** The increment the coach added, for the confirmation prompt; null when none. */
+    public BigDecimal getCoachRaiseStepKg() {
+        return coachRaiseStepKg;
     }
 
     public UUID getId() {

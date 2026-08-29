@@ -329,7 +329,16 @@
 <section th:fragment="exerciseCard" class="card session-exercise"
          th:id="'session-exercise-' + ${exercise.id()}">
         <div class="card-top">
-            <h3 th:text="${exercise.exerciseName()}">Panca piana</h3>
+            <h3 class="session-exercise-name">
+                <span th:text="${exercise.exerciseName()}">Panca piana</span>
+                <!--/* Il segno che il coach ha alzato il carico qui, e solo qui: braccio piu' un
+                     "+". Resta finche' l'aumento resta, confermato o ancora da confermare; sparisce
+                     solo se l'atleta tiene il carico precedente, perche' allora nessun aumento e'
+                     avvenuto. */-->
+                <span class="coach-raise-badge" th:if="${exercise.coachRaised()}"
+                      th:title="#{session.raise.badgeTitle(${exercise.coachRaiseLabel()})}"
+                      aria-hidden="true">💪<span class="coach-raise-plus">+</span></span>
+            </h3>
             <span class="card-head-end session-source">
                 <!--/* Which of the two badges: an exercise that was not in the schedule cannot have
                      deviated from it, so "aggiunto" replaces "modificato" rather than joining it. */-->
@@ -352,6 +361,38 @@
                             th:text="#{session.exercise.delete}">Remove</button>
                 </form>
             </span>
+        </div>
+
+        <!--/*
+          ---------- coach raised the load: confirm or keep the previous one ----------
+
+          Shown only while the raise is still unanswered and the workout is open. Two forms, so it
+          works without JavaScript and with it: a plain post redirects back to this exercise, the
+          hx-post swaps this card alone. Confirming keeps the heavier load and the badge; keeping the
+          previous load drops every set back by the step and clears the badge. Asked for: "chiedere
+          sempre conferma nell'esecuzione".
+        */-->
+        <div class="coach-raise-ask" th:if="${exercise.coachRaisePending() and !workout.isFinished()}">
+            <p class="coach-raise-ask-text"
+               th:text="#{session.raise.ask(${exercise.coachRaiseLabel()})}">
+                The coach raised the load by 2.5 kg. Keep it?
+            </p>
+            <div class="coach-raise-ask-buttons">
+                <form method="post"
+                      th:action="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/raise/confirm'}"
+                      th:hx-post="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/raise/confirm'}"
+                      th:hx-target="'#session-exercise-' + ${exercise.id()}" hx-swap="outerHTML">
+                    <button class="btn btn-primary btn-sm" type="submit"
+                            th:text="#{session.raise.confirm}">Confirm</button>
+                </form>
+                <form method="post"
+                      th:action="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/raise/decline'}"
+                      th:hx-post="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/raise/decline'}"
+                      th:hx-target="'#session-exercise-' + ${exercise.id()}" hx-swap="outerHTML">
+                    <button class="btn btn-secondary btn-sm" type="submit"
+                            th:text="#{session.raise.decline}">Keep the previous load</button>
+                </form>
+            </div>
         </div>
 
         <!--/*

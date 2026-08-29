@@ -14,7 +14,19 @@ import java.util.UUID;
  *                   it is what the "keep these?" prompt offers
  */
 public record WorkoutExerciseLogView(UUID id, String exerciseName, String note, String aiFeedback,
-        boolean addedDuringSession, List<WorkoutSetLogView> sets) {
+        boolean addedDuringSession, java.math.BigDecimal coachRaiseStepKg, boolean coachRaisePending,
+        List<WorkoutSetLogView> sets) {
+
+    /** True when the coach raised this exercise's load — what draws the 💪+ badge. */
+    public boolean coachRaised() {
+        return coachRaiseStepKg != null;
+    }
+
+    /** The step as a plain "+2,5" style number for the prompt, without trailing zeros. */
+    public String coachRaiseLabel() {
+        return coachRaiseStepKg == null ? null
+                : coachRaiseStepKg.stripTrailingZeros().toPlainString();
+    }
 
     /** Whether anything in this exercise was actually done differently from the plan. */
     public boolean hasDeviation() {

@@ -8200,3 +8200,38 @@ details.macro-edit[open] > summary { margin-left: -8px; }
   color: var(--accent-text);
   text-shadow: 0 0 12px color-mix(in srgb, var(--accent) 42%, transparent);
 }
+
+/* ---------- Coach raised the load (progression) ----------
+   The 💪+ next to an exercise the coach bumped, and the confirm/keep prompt shown during the
+   workout. The badge is inline with the exercise name; the plus rides small and high on the arm. */
+.session-exercise-name { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.coach-raise-badge {
+  display: inline-flex;
+  align-items: flex-start;
+  font-size: 18px;
+  line-height: 1;
+  filter: saturate(1.1);
+}
+.coach-raise-plus {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--accent);
+  margin-left: 1px;
+  margin-top: -2px;
+}
+.coach-raise-ask {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--accent-line);
+  border-radius: var(--r-sm);
+  background: var(--accent-soft);
+}
+.coach-raise-ask-text {
+  margin: 0 0 10px;
+  font-size: 14px;
+  color: var(--ink);
+}
+.coach-raise-ask-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+.coach-raise-ask-buttons form { flex: 1 1 auto; display: flex; }
+.coach-raise-ask-buttons .btn { width: 100%; }
+.btn-sm { padding: 9px 14px; font-size: 13px; min-height: 40px; }

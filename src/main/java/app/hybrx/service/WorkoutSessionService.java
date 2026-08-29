@@ -86,6 +86,7 @@ public class WorkoutSessionService {
     private final InAppWorkoutHistory history;
     private final AthleteClock clock;
     private final TransactionTemplate transactions;
+    private final LoadProgression progression;
 
     public WorkoutSessionService(
             WorkoutSessionRepository sessions,
@@ -94,7 +95,8 @@ public class WorkoutSessionService {
             GymCoachService coach,
             InAppWorkoutHistory history,
             AthleteClock clock,
-            TransactionTemplate transactions) {
+            TransactionTemplate transactions,
+            LoadProgression progression) {
         this.sessions = sessions;
         this.plans = plans;
         this.ids = ids;
@@ -102,6 +104,7 @@ public class WorkoutSessionService {
         this.history = history;
         this.clock = clock;
         this.transactions = transactions;
+        this.progression = progression;
     }
 
     /**
@@ -211,6 +214,11 @@ public class WorkoutSessionService {
                     session.addExercise(ids.newId(), exercise.getId(), exercise.getName());
             exercise.getSets().forEach(set ->
                     exerciseLog.addSet(ids.newId(), set.getReps(), set.getWeightKg(), set.getRestSeconds()));
+            // The suggestion the last finished workout left ready: apply the increase now, mark the
+            // exercise so the tracker draws the 💪+ badge, and leave it awaiting the athlete's
+            // confirmation. Nothing is computed here - the verdict was worked out on finishing, so
+            // "Esegui" stays instant.
+            exerciseLog.suggestRaise(exercise.getCoachRaiseStepKg());
         });
     }
 
@@ -450,6 +458,10 @@ public class WorkoutSessionService {
                     // The schedule learns from the workout before the transaction commits. It is
                     // deliberately not conditional on the coach answering.
                     writeBackInto(userId, session);
+                    // And, once the loads are up to date, works out whether the next run should go
+                    // heavier - here, on finishing, so the suggestion is ready and the next "Esegui"
+                    // does not wait for it. Asked for exactly this way.
+                    refreshProgression(userId, session);
                     // Into the one history before any network call. The workout must reach the
                     // dashboard whether or not the provider answers.
                     history.record(userId, session);
@@ -551,6 +563,90 @@ public class WorkoutSessionService {
     }
 
     /**
+     * Works out, from every finished run of this schedule, whether each exercise is due to go
+     * heavier next time, and stamps the verdict on the schedule so the next "Esegui" is instant.
+     *
+     * <p>Runs on finishing rather than on starting — the athlete's own refinement: "analizza sempre
+     * la scheda completata alla fine e non quando la rieseguo, in modo che abbia già le modifiche da
+     * consigliare pronte e l'utente non debba aspettare". So the cost lands after a workout, not
+     * before one.
+     */
+    private void refreshProgression(UUID userId, WorkoutSession finished) {
+        if (finished.getPlanId() == null) {
+            return;
+        }
+        plans.findByIdAndUserId(finished.getPlanId(), userId).ifPresent(plan -> {
+            List<WorkoutSession> runs = sessions
+                    .findByUserIdAndPlanIdAndFinishedAtIsNotNullOrderByStartedAtAsc(
+                            userId, plan.getId());
+            List<Map<UUID, BigDecimal>> loadsPerSession = runs.stream()
+                    .map(WorkoutSessionService::workingLoads)
+                    .toList();
+            Map<UUID, BigDecimal> due = progression.suggestions(loadsPerSession);
+            // Every exercise gets the current verdict: a fresh step where one is due, and a cleared
+            // step where the athlete has just caught up, so a stale "go heavier" never lingers.
+            plan.getExercises().forEach(exercise ->
+                    exercise.setCoachRaiseStep(due.get(exercise.getId())));
+        });
+    }
+
+    /**
+     * The working load each exercise carried in one session, keyed by the schedule exercise it came
+     * from: the heaviest set actually ticked off, or the heaviest planned when nothing was ticked.
+     * Exercises added during the session, or with no weight, are left out — there is no schedule
+     * entry to progress and nothing to compare across runs.
+     */
+    private static Map<UUID, BigDecimal> workingLoads(WorkoutSession session) {
+        Map<UUID, BigDecimal> loads = new java.util.HashMap<>();
+        for (WorkoutExerciseLog exercise : session.getExercises()) {
+            if (exercise.getPlanExerciseId() == null) {
+                continue;
+            }
+            BigDecimal done = heaviest(exercise, true);
+            BigDecimal load = done != null ? done : heaviest(exercise, false);
+            if (load != null) {
+                loads.merge(exercise.getPlanExerciseId(), load, BigDecimal::max);
+            }
+        }
+        return loads;
+    }
+
+    /** The heaviest weight among a exercise's sets — completed ones when {@code done}, else planned. */
+    private static BigDecimal heaviest(WorkoutExerciseLog exercise, boolean done) {
+        return exercise.getSets().stream()
+                .filter(set -> !done || set.isCompleted())
+                .map(set -> done ? set.getWeightKg() : set.getPlannedWeightKg())
+                .filter(java.util.Objects::nonNull)
+                .max(BigDecimal::compareTo)
+                .orElse(null);
+    }
+
+    /**
+     * The athlete keeps the coach's heavier load for one exercise. The badge stays; the prompt goes.
+     */
+    @Transactional
+    public void confirmRaise(UUID userId, UUID sessionId, UUID exerciseId) {
+        sessions.findByIdAndUserId(sessionId, userId).ifPresent(session ->
+                session.getExercises().stream()
+                        .filter(exercise -> exercise.getId().equals(exerciseId))
+                        .findFirst()
+                        .ifPresent(WorkoutExerciseLog::confirmRaise));
+    }
+
+    /**
+     * The athlete keeps the previous load: every set of the exercise drops back by the step and the
+     * badge is cleared, because no increase happened.
+     */
+    @Transactional
+    public void declineRaise(UUID userId, UUID sessionId, UUID exerciseId) {
+        sessions.findByIdAndUserId(sessionId, userId).ifPresent(session ->
+                session.getExercises().stream()
+                        .filter(exercise -> exercise.getId().equals(exerciseId))
+                        .findFirst()
+                        .ifPresent(WorkoutExerciseLog::declineRaise));
+    }
+
+    /**
      * Keeps the exercises the athlete ticked, adding them to the schedule they were added during.
      *
      * <p>The second half of what was asked for: <i>"alla fine un messaggio deve chiedermi di
@@ -646,6 +742,7 @@ public class WorkoutSessionService {
     private static WorkoutExerciseLogView toView(WorkoutExerciseLog exercise) {
         return new WorkoutExerciseLogView(exercise.getId(), exercise.getExerciseName(),
                 exercise.getNote(), exercise.getAiFeedback(), exercise.isAddedDuringSession(),
+                exercise.getCoachRaiseStepKg(), exercise.isRaisePending(),
                 exercise.getSets().stream().map(WorkoutSessionService::toView).toList());
     }
 

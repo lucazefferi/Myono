@@ -58,7 +58,7 @@ class SessionWhenTest {
 
         service = new WorkoutSessionService(
                 sessions, mock(TrainingPlanRepository.class), mock(IdGenerator.class),
-                mock(GymCoachService.class), history, clock, mock(TransactionTemplate.class));
+                mock(GymCoachService.class), history, clock, mock(TransactionTemplate.class), new LoadProgression());
     }
 
     /**
