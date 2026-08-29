@@ -47,6 +47,8 @@ class CoachOperationsTest {
     private GymPlanWriter gymWriter;
     private PlanProposalService weekWriter;
     private AthleteLanguage language;
+    private PlannedSessionService planned;
+    private AthleteClock clock;
     private CoachOperations operations;
     private ChatConversation conversation;
 
@@ -58,6 +60,9 @@ class CoachOperationsTest {
         gymWriter = mock(GymPlanWriter.class);
         weekWriter = mock(PlanProposalService.class);
         language = mock(AthleteLanguage.class);
+        planned = mock(PlannedSessionService.class);
+        clock = mock(AthleteClock.class);
+        when(clock.today(any(java.util.UUID.class))).thenReturn(java.time.LocalDate.of(2026, 8, 26));
         ObjectProvider<PlanProposalService> weekWriters = mock(ObjectProvider.class);
         ObjectProvider<GymPlanWriter> gymWriters = mock(ObjectProvider.class);
         ObjectProvider<NutritionService> nutrition = mock(ObjectProvider.class);
@@ -82,13 +87,14 @@ class CoachOperationsTest {
                 users,
                 nutrition,
                 mock(DietPlanStore.class),
-                mock(PlannedSessionService.class),
+                planned,
                 mock(TrainingPlanService.class),
                 weekWriters,
                 gymWriters,
                 new ObjectMapper(),
                 language,
-                messageSource);
+                messageSource,
+                clock);
     }
 
     private ToolContext context(String currentMessage) {
@@ -278,5 +284,78 @@ class CoachOperationsTest {
         assertThat(conversation.getPendingActionPayload())
                 .contains("\"weeklyKm\":40")
                 .contains("\"weeklySessions\":4");
+    }
+
+    // ---- Modifiche alla singola seduta della settimana corrente ----
+
+    private static final java.time.LocalDate MON = java.time.LocalDate.of(2026, 8, 24);
+    private static final java.time.LocalDate SUN = java.time.LocalDate.of(2026, 8, 30);
+    private static final java.time.LocalDate TODAY = java.time.LocalDate.of(2026, 8, 26);
+
+    private PlannedSessionView weekSession(java.util.UUID id, SportType sport, java.time.LocalDate day) {
+        return new PlannedSessionView(id, sport, day, null,
+                sport.isDistanceBased() ? new java.math.BigDecimal("8.0") : null, null, null, null,
+                null, PlannedStatus.PLANNED, null, null);
+    }
+
+    @Test
+    @DisplayName("cancelling this week's session writes nothing until a later confirmation, then skips it")
+    void cancelSessionIsTwoTurnAndReversible() {
+        java.util.UUID gym = java.util.UUID.randomUUID();
+        when(planned.plannedBetween(athlete, MON, SUN))
+                .thenReturn(List.of(weekSession(gym, SportType.STRENGTH, TODAY)));
+
+        Map<String, Object> proposed = operations.proposePlannedSessionChange(
+                "CANCEL", gym.toString(), null, null, null,
+                context("Oggi non riesco ad andare in palestra, annulla la seduta di pesi"));
+
+        assertThat(proposed).containsEntry("status", "confirmation_required");
+        assertThat(proposed.get("summary").toString()).contains("Palestra");
+        assertThat(conversation.getPendingActionType()).isEqualTo("WEEK_SESSION_EDIT");
+        verify(planned, never()).skip(any(), any());
+
+        Map<String, Object> applied = operations.confirmPendingChange(context("Sì"));
+        assertThat(applied).containsEntry("status", "applied").containsEntry("action", "session_cancelled");
+        verify(planned).skip(athlete, gym);
+        verify(planned, never()).remove(any(), any());
+    }
+
+    @Test
+    @DisplayName("a session that is not in the current week cannot be proposed for change")
+    void refusesSessionOutsideCurrentWeek() {
+        when(planned.plannedBetween(athlete, MON, SUN))
+                .thenReturn(List.of(weekSession(java.util.UUID.randomUUID(), SportType.RUNNING, TODAY)));
+
+        Map<String, Object> proposed = operations.proposePlannedSessionChange(
+                "CANCEL", java.util.UUID.randomUUID().toString(), null, null, null,
+                context("annulla quella seduta"));
+
+        assertThat(proposed).containsEntry("status", "rejected")
+                .containsEntry("reason", "session_not_in_current_week");
+        assertThat(conversation.getPendingActionType()).isNull();
+    }
+
+    @Test
+    @DisplayName("a move is confined to the current week and applied only after confirmation")
+    void moveStaysInsideTheWeekAndConfirms() {
+        java.util.UUID run = java.util.UUID.randomUUID();
+        when(planned.plannedBetween(athlete, MON, SUN))
+                .thenReturn(List.of(weekSession(run, SportType.RUNNING, TODAY)));
+        when(planned.moveTo(eq(athlete), eq(run), any())).thenReturn(null);
+
+        // Oltre domenica: rifiutato subito, nessuna azione in sospeso.
+        Map<String, Object> tooFar = operations.proposePlannedSessionChange(
+                "MOVE", run.toString(), SUN.plusDays(1).toString(), null, null,
+                context("spostala a lunedì prossimo"));
+        assertThat(tooFar).containsEntry("status", "rejected").containsEntry("reason", "day_not_in_current_week");
+
+        // Dentro la settimana: proposta, poi conferma applica.
+        Map<String, Object> proposed = operations.proposePlannedSessionChange(
+                "MOVE", run.toString(), TODAY.plusDays(1).toString(), null, null,
+                context("sposta la corsa a domani"));
+        assertThat(proposed).containsEntry("status", "confirmation_required");
+
+        operations.confirmPendingChange(context("Sì"));
+        verify(planned).moveTo(athlete, run, TODAY.plusDays(1));
     }
 }

@@ -59,6 +59,7 @@ class AiCoachToolCatalogBoundaryTest {
                 "draftTrainingWeek",
                 "proposeGoalChanges",
                 "proposeGymPlans",
+                "proposePlannedSessionChange",
                 "confirmPendingChange",
                 "cancelPendingChange",
                 "suggestSections");

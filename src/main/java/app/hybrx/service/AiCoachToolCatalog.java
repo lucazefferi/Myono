@@ -190,7 +190,33 @@ public class AiCoachToolCatalog {
         return operations.proposeGymPlans(days, context);
     }
 
-    @Tool(description = "Apply the single pending goal, gym-card or training-week change in THIS "
+    @Tool(description = "Propose ONE concrete change to a single planned session of THE CURRENT "
+            + "WEEK, for the athlete to confirm - never applied by this call. Use it for 'annulla "
+            + "la seduta di pesi di oggi', 'sposta la corsa a giovedì', 'aggiungi una corsa "
+            + "sabato'. Call getPlannedTraining first to read the sessions and their ids. action is "
+            + "CANCEL (skip a session, reversible), MOVE (to another day of THIS week) or ADD (a new "
+            + "session). sessionId is required for CANCEL and MOVE; isoDate (YYYY-MM-DD, within this "
+            + "week) for MOVE and ADD; sport (RUNNING, WALKING or STRENGTH) for ADD; km only for a "
+            + "distance sport on ADD, else null. This never changes their recurring weekly targets - "
+            + "for those use proposeGoalChanges. After proposing, show the returned summary and ask "
+            + "the athlete to confirm; the change happens only when they confirm and you then call "
+            + "confirmPendingChange.")
+    public Map<String, Object> proposePlannedSessionChange(
+            @ToolParam(description = "CANCEL, MOVE or ADD") String action,
+            @ToolParam(description = "Session id from getPlannedTraining, for CANCEL and MOVE", required = false)
+            String sessionId,
+            @ToolParam(description = "Target day YYYY-MM-DD within the current week, for MOVE and ADD", required = false)
+            String isoDate,
+            @ToolParam(description = "RUNNING, WALKING or STRENGTH, for ADD", required = false)
+            String sport,
+            @ToolParam(description = "Distance in km for a distance sport on ADD, else null", required = false)
+            String km,
+            ToolContext context) {
+        return operations.proposePlannedSessionChange(action, sessionId, isoDate, sport, km, context);
+    }
+
+    @Tool(description = "Apply the single pending goal, gym-card, training-week or planned-session "
+            + "change in THIS "
             + "conversation. Call only on a later turn where the athlete explicitly confirms the "
             + "exact summary already shown. "
             + "This tool accepts no action type, payload, id or athlete identity; the server loads "

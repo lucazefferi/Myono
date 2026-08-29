@@ -717,6 +717,12 @@ public class PlannedSessionService {
             return "planned.error.notFound";
         }
         session.moveTo(day);
+        // Il "prossimo allenamento" e la striscia dei sette giorni escono da una lettura in cache:
+        // una seduta spostata cambia entrambi, quindi la cache va buttata come fanno skip e remove.
+        // Mancava, e la mossa dal coach in chat non si vedeva sulla dashboard finche' non scadeva
+        // da sola - la pagina agenda si ridisegna perche' ricarica il proprio frammento, la
+        // dashboard no.
+        trainingChanged(userId);
         log.info("Planned session moved for user {}", userId);
         return null;
     }
@@ -828,6 +834,19 @@ public class PlannedSessionService {
     @Transactional(readOnly = true)
     public List<PlannedSessionView> plannedFor(UUID userId, LocalDate day) {
         return view(userId, sessions.between(userId, day, day));
+    }
+
+    /**
+     * Every planned session between two days, this athlete's own, as the views the pages use.
+     *
+     * <p>What the coach in chat reads before it proposes to move or cancel anything: it hands back
+     * the rows with their ids so a change lands on a real session and never a guessed one. The same
+     * per-athlete {@code between} query the agenda is built from, so a session that is not this
+     * athlete's is simply not in the list.
+     */
+    @Transactional(readOnly = true)
+    public List<PlannedSessionView> plannedBetween(UUID userId, LocalDate from, LocalDate to) {
+        return view(userId, sessions.between(userId, from, to));
     }
 
     /**

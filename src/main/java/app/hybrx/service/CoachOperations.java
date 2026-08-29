@@ -2,6 +2,7 @@ package app.hybrx.service;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.FormatStyle;
 import java.util.ArrayList;
@@ -25,6 +26,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import app.hybrx.dto.AthleteDiscipline;
 import app.hybrx.dto.GoalsForm;
 import app.hybrx.dto.NutritionDay;
+import app.hybrx.dto.PlannedSessionView;
 import app.hybrx.dto.WrittenDiet;
 import app.hybrx.model.AthleteGoal;
 import app.hybrx.model.ChatConversation;
@@ -48,6 +50,8 @@ public class CoachOperations {
     private static final String GOALS_UPDATE = "GOALS_UPDATE";
     private static final String GYM_PLAN_CREATE = "GYM_PLAN_CREATE";
     private static final String TRAINING_WEEK_CREATE = "TRAINING_WEEK_CREATE";
+    /** One concrete change to a single planned session of THE CURRENT WEEK: cancel, move or add. */
+    private static final String WEEK_SESSION_EDIT = "WEEK_SESSION_EDIT";
 
     private static final Set<String> AFFIRMATIVE = Set.of(
             "si", "sì", "confermo", "procedi", "approvo", "ok", "okay", "va bene",
@@ -72,6 +76,7 @@ public class CoachOperations {
     private final ObjectMapper json;
     private final AthleteLanguage language;
     private final MessageSource messages;
+    private final AthleteClock clock;
 
     /**
      * AI-backed collaborators are lazy providers to avoid configuration cycles: the tool catalogue
@@ -83,7 +88,7 @@ public class CoachOperations {
             PlannedSessionService planned, TrainingPlanService trainingPlans,
             ObjectProvider<PlanProposalService> weekWriters,
             ObjectProvider<GymPlanWriter> gymWriters, ObjectMapper json,
-            AthleteLanguage language, MessageSource messages) {
+            AthleteLanguage language, MessageSource messages, AthleteClock clock) {
         this.conversations = conversations;
         this.pending = pending;
         this.users = users;
@@ -96,6 +101,7 @@ public class CoachOperations {
         this.json = json;
         this.language = language;
         this.messages = messages;
+        this.clock = clock;
     }
 
     /** Today, the previous seven days, and the current written diet, only when requested. */
@@ -238,6 +244,84 @@ public class CoachOperations {
                 gymSummary(draft.days(), localeFor(userId)));
     }
 
+    /**
+     * Proposes ONE concrete change to a single planned session of THE CURRENT WEEK, for later
+     * confirmation. Writes nothing itself.
+     *
+     * <p>This is the gap the athlete hit: the coach said "ho annullato la sessione di pesi" and
+     * nothing changed, because there was a proposal path for goals, gym cards and whole weeks but
+     * none for "cancel today's run" or "move it to Thursday". It follows the same propose→confirm
+     * contract as the others, so the actual write happens only in {@link #confirmPendingChange}
+     * after the athlete's own affirmative message — never on the model's say-so alone.
+     *
+     * <p>Three fences, none of which depends on the model behaving: the operation is validated
+     * against THIS athlete's current-week sessions here and again at apply time; the only "cancel"
+     * is the reversible skip, never a delete; and the recurring weekly targets in
+     * {@code user_disciplines} are not reachable from here at all. Asked for exactly that way:
+     * "solo la settimana corrente non gli obiettivi settimanali ricorrenti".
+     *
+     * @param action CANCEL (skip a session), MOVE (to another day of this week) or ADD (a new one)
+     * @param sessionId the id from getPlannedTraining, for CANCEL and MOVE
+     * @param isoDate YYYY-MM-DD within the current week, for MOVE and ADD
+     * @param sport RUNNING, WALKING or STRENGTH, for ADD
+     * @param km distance for ADD of a distance sport, or null
+     */
+    public Map<String, Object> proposePlannedSessionChange(String action, String sessionId,
+            String isoDate, String sport, String km, ToolContext context) {
+        UUID userId = userIdFrom(context);
+        UUID conversationId = conversationIdFrom(context);
+        Locale locale = localeFor(userId);
+
+        String op = action == null ? "" : action.strip().toUpperCase(Locale.ROOT);
+        LocalDate today = clock.today(userId);
+        TrainingWeek week = TrainingWeek.containing(today);
+        List<PlannedSessionView> thisWeek = planned.plannedBetween(userId, week.monday(), week.sunday());
+
+        switch (op) {
+            case "CANCEL" -> {
+                UUID id = parseId(sessionId);
+                PlannedSessionView target = id == null ? null : find(thisWeek, id);
+                if (target == null) {
+                    return Map.of("status", "rejected", "reason", "session_not_in_current_week");
+                }
+                var payload = new WeekSessionEditPayload("CANCEL", id, null, null, null);
+                return storePending(userId, conversationId, WEEK_SESSION_EDIT, payload,
+                        cancelSummary(target, locale));
+            }
+            case "MOVE" -> {
+                UUID id = parseId(sessionId);
+                LocalDate day = parseDate(isoDate);
+                PlannedSessionView target = id == null ? null : find(thisWeek, id);
+                if (target == null) {
+                    return Map.of("status", "rejected", "reason", "session_not_in_current_week");
+                }
+                if (day == null || day.isBefore(today) || day.isAfter(week.sunday())) {
+                    return Map.of("status", "rejected", "reason", "day_not_in_current_week");
+                }
+                var payload = new WeekSessionEditPayload("MOVE", id, day.toString(), null, null);
+                return storePending(userId, conversationId, WEEK_SESSION_EDIT, payload,
+                        moveSummary(target, day, locale));
+            }
+            case "ADD" -> {
+                SportType type = plannableSport(sport);
+                LocalDate day = parseDate(isoDate);
+                if (type == null) {
+                    return Map.of("status", "rejected", "reason", "sport_not_plannable");
+                }
+                if (day == null || day.isBefore(today) || day.isAfter(week.sunday())) {
+                    return Map.of("status", "rejected", "reason", "day_not_in_current_week");
+                }
+                BigDecimal distance = distanceFor(type, km);
+                var payload = new WeekSessionEditPayload("ADD", null, day.toString(), type, distance);
+                return storePending(userId, conversationId, WEEK_SESSION_EDIT, payload,
+                        addSummary(type, day, distance, locale));
+            }
+            default -> {
+                return Map.of("status", "rejected", "reason", "unknown_action");
+            }
+        }
+    }
+
     /** Classifies only a complete, unambiguous decision; everything else remains conversation. */
     PendingDecision pendingDecision(String currentMessage) {
         String normalized = normalizeDecision(currentMessage);
@@ -281,6 +365,8 @@ public class CoachOperations {
                 case GYM_PLAN_CREATE -> applyGymPlans(userId, conversation.getPendingActionPayload());
                 case TRAINING_WEEK_CREATE ->
                     applyTrainingWeek(userId, conversation.getPendingActionPayload());
+                case WEEK_SESSION_EDIT ->
+                    applyWeekSessionEdit(userId, conversation.getPendingActionPayload());
                 default -> Map.of("status", "not_applied", "reason", "unknown_action");
             };
         } catch (JsonProcessingException corrupt) {
@@ -348,6 +434,59 @@ public class CoachOperations {
                 ? Map.of("status", "not_applied", "reason", "week_no_longer_available")
                 : Map.of("status", "applied", "action", "training_week_created",
                         "sessions", accepted);
+    }
+
+    /**
+     * Applies the one pending single-session edit, re-checking the current week at the last moment.
+     *
+     * <p>The week can have rolled over between the proposal and the confirmation, and a session can
+     * have been touched elsewhere. So CANCEL and MOVE are re-validated against the athlete's live
+     * current-week sessions here, not trusted from the stored payload. CANCEL is the reversible
+     * skip; MOVE reports the service's own refusal key if the day no longer fits; ADD writes a fresh
+     * session through {@code adopt}, the same path the "accept a proposed week" flow uses.
+     */
+    private Map<String, Object> applyWeekSessionEdit(UUID userId, String document)
+            throws JsonProcessingException {
+        WeekSessionEditPayload payload = json.readValue(document, WeekSessionEditPayload.class);
+        LocalDate today = clock.today(userId);
+        TrainingWeek week = TrainingWeek.containing(today);
+        List<PlannedSessionView> thisWeek =
+                planned.plannedBetween(userId, week.monday(), week.sunday());
+
+        switch (payload.op() == null ? "" : payload.op()) {
+            case "CANCEL" -> {
+                if (payload.sessionId() == null || find(thisWeek, payload.sessionId()) == null) {
+                    return Map.of("status", "not_applied", "reason", "session_no_longer_available");
+                }
+                planned.skip(userId, payload.sessionId());
+                return Map.of("status", "applied", "action", "session_cancelled");
+            }
+            case "MOVE" -> {
+                if (payload.sessionId() == null || find(thisWeek, payload.sessionId()) == null) {
+                    return Map.of("status", "not_applied", "reason", "session_no_longer_available");
+                }
+                LocalDate day = payload.day();
+                if (day == null || day.isBefore(today) || day.isAfter(week.sunday())) {
+                    return Map.of("status", "not_applied", "reason", "day_not_in_current_week");
+                }
+                String error = planned.moveTo(userId, payload.sessionId(), day);
+                return error == null
+                        ? Map.of("status", "applied", "action", "session_moved")
+                        : Map.of("status", "not_applied", "reason", error);
+            }
+            case "ADD" -> {
+                LocalDate day = payload.day();
+                if (payload.sport() == null || day == null
+                        || day.isBefore(today) || day.isAfter(week.sunday())) {
+                    return Map.of("status", "not_applied", "reason", "day_not_in_current_week");
+                }
+                planned.adopt(userId, payload.sport(), day, null, payload.km(), null, null);
+                return Map.of("status", "applied", "action", "session_added");
+            }
+            default -> {
+                return Map.of("status", "not_applied", "reason", "unknown_action");
+            }
+        }
     }
 
     private Map<String, Object> storePending(UUID userId, UUID conversationId, String type,
@@ -620,6 +759,106 @@ public class CoachOperations {
 
     /** Exact ids of the generated weekly draft that may be copied into the calendar once. */
     public record WeekDraftPayload(List<UUID> sessionIds) {
+    }
+
+    /**
+     * One concrete edit to a single current-week session, stored between the proposal and the
+     * athlete's confirmation.
+     *
+     * <p>The day is an ISO string, not a {@code LocalDate}: the payload is serialised with the
+     * ambient {@code ObjectMapper}, and a date-as-string survives whether or not the JavaTime module
+     * is registered — one less thing the stored proposal depends on.
+     *
+     * @param op        CANCEL, MOVE or ADD
+     * @param sessionId the session being cancelled or moved; null for ADD
+     * @param isoDay    the target day (YYYY-MM-DD) for MOVE and ADD; null for CANCEL
+     * @param sport     the discipline for ADD; null otherwise
+     * @param km        the distance for ADD of a distance sport; null otherwise
+     */
+    public record WeekSessionEditPayload(String op, UUID sessionId, String isoDay, SportType sport,
+            BigDecimal km) {
+
+        /** The target day, or null when there is none (CANCEL) or it is unparseable. */
+        LocalDate day() {
+            return parseDate(isoDay);
+        }
+    }
+
+    /** The one session with this id in a list, or null. */
+    private static PlannedSessionView find(List<PlannedSessionView> sessions, UUID id) {
+        return sessions.stream().filter(s -> s.id().equals(id)).findFirst().orElse(null);
+    }
+
+    /** One of the plannable disciplines named by the model, or null when it named something else. */
+    private static SportType plannableSport(String raw) {
+        if (raw == null) {
+            return null;
+        }
+        SportType type;
+        try {
+            type = SportType.valueOf(raw.strip().toUpperCase(Locale.ROOT));
+        } catch (IllegalArgumentException notAnEnum) {
+            type = SportType.normalize(raw);
+        }
+        return SportType.plannable().contains(type) ? type : null;
+    }
+
+    /** Distance kept only for a distance sport, at one decimal; null for the gym. */
+    private static BigDecimal distanceFor(SportType type, String km) {
+        if (!type.isDistanceBased() || km == null || km.isBlank()) {
+            return null;
+        }
+        try {
+            BigDecimal value = new BigDecimal(km.strip().replace(',', '.'));
+            return value.signum() > 0 ? value.setScale(1, java.math.RoundingMode.HALF_UP) : null;
+        } catch (NumberFormatException notANumber) {
+            return null;
+        }
+    }
+
+    private static UUID parseId(String raw) {
+        try {
+            return UUID.fromString(raw.strip());
+        } catch (RuntimeException notAnId) {
+            return null;
+        }
+    }
+
+    private static LocalDate parseDate(String raw) {
+        try {
+            return LocalDate.parse(raw.strip());
+        } catch (RuntimeException notADate) {
+            return null;
+        }
+    }
+
+    private String cancelSummary(PlannedSessionView session, Locale locale) {
+        return message(locale, "chat.action.summary.sessionCancel",
+                sessionLabel(session, locale), dayLabel(session.plannedOn(), locale));
+    }
+
+    private String moveSummary(PlannedSessionView session, LocalDate to, Locale locale) {
+        return message(locale, "chat.action.summary.sessionMove",
+                sessionLabel(session, locale), dayLabel(session.plannedOn(), locale),
+                dayLabel(to, locale));
+    }
+
+    private String addSummary(SportType sport, LocalDate day, BigDecimal km, Locale locale) {
+        String label = message(locale, "sport." + sport.name().toLowerCase(Locale.ROOT));
+        String withKm = km == null ? label
+                : label + " " + km.stripTrailingZeros().toPlainString() + " km";
+        return message(locale, "chat.action.summary.sessionAdd", withKm, dayLabel(day, locale));
+    }
+
+    /** "Corsa 8 km" / "Palestra" — the discipline and its distance when it has one. */
+    private String sessionLabel(PlannedSessionView session, Locale locale) {
+        String label = message(locale, "sport." + session.sport().name().toLowerCase(Locale.ROOT));
+        return session.distanceKm() == null ? label
+                : label + " " + session.distanceKm().stripTrailingZeros().toPlainString() + " km";
+    }
+
+    private static String dayLabel(LocalDate day, Locale locale) {
+        return day.getDayOfWeek().getDisplayName(java.time.format.TextStyle.FULL, locale);
     }
 
     enum PendingDecision {

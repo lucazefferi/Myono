@@ -116,7 +116,7 @@ class BrandLookTest {
 
         assertThat(layout)
                 .as("the official mark is Hybrx; the application was shouting it")
-                .contains("Kor<span class=\"logo-accent\">æi</span>");
+                .contains("Hyb<span class=\"logo-accent\">rx</span>");
         assertThat(css)
                 .as("the flat colour comes first, outside the guard")
                 .contains(".logo-word {\n  color: var(--mark-1);");
