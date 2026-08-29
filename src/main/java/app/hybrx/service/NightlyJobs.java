@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 
 import app.hybrx.dto.DashboardSummary;
 import app.hybrx.model.MemorySource;
+import app.hybrx.repository.AiCallRepository;
 import app.hybrx.repository.UserActivitySummaryRepository;
 
 /**
@@ -58,6 +59,13 @@ public class NightlyJobs {
      */
     private static final Duration PAUSE_BETWEEN_CALLS = Duration.ofSeconds(2);
 
+    /** How much of the AI ledger is kept. Every cap is daily; this window is for billing questions. */
+    private static final Duration KEEP_AI_CALLS_FOR = Duration.ofDays(90);
+    /** Rows removed per statement, so no single delete holds a long transaction. */
+    private static final int PURGE_SLICE = 5_000;
+    /** Slices per night: a ceiling on the work, not on the backlog, which catches up over days. */
+    private static final int MAX_PURGE_PASSES = 4;
+
     private final UserActivitySummaryRepository activeUsers;
     private final DashboardService dashboard;
     private final PlannedSessionService planned;
@@ -66,6 +74,7 @@ public class NightlyJobs {
     private final ChatCompactionService compaction;
     private final AiBudgetGuard budget;
     private final AthleteLanguage language;
+    private final AiCallRepository aiCalls;
 
     public NightlyJobs(
             UserActivitySummaryRepository activeUsers,
@@ -75,7 +84,8 @@ public class NightlyJobs {
             CoachClient coach,
             ChatCompactionService compaction,
             AiBudgetGuard budget,
-            AthleteLanguage language) {
+            AthleteLanguage language,
+            AiCallRepository aiCalls) {
         this.activeUsers = activeUsers;
         this.dashboard = dashboard;
         this.planned = planned;
@@ -84,6 +94,41 @@ public class NightlyJobs {
         this.compaction = compaction;
         this.budget = budget;
         this.language = language;
+        this.aiCalls = aiCalls;
+    }
+
+    /**
+     * Trims the AI ledger to the last {@link #KEEP_AI_CALLS_FOR}.
+     *
+     * <p>Why it has to exist: every billed call writes a row, and before every billed call the guard
+     * counts the rows the whole platform wrote in the last 24 hours. Without pruning, that count
+     * reads a table that only ever grows — the admission check gets slower for the life of the
+     * deployment, and fastest-growing exactly when the user base grows. V65 adds the index that
+     * makes the count cheap; this keeps the table from being the thing that undoes it.
+     *
+     * <p>Ninety days, and nothing reads a row nearly that old: every cap in the application is
+     * daily. The window exists to answer a billing question after the fact, not to serve a feature.
+     *
+     * <p>Deleted in slices with a ceiling per night. On a database that has been running for months
+     * the first pass has a lot to remove, and one statement over all of it would be a long
+     * transaction and a pile of WAL at the same hour as the other nightly work. A few thousand rows
+     * a night catches up within days and is invisible while it does.
+     */
+    @Scheduled(cron = "${app.ai.ledger-purge-cron:0 50 3 * * *}", zone = "Europe/Rome")
+    public void purgeOldAiCalls() {
+        Instant before = Instant.now().minus(KEEP_AI_CALLS_FOR);
+        int removed = 0;
+        for (int pass = 0; pass < MAX_PURGE_PASSES; pass++) {
+            int gone = aiCalls.deleteOlderThan(before, PURGE_SLICE);
+            removed += gone;
+            if (gone < PURGE_SLICE) {
+                break;
+            }
+        }
+        if (removed > 0) {
+            log.info("Purged {} AI ledger rows older than {} days",
+                    removed, KEEP_AI_CALLS_FOR.toDays());
+        }
     }
 
     /**
@@ -201,6 +246,17 @@ public class NightlyJobs {
      * @return true when something was stored
      */
     private boolean writeInsightFor(ChatClient client, UUID athlete, HabitEvidence evidence) {
+        // A slot first, and only then the ledger. This job used to call the provider holding no
+        // slot at all, so the "at most twenty concurrent calls" invariant did not cover it and a
+        // batch running while people were awake put its calls on top of the twenty. The batch quota
+        // is small, so it can never be the reason somebody is told the system is busy.
+        //
+        // Before reserve() and not after, because reserve() writes the ledger row: reserving first
+        // and then failing to get a slot would spend the athlete's allowance on a call never made.
+        if (!budget.tryAcquireBatchSlot()) {
+            log.debug("Habit insight skipped for user {}: no batch slot free", athlete);
+            return false;
+        }
         try {
             // Reserved before the call, not after: this is a billed completion, and it used to be
             // made without the ledger hearing about it - so an athlete who had spent their whole
@@ -270,6 +326,8 @@ public class NightlyJobs {
         } catch (RuntimeException e) {
             log.warn("Could not generate an insight for athlete {}: {}", athlete, e.toString());
             return false;
+        } finally {
+            budget.releaseBatchSlot();
         }
     }
 

@@ -1,6 +1,7 @@
 package app.hybrx.service;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -64,6 +65,16 @@ public class WorkoutSessionService {
      * "Esegui" in a loop, and a table nobody is watching.
      */
     static final int MAX_SESSIONS_PER_USER = 500;
+
+    /**
+     * How many past runs of a schedule the load progression looks at.
+     *
+     * <p>Bounded because this read happens every time a workout is finished, with each session's
+     * exercises and sets attached: unbounded, it grew with the athlete's history for ever. Twenty is
+     * about five months of a weekly schedule — far more than the handful of sessions the cadence is
+     * read from, and the far end of a longer history says nothing about what to lift today.
+     */
+    private static final int PROGRESSION_WINDOW = 20;
 
     /**
      * How many exercises one workout may hold, planned and added together.
@@ -576,9 +587,12 @@ public class WorkoutSessionService {
             return;
         }
         plans.findByIdAndUserId(finished.getPlanId(), userId).ifPresent(plan -> {
-            List<WorkoutSession> runs = sessions
-                    .findByUserIdAndPlanIdAndFinishedAtIsNotNullOrderByStartedAtAsc(
-                            userId, plan.getId());
+            // The last few runs, not every run there has ever been. Newest first from the database
+            // and reversed here, because the analysis reads a history oldest to newest.
+            List<WorkoutSession> runs = new ArrayList<>(sessions
+                    .findByUserIdAndPlanIdAndFinishedAtIsNotNullOrderByStartedAtDesc(
+                            userId, plan.getId(), PageRequest.of(0, PROGRESSION_WINDOW)));
+            java.util.Collections.reverse(runs);
             List<Map<UUID, BigDecimal>> loadsPerSession = runs.stream()
                     .map(WorkoutSessionService::workingLoads)
                     .toList();

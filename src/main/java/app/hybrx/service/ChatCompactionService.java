@@ -124,15 +124,29 @@ public class ChatCompactionService {
             return 0;
         }
 
-        // The summary is a billed completion, and it used to be made without telling the ledger:
-        // an athlete at their daily cap still paid for one every night. Refused, the messages stay
-        // and tomorrow's run tries again - the only cost of waiting a day is a longer transcript.
-        if (budget.reserve(userId, "chat-compaction") != null) {
-            log.debug("Chat compaction skipped for user {}: AI budget refused", userId);
+        // A slot before the ledger, and both before the provider. This ran holding no slot at all,
+        // so the process-wide ceiling on concurrent model calls did not cover it; the batch quota is
+        // small, so compaction can never crowd out somebody who is awake and waiting. The slot is
+        // taken before reserve() because reserve() writes the ledger row - reserving and then
+        // failing to get a slot would spend the athlete's allowance on a call never made.
+        if (!budget.tryAcquireBatchSlot()) {
+            log.debug("Chat compaction skipped for user {}: no batch slot free", userId);
             return 0;
         }
-
-        String note = summarise(userId, client, oldest);
+        String note;
+        try {
+            // The summary is a billed completion, and it used to be made without telling the ledger:
+            // an athlete at their daily cap still paid for one every night. Refused, the messages
+            // stay and tomorrow's run tries again - the only cost of waiting a day is a longer
+            // transcript.
+            if (budget.reserve(userId, "chat-compaction") != null) {
+                log.debug("Chat compaction skipped for user {}: AI budget refused", userId);
+                return 0;
+            }
+            note = summarise(userId, client, oldest);
+        } finally {
+            budget.releaseBatchSlot();
+        }
         if (note == null) {
             // Nothing stored, so nothing is deleted. Tomorrow's run tries the same messages again.
             return 0;

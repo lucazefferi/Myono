@@ -4,8 +4,10 @@ import app.hybrx.model.AiCall;
 import java.time.Instant;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.transaction.annotation.Transactional;
 
 /** The shared ledger of billed model calls, across every feature that makes one. */
 public interface AiCallRepository extends JpaRepository<AiCall, UUID> {
@@ -69,4 +71,27 @@ public interface AiCallRepository extends JpaRepository<AiCall, UUID> {
             """)
     long countCappedAcrossAllUsers(@Param("since") Instant since,
             @Param("excludedPrefix") String excludedPrefix);
+
+    /**
+     * Drops ledger rows older than a cut-off, in bounded slices.
+     *
+     * <p>The ledger is written on every billed call and, until this existed, was never pruned: the
+     * table grew for the life of the deployment and the global count on the hot path grew with it.
+     * Nothing reads a row older than a day — every cap is daily — so keeping months of them buys
+     * only the ability to answer a billing question after the fact.
+     *
+     * <p>Sliced rather than one big DELETE. A single statement over a year of rows takes one long
+     * transaction, a lot of WAL and a table-wide lock footprint at exactly the hour other
+     * housekeeping runs; the caller loops over this instead and can stop whenever it likes.
+     *
+     * @param limit how many rows this call may delete at most
+     * @return how many it actually deleted, so the caller knows whether to come back
+     */
+    @Modifying
+    @Transactional
+    @Query(value = """
+            DELETE FROM ai_calls
+            WHERE id IN (SELECT id FROM ai_calls WHERE created_at < :before LIMIT :limit)
+            """, nativeQuery = true)
+    int deleteOlderThan(@Param("before") Instant before, @Param("limit") int limit);
 }

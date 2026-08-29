@@ -47,6 +47,10 @@ class ChatCompactionServiceTest {
         // The summary is a billed call and now goes through the ledger; allowed unless a test
         // says otherwise.
         when(budget.reserve(any(), anyString())).thenReturn(null);
+        // Compaction now takes a batch slot before it reserves budget, so the nightly work counts
+        // against the same concurrency ceiling as everything else. Granted here; a test of its own
+        // covers what happens when it is refused.
+        when(budget.tryAcquireBatchSlot()).thenReturn(true);
         when(memory.remember(any(), anyString(), any())).thenReturn(true);
     }
 
@@ -167,5 +171,27 @@ class ChatCompactionServiceTest {
         ArgumentCaptor<String> note = ArgumentCaptor.forClass(String.class);
         verify(memory).remember(eq(USER), note.capture(), eq(MemorySource.CHAT_SUMMARY));
         assertThat(note.getValue().length()).isLessThanOrEqualTo(480);
+    }
+
+    /**
+     * No batch slot, no call — and nothing lost.
+     *
+     * <p>Compaction now takes one of the shared concurrency slots, through the small batch quota, so
+     * the nightly work counts against the same ceiling as everybody else. When it cannot get one the
+     * right answer is to do nothing at all: the messages stay where they are and the next run picks
+     * them up. What must not happen is spending the athlete's budget, or deleting a transcript, for
+     * a summary that was never written.
+     */
+    @Test
+    @DisplayName("without a batch slot nothing is called, spent or deleted")
+    void noBatchSlotMeansNoWork() {
+        when(budget.tryAcquireBatchSlot()).thenReturn(false);
+        athleteHas(40);
+
+        assertThat(service.compact(client, USER)).isZero();
+
+        verify(budget, never()).reserve(any(), anyString());
+        verify(messages, never()).deleteAllInBatch(any());
+        verify(memory, never()).remember(any(), anyString(), any());
     }
 }

@@ -77,6 +77,16 @@ public class AiBudgetGuard {
     private final long platformCallsPerDay;
     private final Semaphore concurrentCalls;
 
+    /**
+     * How many of the shared slots unattended batch work may hold at once.
+     *
+     * <p>Small on purpose. The nightly jobs have nobody waiting on them and run at three in the
+     * morning; what matters is that they can never be the reason a person is told the system is
+     * busy. Two leaves eighteen of the twenty for interactive traffic even mid-batch.
+     */
+    private static final int BATCH_SLOTS = 2;
+    private final Semaphore batchCalls = new Semaphore(BATCH_SLOTS);
+
     public AiBudgetGuard(
             AiCallRepository calls,
             RateLimiter rateLimiter,
@@ -473,5 +483,44 @@ public class AiBudgetGuard {
     /** Slots currently free, exposed for metrics and tests. */
     public int availableCallSlots() {
         return concurrentCalls.availablePermits();
+    }
+
+    /**
+     * Reserves a slot for unattended batch work — the nightly insights and chat compaction.
+     *
+     * <p>They used to take no slot at all. Both reserved budget and called the provider directly, so
+     * the invariant this class advertises — at most {@code max-concurrent-calls} model calls in
+     * flight — simply did not cover them: a batch running while people were awake could put an
+     * unbounded number of extra calls on top of the twenty. Found in a performance audit, and it is
+     * the kind of hole that only shows up as a provider bill or a rate-limit error.
+     *
+     * <p>Two semaphores, both held. The shared one restores the global ceiling. The batch one is the
+     * separate quota: nightly work may hold at most {@link #BATCH_SLOTS} of those slots, so even a
+     * batch that runs long can never take more than a small share and leave a person waiting. Taking
+     * the narrow permit first and the shared one second means a failure to get the second never
+     * leaves the first held.
+     *
+     * <p>Refused rather than queued, like everywhere else here. Nobody is waiting for a batch: the
+     * caller skips that athlete and the next run picks them up.
+     *
+     * @return true when both permits were taken and {@link #releaseBatchSlot} must be called
+     */
+    public boolean tryAcquireBatchSlot() {
+        if (!batchCalls.tryAcquire()) {
+            metrics.recordRefusal("batch_busy");
+            return false;
+        }
+        if (!concurrentCalls.tryAcquire()) {
+            batchCalls.release();
+            metrics.recordRefusal("system_busy");
+            return false;
+        }
+        return true;
+    }
+
+    /** Releases both permits taken by {@link #tryAcquireBatchSlot}. Always in a finally block. */
+    public void releaseBatchSlot() {
+        concurrentCalls.release();
+        batchCalls.release();
     }
 }
