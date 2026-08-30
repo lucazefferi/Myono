@@ -7834,8 +7834,15 @@ body.is-dragging-session * {
   Qui l'ordine e' quello di una intestazione - titolo a sinistra, suggerimento e freccia all'altro
   capo - ed e' dichiarato invece che lasciato al markup, perche' nel markup la freccia viene per
   prima, dove serve a tutte le altre pieghe.
+
+  Vale per le stesse ragioni anche per le due porte in cima alla scheda di palestra - "leggi una
+  scheda" e "falla scrivere a Hybrx" - che dalla stessa richiesta in poi sono carte piegate e non
+  carte aperte. Chiuse sono l'unica cosa che si legge di quella carta: mandate a destra in 13px
+  maiuscoletto sembravano un "espandi" appeso a una carta vuota invece che il titolo della sezione.
 */
-.discipline-card > summary {
+.discipline-card > summary,
+.magic-fill > summary,
+.magic-write > summary {
   justify-content: flex-start;
   text-align: left;
   font-size: 16.5px;
@@ -7845,9 +7852,16 @@ body.is-dragging-session * {
   font-weight: 700;
   color: var(--ink);
 }
-.discipline-card > summary .session-detail-mark {
+.discipline-card > summary .session-detail-mark,
+.magic-fill > summary .session-detail-mark,
+.magic-write > summary .session-detail-mark {
   order: 2;
 }
+/* Le due porte non hanno il conteggio che sulle discipline spinge la freccia in fondo, quindi se
+   la spinge da sola. Non nella regola sopra: li' i margini automatici diventerebbero due e lo
+   spazio si dividerebbe fra il conteggio e la freccia invece di stare tutto prima del conteggio. */
+.magic-fill > summary .session-detail-mark,
+.magic-write > summary .session-detail-mark { margin-left: auto; }
 .discipline-card > summary .card-fold-count {
   order: 1;
   margin-left: auto;

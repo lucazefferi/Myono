@@ -97,24 +97,28 @@ class PlanCardFoldTest {
     }
 
     /**
-     * The one fold that is not an "expand", and reads as a heading.
+     * The folds that are not an "expand", and read as a heading.
      *
      * <p>The goals page folds an entire card, so its summary carries the section's own title. Under
      * the shared rule that title went to the right, behind a count that the rule puts first: the row
      * came out as "TOCCA PER MODIFICARE ^ Cosa alleni?", backwards and piled onto the paragraph
      * below it.
      *
+     * <p>The two doors at the top of a gym schedule - read a schedule, have Hybrx write it - joined
+     * it for the same reason: folded, the title is the only thing that card shows, and at 13px
+     * uppercase in the far corner it read as an "expand" hanging off an empty card.
+     *
      * <p>Guarded here because the fix is three declarations that look redundant next to the shared
-     * rule and read like something to tidy away. They are what keeps this one row the right way
+     * rule and read like something to tidy away. They are what keeps these rows the right way
      * round.
      */
     @Test
-    @DisplayName("the goals fold reads as a heading: title first, hint and chevron at the far end")
+    @DisplayName("a fold that is a whole card reads as a heading: title first, chevron at the far end")
     void theGoalsFoldIsAHeading() throws IOException {
         String css = read(CSS);
 
-        int rule = css.indexOf(".discipline-card > summary {");
-        assertThat(rule).as("the goals fold has its own rule").isGreaterThan(0);
+        int rule = css.indexOf(".discipline-card > summary,");
+        assertThat(rule).as("the heading-shaped folds have their own rule").isGreaterThan(0);
         String block = css.substring(rule, css.indexOf('}', rule));
 
         assertThat(block)
@@ -124,7 +128,12 @@ class PlanCardFoldTest {
 
         // L'ordine e' dichiarato: nel markup la freccia viene per prima, come serve a tutte le
         // altre pieghe, e qui invece va in fondo.
-        assertThat(css).contains(".discipline-card > summary .session-detail-mark {");
+        assertThat(css.substring(rule, css.indexOf('{', rule)))
+                .as("the schedule's two doors share the rule rather than copying it")
+                .contains(".magic-fill > summary")
+                .contains(".magic-write > summary");
+
+        assertThat(css).contains(".discipline-card > summary .session-detail-mark,");
         assertThat(css).contains(".discipline-card > summary .card-fold-count {");
 
         String goals = read(Path.of("src/main/resources/templates/user/goals.html"));
