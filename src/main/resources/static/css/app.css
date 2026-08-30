@@ -8360,7 +8360,12 @@ details.macro-edit[open] > summary { margin-left: -8px; }
 }
 .weight-reminder-hint { margin: 10px 0 12px; font-size: 12px; line-height: 1.45; }
 .weight-reminder-form .btn { width: 100%; }
-.dashboard-weight-reminder { margin-top: 0; }
+/* Gli avvisi della home non stanno dentro .setup-banners: la home li rende uno per uno in
+   cima allo shell, quindi il gap del contenitore non li tocca. Uscivano attaccati fra loro e
+   incollati all'anello sotto. Il margine sotto ciascuno fa le due cose in una volta - separa
+   il secondo dal primo e stacca l'ultimo dal saluto - e vale per tutti e tre gli avvisi della
+   home, non solo per quello del peso. */
+.app-shell > .setup-banner { margin-bottom: 10px; }
 .weight-reminder-summary .card-h {
   color: var(--accent-text);
   text-shadow: 0 0 12px color-mix(in srgb, var(--accent) 32%, transparent);
