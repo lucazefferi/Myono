@@ -44,9 +44,6 @@ import app.hybrx.service.strava.StravaSubscription;
 @Controller
 public class DashboardController {
 
-    private static final org.slf4j.Logger log =
-            org.slf4j.LoggerFactory.getLogger(DashboardController.class);
-
     private final DashboardService dashboard;
     private final MemoryService memory;
     private final NutritionCardModel cardModel;
@@ -131,7 +128,7 @@ public class DashboardController {
     // already signed in here. Two mappings for one screen would have meant the sales page and the
     // dashboard both claiming the root.
     @GetMapping("/dashboard")
-    public String dashboard(Model model) {
+    public String dashboard(Model model, jakarta.servlet.http.HttpServletRequest request) {
         CurrentUser user = currentUserProvider.get();
         // Where a slow render went, logged only when it was slow. A load test found this page at a
         // p95 of fourteen seconds with about a second and a half of database behind it, no pool
@@ -139,6 +136,10 @@ public class DashboardController {
         // was in none of the things that had been measured. This is what names the phase, from
         // production, before anything is rewritten on a guess.
         RenderTrace trace = RenderTrace.start("dashboard");
+        // Lasciata sulla richiesta perche' SlowRequestLog la ritrovi: quel filtro misura tutta la
+        // richiesta, questa traccia misura solo il controller, e la differenza fra le due e' la
+        // risposta - il tempo sta nel costruire il modello, o dopo, nel rendere la pagina.
+        trace.leaveOn(request);
 
         model.addAttribute("displayName", user.displayName());
         DashboardSummary summary = dashboard.summaryFor(user.id());
@@ -331,7 +332,6 @@ public class DashboardController {
         model.addAttribute("newestNote", newNotes.isEmpty() ? null : newNotes.get(0));
         model.addAttribute("otherNewNotes", Math.max(0, newNotes.size() - 1));
 
-        trace.finishIfSlow(log, SLOW_RENDER);
         return "dashboard/index";
     }
 

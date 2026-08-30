@@ -1,10 +1,8 @@
 package app.hybrx.util;
 
-import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.slf4j.Logger;
 
 /**
  * Where a slow page actually spent its time, said once, in the log.
@@ -59,22 +57,41 @@ public final class RenderTrace {
     }
 
     /**
-     * Logs the breakdown, but only for a render slow enough to be worth explaining.
+     * The request attribute the whole-request timer looks for.
      *
-     * <p>At WARN, because a page over the threshold is a defect rather than a statistic, and because
-     * an INFO line on a busy dashboard would be a log nobody reads at the moment somebody needs to.
-     *
-     * @param log       the caller's own logger, so the line is attributed to the page it is about
-     * @param threshold anything faster than this is not worth a line
+     * <p>The two instruments have to meet somewhere. This one can only see the controller — it stops
+     * the moment the method returns a view name, which is before Thymeleaf has rendered anything and
+     * before a byte has reached the socket. {@code SlowRequestLog} measures the request end to end
+     * and reads this to say which half of it the time was in. Alone, each answers half a question.
      */
-    public void finishIfSlow(Logger log, Duration threshold) {
-        long total = System.nanoTime() - startedNanos;
-        if (total < threshold.toNanos()) {
-            return;
-        }
-        mark("rest");
-        log.warn("Slow {} render: {} ms total, phases in ms: {}",
-                what, millisSince(startedNanos, System.nanoTime()), String.join(" ", phases));
+    public static final String ATTRIBUTE = "hybrx.renderTrace";
+
+    /** How long the traced part has taken so far. */
+    public long elapsedMillis() {
+        return millisSince(startedNanos, System.nanoTime());
+    }
+
+    /**
+     * The breakdown, as one line: {@code summary=12 planned=41 ... rest=8}.
+     *
+     * <p>Closing the final phase here rather than at construction means the parts always add up to
+     * {@link #elapsedMillis()}, whenever it is asked for.
+     */
+    public String phases() {
+        List<String> closed = new ArrayList<>(phases);
+        closed.add("rest=" + millisSince(lastMark, System.nanoTime()));
+        return String.join(" ", closed);
+    }
+
+    /**
+     * Leaves this trace where the whole-request timer will find it.
+     *
+     * <p>An attribute rather than a thread local: the servlet container is entitled to hand the
+     * response off to another thread, and a value that survives a controller only by luck is a value
+     * that goes missing on exactly the slow requests this exists to explain.
+     */
+    public void leaveOn(jakarta.servlet.ServletRequest request) {
+        request.setAttribute(ATTRIBUTE, this);
     }
 
     private static long millisSince(long from, long to) {
