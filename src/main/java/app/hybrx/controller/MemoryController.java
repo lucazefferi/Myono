@@ -39,13 +39,16 @@ public class MemoryController {
 
     private final MemoryService memory;
     private final PhotoUploadLimit photoLimit;
+    private final PhotoIntake intake;
     private final CurrentUserProvider currentUserProvider;
     private final PhotoReadingService photos;
 
     public MemoryController(MemoryService memory, CurrentUserProvider currentUserProvider,
             PhotoReadingService photos,
-            PhotoUploadLimit photoLimit) {
+            PhotoUploadLimit photoLimit,
+            PhotoIntake intake) {
         this.photoLimit = photoLimit;
+        this.intake = intake;
         this.memory = memory;
         this.currentUserProvider = currentUserProvider;
         this.photos = photos;
@@ -111,7 +114,12 @@ public class MemoryController {
             redirectAttributes.addFlashAttribute("memoryError", "photo.error.tooMany");
             return "redirect:/memory";
         }
-        PhotoReading reading = photos.read(user.id(), content, imagesIn(uploads));
+        PhotoIntake.Taken taken = imagesIn(uploads);
+        if (taken.refused()) {
+            redirectAttributes.addFlashAttribute("memoryError", taken.errorKey());
+            return "redirect:/memory";
+        }
+        PhotoReading reading = photos.read(user.id(), content, taken.images());
 
         if (htmxRequest == null) {
             // Without HTMX there is nowhere to put a proposal that is not stored yet, so the reading
@@ -134,22 +142,11 @@ public class MemoryController {
      * <p>Empty parts are dropped rather than rejected: a browser sends an empty file part for a file
      * input nobody filled in, and that is not an error worth a message.
      */
-    private List<UploadedImage> imagesIn(List<MultipartFile> uploads) {
-        if (uploads == null || uploads.isEmpty()) {
-            return List.of();
-        }
-        List<UploadedImage> images = new ArrayList<>();
-        for (MultipartFile upload : uploads) {
-            if (upload == null || upload.isEmpty()) {
-                continue;
-            }
-            try {
-                images.add(new UploadedImage(upload.getContentType(), upload.getBytes()));
-            } catch (java.io.IOException unreadable) {
-                log.warn("Could not read an uploaded image for a note: {}", unreadable.toString());
-            }
-        }
-        return images;
+    /**
+     * The uploads, checked before they are read: see {@link PhotoIntake}.
+     */
+    private PhotoIntake.Taken imagesIn(List<MultipartFile> uploads) {
+        return intake.from(uploads);
     }
 
     /**

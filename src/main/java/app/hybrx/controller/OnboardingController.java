@@ -23,8 +23,10 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.web.servlet.LocaleResolver;
 
+import app.hybrx.dto.UploadedImage;
 import app.hybrx.dto.GoalsForm;
 import app.hybrx.dto.ProfileForm;
 import app.hybrx.model.AthleteGoal;
@@ -104,12 +106,13 @@ public class OnboardingController {
     private final GymPlanWriter gymWriter;
     private final MemoryService memory;
     private final PhotoUploadLimit photoLimit;
+    private final PhotoIntake intake;
 
     public OnboardingController(OnboardingService onboarding, UserService users,
             CurrentUserProvider currentUser, CurrentAthlete athlete, StravaProperties strava,
             LocaleResolver locales, GoalTextReader goalReader, ProfilePhotoService photos,
             PlanProposalService proposals, GymPlanWriter gymWriter, MemoryService memory,
-            PhotoUploadLimit photoLimit) {
+            PhotoUploadLimit photoLimit, PhotoIntake intake) {
         this.onboarding = onboarding;
         this.users = users;
         this.currentUser = currentUser;
@@ -122,6 +125,7 @@ public class OnboardingController {
         this.gymWriter = gymWriter;
         this.memory = memory;
         this.photoLimit = photoLimit;
+        this.intake = intake;
     }
 
     /**
@@ -341,34 +345,50 @@ public class OnboardingController {
      * themselves on the profile page with the wizard abandoned behind them. The saving is the service's;
      * only where to go next is different.
      */
+    /**
+     * The picture, and the one screen here that answers a refusal with a redirect.
+     *
+     * <p>Every other failure on this walk re-renders its own screen, which is right when the form has
+     * a dozen fields the athlete would otherwise lose. This one has a file input, and a file input
+     * cannot be refilled by the server anyway — so re-rendering bought nothing and cost the whole
+     * step: {@link #render} rebuilds the progress, the profile, the connector state, the schedule
+     * writer and the plan, and a load test measured 3,58 s at p95 with five concurrent requests, on
+     * the first path a new athlete ever takes, at the moment their photograph is being rejected.
+     *
+     * <p>Post/Redirect/Get instead. The reason travels as a flash attribute, the GET below draws the
+     * step once, and a reload does not repost the file.
+     */
     @PostMapping("/welcome/photo")
-    public String savePhoto(MultipartFile photo, Model model) {
+    public String savePhoto(MultipartFile photo, RedirectAttributes redirect) {
         UUID userId = currentUser.get().id();
 
         if (photo == null || photo.isEmpty()) {
-            model.addAttribute("errorKey", "photo.error.missing");
-            return render(OnboardingStep.PHOTO, model);
+            return refusePhoto(redirect, "photo.error.missing");
         }
-        // Prima di leggere il file, non dopo: vedi PhotoUploadLimit. Qui la foto arriva sulla
-        // prima schermata dell'applicazione, e la pagina di errore che segue e' la piu' cara
-        // dell'onboarding - un motivo in piu' per fermarsi prima di aver letto qualcosa.
+        // Prima di leggere il file, non dopo: vedi PhotoUploadLimit e PhotoIntake.
         if (photoLimit.blocks(userId, java.util.List.of(photo))) {
-            model.addAttribute("errorKey", "photo.error.tooMany");
-            return render(OnboardingStep.PHOTO, model);
+            return refusePhoto(redirect, "photo.error.tooMany");
+        }
+        PhotoIntake.Taken taken = intake.from(java.util.List.of(photo));
+        if (taken.refused()) {
+            return refusePhoto(redirect, taken.errorKey());
+        }
+        if (taken.images().isEmpty()) {
+            return refusePhoto(redirect, "photo.error.missing");
         }
 
-        String errorKey;
-        try {
-            errorKey = photos.replace(userId, photo.getContentType(), photo.getBytes());
-        } catch (IOException e) {
-            log.warn("Could not read a profile photo uploaded during the setup: {}", e.toString());
-            errorKey = "photo.error.notAnImage";
-        }
+        UploadedImage picture = taken.images().get(0);
+        String errorKey = photos.replace(userId, picture.contentType(), picture.content());
         if (errorKey != null) {
-            model.addAttribute("errorKey", errorKey);
-            return render(OnboardingStep.PHOTO, model);
+            return refusePhoto(redirect, errorKey);
         }
         return forward(userId, OnboardingStep.PHOTO);
+    }
+
+    /** Back to the question with the reason, without rebuilding the step to say it. */
+    private static String refusePhoto(RedirectAttributes redirect, String errorKey) {
+        redirect.addFlashAttribute("errorKey", errorKey);
+        return "redirect:/welcome/" + OnboardingStep.PHOTO.id();
     }
 
     /**

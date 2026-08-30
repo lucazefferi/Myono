@@ -58,6 +58,7 @@ public class TrainingPlanController {
 
     private final TrainingPlanService plans;
     private final PhotoUploadLimit photoLimit;
+    private final PhotoIntake intake;
     private final WorkoutSessionService sessions;
     private final ScheduleVisionService vision;
     private final GymPlanWriter writer;
@@ -68,8 +69,10 @@ public class TrainingPlanController {
             TrainingPlanService plans, WorkoutSessionService sessions,
             ScheduleVisionService vision, GymPlanWriter writer, UserService users,
             CurrentUserProvider currentUser,
-            PhotoUploadLimit photoLimit) {
+            PhotoUploadLimit photoLimit,
+            PhotoIntake intake) {
         this.photoLimit = photoLimit;
+        this.intake = intake;
         this.plans = plans;
         this.sessions = sessions;
         this.vision = vision;
@@ -253,23 +256,18 @@ public class TrainingPlanController {
      * <p>Empty parts are dropped rather than rejected: a browser sends an empty file part for a
      * file input the athlete did not fill in, and that is not an error worth a message.
      */
+    /**
+     * The uploads, checked before they are read: see {@link PhotoIntake}.
+     */
     private ScannedSchedule read(UUID userId, List<MultipartFile> photos) {
-        if (photos == null || photos.isEmpty()) {
+        PhotoIntake.Taken taken = intake.from(photos);
+        if (taken.refused()) {
+            return ScannedSchedule.unavailable(taken.errorKey());
+        }
+        if (taken.images().isEmpty()) {
             return ScannedSchedule.unavailable("plan.scan.error.noPhoto");
         }
-        List<UploadedImage> images = new ArrayList<>();
-        for (MultipartFile photo : photos) {
-            if (photo == null || photo.isEmpty()) {
-                continue;
-            }
-            try {
-                images.add(new UploadedImage(photo.getContentType(), photo.getBytes()));
-            } catch (IOException e) {
-                log.warn("Could not read an uploaded schedule photo: {}", e.toString());
-                return ScannedSchedule.unavailable("plan.scan.error.noPhoto");
-            }
-        }
-        return vision.read(userId, images);
+        return vision.read(userId, taken.images());
     }
 
     @PostMapping("/plans/{planId}/exercises")

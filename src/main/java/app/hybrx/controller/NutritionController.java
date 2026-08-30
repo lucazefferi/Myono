@@ -43,14 +43,17 @@ public class NutritionController {
 
     private final NutritionService nutrition;
     private final PhotoUploadLimit photoLimit;
+    private final PhotoIntake intake;
     private final UserService users;
     private final NutritionCardModel cardModel;
     private final CurrentUserProvider currentUser;
 
     public NutritionController(NutritionService nutrition, UserService users,
             NutritionCardModel cardModel, CurrentUserProvider currentUser,
-            PhotoUploadLimit photoLimit) {
+            PhotoUploadLimit photoLimit,
+            PhotoIntake intake) {
         this.photoLimit = photoLimit;
+        this.intake = intake;
         this.nutrition = nutrition;
         this.users = users;
         this.cardModel = cardModel;
@@ -78,7 +81,11 @@ public class NutritionController {
         if (photoLimit.blocks(userId, photos)) {
             return answer("photo.error.tooMany", null, htmx, model, redirect);
         }
-        MealLogged logged = nutrition.log(userId, meal, read(photos));
+        PhotoIntake.Taken taken = read(photos);
+        if (taken.refused()) {
+            return answer(taken.errorKey(), null, htmx, model, redirect);
+        }
+        MealLogged logged = nutrition.log(userId, meal, taken.images());
         return answer(logged.errorKey(), logged.advice(), htmx, model, redirect);
     }
 
@@ -144,22 +151,15 @@ public class NutritionController {
      * <p>Empty parts are dropped rather than rejected: a browser sends an empty file part for a file
      * input the athlete did not fill in, and that is not an error worth a message.
      */
-    private List<UploadedImage> read(List<MultipartFile> photos) {
-        List<UploadedImage> images = new ArrayList<>();
-        if (photos == null) {
-            return images;
-        }
-        for (MultipartFile photo : photos) {
-            if (photo == null || photo.isEmpty()) {
-                continue;
-            }
-            try {
-                images.add(new UploadedImage(photo.getContentType(), photo.getBytes()));
-            } catch (IOException e) {
-                log.warn("Could not read an uploaded meal photo: {}", e.toString());
-            }
-        }
-        return images;
+    /**
+     * The uploads, checked before they are read: see {@link PhotoIntake}.
+     *
+     * <p>The loop that used to live here called {@code getBytes()} on everything and judged it after,
+     * so an oversized request was copied into the heap in full and then refused. It was also written
+     * out five times, once per controller that takes a photograph.
+     */
+    private PhotoIntake.Taken read(List<MultipartFile> photos) {
+        return intake.from(photos);
     }
 
     /** The card in place for HTMX, a redirect to the dashboard for everyone else. */

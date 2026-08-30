@@ -87,11 +87,19 @@ class PhotoUploadLimitTest {
     }
 
     /**
-     * Every endpoint that reads an upload has to ask, and ask <em>first</em>. A limit applied on five
-     * of six paths is a limit on none of them: the loop goes to the sixth.
+     * Every endpoint that takes an upload has to ask, and no endpoint may read one itself.
+     *
+     * <p>Two properties, and the second is what makes the first hold. A limit applied on six paths of
+     * seven is a limit on none of them — the loop goes to the seventh — and the way to stop an eighth
+     * appearing unguarded is that no controller calls {@code getBytes()} at all: they all hand their
+     * parts to {@link PhotoIntake}, which checks the declared size and type before copying anything.
+     *
+     * <p>That is the fix for what a load test found: three simultaneous requests of about 44 MiB were
+     * read into the heap in full and then rejected for being too large. A refusal after the
+     * allocation costs exactly as much memory as an acceptance.
      */
     @Test
-    @DisplayName("every endpoint that reads a photograph checks the limit before reading it")
+    @DisplayName("every photo endpoint checks the limit, and none reads an upload itself")
     void noEndpointIsLeftOut() throws IOException {
         List<String> takingPhotos = List.of("ChatController", "DietPlanController",
                 "MemoryController", "NutritionController", "TrainingPlanController",
@@ -101,12 +109,36 @@ class PhotoUploadLimitTest {
             String source = Files.readString(
                     Path.of("src/main/java/app/hybrx/controller/" + controller + ".java"));
             assertThat(source)
-                    .as("%s reads uploads into the heap and must be behind the limit", controller)
+                    .as("%s takes uploads and must be behind the per-athlete limit", controller)
                     .contains("photoLimit.blocks(");
-            assertThat(source.indexOf("photoLimit.blocks("))
-                    .as("%s must ask before it calls getBytes(), or the memory is already spent",
-                            controller)
-                    .isLessThan(source.indexOf(".getBytes()"));
+        }
+    }
+
+    /**
+     * The one place a <em>photograph</em> is turned into bytes, so the size check cannot be forgotten
+     * by the next endpoint somebody adds.
+     *
+     * <p>{@code ImportController} is deliberately outside this: it takes {@code .FIT} files, not
+     * photographs, and that path has its own shape — a cap on the number of files per request, its
+     * own per-athlete rate limit, a signature check that rejects anything that is not a FIT before a
+     * job is queued, and no Base64 amplification, because a FIT file is parsed here rather than
+     * encoded into somebody's prompt. It is bounded by the servlet request limit; a size check before
+     * its own {@code getBytes()} would still be an improvement, and is not what this test is about.
+     */
+    @Test
+    @DisplayName("only the intake copies a photograph into the heap")
+    void nobodyElseCallsGetBytes() throws IOException {
+        try (var files = Files.walk(Path.of("src/main/java/app/hybrx/controller"))) {
+            for (Path file : files.filter(p -> p.toString().endsWith(".java")).toList()) {
+                String name = file.getFileName().toString();
+                if (name.equals("PhotoIntake.java") || name.equals("ImportController.java")) {
+                    continue;
+                }
+                assertThat(Files.readString(file))
+                        .as("%s must hand its parts to PhotoIntake, which checks before it copies",
+                                name)
+                        .doesNotContain(".getBytes()");
+            }
         }
     }
 }

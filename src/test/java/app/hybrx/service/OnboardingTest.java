@@ -481,7 +481,7 @@ class OnboardingTest {
         assertThat(controller)
                 .contains("users.updateProfile(user.id(), form)")
                 .contains("users.updateGoals(userId, form)")
-                .contains("photos.replace(userId, photo.getContentType(), photo.getBytes())")
+                .contains("photos.replace(userId, picture.contentType(), picture.content())")
                 .contains("proposals.propose(userId)");
         assertThat(controller)
                 .as("and the forms are seeded, or a four-field screen writes null over the rest")

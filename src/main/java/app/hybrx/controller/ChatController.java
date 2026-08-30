@@ -40,6 +40,7 @@ public class ChatController {
 
     private final ChatService chat;
     private final PhotoUploadLimit photoLimit;
+    private final PhotoIntake intake;
     private final ChatHistoryService history;
     private final CurrentUserProvider currentUserProvider;
     private final MessageSource messages;
@@ -50,8 +51,10 @@ public class ChatController {
             CurrentUserProvider currentUserProvider,
             MessageSource messages, PhotoReadingService photos,
             CoachActionTurns actionTurns,
-            PhotoUploadLimit photoLimit) {
+            PhotoUploadLimit photoLimit,
+            PhotoIntake intake) {
         this.photoLimit = photoLimit;
+        this.intake = intake;
         this.chat = chat;
         this.history = history;
         this.currentUserProvider = currentUserProvider;
@@ -195,7 +198,12 @@ public class ChatController {
             model.addAttribute("chatError", "photo.error.tooMany");
             return "redirect:/chat";
         }
-        List<UploadedImage> images = imagesIn(photos);
+        PhotoIntake.Taken taken = imagesIn(photos);
+        if (taken.refused()) {
+            model.addAttribute("chatError", taken.errorKey());
+            return "redirect:/chat";
+        }
+        List<UploadedImage> images = taken.images();
         // A photograph with nothing written is a whole turn: "look at this" is what people do with a
         // camera. The thread still needs a line of text under the athlete's name, because the image
         // is not kept - so one is supplied here, in their language, from the bundle. Doing it in the
@@ -226,22 +234,14 @@ public class ChatController {
      * <p>Empty parts are dropped rather than rejected: a browser sends an empty file part for a file
      * input nobody filled in, and that is not an error worth a message.
      */
-    private List<UploadedImage> imagesIn(List<MultipartFile> photos) {
-        if (photos == null || photos.isEmpty()) {
-            return List.of();
-        }
-        List<UploadedImage> images = new ArrayList<>();
-        for (MultipartFile photo : photos) {
-            if (photo == null || photo.isEmpty()) {
-                continue;
-            }
-            try {
-                images.add(new UploadedImage(photo.getContentType(), photo.getBytes()));
-            } catch (java.io.IOException unreadable) {
-                log.warn("Could not read an image attached to a chat message: {}", unreadable.toString());
-            }
-        }
-        return images;
+    /**
+     * The uploads, checked before they are read: see {@link PhotoIntake}.
+     *
+     * <p>The loop that used to live here called {@code getBytes()} on everything and judged it after,
+     * so an oversized request was copied into the heap in full and then refused.
+     */
+    private PhotoIntake.Taken imagesIn(List<MultipartFile> photos) {
+        return intake.from(photos);
     }
 
     /** Puts one conversation on the model and returns the full page that draws it. */

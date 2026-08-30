@@ -40,11 +40,13 @@ public class ProfilePhotoController {
 
     private final ProfilePhotoService photos;
     private final PhotoUploadLimit photoLimit;
+    private final PhotoIntake intake;
     private final CurrentUserProvider currentUser;
 
     public ProfilePhotoController(ProfilePhotoService photos, CurrentUserProvider currentUser,
-            PhotoUploadLimit photoLimit) {
+            PhotoUploadLimit photoLimit, PhotoIntake intake) {
         this.photoLimit = photoLimit;
+        this.intake = intake;
         this.photos = photos;
         this.currentUser = currentUser;
     }
@@ -96,13 +98,19 @@ public class ProfilePhotoController {
             return "redirect:/profile#identity";
         }
 
-        String errorKey;
-        try {
-            errorKey = photos.replace(userId, photo.getContentType(), photo.getBytes());
-        } catch (IOException e) {
-            log.warn("Could not read an uploaded profile photo: {}", e.toString());
-            errorKey = "photo.error.notAnImage";
+        // Dimensione e tipo giudicati prima di copiare: vedi PhotoIntake.
+        PhotoIntake.Taken taken = intake.from(java.util.List.of(photo));
+        if (taken.refused()) {
+            redirect.addFlashAttribute("photoError", taken.errorKey());
+            return "redirect:/profile#identity";
         }
+        if (taken.images().isEmpty()) {
+            redirect.addFlashAttribute("photoError", "photo.error.missing");
+            return "redirect:/profile#identity";
+        }
+
+        app.hybrx.dto.UploadedImage picture = taken.images().get(0);
+        String errorKey = photos.replace(userId, picture.contentType(), picture.content());
 
         if (errorKey != null) {
             redirect.addFlashAttribute("photoError", errorKey);

@@ -40,14 +40,17 @@ public class DietPlanController {
 
     private final DietVisionService scanner;
     private final PhotoUploadLimit photoLimit;
+    private final PhotoIntake intake;
     private final DietPlanStore store;
     private final AthleteClock clock;
     private final CurrentUserProvider currentUser;
 
     public DietPlanController(DietVisionService scanner, DietPlanStore store, AthleteClock clock,
             CurrentUserProvider currentUser,
-            PhotoUploadLimit photoLimit) {
+            PhotoUploadLimit photoLimit,
+            PhotoIntake intake) {
         this.photoLimit = photoLimit;
+        this.intake = intake;
         this.scanner = scanner;
         this.store = store;
         this.clock = clock;
@@ -85,7 +88,12 @@ public class DietPlanController {
             redirect.addFlashAttribute("dietError", "photo.error.tooMany");
             return "redirect:/diet";
         }
-        String errorKey = scanner.scan(currentUser.get().id(), read(photos));
+        PhotoIntake.Taken taken = read(photos);
+        if (taken.refused()) {
+            redirect.addFlashAttribute("dietError", taken.errorKey());
+            return "redirect:/diet";
+        }
+        String errorKey = scanner.scan(currentUser.get().id(), taken.images());
         if (errorKey != null) {
             redirect.addFlashAttribute("dietError", errorKey);
         } else {
@@ -121,21 +129,14 @@ public class DietPlanController {
      * browser could not send should not lose the other five, and the service refuses an empty list
      * with a message the athlete can act on.
      */
-    private List<UploadedImage> read(List<MultipartFile> photos) {
-        List<UploadedImage> images = new ArrayList<>();
-        if (photos == null) {
-            return images;
-        }
-        for (MultipartFile photo : photos) {
-            if (photo == null || photo.isEmpty()) {
-                continue;
-            }
-            try {
-                images.add(new UploadedImage(photo.getContentType(), photo.getBytes()));
-            } catch (IOException e) {
-                log.warn("Could not read an uploaded diet sheet page: {}", e.toString());
-            }
-        }
-        return images;
+    /**
+     * The uploads, checked before they are read: see {@link PhotoIntake}.
+     *
+     * <p>The loop that used to live here called {@code getBytes()} on everything and judged it after,
+     * so an oversized request was copied into the heap in full and then refused. It was also written
+     * out five times, once per controller that takes a photograph.
+     */
+    private PhotoIntake.Taken read(List<MultipartFile> photos) {
+        return intake.from(photos);
     }
 }
