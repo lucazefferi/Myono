@@ -288,6 +288,10 @@ class PlannedSessionTest {
      * everywhere, not on the card that happens to mention it. Unlike the gym schedules — which are in
      * one box's fingerprint only, because only one box is told about them — the dated sessions are
      * shared context for all of them, so they belong in the shared half.
+     *
+     * <p>Read once for the whole page and threaded through, not once per box. It was inside the loop,
+     * which meant four identical queries per dashboard render — and four chances for the page to
+     * straddle a change and give two boxes different opinions about the same week.
      */
     @Test
     @DisplayName("planning, moving or completing a session marks every card's advice stale")
@@ -295,8 +299,11 @@ class PlannedSessionTest {
         String comments = read(COMMENTS);
 
         assertThat(comments)
-                .as("computed before the per-box branch, so no box can be left out of it")
-                .contains("String shared = summaryFacts + \"-\" + shortDigest(planned.fingerprint(userId));");
+                .as("read once for the page, before the loop over the boxes")
+                .contains("String plannedFacts = shortDigest(planned.fingerprint(userId));")
+                .as("and folded into the shared half, before the per-box branch, so no box "
+                        + "can be left out of it")
+                .contains("String shared = summaryFacts + \"-\" + plannedFacts;");
         assertThat(read(SERVICE))
                 .as("and the digest covers every field the prompt states, including the status -"
                         + " which is what stops the advice discussing a session already done")

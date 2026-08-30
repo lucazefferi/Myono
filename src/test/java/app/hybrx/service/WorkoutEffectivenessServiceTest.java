@@ -96,7 +96,7 @@ class WorkoutEffectivenessServiceTest {
 
         assertThat(service.grade(ATHLETE, WORKOUT)).isNull();
         verify(coach, never()).askForAdvice(any(), anyString(), anyString(), anyString(), any());
-        assertThat(service.ratingFor(ATHLETE, WORKOUT).pending())
+        assertThat(service.ratingFor(ATHLETE, ungraded()).pending())
                 .as("and the card must not offer to ask on every single page load")
                 .isFalse();
     }
@@ -107,7 +107,7 @@ class WorkoutEffectivenessServiceTest {
         when(activities.findByIdAndUserId(WORKOUT, ATHLETE)).thenReturn(Optional.empty());
 
         assertThat(service.grade(ATHLETE, WORKOUT)).isNull();
-        assertThat(service.ratingFor(ATHLETE, WORKOUT).exists()).isFalse();
+        assertThat(service.ratingFor(ATHLETE, (ActivitySummary) null).exists()).isFalse();
         verify(coach, never()).askForAdvice(any(), anyString(), anyString(), anyString(), any());
     }
 
@@ -168,7 +168,7 @@ class WorkoutEffectivenessServiceTest {
         when(history.findPage(eq(ATHLETE), any(ActivityFilter.class), anyInt(), eq(0)))
                 .thenReturn(List.of(earlierRun(-2), earlierRun(-1), earlierRun(5)));
 
-        assertThat(service.ratingFor(ATHLETE, WORKOUT).pending())
+        assertThat(service.ratingFor(ATHLETE, ungraded()).pending())
                 .as("one genuinely earlier session is not enough to judge against")
                 .isFalse();
     }
@@ -208,11 +208,22 @@ class WorkoutEffectivenessServiceTest {
                         .toList());
     }
 
+    /**
+     * The session being graded, as the card reads it: a summary carrying no grade yet.
+     *
+     * <p>The card takes the row it already has rather than an id, which is the whole point of the
+     * change — asking by id meant a second read, by primary key, of a row already in memory.
+     */
+    private static ActivitySummary ungraded() {
+        return new ActivitySummary(WORKOUT, WHEN, SportType.RUNNING.id(), null,
+                1800, 5000.0, 360.0, 155, 170, null, null, null, null, "STRAVA", null, null);
+    }
+
     /** One 5 km run, that many days before the session being graded. A negative number is after it. */
     private static ActivitySummary earlierRun(int daysBefore) {
         return new ActivitySummary(UUID.randomUUID(),
                 WHEN.minus(daysBefore, ChronoUnit.DAYS), SportType.RUNNING.id(), null,
-                1800, 5000.0, 360.0, 155, 170, null, null, null, null, "STRAVA", null);
+                1800, 5000.0, 360.0, 155, 170, null, null, null, null, "STRAVA", null, null);
     }
 
     private void givenTheCoachAnswers(String answer) {

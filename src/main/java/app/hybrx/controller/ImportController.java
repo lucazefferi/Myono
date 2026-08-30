@@ -167,7 +167,8 @@ public class ImportController {
         model.addAttribute("refreshHero", refreshHero);
         if (refreshHero) {
             // The importer already evicted this athlete's cached figures, so this recomputes.
-            model.addAttribute("summary", dashboard.summaryFor(user.id()));
+            var summary = dashboard.summaryFor(user.id());
+            model.addAttribute("summary", summary);
             model.addAttribute("displayName", user.displayName());
             // Everything else the hero reads. It is not decoration: the ring now carries the
             // coach's reading of the week under it and the training-spend tile beside it, and a
@@ -180,7 +181,7 @@ public class ImportController {
             // The import just changed the figures the advice was written about, so LOAD comes back
             // on this list and the swapped-in fragment asks for a rewrite itself - which is the
             // behaviour asked for: a new workout lands, the coach speaks about that workout.
-            model.addAttribute("boxPending", boxComments.needingAdvice(user.id()));
+            model.addAttribute("boxPending", boxComments.needingAdvice(user.id(), summary));
         }
         return "fragments/import-jobs :: jobListRefresh";
     }

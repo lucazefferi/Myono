@@ -60,7 +60,7 @@ class TrainingDayGroupingTest {
     private static ActivitySummary at(String localDateTime, String sport) {
         Instant when = LocalDateTime.parse(localDateTime).atZone(ROME).toInstant();
         return new ActivitySummary(UUID.randomUUID(), when, sport, null, 3600, 10_000.0,
-                null, null, null, null, null, null, null, "STRAVA", null);
+                null, null, null, null, null, null, null, "STRAVA", null, null);
     }
 
     /**

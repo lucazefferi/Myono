@@ -1,5 +1,6 @@
 package app.hybrx.dto;
 
+import app.hybrx.model.WorkoutEffectiveness;
 import java.time.Instant;
 import java.util.UUID;
 
@@ -58,7 +59,17 @@ public record ActivitySummary(
          * page — the sets, the notes, the coach's analysis — rather than to the telemetry page,
          * which for a gym session has nothing on it.
          */
-        UUID inAppSessionId) {
+        UUID inAppSessionId,
+        /**
+         * The coach's grade for this workout, or null when it has not been written yet.
+         *
+         * <p>Carried on the summary rather than fetched per row, and that is a measurement rather
+         * than a preference. The last-session card reads a grade for every workout it draws, and the
+         * only way to get one used to be {@code findByIdAndUserId} — a second read, by primary key,
+         * of a row this record was already built from. Two queries a workout, on the page an athlete
+         * opens more often than any other.
+         */
+        WorkoutEffectiveness effectiveness) {
 
     /**
      * Which heart-rate zone the average sat in, 1 to 5, or null when it cannot be said.

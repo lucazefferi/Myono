@@ -201,7 +201,7 @@ public class DashboardController {
         // in the reply to asking for it, and lives afterwards in the chat's recap - where the
         // section it came from is a label rather than a location. See ChatController.
         model.addAttribute("boxComments", boxComments.stored(user.id()));
-        model.addAttribute("boxPending", boxComments.needingAdvice(user.id()));
+        model.addAttribute("boxPending", boxComments.needingAdvice(user.id(), summary));
         // The volume card's second view: one bar per session rather than per week. Same card, same
         // question, finer resolution - a weekly total cannot show that four of the five runs were
         // easy and one was long.

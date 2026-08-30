@@ -234,6 +234,6 @@ class CoachPromptTest {
             Double paceSecondsPerKm, Integer avgHr) {
         return new ActivitySummary(UUID.randomUUID(), Instant.parse(startedAt),
                 SportType.RUNNING.name(), null, seconds, metres, paceSecondsPerKm,
-                avgHr, null, null, null, null, null, "FIT_UPLOAD", null);
+                avgHr, null, null, null, null, null, "FIT_UPLOAD", null, null);
     }
 }

@@ -110,7 +110,7 @@ public class LastSessionsService {
             byDay.computeIfAbsent(day, key -> new ArrayList<>()).add(new LastSessionCard(
                     workout,
                     zoneBounds == null ? null : workout.zoneOf(zoneBounds),
-                    effectiveness.ratingFor(userId, workout.id()),
+                    effectiveness.ratingFor(userId, workout),
                     setsIn(userId, workout)));
         }
 

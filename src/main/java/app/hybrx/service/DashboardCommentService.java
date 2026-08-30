@@ -298,10 +298,21 @@ public class DashboardCommentService {
      * nothing at all spent for somebody who does not open the application that day — which a 03:00
      * cron over every account would have spent on all of them.
      */
-    public Set<DashboardBox> needingAdvice(UUID userId) {
+    public Set<DashboardBox> needingAdvice(UUID userId, DashboardSummary summary) {
         Days days = daysFor(userId);
-        String summaryFacts = dashboard.summaryFor(userId).factsFingerprint();
+        // The summary is handed in rather than fetched. It is cached, so asking again was cheap
+        // rather than free - but the dashboard had already built it two lines earlier, and a page
+        // that reads the same thing twice in one render is a page that can read two versions of it.
+        String summaryFacts = summary.factsFingerprint();
         Map<DashboardBox, BoxAdvice> stored = comments.advice(userId);
+        // The dated sessions, read once for the whole page.
+        //
+        // This was inside the loop, so the same query ran once per box that writes advice - four
+        // times per dashboard render, for a digest of the same rows, in the same request, that
+        // cannot have changed between one iteration and the next. Four identical reads is not only
+        // three too many: it is four chances for the page to straddle a change mid-render and give
+        // two boxes different opinions about the same week.
+        String plannedFacts = shortDigest(planned.fingerprint(userId));
         Set<DashboardBox> pending = EnumSet.noneOf(DashboardBox.class);
         for (DashboardBox box : DashboardBox.values()) {
             if (!box.writesUnprompted()) {
@@ -309,7 +320,7 @@ public class DashboardCommentService {
             }
             LocalDate day = days.of(box);
             BoxAdvice advice = stored.get(box);
-            String facts = factsFor(userId, box, summaryFacts);
+            String facts = factsFor(userId, box, summaryFacts, plannedFacts);
             boolean wanted = advice == null || advice.needsRewriting(box, day, facts);
             boolean affordable = advice == null
                     || advice.writesLeftToday(day, box.maxWritesPerDay()) > 0;
@@ -362,14 +373,15 @@ public class DashboardCommentService {
      * completion spent on a card whose subject did not move, which is the mistake
      * {@code StoredAdviceTest} exists to catch.
      */
-    private String factsFor(UUID userId, DashboardBox box, String summaryFacts) {
+    private String factsFor(UUID userId, DashboardBox box, String summaryFacts,
+            String plannedFacts) {
         // The dated sessions are in EVERY box's fingerprint, unlike the schedules above, and the
         // difference is that every box is told about them. They are shared context: what to do now,
         // what today's eating has to cover, whether the gym routine is due. So planning Thursday,
         // moving it, or having it closed by a workout that landed makes all of the advice stale -
         // which is the standing rule for this application, that a change in training is taken into
         // account everywhere, not on the one card that happens to mention it.
-        String shared = summaryFacts + "-" + shortDigest(planned.fingerprint(userId));
+        String shared = summaryFacts + "-" + plannedFacts;
         if (box != DashboardBox.PLANS) {
             return shared;
         }
@@ -418,7 +430,8 @@ public class DashboardCommentService {
      */
     public GymCoachReply generate(UUID userId, DashboardBox box) {
         LocalDate day = daysFor(userId).of(box);
-        String facts = factsFor(userId, box, dashboard.summaryFor(userId).factsFingerprint());
+        String facts = factsFor(userId, box, dashboard.summaryFor(userId).factsFingerprint(),
+                shortDigest(planned.fingerprint(userId)));
         BoxAdvice existing = comments.advice(userId).get(box);
 
         // Nothing to say that has not been said. The page asks for every pending box as it paints,

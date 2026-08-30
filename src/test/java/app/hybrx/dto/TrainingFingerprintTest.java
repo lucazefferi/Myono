@@ -32,7 +32,7 @@ class TrainingFingerprintTest {
 
     private static ActivitySummary workout(UUID id, Instant when, int seconds) {
         return new ActivitySummary(id, when, "RUNNING", "Corsa", seconds, 8000.0,
-                375.0, 150, 170, 80.0, 90, 240, 600, "STRAVA", null);
+                375.0, 150, 170, 80.0, 90, 240, 600, "STRAVA", null, null);
     }
 
     /** Everything but the workouts is held constant: they are the only thing under test here. */

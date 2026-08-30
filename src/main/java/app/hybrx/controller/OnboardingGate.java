@@ -11,6 +11,7 @@ import app.hybrx.model.OnboardingStep;
 import app.hybrx.security.CurrentUserProvider;
 import app.hybrx.service.OnboardingService;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
 import jakarta.servlet.http.HttpServletResponse;
 
 /**
@@ -57,6 +58,9 @@ public class OnboardingGate implements HandlerInterceptor {
 
     private static final Logger log = LoggerFactory.getLogger(OnboardingGate.class);
 
+    /** Session key: the setup is over for this athlete, so stop asking the database. */
+    private static final String SETUP_FINISHED = "hybrx.setupFinished";
+
     private final OnboardingService onboarding;
     private final CurrentUserProvider currentUser;
 
@@ -81,8 +85,28 @@ public class OnboardingGate implements HandlerInterceptor {
             return true;
         }
 
+        // Closed once, remembered for the session.
+        //
+        // Without this the gate reads the account row on every authenticated request, on every page,
+        // for a question whose answer stops changing the moment the setup is over — and a load test
+        // had just finished counting how much the light pages spend on exactly this kind of read.
+        //
+        // Only the closed answer is cached, and that asymmetry is the whole correctness argument:
+        // "still open" is a state the athlete is actively leaving, so it must be re-read until it
+        // changes, while "closed" is a one-way door for the life of a session. Somebody who finishes
+        // the setup is let through on the very next request; somebody who logs in afterwards pays one
+        // read and no more.
+        HttpSession session = request.getSession(false);
+        if (session != null && session.getAttribute(SETUP_FINISHED) != null) {
+            return true;
+        }
+
         try {
             if (!onboarding.isOpen(user.get().id())) {
+                if (session == null) {
+                    session = request.getSession();
+                }
+                session.setAttribute(SETUP_FINISHED, Boolean.TRUE);
                 return true;
             }
             return onboarding.firstMissingRequired(user.get().id())

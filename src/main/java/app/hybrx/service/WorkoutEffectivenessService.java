@@ -1,6 +1,7 @@
 package app.hybrx.service;
 
 import java.time.format.DateTimeFormatter;
+import java.time.Instant;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
@@ -114,18 +115,19 @@ public class WorkoutEffectivenessService {
      * history would be a request on every visit for the rest of the account's life.
      */
     @Transactional(readOnly = true)
-    public WorkoutRating ratingFor(UUID userId, UUID activityId) {
-        if (userId == null || activityId == null) {
+    public WorkoutRating ratingFor(UUID userId, ActivitySummary workout) {
+        if (userId == null || workout == null) {
             return WorkoutRating.none();
         }
-        Activity workout = activities.findByIdAndUserId(activityId, userId).orElse(null);
-        if (workout == null) {
-            return WorkoutRating.none();
+        // The grade travels on the row the caller already read. It used to be fetched with
+        // findByIdAndUserId - a second read, by primary key, of the row this summary was built from -
+        // and the last-session card does this for every workout it draws. Two queries a workout on
+        // the busiest page in the application, for a column that was already in the result set.
+        if (workout.effectiveness() != null) {
+            return WorkoutRating.of(workout.effectiveness());
         }
-        if (workout.getEffectiveness() != null) {
-            return WorkoutRating.of(workout.getEffectiveness());
-        }
-        return comparableTo(userId, workout).size() >= MIN_HISTORY
+        // Only for an ungraded workout, which is the case that ends the first time it is looked at.
+        return comparableTo(userId, workout.sportType(), workout.startTime()).size() >= MIN_HISTORY
                 ? WorkoutRating.worthAsking()
                 : WorkoutRating.none();
     }
@@ -183,9 +185,20 @@ public class WorkoutEffectivenessService {
      * same set as "what this session came after", and only the second one is a trend.
      */
     private List<ActivitySummary> comparableTo(UUID userId, Activity workout) {
-        return history.findPage(userId, new ActivityFilter(workout.getSportType(), null, null),
+        return comparableTo(userId, workout.getSportType(), workout.getStartTime());
+    }
+
+    /**
+     * The same earlier sessions, for a caller holding a summary rather than the entity.
+     *
+     * <p>Two callers, one query, and only the two fields it actually reads: the discipline it filters
+     * by and the moment it compares against. Taking an {@code Activity} here would mean loading one
+     * to ask a question about a row already in hand.
+     */
+    private List<ActivitySummary> comparableTo(UUID userId, String sportType, Instant startTime) {
+        return history.findPage(userId, new ActivityFilter(sportType, null, null),
                         COMPARISON_SESSIONS + 1, 0).stream()
-                .filter(row -> row.startTime().isBefore(workout.getStartTime()))
+                .filter(row -> row.startTime().isBefore(startTime))
                 .limit(COMPARISON_SESSIONS)
                 .toList();
     }

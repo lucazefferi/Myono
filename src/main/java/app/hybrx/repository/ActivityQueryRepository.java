@@ -533,7 +533,7 @@ public class ActivityQueryRepository {
     private static final String SUMMARY_COLUMNS = """
             id, start_time, sport_type, title, duration_s, distance_m,
             avg_pace_s_km, avg_hr, max_hr, training_load, avg_cadence, avg_power_w,
-            calories, source, external_id""";
+            calories, source, external_id, effectiveness""";
 
     private ActivitySummary mapSummary(ResultSet rs, int rowNum) throws SQLException {
         String source = rs.getString("source");
@@ -552,7 +552,25 @@ public class ActivityQueryRepository {
                 nullableInt(rs, "avg_power_w"),
                 nullableInt(rs, "calories"),
                 source,
-                inAppSessionId(source, rs.getString("external_id")));
+                inAppSessionId(source, rs.getString("external_id")),
+                gradeOf(rs.getString("effectiveness")));
+    }
+
+    /**
+     * The coach's grade, as the column stores it: the enum's own name, or null.
+     *
+     * <p>An unrecognised value yields null rather than an exception, like the session id below. A
+     * grade that stopped being one of ours is a missing badge, not a broken history page.
+     */
+    private static app.hybrx.model.WorkoutEffectiveness gradeOf(String stored) {
+        if (stored == null) {
+            return null;
+        }
+        try {
+            return app.hybrx.model.WorkoutEffectiveness.valueOf(stored);
+        } catch (IllegalArgumentException unknown) {
+            return null;
+        }
     }
 
     /**

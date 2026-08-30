@@ -48,6 +48,8 @@ class ScheduleFingerprintTest {
 
     private DashboardCommentRepository comments;
     private TrainingPlanService plans;
+    /** The shared figures, handed to needingAdvice the way the dashboard hands it its own. */
+    private DashboardSummary summary;
     private DashboardCommentService service;
 
     @BeforeEach
@@ -60,7 +62,7 @@ class ScheduleFingerprintTest {
         when(clock.dayOfEating(any(ZoneId.class))).thenReturn(TODAY);
 
         DashboardService dashboard = mock(DashboardService.class);
-        DashboardSummary summary = mock(DashboardSummary.class);
+        summary = mock(DashboardSummary.class);
         // The shared figures never move in this test. Anything that changes is a schedule, which is
         // the whole question: does a fingerprint made only of these figures notice?
         when(summary.factsFingerprint()).thenReturn("42p-aaaaaaaaaaaaaaaaaaaaaaaa");
@@ -119,13 +121,13 @@ class ScheduleFingerprintTest {
         String withLucrezia = pendingFingerprintFor(DashboardBox.PLANS);
 
         adviceOnFileFrom(withLucrezia);
-        assertThat(service.needingAdvice(ATHLETE))
+        assertThat(service.needingAdvice(ATHLETE, summary))
                 .as("nothing changed, so nothing to rewrite")
                 .doesNotContain(DashboardBox.PLANS);
 
         athleteHas(schedule("A", 4, 12), schedule("B", 5, 15));
         adviceOnFileFrom(withLucrezia);
-        assertThat(service.needingAdvice(ATHLETE))
+        assertThat(service.needingAdvice(ATHLETE, summary))
                 .as("the advice names a schedule that no longer exists")
                 .contains(DashboardBox.PLANS);
     }
@@ -139,7 +141,7 @@ class ScheduleFingerprintTest {
 
         athleteHas(schedule("Gambe", 9, 27));
         adviceOnFileFrom(before);
-        assertThat(service.needingAdvice(ATHLETE)).contains(DashboardBox.PLANS);
+        assertThat(service.needingAdvice(ATHLETE, summary)).contains(DashboardBox.PLANS);
     }
 
     /** And editing one: nine exercises becoming eleven is a different schedule to advise on. */
@@ -151,7 +153,7 @@ class ScheduleFingerprintTest {
 
         athleteHas(schedule("A-Forza", 11, 33));
         adviceOnFileFrom(before);
-        assertThat(service.needingAdvice(ATHLETE)).contains(DashboardBox.PLANS);
+        assertThat(service.needingAdvice(ATHLETE, summary)).contains(DashboardBox.PLANS);
     }
 
     /**
@@ -178,7 +180,7 @@ class ScheduleFingerprintTest {
 
         athleteHas(schedule("Gambe", 11, 33));
 
-        assertThat(service.needingAdvice(ATHLETE))
+        assertThat(service.needingAdvice(ATHLETE, summary))
                 .as("the gym programme changed; what they ate did not")
                 .doesNotContain(DashboardBox.NUTRITION)
                 .doesNotContain(DashboardBox.LAST_SESSION);
@@ -197,7 +199,7 @@ class ScheduleFingerprintTest {
         String candidate = candidateFingerprint();
         when(comments.advice(ATHLETE)).thenReturn(Map.of(box,
                 new BoxAdvice("<p>x</p>", Instant.now(), TODAY, false, 1, candidate)));
-        assertThat(service.needingAdvice(ATHLETE))
+        assertThat(service.needingAdvice(ATHLETE, summary))
                 .as("the fingerprint this test computed must be the one the service computes")
                 .doesNotContain(box);
         return candidate;

@@ -72,7 +72,7 @@ class SevenDaysTest {
             Integer seconds, Double meters) {
         return new ActivitySummary(UUID.randomUUID(),
                 day.atTime(LocalTime.of(hour, 0)).atZone(ROME).toInstant(),
-                sport, null, seconds, meters, null, null, null, null, null, null, null, null, null);
+                sport, null, seconds, meters, null, null, null, null, null, null, null, null, null, null);
     }
 
     private List<DashboardSummary.DayPoint> days(ActivitySummary... rows) {
