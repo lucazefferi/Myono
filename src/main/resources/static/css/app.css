@@ -6495,7 +6495,7 @@ input, select, textarea { color-scheme: inherit; }
   display: flex;
   align-items: flex-start;
   gap: 9px;
-  margin: 0;
+  margin: 10px 0 0;
   font-size: 15px;
   line-height: 1.55;
   color: var(--ink-2);
