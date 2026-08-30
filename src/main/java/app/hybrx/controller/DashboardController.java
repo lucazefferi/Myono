@@ -18,6 +18,7 @@ import app.hybrx.dto.DashboardSummary;
 import app.hybrx.dto.MemoryEntry;
 import app.hybrx.model.AthleteGoal;
 import app.hybrx.security.CurrentUser;
+import app.hybrx.util.RenderTrace;
 import app.hybrx.security.CurrentUserProvider;
 import app.hybrx.service.DailyCheckInService;
 import app.hybrx.service.DailyEnergyService;
@@ -43,6 +44,9 @@ import app.hybrx.service.strava.StravaSubscription;
 @Controller
 public class DashboardController {
 
+    private static final org.slf4j.Logger log =
+            org.slf4j.LoggerFactory.getLogger(DashboardController.class);
+
     private final DashboardService dashboard;
     private final MemoryService memory;
     private final NutritionCardModel cardModel;
@@ -56,6 +60,15 @@ public class DashboardController {
     private final UserService users;
     private final TrainingPlanService plans;
     private final WorkoutSessionService workouts;
+
+    /**
+     * Above this, a render is a defect rather than a statistic and says where its time went.
+     *
+     * <p>Two seconds. Well above the 400-500 ms this page answers in normally, so an ordinary day
+     * produces no lines at all; well below the ten to fifteen seconds the tail reaches, so every one
+     * of those is explained.
+     */
+    private static final java.time.Duration SLOW_RENDER = java.time.Duration.ofSeconds(2);
     private final StravaProperties stravaProperties;
     private final StravaSubscription stravaSubscription;
     private final CurrentUserProvider currentUserProvider;
@@ -120,12 +133,19 @@ public class DashboardController {
     @GetMapping("/dashboard")
     public String dashboard(Model model) {
         CurrentUser user = currentUserProvider.get();
+        // Where a slow render went, logged only when it was slow. A load test found this page at a
+        // p95 of fourteen seconds with about a second and a half of database behind it, no pool
+        // contention and 281 ms of garbage collection across three minutes: nine tenths of the time
+        // was in none of the things that had been measured. This is what names the phase, from
+        // production, before anything is rewritten on a guess.
+        RenderTrace trace = RenderTrace.start("dashboard");
 
         model.addAttribute("displayName", user.displayName());
         DashboardSummary summary = dashboard.summaryFor(user.id());
         model.addAttribute("summary", summary);
         // A selected local weekday produces one top-level reminder until the weight row itself was
         // updated today. It is derived on every render, so there is no stale dismissed flag.
+        trace.mark("summary");
         model.addAttribute("weightReminderDue", weights.reminderDue(user.id()));
 
         // Five subjective signals for the athlete's current waking day. A flashed form wins after
@@ -158,10 +178,12 @@ public class DashboardController {
         // The one thing on this card that is not arithmetic: a session the athlete actually wrote
         // down, with a day on it. It goes above the weekly shortfall because it is more specific -
         // "tomorrow, 8 km" answers "what do I do now" and "7 km left this week" only narrows it.
+        trace.mark("checkIn");
         model.addAttribute("nextPlanned", planned.next(user.id()).orElse(null));
         // The week as seven columns, with a tick or a cross on each session. Arithmetic over rows
         // already held - no completion, so it can be first on the page and right every time.
         model.addAttribute("weekGlance", planned.thisWeek(user.id()));
+        trace.mark("planned");
         // The invitation to plan, and which of its two wordings: "finisce stasera" on the Sunday,
         // "è finita" on the Monday. NONE every other day and once the week ahead has anything in it.
         // The service decides; the page only draws what it is given.
@@ -176,8 +198,10 @@ public class DashboardController {
         // The grades are read, never generated: a workout with none carries the request that asks
         // for one after the page has painted, so opening the dashboard never costs a completion.
         model.addAttribute("trainingDays", lastSessions.forAthlete(user.id()));
+        trace.mark("lastSessions");
         // The memory list, for the notes shown lower down the page.
         List<MemoryEntry> memories = memory.listAll(user.id());
+        trace.mark("memory");
 
         // The fourth tile in the load grid: what today actually cost, as base + training rather
         // than one opaque number. An athlete cannot act on "2480 kcal" without knowing which part
@@ -200,8 +224,10 @@ public class DashboardController {
         // the figures it exists to comment on were pushed off the screen. An answer is shown once,
         // in the reply to asking for it, and lives afterwards in the chat's recap - where the
         // section it came from is a label rather than a location. See ChatController.
+        trace.mark("energy");
         model.addAttribute("boxComments", boxComments.stored(user.id()));
         model.addAttribute("boxPending", boxComments.needingAdvice(user.id(), summary));
+        trace.mark("advice");
         // The volume card's second view: one bar per session rather than per week. Same card, same
         // question, finer resolution - a weekly total cannot show that four of the five runs were
         // easy and one was long.
@@ -226,6 +252,7 @@ public class DashboardController {
         // carta.
         model.addAttribute("runningWorkout", workouts.inProgress(user.id()).orElse(null));
 
+        trace.mark("volumes");
         var gymToday = planned.gymToday(user.id()).orElse(null);
         boolean showPlan = gymToday != null;
         model.addAttribute("showPlan", showPlan);
@@ -270,7 +297,9 @@ public class DashboardController {
         //
         // One filler shared with NutritionController, so that this page and the fragment every action
         // on the card swaps back cannot disagree about what the card needs.
+        trace.mark("plans");
         cardModel.putOn(model, user.id(), null);
+        trace.mark("nutrition");
 
         // Strava card. It was reachable only from /import, and nothing in the interface
         // links to /import - the hamburger points at /dashboard#import - so the only way to
@@ -302,6 +331,7 @@ public class DashboardController {
         model.addAttribute("newestNote", newNotes.isEmpty() ? null : newNotes.get(0));
         model.addAttribute("otherNewNotes", Math.max(0, newNotes.size() - 1));
 
+        trace.finishIfSlow(log, SLOW_RENDER);
         return "dashboard/index";
     }
 
