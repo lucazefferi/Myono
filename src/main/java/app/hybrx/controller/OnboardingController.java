@@ -103,11 +103,13 @@ public class OnboardingController {
     private final PlanProposalService proposals;
     private final GymPlanWriter gymWriter;
     private final MemoryService memory;
+    private final PhotoUploadLimit photoLimit;
 
     public OnboardingController(OnboardingService onboarding, UserService users,
             CurrentUserProvider currentUser, CurrentAthlete athlete, StravaProperties strava,
             LocaleResolver locales, GoalTextReader goalReader, ProfilePhotoService photos,
-            PlanProposalService proposals, GymPlanWriter gymWriter, MemoryService memory) {
+            PlanProposalService proposals, GymPlanWriter gymWriter, MemoryService memory,
+            PhotoUploadLimit photoLimit) {
         this.onboarding = onboarding;
         this.users = users;
         this.currentUser = currentUser;
@@ -119,6 +121,7 @@ public class OnboardingController {
         this.proposals = proposals;
         this.gymWriter = gymWriter;
         this.memory = memory;
+        this.photoLimit = photoLimit;
     }
 
     /**
@@ -344,6 +347,13 @@ public class OnboardingController {
 
         if (photo == null || photo.isEmpty()) {
             model.addAttribute("errorKey", "photo.error.missing");
+            return render(OnboardingStep.PHOTO, model);
+        }
+        // Prima di leggere il file, non dopo: vedi PhotoUploadLimit. Qui la foto arriva sulla
+        // prima schermata dell'applicazione, e la pagina di errore che segue e' la piu' cara
+        // dell'onboarding - un motivo in piu' per fermarsi prima di aver letto qualcosa.
+        if (photoLimit.blocks(userId, java.util.List.of(photo))) {
+            model.addAttribute("errorKey", "photo.error.tooMany");
             return render(OnboardingStep.PHOTO, model);
         }
 

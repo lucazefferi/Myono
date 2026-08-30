@@ -57,6 +57,7 @@ public class TrainingPlanController {
     private static final String BUILDER = "fragments/plan-builder :: builder";
 
     private final TrainingPlanService plans;
+    private final PhotoUploadLimit photoLimit;
     private final WorkoutSessionService sessions;
     private final ScheduleVisionService vision;
     private final GymPlanWriter writer;
@@ -66,7 +67,9 @@ public class TrainingPlanController {
     public TrainingPlanController(
             TrainingPlanService plans, WorkoutSessionService sessions,
             ScheduleVisionService vision, GymPlanWriter writer, UserService users,
-            CurrentUserProvider currentUser) {
+            CurrentUserProvider currentUser,
+            PhotoUploadLimit photoLimit) {
+        this.photoLimit = photoLimit;
         this.plans = plans;
         this.sessions = sessions;
         this.vision = vision;
@@ -166,6 +169,11 @@ public class TrainingPlanController {
             Model model, RedirectAttributes redirect) {
 
         UUID userId = currentUser.get().id();
+        // Prima di leggere il file, non dopo. Il tetto AI conta le chiamate al modello e arriva
+        // quando la foto e' gia' tutta nell'heap; questo bounda proprio quei megabyte.
+        if (photoLimit.blocks(userId, photos)) {
+            return answer(planId, "photo.error.tooMany", htmx, model);
+        }
         ScannedSchedule scanned = read(userId, photos);
         if (scanned.isRead()) {
             plans.appendScanned(userId, planId, scanned.exercises());

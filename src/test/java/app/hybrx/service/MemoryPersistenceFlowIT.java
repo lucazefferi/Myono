@@ -98,7 +98,9 @@ class MemoryPersistenceFlowIT extends DatabaseIntegrationTestBase {
         MemoryController controller = new MemoryController(
                 memory,
                 currentUser,
-                mock(PhotoReadingService.class));
+                mock(PhotoReadingService.class),
+                // Generoso: questo test riguarda la persistenza delle note, non il tetto.
+                new app.hybrx.controller.PhotoUploadLimit(new app.hybrx.util.RateLimiter(), 1000));
         MockMvc mvc = MockMvcBuilders.standaloneSetup(controller).build();
 
         mvc.perform(post("/memory")

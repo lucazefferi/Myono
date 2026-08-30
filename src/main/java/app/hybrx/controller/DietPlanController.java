@@ -39,12 +39,15 @@ public class DietPlanController {
             org.slf4j.LoggerFactory.getLogger(DietPlanController.class);
 
     private final DietVisionService scanner;
+    private final PhotoUploadLimit photoLimit;
     private final DietPlanStore store;
     private final AthleteClock clock;
     private final CurrentUserProvider currentUser;
 
     public DietPlanController(DietVisionService scanner, DietPlanStore store, AthleteClock clock,
-            CurrentUserProvider currentUser) {
+            CurrentUserProvider currentUser,
+            PhotoUploadLimit photoLimit) {
+        this.photoLimit = photoLimit;
         this.scanner = scanner;
         this.store = store;
         this.clock = clock;
@@ -76,6 +79,12 @@ public class DietPlanController {
     @PostMapping("/diet/scan")
     public String scan(@RequestParam(value = "photo", required = false) List<MultipartFile> photos,
             RedirectAttributes redirect) {
+        // Prima di leggere il file, non dopo. Il tetto AI conta le chiamate al modello e arriva
+        // quando la foto e' gia' tutta nell'heap; questo bounda proprio quei megabyte.
+        if (photoLimit.blocks(currentUser.get().id(), photos)) {
+            redirect.addFlashAttribute("dietError", "photo.error.tooMany");
+            return "redirect:/diet";
+        }
         String errorKey = scanner.scan(currentUser.get().id(), read(photos));
         if (errorKey != null) {
             redirect.addFlashAttribute("dietError", errorKey);

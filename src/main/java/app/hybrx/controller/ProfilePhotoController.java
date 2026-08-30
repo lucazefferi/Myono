@@ -39,9 +39,12 @@ public class ProfilePhotoController {
     private static final Logger log = LoggerFactory.getLogger(ProfilePhotoController.class);
 
     private final ProfilePhotoService photos;
+    private final PhotoUploadLimit photoLimit;
     private final CurrentUserProvider currentUser;
 
-    public ProfilePhotoController(ProfilePhotoService photos, CurrentUserProvider currentUser) {
+    public ProfilePhotoController(ProfilePhotoService photos, CurrentUserProvider currentUser,
+            PhotoUploadLimit photoLimit) {
+        this.photoLimit = photoLimit;
         this.photos = photos;
         this.currentUser = currentUser;
     }
@@ -83,6 +86,13 @@ public class ProfilePhotoController {
 
         if (photo == null || photo.isEmpty()) {
             redirect.addFlashAttribute("photoError", "photo.error.missing");
+            return "redirect:/profile#identity";
+        }
+
+        // Prima di leggere il file, non dopo. Il tetto AI conta le chiamate al modello e arriva
+        // quando la foto e' gia' tutta nell'heap; questo bounda proprio quei megabyte.
+        if (photoLimit.blocks(userId, java.util.List.of(photo))) {
+            redirect.addFlashAttribute("photoError", "photo.error.tooMany");
             return "redirect:/profile#identity";
         }
 

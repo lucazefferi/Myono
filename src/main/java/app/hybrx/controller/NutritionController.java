@@ -42,12 +42,15 @@ public class NutritionController {
     private static final String CARD = "fragments/nutrition-card :: nutritionCard";
 
     private final NutritionService nutrition;
+    private final PhotoUploadLimit photoLimit;
     private final UserService users;
     private final NutritionCardModel cardModel;
     private final CurrentUserProvider currentUser;
 
     public NutritionController(NutritionService nutrition, UserService users,
-            NutritionCardModel cardModel, CurrentUserProvider currentUser) {
+            NutritionCardModel cardModel, CurrentUserProvider currentUser,
+            PhotoUploadLimit photoLimit) {
+        this.photoLimit = photoLimit;
         this.nutrition = nutrition;
         this.users = users;
         this.cardModel = cardModel;
@@ -70,6 +73,11 @@ public class NutritionController {
             Model model, RedirectAttributes redirect) {
 
         UUID userId = currentUser.get().id();
+        // Prima di leggere il file, non dopo. Il tetto AI conta le chiamate al modello e arriva
+        // quando la foto e' gia' tutta nell'heap; questo bounda proprio quei megabyte.
+        if (photoLimit.blocks(userId, photos)) {
+            return answer("photo.error.tooMany", null, htmx, model, redirect);
+        }
         MealLogged logged = nutrition.log(userId, meal, read(photos));
         return answer(logged.errorKey(), logged.advice(), htmx, model, redirect);
     }

@@ -38,11 +38,14 @@ public class MemoryController {
     private static final Logger log = LoggerFactory.getLogger(MemoryController.class);
 
     private final MemoryService memory;
+    private final PhotoUploadLimit photoLimit;
     private final CurrentUserProvider currentUserProvider;
     private final PhotoReadingService photos;
 
     public MemoryController(MemoryService memory, CurrentUserProvider currentUserProvider,
-            PhotoReadingService photos) {
+            PhotoReadingService photos,
+            PhotoUploadLimit photoLimit) {
+        this.photoLimit = photoLimit;
         this.memory = memory;
         this.currentUserProvider = currentUserProvider;
         this.photos = photos;
@@ -102,6 +105,12 @@ public class MemoryController {
             Model model, RedirectAttributes redirectAttributes) {
 
         CurrentUser user = currentUserProvider.get();
+        // Prima di leggere il file, non dopo. Il tetto AI conta le chiamate al modello e arriva
+        // quando la foto e' gia' tutta nell'heap; questo bounda proprio quei megabyte.
+        if (photoLimit.blocks(user.id(), uploads)) {
+            redirectAttributes.addFlashAttribute("memoryError", "photo.error.tooMany");
+            return "redirect:/memory";
+        }
         PhotoReading reading = photos.read(user.id(), content, imagesIn(uploads));
 
         if (htmxRequest == null) {

@@ -39,6 +39,7 @@ public class ChatController {
     private static final Logger log = LoggerFactory.getLogger(ChatController.class);
 
     private final ChatService chat;
+    private final PhotoUploadLimit photoLimit;
     private final ChatHistoryService history;
     private final CurrentUserProvider currentUserProvider;
     private final MessageSource messages;
@@ -48,7 +49,9 @@ public class ChatController {
     public ChatController(ChatService chat, ChatHistoryService history,
             CurrentUserProvider currentUserProvider,
             MessageSource messages, PhotoReadingService photos,
-            CoachActionTurns actionTurns) {
+            CoachActionTurns actionTurns,
+            PhotoUploadLimit photoLimit) {
+        this.photoLimit = photoLimit;
         this.chat = chat;
         this.history = history;
         this.currentUserProvider = currentUserProvider;
@@ -186,6 +189,12 @@ public class ChatController {
             Model model) {
 
         CurrentUser user = currentUserProvider.get();
+        // Prima di leggere il file, non dopo. Il tetto AI conta le chiamate al modello e arriva
+        // quando la foto e' gia' tutta nell'heap; questo bounda proprio quei megabyte.
+        if (photoLimit.blocks(user.id(), photos)) {
+            model.addAttribute("chatError", "photo.error.tooMany");
+            return "redirect:/chat";
+        }
         List<UploadedImage> images = imagesIn(photos);
         // A photograph with nothing written is a whole turn: "look at this" is what people do with a
         // camera. The thread still needs a line of text under the athlete's name, because the image
