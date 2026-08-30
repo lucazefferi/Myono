@@ -188,6 +188,10 @@ public class SecurityConfig {
                         // dell'atleta - quella resta autenticata, come e' giusto.
                         .requestMatchers(
                                 "/", "/login", "/login/throttled", "/register", "/privacy-policy",
+                                // I termini, pubblici per la stessa ragione dell'informativa:
+                                // condizioni leggibili solo dopo essersi registrati sono condizioni
+                                // accettate alla cieca.
+                                "/terms",
                                 "/webhooks/strava",
                                 "/css/**", "/js/**", "/vendor/**", "/fonts/**", "/img/**",
                                 "/favicon.ico", "/error/**")

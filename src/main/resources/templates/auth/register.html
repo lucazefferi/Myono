@@ -102,9 +102,14 @@
                     I accept the privacy policy.
                 </label>
             </div>
+            <!--/* Tutt'e due leggibili prima di spuntare, e in una scheda nuova: mandare via dal
+                 modulo chi vuole leggere quello che sta accettando gli fa perdere quello che ha
+                 scritto. */-->
             <p class="consent-link">
                 <a th:href="@{/privacy-policy}" target="_blank" rel="noopener"
                    th:text="#{legal.privacy.read}">Read the privacy notice</a>
+                <a th:href="@{/terms}" target="_blank" rel="noopener"
+                   th:text="#{legal.terms.read}">Read the terms</a>
             </p>
             <div class="field-error" th:if="${#fields.hasErrors('privacyAccepted')}" th:errors="*{privacyAccepted}"></div>
 

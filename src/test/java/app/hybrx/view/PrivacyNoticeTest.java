@@ -82,21 +82,51 @@ class PrivacyNoticeTest {
     }
 
     /**
-     * The blanks are still blanks, and that is deliberate until somebody fills them.
+     * The blanks are filled, and nothing may put one back.
      *
-     * <p>This test does not fail while they are there — it is not for the reader, it is for whoever
-     * greps the codebase before opening registrations. What it does pin is that the marker class is
-     * the one the stylesheet highlights: a placeholder nobody can see is a placeholder that ships.
+     * <p>This assertion used to run the other way: it checked the placeholders were <em>still there</em>
+     * and marked in the class the stylesheet highlights, so that a notice with holes in it could not
+     * ship unnoticed. It has done its job — the controller is named, the contact address is real, the
+     * hosting provider is named — and the useful thing to pin now is the opposite property.
+     *
+     * <p>Which matters beyond tidiness. A privacy notice that cannot say who the controller is or how
+     * to reach them fails art. 13 GDPR outright, and it is the first thing any reviewer reads: a
+     * partner's integration review, a supervisory authority, or somebody deciding whether to hand over
+     * data about their body. The marker class stays in the stylesheet on purpose, for the next blank
+     * somebody genuinely needs to leave.
      */
     @Test
-    @DisplayName("what is still to be filled in is marked so it cannot ship unnoticed")
-    void placeholdersAreVisible() throws IOException {
+    @DisplayName("no placeholder is left in either notice")
+    void nothingIsLeftToFillIn() throws IOException {
         String sheet = read(Path.of("src/main/resources/static/css/landing.css"));
-        assertThat(sheet).contains(".lp-legal__todo {");
+        assertThat(sheet)
+                .as("the marker stays available for the next blank that genuinely has to be left")
+                .contains(".lp-legal__todo {");
+
         for (Path file : new Path[] {IT, EN}) {
             assertThat(read(file))
-                    .as(file.getFileName() + ": the controller identity is not the code's to invent")
-                    .contains("lp-legal__todo");
+                    .as(file.getFileName() + ": art. 13 GDPR wants a controller and an address, and a"
+                            + " notice that cannot name them is worse than none")
+                    .doesNotContain("lp-legal__todo");
+        }
+    }
+
+    /**
+     * Who is answerable, and how to reach them — in both languages, saying the same thing.
+     *
+     * <p>A natural person is a perfectly good controller under the GDPR; a company is not required.
+     * What is required is that whoever it is can be identified and contacted, and that the two
+     * language versions do not disagree about it.
+     */
+    @Test
+    @DisplayName("both notices name the controller and a contact address")
+    void theControllerIsNamedInBothLanguages() throws IOException {
+        for (Path file : new Path[] {IT, EN}) {
+            assertThat(read(file))
+                    .as(file.getFileName() + ": the identity of the controller, art. 13(1)(a)")
+                    .contains("Luca Zefferi")
+                    .as(file.getFileName() + ": and a way to reach them")
+                    .contains("info@hybrx.it");
         }
     }
 

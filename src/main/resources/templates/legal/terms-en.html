@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<!--
+  The terms of service, in English.
+
+  Public for the same reason the privacy notice is: these are the conditions Hybrx is used under, and
+  conditions readable only after signing up are conditions accepted blind.
+
+  Prose rather than bundle keys, like the notice: a text whose paragraphs hold together an argument
+  and which somebody has to be able to read whole. The Italian file is the other half of the same
+  document - the two must say the same thing.
+
+  WHAT IT SAYS IS WHAT THE APPLICATION DOES. Hybrx is free today and takes no money: the
+  "subscription" items in the menu are placeholders for a future idea and do nothing. The day it
+  charges for anything, this page changes in the same commit - terms describing another service are
+  worse than no terms.
+-->
+<html xmlns:th="http://www.thymeleaf.org" th:attr="data-theme=${theme}, data-accent=${accent}"
+      data-theme="dark" lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Terms of service — Hybrx</title>
+    <meta name="description" content="The conditions Hybrx is used under: what it is, what it is not, and what you can expect.">
+    <link rel="icon" href="/favicon.ico" sizes="32x32">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <link rel="stylesheet" th:href="@{/css/landing.css}">
+</head>
+<body class="lp">
+
+<header class="lp-nav">
+    <div class="lp-wrap lp-nav__inner">
+        <a class="lp-logo" th:href="@{/}" aria-label="Hybrx">
+            <span th:replace="~{fragments/brand :: mark}"></span>
+        </a>
+        <div class="lp-nav__cta lp-legal-nav">
+            <a class="lp-btn lp-btn--ghost lp-btn--sm" th:href="@{/}">Back to the page</a>
+        </div>
+    </div>
+</header>
+
+<main class="lp-legal">
+    <div class="lp-wrap">
+        <p class="lp-eyebrow">Terms</p>
+        <h1>The conditions Hybrx is used under</h1>
+        <p class="lp-legal__lead">
+            A few pages, in plain English. They say what Hybrx is, what it is not, what you can expect
+            and what we expect. The most important part is the fourth: Hybrx gives training advice, it
+            is not a doctor.
+        </p>
+        <p class="lp-legal__updated">Last updated: 30 August 2026 · version 1.0</p>
+
+        <section>
+            <h2>1. Who offers the service</h2>
+            <p>
+                Hybrx is developed and operated by <strong>Luca Zefferi</strong>, a natural person, in
+                Italy. It is not a company yet: when it becomes one, this section will state the legal
+                name and VAT number.
+            </p>
+            <p>
+                For anything about these terms, write to <a href="mailto:info@hybrx.it">info@hybrx.it</a>.
+            </p>
+        </section>
+
+        <section>
+            <h2>2. What Hybrx is</h2>
+            <p>
+                An application that gathers your workouts, training load, goals, gym schedules, nutrition
+                and recovery in one place, and builds an AI-powered coach on top of them that gives you
+                advice.
+            </p>
+            <p>
+                The data comes from what you enter and, if you choose to connect it, from your Strava
+                account. That connection is optional and can be undone whenever you like.
+            </p>
+        </section>
+
+        <section>
+            <h2>3. What it costs: nothing</h2>
+            <p>
+                Hybrx is <strong>free</strong>. We ask for no payment, we collect no card details, and
+                there is no trial that lapses into a charge.
+            </p>
+            <p>
+                The menu shows items that mention a subscription: those are <strong>placeholders</strong>
+                for a future idea and today they do nothing at all. If Hybrx ever has a price, it will say
+                so first, here and in the application, and nobody will find themselves charged for having
+                carried on using it.
+            </p>
+        </section>
+
+        <section>
+            <h2>4. Hybrx is not a doctor</h2>
+            <p>
+                This is the section to read even if you skip the rest.
+            </p>
+            <p>
+                What Hybrx produces — readiness scores, training loads, training advice, calorie
+                estimates, readings of photographs of meals or schedules — is <strong>general sporting
+                and nutritional information</strong>. It is not a diagnosis, not a prescription, not a
+                treatment, and it does not replace a doctor, a dietitian or a physiotherapist.
+            </p>
+            <p>
+                Many of the figures are <strong>estimates</strong>, and the application says so where it
+                shows them: the calories of a session typed in by hand, the training load of a workout
+                with no heart rate behind it, the body fat worked out from three circumferences. They are
+                useful for seeing a trend, not for making clinical decisions.
+            </p>
+            <p>
+                <strong>Training carries risk.</strong> Whether you are in a condition to do what the
+                application proposes is your call. If you have a medical condition, take medication, are
+                pregnant, are coming back from an injury or are in any doubt, see a doctor first — and in
+                every case listen to your doctor before Hybrx. If you feel unwell while training, stop.
+            </p>
+            <p>
+                Hybrx is not intended for anybody under sixteen, and registration checks for it.
+            </p>
+        </section>
+
+        <section>
+            <h2>5. Your account</h2>
+            <p>
+                The account is yours and personal to you. Keep the password to yourself: from that point
+                on, things done with your credentials are things done by you. If you think somebody has
+                got in, change it and tell us.
+            </p>
+            <p>
+                You can delete the account whenever you like, from "Your data". Deletion takes your data
+                with it: it is not a suspension, and there is no bin to recover it from.
+            </p>
+        </section>
+
+        <section>
+            <h2>6. What not to do</h2>
+            <ul class="lp-legal__list">
+                <li>Do not get into somebody else's account, or try to reach their data.</li>
+                <li>Do not upload what is not yours to upload, or what is illegal.</li>
+                <li>Do not use the coach to be told how to harm yourself, or to get around its limits.</li>
+                <li>Do not send automated traffic beyond what using the application requires: there are
+                    ceilings, and they exist to keep it standing for everybody.</li>
+                <li>Do not resell the service or what comes out of it.</li>
+            </ul>
+            <p>
+                If that happens we may suspend or close the account. Where it is not serious, we say so
+                first.
+            </p>
+        </section>
+
+        <section>
+            <h2>7. Who owns what</h2>
+            <p>
+                <strong>Your data is yours.</strong> Workouts, weight, meals, notes, photographs: they
+                stay yours, and you can take them away or delete them. You give us permission to process
+                them only in order to run the application for you, as
+                <a th:href="@{/privacy-policy}">the privacy notice</a> sets out in full.
+            </p>
+            <p>
+                The software, the Hybrx name, the mark and the look of the application are ours. Using it
+                does not give you ownership of them.
+            </p>
+        </section>
+
+        <section>
+            <h2>8. The service is offered as it is</h2>
+            <p>
+                Hybrx is <strong>pre-launch</strong> and free. We take care over it, and the code carries
+                thousands of automated tests that run on every change — but we do not promise it will
+                always be reachable, nor that every figure is exact, nor that data cannot be lost. If
+                something matters to you, keep your own copy.
+            </p>
+            <p>
+                So far as the law allows, we are not liable for indirect damages arising from use of the
+                service. What the law does not allow to be excluded is not excluded: if you are a
+                consumer, the rights Italian consumer law gives you remain yours whatever this page says.
+            </p>
+        </section>
+
+        <section>
+            <h2>9. Other people's services</h2>
+            <p>
+                Hybrx relies on outside providers to work — the infrastructure, the language model behind
+                the coach, and Strava if you connect it. They are listed one by one in the
+                <a th:href="@{/privacy-policy}">privacy notice</a>, with what they receive and why. What
+                they do with their own services follows their conditions, not these.
+            </p>
+        </section>
+
+        <section>
+            <h2>10. If these terms change</h2>
+            <p>
+                If they change, this page changes and the date at the top changes with it. Where the
+                change is substantial we will say so inside the application before it takes effect.
+                Carrying on using Hybrx afterwards means accepting it; if you would rather not, you can
+                delete the account.
+            </p>
+        </section>
+
+        <section>
+            <h2>11. Law and jurisdiction</h2>
+            <p>
+                Italian law applies. If you are a consumer, the court of the place where you live or are
+                domiciled has jurisdiction, as Italian consumer law provides.
+            </p>
+        </section>
+    </main>
+
+<footer class="lp-footer">
+    <div class="lp-wrap lp-footer__bottom">
+        <span th:text="#{footer.copyright(${#dates.year(#dates.createNow())})}">© 2026 Hybrx.</span>
+        <a th:href="@{/}">Back to the page</a>
+    </div>
+</footer>
+
+</body>
+</html>

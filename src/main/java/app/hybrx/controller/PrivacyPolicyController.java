@@ -14,6 +14,9 @@ import org.springframework.web.bind.annotation.GetMapping;
  * moment it exists for — before somebody hands over their data — was the one moment it could not be
  * read.
  *
+ * <p>The terms of service live here too: same audience, same "must be readable without an account"
+ * rule, same two-file-not-two-hundred-keys reasoning.
+ *
  * <p>Not to be confused with {@link PrivacyController}, which is the signed-in athlete's own data:
  * export it, or delete the account. That page is the rights being <em>exercised</em>; this one is
  * the information those rights are exercised against.
@@ -36,5 +39,17 @@ public class PrivacyPolicyController {
     @GetMapping("/privacy-policy")
     public String policy(Locale locale) {
         return "en".equals(locale.getLanguage()) ? "legal/privacy-policy-en" : "legal/privacy-policy-it";
+    }
+
+    /**
+     * The terms, public for the same reason and in the same two languages.
+     *
+     * <p>Conditions readable only after signing up are conditions accepted blind — and the one thing
+     * these have to say before somebody trains on this application's advice is section 4: it is not a
+     * doctor, and the figures are estimates.
+     */
+    @GetMapping("/terms")
+    public String terms(Locale locale) {
+        return "en".equals(locale.getLanguage()) ? "legal/terms-en" : "legal/terms-it";
     }
 }

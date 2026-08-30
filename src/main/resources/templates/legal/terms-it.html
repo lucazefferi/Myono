@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<!--
+  I termini di servizio, in italiano.
+
+  Pagina pubblica per la stessa ragione dell'informativa: sono le condizioni a cui si usa Hybrx, e
+  condizioni leggibili solo dopo essersi registrati sono condizioni accettate alla cieca.
+
+  Prosa e non chiavi di bundle, come l'informativa: e' un testo che deve tenere insieme un
+  ragionamento e che qualcuno deve poter rileggere per intero. L'inglese e' un secondo file,
+  tradotto, non un secondo documento - e i due devono dire la stessa cosa.
+
+  QUELLO CHE DICE E' QUELLO CHE L'APPLICAZIONE FA. Oggi Hybrx e' gratuita e non incassa niente: le
+  voci "abbonamento" che si vedono nel menu sono segnaposto di un'idea futura e non fanno nulla. Il
+  giorno in cui incassera' qualcosa, questa pagina cambia con lo stesso commit - dei termini che
+  descrivono un altro servizio sono peggio di nessun termine.
+-->
+<html xmlns:th="http://www.thymeleaf.org" th:attr="data-theme=${theme}, data-accent=${accent}"
+      data-theme="dark" lang="it">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Termini di servizio — Hybrx</title>
+    <meta name="description" content="Le condizioni per usare Hybrx: che cos'e', che cosa non e', e che cosa puoi aspettarti.">
+    <link rel="icon" href="/favicon.ico" sizes="32x32">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <link rel="stylesheet" th:href="@{/css/landing.css}">
+</head>
+<body class="lp">
+
+<header class="lp-nav">
+    <div class="lp-wrap lp-nav__inner">
+        <a class="lp-logo" th:href="@{/}" aria-label="Hybrx">
+            <span th:replace="~{fragments/brand :: mark}"></span>
+        </a>
+        <div class="lp-nav__cta lp-legal-nav">
+            <a class="lp-btn lp-btn--ghost lp-btn--sm" th:href="@{/}">Torna alla pagina</a>
+        </div>
+    </div>
+</header>
+
+<main class="lp-legal">
+    <div class="lp-wrap">
+        <p class="lp-eyebrow">Termini</p>
+        <h1>Le condizioni per usare Hybrx</h1>
+        <p class="lp-legal__lead">
+            Poche pagine, in italiano corrente. Dicono che cos'e' Hybrx, che cosa non e', che cosa puoi
+            aspettarti e che cosa ci aspettiamo noi. La parte piu' importante e' la quarta: Hybrx da'
+            consigli di allenamento, non e' un medico.
+        </p>
+        <p class="lp-legal__updated">Ultimo aggiornamento: 30 agosto 2026 · versione 1.0</p>
+
+        <section>
+            <h2>1. Chi offre il servizio</h2>
+            <p>
+                Hybrx e' sviluppata e gestita da <strong>Luca Zefferi</strong>, persona fisica, in
+                Italia. Non e' ancora una societa': quando lo diventera', questa sezione dira' la
+                ragione sociale e la partita IVA.
+            </p>
+            <p>
+                Per qualsiasi cosa riguardi questi termini scrivi a
+                <a href="mailto:info@hybrx.it">info@hybrx.it</a>.
+            </p>
+        </section>
+
+        <section>
+            <h2>2. Che cos'e' Hybrx</h2>
+            <p>
+                Un'applicazione che raccoglie in un posto solo i tuoi allenamenti, il carico, gli
+                obiettivi, le schede di palestra, l'alimentazione e il recupero, e ci costruisce sopra
+                un coach basato su intelligenza artificiale che ti da' consigli.
+            </p>
+            <p>
+                I dati arrivano da quello che inserisci tu e, se scegli di collegarlo, dal tuo account
+                Strava. Il collegamento e' facoltativo e si stacca quando vuoi.
+            </p>
+        </section>
+
+        <section>
+            <h2>3. Quanto costa: niente</h2>
+            <p>
+                Hybrx e' <strong>gratuita</strong>. Non chiediamo un pagamento, non raccogliamo dati di
+                carte, non c'e' un periodo di prova che scade in un addebito.
+            </p>
+            <p>
+                Nel menu si vedono delle voci che parlano di abbonamento: sono <strong>segnaposto</strong>
+                di un'idea per il futuro e oggi non fanno assolutamente nulla. Se un giorno Hybrx avra' un
+                prezzo, lo dira' prima, qui e nell'applicazione, e nessuno si trovera' addebitato qualcosa
+                per aver continuato a usarla.
+            </p>
+        </section>
+
+        <section>
+            <h2>4. Hybrx non e' un medico</h2>
+            <p>
+                Questa e' la sezione da leggere anche se salti tutto il resto.
+            </p>
+            <p>
+                Quello che Hybrx produce - punteggi di condizione, carichi, consigli di allenamento,
+                stime caloriche, letture di foto di pasti o di schede - e' <strong>informazione sportiva
+                e nutrizionale generale</strong>. Non e' una diagnosi, non e' una prescrizione, non e'
+                una terapia e non sostituisce il parere di un medico, di un dietista o di un
+                fisioterapista.
+            </p>
+            <p>
+                Le cifre sono in buona parte <strong>stime</strong>, e l'applicazione lo dice dove le
+                mostra: le calorie di una seduta scritta a mano, il carico di allenamento senza una
+                frequenza cardiaca, il grasso corporeo da tre circonferenze. Sono utili per vedere una
+                tendenza, non per prendere decisioni cliniche.
+            </p>
+            <p>
+                <strong>Allenarsi comporta dei rischi.</strong> Decidi tu se sei in condizione di fare
+                quello che l'applicazione propone. Se hai una patologia, prendi farmaci, sei in
+                gravidanza, ti stai riprendendo da un infortunio o hai un dubbio, senti un medico prima -
+                e in ogni caso ascolta il tuo medico prima di Hybrx. Se stai male mentre ti alleni,
+                fermati.
+            </p>
+            <p>
+                Hybrx non e' pensata per chi ha meno di sedici anni, e la registrazione lo verifica.
+            </p>
+        </section>
+
+        <section>
+            <h2>5. Il tuo account</h2>
+            <p>
+                L'account e' tuo e personale. Tieni la password per te: da quel momento in poi le cose
+                fatte con le tue credenziali sono cose fatte da te. Se pensi che qualcuno ci sia entrato,
+                cambiala e scrivici.
+            </p>
+            <p>
+                Puoi cancellare l'account quando vuoi, da "I tuoi dati". La cancellazione porta via i tuoi
+                dati: non e' una sospensione, e non c'e' un cestino da cui recuperarli.
+            </p>
+        </section>
+
+        <section>
+            <h2>6. Che cosa non fare</h2>
+            <ul class="lp-legal__list">
+                <li>Non entrare nell'account di un altro, e non provare ad arrivare ai suoi dati.</li>
+                <li>Non caricare roba che non e' tua da caricare, o che e' illegale.</li>
+                <li>Non usare il coach per farti dire come farti del male, o per aggirare i suoi limiti.</li>
+                <li>Non mandare traffico automatico oltre quello che serve a usare l'applicazione: ci
+                    sono dei tetti, e servono a tenerla in piedi per tutti.</li>
+                <li>Non rivendere il servizio ne' quello che ne esce.</li>
+            </ul>
+            <p>
+                Se succede possiamo sospendere o chiudere l'account. Se non e' una cosa grave lo diciamo
+                prima.
+            </p>
+        </section>
+
+        <section>
+            <h2>7. Di chi sono le cose</h2>
+            <p>
+                <strong>I tuoi dati sono tuoi.</strong> Allenamenti, peso, pasti, note, foto: restano
+                tuoi, e puoi portarteli via o cancellarli. Ci dai il permesso di trattarli solo per farti
+                funzionare l'applicazione, come racconta per esteso
+                <a th:href="@{/privacy-policy}">l'informativa privacy</a>.
+            </p>
+            <p>
+                Il software, il nome Hybrx, il marchio e l'aspetto dell'applicazione sono nostri. Usarla
+                non te ne da' la proprieta'.
+            </p>
+        </section>
+
+        <section>
+            <h2>8. Il servizio e' offerto com'e'</h2>
+            <p>
+                Hybrx e' <strong>pre-lancio</strong> e gratuita. Ci mettiamo cura, e nel codice ci sono
+                migliaia di test automatici che girano a ogni modifica - ma non promettiamo che sia
+                sempre raggiungibile, ne' che ogni cifra sia esatta, ne' che i dati non possano andare
+                persi. Se qualcosa e' importante per te, tienine una copia tua.
+            </p>
+            <p>
+                Nei limiti in cui la legge lo consente, non rispondiamo dei danni indiretti derivanti
+                dall'uso del servizio. Quello che la legge non permette di escludere non e' escluso: se
+                sei un consumatore, i diritti che il Codice del consumo ti riconosce restano tuoi
+                qualunque cosa dica questa pagina.
+            </p>
+        </section>
+
+        <section>
+            <h2>9. Servizi di altri</h2>
+            <p>
+                Hybrx si appoggia a fornitori esterni per funzionare - l'infrastruttura, il modello
+                linguistico del coach, e Strava se lo colleghi. Sono elencati uno per uno
+                nell'<a th:href="@{/privacy-policy}">informativa privacy</a>, con che cosa ricevono e
+                perche'. Quello che fanno loro dei propri servizi segue le loro condizioni, non queste.
+            </p>
+        </section>
+
+        <section>
+            <h2>10. Se questi termini cambiano</h2>
+            <p>
+                Se cambiano, cambia questa pagina e la data in cima cambia con lei. Se la modifica e'
+                sostanziale te lo diciamo dentro l'applicazione prima che abbia effetto. Continuare a
+                usare Hybrx dopo vuol dire accettarla; se non ti va, puoi cancellare l'account.
+            </p>
+        </section>
+
+        <section>
+            <h2>11. Legge e foro</h2>
+            <p>
+                Si applica la legge italiana. Se sei un consumatore, per le controversie e' competente il
+                giudice del luogo in cui risiedi o hai il domicilio, come prevede il Codice del consumo.
+            </p>
+        </section>
+    </div>
+</main>
+
+<footer class="lp-footer">
+    <div class="lp-wrap lp-footer__bottom">
+        <span th:text="#{footer.copyright(${#dates.year(#dates.createNow())})}">© 2026 Hybrx.</span>
+        <a th:href="@{/}">Torna alla pagina</a>
+    </div>
+</footer>
+
+</body>
+</html>

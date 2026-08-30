@@ -39,9 +39,10 @@ class PublicPathsTest {
      *
      * <ul>
      *   <li><b>The way in</b> — {@code /login} and its throttled twin, {@code /register}.
-     *   <li><b>The vetrina</b> — {@code /}, and {@code /privacy-policy}, which the registration form
-     *       asks people to accept: a consent given against a document behind a password is not an
-     *       informed consent.
+     *   <li><b>The vetrina</b> — {@code /}, plus {@code /privacy-policy} and {@code /terms}, which the
+     *       registration form asks people to accept: a consent given against a document behind a
+     *       password is not an informed consent, and conditions readable only after signing up are
+     *       conditions accepted blind.
      *   <li><b>A machine callback</b> — {@code /webhooks/strava}, which cannot hold a session and is
      *       checked by its subscription id instead.
      *   <li><b>Decoration shipped in the jar</b> — stylesheets, scripts, fonts, artwork, the error
@@ -51,6 +52,7 @@ class PublicPathsTest {
      */
     private static final List<String> EXPECTED = List.of(
             "/", "/login", "/login/throttled", "/register", "/privacy-policy",
+            "/terms",
             "/webhooks/strava",
             "/css/**", "/js/**", "/vendor/**", "/fonts/**", "/img/**",
             "/favicon.ico", "/error/**");
