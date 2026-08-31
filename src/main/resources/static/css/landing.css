@@ -1121,6 +1121,94 @@ p.lp-signout {
 .lp-cta .lp-hero__actions { justify-content: center; margin-top: 26px; }
 .lp-cta .lp-eyebrow { justify-content: center; }
 
+/* ---------- l'app da installare ---------- */
+
+/*
+  L'icona vera accanto al testo, e non un disegno che le somiglia: e' lo stesso PNG che
+  /manifest.json consegna al telefono, quindi chi guarda sa gia' cosa comparira' nella schermata
+  Home. Su una pagina che promette un'applicazione, far vedere l'icona costa una <img> e vale
+  quanto un paragrafo.
+
+  drop-shadow e non box-shadow: il file ha gli angoli arrotondati e il resto trasparente, e una
+  box-shadow disegnerebbe l'ombra del riquadro - un quadrato d'ombra attorno a un'icona tonda.
+*/
+.lp-install {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(20px, 4vw, 40px);
+}
+.lp-install__icon {
+  width: 112px;
+  height: 112px;
+  filter: drop-shadow(0 14px 30px rgba(0, 0, 0, .5));
+}
+.lp-install .lp-head { margin-bottom: 26px; }
+
+/*
+  Il bottone e' la <summary>, perche' e' lei che apre: dare l'aspetto del bottone a qualcos'altro
+  vorrebbe dire uno script che apra il pannello. Restano da togliere il triangolino - due regole,
+  che i due motori lo disegnano in due modi - e da rimettere il cursore, che una summary non ha.
+*/
+.lp-install__how > summary {
+  list-style: none;
+  cursor: pointer;
+}
+.lp-install__how > summary::-webkit-details-marker { display: none; }
+
+.lp-install__steps {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 62ch;
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.lp-install__steps li {
+  position: relative;
+  padding-left: 20px;
+  font-size: 15px;
+  color: var(--ink-2);
+}
+/* Un pallino e non la spunta dei piani: quelle sono cose che l'abbonamento comprende tutte insieme,
+   queste sono tre strade di cui se ne prende una. */
+.lp-install__steps li::before {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: .62em;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.lp-install__note {
+  max-width: 62ch;
+  margin-top: 22px;
+  font-size: 13.5px;
+  color: var(--mut2);
+}
+
+/* Sotto i 620 l'icona sale sopra al testo: 112 pixel tolti a una colonna da 300 lascerebbero al
+   titolo una parola per riga. */
+@media (max-width: 620px) {
+  .lp-install { grid-template-columns: minmax(0, 1fr); }
+}
+
+/*
+  A chi la sta gia' usando installata, questa sezione non ha niente da dire.
+
+  "display-mode: standalone" e' vero soltanto dentro l'applicazione installata, cioe' esattamente
+  nel caso in cui invitare a installarla e' un invito a rifare una cosa fatta. Una media query e
+  non uno script - qui non ce n'e' nemmeno uno - e sparisce con lei la voce che la indica, perche'
+  un'ancora verso una sezione nascosta e' un collegamento che non porta da nessuna parte.
+*/
+@media (display-mode: standalone) {
+  #app,
+  .lp a[href="#app"] { display: none; }
+}
+
 /* ---------- il piede ---------- */
 
 .lp-footer { padding: 44px 0 22px; border-top: 1px solid var(--line-soft); background: var(--lp-fondo); }

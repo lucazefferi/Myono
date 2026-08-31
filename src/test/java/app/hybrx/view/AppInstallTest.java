@@ -1,0 +1,265 @@
+package app.hybrx.view;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+import java.io.IOException;
+import java.nio.ByteBuffer;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+/**
+ * Hybrx installed from the site, and the one file the whole thing hangs on.
+ *
+ * <p>There is no wrapper and no store: what turns this website into something that sits on a home
+ * screen is {@code /manifest.json}. Chrome reads it and, when it is there and complete, offers
+ * <i>Install Hybrx</i> — a dialogue with the name and the icon taken from that file. When it is
+ * missing, unreadable or short of an icon, Chrome falls back to <i>Create shortcut</i>, where the
+ * name is a text box the visitor fills in and the icon is whatever the page happened to have.
+ *
+ * <p>That is the fault this guards, and it is an invisible one: nothing fails to build, nothing
+ * fails to render, and the only symptom is somebody ending up with an application called
+ * "hybrx-production" on their phone. So the properties checked here are the ones that decide which
+ * of the two dialogues appears, and they are read from the files rather than from comments about
+ * them.
+ */
+class AppInstallTest {
+
+    private static final Path STATIC = Path.of("src/main/resources/static");
+    private static final Path MANIFEST = STATIC.resolve("manifest.json");
+    private static final Path LANDING = Path.of("src/main/resources/templates/landing.html");
+    private static final Path LAYOUT = Path.of("src/main/resources/templates/layout.html");
+    private static final Path FRAGMENT =
+            Path.of("src/main/resources/templates/fragments/app-install.html");
+    private static final Path APP_CSS = STATIC.resolve("css/app.css");
+    private static final Path LANDING_CSS = STATIC.resolve("css/landing.css");
+    private static final Path SECURITY =
+            Path.of("src/main/java/app/hybrx/config/SecurityConfig.java");
+
+    private static String read(Path path) throws IOException {
+        return Files.readString(path, StandardCharsets.UTF_8);
+    }
+
+    private static JsonNode manifest() throws IOException {
+        return new ObjectMapper().readTree(MANIFEST.toFile());
+    }
+
+    /**
+     * The name, which is the whole reason the manifest is here.
+     *
+     * <p>Asked for in those words: the installed application has to be called Hybrx, and preferably
+     * not be renameable. It is not renameable exactly when the name comes from this file — Chrome's
+     * install dialogue prints {@code name} and offers no field to change it, while the shortcut
+     * dialogue it falls back to without a manifest offers nothing else.
+     *
+     * <p>Both names are pinned. {@code name} is what the dialogue says; {@code short_name} is what
+     * ends up under the icon, and a launcher with room for eight characters shows the second one.
+     */
+    @Test
+    @DisplayName("it installs as Hybrx, and nobody is asked what to call it")
+    void theNameComesFromTheFileAndNotFromATextBox() throws IOException {
+        JsonNode manifest = manifest();
+
+        assertThat(manifest.path("name").asText()).isEqualTo("Hybrx");
+        assertThat(manifest.path("short_name").asText()).isEqualTo("Hybrx");
+    }
+
+    /**
+     * What Chrome weighs before it offers to install anything.
+     *
+     * <p>A service worker is deliberately not among them, and that is current rather than careless:
+     * Chrome dropped it from the installability criteria, and a worker that caches nothing would be
+     * a permanently registered script kept for a check nobody makes any more. If that ever comes
+     * back, this is the test that should grow a line.
+     *
+     * <p>{@code display} is the field that decides whether it feels like an application at all.
+     * With anything other than standalone or fullscreen the icon opens a browser tab with an
+     * address bar across the top, which is the thing it was installed to get away from.
+     */
+    @Test
+    @DisplayName("the manifest carries what Chrome needs before it will offer to install")
+    void itMeetsTheInstallabilityCriteria() throws IOException {
+        JsonNode manifest = manifest();
+
+        assertThat(manifest.path("display").asText())
+                .as("a tab with an address bar around it is not an application")
+                .isIn("standalone", "fullscreen");
+        assertThat(manifest.path("scope").asText()).isEqualTo("/");
+        assertThat(manifest.path("start_url").asText())
+                .as("inside the scope, or the installed application opens outside itself")
+                .startsWith("/");
+
+        List<String> sizes = new ArrayList<>();
+        boolean maskable = false;
+        for (JsonNode icon : manifest.path("icons")) {
+            sizes.add(icon.path("sizes").asText());
+            maskable |= icon.path("purpose").asText().contains("maskable");
+        }
+
+        assertThat(sizes)
+                .as("192 for the launcher and 512 for the splash: without both there is no offer")
+                .contains("192x192", "512x512");
+        assertThat(maskable)
+                .as("Android crops an icon to its own shape, so it needs one drawn to be cropped: "
+                        + "given only the rounded tile it cuts the corners off the corners")
+                .isTrue();
+    }
+
+    /**
+     * Every icon the manifest promises is a real PNG of the size it claims.
+     *
+     * <p>A path that answers 404 does not make the manifest invalid — it makes it valid and
+     * useless. Chrome accepts the file, finds no icon it can fetch, and drops back to the shortcut
+     * dialogue.
+     *
+     * <p>The dimensions are read out of the PNG header rather than trusted from the file name,
+     * because {@code sizes} is a string somebody types and a launcher scales whatever it is handed:
+     * a 192 drawing advertised as 512 is a blurry icon and nothing else complains about it.
+     */
+    @Test
+    @DisplayName("each icon exists, is a PNG, and is the size the manifest says it is")
+    void theIconsAreOnDiskAndTheRightSize() throws IOException {
+        JsonNode icons = manifest().path("icons");
+        assertThat(icons).isNotEmpty();
+
+        for (JsonNode icon : icons) {
+            String src = icon.path("src").asText();
+            Path file = STATIC.resolve(src.substring(1));
+
+            assertThat(file).as(src + " is promised by the manifest").exists();
+
+            byte[] bytes = Files.readAllBytes(file);
+            assertThat(bytes[0] & 0xff).as(src + " starts with the PNG signature").isEqualTo(0x89);
+            assertThat(new String(bytes, 1, 3, StandardCharsets.US_ASCII)).isEqualTo("PNG");
+
+            // Width and height are the first two fields of IHDR: eight bytes of signature, four of
+            // chunk length, four of chunk type, then the two.
+            ByteBuffer header = ByteBuffer.wrap(bytes, 16, 8);
+            assertThat(header.getInt() + "x" + header.getInt())
+                    .as(src + " is drawn at the size the manifest advertises")
+                    .isEqualTo(icon.path("sizes").asText());
+        }
+    }
+
+    /**
+     * The manifest is fetched without credentials, so it has to be public.
+     *
+     * <p>This is the failure that looks like nothing at all. Left behind authentication the request
+     * is answered with a redirect to the sign-in page, the browser receives HTML where it asked for
+     * JSON, and it does what it does with no manifest at all. Every other test here would still
+     * pass.
+     */
+    @Test
+    @DisplayName("the manifest and the icons are reachable without signing in")
+    void nothingTheBrowserNeedsIsBehindAPassword() throws IOException {
+        String security = read(SECURITY);
+
+        assertThat(security).contains("\"/manifest.json\"");
+        assertThat(security)
+                .as("the icons live in /img, which was already public")
+                .contains("\"/img/**\"");
+        assertThat(security)
+                .as("the SVG favicon is in every <head> and was being answered with the login page")
+                .contains("\"/favicon.svg\"");
+    }
+
+    /**
+     * Both pages declare it, and neither keeps its own copy of the tags.
+     *
+     * <p>The browser makes the offer about the page being looked at, so a manifest on only one of
+     * the two would be an application installable from the shop window but not from inside itself,
+     * or the other way round. One fragment for the ordinary reason: the day the icon is redrawn
+     * there is one file to edit.
+     */
+    @Test
+    @DisplayName("the vetrina and the application both declare the manifest, from one fragment")
+    void everyPageOffersIt() throws IOException {
+        for (Path page : List.of(LANDING, LAYOUT)) {
+            assertThat(read(page))
+                    .as(page.getFileName() + " declares the manifest")
+                    .contains("~{fragments/app-install :: head(${theme})}");
+        }
+
+        assertThat(read(FRAGMENT))
+                // The two call sites above and in the drawer name these; a fragment renamed on one
+                // side alone is a 500 on every page, and nothing else here would notice.
+                .contains("th:fragment=\"head(theme)\"")
+                .contains("th:fragment=\"steps\"")
+                .contains("rel=\"manifest\"")
+                // iOS reads none of the manifest: the home-screen icon and the name under it come
+                // from these two, and without the first it saves a screenshot of the page instead.
+                .contains("rel=\"apple-touch-icon\"")
+                .contains("name=\"apple-mobile-web-app-title\" content=\"Hybrx\"");
+    }
+
+    /**
+     * The button on the public page, and the promise it does not make.
+     *
+     * <p>It opens three lines rather than starting a download, because there is nothing to
+     * download. Being a {@code <details>} is the load-bearing part: this page has no JavaScript and
+     * {@link LandingPageTest} keeps it that way, so a button that needed a script in order to do
+     * anything would be a button that does nothing.
+     */
+    @Test
+    @DisplayName("the vetrina has the install section, and it still needs no script")
+    void theDownloadButtonIsOnThePublicPage() throws IOException {
+        String page = read(LANDING);
+
+        assertThat(page).contains("id=\"app\"").contains("#{install.cta}");
+        assertThat(page)
+                .as("the button is the summary that opens the instructions")
+                .contains("<details class=\"lp-install__how\">");
+        assertThat(page)
+                .as("said once, in the fragment the drawer reads too")
+                .contains("~{fragments/app-install :: steps}");
+        assertThat(page).doesNotContain("<script");
+        assertThat(read(LANDING_CSS)).contains("@media (display-mode: standalone)");
+    }
+
+    /**
+     * The reminder in the drawer, and the two things that keep it honest.
+     *
+     * <p>It is not one of the sixteen destinations, and carries no {@code th:href} to become one:
+     * the page that explains this is the vetrina, and the vetrina sends anybody who is already
+     * signed in on to the dashboard — which is everybody who can open this menu. So the
+     * explanation comes down inside the drawer instead, written out rather than folded behind a
+     * control: {@link SideMenuTest} keeps anything in here from expanding in place, and three short
+     * lines take less room than the button that would hide them.
+     *
+     * <p>And it takes itself away once it has been acted on. Inside the installed application
+     * {@code display-mode} is {@code standalone}, and a reminder to install something already
+     * installed is the kind of notice people learn to stop reading.
+     */
+    @Test
+    @DisplayName("the drawer reminds you it can be installed, and stops once it is")
+    void theDrawerCarriesTheReminder() throws IOException {
+        String layout = read(LAYOUT);
+        String drawer = layout.substring(
+                layout.indexOf("<aside class=\"menu-panel\""), layout.indexOf("</aside>"));
+
+        assertThat(drawer).contains("<div class=\"menu-install\">").contains("#{menu.install}");
+        assertThat(drawer)
+                .as("the same three lines the vetrina shows, not a second copy of them")
+                .contains("~{fragments/app-install :: steps}");
+        assertThat(drawer)
+                .as("a notice rather than a seventeenth destination")
+                .doesNotContain("<a class=\"menu-install\"");
+        assertThat(drawer)
+                .as("nothing in this menu folds, this included")
+                .doesNotContain("<details");
+
+        String sheet = read(APP_CSS);
+        int standalone = sheet.indexOf("@media (display-mode: standalone)");
+        assertThat(standalone).as("the reminder bows out once the app is installed").isGreaterThan(0);
+        assertThat(sheet.substring(standalone, sheet.indexOf("\n}", standalone)))
+                .contains(".menu-install");
+    }
+}

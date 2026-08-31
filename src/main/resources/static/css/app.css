@@ -4140,6 +4140,54 @@ nav.top {
 }
 .menu-panel form { margin: 0; }
 
+/*
+  Il promemoria dell'installazione, in fondo al menu.
+
+  Scritto per intero e non dietro un bottone che lo apre: nel menu non c'e' niente che si pieghi -
+  e' la regola rimasta da quando le voci erano un sommario di sezioni numerate - e comunque tre
+  righe brevi occupano meno di quanto occuperebbe il comando per farle comparire.
+
+  Non e' un collegamento, e non per pigrizia: la pagina che spiega come si installa e' la vetrina,
+  e la vetrina rimanda al cruscotto chiunque abbia gia' un accesso, cioe' chiunque possa aprire
+  questo menu. Quindi la spiegazione sta qui.
+*/
+.menu-install { padding: 4px 12px 2px; }
+.menu-install-title {
+  margin: 0 0 7px;
+  color: var(--accent-text);
+  font-family: var(--cond);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 1.3px;
+  text-transform: uppercase;
+}
+
+/* Piu' piccolo delle voci e piu' fitto: e' una nota a pie' di menu, non una sedicesima riga da
+   leggere ogni volta che il cassetto si apre. */
+.menu-install-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12.5px;
+  line-height: 1.42;
+  color: var(--mut);
+}
+
+/*
+  Dentro l'applicazione installata il promemoria non c'e' piu'.
+
+  "display-mode: standalone" e' vero soltanto li', cioe' esattamente quando invitare a installare
+  vuol dire invitare a rifare una cosa gia' fatta. Nessuno stato da salvare e niente da spuntare:
+  cio' che il promemoria chiede di fare e' anche cio' che lo spegne, e lo spegne su ogni telefono
+  senza che il server sappia niente di nessuno di loro.
+*/
+@media (display-mode: standalone) {
+  .menu-install { display: none; }
+}
+
 /* ---------- section headers and chips ---------- */
 .hero { padding: 14px 0 2px; }
 .card-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }

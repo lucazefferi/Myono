@@ -1,0 +1,35 @@
+{
+  "id": "/",
+  "name": "Hybrx",
+  "short_name": "Hybrx",
+  "description": "Il coach che ha letto tutti i tuoi allenamenti.",
+  "lang": "it",
+  "dir": "ltr",
+  "start_url": "/dashboard",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#08080b",
+  "theme_color": "#16161a",
+  "categories": ["health", "fitness", "sports"],
+  "prefer_related_applications": false,
+  "icons": [
+    {
+      "src": "/img/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/img/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/img/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

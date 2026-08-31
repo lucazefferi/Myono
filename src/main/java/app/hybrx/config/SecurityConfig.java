@@ -194,7 +194,21 @@ public class SecurityConfig {
                                 "/terms",
                                 "/webhooks/strava",
                                 "/css/**", "/js/**", "/vendor/**", "/fonts/**", "/img/**",
-                                "/favicon.ico", "/error/**")
+                                // "/manifest.json" e' cio' che rende il sito installabile: il
+                                // browser lo legge per sapere che l'applicazione si chiama Hybrx e
+                                // con quale icona va messa nella schermata Home. Lo chiede senza
+                                // credenziali - e' la regola della specifica, non una nostra scelta
+                                // - quindi dietro l'autenticazione tornerebbe la pagina di accesso,
+                                // il browser non troverebbe un JSON e offrirebbe "Crea scorciatoia"
+                                // con il nome riscrivibile a mano, che e' esattamente la cosa da cui
+                                // il manifest esiste per allontanarsi.
+                                //
+                                // "/favicon.svg" era gia' nella <head> di ogni pagina e non era in
+                                // questo elenco: chi non ha ancora un accesso lo chiedeva, veniva
+                                // rimandato a /login, e il browser scartava dell'HTML consegnato al
+                                // posto di un'immagine. Lo stesso guaio dei caratteri e di /img/**
+                                // qui sopra, sulla riga accanto a "/favicon.ico".
+                                "/manifest.json", "/favicon.ico", "/favicon.svg", "/error/**")
                         .permitAll()
                         .anyRequest().authenticated())
                 // Strava cannot know our session CSRF token. This exception is deliberately

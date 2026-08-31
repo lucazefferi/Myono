@@ -39,6 +39,10 @@
           content="barrion-site-verification=a1b52ba6d39676ea32352c8a90332eb5">
     <link rel="icon" href="/favicon.ico" sizes="32x32">
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <!--/* Cio' che rende il sito installabile. Sta anche qui e non solo nel guscio
+         dell'applicazione perche' questa e' la pagina da cui si installa: senza il manifest in
+         questa <head> Chrome, su questo indirizzo, offre solo "Crea scorciatoia". */-->
+    <th:block th:replace="~{fragments/app-install :: head(${theme})}"></th:block>
     <link rel="stylesheet" th:href="@{/css/app.css}">
     <link rel="stylesheet" th:href="@{/css/landing.css}">
 </head>
@@ -84,6 +88,7 @@
                 <a href="#come-funziona" th:text="#{landing.nav.how}">How it works</a>
                 <a href="#limiti" th:text="#{landing.nav.limits}">Where we stop</a>
                 <a href="#piani" th:text="#{landing.nav.plans}">Plans</a>
+                <a href="#app" th:text="#{landing.nav.app}">App</a>
             </nav>
 
             <!--/*
@@ -564,6 +569,52 @@
         </div>
     </section>
 
+    <!-- ====================== L'APP ====================== -->
+    <!--/*
+      La sezione da cui si installa, e il bottone che il sito non aveva.
+
+      "Scarica l'app" non scarica niente, e la pagina non finge il contrario: non c'e' un pacchetto
+      e non c'e' uno store, c'e' /manifest.json - un file che dice al browser come si chiama questa
+      cosa e con quale icona va messa nella schermata Home. Quindi il bottone apre le tre righe che
+      dicono dove premere, tre perche' tre sono i browser che lo sanno fare.
+
+      E' un <details>, come la pastiglia dei colori nella barra qui sopra: si apre e si chiude senza
+      una riga di JavaScript, che su questa pagina non c'e' e non deve arrivare. L'alternativa - il
+      bottone che installa con un tocco solo, tramite beforeinstallprompt - esiste su Chrome e su
+      nessun altro browser, quindi su Safari e su Firefox sarebbe un bottone che non fa niente.
+
+      L'icona qui accanto e' il file vero, lo stesso PNG che il manifest consegna al telefono: chi
+      guarda vede cosa si porta a casa prima di premere, invece di doverselo immaginare.
+    */-->
+    <section class="lp-section" id="app">
+        <div class="lp-wrap lp-install">
+            <img class="lp-install__icon" th:src="@{/img/icon-192.png}" width="112" height="112"
+                 th:attr="alt=#{install.iconAlt}" alt="The Hybrx icon on a home screen">
+
+            <div class="lp-install__body">
+                <div class="lp-head">
+                    <span class="lp-eyebrow" th:text="#{install.eyebrow}">On your phone</span>
+                    <h2 th:text="#{install.heading}">Hybrx installs from this page</h2>
+                    <p class="lp-lead" th:text="#{install.lead}">
+                        No store to go through and nothing to download.
+                    </p>
+                </div>
+
+                <details class="lp-install__how">
+                    <summary class="lp-btn lp-btn--primary lp-btn--lg"
+                             th:text="#{install.cta}">Download the app</summary>
+                    <ul class="lp-install__steps">
+                        <th:block th:replace="~{fragments/app-install :: steps}"></th:block>
+                    </ul>
+                </details>
+
+                <p class="lp-install__note" th:text="#{install.note}">
+                    It installs as Hybrx, with the ring for an icon.
+                </p>
+            </div>
+        </div>
+    </section>
+
     <!-- ====================== ENTRA ====================== -->
     <section class="lp-section lp-section--dark lp-section--cta" id="accedi">
         <div class="lp-wrap lp-cta">
@@ -603,6 +654,7 @@
                 <a href="#come-funziona" th:text="#{landing.nav.how}">How it works</a>
                 <a href="#limiti" th:text="#{landing.nav.limits}">Where we stop</a>
                 <a href="#piani" th:text="#{landing.nav.plans}">Plans</a>
+                <a href="#app" th:text="#{landing.nav.app}">App</a>
             </div>
         </div>
         <div>

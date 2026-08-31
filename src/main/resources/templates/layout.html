@@ -53,6 +53,11 @@
     <title th:replace="${title}">Hybrx</title>
     <link rel="icon" href="/favicon.ico" sizes="32x32">
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <!--/* Cio' che rende Hybrx installabile: il manifest, l'icona che iOS legge al posto suo, e il
+         colore con cui il browser tinge la propria barra. Su ogni pagina e non solo sulla vetrina,
+         perche' l'offerta di installare la fa il browser sulla pagina che si sta guardando - e chi
+         gia' usa l'applicazione non passa piu' dalla vetrina. */-->
+    <th:block th:replace="~{fragments/app-install :: head(${theme})}"></th:block>
     <link rel="stylesheet" th:href="@{/css/app.css}">
     <link rel="stylesheet" th:href="@{/css/checkin.css}">
     <link rel="stylesheet" th:href="@{/css/footer.css}">
@@ -362,6 +367,31 @@
        th:attr="aria-current=${currentPath == '/privacy'} ? 'page' : null" th:text="#{menu.account}">Your data</a>
 
     <span class="menu-sep"></span>
+
+    <!--/*
+      Il promemoria: Hybrx si installa, e si installa da qui.
+
+      Non e' una delle sedici destinazioni e sta sotto l'ultimo filo, con le lingue e l'uscita: e'
+      il piede del menu, non un posto dove andare. Non e' nemmeno un collegamento, ed e' una scelta
+      obbligata - la pagina che lo spiega e' la vetrina, e la vetrina rimanda al cruscotto chiunque
+      abbia gia' un accesso, cioe' esattamente chiunque possa leggere questo menu. Quindi la
+      spiegazione e' qui dentro, nelle stesse tre righe della vetrina, prese dallo stesso frammento.
+
+      Non si piega, e nel menu e' una regola: qui dentro non c'e' niente che si apra sul posto, da
+      quando le voci erano un sommario di sezioni numerate che spostavano tutto il resto mentre uno
+      stava mirando un'altra riga. Tre righe scritte sono piu' corte del bottone che le
+      nasconderebbe, e sotto di loro ci sono solo le lingue e l'uscita.
+
+      Sparisce da solo quando non serve piu': dentro l'applicazione installata display-mode vale
+      standalone, e app.css lo toglie. Nessuno stato da salvare e niente da spuntare - la cosa
+      stessa che il promemoria chiede di fare e' cio' che lo spegne.
+    */-->
+    <div class="menu-install">
+        <p class="menu-install-title" th:text="#{menu.install}">Put Hybrx on your home screen</p>
+        <ul class="menu-install-steps">
+            <th:block th:replace="~{fragments/app-install :: steps}"></th:block>
+        </ul>
+    </div>
 
     <span class="menu-langs">
         <a th:href="@{''(lang='en')}" th:text="#{language.short.english}">EN</a>

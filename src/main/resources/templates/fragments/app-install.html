@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<!--
+  L'applicazione installata dal sito, in un posto solo.
+
+  Non c'e' un wrapper e non c'e' uno store: quello che rende Hybrx installabile e' /manifest.json,
+  cioe' un file che dice al browser come si chiama, con quale icona e in che forma va aperta. Con
+  quel file Chrome smette di offrire "Crea scorciatoia" - la finestra in cui il nome e' un campo di
+  testo che chiunque puo' riscrivere - e offre "Installa Hybrx", dove il nome e l'icona arrivano dal
+  manifest e non si toccano. E' esattamente la differenza fra una scorciatoia e un'applicazione, ed
+  e' l'unica ragione per cui questo file esiste.
+
+  Due frammenti, perche' le due cose che servono stanno in due posti diversi:
+
+    head    i collegamenti che il browser legge - il manifest, l'icona di iOS, il colore della
+            barra - e vanno nella <head> di ogni pagina, altrimenti l'installazione e' offerta
+            solo su quelle che li hanno.
+    steps   le tre righe che spiegano dove premere, dette una volta e lette due: nella vetrina,
+            dentro il bottone "Scarica l'app", e nel menu dell'applicazione, dentro il promemoria.
+            Scriverle due volte significa correggerne una sola il giorno che Chrome cambia una voce.
+
+  Nessuna riga di JavaScript, ed e' una scelta e non una rinuncia. L'evento che permetterebbe di
+  installare con un tocco solo, beforeinstallprompt, esiste su Chrome e su nessun altro browser:
+  su Safari e su Firefox il bottone che lo usa resta li' a non fare niente. Le tre righe qui sotto
+  funzionano ovunque, e la vetrina resta la pagina senza script che LandingPageTest pretende.
+
+  Se un giorno arriva il wrapper vero per lo store, il campo da cambiare nel manifest e'
+  "prefer_related_applications": e' quello che dice al browser di mandare la gente all'app del
+  negozio invece di installare questa.
+-->
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+
+<!--/*
+  Da mettere nella <head>. Uso: <th:block th:replace="~{fragments/app-install :: head(${theme})}">
+
+  Il tema arriva come parametro perche' e' l'unica cosa qui dentro che cambia fra le due pagine che
+  lo usano: nell'applicazione lo sa il server, sulla vetrina e' fisso al buio del marchio. I due
+  colori sono scritti a mano ed e' l'unico posto in cui succede - un <meta> non legge var(--bg) -
+  quindi sono gli stessi due di :root e di :root[data-theme="light"] in app.css, e vanno cambiati
+  insieme a quelli.
+*/-->
+<th:block th:fragment="head(theme)">
+    <link rel="manifest" th:href="@{/manifest.json}">
+    <!--/* iOS non legge il manifest: l'icona della schermata Home e il nome sotto di essa li prende
+         da questi tre tag, e senza il primo si porterebbe a casa uno screenshot della pagina. */-->
+    <link rel="apple-touch-icon" th:href="@{/img/apple-touch-icon.png}">
+    <meta name="apple-mobile-web-app-title" content="Hybrx">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="application-name" content="Hybrx">
+    <meta name="theme-color" th:content="${theme == 'light'} ? '#f6f6f8' : '#16161a'">
+</th:block>
+
+</head>
+<body>
+
+<!--/*
+  Le tre righe, una per browser. Uso: <th:block th:replace="~{fragments/app-install :: steps}">
+
+  Chi le ospita mette la lista attorno: sono <li> e non altro, cosi' la vetrina puo' scriverle
+  larghe e il menu strette senza che questo frammento sappia niente di nessuna delle due.
+*/-->
+<th:block th:fragment="steps">
+    <li th:text="#{install.chrome}">Chrome on a computer.</li>
+    <li th:text="#{install.android}">Chrome on Android.</li>
+    <li th:text="#{install.safari}">Safari on iPhone.</li>
+</th:block>
+
+</body>
+</html>
