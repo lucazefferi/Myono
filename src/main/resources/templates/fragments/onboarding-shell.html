@@ -122,14 +122,12 @@
              gia' attraversato con le risposte che ci sono. Quello che si e' scritto qui senza
              confermare si perde, ed e' il comportamento di qualunque "indietro".
 
-             La freccia e' il comando, non un ornamento: al posto della parola, che qui toglieva
-             larghezza a "lo inserisco dopo" senza aggiungere niente a un simbolo che tutti leggono.
-             La parola resta nel markup in .sr-only, perche' una freccia da sola, per chi naviga con
-             la voce, e' un collegamento senza nome. */-->
+             La freccia accompagna la parola e non la sostituisce: in colonna la larghezza non e'
+             piu' contesa, e "freccia + Indietro" si legge da fermi meglio di una freccia sola. */-->
         <a th:if="${previousStepId != null}" class="btn btn-quiet onboarding-back"
            th:href="@{'/welcome/' + ${previousStepId}}">
             <span class="onboarding-back-arrow" aria-hidden="true">&#8592;</span>
-            <span class="sr-only" th:text="#{onboarding.back}">Back</span>
+            <span th:text="#{onboarding.back}">Back</span>
         </a>
 
         <!--/* Saltare scrive - e' la decisione dell'atleta, registrata - quindi e' un POST, e un

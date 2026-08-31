@@ -1160,87 +1160,68 @@ input[type="file"] {
 /*
   ---------- i comandi sotto la domanda ----------
 
-  Tre cose si possono fare con una domanda della configurazione, e sono tre gradi della stessa scala:
-  rispondere, tornare a quella prima, lasciarla per dopo. La scala si legge senza leggere - Avanti e'
-  pieno e largo tutta la card, gli altri due sono bordati e larghi meta' ciascuno, sulla riga sotto.
+  Tre cose si possono fare con una domanda della configurazione: rispondere, tornare a quella prima,
+  lasciarla per dopo. Piu' una quarta che non riguarda la domanda ma tutta la procedura: uscire.
 
-  Meta' ciascuno e non uno sopra l'altro perche' sono alternative fra loro, non una catena: la stessa
-  riga dice "o l'uno o l'altro" meglio di qualunque etichetta. E stanno dentro la card, attaccati alla
-  domanda a cui si riferiscono, non in fondo alla pagina dietro al bordo.
+  IN COLONNA, e non due per riga come erano prima. Meta' e meta' sembrava la divisione ovvia e non
+  reggeva le parole: "lo inserisco dopo" e' lungo il doppio di "indietro", e su meta' di uno schermo
+  da 390px - 154 pixel - andava a capo a qualunque dimensione leggibile. Da li' in poi ogni tentativo
+  era un compromesso fra il testo tagliato e i due bottoni di misura diversa, che e' un altro
+  problema: fra due comandi affiancati sembra piu' importante quello piu' largo, e sarebbe stato
+  quello con piu' lettere per il solo fatto di averne di piu'.
+
+  In colonna il problema non esiste. Sono tutti larghi uguale, alti uguale, e a distanza uguale l'uno
+  dall'altro: la gerarchia la fa il colore - Avanti e' pieno, gli altri bordati - non la dimensione,
+  che e' il modo giusto perche' non dipende da quanto sono lunghe le etichette in una lingua.
 */
 .onboarding-nav {
   display: flex;
+  flex-direction: column;
   gap: 10px;
   margin-top: 12px;
 }
-/* Indietro e' un cerchio con dentro una freccia, e "lo inserisco dopo" prende tutta la larghezza
-   che avanza.
 
-   Meta' e meta' era la divisione ovvia e non funzionava: "lo inserisco dopo" e' lungo il doppio di
-   "indietro" e su meta' di uno schermo da 390px - 154 pixel - andava a capo a qualunque dimensione
-   leggibile. Cosi' invece nessuno dei due e' compresso: la freccia non ha bisogno di parole e il
-   cerchio da 56px e' il bersaglio piu' grande della schermata, mentre l'etichetta lunga sta su una
-   riga sola a 14px.
-
-   Quando indietro non c'e' - la prima domanda - l'altro occupa la riga intera, che e' esattamente
-   quello che deve succedere. */
-.onboarding-nav > * { flex: 1 1 auto; min-width: 0; }
-.onboarding-nav form { display: flex; margin-top: 0; }
-.onboarding-back {
-  flex: 0 0 56px;
-  width: 56px;
-  min-height: 56px;
-  padding: 0;
-  border-radius: 50%;
-  letter-spacing: 0;
-}
-/* Piu' piccoli del primario, ma non tanto: erano scesi a 12px per far stare "lo inserisco dopo" su
-   una riga sola, e il risultato era una coppia di bottoni che si leggevano come una nota a pie' di
-   pagina. Meglio il contrario - 13.5px e piu' aria intorno - e l'etichetta libera di andare a capo
-   quando meta' schermo non le basta: due righe centrate sono leggibili, un maiuscoletto da 12px no.
-
-   Le due colonne restano alte uguali perche' sono voci di un flex: quella che va a capo alza anche
-   l'altra, e la riga non si sbilancia. */
-.onboarding-nav .btn {
+/* La stessa misura per tutti i comandi secondari della configurazione: i due sotto la domanda e
+   quello sotto la card. Una sola regola, perche' tre valori scritti in tre punti diversi diventano
+   tre misure diverse alla prima modifica. */
+.onboarding-nav .btn, .onboarding-skip .btn {
+  width: 100%;
   margin-top: 0;
   min-height: 56px;
   padding: 13px 16px;
   font-size: 14px;
   letter-spacing: 1.4px;
   line-height: 1.25;
-  gap: 8px;
+  gap: 10px;
   text-align: center;
 }
-.onboarding-back-arrow { font-size: 22px; line-height: 1; }
+.onboarding-nav form { display: flex; margin-top: 0; }
+.onboarding-back-arrow { font-size: 19px; line-height: 1; }
 
-/* Non l'hover distruttivo di .btn-quiet: tornare indietro o rimandare una domanda sono scelte
-   ordinarie, non cancellazioni. */
-.onboarding-nav .btn-quiet:hover { border-color: var(--accent-line); color: var(--accent-text); }
+/* Non l'hover distruttivo di .btn-quiet: tornare indietro, rimandare una domanda o chiudere la
+   configurazione sono scelte ordinarie, non cancellazioni. */
+.onboarding-nav .btn-quiet:hover,
+.onboarding-skip .btn-quiet:hover { border-color: var(--accent-line); color: var(--accent-text); }
 
 /*
-  L'uscita dalla configurazione, sotto la card e da sola.
+  L'uscita dalla configurazione, sotto la card.
 
-  Da sola perche' e' l'unica cosa qui che non riguarda questa domanda ma tutta la procedura, e finche'
-  era affiancata a "indietro" - stessa pillola, stessa larghezza - le due si leggevano come una coppia.
-
-  A larghezza di contenuto e non stirata: quando e' l'unico comando di una riga, un bottone largo tutto
-  lo schermo prende l'aria del comando principale, e questo e' il comando che nessuno dovrebbe premere
-  per sbaglio.
+  Fuori dalla card e non dentro perche' e' l'unica cosa qui che non riguarda questa domanda ma tutta
+  la procedura: il bordo della card e' esattamente il confine fra le due cose. La distanza sopra e'
+  piu' larga del passo fra i comandi dentro la card - 16 contro 10 - cosi' si legge come un gruppo a
+  parte anche prima di leggere cosa c'e' scritto.
 */
 .onboarding-foot {
   display: flex;
   justify-content: center;
-  margin-top: 14px;
+  margin-top: 16px;
 }
-.onboarding-skip { display: flex; justify-content: center; margin-top: 0; }
-.onboarding-skip .btn {
-  width: auto;
-  margin-top: 0;
-  padding: 11px 20px;
-  font-size: 12px;
-  letter-spacing: 1px;
-}
-.onboarding-skip .btn-quiet:hover { border-color: var(--accent-line); color: var(--accent-text); }
+.onboarding-skip { display: flex; width: 100%; margin-top: 0; }
+
+/* Il comando che chiude la configurazione, sull'ultima schermata. Stessa altezza dei secondari, e
+   staccato sopra e sotto: e' l'ultima cosa della card e senza margine sotto ci si appoggiava. */
+.onboarding-done-go { margin: 24px 0 8px; }
+.onboarding-done-go .btn { margin-top: 0; min-height: 56px; }
 
 /* A line of consequence under an action: what the button is about to do to the rest of the walk. */
 .onboarding-aside { margin-top: 14px; font-size: 13px; }

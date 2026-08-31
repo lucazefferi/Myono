@@ -92,30 +92,40 @@ class OnboardingNavTest {
     }
 
     /**
-     * Neither of the two is squeezed, which half-and-half could not manage.
+     * One size for every secondary command, and one rule that sets it.
      *
-     * <p>Equal halves were the obvious split and the wrong one: "lo inserisco dopo" is twice the
-     * label "indietro" is, and on half of a 390px screen — 154 pixels — it wrapped at every legible
-     * size. Back is a circle with an arrow in it instead, which needs no word at all, and the long
-     * label takes the width that frees up.
+     * <p>Two per row was the arrangement this started from, and the labels would not have it: "lo
+     * inserisco dopo" is twice the label "indietro" is, and on half of a 390px screen — 154 pixels —
+     * it wrapped at every legible size. Worse than the wrap was the alternative: between two
+     * commands side by side the wider one reads as the more important one, and the wider one would
+     * have been whichever label happened to have more letters in the language being read.
      *
-     * <p>The word is still in the markup, hidden: an arrow on its own is a link with no name to
-     * anybody navigating by voice.
+     * <p>Stacked, none of that applies. What is pinned is that the three secondary commands take
+     * their size from a single declaration — three numbers written in three places become three
+     * different sizes at the first edit — and that the hierarchy is carried by fill rather than by
+     * size, which is the half that does not depend on translation.
      */
     @Test
-    @DisplayName("back is a circle, and the long label gets the rest of the row")
-    void neitherIsSqueezed() throws IOException {
-        assertThat(read(SHEET))
-                .as("a fixed circle, so what is left is genuinely left over")
-                .contains("flex: 0 0 56px;")
-                .as("and the other grows into it rather than holding half the row")
-                .contains(".onboarding-nav > * { flex: 1 1 auto; min-width: 0; }")
-                .as("the way out stops being stretched across the screen once it is alone")
-                .contains(".onboarding-skip .btn {");
+    @DisplayName("the secondary commands are one column at one size")
+    void oneColumnOneSize() throws IOException {
+        String sheet = read(SHEET);
 
-        assertThat(read(SHELL))
-                .as("an arrow alone is a link without a name for a screen reader")
-                .contains("class=\"sr-only\" th:text=\"#{onboarding.back}\"");
+        assertThat(sheet)
+                .as("stacked, so neither label is squeezed by the other")
+                .contains("flex-direction: column;")
+                .as("and back, skip and the way out are sized together, in one rule")
+                .contains(".onboarding-nav .btn, .onboarding-skip .btn {");
+
+        String rule = sheet.substring(sheet.indexOf(".onboarding-nav .btn, .onboarding-skip .btn {"));
+        rule = rule.substring(0, rule.indexOf('}'));
+        assertThat(rule)
+                .as("same width and same height for all three")
+                .contains("width: 100%")
+                .contains("min-height: 56px");
+
+        assertThat(sheet)
+                .as("the last screen's button is not left resting on the edge of its card")
+                .contains(".onboarding-done-go { margin: 24px 0 8px; }");
     }
 
     private static String read(Path path) throws IOException {

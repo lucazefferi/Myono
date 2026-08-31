@@ -68,9 +68,11 @@
                 <a th:href="@{/profile}" th:text="#{onboarding.editable.where}">In your profile</a>
             </p>
 
-            <form method="post" th:action="@{/welcome/close}">
+            <!--/* Staccato sopra e sotto: e' l'ultimo elemento della schermata, e senza lo spazio
+                 sotto restava appoggiato al bordo della card. */-->
+            <form class="onboarding-done-go" method="post" th:action="@{/welcome/close}">
                 <input type="hidden" name="to" th:if="${hasProposal}" value="/planned">
-                <button class="btn btn-primary btn-block mt-24" type="submit"
+                <button class="btn btn-primary btn-block" type="submit"
                         th:text="${hasProposal} ? #{onboarding.done.goPlan} : #{onboarding.done.go}">
                     Go to the dashboard
                 </button>
