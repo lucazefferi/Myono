@@ -1178,19 +1178,24 @@ input[type="file"] {
    flex-basis 0 li fa esattamente meta' e meta'. */
 .onboarding-nav > * { flex: 1 1 0; min-width: 0; }
 .onboarding-nav form { display: flex; margin-top: 0; }
-/* Piu' piccoli del primario, e con l'etichetta libera di andare a capo: "lo inserisco dopo" in
-   maiuscoletto spaziato su meta' di uno schermo da 360px e' al limite, e un testo tagliato e' peggio
-   di un bottone alto due righe. */
+/* Piu' piccoli del primario, ma non tanto: erano scesi a 12px per far stare "lo inserisco dopo" su
+   una riga sola, e il risultato era una coppia di bottoni che si leggevano come una nota a pie' di
+   pagina. Meglio il contrario - 13.5px e piu' aria intorno - e l'etichetta libera di andare a capo
+   quando meta' schermo non le basta: due righe centrate sono leggibili, un maiuscoletto da 12px no.
+
+   Le due colonne restano alte uguali perche' sono voci di un flex: quella che va a capo alza anche
+   l'altra, e la riga non si sbilancia. */
 .onboarding-nav .btn {
   margin-top: 0;
-  padding: 11px 12px;
-  font-size: 12px;
-  letter-spacing: 1px;
+  min-height: 52px;
+  padding: 13px 14px;
+  font-size: 13.5px;
+  letter-spacing: 1.2px;
   line-height: 1.25;
-  gap: 7px;
+  gap: 8px;
   text-align: center;
 }
-.onboarding-back-arrow { font-size: 16px; line-height: 1; }
+.onboarding-back-arrow { font-size: 17px; line-height: 1; }
 
 /* Non l'hover distruttivo di .btn-quiet: tornare indietro o rimandare una domanda sono scelte
    ordinarie, non cancellazioni. */
