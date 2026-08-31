@@ -475,7 +475,26 @@ public class OnboardingController {
             return "redirect:/welcome/" + onboarding.firstMissingRequired(userId)
                     .map(OnboardingStep::id).orElse("body");
         }
-        return "redirect:" + (EXITS.contains(to) ? to : "/dashboard");
+        return "redirect:" + exitTo(to);
+    }
+
+    /**
+     * Where "leave the setup" lands.
+     *
+     * <p>Il controllo su null non e' una cautela di stile: {@code EXITS} e' una {@code List.of}, e
+     * {@code contains(null)} su una lista immutabile del JDK lancia NullPointerException invece di
+     * rispondere false. Il bottone "esci dalla configurazione" non manda nessun {@code to} - non ha
+     * un posto preferito dove andare - quindi ogni singola pressione finiva in una pagina di errore.
+     * Segnalato cosi': <i>"il tasto esci dalla configurazione mi porta su una pagina di errore"</i>.
+     *
+     * <p>Un metodo suo perche' cosi' e' verificabile senza montare il controller, ed e' la stessa
+     * ragione per cui il difetto era invisibile: era un'espressione dentro a un return.
+     *
+     * <p>Il confronto con un elenco chiuso resta il punto: un percorso che arriva da una richiesta e
+     * finisce in un redirect e' un open redirect finche' qualcuno non lo confronta con qualcosa.
+     */
+    static String exitTo(String to) {
+        return to != null && EXITS.contains(to) ? to : "/dashboard";
     }
 
     /** Saves whichever half of the goals form was posted, then moves to the next open question. */
@@ -571,6 +590,12 @@ public class OnboardingController {
         // athlete presses it, lands back on the same screen and reads the application as broken
         // rather than as firm.
         model.addAttribute("canLeaveSetup", onboarding.firstMissingRequired(userId).isEmpty());
+        // Il passo precedente, quando c'e': "devo poter fare anche indietro nei vari step della
+        // configurazione". L'id e non il passo, perche' al template serve solo per costruire il
+        // collegamento - e null quando siamo alla prima domanda, cosi' il bottone non viene disegnato
+        // invece di essere disegnato e non fare niente.
+        model.addAttribute("previousStepId", onboarding.previousBefore(userId, step)
+                .map(OnboardingStep::id).orElse(null));
 
         var profile = users.getProfile(userId);
         model.addAttribute("profile", profile);

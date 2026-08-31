@@ -1148,7 +1148,26 @@ input[type="file"] {
 .onboarding-route-text { display: grid; gap: 2px; min-width: 0; }
 .onboarding-route-name { font-weight: 700; }
 
-.onboarding-skip { display: flex; justify-content: center; margin-top: 14px; }
+/*
+  I due comandi sotto alla carta: indietro e l'uscita.
+
+  Affiancati e larghi uguale, cosi' nessuno dei due sembra quello giusto. Vanno a capo sotto i 360
+  pixel, dove due bottoni in fila si stringono a due parole tagliate.
+
+  .onboarding-skip conserva il proprio display: flex perche' e' ancora un modulo attorno a un
+  bottone, e senza sarebbe alto quanto il bottone piu' il margine del modulo.
+*/
+.onboarding-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+.onboarding-foot > * { flex: 1 1 140px; }
+.onboarding-back { margin-top: 0; }
+.onboarding-back:hover { border-color: var(--accent-line); color: var(--accent-text); }
+.onboarding-skip { display: flex; justify-content: center; margin-top: 0; }
+.onboarding-skip .btn { margin-top: 0; }
 /* Not the destructive hover: leaving a question for later is an ordinary choice. */
 .onboarding-skip .btn-quiet:hover { border-color: var(--accent-line); color: var(--accent-text); }
 

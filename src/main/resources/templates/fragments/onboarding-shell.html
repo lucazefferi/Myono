@@ -73,10 +73,25 @@
       question. Two different intentions, and reading them as one is how an athlete who wanted to leave
       the waist measurement blank finds the whole walk gone.
     */-->
-    <form class="onboarding-skip" th:if="${step.asksSomething() and canLeaveSetup}" method="post"
-          th:action="@{/welcome/close}">
-        <button type="submit" class="btn btn-quiet" th:text="#{onboarding.later}">Later</button>
-    </form>
+    <!--/*
+      Indietro, e l'uscita: due modi diversi di lasciare questa schermata, quindi due comandi.
+
+      Indietro e' un collegamento e non un modulo, perche' non cambia niente: riapre un passo gia'
+      attraversato con le risposte che ci sono. Quello che si e' scritto in questa schermata senza
+      confermare si perde - e' il comportamento di qualunque "indietro" - e non c'e' niente da
+      salvare in silenzio.
+
+      Compare solo se c'e' un passo prima: sulla prima domanda indietro c'e' il benvenuto, che non
+      chiede niente e non e' un posto dove tornare.
+    */-->
+    <div class="onboarding-foot" th:if="${step.asksSomething()}">
+        <a th:if="${previousStepId != null}" class="btn btn-quiet onboarding-back"
+           th:href="@{'/welcome/' + ${previousStepId}}" th:text="#{onboarding.back}">Back</a>
+        <form class="onboarding-skip" th:if="${canLeaveSetup}" method="post"
+              th:action="@{/welcome/close}">
+            <button type="submit" class="btn btn-quiet" th:text="#{onboarding.later}">Later</button>
+        </form>
+    </div>
 
 </div>
 

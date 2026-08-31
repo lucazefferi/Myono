@@ -128,6 +128,33 @@ public class OnboardingService {
     }
 
     /**
+     * The step before this one, for the athlete who wants to go back and change an answer.
+     *
+     * <p>Chiesto insieme all'uscita che non funzionava: <i>"devo poter fare anche indietro nei vari
+     * step della configurazione"</i>. Fino a qui la configurazione si poteva solo attraversare in
+     * avanti, e correggere il peso battuto male due schermate prima voleva dire finirla e poi andare
+     * nel profilo.
+     *
+     * <p>Lo specchio di {@link #nextAfter}, con una differenza sola e voluta: indietro non si salta un
+     * passo perche' e' gia' risposto - e' proprio quello che si vuole rivedere - si salta soltanto
+     * quello che a questo atleta non viene chiesto affatto. Chi non dichiara la palestra non deve
+     * ritrovarsi le schede tornando indietro, come non le ha viste andando avanti.
+     *
+     * <p>Vuoto sul primo passo che fa una domanda: li' indietro c'e' solo il benvenuto, che non chiede
+     * niente e non e' un posto dove tornare.
+     */
+    @Transactional(readOnly = true)
+    public Optional<OnboardingStep> previousBefore(UUID userId, OnboardingStep current) {
+        OnboardingStep[] all = OnboardingStep.values();
+        for (int i = current.ordinal() - 1; i >= 0; i--) {
+            if (all[i].asksSomething() && appliesTo(userId, all[i])) {
+                return Optional.of(all[i]);
+            }
+        }
+        return Optional.empty();
+    }
+
+    /**
      * Whether a step's question has already been answered.
      *
      * <p>Each answer is read where the application actually keeps it — the profile's own completeness
