@@ -130,8 +130,22 @@ class AccountStatusTest {
         assertThat(read(SECURITY))
                 .contains("exception instanceof DisabledException")
                 .contains("\"/login?pending\"");
-        assertThat(read(Path.of("src/main/resources/templates/auth/login.html")))
-                .contains("th:if=\"${param.pending}\"");
+        String login = read(Path.of("src/main/resources/templates/auth/login.html"));
+        assertThat(login).contains("th:if=\"${param.pending}\"");
+        /*
+         * .alert-notice e non .alert-success: quest'ultima e' l'avviso a comparsa che sfuma dopo
+         * quattro secondi. Va bene per "salvato" - la conferma di un gesto appena fatto - e non va
+         * bene per una notizia da leggere: "l'account esiste ma va attivato" sfumato via mentre gli
+         * occhi sono ancora sul modulo e' un messaggio che non e' mai stato dato.
+         */
+        assertThat(login)
+                .as("le due notizie sulla beta restano in pagina, non sfumano")
+                .contains("<div class=\"alert alert-notice\" th:if=\"${param.pending}\"")
+                .contains("<div class=\"alert alert-notice\" th:if=\"${successKey}\"");
+        assertThat(read(Path.of("src/main/resources/static/css/app.css")))
+                .as("e .alert-notice non prende ne' posizione ne' animazione")
+                .contains(".alert-notice {")
+                .doesNotContain(".alert-notice,");
         assertThat(read(Path.of("src/main/java/app/hybrx/controller/AuthController.java")))
                 .as("e la registrazione dice che l'account e' stato creato in attesa")
                 .contains("\"registration.pending\"");

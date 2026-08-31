@@ -972,6 +972,25 @@ input[type="file"] {
   border: 1px solid var(--accent-line);
   color: var(--accent-ink);
 }
+/*
+  ---------- una buona notizia che resta ----------
+
+  .alert-success e' un avviso a comparsa: fisso in cima e sfuma dopo quattro secondi. E' la forma
+  giusta per "salvato", che e' la conferma di un gesto appena fatto e non ha altro da dire.
+
+  Non e' la forma giusta per una notizia da leggere. "Account creato, lo attiviamo a mano e ti
+  contattiamo" e' un'informazione che si legge una volta e serve tutta: sfumata via mentre gli occhi
+  sono ancora sul modulo, e' un messaggio che non e' mai stato dato. Segnalato cosi': "il messaggio
+  dopo la registrazione non deve essere un toast ma deve rimanere in pagina in alto del form".
+
+  Stessi colori, nessuna posizione e nessuna animazione: resta dove sta nel documento, cioe' in cima
+  alla carta sopra al modulo, e resta finche' la pagina resta.
+*/
+.alert-notice {
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-line);
+  color: var(--accent-ink);
+}
 /* Always under the field, never beside it. The margin does that in a normal block form;
    flex-basis is what does it inside .plan-inline and .plan-add, where a message inserted
    as a sibling would otherwise become another column of the row and push the inputs

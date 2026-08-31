@@ -32,7 +32,7 @@
           rosso. Chi arriva qui ha gia' indovinato la password - e' l'unico modo di arrivarci - quindi
           dirgli come stanno le cose non racconta niente a nessun altro.
         */-->
-        <div class="alert alert-success" th:if="${param.pending}" th:text="#{login.pending}">
+        <div class="alert alert-notice" th:if="${param.pending}" th:text="#{login.pending}">
             Your account is waiting to be activated.
         </div>
         <div class="alert alert-error" th:if="${param.error}" th:text="#{login.error}">
@@ -69,7 +69,14 @@
         <div class="alert alert-success" th:if="${param.deleted}" th:text="#{login.accountDeleted}">
             Your account and all its data have been deleted.
         </div>
-        <div class="alert alert-success" th:if="${successKey}" th:text="#{${successKey}}">
+        <!--/*
+          .alert-notice e non .alert-success: quest'ultima e' l'avviso a comparsa che sfuma dopo
+          quattro secondi, giusto per "salvato" e sbagliato per una notizia da leggere. Chi arriva
+          qui ha appena finito di registrarsi e deve sapere che l'account esiste ma va attivato -
+          se sfuma mentre sta ancora guardando il modulo, e' un messaggio che non gli e' mai stato
+          dato, e prova ad accedere convinto che qualcosa sia andato storto.
+        */-->
+        <div class="alert alert-notice" th:if="${successKey}" th:text="#{${successKey}}">
             Registration complete.
         </div>
 
