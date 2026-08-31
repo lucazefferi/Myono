@@ -114,20 +114,28 @@ class PrivacyNoticeTest {
     /**
      * Who is answerable, and how to reach them — in both languages, saying the same thing.
      *
-     * <p>A natural person is a perfectly good controller under the GDPR; a company is not required.
-     * What is required is that whoever it is can be identified and contacted, and that the two
-     * language versions do not disagree about it.
+     * <p>The notice used to name a natural person as controller, which the GDPR allows perfectly
+     * well; the name was removed on the owner's instruction, and the notices now describe the
+     * controller as the team that runs Hybrx, with the contact address carrying the "how to reach
+     * them" half of art. 13(1)(a)–(b). When Hybrx becomes a company the section says so and this
+     * test gets the legal name back.
+     *
+     * <p>What stays pinned either way: section 1 has to identify a controller rather than go silent,
+     * the address has to be there, and the two language versions must not disagree about it.
      */
     @Test
-    @DisplayName("both notices name the controller and a contact address")
-    void theControllerIsNamedInBothLanguages() throws IOException {
-        for (Path file : new Path[] {IT, EN}) {
-            assertThat(read(file))
-                    .as(file.getFileName() + ": the identity of the controller, art. 13(1)(a)")
-                    .contains("Luca Zefferi")
-                    .as(file.getFileName() + ": and a way to reach them")
-                    .contains("info@hybrx.it");
-        }
+    @DisplayName("both notices identify the controller and a contact address")
+    void theControllerIsIdentifiedInBothLanguages() throws IOException {
+        assertThat(read(IT))
+                .as("privacy-policy-it: who the controller is, art. 13(1)(a)")
+                .contains("un team di persone")
+                .as("privacy-policy-it: and a way to reach them, art. 13(1)(b)")
+                .contains("info@hybrx.it");
+        assertThat(read(EN))
+                .as("privacy-policy-en: who the controller is, art. 13(1)(a)")
+                .contains("a team of people")
+                .as("privacy-policy-en: and a way to reach them, art. 13(1)(b)")
+                .contains("info@hybrx.it");
     }
 
     private static String read(Path path) throws IOException {
