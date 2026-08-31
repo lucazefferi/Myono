@@ -22,20 +22,8 @@
         </a>
     </h1>
 
-    <!--/*
-      L'esito della richiesta di accesso, e la stessa frase per ogni caso: nuova richiesta, seconda
-      richiesta dallo stesso indirizzo, indirizzo gia' rifiutato, modulo compilato male. Una risposta
-      diversa per ognuno sarebbe un modo per chiedere all'applicazione quali indirizzi conosce, un
-      tentativo alla volta.
-    */-->
-    <div class="alert alert-success" th:if="${successKey}" th:text="#{${successKey}}">
-        Request received.
-    </div>
     <div class="card">
         <h2 th:text="#{register.heading}">Create your account</h2>
-        <p class="muted" th:text="#{register.closedBeta}">
-            Hybrx is in closed beta: only invited addresses can open an account.
-        </p>
 
         <div class="alert alert-error" th:if="${errorKey}" th:text="#{${errorKey}}">
             Registration failed.
@@ -142,86 +130,6 @@
             <a th:href="@{/login}" th:text="#{register.loginLink}">Sign in</a>
         </p>
     </div>
-
-    <!--/*
-      ---------- chiedere l'accesso ----------
-
-      Aperto da solo quando la registrazione e' stata rifiutata perche' l'indirizzo non e' fra i beta
-      tester, chiuso il resto del tempo: chi arriva invitato non deve leggere un modulo che non lo
-      riguarda, e chi e' appena stato respinto non deve andarlo a cercare.
-
-      Un <details> e non uno script, come ogni altra piega dell'applicazione: la nostra
-      Content-Security-Policy non ammette JavaScript scritto nella pagina, e questo modulo deve
-      funzionare anche dove non ne gira nessuno.
-    */-->
-    <details class="card card-fold beta-request" id="ask-for-access"
-             th:attr="open=${askForAccess} ? 'open' : null">
-        <summary>
-            <span th:text="#{beta.request.heading}">Ask for access</span>
-            <span class="session-detail-mark" aria-hidden="true"></span>
-        </summary>
-
-        <p class="muted" th:text="#{beta.request.intro}">
-            Leave us your address and we will write to you when we open the doors.
-        </p>
-
-        <form th:action="@{/register/request-access}" th:object="${betaForm}" method="post">
-            <label for="beta-email" th:text="#{field.email}">Email</label>
-            <input type="email" id="beta-email" th:field="*{email}" autocomplete="email"
-                   maxlength="255" required>
-
-            <label for="beta-name" th:text="#{beta.request.name}">Your name</label>
-            <input type="text" id="beta-name" th:field="*{name}" autocomplete="name" maxlength="120">
-
-            <!--/*
-              "Come ci hai conosciuto", scelta fra sei e non scritta a mano. E' anche una decisione di
-              sicurezza: un testo libero digitato da visitatori anonimi va protetto ovunque venga
-              mostrato, puo' cominciare per "=" e diventare una formula il giorno che la tabella
-              finisce in un foglio di calcolo, e puo' portarsi dietro un a capo se un domani la
-              notifica per email venisse montata con poca attenzione. Sei valori convalidati contro un
-              enum non hanno nessuno di quei problemi e rispondono alla stessa domanda.
-            */-->
-            <label for="beta-heard" th:text="#{beta.request.heardAbout}">How did you hear about us?</label>
-            <select id="beta-heard" th:field="*{heardAbout}">
-                <option th:each="choice : ${heardAboutChoices}"
-                        th:value="${choice.name()}"
-                        th:text="#{'beta.heard.' + ${choice.messageSuffix()}}">Word of mouth</option>
-            </select>
-
-            <label for="beta-note" th:text="#{beta.request.note}">Anything you want to add</label>
-            <textarea id="beta-note" th:field="*{note}" rows="2" maxlength="500"></textarea>
-
-            <!--/*
-              Il campo che una persona non vede e non compila mai, e che uno script che riempie tutti
-              gli input compila. Nascosto con una classe e non con hidden: un campo hidden certi
-              automatismi lo saltano proprio, e allora non serve a niente. aria-hidden e tabindex lo
-              tengono fuori dalla lettura ad alta voce e dal giro dei tasti.
-            */-->
-            <p class="beta-trap" aria-hidden="true">
-                <label for="beta-website">Website</label>
-                <input type="text" id="beta-website" th:field="*{website}"
-                       tabindex="-1" autocomplete="off">
-            </p>
-
-            <!--/*
-              L'informativa breve accanto al modulo, non sepolta in un collegamento: chi lascia un
-              indirizzo deve poter leggere qui perche' glielo chiediamo e per quanto lo teniamo.
-              Nessuna casella di consenso, di proposito - la base giuridica sono le misure
-              precontrattuali su richiesta dell'interessato, art. 6(1)(b), ed e' lui che sta
-              chiedendo: una casella qui sarebbe un consenso finto.
-            */-->
-            <p class="muted beta-notice" th:text="#{beta.request.privacy}">
-                We use your address only to answer you about the beta.
-            </p>
-            <p class="consent-link">
-                <a th:href="@{/privacy-policy}" target="_blank" rel="noopener"
-                   th:text="#{legal.privacy.read}">Read the privacy notice</a>
-            </p>
-
-            <button class="btn btn-secondary" type="submit"
-                    th:text="#{beta.request.submit}">Send the request</button>
-        </form>
-    </details>
 </main>
 </body>
 </html>

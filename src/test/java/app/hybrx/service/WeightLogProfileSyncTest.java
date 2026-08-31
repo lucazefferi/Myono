@@ -106,8 +106,7 @@ class WeightLogProfileSyncTest {
                 mock(IdGenerator.class),
                 mock(PersistentTokenRepository.class),
                 mock(DashboardService.class),
-                weights,
-                mock(BetaAccessService.class));
+                weights);
     }
 
     private static ProfileForm profile(BigDecimal weightKg) {

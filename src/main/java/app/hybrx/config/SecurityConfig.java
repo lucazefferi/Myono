@@ -12,6 +12,7 @@ import org.springframework.boot.actuate.autoconfigure.security.servlet.EndpointR
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import java.time.Duration;
 import javax.sql.DataSource;
+import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.web.authentication.rememberme.JdbcTokenRepositoryImpl;
 import org.springframework.security.web.authentication.rememberme.PersistentTokenBasedRememberMeServices;
@@ -19,6 +20,7 @@ import org.springframework.security.web.authentication.rememberme.PersistentToke
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
+import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -219,7 +221,21 @@ public class SecurityConfig {
                         // The handler applies the athlete's saved UI language, then forwards to the
                         // originally requested page (or the dashboard).
                         .successHandler(successHandler)
-                        .failureUrl("/login?error")
+                        /*
+                          Due esiti diversi, due messaggi diversi. Un account che esiste ma non e'
+                          ancora stato attivato non ha sbagliato la password, e dirgli "credenziali
+                          non valide" manda un beta tester a riprovare la password che aveva scelto
+                          cinque minuti prima. DisabledException e' esattamente quel caso - la lancia
+                          Spring quando isEnabled() e' falso, cioe' quando lo stato non e' ACTIVE.
+
+                          Non e' un'enumerazione: per arrivarci bisogna gia' aver indovinato la
+                          password, e chi conosce la password sa gia' che l'account esiste.
+                        */
+                        .failureHandler((request, response, exception) ->
+                                response.sendRedirect(
+                                        exception instanceof DisabledException
+                                                ? request.getContextPath() + "/login?pending"
+                                                : request.getContextPath() + "/login?error"))
                         .permitAll())
                 /*
                   "Mantieni l'accesso", and the reason it is worth having here beyond convenience:

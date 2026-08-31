@@ -47,14 +47,12 @@ public class RegistrationService {
     private final UserService users;
     private final PasswordEncoder passwordEncoder;
     private final PasswordPolicy passwordPolicy;
-    private final BetaAccessService beta;
 
     public RegistrationService(UserService users, PasswordEncoder passwordEncoder,
-            PasswordPolicy passwordPolicy, BetaAccessService beta) {
+            PasswordPolicy passwordPolicy) {
         this.users = users;
         this.passwordEncoder = passwordEncoder;
         this.passwordPolicy = passwordPolicy;
-        this.beta = beta;
     }
 
     /**
@@ -81,20 +79,6 @@ public class RegistrationService {
         PasswordPolicy.ValidationResult passwordCheck = passwordPolicy.validate(form.getPassword());
         if (!passwordCheck.valid()) {
             return RegistrationResult.failed(passwordCheck.messageKey());
-        }
-
-        // ---------- la porta della beta chiusa ----------
-        //
-        // Qui e non nel controller, e non nel template: questo e' l'unico punto in cui un account
-        // viene creato, quindi e' l'unico posto dove chiuderla che valga anche per la strada che
-        // qualcuno aggiungera' il mese prossimo. Un controllo nella pagina e' un suggerimento; un
-        // controllo qui e' una porta (OWASP A01, controllo di accesso applicato lato server).
-        //
-        // Dopo l'eta' e dopo la password, prima della verifica sull'email: chi non puo' registrarsi
-        // non deve nemmeno scoprire se un indirizzo e' gia' preso.
-        if (!beta.isAllowed(form.getEmail())) {
-            securityLog.info("Registration refused: the address is not in the closed beta");
-            return RegistrationResult.failed("registration.failed.notInBeta");
         }
 
         if (users.emailInUse(form.getEmail())) {

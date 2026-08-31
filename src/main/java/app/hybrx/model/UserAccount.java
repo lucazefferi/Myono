@@ -218,9 +218,16 @@ public class UserAccount {
     @Column(name = "time_zone", length = 64)
     private String timeZone;
 
-    /** Reserved for future email verification / bans; always true in the MVP. */
-    @Column(name = "enabled", nullable = false)
-    private boolean enabled = true;
+    /**
+     * Whether this account may sign in, and why not when it may not.
+     *
+     * <p>V70, in place of the {@code enabled} boolean that used to say the same thing with one word
+     * too few. Every new account starts PENDING: while Hybrx is a closed beta somebody writes ACTIVE
+     * by hand, and when the confirmation email arrives it is the link in that email that writes it.
+     * The rest of the application does not have to know which of the two happened.
+     */
+    @Column(name = "account_status", nullable = false, length = 16)
+    private String accountStatus = AccountStatus.PENDING.id();
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt = Instant.now();
@@ -495,8 +502,23 @@ public class UserAccount {
         this.timeZone = timeZone;
     }
 
+    public AccountStatus getAccountStatus() {
+        return AccountStatus.fromIdOrPending(accountStatus);
+    }
+
+    public void setAccountStatus(AccountStatus status) {
+        this.accountStatus = status.id();
+    }
+
+    /**
+     * What Spring Security asks: may this account sign in.
+     *
+     * <p>Derived from the status and never stored beside it. Two fields deciding one thing are two
+     * truths free to contradict each other, and the one that would win is whichever the sign-in path
+     * happened to read.
+     */
     public boolean isEnabled() {
-        return enabled;
+        return getAccountStatus().canSignIn();
     }
 
     public Instant getCreatedAt() {

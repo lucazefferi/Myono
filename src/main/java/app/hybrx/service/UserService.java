@@ -84,15 +84,11 @@ public class UserService {
     /** Keeps the current profile weight and today's single daily reading as one fact. */
     private final WeightLogService weights;
 
-    /** The closed-beta list, so deleting an account also forgets the address that opened it. */
-    private final BetaAccessService beta;
-
     public UserService(UserAccountRepository users, UserDisciplineRepository disciplines,
             UserGoalRepository goals, WeightGuardrail guardrail,
             PasswordEncoder passwordEncoder, IdGenerator idGenerator,
             PersistentTokenRepository rememberedDevices, DashboardService dashboard,
-            WeightLogService weights, BetaAccessService beta) {
-        this.beta = beta;
+            WeightLogService weights) {
         this.rememberedDevices = rememberedDevices;
         this.users = users;
         this.disciplines = disciplines;
@@ -144,21 +140,6 @@ public class UserService {
      */
     @Transactional
     public void deleteAccount(UUID userId) {
-        // La riga della beta e' l'unica cosa che non se ne va da sola: e' agganciata all'indirizzo e
-        // non all'account - esiste da prima che l'account esista - quindi nessuna chiave esterna la
-        // porta via. Lasciarla vorrebbe dire due cose, tutte e due sbagliate: un indirizzo ancora
-        // scritto da qualche parte dopo che il suo proprietario ha chiesto di essere dimenticato, e
-        // la porta lasciata aperta per chiunque si registri con quell'indirizzo domani.
-        users.findById(userId).map(UserAccount::getEmail).ifPresent(email -> {
-            beta.forget(email);
-            // E i dispositivi ricordati, che sono l'altra cosa che non se ne va da sola: la tabella
-            // di Spring e' indicizzata sul nome utente - cioe' sull'indirizzo - e non ha una chiave
-            // esterna verso questa. Il gettone rimasto non fa entrare nessuno, perche' l'account che
-            // dovrebbe caricare non esiste piu'; resta pero' un indirizzo scritto in una tabella
-            // dopo che il suo proprietario ha chiesto di essere cancellato, e l'informativa dice che
-            // non resta niente. Lo stesso richiamo che fa il cambio password, per un motivo diverso.
-            rememberedDevices.removeUserTokens(email);
-        });
         users.deleteById(userId);
     }
 

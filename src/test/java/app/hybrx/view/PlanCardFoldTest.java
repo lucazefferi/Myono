@@ -129,11 +129,9 @@ class PlanCardFoldTest {
         // L'ordine e' dichiarato: nel markup la freccia viene per prima, come serve a tutte le
         // altre pieghe, e qui invece va in fondo.
         assertThat(css.substring(rule, css.indexOf('{', rule)))
-                .as("the schedule's two doors and the beta request share the rule rather than"
-                        + " copying it")
+                .as("the schedule's two doors share the rule rather than copying it")
                 .contains(".magic-fill > summary")
-                .contains(".magic-write > summary")
-                .contains(".beta-request > summary");
+                .contains(".magic-write > summary");
 
         assertThat(css).contains(".discipline-card > summary .session-detail-mark,");
         assertThat(css).contains(".discipline-card > summary .card-fold-count {");

@@ -27,6 +27,14 @@
 
         <!--/* One generic message for every failure reason: "unknown email" and
              "wrong password" must be indistinguishable (spec §7.2). */-->
+        <!--/*
+          L'account c'e' ma non e' ancora attivo: non e' un errore di chi sta scrivendo, quindi non e'
+          rosso. Chi arriva qui ha gia' indovinato la password - e' l'unico modo di arrivarci - quindi
+          dirgli come stanno le cose non racconta niente a nessun altro.
+        */-->
+        <div class="alert alert-success" th:if="${param.pending}" th:text="#{login.pending}">
+            Your account is waiting to be activated.
+        </div>
         <div class="alert alert-error" th:if="${param.error}" th:text="#{login.error}">
             Invalid credentials.
         </div>

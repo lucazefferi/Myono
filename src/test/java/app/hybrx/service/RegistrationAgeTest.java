@@ -43,14 +43,8 @@ class RegistrationAgeTest {
     private final UserService users = mock(UserService.class);
     private final PasswordEncoder encoder = mock(PasswordEncoder.class);
     private final PasswordPolicy policy = mock(PasswordPolicy.class);
-    /*
-     * La porta della beta chiusa, aperta: qui non e' cio' che si sta provando, e un test che
-     * fallisse anche per quella direbbe due cose insieme. Che la porta sia davvero chiusa lo tiene
-     * BetaAccessTest, dove e' l'unica cosa in esame.
-     */
-    private final BetaAccessService beta = mock(BetaAccessService.class);
     private final RegistrationService registration =
-            new RegistrationService(users, encoder, policy, beta);
+            new RegistrationService(users, encoder, policy);
 
     private RegistrationForm formBornOn(LocalDate birthDate) {
         RegistrationForm form = new RegistrationForm();
@@ -84,7 +78,6 @@ class RegistrationAgeTest {
         when(policy.validate(anyString()))
                 .thenReturn(new PasswordPolicy.ValidationResult(true, null));
         when(encoder.encode(anyString())).thenReturn("hashed");
-        when(beta.isAllowed(anyString())).thenReturn(true);
         when(users.emailInUse(anyString())).thenReturn(false);
         when(users.createAccount(anyString(), anyString(), anyString(), any(), any(), any()))
                 .thenReturn(UUID.randomUUID());
