@@ -2481,11 +2481,28 @@ input[type="file"] {
    no small target to hit on a phone. */
 /* Stacked when there is more than one, tightly, so two outstanding tasks read as
    a short list rather than as two separate alarms. */
+/*
+  ---------- la stessa larghezza di tutto il resto ----------
+
+  "Tutti gli avvisi in home devono essere della stessa grandezza, ovvero come il secondo."
+
+  Erano di due misure perche' arrivano da due posti. Quelli della home sono figli di .app-shell,
+  quindi ereditano i suoi 520px e i suoi 16 di lato; questo contenitore invece sta a livello di
+  <body>, fuori dallo shell, dove niente lo stringeva - restava largo quanto lo schermo e il testo
+  toccava i bordi, tagliato a destra su "senza caricare niente a mano".
+
+  Prende la scatola dello shell invece di inventarne una: gli stessi due numeri, cosi' i due gruppi
+  non possono divergere alla prossima volta che uno dei due viene toccato. Il max-width di 720 su
+  .setup-banner qui sotto resta e non fa piu' niente - dentro a 520 non arriva mai - ma vale ancora
+  per gli avvisi della home, che stanno in un contenitore diverso.
+*/
 .setup-banners {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  margin-top: 14px;
+  gap: 10px;
+  max-width: 520px;
+  margin: 14px auto 0;
+  padding: 0 16px;
 }
 .setup-banner {
   display: flex;
