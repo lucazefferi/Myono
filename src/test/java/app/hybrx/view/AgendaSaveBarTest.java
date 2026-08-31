@@ -71,10 +71,19 @@ class AgendaSaveBarTest {
                 "<form id=\"agenda-moves\" class=\"agenda-save\" th:action=\"@{/planned/move}\""
                 + " method=\"post\" hidden>");
         assertThat(page).contains("th:text=\"#{planned.saveMoves}\"");
+        assertThat(page)
+                .as("e accanto l'avviso, perche' finche' la barra e' li' lo schermo e il salvato"
+                        + " non dicono la stessa cosa")
+                .contains("class=\"agenda-save-warn\"")
+                .contains("th:text=\"#{planned.unsavedMoves}\"");
 
         int rule = css.indexOf(".agenda-save {");
         assertThat(rule).as("la barra ha una regola sua").isGreaterThan(0);
         String block = css.substring(rule, css.indexOf('}', rule));
+        assertThat(css)
+                .as("piccolo e discreto: nessun colore addosso al testo, solo il pallino")
+                .contains(".agenda-save-warn {")
+                .contains(".agenda-save-dot {");
         assertThat(block)
                 .contains("position: fixed")
                 .contains("left: 50%")

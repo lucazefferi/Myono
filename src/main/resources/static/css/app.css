@@ -7505,6 +7505,9 @@ body.is-dragging-session * {
 */
 .agenda-save {
   position: fixed;
+  display: flex;
+  align-items: center;
+  gap: 10px;
   left: 50%;
   transform: translateX(-50%);
   bottom: calc(var(--bar-h) + 44px + var(--viewport-bottom, 0px) + env(safe-area-inset-bottom, 0px));
@@ -7518,6 +7521,26 @@ body.is-dragging-session * {
   box-shadow: var(--shadow-panel);
 }
 .agenda-save .btn { margin-top: 0; white-space: nowrap; }
+/* Piccolo e discreto: lo stesso grigio del resto delle note, e un pallino nel colore dell'accento
+   che e' l'unica cosa colorata - quanto basta perche' la riga si veda senza gridare. */
+.agenda-save-warn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding-left: 8px;
+  font-family: var(--cond);
+  font-size: 11.5px;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--mut);
+  white-space: nowrap;
+}
+.agenda-save-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
 .agenda-item-main { flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
 .agenda-sport { font-size: 14px; }
 .agenda-detail { font-family: var(--cond); font-size: 12px; color: var(--mut); }

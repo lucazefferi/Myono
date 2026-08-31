@@ -560,6 +560,16 @@
           e' quello a cui i campi delle sedute sono agganciati per id.
         */-->
         <form id="agenda-moves" class="agenda-save" th:action="@{/planned/move}" method="post" hidden>
+            <!--/*
+              L'avviso, piccolo e discreto: finche' la barra e' li' la settimana sullo schermo non e'
+              quella salvata, e chi tocca "salta" o "elimina" su un'altra seduta se ne va con un post
+              che ricarica la pagina e si porta via gli spostamenti. Una riga accanto al bottone,
+              nella stessa pillola, invece di una finestra che si mette in mezzo a ogni gesto.
+            */-->
+            <span class="agenda-save-warn">
+                <span class="agenda-save-dot" aria-hidden="true"></span>
+                <span th:text="#{planned.unsavedMoves}">Not saved yet</span>
+            </span>
             <button class="btn btn-primary btn-small" type="submit"
                     th:text="#{planned.saveMoves}">Save changes</button>
         </form>
