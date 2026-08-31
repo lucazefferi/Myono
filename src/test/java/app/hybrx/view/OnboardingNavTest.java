@@ -91,15 +91,31 @@ class OnboardingNavTest {
                 .contains("class=\"onboarding-nav\" th:if=");
     }
 
+    /**
+     * Neither of the two is squeezed, which half-and-half could not manage.
+     *
+     * <p>Equal halves were the obvious split and the wrong one: "lo inserisco dopo" is twice the
+     * label "indietro" is, and on half of a 390px screen — 154 pixels — it wrapped at every legible
+     * size. Back is a circle with an arrow in it instead, which needs no word at all, and the long
+     * label takes the width that frees up.
+     *
+     * <p>The word is still in the markup, hidden: an arrow on its own is a link with no name to
+     * anybody navigating by voice.
+     */
     @Test
-    @DisplayName("the two are the same width, whatever their labels weigh")
-    void neitherHalfLooksBigger() throws IOException {
+    @DisplayName("back is a circle, and the long label gets the rest of the row")
+    void neitherIsSqueezed() throws IOException {
         assertThat(read(SHEET))
-                .as("sized by their words, 'lo inserisco dopo' would be the wider of the two and"
-                        + " would read as the more important one for having more letters")
-                .contains(".onboarding-nav > * { flex: 1 1 0; min-width: 0; }")
-                .as("and the way out stops being stretched across the screen once it is alone")
+                .as("a fixed circle, so what is left is genuinely left over")
+                .contains("flex: 0 0 56px;")
+                .as("and the other grows into it rather than holding half the row")
+                .contains(".onboarding-nav > * { flex: 1 1 auto; min-width: 0; }")
+                .as("the way out stops being stretched across the screen once it is alone")
                 .contains(".onboarding-skip .btn {");
+
+        assertThat(read(SHELL))
+                .as("an arrow alone is a link without a name for a screen reader")
+                .contains("class=\"sr-only\" th:text=\"#{onboarding.back}\"");
     }
 
     private static String read(Path path) throws IOException {

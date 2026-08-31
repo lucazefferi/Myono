@@ -1173,11 +1173,27 @@ input[type="file"] {
   gap: 10px;
   margin-top: 12px;
 }
-/* Uguali e non a misura di parola: due bottoni di larghezza diversa fanno sembrare piu' importante
-   quello piu' largo, che qui sarebbe "lo inserisco dopo" per il solo motivo di avere piu' lettere.
-   flex-basis 0 li fa esattamente meta' e meta'. */
-.onboarding-nav > * { flex: 1 1 0; min-width: 0; }
+/* Indietro e' un cerchio con dentro una freccia, e "lo inserisco dopo" prende tutta la larghezza
+   che avanza.
+
+   Meta' e meta' era la divisione ovvia e non funzionava: "lo inserisco dopo" e' lungo il doppio di
+   "indietro" e su meta' di uno schermo da 390px - 154 pixel - andava a capo a qualunque dimensione
+   leggibile. Cosi' invece nessuno dei due e' compresso: la freccia non ha bisogno di parole e il
+   cerchio da 56px e' il bersaglio piu' grande della schermata, mentre l'etichetta lunga sta su una
+   riga sola a 14px.
+
+   Quando indietro non c'e' - la prima domanda - l'altro occupa la riga intera, che e' esattamente
+   quello che deve succedere. */
+.onboarding-nav > * { flex: 1 1 auto; min-width: 0; }
 .onboarding-nav form { display: flex; margin-top: 0; }
+.onboarding-back {
+  flex: 0 0 56px;
+  width: 56px;
+  min-height: 56px;
+  padding: 0;
+  border-radius: 50%;
+  letter-spacing: 0;
+}
 /* Piu' piccoli del primario, ma non tanto: erano scesi a 12px per far stare "lo inserisco dopo" su
    una riga sola, e il risultato era una coppia di bottoni che si leggevano come una nota a pie' di
    pagina. Meglio il contrario - 13.5px e piu' aria intorno - e l'etichetta libera di andare a capo
@@ -1187,15 +1203,15 @@ input[type="file"] {
    l'altra, e la riga non si sbilancia. */
 .onboarding-nav .btn {
   margin-top: 0;
-  min-height: 52px;
-  padding: 13px 14px;
-  font-size: 13.5px;
-  letter-spacing: 1.2px;
+  min-height: 56px;
+  padding: 13px 16px;
+  font-size: 14px;
+  letter-spacing: 1.4px;
   line-height: 1.25;
   gap: 8px;
   text-align: center;
 }
-.onboarding-back-arrow { font-size: 17px; line-height: 1; }
+.onboarding-back-arrow { font-size: 22px; line-height: 1; }
 
 /* Non l'hover distruttivo di .btn-quiet: tornare indietro o rimandare una domanda sono scelte
    ordinarie, non cancellazioni. */
