@@ -50,7 +50,8 @@ class DashboardCacheInvalidationTest {
 
     private final UserService service = new UserService(users, disciplines, goals,
             new WeightGuardrail(), mock(PasswordEncoder.class), mock(IdGenerator.class),
-            mock(PersistentTokenRepository.class), dashboard, mock(WeightLogService.class));
+            mock(PersistentTokenRepository.class), dashboard, mock(WeightLogService.class),
+            mock(BetaAccessService.class));
 
     @Test
     @DisplayName("declaring what you train drops the cached figures it is the denominator of")

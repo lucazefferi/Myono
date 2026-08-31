@@ -946,6 +946,26 @@ input[type="file"] {
   letter-spacing: 1.4px;
 }
 
+/*
+  ---------- chiedere l'accesso alla beta ----------
+
+  Il campo trappola, fuori dallo schermo e non display: none. Certi automatismi saltano proprio i
+  campi che il foglio di stile nasconde del tutto - e allora la trappola non scatta mai - mentre uno
+  parcheggiato fuori dalla finestra resta un campo normale per chi legge il documento e invisibile
+  per chi lo guarda. Lo stesso mestiere di .menu-toggle, per la stessa ragione.
+
+  Chi naviga da tastiera non ci finisce dentro: tabindex="-1" e aria-hidden sono nel markup, dove
+  devono stare - un campo tenuto fuori solo dal CSS resta nel giro dei tasti.
+*/
+.beta-trap {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.beta-notice { font-size: 12.5px; }
+
 /* ---------- messages ---------- */
 /*
   Margin on both sides, not just the bottom. An alert usually follows a paragraph
@@ -8048,7 +8068,8 @@ body.is-dragging-session * {
 */
 .discipline-card > summary,
 .magic-fill > summary,
-.magic-write > summary {
+.magic-write > summary,
+.beta-request > summary {
   justify-content: flex-start;
   text-align: left;
   font-size: 16.5px;
@@ -8060,14 +8081,16 @@ body.is-dragging-session * {
 }
 .discipline-card > summary .session-detail-mark,
 .magic-fill > summary .session-detail-mark,
-.magic-write > summary .session-detail-mark {
+.magic-write > summary .session-detail-mark,
+.beta-request > summary .session-detail-mark {
   order: 2;
 }
 /* Le due porte non hanno il conteggio che sulle discipline spinge la freccia in fondo, quindi se
    la spinge da sola. Non nella regola sopra: li' i margini automatici diventerebbero due e lo
    spazio si dividerebbe fra il conteggio e la freccia invece di stare tutto prima del conteggio. */
 .magic-fill > summary .session-detail-mark,
-.magic-write > summary .session-detail-mark { margin-left: auto; }
+.magic-write > summary .session-detail-mark,
+.beta-request > summary .session-detail-mark { margin-left: auto; }
 .discipline-card > summary .card-fold-count {
   order: 1;
   margin-left: auto;

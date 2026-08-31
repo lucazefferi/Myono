@@ -84,11 +84,15 @@ public class UserService {
     /** Keeps the current profile weight and today's single daily reading as one fact. */
     private final WeightLogService weights;
 
+    /** The closed-beta list, so deleting an account also forgets the address that opened it. */
+    private final BetaAccessService beta;
+
     public UserService(UserAccountRepository users, UserDisciplineRepository disciplines,
             UserGoalRepository goals, WeightGuardrail guardrail,
             PasswordEncoder passwordEncoder, IdGenerator idGenerator,
             PersistentTokenRepository rememberedDevices, DashboardService dashboard,
-            WeightLogService weights) {
+            WeightLogService weights, BetaAccessService beta) {
+        this.beta = beta;
         this.rememberedDevices = rememberedDevices;
         this.users = users;
         this.disciplines = disciplines;
@@ -140,6 +144,12 @@ public class UserService {
      */
     @Transactional
     public void deleteAccount(UUID userId) {
+        // La riga della beta e' l'unica cosa che non se ne va da sola: e' agganciata all'indirizzo e
+        // non all'account - esiste da prima che l'account esista - quindi nessuna chiave esterna la
+        // porta via. Lasciarla vorrebbe dire due cose, tutte e due sbagliate: un indirizzo ancora
+        // scritto da qualche parte dopo che il suo proprietario ha chiesto di essere dimenticato, e
+        // la porta lasciata aperta per chiunque si registri con quell'indirizzo domani.
+        users.findById(userId).map(UserAccount::getEmail).ifPresent(beta::forget);
         users.deleteById(userId);
     }
 
