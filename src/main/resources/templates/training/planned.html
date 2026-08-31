@@ -407,6 +407,17 @@
                 <div th:each="booked : ${slot.sessions()}" class="agenda-item"
                      th:classappend="${booked.isDone()} ? 'agenda-item-done' : ''"
                      th:attr="data-session=${booked.id()}">
+                    <!--/*
+                      Dove finira' questa seduta quando si salva. La riscrive il trascinamento,
+                      esattamente come nella settimana proposta qui sopra, e tutta la
+                      riorganizzazione parte in un post solo invece che in uno per spostamento.
+
+                      form="agenda-moves" e non dentro al modulo: i campi stanno in mezzo alle carte,
+                      e ognuna di quelle carte ha gia' il proprio modulo per spostare a mano. Un
+                      modulo dentro un modulo il browser lo butta via.
+                    */-->
+                    <input type="hidden" class="agenda-day-field" form="agenda-moves"
+                           th:name="'day-' + ${booked.id()}" th:value="${booked.plannedOn()}">
 
                     <span class="agenda-item-main">
                         <span class="agenda-sport"
@@ -536,6 +547,22 @@
             </li>
             </th:block>
         </ul>
+
+        <!--/*
+          "Metti un bottone in sovraimpressione fisso, piccolo in basso al centro con scritto salva
+          modifiche."
+
+          Nascosto finche' non c'e' niente da salvare: un salva sempre presente, sopra la barra in
+          basso, e' un ingombro permanente per un'azione che si fa una volta ogni tanto. Lo scopre
+          app.js al primo spostamento.
+
+          hidden e non un ramo di Thymeleaf: il modulo deve esistere nella pagina comunque, perche'
+          e' quello a cui i campi delle sedute sono agganciati per id.
+        */-->
+        <form id="agenda-moves" class="agenda-save" th:action="@{/planned/move}" method="post" hidden>
+            <button class="btn btn-primary btn-small" type="submit"
+                    th:text="#{planned.saveMoves}">Save changes</button>
+        </form>
 
         <!--/*
           ---------- il mese, come calendario ----------

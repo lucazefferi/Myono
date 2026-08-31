@@ -1538,19 +1538,25 @@
 /* ---------------------------------------------------------------------------
  * Dragging a booked session onto another day.
  *
- * The same gesture as the proposed week above, and one difference that changes
- * everything about it: these sessions are real. The proposal is provisional until
- * the athlete accepts it, so dragging there rewrites a hidden field and the whole
- * week travels in one later submit. A booked session moved is a decision, and a
- * decision that leaves no trace on the screen is one nobody trusts - so a drop
- * here submits, and the page comes back with the session where it was put.
+ * The same gesture as the proposed week above, and now the same bargain: the drop
+ * rearranges the page and nothing is sent until the athlete says so.
  *
- * That is also why this is a separate module rather than a parameter on the one
- * above: they share a gesture and nothing else. Merging them would mean a flag
- * threaded through every handler deciding whether this drop is real.
+ * It used to submit on every drop. "Ora spostando una sessione automaticamente
+ * ricarica la pagina, non va bene" - and it was not only the reload. Four moves
+ * were four page loads, each one landing back at the top of a page the athlete
+ * was half way down, and a rearrangement that is three drags long could not be
+ * thought through because the first drag was already saved.
  *
- * Pointer Events for the same reason as there: the native drag API does not fire
- * on touch at all, and this application is used on a phone.
+ * So a drop writes the day into the session's hidden field, moves the row, and
+ * reveals the save bar. One post carries the lot.
+ *
+ * The day picker inside each session does the same when script is running, for
+ * the reason it always did: it is the same move by another gesture, and having
+ * one of the two save immediately would be a rule nobody could state. With no
+ * script it posts on its own, which is the only way left to move anything.
+ *
+ * Pointer Events for the same reason as the proposal: the native drag API does
+ * not fire on touch at all, and this application is used on a phone.
  * ------------------------------------------------------------------------- */
 (function () {
   var week = document.querySelector('.agenda-week');
@@ -1560,6 +1566,7 @@
 
   var dragging = null;
   var pointerId = null;
+  var saveBar = document.getElementById('agenda-moves');
 
   function dayUnder(x, y) {
     var element = document.elementFromPoint(x, y);
@@ -1567,6 +1574,51 @@
     // A day of this week that has already gone is drawn but is not a target: the server refuses a
     // move into the past, so accepting the drop here would only mean an error page after the drag.
     return row && row.dataset.past === 'true' ? null : row;
+  }
+
+  /*
+   * Puts a session on a day, on the page only.
+   *
+   * Three things, and all three have to happen together: the row moves, the two day fields inside it
+   * are rewritten so the save and the no-script mover agree about where it is, and the day it left
+   * and the day it arrived on stop or start saying "riposo".
+   */
+  function place(item, day) {
+    if (!day || day.dataset.past === 'true') {
+      return false;
+    }
+    var from = item.closest('.agenda-day');
+    if (day === from) {
+      return false;
+    }
+    day.appendChild(item);
+
+    var field = item.querySelector('.agenda-day-field');
+    if (field) {
+      field.value = day.dataset.day;
+    }
+    var select = item.querySelector('.agenda-move select[name="day"]');
+    if (select) {
+      select.value = day.dataset.day;
+    }
+    retellRest(from);
+    retellRest(day);
+    return true;
+  }
+
+  /* A day with nothing on it says "riposo", and the label is a class the server set on a page that
+     no longer matches what is on screen. */
+  function retellRest(day) {
+    if (day) {
+      day.classList.toggle('agenda-day-free', !day.querySelector('.agenda-item'));
+    }
+  }
+
+  /* Nothing is saved until this is pressed, so it only exists once there is something to save. */
+  function somethingToSave() {
+    if (saveBar) {
+      saveBar.hidden = false;
+    }
   }
 
   function highlight(row) {
@@ -1628,28 +1680,45 @@
     }
     var target = dayUnder(event.clientX, event.clientY);
     var moving = dragging;
-    var from = moving.closest('.agenda-day');
     reset();
 
     // Dropped outside the week, or back where it started: nothing happened.
-    if (!target || target === from) {
-      return;
+    if (place(moving, target)) {
+      somethingToSave();
     }
-    var form = moving.querySelector('.agenda-move');
-    var select = form ? form.querySelector('select[name="day"]') : null;
-    if (!form || !select) {
-      return;
-    }
-    // The select is the only day field in the form - see the template for why
-    // there is no hidden twin - so the drag writes into it and submits.
-    select.value = target.dataset.day;
-    // Moved on screen first: the request is a round trip, and a row that stays
-    // put until the page comes back reads as a drag that did not take.
-    target.appendChild(moving);
-    form.requestSubmit ? form.requestSubmit() : form.submit();
   });
 
   document.addEventListener('pointercancel', reset);
+
+  /*
+   * The day picker inside a session, held back the same way.
+   *
+   * Its button is a submit and stays one: this listener is what turns it into a move on the page,
+   * and with no script to run it there is no save bar to press either and the post is the whole
+   * feature.
+   */
+  week.addEventListener('submit', function (event) {
+    var form = event.target.closest ? event.target.closest('.agenda-move') : null;
+    if (!form) {
+      return;
+    }
+    var item = form.closest('.agenda-item');
+    var select = form.querySelector('select[name="day"]');
+    if (!item || !select) {
+      return;
+    }
+    event.preventDefault();
+    var target = week.querySelector('.agenda-day[data-day="' + select.value + '"]');
+    if (place(item, target)) {
+      somethingToSave();
+    }
+    // Closes the panel the picker lives in, so the session is visible where it landed rather than
+    // behind the controls that put it there.
+    var open = item.querySelector('.agenda-manage-toggle');
+    if (open) {
+      open.checked = false;
+    }
+  });
 })();
 
 /* ---------------------------------------------------------------------------

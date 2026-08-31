@@ -296,6 +296,37 @@ public class PlannedSessionController {
         return "redirect:/planned";
     }
 
+    /**
+     * Saves a whole rearrangement of the week at once.
+     *
+     * <p><i>"Ora spostando una sessione automaticamente ricarica la pagina, non va bene."</i> It did:
+     * every drop submitted the moved session's own form, so four moves were four page loads, each one
+     * throwing away the scroll position and the drag that was half thought through. The agenda now
+     * keeps the moves on the page and this is where they all land, once, when the athlete presses
+     * save.
+     *
+     * <p>Same wire shape as accepting a proposed week - one {@code day-<id>} field per session,
+     * rewritten by the drag - so both weeks are read by the same {@link #daysIn} and there is one
+     * format to understand rather than two.
+     *
+     * <p>The per-session mover underneath stays as it is, and stays a post of its own: it is the path
+     * for an athlete with no JavaScript, who has no drag to save and no button to press here.
+     */
+    @PostMapping("/planned/move")
+    public String moveMany(@RequestParam java.util.Map<String, String> fields,
+            RedirectAttributes redirect) {
+
+        PlannedSessionService.Rearranged done =
+                planned.moveAll(currentUserProvider.get().id(), daysIn(fields));
+        if (done.errorKey() != null) {
+            redirect.addFlashAttribute("plannedError", done.errorKey());
+            return "redirect:/planned";
+        }
+        // Niente da dire quando non si e' mosso niente: si arriva qui anche premendo salva senza aver
+        // trascinato nulla, e "spostate 0 sedute" e' un messaggio che racconta un errore che non c'e'.
+        return done.movedNothing() ? "redirect:/planned" : answer(null, "planned.moved", redirect);
+    }
+
     @PostMapping("/planned/{sessionId}/skip")
     public String skip(@PathVariable UUID sessionId, RedirectAttributes redirect) {
         planned.skip(currentUserProvider.get().id(), sessionId);

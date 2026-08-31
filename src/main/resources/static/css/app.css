@@ -7484,6 +7484,40 @@ body.is-dragging-session * {
 }
 .agenda-grip::before { content: "\28FF"; }
 .agenda-grip:active { cursor: grabbing; }
+
+/*
+  ---------- salva modifiche ----------
+
+  "Metti un bottone in sovraimpressione fisso, piccolo in basso al centro con scritto salva
+  modifiche."
+
+  Da quando il trascinamento non spedisce piu' da solo, la settimana sullo schermo puo' essere
+  diversa da quella salvata, e questa e' l'unica cosa che lo dice. Fissa al centro in basso, perche'
+  li' guarda chi ha appena lasciato la seduta e li' arriva il pollice.
+
+  Sollevata sopra la barra rapida come il "torna in fondo" della chat, e con lo scarto fra i due
+  viewport che usa la barra stessa: senza, su un telefono che nasconde la barra degli indirizzi si
+  appoggerebbe su un bordo che non e' piu' li'. Piu' in alto di quel controllo pero', perche' quello
+  sta in un angolo e questo sta al centro, dove il microfono esce dalla barra e sale.
+
+  Nascosta finche' non c'e' niente da salvare - hidden nel markup, tolto da app.js al primo
+  spostamento - quindi chi apre la pagina per leggerla non se la trova mai davanti.
+*/
+.agenda-save {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(var(--bar-h) + 44px + var(--viewport-bottom, 0px) + env(safe-area-inset-bottom, 0px));
+  z-index: 6;
+  margin: 0;
+  padding: 6px;
+  border-radius: 999px;
+  /* Opaca: la settimana le scorre sotto. */
+  background: var(--panel);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-panel);
+}
+.agenda-save .btn { margin-top: 0; white-space: nowrap; }
 .agenda-item-main { flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
 .agenda-sport { font-size: 14px; }
 .agenda-detail { font-family: var(--cond); font-size: 12px; color: var(--mut); }

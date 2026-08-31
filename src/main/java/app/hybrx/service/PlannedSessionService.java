@@ -716,6 +716,12 @@ public class PlannedSessionService {
         if (session == null) {
             return "planned.error.notFound";
         }
+        // Gia' li'. Non e' un errore e non e' un movimento: succede a ogni salvataggio della settimana,
+        // dove arrivano tutte le sedute e ne sono state spostate una o due. Uscire qui e' quello che
+        // tiene il resto della settimana fuori dal log e fuori dall'invalidazione della cache.
+        if (day.equals(session.getPlannedOn())) {
+            return null;
+        }
         session.moveTo(day);
         // Il "prossimo allenamento" e la striscia dei sette giorni escono da una lettura in cache:
         // una seduta spostata cambia entrambi, quindi la cache va buttata come fanno skip e remove.
@@ -725,6 +731,56 @@ public class PlannedSessionService {
         trainingChanged(userId);
         log.info("Planned session moved for user {}", userId);
         return null;
+    }
+
+    /**
+     * A whole rearrangement of the week, applied in one go.
+     *
+     * <p>Reported from production: <i>"ora spostando una sessione automaticamente ricarica la pagina,
+     * non va bene"</i>. Every drag was its own post and its own page load, so rearranging four
+     * sessions meant four round trips and four scroll positions lost. The agenda now holds the moves
+     * on the page and sends them together when the athlete presses save — the same shape the proposed
+     * week has always had.
+     *
+     * <p>Every session of the week arrives, not only the moved ones: the page cannot know which the
+     * athlete touched and has no business tracking it. {@link #moveTo} leaves a session already on
+     * its day alone, so the ones that did not move cost a read and nothing else.
+     *
+     * <p>One refusal does not stop the rest. A day out of range is one session's problem, and
+     * abandoning the other three because of it would lose work the athlete watched happen.
+     *
+     * @param days the day each session should end on, keyed by session
+     * @return how many actually moved, and the first refusal if there was one
+     */
+    @Transactional
+    public Rearranged moveAll(UUID userId, Map<UUID, LocalDate> days) {
+        int moved = 0;
+        String firstProblem = null;
+        for (Map.Entry<UUID, LocalDate> wanted : days.entrySet()) {
+            LocalDate was = sessions.findByIdAndUserId(wanted.getKey(), userId)
+                    .map(PlannedSession::getPlannedOn)
+                    .orElse(null);
+            String errorKey = moveTo(userId, wanted.getKey(), wanted.getValue());
+            if (errorKey != null) {
+                firstProblem = firstProblem == null ? errorKey : firstProblem;
+            } else if (!wanted.getValue().equals(was)) {
+                moved++;
+            }
+        }
+        return new Rearranged(moved, firstProblem);
+    }
+
+    /**
+     * What a rearrangement came to.
+     *
+     * @param moved   how many sessions changed day
+     * @param errorKey the first refusal, or null when everything asked for was allowed
+     */
+    public record Rearranged(int moved, String errorKey) {
+
+        public boolean movedNothing() {
+            return moved == 0;
+        }
     }
 
     /**
