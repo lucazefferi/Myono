@@ -85,8 +85,6 @@
       chiede niente e non e' un posto dove tornare.
     */-->
     <div class="onboarding-foot" th:if="${step.asksSomething()}">
-        <a th:if="${previousStepId != null}" class="btn btn-quiet onboarding-back"
-           th:href="@{'/welcome/' + ${previousStepId}}" th:text="#{onboarding.back}">Back</a>
         <form class="onboarding-skip" th:if="${canLeaveSetup}" method="post"
               th:action="@{/welcome/close}">
             <button type="submit" class="btn btn-quiet" th:text="#{onboarding.later}">Later</button>
@@ -96,15 +94,51 @@
 </div>
 
 <!--/*
-  "I'll add this later" — on the optional steps only, inside the card, under the question it skips.
+  I due comandi che stanno sotto "Avanti", sulla stessa riga e dentro la card.
 
-  A fragment because six screens mean exactly the same thing by it, and because the required steps must
-  not have one: the body figures and the disciplines are what the plan at the end is built from.
+  Prima erano in due posti diversi e con due pesi diversi: "lo inserisco dopo" qui sotto la domanda,
+  "indietro" fuori dalla card, in fondo, in una pillola larga uguale a quella che esce dalla
+  configurazione. Due comandi identici che facevano cose lontanissime - uno torna di un passo, l'altro
+  chiude tutta la procedura - e il pollice doveva attraversare la card per raggiungere il piu' innocuo
+  dei due.
+
+  Ora sotto la domanda c'e' la sua riga: Avanti pieno, e sotto due mezze larghezze che si leggono per
+  quello che sono, alternative all'andare avanti. L'uscita resta sola sotto la card, che e' l'unica
+  cosa che fa davvero categoria a se'.
+
+  UN th:block INTORNO, e non th:if sul tag del frammento. Le due cose insieme sono la trappola di
+  precedenza che questo progetto ha gia' incontrato cinque volte: l'inclusione vale 100, la condizione
+  300, e la condizione non decide piu' niente. Qui il blocco sparisce e il div dentro e' libero di
+  sparire con lui quando non c'e' niente da mostrare - il che succede davvero, sulla prima domanda
+  obbligatoria, dove non c'e' un passo prima ne' un modo di saltare.
+
+  canSkip e' un parametro e non una domanda al passo perche' su /sync la risposta e' particolare:
+  li' avanti e saltare sono lo stesso gesto, e un secondo bottone direbbe due volte la stessa cosa.
 */-->
-<form th:fragment="skip(stepId)" class="onboarding-skip-step" method="post"
-      th:action="@{'/welcome/' + ${stepId} + '/skip'}">
-    <button type="submit" class="btn btn-quiet" th:text="#{onboarding.skip}">I'll add it later</button>
-</form>
+<th:block th:fragment="nav(stepId, canSkip)">
+    <div class="onboarding-nav" th:if="${previousStepId != null or canSkip}">
+
+        <!--/* Indietro e' un collegamento e non un modulo, perche' non cambia niente: riapre un passo
+             gia' attraversato con le risposte che ci sono. Quello che si e' scritto qui senza
+             confermare si perde, ed e' il comportamento di qualunque "indietro".
+
+             La freccia e' decorativa: la parola accanto dice gia' tutto, e uno screen reader che
+             legge "freccia sinistra indietro" ha letto un rumore. */-->
+        <a th:if="${previousStepId != null}" class="btn btn-quiet onboarding-back"
+           th:href="@{'/welcome/' + ${previousStepId}}">
+            <span class="onboarding-back-arrow" aria-hidden="true">&#8592;</span>
+            <span th:text="#{onboarding.back}">Back</span>
+        </a>
+
+        <!--/* Saltare scrive - e' la decisione dell'atleta, registrata - quindi e' un POST, e un
+             modulo suo perche' quello della domanda porta altrove. */-->
+        <form th:if="${canSkip}" method="post"
+              th:action="@{'/welcome/' + ${stepId} + '/skip'}">
+            <button type="submit" class="btn btn-quiet"
+                    th:text="#{onboarding.skip}">I'll add it later</button>
+        </form>
+    </div>
+</th:block>
 
 </body>
 </html>

@@ -72,6 +72,9 @@
                 <button class="btn btn-primary btn-block mt-24" type="submit"
                         th:text="#{onboarding.next}">Continue</button>
             </form>
+            <!--/* Nessun "lo inserisco dopo": qui avanti e saltare sono lo stesso gesto, ed e' il
+                 bottone qui sopra a farlo. Resta indietro. */-->
+            <div th:replace="~{fragments/onboarding-shell :: nav(${stepId}, false)}"></div>
         </div>
     </div>
 </main>

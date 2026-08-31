@@ -543,9 +543,12 @@ class OnboardingTest {
             }
             String template = Files.readString(
                     TEMPLATES.resolve(step.id() + ".html"), StandardCharsets.UTF_8);
-            // Either the shared fragment, or - on the sync screen, where continuing and skipping are
-            // the same act - the endpoint itself on the only button there is.
-            boolean skippable = template.contains(":: skip(") || template.contains("/skip'}");
+            // The shared row says so in its own parameter - nav(stepId, canSkip) - because every
+            // step now includes it for the "back" half. The sync screen is the exception the
+            // parameter exists for: there continuing and skipping are the same act, so the endpoint
+            // is on the only button there is and the row carries false.
+            boolean skippable = template.contains("nav(${stepId}, true)")
+                    || template.contains("/skip'}");
             assertThat(skippable).as("%s carries a skip", step).isEqualTo(!step.required());
         }
     }

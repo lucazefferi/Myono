@@ -1157,24 +1157,69 @@ input[type="file"] {
   .onboarding-skip conserva il proprio display: flex perche' e' ancora un modulo attorno a un
   bottone, e senza sarebbe alto quanto il bottone piu' il margine del modulo.
 */
+/*
+  ---------- i comandi sotto la domanda ----------
+
+  Tre cose si possono fare con una domanda della configurazione, e sono tre gradi della stessa scala:
+  rispondere, tornare a quella prima, lasciarla per dopo. La scala si legge senza leggere - Avanti e'
+  pieno e largo tutta la card, gli altri due sono bordati e larghi meta' ciascuno, sulla riga sotto.
+
+  Meta' ciascuno e non uno sopra l'altro perche' sono alternative fra loro, non una catena: la stessa
+  riga dice "o l'uno o l'altro" meglio di qualunque etichetta. E stanno dentro la card, attaccati alla
+  domanda a cui si riferiscono, non in fondo alla pagina dietro al bordo.
+*/
+.onboarding-nav {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+}
+/* Uguali e non a misura di parola: due bottoni di larghezza diversa fanno sembrare piu' importante
+   quello piu' largo, che qui sarebbe "lo inserisco dopo" per il solo motivo di avere piu' lettere.
+   flex-basis 0 li fa esattamente meta' e meta'. */
+.onboarding-nav > * { flex: 1 1 0; min-width: 0; }
+.onboarding-nav form { display: flex; margin-top: 0; }
+/* Piu' piccoli del primario, e con l'etichetta libera di andare a capo: "lo inserisco dopo" in
+   maiuscoletto spaziato su meta' di uno schermo da 360px e' al limite, e un testo tagliato e' peggio
+   di un bottone alto due righe. */
+.onboarding-nav .btn {
+  margin-top: 0;
+  padding: 11px 12px;
+  font-size: 12px;
+  letter-spacing: 1px;
+  line-height: 1.25;
+  gap: 7px;
+  text-align: center;
+}
+.onboarding-back-arrow { font-size: 16px; line-height: 1; }
+
+/* Non l'hover distruttivo di .btn-quiet: tornare indietro o rimandare una domanda sono scelte
+   ordinarie, non cancellazioni. */
+.onboarding-nav .btn-quiet:hover { border-color: var(--accent-line); color: var(--accent-text); }
+
+/*
+  L'uscita dalla configurazione, sotto la card e da sola.
+
+  Da sola perche' e' l'unica cosa qui che non riguarda questa domanda ma tutta la procedura, e finche'
+  era affiancata a "indietro" - stessa pillola, stessa larghezza - le due si leggevano come una coppia.
+
+  A larghezza di contenuto e non stirata: quando e' l'unico comando di una riga, un bottone largo tutto
+  lo schermo prende l'aria del comando principale, e questo e' il comando che nessuno dovrebbe premere
+  per sbaglio.
+*/
 .onboarding-foot {
   display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
+  justify-content: center;
   margin-top: 14px;
 }
-.onboarding-foot > * { flex: 1 1 140px; }
-.onboarding-back { margin-top: 0; }
-.onboarding-back:hover { border-color: var(--accent-line); color: var(--accent-text); }
 .onboarding-skip { display: flex; justify-content: center; margin-top: 0; }
-.onboarding-skip .btn { margin-top: 0; }
-/* Not the destructive hover: leaving a question for later is an ordinary choice. */
+.onboarding-skip .btn {
+  width: auto;
+  margin-top: 0;
+  padding: 11px 20px;
+  font-size: 12px;
+  letter-spacing: 1px;
+}
 .onboarding-skip .btn-quiet:hover { border-color: var(--accent-line); color: var(--accent-text); }
-
-/* "I'll add this later", inside the card and under the question it skips - so it reads as belonging to
-   that question, unlike the one below the card, which leaves the setup altogether. */
-.onboarding-skip-step { display: flex; justify-content: center; margin-top: 16px; }
-.onboarding-skip-step .btn-quiet:hover { border-color: var(--accent-line); color: var(--accent-text); }
 
 /* A line of consequence under an action: what the button is about to do to the rest of the walk. */
 .onboarding-aside { margin-top: 14px; font-size: 13px; }
