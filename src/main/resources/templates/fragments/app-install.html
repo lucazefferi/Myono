@@ -11,10 +11,10 @@
 
   Due frammenti, perche' le due cose che servono stanno in due posti diversi:
 
-    head    i collegamenti che il browser legge - il manifest, l'icona di iOS, il colore della
-            barra - e vanno nella <head> di ogni pagina, altrimenti l'installazione e' offerta
-            solo su quelle che li hanno.
-    steps   le tre righe che spiegano dove premere, dette una volta e lette due: nella vetrina,
+    appHead  i collegamenti che il browser legge - il manifest, l'icona di iOS, il colore della
+             barra - e vanno nella <head> di ogni pagina, altrimenti l'installazione e' offerta
+             solo su quelle che li hanno.
+    steps    le tre righe che spiegano dove premere, dette una volta e lette due: nella vetrina,
             dentro il bottone "Scarica l'app", e nel menu dell'applicazione, dentro il promemoria.
             Scriverle due volte significa correggerne una sola il giorno che Chrome cambia una voce.
 
@@ -31,7 +31,13 @@
 <head>
 
 <!--/*
-  Da mettere nella <head>. Uso: <th:block th:replace="~{fragments/app-install :: head(${theme})}">
+  Da mettere nella <head>. Uso: <th:block th:replace="~{fragments/app-install :: appHead(${theme})}">
+
+  NON si chiama "head", e il nome e' la correzione di un guasto vero: ogni pagina rispondeva 500.
+  Un selettore di frammento senza prefisso non cerca soltanto un th:fragment - cerca anche un
+  elemento con quel nome - quindi "head" trovava per primo il tag <head> che sta qui attorno, che
+  di firma non ne ha nessuna, e Thymeleaf non aveva dove mettere il parametro. Un nome che non sia
+  anche un elemento HTML e' l'unica cosa che rende il selettore univoco.
 
   Il tema arriva come parametro perche' e' l'unica cosa qui dentro che cambia fra le due pagine che
   lo usano: nell'applicazione lo sa il server, sulla vetrina e' fisso al buio del marchio. I due
@@ -39,7 +45,7 @@
   quindi sono gli stessi due di :root e di :root[data-theme="light"] in app.css, e vanno cambiati
   insieme a quelli.
 */-->
-<th:block th:fragment="head(theme)">
+<th:block th:fragment="appHead(theme)">
     <link rel="manifest" th:href="@{/manifest.json}">
     <!--/* iOS non legge il manifest: l'icona della schermata Home e il nome sotto di essa li prende
          da questi tre tag, e senza il primo si porterebbe a casa uno screenshot della pagina. */-->

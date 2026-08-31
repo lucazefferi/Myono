@@ -42,7 +42,7 @@
     <!--/* Cio' che rende il sito installabile. Sta anche qui e non solo nel guscio
          dell'applicazione perche' questa e' la pagina da cui si installa: senza il manifest in
          questa <head> Chrome, su questo indirizzo, offre solo "Crea scorciatoia". */-->
-    <th:block th:replace="~{fragments/app-install :: head(${theme})}"></th:block>
+    <th:block th:replace="~{fragments/app-install :: appHead(${theme})}"></th:block>
     <link rel="stylesheet" th:href="@{/css/app.css}">
     <link rel="stylesheet" th:href="@{/css/landing.css}">
 </head>

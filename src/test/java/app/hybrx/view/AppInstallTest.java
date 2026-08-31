@@ -12,9 +12,22 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.context.support.GenericApplicationContext;
+import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.mock.web.MockHttpServletResponse;
+import org.springframework.mock.web.MockServletContext;
+import org.thymeleaf.context.WebContext;
+import org.thymeleaf.spring6.SpringTemplateEngine;
+import org.thymeleaf.spring6.expression.ThymeleafEvaluationContext;
+import org.thymeleaf.templatemode.TemplateMode;
+import org.thymeleaf.templateresolver.ClassLoaderTemplateResolver;
+import org.thymeleaf.templateresolver.StringTemplateResolver;
+import org.thymeleaf.web.IWebExchange;
+import org.thymeleaf.web.servlet.JakartaServletWebApplication;
 
 /**
  * Hybrx installed from the site, and the one file the whole thing hangs on.
@@ -185,19 +198,90 @@ class AppInstallTest {
         for (Path page : List.of(LANDING, LAYOUT)) {
             assertThat(read(page))
                     .as(page.getFileName() + " declares the manifest")
-                    .contains("~{fragments/app-install :: head(${theme})}");
+                    .contains("~{fragments/app-install :: appHead(${theme})}");
         }
 
         assertThat(read(FRAGMENT))
                 // The two call sites above and in the drawer name these; a fragment renamed on one
                 // side alone is a 500 on every page, and nothing else here would notice.
-                .contains("th:fragment=\"head(theme)\"")
+                .contains("th:fragment=\"appHead(theme)\"")
                 .contains("th:fragment=\"steps\"")
                 .contains("rel=\"manifest\"")
                 // iOS reads none of the manifest: the home-screen icon and the name under it come
                 // from these two, and without the first it saves a screenshot of the page instead.
                 .contains("rel=\"apple-touch-icon\"")
                 .contains("name=\"apple-mobile-web-app-title\" content=\"Hybrx\"");
+    }
+
+    /**
+     * The fragments are asked to render, because reading them was not enough.
+     *
+     * <p>They shipped named {@code head}, and every page in the application answered 500:
+     * <i>"specifies synthetic (unnamed) parameters, but the resolved fragment does not match a
+     * fragment signature"</i>. A markup selector with no prefix does not only look for a
+     * {@code th:fragment} — it also matches an <b>element of that name</b> — so {@code head} found
+     * the {@code <head>} tag wrapped around the declaration, which carries no signature and so had
+     * nowhere to put the parameter. Every file-reading test above passed on that markup.
+     *
+     * <p>So this one processes them. It is the engine the application uses, wired by hand rather
+     * than booted: the templates resolve off the classpath, a string resolver stands in for the two
+     * {@code <head>}s that call the fragment, an empty Spring context gives SpEL somewhere to
+     * evaluate, and a mock exchange gives {@code @{/manifest.json}} a context path to be relative
+     * to. No database, so it runs with the rest of these rather than behind Docker.
+     */
+    @Test
+    @DisplayName("both fragments resolve, and the parameter reaches the one that takes it")
+    void theFragmentsActuallyRender() {
+        ClassLoaderTemplateResolver templates = new ClassLoaderTemplateResolver();
+        templates.setPrefix("templates/");
+        templates.setSuffix(".html");
+        templates.setTemplateMode(TemplateMode.HTML);
+        templates.setCharacterEncoding("UTF-8");
+        templates.setCheckExistence(true);
+        templates.setOrder(1);
+
+        StringTemplateResolver host = new StringTemplateResolver();
+        host.setTemplateMode(TemplateMode.HTML);
+        host.setOrder(2);
+
+        GenericApplicationContext spring = new GenericApplicationContext();
+        spring.refresh();
+
+        SpringTemplateEngine engine = new SpringTemplateEngine();
+        engine.addTemplateResolver(templates);
+        engine.addTemplateResolver(host);
+
+        MockServletContext servletContext = new MockServletContext();
+        IWebExchange exchange = JakartaServletWebApplication
+                .buildApplication(servletContext)
+                .buildExchange(
+                        new MockHttpServletRequest(servletContext), new MockHttpServletResponse());
+
+        String call = "<th:block th:replace=\"~{fragments/app-install :: appHead(${theme})}\"></th:block>";
+        WebContext context = new WebContext(exchange, Locale.ITALIAN);
+        // Outside Spring MVC nothing puts this in the model, and SpEL has nowhere to evaluate without it.
+        context.setVariable(
+                ThymeleafEvaluationContext.THYMELEAF_EVALUATION_CONTEXT_CONTEXT_VARIABLE_NAME,
+                new ThymeleafEvaluationContext(spring, null));
+
+        context.setVariable("theme", "dark");
+        assertThat(engine.process(call, context))
+                .as("the manifest is the tag the whole feature hangs on")
+                .contains("rel=\"manifest\"")
+                .contains("rel=\"apple-touch-icon\"")
+                .contains("content=\"Hybrx\"");
+
+        context.setVariable("theme", "light");
+        assertThat(engine.process(call, context))
+                .as("the parameter is read, not merely accepted")
+                .contains("#f6f6f8");
+
+        String steps = engine.process(
+                "<ul><th:block th:replace=\"~{fragments/app-install :: steps}\"></th:block></ul>",
+                context);
+        assertThat(steps.split("<li", -1).length - 1)
+                .as("one line per browser that can install this")
+                .isEqualTo(3);
     }
 
     /**

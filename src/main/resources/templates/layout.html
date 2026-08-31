@@ -57,7 +57,7 @@
          colore con cui il browser tinge la propria barra. Su ogni pagina e non solo sulla vetrina,
          perche' l'offerta di installare la fa il browser sulla pagina che si sta guardando - e chi
          gia' usa l'applicazione non passa piu' dalla vetrina. */-->
-    <th:block th:replace="~{fragments/app-install :: head(${theme})}"></th:block>
+    <th:block th:replace="~{fragments/app-install :: appHead(${theme})}"></th:block>
     <link rel="stylesheet" th:href="@{/css/app.css}">
     <link rel="stylesheet" th:href="@{/css/checkin.css}">
     <link rel="stylesheet" th:href="@{/css/footer.css}">
