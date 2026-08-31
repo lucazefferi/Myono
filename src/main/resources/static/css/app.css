@@ -2540,6 +2540,39 @@ input[type="file"] {
   text-decoration: none;
 }
 .setup-banner:hover { border-color: var(--accent-text); text-decoration: none; }
+/*
+  ---------- dal terzo in poi ----------
+
+  La piega non e' un avviso: e' una riga di comando fra gli avvisi, quindi non prende ne' bordo ne'
+  fondo. Da aperta i suoi avvisi devono stare alla stessa distanza degli altri due, e il gap del
+  contenitore non li raggiunge - sono figli suoi, non del contenitore - quindi se lo dichiara uguale.
+
+  Porta anche .card-fold, quindi il comando ha lo stile e la freccia di tutti gli altri "espandi"
+  dell'applicazione senza che qui vada scritta una riga: allineato a destra, maiuscoletto
+  nell'accento, "espandi" da chiusa e "riduci" da aperta. E' la stessa richiesta di allora - "gli
+  espandi devono avere tutti questo stile" - onorata scrivendo una classe invece di una regola.
+*/
+.banners-more {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+/*
+  E senza il binario dell'accento che ogni altra piega prende da aperta.
+
+  Quel binario dice "questo l'hai aperto tu, appartiene alla riga sopra", ed e' giusto ovunque
+  tranne qui: questi non sono il dettaglio di un comando, sono gli altri due avvisi della stessa
+  pila. Con il bordo e i 14px di rientro partivano piu' a destra dei primi due e a una distanza
+  diversa - "devono avere tutti la stessa distanza fra di loro", che e' l'altra meta' della
+  richiesta e non si ottiene solo con il gap.
+*/
+/* Il selettore e' lungo per battere quello condiviso, che e'
+   details.card-fold:not(.card)[open] - tre classi e un attributo. Con meno di cosi' il binario
+   resta, ed e' il tipo di correzione che sembra fatta e non lo e'. */
+.setup-banners details.card-fold.banners-more[open] {
+  border-left: 0;
+  padding-left: 0;
+}
 .setup-banner-text { font-size: 14px; line-height: 1.4; }
 .setup-banner-cta {
   flex: none;

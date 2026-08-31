@@ -16,66 +16,16 @@
 <body>
 <main class="app-shell">
 
-    <!--/* Derived from the athlete's weekday preference and today's weight-entry update timestamp.
-         It is a link, not a dismissible flag: completing today's weight is what removes it. */-->
-    <a class="setup-banner dashboard-weight-reminder" th:if="${weightReminderDue}"
-       th:href="@{/weight#weight-entry}">
-        <span class="setup-banner-text" th:text="#{dashboard.weightReminder}">
-            Today is one of your weigh-in days.
-        </span>
-        <span class="setup-banner-cta" th:text="#{dashboard.weightReminder.action}">
-            Log weight
-        </span>
-    </a>
-
     <!--/*
-      No goals chosen, said on the page they land on.
+      I tre avvisi di questa pagina - pesati oggi, obiettivi mai scelti, settimana finita - non si
+      disegnano piu' qui. Entrano nella stessa pila di quelli della configurazione, che il telaio
+      disegna sopra a <main>, perche' per chi guarda erano sempre stati una pila sola: due gruppi in
+      due punti diversi avevano due larghezze, due passi e nessuno dei due sapeva quanti fossero in
+      tutto. Contarli e' quello che serviva per poterli piegare a "+2 espandi".
 
-      Asked for by Davide: a reminder in the homepage when the goals were never picked, and it keeps
-      appearing after the setup has been closed - which is the point. The setup banners above go quiet
-      the moment the walk is dismissed, and this is the one answer that changes what the coach says
-      about everything: without it Hybrx talks about training in general rather than about theirs.
-
-      It also explains what this page is doing meanwhile - showing every card, because an athlete who
-      has chosen nothing has not said which ones are theirs. That reasoning already decides the page
-      (nothingChosenYet, in the controller); this is it, out loud.
+      Vedi DashboardController.gatherBanners: li aggiunge in coda a quelli del profilo, riletti dal
+      model invece che ricalcolati.
     */-->
-    <a class="setup-banner dashboard-goals-reminder" th:if="${nothingChosenYet}" th:href="@{/goals}">
-        <span class="setup-banner-text" th:text="#{dashboard.noGoals}">
-            You have not chosen any goals yet.
-        </span>
-        <span class="setup-banner-cta" th:text="#{dashboard.noGoals.action}">Choose them</span>
-    </a>
-
-    <!--/*
-      The turn of the week: plan what comes next.
-
-      Asked for by Davide. It is the one moment in the week when planning is the obviously useful
-      thing to do, and until now the application said nothing about it - an athlete closed a week and
-      started the next one with whatever happened to be in the agenda.
-
-      Two wordings, because they are two different facts and the first version got the difference
-      wrong: on the Sunday the week ENDS TONIGHT and the one to plan is next week; on the Monday it
-      IS OVER and the one to plan is the week that has just begun. "La tua settimana è finita",
-      printed on a Sunday afternoon, was untrue about the only thing the sentence was about.
-
-      The key is built from the state's own name, so the service decides what is said and this only
-      decides where. Which day it is comes from the athlete's waking day, turning at 05:00 in their
-      own zone - see PlannedSessionService.weekWrapUp.
-
-      Above the ring rather than below, because it is not a reading of today: it is the week turning,
-      and it belongs where a week's headline goes. It is drawn only while the week being offered is
-      still empty, so accepting a plan is what dismisses it - there is no "hide this" to press and
-      nothing stored about having pressed it.
-    */-->
-    <a class="setup-banner dashboard-week-over" th:href="@{/planned}"
-       th:unless="${weekWrapUp == null or weekWrapUp.name() == 'NONE'}">
-        <span class="setup-banner-text" th:text="#{'dashboard.weekWrap.' + ${weekWrapUp.name()}}">
-            Your week finishes tonight. Shall we plan the next one?
-        </span>
-        <span class="setup-banner-cta" th:text="#{dashboard.weekWrap.action}">Plan it</span>
-    </a>
-
     <div th:replace="~{fragments/readiness-hero :: hero(false, ~{fragments/daily-check-in :: card})}"></div>
 
     <!--/*

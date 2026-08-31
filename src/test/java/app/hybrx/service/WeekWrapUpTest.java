@@ -130,9 +130,16 @@ class WeekWrapUpTest {
     void itGoesQuietByItself() throws IOException {
         assertThat(read("src/main/java/app/hybrx/service/PlannedSessionService.java"))
                 .contains("sessions.between(userId, toPlan.monday(), toPlan.sunday()).isEmpty()");
-        assertThat(read("src/main/resources/templates/dashboard/index.html"))
-                .contains("th:unless=\"${weekWrapUp == null or weekWrapUp.name() == 'NONE'}\"")
+        /*
+         * L'avviso non si disegna piu' nella pagina: entra nella pila unica in cima, insieme a
+         * quelli della configurazione, perche' per poterli piegare a "+2 espandi" bisogna contarli e
+         * per contarli devono stare in un posto solo. Le due regole che questo test tiene non sono
+         * cambiate - silenzio su NONE, e la chiave costruita dallo stato invece che scelta a mano -
+         * si sono solo spostate dove l'avviso viene deciso adesso.
+         */
+        assertThat(read("src/main/java/app/hybrx/controller/DashboardController.java"))
+                .contains("&& wrapUp != PlannedSessionService.WeekWrapUp.NONE")
                 .as("the key is built from the state, so the service decides what is said")
-                .contains("#{'dashboard.weekWrap.' + ${weekWrapUp.name()}}");
+                .contains("\"dashboard.weekWrap.\" + wrapUp.name()");
     }
 }

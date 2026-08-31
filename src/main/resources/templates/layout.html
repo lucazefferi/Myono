@@ -420,11 +420,40 @@
   ambiguity about what is clickable, and each disappears on its own once its thing is done.
   ProfileSetupAdvice decides which appear; an empty list renders nothing at all.
 */-->
-<div class="setup-banners" th:if="${!#lists.isEmpty(setupBanners)}">
-    <a class="setup-banner" th:each="banner : ${setupBanners}" th:href="@{${banner.href()}}">
-        <span class="setup-banner-text" th:text="#{${banner.messageKey()}}">Finish setting up.</span>
-        <span class="setup-banner-cta" th:text="#{${banner.ctaKey()}}">Open</span>
-    </a>
+<!--/*
+  La pila degli avvisi: i primi due sempre, gli altri dietro a "+2 espandi".
+
+  "Gli allert in home se sono piu' di due deve avere la classica +1 o +x espandi." Con quattro
+  aperti la pagina si apriva sugli avvisi e l'anello - la cosa per cui si apre l'applicazione -
+  finiva sotto la piega dello schermo.
+
+  Due e non uno: uno solo piu' un "+3" non e' una pila, e' un contatore. Due dicono di che genere
+  sono e quanto sono lunghi, e il terzo in poi si va a prendere.
+
+  La lista e' una sola per tutte le pagine, e sulla home DashboardController le aggiunge in coda le
+  proprie: contarle richiede che stiano insieme, ed e' quello che l'atleta ha sempre visto.
+
+  th:each sul th:block e non sull'inclusione: th:replace ha precedenza 100 e th:each 200, quindi
+  affiancati l'inclusione avviene una volta sola e il ciclo non gira. E' il difetto che
+  FragmentPrecedenceTest esiste per fermare - qui e' gia' stato commesso quattro volte.
+*/-->
+<div class="setup-banners" th:if="${!#lists.isEmpty(setupBanners)}"
+     th:with="shown=${#lists.size(setupBanners) > 2 ? 2 : #lists.size(setupBanners)}">
+    <th:block th:each="banner : ${setupBanners.subList(0, shown)}">
+        <div th:replace="~{fragments/setup-banner :: one(${banner})}"></div>
+    </th:block>
+
+    <details class="card-fold banners-more" th:if="${#lists.size(setupBanners) > shown}">
+        <summary>
+            <span class="card-fold-open"
+                  th:text="#{setup.banner.more(${#lists.size(setupBanners) - shown})}">+2 more</span>
+            <span class="card-fold-close" th:text="#{setup.banner.less}">Show less</span>
+            <span class="session-detail-mark" aria-hidden="true"></span>
+        </summary>
+        <th:block th:each="banner : ${setupBanners.subList(shown, #lists.size(setupBanners))}">
+            <div th:replace="~{fragments/setup-banner :: one(${banner})}"></div>
+        </th:block>
+    </details>
 </div>
 
 <main class="app-shell" th:replace="${content}">

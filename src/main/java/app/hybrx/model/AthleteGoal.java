@@ -52,8 +52,36 @@ public enum AthleteGoal {
     WEIGHT_LOSS(Category.WEIGHT, Detail.TARGET_WEIGHT),
     WEIGHT_GAIN(Category.WEIGHT, Detail.TARGET_WEIGHT),
 
+    /**
+     * Restare dove si e'.
+     *
+     * <p>Chiesto insieme all'esclusivita': <i>"negli obiettivi nella sezione peso ci deve essere
+     * l'opzione mantenimento"</i>. Fino a qui la sezione offriva solo di cambiare peso, e chi sta
+     * bene com'e' non aveva niente da spuntare - il che per il coach non e' la stessa cosa che non
+     * aver risposto. "Non voglio cambiare peso" e' un obiettivo, ed e' quello che dice a chi scrive
+     * la dieta di puntare al pareggio invece che a un deficit.
+     *
+     * <p>Nessun numero attaccato, come la ricomposizione: il peso a cui si punta e' quello di adesso,
+     * e chiederlo sarebbe far battere all'atleta un dato che l'applicazione ha gia'.
+     */
+    WEIGHT_MAINTENANCE(Category.WEIGHT),
+
     /** Same weight, different composition — so deliberately no number attached. */
     BODY_RECOMPOSITION(Category.WEIGHT);
+
+    /**
+     * I tre modi di volere qualcosa dal proprio peso, e sono uno solo per volta.
+     *
+     * <p>Dimagrire, prendere peso e mantenerlo sono tre istruzioni diverse sullo stesso numero: due
+     * spuntate insieme non sono un obiettivo ambizioso, sono due direzioni opposte date a chi deve
+     * scrivere una dieta.
+     *
+     * <p>La ricomposizione non e' fra queste ed e' deliberato: e' cosa fa il corpo <em>a parita' di
+     * peso</em>, quindi sta bene con una qualsiasi delle tre o da sola.
+     */
+    public static java.util.List<AthleteGoal> weightDirections() {
+        return java.util.List.of(WEIGHT_LOSS, WEIGHT_GAIN, WEIGHT_MAINTENANCE);
+    }
 
     /**
      * The three that are a discipline in their own right on the goals page.

@@ -295,7 +295,10 @@ public class UserService {
           quindi non e' in contraddizione con nessuna delle due.
         */
         List<AthleteGoal> wanted = form.selected();
-        if (wanted.contains(AthleteGoal.WEIGHT_LOSS) && wanted.contains(AthleteGoal.WEIGHT_GAIN)) {
+        // Tre direzioni sullo stesso numero e non piu' due: dimagrire, prendere peso, mantenerlo.
+        // Contate invece di confrontate a coppie, cosi' la quarta - se mai arrivera' - e' un valore
+        // in weightDirections() e nient'altro.
+        if (wanted.stream().filter(AthleteGoal.weightDirections()::contains).count() > 1) {
             return "goals.error.weightBothWays";
         }
 

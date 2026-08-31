@@ -3,6 +3,9 @@ package app.hybrx.controller;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.EnumSet;
+import app.hybrx.dto.SetupBanner;
+
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -332,7 +335,45 @@ public class DashboardController {
         model.addAttribute("newestNote", newNotes.isEmpty() ? null : newNotes.get(0));
         model.addAttribute("otherNewNotes", Math.max(0, newNotes.size() - 1));
 
+        gatherBanners(model);
         return "dashboard/index";
+    }
+
+    /**
+     * Gli avvisi della home entrano nella stessa pila di quelli della configurazione.
+     *
+     * <p>Chiesto per poterli piegare: <i>"gli allert in home se sono piu' di due deve avere la
+     * classica +1 o +x espandi"</i>. Piegarli vuol dire contarli, e contarli vuol dire che stiano in
+     * un posto solo: fino a qui erano due gruppi disegnati in due punti diversi - questi nella pagina
+     * e quelli del profilo nel telaio - e nessuno dei due sapeva quanti fossero in tutto. Per chi
+     * guarda erano sempre stati una pila sola.
+     *
+     * <p>Riletti dal model invece di essere ricalcolati: sono gia' stati decisi sopra, a caro prezzo
+     * di query, e chiederli una seconda volta sarebbe pagarli due volte per disegnarli una.
+     *
+     * <p>In coda a quelli della configurazione, non in testa: "il tuo profilo e' incompleto" viene
+     * prima di "oggi tocca pesarti", perche' il primo dice che meta' di quello che si legge sotto e'
+     * una stima e il secondo e' il compito di oggi.
+     */
+    private void gatherBanners(Model model) {
+        List<SetupBanner> banners = new ArrayList<>();
+        Object fromSetup = model.getAttribute("setupBanners");
+        if (fromSetup instanceof List<?> existing) {
+            existing.forEach(banner -> banners.add((SetupBanner) banner));
+        }
+        if (Boolean.TRUE.equals(model.getAttribute("weightReminderDue"))) {
+            banners.add(new SetupBanner("dashboard.weightReminder",
+                    "dashboard.weightReminder.action", "/weight#weight-entry"));
+        }
+        if (Boolean.TRUE.equals(model.getAttribute("nothingChosenYet"))) {
+            banners.add(new SetupBanner("dashboard.noGoals", "dashboard.noGoals.action", "/goals"));
+        }
+        if (model.getAttribute("weekWrapUp") instanceof PlannedSessionService.WeekWrapUp wrapUp
+                && wrapUp != PlannedSessionService.WeekWrapUp.NONE) {
+            banners.add(new SetupBanner("dashboard.weekWrap." + wrapUp.name(),
+                    "dashboard.weekWrap.action", "/planned"));
+        }
+        model.addAttribute("setupBanners", List.copyOf(banners));
     }
 
     /**

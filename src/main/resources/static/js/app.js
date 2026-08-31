@@ -2340,7 +2340,7 @@
   scheda aperta da ieri per salvarle entrambe.
 
   La ricomposizione corporea non entra qui: e' cosa fa il corpo a parita' di peso, quindi sta bene
-  con una delle due o da sola.
+  con una qualsiasi delle tre o da sola.
 
   Delegato sul documento invece che legato alle due caselle: costa un ascoltatore invece di due, e
   soprattutto non ha bisogno che le caselle esistano quando lo script parte - su ogni altra pagina
@@ -2349,7 +2349,9 @@
 (function () {
   'use strict';
 
-  var COPPIA = { 'goal-weight_loss': 'goal-weight_gain', 'goal-weight_gain': 'goal-weight_loss' };
+  // Un gruppo e non piu' una coppia: da quando c'e' il mantenimento le direzioni sono tre, e la
+  // quarta - se mai arrivera' - e' un id in piu' in questo elenco e nient'altro.
+  var DIREZIONI = ['goal-weight_loss', 'goal-weight_gain', 'goal-weight_maintenance'];
 
   document.addEventListener('change', function (event) {
     var casella = event.target;
@@ -2357,15 +2359,19 @@
       return;
     }
     var riga = casella.closest('.goal');
-    var opposta = riga && COPPIA[riga.id];
-    if (!opposta) {
+    if (!riga || DIREZIONI.indexOf(riga.id) < 0) {
       return;
     }
-    var altra = document.getElementById(opposta);
-    var spunta = altra && altra.querySelector('input[type="checkbox"]');
-    if (spunta && spunta.checked) {
-      spunta.checked = false;
-    }
+    DIREZIONI.forEach(function (id) {
+      if (id === riga.id) {
+        return;
+      }
+      var altra = document.getElementById(id);
+      var spunta = altra && altra.querySelector('input[type="checkbox"]');
+      if (spunta && spunta.checked) {
+        spunta.checked = false;
+      }
+    });
   });
 })();
 
