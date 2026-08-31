@@ -5635,10 +5635,36 @@ input, select, textarea { color-scheme: inherit; }
 }
 /* For anybody who has asked for less movement it simply stays: a message that never fades is a
    smaller imposition than one that does, and this one is three words. */
+/*
+  ---------- sette secondi, non quattro ----------
+
+  "Il toast che appare qui quando fai 'leggi quello che ho scritto' deve rimanere per almeno 7
+  secondi."
+
+  Ha ragione, e il motivo e' che questo non e' un "salvato". Gli altri avvisi a comparsa confermano
+  un gesto appena fatto e si leggono in una parola; questo porta l'elenco degli obiettivi che il
+  coach ha spuntato al posto tuo, e va confrontato con quello che avevi scritto. Quattro secondi
+  sono il tempo di accorgersi che c'e' un elenco, non di leggerlo.
+
+  Curva sua e non solo una durata piu' lunga: allungando saved-fade le percentuali restano
+  proporzionali, quindi otto secondi darebbero comunque quattro secondi e mezzo di lettura e il resto
+  in dissolvenza. Qui invece resta pieno fino all'88% - circa sei secondi e mezzo - e sfuma solo alla
+  fine.
+*/
+.goal-suggested { animation: goal-read-fade 7.5s ease-out forwards; }
+@keyframes goal-read-fade {
+  0% { opacity: 0; transform: translateY(-8px); }
+  4%, 88% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translateY(-8px); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .alert-success,
   .note-saved,
-  .saved-flash { animation: none; }
+  .saved-flash,
+  /* Anche questo: chi ha chiesto meno movimento se lo tiene fermo, ed e' il piu' lungo da leggere
+     dei tre - restare e' un'imposizione minore che sparire mentre lo si legge. */
+  .goal-suggested { animation: none; }
 }
 
 /* Exercise names already stored in lower case keep displaying with a capital, without a

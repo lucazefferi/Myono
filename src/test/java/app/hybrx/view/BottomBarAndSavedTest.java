@@ -182,7 +182,14 @@ class BottomBarAndSavedTest {
                 .contains("pointer-events: none;");
     }
 
-    /** It goes away on its own: a confirmation that stays is furniture nobody reads. */
+    /**
+     * It goes away on its own: a confirmation that stays is furniture nobody reads.
+     *
+     * <p>The reduced-motion list has grown a fourth entry - the onboarding's "here is what I read in
+     * your words", which is a toast that carries a list to check rather than one word to notice, and
+     * stays seven and a half seconds. It is asserted separately rather than as one exact block, so
+     * the next toast that joins the list does not break a test about these three.
+     */
     @Test
     @DisplayName("the confirmation fades out, except for anybody who asked for less movement")
     void theConfirmationLeaves() throws IOException {
@@ -190,7 +197,13 @@ class BottomBarAndSavedTest {
 
         assertThat(css).contains("animation: saved-fade 4s ease-out forwards;");
         assertThat(css).contains("@keyframes saved-fade");
-        assertThat(css).contains(
-                ".alert-success,\n  .note-saved,\n  .saved-flash { animation: none; }");
+
+        int reduced = css.indexOf("@media (prefers-reduced-motion: reduce) {\n  .alert-success,");
+        assertThat(reduced).as("the three of them stop for reduced motion").isGreaterThan(0);
+        assertThat(css.substring(reduced, css.indexOf("\n}", reduced)))
+                .contains(".alert-success,")
+                .contains(".note-saved,")
+                .contains(".saved-flash,")
+                .contains("animation: none;");
     }
 }
