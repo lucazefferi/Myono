@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import app.hybrx.security.CurrentUserProvider;
+import app.hybrx.service.UserService;
 import app.hybrx.service.WeightLogService;
 
 /**
@@ -30,10 +31,13 @@ import app.hybrx.service.WeightLogService;
 public class WeightController {
 
     private final WeightLogService weights;
+    private final UserService users;
     private final CurrentUserProvider currentUser;
 
-    public WeightController(WeightLogService weights, CurrentUserProvider currentUser) {
+    public WeightController(WeightLogService weights, UserService users,
+            CurrentUserProvider currentUser) {
         this.weights = weights;
+        this.users = users;
         this.currentUser = currentUser;
     }
 
@@ -43,6 +47,13 @@ public class WeightController {
         model.addAttribute("trend", weights.trendFor(userId));
         model.addAttribute("weightHistory", weights.history(userId));
         model.addAttribute("weightReminderDays", weights.reminderDays(userId));
+        // Il peso obiettivo, che vive negli obiettivi e si legge qui: "nella pagina peso ci deve
+        // essere un collegamento rapido al peso target". Chi arriva da questa pagina ci arriva per
+        // guardare un numero, e il numero da solo non dice se ci si sta avvicinando - quello lo dice
+        // il confronto con dove si vuole arrivare. Null quando non se n'e' scelto uno, e in quel
+        // caso la riga invita a sceglierlo invece di sparire: e' l'unico posto dove ci si accorge
+        // che manca.
+        model.addAttribute("targetWeightKg", users.getGoalsForm(userId).getTargetWeightKg());
         return "weight/index";
     }
 

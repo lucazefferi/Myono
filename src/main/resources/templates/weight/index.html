@@ -88,6 +88,31 @@
         <p class="muted weight-note" th:text="#{weight.log.note}">
             One reading a day; a second replaces the first.
         </p>
+
+        <!--/*
+          Il collegamento rapido al peso obiettivo.
+
+          Chiesto cosi': "nella pagina peso ci deve essere un collegamento rapido al peso target".
+          Qui si viene a guardare un numero, e il numero da solo non dice se ci si sta avvicinando -
+          lo dice il confronto con dove si vuole arrivare. L'obiettivo vive negli obiettivi, dove si
+          modifica insieme a tutto il resto, quindi questa e' una riga che lo mostra e ci porta.
+
+          Senza un obiettivo la riga non sparisce, invita a sceglierne uno: questa e' l'unica pagina
+          dove ci si accorge che manca.
+
+          La stessa riga tappabile delle connessioni: alta 44 pixel, tutta cliccabile, con la
+          freccina a dire che porta altrove.
+        */-->
+        <a class="sync-line weight-target-link" th:href="@{/goals#goals-weight}">
+            <span th:if="${targetWeightKg != null}"
+                  th:text="#{weight.target.is(${#numbers.formatDecimal(targetWeightKg, 1, 1)})}">
+                Target: 72.0 kg
+            </span>
+            <span th:if="${targetWeightKg == null}" th:text="#{weight.target.none}">
+                No target weight yet
+            </span>
+            <span class="sync-go" aria-hidden="true">&#8250;</span>
+        </a>
     </section>
 
     <!--/* ---------- what it has been doing ---------- */-->
