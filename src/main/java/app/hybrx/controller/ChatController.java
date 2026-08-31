@@ -195,13 +195,11 @@ public class ChatController {
         // Prima di leggere il file, non dopo. Il tetto AI conta le chiamate al modello e arriva
         // quando la foto e' gia' tutta nell'heap; questo bounda proprio quei megabyte.
         if (photoLimit.blocks(user.id(), photos)) {
-            model.addAttribute("chatError", "photo.error.tooMany");
-            return "redirect:/chat";
+            return refuse(model, user.id(), conversationId, "photo.error.tooMany");
         }
         PhotoIntake.Taken taken = imagesIn(photos);
         if (taken.refused()) {
-            model.addAttribute("chatError", taken.errorKey());
-            return "redirect:/chat";
+            return refuse(model, user.id(), conversationId, taken.errorKey());
         }
         List<UploadedImage> images = taken.images();
         // A photograph with nothing written is a whole turn: "look at this" is what people do with a
@@ -221,6 +219,27 @@ public class ChatController {
         UUID thread = reply.conversationId() != null ? reply.conversationId() : conversationId;
         model.addAttribute("errorKey", reply.messageKey());
         putThreadOnModel(model, user.id(), thread);
+        return "fragments/chat-messages :: threadRefresh";
+    }
+
+    /**
+     * A photograph refused, answered the way every other outcome of this endpoint is answered.
+     *
+     * <p>These two paths returned {@code "redirect:/chat"}, and this is an HTMX post that swaps its
+     * answer into {@code #thread} with {@code outerHTML}. HTMX follows the redirect, receives the
+     * whole page, and puts an entire document inside the thread: the conversation is replaced by a
+     * second copy of the application. Reported as "la chat non carica correttamente le foto", which
+     * is exactly what it looks like from outside.
+     *
+     * <p>The message was lost as well: {@code model.addAttribute} before a redirect is discarded -
+     * it needs flash attributes - so the athlete saw the page break and was told nothing about why.
+     *
+     * <p>{@code errorKey} and not {@code chatError}: the thread fragment reads the first, and the
+     * second was a name nothing rendered.
+     */
+    private String refuse(Model model, UUID userId, UUID conversationId, String errorKey) {
+        model.addAttribute("errorKey", errorKey);
+        putThreadOnModel(model, userId, conversationId);
         return "fragments/chat-messages :: threadRefresh";
     }
 

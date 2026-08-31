@@ -91,7 +91,11 @@
     if (!form || form.tagName !== "FORM" || !form.classList.contains("chat-form")) {
       return;
     }
-    var input = form.querySelector('input[name="message"]');
+    // [name="message"] senza il tipo: il campo della chat e' un <textarea>, non un <input>, quindi
+    // questo selettore non trovava mai niente e la bolla provvisoria non e' mai comparsa. Chi
+    // scriveva vedeva il proprio messaggio sparire dalla casella e ricomparire solo a risposta
+    // arrivata, che sui secondi di attesa del modello si legge come "non e' partito".
+    var input = form.querySelector('[name="message"]');
     var thread = document.getElementById("thread");
     if (!input || !input.value.trim()) {
       return;

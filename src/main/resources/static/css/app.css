@@ -3587,6 +3587,26 @@ a.memory-card:hover .memory-more { color: var(--accent-text); }
 .chat-form #chat-input:focus-visible { outline: none; }
 /* Il fuoco si vede sulla scatola intera, non sul campo che dentro non ha bordi suoi. */
 .chat-form:focus-within { border-color: var(--accent-line); }
+/*
+  Le foto scelte, e la riga che dice che ci si puo' scrivere accanto.
+
+  Tutte e due su una riga propria sotto alla casella: la barra della chat e' una griglia di tre
+  colonne - testo, graffetta, invio - e un quarto elemento in linea stringerebbe proprio il campo di
+  testo, che e' la cosa per cui la barra esiste. flex-basis 100% le manda a capo dentro alla stessa
+  scatola, cosi' restano dentro al bordo che si accende quando la barra ha il fuoco.
+
+  Il nome del file e' testo dell'atleta: 12.5px come le altre note, e mai innerHTML - app.js lo
+  scrive con textContent.
+*/
+.chat-chosen,
+.chat-photo-hint {
+  flex: 0 0 100%;
+  margin: 6px 4px 0;
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+.chat-chosen { color: var(--accent-text); }
+
 /* I due comandi, in fondo a destra. */
 .chat-form .chat-clip { margin-left: auto; }
 .chat-send {

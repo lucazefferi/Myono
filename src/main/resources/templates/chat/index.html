@@ -110,6 +110,29 @@
                     th:attr="aria-label=#{chat.send}" th:title="#{chat.send}">
                 <span aria-hidden="true">&#8593;</span>
             </button>
+
+            <!--/*
+              Quali foto sono state scelte, e che si puo' scriverci accanto.
+
+              Sceglierne una non lasciava alcun segno: il campo file sta dentro all'etichetta con la
+              macchina fotografica, quindi non si vede, e la casella di testo restava vuota come
+              prima. Da fuori e' indistinguibile da un allegato che non e' stato preso - "la chat non
+              carica correttamente le foto" - e chi non sa che la foto e' li' preme invia senza
+              scrivere niente. Da cui la seconda meta' della segnalazione: "quando carico delle foto
+              devo poter allegare un messaggio di testo". Si e' sempre potuto; non si vedeva.
+
+              .magic-fill-chosen e non una classe nuova: app.js riempie questo paragrafo per
+              qualunque modulo lo contenga - la scansione delle schede e la correzione di un pasto lo
+              usano gia' - quindi qui basta il markup. Il commento in quella funzione racconta la
+              stessa storia, ed e' la terza volta che capita: e' il segno che il pezzo mancante era
+              questo, non il codice.
+            */-->
+            <p class="magic-fill-chosen chat-chosen" hidden
+               th:attr="data-many=#{photo.chosen.many}"></p>
+            <p class="muted chat-photo-hint" th:if="${canSendPhotos}"
+               th:text="#{chat.photo.hint}">
+                You can write a message with the photo.
+            </p>
         </form>
 
         <!--/* Shoes, because what the coach is reading while you wait is your running. The
