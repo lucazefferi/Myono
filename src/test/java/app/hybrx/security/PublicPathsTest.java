@@ -45,17 +45,26 @@ class PublicPathsTest {
      *       conditions accepted blind.
      *   <li><b>A machine callback</b> — {@code /webhooks/strava}, which cannot hold a session and is
      *       checked by its subscription id instead.
-     *   <li><b>Decoration shipped in the jar</b> — stylesheets, scripts, fonts, artwork, the error
-     *       pages. Uploads are deliberately absent: those are served per owner by their own
-     *       controller.
+     *   <li><b>Decoration shipped in the jar</b> — stylesheets, scripts, fonts, artwork, both
+     *       favicons, the error pages. Uploads are deliberately absent: those are served per owner by
+     *       their own controller.
+     *   <li><b>The manifest</b> — {@code /manifest.json}, which the browser fetches without
+     *       credentials by specification. Behind the password it would answer with the sign-in page,
+     *       the browser would not find a JSON, and it would offer "create a shortcut" with a name
+     *       anybody can rewrite — which is the whole thing the manifest exists to avoid. It says the
+     *       application's name and icon and nothing about anybody.
      * </ul>
+     *
+     * <p>Two entries were added with the installable-app work and this list was not: it is the test
+     * doing its job. Both are things a browser has to be able to read before there is anyone to
+     * authenticate, and neither says anything about an athlete.
      */
     private static final List<String> EXPECTED = List.of(
             "/", "/login", "/login/throttled", "/register", "/privacy-policy",
             "/terms",
             "/webhooks/strava",
             "/css/**", "/js/**", "/vendor/**", "/fonts/**", "/img/**",
-            "/favicon.ico", "/error/**");
+            "/manifest.json", "/favicon.ico", "/favicon.svg", "/error/**");
 
     @Test
     @DisplayName("nothing is public that is not on the list")
@@ -75,9 +84,22 @@ class PublicPathsTest {
         assertThat(source()).contains(".anyRequest().authenticated()");
     }
 
-    /** The string literals inside the {@code requestMatchers(...).permitAll()} call. */
+    /**
+     * The string literals inside the {@code requestMatchers(...).permitAll()} call.
+     *
+     * <p>Line comments stripped first, and it is not tidiness. The block is commented - each entry
+     * says why it is open - and the comment explaining {@code /manifest.json} quotes the path it is
+     * about. Read as code, those quotes are extra public paths: the list came back with
+     * "/manifest.json" twice and with "Crea scorciatoia" in it, which is a Chrome menu entry. A
+     * guard that reports paths nobody granted is a guard that gets edited until it stops
+     * complaining.
+     *
+     * <p>Line comments only, and never a {@code /*} stripper: {@code "/css/**"} contains the
+     * characters that open a block comment, so one would swallow the rest of the list and leave this
+     * test looking for a block that is no longer there. Found by writing it that way first.
+     */
     private static List<String> permitAllPaths() throws IOException {
-        String source = source();
+        String source = source().replaceAll("(?m)//[^\n]*", "");
         int start = source.indexOf(".requestMatchers(");
         int end = source.indexOf(".permitAll()", start);
         assertThat(start).as("the permitAll block is still where this test looks").isNotNegative();
