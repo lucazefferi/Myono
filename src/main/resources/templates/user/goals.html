@@ -28,7 +28,7 @@
         </p>
     </div>
 
-    <form th:action="@{/goals}" th:object="${form}" method="post">
+    <form id="goals-form" th:action="@{/goals}" th:object="${form}" method="post">
 
         <!--/*
           ---------- what you train, and how much of it a week ----------
@@ -288,6 +288,7 @@
             <button class="btn btn-primary mt-24" type="submit" th:text="#{goals.save}">Save</button>
         </div>
     </form>
+    <div th:replace="~{fragments/save-bar :: floating('goals-form')}"></div>
 
     <!--/*
       Fixed, and last, where somebody who has just typed a weight target will read it. Not a

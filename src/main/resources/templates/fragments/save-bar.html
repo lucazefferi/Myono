@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<!--
+  Il "salva modifiche" in sovraimpressione.
+
+  Chiesto per l'agenda e poi per tutto il resto: "ogni sezione che prevede la modifica di qualcosa
+  deve avere bottone salva modifiche in sovraimpressione". Il motivo si vede sulla pagina degli
+  obiettivi con la tastiera aperta - il salva sta in fondo a una pagina lunga, sotto la tastiera, e
+  per premerlo bisogna chiudere la tastiera e scorrere fino in fondo.
+
+  Un frammento e non tre copie: e' lo stesso controllo in tre posti, e tre copie sarebbero tre
+  controlli che divergono al primo che ne tocca uno.
+
+  Non e' un modulo: e' un bottone che punta a un modulo per id (l'attributo form). Cosi' funziona
+  anche dove il modulo e' altrove nella pagina - nell'agenda i campi stanno dentro le carte delle
+  sedute - e non serve annidare moduli, che il browser scarta.
+
+  Nascosto finche' non c'e' niente da salvare, e lo scopre app.js: da fermo un salva sempre presente
+  sopra la barra rapida e' un ingombro permanente per un'azione che si fa una volta ogni tanto.
+-->
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<body>
+<div th:fragment="floating(formId)" class="save-float" hidden th:attr="data-watch=${formId}">
+    <!--/* L'avviso, piccolo e discreto: finche' la barra e' li' quello che si vede non e' quello che
+         e' salvato. Grigio come le altre note, con un solo pallino nel colore dell'accento. */-->
+    <span class="save-float-warn">
+        <span class="save-float-dot" aria-hidden="true"></span>
+        <span th:text="#{save.unsaved}">Not saved yet</span>
+    </span>
+    <button class="btn btn-primary btn-small" type="submit" th:attr="form=${formId}"
+            th:text="#{save.changes}">Save changes</button>
+</div>
+</body>
+</html>

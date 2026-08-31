@@ -7503,7 +7503,7 @@ body.is-dragging-session * {
   Nascosta finche' non c'e' niente da salvare - hidden nel markup, tolto da app.js al primo
   spostamento - quindi chi apre la pagina per leggerla non se la trova mai davanti.
 */
-.agenda-save {
+.save-float {
   position: fixed;
   display: flex;
   align-items: center;
@@ -7520,10 +7520,10 @@ body.is-dragging-session * {
   border: 1px solid var(--line);
   box-shadow: var(--shadow-panel);
 }
-.agenda-save .btn { margin-top: 0; white-space: nowrap; }
+.save-float .btn { margin-top: 0; white-space: nowrap; }
 /* Piccolo e discreto: lo stesso grigio del resto delle note, e un pallino nel colore dell'accento
    che e' l'unica cosa colorata - quanto basta perche' la riga si veda senza gridare. */
-.agenda-save-warn {
+.save-float-warn {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -7535,7 +7535,7 @@ body.is-dragging-session * {
   color: var(--mut);
   white-space: nowrap;
 }
-.agenda-save-dot {
+.save-float-dot {
   width: 6px;
   height: 6px;
   border-radius: 50%;

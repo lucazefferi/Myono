@@ -11,7 +11,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * Spostare una seduta non ricarica piu' la pagina.
+ * Il "salva modifiche" in sovraimpressione, e la settimana che non si ricarica piu' da sola.
  *
  * <p>Segnalato cosi': <i>"ora spostando una sessione automaticamente ricarica la pagina, non va
  * bene. Metti un bottone in sovraimpressione fisso, piccolo in basso al centro con scritto salva
@@ -21,8 +21,13 @@ import org.junit.jupiter.api.Test;
  * erano quattro caricamenti di pagina, ognuno dei quali riportava in cima chi era a meta' della
  * settimana. Adesso il trascinamento riscrive un campo e basta, e parte tutto insieme quando si
  * preme salva - la stessa forma che la settimana proposta ha sempre avuto.
+ *
+ * <p>E poi, subito dopo: <i>"ogni sezione che prevede la modifica di qualcosa deve avere bottone
+ * salva modifiche in sovraimpressione"</i>. Segnalato con la pagina degli obiettivi e la tastiera
+ * aperta: il salva stava in fondo a una pagina lunga, sotto la tastiera, e per premerlo bisognava
+ * chiudere la tastiera e scorrere fino in fondo.
  */
-class AgendaSaveBarTest {
+class SaveFloatTest {
 
     private static final Path PAGE = Path.of("src/main/resources/templates/training/planned.html");
     private static final Path CSS = Path.of("src/main/resources/static/css/app.css");
@@ -34,11 +39,21 @@ class AgendaSaveBarTest {
         return Files.readString(path, StandardCharsets.UTF_8);
     }
 
-    /** Comments name the mistake being avoided, so a search over the raw file matches the cure. */
-    private static String withoutComments(String source) {
+    /**
+     * Comments name the mistake being avoided, so a search over the raw file matches the cure.
+     *
+     * <p>Two strippers and not one. A template's comments are HTML comments and nothing else, and
+     * running a {@code /*...*}{@code /} stripper over one is a trap this test fell into: {@code
+     * accept="image/*"} opens a block comment that closes at the next {@code *}{@code /} in the
+     * file, taking half the page with it - including the form this was looking for.
+     */
+    private static String withoutMarkupComments(String template) {
+        return template.replaceAll("(?s)<!--.*?-->", "");
+    }
+
+    private static String withoutCodeComments(String source) {
         return source
                 .replaceAll("(?s)/\\*.*?\\*/", "")
-                .replaceAll("(?s)<!--.*?-->", "")
                 .replaceAll("(?m)^\\s*//[^\n]*", "");
     }
 
@@ -52,7 +67,7 @@ class AgendaSaveBarTest {
     @Test
     @DisplayName("ogni seduta porta il giorno in cui finira', legato al modulo del salva")
     void everySessionCarriesItsDay() throws IOException {
-        String page = withoutComments(read(PAGE));
+        String page = withoutMarkupComments(read(PAGE));
 
         assertThat(page).contains("class=\"agenda-day-field\" form=\"agenda-moves\"");
         assertThat(page).contains("th:name=\"'day-' + ${booked.id()}\"");
@@ -64,26 +79,35 @@ class AgendaSaveBarTest {
     @Test
     @DisplayName("il salva e' un bottone fisso in basso al centro, nascosto finche' non serve")
     void theSaveBarIsFixedAndHidden() throws IOException {
-        String page = withoutComments(read(PAGE));
+        String page = withoutMarkupComments(read(PAGE));
         String css = read(CSS);
 
         assertThat(page).contains(
-                "<form id=\"agenda-moves\" class=\"agenda-save\" th:action=\"@{/planned/move}\""
-                + " method=\"post\" hidden>");
-        assertThat(page).contains("th:text=\"#{planned.saveMoves}\"");
+                "<form id=\"agenda-moves\" th:action=\"@{/planned/move}\" method=\"post\"></form>");
         assertThat(page)
+                .as("la barra e' il frammento condiviso, non una copia")
+                .contains("~{fragments/save-bar :: floating('agenda-moves')}");
+
+        String bar = withoutMarkupComments(read(Path.of(
+                "src/main/resources/templates/fragments/save-bar.html")));
+        assertThat(bar).contains("class=\"save-float\" hidden");
+        assertThat(bar).contains("th:text=\"#{save.changes}\"");
+        assertThat(bar)
                 .as("e accanto l'avviso, perche' finche' la barra e' li' lo schermo e il salvato"
                         + " non dicono la stessa cosa")
-                .contains("class=\"agenda-save-warn\"")
-                .contains("th:text=\"#{planned.unsavedMoves}\"");
+                .contains("class=\"save-float-warn\"")
+                .contains("th:text=\"#{save.unsaved}\"");
+        assertThat(bar)
+                .as("un bottone che punta al modulo per id, cosi' non serve annidare moduli")
+                .contains("th:attr=\"form=${formId}\"");
 
-        int rule = css.indexOf(".agenda-save {");
+        int rule = css.indexOf(".save-float {");
         assertThat(rule).as("la barra ha una regola sua").isGreaterThan(0);
         String block = css.substring(rule, css.indexOf('}', rule));
         assertThat(css)
                 .as("piccolo e discreto: nessun colore addosso al testo, solo il pallino")
-                .contains(".agenda-save-warn {")
-                .contains(".agenda-save-dot {");
+                .contains(".save-float-warn {")
+                .contains(".save-float-dot {");
         assertThat(block)
                 .contains("position: fixed")
                 .contains("left: 50%")
@@ -101,7 +125,7 @@ class AgendaSaveBarTest {
     @Test
     @DisplayName("il trascinamento non spedisce niente: scopre il salva")
     void theDropDoesNotSubmit() throws IOException {
-        String js = withoutComments(read(JS));
+        String js = withoutCodeComments(read(JS));
 
         int module = js.indexOf("document.querySelector('.agenda-week')");
         assertThat(module).as("il modulo della settimana prenotata").isGreaterThan(0);
@@ -111,7 +135,7 @@ class AgendaSaveBarTest {
                 .as("nessun invio al rilascio: era form.requestSubmit()")
                 .doesNotContain("form.requestSubmit");
         assertThat(block)
-                .contains("somethingToSave()")
+                .contains("somethingToSave(")
                 .as("e il giorno finisce nel campo che il salva spedisce")
                 .contains(".agenda-day-field");
     }
@@ -124,7 +148,7 @@ class AgendaSaveBarTest {
     @Test
     @DisplayName("una seduta gia' sul suo giorno non e' uno spostamento")
     void movingToTheSameDayCostsNothing() throws IOException {
-        String service = withoutComments(read(
+        String service = withoutCodeComments(read(
                 Path.of("src/main/java/app/hybrx/service/PlannedSessionService.java")));
 
         assertThat(service).contains("if (day.equals(session.getPlannedOn())) {");
@@ -140,7 +164,7 @@ class AgendaSaveBarTest {
     @Test
     @DisplayName("un post solo raccoglie tutti gli spostamenti")
     void oneEndpointTakesTheLot() throws IOException {
-        String controller = withoutComments(read(CONTROLLER));
+        String controller = withoutCodeComments(read(CONTROLLER));
 
         assertThat(controller).contains("@PostMapping(\"/planned/move\")");
         assertThat(controller)
@@ -149,5 +173,52 @@ class AgendaSaveBarTest {
         assertThat(controller)
                 .as("lo spostamento singolo resta, ed e' la strada di chi non ha JavaScript")
                 .contains("@PostMapping(\"/planned/{sessionId}/move\")");
+    }
+
+    /**
+     * Ogni pagina con un modulo da modificare porta la barra, e la porta dal frammento.
+     *
+     * <p>Le pagine con piu' moduli piccoli - il peso, i pasti - restano fuori di proposito: una barra
+     * che salva un modulo solo deve poterne indicare uno solo, e su quelle pagine non c'e' un modulo
+     * "principale" da indicare.
+     */
+    @Test
+    @DisplayName("obiettivi, profilo e coach hanno la barra, e ognuna dice quale modulo salva")
+    void everyEditablePageCarriesIt() throws IOException {
+        record Page(String file, String formId) { }
+        for (Page page : new Page[] {
+                new Page("user/goals.html", "goals-form"),
+                new Page("user/profile.html", "profile-form"),
+                new Page("ai/coach.html", "coach-tone-form"),
+                new Page("training/planned.html", "agenda-moves") }) {
+
+            String markup = withoutMarkupComments(
+                    read(Path.of("src/main/resources/templates/" + page.file())));
+            assertThat(markup)
+                    .as(page.file() + " porta la barra")
+                    .contains("~{fragments/save-bar :: floating('" + page.formId() + "')}");
+            assertThat(markup)
+                    .as(page.file() + " ha il modulo che la barra indica")
+                    .contains("id=\"" + page.formId() + "\"");
+        }
+    }
+
+    /**
+     * Un campo scritto da script non emette niente, quindi il trascinamento lo dice a voce - e la
+     * barra lo sente come sente qualunque altra modifica. Una regola sola per tutte le pagine.
+     */
+    @Test
+    @DisplayName("la barra compare quando il modulo che sorveglia cambia")
+    void theBarListensToItsOwnForm() throws IOException {
+        String js = withoutCodeComments(read(JS));
+
+        assertThat(js).contains("document.querySelectorAll('.save-float[data-watch]')");
+        assertThat(js)
+                .as("chiede al campo a quale modulo appartiene, cosi' vale anche per i campi"
+                        + " agganciati per attributo form")
+                .contains("field.form ? field.form.id : null");
+        assertThat(js)
+                .as("e il trascinamento dice che il campo e' cambiato")
+                .contains("field.dispatchEvent(new Event('input', { bubbles: true }))");
     }
 }

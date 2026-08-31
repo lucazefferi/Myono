@@ -20,7 +20,7 @@
           anything. Each carries its own description, because "Strict" alone does not tell anybody
           what they are about to get.
         */-->
-        <form th:action="@{/coach}" method="post">
+        <form id="coach-tone-form" th:action="@{/coach}" method="post">
             <fieldset class="tone-group">
                 <legend th:text="#{coach.tone.general}">Coach</legend>
                 <label class="tone" th:each="choice : ${choices}">
@@ -56,6 +56,7 @@
             <button class="btn btn-primary" type="submit" th:text="#{coach.tone.save}">Save</button>
         </form>
     </div>
+    <div th:replace="~{fragments/save-bar :: floating('coach-tone-form')}"></div>
 
     <!--/*
       Stated plainly, and last. A tone setting that could change what the coach is willing to

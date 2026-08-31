@@ -1536,6 +1536,46 @@
 })();
 
 /* ---------------------------------------------------------------------------
+ * The floating "save changes", revealed by the form it watches.
+ *
+ * "Ogni sezione che prevede la modifica di qualcosa deve avere bottone salva
+ * modifiche in sovraimpressione." The bar is in the markup on every such page and
+ * starts hidden: a save that is always there, over the quick bar, is a permanent
+ * obstruction for something done once in a while, and on a page nobody edited it
+ * would be a button with nothing behind it.
+ *
+ * Listening on the document rather than on each form, and asking the field which
+ * form it belongs to. That is what lets one rule serve both shapes: the goals and
+ * the profile keep their fields inside the form, while the agenda's day fields sit
+ * out among the session cards and reach their form through the form attribute -
+ * where an event bubbling up the DOM never passes the form at all.
+ * ------------------------------------------------------------------------- */
+(function () {
+  var bars = document.querySelectorAll('.save-float[data-watch]');
+  if (!bars.length) {
+    return;
+  }
+
+  function reveal(event) {
+    var field = event.target;
+    var owner = field && field.form ? field.form.id : null;
+    if (!owner) {
+      return;
+    }
+    bars.forEach(function (bar) {
+      if (bar.dataset.watch === owner) {
+        bar.hidden = false;
+      }
+    });
+  }
+
+  // Capture, so a handler that stops the event on its way up cannot also stop the
+  // page from admitting that something was edited.
+  document.addEventListener('input', reveal, true);
+  document.addEventListener('change', reveal, true);
+})();
+
+/* ---------------------------------------------------------------------------
  * Dragging a booked session onto another day.
  *
  * The same gesture as the proposed week above, and now the same bargain: the drop
@@ -1566,7 +1606,6 @@
 
   var dragging = null;
   var pointerId = null;
-  var saveBar = document.getElementById('agenda-moves');
 
   function dayUnder(x, y) {
     var element = document.elementFromPoint(x, y);
@@ -1614,10 +1653,17 @@
     }
   }
 
-  /* Nothing is saved until this is pressed, so it only exists once there is something to save. */
-  function somethingToSave() {
-    if (saveBar) {
-      saveBar.hidden = false;
+  /*
+   * Says the form changed, and lets the save bar hear it like it hears anything else.
+   *
+   * A value written by script fires nothing, so without this the bar would need a reference to it
+   * here - and then every page with a save bar would need its own way of revealing it. One event
+   * instead: the field says it changed, and the bar that watches its form appears.
+   */
+  function somethingToSave(item) {
+    var field = item.querySelector('.agenda-day-field');
+    if (field) {
+      field.dispatchEvent(new Event('input', { bubbles: true }));
     }
   }
 
@@ -1684,7 +1730,7 @@
 
     // Dropped outside the week, or back where it started: nothing happened.
     if (place(moving, target)) {
-      somethingToSave();
+      somethingToSave(moving);
     }
   });
 
@@ -1710,7 +1756,7 @@
     event.preventDefault();
     var target = week.querySelector('.agenda-day[data-day="' + select.value + '"]');
     if (place(item, target)) {
-      somethingToSave();
+      somethingToSave(item);
     }
     // Closes the panel the picker lives in, so the session is visible where it landed rather than
     // behind the controls that put it there.
