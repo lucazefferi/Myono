@@ -170,7 +170,9 @@ class RememberMeTest {
         assertThat(users).contains("rememberedDevices.removeUserTokens(account.getEmail());");
         assertThat(users.indexOf("account.setPasswordHash(passwordEncoder.encode(newPassword));"))
                 .as("and it happens with the change, not somewhere that might not be reached")
-                .isLessThan(users.indexOf("rememberedDevices.removeUserTokens("));
+                // The exact call this method makes, not the first revocation in the file: deleting
+                // an account revokes them too, from a different variable and further up.
+                .isLessThan(users.indexOf("rememberedDevices.removeUserTokens(account.getEmail())"));
     }
 
     /** And the control is real now, rather than a disabled placeholder with "presto" beside it. */

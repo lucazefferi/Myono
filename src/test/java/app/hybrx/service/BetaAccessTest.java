@@ -221,10 +221,19 @@ class BetaAccessTest {
     void deletingAnAccountForgetsTheAddress() throws IOException {
         String users = read(Path.of("src/main/java/app/hybrx/service/UserService.java"));
 
-        int forget = users.indexOf("beta::forget");
+        int forget = users.indexOf("beta.forget(email)");
         assertThat(forget).as("la riga viene tolta").isGreaterThan(0);
         assertThat(forget)
                 .as("prima della cancellazione, o l'indirizzo non c'e' piu' da leggere")
                 .isLessThan(users.indexOf("users.deleteById(userId)"));
+
+        // L'altra cosa agganciata all'indirizzo e non all'account: la tabella dei dispositivi
+        // ricordati di Spring, indicizzata sul nome utente e senza chiave esterna verso users. Il
+        // gettone rimasto non fa entrare nessuno - l'account che dovrebbe caricare non c'e' piu' -
+        // ma e' un indirizzo scritto da qualche parte dopo una cancellazione che promette il
+        // contrario.
+        int devices = users.indexOf("rememberedDevices.removeUserTokens(email)");
+        assertThat(devices).as("anche i dispositivi ricordati se ne vanno").isGreaterThan(0);
+        assertThat(devices).isLessThan(users.indexOf("users.deleteById(userId)"));
     }
 }

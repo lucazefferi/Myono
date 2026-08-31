@@ -149,7 +149,16 @@ public class UserService {
         // porta via. Lasciarla vorrebbe dire due cose, tutte e due sbagliate: un indirizzo ancora
         // scritto da qualche parte dopo che il suo proprietario ha chiesto di essere dimenticato, e
         // la porta lasciata aperta per chiunque si registri con quell'indirizzo domani.
-        users.findById(userId).map(UserAccount::getEmail).ifPresent(beta::forget);
+        users.findById(userId).map(UserAccount::getEmail).ifPresent(email -> {
+            beta.forget(email);
+            // E i dispositivi ricordati, che sono l'altra cosa che non se ne va da sola: la tabella
+            // di Spring e' indicizzata sul nome utente - cioe' sull'indirizzo - e non ha una chiave
+            // esterna verso questa. Il gettone rimasto non fa entrare nessuno, perche' l'account che
+            // dovrebbe caricare non esiste piu'; resta pero' un indirizzo scritto in una tabella
+            // dopo che il suo proprietario ha chiesto di essere cancellato, e l'informativa dice che
+            // non resta niente. Lo stesso richiamo che fa il cambio password, per un motivo diverso.
+            rememberedDevices.removeUserTokens(email);
+        });
         users.deleteById(userId);
     }
 
