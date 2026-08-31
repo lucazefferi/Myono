@@ -53,6 +53,20 @@ public class TrainingPlan {
     private Instant updatedAt = Instant.now();
 
     /**
+     * Where this schedule sits in its owner's library, lowest first.
+     *
+     * <p>V68. The list used to be ordered by {@link #updatedAt} descending, which is the order things
+     * were last touched rather than an order anybody chose: A-Forza, B-Metabolico and C-Ipertrofia
+     * came out C, A, B. The letters are in those names because the sequence means something.
+     *
+     * <p>Zero for a schedule that has never been placed, which sorts it above the numbered ones and
+     * leaves {@code updatedAt} to break the tie — so a brand new schedule still arrives at the top,
+     * where it was before, and stays there until somebody moves something.
+     */
+    @Column(name = "position", nullable = false)
+    private short position;
+
+    /**
      * Cascade and orphan removal, so deleting a day takes its exercises with it without a second
      * statement anyone could forget. Eager because a plan is never useful without its days and is
      * always rendered whole — a lazy list here would only produce a lazy-loading error the moment
@@ -196,6 +210,14 @@ public class TrainingPlan {
 
     public String getName() {
         return name;
+    }
+
+    public short getPosition() {
+        return position;
+    }
+
+    public void setPosition(short position) {
+        this.position = position;
     }
 
     public Instant getUpdatedAt() {

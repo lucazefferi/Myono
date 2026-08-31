@@ -13,6 +13,7 @@ import app.hybrx.util.IdGenerator;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import org.slf4j.Logger;
@@ -67,7 +68,7 @@ public class TrainingPlanService {
     }
 
     /**
-     * The athlete's most recently touched schedules, for the dashboard card.
+     * The first few schedules of the athlete's library, for the dashboard card.
      *
      * <p>Returns records rather than entities: {@code open-in-view} is off, so an entity reaching a
      * template would fail the moment it touched a lazy field, and a view that can only read a DTO
@@ -75,21 +76,22 @@ public class TrainingPlanService {
      */
     @Transactional(readOnly = true)
     public List<TrainingPlanView> recent(UUID userId) {
-        return plans.findByUserIdOrderByUpdatedAtDesc(userId, PageRequest.of(0, RECENT_ON_DASHBOARD))
+        return plans.findByUserIdOrderByPositionAscUpdatedAtDesc(
+                        userId, PageRequest.of(0, RECENT_ON_DASHBOARD))
                 .stream().map(TrainingPlanService::toView).toList();
     }
 
-    /** All of them, newest first, for the list page. */
+    /** All of them, in the order the athlete put them in, for the list page. */
     @Transactional(readOnly = true)
     public List<TrainingPlanView> all(UUID userId) {
-        return plans.findByUserIdOrderByUpdatedAtDesc(userId).stream()
+        return plans.findByUserIdOrderByPositionAscUpdatedAtDesc(userId).stream()
                 .map(TrainingPlanService::toView).toList();
     }
 
     /** The bounded, most relevant slice exposed to the conversational coach. */
     @Transactional(readOnly = true)
     public List<TrainingPlanView> forCoach(UUID userId) {
-        return plans.findByUserIdOrderByUpdatedAtDesc(
+        return plans.findByUserIdOrderByPositionAscUpdatedAtDesc(
                         userId, PageRequest.of(0, MAX_PLANS_FOR_COACH))
                 .stream().map(TrainingPlanService::toView).toList();
     }
@@ -204,6 +206,76 @@ public class TrainingPlanService {
     public void moveExercise(UUID userId, UUID planId, UUID exerciseId, boolean up) {
         plans.findByIdAndUserId(planId, userId)
                 .ifPresent(plan -> plan.moveExercise(exerciseId, up));
+    }
+
+    /**
+     * Moves a whole schedule one place up or down the library.
+     *
+     * <p>The same gesture as {@link #moveExercise}, one level out, and asked for in the same breath:
+     * <i>"metti tasto per spostare le schede anche qua, mi urta avere ordine sballato delle
+     * lettere"</i>. The list was ordered by the last edit, so three schedules named A, B and C came
+     * out C, A, B - and the letters are in those names because the sequence means something.
+     *
+     * <p>Swaps the two positions rather than renumbering the library, exactly as an exercise does. It
+     * is the smallest write that says the truth and it cannot renumber anything it was not asked
+     * about. Both rows are the athlete's own or nothing happens: the neighbour comes from their own
+     * ordered list, so an id belonging to somebody else is simply not in it.
+     *
+     * <p>Positions are written out for the whole library the first time anything moves, because until
+     * then they can all be zero - a schedule created after V68 has never been placed. Swapping two
+     * zeroes would be a move that changes nothing, which is worse than an error: the athlete presses
+     * the arrow and the page comes back identical.
+     *
+     * <p>At the end of the library in the direction asked for, nothing happens. Deliberately not an
+     * error: pressing "up" on the first schedule is a normal thing to do with a thumb.
+     */
+    @Transactional
+    public void movePlan(UUID userId, UUID planId, boolean up) {
+        List<TrainingPlan> library = plans.findByUserIdOrderByPositionAscUpdatedAtDesc(userId);
+        int here = -1;
+        for (int at = 0; at < library.size(); at++) {
+            if (library.get(at).getId().equals(planId)) {
+                here = at;
+            }
+            // Numerate in the order they are already being read, so the first move preserves what the
+            // athlete was looking at instead of shuffling it.
+            library.get(at).setPosition((short) (at + 1));
+        }
+        int there = up ? here - 1 : here + 1;
+        if (here < 0 || there < 0 || there >= library.size()) {
+            return;
+        }
+        TrainingPlan moving = library.get(here);
+        TrainingPlan other = library.get(there);
+        short was = moving.getPosition();
+        moving.setPosition(other.getPosition());
+        other.setPosition(was);
+    }
+
+    /**
+     * A whole rearrangement of the library, applied in one go.
+     *
+     * <p>What the grip produces: the athlete drags two or three schedules into the order they want
+     * and presses save once, exactly as the week does. The arrows above are the same operation one
+     * step at a time, for a page with no script to drag with.
+     *
+     * <p>Every schedule of the library arrives, not only the moved ones - the page renumbers all of
+     * them from their place in the document, because it cannot know which ones the athlete touched
+     * and has no business tracking it. A place for an id that is not this athlete's is not found in
+     * their library and changes nothing.
+     *
+     * @param places the place each schedule should end up in, keyed by schedule
+     */
+    @Transactional
+    public void reorder(UUID userId, Map<UUID, Integer> places) {
+        for (TrainingPlan plan : plans.findByUserIdOrderByPositionAscUpdatedAtDesc(userId)) {
+            Integer place = places.get(plan.getId());
+            if (place != null) {
+                // Numbered from one, so a schedule created later - position zero, never placed - still
+                // arrives above the placed ones rather than in the middle of them.
+                plan.setPosition((short) Math.max(1, Math.min(Short.MAX_VALUE, place + 1)));
+            }
+        }
     }
 
     @Transactional

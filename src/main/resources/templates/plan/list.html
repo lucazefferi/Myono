@@ -52,14 +52,63 @@
         <p class="muted" th:if="${#lists.isEmpty(plans)}" th:text="#{plan.empty}">No schedules yet.</p>
 
         <ul class="plan-cards" th:unless="${#lists.isEmpty(plans)}">
-            <li th:each="plan : ${plans}" class="plan-card-row">
-                <a class="plan-card-link" th:href="@{'/plans/' + ${plan.id()}}">
-                    <span class="plan-card-head">
-                        <span class="plan-card-name" th:text="${plan.name()}">Push Day</span>
-                        <span class="plan-card-count"
-                              th:text="#{plan.exerciseSets(${plan.exercises().size()}, ${plan.totalSets()})}">3 esercizi · 12 serie</span>
+            <li th:each="plan, row : ${plans}" class="plan-card-row">
+                <!--/*
+                  La scheda e le sue frecce restano affiancate anche quando la riga va a capo sul
+                  telefono: sotto i 520px si stacca "esegui", non il comando che sposta la scheda di
+                  cui porta il nome accanto.
+                */-->
+                <span class="plan-card-main">
+                    <a class="plan-card-link" th:href="@{'/plans/' + ${plan.id()}}">
+                        <span class="plan-card-head">
+                            <span class="plan-card-name" th:text="${plan.name()}">Push Day</span>
+                            <span class="plan-card-count"
+                                  th:text="#{plan.exerciseSets(${plan.exercises().size()}, ${plan.totalSets()})}">3 esercizi · 12 serie</span>
+                        </span>
+                    </a>
+                    <!--/*
+                      Le stesse due frecce degli esercizi dentro una scheda, un livello piu' in su.
+                      Chieste cosi': "metti tasto per spostare le schede anche qua, mi urta avere
+                      ordine sballato delle lettere" - la libreria era ordinata per ultima modifica,
+                      quindi A-Forza, B-Metabolico e C-Ipertrofia uscivano C, A, B.
+
+                      Con una scheda sola non compaiono, e la freccia che punta fuori dalla lista non
+                      viene disegnata: un comando che non puo' fare niente e' un comando da spiegare.
+                    */-->
+                    <!--/*
+                      La stessa presa della programmazione settimanale, chiesta per nome: "la sezione
+                      schede deve avere icona per spostare le schede uguale a quella nella
+                      programmazione settimanale". Stesso disegno, stessa classe di regole, stesso
+                      gesto - si trascina la scheda dove va e si salva una volta sola.
+                    */-->
+                    <span class="plan-grip" aria-hidden="true" th:if="${plans.size() > 1}"></span>
+                    <!--/*
+                      Dove finira' questa scheda quando si salva, riscritta dal trascinamento. Come
+                      nell'agenda, agganciata al modulo per id: i campi stanno dentro alle righe, e
+                      ogni riga ha gia' i propri moduli.
+                    */-->
+                    <input type="hidden" class="plan-place-field" form="plan-order"
+                           th:name="'place-' + ${plan.id()}" th:value="${row.index}">
+                    <!--/*
+                      Le due frecce restano per chi non ha JavaScript, che non ha nemmeno il
+                      trascinamento: app.js le nasconde quando la presa funziona. Stessa scelta - e
+                      stessa ragione - dello spostamento a mano sotto la settimana proposta.
+                    */-->
+                    <span class="plan-move" th:if="${plans.size() > 1}">
+                        <form th:if="${!row.first}" method="post"
+                              th:action="@{'/plans/' + ${plan.id()} + '/move'}">
+                            <input type="hidden" name="direction" value="up">
+                            <button class="btn btn-quiet exercise-move-btn" type="submit"
+                                    th:attr="aria-label=#{plan.exercise.moveUp}">&#8593;</button>
+                        </form>
+                        <form th:if="${!row.last}" method="post"
+                              th:action="@{'/plans/' + ${plan.id()} + '/move'}">
+                            <input type="hidden" name="direction" value="down">
+                            <button class="btn btn-quiet exercise-move-btn" type="submit"
+                                    th:attr="aria-label=#{plan.exercise.moveDown}">&#8595;</button>
+                        </form>
                     </span>
-                </a>
+                </span>
                 <!--/* The bridge to the Tracker: this is the only place "Esegui Scheda" appears
                      besides the dashboard card, and it is the whole reason the library exists. */-->
                 <form th:action="@{'/plans/' + ${plan.id()} + '/execute'}" method="post">
@@ -68,6 +117,22 @@
                 </form>
             </li>
         </ul>
+        <!--/*
+          Il modulo del salva, vuoto: i posti sono i campi nascosti dentro alle righe. A spedirlo e'
+          la barra in sovraimpressione, lo stesso frammento della settimana, degli obiettivi e del
+          profilo.
+        */-->
+        <form id="plan-order" th:action="@{/plans/order}" method="post"
+              th:if="${plans.size() > 1}"></form>
+        <!--/*
+          Il th:if sta sul blocco e non sull'inclusione: th:replace ha precedenza 100 e th:if 300,
+          quindi affiancati l'inclusione avviene per prima e la condizione non decide piu' niente.
+          E' la quarta volta che questo progetto ci sbatte contro, ed e' FragmentPrecedenceTest che
+          l'ha fermata anche stavolta.
+        */-->
+        <th:block th:if="${plans.size() > 1}">
+            <div th:replace="~{fragments/save-bar :: floating('plan-order')}"></div>
+        </th:block>
     </div>
 </main>
 </body>

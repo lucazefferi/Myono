@@ -279,6 +279,57 @@ public class TrainingPlanController {
     }
 
     /**
+     * Saves a whole rearrangement of the library at once.
+     *
+     * <p>What the grip posts, and the same wire shape as the week's: one {@code place-<id>} field per
+     * schedule, renumbered by the drag from the order they ended up in on the page. One post carries
+     * the lot, so dragging three schedules is one save rather than three page loads.
+     */
+    @PostMapping("/plans/order")
+    public String reorder(@RequestParam java.util.Map<String, String> fields) {
+        plans.reorder(currentUser.get().id(), placesIn(fields));
+        return "redirect:/plans";
+    }
+
+    /**
+     * The place each schedule was dragged to, read out of the form.
+     *
+     * <p>A field that is not a schedule and a place that is not a number are both skipped rather than
+     * refused: the schedule then keeps the place it has, and losing the athlete's whole rearrangement
+     * because one field was malformed would be the wrong trade.
+     */
+    private static java.util.Map<UUID, Integer> placesIn(java.util.Map<String, String> fields) {
+        java.util.Map<UUID, Integer> places = new java.util.HashMap<>();
+        fields.forEach((name, value) -> {
+            if (!name.startsWith("place-")) {
+                return;
+            }
+            try {
+                places.put(UUID.fromString(name.substring(6)), Integer.parseInt(value.strip()));
+            } catch (RuntimeException unreadable) {
+                // Not an id, or not a number. Nothing to do: the place it has stands.
+            }
+        });
+        return places;
+    }
+
+    /**
+     * Moves a whole schedule one place up or down the library.
+     *
+     * <p><i>"Metti tasto per spostare le schede anche qua, mi urta avere ordine sballato delle
+     * lettere."</i> The list was ordered by the last edit, so A-Forza, B-Metabolico and C-Ipertrofia
+     * came out C, A, B.
+     *
+     * <p>A plain post and a redirect rather than a swap: the library is the whole page, so there is
+     * no fragment smaller than it to put back, and this way it works with scripts blocked.
+     */
+    @PostMapping("/plans/{planId}/move")
+    public String movePlan(@PathVariable UUID planId, @RequestParam String direction) {
+        plans.movePlan(currentUser.get().id(), planId, "up".equals(direction));
+        return "redirect:/plans";
+    }
+
+    /**
      * Moves an exercise one place up or down the schedule.
      *
      * <p>"Se aggiungo un esercizio nuovo ora va automaticamente in fondo... la progressione nelle

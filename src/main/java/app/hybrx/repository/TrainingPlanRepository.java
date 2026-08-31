@@ -19,9 +19,16 @@ public interface TrainingPlanRepository extends JpaRepository<TrainingPlan, UUID
     Optional<TrainingPlan> findByIdAndUserId(UUID id, UUID userId);
 
     /** Newest first: the dashboard shows the top few, the list page shows them all. */
-    List<TrainingPlan> findByUserIdOrderByUpdatedAtDesc(UUID userId, Pageable pageable);
+    /**
+     * The athlete's library, in the order they put it in.
+     *
+     * <p>Position first and the last edit second, which is what makes an unplaced schedule - position
+     * zero, straight out of {@code create} - arrive at the top where a new schedule has always been,
+     * and the placed ones keep the order they were dragged into. See V68.
+     */
+    List<TrainingPlan> findByUserIdOrderByPositionAscUpdatedAtDesc(UUID userId, Pageable pageable);
 
-    List<TrainingPlan> findByUserIdOrderByUpdatedAtDesc(UUID userId);
+    List<TrainingPlan> findByUserIdOrderByPositionAscUpdatedAtDesc(UUID userId);
 
     long countByUserId(UUID userId);
 }

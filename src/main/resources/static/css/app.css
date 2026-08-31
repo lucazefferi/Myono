@@ -1498,6 +1498,39 @@ input[type="file"] {
    cannot nest, a <button>'s <form> inside an <a> is invalid markup. */
 .plan-card-row { display: flex; align-items: stretch; gap: 8px; }
 .plan-card-row form { flex: 0 0 auto; display: flex; }
+/*
+  Il nome della scheda e le sue frecce, che sono una cosa sola.
+
+  Sotto i 520px la riga si impila e "esegui" scende sotto - vedi piu' giu' - ma le frecce no: un
+  comando che sposta la scheda deve restare accanto alla scheda che sposta, o diventa la freccia di
+  quale delle tre? Da qui un contenitore in mezzo, invece di tre figli affiancati che vanno a capo
+  tutti insieme.
+*/
+.plan-card-main {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  flex: 1 1 auto;
+  min-width: 0;
+  /* Le due frecce impilate sono alte 80px, il nome con il conteggio ne e' alto una sessantina: senza
+     questo la riga in mezzo alla lista - l'unica con tutte e due le frecce - sarebbe piu' alta delle
+     altre, che e' esattamente il tipo di sfasatura per cui le frecce sono state chieste. */
+  min-height: 80px;
+}
+/* In colonna, perche' la riga e' bassa: due frecce affiancate raddoppierebbero la larghezza che
+   tolgono al nome, che e' l'unica cosa per cui si guarda questa lista. */
+/* Le frecce restano nel documento e le nasconde app.js quando il trascinamento c'e': sono la strada
+   di chi non ha JavaScript, esattamente come lo spostamento a mano sotto la settimana proposta. */
+.plan-move { display: flex; flex-direction: column; justify-content: center; gap: 4px; }
+/* La riga che segue il dito: sollevata, e trasparente ai puntatori come le altre due, o
+   elementFromPoint restituirebbe lei e ogni rilascio finirebbe dove era gia'. */
+.plan-card-row.is-dragging {
+  position: relative;
+  z-index: 2;
+  opacity: .85;
+  pointer-events: none;
+}
+.plan-card-row.is-target > .plan-card-main > .plan-card-link { border-color: var(--accent); }
 .plan-card-link {
   display: block;
   flex: 1 1 auto;
@@ -1545,7 +1578,9 @@ input[type="file"] {
 */
 @media (max-width: 520px) {
   .plan-card-row { flex-direction: column; }
-  .plan-card-row form { width: 100%; }
+  /* Solo i figli diretti: le frecce stanno dentro .plan-card-main e restano larghe 38px accanto al
+     nome, mentre "esegui" prende la riga intera sotto. */
+  .plan-card-row > form { width: 100%; }
   .btn-run { width: 100%; align-self: stretch; }
 }
 
@@ -7504,8 +7539,14 @@ body.is-dragging-session * {
 .agenda-item-done { opacity: .6; }
 /* In fondo a destra, e i puntini li disegna il foglio di stile: il contenuto di uno
    pseudo-elemento non fa parte del documento, quindi sotto il dito non c'e' testo che una pressione
-   lunga possa selezionare. E' lo stesso rimedio - e lo stesso disegno - di .proposal-grip. */
-.agenda-grip {
+   lunga possa selezionare. E' lo stesso rimedio - e lo stesso disegno - di .proposal-grip.
+
+   La libreria delle schede usa questa e non una terza: "la sezione schede deve avere icona per
+   spostare le schede uguale a quella nella programmazione settimanale". E' la stessa presa per lo
+   stesso gesto, e tre copie degli stessi undici valori sono tre prese che prima o poi si somigliano
+   soltanto. */
+.agenda-grip,
+.plan-grip {
   flex: 0 0 auto;
   order: 9;
   display: inline-flex;
@@ -7522,8 +7563,10 @@ body.is-dragging-session * {
   user-select: none;
   -webkit-touch-callout: none;
 }
-.agenda-grip::before { content: "\28FF"; }
-.agenda-grip:active { cursor: grabbing; }
+.agenda-grip::before,
+.plan-grip::before { content: "\28FF"; }
+.agenda-grip:active,
+.plan-grip:active { cursor: grabbing; }
 
 /*
   ---------- salva modifiche ----------

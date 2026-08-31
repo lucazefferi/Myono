@@ -78,7 +78,8 @@ class AgendaGripSideTest {
         assertThat(read(PAGE))
                 .contains("<span class=\"agenda-grip\" aria-hidden=\"true\"></span>");
         assertThat(read(CSS))
-                .contains(".agenda-grip::before { content: \"\\28FF\"; }")
+                .as("la libreria delle schede si e' aggiunta alla stessa regola invece di copiarla")
+                .contains(".agenda-grip::before,\n.plan-grip::before { content: \"\\28FF\"; }")
                 .contains(".proposal-grip::before { content: \"\\28FF\"; }");
     }
 }
