@@ -24,7 +24,18 @@
       lang="it">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!--/*
+      Fisso al 100%, chiesto cosi': "elimina possibilita' di zoomare la pagina, visualizzazione deve
+      restare fisso al 100%". L'applicazione e' disegnata per una colonna larga quanto il telefono, e
+      zoomata perde i bordi - il numero dell'anello e meta' della barra rapida escono dallo schermo.
+
+      maximum-scale e user-scalable coprono il pizzico e il doppio tocco su Android e sul desktop.
+      Su iOS non bastano da soli: Safari li ignora da iOS 10 in poi, e li' lo zoom che si vedeva
+      arrivava da un'altra parte - un campo di testo sotto i 16px, che al fuoco fa ingrandire la
+      pagina da solo. E' per quello che tutti i campi adesso sono a 16px: vedi app.css.
+    */-->
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
     <title th:text="#{landing.title}">Hybrx — the coach that has read every one of your workouts</title>
     <meta name="description" th:attr="content=#{landing.description}"
           content="An AI training coach that reads your real workouts.">

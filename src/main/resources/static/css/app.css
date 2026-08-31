@@ -511,6 +511,12 @@ body {
   font-size: 16px;
   line-height: 1.5;
   min-height: 100vh;
+  /*
+    Niente doppio tocco per ingrandire, e niente attesa di 300ms per scoprire se il tocco era doppio.
+    La terza gamba del "visualizzazione fissa al 100%", dopo il meta viewport e i campi a 16px: quel
+    gesto e' l'unico modo di zoomare che il meta non copre nemmeno dove viene rispettato.
+  */
+  touch-action: manipulation;
 }
 
 /*
@@ -808,7 +814,18 @@ input[type="date"], input[type="time"], input[type="number"], textarea, select {
   color: var(--ink);
   border-radius: 999px;
   padding: 13px 18px;
-  font-size: 15px;
+  /*
+    SEDICI E NON QUINDICI, ed e' la meta' vera del "non si deve poter zoomare".
+
+    Safari su iPhone ingrandisce la pagina da solo quando si mette a fuoco un campo con il testo
+    sotto i 16px, e non c'e' meta viewport che glielo impedisca: user-scalable=no lo ignora da iOS 10.
+    Un pixel di differenza, e bastava toccare la barra della chat perche' la home restasse ingrandita
+    con l'anello e mezza barra rapida fuori dallo schermo.
+
+    Un pixel piu' grandi si leggono anche meglio, quindi non e' un prezzo: e' il minimo che il campo
+    doveva gia' avere, come il pavimento dei 12px che vale per tutto il resto.
+  */
+  font-size: 16px;
   appearance: none;
 }
 textarea { border-radius: var(--r-sm); }
@@ -3562,8 +3579,8 @@ a.memory-card:hover .memory-more { color: var(--accent-text); }
   overflow-y: auto;
   /* Due righe esatte e non una di piu': oltre, la conversazione sparisce sotto a cio' che si sta
      scrivendo. app.js alza la scatola fino a qui e poi la lascia scorrere.
-     3.8em = due interlinee (1.5 ciascuna) piu' i 12 pixel di spaziatura sopra e sotto, che a 15px
-     fanno 0.8em. Misurato: vuota 35, due righe 57, e da li' non sale piu'. */
+     3.8em = due interlinee (1.5 ciascuna) piu' i 12 pixel di spaziatura sopra e sotto, che a 16px
+     fanno 0.75em. Misurato: vuota 35, due righe 57, e da li' non sale piu'. */
   max-height: 3.8em;
   line-height: 1.5;
 }
@@ -7854,7 +7871,8 @@ body.is-dragging-session * {
   margin: 0;
   border-radius: 999px;
   padding: 11px 15px;
-  font-size: 15px;
+  /* Sedici, per la stessa ragione dei campi qui sopra: sotto, iOS ingrandisce la pagina al fuoco. */
+  font-size: 16px;
 }
 .box-chat-ask-input::placeholder { color: var(--mut2); opacity: 1; }
 .box-chat-ask-send {
@@ -8662,7 +8680,9 @@ details.macro-edit[open] > summary { margin-left: -8px; }
   margin-top: 6px;
   padding: 11px 13px;
   font-family: var(--sans);
-  font-size: 14px;
+  /* Sedici come tutti gli altri campi: sotto, iOS ingrandisce la pagina appena lo si tocca, e qui
+     era 14. Trovato dal test che cerca la stessa cosa in tutto il foglio, non a occhio. */
+  font-size: 16px;
   letter-spacing: 0;
   text-transform: none;
 }
