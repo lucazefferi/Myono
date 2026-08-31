@@ -36,14 +36,19 @@ class BackgroundChoiceTest {
     private static final Path MIGRATION =
             Path.of("src/main/resources/db/migration/V39__background_intensity.sql");
 
-    @ParameterizedTest
-    @DisplayName("every step has an English and an Italian label")
-    @EnumSource(Background.class)
-    void hasLabels(Background step) throws IOException {
-        assertThat(bundle("/messages.properties"))
-                .containsKey("appearance.background." + step.messageSuffix());
-        assertThat(bundle("/messages_it.properties"))
-                .containsKey("appearance.background." + step.messageSuffix());
+    /**
+     * The labels went with the control.
+     *
+     * <p>They were {@code appearance.background.*}, one per step, and they named three buttons that
+     * are no longer on any screen - which UnusedMessageKeyTest reads as exactly what it is: copy for
+     * something nobody can see. They come back written next to the buttons that need them, rather
+     * than sitting in both bundles waiting for a picture to be drawn.
+     */
+    @Test
+    @DisplayName("no bundle still carries a label for the control that left")
+    void theLabelsWentWithIt() throws IOException {
+        assertThat(bundle("/messages.properties")).doesNotContainKey("appearance.background");
+        assertThat(bundle("/messages_it.properties")).doesNotContainKey("appearance.background");
     }
 
     @ParameterizedTest
@@ -78,34 +83,58 @@ class BackgroundChoiceTest {
     }
 
     /**
-     * The choice is on the element before the page paints, and it works without JavaScript.
+     * The attribute is still written before the page paints; the control that set it is not.
      *
-     * <p>Same reasoning as the theme: an attribute applied by script after paint means the athlete sees
-     * the artwork they turned off, flash, and then the page they asked for. And the control is a submit
-     * button in the form that is already there, so it works with scripts blocked.
+     * <p><i>"Togli selettore sfondi impostandolo in automatico su spento per ora, poi generero'
+     * un'immagine da mettere in sfondo successivamente."</i> So the three buttons left the colour
+     * selector and the artwork is off for everybody. What stays is the attribute and everything
+     * behind it - the column, the enum, the CHECK, the two rules in the stylesheet - because this is
+     * a setting about to be needed again with a different picture behind it.
+     *
+     * <p>Removed from the markup rather than hidden: a hidden control is still in the document, still
+     * reachable by keyboard and still read out by a screen reader.
      */
     @Test
-    @DisplayName("the layout writes the attribute and offers the three steps as buttons")
-    void theLayoutRendersTheControl() throws IOException {
+    @DisplayName("the layout writes the attribute, and no longer offers the three steps")
+    void theLayoutWritesTheAttributeOnly() throws IOException {
         String layout = Files.readString(LAYOUT, StandardCharsets.UTF_8);
 
-        assertThat(layout).contains("data-background=${background}");
         assertThat(layout)
-                .contains("th:each=\"step : ${backgrounds}\"")
-                .contains("name=\"background\"")
-                .as("the current step is marked for a screen reader too, not by colour alone")
-                .contains("aria-current=${step.id() == background} ? 'true' : null");
+                .as("the choice is on the element before the page paints, as it always was")
+                .contains("data-background=${background}");
+        assertThat(layout)
+                .as("the control is out while there is no artwork to turn down")
+                .doesNotContain("th:each=\"step : ${backgrounds}\"")
+                .doesNotContain("name=\"background\"");
     }
 
     /** An unrecognised value can only become the default; it can never reach the page. */
     @Test
-    @DisplayName("anything unexpected falls back to the artwork as drawn")
+    @DisplayName("anything unexpected falls back to no artwork at all")
     void unknownValuesFallBack() {
         assertThat(Background.fromId("soft")).contains(Background.SOFT);
         assertThat(Background.fromId(" OFF ")).as("trimmed and case-folded").contains(Background.OFF);
         assertThat(Background.fromId("<script>")).isEmpty();
-        assertThat(Background.fromIdOrDefault("<script>")).isEqualTo(Background.FULL);
-        assertThat(Background.fromIdOrDefault(null)).isEqualTo(Background.FULL);
+        assertThat(Background.fromIdOrDefault("<script>")).isEqualTo(Background.OFF);
+        assertThat(Background.fromIdOrDefault(null)).isEqualTo(Background.OFF);
+    }
+
+    /**
+     * And every account is answered "off", not only the ones created from now on.
+     *
+     * <p>The default settles what a new row gets; the accounts that already exist carry whatever they
+     * chose, and one of them choosing "full" would be an athlete looking at an artwork nobody else
+     * can see and nobody can switch off.
+     */
+    @Test
+    @DisplayName("V67 turns the artwork off for the accounts that already exist")
+    void everyAccountIsTurnedOff() throws IOException {
+        String migration = Files.readString(
+                Path.of("src/main/resources/db/migration/V67__mono_palette_and_background_off.sql"),
+                StandardCharsets.UTF_8);
+
+        assertThat(migration).contains("ALTER COLUMN preferred_background SET DEFAULT 'off'");
+        assertThat(migration).contains("SET preferred_background = 'off'");
     }
 
     private static Properties bundle(String resource) throws IOException {

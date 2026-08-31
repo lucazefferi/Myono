@@ -412,6 +412,39 @@
 */
 :root[data-accent="volt"] { --accent-base: #d7ff2e; --accent-2: #f2f4f7; }
 :root[data-accent="ice"] { --accent-base: #4fe3b0; --accent-2: #7dd3fc; }
+:root[data-accent="mono"] { --accent-base: #ffffff; --accent-2: #b9c0cc; }
+
+/*
+  ---------- bianco e nero, l'unico accento che si inverte ----------
+
+  Gli altri sei sono lo stesso colore in tutti e due i modi, ed e' una regola voluta: l'accento e'
+  una decisione sul gusto, il tema una decisione sulla luce in cui si sta, e cambiare l'una non deve
+  cambiare l'altra. Questo e' l'unico che deve fare il contrario, e il motivo non e' un'eccezione di
+  comodo: qui l'accento non e' un colore, e' l'estremo neutro - che esiste solo rispetto al fondo.
+  Bianco su nero, letto in tema chiaro, e' un riempimento bianco su una carta bianca: il bottone
+  sparisce, l'anello sparisce, e resta solo l'inchiostro scuro che ci sta sopra.
+
+  Quindi in chiaro diventa il nero quasi pieno del testo, e con lui l'unica altra cosa che va
+  ribaltata: --on-accent, l'inchiostro scritto sopra un riempimento pieno. Vale scuro per tutti e sei
+  gli accenti fluorescenti perche' sono tutti chiari; sopra un riempimento nero deve essere chiaro,
+  o il bottone e' nero su nero.
+
+  --accent-text torna a essere l'accento stesso invece dell'accento mescolato al nero: mescolare il
+  nero con il nero e' una operazione senza risultato, e la ragione per cui quel token esiste - un
+  fluorescente troppo pallido da leggere a 13px - qui non si presenta.
+
+  I tre selettori sono i tre modi di arrivare allo stesso posto: l'attributo che scrive il server, il
+  radio delle pagine pubbliche con il tema chiaro dichiarato, e la vetrina, dove il chiaro e' una
+  casella spuntata e non un attributo.
+*/
+:root[data-theme="light"][data-accent="mono"],
+:root[data-theme="light"]:has(.accent-pick[value="mono"]:checked),
+:root:has(.lp-theme-light:checked):has(.accent-pick[value="mono"]:checked) {
+  --accent-base: #16161c;
+  --accent-2: #4a4f5c;
+  --on-accent: #f6f6f8;
+  --accent-text: var(--accent);
+}
 
 /* Antracite per tutti: chiesto "cambia tutti gli sfondi in antracite". I due fondi speciali che
    volt e ice portavano - l'asfalto verdastro e l'ardesia bluastra - portano ora lo stesso antracite
@@ -463,6 +496,7 @@
 :root:has(.accent-pick[value="tiffany"]:checked) { --accent-base: #2ee6df; --accent-2: #6ea8ff; }
 :root:has(.accent-pick[value="volt"]:checked) { --accent-base: #d7ff2e; --accent-2: #f2f4f7; }
 :root:has(.accent-pick[value="ice"]:checked) { --accent-base: #4fe3b0; --accent-2: #7dd3fc; }
+:root:has(.accent-pick[value="mono"]:checked) { --accent-base: #ffffff; --accent-2: #b9c0cc; }
 
 * {
   box-sizing: border-box;
@@ -4292,11 +4326,17 @@ input[type="file"]:hover { border-color: var(--accent-line); }
 .accent-choice .swatch-volt { background: linear-gradient(135deg, #1a1c1e 50%, #d7ff2e 50%); }
 .appearance .swatch-ice,
 .accent-choice .swatch-ice { background: linear-gradient(135deg, #0a1017 50%, #4fe3b0 50%); }
+/* E il bianco e nero, che e' letteralmente meta' e meta': lo stesso mezzo cerchio dei due qui sopra,
+   ed e' anche l'unico pallino che disegna esattamente quello che la palette fa - il nero da una
+   parte, il bianco dall'altra, e quale dei due sia l'accento dipende dal tema. */
+.appearance .swatch-mono,
+.accent-choice .swatch-mono { background: linear-gradient(135deg, #16161c 50%, #ffffff 50%); }
 
 /* In the compact header icon, keep the diagonal fill out of the translucent border. Otherwise the
    coloured half leaks through as two small arcs where the diagonal meets the circle. */
 .appearance > summary .swatch-volt,
-.appearance > summary .swatch-ice { background-clip: padding-box; }
+.appearance > summary .swatch-ice,
+.appearance > summary .swatch-mono { background-clip: padding-box; }
 
 /*
   La fila di pallini delle pagine pubbliche: forma, misura e anello.

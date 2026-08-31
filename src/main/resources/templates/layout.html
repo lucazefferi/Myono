@@ -180,26 +180,18 @@
             </button>
 
             <!--/*
-              How much of the background artwork to paint: as drawn, half, or none.
+              Qui stavano i tre passi dello sfondo - intero, mezzo, spento.
 
-              Three named steps rather than a slider, because a slider invites somebody to hunt for a
-              value and there are only three answers worth having. It is here rather than buried in
-              the profile for the reason it exists: somebody who finds texture behind text tiring
-              needs it where they noticed the problem, not three pages away.
+              "Togli selettore sfondi impostandolo in automatico su spento per ora, poi generero'
+              un'immagine da mettere in sfondo successivamente." Quindi l'illustrazione e' fuori,
+              spenta per tutti da V67, e con lei il controllo: tre bottoni che scelgono fra tre
+              intensita' di niente sono tre bottoni che non fanno niente.
 
-              Buttons in the same form as the swatches above, each carrying its own value, so this
-              works with scripts blocked exactly like the rest of the selector. The current step is
-              marked with aria-current as well as a class - not colour alone.
+              Tolto qui e non nascosto: un controllo nascosto e' un controllo che resta nel
+              documento, raggiungibile da tastiera e leggibile da uno screen reader. Il resto -
+              colonna, enum, CHECK, il ramo di app.css che dipinge - e' intatto, ed e' esattamente
+              quello che serve quando l'immagine nuova arriva.
             */-->
-            <span class="appearance-row appearance-arena">
-                <span class="appearance-caption" th:text="#{appearance.background}">Background</span>
-                <button th:each="step : ${backgrounds}" type="submit" name="background"
-                        th:value="${step.id()}" class="arena-step"
-                        th:classappend="${step.id() == background} ? 'is-current' : ''"
-                        th:attr="aria-current=${step.id() == background} ? 'true' : null,
-                                 title=#{'appearance.background.' + ${step.messageSuffix()}}"
-                        th:text="#{'appearance.background.' + ${step.messageSuffix()}}">Full</button>
-            </span>
         </form>
     </details>
 

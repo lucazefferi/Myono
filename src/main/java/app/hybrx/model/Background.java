@@ -27,8 +27,16 @@ public enum Background {
     /** No artwork at all: the flat theme colour, as the application looked before it existed. */
     OFF("off");
 
-    /** Used whenever no valid preference is available. */
-    public static final Background DEFAULT = FULL;
+    /**
+     * Used whenever no valid preference is available.
+     *
+     * <p>Spento, per ora. L'illustrazione che c'era dietro alle pagine e' uscita in attesa di quella
+     * nuova - <i>"togli selettore sfondi impostandolo in automatico su spento per ora, poi generero'
+     * un'immagine da mettere in sfondo successivamente"</i> - e con lei sono usciti i tre bottoni dal
+     * selettore dei colori. Il resto resta in piedi: la colonna, il CHECK e i tre passi, che e'
+     * esattamente quello che serve quando l'immagine arriva.
+     */
+    public static final Background DEFAULT = OFF;
 
     private final String id;
 

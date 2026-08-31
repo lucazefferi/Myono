@@ -29,13 +29,13 @@ class AccentTest {
     /**
      * The migration that holds the CHECK <em>now</em>.
      *
-     * <p>V16 created it with the first four colours; V50 dropped and recreated it with six. Pointing
-     * at the newest one is the point of this test: a colour added to the enum and not to the
+     * <p>V16 created it with the first four colours, V50 recreated it with six, V67 with seven.
+     * Pointing at the newest one is the point of this test: a colour added to the enum and not to the
      * constraint is a colour the athlete can pick, the application accepts, and the database then
      * refuses to save.
      */
     private static final Path MIGRATION =
-            Path.of("src/main/resources/db/migration/V50__two_more_palettes.sql");
+            Path.of("src/main/resources/db/migration/V67__mono_palette_and_background_off.sql");
 
     @ParameterizedTest
     @DisplayName("every accent has an English label")
@@ -79,8 +79,11 @@ class AccentTest {
                     .containsPattern(":root\\[data-accent=\"" + accent.id() + "\"\\]\\s*\\{\\s*"
                             + "--accent-base: #[0-9a-fA-F]{6};\\s*"
                             + "--accent-2: #[0-9a-fA-F]{6};\\s*\\}");
-            assertThat(css).as(accent + " must not hand-write a second, light-mode colour")
-                    .doesNotContain(":root[data-theme=\"light\"][data-accent=\"" + accent.id() + "\"]");
+            if (accent != Accent.MONO) {
+                assertThat(css).as(accent + " must not hand-write a second, light-mode colour")
+                        .doesNotContain(
+                                ":root[data-theme=\"light\"][data-accent=\"" + accent.id() + "\"]");
+            }
         }
     }
 
@@ -175,10 +178,12 @@ class AccentTest {
                             + ":root:not([data-theme=\"light\"]):not(:has(.lp-theme-light:checked))"
                             + ":has(.accent-pick[value=\"" + palette + "\"]:checked) {");
         }
-        assertThat(css)
-                .as("and never as a second palette for light mode, which is the athlete's own choice"
-                        + " about the light they are standing in")
-                .doesNotContain(":root[data-theme=\"light\"][data-accent=");
+        assertThat(css.split(":root\\[data-theme=\"light\"\\]\\[data-accent=", -1).length - 1)
+                .as("only one accent may hand-write a light palette, and only because it is not a"
+                        + " colour: see the mono block. For the other six the light they are standing"
+                        + " in is a separate choice from the colour they like")
+                .isEqualTo(1);
+        assertThat(css).contains(":root[data-theme=\"light\"][data-accent=\"mono\"]");
     }
 
     @ParameterizedTest

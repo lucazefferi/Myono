@@ -55,7 +55,22 @@ public enum Accent {
      * at six in the morning. Its surfaces carry a blue cast, which is what separates it from the
      * Tiffany accent standing on the same near-black as everything else.
      */
-    ICE("ice");
+    ICE("ice"),
+
+    /**
+     * Bianco e nero: l'unico accento che non e' un colore.
+     *
+     * <p>Chiesto per nome - "una palette bianco/nero" - e sara' anche il fondo su cui appoggiare
+     * l'immagine che arrivera' dietro alle pagine: un'illustrazione dietro sei accenti fluorescenti
+     * e' sei immagini da disegnare, dietro il bianco e nero e' una.
+     *
+     * <p>E' anche l'unico che si inverte con il tema, e l'unico che puo' farlo. Gli altri sei sono
+     * una decisione sul gusto, indipendente dalla luce in cui si sta, e restano lo stesso colore su
+     * fondo nero e su fondo bianco. Questo invece <em>e'</em> l'estremo neutro, e l'estremo neutro e'
+     * definito rispetto al fondo: bianco su nero diventa nero su bianco, altrimenti in tema chiaro
+     * sarebbe un riempimento bianco su una carta bianca - cioe' un bottone invisibile.
+     */
+    MONO("mono");
 
     /** Used whenever no valid preference is available. */
     public static final Accent DEFAULT = PINK;
