@@ -52,14 +52,6 @@
 
             <a class="btn btn-primary btn-block" th:href="@{/welcome/body}"
                th:text="#{onboarding.welcome.start}">Let's start</a>
-
-            <!--/* Said here as well as on every question, because the athlete deciding whether to begin
-                 is exactly who needs to know that beginning does not commit them to finishing. */-->
-            <form class="onboarding-skip" th:if="${canLeaveSetup}" method="post"
-                  th:action="@{/welcome/close}">
-                <button type="submit" class="btn btn-quiet"
-                        th:text="#{onboarding.welcome.later}">I'll do it later</button>
-            </form>
         </div>
     </div>
 </main>

@@ -1149,19 +1149,11 @@ input[type="file"] {
 .onboarding-route-name { font-weight: 700; }
 
 /*
-  I due comandi sotto alla carta: indietro e l'uscita.
-
-  Affiancati e larghi uguale, cosi' nessuno dei due sembra quello giusto. Vanno a capo sotto i 360
-  pixel, dove due bottoni in fila si stringono a due parole tagliate.
-
-  .onboarding-skip conserva il proprio display: flex perche' e' ancora un modulo attorno a un
-  bottone, e senza sarebbe alto quanto il bottone piu' il margine del modulo.
-*/
-/*
   ---------- i comandi sotto la domanda ----------
 
   Tre cose si possono fare con una domanda della configurazione: rispondere, tornare a quella prima,
-  lasciarla per dopo. Piu' una quarta che non riguarda la domanda ma tutta la procedura: uscire.
+  lasciarla per dopo. Tutte e tre riguardano la domanda: dalla procedura non si esce piu' a meta',
+  la si attraversa - e le facoltative si saltano con "lo inserisco dopo", che porta avanti.
 
   IN COLONNA, e non due per riga come erano prima. Meta' e meta' sembrava la divisione ovvia e non
   reggeva le parole: "lo inserisco dopo" e' lungo il doppio di "indietro", e su meta' di uno schermo
@@ -1170,9 +1162,10 @@ input[type="file"] {
   problema: fra due comandi affiancati sembra piu' importante quello piu' largo, e sarebbe stato
   quello con piu' lettere per il solo fatto di averne di piu'.
 
-  In colonna il problema non esiste. Sono tutti larghi uguale, alti uguale, e a distanza uguale l'uno
-  dall'altro: la gerarchia la fa il colore - Avanti e' pieno, gli altri bordati - non la dimensione,
-  che e' il modo giusto perche' non dipende da quanto sono lunghe le etichette in una lingua.
+  In colonna il problema non esiste. Sono larghi uguale, alti uguale, e a distanza uguale l'uno
+  dall'altro: la gerarchia la fa il colore - Avanti e' pieno, gli altri due bordati - non la
+  dimensione, che e' il modo giusto perche' non dipende da quanto sono lunghe le etichette in una
+  lingua.
 */
 .onboarding-nav {
   display: flex;
@@ -1181,10 +1174,9 @@ input[type="file"] {
   margin-top: 12px;
 }
 
-/* La stessa misura per tutti i comandi secondari della configurazione: i due sotto la domanda e
-   quello sotto la card. Una sola regola, perche' tre valori scritti in tre punti diversi diventano
-   tre misure diverse alla prima modifica. */
-.onboarding-nav .btn, .onboarding-skip .btn {
+/* La stessa misura per i due comandi sotto la domanda. Una sola regola, perche' due valori scritti
+   in due punti diversi diventano due misure diverse alla prima modifica. */
+.onboarding-nav .btn {
   width: 100%;
   margin-top: 0;
   min-height: 56px;
@@ -1198,25 +1190,9 @@ input[type="file"] {
 .onboarding-nav form { display: flex; margin-top: 0; }
 .onboarding-back-arrow { font-size: 19px; line-height: 1; }
 
-/* Non l'hover distruttivo di .btn-quiet: tornare indietro, rimandare una domanda o chiudere la
-   configurazione sono scelte ordinarie, non cancellazioni. */
-.onboarding-nav .btn-quiet:hover,
-.onboarding-skip .btn-quiet:hover { border-color: var(--accent-line); color: var(--accent-text); }
-
-/*
-  L'uscita dalla configurazione, sotto la card.
-
-  Fuori dalla card e non dentro perche' e' l'unica cosa qui che non riguarda questa domanda ma tutta
-  la procedura: il bordo della card e' esattamente il confine fra le due cose. La distanza sopra e'
-  piu' larga del passo fra i comandi dentro la card - 16 contro 10 - cosi' si legge come un gruppo a
-  parte anche prima di leggere cosa c'e' scritto.
-*/
-.onboarding-foot {
-  display: flex;
-  justify-content: center;
-  margin-top: 16px;
-}
-.onboarding-skip { display: flex; width: 100%; margin-top: 0; }
+/* Non l'hover distruttivo di .btn-quiet: tornare indietro o rimandare una domanda sono scelte
+   ordinarie, non cancellazioni. */
+.onboarding-nav .btn-quiet:hover { border-color: var(--accent-line); color: var(--accent-text); }
 
 /* Il comando che chiude la configurazione, sull'ultima schermata. Stessa altezza dei secondari, e
    staccato sopra e sotto: e' l'ultima cosa della card e senza margine sotto ci si appoggiava. */

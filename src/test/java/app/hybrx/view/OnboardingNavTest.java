@@ -47,25 +47,39 @@ class OnboardingNavTest {
                 .contains("fragments/onboarding-shell :: nav(${stepId},");
     }
 
+    /**
+     * There is no way out of the setup from a question, and that is the point.
+     *
+     * <p>There used to be one under every question — "esci dalla configurazione" — and the same act
+     * on the welcome screen under a second name, "portami alla dashboard". Both posted to
+     * {@code /welcome/close}, both appeared only once the required questions were answered, so both
+     * were correct and neither was useful: the walk is eight screens long and the optional ones are
+     * one tap each.
+     *
+     * <p>Removed on the instruction that the setup is meant to be crossed: <em>"lo user deve
+     * attraversare tutto, al massimo skippa le parti non obbligatorie"</em>. What is left on a
+     * question moves through it — answer, back, or leave this one for later — and the way out is the
+     * last screen, which is also the only place that can say what was skipped and what it costs.
+     *
+     * <p>The gate itself never was this button: {@code OnboardingService.close()} refuses to write
+     * the done-date while a required question is open, and that is untouched.
+     */
     @Test
-    @DisplayName("back moved into the row, and the way out stayed behind alone")
-    void theExitIsNoLongerBacksTwin() throws IOException {
-        String shell = read(SHELL);
-
-        int foot = shell.indexOf("class=\"onboarding-foot\"");
-        int row = shell.indexOf("th:fragment=\"nav(");
-        assertThat(foot).as("the foot below the card is still there").isGreaterThan(0);
-        assertThat(row).as("and the row is a fragment of its own").isGreaterThan(0);
-
-        String footBlock = shell.substring(foot, shell.indexOf("</div>", foot));
-        assertThat(footBlock)
-                .as("the foot holds the way out and nothing else: while back was beside it, two"
-                        + " identical pills asked to be read as a pair")
-                .contains("/welcome/close")
-                .doesNotContain("onboarding-back");
-        assertThat(shell.substring(row))
-                .as("back belongs to the question now, so it is drawn with it")
-                .contains("onboarding-back");
+    @DisplayName("no question offers a way out of the setup")
+    void thereIsNoEscapeFromAQuestion() throws IOException {
+        // Senza i commenti: questo file spiega perche' l'uscita non c'e' piu', e la spiegazione
+        // nomina l'indirizzo che non deve piu' comparire. Un test che legge le parole invece del
+        // markup fallisce sulla propria documentazione - e' gia' successo tre volte qui.
+        assertThat(markupOf(SHELL))
+                .as("the frame every question is drawn in cannot close the setup")
+                .doesNotContain("/welcome/close")
+                .doesNotContain("onboarding-foot");
+        assertThat(markupOf(STEPS.resolve("welcome.html")))
+                .as("nor can the screen before the first question, under its other name")
+                .doesNotContain("/welcome/close");
+        assertThat(read(STEPS.resolve("done.html")))
+                .as("the last screen still closes it: that is where leaving belongs")
+                .contains("/welcome/close");
     }
 
     /**
@@ -113,19 +127,29 @@ class OnboardingNavTest {
         assertThat(sheet)
                 .as("stacked, so neither label is squeezed by the other")
                 .contains("flex-direction: column;")
-                .as("and back, skip and the way out are sized together, in one rule")
-                .contains(".onboarding-nav .btn, .onboarding-skip .btn {");
+                .as("and both are sized together, in one rule")
+                .contains(".onboarding-nav .btn {");
 
-        String rule = sheet.substring(sheet.indexOf(".onboarding-nav .btn, .onboarding-skip .btn {"));
+        String rule = sheet.substring(sheet.indexOf(".onboarding-nav .btn {"));
         rule = rule.substring(0, rule.indexOf('}'));
         assertThat(rule)
-                .as("same width and same height for all three")
+                .as("same width and same height for both")
                 .contains("width: 100%")
                 .contains("min-height: 56px");
 
         assertThat(sheet)
                 .as("the last screen's button is not left resting on the edge of its card")
                 .contains(".onboarding-done-go { margin: 24px 0 8px; }");
+    }
+
+    /**
+     * A template with its comments taken out.
+     *
+     * <p>Both Thymeleaf's {@code <!--/* … *}{@code /-->} and plain HTML comments end at the first
+     * {@code -->}, so one non-greedy pattern removes either.
+     */
+    private static String markupOf(Path path) throws IOException {
+        return read(path).replaceAll("(?s)<!--.*?-->", "");
     }
 
     private static String read(Path path) throws IOException {

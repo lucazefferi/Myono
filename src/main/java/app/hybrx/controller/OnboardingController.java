@@ -585,11 +585,6 @@ public class OnboardingController {
         // Whether this screen's own question is already answered, for the steps that can say so:
         // "you already have a schedule", "your picture is set".
         model.addAttribute("stepDone", onboarding.isSatisfied(userId, step));
-        // Whether "più tardi" is offered at all. It is not while a required question is still open:
-        // the gate refuses it anyway, and a button that does nothing is worse than no button — the
-        // athlete presses it, lands back on the same screen and reads the application as broken
-        // rather than as firm.
-        model.addAttribute("canLeaveSetup", onboarding.firstMissingRequired(userId).isEmpty());
         // Il passo precedente, quando c'e': "devo poter fare anche indietro nei vari step della
         // configurazione". L'id e non il passo, perche' al template serve solo per costruire il
         // collegamento - e null quando siamo alla prima domanda, cosi' il bottone non viene disegnato

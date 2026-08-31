@@ -56,40 +56,22 @@
     </div>
 
     <!--/*
-      "Later", on every screen that asks something.
+      ---------- rimosso: "esci dalla configurazione" ----------
 
-      A first-run wizard that will not let go is where people close the tab. The application says what
-      is still missing afterwards through the setup banners - in place, without blocking anything. A
-      POST because it writes: it is the athlete's decision, recorded.
+      C'era sotto ogni domanda, e sulla schermata di benvenuto come "portami alla dashboard": stesso
+      POST a /welcome/close, stesso effetto, due nomi. Compariva solo a domande obbligatorie gia'
+      risposte, il che lo rendeva corretto ma non utile.
 
-      Ma non finche' restano aperte le due domande obbligatorie - le misure e le discipline. Quelle
-      "piu' tardi" non era una scelta sul resto della configurazione, era la porta di servizio: usciva
-      dalla procedura scrivendo la data di fine, e quella data era l'unica cosa fra un account appena
-      creato e un'applicazione intera costruita su un peso che non c'e'. Chiesto esplicitamente:
-      "finche' non completo non posso accedere ad altre sezioni o pagine". Il bottone non c'e' quando
-      non funzionerebbe: un comando che riporta sulla stessa schermata si legge come un guasto.
+      Tolto perche' la procedura va attraversata: "lo user deve attraversare tutto, al massimo skippa
+      le parti non obbligatorie". Le domande facoltative hanno gia' il loro modo di essere lasciate -
+      "lo inserisco dopo", che porta avanti invece di portare fuori - e con quello la fine si
+      raggiunge in pochi tocchi. Chi vuole andarsene, ora, ci arriva passando dall'ultima schermata,
+      che e' anche l'unico posto dove gli si puo' dire cosa ha saltato e quanto costa.
 
-      Distinct from the per-step "skip" below: this one ends the setup, that one moves to the next
-      question. Two different intentions, and reading them as one is how an athlete who wanted to leave
-      the waist measurement blank finds the whole walk gone.
+      Il cancello vero non era comunque questo bottone: OnboardingService.close() rifiuta di scrivere
+      la data di fine finche' una domanda obbligatoria e' aperta, e resta li' dov'era.
     */-->
-    <!--/*
-      Indietro, e l'uscita: due modi diversi di lasciare questa schermata, quindi due comandi.
 
-      Indietro e' un collegamento e non un modulo, perche' non cambia niente: riapre un passo gia'
-      attraversato con le risposte che ci sono. Quello che si e' scritto in questa schermata senza
-      confermare si perde - e' il comportamento di qualunque "indietro" - e non c'e' niente da
-      salvare in silenzio.
-
-      Compare solo se c'e' un passo prima: sulla prima domanda indietro c'e' il benvenuto, che non
-      chiede niente e non e' un posto dove tornare.
-    */-->
-    <div class="onboarding-foot" th:if="${step.asksSomething()}">
-        <form class="onboarding-skip" th:if="${canLeaveSetup}" method="post"
-              th:action="@{/welcome/close}">
-            <button type="submit" class="btn btn-quiet" th:text="#{onboarding.later}">Later</button>
-        </form>
-    </div>
 
 </div>
 
