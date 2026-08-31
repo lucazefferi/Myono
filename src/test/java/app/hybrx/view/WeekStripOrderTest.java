@@ -6,9 +6,13 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
+import java.util.stream.Stream;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+
+import app.hybrx.model.SportType;
 
 /**
  * L'ordine della colonna, dettato riga per riga: <i>"cerchio per le spunte / giorno / allenamento
@@ -52,5 +56,38 @@ class WeekStripOrderTest {
     @DisplayName("il nome del giorno compare una volta sola nella colonna")
     void thereIsOnlyOneOfThem() throws IOException {
         assertThat(read().split("class=\"week-weekday\"", -1).length - 1).isEqualTo(1);
+    }
+
+    /**
+     * E dentro la colonna, sempre le stesse discipline nello stesso ordine.
+     *
+     * <p>Le righe uscivano nell'ordine in cui le sedute erano state scritte: lunedi' palestra e poi
+     * camminata, mercoledi' camminata e poi palestra, con le stesse due icone che si scambiavano di
+     * posto da una colonna all'altra. Segnalato con le colonne cerchiate - <i>"crea coerenza visiva,
+     * metti sempre in alto logo attrezzo e sotto logo camminata, non invertirle"</i>.
+     */
+    @Test
+    @DisplayName("le discipline di un giorno seguono sempre lo stesso ordine")
+    void disciplinesAlwaysReadTheSameWay() {
+        List<String> suffixes = Stream.of("walking", "strength", "running", "hiking", "cycling")
+                .sorted(java.util.Comparator.comparingInt(SportType::readingOrder))
+                .toList();
+
+        assertThat(suffixes)
+                .as("l'ordine delle discipline dichiarabili, e in fondo quello che non lo e'")
+                .containsExactly("running", "strength", "walking", "hiking", "cycling");
+        assertThat(SportType.readingOrder("strength"))
+                .as("l'attrezzo sta sopra la camminata, che e' la richiesta")
+                .isLessThan(SportType.readingOrder("walking"));
+    }
+
+    /** E lo fa il servizio che costruisce la striscia, non ogni pagina che la disegna. */
+    @Test
+    @DisplayName("la striscia arriva gia' ordinata dal servizio")
+    void theStripIsBuiltInOrder() throws IOException {
+        assertThat(Files.readString(
+                Path.of("src/main/java/app/hybrx/service/PlannedSessionService.java"),
+                StandardCharsets.UTF_8))
+                .contains("SportType.readingOrder(sport.name())");
     }
 }

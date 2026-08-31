@@ -347,10 +347,15 @@ public class PlannedSessionService {
                     : plannedAndGone ? WeekAtAGlance.State.MISSED
                     : plannedAhead ? WeekAtAGlance.State.AHEAD
                     : WeekAtAGlance.State.REST;
+            // Sempre nello stesso ordine, qualunque sia quello in cui le sedute sono state scritte:
+            // vedi SportType.readingOrder. L'ordinamento e' stabile, quindi le discipline fuori dalle
+            // quattro dichiarabili restano fra loro come sono arrivate.
             days.add(new WeekAtAGlance.Day(dayOfColumn,
                     sports.entrySet().stream()
                             .map(riga -> new WeekAtAGlance.Sport(riga.getKey(), riga.getValue(),
                                     km.get(riga.getKey())))
+                            .sorted(java.util.Comparator.comparingInt(
+                                    sport -> SportType.readingOrder(sport.name())))
                             .toList(),
                     state));
         }

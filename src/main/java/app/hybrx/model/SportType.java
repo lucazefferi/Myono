@@ -72,6 +72,35 @@ public enum SportType {
     }
 
     /**
+     * The order two disciplines are read in when they land on the same day.
+     *
+     * <p>The week strip drew them in whatever order the sessions happened to be written: Monday came
+     * out gym then walk, Wednesday walk then gym, and the same two icons swapped places from one
+     * column to the next. Reported with the columns circled - <i>"crea coerenza visiva, metti sempre
+     * in alto logo attrezzo e sotto logo camminata, non invertirle"</i> - and it is the right
+     * complaint: a strip is read across, and a symbol that moves between columns has to be found
+     * again in each one.
+     *
+     * <p>{@link #declarable()} is the order, rather than a second one invented here. It is already
+     * the order the goals page lists the disciplines in, and it already puts the gym above the walk;
+     * a separate ordering for the strip would be a second answer to the same question, free to
+     * disagree with the first.
+     *
+     * <p>Takes the lowercase name - the form the strip carries, since its rows are message suffixes
+     * rather than enum constants - and sends anything outside the declarable four to the end,
+     * where a stable sort leaves them in the order they arrived.
+     */
+    public static int readingOrder(String suffix) {
+        List<SportType> order = declarable();
+        for (int at = 0; at < order.size(); at++) {
+            if (order.get(at).name().toLowerCase(Locale.ROOT).equals(suffix)) {
+                return at;
+            }
+        }
+        return order.size();
+    }
+
+    /**
      * Whether a weekly distance is worth asking for alongside the sessions.
      *
      * <p>Running and trail, and nothing else: "km totale settimanale nel caso di corsa o trail
