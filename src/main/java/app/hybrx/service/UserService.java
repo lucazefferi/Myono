@@ -302,6 +302,30 @@ public class UserService {
             return "goals.error.weightBothWays";
         }
 
+        /*
+          Un numero scritto senza aver detto cosa farne.
+
+          Il peso obiettivo viene tenuto solo se e' spuntato un obiettivo che lo usa - dimagrire o
+          prendere peso - e azzerato altrimenti, perche' un numero a cui non punta piu' niente
+          continuerebbe a entrare nel contesto del coach molto dopo che l'atleta ha smesso di
+          mirarci. La regola e' giusta e resta.
+
+          Quello che non andava e' il silenzio. Il campo si vede per tutta l'area "peso", quindi
+          l'atleta ci scriveva dentro senza spuntare nessuna delle tre direzioni, premeva Avanti, e
+          il numero spariva: nessun messaggio, nessun campo rosso, e nella pagina peso "non hai un
+          peso obiettivo". Riportato cosi': "il peso target che seleziono in onboarding deve finire
+          nel peso target della pagina peso".
+
+          Ora se ne accorge. Il rifiuto scatta solo quando NESSUNA delle tre direzioni e' spuntata:
+          con "mantenimento" il numero viene comunque azzerato, ma li' e' l'atleta ad aver detto che
+          il peso a cui punta e' quello di adesso, e passare da "dimagrire 70" a "mantenimento" deve
+          restare una spunta sola, non una spunta piu' una cancellazione a mano.
+        */
+        boolean saysWhatToDoWithIt = wanted.stream().anyMatch(AthleteGoal.weightDirections()::contains);
+        if (form.getTargetWeightKg() != null && !saysWhatToDoWithIt) {
+            return "goals.error.targetWithoutDirection";
+        }
+
         BigDecimal target = form.wantsWeightTarget() ? form.getTargetWeightKg() : null;
 
         String refusal = guardrail.reject(target, account.getHeightCm(), account.getWeightKg());
