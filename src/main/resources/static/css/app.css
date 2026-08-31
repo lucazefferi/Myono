@@ -7257,6 +7257,34 @@ body.is-dragging-session * {
 .weight-unit { font-family: var(--cond); font-size: 13px; color: var(--mut); }
 .weight-note { margin-top: 8px; font-size: 12px; line-height: 1.5; }
 
+/* ---------- il collegamento al peso obiettivo ----------
+
+   Nasce come .sync-line - stessa forma tappabile, stessa freccina - ma qui non e' una riga di
+   servizio in fondo a una pagina: e' il numero verso cui si sta andando, sotto il numero di oggi.
+   Chiesto cosi': "deve avere un leggero margine alto e deve essere piu' colorata e leggermente piu'
+   grande".
+
+   Quindi staccata da sopra, con lo sfondo dell'accento invece del solo bordo grigio, e un filo piu'
+   alta e piu' leggibile della riga da cui eredita. Il colore viene dai token dell'accento, cosi'
+   segue la palette scelta - compresa quella bianco/nero - senza un solo valore scritto a mano.
+
+   Le due classi insieme nel selettore non sono un vezzo: .sync-line arriva piu' avanti nel foglio e
+   con una classe sola vincerebbe lei su colore, bordo e dimensioni. */
+.sync-line.weight-target-link {
+  margin-top: 14px;
+  min-height: 50px;
+  padding: 0 16px;
+  font-size: 13.5px;
+  background: var(--accent-soft);
+  border-color: var(--accent-line);
+  color: var(--accent-ink);
+}
+.sync-line.weight-target-link:hover {
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
 .weight-now { display: flex; align-items: baseline; gap: 6px; margin: 0 0 10px; }
 .weight-now-value { font-size: 40px; font-weight: 700; color: var(--accent-text); line-height: 1; }
 .weight-now-unit { font-family: var(--cond); font-size: 14px; color: var(--mut); }
