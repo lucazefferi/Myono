@@ -2561,10 +2561,10 @@ input[type="file"] {
   E senza il binario dell'accento che ogni altra piega prende da aperta.
 
   Quel binario dice "questo l'hai aperto tu, appartiene alla riga sopra", ed e' giusto ovunque
-  tranne qui: questi non sono il dettaglio di un comando, sono gli altri due avvisi della stessa
-  pila. Con il bordo e i 14px di rientro partivano piu' a destra dei primi due e a una distanza
-  diversa - "devono avere tutti la stessa distanza fra di loro", che e' l'altra meta' della
-  richiesta e non si ottiene solo con il gap.
+  tranne qui: questi non sono il dettaglio di un comando, sono gli altri avvisi della stessa pila.
+  Con il bordo e i 14px di rientro partivano piu' a destra del primo e a una distanza diversa -
+  "devono avere tutti la stessa distanza fra di loro", che e' l'altra meta' della richiesta e non si
+  ottiene solo con il gap.
 */
 /* Il selettore e' lungo per battere quello condiviso, che e'
    details.card-fold:not(.card)[open] - tre classi e un attributo. Con meno di cosi' il binario
