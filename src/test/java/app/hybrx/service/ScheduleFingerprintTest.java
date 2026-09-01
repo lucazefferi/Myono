@@ -170,7 +170,7 @@ class ScheduleFingerprintTest {
         // The shared half now carries the dated sessions as well as the figures, because every card
         // is told about them - see PlannedSessionTest. Nothing dated has changed here, so this value
         // stays put while the schedules move.
-        String shared = "42p-aaaaaaaaaaaaaaaaaaaaaaaa-" + digest("none");
+        String shared = sharedFingerprint();
 
         when(comments.advice(ATHLETE)).thenReturn(Map.of(
                 DashboardBox.NUTRITION,
@@ -208,15 +208,28 @@ class ScheduleFingerprintTest {
     /**
      * The schedules half of the fingerprint, mirrored from the service and checked against it.
      *
-     * <p>Three parts now: the shared figures, the athlete's dated sessions - "none" throughout this
-     * class - and the schedules this class is about.
+     * <p>Five parts now: the shared figures, the athlete's dated sessions - "none" throughout this
+     * class - the open notes, which are none because the memory service is a bare mock, the third of
+     * the day, and the schedules this class is about.
+     *
+     * <p>The last two are what makes the advice follow the athlete rather than only their training:
+     * a note written in the evening and the evening itself both make a morning's sentence stale. The
+     * stretch of day is asked of the same helper the service asks, in the same zone, so the two
+     * cannot drift - and it changes three times a day, which a test that hard-coded "am" would
+     * discover twice a day for the rest of its life.
      */
     private String candidateFingerprint() {
         StringBuilder given = new StringBuilder().append(plans.count(ATHLETE));
         plans.recent(ATHLETE).forEach(plan -> given.append('|').append(plan.name())
                 .append(':').append(plan.exercises().size())
                 .append(':').append(plan.totalSets()));
-        return "42p-aaaaaaaaaaaaaaaaaaaaaaaa-" + digest("none") + "-" + digest(given.toString());
+        return sharedFingerprint() + "-" + digest(given.toString());
+    }
+
+    /** La meta' che ogni scheda condivide, scritta una volta sola perche' due repliche divergono. */
+    private String sharedFingerprint() {
+        String stretch = AthleteMoment.stretchOfDay(java.time.LocalTime.now(ZoneId.of("UTC")));
+        return "42p-aaaaaaaaaaaaaaaaaaaaaaaa-" + digest("none") + "-" + digest("") + "-" + stretch;
     }
 
     private static String digest(String facts) {

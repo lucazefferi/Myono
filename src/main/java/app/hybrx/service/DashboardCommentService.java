@@ -211,7 +211,21 @@ public class DashboardCommentService {
                as though it were today's. Reported exactly this way: an athlete running at 172
                steps per minute for a fortnight, told week after week that his cadence was at the
                lower limit, because a note from months earlier said so.
-            17. DO NOT INVENT A FIGURE TO BE WORRIED ABOUT. If you are about to describe any
+            17b. WHEN SOMETHING HAPPENED IS GIVEN TO YOU, NEVER INFERRED. Every session, note and
+               meal below carries the athlete's local date and, when it was not today, how long ago
+               it was: (TODAY), (YESTERDAY, 1 day ago), (3 days ago). Only something marked TODAY
+               happened today. Do not ask how a session felt "after today's workout", do not
+               congratulate an athlete on a session they finished the previous evening as though
+               they had just walked out of the gym, and do not work a day out from a date yourself -
+               the marking is already the answer. Where a section says outright that the athlete has
+               not trained today, that is the fact, and no reading of a timestamp overrides it.
+            17c. THE NOTES ARE NOT DECORATION. Rule 8 makes them binding; this makes them visible.
+               When something the athlete has told you bears on this section - a niggle, a
+               constraint, a session they said they were saving themselves for - your sentence must
+               show that you read it, in their terms and not as a general caution. An athlete who
+               writes something to their coach and gets back advice that could have been written
+               before they wrote it has been told the notes are pointless.
+            18. DO NOT INVENT A FIGURE TO BE WORRIED ABOUT. If you are about to describe any
                measurement as low, high, poor or improving, find it in the sections below first. A
                quality you cannot point at a number for is one you may not mention at all - not as
                a hedge, not as a possibility, not in a subordinate clause.
@@ -381,7 +395,25 @@ public class DashboardCommentService {
         // moving it, or having it closed by a workout that landed makes all of the advice stale -
         // which is the standing rule for this application, that a change in training is taken into
         // account everywhere, not on the one card that happens to mention it.
-        String shared = summaryFacts + "-" + plannedFacts;
+        //
+        // E poi due cose che non c'erano, e sono le due meta' di "i consigli non sono aggiornati".
+        //
+        // LE NOTE. Il consiglio veniva riscritto quando cambiavano le sedute, mai quando l'atleta
+        // scriveva al coach. Riportato: "le note che ho inserito non vengono minimamente menzionate
+        // ne' considerate" - ed era vero due volte: la nota entrava nel prompt solo alla prossima
+        // riscrittura, e finche' nient'altro cambiava quella riscrittura non arrivava mai. Una nota
+        // e' la cosa che ha piu' diritto di tutte a invalidare un consiglio: la regola 8 dice che
+        // batte ogni raccomandazione, e un consiglio che non l'ha letta la sta contraddicendo.
+        //
+        // L'ORA. Le stesse cifre non vogliono dire la stessa cosa alle otto e alle nove di sera:
+        // "non hai ancora mangiato niente" e' un giorno da impostare la mattina e un giorno andato
+        // storto la sera. Il consiglio scritto a colazione restava li' fino a quando non cambiava
+        // un allenamento, cioe' spesso tutto il giorno. Tre fasce e non l'ora esatta: la pagina
+        // paga ogni riscrittura, e un consiglio legato al minuto verrebbe riscritto a ogni visita.
+        //
+        String shared = summaryFacts + "-" + plannedFacts
+                + "-" + shortDigest(notesFingerprint(userId))
+                + "-" + AthleteMoment.stretchOfDay(LocalTime.now(clock.zoneOf(userId)));
         if (box != DashboardBox.PLANS) {
             return shared;
         }
@@ -390,6 +422,20 @@ public class DashboardCommentService {
                 .append(':').append(plan.exercises().size())
                 .append(':').append(plan.totalSets()));
         return shared + "-" + shortDigest(given.toString());
+    }
+
+    /**
+     * Le note aperte, ridotte a una stringa che cambia quando ne cambia una.
+     *
+     * <p>Id e data di modifica, non il testo: il testo puo' essere lungo e questo finisce dentro a
+     * un digest comunque, ma soprattutto cosi' cambia anche quando una nota viene chiusa o
+     * riaperta - che per il coach e' un cambiamento grosso quanto scriverne una nuova.
+     */
+    private String notesFingerprint(UUID userId) {
+        StringBuilder given = new StringBuilder();
+        memory.listOpen(userId).forEach(note -> given.append(note.id()).append(':')
+                .append(note.updatedAt() == null ? note.createdAt() : note.updatedAt()).append('|'));
+        return given.toString();
     }
 
     /**
@@ -480,6 +526,11 @@ public class DashboardCommentService {
      */
     private String contextFor(UUID userId, DashboardBox box) {
         StringBuilder text = new StringBuilder();
+        // Prima di tutto il resto, e prima si legge meglio: l'ora locale stava in mezzo al blocco
+        // sulla settimana, venti righe piu' sotto, mentre ogni "oggi" scritto sopra di essa non
+        // aveva nulla a cui appoggiarsi. Riportato cosi': "alcuni parlano di ieri come fosse oggi".
+        AthleteMoment.appendNow(text, clock.today(userId), LocalTime.now(clock.zoneOf(userId)),
+                clock.zoneOf(userId));
         appendAthlete(text, userId);
         appendGoals(text, userId);
         // Before the notes, on purpose: the measurements have to be read first, because a note is
@@ -625,7 +676,7 @@ public class DashboardCommentService {
                     text.append("SECTION: everything the athlete trained today (")
                             .append(todays.size()).append(todays.size() == 1 ? " session" : " sessions")
                             .append(", newest first)\n");
-                    todays.forEach(session -> appendSession(text, session));
+                    todays.forEach(session -> appendSession(text, session, zone, today));
                     appendAgainstThePlan(text, userId, today);
                     // The days before it, so the reading can place today against them rather than
                     // describing it in isolation - which is the difference between a report and
@@ -633,14 +684,28 @@ public class DashboardCommentService {
                     List<ActivitySummary> earlier = recent.stream().filter(s -> !todays.contains(s)).toList();
                     if (!earlier.isEmpty()) {
                         text.append("\nThe sessions before today, for context:\n");
-                        earlier.forEach(session -> appendSession(text, session));
+                        earlier.forEach(session -> appendSession(text, session, zone, today));
                     }
                 } else if (recent.isEmpty()) {
                     text.append("SECTION: the athlete's most recent workout\n");
                     text.append("- Nothing recorded yet.\n");
                 } else {
-                    text.append("SECTION: the athlete's most recent workout, and the ones before it\n");
-                    recent.forEach(session -> appendSession(text, session));
+                    // Detto in chiaro, e non lasciato dedurre da una data: questo e' il ramo in cui
+                    // il coach ha scritto "come stanno i polpacci dopo l'allenamento di oggi" alle
+                    // nove del mattino, sopra una seduta della sera prima. La sezione si chiamava
+                    // "l'allenamento piu' recente" e non diceva ne' che oggi non ce n'erano ne'
+                    // quanti giorni fossero passati.
+                    LocalDate newest = recent.get(0).startTime().atZone(zone).toLocalDate();
+                    long ago = java.time.temporal.ChronoUnit.DAYS.between(newest, today);
+                    text.append("SECTION: the athlete's most recent workouts, newest first\n")
+                            .append("- THE ATHLETE HAS NOT TRAINED TODAY. Nothing has been recorded")
+                            .append(" for ").append(today).append(" at all.\n")
+                            .append("- The most recent session was ").append(ago)
+                            .append(ago == 1 ? " day ago" : " days ago")
+                            .append(". Speak about it in the past, never as something they have")
+                            .append(" just done, and do not ask how they feel \"after today's")
+                            .append(" session\" - there was not one.\n");
+                    recent.forEach(session -> appendSession(text, session, zone, today));
                 }
             }
             case NUTRITION -> {
@@ -667,6 +732,12 @@ public class DashboardCommentService {
                 }
                 text.append("- Meals logged today: ").append(today.entries().size()).append('\n');
                 appendYesterdaysEating(text, userId, today.day());
+                // Cosa ha allenato, non solo cosa ha in programma. Riportato: "il coach
+                // nutrizionale non sa gli allenamenti fatti" - e infatti sapeva le calorie bruciate
+                // oggi (solo se oggi si era gia' allenato) e le sedute ancora da fare, mai quella
+                // di ieri sera. La mattina dopo un'ora di pesi la proteina della colazione e' il
+                // consiglio, e senza quella riga non c'era modo di darlo.
+                appendTrainingBehind(text, userId);
                 appendTrainingStillPlanned(text, userId);
                 text.append(today.isEmpty()
                         ? "- Nothing has been eaten yet today. Advise how to eat the day ahead:"
@@ -1654,12 +1725,63 @@ public class DashboardCommentService {
         }
     }
 
-    private void appendSession(StringBuilder text, ActivitySummary session) {
+    /**
+     * Quello che l'atleta ha gia' allenato oggi e ieri, per la sezione che mangia.
+     *
+     * <p>La scheda nutrizione aveva le calorie bruciate - ma solo se l'allenamento era di oggi - e
+     * l'elenco di quello che resta in programma. Fra le due cose mancava esattamente il caso piu'
+     * comune: sono le nove del mattino, ieri sera un'ora e dieci di pesi, e cosa si mangia adesso
+     * dipende da quella e non da niente altro in questa scheda.
+     *
+     * <p>Due giorni e non sette. La finestra da sette giorni sta gia' nel contesto condiviso; qui
+     * serve la cosa vicina, quella che decide la colazione.
+     */
+    private void appendTrainingBehind(StringBuilder text, UUID userId) {
+        LocalDate today = clock.today(userId);
+        ZoneId zone = clock.zoneOf(userId);
+        List<HistoryRow> lately = history.page(userId, 0).stream()
+                .filter(row -> !row.when().atZone(zone).toLocalDate().isBefore(today.minusDays(1)))
+                .toList();
+
+        if (lately.isEmpty()) {
+            text.append("- Trained today or yesterday: nothing recorded.\n");
+            return;
+        }
+        text.append("- Trained today and yesterday, which is what this eating has to cover:\n");
+        for (HistoryRow row : lately) {
+            text.append("  - ").append(AthleteMoment.stamp(row.when(), zone, today)).append(": ")
+                    .append(row.isGym() ? "gym" : row.sport().toLowerCase(Locale.ROOT));
+            if (row.label() != null && !row.label().isBlank()) {
+                text.append(" \"").append(row.label()).append('"');
+            }
+            if (row.distanceKm() != null) {
+                text.append(", ").append(String.format(Locale.ROOT, "%.1f", row.distanceKm()))
+                        .append(" km");
+            }
+            if (row.durationMin() != null) {
+                text.append(", ").append(row.durationMin()).append(" min");
+            }
+            text.append('\n');
+        }
+        text.append("- Use it. Protein after strength work and carbohydrate around long or hard")
+                .append(" running are the two that change what to eat now; say which of them")
+                .append(" applies here rather than repeating the targets.\n");
+    }
+
+    private void appendSession(StringBuilder text, ActivitySummary session,
+            ZoneId zoneOf, LocalDate todayOf) {
         text.append("- Sport: ").append(session.sportType()).append('\n');
         if (session.title() != null) {
             text.append("- Called: ").append(session.title()).append('\n');
         }
-        text.append("- When: ").append(session.startTime()).append('\n');
+        // In ora locale e con la distanza in giorni gia' fatta. Era l'istante UTC crudo -
+        // 2026-08-31T15:14:00Z - e da li' al "come stanno i polpacci dopo l'allenamento di oggi"
+        // scritto la mattina dopo ci sono due passaggi che il modello doveva fare da solo: il fuso
+        // e la sottrazione fra due date. Nessuno dei due gli riesce, ed e' la stessa ragione per
+        // cui in questa classe il resto dell'aritmetica sta in Java.
+        text.append("- When: ")
+                .append(AthleteMoment.stamp(session.startTime(), zoneOf, todayOf))
+                .append('\n');
         if (session.durationSeconds() != null) {
             text.append("- Duration: ").append(session.durationSeconds() / 60).append(" minutes\n");
         }

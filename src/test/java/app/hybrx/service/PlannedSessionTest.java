@@ -303,7 +303,12 @@ class PlannedSessionTest {
                 .contains("String plannedFacts = shortDigest(planned.fingerprint(userId));")
                 .as("and folded into the shared half, before the per-box branch, so no box "
                         + "can be left out of it")
-                .contains("String shared = summaryFacts + \"-\" + plannedFacts;");
+                .contains("String shared = summaryFacts + \"-\" + plannedFacts")
+                .as("beside the two that were added with it: a note the athlete wrote and the third"
+                        + " of the day, which make a morning's sentence stale just as surely as a"
+                        + " session landing does")
+                .contains("shortDigest(notesFingerprint(userId))")
+                .contains("AthleteMoment.stretchOfDay(");
         assertThat(read(SERVICE))
                 .as("and the digest covers every field the prompt states, including the status -"
                         + " which is what stops the advice discussing a session already done")

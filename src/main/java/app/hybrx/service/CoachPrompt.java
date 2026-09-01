@@ -354,13 +354,17 @@ public class CoachPrompt {
      *
      * @param summary the dashboard figures, or null when they could not be computed
      */
-    public String recentTraining(DashboardSummary summary, LocalDate today, LocalTime now) {
+    public String recentTraining(DashboardSummary summary, LocalDate today, LocalTime now,
+            java.time.ZoneId zone) {
         // Where the week and the day stand, before any figure about them. The same block the headline
         // under the readiness ring reads, from the same class: one coach, one reading of "behind".
         // Without it the chat judged a Wednesday as though it were a Sunday, which is the complaint
         // that produced TrainingWeekPosition.
         StringBuilder when = new StringBuilder();
         TrainingWeekPosition.appendTo(when, today, now);
+        // Solo la chiave dei contrassegni: che giorno e che ora sia lo ha appena detto il blocco
+        // qui sopra, e questo prompt si paga a ogni messaggio.
+        AthleteMoment.appendDateKey(when);
 
         if (summary == null || !summary.hasData()) {
             return when + "\nRECENT TRAINING\n- Nothing imported yet. Say so plainly and suggest they "
@@ -403,17 +407,25 @@ public class CoachPrompt {
         if (!summary.recentActivities().isEmpty()) {
             block.append("- Last sessions, newest first:\n");
             for (ActivitySummary row : summary.recentActivities()) {
-                block.append("  - ").append(describe(row)).append('\n');
+                block.append("  - ").append(describe(row, zone, today)).append('\n');
             }
         }
 
         return block.toString();
     }
 
-    /** One session on one line: date, sport, and whichever of the figures were recorded. */
-    private String describe(ActivitySummary row) {
+    /**
+     * One session on one line: date, sport, and whichever of the figures were recorded.
+     *
+     * <p>In the athlete's zone, not UTC. It read {@code atZone(ZoneOffset.UTC)}, which dates a
+     * session started at half past midnight in Italy to the day before - and then tells the coach
+     * about a run "yesterday" that the athlete remembers doing today. The marker beside it saves the
+     * second derivation: with only a date in the line, working out that it was yesterday is
+     * arithmetic the model has to do against a "today" printed elsewhere.
+     */
+    private String describe(ActivitySummary row, java.time.ZoneId zone, LocalDate today) {
         StringBuilder line = new StringBuilder("[")
-                .append(row.startTime().atZone(ZoneOffset.UTC).toLocalDate())
+                .append(AthleteMoment.stamp(row.startTime(), zone, today))
                 .append("] ").append(row.sportType());
 
         if (row.title() != null && !row.title().isBlank()) {

@@ -101,7 +101,10 @@ class BoxSubjectTest {
         String source = source();
 
         assertThat(source).contains("SECTION: everything the athlete trained today (");
-        assertThat(source).contains("todays.forEach(session -> appendSession(text, session));");
+        assertThat(source)
+                .as("con il fuso e la data di oggi: l'istante da solo si legge in UTC, e la seduta"
+                        + " della sera prima diventa quella di stamattina")
+                .contains("todays.forEach(session -> appendSession(text, session, zone, today));");
         assertThat(source)
                 .as("without context the day is a report rather than coaching")
                 .contains("The sessions before today, for context:");

@@ -130,10 +130,15 @@ class TrainingFingerprintTest {
      *
      * <p>Its button is an athlete deciding to spend a completion, not a fact changing underneath
      * one. That is the only place a ceiling protects anybody.
+     *
+     * <p>Six rather than four since the advice began following the clock: the fingerprint carries
+     * which third of the day it is, so morning, afternoon and evening each take a reading of their
+     * own before the athlete has pressed anything. Four was those three plus one ask; six leaves the
+     * three asks the cap was chosen to buy.
      */
     @Test
     @DisplayName("the card with a button keeps its cap")
     void theAskableCardKeepsItsCap() {
-        assertThat(DashboardBox.NUTRITION.maxWritesPerDay()).isEqualTo(4);
+        assertThat(DashboardBox.NUTRITION.maxWritesPerDay()).isEqualTo(6);
     }
 }

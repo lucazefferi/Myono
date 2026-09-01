@@ -343,7 +343,7 @@ public class ChatService {
         // running, so "how do I improve?" had no honest answer except a general one. A cached read
         // of rows we already hold: no provider call, nothing charged against the daily cap.
         var training = prompt.recentTraining(dashboard.summaryFor(userId), clock.today(userId),
-                java.time.LocalTime.now(clock.zoneOf(userId)));
+                java.time.LocalTime.now(clock.zoneOf(userId)), clock.zoneOf(userId));
         // Goals and today's eating, on every question. Advice that ignores the goal it is meant to
         // serve is the main way a coach stops being useful: "should I run long today?" has different
         // answers for a marathon target and for body recomposition, and the model cannot know which

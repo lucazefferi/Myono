@@ -39,6 +39,8 @@ class CoachPromptTest {
      */
     private static final java.time.LocalDate WHEN = java.time.LocalDate.of(2026, 8, 12);
     private static final java.time.LocalTime AT = java.time.LocalTime.of(18, 0);
+    /** Il fuso dell'atleta: le sedute si datano nel suo, non in UTC. */
+    private static final java.time.ZoneId ZONE = java.time.ZoneId.of("Europe/Rome");
 
 
     private final CoachPrompt prompt = new CoachPrompt();
@@ -139,7 +141,7 @@ class CoachPromptTest {
     void recentTrainingCarriesTheNumbers() {
         String block = prompt.recentTraining(summaryWith(
                 run("2026-08-02T06:10:00Z", 10_200, 3_240, 317.6, 152),
-                run("2026-07-31T06:00:00Z", 8_000, 2_640, 330.0, null)), WHEN, AT);
+                run("2026-07-31T06:00:00Z", 8_000, 2_640, 330.0, null)), WHEN, AT, ZONE);
 
         assertThat(block).contains("2026-08-02", "10.2 km", "54 min", "avg HR 152 bpm");
         // "5:18 min/km", not "318". A pace handed over in seconds is a pace the model divides by
@@ -152,7 +154,7 @@ class CoachPromptTest {
     @Test
     @DisplayName("this week's percentage travels with it, in the words the page uses")
     void carriesThePercentage() {
-        assertThat(prompt.recentTraining(summaryWith(run("2026-08-02T06:10:00Z", 10_000, 3_000, 300.0, 150)), WHEN, AT))
+        assertThat(prompt.recentTraining(summaryWith(run("2026-08-02T06:10:00Z", 10_000, 3_000, 300.0, 150)), WHEN, AT, ZONE))
                 .contains("% of their usual week")
                 .doesNotContain("load point");
     }
@@ -166,10 +168,10 @@ class CoachPromptTest {
     void saysWhenThereIsNothing() {
         String block = prompt.recentTraining(new DashboardSummary(0, 0, null, List.of(),
                 new DashboardSummary.VolumeBasis(0, false), List.of(), List.of(),
-                DashboardSummary.PlannedWeek.none()), WHEN, AT);
+                DashboardSummary.PlannedWeek.none()), WHEN, AT, ZONE);
 
         assertThat(block).contains("Nothing imported yet");
-        assertThat(prompt.recentTraining(null, WHEN, AT)).contains("Nothing imported yet");
+        assertThat(prompt.recentTraining(null, WHEN, AT, ZONE)).contains("Nothing imported yet");
     }
 
     /**
@@ -189,7 +191,7 @@ class CoachPromptTest {
                 run("2026-08-01T06:10:00Z", 10_200, 3_240, 317.6, 152),
                 run("2026-07-31T06:10:00Z", 10_200, 3_240, 317.6, 152),
                 run("2026-07-30T06:10:00Z", 10_200, 3_240, 317.6, 152),
-                run("2026-07-29T06:10:00Z", 10_200, 3_240, 317.6, 152)), WHEN, AT);
+                run("2026-07-29T06:10:00Z", 10_200, 3_240, 317.6, 152)), WHEN, AT, ZONE);
 
         assertThat(block.length()).isLessThan(2_000);
     }
@@ -198,7 +200,7 @@ class CoachPromptTest {
     @Test
     @DisplayName("the coach is told this is already fetched")
     void saysItIsAlreadyFetched() {
-        assertThat(prompt.recentTraining(summaryWith(run("2026-08-02T06:10:00Z", 5_000, 1_500, 300.0, 140)), WHEN, AT))
+        assertThat(prompt.recentTraining(summaryWith(run("2026-08-02T06:10:00Z", 5_000, 1_500, 300.0, 140)), WHEN, AT, ZONE))
                 .contains("do not call a tool");
     }
 

@@ -168,11 +168,13 @@ public enum DashboardBox {
      * refuses the rewrites that were needed, because the unnecessary ones never got this far.
      *
      * <p>The cap stays where the athlete is the one choosing to spend: the eating card's button.
-     * Four is the morning's advice plus three asks - a day's worth of "how am I doing so far"
-     * without one card being able to consume an afternoon of somebody's allowance.
+     * Six, since the advice now also follows the clock: the fingerprint carries which third of the
+     * day it is, so morning, afternoon and evening each get their own reading - "you have eaten
+     * nothing yet" is a day to plan at eight and a day that went wrong at nine in the evening. Four
+     * was that plus one ask; six leaves the three asks the number was meant to buy.
      */
     public int maxWritesPerDay() {
-        return isAskable() ? 4 : Integer.MAX_VALUE;
+        return isAskable() ? 6 : Integer.MAX_VALUE;
     }
 
     /** The value in the URL, in the column, and the suffix of its message key. */
