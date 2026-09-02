@@ -19,6 +19,23 @@ AI chat and memory, EN/IT localisation, metrics and account controls.
 
 ### 1.1 Account and privacy controls
 
+**Registration always succeeds; signing in does not.** Every new account is created `PENDING` and
+cannot sign in until somebody sets `users.account_status` to `ACTIVE`. Today that is a manual step:
+
+```sql
+-- who is waiting
+SELECT email, account_status, created_at FROM users WHERE account_status = 'PENDING';
+
+-- let one in
+UPDATE users SET account_status = 'ACTIVE' WHERE email = 'someone@example.com';
+```
+
+The value is case-sensitive and constrained to `PENDING`, `ACTIVE`, `SUSPENDED`. Anything the
+application does not recognise is read as `PENDING`, so a hand-edited row fails closed rather than
+open. `SUSPENDED` is the deliberate lock-out and is not undone by waiting. The column replaced
+`users.enabled` in migration `V70`; when email confirmation arrives it will be the link in the email
+that writes `ACTIVE`, and nothing around it has to change.
+
 Hybrx does **not** expose a synchronous self-service ZIP export endpoint. The former
 `POST /privacy/export` route and ZIP-generation code were removed because a very large account should
 not be able to turn a single browser request into an unbounded database, memory and filesystem job.
@@ -34,7 +51,10 @@ portability are handled operationally through the contact channel stated in the 
 within the applicable legal deadlines.
 
 **Before public registration is opened**, the privacy notice must contain real controller/contact
-information. Placeholder company/contact details are not production-ready.
+information. Placeholder company/contact details are not production-ready. As of 2026-08-31 the
+notices name the controller as the team that runs Hybrx, in Italy, with `info@hybrx.it` as the
+contact route, and state that the legal name, registered office and VAT number will appear there
+once Hybrx is a company. That is what has to be revisited at incorporation.
 
 Current product, deployment and marketing copy must not claim that users can download a ZIP archive
 inside the application.

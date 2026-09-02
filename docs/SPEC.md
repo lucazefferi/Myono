@@ -212,10 +212,19 @@ informativo senza vendor lock-in.
 > voci; il documento originale indicava top-1000. Da ampliare prima della beta
 > pubblica (vedi DECISIONS.md §2).
 
+> **[v1.2, 2026-08-31] La registrazione riesce sempre, l'accesso no.** Chiunque può
+> registrarsi; nessuno entra finché il suo `users.account_status` non è `ACTIVE`.
+> La colonna `enabled` non esiste più — l'ha sostituita `account_status`
+> (`PENDING`/`ACTIVE`/`SUSPENDED`) con la migrazione `V70`, e un booleano non
+> distingueva "non ha ancora confermato" da "l'abbiamo sospeso", che sono due
+> situazioni con due risposte diverse da dare. Oggi scrive `ACTIVE` una persona;
+> domani lo farà il collegamento in un'email di conferma, senza che cambi nient'altro
+> intorno. Vedi DECISIONS.md, 2026-08-31.
+
 > **Perché questa scelta.** Niente verifica email nell'MVP: richiederebbe un provider
 > SMTP, template, flussi di ripristino — costo alto per valore basso con una base
-> utenti iniziale ristretta e su invito. La colonna `enabled` esiste già, quindi
-> introdurre la verifica in seguito non tocca lo schema. La password policy segue le
+> utenti iniziale ristretta e su invito. Lo stato dell'account è già una colonna,
+> quindi introdurre la verifica in seguito non tocca lo schema. La password policy segue le
 > linee guida NIST 800-63B (lunghezza sopra composizione) perché regole di
 > composizione complesse riducono l'usabilità senza aumentare l'entropia reale.
 

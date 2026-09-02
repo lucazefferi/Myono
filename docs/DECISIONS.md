@@ -2038,3 +2038,154 @@ attività sono moltiplicati per il suo MET, dalla stessa tabella con cui si stim
 su quanto vale un'ora di palestra, una sulla pagina dell'alimentazione e una nel grafico sopra,
 darebbero a un solo atleta due risposte a una sola domanda. `DayPoint.minutes` resta il totale
 onesto di orologio; cambia solo l'altezza.
+
+## 2026-08-30 — La configurazione guidata si attraversa, non si aggira
+
+**Gli avvisi della home sono una pila sola.** Erano tre gruppi disegnati da tre punti diversi del
+template, con margini diversi e larghezze diverse: si toccavano fra loro e uno era più stretto degli
+altri due. `DashboardController.gatherBanners` li unisce in una lista sola, `layout.html` la disegna
+con un `th:each`, e la spaziatura è una regola sola. Sono tutti sempre visibili: la versione con
+«+X espandi» è stata provata e ritirata — un avviso piegato è un avviso che non si legge, e questi
+esistono per essere letti.
+
+Una trappola dentro a questa, per chi ci torna: `<details>` non spazia i propri figli fra loro con
+`gap`. Il contenuto vive in una scatola anonima (`::details-content`), quindi `gap` misura solo
+summary↔contenuto. Misurato: 342-342 contro 417-417. Si spaziano i figli con i margini.
+
+**Dalla configurazione non si esce più a metà.** C'erano due modi di uscirne prima della fine —
+«esci dalla configurazione» sotto ogni domanda e «portami alla dashboard» sul benvenuto — stesso
+POST, stesso effetto, due nomi. Comparivano solo a domande obbligatorie già risposte, il che li
+rendeva corretti e inutili: la procedura è di otto schermate e le facoltative si saltano con un
+tocco. Tolti tutti e due. Restano i comandi che la attraversano — avanti, indietro, «lo inserisco
+dopo» — e l'uscita è l'ultima schermata, che è anche l'unico posto in grado di dire cosa è stato
+saltato e quanto costa. Il cancello vero non era comunque quel bottone: `OnboardingService.close()`
+rifiuta di scrivere la data di fine finché una domanda obbligatoria è aperta, e non è cambiato.
+
+**Indietro esiste su ogni passo** (`OnboardingService.previousBefore`, speculare a `nextAfter`:
+salta solo i passi che non si applicano, mai quelli a cui si è già risposto). I due comandi
+secondari stanno in colonna sotto «Avanti», larghi uguale e alti uguale: due per riga sembrava la
+divisione ovvia e non reggeva le parole, perché «lo inserisco dopo» è lungo il doppio di «indietro»
+e su metà di uno schermo da 390px andava a capo a qualunque dimensione leggibile. La gerarchia la fa
+il colore, non la dimensione — è il criterio che non dipende da quanto sono lunghe le etichette in
+una lingua.
+
+**Un NPE che 500-ava a ogni uscita.** `List.of(...).contains(null)` **solleva** `NullPointerException`
+sulle collezioni immutabili del JDK, non restituisce `false`. Il parametro `to` di `/welcome/close`
+è opzionale, quindi arrivava null. Estratto in `OnboardingController.exitTo` per poterlo testare.
+
+**La pagina resta al 100%.** `user-scalable=no` è ignorato da iOS Safari dal 2016; la causa vera
+dello zoom era un'altra e più banale — iOS ingrandisce da solo quando si tocca un campo con
+`font-size` sotto i 16px. I campi sono a 16px e `body` ha `touch-action: manipulation`.
+
+## 2026-08-31 — L'accesso è su invito, e lo dice una colonna sola
+
+**`users.account_status` sostituisce `users.enabled`** (migrazione `V70`). Tre stati —
+`PENDING`, `ACTIVE`, `SUSPENDED` — perché un booleano diceva con una parola sola due situazioni che
+meritano due risposte diverse: «non ha ancora confermato» e «l'abbiamo sospeso». Gli account che
+esistevano diventano `ACTIVE`: erano già dentro, e un rilascio non è un motivo per chiudere fuori
+qualcuno. I nuovi nascono `PENDING`.
+
+`AccountStatus.fromIdOrPending` non restituisce mai `ACTIVE` per un valore che non riconosce. È la
+stessa dottrina di `Theme` e `Accent` — enum chiuso, ripiego verso il lato sicuro — con in più il
+fatto che qui il lato sicuro decide se qualcuno entra: una riga modificata a mano in qualcosa che
+l'applicazione non capisce deve lasciare la porta chiusa, mai aprirla.
+
+**Una tabella di indirizzi ammessi è stata scritta e ritirata nello stesso giorno.** La `V69`
+introduceva `beta_access`, una lista di email autorizzate a registrarsi; la `V70` la elimina. Il
+verso è l'opposto e in meglio: chiunque può registrarsi, nessuno entra finché non è attivato. Una
+registrazione smette di essere un rifiuto da spiegare e diventa una richiesta che ha già lasciato
+tutto quello che serve per valutarla. Le migrazioni applicate non si riscrivono, quindi la `V69`
+resta nella storia e la `V70` la disfa — ed è il motivo per cui questa nota esiste.
+
+**Nei documenti legali il titolare è «un team di persone».** L'informativa e i termini nominavano
+una persona fisica con nome e cognome. Rimosso su richiesta esplicita, dopo aver segnalato che
+l'art. 13 GDPR vuole un titolare identificabile: la sezione 1 ora dice che Hybrx è sviluppata e
+gestita da un team in Italia, che è anche titolare, che non è ancora una società, e cosa dirà quando
+lo diventerà. L'indirizzo `info@hybrx.it` porta la metà «come raggiungerci» dell'art. 13(1)(a-b).
+`PrivacyNoticeTest` verifica la descrizione e l'indirizzo nelle due lingue, non più il nome.
+
+**Il peso obiettivo non sparisce più in silenzio.** `updateGoals` tiene il numero solo se è spuntato
+un obiettivo che lo usa, e lo azzera altrimenti — la regola è giusta e resta, perché un numero a cui
+non punta più niente continuerebbe a entrare nel contesto del coach per mesi. Quello che non andava
+era il silenzio: il campo si vede per tutta l'area peso, quindi si poteva scrivere 70, premere
+Avanti e ritrovarsi «non hai un peso obiettivo». Ora `goalsRefusal` rifiuta quando nessuna delle tre
+direzioni è spuntata. Con «mantenimento» il numero viene comunque azzerato senza protestare: lì è
+l'atleta ad aver detto che il peso a cui punta è quello di adesso, e passare da «dimagrire 70» a
+«mantenimento» deve restare una spunta sola.
+
+**Mantenimento è la terza direzione.** `AthleteGoal.weightDirections()` ne elenca tre e l'esclusività
+si conta invece di confrontarsi a coppie, così la quarta — se mai arriverà — è un valore in quella
+lista e nient'altro. La ricomposizione resta libera: è cosa fa il corpo *a parità di peso*, quindi
+non contraddice nessuna delle tre.
+
+## 2026-09-01 — Un coach solo, e sa che ora è
+
+Quattro cose riportate insieme dalla produzione, ed erano un difetto solo visto da quattro lati:
+consigli non aggiornati, consigli che parlano di ieri come fosse oggi, il coach nutrizionale che non
+sa gli allenamenti fatti, le note che non vengono considerate.
+
+**Le date arrivavano al modello crude.** Le sedute erano istanti UTC — `2026-08-31T15:14:00Z` —
+quindi prima di dire *quando*, il modello doveva convertire il fuso e sottrarre da una data stampata
+altrove nel prompt. Due derivazioni, e questo progetto sa già cosa succede a un numero che il
+modello deve ricavare. `AthleteMoment` le fa entrambe una volta sola: ogni data è in ora locale con
+il contrassegno accanto — `(TODAY)`, `(YESTERDAY, 1 day ago)`, `(3 days ago)`. Il prompt della chat
+era messo peggio: datava con `atZone(ZoneOffset.UTC)`, che sposta al giorno prima qualunque seduta
+iniziata dopo le 22 UTC — mezzanotte e mezza in Italia.
+
+**«Adesso» arrivava tardi.** L'ora locale era nel prompt, venti righe sotto, dentro al blocco sulla
+settimana; ogni «oggi» scritto sopra non aveva niente a cui appoggiarsi. Ora apre il prompt, con la
+parte di giornata detta per quello che implica («è mattina: il giorno è da impostare, non da
+giudicare»).
+
+**Il ramo senza allenamenti di oggi non lo diceva.** Si chiamava «l'allenamento più recente» ed è
+quello che ha prodotto «come stanno i polpacci dopo l'allenamento di oggi» alle nove del mattino,
+sopra una seduta della sera prima. Ora dichiara in chiaro che oggi non ci si è allenati e da quanti
+giorni.
+
+**La scheda nutrizione non sapeva cosa era stato allenato.** Aveva le calorie bruciate — ma solo se
+l'allenamento era di oggi — e le sedute ancora in programma. Mai quella di ieri sera, che è
+esattamente ciò da cui dipende la colazione. Ora ha oggi e ieri, con l'istruzione di dire quale
+delle due cose si applica invece di ripetere i target.
+
+**E la firma dei fatti ha guadagnato due pezzi.** Il consiglio si riscriveva solo quando cambiavano
+gli allenamenti: una nota scritta la sera non lo toccava — entrava nel prompt solo alla prossima
+riscrittura, e finché nient'altro cambiava quella riscrittura non arrivava mai. Ora ci sono le note
+(id + data di modifica, così contano anche la chiusura e la riapertura) e il terzo di giornata. Tre
+fasce e non l'ora esatta, perché la pagina paga ogni riscrittura e un consiglio legato al minuto
+verrebbe riscritto a ogni visita. Il tetto della scheda che mangia sale da 4 a 6 per lasciare
+intatte le tre richieste manuali che quel numero doveva comprare.
+
+## 2026-09-02 — Le note si leggono, e dopo un po' si rimettono in discussione
+
+**Una nota che spiega un numero ha già chiuso l'argomento.** Due giorni prima l'atleta aveva scritto
+che aveva cancellato le schede temporanee, sarebbe tornato alle precedenti e «per un po' vedremo
+schede non completate al 100%». La scheda della home ha risposto «hai completato solo 16 delle 34
+serie, assicurati di seguire il piano senza modifiche» — esattamente la cosa che la nota aveva
+prevenuto. Le note c'erano nel prompt ed erano già vincolanti (regola 8); mancava qualunque cosa
+dicesse al coach di leggerle *contro il numero che stava per chiamare mancanza*. Ora c'è la regola
+8b, e il promemoria sta anche accanto alle cifre delle serie: sono il numero più facile da scambiare
+per un problema.
+
+**Una nota che nessuno verifica più diventa un vincolo perpetuo.** La spalla aveva smesso di essere
+una domanda ed era rimasta solo un vincolo, per mesi. La chat sapeva già cosa fare — la regola 2c le
+dà 56 e 84 giorni — mentre le schede della home, che sono dove l'atleta legge il coach tutti i
+giorni senza aprire la chat, non ne sapevano niente: il loro blocco delle note diceva che una nota
+non ha data di fine e che solo l'atleta può saperlo. È vero e non porta da nessuna parte.
+Constatare di non sapere e non chiedere è il modo in cui un vincolo diventa perpetuo.
+
+`NoteAgeing` porta le stesse due soglie alle schede. Le note vecchie arrivano contrassegnate, con il
+conto fatto in Java, e la regola 8c dice di chiudere la frase con una domanda — una sola, su quella
+che riguarda la sezione. **L'età non decide niente:** finché l'atleta non risponde la nota vale per
+intero, e non è né una diagnosi né un permesso di allenarsi. Una nota corretta di recente non viene
+rimessa in discussione: si conta da `updatedAt`, non dalla prima stesura, altrimenti si chiederebbe
+di qualcosa che l'atleta ha riscritto la settimana scorsa.
+
+Le soglie non si possono condividere come costante, perché la chat le dice dentro a una regola in
+prosa che il modello legge. `NoteAgeingTest` tiene i due numeri in accordo: un coach che chiede
+della spalla a otto settimane in chat e a sei sulla home sono due coach.
+
+**Da fare.** `CoachTools.closeAthleteNote` chiude una nota mantenendola nello storico, marcata e
+datata, ma non è esposto al modello: `SecureCoachPrompt` vieta gli strumenti che mutano le note
+esistenti, e in chat resta solo `delete_user_note`, che cancella. Quindi una spalla guarita sparisce
+invece di comparire come «risolta il 02/09». È una scelta di sicurezza deliberata e va cambiata di
+proposito, non per comodità.

@@ -15,6 +15,10 @@ gym planning and tracking, nutrition features, a tap-only daily check-in for sle
 stress and motivation, AI chat and memory, EN/IT localisation, security controls, metrics and
 production deployment configuration.
 
+Access is invite-only while Hybrx is in closed beta: registration always succeeds, but a new account
+is created `PENDING` and cannot sign in until `users.account_status` is set to `ACTIVE`. See
+[`DEPLOYMENT.md` §1.1](DEPLOYMENT.md) for how that is done.
+
 Current production behaviour, including privacy/account controls, is documented in
 [`DEPLOYMENT.md`](DEPLOYMENT.md). Hybrx does **not** expose a self-service synchronous ZIP export
 endpoint. Account deletion and recorded-data reset remain self-service and password-confirmed;
