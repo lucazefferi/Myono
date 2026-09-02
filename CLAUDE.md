@@ -1,0 +1,138 @@
+# Working on Hybrx
+
+Java 21 · Spring Boot · Thymeleaf + HTMX · PostgreSQL (TimescaleDB + pgvector) · Flyway.
+No React, no build step for the front end: the stack is the stack.
+
+---
+
+## The rule this file exists for
+
+**Every commit that changes behaviour updates the documentation in the same commit.**
+
+Not "later", not "in a docs pass at the end of the week". The commit that changes what the
+application does is the commit that changes what the documentation says about it. A commit that
+leaves the two disagreeing is an unfinished commit.
+
+This is written down because it was broken: the decision log went fifty-two commits without an
+entry, and in the meantime `docs/SPEC.md` was still telling readers that a database column existed
+which had been dropped by a migration. Documentation that is merely out of date is a nuisance;
+documentation that states something false is worse than none, because the next person acts on it.
+
+### Where each kind of change goes
+
+| You changed | Update |
+|---|---|
+| Why something is built the way it is; a rule the code now enforces; a tradeoff taken | `docs/DECISIONS.md` |
+| Something the specification describes, and the code now differs from it | `docs/SPEC.md` — correct the passage **and** leave a dated `> **[vN]**` note saying what replaced it |
+| Anything an operator must do or know: env vars, migrations to watch, manual steps, limits | `DEPLOYMENT.md` |
+| What the product is, or a first-contact fact ("why can I register but not sign in?") | `README.md` |
+| A behaviour a future session would otherwise re-derive or get wrong | this file |
+
+Nothing to say? Then there was nothing to document, and that is a fine outcome. The test is whether
+somebody reading the docs a month from now would be misled — not whether an entry was written.
+
+### And say so, at the end of the reply
+
+**Every time the documentation is updated, the reply that reports the work ends by saying which
+files were touched and what they now say.** One short paragraph, last thing, after the explanation
+of the change itself.
+
+Not out of ceremony: the documentation is the half of the work that nobody sees happen. A commit is
+visible in the diff and the deploy; an entry in `docs/DECISIONS.md` is visible only to whoever
+thinks to look. Saying it at the end is what lets the reader decide the entry is wrong, or thin, or
+about the wrong thing — which is the only moment that check is cheap.
+
+If nothing was documented because nothing needed documenting, say that instead, in one line. The
+silence and the "nothing to say" look identical from outside, and only one of them is fine.
+
+### What a good entry looks like
+
+`docs/DECISIONS.md` is a decision log, not a changelog. The git history is the changelog. So:
+
+- **One dated section per theme**, not one per commit. Four commits fixing the same thing are one
+  entry.
+- **Say what was wrong before**, in the words it was reported in where those exist. A rule without
+  the failure that produced it gets deleted by the next person who finds it inconvenient.
+- **Say what is deliberately not done**, and why. A known gap written down is a decision; the same
+  gap unwritten is a bug waiting to be rediscovered.
+- Recent entries are in Italian, older ones in English. Either is fine — match the section you are
+  adding to.
+
+---
+
+## Standing rules
+
+These are the ones that are expensive to relearn. They come from the athlete's own instructions and
+from defects that reached production.
+
+**Every athlete sees only their own data.** Ownership is inside the query —
+`findByIdAndUserId(...)` — not in a separate authorisation layer. There are 43 repository queries
+written that way. A cache key must name the athlete too: `CacheKeyTenantTest` enforces it
+mechanically, because a cache hit does not run the method, so an ownership check on the first line
+of a `@Cacheable` method never executes.
+
+**Photographs are read and thrown away.** Scanned schedules, meals and body photos are never stored;
+the profile picture is the one exception and it is scaled down and deleted with the account.
+
+**Secrets come from the environment only.** `.env` is gitignored and never committed. Never log a
+password, a token, or anything close to one.
+
+**Never put personal data in a migration.** Repository history is forever.
+
+**Payments and subscriptions are placeholders.** They must not be presented as working.
+
+**Comment the functions, and keep it simple.** Comments here explain *why*, and usually name the
+failure that produced the code. That is the house style; match it.
+
+**No duplicates, no dead code.** When a rule needs to exist in two places, write a test that keeps
+them in step — see `NoteAgeingTest` for the pattern.
+
+---
+
+## Traps this codebase has already fallen into
+
+Each of these cost a debugging session at least once. They are listed in the order they are most
+likely to bite again.
+
+**Thymeleaf attribute precedence.** `th:insert`/`th:replace` = 100, `th:each` = 200, `th:if` = 300.
+On the *same tag* the inclusion runs first and the condition never decides anything — the fragment
+renders unconditionally and nothing errors. Wrap the condition on a `<th:block>` around the tag.
+This has bitten five times; `FragmentPrecedenceTest` guards it.
+
+**Do not make the model derive a number.** Time zones, day differences, unit conversions, pace in
+seconds — compute them in Java and hand over the answer. A prompt that gave raw UTC instants
+produced a coach asking how the calves felt "after today's session" over a workout from the evening
+before. See `AthleteMoment`.
+
+**`List.of(...).contains(null)` throws.** The JDK's immutable collections raise
+`NullPointerException` rather than returning `false`. Any optional request parameter checked against
+one is a 500.
+
+**A naive text scan trips over comments.** Tests that grep the source for a string will match the
+comment explaining why that string must not appear. Strip comments, or assert on the exact call.
+Three separate tests learned this the hard way — and `"/css/**"` contains a block-comment opener, so
+strip the right kind.
+
+**iOS Safari ignores `user-scalable=no`.** It zooms when a field's `font-size` is under 16px. That
+is the cause; the meta tag is not.
+
+**`<details>` does not space its children with `gap`.** The content lives in an anonymous
+`::details-content` box, so `gap` only separates summary from content. Use margins on the children.
+
+**The CSP is strict and fails silently.** `default-src 'self'; img-src 'self' data:` — no inline
+scripts or styles, no external images, no CDN. A blocked resource does not error visibly; it simply
+never appears.
+
+**A failed migration means the application will not boot.** `ddl-auto=validate`, and migrations run
+at start-up after the deploy — pushing alone changes nothing, and an applied migration is immutable,
+comments included.
+
+---
+
+## Before you say it is done
+
+- `mvn -o test` is green. The suite is the contract; run it before committing, not after pushing.
+- The documentation says what the code does (see the top of this file).
+- **The reply ends by saying which documentation was updated** — or, in one line, that none needed
+  to be.
+- Nothing personal, secret or model-identifying went into a commit message, a comment, or a file.
