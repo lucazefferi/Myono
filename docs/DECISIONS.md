@@ -2189,3 +2189,39 @@ datata, ma non è esposto al modello: `SecureCoachPrompt` vieta gli strumenti ch
 esistenti, e in chat resta solo `delete_user_note`, che cancella. Quindi una spalla guarita sparisce
 invece di comparire come «risolta il 02/09». È una scelta di sicurezza deliberata e va cambiata di
 proposito, non per comodità.
+
+## 2026-09-02 (2) — Le note scritte sugli esercizi arrivano al coach
+
+Riportato con due schermate prese a pochi minuti di distanza. Una mostrava un esercizio annotato
+«Impossibile durante convalescenza da lussazione AC». L'altra, nello stesso momento, mostrava il
+titolo sotto l'anello che diceva «assicurati di completare tutte le 31 serie previste nella scheda
+A-Forza» — cioè chiedeva tutte le serie di una scheda che contiene l'unico movimento che l'atleta
+aveva scritto di non poter fare.
+
+**Non era un errore di ragionamento.** Alla scheda arrivava `"A-Forza": 9 esercizi, 27 serie` e
+nient'altro: né i nomi degli esercizi, né le note. Con quello non c'è nessun'altra frase da scrivere.
+
+Ora `appendExerciseNotes` raccoglie due cose e le tiene distinte, perché sono distinte:
+
+- **quello che è scritto sull'esercizio dentro alla scheda** vale ogni volta che la scheda viene
+  aperta, ed è permanente;
+- **quello che è stato scritto durante una seduta** è cosa è successo quel giorno, e porta la sua
+  data.
+
+Confonderle vorrebbe dire trattare un fastidio di tre settimane fa come una regola permanente.
+
+**Nel contesto condiviso, non nella sola scheda della palestra.** Il consiglio che ha preteso le 31
+serie non veniva da lì: veniva dal titolo sotto l'anello, che di schede non parla mai. Una nota che
+dice «questo non posso farlo» è un vincolo su tutto il coach, non su una carta — quindi la regola 8d
+sta fra le regole condivise e il vincolo è ripetuto accanto alle note stesse, perché la cifra su cui
+incide sta spesso in un'altra sezione.
+
+**Due tetti, per due ragioni diverse.** Otto note per origine, perché il prompt è condiviso da ogni
+scheda della home e una scheda con quaranta note lo pagherebbe otto volte. E la seduta viene letta
+per intero solo se `hasNotes` dice che ne ha una: il riassunto porta quel booleano esattamente
+perché non si debba aprire la seduta per scoprirlo, e senza il filtro sarebbe una query per seduta
+recente su ogni carta.
+
+**Quello che resta scoperto.** La chat riceve già le note - `getGymPlans` restituisce le schede
+complete e `toToolShape` gli `exerciseNotes` della seduta - ma solo se chiama lo strumento. Non è un
+difetto nuovo e non è stato toccato qui.

@@ -26,6 +26,8 @@ import app.hybrx.dto.NextWorkout;
 import app.hybrx.dto.NutritionDay;
 import app.hybrx.dto.NutritionHistoryDay;
 import app.hybrx.dto.PlannedSessionView;
+import app.hybrx.dto.PlanExerciseView;
+import app.hybrx.dto.TrainingPlanView;
 import app.hybrx.dto.WorkoutSessionSummary;
 import app.hybrx.model.CoachTone;
 import app.hybrx.dto.WeekAtAGlance;
@@ -81,6 +83,15 @@ public class DashboardCommentService {
      * account. Newest first, so what falls off the end is the oldest.
      */
     static final int MAX_NOTES_IN_PROMPT = 20;
+
+    /**
+     * Quante note scritte sugli esercizi entrano nel prompt, per origine.
+     *
+     * <p>Poche perche' sono poche: si annota l'esercizio che fa male o che non si riesce a fare, non
+     * i nove che vanno bene. Un tetto serve comunque, perche' il prompt e' condiviso da ogni scheda
+     * della home e una scheda con quaranta note lo pagherebbe otto volte.
+     */
+    static final int MAX_EXERCISE_NOTES = 8;
 
     /**
      * How long a half-finished gym session is still something to act on.
@@ -175,6 +186,16 @@ public class DashboardCommentService {
                week two. One question, at the end of your sentence, about the one note that bears on
                this section. Asking is not deciding: until they answer the note still stands in
                full, and age is never a diagnosis nor a clearance to train.
+            8d. AN EXERCISE THE ATHLETE HAS ANNOTATED IS AN EXERCISE THEY HAVE ALREADY RULED ON.
+               The notes written inside their schedules and during their sessions are given to you
+               below, with the schedule and the exercise each belongs to. They are not colour: they
+               are the athlete telling you what they can and cannot do, at the level of the movement
+               rather than the week. "Impossible during convalescence from an AC dislocation" means
+               that exercise is out, so the schedule that contains it CANNOT be completed in full,
+               its unfinished sets are not a shortfall, and asking for all of them is asking them to
+               do the one thing they wrote down that they cannot. Say what to do with that exercise
+               - skip it, replace it, count the schedule done without it - and judge the rest on
+               what is left.
             9. YOU ARE ONE COACH, NOT ONE PER SECTION. The athlete has a single body and a single
                week. Before recommending anything, read THE LAST 7 DAYS below and the advice
                already given today under the other sections:
@@ -553,6 +574,7 @@ public class DashboardCommentService {
         // where the wrong reading came from. See RunningFormTrend.
         appendRunningFormTrend(text, userId);
         appendNotes(text, userId);
+        appendExerciseNotes(text, userId);
         appendThisWeek(text, userId);
         appendOtherBoxes(text, userId, box);
         appendPreviousAdvice(text, userId, box);
@@ -1021,6 +1043,90 @@ public class DashboardCommentService {
             text.append("Asking is not deciding. Until they answer, the note still stands: age is"
                     + " never a diagnosis, never permission to train, and never a reason to plan"
                     + " around a limitation as though it had gone.\n");
+        }
+    }
+
+    /**
+     * Le note che l'atleta scrive dentro alle schede e dentro alle sedute.
+     *
+     * <p>Sono un'altra cosa dalle note al coach, e non arrivavano da nessuna parte. Riportato con lo
+     * screenshot di un esercizio annotato <i>"impossibile durante convalescenza da lussazione AC"</i>
+     * e della scheda della home che nello stesso momento diceva <i>"assicurati di completare tutte le
+     * 31 serie previste nella scheda A-Forza"</i>: <i>"le note nelle schede servono apposta a quello,
+     * deve leggerle e valutarle"</i>. Aveva ragione, e il difetto era grosso: al modello arrivava
+     * <code>"A-Forza": 9 esercizi, 27 serie</code> e nient'altro. Non i nomi degli esercizi, non le
+     * note. Chiedere il 100% di una scheda che contiene un esercizio che l'atleta ha scritto di non
+     * poter fare non era un errore di ragionamento, era l'unica cosa che si potesse dire con quello
+     * che gli veniva dato.
+     *
+     * <p>Nel contesto condiviso e non nella sola scheda della palestra, perche' il consiglio che ha
+     * preteso le 31 serie non veniva da li': veniva dal titolo sotto l'anello, che di schede non parla
+     * mai. Una nota che dice "questo non posso farlo" e' un vincolo su tutto il coach, non su una
+     * carta.
+     *
+     * <p>Due origini e restano distinte. Quella scritta nella scheda vale ogni volta che la scheda
+     * viene aperta; quella scritta durante una seduta e' cosa e' successo quel giorno, e ha una data.
+     * Confonderle vorrebbe dire trattare un fastidio di tre settimane fa come una regola permanente.
+     */
+    private void appendExerciseNotes(StringBuilder text, UUID userId) {
+        List<String> written = new ArrayList<>();
+        for (TrainingPlanView plan : plans.recent(userId)) {
+            for (PlanExerciseView exercise : plan.exercises()) {
+                if (exercise.notes() == null || exercise.notes().isBlank()) {
+                    continue;
+                }
+                written.add("- schedule \"" + plan.name() + "\", exercise \"" + exercise.name()
+                        + "\": " + exercise.notes().strip());
+                if (written.size() >= MAX_EXERCISE_NOTES) {
+                    break;
+                }
+            }
+            if (written.size() >= MAX_EXERCISE_NOTES) {
+                break;
+            }
+        }
+
+        LocalDate today = clock.today(userId);
+        ZoneId zone = clock.zoneOf(userId);
+        List<String> duringSessions = new ArrayList<>();
+        for (WorkoutSessionSummary session : workouts.recent(userId)) {
+            if (!session.hasNotes() || duringSessions.size() >= MAX_EXERCISE_NOTES) {
+                continue;
+            }
+            // Solo le sedute che hanno davvero una nota, e solo quelle: la lettura per esteso costa
+            // una query a seduta, e su una lista senza filtro sarebbero tutte.
+            workouts.find(userId, session.id()).ifPresent(full -> {
+                String when = AthleteMoment.stamp(session.startedAt(), zone, today);
+                full.exercises().stream()
+                        .filter(exercise -> exercise.note() != null && !exercise.note().isBlank())
+                        .limit(MAX_EXERCISE_NOTES)
+                        .forEach(exercise -> duringSessions.add("- " + when + ", \""
+                                + full.planName() + "\", " + exercise.exerciseName() + ": "
+                                + exercise.note().strip()));
+                if (full.notes() != null && !full.notes().isBlank()) {
+                    duringSessions.add("- " + when + ", \"" + full.planName()
+                            + "\", about the whole session: " + full.notes().strip());
+                }
+            });
+        }
+
+        if (written.isEmpty() && duringSessions.isEmpty()) {
+            return;
+        }
+        if (!written.isEmpty()) {
+            text.append("\nWHAT THE ATHLETE HAS WRITTEN ON THE EXERCISES IN THEIR SCHEDULES."
+                    + " These are permanent: they apply every time that schedule is used.\n");
+            written.forEach(line -> text.append(line).append('\n'));
+            text.append("A note like this is a CONSTRAINT ON THE SCHEDULE THAT CONTAINS IT. You may"
+                    + " not ask for that schedule to be completed in full, or call its unfinished"
+                    + " sets a shortfall, while an exercise inside it is marked as one the athlete"
+                    + " cannot do. Say what to do about that exercise - skip it, substitute it, or"
+                    + " count the schedule as complete without it - and count the rest.\n");
+        }
+        if (!duringSessions.isEmpty()) {
+            text.append("\nWHAT THEY WROTE WHILE TRAINING, newest first. These are what happened on"
+                    + " a day, not a standing rule - read them with their date.\n");
+            duringSessions.forEach(line -> text.append(line).append('\n'));
         }
     }
 
