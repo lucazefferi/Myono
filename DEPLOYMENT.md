@@ -43,7 +43,10 @@ not be able to turn a single browser request into an unbounded database, memory 
 The following self-service controls remain:
 
 - delete the account and its stored data after password confirmation;
-- erase recorded history while keeping the account/profile after password confirmation;
+- erase recorded history while keeping the account/profile after password confirmation. As of
+  2026-09-02 this clears fifteen tables, the weight log and the planned/proposed week among
+  them; what it deliberately keeps is the AI spending ledger, the profile photo, goals,
+  disciplines and the Strava link, each for a reason stated in `AccountResetRepository`;
 - delete individual activities and AI-memory notes through their normal product controls.
 
 Removing the ZIP button does not remove an individual's legal rights. Requests for access or data

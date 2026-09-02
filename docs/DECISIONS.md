@@ -2225,3 +2225,42 @@ recente su ogni carta.
 **Quello che resta scoperto.** La chat riceve già le note - `getGymPlans` restituisce le schede
 complete e `toToolShape` gli `exerciseNotes` della seduta - ma solo se chiama lo strumento. Non è un
 difetto nuovo e non è stato toccato qui.
+
+## 2026-09-02 (3) — Scan di sicurezza su main: il reset lasciava in piedi lo storico del peso
+
+Prima passata di uno scan a fette sull'intero branch, non sul diff. Autenticazione, percorsi
+pubblici, redirect e CSRF non hanno prodotto niente: i tre punti in cui un redirect si costruisce da
+un parametro passano tutti da una lista chiusa o da una validazione di percorso locale, gli
+identificatori presi dalla richiesta arrivano ai servizi sempre accompagnati dall'atleta, e i metodi
+di repository che accettano un id senza atleta sono raggiungibili solo da flussi interni (la coda di
+import con il proprio gettone, le scritture sulla connessione Strava a partire da una connessione
+gia' caricata).
+
+**Il difetto e' nella passata sui dati.** `AccountResetRepository` svuotava 11 tabelle; quelle che
+pendono da `users` sono 20, e cinque delle nove differenze erano esclusioni documentate. Le altre
+quattro non erano una decisione: erano nate dopo l'elenco. `weight_entries`, `planned_sessions`,
+`plan_proposals` e `diet_plans` sopravvivevano a un pulsante che promette all'atleta di cancellare
+quello che ha registrato — **compreso l'intero storico del peso, che e' un dato sanitario**. La
+cancellazione dell'account non era toccata: tutte e quattro hanno `ON DELETE CASCADE` verso `users`.
+
+Ora ci sono tutte, e la coerenza che decide e' questa: se se ne va la scheda di palestra se ne va
+anche quella alimentare, e cio' che e' stato pianificato o proposto a partire da un allenamento non
+sopravvive all'allenamento. `planned_sessions` e `plan_proposals` vanno per prime nell'ordine, che
+costa niente e toglie il dubbio sui `SET NULL` verso le righe cancellate subito dopo.
+
+**La parte che conta di piu' e' il guardiano, che non guardava.** Il commento del repository diceva —
+e diceva da mesi — che «the test that walks the schema is what keeps the list honest». Il test non
+camminava sullo schema: iterava `HANGS_OFF_USERS`, sedici nomi battuti a mano dentro al test. Le
+quattro tabelle mancavano anche da li', quindi il test passava. Una costante che elenca lo schema ha
+esattamente il difetto che doveva impedire: marcisce in silenzio, e marcisce insieme alla cosa che
+sorveglia.
+
+Ora la lista si deriva dalle migrazioni, in ordine di versione numerica e non alfabetica — `V10`
+viene prima di `V2` per una stringa, e una tabella creata e poi eliminata tornerebbe viva —
+stripando i soli commenti di riga. Le migrazioni applicate sono immutabili, quindi leggerle non e'
+un'approssimazione dello schema: e' lo schema.
+
+E un secondo test controlla che il lettore stia leggendo. Il difetto peggiore di un test che deriva
+la propria lista e' che la derivazione smetta di funzionare: un'espressione regolare che non trova
+piu' niente lascia il test verde su una lista vuota, e verde e' quello che dice anche quando tutto
+va bene. Verificato togliendo `weight_entries` dall'elenco: il test fallisce nominandola.

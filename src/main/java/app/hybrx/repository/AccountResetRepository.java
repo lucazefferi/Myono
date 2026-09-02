@@ -13,6 +13,13 @@ import org.springframework.stereotype.Repository;
  * to forget one when a table is added. Here it is one list, in one file, in an order the foreign
  * keys accept — and the test that walks the schema is what keeps the list honest.
  *
+ * <p><b>Quattro tabelle mancavano, e non per una decisione: erano nate dopo.</b> weight_entries,
+ * planned_sessions, plan_proposals e diet_plans hanno tutte user_id e nessuna delle due liste le
+ * nominava, quindi il pulsante che promette di cancellare quello che l'atleta ha registrato lasciava
+ * in piedi l'intero storico del peso. Ora ci sono. La coerenza che decide e' questa: se se ne va la
+ * scheda di palestra se ne va anche quella alimentare, e quello che e' stato pianificato o proposto
+ * a partire da un allenamento non sopravvive all'allenamento.
+ *
  * <p><b>Three things are deliberately not deleted, and each has a reason.</b>
  *
  * <ul>
@@ -46,12 +53,20 @@ public class AccountResetRepository {
      * nothing.
      */
     private static final String[] TABLES = {
+        // Prima le sedute pianificate e la settimana proposta, che puntano a righe qui sotto:
+        // planned_sessions ha ON DELETE SET NULL verso training_plans e activities, quindi
+        // cancellarle dopo lascerebbe per un istante righe che indicano il nulla. L'ordine costa
+        // niente e toglie il dubbio.
+        "planned_sessions",
+        "plan_proposals",
         "telemetry_samples",
         "import_jobs",
         "activities",
         "workout_sessions",
         "training_plans",
+        "diet_plans",
         "nutrition_entries",
+        "weight_entries",
         "daily_check_ins",
         "chat_messages",
         "chat_conversations",
