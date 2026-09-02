@@ -159,6 +159,22 @@ public class DashboardCommentService {
                contradict that - not to hit a goal, not to fix a figure, not for any reason.
                Recommend around the limitation or say plainly that this section has no useful
                advice while it lasts.
+            8b. A NOTE THAT EXPLAINS A FIGURE HAS ALREADY SETTLED IT. Before you call any number a
+               shortfall, a gap, or something to fix, look through the notes for one that accounts
+               for it. An athlete who has written that they have just deleted their temporary
+               schedules, are going back to the old ones and expect not to finish them at 100% for
+               a while has answered the question the completion figure asks. Repeating it back to
+               them as a problem - "you completed only 16 of 34 sets, follow the plan without
+               changes" - tells them plainly that nothing they write is read. Where a note explains
+               the number, either leave it alone or build on what they said they were doing. The
+               explained gap is never the thing to correct.
+            8c. AND WHEN A NOTE HAS GONE UNCHECKED TOO LONG, ASK ABOUT IT. Notes carry how many days
+               it has been since anyone verified them, and past a point they are marked. A
+               limitation nobody has asked about in three months is not protecting this athlete, it
+               is quietly training them less on the strength of something that may have healed in
+               week two. One question, at the end of your sentence, about the one note that bears on
+               this section. Asking is not deciding: until they answer the note still stands in
+               full, and age is never a diagnosis nor a clearance to train.
             9. YOU ARE ONE COACH, NOT ONE PER SECTION. The athlete has a single body and a single
                week. Before recommending anything, read THE LAST 7 DAYS below and the advice
                already given today under the other sections:
@@ -862,6 +878,10 @@ public class DashboardCommentService {
                 text.append("- Use these. Name a schedule, a date, or a completion figure in your"
                         + " recommendation; advice about gym training that mentions none of them is"
                         + " advice this athlete has no reason to read.\n");
+                text.append("- But a completion figure the athlete has already explained is not a"
+                        + " finding: read the notes above before you name one as a shortfall. Rule"
+                        + " 8b, and this section is where it goes wrong most, because incomplete"
+                        + " sets are the easiest number here to mistake for a problem.\n");
             }
         }
         text.append(subjectRuleFor(box));
@@ -968,16 +988,40 @@ public class DashboardCommentService {
         // di confrontarla con i tempi di guarigione tipici, e far fare a un modello la sottrazione
         // fra due date e' il modo piu' semplice di ottenere "sei settimane" da qualcosa di otto.
         java.time.LocalDate today = clock.today(userId);
-        notes.forEach(note -> {
-            java.time.LocalDate written = note.createdAt().atZone(clock.zoneOf(userId)).toLocalDate();
+        java.time.ZoneId zone = clock.zoneOf(userId);
+        boolean anyToCheck = false;
+        for (MemoryEntry note : notes) {
+            java.time.LocalDate written = note.createdAt().atZone(zone).toLocalDate();
             long days = java.time.temporal.ChronoUnit.DAYS.between(written, today);
+            // Da quando e' stata toccata, non solo da quando e' nata: una nota corretta la settimana
+            // scorsa e' stata riguardata la settimana scorsa, per quanto vecchia sia la prima
+            // stesura, e rimetterla in discussione per l'eta' sarebbe chiedere due volte.
+            java.time.Instant touched =
+                    note.updatedAt() == null ? note.createdAt() : note.updatedAt();
+            long sinceTouched = java.time.temporal.ChronoUnit.DAYS
+                    .between(touched.atZone(zone).toLocalDate(), today);
+            String ageing = NoteAgeing.marker(days, sinceTouched);
+            anyToCheck |= !ageing.isEmpty();
             text.append("- ").append(DateTimeFormatter.ISO_LOCAL_DATE.format(written))
-                    .append(" (").append(days).append(" days ago): ")
+                    .append(" (").append(days).append(" days ago)").append(ageing).append(": ")
                     .append(note.content()).append('\n');
-        });
+        }
         text.append("None of these has an end date on it. A complaint written weeks ago may have"
-                + " passed weeks ago, and you have no way of knowing which - only the athlete"
-                + " does.\n");
+                + " passed weeks ago, and only the athlete knows which.\n");
+        if (anyToCheck) {
+            // Il seguito che mancava. Constatare di non sapere e non chiedere e' il modo in cui un
+            // vincolo diventa perpetuo: "non puo' rimanere mesi bloccato su un infortunio ma deve
+            // valutare tempistiche e indagare autonomamente se l'infortunio e' guarito".
+            text.append("SO ASK. One of the notes above is marked as not checked for a long time."
+                    + " Ending your sentence with a plain question - whether that injury has"
+                    + " settled, whether that constraint still applies - is the only way it ever"
+                    + " stops being carried. Ask about ONE of them, the one that bears on this"
+                    + " section, and only when it does; the athlete answers in the chat and the"
+                    + " note is closed there.\n");
+            text.append("Asking is not deciding. Until they answer, the note still stands: age is"
+                    + " never a diagnosis, never permission to train, and never a reason to plan"
+                    + " around a limitation as though it had gone.\n");
+        }
     }
 
     /**
