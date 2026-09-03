@@ -219,6 +219,21 @@ public class UserAccount {
     private String timeZone;
 
     /**
+     * Quando finisce la finestra dell'allowance AI in corso.
+     *
+     * <p>Sta qui e non si ricalcola a ogni lettura, ed e' tutta la correzione: il conteggio partiva
+     * dalla mezzanotte nel fuso dell'atleta, e il fuso lo cambia l'atleta. Con offset da UTC-12 a
+     * UTC+14 esiste sempre un fuso la cui mezzanotte e' appena passata, quindi bastava cambiarlo per
+     * riportare a zero il conteggio del giorno. Deciso all'apertura e scritto, cambiare fuso a meta'
+     * giornata non sposta piu' niente.
+     */
+    @Column(name = "ai_allowance_from")
+    private Instant aiAllowanceFrom;
+
+    @Column(name = "ai_allowance_until")
+    private Instant aiAllowanceUntil;
+
+    /**
      * Whether this account may sign in, and why not when it may not.
      *
      * <p>V70, in place of the {@code enabled} boolean that used to say the same thing with one word
@@ -500,6 +515,20 @@ public class UserAccount {
 
     public void setTimeZone(String timeZone) {
         this.timeZone = timeZone;
+    }
+
+    public Instant getAiAllowanceFrom() {
+        return aiAllowanceFrom;
+    }
+
+    public Instant getAiAllowanceUntil() {
+        return aiAllowanceUntil;
+    }
+
+    /** Apre una finestra nuova. I due istanti si scrivono insieme perche' descrivono una cosa sola. */
+    public void openAiAllowanceWindow(Instant from, Instant until) {
+        this.aiAllowanceFrom = from;
+        this.aiAllowanceUntil = until;
     }
 
     public AccountStatus getAccountStatus() {

@@ -285,6 +285,13 @@ DELETE FROM persistent_logins;
 
 ## 8. AI budgets and operational limits
 
+**The per-athlete daily allowance runs in a window that is written down, not recomputed.**
+`users.ai_allowance_from` / `ai_allowance_until` are set when a window opens and left alone
+while it is open, because the athlete controls their own time zone and a window recalculated
+on every read is a window they can shorten to nothing (migration `V71`). A window is never
+shorter than 20 hours. Nothing to operate here; it matters when reading the ledger, because
+"today" for the cap is that window and not the calendar day.
+
 The application has per-user, per-feature and platform-wide limits so one account cannot consume
 unbounded provider capacity.
 

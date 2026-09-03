@@ -218,7 +218,13 @@ public class AiBudgetGuard {
         // Their midnight, from their time zone, for the same reason the expenditure tile uses it:
         // in Rome the server's midnight is one or two in the morning, so a UTC day would hand out
         // the new allowance in the middle of the night and cut the evening short.
-        Instant since = clock.startOfToday(userId);
+        //
+        // Ma DECISA ALL'APERTURA E SCRITTA, non ricalcolata qui a ogni chiamata. La riga che c'era
+        // prima - clock.startOfToday(userId) - leggeva la mezzanotte nel fuso di adesso, e il fuso
+        // lo cambia l'atleta con POST /timezone: sceglieva un fuso in cui mezzanotte era appena
+        // passata, l'inizio della finestra diventava "adesso", il conteggio tornava a zero e questo
+        // tetto smetteva di essere un tetto. Vedi AthleteClock.allowanceWindowStart.
+        Instant since = clock.allowanceWindowStart(userId);
         long today = calls.countCappedFor(userId, since, UNCAPPED_PREFIX + "%", ADVICE_PREFIX + "%");
         if (today >= callsPerDay) {
             securityLog.info("AI daily cap reached userId={} count={}", userId, today);

@@ -218,6 +218,59 @@ public class AthleteClock {
     }
 
     /**
+     * Da quale istante contare l'allowance AI di questo atleta, aprendo una finestra nuova se quella
+     * in corso e' scaduta.
+     *
+     * <p><b>Il difetto che questo metodo esiste per chiudere.</b> Il tetto giornaliero contava le
+     * chiamate da {@link #startOfToday(UUID)}, cioe' dalla mezzanotte nel fuso dell'atleta - e il
+     * fuso lo cambia l'atleta, con {@code POST /timezone}, quante volte vuole. Gli offset vanno da
+     * UTC-12 a UTC+14, quindi in ogni istante esiste un fuso la cui mezzanotte e' appena passata:
+     * bastava passare a quello perche' l'inizio della finestra diventasse "adesso" e il conteggio
+     * tornasse a zero. Il tetto non fermava piu' niente, e a pagare le chiamate era l'operatore.
+     *
+     * <p><b>La finestra si decide quando si apre e non si ricalcola.</b> Finche' non e' scaduta,
+     * cambiare fuso non sposta nulla. Il fuso nuovo conta dalla finestra dopo, che e' il
+     * comportamento giusto per chi si sposta davvero: chi vola a Tokyo continua ad azzerarsi alla
+     * propria mezzanotte, solo a partire dal giorno seguente.
+     *
+     * <p><b>E una finestra non puo' essere corta.</b> Senza il minimo qui sotto la falla si
+     * riaprirebbe di lato: al momento in cui una finestra scade basterebbe scegliere un fuso in cui
+     * mancano due minuti a mezzanotte per averne una da due minuti, e poi un'altra, e un'altra.
+     * Venti ore non tolgono niente a nessuno - una finestra che si chiude alla mezzanotte locale ne
+     * dura ventiquattro - e tolgono quel giro.
+     */
+    @Transactional
+    public Instant allowanceWindowStart(UUID userId) {
+        Instant now = Instant.now();
+        return users.findById(userId).map(account -> {
+            Instant from = account.getAiAllowanceFrom();
+            Instant until = account.getAiAllowanceUntil();
+            if (from != null && until != null && now.isBefore(until)) {
+                return from;
+            }
+            ZoneId zone = zoneOrNull(account.getTimeZone()) == null
+                    ? defaultZone : zoneOrNull(account.getTimeZone());
+            Instant nextMidnight = LocalDate.now(zone).plusDays(1).atStartOfDay(zone).toInstant();
+            Instant ends = nextMidnight.isBefore(now.plus(MIN_ALLOWANCE_WINDOW))
+                    ? now.plus(MIN_ALLOWANCE_WINDOW)
+                    : nextMidnight;
+            account.openAiAllowanceWindow(now, ends);
+            log.debug("AI allowance window opened for user {} until {}", userId, ends);
+            return now;
+        }).orElseGet(() -> startOfToday(userId));
+    }
+
+    /**
+     * Il minimo che una finestra puo' durare.
+     *
+     * <p>Venti e non ventiquattro: una finestra normale si apre alla mezzanotte locale e la
+     * successiva e' esattamente un giorno dopo, quindi questo minimo non la tocca mai. Morde solo
+     * sulla primissima finestra di un account e su quella che segue un cambio di fuso vero, dove
+     * allunga un po' l'attesa una volta sola. Il prezzo di non poter essere aggirati.
+     */
+    private static final java.time.Duration MIN_ALLOWANCE_WINDOW = java.time.Duration.ofHours(20);
+
+    /**
      * Stores a zone reported by a browser.
      *
      * <p>Validated against the JVM's own list before anything is written: the value arrives from a

@@ -2264,3 +2264,43 @@ E un secondo test controlla che il lettore stia leggendo. Il difetto peggiore di
 la propria lista e' che la derivazione smetta di funzionare: un'espressione regolare che non trova
 piu' niente lascia il test verde su una lista vuota, e verde e' quello che dice anche quando tutto
 va bene. Verificato togliendo `weight_entries` dall'elenco: il test fallisce nominandola.
+
+## 2026-09-03 — Il tetto di spesa AI non si azzera piu' cambiando fuso orario
+
+Trovato da un audit di sicurezza sull'intero branch, come **F-BL-01**, severita' alta e confermato.
+
+**Il difetto.** `AiBudgetGuard.dailyCap` contava le chiamate del giorno da `clock.startOfToday(userId)`,
+cioe' dalla mezzanotte nel fuso dell'atleta. Il fuso lo cambia l'atleta, da solo, con `POST /timezone`,
+senza limiti di frequenza. Gli offset coprono da UTC-12 a UTC+14, quindi **in ogni istante esiste un
+fuso la cui mezzanotte locale e' appena passata**: passando a quello l'inizio della finestra diventava
+"adesso", il conteggio tornava a zero e il tetto smetteva di essere un tetto. Ripetibile a piacere.
+
+Non era un problema di riservatezza: era il conto dell'operatore, e la disponibilita' del coach per
+tutti gli altri. Il tetto di deployment regge, ma limita l'installazione e non la persona, quindi un
+solo account poteva consumarlo e lasciare gli altri atleti senza risposte.
+
+E' lo stesso invariante che questo progetto difende altrove e **per iscritto**: il reset dei dati
+registrati tiene apposta `ai_calls`, perche' cancellarla «would hand the athlete a fresh twenty-five
+interactions on demand - a reset button that is also a way around the limit». La regola era stata
+capita e difesa in un punto; questa era la stessa porta lasciata aperta in un altro.
+
+**La correzione.** La finestra si decide quando si apre e si scrive (`V71`, due colonne su `users`).
+Finche' non e' scaduta, cambiare fuso non sposta niente. Il fuso nuovo conta dalla finestra
+successiva, che e' il comportamento giusto per chi si sposta davvero: chi vola a Tokyo continua ad
+azzerarsi alla propria mezzanotte, solo a partire dal giorno dopo. Ignorare il fuso del tutto sarebbe
+stata una riga in meno e avrebbe rinnovato l'allowance all'una di notte a chi vive a Roma, che e' il
+motivo per cui il fuso era entrato li'.
+
+**Due colonne e non una.** Servono due fatti diversi: da quale istante contare, e fino a quando questa
+finestra e' quella in corso. Con la sola fine l'inizio si ricaverebbe solo assumendo che ogni finestra
+duri un giorno, e la prima di ogni atleta non dura un giorno. Con il solo inizio la chiusura tornerebbe
+a dipendere dal fuso di adesso, cioe' dal difetto di partenza.
+
+**E una finestra non puo' essere corta.** Senza il minimo di venti ore la falla si riaprirebbe di lato:
+al momento in cui una finestra scade basterebbe scegliere un fuso in cui mancano due minuti a
+mezzanotte per averne una da due minuti, e poi un'altra. Venti ore non tolgono niente a nessuno - una
+finestra che si chiude alla mezzanotte locale ne dura ventiquattro - e mordono solo sulla primissima
+di un account e su quella che segue un cambio di fuso vero.
+
+`AllowanceWindowTest` fissa tutte e quattro le proprieta'. Verificato che morda: rimesso il
+comportamento vecchio, il test fallisce nominando il fuso con cui l'attacco riusciva.
