@@ -93,26 +93,55 @@ public class ActivityQueryRepository {
      *
      * @return sport type to its totals, containing only sports actually trained
      */
-    public Map<String, WeekTotals> weekTotalsBySportSince(UUID userId, Instant from) {
+    /**
+     * What each sport came to this week: on how many days, and how far.
+     *
+     * <p><b>Days, not rows.</b> It counted rows, and the athlete rejected the result: <i>"più
+     * allenamenti dello stesso tipo in un giorno contano come uno ma non devono fondersi"</i>. Two
+     * runs on the Tuesday made the week read three runs out of three when he had run on two days,
+     * so the tile said the running was finished, the "what is missing" line stopped asking for one,
+     * and the coach advised recovery on a week that had not happened.
+     *
+     * <p>It is also the right unit for what this measures. The target it is compared against is
+     * written on the goals page as "three runs a week", and what somebody means by that is three
+     * days with a run in them - not three recordings, which is a fact about how many times a watch
+     * was started.
+     *
+     * <p>The alternative was folding the two rows into one, and it was tried and taken back out: two
+     * runs are two runs and belong in the history separately. Counting is where this belongs.
+     *
+     * <p>The distance stays a plain sum, because a distance does add up: two runs on Tuesday really
+     * were nine kilometres, and a weekly total that dropped one of them would be wrong in the
+     * direction nobody asked for.
+     *
+     * @param zone the athlete's own zone, because "the same day" is their midnight and not UTC's -
+     *     an evening run in Italy is the day before in UTC, which would count as two days
+     */
+    public Map<String, WeekTotals> weekTotalsBySportSince(UUID userId, Instant from, ZoneId zone) {
         Map<String, WeekTotals> totals = new HashMap<>();
         jdbc.query("""
                 SELECT sport_type,
-                       count(*)                     AS sessions,
-                       COALESCE(sum(distance_m), 0) AS meters
+                       count(DISTINCT (start_time AT TIME ZONE ?)::date) AS days,
+                       COALESCE(sum(distance_m), 0)                      AS meters
                 FROM activities
                 WHERE user_id = ? AND start_time >= ?
                 GROUP BY sport_type
                 """,
                 rs -> {
                     totals.put(rs.getString("sport_type"),
-                            new WeekTotals(rs.getInt("sessions"), rs.getDouble("meters")));
+                            new WeekTotals(rs.getInt("days"), rs.getDouble("meters")));
                 },
-                userId, Timestamp.from(from));
+                zone.getId(), userId, Timestamp.from(from));
         return totals;
     }
 
-    /** What one sport added up to in a week: how many times, and how far. */
-    public record WeekTotals(int sessions, double distanceMeters) {
+    /**
+     * What one sport added up to in a week.
+     *
+     * @param days on how many of the athlete's own days it was trained - not how many rows there
+     *     are, which is the distinction this record exists to keep visible at every call site
+     */
+    public record WeekTotals(int days, double distanceMeters) {
     }
 
     /**

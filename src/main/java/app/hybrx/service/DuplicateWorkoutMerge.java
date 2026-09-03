@@ -2,8 +2,6 @@ package app.hybrx.service;
 
 import java.time.Duration;
 import java.time.Instant;
-import java.time.LocalDate;
-import java.time.ZoneId;
 import java.util.UUID;
 
 import org.slf4j.Logger;
@@ -43,19 +41,18 @@ import app.hybrx.repository.ActivityRepository;
  * provider row holds something a device measured. {@code DailyEnergyService} already distinguishes
  * the two, and a measurement is the better answer.
  *
- * <p><b>A hand-written record has no clock.</b> That is the second rule here and it was learned the
- * same way as the first: <i>"ho fatto sei sedute questa settimana, non tre"</i> — a run done in the
- * evening and typed into "inserisci attività manualmente" at 21:29 was stamped 21:29, because that
- * is when it was typed. The provider's recording of the same run said 18:30. Three hours apart, so
- * the twenty-minute window could not see them as one workout however carefully it was applied, and
- * the athlete's week counted the run twice.
+ * <p><b>What this deliberately does not do: collapse two workouts of one sport on one day.</b> It
+ * was tried, for a real reason — a hand-written entry is stamped when it was typed, so a run done at
+ * 18:30 and written down at 21:29 is three hours from its own recording and the window below cannot
+ * see them as one. Matching those on the day instead of the minute fixed that case and broke a
+ * better one: <i>"più allenamenti dello stesso tipo in un giorno contano come uno ma non devono
+ * fondersi"</i>. Two runs in a day are two runs, they belong in the history separately, and no
+ * heuristic here is entitled to decide otherwise.
  *
- * <p>So a hand-written row is matched on the <b>athlete's local day</b> instead of the minute, which
- * is the only claim it actually makes: somebody writing down a run is saying "I ran today", not "I
- * started at 21:29". Two guards keep that from over-merging. A row may absorb <b>one</b> other
- * recording and no more, so two real sessions in a day cannot collapse into one. And where both
- * sides state a distance they have to agree within {@link #DISTANCE_TOLERANCE}: a typed "5 km" and a
- * recorded 8,5 km are two different runs, whatever day they share.
+ * <p>So the double-counting that started all this is fixed where it belongs — in the counting. A
+ * week's target of three runs is measured in {@code ActivityQueryRepository.weekTotalsBySportSince}
+ * over the <em>days</em> the athlete ran, not the rows in this table, so two runs on Tuesday are one
+ * session against the plan and two entries in the history. Which is what they are.
  */
 @Service
 public class DuplicateWorkoutMerge {
@@ -75,25 +72,12 @@ public class DuplicateWorkoutMerge {
      */
     static final Duration SAME_WORKOUT_WINDOW = Duration.ofMinutes(20);
 
-    /**
-     * How far two distances may differ and still be the same run.
-     *
-     * <p>A quarter. The form asks for kilometres and hundreds of metres, so what an athlete types is
-     * a rounded memory — 5,3 km is written down as "5 km" and that must still match. What this
-     * refuses is the other case: the athlete ran twice today, wrote down the short one, and the long
-     * one arrives from the watch. Same sport, same day, and not the same workout.
-     *
-     * <p>Only applied when both sides have a distance. A gym session has none, and refusing to merge
-     * for want of a number neither record carries would put the duplicate back.
-     */
-    private static final double DISTANCE_TOLERANCE = 0.25;
+
 
     private final ActivityRepository activities;
-    private final AthleteClock clock;
 
-    public DuplicateWorkoutMerge(ActivityRepository activities, AthleteClock clock) {
+    public DuplicateWorkoutMerge(ActivityRepository activities) {
         this.activities = activities;
-        this.clock = clock;
     }
 
     /**
@@ -112,20 +96,11 @@ public class DuplicateWorkoutMerge {
         // from this instant was SQL wearing JPQL's clothes, Hibernate rejected it while building the
         // context, and the application stopped starting - in production, where it was found. This is
         // arithmetic over a handful of rows and it belongs where it can be tested without a database.
-        // The athlete's whole local day, not twenty minutes either side. A hand-written record is
-        // stamped when it was typed, so the row that means the same workout can be hours away in
-        // either direction; reading the day costs the same single query and lets the rules below
-        // decide, which is where the judgement belongs. Widened to contain the twenty-minute window
-        // too, so a workout started just before midnight still finds its other half.
-        ZoneId zone = clock.zoneOf(userId);
-        LocalDate day = start.atZone(zone).toLocalDate();
-        Instant from = min(day.atStartOfDay(zone).toInstant(), start.minus(SAME_WORKOUT_WINDOW));
-        Instant to = max(day.plusDays(1).atStartOfDay(zone).toInstant(), start.plus(SAME_WORKOUT_WINDOW));
-
         Activity existing = activities
-                .findByUserIdAndStartTimeBetweenOrderByStartTimeAsc(userId, from, to)
+                .findByUserIdAndStartTimeBetweenOrderByStartTimeAsc(userId,
+                        start.minus(SAME_WORKOUT_WINDOW), start.plus(SAME_WORKOUT_WINDOW))
                 .stream()
-                .filter(candidate -> isSameWorkoutAs(candidate, incoming, zone))
+                .filter(candidate -> isSameWorkoutAs(candidate, incoming))
                 .min(java.util.Comparator.comparingLong(candidate ->
                         Math.abs(Duration.between(candidate.getStartTime(), start).toSeconds())))
                 .orElse(null);
@@ -156,14 +131,14 @@ public class DuplicateWorkoutMerge {
      * minutes apart are two activities Strava knows about separately, and their own external ids
      * already keep them apart.
      */
-    private static boolean isSameWorkoutAs(Activity candidate, NewActivity incoming, ZoneId zone) {
+    private static boolean isSameWorkoutAs(Activity candidate, NewActivity incoming) {
         if (candidate.getSource() != null && candidate.getSource().equals(incoming.source())) {
             return false;
         }
-        // One row accounts for one other recording. Without this a single hand-written run would go
-        // on absorbing every workout of that sport for the rest of the day: an athlete who ran twice
-        // and wrote one of them down would end the day with one activity where they had done two,
-        // which is this bug inverted and harder to notice.
+        // One row accounts for one other recording. Without this a row could go on absorbing every
+        // workout of that sport that came near it, and two sessions the athlete really did would end
+        // up as one - which is worse than the duplicate, because nothing on screen says anything is
+        // missing.
         if (candidate.getMergedExternalId() != null) {
             return false;
         }
@@ -171,50 +146,16 @@ public class DuplicateWorkoutMerge {
                 || !candidate.getSportType().equals(incoming.sportType())) {
             return false;
         }
-
-        long apart = Math.abs(Duration.between(
-                candidate.getStartTime(), incoming.startTime()).toSeconds());
-        if (apart <= SAME_WORKOUT_WINDOW.toSeconds()) {
-            return true;
-        }
-        // Beyond the window only a hand-written record qualifies, and only for the day it claims.
-        // Anything else keeps a real clock: two provider recordings three hours apart on one day are
-        // two workouts, and merging them would delete training the athlete actually did.
-        return handWritten(candidate.getSource()) != handWritten(incoming.source())
-                && sameDay(candidate.getStartTime(), incoming.startTime(), zone)
-                && distancesAgree(candidate.getDistanceMeters(), incoming.distanceMeters());
+        // In the predicate rather than left to the query's bounds alone. The tests mock the
+        // repository, so a candidate comes back whatever window is asked for, and the rule that
+        // actually decides "same workout" was invisible to every one of them.
+        return Math.abs(Duration.between(candidate.getStartTime(), incoming.startTime()).toSeconds())
+                <= SAME_WORKOUT_WINDOW.toSeconds();
     }
 
-    /** A row somebody typed from memory, whose start time is when they typed it. */
+    /** A row somebody typed from memory, whose figures are our estimate rather than a measurement. */
     private static boolean handWritten(String source) {
         return Activity.SOURCE_MANUAL.equals(source);
-    }
-
-    private static boolean sameDay(Instant one, Instant other, ZoneId zone) {
-        return one != null && other != null
-                && one.atZone(zone).toLocalDate().equals(other.atZone(zone).toLocalDate());
-    }
-
-    /**
-     * Whether two distances are close enough to be one run, or either side does not state one.
-     *
-     * <p>A missing distance is not a mismatch: a gym session has none, and demanding agreement on a
-     * number neither row carries would refuse every merge this class exists to make.
-     */
-    private static boolean distancesAgree(java.math.BigDecimal known, Double incoming) {
-        if (known == null || incoming == null || known.signum() <= 0 || incoming <= 0) {
-            return true;
-        }
-        double mine = known.doubleValue();
-        return Math.abs(mine - incoming) / Math.max(mine, incoming) <= DISTANCE_TOLERANCE;
-    }
-
-    private static Instant min(Instant one, Instant other) {
-        return one.isBefore(other) ? one : other;
-    }
-
-    private static Instant max(Instant one, Instant other) {
-        return one.isAfter(other) ? one : other;
     }
 
     /**

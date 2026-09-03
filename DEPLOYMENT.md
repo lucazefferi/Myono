@@ -356,9 +356,12 @@ Nothing to configure. Two things worth knowing when reading the data:
 - A row that absorbed another carries the other recording's id in `merged_external_id`. That column
   is also the marker for "this row has already accounted for one duplicate" — a row is merged into
   at most once.
-- A hand-written entry is stamped with the moment it was typed, not when the training happened, so
-  it is matched on the athlete's local **day** rather than the usual twenty-minute window. Merges are
-  logged: `Merged an incoming MANUAL workout into activity <id> for user <id>`.
+- Only recordings of the *same* workout are merged: same sport, different sources, twenty minutes
+  apart at most. Two workouts of one sport on one day are never folded together — they are two
+  workouts. Merges are logged: `Merged an incoming MANUAL workout into activity <id> for user <id>`.
+- A weekly target of "three runs" is measured over the **days** the athlete ran, not the rows in
+  `activities`, so two runs on a Tuesday are one session against the plan and two entries in the
+  history. Both weekly queries do this and `WeeklySessionsAreDaysTest` keeps them in step.
 
 Historical duplicates already in the table are **not** cleaned up by this — it only prevents new
 ones. An athlete who sees a week overstated has to delete the extra activity from their history.

@@ -310,7 +310,7 @@ public class DashboardService {
         ZoneId zone = clock.zoneOf(userId);
         LocalDate monday = LocalDate.now(zone).with(DayOfWeek.MONDAY);
         var doneBySport = activities.weekTotalsBySportSince(
-                userId, monday.atStartOfDay(zone).toInstant());
+                userId, monday.atStartOfDay(zone).toInstant(), zone);
 
         List<DashboardSummary.DisciplineProgress> rows = new ArrayList<>();
         for (AthleteDiscipline discipline : declared) {
@@ -322,7 +322,7 @@ public class DashboardService {
             if (discipline.weeklySessions() != null && discipline.weeklySessions() > 0) {
                 rows.add(new DashboardSummary.DisciplineProgress(
                         discipline.sport(), DashboardSummary.DisciplineProgress.Unit.SESSIONS,
-                        done == null ? 0 : done.sessions(), discipline.weeklySessions()));
+                        done == null ? 0 : done.days(), discipline.weeklySessions()));
             }
             if (discipline.weeklyKm() != null && discipline.weeklyKm().signum() > 0) {
                 rows.add(new DashboardSummary.DisciplineProgress(

@@ -47,7 +47,7 @@ class DuplicateWorkoutMergeTest {
     @BeforeEach
     void setUp() {
         activities = mock(ActivityRepository.class);
-        merge = new DuplicateWorkoutMerge(activities, TestClocks.utc());
+        merge = new DuplicateWorkoutMerge(activities);
     }
 
     // ---------- what is one workout ----------
@@ -163,83 +163,43 @@ class DuplicateWorkoutMergeTest {
     }
 
 
-    // ---------- a hand-written record has no clock ----------
+    // ---------- two workouts on one day are two workouts ----------
 
     /**
-     * The reported case. A run recorded by the watch in the evening, written down by hand at 21:29
-     * because the athlete wanted it in the app: <i>"ho fatto sei sedute questa settimana, non
-     * tre"</i>. Three hours apart, so the twenty-minute window never had a chance, and the week
-     * counted the run twice - {@code WeekProgressRepository} counts rows.
-     */
-    @Test
-    @DisplayName("a run typed in hours after the watch recorded it is the same run")
-    void aHandWrittenRunFoldsIntoTheRecordedOne() {
-        Activity recorded = strava(RUN_AT_HALF_SIX, 8_500);
-        onFile(recorded);
-
-        UUID survivor = merge.mergeInto(ATHLETE, typedIn(TYPED_AT_HALF_TEN, 8_000));
-
-        assertThat(survivor)
-                .as("one run, one row - the week counts rows")
-                .isEqualTo(recorded.getId());
-    }
-
-    /** And in the other order: written down first, synced later, still one row. */
-    @Test
-    @DisplayName("the sync of a run already written down does not add a second")
-    void theSyncFoldsIntoTheHandWrittenOne() {
-        Activity typed = manual(TYPED_AT_HALF_TEN, 8_000);
-        onFile(typed);
-
-        assertThat(merge.mergeInto(ATHLETE, stravaRun(RUN_AT_HALF_SIX, 8_500)))
-                .isEqualTo(typed.getId());
-    }
-
-    /**
-     * The guard that keeps this from becoming the opposite bug.
+     * The rule that replaced the one this class tried first.
      *
-     * <p>An athlete who genuinely ran twice and wrote one of them down must end the day with two
-     * activities. Once a row has absorbed a recording it is out of the running for the next one, so
-     * the second run is stored on its own instead of disappearing into the first.
+     * <p>It briefly matched a hand-written entry on the <em>day</em> rather than the minute, because
+     * such an entry is stamped when it was typed and can be hours from its own recording. That fixed
+     * one case and broke a better one: <i>"più allenamenti dello stesso tipo in un giorno contano
+     * come uno ma non devono fondersi"</i>. Two runs in a day are two runs and belong in the history
+     * separately; the double count they used to cause is fixed in the counting instead, in
+     * {@code ActivityQueryRepository.weekTotalsBySportSince}, which counts days.
      */
     @Test
-    @DisplayName("one row accounts for one recording, so two real runs stay two")
+    @DisplayName("two runs on one day stay two rows, however they were recorded")
+    void twoRunsOnOneDayAreNeverFolded() {
+        onFile(manual(Instant.parse("2026-09-01T10:28:00Z"), 2_200));
+
+        assertThat(merge.mergeInto(ATHLETE, stravaRun(Instant.parse("2026-09-01T19:20:00Z"), 5_000)))
+                .as("the evening run is a workout of its own and has to be stored")
+                .isNull();
+    }
+
+    /**
+     * A row accounts for one other recording and no more.
+     *
+     * <p>Without this a row could go on absorbing every workout of its sport that came near it, and
+     * two sessions the athlete really did would end up as one - which is worse than a duplicate,
+     * because nothing on screen says anything is missing.
+     */
+    @Test
+    @DisplayName("a row that has already absorbed one recording absorbs no others")
     void aRowAbsorbsOnlyOneOtherRecording() {
-        Activity typed = manual(TYPED_AT_HALF_TEN, 8_000);
+        Activity typed = manual(EIGHT_AM, 8_000);
         typed.setMergedExternalId("strava-first-run");
         onFile(typed);
 
-        assertThat(merge.mergeInto(ATHLETE, stravaRun(RUN_AT_HALF_SIX.plusSeconds(4 * 3600), 8_400)))
-                .as("this one is a workout of its own and has to be stored")
-                .isNull();
-    }
-
-    /** Two runs the same day, and the athlete wrote down the short one. They are not one workout. */
-    @Test
-    @DisplayName("distances that contradict each other are two runs, whatever day they share")
-    void distanceTellsTwoRunsApart() {
-        onFile(manual(TYPED_AT_HALF_TEN, 4_000));
-
-        assertThat(merge.mergeInto(ATHLETE, stravaRun(RUN_AT_HALF_SIX, 12_000)))
-                .isNull();
-    }
-
-    /**
-     * And the day rule belongs to hand-written rows alone.
-     *
-     * <p>Two provider recordings hours apart are two workouts, both with a real clock behind them.
-     * Merging those would delete training the athlete actually did, which is the more expensive
-     * mistake of the two.
-     */
-    @Test
-    @DisplayName("two recorded workouts hours apart stay two, even on the same day")
-    void theDayRuleDoesNotApplyToRecordedWorkouts() {
-        Activity morning = strava(RUN_AT_HALF_SIX, 8_500);
-        morning.setSource(Activity.SOURCE_FIT_UPLOAD);
-        onFile(morning);
-
-        assertThat(merge.mergeInto(ATHLETE, stravaRun(RUN_AT_HALF_SIX.plusSeconds(5 * 3600), 8_500)))
-                .isNull();
+        assertThat(merge.mergeInto(ATHLETE, stravaRun(EIGHT_AM.plusSeconds(300), 8_400))).isNull();
     }
 
     /**
@@ -252,43 +212,13 @@ class DuplicateWorkoutMergeTest {
     @Test
     @DisplayName("typed-in calories never overwrite a measurement")
     void anEstimateDoesNotOverwriteAMeasurement() {
-        Activity recorded = strava(RUN_AT_HALF_SIX, 8_500);
+        Activity recorded = strava(EIGHT_AM, 8_500);
         recorded.setCalories(612);
         onFile(recorded);
 
-        merge.mergeInto(ATHLETE, typedIn(TYPED_AT_HALF_TEN, 8_000));
+        merge.mergeInto(ATHLETE, typedIn(EIGHT_AM.plusSeconds(300), 8_000));
 
         assertThat(recorded.getCalories()).isEqualTo(612);
-    }
-
-
-    /**
-     * And the widened window is asserted on the query itself, because that is where the defect was.
-     *
-     * <p>Worth saying plainly: the rules above are all checked against a repository mock that hands
-     * back a candidate whatever window it is asked for, so none of them can see the bound the real
-     * database applies. The original bug was exactly that bound - twenty minutes either side, while
-     * the two rows were three hours apart - and a test suite that mocks the window is blind to it.
-     * So this one reads the arguments.
-     */
-    @Test
-    @DisplayName("the search covers the athlete's whole day, not twenty minutes either side")
-    void theSearchSpansTheLocalDay() {
-        when(activities.findByUserIdAndStartTimeBetweenOrderByStartTimeAsc(any(), any(), any()))
-                .thenReturn(List.of());
-
-        merge.mergeInto(ATHLETE, typedIn(TYPED_AT_HALF_TEN, 8_000));
-
-        ArgumentCaptor<Instant> from = ArgumentCaptor.forClass(Instant.class);
-        ArgumentCaptor<Instant> to = ArgumentCaptor.forClass(Instant.class);
-        verify(activities).findByUserIdAndStartTimeBetweenOrderByStartTimeAsc(
-                any(), from.capture(), to.capture());
-
-        assertThat(from.getValue())
-                .as("a run recorded that morning has to be inside the window")
-                .isBeforeOrEqualTo(Instant.parse("2026-08-04T00:00:00Z"));
-        assertThat(to.getValue())
-                .isAfterOrEqualTo(Instant.parse("2026-08-04T23:59:59Z"));
     }
 
     // ---------- fixtures ----------

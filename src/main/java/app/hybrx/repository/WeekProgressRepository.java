@@ -1,10 +1,13 @@
 package app.hybrx.repository;
 
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -31,41 +34,63 @@ public class WeekProgressRepository {
     }
 
     /**
-     * Distance and session count per sport since a given instant.
+     * Distance, and the days trained, per sport since a given instant.
      *
      * <p>The instant is the athlete's own Monday, passed in rather than worked out here: the week
      * begins where they live, and a UTC week would move the boundary by an hour or two and start
      * counting Sunday night's run as next week's.
      *
+     * <p><b>Days, not rows.</b> It counted rows and the athlete rejected the answer: <i>"più
+     * allenamenti dello stesso tipo in un giorno contano come uno ma non devono fondersi"</i>. Two
+     * runs on the Tuesday made a week of running on two days read as three sessions of three, so the
+     * card stopped asking for the run that was still owed. A target written as "three runs a week"
+     * means three days with a run in them; how many times a watch was started is a different fact
+     * and not the one being compared.
+     *
+     * <p><b>A day at a time, and unioned here.</b> The grouping is by the provider's own word for the
+     * sport, and {@link SportType#normalize} can land two of those on the same value - "Run" and
+     * "TrailRun" are both running. Adding their day counts would make one Tuesday into two, so the
+     * days themselves come back and are put into a set. Counting in SQL would have been shorter and
+     * would have reintroduced the bug it is here to fix, one level up.
+     *
      * <p>Grouped in the database. An athlete with a heavy month has a few dozen rows in a week and
      * reading them all to add up two numbers would be a query that gets slower the more somebody
      * trains, which is the wrong direction for a card about training.
+     *
+     * @param zone the athlete's own zone: "the same day" is their midnight, and an evening run in
+     *     Italy already belongs to the day before in UTC
      */
-    public Map<SportType, WeekTotals> since(UUID userId, Instant weekStart) {
-        Map<SportType, WeekTotals> bySport = new EnumMap<>(SportType.class);
+    public Map<SportType, WeekTotals> since(UUID userId, Instant weekStart, ZoneId zone) {
+        Map<SportType, Set<LocalDate>> daysBySport = new EnumMap<>(SportType.class);
+        Map<SportType, Double> metersBySport = new EnumMap<>(SportType.class);
         jdbc.query("""
                 SELECT sport_type,
-                       count(*)                     AS sessions,
-                       COALESCE(sum(distance_m), 0) AS meters
+                       (start_time AT TIME ZONE ?)::date AS trained_on,
+                       COALESCE(sum(distance_m), 0)      AS meters
                 FROM activities
                 WHERE user_id = ? AND start_time >= ?
-                GROUP BY sport_type
+                GROUP BY sport_type, trained_on
                 """,
                 (java.sql.ResultSet rs) -> {
                     SportType sport = SportType.normalize(rs.getString("sport_type"));
-                    int sessions = rs.getInt("sessions");
-                    double meters = rs.getDouble("meters");
-                    // normalize() maps unknown provider names onto our vocabulary, and two of them
-                    // can land on the same value - so merge rather than overwrite.
-                    bySport.merge(sport, new WeekTotals(sessions, meters),
-                            (a, b) -> new WeekTotals(a.sessions() + b.sessions(),
-                                    a.distanceMeters() + b.distanceMeters()));
-                }, userId, java.sql.Timestamp.from(weekStart));
+                    daysBySport.computeIfAbsent(sport, any -> new java.util.HashSet<>())
+                            .add(rs.getDate("trained_on").toLocalDate());
+                    metersBySport.merge(sport, rs.getDouble("meters"), Double::sum);
+                }, zone.getId(), userId, java.sql.Timestamp.from(weekStart));
+
+        Map<SportType, WeekTotals> bySport = new EnumMap<>(SportType.class);
+        daysBySport.forEach((sport, days) ->
+                bySport.put(sport, new WeekTotals(days.size(), metersBySport.get(sport))));
         return bySport;
     }
 
-    /** One sport's week so far. */
-    public record WeekTotals(int sessions, double distanceMeters) {
+    /**
+     * One sport's week so far.
+     *
+     * @param days on how many of the athlete's own days it was trained - not how many rows exist,
+     *     which is the distinction this name is here to keep visible at every call site
+     */
+    public record WeekTotals(int days, double distanceMeters) {
     }
 
     /**

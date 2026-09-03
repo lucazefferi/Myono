@@ -82,7 +82,7 @@ public class NextWorkoutService {
         boolean restAdvised = acuteChronicRatio != null && acuteChronicRatio > REST_ABOVE_RATIO;
 
         Map<SportType, WeekProgressRepository.WeekTotals> done =
-                week.since(userId, startOfWeek(userId));
+                week.since(userId, startOfWeek(userId), clock.zoneOf(userId));
 
         List<NextWorkout.Gap> gaps = new ArrayList<>();
         boolean hasTargets = false;
@@ -124,7 +124,7 @@ public class NextWorkoutService {
             AthleteDiscipline discipline, WeekProgressRepository.WeekTotals totals) {
 
         double doneKm = totals == null ? 0 : totals.distanceMeters() / 1000.0;
-        int doneSessions = totals == null ? 0 : totals.sessions();
+        int doneSessions = totals == null ? 0 : totals.days();
 
         if (discipline.sport().isDistanceBased() && discipline.weeklyKm() != null) {
             BigDecimal left = discipline.weeklyKm()

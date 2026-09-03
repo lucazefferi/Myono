@@ -61,24 +61,25 @@ class ManualActivityTest {
 
         service = new ManualActivityService(activities, ids, new ManualEffort(new TrainingLoadCalculator()),
                 users, language, messages, events,
-                new DuplicateWorkoutMerge(activities, TestClocks.utc()));
+                new DuplicateWorkoutMerge(activities));
     }
 
 
     /**
      * The half that was missing entirely: this path never went through the merge.
      *
-     * <p>Reported as <i>"ho fatto sei sedute questa settimana, non tre"</i>. A run the watch had
-     * already synced, written down here as well, was saved straight to the table - so the week held
-     * two rows for one run, and {@code WeekProgressRepository} counts rows. Every other source has
-     * gone through {@code ActivityService.create}, and its merge, since the day duplicates were
-     * first fixed; this box was written afterwards and went round it.
+     * <p>Every other source has gone through {@code ActivityService.create}, and its merge, since
+     * the day duplicates were first fixed; this box was written afterwards and went round it, so a
+     * workout recorded minutes earlier by a watch and written down here as well became two rows.
+     *
+     * <p>Only for the same workout - minutes apart, not the same day. Two runs on one day stay two,
+     * which is a separate rule and pinned in {@code DuplicateWorkoutMergeTest}.
      */
     @Test
     @DisplayName("a run the watch already recorded is not written down a second time")
     void aManualEntryFoldsIntoTheWorkoutAlreadyOnFile() {
         Activity recorded = new Activity(UUID.randomUUID(), athlete,
-                java.time.Instant.now().minusSeconds(3 * 3600), SportType.RUNNING.id());
+                java.time.Instant.now().minusSeconds(300), SportType.RUNNING.id());
         recorded.setSource("strava");
         recorded.setExternalId("strava-991");
         recorded.setDistanceMeters(new BigDecimal("8500"));

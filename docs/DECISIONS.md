@@ -2575,6 +2575,62 @@ difetto. Il controllo temporale e' stato spostato dentro il predicato — dove i
 finestra di venti minuti, fallisce nominando la corsa della mattina che resta fuori.
 
 **Quello che non e' stato fatto.** Il modulo continua a non chiedere **quando** ci si e' allenati, e
-quindi una seduta di ieri scritta stamattina finisce su oggi. La regola del giorno la rende
-innocua per i duplicati, non per la data. Aggiungere il campo e' una modifica al modulo e va decisa
-guardandolo, non di rimbalzo da una correzione di conteggio.
+quindi una seduta di ieri scritta stamattina finisce su oggi.
+
+> **Ritirata il 2026-09-03, la sera stessa.** La regola del giorno descritta qui sopra **non esiste
+> piu'**: e' durata poche ore ed e' stata rifiutata dall'atleta con la frase che ha dato il titolo
+> alla sezione successiva. Restano di questa voce il passaggio dal funnel, la guardia
+> dell'assorbimento singolo e quella sulle calorie; il confronto e' tornato alla finestra dei venti
+> minuti per tutte le sorgenti. Il doppio conteggio si corregge **contando**, non fondendo.
+
+---
+
+## 2026-09-03 (6) — Piu' allenamenti dello stesso tipo in un giorno contano come uno, ma non si fondono
+
+Detto cosi', con lo storico aperto accanto alla dashboard: *"piu' allenamenti dello stesso tipo in un
+giorno contano come uno ma non devono fondersi"*. E prima, guardando il numero: *"due corse diverse
+nella stessa giornata... e perche' ora hai eliminato la corsa da 2km presente sullo storico? Male!"*.
+
+**Il caso.** Martedi' 01/09 due corse: 2,2 km alle 10:28 e 5,0 km alle 19:20. Piu' una giovedi'. La
+settimana leggeva **3 / 3 Corsa** — tre righe — dove l'atleta aveva corso in **due giorni**. Quindi la
+tile dava la corsa per finita, la riga di cio' che manca smetteva di chiederla, e il coach consigliava
+recupero su una settimana che non era quella.
+
+**La correzione precedente era nella direzione sbagliata,** ed e' stata ritirata poche ore dopo. Aveva
+allargato `DuplicateWorkoutMerge` per fondere una voce scritta a mano con la registrazione dello stesso
+giorno, dato che la riga manuale nasce con l'ora in cui e' stata digitata. Risolveva il caso del
+duplicato e ne rompeva uno migliore: **due corse in un giorno sono due corse**, stanno nello storico
+separate, e nessuna euristica qui ha il diritto di deciderlo. La finestra e' tornata a venti minuti per
+tutte le sorgenti.
+
+**Dove va la correzione: nel conteggio.** Un obiettivo scritto sulla pagina obiettivi come "tre corse a
+settimana" vuol dire **tre giorni con dentro una corsa** — non tre registrazioni, che e' un fatto su
+quante volte e' stato avviato un orologio. Le due query settimanali ora contano i giorni. La distanza
+resta una somma, perche' una distanza si somma davvero: due corse martedi' erano sette chilometri, e un
+totale che ne perdesse uno sbaglierebbe nella direzione che nessuno ha chiesto.
+
+**Due query gemelle, ed e' il punto piu' fragile della cosa.** `ActivityQueryRepository` e
+`WeekProgressRepository` rispondono tutte e due a "quanto ha fatto questo atleta questa settimana",
+scritte in momenti diversi per schede diverse, e contavano tutte e due `count(*)`. Una regola applicata
+a una sola e' la versione che l'atleta trova: questo progetto ha gia' spedito questa forma di difetto.
+`WeeklySessionsAreDaysTest` legge i due statement e li tiene in riga — e legge il **metodo**, non il
+file, perche' entrambe le classi contengono altre query che contano righe a ragion veduta. Verificato
+che morda: rimesso `count(*)` in una delle due, fallisce nominandola.
+
+**Il giorno e' quello dell'atleta,** non quello di UTC: `AT TIME ZONE ?` prima di prendere la data. Una
+corsa serale in Italia appartiene gia' al giorno prima in UTC, e contare date UTC avrebbe spezzato in
+due giorni una serata sola.
+
+**E i giorni si uniscono, non si sommano.** `WeekProgressRepository` raggruppa per la parola che usa il
+provider e poi normalizza in Java, e `SportType.normalize` puo' far atterrare due parole diverse sullo
+stesso sport — "Run" e "TrailRun" sono entrambe corsa. Sommare i loro conteggi di giorni avrebbe fatto
+di un martedi' due martedi'. Quindi tornano i giorni e si mettono in un insieme: contarli in SQL
+sarebbe stato piu' corto e avrebbe reintrodotto un livello piu' su lo stesso difetto.
+
+**Sulla corsa da 2 km "eliminata": non e' stata eliminata.** E' nello storico, e si vede nella
+schermata stessa in cui e' stata segnalata. Il merge agisce solo sulle attivita' in ingresso e non puo'
+toccare righe gia' salvate. Quello che non la mostra e' la **striscia in home**, che disegna il piano
+del giorno: le attivita' fatte fuori programma compaiono nell'agenda (`/training/planned`) e nello
+storico, non li'. Non e' stato cambiato — ma va detto che la striscia si chiama "In programma oggi" e
+mostra spunte, quindi essere letta come "quello che ho fatto" e' del tutto ragionevole. Se va cambiata,
+e' una decisione sulla schermata e non un effetto collaterale di una correzione di conteggio.
