@@ -202,13 +202,27 @@ public class NightlyJobs {
     /**
      * Writes one observation about each active athlete whose record supports one.
      *
-     * <p>Monday at 03:00 Europe/Rome, not every night. Two reasons, and the first is the reported one:
-     * two near-identical invented notes turned up a day apart, because a habit was being asked for
-     * every twenty-four hours from data that barely moves in twenty-four hours. The second is that a
-     * habit is a property of weeks — Monday is when the week that just closed is complete, which is
-     * also the window {@link PlannedSessionService#adherence} reads.
+     * <p><b>Every night at 03:00 Europe/Rome</b>, and it was weekly until now. Worth writing down
+     * carefully, because going back to nightly is undoing a decision that was made for a real
+     * failure: two near-identical <em>invented</em> notes turned up a day apart, because a habit was
+     * being asked for every twenty-four hours from data that barely moves in twenty-four hours, and
+     * moving to Monday made them stop.
+     *
+     * <p>What has changed is that neither half of that failure can happen the same way now. The
+     * inventing was cured at the source rather than by asking less often — nothing is asked at all
+     * unless the facts have already been counted from the database ({@link HabitEvidence}) — and the
+     * repetition is cured by {@code MemoryService.rememberIfNew}, which compares a new note against
+     * what is already stored by embedding rather than by string, so the same claim in different
+     * words does not get written twice. Weekly was the right dose of a medicine for a disease that
+     * has since been treated properly.
+     *
+     * <p>And weekly is now actively wrong. Three of the four halves of the record move by the day:
+     * a weigh-in, a check-up and a meal are daily acts, and an athlete who reports the same calf
+     * for three weeks should not wait until Monday for the coach to have noticed. Asked nightly, an
+     * athlete whose record supports nothing costs nothing at all — the gate is a few bounded reads
+     * — and one whose record supports something has it written down the next morning.
      */
-    @Scheduled(cron = "${app.ai.insight-cron:0 0 3 * * MON}", zone = "Europe/Rome")
+    @Scheduled(cron = "${app.ai.insight-cron:0 0 3 * * *}", zone = "Europe/Rome")
     public void generateHabitInsights() {
         ChatClient client = coach.withoutTools().orElse(null);
         if (client == null) {
@@ -221,23 +235,27 @@ public class NightlyJobs {
                 since, LocalDate.ofInstant(since, ZoneId.of("Europe/Rome")));
         log.info("Looking for habits worth writing down for {} active athlete(s)", athletes.size());
 
-        int written = 0;
         int asked = 0;
+        // Tallied by reason, not counted. A batch that says "1 athlete had evidence, 0 written" is
+        // exactly what ran in production the first night the wider evidence shipped, and it is not
+        // a diagnosis: it could mean the model declined to write, or that the note already existed,
+        // or that memory is switched off entirely. Those are one healthy case and two faults, and
+        // they used to look the same from outside.
+        java.util.EnumMap<Outcome, Integer> outcomes = new java.util.EnumMap<>(Outcome.class);
         for (UUID athlete : athletes) {
             HabitEvidence evidence = evidenceFor(athlete);
             if (evidence.isEmpty()) {
                 // The common case, and the one the old job could not produce: nothing in this
                 // athlete's record supports a claim about them, so nothing is said and no completion
-                // is bought. Silence is the honest output of a week with no habit in it.
+                // is bought. Silence is the honest output of a night with no habit in it.
                 continue;
             }
             asked++;
-            if (writeInsightFor(client, athlete, evidence)) {
-                written++;
-            }
+            outcomes.merge(writeInsightFor(client, athlete, evidence), 1, Integer::sum);
             pause();
         }
-        log.info("Habit insights complete: {} athlete(s) had evidence, {} written", asked, written);
+        log.info("Habit insights complete: {} athlete(s) had evidence, {} written{}",
+                asked, outcomes.getOrDefault(Outcome.WRITTEN, 0), tallyOf(outcomes));
     }
 
     /**
@@ -297,9 +315,9 @@ public class NightlyJobs {
      * <p>A failure for one athlete must not stop the batch: the others still deserve their insight,
      * and the failure will be retried next week anyway.
      *
-     * @return true when something was stored
+     * @return what happened, so the batch can say why it wrote nothing rather than only that it did
      */
-    private boolean writeInsightFor(ChatClient client, UUID athlete, HabitEvidence evidence) {
+    private Outcome writeInsightFor(ChatClient client, UUID athlete, HabitEvidence evidence) {
         // A slot first, and only then the ledger. This job used to call the provider holding no
         // slot at all, so the "at most twenty concurrent calls" invariant did not cover it and a
         // batch running while people were awake put its calls on top of the twenty. The batch quota
@@ -308,8 +326,8 @@ public class NightlyJobs {
         // Before reserve() and not after, because reserve() writes the ledger row: reserving first
         // and then failing to get a slot would spend the athlete's allowance on a call never made.
         if (!budget.tryAcquireBatchSlot()) {
-            log.debug("Habit insight skipped for user {}: no batch slot free", athlete);
-            return false;
+            log.info("Habit insight skipped for user {}: no batch slot free", athlete);
+            return Outcome.NO_BATCH_SLOT;
         }
         try {
             // Reserved before the call, not after: this is a billed completion, and it used to be
@@ -318,8 +336,8 @@ public class NightlyJobs {
             // to bound their spend could not see it. Checked after the evidence gate, so an athlete
             // with nothing to say about them costs nothing at all, not even a row.
             if (budget.reserve(athlete, "insight") != null) {
-                log.debug("Habit insight skipped for user {}: AI budget refused", athlete);
-                return false;
+                log.info("Habit insight skipped for user {}: AI budget refused", athlete);
+                return Outcome.BUDGET_REFUSED;
             }
 
             // In the athlete's own language: this sentence is shown to them on the dashboard and
@@ -369,8 +387,13 @@ public class NightlyJobs {
                     .call()
                     .content();
 
-            if (observation == null || observation.isBlank() || observation.strip().equals("NOTHING")) {
-                return false;
+            if (observation == null || observation.isBlank()
+                    || observation.strip().equals("NOTHING")) {
+                // The model read the facts and judged none of them worth remembering for months.
+                // A legitimate answer, and it used to be the one indistinguishable from every
+                // other reason nothing appeared.
+                log.info("Habit insight for user {}: the model had nothing worth keeping", athlete);
+                return Outcome.NOTHING_TO_SAY;
             }
             String written = observation.strip();
             if (!isDurable(written)) {
@@ -379,21 +402,67 @@ public class NightlyJobs {
                 // of the coach quoting it as current.
                 log.info("Habit insight for user {} discarded: it states a figure, not a habit",
                         athlete);
-                return false;
+                return Outcome.NOT_DURABLE;
             }
             if (claimsSkipping(written) && !evidence.coversAdherence()) {
                 log.info("Habit insight for user {} discarded: it claims skipped sessions and the "
                         + "evidence does not mention any", athlete);
-                return false;
+                return Outcome.UNGROUNDED_CLAIM;
             }
-            return memory.rememberIfNew(athlete, written, MemorySource.INSIGHT);
+            return switch (memory.rememberIfNew(athlete, written, MemorySource.INSIGHT)) {
+                case STORED -> Outcome.WRITTEN;
+                case ALREADY_SAID -> Outcome.ALREADY_SAID;
+                case NO_EMBEDDING_MODEL -> Outcome.MEMORY_OFF;
+                case UNUSABLE_TEXT, WRITE_FAILED -> Outcome.WRITE_FAILED;
+            };
 
         } catch (RuntimeException e) {
             log.warn("Could not generate an insight for athlete {}: {}", athlete, e.toString());
-            return false;
+            return Outcome.CALL_FAILED;
         } finally {
             budget.releaseBatchSlot();
         }
+    }
+
+    /**
+     * What became of one athlete's insight.
+     *
+     * <p>Every one of these was a {@code false} or a {@code log.debug}, and one line in the batch
+     * summary counted how many of them were not. The night the wider evidence first ran in
+     * production the line read <i>"1 athlete(s) had evidence, 0 written"</i> and there was nothing
+     * else in the log: no way to tell a coach that had nothing to add from a coach whose memory was
+     * switched off. Naming the outcomes is what makes that line answer the question instead of
+     * raising it.
+     */
+    private enum Outcome {
+        WRITTEN("written"),
+        NOTHING_TO_SAY("nothing worth keeping"),
+        ALREADY_SAID("already said"),
+        NOT_DURABLE("stated a figure"),
+        UNGROUNDED_CLAIM("claimed skipping without evidence"),
+        MEMORY_OFF("NO EMBEDDING MODEL"),
+        WRITE_FAILED("write failed"),
+        BUDGET_REFUSED("budget refused"),
+        NO_BATCH_SLOT("no batch slot"),
+        CALL_FAILED("call failed");
+
+        private final String label;
+
+        Outcome(String label) {
+            this.label = label;
+        }
+    }
+
+    /** The outcomes as " (already said 1, NO EMBEDDING MODEL 2)", or nothing when all were writes. */
+    private static String tallyOf(java.util.Map<Outcome, Integer> outcomes) {
+        StringBuilder said = new StringBuilder();
+        outcomes.forEach((outcome, count) -> {
+            if (outcome != Outcome.WRITTEN) {
+                said.append(said.isEmpty() ? " (" : ", ").append(outcome.label).append(' ')
+                        .append(count);
+            }
+        });
+        return said.isEmpty() ? "" : said.append(')').toString();
     }
 
     /**

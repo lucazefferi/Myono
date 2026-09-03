@@ -403,6 +403,38 @@ public class DashboardCommentService {
     }
 
     /**
+     * The generation of coach the advice on file was written by. <b>Bumped by hand.</b>
+     *
+     * <p>The fingerprint answers one question — "have the facts moved since this sentence was
+     * written?" — and it answers it well. What it cannot see is the other half of what makes a
+     * sentence: the prompt. Change the prompt and every card in the database is still a perfect
+     * match for facts that have not moved, so the new coach never gets to speak until something
+     * happens to the athlete. That is how a day of prompt work reaches production and appears to
+     * have done nothing: <i>"i consigli non sono aggiornati"</i>, on an application where the
+     * freshness rules were all working exactly as written.
+     *
+     * <p>So the generation goes into the fingerprint, and raising it retires every sentence the
+     * previous coach wrote, in one deploy, for everybody. It costs one rewrite per card per
+     * athlete who opens the dashboard — nothing for anyone who does not, since the page pays for
+     * the rewrite and no job goes looking.
+     *
+     * <p><b>Raise it when the prompts change, and only then.</b> Not on a whim: every athlete's
+     * cards are rewritten, and a rewrite is a completion. Not with a timestamp or a build number
+     * either, which would rewrite everything on every deploy and turn a deliberate act into a tax.
+     *
+     * <ul>
+     *   <li>{@code g1} — the fingerprint as it was, with no generation in it.
+     *   <li>{@code g2} — 2026-09-03. Local time and the (TODAY)/(N days ago) markers reached every
+     *       prompt ({@link AthleteMoment}), the nutrition card started being told what training was
+     *       actually done, exercise notes reached every card, and note ageing began putting a
+     *       question in front of an old constraint. Four changes to what the coach knows, none of
+     *       which moved a single fact — so the sentences on file were all written by a coach that
+     *       no longer exists.
+     * </ul>
+     */
+    private static final String ADVICE_GENERATION = "g2";
+
+    /**
      * The fingerprint for one box: the shared figures, plus whatever else that box was told.
      *
      * <p>Reported from a screenshot: the schedules card was still recommending a programme the
@@ -448,7 +480,7 @@ public class DashboardCommentService {
         // un allenamento, cioe' spesso tutto il giorno. Tre fasce e non l'ora esatta: la pagina
         // paga ogni riscrittura, e un consiglio legato al minuto verrebbe riscritto a ogni visita.
         //
-        String shared = summaryFacts + "-" + plannedFacts
+        String shared = ADVICE_GENERATION + "-" + summaryFacts + "-" + plannedFacts
                 + "-" + shortDigest(notesFingerprint(userId))
                 + "-" + AthleteMoment.stretchOfDay(LocalTime.now(clock.zoneOf(userId)));
         if (box != DashboardBox.PLANS) {

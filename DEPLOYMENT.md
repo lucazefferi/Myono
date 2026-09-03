@@ -313,7 +313,7 @@ Three scheduled jobs, all in `Europe/Rome`, all overridable by property or envir
 
 | Property | Default | What it does |
 |---|---|---|
-| `app.ai.insight-cron` | `0 0 3 * * MON` | Writes at most one long-term observation per athlete, and only when their record supports a fact. Weekly, not nightly. |
+| `app.ai.insight-cron` | `0 0 3 * * *` | Writes at most one long-term observation per athlete, and only when their record supports a fact. Nightly (it was weekly, `0 0 3 * * MON`, from 2026-08 to 2026-09-03). |
 | `app.ai.compaction-cron` | `0 30 3 * * *` | Replaces an athlete's oldest conversation with one summary note. |
 | `app.ai.ledger-purge-cron` | `0 50 3 * * *` | Trims `ai_calls` to the last 90 days, in slices. |
 
@@ -324,8 +324,36 @@ Leaving it on a frequent schedule buys a model call per engaged athlete every ti
 
 The insight job costs nothing on an athlete with nothing to say about them: the facts are counted
 from the database first and no completion is bought when there are none. Expect most athletes, most
-weeks, to produce no row at all — that is the designed behaviour, not a failure. When it does write,
-the log line is `Habit insights complete: N athlete(s) had evidence, M written`.
+nights, to produce no row at all — that is the designed behaviour, not a failure.
+
+The closing log line names the outcomes, and it is the one to read:
+
+```text
+Habit insights complete: 3 athlete(s) had evidence, 1 written (already said 1, nothing worth keeping 1)
+```
+
+`already said` and `nothing worth keeping` are the system working. Two of them are not, and both
+say so in capitals or as a warning:
+
+- **`NO EMBEDDING MODEL`** — memory is switched off. Nothing can be stored *and nothing can be
+  recalled*, so the chat has lost its long-term notes too. Check the AI provider configuration; this
+  is an outage, not a quiet night.
+- **`write failed`** / **`call failed`** — the embedding call or the insert threw. Retried the next
+  night; a run of them is worth investigating.
+
+`budget refused` and `no batch slot` mean the caps did their job.
+
+### Forcing every dashboard card to be rewritten
+
+Dashboard advice is not written by a job — the page writes it when the stored fingerprint no longer
+matches the athlete's facts. **A prompt change moves no fact**, so new prompts reach production and
+appear to do nothing: every card still matches. `DashboardCommentService.ADVICE_GENERATION` is the
+manual lever for that case; raising it (`g2` → `g3`) retires every sentence the previous prompts
+wrote, and each card is rewritten the next time its athlete opens the dashboard.
+
+Operationally: expect one completion per advice-writing card per athlete who visits after the
+deploy, and nothing at all for athletes who do not. The per-box daily write cap still applies, so an
+athlete who has already used up a card's rewrites today keeps the old sentence until tomorrow.
 
 Single instance only. With two, both would generate the same observations; that is the point at
 which a scheduler lock (ShedLock) becomes necessary.

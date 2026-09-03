@@ -131,7 +131,10 @@ class UngroundedClaimTest {
                         MemorySource.INSIGHT, Instant.now(), null, 0.04)));
 
         assertThat(service.rememberIfNew(
-                athlete, "Tende a saltare le sessioni di corsa.", MemorySource.INSIGHT)).isFalse();
+                athlete, "Tende a saltare le sessioni di corsa.", MemorySource.INSIGHT))
+                .as("and the reason is named, because a duplicate is the system working and the"
+                        + " other reasons nothing gets written are not")
+                .isEqualTo(MemoryService.Remembered.ALREADY_SAID);
         verify(memories, never()).save(any(), any(), any(), any(), any());
     }
 
@@ -142,7 +145,8 @@ class UngroundedClaimTest {
         when(memories.findSimilar(eq(athlete), any(), anyDouble(), anyInt())).thenReturn(List.of());
 
         assertThat(service.rememberIfNew(
-                athlete, "Preferisce le sessioni al mattino.", MemorySource.INSIGHT)).isTrue();
+                athlete, "Preferisce le sessioni al mattino.", MemorySource.INSIGHT))
+                .isEqualTo(MemoryService.Remembered.STORED);
         verify(memories).save(any(), eq(athlete), eq("Preferisce le sessioni al mattino."), any(),
                 eq(MemorySource.INSIGHT));
     }

@@ -226,10 +226,32 @@ class ScheduleFingerprintTest {
         return sharedFingerprint() + "-" + digest(given.toString());
     }
 
-    /** La meta' che ogni scheda condivide, scritta una volta sola perche' due repliche divergono. */
+    /**
+     * La meta' che ogni scheda condivide, scritta una volta sola perche' due repliche divergono.
+     *
+     * <p>Apre con la generazione del coach: quando cambiano i prompt si alza a mano quel valore e
+     * ogni frase in archivio smette di combaciare, che e' l'unico modo per cui un prompt nuovo
+     * arrivi a parlare senza aspettare che si muova un fatto. Qui e' letto per riflessione invece di
+     * essere ricopiato, perche' una costante ricopiata in un test e' una costante che il giorno
+     * dell'aggiornamento resta indietro senza far fallire niente.
+     */
     private String sharedFingerprint() {
         String stretch = AthleteMoment.stretchOfDay(java.time.LocalTime.now(ZoneId.of("UTC")));
-        return "42p-aaaaaaaaaaaaaaaaaaaaaaaa-" + digest("none") + "-" + digest("") + "-" + stretch;
+        return generation() + "-42p-aaaaaaaaaaaaaaaaaaaaaaaa-"
+                + digest("none") + "-" + digest("") + "-" + stretch;
+    }
+
+    /** La costante {@code ADVICE_GENERATION} del servizio, letta dal servizio. */
+    private static String generation() {
+        try {
+            java.lang.reflect.Field field =
+                    DashboardCommentService.class.getDeclaredField("ADVICE_GENERATION");
+            field.setAccessible(true);
+            return (String) field.get(null);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(
+                    "ADVICE_GENERATION must stay in DashboardCommentService", e);
+        }
     }
 
     private static String digest(String facts) {

@@ -2374,3 +2374,64 @@ mesi puo' fare piu' danno che altrove.
 `WiderEvidenceTest` fissa le soglie di tutti e tre i raccoglitori, il fatto che una voce senza macro non
 diventi un deficit proteico, il tetto di tre fatti dal check-up e che i fatti nuovi non rendano mai vera
 `coversAdherence`.
+
+---
+
+## 2026-09-03 (3) — Il job torna ogni notte, e adesso dice perche' non ha scritto
+
+Tre cose in una, tutte figlie della prima corsa in produzione delle fonti nuove.
+
+**Il log diceva `1 athlete(s) had evidence, 0 written`.** Ed era la fine dell'indagine, non l'inizio:
+non c'era nient'altro. Quella riga poteva voler dire tre cose diverse — il modello ha letto i fatti e
+ha risposto `NOTHING`, la nota esisteva gia', oppure **non c'e' un modello di embedding configurato e
+la memoria e' spenta del tutto**. La prima e la seconda sono il sistema che funziona; la terza e' un
+guasto che porta via anche il richiamo delle note in chat. E tutte e tre uscivano dalla stessa riga,
+come `false`.
+
+Quindi `MemoryService.rememberIfNew` non restituisce piu' un booleano ma `Remembered`, con cinque
+valori, e `NightlyJobs` li conta: la riga finale del batch ora e'
+`1 written (already said 1, nothing worth keeping 1)`. Anche i due percorsi del budget passano da
+`log.debug` a `log.info`, perche' un tetto che morde in silenzio e' indistinguibile da un job che non
+gira. Non e' telemetria: e' che *"il coach non scrive piu' note"* diventi una diagnosi invece di una
+segnalazione.
+
+**La cadenza torna giornaliera**, e vale la pena scrivere perche' non e' un ripensamento. Era passata
+al lunedi' nell'agosto 2026 per un motivo vero: due note quasi identiche e **inventate** a un giorno
+di distanza. Ma chiedere piu' raramente rende un'invenzione piu' rara, non fondata — era la cura del
+sintomo. Le due cure vere sono arrivate dopo e sono entrambe in piedi: non si chiede niente senza
+fatti contati dal database (`HabitEvidence`), e una nota che ripete quello che c'e' gia' non viene
+scritta, confrontata **per embedding** e non per stringa, quindi la stessa affermazione con altre
+parole viene presa. Settimanale era la dose giusta di una medicina per una malattia poi curata.
+
+E adesso settimanale e' attivamente sbagliato: tre delle quattro meta' del diario si muovono di
+giorno in giorno — una pesata, un check-up e un pasto sono atti quotidiani — e chi riferisce lo stesso
+polpaccio per tre settimane non deve aspettare lunedi' perche' il coach se ne accorga. Chiesto ogni
+notte, un atleta senza niente da dire costa **zero**: il cancello sono due letture limitate.
+`HabitEvidenceTest` fissa i due presidi insieme, in un test solo, perche' togliendone uno resterebbe
+un job notturno con la forma esatta di quello che produsse la segnalazione — e non fallirebbe niente
+finche' qualcuno non legge la propria lista di note.
+
+**E i consigli delle schede si possono riscrivere a comando.** Qui c'era un buco di ragionamento, non
+un bug: l'impronta risponde a *"i fatti si sono mossi da quando questa frase e' stata scritta?"*, e lo
+fa bene. Quello che non vede e' l'altra meta' di cio' che produce una frase, cioe' il **prompt**. Si
+cambiano i prompt e ogni scheda in archivio combacia ancora perfettamente con fatti che non si sono
+mossi, quindi il coach nuovo non parla finche' all'atleta non succede qualcosa. E' cosi' che un giorno
+di lavoro sui prompt arriva in produzione e sembra non aver fatto niente — *"i consigli non sono
+aggiornati"* — su un'applicazione in cui le regole di freschezza funzionavano tutte come scritte.
+
+`DashboardCommentService.ADVICE_GENERATION` entra nell'impronta e si alza **a mano**. Alzarlo ritira
+tutte le frasi della generazione precedente in un deploy, per tutti. Non con un timestamp o un numero
+di build, che riscriverebbero tutto a ogni deploy trasformando un atto deliberato in una tassa: a
+mano, quando cambiano i prompt, e la costante porta l'elenco datato di cosa e' cambiato. `g2` e' il
+2026-09-03: ora locale e i contrassegni (TODAY)/(N days ago) in ogni prompt, la scheda nutrizionale
+che ora sa gli allenamenti fatti, le note sugli esercizi che arrivano a ogni scheda, e l'invecchiamento
+delle note. Quattro cambiamenti a cio' che il coach sa, nessuno dei quali muove un fatto.
+
+`ScheduleFingerprintTest` legge la costante per riflessione invece di ricopiarla: una costante
+ricopiata in un test e' una costante che il giorno dell'aggiornamento resta indietro senza far
+fallire niente.
+
+**Cosa costa.** Una riscrittura per scheda per atleta che apre la dashboard dopo il deploy, e niente
+per chi non la apre — la pagina paga la riscrittura e nessun job va a cercare. Il tetto di riscritture
+giornaliere per scheda resta valido, quindi chi le ha gia' spese oggi tiene la frase vecchia fino a
+domani.

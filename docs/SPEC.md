@@ -583,14 +583,16 @@ informativo senza vendor lock-in.
 > in fascia oraria senza traffico: molto più economico e prevedibile che
 > generare insight on-demand a ogni apertura della dashboard.
 >
-> **[v1.2] (2026-09-03)** Due passaggi qui erano falsi. Il primo: l'insight non è
-> "sintetico su dati aggregati" e non si genera per ogni utente attivo — dal 2026-08 i
-> fatti sono contati prima, e la chiamata avviene solo se ce n'è almeno uno (il modello
-> a cui si chiedeva un'abitudine ogni notte ne inventava una ogni notte: vedi
-> `HabitEvidence`). Il secondo: la cadenza è **settimanale**, il lunedì alle 03:00
-> Europe/Rome, non giornaliera. Dal 2026-09-03 le fonti di evidenza sono quattro —
-> allenamento, peso, check-up e diario alimentare — e "attivo" non vuol più dire soltanto
-> "ha registrato un'attività".
+> **[v1.2] (2026-09-03)** Il passaggio diceva "un insight sintetico su dati aggregati
+> per ogni utente attivo", e non è così: dal 2026-08 i fatti sono contati in Java prima, e
+> la chiamata avviene solo se ce n'è almeno uno — al modello a cui si chiedeva
+> un'abitudine ogni notte ne inventava una ogni notte (vedi `HabitEvidence`). Dal
+> 2026-09-03 le fonti di evidenza sono quattro — allenamento, peso, check-up e diario
+> alimentare — e "attivo" non vuol più dire soltanto "ha registrato un'attività". La
+> cadenza è tornata **giornaliera** in pari data: era passata a settimanale (lunedì) per
+> fermare le note inventate, ed è la sola misura di allora che si poteva togliere, perché
+> quella causa è curata alla radice — nessuna domanda senza fatti contati, e nessuna nota
+> riscritta due volte grazie al confronto per embedding.
 
 ---
 
@@ -1418,19 +1420,28 @@ dalla prima domanda (troncatura, non LLM). Nessuno streaming token-per-token nel
 
 ## 9.8 Batch notturno AI
 
-Lunedì 03:00 Europe/Rome: per ogni utente che negli ultimi 7 giorni ha registrato
+03:00 Europe/Rome, ogni notte: per ogni utente che negli ultimi 7 giorni ha registrato
 un'attività, una pesata, un check-up o un pasto, genera **al più** 1 insight salvato in
 `ai_memory (INSIGHT)` — solo se i suoi dati sostengono almeno un fatto. Esecuzione
 serializzata con pausa tra chiamate. Singola istanza ⇒ `@Scheduled` basta; con 2+ istanze
 si introdurrà ShedLock.
 
-> **[v1.2] (2026-09-03)** Il passaggio precedente diceva "03:00 ogni giorno, per ogni
-> utente con attività, genera 1 insight": tutte e tre le parti erano diverse dal codice.
-> La cadenza è settimanale dal 2026-08 (la stessa abitudine inventata comparve a un giorno
-> di distanza); l'insight è condizionato all'evidenza dallo stesso cambiamento; e la
-> popolazione, dal 2026-09-03, è chi ha fatto qualcosa su una qualunque delle quattro
-> tabelle, non solo `activities`. Le soglie stanno in `HabitEvidence`, `WeightEvidence`,
-> `CheckInEvidence` e `NutritionEvidence`.
+> **[v1.2] (2026-09-03)** Il passaggio precedente diceva "per ogni utente con attività
+> genera 1 insight", e due parti su tre erano diverse dal codice: l'insight è condizionato
+> all'evidenza dal 2026-08, e la popolazione — dal 2026-09-03 — è chi ha fatto qualcosa su
+> una qualunque delle quattro tabelle, non solo `activities`. Le soglie stanno in
+> `HabitEvidence`, `WeightEvidence`, `CheckInEvidence` e `NutritionEvidence`. La cadenza è
+> stata settimanale (lunedì) dal 2026-08 al 2026-09-03, come rimedio alle note inventate;
+> è tornata giornaliera quando la causa è stata curata alla radice, e `HabitEvidenceTest`
+> tiene fissi i due presidi che lo rendono sicuro.
+>
+> Nota sui consigli delle schede, che sono un'altra cosa dagli insight e non hanno un job:
+> li scrive la pagina quando serve, e "serve" lo decide un'impronta dei fatti. Da
+> `DashboardCommentService.ADVICE_GENERATION` l'impronta comprende anche **la generazione
+> di coach** che ha scritto la frase: alzando a mano quella costante ogni frase in archivio
+> smette di combaciare e viene riscritta alla prima apertura della dashboard. Serve perché
+> un prompt nuovo, da solo, non muove nessun fatto — quindi senza quella costante le frasi
+> vecchie resterebbero valide a tempo indeterminato.
 
 ## 9.9 Controllo dei costi
 

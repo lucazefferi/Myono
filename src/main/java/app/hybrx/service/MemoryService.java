@@ -216,17 +216,20 @@ public class MemoryService {
      * anything related to the question; this wants "we have already said this", and set loosely it
      * would silence a genuinely new observation for being on the same subject as an old one.
      *
-     * @return true when it was stored; false when nothing was stored, whether because it was a
-     *     duplicate or because the write failed
+     * @return which of the five things happened, never a bare false — see {@link Remembered}
      */
-    public boolean rememberIfNew(UUID userId, String content, MemorySource source) {
+    public Remembered rememberIfNew(UUID userId, String content, MemorySource source) {
         EmbeddingModel model = embeddingModel.getIfAvailable();
         if (model == null) {
-            return false;
+            log.warn("Memory for user {} not stored: no embedding model is configured, so nothing"
+                    + " can be remembered at all", userId);
+            return Remembered.NO_EMBEDDING_MODEL;
         }
         String cleaned = content == null ? "" : content.strip();
         if (cleaned.isBlank() || cleaned.length() > MAX_CONTENT_LENGTH) {
-            return false;
+            log.info("Memory for user {} not stored: {} to keep",
+                    userId, cleaned.isBlank() ? "there was nothing" : "it is too long");
+            return Remembered.UNUSABLE_TEXT;
         }
         budget.recordCall(userId, AiBudgetGuard.UNCAPPED_PREFIX + "write");
 
@@ -237,14 +240,51 @@ public class MemoryService {
             if (!alreadySaid.isEmpty()) {
                 log.info("Memory for user {} not stored: it repeats one written on {}",
                         userId, alreadySaid.get(0).createdAt());
-                return false;
+                return Remembered.ALREADY_SAID;
             }
             memories.save(idGenerator.newId(), userId, cleaned, embedding, source);
             pruneIfNeeded(userId);
-            return true;
+            return Remembered.STORED;
         } catch (RuntimeException e) {
             log.warn("Could not store memory for user {}: {}", userId, e.toString());
-            return false;
+            return Remembered.WRITE_FAILED;
+        }
+    }
+
+    /**
+     * Why a note was or was not remembered.
+     *
+     * <p>This used to be a {@code boolean}, and the false was the problem. Reported as <i>"il
+     * sistema non crea più note ai automatiche"</i>, and there was no way to answer it from the
+     * outside: "a note saying this already exists" is the system working exactly as designed, and
+     * "no embedding model is configured" is the whole of memory being switched off — and both
+     * returned false, silently, from the same line. The first is the common case and the second is
+     * an outage, so the two of them looking identical means the outage is invisible for as long as
+     * nobody happens to notice the absence of something.
+     *
+     * <p>Five values rather than two, because {@link NightlyJobs} tallies them into the line it
+     * writes at the end of the batch. "Nothing written" is not a diagnosis; "eight already said,
+     * one duplicate, no embedding model" is.
+     */
+    public enum Remembered {
+
+        /** It is in the table. */
+        STORED,
+
+        /** A note close enough to this one already exists, which is the system working. */
+        ALREADY_SAID,
+
+        /** Memory is off: nothing can be stored and nothing can be recalled either. */
+        NO_EMBEDDING_MODEL,
+
+        /** Blank, or longer than the column: never a duplicate, and never worth retrying as is. */
+        UNUSABLE_TEXT,
+
+        /** The embedding call or the insert threw. Retried the next time the caller runs. */
+        WRITE_FAILED;
+
+        public boolean stored() {
+            return this == STORED;
         }
     }
 

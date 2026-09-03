@@ -164,8 +164,42 @@ class HabitEvidenceTest {
                 .as("and the gate comes before the budget is spent")
                 .isLessThan(job.indexOf("budget.reserve(athlete, \"insight\")"));
         assertThat(job)
-                .as("weekly, not nightly: two invented notes turned up a day apart")
-                .contains("app.ai.insight-cron:0 0 3 * * MON");
+                .as("nightly again, because the gate above is what stopped the inventing")
+                .contains("app.ai.insight-cron:0 0 3 * * *");
+    }
+
+    /**
+     * Nightly is only safe because both halves of the old failure are cured at the source.
+     *
+     * <p>The job ran every night, invented a habit every night, and two near-identical ones turned
+     * up a day apart. Moving it to Monday made them stop, and that was the right thing to do at the
+     * time — but it treated the symptom: asking less often makes an ungrounded answer rarer, not
+     * grounded. Going back to nightly is therefore only defensible while <b>both</b> of the real
+     * cures are in place: nothing is asked without counted facts (the gate above), and a claim
+     * already written is not written again in different words.
+     *
+     * <p>Pinned together, in one test, on purpose. Either of them being quietly removed would leave
+     * a nightly job with the exact shape of the one that produced the complaint, and nothing would
+     * fail until somebody read their own memory list.
+     */
+    @Test
+    @DisplayName("the two cures that make a nightly job safe are both still there")
+    void nightlyRestsOnTheGateAndOnTheDeduplication() throws IOException {
+        String job = Files.readString(
+                Path.of("src/main/java/app/hybrx/service/NightlyJobs.java"), StandardCharsets.UTF_8);
+        String memory = Files.readString(
+                Path.of("src/main/java/app/hybrx/service/MemoryService.java"), StandardCharsets.UTF_8);
+
+        assertThat(job)
+                .as("the facts are counted before anything is asked")
+                .contains("if (evidence.isEmpty()) {");
+        assertThat(job)
+                .as("and what gets written goes through the duplicate check, never a bare save")
+                .contains("memory.rememberIfNew(athlete, written, MemorySource.INSIGHT)")
+                .doesNotContain("memory.remember(athlete");
+        assertThat(memory)
+                .as("which compares by embedding, so the same claim in other words is caught")
+                .contains("memories.findSimilar(userId, embedding, DUPLICATE_DISTANCE, 1)");
     }
 
     private static List<String> facts(List<Double> weeklyKm) {
