@@ -128,6 +128,29 @@ public record HabitEvidence(List<String> facts, boolean coversAdherence) {
         return null;
     }
 
+    /**
+     * The same evidence with the facts another part of the record supports added to it.
+     *
+     * <p>Training was the only half this class could read, and an athlete who weighs in, checks in
+     * and logs meals every day still produced nothing at all — reported as <i>"il sistema non crea
+     * più note ai automatiche"</i>. The other halves count their own facts, each with its own
+     * threshold, in {@link WeightEvidence}, {@link CheckInEvidence} and {@link NutritionEvidence};
+     * they arrive here as finished sentences and are handed to the model the same way these are.
+     *
+     * <p>{@code coversAdherence} is deliberately left where it was. It means one narrow thing — that
+     * a line of evidence is about training sessions that did not happen — and it is what
+     * {@code NightlyJobs.claimsSkipping} consults before allowing an observation about skipping. A
+     * fact about sleep must not buy the right to say somebody skips their runs.
+     */
+    public HabitEvidence and(List<String> more) {
+        if (more == null || more.isEmpty()) {
+            return this;
+        }
+        List<String> together = new ArrayList<>(facts);
+        together.addAll(more);
+        return new HabitEvidence(List.copyOf(together), coversAdherence);
+    }
+
     /** The facts as the model is given them, one per line. */
     public String asPrompt() {
         return String.join("\n", facts);

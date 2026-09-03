@@ -41,7 +41,9 @@ class AiLedgerPurgeTest {
         aiCalls = mock(AiCallRepository.class);
         jobs = new NightlyJobs(
                 mock(UserActivitySummaryRepository.class), mock(DashboardService.class),
-                mock(PlannedSessionService.class), mock(MemoryService.class),
+                mock(PlannedSessionService.class), mock(WeightLogService.class),
+                mock(DailyCheckInService.class), mock(NutritionService.class),
+                mock(MemoryService.class),
                 mock(CoachClient.class), mock(ChatCompactionService.class),
                 mock(AiBudgetGuard.class), mock(AthleteLanguage.class), aiCalls);
     }

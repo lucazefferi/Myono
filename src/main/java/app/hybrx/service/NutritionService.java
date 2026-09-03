@@ -122,6 +122,28 @@ public class NutritionService {
     }
 
     /**
+     * The facts this athlete's food diary supports, for the nightly observation.
+     *
+     * <p>The targets are recomputed the same way the card computes them — estimate first, the
+     * athlete's own figures over the top — because an observation measured against a different
+     * target than the one on their screen is an observation they cannot check.
+     *
+     * @param days how far back to look, in the athlete's own days of eating
+     */
+    @Transactional(readOnly = true)
+    public List<String> evidence(UUID userId, int days) {
+        var profile = users.getProfile(userId);
+        LocalDate today = clock.dayOfEating(profile);
+        var effective = targets.forProfile(profile, goals.findFor(userId))
+                .overriddenBy(users.getMacroTargets(userId));
+        return NutritionEvidence.of(
+                entries.findByUserIdAndLoggedOnBetweenOrderByLoggedOnDesc(
+                        userId, today.minusDays(days - 1L), today),
+                effective.kcal(),
+                effective.proteinG());
+    }
+
+    /**
      * The estimate alone, with no overrides applied.
      *
      * <p>For the edit form, whose placeholders show what each number would be if the athlete left

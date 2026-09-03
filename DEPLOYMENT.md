@@ -307,6 +307,29 @@ AI_UNLIMITED_ACCOUNTS=founder@example.com,tester@example.com
 
 This is configuration, not an account privilege that can be granted from the UI.
 
+### Nightly batch schedules
+
+Three scheduled jobs, all in `Europe/Rome`, all overridable by property or environment variable:
+
+| Property | Default | What it does |
+|---|---|---|
+| `app.ai.insight-cron` | `0 0 3 * * MON` | Writes at most one long-term observation per athlete, and only when their record supports a fact. Weekly, not nightly. |
+| `app.ai.compaction-cron` | `0 30 3 * * *` | Replaces an athlete's oldest conversation with one summary note. |
+| `app.ai.ledger-purge-cron` | `0 50 3 * * *` | Trims `ai_calls` to the last 90 days, in slices. |
+
+Six-field Spring cron (second first), so `0 15 20 3 9 *` is "20:15 on 3 September" — which is
+how to make the insight job run once, on demand, without waiting for Monday: set the variable to
+a one-off time a few minutes out, let the service restart, and **put the default back afterwards**.
+Leaving it on a frequent schedule buys a model call per engaged athlete every time it fires.
+
+The insight job costs nothing on an athlete with nothing to say about them: the facts are counted
+from the database first and no completion is bought when there are none. Expect most athletes, most
+weeks, to produce no row at all — that is the designed behaviour, not a failure. When it does write,
+the log line is `Habit insights complete: N athlete(s) had evidence, M written`.
+
+Single instance only. With two, both would generate the same observations; that is the point at
+which a scheduler lock (ShedLock) becomes necessary.
+
 ---
 
 ## 9. Strava

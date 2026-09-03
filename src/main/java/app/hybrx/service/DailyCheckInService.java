@@ -82,6 +82,21 @@ public class DailyCheckInService {
                 .map(this::viewOf);
     }
 
+    /**
+     * The facts this athlete's check-ups support, for the nightly observation.
+     *
+     * <p>The check-up is the only place the application hears about sleep, stress, motivation and
+     * where it hurts, and until this method existed nothing read it but the dashboard. The counting
+     * and every threshold live in {@link CheckInEvidence}; this only decides which days to read.
+     *
+     * @param days how far back to look, in the athlete's own days
+     */
+    @Transactional(readOnly = true)
+    public List<String> evidence(UUID userId, int days) {
+        java.time.LocalDate today = athleteClock.today(userId);
+        return CheckInEvidence.of(checkIns.findHistory(userId, today.minusDays(days - 1L), today));
+    }
+
     @Transactional
     public void saveToday(UUID userId, DailyCheckInForm form) {
         if (userId == null || form == null || !form.isComplete()) {

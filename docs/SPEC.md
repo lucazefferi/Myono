@@ -570,15 +570,27 @@ informativo senza vendor lock-in.
 
 1. Refresh degli aggregati continui e ricalcolo del training load per gli utenti con
    nuove attività.
-2. Per ogni utente attivo negli ultimi 7 giorni: generazione di un insight sintetico
-   (1 chiamata LLM su dati aggregati) salvato in `ai_memory` con `source = INSIGHT`.
+2. Per ogni utente che ha fatto qualcosa negli ultimi 7 giorni — un'attività, una
+   pesata, un check-up o un pasto registrato — i fatti che il suo diario sostiene
+   vengono **contati in Java**; solo se ne emerge almeno uno si compra 1 chiamata LLM,
+   che li mette in una frase salvata in `ai_memory` con `source = INSIGHT`. Nella
+   maggior parte dei casi non emerge niente, non si chiama nessuno e il coach tace.
 3. Pulizie: file di export scaduti (> 7 giorni), job più vecchi di 90 giorni, sessioni
    orfane.
 
 > **Perché questa scelta.** Gli insight notturni pre-calcolati rendono il coach
-> "proattivo" (l'HLD lo richiede) al costo di una sola chiamata LLM per utente attivo
-> al giorno, in fascia oraria senza traffico: molto più economico e prevedibile che
+> "proattivo" (l'HLD lo richiede) al costo di al più una chiamata LLM per utente attivo,
+> in fascia oraria senza traffico: molto più economico e prevedibile che
 > generare insight on-demand a ogni apertura della dashboard.
+>
+> **[v1.2] (2026-09-03)** Due passaggi qui erano falsi. Il primo: l'insight non è
+> "sintetico su dati aggregati" e non si genera per ogni utente attivo — dal 2026-08 i
+> fatti sono contati prima, e la chiamata avviene solo se ce n'è almeno uno (il modello
+> a cui si chiedeva un'abitudine ogni notte ne inventava una ogni notte: vedi
+> `HabitEvidence`). Il secondo: la cadenza è **settimanale**, il lunedì alle 03:00
+> Europe/Rome, non giornaliera. Dal 2026-09-03 le fonti di evidenza sono quattro —
+> allenamento, peso, check-up e diario alimentare — e "attivo" non vuol più dire soltanto
+> "ha registrato un'attività".
 
 ---
 
@@ -1406,9 +1418,19 @@ dalla prima domanda (troncatura, non LLM). Nessuno streaming token-per-token nel
 
 ## 9.8 Batch notturno AI
 
-03:00 Europe/Rome: per ogni utente con attività negli ultimi 7 giorni genera 1 insight
-salvato in `ai_memory (INSIGHT)`. Esecuzione serializzata con pausa tra chiamate.
-Singola istanza ⇒ `@Scheduled` basta; con 2+ istanze si introdurrà ShedLock.
+Lunedì 03:00 Europe/Rome: per ogni utente che negli ultimi 7 giorni ha registrato
+un'attività, una pesata, un check-up o un pasto, genera **al più** 1 insight salvato in
+`ai_memory (INSIGHT)` — solo se i suoi dati sostengono almeno un fatto. Esecuzione
+serializzata con pausa tra chiamate. Singola istanza ⇒ `@Scheduled` basta; con 2+ istanze
+si introdurrà ShedLock.
+
+> **[v1.2] (2026-09-03)** Il passaggio precedente diceva "03:00 ogni giorno, per ogni
+> utente con attività, genera 1 insight": tutte e tre le parti erano diverse dal codice.
+> La cadenza è settimanale dal 2026-08 (la stessa abitudine inventata comparve a un giorno
+> di distanza); l'insight è condizionato all'evidenza dallo stesso cambiamento; e la
+> popolazione, dal 2026-09-03, è chi ha fatto qualcosa su una qualunque delle quattro
+> tabelle, non solo `activities`. Le soglie stanno in `HabitEvidence`, `WeightEvidence`,
+> `CheckInEvidence` e `NutritionEvidence`.
 
 ## 9.9 Controllo dei costi
 

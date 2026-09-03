@@ -2304,3 +2304,73 @@ di un account e su quella che segue un cambio di fuso vero.
 
 `AllowanceWindowTest` fissa tutte e quattro le proprieta'. Verificato che morda: rimesso il
 comportamento vecchio, il test fallisce nominando il fuso con cui l'attacco riusciva.
+
+---
+
+## 2026-09-03 (2) — Il coach impara da quattro meta' del diario, non da una
+
+Riferito guardando l'app: *"i coach non stanno piu' imparando dall'utente, il sistema non crea piu'
+note ai automatiche, la personalizzazione e' alla base della riuscita del progetto. Deve essere
+letteralmente un assistente ai virtuale su alimentazione allenamento infortuni e stile di vita, se e'
+troppo generico e' inutile"*.
+
+**Cosa c'era davvero.** Niente era rotto nel senso di sollevare un errore. Il batch notturno leggeva
+una fonte di evidenza sola — l'aderenza alle sedute pianificate e il volume di corsa, in
+`HabitEvidence` — non ci trovava nessuna abitudine, e taceva. Correttamente, ogni volta, su un atleta
+che nel frattempo si pesava ogni mattina, compilava il check-up ogni sera e registrava i pasti. **Tre
+quarti di cio' su cui doveva essere un assistente non avevano un lettore.** Un silenzio strutturale
+somiglia in tutto a una funzione guasta, e qui lo era.
+
+C'era anche un secondo filtro, prima ancora: "attivo" voleva dire *ha un'attivita' negli ultimi sette
+giorni*, letto da `activities` e basta. Chi si pesava e faceva il check-up tutti i giorni ma non aveva
+registrato una corsa quella settimana non veniva nemmeno guardato — cioe' spariva proprio nelle
+settimane in cui stava dando al coach piu' cose da imparare.
+
+**Cosa e' stato fatto.** Tre raccoglitori nuovi accanto a quello che c'era, ognuno con la sua soglia,
+ognuno che conta in Java su righe scritte dall'atleta: `WeightEvidence` (la direzione del peso su tre
+settimane intere e il rapporto con il peso obiettivo), `CheckInEvidence` (sonno, stress, motivazione,
+fatica e soprattutto la parte del corpo indolenzita che ritorna) e `NutritionEvidence` (proteine ed
+energia contro l'obiettivo del giorno, sui giorni in cui c'e' davvero una giornata di pasti). I fatti
+si sommano a quelli dell'allenamento e arrivano al modello come frasi finite: **il modello scrive, non
+giudica**, che e' la regola per cui `HabitEvidence` esiste. `findActiveSince` diventa
+`findEngagedSince` e unisce quattro tabelle.
+
+**Le soglie sono la funzione, non un dettaglio.** Abbassarle produce esattamente il generico di cui si
+lamentava chi ha scritto la frase in cima. Tre settimane intere di pesate, e ognuna deve avere almeno
+una lettura, perche' una settimana senza pesate e' una settimana senza prove, non una settimana piatta.
+Ottocento grammi da un capo all'altro: sotto, si sta misurando quando ti sei pesato. Dieci check-up nel
+mese prima che una valutazione voglia dire qualcosa, e due terzi che dicono la stessa cosa. Un terzo
+delle sere, mai meno di quattro, prima che un polpaccio sia una ricorrenza.
+
+**Non registrare non e' saltare, e il diario alimentare non lo confonde mai.** La frase ovvia da
+scrivere qui sarebbe "salta spesso la colazione", e non e' un fatto: dice che l'atleta non ha digitato
+niente, che e' quello che succede in una giornata piena a chi ha mangiato benissimo. L'applicazione non
+sa distinguere i due casi e nemmeno un modello puo'. Quindi contano solo i giorni con una giornata di
+pasti vera — almeno due voci e almeno 800 kcal — e si dice qualcosa solo del cibo che *c'e'*. Per lo
+stesso motivo una voce senza proteine non vale zero: toglie il giorno dal conto delle proteine invece
+di farlo sembrare un deficit.
+
+**Quello che non e' stato allargato.** `coversAdherence` resta quello che era: significa una cosa sola,
+che una riga di evidenza parla di sedute che non sono avvenute, ed e' cio' che `claimsSkipping`
+consulta prima di lasciar passare un'osservazione sul saltare. Un fatto sul sonno non deve comprare il
+diritto di dire che uno salta le corse. E' anche il motivo per cui il diario non produce righe sui
+pasti mancanti: se le producesse, quella guardia andrebbe allentata.
+
+**Quello che deliberatamente non e' fatto, e resta da fare.**
+1. Il job gira **il lunedi' alle 03:00**, non ogni notte. Le fonti nuove si muovono di giorno in giorno,
+   non di settimana in settimana, quindi la cadenza va rivista — ma separatamente, perche' cambia il
+   costo per atleta e va guardato con il ledger davanti.
+2. Il fallimento resta invisibile: `MemoryService.rememberIfNew` restituisce `false` sia quando una nota
+   simile esiste gia' sia quando non c'e' un modello di embedding configurato. Sono due situazioni
+   opposte — una e' il sistema che funziona, l'altra e' il sistema spento — e dall'esterno si assomigliano.
+   Finche' non si distinguono, "il coach non scrive piu' note" restera' una diagnosi da fare a mano.
+3. Gli infortuni sono coperti da quello che l'atleta *riferisce* nel check-up, non da una nota aperta che
+   dura: `NoteAgeing` chiede se una nota vale ancora, ma nessun fatto nasce dalla nota stessa.
+
+**E non e' una diagnosi.** Una riga sull'indolenzimento dice che l'atleta lo ha riferito in tante sere,
+non che cosa ha. Il prompt lo scrive per esteso, perche' e' il posto dove un'osservazione ricordata per
+mesi puo' fare piu' danno che altrove.
+
+`WiderEvidenceTest` fissa le soglie di tutti e tre i raccoglitori, il fatto che una voce senza macro non
+diventi un deficit proteico, il tetto di tre fatti dal check-up e che i fatti nuovi non rendano mai vera
+`coversAdherence`.

@@ -226,6 +226,23 @@ public class WeightLogService {
                 .orElse(null);
     }
 
+    /**
+     * The facts this athlete's weigh-ins support, for the nightly observation.
+     *
+     * <p>Here rather than in the batch because this service already owns the readings, the target
+     * and the athlete's own idea of today. The counting itself is {@link WeightEvidence}, which
+     * touches no database and can therefore be tested with a list of readings and a date.
+     */
+    @Transactional(readOnly = true)
+    public List<String> evidence(UUID userId) {
+        LocalDate today = clock.today(userId);
+        return WeightEvidence.of(
+                entries.findByKeyUserIdAndKeyWeighedOnGreaterThanEqualOrderByKeyWeighedOnDesc(
+                        userId, today.minusDays(7L * WeightEvidence.MIN_WEEKS)),
+                today,
+                targetOf(userId));
+    }
+
     private BigDecimal targetOf(UUID userId) {
         return users.findById(userId).map(UserAccount::getTargetWeightKg).orElse(null);
     }

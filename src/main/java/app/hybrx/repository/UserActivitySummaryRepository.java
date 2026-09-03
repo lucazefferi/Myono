@@ -1,6 +1,7 @@
 package app.hybrx.repository;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
@@ -11,7 +12,7 @@ import org.springframework.stereotype.Repository;
  * Cross-athlete queries used by the nightly batch.
  *
  * <p>Deliberately narrow. Every other repository is tenant-scoped by design; this one answers
- * "who trained recently?" across all athletes, which only a scheduled job has any business
+ * "who has been here recently?" across all athletes, which only a scheduled job has any business
  * asking. Keeping it in one small class makes that exception visible rather than hidden among
  * ordinary queries.
  */
@@ -25,16 +26,41 @@ public class UserActivitySummaryRepository {
     }
 
     /**
-     * Athletes with at least one activity since the given moment.
+     * Athletes who have done anything at all since the given moment.
      *
+     * <p>It used to read {@code activities} alone, and that was the right question when the only
+     * thing the nightly batch could observe was training. It is the wrong one now: an athlete who
+     * weighs in every morning, fills in the check-up every evening and logs every meal, but whose
+     * watch has not recorded a run this week, was not "active" and so was never looked at — the
+     * coach could not learn anything about them precisely in the weeks they were giving it the most
+     * to learn from.
+     *
+     * <p>Four tables, union-ed rather than joined: each one is a small index scan over its own date
+     * column, and a {@code DISTINCT} over the four is cheaper than an outer join across them.
+     *
+     * @param since   the moment activities are counted from
+     * @param sinceDay the same span for the three tables that store a day rather than an instant.
+     *     A day, not an instant, because that is what those rows hold; the batch runs at three in
+     *     the morning and one extra day of slack costs a read that finds nothing.
      * @return their ids; the batch then works one athlete at a time, each through the normal
      *     tenant-scoped services
      */
-    public List<UUID> findActiveSince(Instant since) {
+    public List<UUID> findEngagedSince(Instant since, LocalDate sinceDay) {
         return jdbc.queryForList("""
-                SELECT DISTINCT user_id
-                FROM activities
-                WHERE start_time >= ?
-                """, UUID.class, java.sql.Timestamp.from(since));
+                SELECT DISTINCT user_id FROM (
+                    SELECT user_id FROM activities        WHERE start_time    >= ?
+                    UNION ALL
+                    SELECT user_id FROM weight_entries    WHERE weighed_on    >= ?
+                    UNION ALL
+                    SELECT user_id FROM daily_check_ins   WHERE check_in_date >= ?
+                    UNION ALL
+                    SELECT user_id FROM nutrition_entries WHERE logged_on     >= ?
+                ) AS engaged
+                """,
+                UUID.class,
+                java.sql.Timestamp.from(since),
+                java.sql.Date.valueOf(sinceDay),
+                java.sql.Date.valueOf(sinceDay),
+                java.sql.Date.valueOf(sinceDay));
     }
 }

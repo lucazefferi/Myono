@@ -2,8 +2,11 @@ package app.hybrx.service;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.UUID;
+import java.util.function.Supplier;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -22,6 +25,16 @@ import app.hybrx.repository.UserActivitySummaryRepository;
  * <p>Once a week the coach reads each active athlete's record and, <b>if that record supports one</b>,
  * writes down a habit — "tends to miss about a third of the runs booked". Those observations become
  * memories, which is what makes the coach able to say something useful before being asked.
+ *
+ * <p><b>Four halves of a record, not one.</b> It read training and only training, which is why the
+ * complaint arrived as <i>"i coach non stanno più imparando dall'utente, il sistema non crea più note
+ * ai automatiche"</i>: an athlete weighing in, filling in the check-up and logging meals every day
+ * gave the batch nothing it was able to look at, and the coach's silence was mistaken — reasonably —
+ * for the coach being broken. Now the weigh-ins ({@link WeightEvidence}), the daily check-up
+ * ({@link CheckInEvidence}) and the food diary ({@link NutritionEvidence}) each count their own
+ * facts, with their own thresholds, and are added to the training ones. The rule is unchanged and is
+ * the whole point: every line is counted in Java from rows the athlete typed, and the model may only
+ * put one of them into a sentence.
  *
  * <p>The conditional is the whole design and it was learned the hard way: this job used to ask for an
  * observation every night about every active athlete, from a list of weekly kilometres, and got one
@@ -54,6 +67,14 @@ public class NightlyJobs {
     private static final int EVIDENCE_WEEKS = 4;
 
     /**
+     * The same span in days, for the halves of the record that are kept by the day.
+     *
+     * <p>Twenty-eight rather than "four weeks" because a check-up and a meal belong to an
+     * athlete-local day, not to a week that starts on a Monday. Same month either way.
+     */
+    private static final int EVIDENCE_DAYS = 7 * EVIDENCE_WEEKS;
+
+    /**
      * Pause between model calls, to stay well inside the provider's rate limits. Nobody is
      * waiting, so there is no reason to rush.
      */
@@ -69,6 +90,9 @@ public class NightlyJobs {
     private final UserActivitySummaryRepository activeUsers;
     private final DashboardService dashboard;
     private final PlannedSessionService planned;
+    private final WeightLogService weight;
+    private final DailyCheckInService checkIns;
+    private final NutritionService nutrition;
     private final MemoryService memory;
     private final CoachClient coach;
     private final ChatCompactionService compaction;
@@ -80,6 +104,9 @@ public class NightlyJobs {
             UserActivitySummaryRepository activeUsers,
             DashboardService dashboard,
             PlannedSessionService planned,
+            WeightLogService weight,
+            DailyCheckInService checkIns,
+            NutritionService nutrition,
             MemoryService memory,
             CoachClient coach,
             ChatCompactionService compaction,
@@ -89,6 +116,9 @@ public class NightlyJobs {
         this.activeUsers = activeUsers;
         this.dashboard = dashboard;
         this.planned = planned;
+        this.weight = weight;
+        this.checkIns = checkIns;
+        this.nutrition = nutrition;
         this.memory = memory;
         this.coach = coach;
         this.compaction = compaction;
@@ -186,7 +216,9 @@ public class NightlyJobs {
             return;
         }
 
-        List<UUID> athletes = activeUsers.findActiveSince(Instant.now().minus(ACTIVE_WINDOW));
+        Instant since = Instant.now().minus(ACTIVE_WINDOW);
+        List<UUID> athletes = activeUsers.findEngagedSince(
+                since, LocalDate.ofInstant(since, ZoneId.of("Europe/Rome")));
         log.info("Looking for habits worth writing down for {} active athlete(s)", athletes.size());
 
         int written = 0;
@@ -211,10 +243,22 @@ public class NightlyJobs {
     /**
      * What this athlete's record actually supports, read from the database and nothing else.
      *
-     * <p>Free — two bounded reads and some counting. That it costs nothing is what lets it be the gate
-     * in front of the model rather than a check on the model's answer.
+     * <p>Free — a handful of bounded reads and some counting. That it costs nothing is what lets it
+     * be the gate in front of the model rather than a check on the model's answer.
+     *
+     * <p>Each half is read on its own and a failure in one loses only that half. An athlete whose
+     * training summary will not load still has weigh-ins worth reading, and the alternative — one
+     * try block around all four — means a broken chart silences the coach about somebody's sleep.
      */
     private HabitEvidence evidenceFor(UUID athlete) {
+        return trainingEvidenceFor(athlete)
+                .and(safely(athlete, "weigh-ins", () -> weight.evidence(athlete)))
+                .and(safely(athlete, "check-ups", () -> checkIns.evidence(athlete, EVIDENCE_DAYS)))
+                .and(safely(athlete, "food diary", () -> nutrition.evidence(athlete, EVIDENCE_DAYS)));
+    }
+
+    /** Planned-session adherence and running volume: the half this job started with. */
+    private HabitEvidence trainingEvidenceFor(UUID athlete) {
         try {
             DashboardSummary summary = dashboard.summaryFor(athlete);
             if (!summary.hasData()) {
@@ -228,6 +272,16 @@ public class NightlyJobs {
         } catch (RuntimeException e) {
             log.warn("Could not read the record for athlete {}: {}", athlete, e.toString());
             return new HabitEvidence(List.of(), false);
+        }
+    }
+
+    /** One half of the record, or nothing at all if reading it threw. */
+    private List<String> safely(UUID athlete, String half, Supplier<List<String>> read) {
+        try {
+            return read.get();
+        } catch (RuntimeException e) {
+            log.warn("Could not read the {} of athlete {}: {}", half, athlete, e.toString());
+            return List.of();
         }
     }
 
@@ -275,25 +329,36 @@ public class NightlyJobs {
                             You put ONE established fact about an athlete into a sentence, to be
                             remembered for months.
 
-                            The facts are listed below. They were counted from the athlete's own
-                            training record. You may not add to them, soften them, explain them or
-                            infer anything from them. If a fact is not in the list, it is not true
-                            and you may not write it: in particular, do NOT say anything about
-                            skipped, missed or interrupted sessions unless a line below says so in
-                            those terms.
+                            The facts are listed below. Every one of them was counted from the
+                            athlete's own record - their training, their weigh-ins, the daily
+                            check-up they fill in, their food diary. You may not add to them, soften
+                            them, explain them or infer anything from them. If a fact is not in the
+                            list, it is not true and you may not write it: in particular, do NOT say
+                            anything about skipped, missed or interrupted sessions or meals unless a
+                            line below says so in those terms.
 
                             Choose the single most useful line and write it as a habit, so it still
                             reads properly in a month. This sits in the coach's long-term memory
                             beside things like "has tibial fasciitis", which are still true next
                             month. A figure is not: written down, it gets quoted back as current
                             long after it stopped being so. So no percentage, no count, no distance,
-                            and no "this week" or any other word that ties it to the day it was
-                            written.
+                            no weight, and no "this week" or any other word that ties it to the day
+                            it was written.
+
+                            You are not a doctor and these are not symptoms. A line about soreness
+                            says what the athlete reported, not what is wrong with them: write that
+                            they report it, never a cause, a diagnosis or a treatment.
 
                             Fact: "Of the 12 running sessions booked in the last whole weeks, 5 did
                             not happen." -> "tende a saltare circa una seduta di corsa su tre".
                             Fact: "Weekly running distance has risen in each of the last 4 weeks."
                             -> "il volume di corsa è in crescita costante da un mese".
+                            Fact: "The athlete reported soreness in the calves on 9 of the 21 days
+                            they checked in over the last weeks." -> "riferisce spesso indolenzimento
+                            ai polpacci".
+                            Fact: "On 14 of the 18 days in the last weeks where the athlete logged a
+                            full day of meals, the protein they logged was below their daily protein
+                            target." -> "tende a stare sotto il proprio obiettivo proteico".
 
                             One sentence, at most 30 words. No advice, no encouragement, no
                             greeting. If no line below is worth remembering, reply exactly: NOTHING.
