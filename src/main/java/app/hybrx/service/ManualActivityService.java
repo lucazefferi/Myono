@@ -2,6 +2,7 @@ package app.hybrx.service;
 
 import app.hybrx.dto.ManualActivityForm;
 import app.hybrx.event.ActivityImportedEvent;
+import app.hybrx.dto.NewActivity;
 import app.hybrx.model.Activity;
 import app.hybrx.model.SorenessArea;
 import app.hybrx.model.SportType;
@@ -63,11 +64,12 @@ public class ManualActivityService {
     private final AthleteLanguage language;
     private final org.springframework.context.MessageSource messages;
     private final ApplicationEventPublisher events;
+    private final DuplicateWorkoutMerge merge;
 
     public ManualActivityService(ActivityRepository activities, IdGenerator ids,
             ManualEffort effort, UserService users, AthleteLanguage language,
             org.springframework.context.MessageSource messages,
-            ApplicationEventPublisher events) {
+            ApplicationEventPublisher events, DuplicateWorkoutMerge merge) {
         this.activities = activities;
         this.ids = ids;
         this.effort = effort;
@@ -75,6 +77,7 @@ public class ManualActivityService {
         this.language = language;
         this.messages = messages;
         this.events = events;
+        this.merge = merge;
     }
 
     /**
@@ -121,8 +124,13 @@ public class ManualActivityService {
         BigDecimal meters = km == null ? null
                 : km.multiply(BigDecimal.valueOf(1000)).setScale(1, RoundingMode.HALF_UP);
 
-        Activity activity = new Activity(ids.newId(), userId, Instant.now(), sport.id());
+        UUID activityId = ids.newId();
+        Activity activity = new Activity(activityId, userId, Instant.now(), sport.id());
         activity.setSource(Activity.SOURCE_MANUAL);
+        // An id of its own, so a merge has something to write down as "this recording is accounted
+        // for". Every other source gets one from the provider; this row had none, and a row with no
+        // id cannot be recorded as merged - which is how the same workout came back on the next sync.
+        activity.setExternalId(activityId.toString());
         activity.setDurationSeconds(durationSeconds);
         activity.setMovingTimeSeconds(durationSeconds);
         activity.setTitle(titleFor(userId, sport, areas, description));
@@ -147,10 +155,50 @@ public class ManualActivityService {
                     .setScale(1, RoundingMode.HALF_UP));
         }
 
-        activities.save(activity);
-        events.publishEvent(new ActivityImportedEvent(userId, activity.getId()));
-        log.info("Recorded a manual {} activity for user {}", sport.id(), userId);
+        // Through the same funnel as every import, which is what this path never did. Reported as
+        // "ho fatto sei sedute questa settimana, non tre": a run recorded by the watch and then
+        // written down here was two rows, and WeekProgressRepository counts rows - so the week said
+        // three runs where there had been two, and the coach advised on a week that had not happened.
+        //
+        // Merging rather than refusing. The athlete typing it is not making a mistake: they cannot
+        // know whether the sync has already happened, and a box that answers "you already logged
+        // that" when nothing is on screen yet is worse than the duplicate. What comes back is the
+        // surviving row, so the event below still names an activity that exists.
+        UUID merged = merge.mergeInto(userId, asImport(activity, sport));
+        if (merged == null) {
+            activities.save(activity);
+        }
+        events.publishEvent(new ActivityImportedEvent(userId, merged == null ? activityId : merged));
+        log.info("Recorded a manual {} activity for user {}{}", sport.id(), userId,
+                merged == null ? "" : " (merged into an activity already on file)");
         return Recorded.saved(cost);
+    }
+
+    /**
+     * The row as the merge reads it: the same figures, in the shape every importer hands over.
+     *
+     * <p>Only the fields the merge looks at. It is not a general conversion and should not become
+     * one - the title, for instance, is composed here in the athlete's language and has no place in
+     * an importer's vocabulary.
+     */
+    private static NewActivity asImport(Activity activity, SportType sport) {
+        return new NewActivity(
+                activity.getStartTime(),
+                sport.id(),
+                activity.getDurationSeconds(),
+                activity.getMovingTimeSeconds(),
+                activity.getDistanceMeters() == null ? null
+                        : activity.getDistanceMeters().doubleValue(),
+                null, null,
+                activity.getAvgPaceSecondsPerKm() == null ? null
+                        : activity.getAvgPaceSecondsPerKm().doubleValue(),
+                null, null, null, null,
+                activity.getCalories(),
+                activity.getTrainingLoad() == null ? null
+                        : activity.getTrainingLoad().doubleValue(),
+                activity.getExternalId(),
+                Activity.SOURCE_MANUAL,
+                null);
     }
 
     /**

@@ -2514,3 +2514,67 @@ provider, che la chiamata sia non contabilizzata, e — separatamente — **che 
 la chiamino davvero**: un servizio che funziona benissimo e non e' collegato a niente e' lo stesso bug
 con il cappello. `MemorySourceTest` ora legge i valori accettati dalle migrazioni invece di
 ricopiarli: era una guardia solo finche' qualcuno aggiornava una delle due copie.
+
+---
+
+## 2026-09-03 (5) — Una corsa scritta a mano non e' una seconda corsa
+
+Riferito guardando la home: *"ho fatto sei sedute questa settimana, non tre"*. La tile diceva
+`3 / 3 Corsa` e il coach ripeteva *"hai gia' completato 3 delle 3 sessioni di corsa previste"*. Le
+corse erano due.
+
+**Il difetto.** `ManualActivityService` - la casella "inserisci attivita' manualmente" - scriveva la
+riga con `activities.save(...)` diretto, **l'unica sorgente che non passava dal funnel**. Tutte le
+altre passano da `ActivityService.create`, che chiama `DuplicateWorkoutMerge` dal giorno in cui i
+duplicati furono sistemati la prima volta; questa casella e' stata scritta dopo e gli e' girata
+intorno. Quindi una corsa registrata dall'orologio e poi scritta anche a mano erano **due righe**, e
+`WeekProgressRepository` conta `count(*)` e somma `distance_m`: due sedute e il doppio dei chilometri
+in una settimana che ne conteneva una. Quei totali alimentano il rapporto acuto:cronico, l'anello di
+prontezza, i vuoti della scheda "e adesso" e il blocco dei sette giorni che entra in **ogni** prompt
+del coach. E' esattamente la conseguenza che il commento in cima a `DuplicateWorkoutMerge` descriveva
+gia' - solo che la descriveva per una porta e ne era rimasta aperta un'altra.
+
+**E non sarebbe bastato collegare il funnel.** La riga manuale e' marcata `Instant.now()`, cioe'
+**quando e' stata digitata**. La corsa delle 18:30 scritta alle 21:29 nasce alle 21:29: tre ore di
+distanza, e la finestra di venti minuti non poteva vederle come un unico allenamento per quanto
+correttamente fosse applicata. Le due meta' del difetto si tenevano in piedi a vicenda.
+
+**La correzione.** Una riga scritta a mano **non ha un orologio**, e viene confrontata sul *giorno
+locale dell'atleta* invece che sul minuto — che e' l'unica cosa che sta davvero affermando: chi
+scrive una corsa sta dicendo "oggi ho corso", non "sono partito alle 21:29". Il minuto resta la
+regola per tutto il resto: due registrazioni di provider a tre ore di distanza sono due allenamenti,
+e fonderle cancellerebbe allenamento fatto davvero, che e' l'errore piu' caro dei due.
+
+**Tre guardie, perche' la regola del giorno e' larga.**
+1. **Una riga assorbe una sola altra registrazione.** Con `merged_external_id` gia' valorizzato non
+   e' piu' candidata. Senza questa, una singola corsa scritta a mano continuerebbe ad assorbire ogni
+   allenamento di quello sport per il resto della giornata: chi corre due volte e ne scrive una
+   chiuderebbe il giorno con una attivita' dove ne aveva fatte due — lo stesso bug al contrario e
+   piu' difficile da notare.
+2. **Le distanze devono concordare**, entro un quarto, quando entrambe le righe ne dichiarano una. Il
+   modulo chiede km e ettometri, quindi "5 km" e' un ricordo arrotondato e 5,3 km deve ancora
+   combaciare; quello che viene rifiutato e' l'altro caso, la corsa corta scritta a mano e quella
+   lunga che arriva dall'orologio.
+3. **Le calorie scritte a mano non sovrascrivono una misura.** `enrich` fa un'eccezione apposta per
+   le calorie - misurato batte stimato - e una riga manuale porta la nostra stima MET: lasciarla
+   passare farebbe girare quella regola al contrario.
+
+La voce manuale ora ha anche un `external_id` suo (il proprio uuid), perche' una riga senza id non
+puo' essere registrata come fusa, ed e' cosi' che lo stesso allenamento sarebbe tornato al sync
+successivo.
+
+**Fondere e non rifiutare.** L'atleta che scrive non sta sbagliando: non ha modo di sapere se il sync
+e' gia' avvenuto, e una casella che risponde "questo l'hai gia' registrato" mentre sullo schermo non
+c'e' ancora niente e' peggio del duplicato.
+
+**Una nota sui test, che vale oltre questo caso.** Le regole di questa classe erano verificate contro
+un mock del repository che restituisce un candidato **qualunque finestra gli si chieda**: nessuno di
+quei test poteva vedere il limite che applica il database vero, ed era esattamente li' che stava il
+difetto. Il controllo temporale e' stato spostato dentro il predicato — dove i test lo vedono — e
+`theSearchSpansTheLocalDay` legge gli argomenti passati alla query. Verificato che morda: rimessa la
+finestra di venti minuti, fallisce nominando la corsa della mattina che resta fuori.
+
+**Quello che non e' stato fatto.** Il modulo continua a non chiedere **quando** ci si e' allenati, e
+quindi una seduta di ieri scritta stamattina finisce su oggi. La regola del giorno la rende
+innocua per i duplicati, non per la data. Aggiungere il campo e' una modifica al modulo e va decisa
+guardandolo, non di rimbalzo da una correzione di conteggio.

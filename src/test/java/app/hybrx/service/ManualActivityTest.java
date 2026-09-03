@@ -60,7 +60,49 @@ class ManualActivityTest {
         messages.setUseCodeAsDefaultMessage(true);
 
         service = new ManualActivityService(activities, ids, new ManualEffort(new TrainingLoadCalculator()),
-                users, language, messages, events);
+                users, language, messages, events,
+                new DuplicateWorkoutMerge(activities, TestClocks.utc()));
+    }
+
+
+    /**
+     * The half that was missing entirely: this path never went through the merge.
+     *
+     * <p>Reported as <i>"ho fatto sei sedute questa settimana, non tre"</i>. A run the watch had
+     * already synced, written down here as well, was saved straight to the table - so the week held
+     * two rows for one run, and {@code WeekProgressRepository} counts rows. Every other source has
+     * gone through {@code ActivityService.create}, and its merge, since the day duplicates were
+     * first fixed; this box was written afterwards and went round it.
+     */
+    @Test
+    @DisplayName("a run the watch already recorded is not written down a second time")
+    void aManualEntryFoldsIntoTheWorkoutAlreadyOnFile() {
+        Activity recorded = new Activity(UUID.randomUUID(), athlete,
+                java.time.Instant.now().minusSeconds(3 * 3600), SportType.RUNNING.id());
+        recorded.setSource("strava");
+        recorded.setExternalId("strava-991");
+        recorded.setDistanceMeters(new BigDecimal("8500"));
+        when(activities.findByUserIdAndStartTimeBetweenOrderByStartTimeAsc(any(), any(), any()))
+                .thenReturn(List.of(recorded));
+
+        assertThat(service.record(athlete,
+                new ManualActivityForm("RUNNING", "8", "500", "45", List.of(), null)).isSaved())
+                .isTrue();
+
+        // Not "nothing was saved": the merge saves the surviving row, enriched. What must not exist
+        // is a second row with this box's source on it.
+        ArgumentCaptor<Activity> saved = ArgumentCaptor.forClass(Activity.class);
+        verify(activities, org.mockito.Mockito.atLeast(0)).save(saved.capture());
+        assertThat(saved.getAllValues())
+                .as("a second row for a run already on file is the whole bug")
+                .noneMatch(row -> Activity.SOURCE_MANUAL.equals(row.getSource()));
+
+        ArgumentCaptor<ActivityImportedEvent> announced =
+                ArgumentCaptor.forClass(ActivityImportedEvent.class);
+        verify(events).publishEvent(announced.capture());
+        assertThat(announced.getValue().activityId())
+                .as("the event has to name a row that exists, which is the surviving one")
+                .isEqualTo(recorded.getId());
     }
 
     /** The message key a refused attempt names, for the tests that only care about that. */

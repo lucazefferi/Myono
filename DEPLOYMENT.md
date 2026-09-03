@@ -343,6 +343,26 @@ say so in capitals or as a warning:
 
 `budget refused` and `no batch slot` mean the caps did their job.
 
+### Duplicate workouts
+
+One workout can reach the database from several places — a watch upload, a provider sync, a session
+finished in the app, and the "add activity manually" box. `DuplicateWorkoutMerge` folds them into a
+single row on the way in, because the week's totals are `count(*)` and `sum(distance_m)` over this
+table and a duplicated session is two sessions and twice the distance in everything downstream: the
+acute:chronic ratio, the readiness ring, and the seven-day block in every coach prompt.
+
+Nothing to configure. Two things worth knowing when reading the data:
+
+- A row that absorbed another carries the other recording's id in `merged_external_id`. That column
+  is also the marker for "this row has already accounted for one duplicate" — a row is merged into
+  at most once.
+- A hand-written entry is stamped with the moment it was typed, not when the training happened, so
+  it is matched on the athlete's local **day** rather than the usual twenty-minute window. Merges are
+  logged: `Merged an incoming MANUAL workout into activity <id> for user <id>`.
+
+Historical duplicates already in the table are **not** cleaned up by this — it only prevents new
+ones. An athlete who sees a week overstated has to delete the extra activity from their history.
+
 ### Notes written from what the athlete types
 
 `SelfReportNotes` reads three surfaces for facts worth keeping — a chat message, the check-up's
