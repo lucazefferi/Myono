@@ -1395,7 +1395,22 @@ dichiarata. Calcolato all'import e persistito su `activities.training_load`.
 - **Retrieval**: embedding della domanda → top-5 su `ai_memory` con similarità coseno
   ≥ 0,70, sempre filtrato per `user_id`; i risultati entrano nel prompt con la data.
 - **Scrittura**: insight notturni del batch; note esplicite via `saveAthleteNote`; note
-  di profilo alla modifica degli obiettivi.
+  di profilo alla modifica degli obiettivi; **note ricavate da quello che l'atleta scrive
+  di suo pugno** (`SELF_REPORT`).
+
+> **[v1.2] (2026-09-03)** L'elenco copriva tre modi su quattro, e mancava quello più
+> comune. Il testo libero del check-up non generava **niente**: la frase entrava nel prompt
+> di quella sera e finiva lì, quindi un atleta che scriveva "da due settimane il ginocchio
+> destro fa male sotto carico" aveva detto al coach la cosa più importante del mese e la
+> mattina dopo il coach non la sapeva più. In chat dipendeva dal fatto che il modello
+> scegliesse di chiamare `saveAthleteNote` mentre stava componendo una risposta — una
+> speranza, non un meccanismo. Ora `SelfReportNotes` legge, **su un altro thread e dopo il
+> fatto**, tre superfici: il messaggio di chat, il testo libero del check-up e le note
+> scritte durante un allenamento (quelle della sessione più quelle di ogni esercizio, in
+> una sola lettura alla fine). Produce al più una nota per volta, `SELF_REPORT`, e la
+> chiamata è **misurata ma non a tetto**: farla pesare sull'allowance giornaliera
+> dimezzerebbe le domande che l'atleta può fare come effetto collaterale del fatto che
+> l'applicazione lo ascolta.
 - **Igiene**: max 500 ricordi/utente; pagina utente per visualizzare/cancellare (RF-11).
 
 > **Perché questa scelta.** I ricordi sono *frasi atomiche* e non trascrizioni di

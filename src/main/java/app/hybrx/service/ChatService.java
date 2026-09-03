@@ -94,6 +94,7 @@ public class ChatService {
     private final WeightLogService weights;
     private final DailyCheckInService checkIns;
     private final CoachActionTurns actionTurns;
+    private final SelfReportNotes selfReports;
 
     /**
      * The weight and where it is going, for the chat.
@@ -127,7 +128,8 @@ public class ChatService {
             AthleteClock clock,
             WeightLogService weights,
             DailyCheckInService checkIns,
-            CoachActionTurns actionTurns) {
+            CoachActionTurns actionTurns,
+            SelfReportNotes selfReports) {
         // Lazy: with no API key there is no ChatClient bean, and the application must still start.
         this.language = language;
         this.topicPolicy = topicPolicy;
@@ -135,6 +137,7 @@ public class ChatService {
         this.weights = weights;
         this.checkIns = checkIns;
         this.actionTurns = actionTurns;
+        this.selfReports = selfReports;
         this.coach = coach;
         this.conversations = conversations;
         this.messages = messages;
@@ -240,6 +243,20 @@ public class ChatService {
         // model reading a repeated question as emphasis.
         List<Message> history = recentHistory(conversation, userId);
         ChatMessage stored = storeMessage(conversation, userId, ChatMessage.Role.USER, cleaned);
+
+        // What they just said, read on another thread for anything worth keeping past this
+        // conversation. Reported as "qualsiasi cosa scritta ovunque alla chat deve generarle": the
+        // coach has saveAthleteNote and the prompt tells it when to use it, but that is the model
+        // volunteering an optional step while it composes an answer - it happens often enough to
+        // look implemented and misses often enough to be the complaint. This does not compete with
+        // anything for attention, which is the whole reason it is reliable.
+        //
+        // Here rather than after the reply, and asynchronous, so it overlaps the model call instead
+        // of being added to it. And here rather than further down on purpose: from this line on
+        // every path can return early - a busy slot, a rejected answer, a provider failure - and a
+        // note that only gets written when the reply succeeds is a note lost exactly when the
+        // athlete has to say the thing twice.
+        selfReports.readAndRemember(userId, cleaned, "chat");
 
         // From here on the thread exists and holds the athlete's question, so every failure has
         // to carry its id back or the conversation becomes invisible to them.

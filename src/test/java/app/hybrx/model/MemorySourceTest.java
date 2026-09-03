@@ -6,8 +6,14 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
 import java.util.Locale;
 import java.util.Properties;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -48,21 +54,70 @@ class MemorySourceTest {
         assertThat(MemorySource.INSIGHT.isGenerated()).isTrue();
         assertThat(MemorySource.CHAT_SUMMARY.isGenerated()).isTrue();
 
+        assertThat(MemorySource.SELF_REPORT.isGenerated())
+                .as("the athlete's words, but the machine's idea to keep them - and something has"
+                        + " to bound a category that fills by itself")
+                .isTrue();
+
         assertThat(MemorySource.CHAT_NOTE.isGenerated()).isFalse();
         assertThat(MemorySource.PROFILE.isGenerated()).isFalse();
     }
 
     /**
-     * The names are written into a CHECK constraint in the schema, so a rename here is a migration
-     * there. Spelling them out means the compiler and this test both object rather than the
-     * database refusing an insert at three in the morning.
+     * The names are written into a CHECK constraint in the schema, so a value added here without a
+     * migration is an insert the database refuses at three in the morning.
+     *
+     * <p>Read from the migrations rather than typed out twice. The list used to be spelled here as
+     * a second copy, which is a guard only until somebody updates one copy: adding
+     * {@code SELF_REPORT} to the enum and to {@code V72} left this test failing while the schema and
+     * the code agreed perfectly, which is a false alarm - and the day it happens the other way
+     * round it would be silence instead.
+     *
+     * <p>Numeric version order, not alphabetical: {@code V10} redefines the constraint {@code V1}
+     * created, and sorted as text {@code V10} comes before {@code V1__init}.
      */
     @Test
     @DisplayName("the enum matches the values the schema accepts")
-    void namesMatchTheSchema() {
+    void namesMatchTheSchema() throws IOException {
         assertThat(MemorySource.values())
                 .extracting(Enum::name)
-                .containsExactlyInAnyOrder("INSIGHT", "CHAT_NOTE", "CHAT_SUMMARY", "PROFILE");
+                .containsExactlyInAnyOrderElementsOf(sourcesTheSchemaAccepts());
+    }
+
+    /** The values in the last {@code chk_ai_memory_source} CHECK any migration defines. */
+    private static List<String> sourcesTheSchemaAccepts() throws IOException {
+        Pattern check = Pattern.compile(
+                "source\\s+IN\\s*\\(([^)]*)\\)", Pattern.CASE_INSENSITIVE);
+        List<String> accepted = List.of();
+        try (Stream<Path> files = Files.list(Path.of("src/main/resources/db/migration"))) {
+            List<Path> inVersionOrder = files
+                    .filter(file -> file.getFileName().toString().endsWith(".sql"))
+                    .sorted(java.util.Comparator.comparingInt(MemorySourceTest::versionOf))
+                    .toList();
+            for (Path file : inVersionOrder) {
+                // Comments stripped first. Every one of these migrations explains itself above the
+                // statement, naming the sources in prose, and a naive scan reads the explanation.
+                // The fifth time this project has learned that.
+                String sql = Files.readString(file, StandardCharsets.UTF_8)
+                        .replaceAll("(?m)^\\s*--.*$", "");
+                Matcher found = check.matcher(sql);
+                while (found.find()) {
+                    accepted = Stream.of(found.group(1).split(","))
+                            .map(value -> value.trim().replace("'", ""))
+                            .filter(value -> !value.isEmpty())
+                            .toList();
+                }
+            }
+        }
+        assertThat(accepted)
+                .as("no migration defines the sources the schema accepts")
+                .isNotEmpty();
+        return accepted;
+    }
+
+    private static int versionOf(Path migration) {
+        String name = migration.getFileName().toString();
+        return Integer.parseInt(name.substring(1, name.indexOf("__")));
     }
 
     private Properties load(String name) throws IOException {

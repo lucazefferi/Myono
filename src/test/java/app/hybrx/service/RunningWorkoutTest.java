@@ -54,7 +54,7 @@ class RunningWorkoutTest {
                 mock(app.hybrx.util.IdGenerator.class), mock(GymCoachService.class),
                 history, mock(AthleteClock.class),
                 mock(org.springframework.transaction.support.TransactionTemplate.class),
-                mock(LoadProgression.class));
+                mock(LoadProgression.class), mock(SelfReportNotes.class));
     }
 
     private static WorkoutSession startedAt(Instant when) {

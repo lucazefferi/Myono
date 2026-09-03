@@ -60,7 +60,8 @@ class WorkoutSessionServiceTest {
                 .thenReturn(java.time.ZoneId.of("Europe/Rome"));
         service = new WorkoutSessionService(
                 sessions, plans, ids, mock(GymCoachService.class), history, clock,
-                mock(TransactionTemplate.class), new LoadProgression());
+                mock(TransactionTemplate.class), new LoadProgression(),
+                mock(SelfReportNotes.class));
 
         TrainingPlan plan = new TrainingPlan(planId, athlete, "Push Day");
         plan.addExercise(UUID.randomUUID(), "Panca piana", null)

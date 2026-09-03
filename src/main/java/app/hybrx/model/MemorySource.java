@@ -25,7 +25,27 @@ public enum MemorySource {
     CHAT_SUMMARY,
 
     /** Derived from the profile, such as a change of goals. */
-    PROFILE;
+    PROFILE,
+
+    /**
+     * Something the athlete wrote in their own words, which the application recognised as durable
+     * without being asked to keep it.
+     *
+     * <p>The gap this fills was reported as <i>"il check-up deve generare note ma anche qualsiasi
+     * cosa scritta ovunque alla chat deve generarle"</i>. An athlete typing "da due settimane il
+     * ginocchio destro fa male sotto carico" into the check-up's free-text box had said the single
+     * most important thing anyone had said to the coach all month, and it reached that day's prompt
+     * and then nothing: the next morning the coach did not know it. In chat the same sentence
+     * depended on the model choosing to call {@code saveAthleteNote} while it was busy answering,
+     * which is a hope, not a mechanism.
+     *
+     * <p>Separate from {@link #CHAT_NOTE} for the reason {@link #CHAT_SUMMARY} is: that one means
+     * "the athlete asked me to keep this" and is never touched, while this one was picked by the
+     * machine and is inside the ceiling that bounds the table. Separate from {@link #INSIGHT}
+     * because on the memory page the athlete has to be able to tell "you told me this" from "I
+     * worked this out about you" — two very different reasons for the system to believe something.
+     */
+    SELF_REPORT;
 
     /**
      * Whether the application produced this by itself, rather than the athlete asking for it.
@@ -33,8 +53,14 @@ public enum MemorySource {
      * <p>This is what pruning is allowed to touch. Deleting an observation the system wrote is
      * housekeeping; deleting something a person told the coach to remember is losing their data,
      * and no storage limit justifies it — those go only when the athlete presses Forget.
+     *
+     * <p>{@link #SELF_REPORT} sits on the housekeeping side of that line, and it is the one
+     * uncomfortable call here: the words were the athlete's, but keeping them was the machine's
+     * idea, and something has to bound a table that grows by itself. It only bites past three
+     * hundred machine-written notes for one athlete, oldest first — and the alternative, a category
+     * that can never be pruned and fills on its own, is how a table stops being bounded at all.
      */
     public boolean isGenerated() {
-        return this == INSIGHT || this == CHAT_SUMMARY;
+        return this == INSIGHT || this == CHAT_SUMMARY || this == SELF_REPORT;
     }
 }

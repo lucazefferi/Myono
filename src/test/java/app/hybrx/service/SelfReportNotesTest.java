@@ -1,0 +1,215 @@
+package app.hybrx.service;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.contains;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Optional;
+import java.util.UUID;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.ai.chat.client.ChatClient;
+
+import app.hybrx.model.MemorySource;
+
+/**
+ * What the athlete writes has to end up somewhere the coach reads tomorrow.
+ *
+ * <p>Reported in one sentence: <i>"il check-up deve generare note ma anche qualsiasi cosa scritta
+ * ovunque alla chat deve generarle"</i>. Both halves were true, for different reasons. The
+ * check-up's free-text box led nowhere at all — the words reached that evening's prompt and became
+ * nothing, so an athlete reporting a painful knee had told the coach the most important thing
+ * anyone had said to it all month and by morning it did not know. In chat it depended on the model
+ * choosing to call {@code saveAthleteNote} while it was busy composing an answer, which works often
+ * enough to look implemented and misses often enough to be the complaint.
+ *
+ * <p>What is pinned here is the extraction and its refusals — and, separately, that all three
+ * surfaces where an athlete types prose actually call it. A service that works perfectly and is
+ * wired to nothing is the same bug wearing a hat.
+ */
+class SelfReportNotesTest {
+
+    private static final UUID ATHLETE = UUID.randomUUID();
+
+    private final CoachClient coach = mock(CoachClient.class);
+    private final ChatClient client = mock(ChatClient.class, RETURNS_DEEP_STUBS);
+    private final MemoryService memory = mock(MemoryService.class);
+    private final AiBudgetGuard budget = mock(AiBudgetGuard.class);
+    private final AthleteLanguage language = mock(AthleteLanguage.class);
+
+    private SelfReportNotes notes;
+
+    @BeforeEach
+    void setUp() {
+        when(coach.withoutTools()).thenReturn(Optional.of(client));
+        when(budget.tryAcquireCallSlot()).thenReturn(true);
+        when(language.instructionFor(any(UUID.class))).thenReturn("");
+        when(memory.rememberIfNew(any(), anyString(), any()))
+                .thenReturn(MemoryService.Remembered.STORED);
+        notes = new SelfReportNotes(coach, memory, budget, language);
+    }
+
+    private void modelAnswers(String answer) {
+        when(client.prompt().system(anyString()).user(anyString()).call().content())
+                .thenReturn(answer);
+    }
+
+    /** The reported case, end to end: a knee described in the check-up becomes a standing note. */
+    @Test
+    @DisplayName("something that will still be true in a month is kept, as the athlete's own words")
+    void aReportedInjuryIsRemembered() {
+        modelAnswers("Riferisce dolore al ginocchio destro sotto carico da due settimane.");
+
+        notes.readAndRemember(ATHLETE,
+                "Da due settimane il ginocchio destro fa male sotto carico, soprattutto negli squat.",
+                "check-up");
+
+        verify(memory).rememberIfNew(eq(ATHLETE),
+                eq("Riferisce dolore al ginocchio destro sotto carico da due settimane."),
+                eq(MemorySource.SELF_REPORT));
+    }
+
+    /**
+     * A note about a day is refused, whatever the prompt asked for.
+     *
+     * <p>The prompt says not to write one and this is the guarantee, for the reason the insight job
+     * has the same one: a note has no date on it when it is read back, so "oggi" read in a month is
+     * simply false — and false is worse than absent, because the coach acts on it.
+     */
+    @Test
+    @DisplayName("a note that is about today is thrown away rather than stored")
+    void aNoteAboutOneDayIsRefused() {
+        modelAnswers("Oggi si sente molto stanco.");
+
+        notes.readAndRemember(ATHLETE, "Oggi mi sento distrutto, non ho dormito niente.", "check-up");
+
+        verify(memory, never()).rememberIfNew(any(), anyString(), any());
+    }
+
+    /** And when there is nothing durable in it, nothing is stored. */
+    @Test
+    @DisplayName("NOTHING stores nothing")
+    void nothingIsNothing() {
+        modelAnswers("NOTHING");
+
+        notes.readAndRemember(ATHLETE, "Quanto ho corso la settimana scorsa in totale?", "chat");
+
+        verify(memory, never()).rememberIfNew(any(), anyString(), any());
+    }
+
+    /**
+     * Short text is not read at all, and that is free rather than cheap.
+     *
+     * <p>"ok", "grazie" and a two-word question are the bulk of what gets typed into a chat. None
+     * of them holds a fact about a person, and buying a completion to discover that on every one
+     * would be the largest cost in the feature by a wide margin.
+     */
+    @Test
+    @DisplayName("a handful of characters never reaches the provider")
+    void shortTextCostsNothing() {
+        notes.readAndRemember(ATHLETE, "ok grazie", "chat");
+
+        verify(coach, never()).withoutTools();
+        verify(budget, never()).tryAcquireCallSlot();
+    }
+
+    /**
+     * Listening to the athlete must not cost them questions.
+     *
+     * <p>The daily allowance counts athlete-triggered calls, and this one happens behind every
+     * message they send. Charged against that allowance it would halve the number of questions
+     * they can ask as a side effect of the application paying attention to them, which is exactly
+     * backwards. Written to the ledger under the uncapped prefix instead: not capped is not the
+     * same as not measured.
+     */
+    @Test
+    @DisplayName("the extraction is measured but does not spend the athlete's daily allowance")
+    void theCallIsUncapped() {
+        modelAnswers("NOTHING");
+
+        notes.readAndRemember(ATHLETE, "Da lunedì vado in palestra tre volte a settimana.", "chat");
+
+        verify(budget).recordCall(eq(ATHLETE), contains(AiBudgetGuard.UNCAPPED_PREFIX));
+        verify(budget).releaseCallSlot();
+    }
+
+    /** With no provider configured nothing happens, and nothing fails either. */
+    @Test
+    @DisplayName("no AI provider is a quiet no-op, not an error")
+    void withoutAProviderNothingBreaks() {
+        when(coach.withoutTools()).thenReturn(Optional.empty());
+
+        notes.readAndRemember(ATHLETE, "Sono intollerante al lattosio da sempre.", "chat");
+
+        verify(memory, never()).rememberIfNew(any(), anyString(), any());
+        verify(budget, never()).tryAcquireCallSlot();
+    }
+
+    /**
+     * And all three places an athlete types prose are wired to it.
+     *
+     * <p>Read from the source, because being called is the whole feature and no unit test of this
+     * class can see it. Comments stripped first: every one of those three call sites has a
+     * paragraph above it explaining what used to be lost there, and those paragraphs name the
+     * method. That trap has now caught this project six times.
+     */
+    @Test
+    @DisplayName("chat, the check-up and a finished workout all hand their text over")
+    void everySurfaceThatTakesProseIsWired() throws IOException {
+        assertThat(sourceOf("ChatService"))
+                .as("what the athlete just said, before any path that can return early")
+                .contains("selfReports.readAndRemember(userId, cleaned, \"chat\")");
+        assertThat(sourceOf("DailyCheckInService"))
+                .as("the free-text box, after the ratings are safely written")
+                .contains("selfReports.readAndRemember(userId, feedback, \"check-up\")");
+        assertThat(sourceOf("WorkoutSessionService"))
+                .as("the session note and every exercise note, once, when the workout ends")
+                .contains("selfReports.readAndRemember(userId, written.get(), \"workout\")");
+    }
+
+    /**
+     * The date rule is one rule, not two copies of one.
+     *
+     * <p>Both writers of durable notes need it, and two word lists diverge: one of them gains
+     * "stamattina" and the other does not, and nothing fails. What is <em>not</em> shared is the
+     * digit rule — an insight may never carry a figure, and a self-report often must ("voglio
+     * perdere 4 kg"), so that half stays where it is right.
+     */
+    @Test
+    @DisplayName("both writers of lasting notes use the same date rule")
+    void theDateRuleIsSharedAndTheDigitRuleIsNot() throws IOException {
+        assertThat(DurableNote.tiedToTheDay("Oggi si sente stanco")).isTrue();
+        assertThat(DurableNote.tiedToTheDay("Soffre di fascite plantare")).isFalse();
+
+        assertThat(sourceOf("NightlyJobs")).contains("DurableNote.tiedToTheDay(observation)");
+        assertThat(sourceOf("SelfReportNotes")).contains("DurableNote.tiedToTheDay(written)");
+
+        assertThat(NightlyJobs.isDurable("tende a saltare 1 seduta su 3"))
+                .as("a figure in an observation is a snapshot quoted as current for months")
+                .isFalse();
+        assertThat(DurableNote.tiedToTheDay("Vuole perdere 4 kg entro ottobre"))
+                .as("but a figure the athlete stated themselves is the point of the note")
+                .isFalse();
+    }
+
+    /** One service's source with its comments removed, so a scan cannot match an explanation. */
+    private static String sourceOf(String service) throws IOException {
+        return Files.readString(
+                        Path.of("src/main/java/app/hybrx/service/" + service + ".java"),
+                        StandardCharsets.UTF_8)
+                .replaceAll("(?m)^\\s*//.*$", "");
+    }
+}

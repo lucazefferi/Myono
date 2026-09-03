@@ -2435,3 +2435,82 @@ fallire niente.
 per chi non la apre — la pagina paga la riscrittura e nessun job va a cercare. Il tetto di riscritture
 giornaliere per scheda resta valido, quindi chi le ha gia' spese oggi tiene la frase vecchia fino a
 domani.
+
+---
+
+## 2026-09-03 (4) — Tutto quello che l'atleta scrive diventa una nota
+
+Riferito in una riga: *"il check-up deve generare note ma anche qualsiasi cosa scritta ovunque alla
+chat deve generarle"*. Due meta' vere, con due cause diverse.
+
+**Il testo libero del check-up non portava da nessuna parte.** Un atleta che scriveva *"da due
+settimane il ginocchio destro fa male sotto carico"* nella casella del check-up aveva detto al coach
+la cosa piu' importante che qualcuno gli avesse detto in un mese. La frase entrava nel prompt di
+quella sera come contesto e diventava **niente**: la mattina dopo il coach non lo sapeva piu', e non
+c'era codice, in nessun punto, che potesse farglielo sapere.
+
+**In chat dipendeva dal fatto che il modello si offrisse.** `saveAthleteNote` e' uno strumento che il
+coach *puo'* chiamare, e il prompt gli dice quando — regole 2, 2b, 2d. Ma il modello e' in mezzo alla
+composizione di una risposta, la chiamata allo strumento e' facoltativa, e un passo facoltativo
+affidato a un modello a meta' risposta e' una speranza, non un meccanismo. Funziona abbastanza spesso
+da sembrare implementato e salta abbastanza spesso da essere la segnalazione.
+
+**La correzione: `SelfReportNotes`.** Un servizio con un solo compito — leggere una cosa che l'atleta
+ha scritto e decidere se contiene un fatto **su di lui** ancora vero fra un mese. Non e' il coach e
+non risponde a nessuno, ed e' esattamente per questo che e' affidabile: niente gli compete
+l'attenzione. Tre superfici lo chiamano:
+
+- il messaggio di chat, subito dopo che e' stato salvato;
+- il testo libero del check-up, dopo che le cinque valutazioni sono al sicuro;
+- le note scritte durante un allenamento — quella della sessione piu' quella di ogni esercizio, in
+  **una sola** lettura al momento in cui l'allenamento finisce. E' li' che stanno le frasi piu' utili
+  che un atleta scrive sul proprio corpo (*"il ginocchio ha cominciato a far male alla terza serie"*
+  e' un infortunio riferito nel momento in cui succede), e arrivavano alle schede come contesto senza
+  diventare mai una nota.
+
+**Perche' il modello, in un file i cui vicini pretendono fatti contati.** La dottrina qui e' che un
+modello non giudica, scrive — e non gli si sta chiedendo di giudicare. Il fatto lo ha asserito
+l'atleta; riconoscere quale frase, in un paragrafo di italiano, e' un'affermazione sul suo ginocchio
+e' lavoro linguistico, che e' la cosa per cui un modello e' davvero lo strumento giusto. Quello che
+non puo' fare e' **aggiungere**, e il prompt lo dice in quattro modi. Registra un referto come
+referto e mai come diagnosi, per la stessa regola che ha la chat.
+
+**Asincrono, sempre.** In chat c'e' una persona che aspetta. Gira su un altro thread, in parallelo
+alla chiamata del modello e non in fila: un'estrazione lenta non puo' far sembrare lento il coach, e
+una che fallisce non puo' far fallire una risposta. In `ChatService` sta subito dopo il salvataggio
+del messaggio e non a valle della risposta, perche' da quella riga in poi ogni percorso puo' uscire
+prima — slot occupato, risposta rifiutata, provider giu' — e una nota che si scrive solo quando la
+risposta riesce e' una nota persa **esattamente** quando l'atleta deve ripetere la cosa.
+
+**Misurata, non a tetto.** La chiamata finisce nel ledger sotto il prefisso non contabilizzato, come
+l'embedding di una nota. Farla pesare sull'allowance giornaliera di domande dimezzerebbe le domande
+che l'atleta puo' fare **come effetto collaterale del fatto che l'applicazione lo ascolta**, che e'
+precisamente al contrario. E non e' loopabile: gira solo dietro un atto che ha gia' un suo limite.
+
+**Le soglie e i rifiuti.** Sotto i venti caratteri non si legge niente e non si spende niente: "ok",
+"grazie" e una domanda di due parole sono il grosso di quello che viene scritto e non contengono
+fatti su una persona. Sopra i duemila si legge solo l'inizio. Dopo la risposta, una nota che parla di
+un giorno viene buttata: `DurableNote` tiene la regola una volta sola per i due scrittori di note
+durature, perche' due liste di parole divergono — una prende "stamattina" e l'altra no, e non
+fallisce niente. La regola delle cifre invece **non** e' condivisa: un insight non puo' mai portare
+una cifra, un self-report spesso deve (*"voglio perdere 4 kg"*), quindi quella meta' resta dov'e'
+giusta.
+
+**Una quinta sorgente, `SELF_REPORT` (`V72`).** Separata da `CHAT_NOTE` per la ragione per cui `V10`
+separo' `CHAT_SUMMARY`: `CHAT_NOTE` vuol dire "l'atleta ha chiesto di ricordarlo" e non si tocca mai,
+questa l'ha scelta la macchina e rientra nel tetto che tiene limitata la tabella. Separata da
+`INSIGHT` perche' sulla pagina delle note l'atleta deve poter distinguere "l'hai detto tu" (`Hai
+scritto`) da "l'ho osservato io" (`Osservato`): sono due motivi molto diversi per cui il sistema
+crede una cosa di lui.
+
+**La chiamata scomoda:** `SELF_REPORT.isGenerated()` e' `true`, quindi la potatura la puo' togliere.
+Le parole erano dell'atleta, ma tenerle e' stata un'idea della macchina, e qualcosa deve limitare una
+categoria che si riempie da sola. Morde solo oltre trecento note scritte dalla macchina per un
+atleta, dalla piu' vecchia — e l'alternativa, una categoria che non si pota mai e cresce da sola, e'
+il modo in cui una tabella smette di essere limitata.
+
+`SelfReportNotesTest` fissa il caso riferito, i rifiuti, il fatto che il testo corto non arrivi al
+provider, che la chiamata sia non contabilizzata, e — separatamente — **che tutte e tre le superfici
+la chiamino davvero**: un servizio che funziona benissimo e non e' collegato a niente e' lo stesso bug
+con il cappello. `MemorySourceTest` ora legge i valori accettati dalle migrazioni invece di
+ricopiarli: era una guardia solo finche' qualcuno aggiornava una delle due copie.

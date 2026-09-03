@@ -40,7 +40,8 @@ class OneShotToolsTest {
             Path.of("src/main/java/app/hybrx/service/OneShotCoach.java"),
             Path.of("src/main/java/app/hybrx/service/NightlyJobs.java"),
             Path.of("src/main/java/app/hybrx/service/MealEstimateService.java"),
-            Path.of("src/main/java/app/hybrx/service/ScheduleVisionService.java"));
+            Path.of("src/main/java/app/hybrx/service/ScheduleVisionService.java"),
+            Path.of("src/main/java/app/hybrx/service/SelfReportNotes.java"));
 
     /** The one place a conversation exists, and the only place tools belong. */
     private static final Path CHAT = Path.of("src/main/java/app/hybrx/service/ChatService.java");

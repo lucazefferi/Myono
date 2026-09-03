@@ -343,6 +343,23 @@ say so in capitals or as a warning:
 
 `budget refused` and `no batch slot` mean the caps did their job.
 
+### Notes written from what the athlete types
+
+`SelfReportNotes` reads three surfaces for facts worth keeping — a chat message, the check-up's
+free-text box, and the notes written during a workout (read once, when it is finished). Nothing to
+configure. Two operational facts:
+
+- The call is written to the ledger as `embed:self-report`, **uncapped**. It does not spend the
+  athlete's daily allowance of questions, deliberately: that allowance exists to bound what they can
+  ask for, and this happens behind what they already said. It is still measured, so it shows up in
+  any billing question.
+- It runs asynchronously on the shared call pool. Under load a slot may be refused, and the log then
+  says `Did not read the <surface> of user <id> for notes: no call slot free` — the athlete's own
+  text is saved either way; only the derived note is skipped.
+
+Migration `V72` widens the `ai_memory` source constraint to accept `SELF_REPORT`. Requires a restart
+to apply, like every migration here.
+
 ### Forcing every dashboard card to be rewritten
 
 Dashboard advice is not written by a job — the page writes it when the stored fingerprint no longer

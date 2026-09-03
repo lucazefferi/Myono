@@ -32,10 +32,12 @@ public class DailyCheckInService {
     private final DailyCheckInRepository checkIns;
     private final AthleteClock athleteClock;
     private final Clock wallClock;
+    private final SelfReportNotes selfReports;
 
     @Autowired
-    public DailyCheckInService(DailyCheckInRepository checkIns, AthleteClock athleteClock) {
-        this(checkIns, athleteClock, Clock.systemUTC());
+    public DailyCheckInService(DailyCheckInRepository checkIns, AthleteClock athleteClock,
+            SelfReportNotes selfReports) {
+        this(checkIns, athleteClock, Clock.systemUTC(), selfReports);
     }
 
     /** Package-private clock injection keeps the exact 48-hour boundary deterministic in tests. */
@@ -43,9 +45,18 @@ public class DailyCheckInService {
             DailyCheckInRepository checkIns,
             AthleteClock athleteClock,
             Clock wallClock) {
+        this(checkIns, athleteClock, wallClock, null);
+    }
+
+    DailyCheckInService(
+            DailyCheckInRepository checkIns,
+            AthleteClock athleteClock,
+            Clock wallClock,
+            SelfReportNotes selfReports) {
         this.checkIns = checkIns;
         this.athleteClock = athleteClock;
         this.wallClock = wallClock;
+        this.selfReports = selfReports;
     }
 
     @Transactional(readOnly = true)
@@ -132,6 +143,20 @@ public class DailyCheckInService {
             throw new IllegalStateException("Daily check-up upsert affected " + changed + " rows");
         }
         log.info("Daily check-up saved for user {}", userId);
+
+        // The free-text box, read for anything worth keeping. Reported as "il check-up deve
+        // generare note": an athlete typing "da due settimane il ginocchio destro fa male sotto
+        // carico" in here had told the coach the most important thing anyone had said to it all
+        // month, and the sentence reached that evening's prompt and then nothing at all - the next
+        // morning the coach did not know it, and no code anywhere could have made it know.
+        //
+        // After the row is written, never instead of it. The five ratings are the check-up and they
+        // are already safe at this point; reading the words is a second, best-effort thing that
+        // happens on another thread and cannot fail the save. Null only in the tests that build
+        // this service with a fixed clock and no interest in notes.
+        if (selfReports != null && feedback != null) {
+            selfReports.readAndRemember(userId, feedback, "check-up");
+        }
     }
 
     private static int level(Integer value) {

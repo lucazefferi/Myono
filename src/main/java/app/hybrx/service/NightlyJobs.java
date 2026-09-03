@@ -501,21 +501,12 @@ public class NightlyJobs {
      * <p>Digits are the tell, and they are refused outright rather than judged: a percentage, a
      * count and a distance are all snapshots, and a habit worth remembering for months can always
      * be written without one. The words that pin a sentence to its day are refused for the same
-     * reason, in both languages the application speaks.
+     * reason, and that half of the rule lives in {@link DurableNote} because the notes written from
+     * the athlete's own words need it too — the digit half is only right here, where a figure is
+     * always a snapshot.
      */
     static boolean isDurable(String observation) {
-        String text = observation.toLowerCase(java.util.Locale.ROOT);
-        if (text.matches(".*\\d.*")) {
-            return false;
-        }
-        for (String tiedToToday : new String[] {
-                "questa settimana", "this week", "oggi", "today", "ieri", "yesterday",
-                "settimana scorsa", "last week"}) {
-            if (text.contains(tiedToToday)) {
-                return false;
-            }
-        }
-        return true;
+        return !observation.matches(".*\\d.*") && !DurableNote.tiedToTheDay(observation);
     }
 
     private void pause() {

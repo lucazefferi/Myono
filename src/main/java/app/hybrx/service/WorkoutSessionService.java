@@ -101,6 +101,7 @@ public class WorkoutSessionService {
     private final AthleteClock clock;
     private final TransactionTemplate transactions;
     private final LoadProgression progression;
+    private final SelfReportNotes selfReports;
 
     public WorkoutSessionService(
             WorkoutSessionRepository sessions,
@@ -110,7 +111,8 @@ public class WorkoutSessionService {
             InAppWorkoutHistory history,
             AthleteClock clock,
             TransactionTemplate transactions,
-            LoadProgression progression) {
+            LoadProgression progression,
+            SelfReportNotes selfReports) {
         this.sessions = sessions;
         this.plans = plans;
         this.ids = ids;
@@ -119,6 +121,7 @@ public class WorkoutSessionService {
         this.clock = clock;
         this.transactions = transactions;
         this.progression = progression;
+        this.selfReports = selfReports;
     }
 
     /**
@@ -525,7 +528,36 @@ public class WorkoutSessionService {
      *
      * @return empty when the session does not belong to this athlete
      */
+    /**
+     * The athlete's own words from one workout: the session note, and the note on every exercise.
+     *
+     * <p>One string rather than one call each. A hard session can carry a note on six exercises,
+     * and six extractions of one line apiece would cost six calls to find the one sentence that
+     * matters - while also losing the thing that makes it make sense, which is that all six are
+     * about the same hour. The exercise name goes in front of each note so "ha cominciato a far
+     * male alla terza serie" is attached to what they were doing at the time.
+     *
+     * <p>Null when they wrote nothing, which is the common case and buys nothing at all.
+     */
+    private static String everythingWrittenIn(WorkoutSession session) {
+        StringBuilder words = new StringBuilder();
+        if (session.getNotes() != null && !session.getNotes().isBlank()) {
+            words.append(session.getNotes().strip()).append('\n');
+        }
+        for (WorkoutExerciseLog exercise : session.getExercises()) {
+            if (exercise.getNote() != null && !exercise.getNote().isBlank()) {
+                words.append(exercise.getExerciseName()).append(": ")
+                        .append(exercise.getNote().strip()).append('\n');
+            }
+        }
+        return words.isEmpty() ? null : words.toString();
+    }
+
     public Optional<GymCoachReply> finish(UUID userId, UUID sessionId, String notes) {
+        // Everything the athlete typed during this workout, gathered inside the transaction where
+        // the entities are still attached and handed over afterwards as one string. See below.
+        java.util.concurrent.atomic.AtomicReference<String> written =
+                new java.util.concurrent.atomic.AtomicReference<>();
         FinishSnapshot snapshot = transactions.execute(status ->
                 sessions.findByIdAndUserId(sessionId, userId).map(session -> {
                     if (session.isFinished()) {
@@ -533,6 +565,7 @@ public class WorkoutSessionService {
                     }
                     session.updateNotes(clean(notes, 2000));
                     session.finish();
+                    written.set(everythingWrittenIn(session));
                     // The schedule learns from the workout before the transaction commits. It is
                     // deliberately not conditional on the coach answering.
                     writeBackInto(userId, session);
@@ -551,6 +584,24 @@ public class WorkoutSessionService {
         }
         if (snapshot.alreadyFinished()) {
             return Optional.of(GymCoachReply.answered(snapshot.existingSummary()));
+        }
+
+        // What they wrote while training, read once for anything worth keeping. The most useful
+        // sentences an athlete ever writes about their body are in here - "il ginocchio ha
+        // cominciato a far male alla terza serie" is an injury reported at the moment it happened -
+        // and until now these notes reached the coach's cards as context and never became a note,
+        // so a week later nothing in the application knew.
+        //
+        // Once per finished workout, not once per note saved. A note is saved on every edit while
+        // the workout is open, and reading each one would buy a call per keystroke-worth of typing
+        // for the same sentence. Finishing is the moment all of it exists and none of it will
+        // change again.
+        //
+        // After the commit, with a string gathered inside it. Built in the transaction because the
+        // exercise logs are lazy and another thread cannot load them; called out here because a
+        // transaction that rolls back must not leave a note behind about a workout nobody finished.
+        if (written.get() != null) {
+            selfReports.readAndRemember(userId, written.get(), "workout");
         }
 
         GymCoachReply reply = coach.sessionSummary(userId, snapshot.context());
