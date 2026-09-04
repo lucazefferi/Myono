@@ -2,6 +2,7 @@ package app.hybrx.controller;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 
 import org.slf4j.Logger;
@@ -18,13 +19,16 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import app.hybrx.dto.BoxAdvice;
 import app.hybrx.dto.ChatReply;
 import app.hybrx.dto.UploadedImage;
+import app.hybrx.model.DashboardBox;
 import app.hybrx.security.CurrentUser;
 import app.hybrx.security.CurrentUserProvider;
 import app.hybrx.service.CoachActionTurns;
 import app.hybrx.service.ChatHistoryService;
 import app.hybrx.service.ChatService;
+import app.hybrx.service.DashboardCommentService;
 import app.hybrx.service.PhotoReadingService;
 
 /**
@@ -42,6 +46,7 @@ public class ChatController {
     private final PhotoUploadLimit photoLimit;
     private final PhotoIntake intake;
     private final ChatHistoryService history;
+    private final DashboardCommentService comments;
     private final CurrentUserProvider currentUserProvider;
     private final MessageSource messages;
     private final PhotoReadingService photos;
@@ -52,7 +57,9 @@ public class ChatController {
             MessageSource messages, PhotoReadingService photos,
             CoachActionTurns actionTurns,
             PhotoUploadLimit photoLimit,
-            PhotoIntake intake) {
+            PhotoIntake intake,
+            DashboardCommentService comments) {
+        this.comments = comments;
         this.photoLimit = photoLimit;
         this.intake = intake;
         this.chat = chat;
@@ -107,6 +114,7 @@ public class ChatController {
      */
     @PostMapping("/chat/ask")
     public String askFromDashboard(@RequestParam(name = "ask", required = false) String ask,
+            @RequestParam(name = "box", required = false) String box,
             RedirectAttributes redirect) {
 
         CurrentUser user = currentUserProvider.get();
@@ -120,7 +128,7 @@ public class ChatController {
         }
 
         UUID latest = history.mostRecentConversationId(user.id()).orElse(null);
-        ChatReply reply = chat.ask(user.id(), latest, question, List.of());
+        ChatReply reply = chat.ask(user.id(), latest, question, List.of(), askedBy(user.id(), box));
 
         // The reply's own id when it has one, for the same reason sendMessage prefers it: a
         // provider error after the thread was created still has to land on that thread, or the
@@ -135,6 +143,33 @@ public class ChatController {
     }
 
     /**
+     * What the card above the box had asked, when it ended by asking something.
+     *
+     * <p>Read from the athlete's own stored advice, never from the request. The browser knows which
+     * card it is posting from and that is all it is trusted with: a sentence taken from a form field
+     * and written into the thread as the coach's own turn would let anybody put words in the coach's
+     * mouth on their own thread, and a note or a summary made from that thread later would carry
+     * them as something the coach had said.
+     *
+     * <p>Silent about everything that can go wrong - an unknown box name, no advice on file, advice
+     * that ends in a full stop. The answer still reaches the coach; it simply arrives without the
+     * question, which is where this started and is no worse than it was.
+     */
+    private String askedBy(UUID userId, String box) {
+        if (box == null || box.isBlank()) {
+            return null;
+        }
+        try {
+            DashboardBox asking = DashboardBox.valueOf(box.strip().toUpperCase(Locale.ROOT));
+            BoxAdvice advice = comments.stored(userId).get(asking);
+            return advice == null ? null : advice.closingQuestion();
+        } catch (IllegalArgumentException unknownBox) {
+            return null;
+        }
+    }
+
+    /**
+     * One conversation by its id.    /**
      * One conversation by its id.
      *
      * <p>Ownership is checked before anything is read. Every query below already filters by user,

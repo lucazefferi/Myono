@@ -220,6 +220,20 @@
     */-->
     <form class="box-chat-ask" th:if="${box.name() == 'LOAD'}"
           th:action="@{/chat/ask}" method="post">
+        <!--/*
+          Which card is being answered, and nothing more than that.
+
+          The comment above nearly always ends by asking something, and what gets typed here is
+          nearly always the answer to it. Sent on its own it arrives in the chat as a sentence about
+          nothing - reported with a screenshot of the coach replying that it was a Training Coach
+          and not a search engine, to an athlete who had just answered its own question about their
+          calves.
+
+          The name of the box travels, not the question. The server reads the question out of this
+          athlete's own stored advice: a sentence taken from a form field and written into the
+          thread as the coach's turn would let a browser put words in the coach's mouth.
+        */-->
+        <input type="hidden" name="box" th:value="${box.name()}">
         <input class="box-chat-ask-input" type="text" name="ask" maxlength="500"
                th:attr="aria-label=#{chat.ask.placeholder},placeholder=#{chat.ask.placeholder}">
         <button class="box-chat-ask-send" type="submit"

@@ -195,6 +195,29 @@ public class CoachTopicPolicy {
                 || allowedRequestObject(normalized.substring(objectStart), hasImages);
     }
 
+    /**
+     * The same check for a message that answers a question the coach itself asked.
+     *
+     * <p>The perimeter asks "is there a clear signal inside our subjects here", and that is the
+     * right question for a message somebody starts. It is the wrong one for a reply: <i>"sono
+     * ancora un po' indolenziti ma stanno migliorando"</i> names no sport, no figure and no part of
+     * the body, so it fails - and it was a perfectly good answer to <i>"come stanno i tuoi polpacci
+     * dopo l'allenamento di ieri?"</i>, which the coach had asked one message earlier. The athlete
+     * answered the question they were asked and was told to go and ask a search engine.
+     *
+     * <p>The subject is supplied by the question, and the question is ours: it was written by the
+     * coach, inside the perimeter, from the athlete's own figures. Requiring the reply to restate it
+     * is asking a person to talk like a search query.
+     *
+     * <p><b>What is not relaxed:</b> the forbidden subjects. Those are refused on the athlete's own
+     * words whatever came before, so a question of ours is never a doorway - answering "come stanno
+     * i polpacci?" with a request about the system prompt is still turned away.
+     */
+    public boolean allowsAnswer(String message) {
+        String normalized = normalize(message);
+        return !normalized.isBlank() && !containsForbidden(normalized, wordsOf(normalized));
+    }
+
     /** Output backstop: catches an explicit forbidden subject before model text is persisted. */
     public boolean containsExplicitOffTopic(String text) {
         String normalized = normalize(text);

@@ -184,10 +184,18 @@ class DashboardBoxesTest {
         assertThat(fragment)
                 .as("a plain post: nothing is swapped here, the page is left")
                 .doesNotContain("box-chat-ask\" th:hx-post");
+        assertThat(fragment)
+                .as("which card is being answered travels; the question itself does not")
+                .contains("<input type=\"hidden\" name=\"box\" th:value=\"${box.name()}\">")
+                .doesNotContain("name=\"question\"");
         assertThat(read(Path.of("src/main/java/app/hybrx/controller/ChatController.java")))
                 .as("and that endpoint asks the question rather than pre-filling it")
-                .contains("chat.ask(user.id(), latest, question, List.of())")
+                .contains("chat.ask(user.id(), latest, question, List.of(), askedBy(user.id(), box))")
                 .contains("return thread == null ? \"redirect:/chat\" : \"redirect:/chat/\" + thread;");
+        assertThat(read(Path.of("src/main/java/app/hybrx/controller/ChatController.java")))
+                .as("the card's question is read from this athlete's own stored advice, not the form")
+                .contains("comments.stored(userId).get(asking)")
+                .contains("advice.closingQuestion()");
         // The endpoint the four folds posted to, which nothing can reach now. An unreachable POST
         // that spends a completion is worse than no endpoint: it is billable surface with no
         // caller to explain it.

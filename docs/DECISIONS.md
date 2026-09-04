@@ -2634,3 +2634,59 @@ del giorno: le attivita' fatte fuori programma compaiono nell'agenda (`/training
 storico, non li'. Non e' stato cambiato — ma va detto che la striscia si chiama "In programma oggi" e
 mostra spunte, quindi essere letta come "quello che ho fatto" e' del tutto ragionevole. Se va cambiata,
 e' una decisione sulla schermata e non un effetto collaterale di una correzione di conteggio.
+
+---
+
+## 2026-09-04 — Una domanda fatta in home arriva in chat insieme alla risposta
+
+Riferito con due schermate: *"ho risposto alla domanda in homepage e la chat ha svarionato, inoltre
+quando rispondi a una domanda in home deve riportare la domanda originale nella chat sennò si perde
+la logica"*.
+
+**Cosa succedeva.** La scheda in home chiudeva con *"come stanno i tuoi polpacci dopo l'allenamento
+di ieri?"*. L'atleta ha scritto la risposta nella casella sotto — *"sono ancora un po' indolenziti ma
+stanno migliorando"* — e il coach ha risposto che e' un Training Coach e non un motore di ricerca
+generalista. Cioe' ha mandato via una persona che aveva risposto esattamente alla domanda che le
+aveva fatto.
+
+**Un'unica causa, due guasti.** La risposta viaggiava **da sola**: il modulo posta solo il testo, e
+la domanda non esisteva da nessuna parte nel giro. Quindi il perimetro deterministico ha visto una
+frase che non nomina uno sport, una cifra o una parte del corpo, non ha trovato nessun segnale dentro
+i suoi argomenti, e ha rifiutato — comportandosi esattamente come e' scritto che debba fare. E anche
+se fosse passata, al modello sarebbe arrivata una risposta senza domanda: la stessa perdita un passo
+piu' avanti.
+
+**Il perimetro chiede la cosa giusta al messaggio sbagliato.** "C'e' un segnale chiaro dentro i
+nostri argomenti" e' la domanda corretta per un messaggio che qualcuno inizia. Per una **risposta** e'
+sbagliata: l'argomento lo ha fornito la domanda, e la domanda e' nostra — l'ha scritta il coach,
+dentro il perimetro, dai dati dell'atleta. Pretendere che la risposta lo ripeta significa chiedere a
+una persona di parlare come una query. Quindi `allowsAnswer` salta il requisito dell'argomento e
+**tiene tutto il resto**: i soggetti vietati restano rifiutati sulle parole dell'atleta comunque, cosi'
+una domanda nostra non diventa mai una porta di servizio.
+
+**E vale anche dentro la chat.** Il controllo non guarda solo la domanda della scheda: se l'ultima
+cosa detta dal coach su quel thread finisce con un punto interrogativo, il messaggio successivo e' una
+risposta. Il coach chiude quasi sempre con una domanda, quindi la stessa frase secca veniva rifiutata
+anche li'. La lettura del thread avviene **solo quando il controllo normale ha gia' fallito**: il
+percorso ordinario non paga niente.
+
+**La domanda entra nel thread come turno del coach,** subito prima della risposta, e prima che venga
+letta la cronologia — il che e' l'ordine che conta: scriverla dopo avrebbe sistemato lo schermo e
+lasciato il modello con la risposta da sola. `CardQuestionTest` fissa proprio quell'ordine leggendo il
+sorgente, perche' nessun unit test del servizio puo' vederlo.
+
+**Viaggia il nome della scheda, non la domanda.** Il modulo manda `box`, e il server ricava la frase
+dall'**advice salvato di quell'atleta**. Una frase presa da un campo del form e scritta nel thread
+come turno del coach lascerebbe a un browser la possibilita' di mettere parole in bocca al coach: e
+quelle parole finirebbero poi in un riassunto o in una nota come cose che il coach ha detto.
+
+**La domanda si prende dalla fine, non dalla scheda intera.** `BoxAdvice.closingQuestion()` torna
+indietro fino alla fine della frase precedente: la scheda dice diverse cose e solo l'ultima e' rivolta
+all'atleta. E usa `CoachReplyRenderer.toPlainText`, che esisteva gia' e decodifica le entita'
+nell'unico ordine corretto — la prima stesura ne aveva una copia peggiore, ed e' proprio la forma di
+duplicato che questo progetto vieta.
+
+**Quello che non e' stato fatto.** La casella esiste solo sotto la scheda del carico (`LOAD`), che e'
+l'unica ad averla. Le altre schede chiudono con domande a cui non c'e' modo di rispondere sul posto:
+non e' stato cambiato qui perche' e' una decisione sulla pagina — quante caselle di testo stanno su
+una home — e quella pagina ne aveva gia' avute cinque, tolte per una ragione scritta nel frammento.

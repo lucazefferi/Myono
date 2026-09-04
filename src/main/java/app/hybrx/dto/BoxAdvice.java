@@ -117,6 +117,49 @@ public record BoxAdvice(String html, Instant writtenAt, LocalDate day, boolean s
         return html != null && html.replaceAll("<[^>]*>", "").strip().length() > LONG_ENOUGH_TO_FOLD;
     }
 
+    /**
+     * The question this advice ends with, when it ends with one.
+     *
+     * <p>Nearly every card closes by asking something — <i>"come stanno i tuoi polpacci dopo
+     * l'allenamento di ieri?"</i> — and the box under it is where the athlete answers. Until this
+     * existed the answer travelled to the chat on its own, so the coach received "sono ancora un po'
+     * indolenziti ma stanno migliorando" with nothing in front of it: no idea what was sore, or that
+     * anything had been asked. It read as a sentence out of nowhere and was turned away by the
+     * perimeter as off-topic, which is exactly how it looked.
+     *
+     * <p>Taken from the text rather than stored beside it, because the question is not a separate
+     * thing the coach produces: it is the last sentence of what it already wrote, and a second copy
+     * would be a second thing to keep in step.
+     *
+     * @return the closing question, or null when the advice does not end in one
+     */
+    public String closingQuestion() {
+        if (html == null) {
+            return null;
+        }
+        // The tags out, the entities that survive them back to characters, and the whitespace
+        // flattened: what is left is the sentence as the athlete read it on the card.
+        String text = html.replaceAll("<[^>]*>", " ")
+                .replace("&nbsp;", " ").replace("&#39;", "'").replace("&amp;", "&")
+                .replaceAll("\s+", " ")
+                .strip();
+        if (!text.endsWith("?")) {
+            return null;
+        }
+        // Back to the start of the last sentence. Not the whole paragraph: the card says several
+        // things and only the last of them was addressed to the athlete.
+        int start = 0;
+        for (int at = text.length() - 2; at >= 0; at--) {
+            char here = text.charAt(at);
+            if (here == '.' || here == '!' || here == '?') {
+                start = at + 1;
+                break;
+            }
+        }
+        String question = text.substring(start).strip();
+        return question.length() < 2 ? null : question;
+    }
+
     public int writesLeftToday(LocalDate today, int perDay) {
         return day.equals(today) ? Math.max(0, perDay - writesToday) : perDay;
     }

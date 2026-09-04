@@ -184,6 +184,31 @@ public class ChatService {
      */
     public ChatReply ask(UUID userId, UUID conversationId, String question,
             List<UploadedImage> images) {
+        return ask(userId, conversationId, question, images, null);
+    }
+
+    /**
+     * The same, for an answer to a question one of the dashboard cards asked.
+     *
+     * <p>Reported with two screenshots: the card had ended with <i>"come stanno i tuoi polpacci dopo
+     * l'allenamento di ieri?"</i>, the athlete typed the answer into the box underneath, and the
+     * coach replied that it was a Training Coach and not a general search engine. Two failures with
+     * one cause. The answer arrived on its own - <i>"la chat ha svarionato"</i> - so the perimeter saw
+     * a sentence about nothing and turned it away; and even had it passed, the model would have been
+     * handed an answer with no question, which is the same loss one step later.
+     *
+     * <p>So the question goes into the thread, as the coach's own turn, immediately before the
+     * answer: <i>"quando rispondi a una domanda in home deve riportare la domanda originale nella
+     * chat sennò si perde la logica"</i>. It is also what the athlete sees when they arrive on the
+     * thread, which is the point - a conversation that opens with an answer to a question nobody can
+     * read is not a conversation.
+     *
+     * @param coachQuestion what the card asked, already read from the athlete's own stored advice by
+     *     the caller. Never taken from the request: a sentence posted by a browser and stored as the
+     *     coach's own turn would let a thread be given words the coach never said.
+     */
+    public ChatReply ask(UUID userId, UUID conversationId, String question,
+            List<UploadedImage> images, String coachQuestion) {
         String cleaned = question == null ? "" : question.strip();
         List<UploadedImage> photos = images == null ? List.of() : images;
         if (cleaned.isBlank()) {
@@ -217,7 +242,14 @@ public class ChatService {
         // A deterministic perimeter runs before budget checks and before provider lookup. A rejected
         // general-knowledge prompt therefore cannot consume a call or rely on the model choosing to
         // obey a sentence in its own prompt.
-        if (!topicPolicy.allows(cleaned, !photos.isEmpty())) {
+        //
+        // Unless it is an answer to a question we asked, in which case the subject was supplied by
+        // the question and the reply does not have to restate it. The stricter check runs first and
+        // the lookup only happens when it fails, so the ordinary path is unchanged and costs no
+        // extra read - and the forbidden subjects are still refused on the athlete's own words.
+        if (!topicPolicy.allows(cleaned, !photos.isEmpty())
+                && !(weAskedSomething(userId, conversationId, coachQuestion)
+                        && topicPolicy.allowsAnswer(cleaned))) {
             return refuseOutsidePerimeter(userId, conversationId, cleaned);
         }
 
@@ -241,6 +273,15 @@ public class ChatService {
         // and the question was appended again as the final user turn. A capture of a real request
         // showed the same 42 characters as messages[1] and messages[2] - paid for twice, and a
         // model reading a repeated question as emphasis.
+        // The card's question first, as the coach's own turn, so the thread reads as the exchange it
+        // was and the model is given the question its answer belongs to. Before the history is read,
+        // deliberately: that is what puts it in front of the model as well as on the screen.
+        if (coachQuestion != null && !coachQuestion.isBlank()
+                && !alreadyAsked(conversation, userId, coachQuestion)) {
+            storeMessage(conversation, userId, ChatMessage.Role.ASSISTANT,
+                    renderer.toSafeHtml(coachQuestion.strip()));
+        }
+
         List<Message> history = recentHistory(conversation, userId);
         ChatMessage stored = storeMessage(conversation, userId, ChatMessage.Role.USER, cleaned);
 
@@ -492,6 +533,60 @@ public class ChatService {
                     .orElseThrow(() -> new NotFoundException("No conversation " + conversationId + " for this user"));
         }
         return conversations.save(new ChatConversation(idGenerator.newId(), userId, firstQuestion));
+    }
+
+    /**
+     * Whether the coach has just asked the athlete something, so this message is an answer.
+     *
+     * <p>Two ways it can be true, and they are the same situation seen from two places: the caller
+     * is handing over a question a dashboard card asked, or the last thing said on this thread was
+     * a question of ours. The second is what makes an answer inside the chat work as well - the
+     * coach ends most of its replies with a question, and a two-word answer to one of them was
+     * being turned away exactly like the card's was.
+     *
+     * <p>Only consulted when the ordinary check has already failed, so a thread is read once, on
+     * the messages that would otherwise be refused.
+     */
+    private boolean weAskedSomething(UUID userId, UUID conversationId, String coachQuestion) {
+        if (coachQuestion != null && coachQuestion.strip().endsWith("?")) {
+            return true;
+        }
+        if (conversationId == null) {
+            return false;
+        }
+        return lastCoachTurn(conversationId, userId)
+                .map(said -> plainTextOf(said).endsWith("?"))
+                .orElse(false);
+    }
+
+    /** Whether this exact question is already the last thing the coach said here. */
+    private boolean alreadyAsked(ChatConversation conversation, UUID userId, String coachQuestion) {
+        // Otherwise answering two cards in a row, or reloading, writes the same sentence twice into
+        // the thread - which reads as the coach repeating itself for no reason.
+        return lastCoachTurn(conversation.getId(), userId)
+                .map(said -> plainTextOf(said).equals(coachQuestion.strip()))
+                .orElse(false);
+    }
+
+    /** The most recent thing the coach said on this thread, if it has said anything. */
+    private java.util.Optional<String> lastCoachTurn(UUID conversationId, UUID userId) {
+        return messages.findByConversationIdAndUserIdOrderByCreatedAtDesc(
+                        conversationId, userId, org.springframework.data.domain.PageRequest.of(0, 6))
+                .stream()
+                .filter(message -> message.getRole() == ChatMessage.Role.ASSISTANT)
+                .map(ChatMessage::getContent)
+                .findFirst();
+    }
+
+    /**
+     * Stored assistant turns are html; the question inside one is what it says.
+     *
+     * <p>The renderer's own reader, not a second one written here. It decodes the entities in the
+     * one order that is correct - the ampersand last, or an escaped tag comes back as a tag - and a
+     * near-copy of that rule is exactly the kind of thing that drifts and then differs.
+     */
+    private static String plainTextOf(String html) {
+        return CoachReplyRenderer.toPlainText(html);
     }
 
     private ChatMessage storeMessage(ChatConversation conversation, UUID userId, ChatMessage.Role role, String text) {
