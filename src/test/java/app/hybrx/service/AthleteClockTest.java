@@ -121,10 +121,21 @@ class AthleteClockTest {
     @Test
     @DisplayName("local midnight is right on both sides of a daylight-saving change")
     void handlesDaylightSaving() {
-        for (String zone : new String[] {"Europe/Rome", "Australia/Sydney", "America/Santiago"}) {
-            ZonedDateTime start = clock.startOfToday(profileIn(zone)).atZone(ZoneId.of(zone));
-            assertThat(start.getHour()).as("midnight in %s", zone).isZero();
-            assertThat(start.toLocalDate()).isEqualTo(LocalDate.now(ZoneId.of(zone)));
+        for (String zoneId : new String[] {"Europe/Rome", "Australia/Sydney", "America/Santiago"}) {
+            ZoneId zone = ZoneId.of(zoneId);
+            ZonedDateTime start = clock.startOfToday(profileIn(zoneId)).atZone(zone);
+
+            // The first moment of the athlete's day, stated as what that means rather than as
+            // "the hour is zero". On the day a zone springs forward there is no midnight at all -
+            // Santiago jumps 00:00 to 01:00 on the first Sunday of September - and the old
+            // assertion failed once a year, in production code that was behaving correctly. Caught
+            // by the suite on 2026-09-06, which was that Sunday.
+            assertThat(start.toLocalDate())
+                    .as("the athlete's own today in %s", zoneId)
+                    .isEqualTo(LocalDate.now(zone));
+            assertThat(start.minusSeconds(1).toLocalDate())
+                    .as("and nothing on that day comes before it, in %s", zoneId)
+                    .isEqualTo(LocalDate.now(zone).minusDays(1));
         }
     }
 

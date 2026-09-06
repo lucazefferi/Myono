@@ -244,6 +244,16 @@ public class UserAccount {
     @Column(name = "account_status", nullable = false, length = 16)
     private String accountStatus = AccountStatus.PENDING.id();
 
+    /**
+     * Whether this athlete is paying, which decides how much AI they may spend.
+     *
+     * <p>A string for the same reason the status above is one: the column is the truth, the enum
+     * reads it defensively, and a value nobody recognises falls to the smaller allowance rather
+     * than the larger. Written by hand until there is a payment provider — see {@link AthletePlan}.
+     */
+    @Column(name = "plan", nullable = false, length = 10)
+    private String plan = AthletePlan.FREE.id();
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt = Instant.now();
 
@@ -533,6 +543,14 @@ public class UserAccount {
 
     public AccountStatus getAccountStatus() {
         return AccountStatus.fromIdOrPending(accountStatus);
+    }
+
+    public AthletePlan getPlan() {
+        return AthletePlan.fromIdOrFree(plan);
+    }
+
+    public void setPlan(AthletePlan plan) {
+        this.plan = plan.id();
     }
 
     public void setAccountStatus(AccountStatus status) {

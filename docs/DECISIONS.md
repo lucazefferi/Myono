@@ -2690,3 +2690,56 @@ duplicato che questo progetto vieta.
 l'unica ad averla. Le altre schede chiudono con domande a cui non c'e' modo di rispondere sul posto:
 non e' stato cambiato qui perche' e' una decisione sulla pagina — quante caselle di testo stanno su
 una home — e quella pagina ne aveva gia' avute cinque, tolte per una ragione scritta nel frammento.
+
+---
+
+## 2026-09-06 — Chi paga e chi no, prima dei piani
+
+Chiesto cosi': *"per ora separa solo utente con abbonamento / utente senza abbonamento, poi
+decidiamo i piani"*.
+
+**Cosa e' stato fatto.** Una colonna `users.plan` (`V73`), un enum `AthletePlan` con due valori, e
+`AiBudgetGuard` che sceglie fra due terne di tetti invece di averne una sola. Niente altro.
+
+**I numeri non ci sono, ed e' voluto.** Ogni proprieta' nuova ricade sul tetto unico che c'era prima
+(`app.ai.free.daily-user-call-cap` → `app.ai.daily-user-call-cap` → 25), quindi **oggi i due piani
+sono identici e per nessuno cambia niente**. Quello che si compra e' la giuntura: il giorno in cui i
+piani si decidono sono quattro variabili d'ambiente e nessuna riga di codice. Mettere adesso dei
+numeri inventati avrebbe voluto dire cambiarli due volte e, nel frattempo, limitare qualcuno sulla
+base di un'ipotesi di prezzo.
+
+**Nessuno scrive la colonna.** I pagamenti in questa applicazione sono un segnaposto e non devono
+essere presentati come funzionanti, quindi `PAID` si scrive a mano — esattamente come si scrive a
+mano `ACTIVE` finche' la beta e' chiusa. Il giorno in cui c'e' un incasso vero cambia **chi scrive**
+la colonna, non chi la legge.
+
+**La direzione chiusa, come sempre qui.** `FREE` e' il default della colonna, il valore a cui cade
+un piano che il codice non riconosce, quello di un account che non si trova e quello di un `getPlan()`
+che torna nullo. Il tetto piu' generoso non e' mai la risposta a una domanda a cui non abbiamo saputo
+rispondere: al contrario, un valore scritto a mano e sbagliato sarebbe il modo di spendere senza
+pagare.
+
+**E finche' i due piani sono uguali non si legge niente.** `capsFor` esce subito se le due terne
+coincidono. Serviva: `AiBudgetGuardTest.noConfigurationMeansNoLookup` fissa da prima che senza
+configurazione la guardia non interroghi il database, e una lettura per ogni chiamata AI - per
+rispondere a una domanda che ha una risposta sola - l'avrebbe tolta di soppiatto. Quando i piani si
+separeranno la lettura comincia, e la paga chi la rende necessaria. Deliberatamente **non** in cache,
+al contrario di `isUnlimited`: chi ha appena pagato deve poter spendere subito, e un abbonamento che
+si attiva al prossimo riavvio e' il peggior primo minuto possibile.
+
+**Quello che resta fuori, e va deciso dopo.** I numeri dei due piani; il fatto che una foto consumi
+una chiamata come una domanda di testo pur costando molto di piu'; e i due difetti gia' annotati
+altrove — l'estrazione note senza tetto (il ramo del check-up e' ciclabile) e `insight` /
+`chat-compaction` che pescano dalle 25 dell'atleta pur non essendo state chieste da lui.
+
+### E un test che sbagliava una volta all'anno
+
+Scoperto dalla suite lo stesso giorno, e non c'entra con i piani. `AthleteClockTest.handlesDaylightSaving`
+verificava che l'inizio della giornata dell'atleta avesse `ora == 0`. Il 6 settembre 2026 e' la prima
+domenica di settembre, cioe' il giorno in cui il Cile passa all'ora legale: a Santiago **la mezzanotte
+non esiste**, l'orologio salta da 00:00 a 01:00, e `atStartOfDay` restituisce giustamente l'01:00. Il
+codice era corretto e falliva l'asserzione.
+
+Ora il test dice cosa intende davvero — *il primo istante del giorno* — verificando che la data sia
+quella di oggi e che un secondo prima sia gia' ieri. Vero in ogni fuso e in ogni giorno dell'anno,
+compresi i due in cui l'orologio si sposta.

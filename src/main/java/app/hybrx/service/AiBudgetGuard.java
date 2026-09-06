@@ -72,8 +72,8 @@ public class AiBudgetGuard {
     /** Resolved once per account per process: the lookup below is a read we do not want per call. */
     private final Map<UUID, Boolean> unlimitedByUser = new ConcurrentHashMap<>();
     private final long callsPerMinute;
-    private final long callsPerDay;
-    private final long adviceCallsPerDay;
+    private final Caps paid;
+    private final Caps free;
     private final long platformCallsPerDay;
     private final Semaphore concurrentCalls;
 
@@ -96,8 +96,14 @@ public class AiBudgetGuard {
             UserAccountRepository accounts,
             @Value("${app.ai.unlimited-accounts:}") String unlimitedAccounts,
             @Value("${app.ratelimit.ai-per-minute:10}") long callsPerMinute,
-            @Value("${app.ai.daily-user-call-cap:25}") long callsPerDay,
-            @Value("${app.ai.daily-box-advice-cap:16}") long adviceCallsPerDay,
+            @Value("${app.ai.paid.daily-user-call-cap:${app.ai.daily-user-call-cap:25}}")
+                    long paidCallsPerDay,
+            @Value("${app.ai.paid.daily-box-advice-cap:${app.ai.daily-box-advice-cap:16}}")
+                    long paidAdvicePerDay,
+            @Value("${app.ai.free.daily-user-call-cap:${app.ai.daily-user-call-cap:25}}")
+                    long freeCallsPerDay,
+            @Value("${app.ai.free.daily-box-advice-cap:${app.ai.daily-box-advice-cap:16}}")
+                    long freeAdvicePerDay,
             @Value("${app.ai.daily-platform-call-cap:2000}") long platformCallsPerDay,
             @Value("${app.ai.max-concurrent-calls:20}") int maxConcurrentCalls) {
         this.calls = calls;
@@ -115,8 +121,8 @@ public class AiBudgetGuard {
             securityLog.warn("AI daily cap disabled for {} configured account(s)",
                     unlimitedEmails.size());
         }
-        this.callsPerDay = callsPerDay;
-        this.adviceCallsPerDay = adviceCallsPerDay;
+        this.paid = new Caps(paidCallsPerDay, paidAdvicePerDay);
+        this.free = new Caps(freeCallsPerDay, freeAdvicePerDay);
         this.platformCallsPerDay = platformCallsPerDay;
         this.concurrentCalls = new Semaphore(maxConcurrentCalls);
     }
@@ -226,7 +232,7 @@ public class AiBudgetGuard {
         // tetto smetteva di essere un tetto. Vedi AthleteClock.allowanceWindowStart.
         Instant since = clock.allowanceWindowStart(userId);
         long today = calls.countCappedFor(userId, since, UNCAPPED_PREFIX + "%", ADVICE_PREFIX + "%");
-        if (today >= callsPerDay) {
+        if (today >= capsFor(userId).calls()) {
             securityLog.info("AI daily cap reached userId={} count={}", userId, today);
             metrics.recordRefusal("daily_cap");
             return Refusal.DAILY_CAP_REACHED;
@@ -352,9 +358,12 @@ public class AiBudgetGuard {
     /** Both counters, at this moment, for this athlete. */
     public Allowance allowance(UUID userId) {
         if (isUnlimited(userId)) {
-            return new Allowance(callsPerDay, callsPerDay, adviceCallsPerDay, adviceCallsPerDay,
+            Caps unlimitedCaps = capsFor(userId);
+            return new Allowance(unlimitedCaps.calls(), unlimitedCaps.calls(),
+                    unlimitedCaps.advice(), unlimitedCaps.advice(),
                     true);
         }
+        Caps caps = capsFor(userId);
         Instant since = clock.startOfToday(userId);
         long spent = calls.countCappedFor(userId, since, UNCAPPED_PREFIX + "%", ADVICE_PREFIX + "%");
         long spentOnAdvice = calls.countWithPrefixFor(userId, since, ADVICE_PREFIX + "%");
@@ -362,8 +371,8 @@ public class AiBudgetGuard {
         // registra quando parte e il controllo era passato un istante prima. "-1 domande" e' un
         // numero che non vuol dire niente per chi lo legge.
         return new Allowance(
-                Math.max(0, callsPerDay - spent), callsPerDay,
-                Math.max(0, adviceCallsPerDay - spentOnAdvice), adviceCallsPerDay,
+                Math.max(0, caps.calls() - spent), caps.calls(),
+                Math.max(0, caps.advice() - spentOnAdvice), caps.advice(),
                 false);
     }
 
@@ -380,7 +389,7 @@ public class AiBudgetGuard {
         }
         long spent = calls.countWithPrefixFor(
                 userId, clock.startOfToday(userId), ADVICE_PREFIX + "%");
-        if (spent >= adviceCallsPerDay) {
+        if (spent >= capsFor(userId).advice()) {
             metrics.recordRefusal("advice_cap");
             return Refusal.DAILY_CAP_REACHED;
         }
@@ -439,6 +448,48 @@ public class AiBudgetGuard {
      * many accounts exist. Every call is still written to the ledger, so an exempt account's real
      * spend is as visible as anyone else's.
      */
+    /**
+     * One plan's two ceilings.
+     *
+     * <p>A pair rather than four fields, because they are always chosen together: the question is
+     * never "what is the advice cap" but "what is this athlete's allowance", and two independent
+     * lookups are two chances to answer it for two different plans.
+     */
+    private record Caps(long calls, long advice) {
+    }
+
+    /**
+     * The ceilings that apply to this athlete, by whether they are paying.
+     *
+     * <p>Read every time rather than cached. An account that has just been marked PAID has to be
+     * paying <em>now</em> — somebody who has upgraded and is still being refused is the worst
+     * possible first minute of a subscription — and this runs before a call that takes seconds, so
+     * one indexed read by primary key is not the cost worth saving. {@link #isUnlimited} caches and
+     * that is a separate wart, not a precedent.
+     *
+     * <p>An account that cannot be found, or one whose plan reads as nothing at all, gets the free
+     * ceilings. The same closed-direction rule as {@link AthletePlan#fromIdOrFree}: the larger
+     * allowance is never the answer to a question we could not answer.
+     *
+     * <p><b>The two are identical until the plans are decided.</b> Each property falls back to the
+     * single cap that existed before this split, so shipping the distinction changes nothing for
+     * anybody. What it buys is the seam: when the numbers are chosen, they are four properties and
+     * no code.
+     */
+    private Caps capsFor(UUID userId) {
+        if (paid.equals(free)) {
+            // Finche' i due piani hanno gli stessi numeri la domanda non ha due risposte, e questa
+            // riga tiene la promessa che c'era prima: senza configurazione, nessuna lettura. Il
+            // giorno in cui i piani si separano la lettura comincia, e la paga chi la rende
+            // necessaria.
+            return free;
+        }
+        return accounts.findById(userId)
+                .map(account -> account.getPlan() != null && account.getPlan().isPaying()
+                        ? paid : free)
+                .orElse(free);
+    }
+
     private boolean isUnlimited(UUID userId) {
         if (unlimitedEmails.isEmpty()) {
             // The common case, and it costs nothing: no configuration, no lookup.

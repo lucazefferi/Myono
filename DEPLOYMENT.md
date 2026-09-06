@@ -307,6 +307,28 @@ AI_UNLIMITED_ACCOUNTS=founder@example.com,tester@example.com
 
 This is configuration, not an account privilege that can be granted from the UI.
 
+### Paying and non-paying athletes
+
+`users.plan` is `FREE` or `PAID` (migration `V73`, default `FREE`). **Nothing writes it
+automatically** — payments are a placeholder, so `PAID` is set by hand, the same way `account_status`
+is set to `ACTIVE` while the beta is closed.
+
+The AI caps are per plan. Every one falls back to the single cap that existed before the split, so
+**out of the box the two plans are identical and nothing changes**:
+
+| Property | Env var | Falls back to |
+|---|---|---|
+| `app.ai.paid.daily-user-call-cap` | `AI_PAID_DAILY_USER_CALL_CAP` | `app.ai.daily-user-call-cap` (25) |
+| `app.ai.paid.daily-box-advice-cap` | `AI_PAID_DAILY_BOX_ADVICE_CAP` | `app.ai.daily-box-advice-cap` (16) |
+| `app.ai.free.daily-user-call-cap` | `AI_FREE_DAILY_USER_CALL_CAP` | `app.ai.daily-user-call-cap` (25) |
+| `app.ai.free.daily-box-advice-cap` | `AI_FREE_DAILY_BOX_ADVICE_CAP` | `app.ai.daily-box-advice-cap` (16) |
+
+While the two sets are equal the guard reads no account at all, so the split is free until you use
+it. Set the free values lower and the per-athlete lookup begins — one indexed read before a call that
+takes seconds, and deliberately not cached so an upgrade takes effect immediately.
+
+An unrecognised plan value, or an account that cannot be read, is treated as `FREE`.
+
 ### Nightly batch schedules
 
 Three scheduled jobs, all in `Europe/Rome`, all overridable by property or environment variable:
