@@ -112,18 +112,19 @@ public class DietVisionService {
         if (client == null) {
             return "diet.error.unavailable";
         }
-        AiBudgetGuard.Refusal refusal = budget.checkAllowance(userId);
+        AiBudgetGuard.Refusal refusal = budget.photoAllowance(userId);
         if (refusal != null) {
             return switch (refusal) {
                 case TOO_FAST -> "diet.error.tooFast";
                 case DAILY_CAP_REACHED -> "diet.error.dailyCap";
+                case PHOTO_CAP_REACHED -> "diet.error.photoCap";
                 case SYSTEM_BUSY -> "diet.error.busy";
             };
         }
         if (!budget.tryAcquireCallSlot()) {
             return "diet.error.busy";
         }
-        budget.recordCall(userId, "diet-scan");
+        budget.recordCall(userId, AiBudgetGuard.PHOTO_PREFIX + "diet-scan");
 
         long start = System.currentTimeMillis();
         String reply;

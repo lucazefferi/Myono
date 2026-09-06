@@ -36,12 +36,12 @@ class AthletePlanCapsTest {
     private final UserAccountRepository accounts = mock(UserAccountRepository.class);
     private final UUID athlete = UUID.randomUUID();
 
-    /** @param free the free plan's daily call cap; the paid one is fixed at ten */
+    /** @param free the free plan's three ceilings; the paid ones are fixed at ten */
     private AiBudgetGuard guardWhereFreeGets(long free) {
         return new AiBudgetGuard(
                 calls, new RateLimiter(), new IdGenerator(),
                 new AiMetrics(new SimpleMeterRegistry()), TestClocks.utc(), accounts, "",
-                100, 10, 10, free, free, 1000, 20);
+                100, 10, 10, 10, free, free, free, 1000, 20);
     }
 
     private void onPlan(AthletePlan plan) {
@@ -51,7 +51,7 @@ class AthletePlanCapsTest {
     }
 
     private void alreadySpent(long spent) {
-        when(calls.countCappedFor(any(), any(Instant.class), any(), any())).thenReturn(spent);
+        when(calls.countCappedFor(any(), any(Instant.class), any(), any(), any())).thenReturn(spent);
     }
 
     @Test
@@ -95,6 +95,45 @@ class AthletePlanCapsTest {
                 .isEqualTo(AiBudgetGuard.Refusal.DAILY_CAP_REACHED);
     }
 
+
+    /**
+     * Le foto hanno una corsia loro, e non toccano quella delle domande.
+     *
+     * <p>Chiesto cosi': <i>"togli le foto, metti limite a 5 al giorno"</i>. Il motivo e' che
+     * un'immagine finisce nel prompt come token e costa parecchie volte una frase, mentre le
+     * venticinque le contavano uguali: chi mandava solo foto costava molte volte chi scriveva
+     * soltanto, e nessuno dei due sembrava fare niente di strano.
+     */
+    @Test
+    @DisplayName("le foto finite non tolgono le domande, e viceversa")
+    void thephotoLaneIsSeparate() {
+        AiBudgetGuard guard = guardWhereFreeGets(5);
+        onPlan(AthletePlan.FREE);
+
+        // Cinque foto spese, nessuna domanda.
+        when(calls.countWithPrefixFor(any(), any(Instant.class), any())).thenReturn(5L);
+        alreadySpent(0);
+
+        assertThat(guard.photoAllowance(athlete))
+                .isEqualTo(AiBudgetGuard.Refusal.PHOTO_CAP_REACHED);
+        assertThat(guard.checkAllowance(athlete))
+                .as("le domande scritte restano intatte")
+                .isNull();
+    }
+
+    /** E il conteggio delle domande non vede le foto: sono escluse dalla query, non sottratte. */
+    @Test
+    @DisplayName("una foto non consuma una delle domande")
+    void aPhotoIsNotAQuestion() throws Exception {
+        String source = java.nio.file.Files.readString(
+                java.nio.file.Path.of("src/main/java/app/hybrx/service/AiBudgetGuard.java"),
+                java.nio.charset.StandardCharsets.UTF_8);
+
+        assertThat(source)
+                .as("il prefisso delle foto e' fra le esclusioni del conteggio delle domande")
+                .contains("UNCAPPED_PREFIX + \"%\", ADVICE_PREFIX + \"%\", PHOTO_PREFIX + \"%\"");
+    }
+
     /**
      * And while the two plans have the same numbers, nothing is read at all.
      *
@@ -109,7 +148,7 @@ class AthletePlanCapsTest {
         AiBudgetGuard guard = new AiBudgetGuard(
                 calls, new RateLimiter(), new IdGenerator(),
                 new AiMetrics(new SimpleMeterRegistry()), TestClocks.utc(), accounts, "",
-                100, 10, 10, 10, 10, 1000, 20);
+                100, 10, 10, 10, 10, 10, 10, 1000, 20);
         alreadySpent(0);
 
         guard.checkAllowance(athlete);

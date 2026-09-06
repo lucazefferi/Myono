@@ -342,6 +342,7 @@ public class MealEstimateService {
         return switch (refusal) {
             case TOO_FAST -> "nutrition.error.tooFast";
             case DAILY_CAP_REACHED -> "nutrition.error.dailyCap";
+                case PHOTO_CAP_REACHED -> "nutrition.error.photoCap";
             case SYSTEM_BUSY -> "nutrition.error.busy";
         };
     }

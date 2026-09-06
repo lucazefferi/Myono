@@ -145,7 +145,7 @@ public class GymPlanWriter {
         if (refusal != null) {
             return Draft.problem(switch (refusal) {
                 case TOO_FAST -> "plan.write.error.tooFast";
-                case DAILY_CAP_REACHED -> "plan.write.error.dailyCap";
+                case DAILY_CAP_REACHED, PHOTO_CAP_REACHED -> "plan.write.error.dailyCap";
                 case SYSTEM_BUSY -> "plan.write.error.busy";
             });
         }

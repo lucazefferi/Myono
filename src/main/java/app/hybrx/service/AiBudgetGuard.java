@@ -100,10 +100,14 @@ public class AiBudgetGuard {
                     long paidCallsPerDay,
             @Value("${app.ai.paid.daily-box-advice-cap:${app.ai.daily-box-advice-cap:16}}")
                     long paidAdvicePerDay,
+            @Value("${app.ai.paid.daily-photo-cap:${app.ai.daily-photo-cap:5}}")
+                    long paidPhotosPerDay,
             @Value("${app.ai.free.daily-user-call-cap:${app.ai.daily-user-call-cap:25}}")
                     long freeCallsPerDay,
             @Value("${app.ai.free.daily-box-advice-cap:${app.ai.daily-box-advice-cap:16}}")
                     long freeAdvicePerDay,
+            @Value("${app.ai.free.daily-photo-cap:${app.ai.daily-photo-cap:5}}")
+                    long freePhotosPerDay,
             @Value("${app.ai.daily-platform-call-cap:2000}") long platformCallsPerDay,
             @Value("${app.ai.max-concurrent-calls:20}") int maxConcurrentCalls) {
         this.calls = calls;
@@ -121,8 +125,8 @@ public class AiBudgetGuard {
             securityLog.warn("AI daily cap disabled for {} configured account(s)",
                     unlimitedEmails.size());
         }
-        this.paid = new Caps(paidCallsPerDay, paidAdvicePerDay);
-        this.free = new Caps(freeCallsPerDay, freeAdvicePerDay);
+        this.paid = new Caps(paidCallsPerDay, paidAdvicePerDay, paidPhotosPerDay);
+        this.free = new Caps(freeCallsPerDay, freeAdvicePerDay, freePhotosPerDay);
         this.platformCallsPerDay = platformCallsPerDay;
         this.concurrentCalls = new Semaphore(maxConcurrentCalls);
     }
@@ -166,12 +170,30 @@ public class AiBudgetGuard {
      */
     public static final String ADVICE_PREFIX = "advice:";
 
+    /**
+     * Prefix marking a call that carries a photograph, which has a lane of its own.
+     *
+     * <p>A photograph and a typed question used to cost the athlete the same one interaction out of
+     * twenty-five, and they do not cost the operator anything like the same: the image is folded
+     * into the prompt as tokens, so reading one is several times the price of answering a sentence.
+     * The twenty-five therefore bounded the number of requests and not the bill — somebody who only
+     * sent photographs cost several times somebody who only asked questions, with both of them
+     * inside the same limit and neither of them visibly doing anything unusual.
+     *
+     * <p>Its own ceiling, {@code app.ai.daily-photo-cap}, deliberately small. Everything else still
+     * applies: the per-minute limiter, because sending a photograph <em>is</em> somebody pressing a
+     * button, unlike a page filling five panels; the platform ceiling; and a row in the ledger.
+     */
+    public static final String PHOTO_PREFIX = "photo:";
+
     /** Why a request was refused, so the caller can show the right message. */
     public enum Refusal {
         /** Too many calls in the last minute. */
         TOO_FAST,
         /** Daily allowance used up. */
         DAILY_CAP_REACHED,
+        /** The separate, smaller daily allowance for photographs is used up. */
+        PHOTO_CAP_REACHED,
         /** The process is already handling as many model calls as it will. */
         SYSTEM_BUSY
     }
@@ -231,7 +253,8 @@ public class AiBudgetGuard {
         // passata, l'inizio della finestra diventava "adesso", il conteggio tornava a zero e questo
         // tetto smetteva di essere un tetto. Vedi AthleteClock.allowanceWindowStart.
         Instant since = clock.allowanceWindowStart(userId);
-        long today = calls.countCappedFor(userId, since, UNCAPPED_PREFIX + "%", ADVICE_PREFIX + "%");
+        long today = calls.countCappedFor(userId, since,
+                UNCAPPED_PREFIX + "%", ADVICE_PREFIX + "%", PHOTO_PREFIX + "%");
         if (today >= capsFor(userId).calls()) {
             securityLog.info("AI daily cap reached userId={} count={}", userId, today);
             metrics.recordRefusal("daily_cap");
@@ -365,7 +388,8 @@ public class AiBudgetGuard {
         }
         Caps caps = capsFor(userId);
         Instant since = clock.startOfToday(userId);
-        long spent = calls.countCappedFor(userId, since, UNCAPPED_PREFIX + "%", ADVICE_PREFIX + "%");
+        long spent = calls.countCappedFor(userId, since,
+                UNCAPPED_PREFIX + "%", ADVICE_PREFIX + "%", PHOTO_PREFIX + "%");
         long spentOnAdvice = calls.countWithPrefixFor(userId, since, ADVICE_PREFIX + "%");
         // Mai sotto zero: il conteggio puo' superare il tetto di uno, perche' la chiamata si
         // registra quando parte e il controllo era passato un istante prima. "-1 domande" e' un
@@ -392,6 +416,40 @@ public class AiBudgetGuard {
         if (spent >= capsFor(userId).advice()) {
             metrics.recordRefusal("advice_cap");
             return Refusal.DAILY_CAP_REACHED;
+        }
+        return platformCeiling();
+    }
+
+    /**
+     * The separate allowance for a call that carries a photograph.
+     *
+     * <p>Its own small ceiling, because an image costs several times a sentence and the athlete's
+     * twenty-five could not tell the two apart. Asked for in one line: <i>"togli le foto, metti
+     * limite a 5 al giorno"</i>.
+     *
+     * <p><b>The per-minute limiter still applies here</b>, unlike {@link #adviceAllowance}. That
+     * one exempts the dashboard because five panels filling on page load is not a person hammering
+     * anything; a photograph is the opposite — somebody pressing a button, on the most expensive
+     * call this application makes.
+     *
+     * <p>The caller records the call, with {@link #PHOTO_PREFIX} in front of its name, or it lands
+     * in the twenty-five it was just taken out of.
+     */
+    public Refusal photoAllowance(UUID userId) {
+        if (!rateLimiter.tryConsume("ai:minute:" + userId, callsPerMinute, Duration.ofMinutes(1))) {
+            securityLog.info("AI rate limit hit userId={}", userId);
+            metrics.recordRefusal("too_fast");
+            return Refusal.TOO_FAST;
+        }
+        if (isUnlimited(userId)) {
+            return platformCeiling();
+        }
+        long spent = calls.countWithPrefixFor(
+                userId, clock.allowanceWindowStart(userId), PHOTO_PREFIX + "%");
+        if (spent >= capsFor(userId).photos()) {
+            securityLog.info("AI photo cap reached userId={} count={}", userId, spent);
+            metrics.recordRefusal("photo_cap");
+            return Refusal.PHOTO_CAP_REACHED;
         }
         return platformCeiling();
     }
@@ -455,7 +513,7 @@ public class AiBudgetGuard {
      * never "what is the advice cap" but "what is this athlete's allowance", and two independent
      * lookups are two chances to answer it for two different plans.
      */
-    private record Caps(long calls, long advice) {
+    private record Caps(long calls, long advice, long photos) {
     }
 
     /**

@@ -154,14 +154,14 @@ public class ScheduleVisionService {
             return ScannedSchedule.unavailable("plan.scan.error.unavailable");
         }
 
-        AiBudgetGuard.Refusal refusal = budget.checkAllowance(userId);
+        AiBudgetGuard.Refusal refusal = budget.photoAllowance(userId);
         if (refusal != null) {
             return ScannedSchedule.unavailable(messageKeyFor(refusal));
         }
         if (!budget.tryAcquireCallSlot()) {
             return ScannedSchedule.unavailable("plan.scan.error.busy");
         }
-        budget.recordCall(userId, "gym-scan");
+        budget.recordCall(userId, AiBudgetGuard.PHOTO_PREFIX + "gym-scan");
 
         long start = System.currentTimeMillis();
         try {
@@ -230,6 +230,7 @@ public class ScheduleVisionService {
         return switch (refusal) {
             case TOO_FAST -> "plan.scan.error.tooFast";
             case DAILY_CAP_REACHED -> "plan.scan.error.dailyCap";
+                case PHOTO_CAP_REACHED -> "plan.scan.error.photoCap";
             case SYSTEM_BUSY -> "plan.scan.error.busy";
         };
     }

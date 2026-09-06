@@ -61,7 +61,7 @@ class PhotoReadingServiceTest {
         assertThat(service.read(ATHLETE, null, List.of()).messageKey())
                 .isEqualTo("photo.read.error.noPhoto");
 
-        verify(budget, never()).checkAllowance(any());
+        verify(budget, never()).photoAllowance(any());
     }
 
     @Test
@@ -103,7 +103,7 @@ class PhotoReadingServiceTest {
     @Test
     @DisplayName("a spent allowance is reported, and nothing is charged for saying so")
     void aSpentAllowanceIsReported() {
-        when(budget.checkAllowance(ATHLETE)).thenReturn(AiBudgetGuard.Refusal.DAILY_CAP_REACHED);
+        when(budget.photoAllowance(ATHLETE)).thenReturn(AiBudgetGuard.Refusal.DAILY_CAP_REACHED);
 
         assertThat(service.read(ATHLETE, null, List.of(jpeg(10))).messageKey())
                 .isEqualTo("photo.read.error.dailyCap");
@@ -124,7 +124,7 @@ class PhotoReadingServiceTest {
     @Test
     @DisplayName("the call is charged to the athlete's own allowance, and the slot is always released")
     void theCallIsCountedAndTheSlotReleased() {
-        when(budget.checkAllowance(ATHLETE)).thenReturn(null);
+        when(budget.photoAllowance(ATHLETE)).thenReturn(null);
         when(budget.tryAcquireCallSlot()).thenReturn(true);
 
         // The client is a bare mock, so the fluent call fails inside the try. That is the point: the
@@ -133,7 +133,7 @@ class PhotoReadingServiceTest {
         assertThat(service.read(ATHLETE, null, List.of(jpeg(10))).messageKey())
                 .isEqualTo("photo.read.error.providerDown");
 
-        verify(budget).recordCall(ATHLETE, "photo-read");
+        verify(budget).recordCall(ATHLETE, AiBudgetGuard.PHOTO_PREFIX + "photo-read");
         verify(budget).releaseCallSlot();
     }
 

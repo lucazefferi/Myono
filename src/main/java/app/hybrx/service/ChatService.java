@@ -253,7 +253,14 @@ public class ChatService {
             return refuseOutsidePerimeter(userId, conversationId, cleaned);
         }
 
-        AiBudgetGuard.Refusal refusal = budget.checkAllowance(userId);
+        // Una domanda con una foto e' una chiamata con una foto, qualunque schermata l'abbia
+        // mandata. Il lettore di foto a se' stante ha la sua corsia, ma il grosso delle immagini
+        // passa di qui - il bottone della fotocamera sta nella barra della chat - e lasciarle nelle
+        // venticinque avrebbe tolto il senso a tutto: il tetto delle foto sarebbe stato quello di
+        // una schermata sola.
+        AiBudgetGuard.Refusal refusal = photos.isEmpty()
+                ? budget.checkAllowance(userId)
+                : budget.photoAllowance(userId);
         if (refusal != null) {
             return ChatReply.unavailable(messageKeyFor(refusal));
         }
@@ -304,7 +311,7 @@ public class ChatService {
         if (!budget.tryAcquireCallSlot()) {
             return ChatReply.unavailableInThread(conversation.getId(), "chat.error.busy");
         }
-        budget.recordCall(userId, "chat");
+        budget.recordCall(userId, photos.isEmpty() ? "chat" : AiBudgetGuard.PHOTO_PREFIX + "chat");
         try {
             // Riempita dallo strumento, se il coach decide di proporre delle sezioni. Va creata qui
             // e non dentro: dopo la chiamata e' l'unico posto da cui si puo' leggere quello che il
@@ -632,6 +639,7 @@ public class ChatService {
         return switch (refusal) {
             case TOO_FAST -> "chat.error.tooFast";
             case DAILY_CAP_REACHED -> "chat.error.dailyCap";
+            case PHOTO_CAP_REACHED -> "chat.error.photoCap";
             case SYSTEM_BUSY -> "chat.error.busy";
         };
     }

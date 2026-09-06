@@ -2743,3 +2743,53 @@ codice era corretto e falliva l'asserzione.
 Ora il test dice cosa intende davvero — *il primo istante del giorno* — verificando che la data sia
 quella di oggi e che un secondo prima sia gia' ieri. Vero in ogni fuso e in ogni giorno dell'anno,
 compresi i due in cui l'orologio si sposta.
+
+---
+
+## 2026-09-06 (2) — Le foto escono dalle venticinque e hanno una corsia loro
+
+Chiesto in una riga: *"togli le foto, metti limite a 5 al giorno, poi faremo distinzione tra paganti
+e non"*.
+
+**Il difetto.** Una fotografia e una domanda scritta costavano all'atleta **la stessa** interazione su
+venticinque, e all'operatore non costavano niente di simile: l'immagine entra nel prompt come token,
+quindi leggerne una vale parecchie volte il prezzo di rispondere a una frase. Le venticinque
+limitavano quindi il **numero di richieste** e non il conto — chi mandava solo foto costava molte
+volte chi scriveva soltanto, e dall'interno del tetto nessuno dei due sembrava fare niente di strano.
+
+**La correzione.** Un terzo contatore, sullo schema di quello dell'advice: prefisso `photo:`, tetto
+suo (`app.ai.daily-photo-cap`, cinque), escluso dal conteggio delle venticinque. Tre categorie ci
+passano — `photo-read`, `diet-scan`, `gym-scan` — piu' una quarta che era il punto piu' facile da
+sbagliare.
+
+**La chat con una foto e' una chiamata con una foto.** Il bottone della fotocamera sta nella barra
+della chat, e quel percorso non passa da `PhotoReadingService`: manda le immagini per conto suo con
+la feature `chat`. Lasciarlo com'era avrebbe reso il tetto delle foto quello di una schermata sola,
+mentre il grosso delle immagini passa di li'. Ora `ChatService` sceglie la corsia in base a se ci
+sono immagini, e registra `photo:chat`.
+
+**Il limitatore al minuto qui resta.** `adviceAllowance` lo salta apposta - cinque pannelli che si
+riempiono al caricamento della pagina non sono qualcuno che martella un bottone - ma una foto e'
+esattamente il contrario: e' una persona che preme, sulla chiamata piu' cara che questa applicazione
+faccia.
+
+**Un motivo di rifiuto nuovo, e sette switch da coprire.** `PHOTO_CAP_REACHED` ha fatto fallire la
+compilazione in sette punti, che e' precisamente il servizio che rende uno `switch` esaustivo: nessuno
+di quei percorsi e' stato dimenticato. I due che non possono riceverlo - non mandano foto - lo mappano
+sul messaggio del tetto giornaliero con il motivo scritto accanto. Gli altri hanno un messaggio loro
+che dice la cosa utile: *"hai esaurito le foto di oggi, puoi continuare a fare domande scrivendo"* -
+perche' le domande sono davvero ancora li', ed e' il punto di avere due corsie.
+
+**Il nome resta `photo:photo-read` e non e' una svista.** Rinominare le feature avrebbe reso ambiguo
+il registro storico: le righe gia' scritte con il vecchio nome e quelle nuove sarebbero la stessa cosa
+sotto due etichette. Una ridondanza su tre nomi costa meno di una query storica che non si puo' piu'
+fare.
+
+**Tre esclusioni e non una lista.** `countCappedFor` ha ora tre prefissi esclusi come parametri
+distinti. JPQL non ha un "not like any of these" portabile, e la versione nativa sarebbe una query
+che nessun test di questo progetto puo' vedere, dato che lo mockano tutti a livello di interfaccia.
+Alla quarta corsia si cambia forma; non prima.
+
+**Il tetto e' gia' per piano** (`app.ai.free.daily-photo-cap` / `app.ai.paid.daily-photo-cap`), e per
+ora i due valgono cinque entrambi: la giuntura fatta la mattina stessa regge anche questa terza corsia
+senza codice nuovo.

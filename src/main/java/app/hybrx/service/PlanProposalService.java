@@ -196,7 +196,7 @@ public class PlanProposalService {
         if (refusal != null) {
             return switch (refusal) {
                 case TOO_FAST -> "planned.propose.error.tooFast";
-                case DAILY_CAP_REACHED -> "planned.propose.error.dailyCap";
+                case DAILY_CAP_REACHED, PHOTO_CAP_REACHED -> "planned.propose.error.dailyCap";
                 case SYSTEM_BUSY -> "planned.propose.error.busy";
             };
         }

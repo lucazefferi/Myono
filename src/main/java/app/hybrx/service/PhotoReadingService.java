@@ -173,14 +173,14 @@ public class PhotoReadingService {
             return PhotoReading.unavailable("photo.read.error.unavailable");
         }
 
-        AiBudgetGuard.Refusal refusal = budget.checkAllowance(userId);
+        AiBudgetGuard.Refusal refusal = budget.photoAllowance(userId);
         if (refusal != null) {
             return PhotoReading.unavailable(messageKeyFor(refusal));
         }
         if (!budget.tryAcquireCallSlot()) {
             return PhotoReading.unavailable("photo.read.error.busy");
         }
-        budget.recordCall(userId, "photo-read");
+        budget.recordCall(userId, AiBudgetGuard.PHOTO_PREFIX + "photo-read");
 
         long start = System.currentTimeMillis();
         try {
@@ -259,6 +259,7 @@ public class PhotoReadingService {
         return switch (refusal) {
             case TOO_FAST -> "photo.read.error.tooFast";
             case DAILY_CAP_REACHED -> "photo.read.error.dailyCap";
+                case PHOTO_CAP_REACHED -> "photo.read.error.photoCap";
             case SYSTEM_BUSY -> "photo.read.error.busy";
         };
     }

@@ -122,7 +122,7 @@ public class GoalTextReader {
         if (refusal != null) {
             return Reading.problem(switch (refusal) {
                 case TOO_FAST -> "onboarding.goals.error.tooFast";
-                case DAILY_CAP_REACHED -> "onboarding.goals.error.dailyCap";
+                case DAILY_CAP_REACHED, PHOTO_CAP_REACHED -> "onboarding.goals.error.dailyCap";
                 case SYSTEM_BUSY -> "onboarding.goals.error.busy";
             });
         }

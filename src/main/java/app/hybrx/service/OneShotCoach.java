@@ -178,7 +178,10 @@ public class OneShotCoach {
         String forRefusal(AiBudgetGuard.Refusal refusal) {
             return switch (refusal) {
                 case TOO_FAST -> tooFast;
-                case DAILY_CAP_REACHED -> dailyCap;
+                // Nessuno di questi chiamanti manda foto: la corsia delle immagini ha la sua
+                // guardia, e qui il valore non puo' arrivare. Mappato invece che ignorato perche'
+                // uno switch esaustivo e' cio' che ha fatto trovare tutti questi punti.
+                case DAILY_CAP_REACHED, PHOTO_CAP_REACHED -> dailyCap;
                 case SYSTEM_BUSY -> busy;
             };
         }

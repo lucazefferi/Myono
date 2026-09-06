@@ -63,7 +63,7 @@ class ScheduleVisionServiceTest {
         ScannedSchedule result = service.read(athlete, List.of());
 
         assertThat(result.messageKey()).isEqualTo("plan.scan.error.noPhoto");
-        verify(budget, never()).checkAllowance(any());
+        verify(budget, never()).photoAllowance(any());
     }
 
     @Test
@@ -107,7 +107,7 @@ class ScheduleVisionServiceTest {
     @Test
     @DisplayName("a content type with parameters is still recognised")
     void acceptsContentTypeParameters() {
-        when(budget.checkAllowance(athlete)).thenReturn(AiBudgetGuard.Refusal.DAILY_CAP_REACHED);
+        when(budget.photoAllowance(athlete)).thenReturn(AiBudgetGuard.Refusal.DAILY_CAP_REACHED);
 
         // Reaching the budget check at all proves the type was accepted.
         assertThat(service.read(athlete, List.of(new UploadedImage("image/JPEG; charset=binary", new byte[10])))
@@ -122,13 +122,13 @@ class ScheduleVisionServiceTest {
         assertThat(service.read(athlete, List.of(jpeg(10))).messageKey())
                 .isEqualTo("plan.scan.error.unavailable");
         assertThat(service.isAvailable()).isFalse();
-        verify(budget, never()).checkAllowance(any());
+        verify(budget, never()).photoAllowance(any());
     }
 
     @Test
     @DisplayName("a busy process is reported and the athlete's allowance is not spent")
     void reportsBusyProcess() {
-        when(budget.checkAllowance(athlete)).thenReturn(null);
+        when(budget.photoAllowance(athlete)).thenReturn(null);
         when(budget.tryAcquireCallSlot()).thenReturn(false);
 
         assertThat(service.read(athlete, List.of(jpeg(10))).messageKey())
