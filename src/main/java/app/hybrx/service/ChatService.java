@@ -311,7 +311,8 @@ public class ChatService {
         if (!budget.tryAcquireCallSlot()) {
             return ChatReply.unavailableInThread(conversation.getId(), "chat.error.busy");
         }
-        budget.recordCall(userId, photos.isEmpty() ? "chat" : AiBudgetGuard.PHOTO_PREFIX + "chat");
+        UUID callId = budget.recordCall(
+                userId, photos.isEmpty() ? "chat" : AiBudgetGuard.PHOTO_PREFIX + "chat");
         try {
             // Riempita dallo strumento, se il coach decide di proporre delle sezioni. Va creata qui
             // e non dentro: dopo la chiamata e' l'unico posto da cui si puo' leggere quello che il
@@ -319,6 +320,7 @@ public class ChatService {
             List<String> offered = new ArrayList<>();
             ChatResponse response = callModel(
                     client, userId, conversation.getId(), history, cleaned, photos, offered);
+            budget.recordSpend(callId, response);
             String answer = response.getResult().getOutput().getText();
             boolean rejectedOutput = topicPolicy.containsExplicitOffTopic(answer);
             if (rejectedOutput) {

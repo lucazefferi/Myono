@@ -37,6 +37,24 @@ public class AiCall {
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt = Instant.now();
 
+    /**
+     * What the call actually cost, once it has answered.
+     *
+     * <p>Null until then, and null for ever if it never answered — which is the honest value: the
+     * row is written before the call is made, so at the moment it is created these are not yet
+     * facts. A failed call has spent one of the athlete's attempts and no tokens at all, and those
+     * are two different things that a zero would blur.
+     */
+    @Column(name = "input_tokens")
+    private Integer inputTokens;
+
+    @Column(name = "output_tokens")
+    private Integer outputTokens;
+
+    /** Which model answered, so the history stays calculable across a change of model. */
+    @Column(name = "model", length = 60)
+    private String model;
+
     protected AiCall() {
         // for JPA
     }
@@ -57,6 +75,18 @@ public class AiCall {
 
     public String getFeature() {
         return feature;
+    }
+
+    public Integer getInputTokens() {
+        return inputTokens;
+    }
+
+    public Integer getOutputTokens() {
+        return outputTokens;
+    }
+
+    public String getModel() {
+        return model;
     }
 
     public Instant getCreatedAt() {

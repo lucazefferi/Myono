@@ -46,7 +46,9 @@ class ChatCompactionServiceTest {
         service = new ChatCompactionService(messages, memory, budget, CoachLanguages.englishSpeaker());
         // The summary is a billed call and now goes through the ledger; allowed unless a test
         // says otherwise.
-        when(budget.reserve(any(), anyString())).thenReturn(null);
+        // Concessa, e con l'id della riga che il chiamante usa per registrare quanto e' costata.
+        when(budget.reserve(any(), anyString()))
+                .thenReturn(new AiBudgetGuard.Reservation(null, UUID.randomUUID()));
         // Compaction now takes a batch slot before it reserves budget, so the nightly work counts
         // against the same concurrency ceiling as everything else. Granted here; a test of its own
         // covers what happens when it is refused.
@@ -56,11 +58,13 @@ class ChatCompactionServiceTest {
 
     /** Answers the model gives, or the exception it throws instead. */
     private void modelReplies(String answer) {
-        when(client.prompt().system(anyString()).user(anyString()).call().content()).thenReturn(answer);
+        when(client.prompt().system(anyString()).user(anyString()).call().chatResponse()
+                .getResult().getOutput().getText()).thenReturn(answer);
     }
 
     private void modelFails() {
-        when(client.prompt().system(anyString()).user(anyString()).call().content())
+        when(client.prompt().system(anyString()).user(anyString()).call().chatResponse()
+                .getResult().getOutput().getText())
                 .thenThrow(new IllegalStateException("provider down"));
     }
 

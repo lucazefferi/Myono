@@ -335,14 +335,15 @@ public class NightlyJobs {
             // daily allowance still got one more call every night, and the cap that was supposed
             // to bound their spend could not see it. Checked after the evidence gate, so an athlete
             // with nothing to say about them costs nothing at all, not even a row.
-            if (budget.reserve(athlete, "insight") != null) {
+            AiBudgetGuard.Reservation reserved = budget.reserve(athlete, "insight");
+            if (reserved.refused()) {
                 log.info("Habit insight skipped for user {}: AI budget refused", athlete);
                 return Outcome.BUDGET_REFUSED;
             }
 
             // In the athlete's own language: this sentence is shown to them on the dashboard and
             // in their notes, not kept for the machine.
-            String observation = client.prompt()
+            org.springframework.ai.chat.model.ChatResponse response = client.prompt()
                     .system(language.instructionFor(athlete) + """
                             You put ONE established fact about an athlete into a sentence, to be
                             remembered for months.
@@ -385,7 +386,10 @@ public class NightlyJobs {
                             """)
                     .user(evidence.asPrompt())
                     .call()
-                    .content();
+                    .chatResponse();
+            budget.recordSpend(reserved.callId(), response);
+            String observation = response == null || response.getResult() == null
+                    ? null : response.getResult().getOutput().getText();
 
             if (observation == null || observation.isBlank()
                     || observation.strip().equals("NOTHING")) {

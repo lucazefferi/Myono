@@ -345,6 +345,22 @@ Per athlete, per day, counted in three lanes that do not borrow from each other:
 Running out of photographs does not touch the 25: the athlete is told they can keep asking in
 writing, and they can. Embeddings and note extraction are outside all three.
 
+### Reading what the AI actually costs
+
+`ai_calls` carries one row per billed call: `user_id`, `feature`, `created_at`, and — since `V74` —
+`input_tokens`, `output_tokens`, `model`.
+
+The three token columns are **nullable and stay null when the call never answered**: the row is
+written before the provider is contacted, so a failed call has spent one of the athlete's attempts
+and no tokens, and those are different facts. No cap reads them; they exist for analysis.
+
+Cost is not stored. Multiply the tokens by the price for the `model` on the row — that is why the
+model is on the row rather than only in configuration, so history stays calculable across a change
+of model.
+
+The nightly purge keeps **90 days**, so that is the depth of the cost history. Raising it is one
+constant (`KEEP_AI_CALLS_FOR` in `NightlyJobs`).
+
 ### Nightly batch schedules
 
 Three scheduled jobs, all in `Europe/Rome`, all overridable by property or environment variable:

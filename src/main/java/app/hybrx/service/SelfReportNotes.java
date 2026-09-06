@@ -120,12 +120,16 @@ public class SelfReportNotes {
             return;
         }
         try {
-            budget.recordCall(userId, AiBudgetGuard.UNCAPPED_PREFIX + "self-report");
-            String note = client.prompt()
+            java.util.UUID callId =
+                    budget.recordCall(userId, AiBudgetGuard.UNCAPPED_PREFIX + "self-report");
+            var response = client.prompt()
                     .system(language.instructionFor(userId) + EXTRACTION_PROMPT)
                     .user(text)
                     .call()
-                    .content();
+                    .chatResponse();
+            budget.recordSpend(callId, response);
+            String note = response == null || response.getResult() == null
+                    ? null : response.getResult().getOutput().getText();
 
             if (note == null || note.isBlank() || note.strip().equals("NOTHING")) {
                 log.debug("Nothing worth keeping in the {} of user {}", where, userId);

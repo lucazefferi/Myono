@@ -161,7 +161,7 @@ public class ScheduleVisionService {
         if (!budget.tryAcquireCallSlot()) {
             return ScannedSchedule.unavailable("plan.scan.error.busy");
         }
-        budget.recordCall(userId, AiBudgetGuard.PHOTO_PREFIX + "gym-scan");
+        UUID callId = budget.recordCall(userId, AiBudgetGuard.PHOTO_PREFIX + "gym-scan");
 
         long start = System.currentTimeMillis();
         try {
@@ -175,6 +175,8 @@ public class ScheduleVisionService {
                     .chatResponse();
 
             var usage = response.getMetadata() == null ? null : response.getMetadata().getUsage();
+
+            budget.recordSpend(callId, response);
             metrics.recordChat(System.currentTimeMillis() - start, true,
                     usage == null ? null : usage.getPromptTokens(),
                     usage == null ? null : usage.getCompletionTokens());

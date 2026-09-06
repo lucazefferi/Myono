@@ -236,7 +236,7 @@ public class MealEstimateService {
         if (!budget.tryAcquireCallSlot()) {
             return MealEstimate.unavailable("nutrition.error.busy");
         }
-        budget.recordCall(userId, "meal-estimate");
+        UUID callId = budget.recordCall(userId, "meal-estimate");
 
         long start = System.currentTimeMillis();
         try {
@@ -262,6 +262,8 @@ public class MealEstimateService {
                     .chatResponse();
 
             var usage = response.getMetadata() == null ? null : response.getMetadata().getUsage();
+
+            budget.recordSpend(callId, response);
             metrics.recordChat(System.currentTimeMillis() - start, true,
                     usage == null ? null : usage.getPromptTokens(),
                     usage == null ? null : usage.getCompletionTokens());

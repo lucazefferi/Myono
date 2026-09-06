@@ -2793,3 +2793,58 @@ Alla quarta corsia si cambia forma; non prima.
 **Il tetto e' gia' per piano** (`app.ai.free.daily-photo-cap` / `app.ai.paid.daily-photo-cap`), e per
 ora i due valgono cinque entrambi: la giuntura fatta la mattina stessa regge anche questa terza corsia
 senza codice nuovo.
+
+---
+
+## 2026-09-06 (3) — Il registro dice anche quanto e' costata una chiamata
+
+Chiesto per poter fare l'analisi leggendo il database, e per poter poi scegliere un tetto sui token
+invece che sulle chiamate.
+
+**Il difetto.** `ai_calls` sapeva rispondere a *"quante chiamate ha fatto questo atleta oggi"* e non a
+*"quanto e' costato"*. Sono due domande diverse, e i tetti contano righe: una riga poteva essere una
+domanda da poche centinaia di token o una foto da venticinquemila. Il conteggio delle righe e' la cosa
+giusta da limitare - e' la difesa contro il ciclo e contro l'abuso - ma non e' un conto.
+
+**I numeri c'erano gia' e si buttavano via.** Nove servizi leggevano `usage` dalla risposta e lo
+passavano alle metriche Micrometer, che stanno in memoria e si azzerano a ogni riavvio. Uno solo, la
+chat, lo salvava - sui messaggi, non nel registro. Non mancava il dato, mancava un posto dove metterlo.
+
+**Tre colonne su `ai_calls` (`V74`)**: `input_tokens`, `output_tokens`, `model`. Nessuna tabella
+nuova, nessun aggregato: gli aggregati restano query, come oggi.
+
+**Tutte e tre annullabili, e il nullo vuol dire qualcosa.** La riga nasce **prima** che la chiamata
+parta, di proposito - un provider che fallisce sta comunque consumando i tentativi dell'atleta, ed e'
+il caso che il tetto deve prendere - quindi in quel momento i token non esistono. Restano nulli se la
+chiamata non risponde, e *"non lo sappiamo"* e' diverso da *"zero"*.
+
+**Da cui: la scrittura e' in due tempi.** `recordCall` ora restituisce l'id della riga, e un
+`UPDATE` mirato ci mette sopra i token quando la risposta torna. Aggiornamento puntuale e non
+rileggi-modifica-riscrivi: tre colonne su una riga per chiave primaria, su un percorso che gira dopo
+ogni chiamata al modello.
+
+**`reserve` restituisce una `Reservation`** invece di un `Refusal`, per la stessa ragione: i due
+lavori notturni prenotano da li' e senza l'id non avrebbero avuto modo di tornare a dire quanto
+avevano speso. Il `refused()` legge meglio del `!= null` che c'era prima, che era la terza cosa da
+capire in una riga di `if`.
+
+**Il modello sulla riga e non solo in configurazione.** Il giorno che si cambia modello lo storico
+resta calcolabile; altrimenti fra tre mesi ci sono righe di due listini diversi e nessun modo di
+sapere quali sono quali.
+
+**Nessun prezzo nel codice.** Si salvano gli ingressi del conto - token e modello - e il conto si fa
+quando serve. I listini cambiano e le colonne no.
+
+**E' best effort, e deve esserlo.** Nessun tetto consulta queste colonne, quindi non riuscire a
+registrare un costo non puo' mai essere il motivo per cui qualcuno non riceve la sua risposta. Una
+risposta senza blocco `usage` lascia le colonne nulle.
+
+**La cosa che questo cambiamento poteva rompere in silenzio** e' la copertura: un registro completo al
+novanta per cento e' peggio di uno vuoto, perche' sembra una risposta e la categoria che manca e'
+invisibile proprio quando la si somma alle altre. `LedgerRecordsSpendTest` elenca i dodici servizi
+che pagano una chiamata e verifica che ognuno registri il costo, e che lo faccia **dopo** la
+prenotazione e non al posto suo.
+
+**La finestra resta 90 giorni.** Discusso e deciso di lasciarla: e' un trimestre di storico, e
+allungarla o aggregare prima di cancellare sono decisioni da prendere quando ci sara' abbastanza
+traffico da sentirne il peso, non adesso.

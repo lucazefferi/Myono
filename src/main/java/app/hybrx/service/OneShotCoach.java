@@ -120,7 +120,7 @@ public class OneShotCoach {
         if (!budget.tryAcquireCallSlot()) {
             return GymCoachReply.unavailable(errorKeys.busy());
         }
-        budget.recordCall(userId, feature);
+        UUID callId = budget.recordCall(userId, feature);
         long start = System.currentTimeMillis();
         try {
             // The language instruction is added here rather than by each caller, so no feature can
@@ -144,6 +144,7 @@ public class OneShotCoach {
 
             String answer = response.getResult().getOutput().getText();
             var usage = response.getMetadata() == null ? null : response.getMetadata().getUsage();
+            budget.recordSpend(callId, response);
             metrics.recordChat(System.currentTimeMillis() - start, true,
                     usage == null ? null : usage.getPromptTokens(),
                     usage == null ? null : usage.getCompletionTokens());

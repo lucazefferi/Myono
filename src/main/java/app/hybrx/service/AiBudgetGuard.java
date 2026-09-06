@@ -16,6 +16,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import org.springframework.ai.chat.model.ChatResponse;
+
 import app.hybrx.model.AiCall;
 import app.hybrx.repository.AiCallRepository;
 import app.hybrx.repository.UserAccountRepository;
@@ -60,6 +62,7 @@ import app.hybrx.util.RateLimiter;
 @Service
 public class AiBudgetGuard {
 
+    private static final Logger log = LoggerFactory.getLogger(AiBudgetGuard.class);
     private static final Logger securityLog = LoggerFactory.getLogger("SECURITY");
 
     private final AiCallRepository calls;
@@ -465,12 +468,23 @@ public class AiBudgetGuard {
      *
      * @return the reason to refuse, or null when the call may proceed and has been recorded
      */
-    public Refusal reserve(UUID userId, String feature) {
+    public Reservation reserve(UUID userId, String feature) {
         Refusal refusal = dailyCap(userId);
-        if (refusal == null) {
-            recordCall(userId, feature);
+        return new Reservation(refusal, refusal == null ? recordCall(userId, feature) : null);
+    }
+
+    /**
+     * The outcome of {@link #reserve}: whether it was allowed, and the ledger row it wrote.
+     *
+     * <p>The id is what lets the caller come back afterwards with {@link #recordSpend} and say what
+     * the call cost. Null when the reservation was refused, because there is no row: a refusal
+     * writes nothing.
+     */
+    public record Reservation(Refusal refusal, UUID callId) {
+
+        public boolean refused() {
+            return refusal != null;
         }
-        return refusal;
     }
 
     /**
@@ -483,8 +497,45 @@ public class AiBudgetGuard {
      * @param feature a short tag identifying the caller, for the metric breakdown — "chat",
      *                "gym-feedback", "gym-summary"
      */
-    public void recordCall(UUID userId, String feature) {
-        calls.save(new AiCall(ids.newId(), userId, feature));
+    public UUID recordCall(UUID userId, String feature) {
+        UUID id = ids.newId();
+        calls.save(new AiCall(id, userId, feature));
+        return id;
+    }
+
+    /**
+     * Writes what that call cost, once the provider has answered.
+     *
+     * <p>The other half of {@link #recordCall}, and the reason it now hands back an id. The ledger
+     * could say how many calls an athlete had made and not what they had cost, which are different
+     * questions: the caps count rows, and a row is a question of a few hundred tokens or a
+     * photograph of twenty-five thousand. Asked for so the analysis can be done by reading the
+     * database, and so a ceiling on tokens becomes possible later.
+     *
+     * <p>Best effort, deliberately. Nothing depends on this: no cap consults it, and failing to
+     * record what something cost must never be the reason somebody does not get their answer. A
+     * response with no usage block leaves the columns null, which is the truthful value.
+     *
+     * @param callId what {@link #recordCall} returned, or null when the caller has no row to fill
+     */
+    public void recordSpend(UUID callId, ChatResponse response) {
+        if (callId == null || response == null || response.getMetadata() == null) {
+            return;
+        }
+        var usage = response.getMetadata().getUsage();
+        String model = response.getMetadata().getModel();
+        if (usage == null && (model == null || model.isBlank())) {
+            return;
+        }
+        try {
+            calls.recordSpend(callId,
+                    usage == null ? null : usage.getPromptTokens(),
+                    usage == null ? null : usage.getCompletionTokens(),
+                    model == null || model.isBlank() ? null : model);
+        } catch (RuntimeException e) {
+            // The answer is already on its way to the athlete; only the accounting is lost.
+            log.warn("Could not record what call {} cost: {}", callId, e.toString());
+        }
     }
 
     /**

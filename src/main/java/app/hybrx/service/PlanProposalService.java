@@ -203,7 +203,7 @@ public class PlanProposalService {
         if (!budget.tryAcquireCallSlot()) {
             return "planned.propose.error.busy";
         }
-        budget.recordCall(userId, "training-plan");
+        UUID callId = budget.recordCall(userId, "training-plan");
 
         LocalDate today = clock.today(userId);
         long start = System.currentTimeMillis();
@@ -217,6 +217,8 @@ public class PlanProposalService {
                     .chatResponse();
 
             var usage = response.getMetadata() == null ? null : response.getMetadata().getUsage();
+
+            budget.recordSpend(callId, response);
             metrics.recordChat(System.currentTimeMillis() - start, true,
                     usage == null ? null : usage.getPromptTokens(),
                     usage == null ? null : usage.getCompletionTokens());

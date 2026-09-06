@@ -152,7 +152,7 @@ public class GymPlanWriter {
         if (!budget.tryAcquireCallSlot()) {
             return Draft.problem("plan.write.error.busy");
         }
-        budget.recordCall(userId, "gym-plan");
+        UUID callId = budget.recordCall(userId, "gym-plan");
 
         long start = System.currentTimeMillis();
         String reply;
@@ -165,6 +165,8 @@ public class GymPlanWriter {
                     .chatResponse();
 
             var usage = response.getMetadata() == null ? null : response.getMetadata().getUsage();
+
+            budget.recordSpend(callId, response);
             metrics.recordChat(System.currentTimeMillis() - start, true,
                     usage == null ? null : usage.getPromptTokens(),
                     usage == null ? null : usage.getCompletionTokens());

@@ -124,7 +124,7 @@ public class DietVisionService {
         if (!budget.tryAcquireCallSlot()) {
             return "diet.error.busy";
         }
-        budget.recordCall(userId, AiBudgetGuard.PHOTO_PREFIX + "diet-scan");
+        UUID callId = budget.recordCall(userId, AiBudgetGuard.PHOTO_PREFIX + "diet-scan");
 
         long start = System.currentTimeMillis();
         String reply;
@@ -144,6 +144,8 @@ public class DietVisionService {
                     .chatResponse();
 
             var usage = response.getMetadata() == null ? null : response.getMetadata().getUsage();
+
+            budget.recordSpend(callId, response);
             metrics.recordChat(System.currentTimeMillis() - start, true,
                     usage == null ? null : usage.getPromptTokens(),
                     usage == null ? null : usage.getCompletionTokens());

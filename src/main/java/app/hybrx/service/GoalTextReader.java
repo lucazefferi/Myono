@@ -129,7 +129,7 @@ public class GoalTextReader {
         if (!budget.tryAcquireCallSlot()) {
             return Reading.problem("onboarding.goals.error.busy");
         }
-        budget.recordCall(userId, "goal-text");
+        UUID callId = budget.recordCall(userId, "goal-text");
 
         long start = System.currentTimeMillis();
         String reply;
@@ -142,6 +142,8 @@ public class GoalTextReader {
                     .chatResponse();
 
             var usage = response.getMetadata() == null ? null : response.getMetadata().getUsage();
+
+            budget.recordSpend(callId, response);
             metrics.recordChat(System.currentTimeMillis() - start, true,
                     usage == null ? null : usage.getPromptTokens(),
                     usage == null ? null : usage.getCompletionTokens());

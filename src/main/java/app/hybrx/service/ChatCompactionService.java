@@ -139,11 +139,12 @@ public class ChatCompactionService {
             // an athlete at their daily cap still paid for one every night. Refused, the messages
             // stay and tomorrow's run tries again - the only cost of waiting a day is a longer
             // transcript.
-            if (budget.reserve(userId, "chat-compaction") != null) {
+            AiBudgetGuard.Reservation reserved = budget.reserve(userId, "chat-compaction");
+            if (reserved.refused()) {
                 log.debug("Chat compaction skipped for user {}: AI budget refused", userId);
                 return 0;
             }
-            note = summarise(userId, client, oldest);
+            note = summarise(userId, client, oldest, reserved.callId());
         } finally {
             budget.releaseBatchSlot();
         }
@@ -169,15 +170,19 @@ public class ChatCompactionService {
      *     {@code null} when the model could not be asked — which is not the same thing, and is why
      *     the caller must not treat them alike
      */
-    private String summarise(UUID userId, ChatClient client, List<ChatMessage> transcript) {
+    private String summarise(UUID userId, ChatClient client, List<ChatMessage> transcript,
+            UUID callId) {
         String text = transcript.stream()
                 .map(message -> message.getRole() + ": " + message.getContent())
                 .collect(Collectors.joining("\n"));
         try {
             // Stored as a note and shown in /memory, so it is written in the athlete's language.
-            String answer = client.prompt()
+            var response = client.prompt()
                     .system(language.instructionFor(userId) + SYSTEM_PROMPT)
-                    .user(text).call().content();
+                    .user(text).call().chatResponse();
+            budget.recordSpend(callId, response);
+            String answer = response == null || response.getResult() == null
+                    ? null : response.getResult().getOutput().getText();
             if (answer == null || answer.isBlank()) {
                 return null;
             }

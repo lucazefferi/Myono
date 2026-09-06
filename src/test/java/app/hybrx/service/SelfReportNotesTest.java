@@ -63,8 +63,8 @@ class SelfReportNotesTest {
     }
 
     private void modelAnswers(String answer) {
-        when(client.prompt().system(anyString()).user(anyString()).call().content())
-                .thenReturn(answer);
+        when(client.prompt().system(anyString()).user(anyString()).call().chatResponse()
+                .getResult().getOutput().getText()).thenReturn(answer);
     }
 
     /** The reported case, end to end: a knee described in the check-up becomes a standing note. */

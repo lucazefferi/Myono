@@ -180,7 +180,7 @@ public class PhotoReadingService {
         if (!budget.tryAcquireCallSlot()) {
             return PhotoReading.unavailable("photo.read.error.busy");
         }
-        budget.recordCall(userId, AiBudgetGuard.PHOTO_PREFIX + "photo-read");
+        UUID callId = budget.recordCall(userId, AiBudgetGuard.PHOTO_PREFIX + "photo-read");
 
         long start = System.currentTimeMillis();
         try {
@@ -197,6 +197,8 @@ public class PhotoReadingService {
                     .chatResponse();
 
             var usage = response.getMetadata() == null ? null : response.getMetadata().getUsage();
+
+            budget.recordSpend(callId, response);
             metrics.recordChat(System.currentTimeMillis() - start, true,
                     usage == null ? null : usage.getPromptTokens(),
                     usage == null ? null : usage.getCompletionTokens());

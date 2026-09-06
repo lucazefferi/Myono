@@ -101,4 +101,33 @@ public interface AiCallRepository extends JpaRepository<AiCall, UUID> {
             WHERE id IN (SELECT id FROM ai_calls WHERE created_at < :before LIMIT :limit)
             """, nativeQuery = true)
     int deleteOlderThan(@Param("before") Instant before, @Param("limit") int limit);
+
+    /**
+     * Writes what a call cost, once it has answered.
+     *
+     * <p>A second step, and it has to be: the row is created before the provider is contacted - so
+     * that a provider failing on every attempt still spends the athlete's attempts - and at that
+     * moment there are no tokens to write. What lands here is the {@code usage} block the provider
+     * returns, plus the model that actually answered.
+     *
+     * <p>A targeted update rather than reading the row, changing it and saving it back. Three
+     * columns on one row by primary key, on a path that runs after every model call: a
+     * read-modify-write would be two statements and an entity held in the persistence context for
+     * no reason.
+     *
+     * <p>Silent when the id is not there. Nothing downstream depends on this having happened -
+     * the caps count rows - and a failure to record what something cost must never be the reason
+     * an athlete does not get their answer.
+     */
+    @Modifying
+    @Transactional
+    @Query("""
+            UPDATE AiCall c
+            SET c.inputTokens = :inputTokens, c.outputTokens = :outputTokens, c.model = :model
+            WHERE c.id = :id
+            """)
+    int recordSpend(@Param("id") UUID id,
+            @Param("inputTokens") Integer inputTokens,
+            @Param("outputTokens") Integer outputTokens,
+            @Param("model") String model);
 }
