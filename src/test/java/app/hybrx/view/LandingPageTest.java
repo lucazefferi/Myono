@@ -315,18 +315,29 @@ class LandingPageTest {
      *
      * <p>The two are one rule: <b>clip, never hidden</b>. It ends up in the same picture and does
      * not create a scroll container, so no reveal inside it is caught.
+     *
+     * <p>The travel itself has been all three ways. Forty-two pixels read as a block settling rather
+     * than arriving; almost the full width — <i>"ora è troppo accentuato"</i> — made the movement the
+     * thing being watched instead of what the block says, on a page that has a dozen of them. It is
+     * under a third of a phone screen now. The clip stays either way: two hundred pixels off the
+     * right edge still widens the document, just less than five hundred and sixty did.
      */
     @Test
-    @DisplayName("the blocks arrive from beyond the edge, nothing widens the page, nothing is trapped")
+    @DisplayName("the blocks arrive from the right, nothing widens the page, nothing is trapped")
     void theRevealsArriveFromOffScreenAndThePageStaysPut() throws IOException {
         String sheet = read(SHEET);
 
         assertThat(sheet)
-                .as("almost the whole width, capped so a wide screen does not send a card on a trek")
-                .contains("from { opacity: 0; transform: translateX(min(88vw, 560px)); }");
+                .as("a clear arrival from the right, not a traverse of the whole screen")
+                .contains("from { opacity: 0; transform: translateX(min(30vw, 200px)); }");
 
         // "Le scritte sotto devono essere subito visualizzate, non a scorrimento": la striscia dei
         // sei ambiti sta mezza schermata sotto il bottone, cioe' la si vede senza scorrere.
+        assertThat(sheet)
+                .as("section headings stay put: they say where you are, and a heading arriving with"
+                        + " what it introduces starts two movements at once")
+                .doesNotContain(".lp-head, .lp-card");
+
         assertThat(sheet)
                 .as("the strip of six is not among the blocks that wait to be scrolled to")
                 .doesNotContain(".lp-split > *, .lp-pillar {")

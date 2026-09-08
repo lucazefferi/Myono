@@ -2848,3 +2848,33 @@ prenotazione e non al posto suo.
 **La finestra resta 90 giorni.** Discusso e deciso di lasciarla: e' un trimestre di storico, e
 allungarla o aggregare prima di cancellare sono decisioni da prendere quando ci sara' abbastanza
 traffico da sentirne il peso, non adesso.
+
+---
+
+## 2026-09-08 — Sulla landing i titoli stanno fermi, e le schede arrivano da meno lontano
+
+Due richieste guardando la pagina: *"limita lo scorrimento degli elementi da destra verso sinistra,
+ora è troppo accentuato"* e *"titolo e titoletti lasciali fissi"*.
+
+**La distanza e' alla terza taratura, e vale la pena scriverlo** perche' il prossimo che la trova non
+la riapra da zero. Quarantadue pixel: si leggevano come un blocco che si assesta, non come uno che
+arriva - *"devono partire da piu' a destra, quasi fuori campo"*. Quasi tutta la larghezza della
+finestra (88vw, tetto 560): il blocco attraversava lo schermo intero, e su una pagina che ne ha una
+decina il movimento diventava la cosa che si guarda al posto di cio' che c'e' scritto. Adesso 30vw
+con tetto 200 - poco meno di un terzo di schermo su un telefono - che sta fra i due e piu' vicino al
+piccolo.
+
+**Il ritaglio su `<main>` resta** e non e' diventato inutile: duecento pixel oltre il bordo destro
+allargano il documento esattamente come ne allargavano cinquecentosessanta, solo di meno. Senza il
+taglio la pagina si trascina di lato per tutta la durata dell'entrata, che e' il difetto per cui quel
+ritaglio era stato messo.
+
+**I titoli di sezione non si muovono piu'.** `.lp-head` - eyebrow, titolo e sottotitolo - esce
+dall'elenco di cio' che entra a scorrimento. Il motivo e' lo stesso per cui la striscia dei sei
+ambiti ne era gia' fuori: sono la cosa che dice dove sei nella pagina, e un'intestazione che arriva
+da destra insieme a cio' che introduce fa partire due movimenti nello stesso istante. Fermo, il
+titolo fa da sponda e sono le schede a entrare sotto di lui.
+
+Restano in movimento le schede, i passi, le righe, i fatti, i piani e le due colonne - piu' spunte,
+fatti e note in coda, che stanno in un secondo blocco e usano la stessa animazione, quindi hanno
+preso la distanza nuova senza che si dovesse toccarli.

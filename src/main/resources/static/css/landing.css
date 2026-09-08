@@ -771,23 +771,39 @@ p.lp-signout {
       sono quasi quattrocento pixel di scorrimento, e la scheda arriva a posto quando e' a meta'
       schermo. Misurato, non stimato.
 
-      DA DOVE ARRIVA. "Le animazioni dei box devono partire da piu' a destra, quasi fuori campo":
-      erano quarantadue pixel, che su un telefono si leggevano come un assestamento e non come un
-      arrivo. Adesso e' quasi la larghezza della finestra - 88vw, con un tetto di 560 pixel perche'
-      su uno schermo grande una scheda non deve farsi mezzo metro di strada - quindi il blocco parte
-      oltre il bordo e attraversa lo schermo intero.
+      DA DOVE ARRIVA, e ci sono voluti tre tentativi.
 
-      Quello che lo rende possibile e' il ritaglio su <main>: senza, un elemento oltre il bordo
-      destro allarga il documento e la pagina si trascina di lato per tutta la durata dell'entrata.
+      Quarantadue pixel: "devono partire da piu' a destra, quasi fuori campo" - su un telefono si
+      leggevano come un assestamento e non come un arrivo. Quasi la larghezza della finestra (88vw,
+      tetto 560): "ora e' troppo accentuato" - il blocco attraversava lo schermo intero, e su una
+      pagina in cui i blocchi sono una decina il movimento diventava la cosa che si guarda al posto
+      di cio' che c'e' scritto.
+
+      Adesso 30vw con un tetto di 200 pixel: su un telefono sono un centinaio di pixel, poco meno di
+      un terzo di schermo. Abbastanza perche' si legga come un arrivo da destra e non come un
+      assestamento, poco abbastanza da finire prima che l'occhio ci si attacchi. Fra i due estremi
+      provati, e piu' vicino a quello piccolo.
+
+      Il ritaglio su <main> resta e va lasciato: un elemento spostato a destra allarga comunque il
+      documento, e senza il taglio la pagina si trascina di lato per tutta la durata dell'entrata.
+      Con duecento pixel invece di cinquecentosessanta il difetto sarebbe piu' piccolo, non assente.
     */
     /*
-      La striscia dei sei ambiti non e' in questo elenco, ed e' una richiesta: "le scritte sotto
-      devono essere subito visualizzate, non a scorrimento". Sta attaccata all'apertura, mezza
-      schermata sotto il bottone, quindi chi arriva la vede senza aver scorso niente - e una cosa
-      che si vede senza scorrere non puo' dipendere dallo scorrimento per essere leggibile. Sono
-      anche sei parole e non un blocco: non c'e' niente da presentare, sono un indice.
+      CHI NON SI MUOVE, e sono due gruppi per la stessa ragione.
+
+      La striscia dei sei ambiti: "le scritte sotto devono essere subito visualizzate, non a
+      scorrimento". Sta attaccata all'apertura, mezza schermata sotto il bottone, quindi chi arriva
+      la vede senza aver scorso niente - e una cosa che si vede senza scorrere non puo' dipendere
+      dallo scorrimento per essere leggibile. Sono anche sei parole e non un blocco: non c'e' niente
+      da presentare, sono un indice.
+
+      E i titoli di sezione, .lp-head: "titolo e titoletti lasciali fissi". Sono quello che dice
+      dove sei nella pagina, e un'intestazione che arriva da destra insieme a cio' che introduce fa
+      partire due movimenti nello stesso istante - l'occhio non sa quale seguire, e quello da
+      seguire sarebbe il titolo, che e' fermo un decimo di secondo dopo essere stato letto. Fermi,
+      il titolo fa da sponda e sono le schede a entrare sotto di lui.
     */
-    .lp-head, .lp-card, .lp-step, .lp-row, .lp-fact, .lp-plan, .lp-split > * {
+    .lp-card, .lp-step, .lp-row, .lp-fact, .lp-plan, .lp-split > * {
       animation: lp-entra linear both;
       animation-timeline: view();
       animation-range: cover 2% cover 38%;
@@ -808,7 +824,7 @@ p.lp-signout {
   }
 }
 @keyframes lp-entra {
-  from { opacity: 0; transform: translateX(min(88vw, 560px)); }
+  from { opacity: 0; transform: translateX(min(30vw, 200px)); }
   to { opacity: 1; transform: none; }
 }
 
