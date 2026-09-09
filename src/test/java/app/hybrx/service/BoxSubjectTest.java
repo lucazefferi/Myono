@@ -104,7 +104,23 @@ class BoxSubjectTest {
         assertThat(source)
                 .as("con il fuso e la data di oggi: l'istante da solo si legge in UTC, e la seduta"
                         + " della sera prima diventa quella di stamattina")
-                .contains("todays.forEach(session -> appendSession(text, session, zone, today));");
+                .contains("todays.forEach(session -> appendSession(text, session, zone, today, gym));");
+
+        assertThat(source)
+                .as("e con gli esercizi della seduta: il coach chiamava \"corpo inferiore\" una"
+                        + " scheda full body, perche' della palestra riceveva solo il nome")
+                .contains("gymSessionsAmong(userId, recent)")
+                // Un pezzo che sta dentro a un solo letterale: la frase intera e' spezzata su due
+                // righe dalla concatenazione, e cercarla per esteso non la trova mai.
+                .contains("JUDGE THE SESSION FROM THESE");
+
+        assertThat(source)
+                .as("il consiglio concreto in apertura, e solo quando c'e'")
+                .contains("Consiglio del coach:")
+                .contains("OMIT THE LINE ENTIRELY when nothing needs adjusting");
+        assertThat(source)
+                .as("gambe pesanti ieri, corsa limitata oggi: e' la richiesta, per esteso")
+                .contains("READ YESTERDAY INTO TODAY");
         assertThat(source)
                 .as("without context the day is a report rather than coaching")
                 .contains("The sessions before today, for context:");

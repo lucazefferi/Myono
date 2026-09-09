@@ -2878,3 +2878,65 @@ titolo fa da sponda e sono le schede a entrare sotto di lui.
 Restano in movimento le schede, i passi, le righe, i fatti, i piani e le due colonne - piu' spunte,
 fatti e note in coda, che stanno in un secondo blocco e usano la stessa animazione, quindi hanno
 preso la distanza nuova senza che si dovesse toccarli.
+
+---
+
+## 2026-09-09 — Il coach legge gli esercizi, e apre con un consiglio quando ne ha uno
+
+Due cose, riferite insieme con una schermata: *"continua a definire le schede per arti inferiori ma
+in realtà sono schede full body — il coach deve leggere e valutare gli esercizi presenti in
+scheda"*, e una sezione, all'occorrenza, in apertura, chiamata *"consiglio del coach"*.
+
+### Il difetto: della palestra arrivava solo il nome
+
+`appendSession` passava sport, titolo, quando, durata, distanza, frequenza cardiaca e passo. Per una
+corsa e' tutto; per una seduta di palestra e' `Sport: STRENGTH` e il **nome della scheda**, e basta.
+Quindi il coach ha scritto *"il tuo allenamento di forza per il corpo inferiore"* su una scheda
+full body — e non aveva modo di sapere altro: gli era stato dato un nome e chiesto di commentare un
+allenamento, e un modello in quella posizione descrive l'allenamento che il nome suggerisce. Non e'
+il modello che ha inventato, e' il prompt che non conteneva la risposta.
+
+Adesso ogni seduta fatta in app porta con se' gli esercizi: **nome, serie fatte su serie previste, e
+il carico piu' alto effettivamente usato**. Quei tre perche' sono quelli su cui gira un giudizio -
+quali muscoli sono stati lavorati decide cosa puo' essere il giorno dopo, le serie dicono se la
+seduta e' stata finita, e il carico e' la cosa su cui l'atleta sta chiedendo se salire. Ogni
+ripetizione di ogni serie sarebbe quattro volte il testo per un dettaglio su cui nessun consiglio
+cambia.
+
+**L'aggancio e' l'istante di inizio**, che e' esatto e non approssimato: la riga in `activities` di
+una seduta fatta in app nasce con lo `startedAt` della seduta stessa. Una corsa importata non ha
+nessuna seduta dietro e non riceve niente, che e' giusto: non ci sono esercizi da leggere. Le sedute
+si leggono per intero **una volta per scheda e solo quelle di palestra** - leggerne una costa una
+query, e la lista da scorrere contiene anche le corse.
+
+### Il consiglio, in apertura e solo quando e' guadagnato
+
+Quando c'e' un aggiustamento concreto da raccomandare, va **per primo**, su una riga sua, che apre
+con *"Consiglio del coach:"*. Prende il posto della frase di verdetto, e il motivo e' la forma della
+scheda: quella riga e' l'unica che l'atleta legge prima di espandere, e un'istruzione su cui puo'
+agire vale piu' di un riassunto di cio' che ha gia' fatto.
+
+Uno solo e mai un elenco: alzare o abbassare il carico su un esercizio nominato, allungare o
+accorciare la prossima corsa, andare piu' forte o piu' piano, riposare. **Con un nome e un numero
+dentro** - *"la corsa di domani falla 2 km piu' corta"* - perche' un consiglio senza nome e senza
+numero non e' un consiglio.
+
+E **si omette del tutto quando non c'e' niente da aggiustare.** Un coach che trova qualcosa da
+cambiare tutti i santi giorni e' un coach a cui non si crede piu' dal terzo giorno.
+
+### Leggere ieri dentro oggi
+
+La parte che rende il consiglio sensato invece che generico, e chiesta per esteso: *"deve capire se
+ieri ho fatto gambe pesanti in palestra che oggi nella corsa sarò per forza di cose limitato"*.
+Adesso puo': gli esercizi della seduta ci sono. Il prompt gli dice che cosa e' stato allenato decide
+cosa puo' essere il giorno dopo, e che il consiglio giusto e' **accettarlo** - ritmo facile, piu'
+corta, spostata - invece di spingerci dentro e poi chiamare brutta la corsa che ne esce. Vale anche
+al contrario: una seduta di parte alta lascia le gambe fresche, e la corsa del giorno dopo puo'
+essere quella dura della settimana.
+
+### E la generazione sale a g3
+
+Nessuno di questi tre cambiamenti muove un fatto: le frasi gia' in archivio sarebbero rimaste
+perfettamente combacianti con i dati da cui erano nate, e il coach nuovo non avrebbe mai parlato -
+che e' esattamente il caso per cui `ADVICE_GENERATION` esiste. Alzarla riscrive ogni scheda alla
+prima apertura, al prezzo di una chiamata per scheda per atleta.
