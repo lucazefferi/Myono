@@ -2987,3 +2987,42 @@ gambe.
 consigliata"**, separato, che compare solo quando una modifica ha senso, con il contenuto e le
 motivazioni, e due bottoni — *"fallo modificare a Hybrx"* e *"modifica manualmente"*. Non e' in questo
 commit.
+
+---
+
+## 2026-09-09 (3) — Due correzioni spedite rotte, e il test che mancava
+
+Terza segnalazione della stessa frase, con le schermate: *"parla sempre di corpo inferiore"*, e la
+terza volta con un *"sempre uguale… 🤦🏻‍♂️"* meritato. Le prime due correzioni erano in produzione,
+avevano riscritto le schede, e non avevano corretto niente.
+
+**Perche' sono passate, che e' la parte che conta.** I controlli che le accompagnavano erano
+**letture del sorgente**: verificavano che una certa riga fosse scritta nel file. La riga c'era,
+tutte e due le volte, ed era sbagliata tutte e due le volte. Un test che legge il codice non puo'
+dire se il codice funziona — e in questa classe quel tipo di test e' la norma, perche' quasi tutto
+qui dentro e' testo che finisce in un prompt e non c'e' altro modo di guardarlo. Il costo di quella
+comodita' e' arrivato tutto insieme.
+
+I due difetti, per la cronaca:
+1. Gli esercizi erano finiti in `appendSession`, che vive nella scheda dell'ultima seduta. La frase
+   sotto l'anello viene dalla scheda del carico, che quelle righe non le vede mai.
+2. Attivita' e seduta venivano accoppiate confrontando l'istante di inizio, poi `inAppSessionId`. Il
+   confronto per istante non combaciava mai — stesso momento, due strade diverse, `Timestamp` JDBC e
+   `Instant` JPA, e nanosecondi diversi — e nemmeno la seconda versione ha portato niente al prompt.
+
+**La correzione, e stavolta la strada e' quella provata.** Le sedute di palestra si chiedono al
+servizio delle sedute di palestra: `workouts.recent(userId)` e poi `find` per ognuna, che e' esatta-
+mente quello che `appendExerciseNotes` fa da sempre e che funziona. Nessuna tabella intermedia,
+nessun aggancio che possa fallire senza dirlo.
+
+**E `CoachSeesTheExercisesTest` esegue il codice invece di leggerlo.** Costruisce una seduta full
+body — squat, panca, trazioni — chiama il metodo e guarda cosa esce. Stretto apposta sul pezzo che
+si e' rotto: il contesto completo tocca una dozzina di collaboratori e mockarli tutti avrebbe
+prodotto un test che rompe a ogni modifica e che nessuno tiene. Verificato che morda: svuotata la
+lista delle sedute, fallisce nominando i tre esercizi che non trova.
+
+Resta una lettura del sorgente, e dichiarata: che la chiamata stia **prima** dello `switch` per
+scheda, cioe' nel contesto condiviso. Li' l'oggetto della verifica e' *dove* sta la chiamata, non
+cosa produce — e quello lo esegue il test sopra.
+
+**Generazione a g5**, terza volta in un giorno.

@@ -110,7 +110,9 @@ class BoxSubjectTest {
                 .as("gli esercizi stanno nel contesto CONDIVISO: la frase sotto l'anello viene dalla"
                         + " scheda del carico, che le righe dell'ultima seduta non le vede mai")
                 .contains("appendWhatWasTrained(text, userId);")
-                .contains("activity.inAppSessionId()")
+                // Le sedute si chiedono al servizio delle sedute. L'aggancio passando dalle
+                // attivita' e' stato provato in due modi e non ha mai portato niente al prompt.
+                .contains("workouts.recent(userId)")
                 // Un pezzo che sta dentro a un solo letterale: la frase intera e' spezzata dalla
                 // concatenazione, e cercarla per esteso non la trova mai.
                 .contains("JUDGE A GYM SESSION FROM THESE EXERCISES");

@@ -4,6 +4,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 
 import app.hybrx.model.DashboardBox;
+import app.hybrx.service.CoachReplyRenderer;
 
 /**
  * The coach's advice on file for one dashboard box, and everything needed to decide whether it
@@ -114,7 +115,65 @@ public record BoxAdvice(String html, Instant writtenAt, LocalDate day, boolean s
      * those as text would fold a two-line comment because it happened to be in two paragraphs.
      */
     public boolean isLong() {
-        return html != null && html.replaceAll("<[^>]*>", "").strip().length() > LONG_ENOUGH_TO_FOLD;
+        String advice = adviceHtml();
+        return advice != null
+                && advice.replaceAll("<[^>]*>", "").strip().length() > LONG_ENOUGH_TO_FOLD;
+    }
+
+    /**
+     * Il marcatore con cui il coach separa la modifica consigliata dal resto.
+     *
+     * <p>In inglese e in maiuscolo anche quando il consiglio e' scritto in italiano, come il
+     * {@code NOTHING} dell'insight notturno: e' un segnale per il codice, non una parola per
+     * l'atleta, e un marcatore che cambia con la lingua e' un marcatore che si perde in una delle
+     * due. Non compare mai a schermo — quello che si vede e' il titolo del riquadro, che il
+     * template scrive nella lingua giusta.
+     */
+    private static final String CHANGE_MARKER = "CHANGE_SUGGESTED:";
+
+    /**
+     * La modifica che il coach consiglia, quando ne consiglia una.
+     *
+     * <p>Chiesta guardando la schermata: <i>"solo quando ha senso una modifica deve apparire un box
+     * che si chiama proprio 'modifica consigliata' e spiegare il contenuto e le motivazioni"</i>.
+     *
+     * <p>Ricavata dal testo invece che da una colonna sua, e la ragione e' che non e' una cosa
+     * diversa: e' l'ultimo paragrafo di quello che il coach ha gia' scritto, nella stessa chiamata.
+     * Una colonna in piu' vorrebbe dire una migrazione e un secondo campo da tenere in accordo con
+     * il primo; e le righe scritte prima che questo esistesse semplicemente non hanno il marcatore,
+     * quindi non hanno il riquadro, che e' il comportamento giusto senza doverlo programmare.
+     *
+     * @return il testo della modifica, gia' senza marcatore, oppure null quando non ce n'e' una
+     */
+    public String changeSuggested() {
+        if (html == null) {
+            return null;
+        }
+        int at = html.indexOf(CHANGE_MARKER);
+        if (at < 0) {
+            return null;
+        }
+        String change = CoachReplyRenderer.toPlainText(html.substring(at + CHANGE_MARKER.length()));
+        return change.isBlank() ? null : change;
+    }
+
+    /**
+     * Il consiglio senza la modifica, che e' quello che resta nel riquadro rosa.
+     *
+     * <p>Tagliato all'inizio del paragrafo che contiene il marcatore e non al marcatore stesso:
+     * tagliare li' lascerebbe un {@code <p>} aperto a meta', e il riquadro finirebbe con un
+     * paragrafo vuoto.
+     */
+    public String adviceHtml() {
+        if (html == null) {
+            return null;
+        }
+        int at = html.indexOf(CHANGE_MARKER);
+        if (at < 0) {
+            return html;
+        }
+        int paragraph = html.lastIndexOf("<p", at);
+        return html.substring(0, paragraph < 0 ? at : paragraph).strip();
     }
 
     /**

@@ -457,9 +457,13 @@ public class DashboardCommentService {
      *       mai. Adesso li leggono tutte le schede, la lettura dei giorni intorno guarda anche
      *       avanti (una gara sabato cambia il mercoledi'), e la frase sotto l'anello torna a
      *       commentare la settimana invece di ridursi a un ordine.
+     *   <li>{@code g5} — 2026-09-09, terza volta nello stesso giorno. Le prime due non erano mai
+     *       arrivate al prompt: la prima nella scheda sbagliata, la seconda con un aggancio che
+     *       falliva in silenzio. Adesso le sedute si chiedono al servizio delle sedute, e
+     *       {@code CoachSeesTheExercisesTest} esegue il codice invece di leggerlo.
      * </ul>
      */
-    private static final String ADVICE_GENERATION = "g4";
+    private static final String ADVICE_GENERATION = "g5";
 
     /**
      * The fingerprint for one box: the shared figures, plus whatever else that box was told.
@@ -620,6 +624,10 @@ public class DashboardCommentService {
      * half of "the advice is not accurate". Advice about a number is generic by construction;
      * advice needs to know it is talking to a 34-year-old training for a marathon in October.
      */
+    // Package-private e non privato: e' l'unico modo perche' un test possa verificare che quello
+    // che il coach riceve contenga davvero cio' che crediamo. Due correzioni di fila sono andate in
+    // produzione senza correggere niente perche' i test leggevano il sorgente invece di eseguirlo -
+    // un controllo che passa se la riga c'e', e la riga c'era ed era sbagliata.
     private String contextFor(UUID userId, DashboardBox box) {
         StringBuilder text = new StringBuilder();
         // Prima di tutto il resto, e prima si legge meglio: l'ora locale stava in mezzo al blocco
@@ -1175,15 +1183,24 @@ public class DashboardCommentService {
      * dopo, le serie dicono se la seduta e' stata finita, il carico e' la cosa su cui l'atleta sta
      * chiedendo se salire.
      */
-    private void appendWhatWasTrained(StringBuilder text, UUID userId) {
+    // Package-private e non privato: e' il pezzo che due correzioni di fila hanno spedito rotto, e
+    // l'unico modo perche' un test possa eseguirlo invece di leggerlo. Un controllo che cerca una
+    // riga nel sorgente passa anche quando quella riga e' sbagliata, ed e' passato due volte.
+    void appendWhatWasTrained(StringBuilder text, UUID userId) {
         LocalDate today = clock.today(userId);
         ZoneId zone = clock.zoneOf(userId);
         List<String> blocks = new ArrayList<>();
-        for (ActivitySummary activity : dashboard.summaryFor(userId).recentActivities()) {
-            if (activity.inAppSessionId() == null || blocks.size() >= MAX_GYM_SESSIONS_READ) {
-                continue;
+        // Le sedute, non le attivita'. Il primo tentativo passava dalla lista delle attivita' e
+        // risaliva alla seduta - prima confrontando istanti, che non combaciavano mai, poi con
+        // inAppSessionId - e in nessuna delle due versioni e' arrivato niente al prompt. Questa e'
+        // la strada che appendExerciseNotes usa da sempre e che funziona: le sedute di palestra si
+        // chiedono al servizio delle sedute di palestra, senza passare da un'altra tabella e da un
+        // aggancio che puo' fallire in silenzio.
+        for (WorkoutSessionSummary session : workouts.recent(userId)) {
+            if (blocks.size() >= MAX_GYM_SESSIONS_READ) {
+                break;
             }
-            workouts.find(userId, activity.inAppSessionId()).ifPresent(full -> {
+            workouts.find(userId, session.id()).ifPresent(full -> {
                 List<WorkoutExerciseLogView> trained = full.exercisesTrained();
                 if (trained.isEmpty()) {
                     return;
@@ -1215,7 +1232,8 @@ public class DashboardCommentService {
                 + " called \"A-Forza\" or \"Lunedi'\" says nothing about which muscles it worked,"
                 + " and describing it from the name is how a full-body session gets called a"
                 + " lower-body one. If the exercises cover the whole body, say so; if they are all"
-                + " legs, say that.\n");
+                + " legs, say that. NEVER call a session lower-body, upper-body or full-body unless"
+                + " the exercises listed above say so.\n");
     }
 
     private void appendExerciseNotes(StringBuilder text, UUID userId) {
