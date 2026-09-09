@@ -2940,3 +2940,50 @@ Nessuno di questi tre cambiamenti muove un fatto: le frasi gia' in archivio sare
 perfettamente combacianti con i dati da cui erano nate, e il coach nuovo non avrebbe mai parlato -
 che e' esattamente il caso per cui `ADVICE_GENERATION` esiste. Alzarla riscrive ogni scheda alla
 prima apertura, al prezzo di una chiamata per scheda per atleta.
+
+---
+
+## 2026-09-09 (2) — La correzione di stamattina non correggeva niente
+
+Riportato con due schermate, dopo il deploy: *"parla sempre di corpo inferiore"*. La correzione era in
+produzione da un quarto d'ora e la scheda era stata riscritta con il prompt nuovo — si vedeva, perche'
+la riga del consiglio c'era. Gli esercizi no.
+
+**Due errori, e il secondo e' quello che fa male.**
+
+**Meta' bersaglio.** Gli esercizi erano stati messi in `appendSession`, che vive nella scheda
+dell'ultima seduta. Ma la frase sotto l'anello viene dalla **scheda del carico**, che quelle righe non
+le vede mai: le due schede sbagliavano la stessa cosa e ne era stata corretta una. Adesso il blocco
+sta nel contesto condiviso, accanto alle note sugli esercizi, e lo leggono tutte.
+
+**L'abbinamento non combaciava mai, in silenzio.** Attivita' e seduta venivano accoppiate
+confrontando l'istante in cui erano cominciate. E' lo stesso istante, ma arriva da due strade
+diverse — un `Timestamp` JDBC e un `Instant` mappato da JPA — e due rappresentazioni dello stesso
+momento non sono `equals` se differiscono di nanosecondi. Nessuna eccezione, nessun log: la mappa
+semplicemente non trovava niente, sempre. **E l'id della seduta era gia' sul sommario**
+(`ActivitySummary.inAppSessionId`), cioe' la chiave esatta esisteva e non e' stata usata.
+
+E' la forma di difetto peggiore che ci sia: una correzione che passa i test, va in produzione e non
+corregge niente, perche' il pezzo che non funziona e' un confronto che fallisce senza dirlo. I test
+non potevano vederlo — mockano il repository e la mappa la costruivano loro.
+
+### E due cose sulla forma, chieste insieme
+
+**Sotto l'anello si torna a commentare.** *"Il consiglio del coach in alto non mi piace cosi', sotto
+il cerchio deve sempre commentare la settimana, cosa e' previsto oggi e cosi' via."* La riga di
+consiglio in apertura, introdotta stamattina, e' tolta: quella scheda e' la lettura d'insieme e non
+un ordine. La modifica, quando ce n'e' una, avra' un riquadro suo.
+
+**E si guarda anche avanti.** *"Se sabato ho una gara dovrebbe capire che oggi che e' mercoledi' ha
+senso che io stia un po' piu' leggero sulle gambe, anche con la camminata."* La tabella della
+settimana gia' contiene i giorni a venire; mancava di dire che servono a qualcosa. Adesso la regola
+ha due direzioni: all'indietro cosa e' stato allenato decide cosa puo' essere oggi, in avanti un
+giorno che conta toglie carico a tutti quelli prima — camminata compresa, che e' comunque tempo sulle
+gambe.
+
+**Generazione a g4**, poche ore dopo g3, perche' g3 non aveva funzionato.
+
+**Quello che manca ancora**, ed e' la parte piu' grossa della richiesta: il riquadro **"Modifica
+consigliata"**, separato, che compare solo quando una modifica ha senso, con il contenuto e le
+motivazioni, e due bottoni — *"fallo modificare a Hybrx"* e *"modifica manualmente"*. Non e' in questo
+commit.

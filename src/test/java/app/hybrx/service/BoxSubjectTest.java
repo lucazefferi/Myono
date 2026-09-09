@@ -104,23 +104,27 @@ class BoxSubjectTest {
         assertThat(source)
                 .as("con il fuso e la data di oggi: l'istante da solo si legge in UTC, e la seduta"
                         + " della sera prima diventa quella di stamattina")
-                .contains("todays.forEach(session -> appendSession(text, session, zone, today, gym));");
+                .contains("todays.forEach(session -> appendSession(text, session, zone, today));");
 
         assertThat(source)
-                .as("e con gli esercizi della seduta: il coach chiamava \"corpo inferiore\" una"
-                        + " scheda full body, perche' della palestra riceveva solo il nome")
-                .contains("gymSessionsAmong(userId, recent)")
-                // Un pezzo che sta dentro a un solo letterale: la frase intera e' spezzata su due
-                // righe dalla concatenazione, e cercarla per esteso non la trova mai.
-                .contains("JUDGE THE SESSION FROM THESE");
+                .as("gli esercizi stanno nel contesto CONDIVISO: la frase sotto l'anello viene dalla"
+                        + " scheda del carico, che le righe dell'ultima seduta non le vede mai")
+                .contains("appendWhatWasTrained(text, userId);")
+                .contains("activity.inAppSessionId()")
+                // Un pezzo che sta dentro a un solo letterale: la frase intera e' spezzata dalla
+                // concatenazione, e cercarla per esteso non la trova mai.
+                .contains("JUDGE A GYM SESSION FROM THESE EXERCISES");
 
         assertThat(source)
-                .as("il consiglio concreto in apertura, e solo quando c'e'")
-                .contains("Consiglio del coach:")
-                .contains("OMIT THE LINE ENTIRELY when nothing needs adjusting");
+                .as("la scheda sotto l'anello commenta sempre la settimana, non si riduce a un"
+                        + " ordine: la modifica ha un riquadro suo")
+                .contains("ALWAYS comment on the week and on what is planned for today")
+                .doesNotContain("Consiglio del coach:");
         assertThat(source)
-                .as("gambe pesanti ieri, corsa limitata oggi: e' la richiesta, per esteso")
-                .contains("READ YESTERDAY INTO TODAY");
+                .as("i giorni intorno a oggi, in tutte e due le direzioni: ieri le gambe, sabato la"
+                        + " gara")
+                .contains("READ THE DAYS AROUND TODAY")
+                .contains("FORWARDS: a race");
         assertThat(source)
                 .as("without context the day is a report rather than coaching")
                 .contains("The sessions before today, for context:");

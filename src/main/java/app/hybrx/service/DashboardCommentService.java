@@ -451,9 +451,15 @@ public class DashboardCommentService {
      *       di leggere la seduta di ieri dentro l'allenamento di oggi. Nessuna di queste muove un
      *       fatto, quindi senza alzare la generazione le frasi gia' scritte sarebbero rimaste
      *       perfettamente combacianti e il coach nuovo non avrebbe mai parlato.
+     *   <li>{@code g4} — 2026-09-09, poche ore dopo g3, perche' g3 non aveva funzionato. Gli
+     *       esercizi erano finiti nella scheda dell'ultima seduta e non nel contesto condiviso, e
+     *       l'abbinamento fra attivita' e seduta confrontava istanti invece dell'id: non combaciava
+     *       mai. Adesso li leggono tutte le schede, la lettura dei giorni intorno guarda anche
+     *       avanti (una gara sabato cambia il mercoledi'), e la frase sotto l'anello torna a
+     *       commentare la settimana invece di ridursi a un ordine.
      * </ul>
      */
-    private static final String ADVICE_GENERATION = "g3";
+    private static final String ADVICE_GENERATION = "g4";
 
     /**
      * The fingerprint for one box: the shared figures, plus whatever else that box was told.
@@ -627,6 +633,7 @@ public class DashboardCommentService {
         // where the wrong reading came from. See RunningFormTrend.
         appendRunningFormTrend(text, userId);
         appendNotes(text, userId);
+        appendWhatWasTrained(text, userId);
         appendExerciseNotes(text, userId);
         appendThisWeek(text, userId);
         appendOtherBoxes(text, userId, box);
@@ -658,41 +665,30 @@ public class DashboardCommentService {
                         + " alone - it is all the athlete sees until they expand. Then a blank"
                         + " line, then three to five sentences of reasoning: which figure decided"
                         + " it, which goal it serves, what to do next and what to watch.\n"
-                        // Il consiglio concreto, e sta in cima perche' e' la riga che l'atleta
-                        // legge senza espandere. Chiesto cosi': una sezione, all'occorrenza, in
-                        // apertura, in cui il coach dice se alzare o abbassare i carichi, allungare
-                        // o accorciare la corsa, andare piu' forte o piu' piano.
-                        + "- WHEN YOU HAVE A CONCRETE ADJUSTMENT TO RECOMMEND, put it FIRST, on its"
-                        + " own line, opening with \"Consiglio del coach:\" (in Italian) or"
-                        + " \"Coach's advice:\" (in English). That line replaces the verdict as the"
-                        + " opening sentence, because it is the only line the athlete reads before"
-                        + " expanding, and an instruction they can act on is worth more there than"
-                        + " a summary of what they already did.\n"
-                        + "  An adjustment is ONE of these, never a list: raise or lower the load on"
-                        + " a named exercise; make the next run longer or shorter; go faster or"
-                        + " slower; rest instead. Name the thing and the direction - \"tieni lo"
-                        + " squat sul carico di oggi\", \"la corsa di domani falla 2 km piu' corta\","
-                        + " \"vai a ritmo facile, sopra 6:00/km\". A recommendation with no number"
-                        + " and no name in it is not one.\n"
-                        + "  OMIT THE LINE ENTIRELY when nothing needs adjusting. It is there when"
-                        + " it is earned; a coach that finds something to change every single day is"
-                        + " a coach nobody believes by the third day.\n"
-                        // Il pezzo che l'atleta ha chiesto per esteso: gambe pesanti ieri, corsa
-                        // limitata oggi. Il modello ora ha gli esercizi della seduta - vedi
-                        // appendWhatWasLifted - quindi puo' saperlo invece di indovinarlo dal nome.
-                        + "- READ YESTERDAY INTO TODAY. The exercises of each recent gym session are"
-                        + " listed above. What was trained decides what the next day can be, and"
-                        + " saying so is most of the value here: legs worked hard yesterday means"
-                        + " today's run will be slower and heavier whatever the plan says, and the"
-                        + " advice is to accept that - easy pace, shorter, or moved - rather than to"
-                        + " push into it and call the result a bad run. The same the other way: an"
-                        + " upper-body session leaves the legs fresh, and a run the day after it can"
-                        + " be the hard one of the week.\n"
-                        // La domanda finale, e non e' un vezzo: sotto questa frase c'e' la riga per
-                        // rispondere, e la risposta e' l'unico modo in cui il coach viene a sapere
-                        // cio' che nessun sensore gli dira' mai - come sta un polpaccio, com'e'
-                        // andata davvero una seduta, se un dolore e' passato.
-                        + "- END WITH EXACTLY ONE QUESTION, on its own line, addressed to them."
+                        // Il consiglio concreto NON sta piu' qui: "il consiglio del coach in alto
+                        // non mi piace cosi', sotto il cerchio deve sempre commentare la settimana,
+                        // cosa e' previsto oggi e cosi' via". Questa scheda torna a fare il suo
+                        // mestiere - la lettura d'insieme - e la modifica, quando ce n'e' una, avra'
+                        // un riquadro suo con i suoi due bottoni.
+                        + "- ALWAYS comment on the week and on what is planned for today. That is"
+                        + " what this card is: where the week stands, what today asks of them, and"
+                        + " what the two mean together. Do not turn it into a single instruction.\n"
+                        // Gambe pesanti ieri, corsa limitata oggi - e la gara che si avvicina, che
+                        // e' lo stesso ragionamento guardando avanti invece che indietro.
+                        + "- READ THE DAYS AROUND TODAY, both directions. The exercises of each"
+                        + " recent gym session are listed above and the week table shows what is"
+                        + " still to come.\n"
+                        + "  BACKWARDS: what was trained decides what the next day can be. Legs"
+                        + " worked hard yesterday means today's run will be slower and heavier"
+                        + " whatever the plan says, and the honest advice is to accept that - easy"
+                        + " pace, shorter, or moved - rather than to push into it and call the"
+                        + " result a bad run. An upper-body session leaves the legs fresh, and the"
+                        + " run after it can be the hard one of the week.\n"
+                        + "  FORWARDS: a race, or any day the athlete has said matters, changes"
+                        + " every day before it. The days leading up to one are for arriving fresh,"
+                        + " so load comes OUT of them - and that includes a walk, which is still"
+                        + " time on the legs. Say it in those terms: with a race on Saturday, a"
+                        + " Wednesday is not the day to make up a shortfall.\n"                        + "- END WITH EXACTLY ONE QUESTION, on its own line, addressed to them."
                         + " There is a line to answer it directly under your text, and the answer"
                         + " is the only way you ever learn the things no watch records. One"
                         + " question, never two, and never rhetorical: it must be answerable in a"
@@ -797,8 +793,7 @@ public class DashboardCommentService {
                     text.append("SECTION: everything the athlete trained today (")
                             .append(todays.size()).append(todays.size() == 1 ? " session" : " sessions")
                             .append(", newest first)\n");
-                    var gym = gymSessionsAmong(userId, recent);
-                    todays.forEach(session -> appendSession(text, session, zone, today, gym));
+                    todays.forEach(session -> appendSession(text, session, zone, today));
                     appendAgainstThePlan(text, userId, today);
                     // The days before it, so the reading can place today against them rather than
                     // describing it in isolation - which is the difference between a report and
@@ -806,7 +801,7 @@ public class DashboardCommentService {
                     List<ActivitySummary> earlier = recent.stream().filter(s -> !todays.contains(s)).toList();
                     if (!earlier.isEmpty()) {
                         text.append("\nThe sessions before today, for context:\n");
-                        earlier.forEach(session -> appendSession(text, session, zone, today, gym));
+                        earlier.forEach(session -> appendSession(text, session, zone, today));
                     }
                 } else if (recent.isEmpty()) {
                     text.append("SECTION: the athlete's most recent workout\n");
@@ -827,8 +822,7 @@ public class DashboardCommentService {
                             .append(". Speak about it in the past, never as something they have")
                             .append(" just done, and do not ask how they feel \"after today's")
                             .append(" session\" - there was not one.\n");
-                    var gym = gymSessionsAmong(userId, recent);
-                    recent.forEach(session -> appendSession(text, session, zone, today, gym));
+                    recent.forEach(session -> appendSession(text, session, zone, today));
                 }
             }
             case NUTRITION -> {
@@ -1153,6 +1147,77 @@ public class DashboardCommentService {
      * viene aperta; quella scritta durante una seduta e' cosa e' successo quel giorno, e ha una data.
      * Confonderle vorrebbe dire trattare un fastidio di tre settimane fa come una regola permanente.
      */
+    /**
+     * Gli esercizi davvero contenuti nelle sedute di palestra recenti.
+     *
+     * <p>Riferito due volte, con la schermata: il coach chiamava <i>"allenamento di forza per il
+     * corpo inferiore"</i> una scheda full body. Non aveva modo di saperlo. Di una seduta di
+     * palestra riceveva {@code Sport: STRENGTH} e il <b>nome della scheda</b> — "A-Forza", "Lunedi'"
+     * — e un modello a cui si da' un nome e si chiede di commentare un allenamento descrive
+     * l'allenamento che il nome suggerisce. Non inventava: mancava la risposta nel prompt.
+     *
+     * <p><b>Nel contesto condiviso e non nella scheda dell'ultima seduta.</b> Il primo tentativo lo
+     * mise li', e sbagliava meta' del bersaglio: la frase sotto l'anello viene dalla scheda del
+     * carico, che quelle righe non le vedeva mai. Le due schede sbagliavano la stessa cosa e solo
+     * una era stata corretta. Qui lo leggono tutte, e la scheda dell'ultima seduta lo legge come
+     * tutte le altre.
+     *
+     * <p><b>L'aggancio e' {@code inAppSessionId} e non l'istante di inizio.</b> Il primo tentativo
+     * abbinava attivita' e seduta confrontando il momento in cui erano cominciate: sono lo stesso
+     * momento, ma arrivano da due strade diverse — un {@code Timestamp} JDBC e un {@code Instant}
+     * mappato da JPA — e due rappresentazioni dello stesso istante non sono {@code equals} se
+     * differiscono di nanosecondi. Il risultato e' che non combaciava mai, in silenzio, e la
+     * correzione e' andata in produzione senza correggere niente. L'id della seduta era gia' sul
+     * sommario, ed e' la chiave esatta.
+     *
+     * <p>Nome, serie fatte su previste, e il carico piu' alto usato. Quei tre perche' sono quelli su
+     * cui gira un giudizio: quali muscoli sono stati lavorati decide cosa puo' essere il giorno
+     * dopo, le serie dicono se la seduta e' stata finita, il carico e' la cosa su cui l'atleta sta
+     * chiedendo se salire.
+     */
+    private void appendWhatWasTrained(StringBuilder text, UUID userId) {
+        LocalDate today = clock.today(userId);
+        ZoneId zone = clock.zoneOf(userId);
+        List<String> blocks = new ArrayList<>();
+        for (ActivitySummary activity : dashboard.summaryFor(userId).recentActivities()) {
+            if (activity.inAppSessionId() == null || blocks.size() >= MAX_GYM_SESSIONS_READ) {
+                continue;
+            }
+            workouts.find(userId, activity.inAppSessionId()).ifPresent(full -> {
+                List<WorkoutExerciseLogView> trained = full.exercisesTrained();
+                if (trained.isEmpty()) {
+                    return;
+                }
+                StringBuilder block = new StringBuilder("- \"" + full.planName() + "\", "
+                        + AthleteMoment.stamp(full.startedAt(), zone, today) + ":\n");
+                trained.stream().limit(MAX_EXERCISES_IN_PROMPT).forEach(exercise -> {
+                    long done = exercise.sets().stream().filter(WorkoutSetLogView::completed).count();
+                    block.append("  - ").append(exercise.exerciseName())
+                            .append(": ").append(done).append('/').append(exercise.sets().size())
+                            .append(done == 1 ? " set" : " sets");
+                    heaviestOf(exercise).ifPresent(kg ->
+                            block.append(", heaviest ").append(kg).append(" kg"));
+                    block.append('\n');
+                });
+                if (trained.size() > MAX_EXERCISES_IN_PROMPT) {
+                    block.append("  - and ").append(trained.size() - MAX_EXERCISES_IN_PROMPT)
+                            .append(" more.\n");
+                }
+                blocks.add(block.toString());
+            });
+        }
+        if (blocks.isEmpty()) {
+            return;
+        }
+        text.append("\nWHAT WAS ACTUALLY IN THE RECENT GYM SESSIONS, newest first.\n");
+        blocks.forEach(text::append);
+        text.append("JUDGE A GYM SESSION FROM THESE EXERCISES AND NEVER FROM ITS NAME. A schedule"
+                + " called \"A-Forza\" or \"Lunedi'\" says nothing about which muscles it worked,"
+                + " and describing it from the name is how a full-body session gets called a"
+                + " lower-body one. If the exercises cover the whole body, say so; if they are all"
+                + " legs, say that.\n");
+    }
+
     private void appendExerciseNotes(StringBuilder text, UUID userId) {
         List<String> written = new ArrayList<>();
         for (TrainingPlanView plan : plans.recent(userId)) {
@@ -2005,11 +2070,6 @@ public class DashboardCommentService {
 
     private void appendSession(StringBuilder text, ActivitySummary session,
             ZoneId zoneOf, LocalDate todayOf) {
-        appendSession(text, session, zoneOf, todayOf, java.util.Map.of());
-    }
-
-    private void appendSession(StringBuilder text, ActivitySummary session,
-            ZoneId zoneOf, LocalDate todayOf, java.util.Map<Instant, WorkoutSessionView> gymSessions) {
         text.append("- Sport: ").append(session.sportType()).append('\n');
         if (session.title() != null) {
             text.append("- Called: ").append(session.title()).append('\n');
@@ -2049,87 +2109,6 @@ public class DashboardCommentService {
         // then read a number that appears nowhere in the interface and means nothing on its own.
         // The duration, the distance and the heart rate above it say the same thing in units
         // anybody owns.
-        appendWhatWasLifted(text, session, gymSessions);
-    }
-
-    /**
-     * The exercises actually in a gym session, for the sessions performed in the application.
-     *
-     * <p>Reported with a screenshot: the coach called a full-body card <i>"il tuo allenamento di
-     * forza per il corpo inferiore"</i>. It had no way of knowing better. All it received about a
-     * gym session was {@code Sport: STRENGTH} and the schedule's <b>name</b> — so "A-Forza" or
-     * "Lunedì" is all there was, and a model handed a name and asked to comment on a workout will
-     * describe the workout the name suggests. <i>"Il coach deve leggere e valutare gli esercizi
-     * presenti in scheda."</i>
-     *
-     * <p>Name, sets done against sets planned, and the heaviest load actually used. Those three are
-     * what a judgement needs: which muscles were worked decides what the next day can be, the sets
-     * say whether the session was finished, and the load is the thing the athlete is asking whether
-     * to raise. Every rep of every set would be four times the text for a detail no advice turns on.
-     *
-     * <p>Matched on the start instant, which is exact rather than approximate: the companion
-     * activity of an in-app workout is created with the session's own {@code startedAt}. An
-     * imported run has no session behind it and gets nothing, which is right — there are no
-     * exercises to read.
-     */
-    private void appendWhatWasLifted(StringBuilder text, ActivitySummary session,
-            java.util.Map<Instant, WorkoutSessionView> gymSessions) {
-        WorkoutSessionView full = gymSessions.get(session.startTime());
-        if (full != null) {
-            appendExercisesOf(text, full);
-        }
-    }
-
-    /**
-     * The in-app gym sessions behind these activities, read in full, keyed by when they started.
-     *
-     * <p>Read once for the whole section rather than once per line, and only for the few that are
-     * actually gym sessions: reading one costs a query, and the list this walks is every recent
-     * workout including the runs, which have nothing to read.
-     */
-    private java.util.Map<Instant, WorkoutSessionView> gymSessionsAmong(
-            UUID userId, List<ActivitySummary> recent) {
-        java.util.Set<Instant> started = recent.stream()
-                .filter(activity -> SportType.STRENGTH.id().equals(activity.sportType()))
-                .map(ActivitySummary::startTime)
-                .collect(java.util.stream.Collectors.toSet());
-        if (started.isEmpty()) {
-            return java.util.Map.of();
-        }
-        java.util.Map<Instant, WorkoutSessionView> found = new java.util.LinkedHashMap<>();
-        for (WorkoutSessionSummary summary : workouts.recent(userId)) {
-            if (found.size() >= MAX_GYM_SESSIONS_READ) {
-                break;
-            }
-            if (started.contains(summary.startedAt())) {
-                workouts.find(userId, summary.id())
-                        .ifPresent(full -> found.put(summary.startedAt(), full));
-            }
-        }
-        return found;
-    }
-
-    private void appendExercisesOf(StringBuilder text, WorkoutSessionView full) {
-        List<WorkoutExerciseLogView> trained = full.exercisesTrained();
-        if (trained.isEmpty()) {
-            return;
-        }
-        text.append("- What was actually in it, exercise by exercise. JUDGE THE SESSION FROM THESE"
-                + " AND NOT FROM ITS NAME: a schedule called \"A-Forza\" or \"Lunedì\" says"
-                + " nothing about which muscles it worked, and describing it from the name is how"
-                + " a full-body session gets called a lower-body one.\n");
-        trained.stream().limit(MAX_EXERCISES_IN_PROMPT).forEach(exercise -> {
-            long done = exercise.sets().stream().filter(WorkoutSetLogView::completed).count();
-            text.append("  - ").append(exercise.exerciseName())
-                    .append(": ").append(done).append('/').append(exercise.sets().size())
-                    .append(done == 1 ? " set" : " sets");
-            heaviestOf(exercise).ifPresent(kg -> text.append(", heaviest ").append(kg).append(" kg"));
-            text.append('\n');
-        });
-        if (trained.size() > MAX_EXERCISES_IN_PROMPT) {
-            text.append("  - and ").append(trained.size() - MAX_EXERCISES_IN_PROMPT)
-                    .append(" more.\n");
-        }
     }
 
     /** The heaviest load actually logged on an exercise, which is the one a raise is judged from. */
