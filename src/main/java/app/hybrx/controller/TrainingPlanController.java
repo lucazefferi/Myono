@@ -270,11 +270,23 @@ public class TrainingPlanController {
         return vision.read(userId, taken.images());
     }
 
+    /**
+     * Adds one exercise, with its serie already in place.
+     *
+     * <p>{@code sets} is the whole of the change asked for from production: <i>"quando inserisco un
+     * nuovo esercizio deve esserci un comando rapido per impostare immediatamente il numero di serie
+     * senza dover ogni volta cliccare aggiungi serie"</i>. Three sets used to be three presses and
+     * three round trips to create three identical empty rows.
+     *
+     * <p>Optional, and absent means none — which is what every caller that is not this form sends,
+     * and what the form itself did before the field existed.
+     */
     @PostMapping("/plans/{planId}/exercises")
     public String addExercise(@PathVariable UUID planId, @RequestParam String name,
             @RequestParam(required = false) String notes,
+            @RequestParam(required = false) Integer sets,
             @RequestHeader(value = "HX-Request", required = false) String htmx, Model model) {
-        plans.addExercise(currentUser.get().id(), planId, name, notes);
+        plans.addExercise(currentUser.get().id(), planId, name, notes, sets);
         return answer(planId, null, htmx, model);
     }
 

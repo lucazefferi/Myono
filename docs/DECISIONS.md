@@ -3026,3 +3026,57 @@ scheda, cioe' nel contesto condiviso. Li' l'oggetto della verifica e' *dove* sta
 cosa produce — e quello lo esegue il test sopra.
 
 **Generazione a g5**, terza volta in un giorno.
+
+---
+
+## 2026-09-10 — La sezione schede palestra, alleggerita in tre punti
+
+*"Rifacciamo la sezione crea schede palestra, fa schifo ora e' troppo complessa."* Tre cose precise,
+con tre schermate. Sono partite tutte e tre dallo stesso posto: l'editor di una scheda tratta una
+scheda appena creata esattamente come una scheda piena.
+
+**Il "+" era la cosa piu' piccola della pagina.** *"Rendi piu' evidente il comando per creare una
+nuova scheda e ingrandiscilo."* Era una pastiglia da 13px di fianco al titolo, alta quanto una riga
+di testo — nata da una richiesta opposta, comprimere il campo "Nome della scheda" piu' un bottone
+Crea a tutta larghezza che occupavano piu' spazio del resto della pagina. La compressione e' andata
+oltre: l'unica cosa che si viene a fare qui la prima volta era diventata l'elemento meno visibile
+della schermata. Ora e' pieno, del colore d'accento, largo quanto la carta e sotto il testo invece
+che accanto — l'ultima cosa che si legge prima della lista. In colonna a ogni larghezza: affiancato
+al titolo su uno schermo grande tornerebbe stretto, che e' il difetto segnalato.
+
+**Tre comandi per una scheda che non c'e'.** *"Non ha senso avere comandi per eseguire eliminare e
+modificare una scheda che NON ESISTE ANCORA."* Il "+" crea la riga nel database e porta dritto
+nell'editor, quindi la prima cosa che si vedeva di una scheda nuova erano "Esegui" spento, "Elimina"
+rosso e "Modifica scheda" su zero esercizi. Tre bottoni che non fanno niente, in cima alla pagina
+dove si sta scrivendo la scheda.
+
+Spariscono finche' non c'e' almeno un esercizio. Al loro posto una riga che dice cosa fare e un
+**"Annulla"**. L'annulla resta, e la ragione va scritta perche' e' l'unica parte che si discosta da
+quello che e' stato chiesto: la riga nel database esiste gia' dal momento del "+", e dalla libreria
+una scheda non si elimina. Senza una via d'uscita, una scheda aperta per sbaglio resterebbe li' per
+sempre. Non e' "Elimina scheda", non e' rosso e non chiede conferma: non c'e' ancora niente da
+perdere.
+
+**Tre serie erano tre pressioni.** *"Quando inserisco un nuovo esercizio deve esserci un comando
+rapido per impostare immediatamente il numero di serie senza dover ogni volta cliccare aggiungi
+serie."* Ogni pressione era un POST, uno scambio dell'intero costruttore e una riga vuota identica
+alle altre due. Ora il modulo che aggiunge l'esercizio porta anche il numero di serie, con
+l'etichetta accanto al campo e non dentro — un 3 gia' scritto in una casella vuota non si legge come
+"serie". Parte da 3, accetta 0 (che e' il comportamento di prima, ed e' giusto per chi vuole solo
+segnare il nome), e si taglia al massimo della scheda invece di rifiutare: da un campo numerico un
+browser lascia scrivere 900, e la risposta onesta a 900 serie sono le dodici che una scheda ammette,
+non una pagina d'errore. Le serie nascono vuote — nome ed esercizi sono la struttura, i carichi si
+scrivono dopo, spesso in palestra — e il recupero glielo mette `RestPeriod`, lo stesso che avrebbero
+avuto aggiunte una a una.
+
+**Deliberatamente non fatto.** La riga "aggiungi serie" dentro a un esercizio non ha preso il
+contatore: sarebbe stato il quarto controllo su quella riga, e la richiesta parla dell'inserimento
+di un esercizio nuovo. La scansione da foto e "scrivila tu, Hybrx" non sono state toccate — su una
+scheda vuota sono esattamente le due cose che servono, e restano dove sono.
+
+**I test eseguono il codice.** `QuickSetsOnNewExerciseTest` chiama `addExercise` e conta le serie che
+escono, compreso il taglio a dodici e lo zero. `UnbornPlanTest` **rende davvero il frammento** con un
+piano vuoto e uno con un esercizio, e guarda cosa esce: la condizione e l'inclusione sullo stesso tag
+sono l'errore ricorrente di questo progetto, e un test che leggesse il sorgente troverebbe la riga
+giusta mentre la pagina disegna il blocco comunque. Verificato che morda: sostituita la condizione
+con `${false}`, fallisce.

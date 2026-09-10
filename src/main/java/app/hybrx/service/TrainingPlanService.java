@@ -188,11 +188,30 @@ public class TrainingPlanService {
         });
     }
 
+    /**
+     * Adds an exercise and, when asked, its empty serie in the same write.
+     *
+     * <p>The count is clamped rather than refused. It arrives from a number field that a browser
+     * will happily let somebody type 900 into, and the honest answer to "900 serie" is the twelve
+     * this schedule allows, not an error page over a field nobody meant to abuse.
+     *
+     * <p>The sets are created empty on purpose: the name of the exercise and how many serie it has
+     * are the structure, and the loads are filled in afterwards — often in the gym, on the day.
+     * Their rest comes from {@link RestPeriod} exactly as it does for a set added one at a time, so
+     * a quick three and three presses of "aggiungi serie" produce the same rows.
+     *
+     * @param sets how many empty serie to create, or null for none
+     */
     @Transactional
-    public void addExercise(UUID userId, UUID planId, String name, String notes) {
-        plans.findByIdAndUserId(planId, userId)
-                .ifPresent(plan -> plan.addExercise(ids.newId(),
-                        exerciseName(name), clean(notes, null, 300)));
+    public void addExercise(UUID userId, UUID planId, String name, String notes, Integer sets) {
+        int wanted = sets == null ? 0 : Math.max(0, Math.min(sets, MAX_SETS_PER_EXERCISE));
+        plans.findByIdAndUserId(planId, userId).ifPresent(plan -> {
+            TrainingPlanExercise added = plan.addExercise(ids.newId(),
+                    exerciseName(name), clean(notes, null, 300));
+            for (int i = 0; i < wanted; i++) {
+                added.addSet(ids.newId(), null, null, rest.fillIfMissing(null, null));
+            }
+        });
     }
 
     /**

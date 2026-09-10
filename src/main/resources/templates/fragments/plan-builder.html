@@ -207,7 +207,26 @@
                    form="plan-save" th:value="${plan.name()}">
         </div>
 
+        <!--/*
+          ---------- Esegui, elimina, modifica: solo su una scheda che esiste ----------
+
+          "Non ha senso avere comandi per eseguire eliminare e modificare una scheda che NON ESISTE
+          ANCORA". Il "+" della libreria crea la riga e porta qui, quindi la prima cosa che si vede
+          di una scheda nuova erano tre comandi: "Esegui" spento, "Elimina" rosso e "Modifica" su
+          zero esercizi. Tre bottoni che non fanno niente in cima alla pagina dove si sta scrivendo
+          la scheda.
+
+          Spariscono finche' non c'e' almeno un esercizio, e al loro posto c'e' una riga che dice
+          cosa fare e un "Annulla". L'annulla resta perche' la riga nel database c'e' gia': senza,
+          una scheda aperta per sbaglio non avrebbe piu' modo di essere tolta - dalla libreria non
+          si elimina. Non e' "Elimina scheda" e non chiede conferma: non c'e' ancora niente da
+          perdere.
+
+          Il th:unless sta su un th:block e non sulla stessa riga del div, per l'abitudine di
+          questo file: th:if ha precedenza 300 e perde contro qualsiasi inclusione sullo stesso tag.
+        */-->
         <!--/* No hx-post: this one leaves for the Tracker, which is a navigation, not a swap. */-->
+        <th:block th:unless="${plan.isEmpty()}">
         <div class="plan-actions">
             <form th:action="@{'/plans/' + ${plan.id()} + '/execute'}" method="post">
                 <button class="btn btn-primary" type="submit"
@@ -240,6 +259,17 @@
                 <span class="when-editing" th:text="#{plan.edit.done}">Done</span>
             </label>
 
+        </div>
+        </th:block>
+
+        <div class="plan-unborn" th:if="${plan.isEmpty()}">
+            <p class="muted" th:text="#{plan.unborn}">
+                Name it and add the first exercise: it can be run once it has one.
+            </p>
+            <form th:action="@{'/plans/' + ${plan.id()} + '/delete'}" method="post">
+                <button class="btn btn-quiet" type="submit"
+                        th:text="#{plan.abandon}">Cancel</button>
+            </form>
         </div>
     </div>
 
@@ -382,6 +412,25 @@
                    th:attr="placeholder=#{plan.field.exercise},aria-label=#{plan.field.exercise}">
             <input type="text" name="notes" maxlength="300"
                    th:attr="placeholder=#{plan.field.notes},aria-label=#{plan.field.notes}">
+            <!--/*
+              Quante serie, subito. "Quando inserisco un nuovo esercizio deve esserci un comando
+              rapido per impostare immediatamente il numero di serie senza dover ogni volta cliccare
+              aggiungi serie": tre serie erano tre pressioni, ognuna con il suo giro sul server e il
+              suo scambio della pagina, per creare tre righe identiche e vuote.
+
+              Un campo numerico con l'etichetta accanto e non un segnaposto: un numero gia' scritto
+              dentro a un campo vuoto non si legge come "serie", si legge come un valore qualsiasi.
+              Parte da 3 perche' e' la scheda che si scrive piu' spesso, e accetta 0 per chi vuole
+              solo il nome dell'esercizio - era il comportamento di prima e resta possibile.
+
+              Le serie nascono vuote: nome dell'esercizio e numero di serie sono la struttura, i
+              carichi si scrivono dopo. Il recupero lo mette RestPeriod, come per ogni altra serie.
+            */-->
+            <label class="plan-add-sets">
+                <span th:text="#{plan.field.sets}">Sets</span>
+                <input type="number" name="sets" min="0" max="12" step="1" value="3"
+                       th:attr="aria-label=#{plan.field.sets}">
+            </label>
             <button class="btn btn-primary" type="submit"
                     th:text="#{plan.exercise.add}">Add exercise</button>
         </form>

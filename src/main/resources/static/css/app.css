@@ -1823,50 +1823,85 @@ input[type="file"] {
 .plan-add input[type="number"] { flex: 0 0 96px; }
 .plan-add button { flex: 0 0 auto; }
 
-/* ---------- Compact "create a schedule" ----------
-   The name field and the full-width Crea button are gone: creating a schedule is a small "+"
-   beside the heading that lands straight in the detailed editor (name, exercises and photo scan
-   all live there). The row is the title/intro on one side and the pill on the other, wrapping the
-   pill under the text on a narrow screen. */
+/* ---------- "Crea una nuova scheda" ----------
+   Era un "+" in pastello di fianco al titolo, alto quanto una riga di testo: la cosa piu' piccola
+   sulla pagina era l'unica che ci si viene a fare la prima volta. "Rendi piu' evidente il comando
+   per creare una nuova scheda e ingrandiscilo" - quindi pieno, largo quanto la carta e sotto il
+   testo invece che accanto, cioe' l'ultima cosa che si legge prima della lista.
+
+   La riga resta in colonna a ogni larghezza: affiancato al titolo tornerebbe stretto sullo schermo
+   grande, che e' esattamente il difetto segnalato. */
 .plan-head {
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 14px;
-  flex-wrap: wrap;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 16px;
 }
-.plan-head-text { flex: 1 1 240px; min-width: 0; }
+.plan-head-text { min-width: 0; }
 .plan-head-text .page-title { margin-top: 0; }
-.plan-new-form { flex: 0 0 auto; }
+.plan-new-form { margin: 0; }
 .plan-new {
-  display: inline-flex;
+  display: flex;
+  width: 100%;
   align-items: center;
-  gap: 9px;
-  padding: 7px 14px 7px 8px;
-  border: 1px solid var(--accent-line);
-  border-radius: 999px;
-  background: transparent;
-  color: var(--accent-text);
+  justify-content: center;
+  gap: 12px;
+  padding: 17px 20px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: var(--accent);
+  color: var(--on-accent);
   font: inherit;
-  font-size: 13px;
-  line-height: 1;
-  white-space: nowrap;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.2;
   cursor: pointer;
 }
-.plan-new:hover { border-color: var(--accent); background: var(--accent-soft); }
+.plan-new:hover { filter: brightness(1.06); }
+/* Il cerchio non e' piu' l'accento su fondo trasparente ma un buco nell'accento: sopra il pieno
+   un secondo pieno dello stesso colore sarebbe invisibile. */
 .plan-new-plus {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 24px;
-  height: 24px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
-  background: var(--accent);
-  color: var(--on-accent);
-  font-size: 19px;
+  background: rgba(0, 0, 0, 0.16);
+  color: inherit;
+  font-size: 22px;
   font-weight: 700;
   line-height: 1;
 }
+
+/* ---------- Una scheda che non esiste ancora ----------
+   Esegui, elimina e modifica spariscono finche' non c'e' un esercizio; qui restano la riga che
+   dice cosa fare e l'annulla, che e' l'unica via d'uscita da una scheda aperta per sbaglio. */
+.plan-unborn {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 16px;
+}
+.plan-unborn p { margin: 0; flex: 1 1 220px; min-width: 0; }
+.plan-unborn form { margin: 0; flex: 0 0 auto; }
+.plan-unborn .btn { margin: 0; }
+
+/* Quante serie, sull'atto di aggiungere l'esercizio. L'etichetta sta accanto al campo e non dentro:
+   un 3 gia' scritto in una casella vuota non dice "serie". */
+.plan-add-sets {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+  margin: 0;
+  color: var(--mut);
+  font-size: 13px;
+  white-space: nowrap;
+}
+.plan-add-sets input[type="number"] { flex: 0 0 68px; width: 68px; margin: 0; }
 
 .plan-inline {
   display: flex;
