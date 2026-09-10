@@ -1274,10 +1274,21 @@ Compressione gzip per HTML/JSON (> 1 KB); asset statici con fingerprint e
 
 | Risorsa | Allocazione | Note |
 |---|---|---|
-| JVM | heap 1,5 GB (`-XX:MaxRAMPercentage=55`) | SSR + cache Caffeine hanno footprint modesto |
+| JVM | `-XX:MaxRAMPercentage=55` del container, quanto grande lo decide Railway | SSR + cache Caffeine hanno footprint modesto |
 | PostgreSQL | shared_buffers 512 MB, work_mem 16 MB | Co-locato nell'MVP |
 | Disco | telemetria ~35 GB/anno non compressa → ~3–5 GB compressa; .FIT ~2 GB/anno | Alert all'80% |
 | Margine | 50 utenti attivi/giorno ≈ < 1 req/s media, picchi ~20 req/s | Il dimensionamento è guidato dall'import, non dal traffico |
+
+> **[v1.2] (2026-09-10)** La riga della JVM diceva «heap 1,5 GB». Il numero non è mai stato
+> nostro: il `Dockerfile` fissa una **percentuale** (`-XX:MaxRAMPercentage=55`), e quanta memoria
+> abbia il container lo decide Railway. Con gli 8 GB di fine agosto il soffitto dell'heap era 4,4
+> GB, con i 4 GB di adesso è 2,2 — mai 1,5. Un numero fisso qui dentro sarebbe rimasto indietro a
+> ogni cambio di piano, che è esattamente quello che è successo: è stato letto guardando un picco
+> di memoria a 9,64 GB del 31 agosto, e non tornava con niente di quello che si vedeva.
+>
+> Il picco, per inciso, erano **due container insieme**: sei deploy fra le 20:00 e le 21:00 UTC di
+> quel giorno, e durante un rilascio il vecchio serve ancora mentre il nuovo alloca il suo heap.
+> Sopra il limite di un container solo non ci può andare un container solo.
 
 ---
 
