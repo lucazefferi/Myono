@@ -115,6 +115,29 @@
                     <button class="btn btn-secondary btn-run" type="submit"
                             th:text="#{plan.execute}">Esegui Scheda</button>
                 </form>
+                <!--/*
+                  Eliminare una scheda da qui: "comando rapido in piccolo rosso per eliminare ogni
+                  scheda, con richiesta di conferma".
+
+                  Prima si eliminava solo da dentro l'editor, il che voleva dire aprire una scheda per
+                  buttarla - e una scheda creata per sbaglio, che nell'editor non ha piu' i suoi
+                  comandi, non aveva alcuna via d'uscita. Ora ce l'ha qui, dove si guardano tutte
+                  insieme ed e' il momento in cui ci si accorge che una e' di troppo.
+
+                  Piccolo e rosso di proposito: rosso perche' non si torna indietro, piccolo perche'
+                  sta accanto a "esegui", che e' quello che si viene a fare in questa pagina novantanove
+                  volte su cento.
+
+                  La conferma e' quella di sempre, data-confirm sul modulo: la stessa domanda, con le
+                  stesse parole, dell'elimina dentro l'editor. Il dialogo lo apre app.js in fase di
+                  cattura, prima che HTMX veda l'evento.
+                */-->
+                <form class="plan-card-delete" method="post"
+                      th:action="@{'/plans/' + ${plan.id()} + '/delete'}"
+                      th:attr="data-confirm=#{plan.deleteConfirm}">
+                    <button class="plan-card-delete-btn" type="submit"
+                            th:text="#{plan.delete}">Delete</button>
+                </form>
             </li>
         </ul>
         <!--/*

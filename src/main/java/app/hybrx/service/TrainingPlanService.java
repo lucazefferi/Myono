@@ -195,12 +195,17 @@ public class TrainingPlanService {
      * will happily let somebody type 900 into, and the honest answer to "900 serie" is the twelve
      * this schedule allows, not an error page over a field nobody meant to abuse.
      *
-     * <p>The sets are created empty on purpose: the name of the exercise and how many serie it has
-     * are the structure, and the loads are filled in afterwards — often in the gym, on the day.
-     * Their rest comes from {@link RestPeriod} exactly as it does for a set added one at a time, so
-     * a quick three and three presses of "aggiungi serie" produce the same rows.
+     * <p>The serie are created completely blank — no reps, no load, and no rest either. The rest was
+     * filled in from the textbook here, and it is what made the first version of this useless: three
+     * rows reading "1  90s", "2  90s", "3  90s", with nothing to fill in and nothing that had been
+     * asked for. A blank set is drawn by the builder as its own three fields, which is the point of
+     * choosing a number in the first place — see {@link app.hybrx.dto.PlanSetView#isVirgin()}.
      *
-     * @param sets how many empty serie to create, or null for none
+     * <p>The textbook rest still arrives, at the save: {@code saveAll} fills it in for any set left
+     * without one, reading the reps that have by then been typed. Which is the better moment for it
+     * — a rest guessed from reps nobody has written yet is a guess about nothing.
+     *
+     * @param sets how many blank serie to open, or null for none
      */
     @Transactional
     public void addExercise(UUID userId, UUID planId, String name, String notes, Integer sets) {
@@ -209,7 +214,7 @@ public class TrainingPlanService {
             TrainingPlanExercise added = plan.addExercise(ids.newId(),
                     exerciseName(name), clean(notes, null, 300));
             for (int i = 0; i < wanted; i++) {
-                added.addSet(ids.newId(), null, null, rest.fillIfMissing(null, null));
+                added.addSet(ids.newId(), null, null, null);
             }
         });
     }
@@ -302,14 +307,21 @@ public class TrainingPlanService {
         plans.findByIdAndUserId(planId, userId).ifPresent(plan -> plan.removeExercise(exerciseId));
     }
 
+    /**
+     * Opens one more blank set at the end of an exercise.
+     *
+     * <p>It used to take reps, load and rest, because the way to add a set was to type them into a
+     * row of fields and press a button. Now the row of fields <em>is</em> the set: the "+" opens a
+     * blank one and the athlete types into it, so there is nothing left for this to carry.
+     *
+     * <p>Blank all the way down, rest included, for the reason in {@link #addExercise}: the textbook
+     * rest is filled in at the save, when there are reps to read it from.
+     */
     @Transactional
-    public void addSet(UUID userId, UUID planId, UUID exerciseId, String reps,
-            BigDecimal weightKg, Short restSeconds) {
-        String cleanedReps = clean(reps, null, 20);
+    public void addSet(UUID userId, UUID planId, UUID exerciseId) {
         plans.findByIdAndUserId(planId, userId)
                 .flatMap(plan -> plan.exercise(exerciseId))
-                .ifPresent(exercise -> exercise.addSet(ids.newId(), cleanedReps, weightKg,
-                        rest.fillIfMissing(cleanedReps, restSeconds)));
+                .ifPresent(exercise -> exercise.addSet(ids.newId(), null, null, null));
     }
 
     @Transactional

@@ -18,4 +18,19 @@ public record PlanSetView(UUID id, short position, String reps, BigDecimal weigh
     public String describe() {
         return SetDescription.of(reps, weightKg);
     }
+
+    /**
+     * A set nobody has written anything into yet.
+     *
+     * <p>The builder shows these as their own fields rather than as a line to read, because there is
+     * nothing to read: a row saying <i>"1  90s"</i> and nothing else is what a schedule looks like
+     * when three serie are opened at once, and it was reported exactly that way — <i>"ti sembra una
+     * cosa sensata?"</i>. A virgin row is a row to fill in, so it arrives already open.
+     *
+     * <p>Rest counts. It is filled in from the textbook when the schedule is saved, so a set that
+     * only has a rest has still had nothing said about it by the athlete.
+     */
+    public boolean isVirgin() {
+        return reps == null && weightKg == null && restSeconds == null;
+    }
 }

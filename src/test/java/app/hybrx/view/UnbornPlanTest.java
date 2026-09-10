@@ -3,6 +3,7 @@ package app.hybrx.view;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import app.hybrx.dto.PlanExerciseView;
+import app.hybrx.dto.PlanSetView;
 import app.hybrx.dto.TrainingPlanView;
 import java.time.Instant;
 import java.util.List;
@@ -42,6 +43,12 @@ class UnbornPlanTest {
 
     private static TrainingPlanView empty() {
         return new TrainingPlanView(UUID.randomUUID(), "Scheda", List.of(), 0, Instant.now());
+    }
+
+    private static TrainingPlanView withSet(PlanSetView set) {
+        return new TrainingPlanView(UUID.randomUUID(), "Push Day",
+                List.of(new PlanExerciseView(UUID.randomUUID(), "Panca piana", null, List.of(set))),
+                1, Instant.now());
     }
 
     private static TrainingPlanView withOneExercise() {
@@ -98,9 +105,8 @@ class UnbornPlanTest {
                 .as("la fila dei tre comandi non viene disegnata affatto")
                 .doesNotContain("plan-actions");
         assertThat(markup)
-                .as("al suo posto la riga che dice cosa fare, e la via d'uscita")
-                .contains("plan-unborn")
-                .contains("/delete");
+                .as("al suo posto la riga che dice cosa fare")
+                .contains("plan-unborn");
     }
 
     @Test
@@ -123,5 +129,39 @@ class UnbornPlanTest {
                 .as("il campo viaggia con il modulo che aggiunge l'esercizio")
                 .contains("name=\"sets\"")
                 .contains("plan-add-sets");
+    }
+
+    /**
+     * Una serie vergine si disegna come i suoi campi, una scritta come una riga da leggere.
+     *
+     * <p>E' il difetto per cui la prima versione del contatore e' stata ritirata: apriva tre serie e
+     * sullo schermo comparivano tre righe che dicevano solo "90s", senza modo di scriverci dentro se
+     * non scoprendo l'interruttore "Modifica scheda" in cima alla pagina.
+     */
+    @Test
+    @DisplayName("la riga vergine e' gia' aperta, quella scritta no")
+    void aBlankSetComesOpen() {
+        String blank = render(withSet(new PlanSetView(UUID.randomUUID(), (short) 1, null, null, null)));
+        assertThat(blank)
+                .as("nessuno ci ha ancora scritto niente: e' una riga da compilare")
+                .contains("plan-set-blank");
+
+        String written = render(withSet(
+                new PlanSetView(UUID.randomUUID(), (short) 1, "8", null, (short) 90)));
+        assertThat(written)
+                .as("una serie scritta si legge, e si corregge da Modifica scheda")
+                .doesNotContain("plan-set-blank");
+    }
+
+    @Test
+    @DisplayName("il + apre la serie dopo, e non porta campi con se'")
+    void thePlusCarriesNoFields() {
+        String markup = render(withSet(
+                new PlanSetView(UUID.randomUUID(), (short) 1, "8", null, (short) 90)));
+
+        assertThat(markup).contains("plan-set-plus");
+        assertThat(markup)
+                .as("la riga di campi non sta piu' sotto in attesa di essere spedita")
+                .doesNotContain("name=\"weightKg\"");
     }
 }

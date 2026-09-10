@@ -216,11 +216,10 @@
           zero esercizi. Tre bottoni che non fanno niente in cima alla pagina dove si sta scrivendo
           la scheda.
 
-          Spariscono finche' non c'e' almeno un esercizio, e al loro posto c'e' una riga che dice
-          cosa fare e un "Annulla". L'annulla resta perche' la riga nel database c'e' gia': senza,
-          una scheda aperta per sbaglio non avrebbe piu' modo di essere tolta - dalla libreria non
-          si elimina. Non e' "Elimina scheda" e non chiede conferma: non c'e' ancora niente da
-          perdere.
+          Spariscono finche' non c'e' almeno un esercizio, e al loro posto resta una riga che dice
+          cosa fare. Nessun "Annulla": la scheda aperta per sbaglio si elimina dalla libreria, dove
+          ogni riga ha adesso il suo comando rosso - il che e' anche il posto giusto, visto che e'
+          guardandole tutte insieme che ci si accorge che una e' di troppo.
 
           Il th:unless sta su un th:block e non sulla stessa riga del div, per l'abitudine di
           questo file: th:if ha precedenza 300 e perde contro qualsiasi inclusione sullo stesso tag.
@@ -262,15 +261,9 @@
         </div>
         </th:block>
 
-        <div class="plan-unborn" th:if="${plan.isEmpty()}">
-            <p class="muted" th:text="#{plan.unborn}">
-                Name it and add the first exercise: it can be run once it has one.
-            </p>
-            <form th:action="@{'/plans/' + ${plan.id()} + '/delete'}" method="post">
-                <button class="btn btn-quiet" type="submit"
-                        th:text="#{plan.abandon}">Cancel</button>
-            </form>
-        </div>
+        <p class="muted plan-unborn" th:if="${plan.isEmpty()}" th:text="#{plan.unborn}">
+            Name it and add the first exercise: it can be run once it has one.
+        </p>
     </div>
 
     <!--/* One card per exercise: its sets, then the row that adds another. */-->
@@ -346,7 +339,23 @@
         </p>
 
         <ul class="plan-sets" th:unless="${exercise.sets().isEmpty()}">
-            <li th:each="set, st : ${exercise.sets()}" class="plan-set">
+            <!--/*
+              ---------- una serie vergine e' gia' aperta ----------
+
+              "Le righe saranno vergini, ossia coi campi per ripetizioni carico e riposo vuoti."
+
+              Una serie in cui nessuno ha ancora scritto niente non ha niente da leggere: la prima
+              versione del contatore ne apriva tre e sullo schermo comparivano "1 90s", "2 90s",
+              "3 90s" - tre righe identiche, il recupero messo dal manuale e nessun modo di scriverci
+              dentro senza scoprire l'interruttore "Modifica scheda" in cima alla pagina. Quindi la
+              riga vergine si disegna direttamente come i suoi tre campi.
+
+              Una serie compilata resta una riga da leggere, e per correggerla c'e' "Modifica scheda"
+              come sempre: la modalita' di lettura serve proprio a rivedere una scheda finita senza
+              guardarla attraverso venti caselle di testo.
+            */-->
+            <li th:each="set, st : ${exercise.sets()}" class="plan-set"
+                th:classappend="${set.isVirgin()} ? 'plan-set-blank' : ''">
                 <span class="plan-set-index" th:text="${set.position()}">1</span>
 
                 <span class="plan-set-read">
@@ -388,19 +397,30 @@
             </li>
         </ul>
 
-        <!--/* Every field optional: writing down "Panca piana" before deciding the weights is normal. */-->
-        <form class="plan-add"
+        <!--/*
+          ---------- il "+" per la serie dopo ----------
+
+          "Subito sotto un ulteriore segnalino piu' per aggiungere eventuali nuove serie."
+
+          Non manda piu' niente: la riga di campi non sta piu' qui sotto in attesa di essere spedita,
+          la riga di campi e' la serie. Questo apre una riga vergine in fondo e l'atleta ci scrive
+          dentro; tutto viene scritto insieme da "Salva scheda".
+
+          Prima era "AGGIUNGI SERIE", un bottone pieno largo quanto la carta - cioe' largo quanto
+          "Salva scheda", il comando piu' gridato della pagina per l'azione piu' ripetitiva che ci
+          sia. Il cerchio pesa quanto una serie in piu', che e' quello che e'.
+
+          Il testo resta come aria-label: un cerchio con dentro un "+" non dice niente a chi legge la
+          pagina con la voce.
+        */-->
+        <form class="plan-set-more"
               th:action="@{'/plans/' + ${plan.id()} + '/exercises/' + ${exercise.id()} + '/sets'}"
               method="post"
               th:hx-post="@{'/plans/' + ${plan.id()} + '/exercises/' + ${exercise.id()} + '/sets'}"
               hx-target="#plan-builder" hx-swap="outerHTML">
-            <input type="text" name="reps" maxlength="20"
-                   th:attr="placeholder=#{plan.field.reps},aria-label=#{plan.field.reps}">
-            <input type="number" name="weightKg" min="0" max="1000" step="0.5"
-                   th:attr="placeholder=#{plan.field.weight},aria-label=#{plan.field.weight}">
-            <input type="number" name="restSeconds" min="0" max="3600" step="15"
-                   th:attr="placeholder=#{plan.field.rest},aria-label=#{plan.field.rest}">
-            <button class="btn btn-primary" type="submit" th:text="#{plan.set.add}">Add set</button>
+            <button class="plan-set-plus" type="submit" th:attr="aria-label=#{plan.set.add}">
+                <span aria-hidden="true">+</span>
+            </button>
         </form>
     </section>
 

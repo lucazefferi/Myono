@@ -1646,6 +1646,25 @@ input[type="file"] {
   line-height: 1.4;
 }
 .btn-run { align-self: center; }
+/* ---------- Elimina, dalla libreria ----------
+   "Comando rapido in piccolo rosso per eliminare ogni scheda, con richiesta di conferma." Rosso
+   perche' non si torna indietro, piccolo perche' sta accanto a "esegui", che e' quello che si viene
+   a fare qui novantanove volte su cento. La conferma la chiede data-confirm sul modulo. */
+.plan-card-delete { flex: 0 0 auto; align-self: center; margin: 0; }
+.plan-card-delete-btn {
+  margin: 0;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  font-family: var(--cond);
+  font-size: 12px;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--danger);
+  cursor: pointer;
+}
+.plan-card-delete-btn:hover { color: var(--danger-ink); }
 /*
   On a phone the row stacks.
 
@@ -1660,6 +1679,9 @@ input[type="file"] {
      nome, mentre "esegui" prende la riga intera sotto. */
   .plan-card-row > form { width: 100%; }
   .btn-run { width: 100%; align-self: stretch; }
+  /* Tranne l'elimina: a tutta larghezza sarebbe la terza barra della riga, e la piu' rossa. Resta
+     della sua misura, in fondo a destra. */
+  .plan-card-row > form.plan-card-delete { width: auto; align-self: flex-end; }
 }
 
 /* ---------- workout history ----------
@@ -1875,19 +1897,9 @@ input[type="file"] {
 }
 
 /* ---------- Una scheda che non esiste ancora ----------
-   Esegui, elimina e modifica spariscono finche' non c'e' un esercizio; qui restano la riga che
-   dice cosa fare e l'annulla, che e' l'unica via d'uscita da una scheda aperta per sbaglio. */
-.plan-unborn {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-top: 16px;
-}
-.plan-unborn p { margin: 0; flex: 1 1 220px; min-width: 0; }
-.plan-unborn form { margin: 0; flex: 0 0 auto; }
-.plan-unborn .btn { margin: 0; }
+   Esegui, elimina e modifica spariscono finche' non c'e' un esercizio; resta la riga che dice cosa
+   fare. Eliminarla si fa dalla libreria, dove ogni scheda ha il suo comando rosso. */
+.plan-unborn { margin-top: 16px; }
 
 /* Quante serie, sull'atto di aggiungere l'esercizio. L'etichetta sta accanto al campo e non dentro:
    un 3 gia' scritto in una casella vuota non dice "serie". */
@@ -1902,6 +1914,47 @@ input[type="file"] {
   white-space: nowrap;
 }
 .plan-add-sets input[type="number"] { flex: 0 0 68px; width: 68px; margin: 0; }
+
+/* ---------- Una serie vergine e' gia' aperta ----------
+   Il numero scelto apre quelle righe li', coi campi vuoti, senza passare da "Modifica scheda".
+   Vince sulla regola che nasconde .plan-set-edit perche' e' piu' specifica, e la riga da leggere
+   sparisce perche' non c'e' ancora niente da leggere. */
+.plan-set-blank .plan-set-read { display: none; }
+/* Non a tutta riga come in modalita' modifica: qui il numero della serie e la crocetta restano
+   accanto ai campi, cosi' la riga vergine e la riga scritta hanno la stessa forma. */
+.plan-set-blank .plan-set-edit {
+  display: flex;
+  flex-wrap: wrap;
+  flex: 1 1 180px;
+  gap: 8px;
+  margin: 0;
+  min-width: 0;
+}
+.plan-set-blank .plan-set-edit input { margin: 0; flex: 1 1 70px; min-width: 0; }
+
+/* ---------- Il "+" per la serie dopo ----------
+   Era "AGGIUNGI SERIE", pieno e largo quanto "Salva scheda". Un cerchio, sotto le righe, allineato
+   a sinistra come i campi che sta per aprire. */
+.plan-set-more { margin: 14px 0 0; }
+.plan-set-plus {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+  font: inherit;
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+}
+.plan-set-plus:hover { filter: brightness(1.06); }
+.plan-set-plus:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
 .plan-inline {
   display: flex;

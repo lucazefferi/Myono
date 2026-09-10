@@ -3057,6 +3057,11 @@ una scheda non si elimina. Senza una via d'uscita, una scheda aperta per sbaglio
 sempre. Non e' "Elimina scheda", non e' rosso e non chiede conferma: non c'e' ancora niente da
 perdere.
 
+> **[Corretta il 2026-09-10, in giornata]** Il contatore e' rimasto, ma quello che produceva no:
+> apriva serie con il recupero gia' messo dal manuale, e sullo schermo comparivano tre righe che
+> dicevano soltanto "90s". Vedi la sezione successiva. Il resto di questo paragrafo descrive la
+> prima versione.
+
 **Tre serie erano tre pressioni.** *"Quando inserisco un nuovo esercizio deve esserci un comando
 rapido per impostare immediatamente il numero di serie senza dover ogni volta cliccare aggiungi
 serie."* Ogni pressione era un POST, uno scambio dell'intero costruttore e una riga vuota identica
@@ -3069,7 +3074,8 @@ non una pagina d'errore. Le serie nascono vuote — nome ed esercizi sono la str
 scrivono dopo, spesso in palestra — e il recupero glielo mette `RestPeriod`, lo stesso che avrebbero
 avuto aggiunte una a una.
 
-**Deliberatamente non fatto.** La riga "aggiungi serie" dentro a un esercizio non ha preso il
+**Deliberatamente non fatto** *(rivisto poche ore dopo: la riga di campi e' diventata la serie, e il
+bottone e' diventato un "+")*. La riga "aggiungi serie" dentro a un esercizio non ha preso il
 contatore: sarebbe stato il quarto controllo su quella riga, e la richiesta parla dell'inserimento
 di un esercizio nuovo. La scansione da foto e "scrivila tu, Hybrx" non sono state toccate — su una
 scheda vuota sono esattamente le due cose che servono, e restano dove sono.
@@ -3080,3 +3086,56 @@ piano vuoto e uno con un esercizio, e guarda cosa esce: la condizione e l'inclus
 sono l'errore ricorrente di questo progetto, e un test che leggesse il sorgente troverebbe la riga
 giusta mentre la pagina disegna il blocco comunque. Verificato che morda: sostituita la condizione
 con `${false}`, fallisce.
+
+---
+
+## 2026-09-10 (2) — La riga di campi *e'* la serie, e le schede si eliminano dalla libreria
+
+Seconda passata sulle schede palestra, la sera dello stesso giorno. Il contatore delle serie era
+stato spedito qualche ora prima e la prima prova su un telefono vero l'ha bocciato in una riga:
+*"ti sembra una cosa sensata?"*.
+
+**Cosa usciva.** Chiedendo tre serie comparivano tre righe che dicevano `1 90s`, `2 90s`, `3 90s` e
+nient'altro. Il novanta veniva da `RestPeriod`, che riempie il recupero mancante leggendo le
+ripetizioni: senza ripetizioni tira fuori il valore da ipertrofia, che e' la scelta giusta al
+salvataggio ed e' un'invenzione su una riga in cui nessuno ha ancora scritto niente. Peggio: quelle
+righe erano in **modalita' lettura**, e i loro campi esistevano solo dietro all'interruttore
+"Modifica scheda" in cima alla pagina. Il contatore apriva tre righe che non si potevano compilare.
+
+**La correzione, nelle parole in cui e' arrivata.** *"Dopo aver scelto il numero di serie [deve]
+aprire un numero di righe corrispondenti. Le righe saranno vergini, ossia coi campi per ripetizioni
+carico e riposo vuoti e subito sotto un ulteriore segnalino piu' per aggiungere eventuali nuove
+serie."* Tre conseguenze:
+
+1. **Una serie vergine si disegna come i suoi campi.** `PlanSetView.isVirgin()` — niente ripetizioni,
+   niente carico, niente recupero — e il costruttore le apre gia' compilabili invece che come una
+   riga da leggere. Una serie scritta resta una riga da leggere e si corregge da "Modifica scheda",
+   che e' il motivo per cui la modalita' lettura esiste: rivedere una scheda finita senza guardarla
+   attraverso venti caselle di testo.
+2. **Le serie nascono davvero vuote**, recupero compreso. Il valore del manuale arriva al
+   salvataggio, dove `saveAll` lo mette a chi non ce l'ha leggendo le ripetizioni che nel frattempo
+   sono state scritte — che e' il momento giusto: un recupero dedotto da ripetizioni che non esistono
+   ancora e' una deduzione su niente.
+3. **"AGGIUNGI SERIE" e' diventato un "+" tondo**, e non manda piu' campi. Non ne ha: la riga di
+   campi non sta piu' in fondo in attesa di essere spedita, la riga di campi *e'* la serie. Il
+   bottone pieno era largo quanto "Salva scheda" — il comando piu' gridato della pagina per l'azione
+   piu' ripetitiva che ci sia. Con lui sono spariti i tre parametri di `addSet`, sia nel controller
+   che nel servizio: non li manda piu' nessuno.
+
+**E un elimina nella libreria.** *"Comando rapido in piccolo rosso per eliminare ogni scheda, con
+richiesta di conferma."* Prima si eliminava solo da dentro l'editor, il che voleva dire aprire una
+scheda per buttarla. Rosso perche' non si torna indietro, piccolo perche' sta accanto a "esegui",
+che e' quello per cui si apre questa pagina novantanove volte su cento; sul telefono resta della sua
+misura invece di diventare la terza barra a tutta larghezza della riga. La conferma e' `data-confirm`
+sul modulo, cioe' la stessa domanda con le stesse parole dell'elimina dentro l'editor.
+
+**Il che ha tolto l'"Annulla" dalla scheda vuota**, messo stamattina. Esisteva solo perche' una
+scheda creata per sbaglio non aveva altra via d'uscita: dalla libreria non si eliminava. Ora si
+elimina, quindi la scheda vuota torna ad essere quello che era stato chiesto — nessun comando, solo
+la riga che dice cosa fare. Un comando in meno, ed e' nel posto giusto: e' guardandole tutte insieme
+che ci si accorge che una scheda e' di troppo.
+
+**I test.** `QuickSetsOnNewExerciseTest` adesso verifica che le righe siano vergini *fino al
+recupero* — e' esattamente la differenza che ha prodotto il difetto, quindi e' quella da tenere
+ferma. `UnbornPlanTest` rende il frammento con una serie vuota e con una scritta e guarda quale
+delle due arriva gia' aperta. Verificato che morda: tolto il `th:classappend`, fallisce.

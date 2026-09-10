@@ -12,7 +12,6 @@ import app.hybrx.service.ScheduleVisionService;
 import app.hybrx.service.TrainingPlanService;
 import app.hybrx.service.WorkoutSessionService;
 import java.io.IOException;
-import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -367,19 +366,15 @@ public class TrainingPlanController {
     }
 
     /**
-     * Adds one set.
+     * The "+" under an exercise: one more blank set to fill in.
      *
-     * <p>Every field is optional. Someone writing down "Panca piana" before they have decided the
-     * weights should not be stopped by a required field, and a schedule half written is still a
-     * schedule.
+     * <p>No fields left to take. The row of fields is the set itself now, so this only has to open
+     * another one — the athlete types into the row that appears.
      */
     @PostMapping("/plans/{planId}/exercises/{exerciseId}/sets")
     public String addSet(@PathVariable UUID planId, @PathVariable UUID exerciseId,
-            @RequestParam(required = false) String reps,
-            @RequestParam(required = false) BigDecimal weightKg,
-            @RequestParam(required = false) Short restSeconds,
             @RequestHeader(value = "HX-Request", required = false) String htmx, Model model) {
-        plans.addSet(currentUser.get().id(), planId, exerciseId, reps, weightKg, restSeconds);
+        plans.addSet(currentUser.get().id(), planId, exerciseId);
         return answer(planId, exerciseId, null, htmx, model);
     }
 

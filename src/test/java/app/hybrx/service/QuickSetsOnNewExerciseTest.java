@@ -55,17 +55,32 @@ class QuickSetsOnNewExerciseTest {
     }
 
     @Test
-    @DisplayName("le serie nascono vuote, con il recupero che avrebbero avuto una a una")
-    void theSetsAreEmptyButRested() {
+    @DisplayName("le righe nascono vergini: ripetizioni, carico e recupero tutti vuoti")
+    void theSetsAreBlankRightThrough() {
         service.addExercise(ATHLETE, PLAN, "Panca piana", null, 2);
 
         assertThat(plan.getExercises().get(0).getSets()).allSatisfy(set -> {
-            assertThat(set.getReps()).as("i carichi si scrivono dopo").isNull();
+            assertThat(set.getReps()).isNull();
             assertThat(set.getWeightKg()).isNull();
             assertThat(set.getRestSeconds())
-                    .as("lo stesso che mette RestPeriod su una serie aggiunta a mano")
-                    .isEqualTo(new RestPeriod().fillIfMissing(null, null));
+                    .as("il recupero del manuale arriva al salvataggio, non prima:"
+                            + " tre righe che dicono solo 90s non sono tre serie")
+                    .isNull();
         });
+        assertThat(plan.getExercises().get(0).getSets())
+                .allMatch(set -> set.getRestSeconds() == null);
+    }
+
+    @Test
+    @DisplayName("il + apre una riga vergine in fondo, senza portare campi")
+    void thePlusOpensOneMoreBlankRow() {
+        service.addExercise(ATHLETE, PLAN, "Panca piana", null, 1);
+        service.addSet(ATHLETE, PLAN, plan.getExercises().get(0).getId());
+
+        assertThat(plan.getExercises().get(0).getSets()).hasSize(2);
+        assertThat(plan.getExercises().get(0).getSets().get(1).getRestSeconds())
+                .as("vergine come quelle aperte dal contatore")
+                .isNull();
     }
 
     @Test
