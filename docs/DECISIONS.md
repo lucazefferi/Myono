@@ -3434,3 +3434,46 @@ resa una didascalia.
 **E il marchio dell'hero è cresciuto**, con l'anello alto quanto la parola, che è la proporzione del
 disegno consegnato. Si può fare adesso e non ieri: a questa misura un PNG si sgranerebbe, ed era
 esattamente il motivo per cui era rimasto piccolo.
+
+---
+
+## 2026-09-11 (7) — Il gradiente girava dalla parte sbagliata, e il mezzo era spento
+
+Tre cose riferite guardando la home, e tutte e tre vere.
+
+**«Il gradiente deve stare in alto a destra, non a sinistra come nell'anello.»** Era un difetto mio,
+ed è lo stesso inciampo dei cunei: **il foglio di stile ruota quell'SVG di -90°, e il gradiente ruota
+con lui.** Scritto da basso-sinistra ad alto-destra — cioè come lo si vuole vedere — compariva da
+alto-sinistra a basso-destra, con il blu dalla parte opposta a quella del logo. Le coordinate vanno
+girate come sono girati i cunei: locale (8,8) finisce in basso a sinistra, locale (132,132) finisce
+in alto a destra. Le tacche le avevo compensate, il gradiente no.
+
+**«I colori sono diversi, il logo ha colori più accesi.»** Anche questo vero, e la causa non era nei
+token — sono gli stessi. Erano le **fermate**: due sole, quindi il mezzo dell'anello è esattamente la
+mescola a cinquanta per cento fra i due capi, cioè un lilla spento. Su un anello da 156 px quella
+metà è quasi tutto quello che si vede; sul logo da 24 px non si vede affatto, e l'occhio legge solo
+i due estremi vivi. Stesso gradiente, due letture diverse a due misure diverse.
+
+La corsa passa a **quattro fermate**, le stesse percentuali della parola «Hybrx» che il foglio di
+stile disegna da sempre — un colore tenuto fino al 30%, la mescola al 66%, la fine al 100%. È ciò che
+il commento accanto ai token descrive da mesi come la forma della corsa del marchio; l'anello era
+l'unico dei tre disegni che non ce l'aveva. Ora ce l'hanno anello, riquadro e anello della
+condizione, da una regola sola.
+
+**«Il logo in alto è quello di prima.»** Non lo era — il frammento non ha condizionali, manda i due
+archi e basta — ma l'osservazione era giusta lo stesso, e la misura lo dice: **le tacche sono larghe
+otto gradi, che a 24 px fanno 1,4 px.** Contro i 9,7 px che misurano sull'anello della condizione: è
+sette volte. Una smarginatura di un pixel e mezzo non si vede, quindi in barra il marchio si leggeva
+come il cerchio chiuso di prima. Non era un rilascio mancato, era un disegno che a quella misura non
+sopravvive.
+
+L'anello in barra passa a 30 px, dove la tacca arriva a 1,8 px. Resta sottile, e va detto: più in là
+non si può andare senza far crescere tutta la barra. Le due alternative vere — allargare le tacche,
+che cambia il marchio, o portare la barra a 40 px — sono decisioni di chi il marchio ce l'ha
+disegnato, non mie.
+
+**Una lezione sul verificare.** La prima anteprima del prima/dopo diceva che il gradiente nuovo era
+peggio del vecchio. Non era il codice: **avevo scambiato le due formule nell'anteprima**, calcolando
+il colore in coordinate locali invece che a schermo. Il modo per accorgersene è stato smettere di
+guardare il disegno e calcolare dove finisce ciascun capo dopo la rotazione, un punto per volta.
+Un'anteprima sbagliata è peggio di nessuna anteprima: la prima fa buttare una correzione giusta.

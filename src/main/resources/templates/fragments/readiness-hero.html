@@ -117,9 +117,26 @@
                   non sulla scatola, cosi' la corsa attraversa l'anello in diagonale invece che la
                   cornice quadrata attorno a esso.
                 */-->
+                <!--/*
+                  LE COORDINATE SONO GIRATE DI NOVANTA GRADI, come i cunei della maschera, e per la
+                  stessa ragione: il foglio di stile ruota questo SVG di -90, e il gradiente ruota
+                  con lui. Scritto da basso-sinistra ad alto-destra - cioe' come lo si vuole vedere -
+                  compariva da alto-sinistra a basso-destra, con il blu dalla parte sbagliata.
+                  Riferito cosi': "il gradiente deve stare in alto a destra del cerchio, non a
+                  sinistra come nell'anello". Locale (8,8) finisce in basso a sinistra, locale
+                  (132,132) finisce in alto a destra.
+
+                  QUATTRO FERMATE E NON DUE, che e' la forma della corsa del marchio: un colore
+                  tenuto, una meta', una fine. Con due sole fermate meta' dell'anello e' la mescola
+                  a cinquanta per cento, cioe' un lilla spento - su un anello da 156 px quella meta'
+                  e' quasi tutto quello che si vede, ed e' il motivo per cui i colori sembravano
+                  meno accesi di quelli del logo. Le stesse percentuali della parola "Hybrx".
+                */-->
                 <linearGradient id="gaugeRun" gradientUnits="userSpaceOnUse"
-                                x1="8" y1="132" x2="132" y2="8">
+                                x1="8" y1="8" x2="132" y2="132">
                     <stop class="mark-stop-foot" offset="0"/>
+                    <stop class="mark-stop-hold" offset="0.3"/>
+                    <stop class="mark-stop-mid" offset="0.66"/>
                     <stop class="mark-stop-head" offset="1"/>
                 </linearGradient>
                 <!--/*

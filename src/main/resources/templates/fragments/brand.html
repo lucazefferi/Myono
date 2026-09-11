@@ -33,8 +33,16 @@
               instead both references point at the same definition, which is exactly what we want -
               the second copy simply reuses the first one's gradient.
             */-->
+            <!--/*
+              Quattro fermate, la stessa corsa della parola accanto: un colore tenuto fino al 30%,
+              la mescola al 66%, la fine al 100%. Con due sole fermate il mezzo dell'anello era il
+              cinquanta per cento esatto fra i due capi, cioe' un lilla spento - e l'anello grande
+              della condizione, che porta lo stesso gradiente, lo mostrava per mezza circonferenza.
+            */-->
             <linearGradient id="markRing" x1="0" y1="1" x2="1" y2="0">
                 <stop class="mark-stop-foot" offset="0"/>
+                <stop class="mark-stop-hold" offset="0.3"/>
+                <stop class="mark-stop-mid" offset="0.66"/>
                 <stop class="mark-stop-head" offset="1"/>
             </linearGradient>
         </defs>
@@ -84,6 +92,8 @@
         <defs>
             <linearGradient id="markTile" x1="0" y1="1" x2="1" y2="0">
                 <stop class="mark-stop-foot" offset="0"/>
+                <stop class="mark-stop-hold" offset="0.3"/>
+                <stop class="mark-stop-mid" offset="0.66"/>
                 <stop class="mark-stop-head" offset="1"/>
             </linearGradient>
         </defs>

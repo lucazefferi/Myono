@@ -88,10 +88,15 @@ class BrandLookTest {
         assertThat(layout.replaceAll("(?s)<!--.*?-->", ""))
                 .as("a var() in a presentation attribute is the bug this avoids")
                 .doesNotContain("stop-color=\"var(");
-        assertThat(css)
+        // Il colore di ogni fermata, letto nel blocco che la dichiara invece che come riga esatta:
+        // le tre regole sono raggruppate, perche' l'anello, il riquadro e l'anello della condizione
+        // portano la stessa corsa e una riga per ciascuno sarebbe la stessa cosa scritta nove volte.
+        // Quello che va tenuto fermo e' la mappatura, non la formattazione.
+        assertThat(stopColourOf(css, ".logo-ring .mark-stop-foot"))
                 .as("and from the mark's own tokens, not from the athlete's chosen accent")
-                .contains(".logo-ring .mark-stop-foot { stop-color: var(--mark-1); }")
-                .contains(".logo-ring .mark-stop-head { stop-color: var(--mark-3); }");
+                .isEqualTo("var(--mark-1)");
+        assertThat(stopColourOf(css, ".logo-ring .mark-stop-mid")).isEqualTo("var(--mark-2)");
+        assertThat(stopColourOf(css, ".logo-ring .mark-stop-head")).isEqualTo("var(--mark-3)");
     }
 
     /**
@@ -320,4 +325,21 @@ class BrandLookTest {
     private static String read(Path path) throws IOException {
         return Files.readString(path, StandardCharsets.UTF_8);
     }
+    /**
+     * Il colore dichiarato per una fermata del gradiente, qualunque sia il gruppo in cui sta.
+     *
+     * <p>Legge il blocco che contiene quel selettore invece di pretendere una riga scritta in un
+     * modo solo: le fermate sono condivise fra i tre disegni che portano la corsa del marchio, e un
+     * test che pretende la formattazione si rompe al primo raggruppamento senza che niente sia
+     * cambiato davvero.
+     */
+    private static String stopColourOf(String css, String selector) {
+        int at = css.indexOf(selector);
+        assertThat(at).as("%s is declared somewhere", selector).isGreaterThan(0);
+        String block = css.substring(at, css.indexOf('}', at));
+        int colour = block.indexOf("stop-color:");
+        assertThat(colour).as("%s sets a stop-color", selector).isGreaterThan(0);
+        return block.substring(colour + "stop-color:".length(), block.indexOf(';', colour)).strip();
+    }
+
 }

@@ -4926,7 +4926,12 @@ input[type="file"]:hover { border-color: var(--accent-line); }
 
   Mixed case, not HYBRX. The official mark is "Hybrx", and the application was shouting it.
 */
-.logo-ring { width: 24px; height: 24px; display: block; overflow: visible; }
+/* 30 px e non piu' 24.
+   Le due tacche del marchio sono larghe otto gradi: a 24 px sono un pixel e mezzo, cioe' una
+   smarginatura che non si vede, e in barra l'anello si leggeva come il cerchio chiuso di prima -
+   riferito esattamente cosi'. A 30 px sono poco meno di due pixel e si vedono. Piu' in la' non si
+   puo' andare senza far crescere tutta la barra. */
+.logo-ring { width: 30px; height: 30px; display: block; overflow: visible; }
 /* The gradient's two ends. Declared here rather than as stop-color="var(--accent)" on the element,
    because var() in an SVG presentation attribute is not honoured everywhere and the fallback is
    black - which on this bar is an invisible mark. */
@@ -4953,8 +4958,19 @@ input[type="file"]:hover { border-color: var(--accent-line); }
   --mark-2: color-mix(in srgb, var(--accent) 50%, var(--accent-2));
   --mark-3: var(--accent-2);
 }
-.logo-ring .mark-stop-foot { stop-color: var(--mark-1); }
-.logo-ring .mark-stop-head { stop-color: var(--mark-3); }
+/* Le quattro fermate della corsa del marchio, una regola per tutti e tre i disegni che la portano:
+   l'anello, il riquadro e l'anello della condizione fisica. Le stesse percentuali del gradiente
+   della parola, poco sotto - un colore tenuto, una meta', una fine. */
+.logo-ring .mark-stop-foot, .logo-tile .mark-stop-foot, .gauge .mark-stop-foot,
+.logo-ring .mark-stop-hold, .logo-tile .mark-stop-hold, .gauge .mark-stop-hold {
+  stop-color: var(--mark-1);
+}
+.logo-ring .mark-stop-mid, .logo-tile .mark-stop-mid, .gauge .mark-stop-mid {
+  stop-color: var(--mark-2);
+}
+.logo-ring .mark-stop-head, .logo-tile .mark-stop-head, .gauge .mark-stop-head {
+  stop-color: var(--mark-3);
+}
 .logo-ring path {
   /* The glow the mark has in the original, as a filter on the stroke rather than a second ring. */
   filter: drop-shadow(0 0 5px color-mix(in srgb, var(--mark-1) 65%, transparent));
@@ -4964,10 +4980,6 @@ input[type="file"]:hover { border-color: var(--accent-line); }
    L'altra meta' del marchio, in vettoriale e trasparente. Stessi token dell'anello, quindi cambia
    colore con l'accento scelto dall'atleta; chi lo usa gli da' la misura che gli serve. */
 .logo-tile { width: 28px; height: 28px; display: block; overflow: visible; }
-.logo-tile .mark-stop-foot { stop-color: var(--mark-1); }
-.logo-tile .mark-stop-head { stop-color: var(--mark-3); }
-.gauge .mark-stop-foot { stop-color: var(--mark-1); }
-.gauge .mark-stop-head { stop-color: var(--mark-3); }
 .logo-tile > g, .logo-tile > rect {
   filter: drop-shadow(0 0 4px color-mix(in srgb, var(--mark-1) 55%, transparent));
 }
