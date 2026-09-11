@@ -694,12 +694,12 @@ p.lp-signout {
   /* L'anello in barra si disegna ancora col tratteggio: li' e' rimasto il frammento SVG. */
   /* pathLength="100" e' dichiarato sui due archi, quindi un solo numero vale per tutti e due anche
      se sono lunghi 182 e 161 gradi. Senza, il tratteggio avrebbe dovuto essere due numeri diversi. */
-  .lp-logo .logo-ring path {
+  .lp-logo .logo-ring circle {
     stroke-dasharray: 100;
     animation: lp-marchio 1.1s cubic-bezier(.3, .8, .35, 1) both;
   }
   /* Anche l'anello dell'hero si disegna, un filo dopo quello in barra. */
-  .lp-hero__brand .logo-ring path {
+  .lp-hero__brand .logo-ring circle {
     stroke-dasharray: 100;
     animation: lp-marchio 1.1s cubic-bezier(.3, .8, .35, 1) both;
     animation-delay: .15s;

@@ -47,24 +47,40 @@
             </linearGradient>
         </defs>
         <!--/*
-          ---------- l'anello, con le sue due tacche ----------
+          ---------- l'anello, e i suoi due tagli obliqui ----------
 
-          Non e' piu' un <circle>: l'anello del marchio e' interrotto due volte, e un cerchio pieno
-          e' un altro disegno. Due archi, misurati sull'artwork consegnato invece che stimati a
-          occhio - raggio esterno 148 px su una tacca di 28, quindi raggio medio 134,5 e spessore 27,
-          portati in questo viewBox dal fattore 30/148. I vuoti stanno a 141-149 gradi e a 331-340,
-          contati sull'immagine un grado alla volta.
+          Un cerchio intero a cui una maschera toglie due barre, e non due archi con gli estremi
+          squadrati come nella prima versione. La differenza e' tutta li' ed e' la ragione per cui
+          il marchio non si riconosceva: nell'artwork i tagli sono OBLIQUI, inclinati di circa 35
+          gradi rispetto al raggio, e lasciano due punte. Tagliati di netto lungo il raggio
+          diventavano due smarginature anonime - "il logo non e' ancora quello nuovo", tre volte.
 
-          pathLength="100" su tutti e due: i due archi sono lunghi 182 e 161 gradi, quindi un solo
-          stroke-dasharray non potrebbe valere per entrambi. Dichiarando la lunghezza, il tratteggio
-          che disegna l'anello all'ingresso in vetrina e' lo stesso numero per l'uno e per l'altro.
+          Ricavato confrontando a schermo: disegnati il taglio radiale, uno a 35 gradi e uno a 50
+          accanto al riferimento ingrandito, e 35 e' quello che gli somiglia.
 
-          Taglio netto e non arrotondato: nell'artwork le due interruzioni sono tagli, non punte.
+          E non due barre dritte: due CUNEI. "Prova ad allungare queste bavette, cuneiformi
+          leggermente sfalsate", con i due disegnati sopra all'artwork. Un taglio a facce parallele
+          lascia due estremita' squadrate; un cuneo che si apre verso l'esterno lascia la punta
+          lunga che si vede nel disegno, ed e' quella la cosa che si riconosce. Larghi 0,6 all'apice
+          e 6,5 alla bocca, lunghi 22 su un tratto di 5,8 - passano da parte a parte con abbondanza,
+          perche' un taglio che non copre tutto il tratto lascia un filo di colore attaccato che a
+          30 px sembra sporco.
+
+          Centrati sull'anello a 145 e 335 gradi - i due punti misurati sull'immagine, un grado alla
+          volta - e scostati di 1,4 in direzioni opposte lungo l'anello: sono i "leggermente
+          sfalsate". Le tre misure sono state scelte disegnando tre tarature accanto al riferimento
+          ingrandito e guardando quale gli somigliava.
+
+          pathLength="100" sul cerchio e non piu' sui due archi: la vetrina disegna l'anello
+          all'ingresso con un tratteggio, e dichiarando la lunghezza quel numero resta uno.
         */-->
-        <g fill="none" stroke="url(#markRing)" stroke-width="5.47" stroke-linecap="butt">
-            <path pathLength="100" d="M 8.63 46.04 A 27.26 27.26 0 1 1 55.84 18.78"/>
-            <path pathLength="100" d="M 57.62 22.68 A 27.26 27.26 0 0 1 10.82 49.16"/>
-        </g>
+        <mask id="markCuts" maskUnits="userSpaceOnUse" x="-6" y="-6" width="76" height="76">
+            <rect x="-6" y="-6" width="76" height="76" fill="white"/>
+            <polygon fill="black" points="12.35,36.05 2.05,55.71 8.16,57.94 12.91,36.25"/>
+            <polygon fill="black" points="50.87,28.89 64.43,11.31 58.80,8.06 50.35,28.59"/>
+        </mask>
+        <circle pathLength="100" cx="32" cy="32" r="27.26" fill="none"
+                stroke="url(#markRing)" stroke-width="5.8" mask="url(#markCuts)"/>
     </svg>
     <span class="logo-word">Hyb<span class="logo-accent">rx</span></span>
 </th:block>

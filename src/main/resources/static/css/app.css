@@ -885,21 +885,37 @@ input[type="file"] {
 
 
 /* ---------- buttons ---------- */
+/*
+  ---------- i bottoni, di una misura piu' sobria ----------
+
+  "Riduci dimensioni di tutti i bottoni, rendiamo l'app un po' piu' raffinata." Erano alti 52 px
+  reali - 16 di imbottitura sopra e sotto su una riga da 20 - con 2,2 px di spaziatura fra le
+  lettere: una pagina con tre bottoni pieni si leggeva come tre insegne. Adesso 12 e 18, testo a 15 e
+  spaziatura a 1,8.
+
+  I 44 px di min-height restano intoccabili e non sono estetica: e' la misura minima di un bersaglio
+  che un pollice prende al primo colpo, e sotto quella si comincia a sbagliare pressione. Quindi il
+  bottone si e' stretto fino a quel pavimento e li' si ferma - da 52 a 44, otto pixel in meno su
+  ogni bottone dell'applicazione, senza toccare la cosa che li rende usabili.
+
+  Il margine sopra scende da 18 a 14 per la stessa ragione: un comando piu' piccolo circondato dalla
+  stessa aria di prima sembra piu' perso, non piu' raffinato.
+*/
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 9px;
   width: 100%;
   min-height: 44px;
   border: none;
   border-radius: 999px;
-  padding: 16px 20px;
-  margin-top: 18px;
+  padding: 12px 18px;
+  margin-top: 14px;
   font-family: var(--cond);
   font-weight: 600;
-  font-size: 16.5px;
-  letter-spacing: 2.2px;
+  font-size: 15px;
+  letter-spacing: 1.8px;
   text-transform: uppercase;
   text-decoration: none;
   /*
@@ -1820,13 +1836,16 @@ input[type="file"] {
 .plan-actions form .btn { flex: 1 1 auto; margin: 0; }
 .plan-actions form:first-of-type { flex: 1 1 auto; min-width: 0; }
 .plan-actions .plan-delete-form { flex: 0 0 auto; }
-.plan-actions .plan-delete-form .btn { width: auto; padding: 16px 18px; }
+.plan-actions .plan-delete-form .btn { width: auto; padding: 12px 16px; }
 .plan-actions .plan-edit-btn { flex: 1 0 100%; margin: 0; }
 .plan-actions .btn { margin: 0; }
 
 .plan-edit-form,
 .plan-set-edit,
-.plan-edit-btn .when-editing { display: none; }
+/* Dei due comandi si vede quello che ha senso adesso: in lettura "Modifica scheda" che apre, in
+   modifica "Fatto" che salva. Due controlli e non due etichette dentro a uno, perche' il secondo
+   deve poter spedire il modulo e un <label> non spedisce niente. */
+.plan-edit-btn.when-editing { display: none; }
 
 .plan-edit-toggle:checked ~ .card .plan-edit-form,
 .plan-edit-toggle:checked ~ .card .plan-set-edit {
@@ -1837,8 +1856,8 @@ input[type="file"] {
   margin: 0;
 }
 .plan-edit-toggle:checked ~ .card .plan-set-read,
-.plan-edit-toggle:checked ~ .card .plan-edit-btn .when-reading { display: none; }
-.plan-edit-toggle:checked ~ .card .plan-edit-btn .when-editing { display: inline; }
+.plan-edit-toggle:checked ~ .card .plan-edit-btn.when-reading { display: none; }
+.plan-edit-toggle:checked ~ .card .plan-edit-btn.when-editing { display: block; }
 /* While editing, the card says so. */
 .plan-edit-toggle:checked ~ .card.plan-builder-exercise { border-color: var(--accent-line); }
 
@@ -1881,14 +1900,14 @@ input[type="file"] {
   width: 100%;
   align-items: center;
   justify-content: center;
-  gap: 12px;
-  padding: 17px 20px;
+  gap: 11px;
+  padding: 13px 18px;
   border: 0;
   border-radius: var(--r-sm);
   background: var(--accent);
   color: var(--on-accent);
   font: inherit;
-  font-size: 17px;
+  font-size: 15.5px;
   font-weight: 600;
   line-height: 1.2;
   cursor: pointer;
@@ -1900,8 +1919,8 @@ input[type="file"] {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
+  width: 25px;
+  height: 25px;
   border-radius: 50%;
   background: rgba(0, 0, 0, 0.16);
   color: inherit;
@@ -1954,8 +1973,8 @@ input[type="file"] {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 46px;
-  height: 46px;
+  width: 44px;
+  height: 44px;
   padding: 0;
   border: 0;
   border-radius: 50%;
@@ -4971,7 +4990,7 @@ input[type="file"]:hover { border-color: var(--accent-line); }
 .logo-ring .mark-stop-head, .logo-tile .mark-stop-head, .gauge .mark-stop-head {
   stop-color: var(--mark-3);
 }
-.logo-ring path {
+.logo-ring circle {
   /* The glow the mark has in the original, as a filter on the stroke rather than a second ring. */
   filter: drop-shadow(0 0 5px color-mix(in srgb, var(--mark-1) 65%, transparent));
 }

@@ -3477,3 +3477,71 @@ peggio del vecchio. Non era il codice: **avevo scambiato le due formule nell'ant
 il colore in coordinate locali invece che a schermo. Il modo per accorgersene è stato smettere di
 guardare il disegno e calcolare dove finisce ciascun capo dopo la rotazione, un punto per volta.
 Un'anteprima sbagliata è peggio di nessuna anteprima: la prima fa buttare una correzione giusta.
+
+---
+
+## 2026-09-11 (8) — Il marchio riconoscibile, «Fatto» che salva, e i bottoni di una misura sobria
+
+Serata di rimbalzi su tre fronti. Vale scrivere anche come sono stati chiusi, perché due dei tre
+sono stati chiusi *guardando* e non deducendo.
+
+### Il marchio: non erano gli angoli, era la forma del taglio
+
+*«Il logo non è ancora quello nuovo»*, tre volte, e ogni volta il frammento mandava davvero il
+disegno nuovo. Aveva ragione lui e le mie verifiche erano a fuoco sulla cosa sbagliata: controllavo
+**dove** stavano i tagli, e il problema era **come erano fatti**.
+
+Nell'artwork sono **cunei obliqui e sfalsati** — *«prova ad allungare queste bavette, cuneiformi
+leggermente sfalsate»*, con i due disegnati sopra all'immagine. Tagliati di netto lungo il raggio,
+come li avevo fatti, diventano due smarginature anonime; aperti a cuneo lasciano la punta lunga, ed
+è quella la cosa che si riconosce di questo marchio.
+
+Ora: un cerchio intero a cui una **maschera** toglie due cunei — apice 0,6, bocca 6,5, lunghi 22 su
+un tratto di 5,8, scostati di 1,4 in direzioni opposte lungo l'anello. Le misure non sono state
+dedotte: ho disegnato tre tarature accanto al riferimento ingrandito e ho scelto quella che gli
+somigliava. Lo stesso metodo aveva già deciso l'inclinazione — radiale, 35°, 50° affiancati, e 35 è
+quello giusto.
+
+I due tagli stanno a 145° e 335°, cioè **190° l'uno dall'altro e non 180**. È la misura presa
+sull'immagine, e il test la verifica con quella tolleranza: arrotondarla a mezzo giro sarebbe stato
+correggere il disegno invece di copiarlo.
+
+### Le tacche escono dall'anello della condizione
+
+Ci sono state mezz'ora. *«Elimina i tagli da qua, non stanno bene»*, con le due cerchiate sullo
+schermo, e ha ragione: sul marchio sono il segno che lo rende riconoscibile, ma lì l'anello è una
+**misura**, e un anello che si interrompe da solo in due punti fissi si legge come un dato con un
+buco. Via la maschera e via `GaugeMatchesTheMarkTest`, che teneva in riga due numeri che non hanno
+più niente da tenere in riga. Resta la corsa di colore, che era l'altra metà della richiesta e
+quella sì che serviva.
+
+### «Fatto» non salvava
+
+*«Le modifiche alle schede non vengono salvate.»* Il costruttore è stato reso con una scheda vera e
+i campi spediti sono tutti giusti — nomi, indici, `form="plan-save"`, azione del modulo: il
+salvataggio funziona. Il guaio era **quale comando si preme**.
+
+«Modifica scheda» e «Fatto» erano un'etichetta sola legata a una spunta: apriva i campi e li
+richiudeva. Ma «Fatto», a chi ha appena finito di scrivere, vuol dire *ho finito, tienilo*. Invece
+richiudeva e basta, e quello che era stato scritto spariva con i campi: la scheda tornava a mostrare
+i valori di prima. Nello screenshot si vede il sintomo esatto — il titolo dice «A-Forza» e la
+casella sotto dice «Forza», cioè la pagina non è mai stata rigenerata.
+
+Adesso sono due controlli: in lettura l'etichetta che apre, in modifica un **bottone che spedisce**
+`plan-save`. Salva davvero, e chiude da solo perché la risposta rimpiazza il costruttore e la spunta
+che torna nasce non spuntata. «Salva e chiudi», senza una riga di JavaScript.
+
+**Resta aperta una seconda via di perdita**, e va detta invece di lasciarla scoprire: il «+» che
+apre una serie nuova, le frecce che spostano un esercizio e la × che toglie una serie rimpiazzano
+tutto il costruttore, quindi **buttano via quello che è stato scritto e non ancora salvato**. Non è
+una regressione — è sempre stato così — ma da quando le serie vergini nascono già compilabili il
+gesto naturale è «scrivo, premo +, scrivo», che è esattamente la sequenza che perde. Si chiude
+facendo salvare anche quei comandi prima di agire.
+
+### I bottoni
+
+*«Riduci dimensioni di tutti i bottoni, rendiamo l'app un po' più raffinata.»* Erano alti 52 px con
+2,2 px di spaziatura fra le lettere: tre bottoni pieni su una pagina si leggevano come tre insegne.
+Ora imbottitura 12/18, testo a 15, spaziatura 1,8 — **44 px**, che è dove ci si ferma e non è
+estetica: sotto quella misura un pollice comincia a sbagliare bersaglio. Otto pixel in meno su ogni
+bottone dell'applicazione, senza toccare la cosa che li rende usabili.

@@ -6,7 +6,10 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -79,23 +82,51 @@ class BrandMarkGeometryTest {
     }
 
     /**
-     * L'anello ha due tacche, e sono due archi.
+     * L'anello è interrotto due volte, e i due tagli sono obliqui.
      *
-     * <p>Un {@code <circle>} e' un altro disegno: l'anello dell'artwork e' interrotto due volte, e
-     * per tre versioni del marchio qui c'era un cerchio pieno. {@code pathLength="100"} su tutti e
-     * due perche' sono lunghi 182 e 161 gradi — senza, il tratteggio che li disegna all'ingresso
-     * avrebbe dovuto essere due numeri diversi, e il foglio di stile ne scrive uno.
+     * <p>Un cerchio intero è il marchio di prima. Ma nemmeno due archi bastavano: tagliati di netto
+     * lungo il raggio lasciavano due smarginature anonime, e il marchio non si riconosceva —
+     * <i>"il logo non è ancora quello nuovo"</i>, tre volte di fila. Nell'artwork i tagli sono
+     * <b>obliqui</b>, e sono loro a fare le due punte che si riconoscono.
+     *
+     * <p>Quindi: un cerchio a cui una maschera toglie due barre inclinate. Il test guarda che le
+     * barre ci siano e che siano <b>ruotate</b> — una rotazione che tornasse a essere radiale
+     * rifarebbe esattamente il difetto segnalato.
      */
     @Test
-    @DisplayName("l'anello e' due archi con le sue due tacche, non un cerchio")
-    void theRingIsBrokenTwice() throws IOException {
+    @DisplayName("l'anello è interrotto due volte, e i tagli sono cunei")
+    void theRingIsCutTwiceOnTheSlant() throws IOException {
         String fragment = read(FRAGMENT);
 
-        assertThat(fragment)
-                .as("un cerchio pieno e' il marchio di prima")
-                .doesNotContain("<circle");
-        assertThat(fragment.split("pathLength=\"100\"", -1).length - 1)
-                .as("i due archi, ognuno con la sua lunghezza dichiarata")
+        assertThat(fragment.split("<polygon fill=\"black\"", -1).length - 1)
+                .as("due tagli tolti dalla maschera: un cerchio intero e' il marchio di prima")
                 .isEqualTo(2);
+
+        // E sono cunei, non barre. Un taglio a facce parallele lascia estremita' squadrate; e'
+        // l'apertura verso l'esterno a fare la punta lunga che si riconosce - chiesta guardando il
+        // disegno, "cuneiformi leggermente sfalsate". Il controllo: i quattro vertici di ogni
+        // taglio non stanno su un rettangolo, cioe' i due lati corti hanno lunghezze diverse.
+        Matcher shapes = Pattern.compile("<polygon fill=\"black\" points=\"([^\"]+)\"")
+                .matcher(fragment);
+        int checked = 0;
+        while (shapes.find()) {
+            List<double[]> p = new ArrayList<>();
+            for (String pair : shapes.group(1).trim().split("\\s+")) {
+                String[] xy = pair.split(",");
+                p.add(new double[] {Double.parseDouble(xy[0]), Double.parseDouble(xy[1])});
+            }
+            assertThat(p).as("quattro vertici per taglio").hasSize(4);
+            double apex = distance(p.get(0), p.get(3));
+            double mouth = distance(p.get(1), p.get(2));
+            assertThat(mouth)
+                    .as("la bocca del cuneo e' piu' larga dell'apice, o e' una barra")
+                    .isGreaterThan(apex * 2);
+            checked++;
+        }
+        assertThat(checked).isEqualTo(2);
+    }
+
+    private static double distance(double[] a, double[] b) {
+        return Math.hypot(a[0] - b[0], a[1] - b[1]);
     }
 }

@@ -251,12 +251,29 @@
                 <button class="btn btn-danger" type="submit"
                         th:text="#{plan.delete}">Delete schedule</button>
             </form>
-            <!--/* Both labels are rendered and CSS shows the one that matches the toggle's state,
-                 so the button says what pressing it will do without a script to relabel it. */-->
-            <label for="plan-edit" class="btn btn-secondary plan-edit-btn">
-                <span class="when-reading" th:text="#{plan.edit}">Edit schedule</span>
-                <span class="when-editing" th:text="#{plan.edit.done}">Done</span>
-            </label>
+            <!--/*
+              ---------- "Modifica scheda" apre, "Fatto" SALVA ----------
+
+              Erano una cosa sola: un'etichetta legata alla spunta, che apriva i campi e li
+              richiudeva. Il guaio e' cosa vuol dire "Fatto" a chi ha appena finito di scrivere -
+              vuol dire "ho finito, tienilo". Invece richiudeva i campi e basta, e quello che era
+              stato scritto spariva con loro: la scheda tornava a mostrare i valori di prima.
+              Riferito cosi', "le modifiche alle schede non vengono salvate".
+
+              Quindi sono due controlli e non uno. In lettura c'e' l'etichetta, che apre e non
+              scrive niente. In modifica c'e' un bottone che spedisce plan-save, cioe' salva
+              davvero; e chiude da solo, perche' la risposta rimpiazza tutto il costruttore e la
+              spunta che torna nasce non spuntata. "Salva e chiudi" senza una riga di JavaScript.
+
+              Il "Salva scheda" in fondo resta: e' quello che si preme senza essere entrati in
+              modifica, per il nome della scheda e per le serie vergini, che i loro campi ce li
+              hanno gia' aperti.
+            */-->
+            <label for="plan-edit" class="btn btn-secondary plan-edit-btn when-reading"
+                   th:text="#{plan.edit}">Edit schedule</label>
+            <button type="submit" form="plan-save"
+                    class="btn btn-secondary plan-edit-btn when-editing"
+                    th:text="#{plan.edit.done}">Done</button>
 
         </div>
         </th:block>
