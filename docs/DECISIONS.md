@@ -3139,3 +3139,49 @@ che ci si accorge che una scheda e' di troppo.
 recupero* — e' esattamente la differenza che ha prodotto il difetto, quindi e' quella da tenere
 ferma. `UnbornPlanTest` rende il frammento con una serie vuota e con una scritta e guarda quale
 delle due arriva gia' aperta. Verificato che morda: tolto il `th:classappend`, fallisce.
+
+---
+
+## 2026-09-11 — «Corpo inferiore», quarta volta: era il programmato
+
+Tre correzioni su questa frase riguardavano le sedute **svolte**, e sono in piedi. La quarta
+segnalazione parlava di un allenamento che non era ancora stato fatto: *"Non hai ancora completato
+l'allenamento di forza per la parte inferiore del corpo previsto per oggi"*, su «A-Forza», che è una
+scheda full body.
+
+**Un'altra riga del prompt.** `appendWhatWasTrained` legge `workouts.recent`, cioè le sedute chiuse.
+Una seduta **programmata** non è ancora una seduta: esce da `appendPlannedLine`, che scriveva
+sport, giorno, eventuale distanza e `following the gym schedule "A-Forza"`. Sport e nome, punto. Al
+modello è stato chiesto di commentare la giornata con quei due dati in mano, e l'anatomia se l'è
+inventata perché non c'era nient'altro da cui ricavarla. Come le prime tre volte: non è il modello
+che sbaglia, è la risposta che manca dal prompt.
+
+**Adesso la riga porta anche cosa c'è dentro.** `scheduleContents` apre le schede citate dal
+programmato — una lettura per scheda e non per riga, perché la stessa scheda torna più volte in una
+settimana, con un tetto di quattro — e la riga diventa `following the gym schedule "A-Forza", and
+its exercises are: Squat, Panca piana, Trazioni`.
+
+**E quando la scheda non si sa, lo dice.** Una scheda vuota o non trovata non finisce nella mappa e
+la riga scrive *"whose exercises are NOT on file here — so you do not know what is in it and must
+not say which part of the body it works"*. Il silenzio avrebbe lasciato il modello con il solo nome,
+che è esattamente il punto da cui parte l'invenzione: un vuoto nel prompt non si legge come «non
+sai», si legge come «non è rilevante».
+
+**La regola è una costante sola.** `JUDGE_BY_EXERCISES` era una frase dentro `appendWhatWasTrained`;
+ora è dichiarata una volta e usata da tutt'e due i blocchi. Due copie sarebbero due copie da tenere
+in riga, e la quinta correzione ne aggiornerebbe una sola — che è precisamente la forma di difetto
+che questo progetto ha già spedito.
+
+**Generazione a g6.** Un prompt nuovo non muove un fatto, quindi senza alzarla ogni scheda in
+archivio combacerebbe ancora e il coach nuovo non parlerebbe.
+
+**Il test esegue il codice**, come il terzo: `CoachReadsThePlannedScheduleTest` costruisce la seduta
+di oggi che punta a una scheda full body, chiama `scheduleContents` e `appendPlannedLine`, e guarda
+cosa esce. Copre anche la scheda sconosciuta e il fatto che tre giorni sulla stessa scheda facciano
+una lettura sola. Verificato che morda: annullata la mappa, fallisce.
+
+**Resta aperto**, segnalato nella stessa sessione: la barra di risposta in home resta ferma sullo
+schermo 10-15 secondi perché `/chat/ask` chiama il modello prima di reindirizzare. Deve aprire
+subito la chat con il messaggio già a schermo e l'animazione «sta scrivendo». È un taglio in due di
+`ChatService.ask` — salvare la domanda adesso, rispondere dopo — e la guardia del budget va spostata
+sul secondo tempo, altrimenti una domanda salvata e non rispondibile consumerebbe un'interazione.

@@ -9,9 +9,11 @@ import java.util.EnumSet;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 
@@ -106,6 +108,34 @@ public class DashboardCommentService {
      */
     private static final int MAX_EXERCISES_IN_PROMPT = 12;
     private static final int MAX_GYM_SESSIONS_READ = 3;
+
+    /**
+     * Quante schede diverse si aprono per dire cosa c'e' dentro a quelle programmate.
+     *
+     * <p>Una lettura per scheda, non per riga: la stessa scheda torna piu' volte in una settimana e
+     * il programmato puo' essere una decina di righe. Quattro coprono la settimana di chiunque.
+     */
+    private static final int MAX_PLANS_EXPANDED = 4;
+
+    /**
+     * La regola per cui una scheda si giudica dagli esercizi e mai dal nome.
+     *
+     * <p>Una costante e non due frasi gemelle, perche' vale in due posti diversi del prompt - sulle
+     * sedute fatte e su quelle programmate - ed e' stata segnalata in produzione quattro volte. Le
+     * prime tre correzioni riguardavano le sedute fatte; la quarta e' arrivata su una seduta
+     * <i>programmata</i>, dove al modello arrivavano lo sport e il nome della scheda e nient'altro:
+     * <i>"non hai ancora completato l'allenamento di forza per la parte inferiore del corpo previsto
+     * per oggi"</i>, su una scheda che si chiama "A-Forza" e che di gambe non parla. Due copie di
+     * questa frase sarebbero due copie da tenere in riga, e la prossima correzione ne avrebbe
+     * aggiornata una sola.
+     */
+    private static final String JUDGE_BY_EXERCISES =
+            "JUDGE A GYM SESSION FROM THESE EXERCISES AND NEVER FROM ITS NAME. A schedule"
+            + " called \"A-Forza\" or \"Lunedi'\" says nothing about which muscles it works,"
+            + " and describing it from the name is how a full-body session gets called a"
+            + " lower-body one. If the exercises cover the whole body, say so; if they are all"
+            + " legs, say that. NEVER call a session lower-body, upper-body or full-body unless"
+            + " the exercises listed say so.\n";
 
     /**
      * How long a half-finished gym session is still something to act on.
@@ -463,7 +493,7 @@ public class DashboardCommentService {
      *       {@code CoachSeesTheExercisesTest} esegue il codice invece di leggerlo.
      * </ul>
      */
-    private static final String ADVICE_GENERATION = "g5";
+    private static final String ADVICE_GENERATION = "g6";
 
     /**
      * The fingerprint for one box: the shared figures, plus whatever else that box was told.
@@ -1228,12 +1258,7 @@ public class DashboardCommentService {
         }
         text.append("\nWHAT WAS ACTUALLY IN THE RECENT GYM SESSIONS, newest first.\n");
         blocks.forEach(text::append);
-        text.append("JUDGE A GYM SESSION FROM THESE EXERCISES AND NEVER FROM ITS NAME. A schedule"
-                + " called \"A-Forza\" or \"Lunedi'\" says nothing about which muscles it worked,"
-                + " and describing it from the name is how a full-body session gets called a"
-                + " lower-body one. If the exercises cover the whole body, say so; if they are all"
-                + " legs, say that. NEVER call a session lower-body, upper-body or full-body unless"
-                + " the exercises listed above say so.\n");
+        text.append(JUDGE_BY_EXERCISES);
     }
 
     private void appendExerciseNotes(StringBuilder text, UUID userId) {
@@ -1462,15 +1487,22 @@ public class DashboardCommentService {
         // ahead, and nothing that said which of them belonged to today - so it attributed one to
         // today and was wrong about it in both directions.
         List<PlannedSessionView> todays = planned.plannedFor(userId, today);
+
+        // Le schede citate si aprono qui, una volta sola per scheda: la stessa scheda torna piu'
+        // volte in una settimana, e una lettura per riga sarebbe una decina di letture per dire tre
+        // volte la stessa cosa.
+        Map<UUID, String> contents = scheduleContents(userId, todays, ahead, missed);
+
         text.append("\nWHAT IS PLANNED FOR TODAY, and it is the only thing you may call today's:\n");
         if (todays.isEmpty()) {
             text.append("- Nothing is planned for today. So there is nothing to have skipped today:")
                     .append(" never write that they missed today's session, and never name a")
                     .append(" discipline as \"today's\" when the athlete did not put it there.\n");
         } else {
-            todays.forEach(session -> appendPlannedLine(text, session, today));
+            todays.forEach(session -> appendPlannedLine(text, session, today, contents));
             text.append("- That is today's plan, and nothing else is. Do not name another discipline")
                     .append(" as today's session.\n");
+            text.append(JUDGE_BY_EXERCISES);
         }
 
         // Nothing booked and nothing missed. No early return here, and that was a bug: the two
@@ -1494,7 +1526,7 @@ public class DashboardCommentService {
             text.append("\nSESSIONS THE ATHLETE HAS WRITTEN DOWN for the days ahead. These are dated")
                     .append(" by them, so you MAY name the day - and the hour only where one is")
                     .append(" given:\n");
-            ahead.forEach(session -> appendPlannedLine(text, session, today));
+            ahead.forEach(session -> appendPlannedLine(text, session, today, contents));
             text.append("- THESE ARE FUTURE SESSIONS, NOT ARREARS. A session dated tomorrow or later")
                     .append(" cannot be behind schedule, and a weekly target with sessions still")
                     .append(" booked to meet it is a target on track. Only the list below, if there")
@@ -1511,7 +1543,7 @@ public class DashboardCommentService {
         if (!missed.isEmpty()) {
             text.append("\nSESSIONS THEY PLANNED AND DID NOT RECORD (neither done nor deliberately")
                     .append(" skipped):\n");
-            missed.forEach(session -> appendPlannedLine(text, session, today));
+            missed.forEach(session -> appendPlannedLine(text, session, today, contents));
             text.append("- Worth one clause, not a lecture, and only if it changes your advice.")
                     .append(" Unrecorded is not the same as not done - they may simply not have")
                     .append(" logged it.\n");
@@ -1778,8 +1810,9 @@ public class DashboardCommentService {
         }
 
         text.append("\nWHAT THEY HAD PLANNED FOR TODAY, to read the above against:\n");
+        Map<UUID, String> contents = scheduleContents(userId, plannedToday);
         for (PlannedSessionView session : plannedToday) {
-            appendPlannedLine(text, session, today);
+            appendPlannedLine(text, session, today, contents);
             if (session.isDone() && session.hasActual()) {
                 text.append("  -> recorded: ");
                 if (session.actualKm() != null) {
@@ -1815,7 +1848,57 @@ public class DashboardCommentService {
     }
 
     /** One planned session, in the shape the prompt reads the rest of the training in. */
-    private void appendPlannedLine(StringBuilder text, PlannedSessionView session, LocalDate today) {
+    /**
+     * Una riga del programmato, e cosa c'e' scritto dentro alla scheda che nomina.
+     *
+     * <p>Package-private e non privato, come {@code appendWhatWasTrained}: e' la riga che ha
+     * prodotto la quarta segnalazione di "corpo inferiore", e un test deve poterla <b>eseguire</b>
+     * invece di cercarla nel sorgente.
+     *
+     * @param contents gli esercizi di ogni scheda citata, gia' letti una volta sola
+     */
+    /**
+     * Gli esercizi di ogni scheda nominata dal programmato, letti una volta per scheda.
+     *
+     * <p>Package-private perche' e' il pezzo che la quarta segnalazione della stessa frase ha
+     * scoperto mancante, e un test deve poterlo <b>eseguire</b> invece di cercarne la riga nel
+     * sorgente: due correzioni di questa classe sono gia' state spedite rotte con test verdi che
+     * leggevano il file.
+     *
+     * <p>Una scheda che non si trova o che non ha esercizi non finisce nella mappa, e la riga lo
+     * dice: "non sai cosa c'e' dentro" e' un'informazione, mentre il silenzio lascia il modello con
+     * il solo nome, che e' esattamente da dove parte l'invenzione.
+     */
+    @SafeVarargs
+    final Map<UUID, String> scheduleContents(UUID userId, List<PlannedSessionView>... lists) {
+        Map<UUID, String> contents = new LinkedHashMap<>();
+        for (List<PlannedSessionView> list : lists) {
+            for (PlannedSessionView session : list) {
+                if (!session.hasPlan() || contents.containsKey(session.planId())) {
+                    continue;
+                }
+                if (contents.size() >= MAX_PLANS_EXPANDED) {
+                    return contents;
+                }
+                plans.find(userId, session.planId())
+                        .map(DashboardCommentService::exerciseNames)
+                        .filter(names -> !names.isBlank())
+                        .ifPresent(names -> contents.put(session.planId(), names));
+            }
+        }
+        return contents;
+    }
+
+    /** I nomi degli esercizi di una scheda, in fila: "Squat, Panca piana, Trazioni". */
+    private static String exerciseNames(TrainingPlanView plan) {
+        return plan.exercises().stream()
+                .limit(MAX_EXERCISES_IN_PROMPT)
+                .map(PlanExerciseView::name)
+                .collect(Collectors.joining(", "));
+    }
+
+    void appendPlannedLine(StringBuilder text, PlannedSessionView session, LocalDate today,
+            Map<UUID, String> contents) {
         text.append("- ").append(session.plannedOn().equals(today) ? "TODAY" : session.plannedOn())
                 .append(" (").append(session.plannedOn().getDayOfWeek().name().toLowerCase(Locale.ROOT))
                 .append(')');
@@ -1833,6 +1916,17 @@ public class DashboardCommentService {
         }
         if (session.hasPlan()) {
             text.append(", following the gym schedule \"").append(session.planName()).append('"');
+            // Il nome della scheda, da solo, e' quello che ha prodotto "l'allenamento di forza per
+            // la parte inferiore del corpo previsto per oggi" su una scheda full body chiamata
+            // "A-Forza". Al modello era arrivato lo sport e il nome, e gli e' stato chiesto di
+            // commentare: l'anatomia se l'e' inventata perche' non aveva altro.
+            String exercises = contents.get(session.planId());
+            if (exercises != null && !exercises.isBlank()) {
+                text.append(", and its exercises are: ").append(exercises);
+            } else {
+                text.append(", whose exercises are NOT on file here - so you do not know what is in"
+                        + " it and must not say which part of the body it works");
+            }
         }
         if (session.hasNote()) {
             text.append(" - their note: \"").append(session.note()).append('"');
