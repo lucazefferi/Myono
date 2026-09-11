@@ -750,9 +750,18 @@ nav.top button:hover { border-color: var(--accent-line); color: var(--accent-tex
 
   Same size as the h2 it replaces: nothing moves, the tag and the meaning changed.
 */
+/*
+  Peso 700 e non 800, e un filo piu' di crenatura negativa.
+
+  Ogni titolo di questa applicazione era all'estremo grasso del carattere, e con i sottotitoli a 700
+  la differenza fra un livello e l'altro era solo la misura. Tutto grasso e' come tutto maiuscolo:
+  non c'e' piu' gerarchia, c'e' solo volume - ed e' l'altra meta' dell'aria da schermata generata,
+  insieme al neon e alle etichette larghe. Il titolo di carta scende a 600, cosi' i due livelli si
+  distinguono per peso oltre che per corpo.
+*/
 .card h1.page-title,
-.card h2 { font-size: 24px; font-weight: 800; letter-spacing: -.2px; }
-.card h3 { font-size: 18px; font-weight: 700; }
+.card h2 { font-size: 23px; font-weight: 700; letter-spacing: -.4px; }
+.card h3 { font-size: 17px; font-weight: 600; letter-spacing: -.2px; }
 
 /*
   ---------- figures line up ----------
@@ -4100,25 +4109,10 @@ form.htmx-request button, button.htmx-request { animation: pending 1s ease-in-ou
   text-align: center;
 }
 .footer-brand { display: flex; align-items: baseline; justify-content: center; gap: 10px; }
-.footer-logo {
-  font-weight: 800;
-  font-size: 17px;
-  color: var(--accent-text);
-}
-/*
-  The same gradient as the mark and the page heading. Declared here rather than beside them, and that
-  is not tidiness: the rule above is a thousand lines further down the file, so at equal specificity
-  it wins and the footer kept a flat accent while carrying a gradient nobody could see. Caught by
-  reading the computed colour, which said rgb(255, 30, 142) with a linear-gradient sitting behind it.
-*/
-@supports (background-clip: text) or (-webkit-background-clip: text) {
-  .footer-logo {
-    background: linear-gradient(100deg, var(--accent) 35%, var(--accent-2));
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-}
+/* Il marchio nel pie' di pagina: lo stesso file di tutti gli altri, solo piu' piccolo. Le regole
+   che lo scrivevano a mano - peso 800, colore dell'accento, gradiente ritagliato sul testo - se ne
+   sono andate con la parola che vestivano. */
+.footer-brand .logo-mark { height: 19px; }
 .footer-tagline {
   font-family: var(--cond);
   font-size: 12.5px;
@@ -4825,10 +4819,13 @@ input[type="file"]:hover { border-color: var(--accent-line); }
 
 .mic-fab {
   position: relative;
-  width: 62px;
-  height: 62px;
-  /* Lifted above the bar, the way the reference shows it. */
-  margin-top: -26px;
+  /* Da 62 a 56, e sollevato di 20 invece che di 26. Restava l'oggetto piu' grande e piu' luminoso di
+     ogni schermata, su una barra che ha gia' quattro icone della stessa famiglia: il comando piu'
+     importante si riconosce perche' e' pieno e sta al centro, non perche' e' il doppio degli altri.
+     56 e' comunque ben sopra i 44 px di bersaglio minimo. */
+  width: 56px;
+  height: 56px;
+  margin-top: -20px;
   border-radius: 50%;
   border: none;
   background: var(--accent);
@@ -4836,11 +4833,13 @@ input[type="file"]:hover { border-color: var(--accent-line); }
   display: flex;
   align-items: center;
   justify-content: center;
-  /* The fluorescent look comes from stacked glows, not from the fill. */
+  /* L'anello nel colore della barra resta: non e' decorazione, e' il ritaglio che stacca il bottone
+     dalla barra su cui e' sovrapposto. I due aloni scendono da 26/70 px a 14/34 e da 80/40 per cento
+     a 45/18: il bottone resta acceso, smette di essere una lampada. */
   box-shadow:
     0 0 0 6px var(--bar),
-    0 0 26px color-mix(in srgb, var(--accent) 80%, transparent),
-    0 0 70px color-mix(in srgb, var(--accent) 40%, transparent);
+    0 0 14px color-mix(in srgb, var(--accent) 45%, transparent),
+    0 0 34px color-mix(in srgb, var(--accent) 18%, transparent);
 }
 .mic-fab:active { transform: scale(.94); }
 /* It is an <a> in the markup - a link to the coach that script upgrades into a dictation

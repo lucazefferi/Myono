@@ -110,13 +110,26 @@ class PageHeadingTest {
         assertThat(wrong).as("one h1 a page: the page's own title").isEmpty();
     }
 
-    /** The promoted heading is styled like the h2 it replaced, so nothing on screen moves. */
+    /**
+     * The promoted heading is styled like the h2 it replaced, so nothing on screen moves.
+     *
+     * <p>Asserted as the two selectors sharing one declaration block, not as a particular size: the
+     * scale is a design decision that moves — it has already moved once, when every heading came
+     * down from the extreme weight of the face — and pinning the number here would make a restyling
+     * fail a test about a different thing entirely. What must not change is that the promoted title
+     * and the heading it replaced are the same rule.
+     */
     @Test
     @DisplayName("the page title is sized like the card heading it was promoted from")
     void nothingMoves() throws IOException {
-        assertThat(Files.readString(
-                        Path.of("src/main/resources/static/css/app.css"), StandardCharsets.UTF_8))
-                .contains(".card h1.page-title,\n.card h2 { font-size: 24px;");
+        String css = Files.readString(
+                Path.of("src/main/resources/static/css/app.css"), StandardCharsets.UTF_8);
+
+        int rule = css.indexOf(".card h1.page-title,\n.card h2 {");
+        assertThat(rule).as("the two are declared together, in one rule").isGreaterThan(0);
+        assertThat(css.substring(rule, css.indexOf("}", rule)))
+                .as("and that rule is the one that sizes them")
+                .contains("font-size:");
     }
 
     private static String withoutComments(String html) {

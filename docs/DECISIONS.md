@@ -3655,3 +3655,40 @@ essere da rivista di fantascienza.
 
 **Le carte erano bombate.** Raggio da 22 a 18 (e 16 a 13 per le piccole), imbottitura da 22/20 a
 20/18. Un raggio molto largo su ogni riquadro fa sembrare tutto un widget.
+
+---
+
+## 2026-09-11 (11) — Quarta passata di stile, e l'ultimo marchio scritto a mano
+
+**Il piè di pagina aveva un secondo marchio.** *«Anche questo logo va sostituito.»* Era la parola
+«Hybrx» scritta a mano in grassetto con un gradiente dell'accento ritagliato sul testo: forma,
+carattere e colori diversi da quello vero, **nello stesso documento** in cui il vero sta in cima alla
+pagina. Adesso rende lo stesso frammento, quindi lo stesso file, alla misura di lì.
+
+`BrandLookTest` può ora fare l'affermazione più forte che avesse a disposizione: il telaio nomina il
+frammento del marchio **esattamente due volte**, la barra e il piè di pagina, e nessuna regola che lo
+riscriva a mano gli è sopravvissuta. Nota per chi ci torna: la costante `LAYOUT` di quel test punta al
+**frammento**, non al telaio — il nome inganna, e mi ha fatto scrivere l'asserzione sbagliata al primo
+colpo.
+
+### La gerarchia tipografica
+
+Ogni titolo era all'estremo grasso del carattere — 800 per i titoli di pagina, 700 per quelli di
+carta. Tutto grasso è come tutto maiuscolo: non c'è più gerarchia, c'è solo volume, ed è l'altra metà
+dell'aria da schermata generata insieme al neon e alle etichette larghe. Ora 700 e 600, con un filo
+più di crenatura negativa: i due livelli si distinguono per **peso** oltre che per corpo.
+
+`PageHeadingTest` fissava il corpo esatto del titolo promosso. La proprietà che difende è un'altra —
+il titolo promosso e l'intestazione che ha sostituito sono la **stessa regola**, così niente si muove
+— e adesso è quella che verifica. Una scala tipografica è una decisione di disegno che si muove: si è
+già mossa una volta, e un test su un numero la fa fallire per una ragione che con quel test non
+c'entra.
+
+### Il microfono
+
+Da 62 px a 56, sollevato di 20 invece che di 26, e gli aloni da 26/70 px all'80/40 per cento a 14/34
+al 45/18. Restava l'oggetto più grande e più luminoso di ogni schermata, su una barra che ha già
+quattro icone della stessa famiglia: il comando più importante si riconosce perché è pieno e sta al
+centro, non perché è il doppio degli altri. L'anello nel colore della barra resta — non è
+decorazione, è il ritaglio che stacca il bottone dalla barra su cui è sovrapposto. E 56 px è
+comunque ben sopra i 44 di bersaglio minimo.

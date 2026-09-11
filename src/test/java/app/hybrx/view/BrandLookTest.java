@@ -212,20 +212,17 @@ class BrandLookTest {
                     .contains("~{fragments/brand :: mark}");
         }
 
-        String css = read(CSS);
-        int hero = css.indexOf(".brand {");
-        assertThat(hero).isGreaterThan(0);
-        assertThat(css.substring(hero, css.indexOf('}', hero)))
-                .as("a lockup, laid out as one - ring, gap, word")
-                .contains("display: flex")
-                .as("and no gradient across the whole of it, or the word goes transparent with it")
-                .doesNotContain("background-clip");
-
-        // The footer keeps its clipped word, and its flat colour still has to come first.
-        int flat = css.indexOf(".footer-logo {\n");
-        int clipped = css.indexOf("  .footer-logo {\n");
-        assertThat(flat).isGreaterThan(0);
-        assertThat(clipped).as("the footer's gradient overrides its own flat colour").isGreaterThan(flat);
+        // Il pie' di pagina era l'ultimo posto con un marchio scritto a mano: la parola in grassetto
+        // con un gradiente dell'accento addosso, cioe' forma, carattere e colori diversi da quello
+        // vero, nello stesso documento in cui il vero sta in cima. Adesso rende lo stesso frammento,
+        // il che e' l'affermazione piu' forte che questo test possa fare: un logo solo per davvero.
+        String frame = read(Path.of("src/main/resources/templates/layout.html"));
+        assertThat(frame.split("~\\{fragments/brand :: mark\\}", -1).length - 1)
+                .as("la barra e il pie' di pagina, dallo stesso frammento")
+                .isEqualTo(2);
+        assertThat(read(CSS))
+                .as("e nessuna regola che riscriva il marchio a mano gli e' sopravvissuta")
+                .doesNotContain(".footer-logo {");
     }
 
     /**

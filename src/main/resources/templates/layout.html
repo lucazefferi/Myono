@@ -456,7 +456,13 @@
 <footer class="site-footer">
     <div class="footer-inner">
         <div class="footer-brand">
-            <span class="footer-logo">Hybrx</span>
+            <!--/*
+              Il marchio del pie' di pagina, che era l'ultimo rimasto scritto a mano: la parola in
+              grassetto con un gradiente dell'accento addosso. Era un secondo marchio - forma, font e
+              colori diversi da quello vero - nello stesso punto in cui il vero sta in cima alla
+              pagina. Adesso e' lo stesso frammento, quindi lo stesso file, alla misura di qui.
+            */-->
+            <span class="footer-logo" th:replace="~{fragments/brand :: mark}"></span>
             <span class="footer-tagline" th:text="#{footer.tagline}">AI training coach</span>
         </div>
 
