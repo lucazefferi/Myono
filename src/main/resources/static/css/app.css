@@ -237,9 +237,12 @@
      nothing with text in it does. */
   --glow-accent: 0 0 10px color-mix(in srgb, var(--accent) 55%, transparent),
                  0 0 26px color-mix(in srgb, var(--accent) 35%, transparent);
-  --glow-accent-strong: 0 0 14px color-mix(in srgb, var(--accent) 80%, transparent),
-                        0 0 44px color-mix(in srgb, var(--accent) 45%, transparent),
-                        0 0 110px color-mix(in srgb, var(--accent) 20%, transparent);
+  /* Tre strati e 110 px di alone erano un'insegna al neon dietro a ogni comando principale: la cosa
+     che fa leggere una schermata come una dashboard generata piu' di qualunque altra. Due strati e
+     32 px lasciano il rilievo - il bottone pieno resta staccato dalla carta - e tolgono la luce che
+     si allargava mezzo schermo. "Piu' raffinata e meno da Dashboard ai generated." */
+  --glow-accent-strong: 0 0 10px color-mix(in srgb, var(--accent) 45%, transparent),
+                        0 0 32px color-mix(in srgb, var(--accent) 18%, transparent);
   /* The quiet one. It used to light every button; it now lights one floating control, the chat's
      jump-to-latest, where the shadow is separating a round button from the conversation scrolling
      under it rather than advertising anything. A single tight layer, no wide wash - a page of these
@@ -699,17 +702,7 @@ nav.top button:hover { border-color: var(--accent-line); color: var(--accent-tex
   color: inherit;
   text-decoration: none;
 }
-.brand .logo-ring {
-  width: clamp(38px, 11vw, 50px);
-  height: clamp(38px, 11vw, 50px);
-}
-/* Nessuna correzione dello spessore al variare della misura: da quando l'anello e' ricalcato
-   sull'artwork - raggio medio e spessore presi da li' - la proporzione giusta e' la sua, a ogni
-   grandezza. Prima il tratto andava assottigliato a mano perche' il disegno non era quello. */
-.brand .logo-word {
-  font-size: clamp(40px, 12vw, 54px);
-  letter-spacing: -1px;
-}
+.brand .logo-mark { height: clamp(34px, 9.5vw, 48px); }
 .hero { padding-top: 8px; }
 /*
   The greeting opens the page, above the ring and against the left margin: it is
@@ -910,13 +903,13 @@ input[type="file"] {
   min-height: 44px;
   border: none;
   border-radius: 999px;
-  padding: 12px 18px;
+  padding: 11px 18px;
   margin-top: 14px;
-  font-family: var(--cond);
-  font-weight: 600;
+  font-family: var(--sans);
+  font-weight: 650;
   font-size: 15px;
-  letter-spacing: 1.8px;
-  text-transform: uppercase;
+  letter-spacing: 0;
+  text-transform: none;
   text-decoration: none;
   /*
     NO GLOW HERE. Every button used to be lit, on the reasoning that an outlined button should read
@@ -1094,8 +1087,7 @@ input[type="file"] {
 */
 .onboarding { max-width: 560px; margin: 0 auto; }
 .onboarding-mark { display: flex; justify-content: center; margin: 6px 0 18px; }
-.onboarding-mark .logo-ring { width: 26px; height: 26px; }
-.onboarding-mark .logo-word { font-size: 22px; }
+.onboarding-mark .logo-mark { height: 24px; }
 
 .onboarding-progress {
   display: flex;
@@ -4945,106 +4937,38 @@ input[type="file"]:hover { border-color: var(--accent-line); }
 
   Mixed case, not HYBRX. The official mark is "Hybrx", and the application was shouting it.
 */
-/* 30 px e non piu' 24.
-   Le due tacche del marchio sono larghe otto gradi: a 24 px sono un pixel e mezzo, cioe' una
-   smarginatura che non si vede, e in barra l'anello si leggeva come il cerchio chiuso di prima -
-   riferito esattamente cosi'. A 30 px sono poco meno di due pixel e si vedono. Piu' in la' non si
-   puo' andare senza far crescere tutta la barra. */
-.logo-ring { width: 30px; height: 30px; display: block; overflow: visible; }
-/* The gradient's two ends. Declared here rather than as stop-color="var(--accent)" on the element,
-   because var() in an SVG presentation attribute is not honoured everywhere and the fallback is
-   black - which on this bar is an invisible mark. */
 /*
-  THE MARK FOLLOWS THE ACCENT, on the athlete's own screen.
+  ---------- I COLORI DEL MARCHIO, CAMPIONATI DAL FILE CONSEGNATO ----------
 
-  Asked for directly: "quando cambio colore voglio che anche il logo si adegui al nuovo colore". It
-  is the opposite of what was here, and the trade is worth naming: a logo that changes is a weaker
-  logo, because recognition is built on it being the same everywhere. What is bought back is that the
-  header stops being the one thing on the page that ignores a choice the athlete just made - which on
-  the orange accent read as a leftover rather than as a brand.
+  Non derivati dall'accento scelto dall'atleta, ed e' il ribaltamento di una decisione presa apposta
+  qualche settimana fa. Derivandoli, il marchio a schermo e quello consegnato erano due cose diverse,
+  ed e' una delle tre differenze che hanno prodotto quattro segnalazioni di fila.
 
-  The run keeps its shape - a colour held, a middle, an end - so it is the same mark drawn in the
-  chosen palette rather than a flat block of one colour. The middle is mixed rather than declared,
-  which is what keeps a fifth accent from needing a fifth line here.
-
-  Outside the page the mark does not change and must not: /img/hybrx-logo.svg and the favicon are
-  fetched on their own, with no page and no custom properties around them, and they stay the brand's
-  pink through violet to blue. So the printed mark, the browser tab and anything we send out are one
-  logo; the header is that logo in the athlete's colour.
+  I quattro valori sono letti dall'immagine: il piu' rosa sta a sinistra dell'anello, il piu'
+  azzurro in alto a destra, i due di mezzo sulla parola a un terzo e a due terzi della sua
+  larghezza. Il marchio adesso e' un'immagine e non li usa piu' direttamente; li usa l'anello della
+  condizione fisica, che e' stato chiesto uguale a quello del logo, e restano scritti qui perche'
+  sono i colori del marchio e non di questa o quella scheda.
 */
 :root {
-  --mark-1: var(--accent);
-  --mark-2: color-mix(in srgb, var(--accent) 50%, var(--accent-2));
-  --mark-3: var(--accent-2);
-}
-/* Le quattro fermate della corsa del marchio, una regola per tutti e tre i disegni che la portano:
-   l'anello, il riquadro e l'anello della condizione fisica. Le stesse percentuali del gradiente
-   della parola, poco sotto - un colore tenuto, una meta', una fine. */
-.logo-ring .mark-stop-foot, .logo-tile .mark-stop-foot, .gauge .mark-stop-foot,
-.logo-ring .mark-stop-hold, .logo-tile .mark-stop-hold, .gauge .mark-stop-hold {
-  stop-color: var(--mark-1);
-}
-.logo-ring .mark-stop-mid, .logo-tile .mark-stop-mid, .gauge .mark-stop-mid {
-  stop-color: var(--mark-2);
-}
-.logo-ring .mark-stop-head, .logo-tile .mark-stop-head, .gauge .mark-stop-head {
-  stop-color: var(--mark-3);
-}
-.logo-ring circle {
-  /* The glow the mark has in the original, as a filter on the stroke rather than a second ring. */
-  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--mark-1) 65%, transparent));
+  --mark-1: #f4079f;
+  --mark-2: #f61ac6;
+  --mark-3: #b96ffb;
+  --mark-4: #4cb4fb;
 }
 
-/* ---------- il riquadro con la H ----------
-   L'altra meta' del marchio, in vettoriale e trasparente. Stessi token dell'anello, quindi cambia
-   colore con l'accento scelto dall'atleta; chi lo usa gli da' la misura che gli serve. */
-.logo-tile { width: 28px; height: 28px; display: block; overflow: visible; }
-.logo-tile > g, .logo-tile > rect {
-  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--mark-1) 55%, transparent));
-}
-/*
-  THE WHOLE WORD CARRIES THE RUN, not the last two letters.
+/* Il marchio in barra. Un'immagine, quindi si misura in altezza e la larghezza segue: vedi
+   fragments/brand per il perche' non e' piu' disegnato. */
+.logo-mark { display: block; height: 30px; width: auto; }
 
-  It used to be the head of the word in the ink colour and its tail in a gradient, which is a
-  different mark from the one the brand actually uses: there the run starts at the first letter,
-  holds the pink across the opening, turns violet in the middle and arrives blue at the end. One run
-  over the whole word.
+/* Le fermate della corsa, adesso solo per l'anello della condizione fisica: e' l'unico disegno
+   rimasto che la porta, ed e' stato chiesto uguale a quello del marchio. */
+.gauge .mark-stop-foot { stop-color: var(--mark-1); }
+.gauge .mark-stop-hold { stop-color: var(--mark-2); }
+.gauge .mark-stop-mid  { stop-color: var(--mark-3); }
+.gauge .mark-stop-head { stop-color: var(--mark-4); }
 
-  background-clip: text needs the text's own colour to be transparent, and that is a one-way door:
-  where the property is unsupported the letters vanish entirely. So the colour is set first and
-  cleared only inside @supports, which leaves a solid brand pink as the fallback rather than nothing.
 
-  The stops match /img/hybrx-logo.svg exactly, including the pink hold at 30%: over five letters an
-  even run turns the "o" violet a whole letter early.
-*/
-.logo-word {
-  color: var(--mark-1);
-  font-weight: 800;
-  font-size: 21px;
-  letter-spacing: -0.4px;
-  text-shadow: none;
-}
-@supports (background-clip: text) or (-webkit-background-clip: text) {
-  .logo-word {
-    background: linear-gradient(100deg, var(--mark-1) 0%, var(--mark-1) 30%,
-                                var(--mark-2) 66%, var(--mark-3) 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-}
-/*
-  The word's tail keeps a class of its own and no longer carries a colour of its own.
-
-  It must not: a background on the child would be clipped to the CHILD's text and would restart the
-  run where the span begins, which is the five-little-rainbows fault in miniature. The parent's
-  background is clipped to all of its text, the child's glyphs included, so the correct thing here is
-  to declare nothing and let it show through.
-
-  The class stays in the markup because the mark is written as two spans wherever it is set - see
-  fragments/brand - and a hook on the brand's one typographic decision is worth keeping.
-*/
-.logo-accent { color: inherit; }
 
 /*
   ---------- the training icons ----------

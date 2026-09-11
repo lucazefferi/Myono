@@ -25,102 +25,31 @@
 <body>
 
 <th:block th:fragment="mark">
-    <svg class="logo-ring" viewBox="0 0 64 64" aria-hidden="true">
-        <defs>
-            <!--/*
-              The id has to be unique in the document, and this fragment can appear twice on one page
-              (the bar and the hero). Two identical gradient ids would be legal-ish and confusing;
-              instead both references point at the same definition, which is exactly what we want -
-              the second copy simply reuses the first one's gradient.
-            */-->
-            <!--/*
-              Quattro fermate, la stessa corsa della parola accanto: un colore tenuto fino al 30%,
-              la mescola al 66%, la fine al 100%. Con due sole fermate il mezzo dell'anello era il
-              cinquanta per cento esatto fra i due capi, cioe' un lilla spento - e l'anello grande
-              della condizione, che porta lo stesso gradiente, lo mostrava per mezza circonferenza.
-            */-->
-            <linearGradient id="markRing" x1="0" y1="1" x2="1" y2="0">
-                <stop class="mark-stop-foot" offset="0"/>
-                <stop class="mark-stop-hold" offset="0.3"/>
-                <stop class="mark-stop-mid" offset="0.66"/>
-                <stop class="mark-stop-head" offset="1"/>
-            </linearGradient>
-        </defs>
-        <!--/*
-          ---------- l'anello, e i suoi due tagli obliqui ----------
+    <!--/*
+      ---------- il marchio e' il file consegnato ----------
 
-          Un cerchio intero a cui una maschera toglie due barre, e non due archi con gli estremi
-          squadrati come nella prima versione. La differenza e' tutta li' ed e' la ragione per cui
-          il marchio non si riconosceva: nell'artwork i tagli sono OBLIQUI, inclinati di circa 35
-          gradi rispetto al raggio, e lasciano due punte. Tagliati di netto lungo il raggio
-          diventavano due smarginature anonime - "il logo non e' ancora quello nuovo", tre volte.
+      Per un giorno questo frammento ha DISEGNATO il marchio: un anello SVG e la parola come testo
+      vivo, cosi' che prendesse l'accento scelto dall'atleta. E' stato riferito quattro volte che
+      "il logo non e' ancora quello nuovo", e ogni volta ho controllato la cosa sbagliata.
 
-          Ricavato confrontando a schermo: disegnati il taglio radiale, uno a 35 gradi e uno a 50
-          accanto al riferimento ingrandito, e 35 e' quello che gli somiglia.
+      Le differenze erano tre e sono venute fuori una alla volta: la FORMA dei tagli, che non sono
+      tacche radiali ma cunei obliqui; i COLORI, perche' derivandoli dall'accento il marchio a
+      schermo e quello consegnato erano due cose diverse; e alla fine il FONT della parola, che non
+      e' nessuno dei tre caratteri che l'applicazione ha in casa.
 
-          E non due barre dritte: due CUNEI. "Prova ad allungare queste bavette, cuneiformi
-          leggermente sfalsate", con i due disegnati sopra all'artwork. Un taglio a facce parallele
-          lascia due estremita' squadrate; un cuneo che si apre verso l'esterno lascia la punta
-          lunga che si vede nel disegno, ed e' quella la cosa che si riconosce. Larghi 0,6 all'apice
-          e 6,5 alla bocca, lunghi 22 su un tratto di 5,8 - passano da parte a parte con abbondanza,
-          perche' un taglio che non copre tutto il tratto lascia un filo di colore attaccato che a
-          30 px sembra sporco.
+      Ricostruirlo voleva dire indovinare anche il carattere, e a quel punto la cosa identica al
+      file consegnato e' il file consegnato. Quindi e' un'immagine: trasparente, ritagliata sul
+      disegno senza margini, a 1800 px di larghezza - l'uso piu' grande e' l'hero della vetrina a
+      circa 420, quindi c'e' quattro volte la risoluzione che serve.
 
-          Centrati sull'anello a 145 e 335 gradi - i due punti misurati sull'immagine, un grado alla
-          volta - e scostati di 1,4 in direzioni opposte lungo l'anello: sono i "leggermente
-          sfalsate". Le tre misure sono state scelte disegnando tre tarature accanto al riferimento
-          ingrandito e guardando quale gli somigliava.
+      width e height in attributo oltre che nel foglio di stile: senza, quello che sta sotto salta
+      quando l'immagine arriva. La misura vera la decide il CSS, una per ogni posto in cui il
+      marchio compare.
 
-          pathLength="100" sul cerchio e non piu' sui due archi: la vetrina disegna l'anello
-          all'ingresso con un tratteggio, e dichiarando la lunghezza quel numero resta uno.
-        */-->
-        <mask id="markCuts" maskUnits="userSpaceOnUse" x="-6" y="-6" width="76" height="76">
-            <rect x="-6" y="-6" width="76" height="76" fill="white"/>
-            <polygon fill="black" points="12.35,36.05 2.05,55.71 8.16,57.94 12.91,36.25"/>
-            <polygon fill="black" points="50.87,28.89 64.43,11.31 58.80,8.06 50.35,28.59"/>
-        </mask>
-        <circle pathLength="100" cx="32" cy="32" r="27.26" fill="none"
-                stroke="url(#markRing)" stroke-width="5.8" mask="url(#markCuts)"/>
-    </svg>
-    <span class="logo-word">Hyb<span class="logo-accent">rx</span></span>
-</th:block>
-
-<!--/*
-  ---------- il riquadro con la H ----------
-
-  L'altra meta' del marchio: quello che l'applicazione porta sulla schermata Home. Qui in vettoriale
-  e con il fondo trasparente, chiesto cosi' - "genera i loghi in vettoriale con sfondo trasparente da
-  poter inserire in home e declinare sul colore scelto dall'utente" - ed e' proprio quello che un PNG
-  non poteva fare: il gradiente esce dai token --mark-*, che derivano dall'accento, quindi il marchio
-  cambia colore con la scelta dell'atleta invece di restare fisso.
-
-  Nessun rettangolo di fondo, al contrario di /favicon.svg: li' il fondo scuro serve perche' una
-  favicon finisce su barre di qualsiasi colore, qui la pagina ce l'ha gia'.
-
-  Tre forme e non un ricalco: bevel e ombreggiature dell'artwork sono dettaglio che sparisce alle
-  misure a cui questo si usa. La geometria e' la stessa della favicon, e BrandMarkGeometryTest tiene
-  in riga i due file.
-
-  Usage: <span th:replace="~{fragments/brand :: tile}"></span>
-*/-->
-<th:block th:fragment="tile">
-    <svg class="logo-tile" viewBox="0 0 64 64" aria-hidden="true">
-        <defs>
-            <linearGradient id="markTile" x1="0" y1="1" x2="1" y2="0">
-                <stop class="mark-stop-foot" offset="0"/>
-                <stop class="mark-stop-hold" offset="0.3"/>
-                <stop class="mark-stop-mid" offset="0.66"/>
-                <stop class="mark-stop-head" offset="1"/>
-            </linearGradient>
-        </defs>
-        <rect x="7" y="7" width="50" height="50" rx="15" fill="none"
-              stroke="url(#markTile)" stroke-width="2.5"/>
-        <g fill="url(#markTile)">
-            <rect x="20" y="16" width="7.5" height="32" rx="1.5"/>
-            <rect x="36.5" y="16" width="7.5" height="32" rx="1.5"/>
-            <path d="M20 39 L44 23 L44 30.5 L20 46.5 Z"/>
-        </g>
-    </svg>
+      Il giorno che arriva il .svg da chi l'ha disegnato, questa riga diventa quello e tutto il
+      resto resta com'e'.
+    */-->
+    <img class="logo-mark" th:src="@{/img/hybrx-mark.png}" width="1800" height="475" alt="Hybrx">
 </th:block>
 
 </body>

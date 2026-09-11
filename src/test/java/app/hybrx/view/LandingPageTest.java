@@ -281,17 +281,17 @@ class LandingPageTest {
         // Il marchio entra una volta e poi sta fermo: un anello che gira per sempre in una barra
         // fissa e' movimento che accompagna tutta la pagina e non dice niente.
         //
-        // Si disegna ancora col tratteggio, ma non piu' su un <circle>: l'anello del marchio ha due
-        // tacche, quindi sono due <path>, e il numero del tratteggio e' 100 perche' i due archi
-        // dichiarano pathLength="100" - sono lunghi 182 e 161 gradi e un solo numero non potrebbe
-        // valere per tutti e due altrimenti.
-        assertThat(sheet)
-                .as("the mark draws itself once and then stops")
-                .contains("animation: lp-marchio 1.1s")
-                .doesNotContain("lp-marchio 1.1s cubic-bezier(.3, .8, .35, 1) infinite");
-        assertThat(sheet.split("stroke-dasharray: 100;", -1).length - 1)
-                .as("both the bar's ring and the hero's are drawn, and both over their whole length")
-                .isEqualTo(2);
+        // Non si disegna piu' col tratteggio perche' non e' piu' un tracciato: e' il file del
+        // marchio, e un'immagine non ha un contorno da percorrere. Entra in dissolvenza, che e' la
+        // stessa comparsa di ogni altro blocco della pagina. Quello che resta da tenere fermo e' la
+        // meta' che conta: una volta, non all'infinito.
+        int mark = sheet.indexOf(".lp-logo .logo-mark,");
+        assertThat(mark).as("il marchio della vetrina ha la sua comparsa").isGreaterThan(0);
+        assertThat(sheet.substring(mark, sheet.indexOf("}", mark)))
+                .as("entra una volta e si ferma")
+                .contains("animation: lp-entra")
+                .contains("both")
+                .doesNotContain("infinite");
 
         // Le comparse legate allo scorrimento vivono dentro @supports: dove il browser non le sa
         // fare, la regola non si applica e i blocchi restano visibili.

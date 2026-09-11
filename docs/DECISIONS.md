@@ -3545,3 +3545,60 @@ facendo salvare anche quei comandi prima di agire.
 Ora imbottitura 12/18, testo a 15, spaziatura 1,8 — **44 px**, che è dove ci si ferma e non è
 estetica: sotto quella misura un pollice comincia a sbagliare bersaglio. Otto pixel in meno su ogni
 bottone dell'applicazione, senza toccare la cosa che li rende usabili.
+
+---
+
+## 2026-09-11 (9) — Il marchio è il file, non un disegno che lo imita
+
+Quattro segnalazioni della stessa frase — *«il logo non è ancora quello nuovo»* — e ogni volta
+ricontrollavo la forma, che era giusta. Non era la forma. Le differenze erano **tre**, e sono uscite
+una alla volta perché ogni correzione scopriva la successiva:
+
+1. **I tagli.** Non sono tacche radiali: sono **cunei obliqui e sfalsati**, e la punta lunga che
+   lasciano è la cosa che si riconosce del marchio. Corretto guardando: tre inclinazioni disegnate
+   accanto al riferimento ingrandito, e poi tre aperture del cuneo.
+2. **I colori.** Il marchio prendeva l'accento scelto dall'atleta, quindi il logo a schermo e quello
+   consegnato erano due cose diverse: stessa forma, colori sbagliati. *«Devi ricostruire questo logo,
+   stessi colori identici.»* Campionati dall'immagine: `#f4079f` a sinistra dell'anello, `#4cb4fb` in
+   alto a destra, `#f61ac6` e `#b96ffb` sulla parola a un terzo e a due terzi. E l'asse della corsa
+   non è a 45°: è **quasi orizzontale**, con un quarto di pendenza — misurato confrontando il basso
+   dell'anello (più rosa) con l'alto (più viola).
+3. **Il font.** *«Non solo i colori, cambia anche il Font!»* La parola non è in nessuno dei tre
+   caratteri che l'applicazione ha in casa.
+
+**È il terzo punto che chiude la questione.** Ricostruire voleva dire indovinare anche il carattere,
+e a quel punto l'unica cosa identica al file consegnato è il file consegnato. Il frammento adesso è
+un'immagine: ritagliata sul disegno senza margini, fondo trasparente, 1800 px di larghezza contro un
+uso massimo di circa 420 — quattro volte la risoluzione che serve. Una sola definizione, quindi il
+marchio è quello ovunque: barra, vetrina, accesso, registrazione, pagine d'errore.
+
+**Cosa si perde, detto per intero.** L'intestazione non cambia più colore con l'accento dell'atleta —
+era una richiesta sua di qualche settimana fa e viene ribaltata da una sua richiesta successiva. E il
+marchio non è più vettoriale. Il giorno che arriva il `.svg` da chi l'ha disegnato, si cambia una
+riga e tutto il resto resta com'è.
+
+Con il disegno se ne va anche il suo contorno: il frammento del riquadro con la H (mai usato da
+nessuna pagina), le regole del foglio di stile che lo vestivano, l'animazione che disegnava l'anello
+col tratteggio in vetrina — un'immagine non ha un contorno da percorrere, quindi entra in dissolvenza
+come ogni altro blocco — e `BrandMarkGeometryTest`, che teneva in riga due ricostruzioni che non
+esistono più. I quattro colori restano dichiarati: li usa l'anello della condizione fisica, chiesto
+uguale a quello del marchio.
+
+`BrandLookTest` adesso tiene una regola sola e la tiene stretta: **un'immagine, quella, e nessun
+anello o parola ridisegnati nel frammento.** Un `<svg>` che ricomparisse lì dentro sarebbe il ritorno
+del difetto, non un miglioramento.
+
+### Il restyling
+
+*«Più raffinata e meno da Dashboard ai generated», «meno bottoncioni giganti».*
+
+**Il bagliore del bottone pieno** era tre strati fino a 110 px di alone: è la cosa che fa leggere una
+schermata come generata più di qualunque altra, un'insegna al neon dietro a ogni comando. Due strati
+e 32 px lasciano il rilievo — il bottone resta staccato dalla carta — e tolgono la luce che si
+allargava mezzo schermo.
+
+**I bottoni smettono di gridare.** Erano maiuscolo condensato con 1,8 px di spaziatura fra le
+lettere; adesso sono nel carattere di testo, peso 650, spaziatura zero, minuscolo. Un comando che si
+legge come una parola invece che come un'etichetta stampigliata è la metà del salto di tono, e
+l'altra metà l'ha fatta l'altezza: da 52 px a 44, dove ci si ferma perché sotto un pollice comincia a
+sbagliare bersaglio.

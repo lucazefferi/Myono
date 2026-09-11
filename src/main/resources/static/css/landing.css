@@ -417,9 +417,10 @@ p.lp-signout {
    Piu' grande di prima e con l'anello alto quanto la parola, che e' la proporzione del disegno
    consegnato: li' il cerchio e le maiuscole hanno la stessa altezza. Si puo' fare adesso perche' e'
    vettoriale - un PNG a questa misura si sgranerebbe, ed e' il motivo per cui era rimasto piccolo. */
-.lp-hero__brand { display: flex; align-items: center; gap: clamp(14px, 2.4vw, 22px); margin: 0; }
-.lp-hero__brand .logo-ring { width: clamp(54px, 9.4vw, 88px); height: clamp(54px, 9.4vw, 88px); }
-.lp-hero__brand .logo-word { font-size: clamp(52px, 9.4vw, 88px); letter-spacing: -2px; }
+/* Il marchio dell'hero: un'immagine, quindi si da' l'altezza e la larghezza segue da se'.
+   Alta come prima era la parola - il file consegnato ha anello e lettere gia' in proporzione. */
+.lp-hero__brand { margin: 0; }
+.lp-hero__brand .logo-mark { height: clamp(46px, 8.2vw, 78px); }
 /* La riga sotto: le stesse maiuscole spaziate dell'artwork, ma testo, quindi traducibile e leggibile
    anche in tema chiaro. Le barre le colora l'accento, come nel disegno. */
 .lp-hero__tagline {
@@ -691,24 +692,16 @@ p.lp-signout {
    La circonferenza di r=10 e' 62,83. Solo in vetrina, non nell'applicazione: dentro, la barra la si
    attraversa cinquanta volte al giorno. */
 @media (prefers-reduced-motion: no-preference) {
-  /* L'anello in barra si disegna ancora col tratteggio: li' e' rimasto il frammento SVG. */
-  /* pathLength="100" e' dichiarato sui due archi, quindi un solo numero vale per tutti e due anche
-     se sono lunghi 182 e 161 gradi. Senza, il tratteggio avrebbe dovuto essere due numeri diversi. */
-  .lp-logo .logo-ring circle {
-    stroke-dasharray: 100;
-    animation: lp-marchio 1.1s cubic-bezier(.3, .8, .35, 1) both;
+  /* Il marchio non si disegna piu' col tratteggio: non e' piu' un tracciato SVG ma il file
+     consegnato, e un'immagine non ha un contorno da percorrere. Entra in dissolvenza come ogni
+     altro blocco della pagina, con lo stesso ritardo che aveva il disegno. */
+  .lp-logo .logo-mark,
+  .lp-hero__brand .logo-mark {
+    animation: lp-entra .7s cubic-bezier(.3, .8, .35, 1) both;
   }
-  /* Anche l'anello dell'hero si disegna, un filo dopo quello in barra. */
-  .lp-hero__brand .logo-ring circle {
-    stroke-dasharray: 100;
-    animation: lp-marchio 1.1s cubic-bezier(.3, .8, .35, 1) both;
-    animation-delay: .15s;
-  }
+  .lp-hero__brand .logo-mark { animation-delay: .15s; }
 }
-@keyframes lp-marchio {
-  from { stroke-dashoffset: 100; opacity: .2; }
-  to { stroke-dashoffset: 0; opacity: 1; }
-}
+
 
 /* ---------- lo scanner sul bottone che porta all'iscrizione ----------
 

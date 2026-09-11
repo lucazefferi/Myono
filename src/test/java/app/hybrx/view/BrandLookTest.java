@@ -64,110 +64,68 @@ class BrandLookTest {
     }
 
     /**
-     * The ring is one SVG whose gradient reads the palette, coloured from the stylesheet.
+     * Il marchio è il file consegnato, e lo è ovunque.
      *
-     * <p>Not from {@code stop-color="var(--accent)"} on the element: var() inside an SVG presentation
-     * attribute is not substituted by every engine, and where it is not the stop falls back to black.
-     * A black ring on a near-black bar is no mark at all.
+     * <p>Per un giorno questo frammento <b>disegnava</b> il marchio — un anello SVG e la parola come
+     * testo vivo — così che prendesse l'accento scelto dall'atleta. È stato riferito quattro volte
+     * che <i>"il logo non è ancora quello nuovo"</i>, e ogni volta la forma veniva ricontrollata ed
+     * era giusta.
+     *
+     * <p>Le differenze erano tre e sono uscite una alla volta: i tagli, che non sono tacche radiali
+     * ma cunei obliqui; i colori, derivati dall'accento invece che presi dal disegno; e alla fine il
+     * <b>font</b> della parola, che non è nessuno dei tre caratteri che l'applicazione ha in casa.
+     * Ricostruirlo voleva dire indovinare anche quello, e la cosa identica al file consegnato è il
+     * file consegnato.
+     *
+     * <p>Da qui la regola che questo test tiene ferma: <b>un'immagine sola</b>, quella, e nessun
+     * disegno che provi a rifarla. Un anello o una parola ridisegnati qui dentro sarebbero il
+     * ritorno del difetto, non un miglioramento.
      */
     @Test
-    @DisplayName("the mark's gradient is coloured from the stylesheet, not from a presentation attribute")
-    void theRingReadsThePalette() throws IOException {
+    @DisplayName("il marchio e' il file consegnato, e non un disegno che lo imita")
+    void theMarkIsTheSuppliedFile() throws IOException {
         String layout = read(LAYOUT);
-        String css = read(CSS);
 
         assertThat(layout)
-                .contains("<linearGradient id=\"markRing\"")
-                .contains("stroke=\"url(#markRing)\"")
-                .as("the stops carry classes and no colour of their own")
-                .contains("class=\"mark-stop-foot\"")
-                .contains("class=\"mark-stop-head\"");
-        // Asserted on the <stop> elements rather than on the whole file: the comment beside them
-        // names the mistake it is avoiding, so a plain doesNotContain("stop-color=\"var(") over the
-        // template matches the explanation and fails on a correct file. Cost a run to notice.
+                .as("il file, con le sue misure per non far saltare quello che gli sta sotto")
+                .contains("class=\"logo-mark\"")
+                .contains("/img/hybrx-mark.png");
         assertThat(layout.replaceAll("(?s)<!--.*?-->", ""))
-                .as("a var() in a presentation attribute is the bug this avoids")
-                .doesNotContain("stop-color=\"var(");
-        // Il colore di ogni fermata, letto nel blocco che la dichiara invece che come riga esatta:
-        // le tre regole sono raggruppate, perche' l'anello, il riquadro e l'anello della condizione
-        // portano la stessa corsa e una riga per ciascuno sarebbe la stessa cosa scritta nove volte.
-        // Quello che va tenuto fermo e' la mappatura, non la formattazione.
-        assertThat(stopColourOf(css, ".logo-ring .mark-stop-foot"))
-                .as("and from the mark's own tokens, not from the athlete's chosen accent")
-                .isEqualTo("var(--mark-1)");
-        assertThat(stopColourOf(css, ".logo-ring .mark-stop-mid")).isEqualTo("var(--mark-2)");
-        assertThat(stopColourOf(css, ".logo-ring .mark-stop-head")).isEqualTo("var(--mark-3)");
+                .as("nessun anello e nessuna parola ridisegnati: e' il difetto a cui si torna")
+                .doesNotContain("<svg")
+                .doesNotContain("logo-word");
+        assertThat(Path.of("src/main/resources/static/img/hybrx-mark.png"))
+                .as("e il file c'e' davvero")
+                .exists();
     }
 
     /**
-     * The word is mixed case, one gradient runs across all of it, and that gradient cannot cost the
-     * letters.
+     * Il marchio ha i suoi colori, e sono gli stessi ovunque.
      *
-     * <p>The run belongs to the word and not to its last two letters. It used to be the head of the
-     * word in the ink colour and its tail in a gradient, which is a different mark from the one the
-     * brand uses — there the pink starts at the first letter, holds across the opening, turns violet
-     * in the middle and arrives blue at the end.
+     * <p>Per qualche settimana il marchio in pagina prendeva l'accento scelto dall'atleta: stessa
+     * forma del logo consegnato, colori diversi. Sembrava una buona idea — l'intestazione smetteva
+     * di essere l'unica cosa che ignorava una scelta appena fatta — ed e' costata quattro
+     * segnalazioni di fila, tutte della stessa forma: <i>"il logo non e' ancora quello nuovo"</i>.
+     * Ogni volta il disegno veniva ricontrollato ed era giusto. Non era il disegno.
      *
-     * <p>{@code background-clip: text} needs the text's own colour to be transparent, and that is a
-     * one-way door: where the property is unsupported, transparent letters are invisible letters. So
-     * the colour is set first and cleared only inside {@code @supports}, which leaves a solid brand
-     * pink as the fallback rather than nothing at all.
+     * <p><i>"Devi ricostruire questo logo, stessi colori identici."</i> Quindi i quattro valori sono
+     * scritti, campionati dall'immagine consegnata, e valgono per lo schermo come per i file: un
+     * marchio che cambia colore e' un marchio che non si riconosce, ed e' l'unico mestiere che ha.
+     * L'accento resta ovunque altro.
      */
     @Test
-    @DisplayName("one gradient runs across the whole word, and it degrades to a flat brand pink")
-    void theWordIsSafeToClip() throws IOException {
-        String layout = read(LAYOUT);
-        String css = read(CSS);
-
-        assertThat(layout)
-                .as("the official mark is Hybrx; the application was shouting it")
-                .contains("Hyb<span class=\"logo-accent\">rx</span>");
-        assertThat(css)
-                .as("the flat colour comes first, outside the guard")
-                .contains(".logo-word {\n  color: var(--mark-1);");
-        assertThat(css)
-                .as("and the ligature declares no background: a background on the child would be "
-                        + "clipped to the child's text and restart the run at the \u00e6")
-                .contains(".logo-accent { color: inherit; }");
-
-        int guard = css.indexOf("@supports (background-clip: text) or (-webkit-background-clip: text) {\n  .logo-word");
-        assertThat(guard).as("the clip is guarded at all").isGreaterThan(0);
-        assertThat(css.substring(guard, css.indexOf("\n}", guard)))
-                .contains("color: transparent")
-                .as("the run crosses the whole word, with the pink held over its opening")
-                .contains("var(--mark-1) 30%");
-    }
-
-    /**
-     * On the page the mark follows the athlete's accent; in a file it cannot and does not.
-     *
-     * <p>Asked for directly: <i>"quando cambio colore voglio che anche il logo si adegui al nuovo
-     * colore"</i>, and pointing at the footer, which already did. It reverses an earlier decision,
-     * and the trade is worth stating: a logo that changes is a weaker logo, because recognition is
-     * built on it being the same everywhere. What it buys is a header that stops being the one
-     * element ignoring a choice the athlete just made.
-     *
-     * <p>The split is the point of this test. Inside the page the three mark tokens are derived from
-     * the accent, so the header, the footer and the page headings move together. Outside it —
-     * /img/hybrx-logo.svg and /favicon.svg — the colours stay written out, because those files are
-     * fetched on their own with no stylesheet around them: a var() there resolves to black, and the
-     * printed mark and the browser tab have no athlete to ask.
-     */
-    @Test
-    @DisplayName("the mark takes the accent on the page and keeps its own colours in a file")
-    void theMarkFollowsTheAccentOnScreen() throws IOException {
+    @DisplayName("il marchio tiene i suoi colori, sullo schermo come in un file")
+    void theMarkKeepsItsOwnColours() throws IOException {
         String css = read(CSS);
 
         assertThat(css)
-                .as("the three mark tokens are derived from the accent, not written out")
-                .contains("--mark-1: var(--accent);")
-                .contains("--mark-3: var(--accent-2);");
-        assertThat(css)
-                .as("and the middle is mixed, so a fifth accent needs no fifth line")
-                .contains("--mark-2: color-mix(in srgb, var(--accent) 50%, var(--accent-2));");
-        assertThat(css)
-                .as("the header ends up drawing the same run as the footer, which already themed")
-                .contains("linear-gradient(100deg, var(--accent) 35%, var(--accent-2))");
+                .as("scritti e non derivati: e' questa la riga che ha chiuso quattro segnalazioni")
+                .contains("--mark-1: #f4079f;")
+                .contains("--mark-4: #4cb4fb;");
+        assertThat(css.substring(css.indexOf(":root {\n  --mark-1:"),
+                        css.indexOf("}", css.indexOf(":root {\n  --mark-1:"))))
+                .as("nessuno dei quattro torna a dipendere dall'accento")
+                .doesNotContain("var(--accent");
 
         String file = read(Path.of("src/main/resources/static/img/hybrx-logo.svg"));
         String favicon = read(Path.of("src/main/resources/static/favicon.svg"));
