@@ -81,8 +81,8 @@ class ChatEntryPointsTest {
 
         assertThat(controller).contains("@PostMapping(\"/chat/ask\")");
         assertThat(controller)
-                .as("redirect, so a refresh re-reads the answer instead of asking again")
-                .contains("return thread == null ? \"redirect:/chat\" : \"redirect:/chat/\" + thread;");
+                .as("redirect, so a refresh re-reads the thread instead of asking again")
+                .contains("return latest == null ? \"redirect:/chat\" : \"redirect:/chat/\" + latest;");
         assertThat(controller)
                 .as("it continues the conversation rather than starting one per question")
                 .contains("history.mostRecentConversationId(user.id())");
@@ -103,15 +103,21 @@ class ChatEntryPointsTest {
     }
 
     /**
-     * A failure is explained on the page the athlete lands on.
+     * A failure is explained where the athlete is looking.
      *
-     * <p>A redirect drops the model, so without this the athlete arrives at their own question and
-     * silence — which reads as the application having lost it.
+     * <p>It used to be a flash attribute carried across this endpoint's redirect, because the model
+     * was called here and the answer arrived before the page did. It is not called here any more:
+     * the chat page fires the question on load, so a provider failure now happens inside
+     * {@code /chat/messages} and is rendered into the thread that is already on screen — closer to
+     * the athlete than a flash, and without a redirect in between for it to survive.
+     *
+     * <p>What must not happen is the failure going nowhere. That is what this checks.
      */
     @Test
-    @DisplayName("a provider failure survives the redirect")
+    @DisplayName("a provider failure is rendered into the thread that asked")
     void theFailureIsCarriedAcross() throws IOException {
         assertThat(read(CONTROLLER))
-                .contains("redirect.addFlashAttribute(\"errorKey\", reply.messageKey())");
+                .as("the thread comes back carrying it, on every outcome of the send")
+                .contains("model.addAttribute(\"errorKey\", reply.messageKey())");
     }
 }

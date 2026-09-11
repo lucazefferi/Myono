@@ -1646,6 +1646,18 @@ input[type="file"] {
   line-height: 1.4;
 }
 .btn-run { align-self: center; }
+/* ---------- La domanda mandata dalla home, mentre il coach scrive ----------
+   Arriva qui gia' inviata: la bolla con le proprie parole e, sotto, "sta scrivendo". Vive dentro a
+   #thread, quindi la risposta che sostituisce il thread se la porta via da sola. */
+.chat-pending { opacity: .72; }
+.chat-pending-send {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 10px 0 0;
+}
+.chat-pending-wait { margin: 0; }
+
 /* ---------- Elimina, dalla libreria ----------
    "Comando rapido in piccolo rosso per eliminare ogni scheda, con richiesta di conferma." Rosso
    perche' non si torna indietro, piccolo perche' sta accanto a "esegui", che e' quello che si viene

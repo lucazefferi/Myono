@@ -127,19 +127,26 @@ public class ChatController {
             question = question.substring(0, MAX_PREFILLED_QUESTION);
         }
 
-        UUID latest = history.mostRecentConversationId(user.id()).orElse(null);
-        ChatReply reply = chat.ask(user.id(), latest, question, List.of(), askedBy(user.id(), box));
-
-        // The reply's own id when it has one, for the same reason sendMessage prefers it: a
-        // provider error after the thread was created still has to land on that thread, or the
-        // question is stored where the athlete cannot reach it.
-        UUID thread = reply.conversationId() != null ? reply.conversationId() : latest;
-        if (!reply.isAnswered()) {
-            // Carried across the redirect so the failure is explained on the page that shows the
-            // question, rather than the athlete arriving at their own words and silence.
-            redirect.addFlashAttribute("errorKey", reply.messageKey());
+        // Nothing is asked here any more, and that is the whole change.
+        //
+        // This used to call the model and redirect afterwards, so the athlete stayed on the
+        // dashboard looking at their own frozen answer bar for the ten or fifteen seconds the coach
+        // took: "quando mando un messaggio di risposta deve aprire subito la chat col mio mess e
+        // animazione sta scrivendo, invece ora rimane fisso". There was nothing wrong with the wait
+        // - a coach takes a moment - only with where it was spent.
+        //
+        // So the question travels as a flash attribute and the chat page fires it on load. A flash
+        // survives exactly one redirect: refreshing the thread does not ask it again and cannot
+        // spend a second interaction, which a question carried in the query string would have.
+        //
+        // The billing guard is untouched and still sits where it was, inside the one call that
+        // reaches the model. Nothing is charged for by this method, because nothing happens in it.
+        redirect.addFlashAttribute("pendingAsk", question);
+        if (box != null && !box.isBlank()) {
+            redirect.addFlashAttribute("pendingBox", box);
         }
-        return thread == null ? "redirect:/chat" : "redirect:/chat/" + thread;
+        UUID latest = history.mostRecentConversationId(user.id()).orElse(null);
+        return latest == null ? "redirect:/chat" : "redirect:/chat/" + latest;
     }
 
     /**
@@ -219,11 +226,18 @@ public class ChatController {
      * <p>Renders the same fragment when the coach could not answer, so the athlete sees their own
      * message plus an explanation rather than an error page.
      */
+    /**
+     * @param box the dashboard card being answered, when the question came from the home page.
+     *     Only the card's name travels; the question itself is read from the athlete's own stored
+     *     advice by {@link #askedBy}, never from the request — a sentence posted by a browser and
+     *     written into the thread as the coach's own turn would let anybody put words in its mouth.
+     */
     @PostMapping("/chat/messages")
     public String sendMessage(
             @RequestParam(required = false) String message,
             @RequestParam(name = "photo", required = false) List<MultipartFile> photos,
             @RequestParam(required = false) UUID conversationId,
+            @RequestParam(required = false) String box,
             Model model) {
 
         CurrentUser user = currentUserProvider.get();
@@ -246,7 +260,8 @@ public class ChatController {
                 ? (images.isEmpty() ? message : messages.getMessage(
                         "chat.photo.sent", null, LocaleContextHolder.getLocale()))
                 : message;
-        ChatReply reply = chat.ask(user.id(), conversationId, said, images);
+        ChatReply reply = chat.ask(user.id(), conversationId, said, images,
+                askedBy(user.id(), box));
 
         // The reply's own id when it has one - it is authoritative, including on failures that
         // happened after the thread was created. Falling back to the incoming id lost the thread

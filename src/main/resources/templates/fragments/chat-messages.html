@@ -89,6 +89,57 @@
     </div>
 
     <!--/*
+      ---------- la domanda appena mandata dalla home ----------
+
+      "Quando mando un messaggio di risposta deve aprire subito la chat col mio mess e animazione
+      'sta scrivendo', invece ora rimane fisso per 10/15 secondi."
+
+      Rimaneva fisso perche' /chat/ask chiamava il modello e *poi* reindirizzava: l'atleta restava
+      sulla home a guardare la propria barra di risposta congelata per tutto il tempo della
+      risposta, senza niente che dicesse che stava succedendo qualcosa. Ora quel POST non chiama
+      niente e reindirizza subito; la domanda arriva qui come attributo flash e la chiamata parte
+      da questa pagina, che ha gia' il posto dove mostrarla.
+
+      Dentro a #thread e non accanto: la risposta di HTMX sostituisce #thread per intero e il
+      frammento che torna non ha nessun pendingAsk, quindi questo blocco sparisce da solo quando la
+      risposta arriva. Fuori sarebbe rimasto a schermo sotto la risposta - una domanda in attesa
+      gia' evasa.
+
+      Flash e non parametro nell'indirizzo: un flash vive un redirect solo, quindi un aggiornamento
+      della pagina non rimanda la domanda e non spende una seconda interazione. Con ?ask=... in
+      barra sarebbe bastato un F5.
+
+      hx-trigger="load" fa partire tutto senza che nessuno prema niente. Il bottone resta per chi
+      non ha JavaScript - che non ha nemmeno HTMX, quindi per lui questa e' una domanda scritta e
+      pronta, da mandare con un tocco. Nessun gestore in linea: la Content-Security-Policy non ne
+      ammette.
+    */-->
+    <div th:if="${pendingAsk}" class="bubble bubble-athlete chat-pending">
+        <span class="bubble-who" th:text="#{chat.you}">You</span>
+        <div class="bubble-text" th:text="${pendingAsk}">The question just sent.</div>
+    </div>
+    <form th:if="${pendingAsk}" class="chat-pending-send"
+          th:hx-post="@{/chat/messages}" hx-target="#thread" hx-swap="outerHTML"
+          hx-trigger="load"
+          th:action="@{/chat/messages}" method="post">
+        <input type="hidden" name="conversationId" th:value="${conversationId}">
+        <input type="hidden" name="message" th:value="${pendingAsk}">
+        <input type="hidden" name="box" th:value="${pendingBox}">
+        <p class="muted waiting-wrap chat-pending-wait">
+            <th:block th:replace="~{fragments/waiting :: wait('shoes', #{chat.typing})}"></th:block>
+        </p>
+        <!--/*
+          Il bottone dentro a <noscript>: con JavaScript acceso non esiste proprio, quindi non c'e'
+          modo di premerlo mentre hx-trigger="load" ha gia' mandato la domanda - che sarebbe la
+          stessa domanda due volte, e due interazioni. Senza JavaScript non c'e' nemmeno HTMX, e
+          allora questa e' una domanda gia' scritta che si manda con un tocco.
+        */-->
+        <noscript>
+            <button class="btn btn-primary" type="submit" th:text="#{chat.send}">Send</button>
+        </noscript>
+    </form>
+
+    <!--/*
       A pending write is a decision, not another free-form AI turn. These two values are translated
       but closed: the clicked button sends exactly Yes/Sì or No, which the server binds to the one
       immutable proposal in this conversation. The form disappears as soon as that proposal is

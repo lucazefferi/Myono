@@ -188,10 +188,16 @@ class DashboardBoxesTest {
                 .as("which card is being answered travels; the question itself does not")
                 .contains("<input type=\"hidden\" name=\"box\" th:value=\"${box.name()}\">")
                 .doesNotContain("name=\"question\"");
+        // Che la domanda parta e non resti scritta nella casella e' ancora la regola - "deve
+        // arrivare gia' inviata" - ma non e' piu' questo endpoint a mandarla: da qui si reindirizza
+        // subito e la chiamata la fa la pagina della chat, cosi' l'attesa si vede invece di
+        // congelare la home. Il fatto che parta da sola lo verificano, eseguendo il codice,
+        // HomeAnswerOpensTheChatTest e PendingAskShowsUpTest; qui resta la meta' che questo file
+        // puo' vedere, cioe' che la domanda viaggi e non venga pre-compilata da nessuna parte.
         assertThat(read(Path.of("src/main/java/app/hybrx/controller/ChatController.java")))
-                .as("and that endpoint asks the question rather than pre-filling it")
-                .contains("chat.ask(user.id(), latest, question, List.of(), askedBy(user.id(), box))")
-                .contains("return thread == null ? \"redirect:/chat\" : \"redirect:/chat/\" + thread;");
+                .as("la domanda viaggia verso la chat invece di restare nella casella della home")
+                .contains("redirect.addFlashAttribute(\"pendingAsk\", question)")
+                .contains("history.mostRecentConversationId(user.id())");
         assertThat(read(Path.of("src/main/java/app/hybrx/controller/ChatController.java")))
                 .as("the card's question is read from this athlete's own stored advice, not the form")
                 .contains("comments.stored(userId).get(asking)")

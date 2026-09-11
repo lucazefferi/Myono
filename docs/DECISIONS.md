@@ -3185,3 +3185,54 @@ schermo 10-15 secondi perché `/chat/ask` chiama il modello prima di reindirizza
 subito la chat con il messaggio già a schermo e l'animazione «sta scrivendo». È un taglio in due di
 `ChatService.ask` — salvare la domanda adesso, rispondere dopo — e la guardia del budget va spostata
 sul secondo tempo, altrimenti una domanda salvata e non rispondibile consumerebbe un'interazione.
+
+---
+
+## 2026-09-11 (2) — L'attesa si sposta dalla home alla chat
+
+*"La barra non deve rimanere in alto, e quando mando un messaggio di risposta deve aprire subito la
+chat col mio mess e animazione 'sta scrivendo', invece ora rimane fisso per 10/15 secondi."* Con la
+schermata: la barra di risposta ferma a metà pagina, con dentro le parole già scritte, e la home
+immobile.
+
+**La causa.** `POST /chat/ask` chiamava il modello e reindirizzava **dopo**. Fra la pressione e il
+cambio di pagina passava tutto il tempo della risposta — dieci, quindici secondi — durante i quali
+l'atleta restava sulla home a guardare la propria barra congelata, senza niente che dicesse che
+stava succedendo qualcosa. Non c'era niente di sbagliato nell'attesa: un coach ci mette un momento.
+Era sbagliato **dove veniva spesa**.
+
+**Adesso quel POST non chiede niente.** Mette la domanda in un attributo flash e reindirizza subito
+al thread. La pagina della chat la disegna già come bolla dell'atleta, con «Hybrx sta scrivendo…»
+sotto, e un modulo con `hx-trigger="load"` che parte da solo verso `/chat/messages` — l'endpoint che
+la chat usa da sempre, con la sua chiamata al modello e la sua guardia di budget esattamente dove
+erano. Nessuna riga di `ChatService` è stata toccata.
+
+**Flash e non parametro nell'indirizzo.** Un flash vive un redirect solo. Con `?ask=...` in barra
+sarebbe bastato un F5 per rimandare la domanda e spendere una seconda interazione — e l'aggiornamento
+è esattamente quello che fa chi non vede risposta.
+
+**Dentro `#thread` e non accanto.** La risposta di HTMX sostituisce `#thread` per intero e il
+frammento che torna non ha nessun `pendingAsk`, quindi la bolla in attesa e l'animazione spariscono
+da sole quando la risposta arriva. Messe fuori sarebbero rimaste a schermo sotto la risposta: una
+domanda in attesa già evasa.
+
+**Il bottone dentro a `<noscript>`.** Con JavaScript acceso non esiste, quindi non c'è modo di
+premerlo mentre `hx-trigger="load"` ha già mandato la domanda — sarebbe la stessa domanda due volte
+e due interazioni. Senza JavaScript non c'è nemmeno HTMX, e allora è una domanda già scritta che si
+manda con un tocco. Nessun gestore in linea: la CSP non ne ammette.
+
+**`/chat/messages` prende anche `box`.** La domanda della scheda deve entrare nel thread come turno
+del coach prima della risposta, e quella logica stava in `/chat/ask`. Viaggia solo il **nome** della
+scheda: la frase il server la legge dall'advice salvato di quell'atleta, mai dalla richiesta — una
+frase presa da un modulo e scritta come turno del coach lascerebbe a un browser la possibilità di
+mettergli parole in bocca.
+
+**Tre test rossi, ed erano letture del sorgente.** `ChatEntryPointsTest` e `DashboardBoxesTest`
+asserivano righe letterali del controller che questo cambio ha riscritto. Non erano falsi allarmi:
+proteggevano proprietà vere — la domanda parte e non resta pre-compilata, un fallimento del provider
+raggiunge l'atleta. Le proprietà valgono ancora, in posti diversi, quindi le asserzioni sono state
+**ri-puntate** e non cancellate: il fallimento adesso viene reso dentro al thread da `/chat/messages`
+invece di sopravvivere a un redirect. La copertura vera è nei due test nuovi, che eseguono il codice:
+`HomeAnswerOpensTheChatTest` verifica che da `/chat/ask` **non parta nessuna chiamata**,
+`PendingAskShowsUpTest` rende il frammento e guarda che il messaggio sia a schermo e che la chiamata
+parta da sola. Verificati mordenti tutti e due.
