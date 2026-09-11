@@ -320,6 +320,24 @@
                           th:classappend="${bar.heightClass()} + ' ' + ${bar.colourClass()}"
                           th:attr="title=#{'sport.' + ${bar.messageSuffix()}}"></span>
                 </span>
+                <!--/*
+                  ---------- le discipline, una sotto la propria colonna ----------
+
+                  "I loghi delle discipline mettili sotto ogni colonna." Stavano di fianco alla
+                  percentuale, in fondo al blocco: una legenda a due passi dalla cosa che spiegava.
+                  Sotto la barra sono la barra che dice cosa e', senza chiedere di andare a cercare.
+
+                  Stesso schema della fila delle barre - un elemento per disciplina, nello stesso
+                  ordine - quindi ogni icona cade esattamente sotto la sua. E tiene il colore della
+                  colonna, che e' cio' che lega le cifre piu' sotto alla barra giusta.
+                */-->
+                <span class="volume-icons" th:if="${week.isSplitByDiscipline()}">
+                    <span th:each="bar : ${week.disciplines()}" class="volume-swatch"
+                          th:classappend="${bar.colourClass()}"
+                          th:attr="title=#{'sport.' + ${bar.messageSuffix()}}">
+                        <th:block th:replace="~{fragments/icons :: icon('sport-' + ${bar.messageSuffix()})}"></th:block>
+                    </span>
+                </span>
                 <span class="volume-bar" th:unless="${week.isSplitByDiscipline()}">
                     <span class="volume-target" aria-hidden="true"
                           th:if="${summary.volumeTargetLineClass() != null}"
@@ -330,45 +348,23 @@
                 <span class="volume-label" th:text="${week.weekLabel()}">01/01</span>
 
                 <!--/*
-                  Split: one block per discipline, its percentage beside its swatch and its absolute
-                  amount underneath. Two lines on purpose. Five columns of a 390px phone leave about
-                  sixty pixels each, and "93% 14 km" needs ninety, so the browser was breaking the
-                  amount itself - "14" over "km" over the next discipline - and the block read as
-                  four unrelated fragments. Two deliberate lines cost the same height and say which
-                  figure belongs to which discipline.
+                  Le cifre, una riga per disciplina, nell'ordine delle barre sopra.
+
+                  Senza la percentuale: "togli le percentuali, abbiamo gia' la linea che indica il
+                  100%". Era vero - la riga tratteggiata attraversa ogni settimana e dice la stessa
+                  cosa guardando, mentre tre percentuali per settimana per cinque settimane sono
+                  quindici numeri da leggere per sapere una cosa che il disegno dice da solo.
+
+                  Resta la quantita' assoluta, che la linea non dice: quanti chilometri, quante
+                  sedute. L'icona non e' qui ma sotto la barra, un blocco piu' su, ed e' li' che si
+                  legge quale riga e' quale - stesso ordine, dall'alto in basso come da sinistra a
+                  destra.
                 */-->
                 <span class="volume-split-figures" th:if="${week.isSplitByDiscipline()}">
-                    <span th:each="bar : ${week.disciplines()}" class="volume-split-row">
-                        <!--/*
-                          ---------- la legenda e' l'icona, non un quadratino ----------
-
-                          Tre colonne colorate con tre percentuali e niente che dicesse quale colore
-                          fosse quale disciplina: "manca la legenda". Un quadratino colorato e' una
-                          chiave che rimanda a una legenda che non c'era, e metterla da qualche parte
-                          avrebbe voluto dire farla cercare.
-
-                          L'icona della disciplina al posto del quadratino toglie il rimando: scarpa
-                          alata per la corsa, manubrio per la palestra, scarpa semplice per la
-                          camminata - le tre erano gia' disegnate in fragments/icons, con esattamente
-                          quei tre soggetti. Tiene il colore della colonna, quindi la riga e la barra
-                          sopra restano legate a vista.
-
-                          Il nome dell'icona si compone dal suffisso della disciplina, lo stesso che
-                          nomina la sua chiave di traduzione: una disciplina senza icona non disegna
-                          niente invece di un riquadro vuoto - vedi il caso di scarto del frammento.
-                        */-->
-                        <span class="volume-split-head">
-                            <span class="volume-swatch" th:classappend="${bar.colourClass()}"
-                                  th:attr="title=#{'sport.' + ${bar.messageSuffix()}}">
-                                <th:block th:replace="~{fragments/icons :: icon('sport-' + ${bar.messageSuffix()})}"></th:block>
-                            </span>
-                            <span class="volume-value" th:if="${bar.hasTarget()}"
-                                  th:text="${bar.percentOfTarget()} + '%'">117%</span>
-                        </span>
-                        <span class="volume-km muted" th:text="${bar.measuredByDistance()}
-                                ? ${#numbers.formatDecimal(bar.distanceKm(), 1, 0)} + ' km'
-                                : ${bar.sessions()} + ' &#215;'">14 km</span>
-                    </span>
+                    <span th:each="bar : ${week.disciplines()}" class="volume-km muted"
+                          th:text="${bar.measuredByDistance()}
+                                  ? ${#numbers.formatDecimal(bar.distanceKm(), 1, 0)} + ' km'
+                                  : ${bar.sessions()} + ' &#215;'">14 km</span>
                 </span>
 
                 <th:block th:unless="${week.isSplitByDiscipline()}">

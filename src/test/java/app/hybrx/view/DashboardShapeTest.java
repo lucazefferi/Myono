@@ -141,6 +141,49 @@ class DashboardShapeTest {
                 .isEqualTo(1);
     }
 
+    /**
+     * Le icone delle discipline cadono sotto le loro colonne.
+     *
+     * <p>Sono due file separate — le barre e, sotto, le icone — allineate solo dal fatto che hanno lo
+     * stesso passo e lo stesso ordine. Cambiare il gap di una delle due le fa divergere, e il difetto
+     * non si vede leggendo il foglio: si vede a schermo, su una settimana con tre discipline, come
+     * un'icona che sta fra due barre invece che sotto una.
+     *
+     * <p>La percentuale non c'è più: <i>"togli le percentuali, abbiamo già la linea che indica il
+     * 100%"</i>. Una riga tratteggiata che attraversa ogni settimana dice la stessa cosa guardando,
+     * mentre tre percentuali per settimana per cinque settimane sono quindici numeri da leggere per
+     * sapere una cosa che il disegno dice da solo.
+     */
+    @Test
+    @DisplayName("le icone delle discipline hanno il passo delle barre, e le percentuali sono sparite")
+    void theDisciplineIconsLineUpWithTheirBars() throws IOException {
+        String css = read(CSS);
+
+        assertThat(gapOf(css, ".volume-icons {"))
+                .as("stesso passo della fila delle barre, o le due file divergono")
+                .isEqualTo(gapOf(css, ".volume-bar-split {"));
+
+        String dashboard = Files.readString(
+                Path.of("src/main/resources/templates/dashboard/index.html"), StandardCharsets.UTF_8)
+                .replaceAll("(?s)<!--.*?-->", "");
+        int split = dashboard.indexOf("volume-split-figures");
+        assertThat(split).as("il blocco delle cifre di una settimana divisa").isGreaterThan(0);
+        assertThat(dashboard.substring(split, dashboard.indexOf("</span>", split)))
+                .as("resta la quantita' assoluta, che la linea del 100% non dice")
+                .doesNotContain("percentOfTarget");
+    }
+
+    /** Il gap dichiarato in un blocco, in pixel. */
+    private static int gapOf(String css, String selector) {
+        int at = css.indexOf(selector);
+        assertThat(at).as("%s is declared", selector).isGreaterThan(0);
+        String block = css.substring(at, css.indexOf('}', at));
+        int gap = block.indexOf("gap:");
+        assertThat(gap).as("%s sets a gap", selector).isGreaterThan(0);
+        return Integer.parseInt(
+                block.substring(gap + 4, block.indexOf("px", gap)).strip());
+    }
+
     private static int count(String haystack, String needle) {
         int found = 0;
         for (int at = haystack.indexOf(needle); at >= 0; at = haystack.indexOf(needle, at + 1)) {

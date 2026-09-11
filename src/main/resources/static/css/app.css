@@ -2998,20 +2998,32 @@ input[type="file"] {
 }
 
 /*
-  The figures under a split week: one block per discipline, its swatch tying the number to its bar.
+  ---------- le discipline sotto le loro colonne, e le cifre sotto ancora ----------
 
-  Two lines per discipline, deliberately. Five weeks across a 390px phone is about sixty pixels a
-  column and the percentage beside the amount wants ninety, so on one line the browser broke the
-  amount itself: "14" and "km" on separate lines, directly above the next discipline's swatch, four
-  fragments with nothing saying which belonged together. Percentage on top with the swatch, absolute
-  amount under it, and the amount never breaks.
+  La fila delle icone usa lo stesso schema della fila delle barre - stessa distanza fra gli elementi,
+  stesso ordine, ogni elemento largo uguale - quindi ogni icona cade esattamente sotto la sua barra.
+  Se le due file divergono e' perche' qualcuno ha cambiato il gap di una sola: sono la stessa misura
+  e vanno cambiate insieme.
+
+  Le cifre restano incolonnate una sotto l'altra e non affiancate. Cinque settimane su un telefono da
+  390 px sono una sessantina di pixel a colonna, e tre quantita' di fianco - "17 km", "2 x", "2 x" -
+  non ci stanno: il browser spezzerebbe "17" da "km". In colonna non si spezza niente, e l'ordine
+  dall'alto in basso e' quello delle icone da sinistra a destra.
 */
-.volume-split-figures { display: flex; flex-direction: column; align-items: center; gap: 6px; }
-.volume-split-row { display: flex; flex-direction: column; align-items: center; }
-.volume-split-head { display: flex; align-items: center; gap: 4px; }
-/* Smaller than a single week's headline figure: there are two or three of them in the width one
-   used to have, and they are being compared with each other rather than read from across a room. */
-.volume-split-row .volume-value { font-size: 12.5px; }
+.volume-icons {
+  display: flex;
+  gap: 3px;
+  width: 100%;
+  margin-top: 6px;
+}
+.volume-icons .volume-swatch { flex: 1 1 0; min-width: 0; }
+.volume-split-figures {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  margin-top: 2px;
+}
 
 /* Era un quadratino da 7 px nel colore della colonna: una chiave che rimandava a una legenda che
    non esisteva. Adesso ci sta dentro l'icona della disciplina, colorata come la barra. */

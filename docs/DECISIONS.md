@@ -3752,3 +3752,34 @@ tagli sono larghi 8,3° — su un marchio alto 30 px in barra fanno poco più di
 spariscono. Allargati a **18°**, sempre radiali, con il centro del taglio che scivola di 5° fra il
 bordo interno e quello esterno: è quello a renderli sfalsati invece che squadrati. Scelti guardando —
 18 e 22 affiancati all'originale, e 22 spezzava l'anello.
+
+---
+
+## 2026-09-11 (13) — Via le percentuali, e le discipline sotto le loro colonne
+
+*«Togli le percentuali, abbiamo già la linea che indica il 100%, e i loghi delle discipline mettili
+sotto ogni colonna.»* Due cose, ed è la seconda a spiegare la prima.
+
+**Le percentuali dicevano una cosa che il disegno diceva già.** La riga tratteggiata attraversa ogni
+settimana: sopra la settimana è bastata, sotto no, e lo si legge guardando. Tre percentuali per
+settimana per cinque settimane sono **quindici numeri** da leggere per sapere quello che una riga dice
+da sola. Resta la quantità assoluta — quanti chilometri, quante sedute — che è l'unica cosa che la
+linea non dice.
+
+**Le icone si spostano da fianco alla cifra a sotto la barra.** Stavano in fondo al blocco, accanto
+alla percentuale: una legenda a due passi dalla cosa che spiegava. Sotto la colonna sono la colonna
+che dice cosa è.
+
+È una fila nuova, e sta in piedi su una convenzione fragile: **allinea solo perché ha lo stesso passo
+e lo stesso ordine della fila delle barre.** Cambiare il `gap` di una delle due le fa divergere, e il
+difetto non si vede leggendo il foglio di stile — si vede a schermo, su una settimana con tre
+discipline, come un'icona fra due barre invece che sotto una. `DashboardShapeTest` confronta i due
+`gap` e fallisce se divergono; verificato che morda, portandone uno da 3 a 6.
+
+**Le cifre restano incolonnate**, e non affiancate sotto le icone. Cinque settimane su un telefono da
+390 px sono una sessantina di pixel a colonna: tre quantità di fianco — «17 km», «2 ×», «2 ×» — non ci
+stanno, e il browser spezzerebbe «17» da «km». In colonna non si spezza niente, e l'ordine dall'alto
+in basso è quello delle icone da sinistra a destra.
+
+Con la percentuale se ne sono andate `.volume-split-row` e `.volume-split-head`, che esistevano per
+tenere insieme percentuale e quantità su due righe. Non le usa più niente.
