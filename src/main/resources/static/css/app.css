@@ -2846,8 +2846,12 @@ input[type="file"] {
   padding: 0;
   margin: 18px 0 0;
 }
+/* min-width: 0 e' quello che fa stare otto colonne dentro alla carta invece di farle traboccare:
+   senza, ogni colonna si allarga fino al suo contenuto piu' largo - "3,0 km" - e otto di quelle
+   sommate superano la larghezza disponibile, quindi l'ottava finiva fuori. */
 .volume-week {
-  flex: 1;
+  flex: 1 1 0;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -3009,13 +3013,19 @@ input[type="file"] {
    used to have, and they are being compared with each other rather than read from across a room. */
 .volume-split-row .volume-value { font-size: 12.5px; }
 
+/* Era un quadratino da 7 px nel colore della colonna: una chiave che rimandava a una legenda che
+   non esisteva. Adesso ci sta dentro l'icona della disciplina, colorata come la barra. */
 .volume-swatch {
-  width: 7px;
-  height: 7px;
-  border-radius: 2px;
+  width: 14px;
+  height: 14px;
   flex: 0 0 auto;
-  background: var(--bar, var(--accent));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--bar, var(--accent));
 }
+/* L'icona dentro alla pastiglia prende la misura di quella, non quella di default delle icone. */
+.volume-swatch .ico { width: 14px; height: 14px; }
 
 /* Which colour is which discipline, once, under the chart. Without it the swatches tie a figure to
    a bar and nothing says which bar is running. */
@@ -5008,6 +5018,28 @@ input[type="file"]:hover { border-color: var(--accent-line); }
    sideways scrollbar - but `hidden` makes the element a scroll container, and a scroll container
    on <body> is what several mobile browsers treat as a reason to stop honouring position: fixed
    on the page. `clip` cuts the overflow off without creating one. */
+/*
+  ---------- la schermata non si sposta e non si ingrandisce ----------
+
+  "Assolutamente non deve essere permesso spostare o zoomare la schermata."
+
+  Tre cose diverse, e vanno dette separate perche' due si risolvono e una no.
+
+  LO SPOSTAMENTO LATERALE si chiude qui: clip e non hidden - i due sembrano uguali, ma hidden rende
+  l'elemento un contenitore di scorrimento, e un contenitore di scorrimento su <body> e' cio' che
+  diversi browser da telefono leggono come motivo per smettere di onorare position: fixed. clip
+  taglia l'eccedenza senza crearne uno.
+
+  IL DOPPIO TOCCO che ingrandisce si chiude con touch-action: un tocco doppio diventa due tocchi
+  invece che una lente, ed e' l'ingrandimento che capita per sbaglio scorrendo in fretta.
+
+  IL PIZZICO A DUE DITA NO, e non e' una dimenticanza: dalla decima versione iOS Safari ignora
+  deliberatamente user-scalable=no, perche' togliere a chi ci vede poco l'unico modo di leggere una
+  pagina non e' una scelta che si lascia fare a chi la pagina la scrive. Nessuna riga di CSS o di
+  meta la riporta indietro. Quello che si puo' fare e' non provocarlo: vedi la regola dei 16 px sui
+  campi, poco piu' sotto, che e' la causa vera dell'ingrandimento che parte da solo.
+*/
+html { touch-action: manipulation; }
 body { overflow-x: clip; }
 .card, .bubble, .job, .memory { min-width: 0; }
 .bubble-text, .memory-text, .job-name, .muted, p {

@@ -3692,3 +3692,63 @@ quattro icone della stessa famiglia: il comando più importante si riconosce per
 centro, non perché è il doppio degli altri. L'anello nel colore della barra resta — non è
 decorazione, è il ritaglio che stacca il bottone dalla barra su cui è sovrapposto. E 56 px è
 comunque ben sopra i 44 di bersaglio minimo.
+
+---
+
+## 2026-09-11 (12) — La domanda solo dove si può rispondere, la legenda, e i denti visibili
+
+### Il diario alimentare chiedeva della spalla
+
+*«Non ha senso che il monitor nutrizionale mi chieda perché dolore alla spalla. E soprattutto non ha
+senso considerato che non c'è box di testo per rispondere.»*
+
+La domanda era **giusta e nel posto sbagliato**. Una nota sulla spalla non verificata da mesi va
+rimessa in discussione — è la regola che impedisce a un infortunio di restare perpetuo, e quella
+regola resta. Ma la riga per rispondere sta sotto il commento della scheda del carico, una sola in
+tutta la home, e in chat. Altrove l'atleta legge una domanda, non ha dove metterla, e la volta dopo
+salta la frase intera: **domandare senza dare modo di rispondere non è interesse, è rumore.**
+
+`appendNotes` adesso sa per quale scheda sta scrivendo. Sotto l'anello il coach chiede; sulle altre
+riceve il divieto **scritto**, non il silenzio — con le note davanti e la loro età marcata, chiedere è
+la cosa naturale da fare, e un divieto taciuto torna al primo prompt che si tocca. La regola 8c del
+prompt di sistema è qualificata allo stesso modo: *«solo dove c'è qualcosa a cui rispondere»*.
+
+`OnlyTheCoachAsksTest` costruisce le due schede e guarda cosa esce: un test che cercasse la frase nel
+sorgente non saprebbe dire a quale scheda è finita, che è esattamente il difetto. **Generazione a
+g7.**
+
+### La legenda del grafico è l'icona
+
+Tre colonne colorate con tre percentuali, e niente che dicesse quale colore fosse quale disciplina.
+Un quadratino colorato è una chiave che rimanda a una legenda — e metterla da qualche parte avrebbe
+voluto dire farla cercare. L'icona della disciplina al posto del quadratino toglie il rimando:
+**scarpa alata** per la corsa, **manubrio** per la palestra, **scarpa semplice** per la camminata.
+Erano già disegnate in `fragments/icons`, con esattamente quei tre soggetti; il nome si compone dal
+suffisso della disciplina, e una disciplina senza icona non disegna niente invece di un riquadro
+vuoto.
+
+E le otto colonne ci stanno: mancava `min-width: 0` su `.volume-week`. Senza, ogni colonna si allarga
+fino al suo contenuto più largo — «3,0 km» — e otto di quelle superano la carta, quindi l'ottava
+finiva fuori.
+
+### Spostare e ingrandire
+
+*«Assolutamente non deve essere permesso spostare o zoomare la schermata.»* Tre cose diverse, e due
+si risolvono:
+
+- **lo spostamento laterale** è chiuso da `overflow-x: clip` su `body`, che c'era già, più le colonne
+  che adesso stanno dentro — era il grafico a sfondare;
+- **il doppio tocco** che ingrandisce si chiude con `touch-action: manipulation`;
+- **il pizzico a due dita no**, e non è una dimenticanza: dalla decima versione iOS Safari ignora
+  deliberatamente `user-scalable=no`, perché togliere a chi ci vede poco l'unico modo di leggere una
+  pagina non è una scelta che si lascia a chi la pagina la scrive. Nessuna riga la riporta indietro.
+  Quello che si può fare è non provocarlo, ed è la regola dei 16 px sui campi che questo progetto ha
+  già scritta.
+
+### I denti del marchio
+
+*«O li mettiamo visibili o non li mettiamo, non così spesso un pixel.»* Nel file consegnato i due
+tagli sono larghi 8,3° — su un marchio alto 30 px in barra fanno poco più di un pixel, cioè
+spariscono. Allargati a **18°**, sempre radiali, con il centro del taglio che scivola di 5° fra il
+bordo interno e quello esterno: è quello a renderli sfalsati invece che squadrati. Scelti guardando —
+18 e 22 affiancati all'originale, e 22 spezzava l'anello.

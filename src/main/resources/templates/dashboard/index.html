@@ -339,9 +339,29 @@
                 */-->
                 <span class="volume-split-figures" th:if="${week.isSplitByDiscipline()}">
                     <span th:each="bar : ${week.disciplines()}" class="volume-split-row">
+                        <!--/*
+                          ---------- la legenda e' l'icona, non un quadratino ----------
+
+                          Tre colonne colorate con tre percentuali e niente che dicesse quale colore
+                          fosse quale disciplina: "manca la legenda". Un quadratino colorato e' una
+                          chiave che rimanda a una legenda che non c'era, e metterla da qualche parte
+                          avrebbe voluto dire farla cercare.
+
+                          L'icona della disciplina al posto del quadratino toglie il rimando: scarpa
+                          alata per la corsa, manubrio per la palestra, scarpa semplice per la
+                          camminata - le tre erano gia' disegnate in fragments/icons, con esattamente
+                          quei tre soggetti. Tiene il colore della colonna, quindi la riga e la barra
+                          sopra restano legate a vista.
+
+                          Il nome dell'icona si compone dal suffisso della disciplina, lo stesso che
+                          nomina la sua chiave di traduzione: una disciplina senza icona non disegna
+                          niente invece di un riquadro vuoto - vedi il caso di scarto del frammento.
+                        */-->
                         <span class="volume-split-head">
-                            <span class="volume-swatch" aria-hidden="true"
-                                  th:classappend="${bar.colourClass()}"></span>
+                            <span class="volume-swatch" th:classappend="${bar.colourClass()}"
+                                  th:attr="title=#{'sport.' + ${bar.messageSuffix()}}">
+                                <th:block th:replace="~{fragments/icons :: icon('sport-' + ${bar.messageSuffix()})}"></th:block>
+                            </span>
                             <span class="volume-value" th:if="${bar.hasTarget()}"
                                   th:text="${bar.percentOfTarget()} + '%'">117%</span>
                         </span>

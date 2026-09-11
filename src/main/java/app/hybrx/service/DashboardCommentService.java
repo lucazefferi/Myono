@@ -222,7 +222,10 @@ public class DashboardCommentService {
                changes" - tells them plainly that nothing they write is read. Where a note explains
                the number, either leave it alone or build on what they said they were doing. The
                explained gap is never the thing to correct.
-            8c. AND WHEN A NOTE HAS GONE UNCHECKED TOO LONG, ASK ABOUT IT. Notes carry how many days
+            8c. AND WHEN A NOTE HAS GONE UNCHECKED TOO LONG, ASK ABOUT IT - BUT ONLY WHERE THERE
+               IS SOMEWHERE TO ANSWER. That is the section under the ring and the chat; every other
+               section is read-only and a question there has nowhere to go. Each prompt says which
+               one it is. Notes carry how many days
                it has been since anyone verified them, and past a point they are marked. A
                limitation nobody has asked about in three months is not protecting this athlete, it
                is quietly training them less on the strength of something that may have healed in
@@ -492,7 +495,7 @@ public class DashboardCommentService {
      *       {@code CoachSeesTheExercisesTest} esegue il codice invece di leggerlo.
      * </ul>
      */
-    private static final String ADVICE_GENERATION = "g6";
+    private static final String ADVICE_GENERATION = "g7";
 
     /**
      * The fingerprint for one box: the shared figures, plus whatever else that box was told.
@@ -669,7 +672,7 @@ public class DashboardCommentService {
         // Before the notes, on purpose: the measurements have to be read first, because a note is
         // where the wrong reading came from. See RunningFormTrend.
         appendRunningFormTrend(text, userId);
-        appendNotes(text, userId);
+        appendNotes(text, userId, box);
         appendWhatWasTrained(text, userId);
         appendExerciseNotes(text, userId);
         appendThisWeek(text, userId);
@@ -1112,7 +1115,9 @@ public class DashboardCommentService {
                 clock.zoneOf(userId));
     }
 
-    private void appendNotes(StringBuilder text, UUID userId) {
+    // Package-private e non privato, come appendWhatWasTrained: e' la riga che decideva se una
+    // scheda chiude con una domanda, e un test deve poterla eseguire invece di cercarla nel prompt.
+    void appendNotes(StringBuilder text, UUID userId, DashboardBox box) {
         // Aperte, non tutte. Una nota chiusa e' una cosa che era vera - un fastidio passato - e
         // tenerla qui e' il difetto per cui si e' potuta chiudere: il coach continuava a girare
         // intorno ai polpacci di marzo a maggio.
@@ -1146,7 +1151,19 @@ public class DashboardCommentService {
         }
         text.append("None of these has an end date on it. A complaint written weeks ago may have"
                 + " passed weeks ago, and only the athlete knows which.\n");
-        if (anyToCheck) {
+        // SOLO la scheda sotto l'anello, che e' l'unica con una riga per rispondere.
+        //
+        // "Non ha senso che il monitor nutrizionale mi chieda perche' dolore alla spalla. E
+        // soprattutto non ha senso considerato che non c'e' box di testo per rispondere." Il
+        // commento del diario alimentare finiva con "come sta il dolore alla scapola ora?" - una
+        // domanda giusta, nel posto dove non si puo' rispondere. Domandare senza dare modo di
+        // rispondere non e' interesse, e' rumore: l'atleta legge una domanda, non ha dove metterla,
+        // e la volta dopo salta la frase intera.
+        //
+        // La riga per rispondere sta sotto il commento della scheda del carico - una sola in tutta
+        // la home, per la ragione scritta in box-comment.html - e in chat. Quindi la domanda la fa
+        // il coach li', e le altre schede commentano i loro numeri e basta.
+        if (anyToCheck && box == DashboardBox.LOAD) {
             // Il seguito che mancava. Constatare di non sapere e non chiedere e' il modo in cui un
             // vincolo diventa perpetuo: "non puo' rimanere mesi bloccato su un infortunio ma deve
             // valutare tempistiche e indagare autonomamente se l'infortunio e' guarito".
@@ -1159,6 +1176,16 @@ public class DashboardCommentService {
             text.append("Asking is not deciding. Until they answer, the note still stands: age is"
                     + " never a diagnosis, never permission to train, and never a reason to plan"
                     + " around a limitation as though it had gone.\n");
+        } else if (anyToCheck) {
+            // Detto e non taciuto. Il modello legge le note con la loro eta' marcata, e con le note
+            // sotto gli occhi chiedere e' la cosa naturale da fare: il divieto va scritto dove e'
+            // nato il movente, o torna al primo prompt che si tocca.
+            text.append("DO NOT ASK ABOUT THEM HERE, and do not end with a question at all. Some of"
+                    + " the notes above are marked as unchecked, and asking is the right thing to do"
+                    + " - in the section under the ring, which is the only one with a line to answer"
+                    + " on, and in the chat. Here a question has nowhere to go: the athlete reads"
+                    + " it, has no way to reply, and learns to skip the whole sentence. Comment on"
+                    + " the figures of this section and stop.\n");
         }
     }
 
