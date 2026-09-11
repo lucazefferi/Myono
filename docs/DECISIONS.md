@@ -3285,3 +3285,51 @@ come riferimenti (`::nome`), e le chiavi sono composte a pezzi — `'sex.' + ses
 `'fill-' + percentuale`. Sulle chiavi c'è già `UnusedMessageKeyTest`, che lo sa e conta prefissi e
 suffissi; la ricerca ingenua rifaceva peggio un lavoro già fatto. Stessa storia per le classi CSS:
 settantaquattro «mai nominate», settantadue composte in Thymeleaf.
+
+---
+
+## 2026-09-11 (4) — Il marchio nuovo: l'icona dell'app e l'artwork in vetrina
+
+Consegnati due pezzi d'arte: il lockup — anello più «Hybrx» più la riga `TRAIN / NUTRITION /
+LIFESTYLE / AI` — e un riquadro con una **H**, che è un marchio che prima non esisteva.
+
+**Ricavati dall'arte, non ridisegnati a occhio.** L'artwork è bagliore su nero. Per le icone si
+ritaglia e si ridimensiona e basta: hanno già il loro fondo scuro. Per il lockup serve invece il
+fondo trasparente, e lì l'alfa si ricava dalla luminosità — è la trasformazione giusta per questo
+tipo di marchio, perché rende il fondo trasparente senza mangiare il bagliore, che semplicemente
+sfuma. Il colore va riportato a piena intensità dove l'alfa è bassa: senza, i bordi sbiadiscono verso
+il nero e su un fondo chiaro si vede un alone grigio. La prima versione delle icone usava la stessa
+normalizzazione, e accendeva l'alone ben oltre il disegno — rifatte dal ritaglio grezzo.
+
+**Le icone della schermata Home.** `icon-192`, `icon-512`, `apple-touch-icon` e la **maskable**, che
+è l'unica composta diversamente: il riquadro al 68% su fondo pieno, perché la maschera circolare di
+Android taglia gli angoli e un'icona a tutto campo ci perderebbe il bordo luminoso. Il manifest non
+è stato toccato: i nomi dei file sono gli stessi e `AppInstallTest` continua a verificare che ognuno
+esista, sia un PNG e sia della misura che il manifest dichiara.
+
+**La favicon si riduce alla H, non più all'anello.** `favicon.ico` è rigenerata dall'arte;
+`favicon.svg` è **ridisegnata** — tre forme, due montanti e la banda che li attraversa — perché
+tracciare bevel e ombreggiature dentro un quadrato da 16 px è dettaglio che a quella misura sparisce
+comunque. I due colori restano scritti a mano (`#ff2d95`, `#6ea8ff`): una favicon si scarica da sola,
+senza pagina e senza foglio di stile attorno, e un `var(--accent)` lì risolverebbe a nero su un
+riquadro nero. `BrandLookTest` lo verifica ancora.
+
+**In vetrina l'hero porta l'artwork; dentro l'applicazione il marchio resta quello di prima.** Non è
+una dimenticanza ed è la parte da discutere. L'hero della vetrina è la prima schermata di chi non ha
+ancora un account: non c'è nessun atleta e quindi nessun accento da seguire. Dentro l'applicazione il
+marchio prende il colore scelto dall'atleta — decisione presa apposta, *«il logo deve prendere il
+colore»*, e `BrandLookTest` la tiene insieme alla regola del logo unico su barra e cinque pagine
+senza barra. Sostituirla con un PNG fisso disfarebbe tutte e due le cose in una riga sola, quindi
+non è stato fatto di iniziativa.
+
+**La riga del lockup è testo, non immagine.** Nell'artwork è bianca: dentro un PNG sarebbe invisibile
+in tema chiaro — la vetrina ha il suo interruttore — e non si potrebbe tradurre, e questa pagina
+esiste in due lingue. `landing.tagline` nei due dizionari.
+
+**Un errore commesso per strada, che vale scrivere.** Togliendo l'animazione del tratteggio
+dall'anello dell'hero — che ora è dentro all'immagine e non ha più nessun `<circle>` da percorrere —
+la sostituzione ha inghiottito anche il selettore del logo in barra, che quel tratteggio ce l'ha
+ancora, e `@keyframes lp-marchio` è stata cancellata mentre serviva. Ripristinati tutti e due.
+`LandingPageTest` teneva la regola vera — il marchio entra una volta e non all'infinito — e l'ha
+fermato: l'asserzione è stata **ri-puntata** sulla nuova animazione e allargata per coprire anche
+l'anello in barra, che prima era protetto solo di rimbalzo.

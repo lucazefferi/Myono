@@ -1,23 +1,36 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Hybrx">
   <title>Hybrx</title>
   <!--
-    The mark reduced to what survives at 16 pixels: the ring, in the brand's own run from pink at its
-    foot to blue at its head. The wordmark is not here because five letters in a 16 px square is a
-    smudge - a mark that reduces is a mark that drops the word, not one that shrinks it.
+    The mark reduced to what survives at 16 pixels: the tile and its H, in the brand's own run from
+    pink at the foot to blue at the head. Not the wordmark - five letters in a 16 px square is a
+    smudge, and a mark that reduces is a mark that drops the word rather than one that shrinks it.
 
-    The gradient is spelled out rather than taken from the stylesheet: a favicon is fetched on its own,
-    with no page and no CSS variables around it, and stop-color="var(--accent)" resolves to black
-    against a black tile.
+    It used to be the ring, which is the other half of the lockup and reduced just as well. The H is
+    what the application now wears on a home screen (see /img/icon-512.png), and the tab should be
+    the same thing the athlete tapped to get there.
+
+    Drawn rather than traced: three shapes, because the artwork's bevels and inner shading are detail
+    that a 16 px square throws away anyway. Two uprights and the band that crosses them is the whole
+    of what is legible at that size.
+
+    The gradient is spelled out rather than taken from the stylesheet: a favicon is fetched on its
+    own, with no page and no CSS variables around it, and stop-color="var(--accent)" resolves to
+    black against a black tile.
 
     The colours match /img/hybrx-logo.svg and the --mark-* tokens in app.css. They do not follow the
     athlete's chosen accent: the logo is the logo.
   -->
   <defs>
-    <linearGradient id="ring" gradientUnits="userSpaceOnUse" x1="14" y1="50" x2="50" y2="14">
+    <linearGradient id="edge" gradientUnits="userSpaceOnUse" x1="10" y1="54" x2="54" y2="10">
       <stop offset="0" stop-color="#ff2d95"/>
       <stop offset="1" stop-color="#6ea8ff"/>
     </linearGradient>
   </defs>
   <rect width="64" height="64" rx="14" fill="#08080b"/>
-  <circle cx="32" cy="32" r="18" fill="none" stroke="url(#ring)" stroke-width="6"/>
+  <rect x="7" y="7" width="50" height="50" rx="15" fill="none" stroke="url(#edge)" stroke-width="2.5"/>
+  <g fill="url(#edge)">
+    <rect x="20" y="16" width="7.5" height="32" rx="1.5"/>
+    <rect x="36.5" y="16" width="7.5" height="32" rx="1.5"/>
+    <path d="M20 39 L44 23 L44 30.5 L20 46.5 Z"/>
+  </g>
 </svg>

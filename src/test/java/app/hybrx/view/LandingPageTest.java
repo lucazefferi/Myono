@@ -278,11 +278,24 @@ class LandingPageTest {
                 .isEqualTo(2); // l'eroe e il piano Pro, e nessun altro
         assertThat(sheet).contains(".lp-btn--scan { position: relative; overflow: hidden;");
 
+        // La regola e' che il marchio entra una volta e poi sta fermo - un anello che gira per
+        // sempre in una barra fissa e' movimento che accompagna tutta la pagina e non dice niente.
+        //
+        // Non si disegna piu' col tratteggio: l'anello dell'hero e' dentro all'immagine del marchio,
+        // quindi lp-marchio - che animava stroke-dashoffset su un <circle> - non aveva piu' niente
+        // da animare ed e' andata via con esso. Entra con la stessa dissolvenza di ogni altro blocco
+        // della pagina. Quello che va tenuto fermo e' la meta' che conta: una volta, non all'infinito.
+        int mark = sheet.lastIndexOf(".lp-hero__mark {");
+        assertThat(mark).as("the hero's mark has an entrance of its own").isGreaterThan(0);
         assertThat(sheet)
-                .as("the mark draws itself once and then stops - a ring turning forever in a fixed "
-                        + "bar is movement that accompanies the whole page and says nothing")
+                .as("and the ring still in the bar keeps the stroke it is drawn with")
                 .contains("animation: lp-marchio 1.1s")
                 .doesNotContain("lp-marchio 1.1s cubic-bezier(.3, .8, .35, 1) infinite");
+        assertThat(sheet.substring(mark, sheet.indexOf('}', mark)))
+                .as("it enters once and stops")
+                .contains("animation: lp-entra")
+                .contains("both")
+                .doesNotContain("infinite");
 
         // Le comparse legate allo scorrimento vivono dentro @supports: dove il browser non le sa
         // fare, la regola non si applica e i blocchi restano visibili.

@@ -223,9 +223,36 @@
                     <span th:text="#{landing.badge.text}">Private beta, already in production</span>
                 </span>
 
+                <!--/*
+                  ---------- il marchio, qui come artwork ----------
+
+                  L'unico posto in cui il logo non e' il frammento: e' l'immagine del marchio, quella
+                  consegnata, con le sue sfumature e i suoi bordi. Qui ha senso e altrove no - questa
+                  e' la prima schermata che vede chi non ha ancora un account, non c'e' nessun atleta
+                  e quindi nessun accento da seguire. Dentro all'applicazione il marchio prende il
+                  colore scelto dall'atleta, ed e' una decisione presa apposta: BrandLookTest tiene
+                  insieme la barra e le cinque pagine che non ce l'hanno, e questa non e' fra quelle.
+
+                  PNG con il fondo ritagliato, non con il nero dell'artwork dietro: la vetrina ha il
+                  suo interruttore chiaro/scuro, e un rettangolo nero attorno al marchio si vedrebbe
+                  tutto in tema chiaro. Le lettere sono un gradiente saturo e si leggono su tutti e
+                  due i fondi.
+
+                  width e height in attributo oltre che nel foglio di stile: senza, il testo sotto
+                  salta verso l'alto quando l'immagine arriva.
+                */-->
                 <h1 class="lp-hero__brand">
-                    <span th:replace="~{fragments/brand :: mark}"></span>
+                    <img class="lp-hero__mark" th:src="@{/img/hybrx-lockup.png}"
+                         width="1150" height="325" th:alt="#{landing.homeLabel}">
                 </h1>
+                <!--/*
+                  La riga del lockup, scritta e non disegnata. Nell'artwork e' bianca: dentro
+                  un'immagine sarebbe invisibile in tema chiaro e non si potrebbe tradurre, e questa
+                  pagina esiste in due lingue.
+                */-->
+                <p class="lp-hero__tagline" th:text="#{landing.tagline}">
+                    Train / Nutrition / Lifestyle / AI
+                </p>
 
                 <p class="lp-hero__claim" th:text="#{landing.hero.claim}">
                     The coach that has read every one of your workouts.

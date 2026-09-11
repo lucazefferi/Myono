@@ -584,6 +584,23 @@ These are intentionally explicit so they are treated as work rather than surpris
 
 ---
 
+## 12bis. Il marchio: cosa non si aggiorna da solo
+
+Le icone dell'applicazione — `/img/icon-192.png`, `/img/icon-512.png`, `/img/icon-maskable-512.png`,
+`/img/apple-touch-icon.png` — e le due favicon sono state rifatte con il marchio nuovo il 2026-09-11.
+
+**Chi ha gia' l'applicazione sulla schermata Home continuera' a vedere l'icona vecchia.** Non e' un
+guasto del deploy: il sistema operativo copia l'icona al momento dell'installazione e non torna a
+chiederla. Android la rinfresca da solo dopo qualche giorno, iOS di solito no. L'unico modo certo
+e' togliere l'applicazione dalla schermata Home e rimetterla. Vale la pena saperlo prima che
+qualcuno lo segnali come difetto.
+
+La scheda del browser si aggiorna da sola, ma puo' volerci un ricaricamento forzato: le favicon non
+passano dal fingerprinting dei contenuti — stanno a `/favicon.ico` e `/favicon.svg`, indirizzi fissi
+richiesti dal browser per nome — quindi non cambiano URL a ogni rilascio come fanno CSS e JS.
+
+---
+
 ## 13. Operations quick reference
 
 | Situation | Action |
