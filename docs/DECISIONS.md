@@ -3236,3 +3236,52 @@ invece di sopravvivere a un redirect. La copertura vera è nei due test nuovi, c
 `HomeAnswerOpensTheChatTest` verifica che da `/chat/ask` **non parta nessuna chiamata**,
 `PendingAskShowsUpTest` rende il frammento e guarda che il messaggio sia a schermo e che la chiamata
 parta da sola. Verificati mordenti tutti e due.
+
+---
+
+## 2026-09-11 (3) — Il nome vecchio, e quello che il suo controllo ha fatto emergere
+
+**Sedici stringhe dicevano ancora il nome precedente.** Non in chiaro: nei file `.properties` era
+scritto come sequenza di escape, `Koræi`, quindi nessuna ricerca del nome in chiaro lo trovava.
+Si vedeva solo a schermo — *«Koræi is writing…»* sotto una barra che dice Hybrx — ed è saltato fuori
+per caso, mentre si controllava una chiave del dizionario per tutt'altro motivo. Undici occorrenze
+nel bundle inglese e **cinque in quello italiano**: non era un residuo della sola traduzione.
+
+`ProductNameTest` cerca adesso tutte e tre le scritture possibili — le due in chiaro e quella di
+escape, che è la forma in cui il nome si era nascosto — su dizionari, pagine, script e fogli di
+stile. La seconda metà del test verifica che il nome nuovo ci sia davvero, altrimenti passerebbe
+anche su due dizionari vuoti. Verificato che morda.
+
+**Le due migrazioni restano come sono.** `V44` e `V51` nominano il prodotto come si chiamava quando
+sono state scritte. Una migrazione applicata è immutabile, commenti compresi: cambiarne uno cambia il
+checksum e l'applicazione non parte più. E non le legge nessun atleta.
+
+### Il codice morto trovato con l'occasione
+
+**Diciassette import mai usati**, sparsi su dieci classi — per lo più `IOException`, `ArrayList` e
+`UploadedImage` rimasti dietro a rifattorizzazioni delle foto.
+
+**Il selettore dello sfondo, per metà.** `d89b28d` aveva tolto dal documento i tre bottoni «quanto
+sfondo» — *«togli selettore sfondi impostandolo in automatico su spento per ora»* — e quel commit
+dichiara cosa teneva: colonna, enum, CHECK e le due regole che dipingono l'artwork. Non erano
+nell'elenco, e sono rimaste indietro, lo stile dei bottoni cancellati (`.appearance-arena`,
+`.appearance-caption`, `.arena-step` con hover e stato) e, in `app.js`, `markCurrentStep` con il ramo
+che la chiamava e la voce `background` della mappa degli attributi. Nessuno dei due poteva più
+scattare: interrogavano elementi che non esistono. Tolti, con una nota al loro posto che dice dove
+sono finiti e cosa serve per rimetterli — markup più una riga nella mappa. **L'impostazione resta
+viva** dove il commit aveva detto: colonna, enum, endpoint e l'attributo `data-background` su
+`<html>`.
+
+**Commenti decaduti sul marchio.** Il foglio di stile e `BrandLookTest` spiegavano il gradiente
+parlando di *«"Kor" nell'inchiostro e "æi" in gradiente»*: lettere che non sono più nel logo da
+quando il marchio è «Hybrx». Riscritti descrivendo la testa e la coda della parola, che è la regola
+vera e non dipende da come si chiama il prodotto.
+
+### Due ricerche che non hanno trovato niente, e vale la pena dirlo
+
+**Nessun metodo privato mai chiamato** e **nessuna chiave di traduzione morta.** La prima ricerca
+grezza dava tredici metodi e centosettanta chiavi: erano tutti falsi positivi. I metodi sono passati
+come riferimenti (`::nome`), e le chiavi sono composte a pezzi — `'sex.' + sesso`, `'day-' + stato`,
+`'fill-' + percentuale`. Sulle chiavi c'è già `UnusedMessageKeyTest`, che lo sa e conta prefissi e
+suffissi; la ricerca ingenua rifaceva peggio un lavoro già fatto. Stessa storia per le classi CSS:
+settantaquattro «mai nominate», settantadue composte in Thymeleaf.

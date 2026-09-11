@@ -1,6 +1,5 @@
 package app.hybrx.controller;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -18,7 +17,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import app.hybrx.dto.PhotoReading;
-import app.hybrx.dto.UploadedImage;
 import app.hybrx.security.CurrentUser;
 import app.hybrx.security.CurrentUserProvider;
 import app.hybrx.service.MemoryService;

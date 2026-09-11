@@ -9,7 +9,6 @@ import app.hybrx.dto.RegistrationResult;
 import app.hybrx.security.PasswordPolicy;
 
 import java.time.Instant;
-import java.time.LocalDate;
 import java.util.UUID;
 
 import org.slf4j.Logger;

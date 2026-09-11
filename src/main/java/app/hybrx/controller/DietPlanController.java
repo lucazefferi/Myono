@@ -1,7 +1,5 @@
 package app.hybrx.controller;
 
-import java.io.IOException;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -14,7 +12,6 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import app.hybrx.dto.DietToday;
-import app.hybrx.dto.UploadedImage;
 import app.hybrx.dto.WrittenDiet;
 import app.hybrx.security.CurrentUserProvider;
 import app.hybrx.service.AthleteClock;

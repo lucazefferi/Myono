@@ -1053,11 +1053,19 @@
       return;
     }
     // One attribute per field, from a map rather than from a two-way conditional. The conditional
-    // was "theme or else accent", so when the background control was added to this same form its
-    // presses were applied to data-accent: the artwork never changed and the athlete's accent
-    // silently became "soft". Looked up before anything is prevented, so a control this handler does
-    // not know is left to the form - which is a real form and posts it correctly on its own.
-    var ATTRIBUTE = { theme: 'data-theme', accent: 'data-accent', background: 'data-background' };
+    // was "theme or else accent", so when a third control - the background - was added to this same
+    // form its presses were applied to data-accent: the artwork never changed and the athlete's
+    // accent silently became "soft". The map is what stops that happening again to the fourth
+    // control, whatever it turns out to be. Looked up before anything is prevented, so a control
+    // this handler does not know is left to the form - which is a real form and posts it correctly
+    // on its own.
+    //
+    // "background" is no longer in it. Its three buttons left the document with d89b28d - the
+    // artwork is off for everybody until there is a new image - so the branch could not fire, and
+    // neither could the function that marked the step in force. The setting itself is alive:
+    // column, enum, endpoint and the data-background attribute on <html> all survive, so putting
+    // the buttons back is markup plus one entry here.
+    var ATTRIBUTE = { theme: 'data-theme', accent: 'data-accent' };
     var field = button.name;
     if (!ATTRIBUTE[field]) {
       return;
@@ -1074,9 +1082,6 @@
     root.setAttribute(ATTRIBUTE[field], value);
     if (field === 'accent') {
       markCurrentAccent(value);
-    }
-    if (field === 'background') {
-      markCurrentStep(value);
     }
     panel.open = false;
 
@@ -1106,19 +1111,6 @@
     if (pill) {
       pill.className = 'swatch is-current swatch-' + accent;
     }
-  }
-
-  /** Fills the background step in force, and clears the other two. */
-  function markCurrentStep(step) {
-    form.querySelectorAll('.arena-step').forEach(function (option) {
-      var mine = option.value === step;
-      option.classList.toggle('is-current', mine);
-      if (mine) {
-        option.setAttribute('aria-current', 'true');
-      } else {
-        option.removeAttribute('aria-current');
-      }
-    });
   }
 })();
 

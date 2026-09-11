@@ -1,7 +1,6 @@
 package app.hybrx.controller;
 
 import app.hybrx.dto.WorkoutStart;
-import app.hybrx.dto.UploadedImage;
 import app.hybrx.dto.PlanSaveForm;
 import app.hybrx.dto.ScannedSchedule;
 import app.hybrx.security.CurrentUserProvider;
@@ -11,8 +10,6 @@ import app.hybrx.service.UserService;
 import app.hybrx.service.ScheduleVisionService;
 import app.hybrx.service.TrainingPlanService;
 import app.hybrx.service.WorkoutSessionService;
-import java.io.IOException;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import org.slf4j.Logger;

@@ -98,10 +98,10 @@ class BrandLookTest {
      * The word is mixed case, one gradient runs across all of it, and that gradient cannot cost the
      * letters.
      *
-     * <p>The run belongs to the word and not to its last two letters. It used to be "Kor" in the ink
-     * colour and "æi" in a gradient, which is a different mark from the one the brand uses — there
-     * the pink starts at the K, holds through "Kor", turns violet across the ligature and arrives
-     * blue at the i.
+     * <p>The run belongs to the word and not to its last two letters. It used to be the head of the
+     * word in the ink colour and its tail in a gradient, which is a different mark from the one the
+     * brand uses — there the pink starts at the first letter, holds across the opening, turns violet
+     * in the middle and arrives blue at the end.
      *
      * <p>{@code background-clip: text} needs the text's own colour to be transparent, and that is a
      * one-way door: where the property is unsupported, transparent letters are invisible letters. So
@@ -129,7 +129,7 @@ class BrandLookTest {
         assertThat(guard).as("the clip is guarded at all").isGreaterThan(0);
         assertThat(css.substring(guard, css.indexOf("\n}", guard)))
                 .contains("color: transparent")
-                .as("the run crosses the whole word, with the pink held over \"Kor\"")
+                .as("the run crosses the whole word, with the pink held over its opening")
                 .contains("var(--mark-1) 30%");
     }
 
@@ -217,14 +217,14 @@ class BrandLookTest {
      * There is one logo, and every page renders the same one.
      *
      * <p>Reported from production with a photograph of the sign-in page. The bar drew the mark inline —
-     * ring, ink "Kor", gradient "æi" — while the five pages that have no bar drew the word alone with a
-     * gradient across all five letters: no ring, and "Kor" in the accent. Two logos for one brand, and
-     * the one every visitor meets first was the wrong one.
+     * ring, the word's head in ink and its tail in a gradient — while the five pages that have no bar
+     * drew the word alone with a gradient across all of it: no ring, and the head in the accent. Two
+     * logos for one brand, and the one every visitor meets first was the wrong one.
      *
      * <p>So the markup lives in {@code fragments/brand} and both render it; the stylesheet decides the
      * size. The assertion that matters most is the last one: the hero must not put a gradient of its own
      * across the whole lockup, because {@code background-clip: text} needs transparent text and would
-     * take "Kor" with it.
+     * take the whole word with it.
      */
     @Test
     @DisplayName("one logo, rendered by the bar and by every page without a bar")
@@ -247,7 +247,7 @@ class BrandLookTest {
         assertThat(css.substring(hero, css.indexOf('}', hero)))
                 .as("a lockup, laid out as one - ring, gap, word")
                 .contains("display: flex")
-                .as("and no gradient across the whole of it, or \"Kor\" goes transparent with it")
+                .as("and no gradient across the whole of it, or the word goes transparent with it")
                 .doesNotContain("background-clip");
 
         // The footer keeps its clipped word, and its flat colour still has to come first.

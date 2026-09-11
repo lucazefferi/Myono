@@ -209,8 +209,8 @@
 
   /*
     THE SECOND BRAND COLOUR, and the reason it exists: the official logo is a gradient, not a colour.
-    The ring runs from the accent at its foot to a cooler cousin at its head, and "æi" carries the
-    same run. One value per palette, exactly like --accent-base, so a new accent is two lines rather
+    The ring runs from the accent at its foot to a cooler cousin at its head, and the word carries
+    the same run. One value per palette, exactly like --accent-base, so a new accent is two lines rather
     than a hunt through the stylesheet.
 
     Every pairing is the accent's own neighbour on the wheel rather than a fixed blue: a cold blue
@@ -673,9 +673,9 @@ nav.top button:hover { border-color: var(--accent-line); color: var(--accent-tex
   The five pages with no top bar - sign in, register, and the three error pages - carry the logo here
   instead, and it is the same logo: the fragment the bar renders, scaled up.
 
-  It used to be the word alone with a gradient across all five letters. That was a second logo: the
-  ring was missing, and "Kor" took the accent instead of the page's ink. On the one page every visitor
-  sees before anything else. Reported from production with a photograph of it.
+  It used to be the word alone with a gradient across all of it. That was a second logo: the ring was
+  missing, and the first half of the word took the accent instead of the page's ink. On the one page
+  every visitor sees before anything else. Reported from production with a photograph of it.
 
   A flex row rather than a line of text, because the mark is a lockup: ring, gap, word. Everything
   scales with the viewport so it fills a phone without overflowing a narrow one, and the ring's stroke
@@ -4711,50 +4711,17 @@ input[type="file"]:hover { border-color: var(--accent-line); }
 .appearance .mode-toggle:hover { border-color: var(--accent-line); color: var(--accent-text); }
 
 /*
-  ---------- how much background ----------
+  ---------- lo sfondo, e i suoi tre bottoni che non ci sono piu' ----------
 
-  Three named steps under the mode switch: as drawn, half, none. Words rather than a slider, because
-  there are three answers and a slider would invite hunting for a fourth.
+  Qui stavano "quanto sfondo": tre passi - come disegnato, meta', spento - sotto l'interruttore del
+  tema. I bottoni sono usciti dal documento con d89b28d, "togli selettore sfondi impostandolo in
+  automatico su spento per ora, poi generero' un'immagine da mettere in sfondo successivamente":
+  tre intensita' di niente sono tre bottoni che non fanno niente.
 
-  Its own row with a caption, so it does not read as a fourth mode toggle. Each step is 44px tall like
-  everything else in this panel: it is a control on a phone, and the fact that it is a small word does
-  not make it a small target. The one in force is filled as well as marked with aria-current - never
-  colour alone.
+  Quel commit ha dichiarato cosa teneva - colonna, enum, CHECK e le due regole che dipingono
+  l'artwork - e queste non erano nell'elenco: erano lo stile di bottoni gia' cancellati, rimaste
+  indietro. Quando il controllo tornera', con l'immagine nuova dietro, si riscrive insieme a quella.
 */
-.appearance .appearance-arena {
-  gap: 6px;
-  flex-wrap: wrap;
-  padding-top: 6px;
-  border-top: 1px solid var(--line-soft);
-  margin-top: 4px;
-}
-.appearance .appearance-caption {
-  width: 100%;
-  font-family: var(--cond);
-  font-size: 12px;
-  letter-spacing: 1.4px;
-  text-transform: uppercase;
-  color: var(--mut2);
-}
-.appearance .arena-step {
-  min-height: 44px;
-  padding: 6px 10px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--field);
-  color: var(--ink-2);
-  font-family: var(--cond);
-  font-size: 12.5px;
-  letter-spacing: 1.2px;
-  text-transform: uppercase;
-  cursor: pointer;
-}
-.appearance .arena-step:hover { border-color: var(--accent-line); color: var(--accent-text); }
-.appearance .arena-step.is-current {
-  border-color: var(--accent-text);
-  background: var(--accent-soft);
-  color: var(--accent-ink);
-}
 
 /* One of each pair is shown, decided by the attribute on <html> - so flipping that attribute flips
    the icon and the label with it, which is what makes the switch instant instead of a page load. */
@@ -4993,9 +4960,10 @@ input[type="file"]:hover { border-color: var(--accent-line); }
 /*
   THE WHOLE WORD CARRIES THE RUN, not the last two letters.
 
-  It used to be "Kor" in the ink colour and "æi" in a gradient, which is a different mark from the one
-  the brand actually uses: there the pink starts at the K, holds through "Kor", turns violet across
-  the ligature and arrives blue at the i. One run over five letters.
+  It used to be the head of the word in the ink colour and its tail in a gradient, which is a
+  different mark from the one the brand actually uses: there the run starts at the first letter,
+  holds the pink across the opening, turns violet in the middle and arrives blue at the end. One run
+  over the whole word.
 
   background-clip: text needs the text's own colour to be transparent, and that is a one-way door:
   where the property is unsupported the letters vanish entirely. So the colour is set first and
@@ -5021,15 +4989,15 @@ input[type="file"]:hover { border-color: var(--accent-line); }
   }
 }
 /*
-  The ligature keeps a class of its own and no longer carries a colour of its own.
+  The word's tail keeps a class of its own and no longer carries a colour of its own.
 
   It must not: a background on the child would be clipped to the CHILD's text and would restart the
-  run at the "æ", which is the five-little-rainbows fault in miniature. The parent's background is
-  clipped to all of its text, the child's glyphs included, so the correct thing here is to declare
-  nothing and let it show through.
+  run where the span begins, which is the five-little-rainbows fault in miniature. The parent's
+  background is clipped to all of its text, the child's glyphs included, so the correct thing here is
+  to declare nothing and let it show through.
 
-  The class stays in the markup because the mark is written "Kor" + "æi" wherever it is set, and a
-  hook on the brand's one typographic decision is worth keeping.
+  The class stays in the markup because the mark is written as two spans wherever it is set - see
+  fragments/brand - and a hook on the brand's one typographic decision is worth keeping.
 */
 .logo-accent { color: inherit; }
 

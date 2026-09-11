@@ -31,7 +31,6 @@ import app.hybrx.dto.NutritionHistoryDay;
 import app.hybrx.dto.PlannedSessionView;
 import app.hybrx.dto.PlanExerciseView;
 import app.hybrx.dto.TrainingPlanView;
-import app.hybrx.dto.WorkoutSessionView;
 import app.hybrx.dto.WorkoutExerciseLogView;
 import app.hybrx.dto.WorkoutSetLogView;
 import app.hybrx.dto.WorkoutSessionSummary;
