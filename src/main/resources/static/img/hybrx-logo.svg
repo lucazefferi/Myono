@@ -22,10 +22,16 @@
       <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
     </filter>
   </defs>
-  <circle cx="1530" cy="1530"
-          r="1019"
-          fill="none" stroke="url(#hybrxRing)" stroke-width="189"
-          filter="url(#hybrxGlow)"/>
+  <!--
+    L'anello, con le sue due tacche. Non un cerchio: nel marchio e' interrotto a 141-149 gradi e a
+    331-340, misurati sull'artwork. Stesso centro, stesso raggio e stesso tratto di prima - cambia
+    solo che adesso sono due archi invece di un giro intero, come in fragments/brand.
+  -->
+  <g fill="none" stroke="url(#hybrxRing)" stroke-width="189" stroke-linecap="butt"
+     filter="url(#hybrxGlow)">
+    <path d="M 656.5 2054.8 A 1019 1019 0 1 1 2421.2 1036.0"/>
+    <path d="M 2487.5 1181.5 A 1019 1019 0 0 1 738.1 2171.3"/>
+  </g>
   <g transform="translate(3310 2010) scale(1 -1)"
      fill="url(#hybrxWord)">
       <path d="M140 0V1440H412V848H1056V1440H1328V0H1056V594H412V0Z"/>

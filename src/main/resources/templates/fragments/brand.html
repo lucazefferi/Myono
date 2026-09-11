@@ -25,7 +25,7 @@
 <body>
 
 <th:block th:fragment="mark">
-    <svg class="logo-ring" viewBox="0 0 24 24" aria-hidden="true">
+    <svg class="logo-ring" viewBox="0 0 64 64" aria-hidden="true">
         <defs>
             <!--/*
               The id has to be unique in the document, and this fragment can appear twice on one page
@@ -38,9 +38,63 @@
                 <stop class="mark-stop-head" offset="1"/>
             </linearGradient>
         </defs>
-        <circle cx="12" cy="12" r="10" fill="none" stroke="url(#markRing)" stroke-width="2.4"/>
+        <!--/*
+          ---------- l'anello, con le sue due tacche ----------
+
+          Non e' piu' un <circle>: l'anello del marchio e' interrotto due volte, e un cerchio pieno
+          e' un altro disegno. Due archi, misurati sull'artwork consegnato invece che stimati a
+          occhio - raggio esterno 148 px su una tacca di 28, quindi raggio medio 134,5 e spessore 27,
+          portati in questo viewBox dal fattore 30/148. I vuoti stanno a 141-149 gradi e a 331-340,
+          contati sull'immagine un grado alla volta.
+
+          pathLength="100" su tutti e due: i due archi sono lunghi 182 e 161 gradi, quindi un solo
+          stroke-dasharray non potrebbe valere per entrambi. Dichiarando la lunghezza, il tratteggio
+          che disegna l'anello all'ingresso in vetrina e' lo stesso numero per l'uno e per l'altro.
+
+          Taglio netto e non arrotondato: nell'artwork le due interruzioni sono tagli, non punte.
+        */-->
+        <g fill="none" stroke="url(#markRing)" stroke-width="5.47" stroke-linecap="butt">
+            <path pathLength="100" d="M 8.63 46.04 A 27.26 27.26 0 1 1 55.84 18.78"/>
+            <path pathLength="100" d="M 57.62 22.68 A 27.26 27.26 0 0 1 10.82 49.16"/>
+        </g>
     </svg>
     <span class="logo-word">Hyb<span class="logo-accent">rx</span></span>
+</th:block>
+
+<!--/*
+  ---------- il riquadro con la H ----------
+
+  L'altra meta' del marchio: quello che l'applicazione porta sulla schermata Home. Qui in vettoriale
+  e con il fondo trasparente, chiesto cosi' - "genera i loghi in vettoriale con sfondo trasparente da
+  poter inserire in home e declinare sul colore scelto dall'utente" - ed e' proprio quello che un PNG
+  non poteva fare: il gradiente esce dai token --mark-*, che derivano dall'accento, quindi il marchio
+  cambia colore con la scelta dell'atleta invece di restare fisso.
+
+  Nessun rettangolo di fondo, al contrario di /favicon.svg: li' il fondo scuro serve perche' una
+  favicon finisce su barre di qualsiasi colore, qui la pagina ce l'ha gia'.
+
+  Tre forme e non un ricalco: bevel e ombreggiature dell'artwork sono dettaglio che sparisce alle
+  misure a cui questo si usa. La geometria e' la stessa della favicon, e BrandMarkGeometryTest tiene
+  in riga i due file.
+
+  Usage: <span th:replace="~{fragments/brand :: tile}"></span>
+*/-->
+<th:block th:fragment="tile">
+    <svg class="logo-tile" viewBox="0 0 64 64" aria-hidden="true">
+        <defs>
+            <linearGradient id="markTile" x1="0" y1="1" x2="1" y2="0">
+                <stop class="mark-stop-foot" offset="0"/>
+                <stop class="mark-stop-head" offset="1"/>
+            </linearGradient>
+        </defs>
+        <rect x="7" y="7" width="50" height="50" rx="15" fill="none"
+              stroke="url(#markTile)" stroke-width="2.5"/>
+        <g fill="url(#markTile)">
+            <rect x="20" y="16" width="7.5" height="32" rx="1.5"/>
+            <rect x="36.5" y="16" width="7.5" height="32" rx="1.5"/>
+            <path d="M20 39 L44 23 L44 30.5 L20 46.5 Z"/>
+        </g>
+    </svg>
 </th:block>
 
 </body>

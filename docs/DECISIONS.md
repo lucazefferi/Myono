@@ -3333,3 +3333,52 @@ ancora, e `@keyframes lp-marchio` è stata cancellata mentre serviva. Ripristina
 `LandingPageTest` teneva la regola vera — il marchio entra una volta e non all'infinito — e l'ha
 fermato: l'asserzione è stata **ri-puntata** sulla nuova animazione e allargata per coprire anche
 l'anello in barra, che prima era protetto solo di rimbalzo.
+
+---
+
+## 2026-09-11 (5) — Il marchio in vettoriale, e il colore che segue l'atleta
+
+*"Genera i loghi in vettoriale con sfondo trasparente da poter inserire in home e declinare sul
+colore scelto dall'utente."* È la risposta al punto lasciato aperto poche ore prima: un PNG non può
+cambiare colore, un SVG in pagina sì.
+
+**L'anello ha due tacche, e per tre versioni è stato un cerchio.** Nell'artwork consegnato l'anello è
+interrotto due volte — un cerchio pieno è semplicemente un altro disegno. Misurato sull'immagine
+invece che stimato: raggio esterno 148 px su un tratto di 28, quindi raggio medio 134,5 e spessore
+27, e i vuoti a **141-149°** e **331-340°**, contati un grado alla volta lungo la circonferenza.
+Portato nel viewBox del frammento dal fattore 30/148.
+
+`pathLength="100"` su tutti e due gli archi. Sono lunghi 182 e 161 gradi, quindi un solo
+`stroke-dasharray` non potrebbe valere per entrambi; dichiarando la lunghezza, il tratteggio che
+disegna l'anello all'ingresso in vetrina è **un numero solo** nel foglio di stile invece di due.
+
+**Lo spessore non si corregge più a mano.** C'era `.brand .logo-ring circle { stroke-width: 1.7 }`
+perché a 50 px il tratto del vecchio disegno usciva troppo pesante. Da quando la proporzione è quella
+dell'artwork, la proporzione giusta è la sua a ogni grandezza, e la correzione è andata via.
+
+**Il riquadro con la H diventa un frammento.** `fragments/brand :: tile`: vettoriale, fondo
+trasparente, gradiente dai token `--mark-*` che derivano dall'accento. È esattamente la cosa che il
+PNG di ieri non sapeva fare — verificato disegnandolo con tre accenti diversi prima di spedirlo.
+Nessun rettangolo di fondo, al contrario di `favicon.svg`, dove il fondo scuro serve perché una
+favicon finisce su barre di qualunque colore.
+
+**Il PNG del lockup in vetrina è durato un giorno, ed è giusto che sia andato via.** Due difetti che
+il vettoriale toglie insieme: non cambiava colore, e a 420 px su uno schermo denso si vedeva che era
+un raster. L'hero è tornato al frammento — che adesso disegna l'artwork, non più un cerchio — quindi
+resta anche **un logo solo** su tutte le pagine, che è la regola per cui `BrandLookTest` esiste. Le
+icone della schermata Home restano PNG: quelle un sistema operativo le vuole raster.
+
+**Anche `/img/hybrx-logo.svg` ha preso le due tacche.** È la copia che vive fuori dalla pagina;
+lasciarla col cerchio avrebbe fatto una terza variante dell'anello, che è come nascono i marchi che
+non si riconoscono più.
+
+**Due copie della H, e un test che le tiene in riga.** `favicon.svg` non può essere un frammento — il
+browser se lo va a prendere da solo, per nome, senza nessuna pagina attorno — quindi il disegno
+esiste due volte. `BrandMarkGeometryTest` verifica che le **forme** combacino e che i **colori**
+no: nel file scritti a mano, perché lì un `var(--accent)` risolverebbe a nero; nel frammento dai
+token, perché lì c'è un atleta che ha scelto. Senza la seconda metà, "tenerli in riga" prima o poi
+scivolerebbe nel copiare anche i colori, e il marchio in pagina smetterebbe di seguire l'accento.
+
+**Dove il riquadro non è ancora messo.** Il frammento c'è e funziona, ma non l'ho infilato in nessun
+punto della dashboard di iniziativa: sarebbe stata grafica che nessuno ha chiesto in una schermata
+che apre con l'anello della condizione fisica. Basta dire dove.

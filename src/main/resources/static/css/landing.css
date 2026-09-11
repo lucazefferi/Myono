@@ -413,14 +413,9 @@ p.lp-signout {
 }
 
 /* Il marchio e' il titolo della pagina, alla misura che ha sul cartellone e non nella barra. */
-/* L'artwork del marchio. Larghezza fluida con un tetto, altezza automatica: l'immagine ha le sue
-   proporzioni e nessuna altezza fissa puo' rispettarle a tutte le larghezze. */
-.lp-hero__brand { margin: 0; }
-.lp-hero__mark {
-  display: block;
-  width: clamp(240px, 42vw, 420px);
-  height: auto;
-}
+.lp-hero__brand { display: flex; align-items: center; gap: 12px; margin: 0; }
+.lp-hero__brand .logo-ring { width: clamp(38px, 6vw, 52px); height: clamp(38px, 6vw, 52px); }
+.lp-hero__brand .logo-word { font-size: clamp(40px, 6.6vw, 62px); letter-spacing: -1.4px; }
 /* La riga sotto: le stesse maiuscole spaziate dell'artwork, ma testo, quindi traducibile e leggibile
    anche in tema chiaro. Le barre le colora l'accento, come nel disegno. */
 .lp-hero__tagline {
@@ -693,20 +688,21 @@ p.lp-signout {
    attraversa cinquanta volte al giorno. */
 @media (prefers-reduced-motion: no-preference) {
   /* L'anello in barra si disegna ancora col tratteggio: li' e' rimasto il frammento SVG. */
-  .lp-logo .logo-ring circle {
-    stroke-dasharray: 63;
+  /* pathLength="100" e' dichiarato sui due archi, quindi un solo numero vale per tutti e due anche
+     se sono lunghi 182 e 161 gradi. Senza, il tratteggio avrebbe dovuto essere due numeri diversi. */
+  .lp-logo .logo-ring path {
+    stroke-dasharray: 100;
     animation: lp-marchio 1.1s cubic-bezier(.3, .8, .35, 1) both;
   }
-  /* Nell'hero no: l'anello sta dentro all'immagine del marchio e non c'e' nessun <circle> da
-     percorrere. Entra con la stessa dissolvenza di ogni altro blocco della pagina, e con lo stesso
-     ritardo che aveva il disegno. */
-  .lp-hero__mark {
-    animation: lp-entra .7s cubic-bezier(.3, .8, .35, 1) both;
+  /* Anche l'anello dell'hero si disegna, un filo dopo quello in barra. */
+  .lp-hero__brand .logo-ring path {
+    stroke-dasharray: 100;
+    animation: lp-marchio 1.1s cubic-bezier(.3, .8, .35, 1) both;
     animation-delay: .15s;
   }
 }
 @keyframes lp-marchio {
-  from { stroke-dashoffset: 63; opacity: .2; }
+  from { stroke-dashoffset: 100; opacity: .2; }
   to { stroke-dashoffset: 0; opacity: 1; }
 }
 

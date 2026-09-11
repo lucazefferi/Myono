@@ -278,24 +278,20 @@ class LandingPageTest {
                 .isEqualTo(2); // l'eroe e il piano Pro, e nessun altro
         assertThat(sheet).contains(".lp-btn--scan { position: relative; overflow: hidden;");
 
-        // La regola e' che il marchio entra una volta e poi sta fermo - un anello che gira per
-        // sempre in una barra fissa e' movimento che accompagna tutta la pagina e non dice niente.
+        // Il marchio entra una volta e poi sta fermo: un anello che gira per sempre in una barra
+        // fissa e' movimento che accompagna tutta la pagina e non dice niente.
         //
-        // Non si disegna piu' col tratteggio: l'anello dell'hero e' dentro all'immagine del marchio,
-        // quindi lp-marchio - che animava stroke-dashoffset su un <circle> - non aveva piu' niente
-        // da animare ed e' andata via con esso. Entra con la stessa dissolvenza di ogni altro blocco
-        // della pagina. Quello che va tenuto fermo e' la meta' che conta: una volta, non all'infinito.
-        int mark = sheet.lastIndexOf(".lp-hero__mark {");
-        assertThat(mark).as("the hero's mark has an entrance of its own").isGreaterThan(0);
+        // Si disegna ancora col tratteggio, ma non piu' su un <circle>: l'anello del marchio ha due
+        // tacche, quindi sono due <path>, e il numero del tratteggio e' 100 perche' i due archi
+        // dichiarano pathLength="100" - sono lunghi 182 e 161 gradi e un solo numero non potrebbe
+        // valere per tutti e due altrimenti.
         assertThat(sheet)
-                .as("and the ring still in the bar keeps the stroke it is drawn with")
+                .as("the mark draws itself once and then stops")
                 .contains("animation: lp-marchio 1.1s")
                 .doesNotContain("lp-marchio 1.1s cubic-bezier(.3, .8, .35, 1) infinite");
-        assertThat(sheet.substring(mark, sheet.indexOf('}', mark)))
-                .as("it enters once and stops")
-                .contains("animation: lp-entra")
-                .contains("both")
-                .doesNotContain("infinite");
+        assertThat(sheet.split("stroke-dasharray: 100;", -1).length - 1)
+                .as("both the bar's ring and the hero's are drawn, and both over their whole length")
+                .isEqualTo(2);
 
         // Le comparse legate allo scorrimento vivono dentro @supports: dove il browser non le sa
         // fare, la regola non si applica e i blocchi restano visibili.

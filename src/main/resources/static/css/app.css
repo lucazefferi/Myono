@@ -703,7 +703,9 @@ nav.top button:hover { border-color: var(--accent-line); color: var(--accent-tex
   width: clamp(38px, 11vw, 50px);
   height: clamp(38px, 11vw, 50px);
 }
-.brand .logo-ring circle { stroke-width: 1.7; }
+/* Nessuna correzione dello spessore al variare della misura: da quando l'anello e' ricalcato
+   sull'artwork - raggio medio e spessore presi da li' - la proporzione giusta e' la sua, a ogni
+   grandezza. Prima il tratto andava assottigliato a mano perche' il disegno non era quello. */
 .brand .logo-word {
   font-size: clamp(40px, 12vw, 54px);
   letter-spacing: -1px;
@@ -4953,9 +4955,19 @@ input[type="file"]:hover { border-color: var(--accent-line); }
 }
 .logo-ring .mark-stop-foot { stop-color: var(--mark-1); }
 .logo-ring .mark-stop-head { stop-color: var(--mark-3); }
-.logo-ring circle {
+.logo-ring path {
   /* The glow the mark has in the original, as a filter on the stroke rather than a second ring. */
   filter: drop-shadow(0 0 5px color-mix(in srgb, var(--mark-1) 65%, transparent));
+}
+
+/* ---------- il riquadro con la H ----------
+   L'altra meta' del marchio, in vettoriale e trasparente. Stessi token dell'anello, quindi cambia
+   colore con l'accento scelto dall'atleta; chi lo usa gli da' la misura che gli serve. */
+.logo-tile { width: 28px; height: 28px; display: block; overflow: visible; }
+.logo-tile .mark-stop-foot { stop-color: var(--mark-1); }
+.logo-tile .mark-stop-head { stop-color: var(--mark-3); }
+.logo-tile > g, .logo-tile > rect {
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--mark-1) 55%, transparent));
 }
 /*
   THE WHOLE WORD CARRIES THE RUN, not the last two letters.
