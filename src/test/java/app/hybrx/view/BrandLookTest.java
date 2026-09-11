@@ -100,33 +100,41 @@ class BrandLookTest {
     }
 
     /**
-     * Il marchio ha i suoi colori, e sono gli stessi ovunque.
+     * L'anello della condizione fisica prende il colore scelto dall'atleta.
      *
-     * <p>Per qualche settimana il marchio in pagina prendeva l'accento scelto dall'atleta: stessa
-     * forma del logo consegnato, colori diversi. Sembrava una buona idea — l'intestazione smetteva
-     * di essere l'unica cosa che ignorava una scelta appena fatta — ed e' costata quattro
-     * segnalazioni di fila, tutte della stessa forma: <i>"il logo non e' ancora quello nuovo"</i>.
-     * Ogni volta il disegno veniva ricontrollato ed era giusto. Non era il disegno.
+     * <p>Per mezza giornata ha portato i colori campionati dal logo, scritti a mano. Era la
+     * correzione di un difetto vero — il marchio a schermo e quello consegnato avevano colori
+     * diversi — applicata pero' al posto sbagliato: l'anello del punteggio non e' il marchio.
+     * <i>"L'anello deve prendere il gradiente come selezionato dall'utente."</i> Con l'accento
+     * arancione restava rosa e viola, cioe' l'unica cosa sulla pagina che ignorava una scelta
+     * appena fatta.
      *
-     * <p><i>"Devi ricostruire questo logo, stessi colori identici."</i> Quindi i quattro valori sono
-     * scritti, campionati dall'immagine consegnata, e valgono per lo schermo come per i file: un
-     * marchio che cambia colore e' un marchio che non si riconosce, ed e' l'unico mestiere che ha.
-     * L'accento resta ovunque altro.
+     * <p>I token non si chiamano piu' {@code --mark-*}: il marchio e' un'immagine e non li tocca.
      */
     @Test
-    @DisplayName("il marchio tiene i suoi colori, sullo schermo come in un file")
-    void theMarkKeepsItsOwnColours() throws IOException {
+    @DisplayName("l'anello della condizione segue l'accento, e non i colori del marchio")
+    void theGaugeRunFollowsTheAccent() throws IOException {
         String css = read(CSS);
 
-        assertThat(css)
-                .as("scritti e non derivati: e' questa la riga che ha chiuso quattro segnalazioni")
-                .contains("--mark-1: #f4079f;")
-                .contains("--mark-4: #4cb4fb;");
-        assertThat(css.substring(css.indexOf(":root {\n  --mark-1:"),
-                        css.indexOf("}", css.indexOf(":root {\n  --mark-1:"))))
-                .as("nessuno dei quattro torna a dipendere dall'accento")
-                .doesNotContain("var(--accent");
+        String tokens = css.substring(css.indexOf(":root {\n  --ring-1:"),
+                css.indexOf("}", css.indexOf(":root {\n  --ring-1:")));
+        assertThat(tokens)
+                .as("i due capi sono l'accento e il suo secondo colore")
+                .contains("--ring-1: var(--accent);")
+                .contains("--ring-4: var(--accent-2);");
+        assertThat(tokens)
+                .as("nessun colore scritto a mano: sarebbe il ritorno del difetto")
+                .doesNotContain("#");
+        assertThat(stopColourOf(css, ".gauge .mark-stop-foot")).isEqualTo("var(--ring-1)");
+        assertThat(stopColourOf(css, ".gauge .mark-stop-head")).isEqualTo("var(--ring-4)");
+    }
 
+    /**
+     * Fuori dalla pagina il marchio tiene i suoi colori scritti, e li' deve tenerli.
+     */
+    @Test
+    @DisplayName("nei file il marchio ha i colori scritti, che e' l'unico modo che hanno di averne")
+    void theFilesKeepTheirOwnColours() throws IOException {
         String file = read(Path.of("src/main/resources/static/img/hybrx-logo.svg"));
         String favicon = read(Path.of("src/main/resources/static/favicon.svg"));
         for (String colour : new String[] {"#ff2d95", "#6ea8ff"}) {

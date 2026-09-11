@@ -144,6 +144,31 @@ public class TrainingPlanController {
         return answer(planId, null, null, htmx, model);
     }
 
+    /**
+     * Salva quello che l'atleta ha scritto, prima di fare qualsiasi altra cosa al costruttore.
+     *
+     * <p>Ogni comando di questa pagina — il "+" che apre una serie, le frecce che spostano un
+     * esercizio, la crocetta che ne toglie una — risponde rimpiazzando il costruttore intero. Finche'
+     * non c'era questo, premerne uno buttava via tutto quello che era stato digitato e non ancora
+     * salvato: <i>"risolvi il problema dei +, frecce ecc"</i>. E' sempre stato cosi', ma da quando le
+     * serie nascono gia' compilabili il gesto naturale e' "scrivo, premo +, scrivo", che e'
+     * esattamente la sequenza che perdeva.
+     *
+     * <p>I campi arrivano perche' il markup li allega con {@code hx-include}: il browser onora
+     * l'attributo {@code form} e HTMX no, quindi senza quel selettore non partirebbero.
+     *
+     * <p>Tollerante per costruzione. Un comando arrivato senza campi — un browser senza script, una
+     * richiesta a mano — non deve cancellare niente: {@code saveAll} lascia stare le righe che il
+     * modulo non nomina, e un nome vuoto non sovrascrive quello che c'e'. Il comando fa il suo
+     * mestiere comunque.
+     */
+    private void keepWhatWasTyped(UUID planId, PlanSaveForm form) {
+        if (form == null || form.getName() == null || form.getName().isBlank()) {
+            return;
+        }
+        plans.saveAll(currentUser.get().id(), planId, form);
+    }
+
     @PostMapping("/plans/{planId}/delete")
     public String delete(@PathVariable UUID planId) {
         plans.delete(currentUser.get().id(), planId);
@@ -280,8 +305,9 @@ public class TrainingPlanController {
     @PostMapping("/plans/{planId}/exercises")
     public String addExercise(@PathVariable UUID planId, @RequestParam String name,
             @RequestParam(required = false) String notes,
-            @RequestParam(required = false) Integer sets,
+            @RequestParam(required = false) Integer sets, @ModelAttribute PlanSaveForm form,
             @RequestHeader(value = "HX-Request", required = false) String htmx, Model model) {
+        keepWhatWasTyped(planId, form);
         plans.addExercise(currentUser.get().id(), planId, name, notes, sets);
         return answer(planId, null, htmx, model);
     }
@@ -349,15 +375,18 @@ public class TrainingPlanController {
      */
     @PostMapping("/plans/{planId}/exercises/{exerciseId}/move")
     public String moveExercise(@PathVariable UUID planId, @PathVariable UUID exerciseId,
-            @RequestParam String direction,
+            @RequestParam String direction, @ModelAttribute PlanSaveForm form,
             @RequestHeader(value = "HX-Request", required = false) String htmx, Model model) {
+        keepWhatWasTyped(planId, form);
         plans.moveExercise(currentUser.get().id(), planId, exerciseId, "up".equals(direction));
         return answer(planId, null, htmx, model);
     }
 
     @PostMapping("/plans/{planId}/exercises/{exerciseId}/delete")
     public String removeExercise(@PathVariable UUID planId, @PathVariable UUID exerciseId,
+            @ModelAttribute PlanSaveForm form,
             @RequestHeader(value = "HX-Request", required = false) String htmx, Model model) {
+        keepWhatWasTyped(planId, form);
         plans.removeExercise(currentUser.get().id(), planId, exerciseId);
         return answer(planId, null, htmx, model);
     }
@@ -370,15 +399,18 @@ public class TrainingPlanController {
      */
     @PostMapping("/plans/{planId}/exercises/{exerciseId}/sets")
     public String addSet(@PathVariable UUID planId, @PathVariable UUID exerciseId,
+            @ModelAttribute PlanSaveForm form,
             @RequestHeader(value = "HX-Request", required = false) String htmx, Model model) {
+        keepWhatWasTyped(planId, form);
         plans.addSet(currentUser.get().id(), planId, exerciseId);
         return answer(planId, exerciseId, null, htmx, model);
     }
 
     @PostMapping("/plans/{planId}/exercises/{exerciseId}/sets/{setId}/delete")
     public String removeSet(@PathVariable UUID planId, @PathVariable UUID exerciseId,
-            @PathVariable UUID setId,
+            @PathVariable UUID setId, @ModelAttribute PlanSaveForm form,
             @RequestHeader(value = "HX-Request", required = false) String htmx, Model model) {
+        keepWhatWasTyped(planId, form);
         plans.removeSet(currentUser.get().id(), planId, exerciseId, setId);
         return answer(planId, exerciseId, null, htmx, model);
     }

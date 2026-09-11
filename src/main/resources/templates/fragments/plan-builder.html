@@ -21,6 +21,22 @@
      that was pressed for as long as its request is in flight. Together with the .htmx-request
      styling in app.css that is what makes a slow Remove look like it is working rather than
      like a dead button - the reason a delete appeared to take effect one click late. */-->
+<!--/*
+  ---------- ogni comando si porta dietro quello che hai scritto ----------
+
+  "Risolvi il problema dei +, frecce ecc." Ogni comando qui dentro rimpiazza il costruttore intero:
+  premere "+", una freccia o una crocetta buttava via tutto quello che era stato digitato e non
+  ancora salvato. E' sempre stato cosi', ma da quando le serie nascono gia' compilabili il gesto
+  naturale e' "scrivo, premo +, scrivo", che e' esattamente la sequenza che perdeva.
+
+  hx-include="[form='plan-save']" e' il pezzo che lo chiude: HTMX raccoglie i valori dal modulo che
+  racchiude il bottone, e questi bottoni stanno nei loro moduli, non in quello del salvataggio - i
+  campi gli sono legati dall'attributo form, che il browser onora e HTMX no. Il selettore li prende
+  per attributo e li spedisce insieme al comando; il server li salva prima di agire.
+
+  Un selettore per attributo e non una lista di id: i campi nascono e spariscono a ogni serie
+  aggiunta, e un elenco da tenere aggiornato sarebbe la prossima cosa a rompersi.
+*/-->
 <div th:fragment="builder" id="plan-builder" hx-disabled-elt="find button">
 
     <div class="alert alert-error" th:if="${scanError}" th:text="#{${scanError}}">
@@ -309,7 +325,8 @@
                 <form th:if="${!ex.first}" method="post"
                       th:action="@{'/plans/' + ${plan.id()} + '/exercises/' + ${exercise.id()} + '/move'}"
                       th:hx-post="@{'/plans/' + ${plan.id()} + '/exercises/' + ${exercise.id()} + '/move'}"
-                      hx-target="#plan-builder" hx-swap="outerHTML">
+                      hx-target="#plan-builder" hx-swap="outerHTML"
+                      hx-include="[form='plan-save']">
                     <input type="hidden" name="direction" value="up">
                     <button class="btn btn-quiet exercise-move-btn" type="submit"
                             th:attr="aria-label=#{plan.exercise.moveUp}">&#8593;</button>
@@ -317,7 +334,8 @@
                 <form th:if="${!ex.last}" method="post"
                       th:action="@{'/plans/' + ${plan.id()} + '/exercises/' + ${exercise.id()} + '/move'}"
                       th:hx-post="@{'/plans/' + ${plan.id()} + '/exercises/' + ${exercise.id()} + '/move'}"
-                      hx-target="#plan-builder" hx-swap="outerHTML">
+                      hx-target="#plan-builder" hx-swap="outerHTML"
+                      hx-include="[form='plan-save']">
                     <input type="hidden" name="direction" value="down">
                     <button class="btn btn-quiet exercise-move-btn" type="submit"
                             th:attr="aria-label=#{plan.exercise.moveDown}">&#8595;</button>
@@ -326,7 +344,8 @@
             <form th:action="@{'/plans/' + ${plan.id()} + '/exercises/' + ${exercise.id()} + '/delete'}"
                   method="post" th:attr="data-confirm=#{plan.exercise.deleteConfirm}"
                   th:hx-post="@{'/plans/' + ${plan.id()} + '/exercises/' + ${exercise.id()} + '/delete'}"
-                  hx-target="#plan-builder" hx-swap="outerHTML">
+                  hx-target="#plan-builder" hx-swap="outerHTML"
+                      hx-include="[form='plan-save']">
                 <button class="btn btn-quiet" type="submit"
                         th:text="#{plan.exercise.delete}">Remove</button>
             </form>
@@ -407,7 +426,8 @@
                                    + '/sets/' + ${set.id()} + '/delete'}" method="post"
                       th:hx-post="@{'/plans/' + ${plan.id()} + '/exercises/' + ${exercise.id()}
                                     + '/sets/' + ${set.id()} + '/delete'}"
-                      hx-target="#plan-builder" hx-swap="outerHTML">
+                      hx-target="#plan-builder" hx-swap="outerHTML"
+                      hx-include="[form='plan-save']">
                     <button class="rbtn" type="submit"
                             th:attr="aria-label=#{plan.set.delete}">×</button>
                 </form>
@@ -434,7 +454,8 @@
               th:action="@{'/plans/' + ${plan.id()} + '/exercises/' + ${exercise.id()} + '/sets'}"
               method="post"
               th:hx-post="@{'/plans/' + ${plan.id()} + '/exercises/' + ${exercise.id()} + '/sets'}"
-              hx-target="#plan-builder" hx-swap="outerHTML">
+              hx-target="#plan-builder" hx-swap="outerHTML"
+                      hx-include="[form='plan-save']">
             <button class="plan-set-plus" type="submit" th:attr="aria-label=#{plan.set.add}">
                 <span aria-hidden="true">+</span>
             </button>
@@ -444,7 +465,8 @@
     <div class="card">
         <form class="plan-add" th:action="@{'/plans/' + ${plan.id()} + '/exercises'}" method="post"
               th:hx-post="@{'/plans/' + ${plan.id()} + '/exercises'}"
-              hx-target="#plan-builder" hx-swap="outerHTML">
+              hx-target="#plan-builder" hx-swap="outerHTML"
+                      hx-include="[form='plan-save']">
             <input type="text" name="name" maxlength="120" required
                    th:attr="placeholder=#{plan.field.exercise},aria-label=#{plan.field.exercise}">
             <input type="text" name="notes" maxlength="300"

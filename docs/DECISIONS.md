@@ -3602,3 +3602,56 @@ lettere; adesso sono nel carattere di testo, peso 650, spaziatura zero, minuscol
 legge come una parola invece che come un'etichetta stampigliata è la metà del salto di tono, e
 l'altra metà l'ha fatta l'altezza: da 52 px a 44, dove ci si ferma perché sotto un pollice comincia a
 sbagliare bersaglio.
+
+---
+
+## 2026-09-11 (10) — L'anello torna all'accento, i comandi smettono di perdere, terza passata di stile
+
+### L'anello della condizione fisica segue l'accento
+
+Mezza giornata fa aveva preso i colori campionati dal logo, scritti a mano. Era la correzione di un
+difetto vero applicata al posto sbagliato: **l'anello del punteggio non è il marchio.** *«L'anello
+deve prendere il gradiente come selezionato dall'utente.»* Con l'accento arancione restava rosa e
+viola — l'unica cosa sulla pagina che ignorava una scelta appena fatta.
+
+I token non si chiamano più `--mark-*` ma `--ring-*`, perché il marchio adesso è un'immagine e non li
+tocca: li usa solo l'anello. Restano quattro fermate e non due — con due, metà anello è la mescola
+esatta fra i capi, un lilla spento che su 156 px è quasi tutto quello che si vede.
+
+### I comandi del costruttore non buttano più via quello che hai scritto
+
+*«Risolvi il problema dei +, frecce ecc.»* Ogni comando lì dentro risponde **rimpiazzando il
+costruttore intero**, quindi premerne uno buttava via tutto il digitato non ancora salvato. Non era
+una regressione — è sempre stato così — ma da quando le serie nascono già compilabili il gesto
+naturale è «scrivo, premo +, scrivo», che è esattamente la sequenza che perdeva.
+
+Due metà, e servono tutte e due:
+
+- **Nel markup**, `hx-include="[form='plan-save']"` sui sei comandi. È il pezzo che non si indovina:
+  HTMX raccoglie i valori dal modulo che *racchiude* il bottone, e questi bottoni stanno nei loro
+  moduli. I campi sono legati al salvataggio dall'attributo `form`, che **il browser onora e HTMX
+  no**. Un selettore per attributo e non una lista di id: i campi nascono e spariscono a ogni serie
+  aggiunta, e un elenco da tenere aggiornato sarebbe la prossima cosa a rompersi.
+- **Nel controller**, `keepWhatWasTyped` salva prima di agire. L'ordine è la metà che conta: salvare
+  *dopo* aver tolto una serie vorrebbe dire riscrivere una riga che non c'è più.
+
+Tollerante per costruzione: un comando arrivato senza campi — script spenti, richiesta a mano — non
+scrive niente e fa comunque il suo mestiere. `saveAll` lascia stare le righe che il modulo non
+nomina, quindi non c'è modo che questo cancelli qualcosa.
+
+`TypingSurvivesThePlusTest` esegue i cinque comandi e verifica che il salvataggio parta **e che parta
+prima**; il quinto caso legge il markup, perché la metà che il controller non può vedere è se i campi
+gli arrivano. Verificato che morda: tolto il salvataggio, falliscono due dei quattro.
+
+### Terza passata di stile
+
+Dopo il bagliore e i bottoni, i due tell che restavano:
+
+**Le micro-etichette gridavano.** `letter-spacing: 2.4px` con maiuscolo su ogni etichetta della
+pagina — CONDIZIONE FISICA, CARICO DI ALLENAMENTO, HYBRX DICE — è il secondo segno più forte di una
+schermata generata, dopo il neon. Le parole si leggevano come un'insegna. Ora 1,2 px e 11,5 px di
+corpo: il maiuscolo resta, perché su una micro-etichetta è un mestiere vero, ed era la larghezza a
+essere da rivista di fantascienza.
+
+**Le carte erano bombate.** Raggio da 22 a 18 (e 16 a 13 per le piccole), imbottitura da 22/20 a
+20/18. Un raggio molto largo su ogni riquadro fa sembrare tutto un widget.

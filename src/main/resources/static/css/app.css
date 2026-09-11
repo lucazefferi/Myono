@@ -257,8 +257,11 @@
      prossimo reinventa leggermente diverso. */
   --warn: #f0b429;
 
-  --r: 22px;
-  --r-sm: 16px;
+  /* Da 22 e 16 a 18 e 13: carte meno bombate. Con il bagliore ridotto e le etichette strette e'
+     la terza cosa che stacca l'aria "generata" - un raggio molto largo su ogni riquadro fa sembrare
+     tutto un widget. */
+  --r: 18px;
+  --r-sm: 13px;
   --bar-h: 70px;
   /*
     I due caratteri, con un nome ciascuno.
@@ -729,8 +732,8 @@ nav.top button:hover { border-color: var(--accent-line); color: var(--accent-tex
 /* ---------- cards ---------- */
 .card {
   position: relative;
-  margin-top: 18px;
-  padding: 22px 20px;
+  margin-top: 16px;
+  padding: 20px 18px;
   border-radius: var(--r);
   background: linear-gradient(180deg, var(--surface), var(--surface-2));
   border: 1px solid var(--line-soft);
@@ -785,8 +788,13 @@ nav.top button:hover { border-color: var(--accent-line); color: var(--accent-tex
   display: block;
   font-family: var(--cond);
   font-weight: 600;
-  font-size: 12.5px;
-  letter-spacing: 2.4px;
+  /* 1,2 px di spaziatura e non 2,4. Maiuscolo largo su ogni etichetta della pagina - CONDIZIONE
+     FISICA, CARICO DI ALLENAMENTO, HYBRX DICE - e' il secondo tell piu' forte di una schermata che
+     sembra generata, dopo il neon: le parole si leggono come un'insegna invece che come un'etichetta.
+     Il maiuscolo resta, perche' su una micro-etichetta e' un mestiere vero; e' la larghezza che era
+     da rivista di fantascienza. */
+  font-size: 11.5px;
+  letter-spacing: 1.2px;
   text-transform: uppercase;
   color: var(--mut);
 }
@@ -4424,8 +4432,8 @@ nav.top {
   align-items: center;
   gap: 7px;
   font-family: var(--cond);
-  font-size: 12.5px;
-  letter-spacing: 2px;
+  font-size: 11.5px;
+  letter-spacing: 1.2px;
   text-transform: uppercase;
   color: var(--accent-text);
 }
@@ -4938,23 +4946,26 @@ input[type="file"]:hover { border-color: var(--accent-line); }
   Mixed case, not HYBRX. The official mark is "Hybrx", and the application was shouting it.
 */
 /*
-  ---------- I COLORI DEL MARCHIO, CAMPIONATI DAL FILE CONSEGNATO ----------
+  ---------- LA CORSA DELL'ANELLO, NEI COLORI SCELTI DALL'ATLETA ----------
 
-  Non derivati dall'accento scelto dall'atleta, ed e' il ribaltamento di una decisione presa apposta
-  qualche settimana fa. Derivandoli, il marchio a schermo e quello consegnato erano due cose diverse,
-  ed e' una delle tre differenze che hanno prodotto quattro segnalazioni di fila.
+  Non si chiamano piu' --mark-*: il marchio e' un'immagine e questi colori non lo toccano piu'. Li
+  usa l'anello della condizione fisica, e basta lui.
 
-  I quattro valori sono letti dall'immagine: il piu' rosa sta a sinistra dell'anello, il piu'
-  azzurro in alto a destra, i due di mezzo sulla parola a un terzo e a due terzi della sua
-  larghezza. Il marchio adesso e' un'immagine e non li usa piu' direttamente; li usa l'anello della
-  condizione fisica, che e' stato chiesto uguale a quello del logo, e restano scritti qui perche'
-  sono i colori del marchio e non di questa o quella scheda.
+  Per mezza giornata sono stati i colori campionati dal logo, scritti a mano. Era la correzione di un
+  difetto vero - il marchio a schermo e quello consegnato avevano colori diversi - ma applicata a un
+  posto sbagliato: l'anello del punteggio non e' il marchio, e "l'anello deve prendere il gradiente
+  come selezionato dall'utente". Con l'accento arancione l'anello restava rosa e viola, cioe' l'unica
+  cosa sulla pagina che ignorava una scelta appena fatta.
+
+  Quattro fermate e non due, perche' con due il mezzo dell'anello e' la mescola esatta fra i capi -
+  un lilla spento che su 156 px e' quasi tutto quello che si vede. La forma della corsa e' quella del
+  marchio: un colore tenuto, una meta', una fine.
 */
 :root {
-  --mark-1: #f4079f;
-  --mark-2: #f61ac6;
-  --mark-3: #b96ffb;
-  --mark-4: #4cb4fb;
+  --ring-1: var(--accent);
+  --ring-2: var(--accent);
+  --ring-3: color-mix(in srgb, var(--accent) 45%, var(--accent-2));
+  --ring-4: var(--accent-2);
 }
 
 /* Il marchio in barra. Un'immagine, quindi si misura in altezza e la larghezza segue: vedi
@@ -4963,10 +4974,10 @@ input[type="file"]:hover { border-color: var(--accent-line); }
 
 /* Le fermate della corsa, adesso solo per l'anello della condizione fisica: e' l'unico disegno
    rimasto che la porta, ed e' stato chiesto uguale a quello del marchio. */
-.gauge .mark-stop-foot { stop-color: var(--mark-1); }
-.gauge .mark-stop-hold { stop-color: var(--mark-2); }
-.gauge .mark-stop-mid  { stop-color: var(--mark-3); }
-.gauge .mark-stop-head { stop-color: var(--mark-4); }
+.gauge .mark-stop-foot { stop-color: var(--ring-1); }
+.gauge .mark-stop-hold { stop-color: var(--ring-2); }
+.gauge .mark-stop-mid  { stop-color: var(--ring-3); }
+.gauge .mark-stop-head { stop-color: var(--ring-4); }
 
 
 
