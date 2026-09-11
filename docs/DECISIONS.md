@@ -3382,3 +3382,55 @@ scivolerebbe nel copiare anche i colori, e il marchio in pagina smetterebbe di s
 **Dove il riquadro non è ancora messo.** Il frammento c'è e funziona, ma non l'ho infilato in nessun
 punto della dashboard di iniziativa: sarebbe stata grafica che nessuno ha chiesto in una schermata
 che apre con l'anello della condizione fisica. Basta dire dove.
+
+---
+
+## 2026-09-11 (6) — L'anello della condizione è l'anello del marchio
+
+*"L'anello della condizione rendilo uguale all'anello del logo, quindi con gradiente di colore e le
+due interruzioni."*
+
+**Le due tacche si fanno con una maschera, non con il tratteggio.** Il tratteggio di quell'anello è
+già occupato: `stroke-dasharray` e `stroke-dashoffset` **sono** il punteggio, e l'arco finisce dove
+finisce la condizione fisica del giorno. Infilarci anche due vuoti vorrebbe dire far dipendere le
+tacche dal punteggio — a 81 cadrebbero in un posto, a 40 in un altro, a 100 sparirebbero dentro
+l'arco. Una `<mask>` lavora sopra: taglia due cunei sempre negli stessi due punti, e il conto del
+punteggio non la vede nemmeno. Taglia anche l'alone, ed è giusto: dove l'anello non c'è, non deve
+esserci niente.
+
+**Gli angoli sono quelli del marchio più novanta.** Le tacche del logo stanno a 141-149° e 331-340°;
+il foglio di stile ruota quell'SVG di -90°, quindi in coordinate locali vanno scritte a 231-239° e
+61-70° per comparire nello stesso punto a schermo. I cunei arrivano a raggio 80 su un anello di 62
+con tratto 10: devono superare il bordo esterno e l'alone, o la tacca si vedrebbe chiudersi.
+
+**Il gradiente esce dagli stessi due token del marchio**, quindi l'anello continua a seguire
+l'accento scelto dall'atleta come faceva quando era un colore pieno — non si perde niente,
+si guadagna la corsa dal rosa al blu.
+
+**`GaugeMatchesTheMarkTest` non ricopia gli angoli: li ricava.** Sono due numeri che dicono la stessa
+cosa in due sistemi di coordinate diversi, e due numeri così divergono. Il test inverte gli estremi
+degli archi del marchio per ritrovarne gli angoli, ci somma la rotazione, e verifica che i cunei del
+gauge cadano lì. Cambiare le tacche del logo fa fallire il test finché l'anello della condizione non
+le segue, e il messaggio dice quale angolo e quale coordinata.
+
+**Il primo controllo di mordacità era sbagliato, non il test.** Avevo spostato un estremo dell'arco
+*lungo lo stesso raggio*: il punto cambiava, l'angolo no, e il test passava a ragione. Rifatto
+spostandolo davvero di undici gradi, fallisce nominando l'angolo nuovo. Vale la pena scriverlo perché
+una mutazione che non muove la cosa misurata fa sembrare cieco un test che ci vede benissimo — ed è
+il modo più facile per convincersi di avere una protezione che non si ha.
+
+### Due cose viste negli screenshot
+
+**«I due loghi sono differenti».** Lo erano: in barra il frammento, al centro il PNG, con il suo
+riquadro scuro attorno — il ritaglio lasciava pixel a bassa opacità che su fondo scuro si leggevano
+come una scatola. Quello screenshot mostrava il rilascio precedente: il PNG era già stato cancellato
+e l'hero era già tornato al frammento. Dal codice non possono più differire, perché la riga è la
+stessa.
+
+**Il sottotitolo torna in inglese anche in italiano.** `Train / Nutrition / Lifestyle / AI` è una riga
+del marchio e non una frase della pagina, e nel marchio consegnato è scritta così. Tradurla l'aveva
+resa una didascalia.
+
+**E il marchio dell'hero è cresciuto**, con l'anello alto quanto la parola, che è la proporzione del
+disegno consegnato. Si può fare adesso e non ieri: a questa misura un PNG si sgranerebbe, ed era
+esattamente il motivo per cui era rimasto piccolo.

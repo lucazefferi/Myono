@@ -4966,6 +4966,8 @@ input[type="file"]:hover { border-color: var(--accent-line); }
 .logo-tile { width: 28px; height: 28px; display: block; overflow: visible; }
 .logo-tile .mark-stop-foot { stop-color: var(--mark-1); }
 .logo-tile .mark-stop-head { stop-color: var(--mark-3); }
+.gauge .mark-stop-foot { stop-color: var(--mark-1); }
+.gauge .mark-stop-head { stop-color: var(--mark-3); }
 .logo-tile > g, .logo-tile > rect {
   filter: drop-shadow(0 0 4px color-mix(in srgb, var(--mark-1) 55%, transparent));
 }
@@ -5138,9 +5140,11 @@ body { overflow-x: clip; }
   stroke: var(--track);
   stroke-width: 10;
 }
+/* Il gradiente del marchio invece del colore pieno: l'anello della condizione e' l'anello del logo,
+   chiesto cosi'. I due capi restano gli stessi token, quindi segue l'accento come faceva prima. */
 .gauge-arc {
   fill: none;
-  stroke: var(--accent);
+  stroke: url(#gaugeRun);
   stroke-width: 10;
   stroke-linecap: round;
   filter: drop-shadow(0 0 12px color-mix(in srgb, var(--accent) 70%, transparent))
@@ -5238,7 +5242,7 @@ body { overflow-x: clip; }
 */
 .gauge-pulse {
   fill: none;
-  stroke: var(--accent);
+  stroke: url(#gaugeRun);
   stroke-width: 10;
   stroke-linecap: round;
   opacity: 0;

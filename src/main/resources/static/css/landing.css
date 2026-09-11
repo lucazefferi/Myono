@@ -413,13 +413,17 @@ p.lp-signout {
 }
 
 /* Il marchio e' il titolo della pagina, alla misura che ha sul cartellone e non nella barra. */
-.lp-hero__brand { display: flex; align-items: center; gap: 12px; margin: 0; }
-.lp-hero__brand .logo-ring { width: clamp(38px, 6vw, 52px); height: clamp(38px, 6vw, 52px); }
-.lp-hero__brand .logo-word { font-size: clamp(40px, 6.6vw, 62px); letter-spacing: -1.4px; }
+/* ---------- il marchio dell'hero, alla misura dell'artwork ----------
+   Piu' grande di prima e con l'anello alto quanto la parola, che e' la proporzione del disegno
+   consegnato: li' il cerchio e le maiuscole hanno la stessa altezza. Si puo' fare adesso perche' e'
+   vettoriale - un PNG a questa misura si sgranerebbe, ed e' il motivo per cui era rimasto piccolo. */
+.lp-hero__brand { display: flex; align-items: center; gap: clamp(14px, 2.4vw, 22px); margin: 0; }
+.lp-hero__brand .logo-ring { width: clamp(54px, 9.4vw, 88px); height: clamp(54px, 9.4vw, 88px); }
+.lp-hero__brand .logo-word { font-size: clamp(52px, 9.4vw, 88px); letter-spacing: -2px; }
 /* La riga sotto: le stesse maiuscole spaziate dell'artwork, ma testo, quindi traducibile e leggibile
    anche in tema chiaro. Le barre le colora l'accento, come nel disegno. */
 .lp-hero__tagline {
-  margin-top: 14px;
+  margin-top: 18px;
   font-family: var(--cond);
   font-size: clamp(11px, 1.5vw, 13px);
   letter-spacing: 3px;

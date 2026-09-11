@@ -81,6 +81,48 @@
              th:classappend="${summary.hasData()} ? null : 'gauge-empty'">
             <svg viewBox="0 0 140 140" width="140" height="140" aria-hidden="true">
                 <!--/*
+                  ---------- l'anello della condizione e' l'anello del marchio ----------
+
+                  "L'anello della condizione rendilo uguale all'anello del logo, quindi con gradiente
+                  di colore e le due interruzioni."
+
+                  DUE TACCHE, FATTE CON UNA MASCHERA E NON CON IL TRATTEGGIO. Il tratteggio di questo
+                  anello e' gia' occupato: dasharray e dashoffset sono il punteggio, e l'arco finisce
+                  dove finisce la condizione fisica di oggi. Infilarci anche due vuoti vorrebbe dire
+                  far dipendere il disegno delle tacche dal punteggio - a 81 cadrebbero in un posto e
+                  a 40 in un altro, o sparirebbero. La maschera lavora sopra: taglia due cunei sempre
+                  negli stessi due punti, e il conto del punteggio non la vede nemmeno.
+
+                  Ritaglia anche l'alone, ed e' giusto: dove l'anello non c'e', non deve esserci
+                  niente.
+
+                  GLI ANGOLI SONO QUELLI DEL MARCHIO, PIU' NOVANTA. Le tacche del logo stanno a
+                  141-149 e 331-340 gradi; questo SVG lo ruota di -90 il foglio di stile, quindi in
+                  coordinate locali vanno a 231-239 e 61-70 per comparire nello stesso punto a
+                  schermo. Sono due misure che si muovono insieme: se cambiano quelle del marchio,
+                  queste vanno rifatte, e GaugeMatchesTheMarkTest lo verifica.
+
+                  I cunei arrivano a raggio 80 su un anello di 62 con tratto 10: devono superare il
+                  bordo esterno e l'alone, o la tacca si vedrebbe chiudersi.
+                */-->
+                <mask id="gaugeNotches" maskUnits="userSpaceOnUse"
+                      x="-40" y="-40" width="220" height="220">
+                    <rect x="-40" y="-40" width="220" height="220" fill="white"/>
+                    <path d="M70 70 L19.65 7.83 A80 80 0 0 1 28.8 1.43 Z" fill="black"/>
+                    <path d="M70 70 L108.78 139.97 A80 80 0 0 1 97.36 145.18 Z" fill="black"/>
+                </mask>
+                <!--/*
+                  Il gradiente del marchio, dagli stessi token: parte dall'accento scelto dall'atleta
+                  e arriva al suo secondo colore, come l'anello del logo. gradientUnits sul disegno e
+                  non sulla scatola, cosi' la corsa attraversa l'anello in diagonale invece che la
+                  cornice quadrata attorno a esso.
+                */-->
+                <linearGradient id="gaugeRun" gradientUnits="userSpaceOnUse"
+                                x1="8" y1="132" x2="132" y2="8">
+                    <stop class="mark-stop-foot" offset="0"/>
+                    <stop class="mark-stop-head" offset="1"/>
+                </linearGradient>
+                <!--/*
                   Il gruppo che batte.
 
                   "Quando finisce di caricare cerchio, contestualmente all'apparizione delle
@@ -93,7 +135,7 @@
                   quel numero disegnerebbe l'arco sull'angolo sbagliato proprio mentre lo si guarda.
                   Una scala allarga il disegno gia' corretto e lo rimette dov'era.
                 */-->
-                <g class="gauge-ring">
+                <g class="gauge-ring" mask="url(#gaugeNotches)">
                 <circle class="gauge-track" cx="70" cy="70" r="62"/>
                 <!--/*
                   Il battito.
