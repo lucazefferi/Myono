@@ -3904,3 +3904,75 @@ marchio, che tiene il rosa fino a metà e poi corre: le fermate restano a 0 / 0,
 marchio è un'immagine con dentro un disegno, l'anello è quattro variabili che devono funzionare per
 sette tavolozze, e inseguire la forma esatta dell'una con l'altra è come sono nati i tre tentativi
 scartati qui sopra.
+
+---
+
+## 2026-09-12 (3) — L'anello gira intorno alla ruota, e la serie si legge in due righe
+
+Due cose separate, tenute insieme perché sono lo stesso lavoro di rifinitura.
+
+### L'anello: mancava il viola, e il motivo è geometrico
+
+**Riferito:** *"L'anello deve avere questi colori"*, con l'anello del marchio a fianco.
+
+I due capi erano già quelli giusti — presi dal file il giorno prima — ma in mezzo mancava il
+**viola**, che nell'anello del marchio occupa un quarto abbondante del giro.
+
+Mescolare rosa e celeste in sRGB vuol dire tirare una corda fra due punti lontani della ruota, e la
+corda passa vicino al centro, dove abita il grigio. Per quanto si sposti il peso — a 45 era smorto,
+a 72 era magenta — il mezzo non può diventare viola, perché il viola sulla corda non c'è. Il marchio
+percorre l'**arco**: rosa, magenta, viola, pervinca, celeste.
+
+`color-mix(in oklch, …)` interpola la tinta, quindi la corsa è l'arco. Misurato sul rosa:
+`#ff009f`, `#cb6aff`, `#7ba5ff`, `#39cdfe` contro il `#ea32a1`, `#bf4bf6`, `#9069f8`, `#6fcbfe`
+campionati sull'anello della foto.
+
+E l'arco è quello **corto fra i due colori dell'atleta**, quindi la rotazione si adatta da sola: il
+rosa dista centotrenta gradi dal suo celeste e ci mette in mezzo un viola; l'arancio dista quaranta
+gradi dal suo giallo e ci mette un arancio più chiaro. Una **rotazione fissa** l'avevo provata e
+scartata proprio per questo: sessanta gradi mettevano un verde in mezzo all'arancio e un blu in mezzo
+al verde.
+
+**Le due tavolozze neutre restano fuori, ed è l'unico caso particolare.** "volt" è un giallo che
+sfuma nel bianco e "mono" un bianco che sfuma nel grigio: il loro secondo colore non ha una tinta, ha
+un *residuo* di tinta — qualche millesimo di croma che in un esadecimale ci finisce per forza.
+Interpolare verso una tinta che è rumore dà un risultato che è rumore, e volt passava per un verde
+menta, cioè un colore che quella tavolozza non contiene. Non è una tavolozza che ci si dimenticherà
+di aggiungere, come sarebbe un valore per ognuna: è la definizione di "neutra".
+
+Il ripiego dichiarato prima del `@supports` è esattamente la mescola in sRGB che era in produzione
+fino a ieri, quindi dove `oklch` non si può leggere non si peggiora niente — e
+`PaletteMatchesTheMarkTest` continua a misurare proprio quella, che è l'anello più spento dei due.
+
+### La serie: la spunta a destra e tre scatole vere
+
+**Riferito:** *"Restyling esecuzione schede, la spunta spostala a destra, crea dei box più evidenti
+per carichi rep e rest, migliora graficamente il tutto."*
+
+**La spunta a destra**, ed è anche il posto giusto: il pollice che tiene il telefono contro il rack
+ci arriva senza attraversare lo schermo, e la spunta è l'unica cosa di quella riga che si preme.
+Spinta dal margine e non riordinata con `order`, che sposta ciò che si vede e lascia dov'era ciò che
+si raggiunge col tasto di tabulazione.
+
+**Le tre scatole, e il difetto che c'era sotto.** Erano tre pillole nude di larghezza diversa, e
+l'unica cosa che diceva quale fosse quale era il **segnaposto** — che sparisce appena il campo ha un
+valore. Qui il campo ha *sempre* un valore: le cifre arrivano già scritte dalla scheda. Quindi il
+nome non c'era mai nel momento in cui serviva, e restava "10 16 60" da indovinare. Nella riga
+"aggiungi una serie" era peggio ancora: "Ripetizioni" in un campo stretto si tagliava a
+**"Ripetizio"**, e si vede nello screenshot.
+
+Adesso ogni campo è una `<label>` con la didascalia sotto: non sparisce, si può premere per mettere
+a fuoco il campo, e l'`aria-label` resta il nome per esteso — "Rip" si legge, "Ripetizioni" si sente.
+La serie sta su due righe invece che su una, così le tre scatole hanno tutta la larghezza e se la
+dividono in parti uguali, invece di spartirsi quello che avanzava dopo "10 × 16 kg" — che era il
+motivo per cui erano larghe in modo diverso da esercizio a esercizio.
+
+`TrackerSetRowTest` tiene ferme tutte e tre le cose. Quella che conta è la terza: rimettere un
+segnaposto al posto della didascalia sembra una semplificazione, e riporterebbe esattamente il
+difetto — per giunta invisibile a chi guarda il template con i campi vuoti. Verificato che morda,
+rimettendo il segnaposto su un campo.
+
+**Quello che deliberatamente non è stato fatto.** "FATTO" sopra le tre scatole resta, anche se con le
+didascalie sembra di troppo: i valori nei campi sono seminati dalla scheda, quindi accanto a "PIANO
+10 × 16 kg" ci sono le stesse identiche cifre, ed è il difetto già riferito una volta — il tracker
+che sembra un editor della scheda invece di un registro di oggi.

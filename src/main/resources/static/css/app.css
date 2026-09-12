@@ -2103,25 +2103,95 @@ input[type="file"] {
 /* ---------- Tracker (workout sessions) ----------
    Reuses the builder's .plan-set row: same tick, same index, same rest. What is
    new is a second column for what was actually done, and the deviation state. */
-.session-set { align-items: flex-start; }
-.session-set-plan {
-  flex: 0 0 auto;
-  font-variant-numeric: tabular-nums;
-  min-width: 90px;
+/*
+  Una serie sta su due righe e non su una: la testa - numero, piano, spunta - e sotto i tre valori.
+
+  Su una riga sola i tre campi si dividevano quello che avanzava dopo il piano, quindi erano larghi
+  in modo diverso l'uno dall'altro e diverso da esercizio a esercizio, a seconda di quanto fosse
+  lungo "10 x 16 kg". Su due righe hanno tutta la larghezza e se la dividono in parti uguali.
+*/
+.session-set {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  padding: 12px 0;
 }
+
+/* La testa. La spunta va a destra: margin-left auto e non order, cosi' l'ordine con cui si legge e
+   quello con cui si arriva col tasto di tabulazione restano lo stesso. */
+.session-set-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.session-set-head .plan-tick,
+.session-set-head .plan-tick-static { margin-left: auto; }
+.session-set-plan {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+}
+
 .session-set-edit {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  flex: 1 1 220px;
+  align-items: stretch;
+  gap: 8px;
   min-width: 0;
 }
-.session-set-edit input { margin: 0; flex: 1 1 70px; min-width: 0; }
-/* Wide enough for "17,5" and a stepper. It was 72px, which clipped a NUMERIC(6,2) value to "30,0(" -
-   a figure cut mid-digit, reported from a phone. The template now sends "30" rather than "30,00",
-   and the extra room is what makes a real 17,5 fit beside it. */
-.session-set-edit input[type="number"] { flex: 0 0 84px; }
+
+/*
+  ---------- una scatola per valore ----------
+
+  "Crea dei box piu' evidenti per carichi, rep e rest."
+
+  Erano tre pillole nude, e l'unica cosa che diceva quale fosse quale era il segnaposto - che sparisce
+  appena il campo ha un valore. Qui il campo ha SEMPRE un valore: le tre cifre arrivano gia' scritte
+  dalla scheda. Quindi la didascalia non c'era mai quando serviva, e restava "10 16 60" da indovinare.
+
+  Adesso la didascalia sta sotto il numero e non dentro: e' una <label> vera, quindi non sparisce, si
+  puo' premere per mettere a fuoco il campo, e il campo dentro perde bordo e sfondo perche' il bordo
+  ce l'ha la scatola. Il numero e' grande e centrato - e' la cosa che si legge da un metro, in piedi,
+  fra una serie e l'altra.
+
+  16px minimo sul campo, come ovunque: sotto quella misura Safari su iPhone ingrandisce la pagina da
+  solo quando ci si mette a fuoco dentro.
+*/
+.set-field {
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 7px 8px 5px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+  cursor: text;
+}
+.set-field:focus-within { border-color: var(--accent-line); background: var(--accent-soft); }
+.set-field input {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  border-radius: 0;
+  text-align: center;
+  font-size: 17px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.set-field input:focus { border-color: transparent; outline: none; }
+.set-field-name {
+  font-family: var(--cond);
+  font-size: 11px;
+  letter-spacing: 1.1px;
+  text-transform: uppercase;
+  color: var(--mut2);
+}
 
 /* One Salva for the exercise, under its sets, right-aligned so it reads as the end of the block
    rather than as another row of it. */
@@ -2145,15 +2215,15 @@ input[type="file"] {
 .session-set-add {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
+  align-items: stretch;
+  gap: 8px;
   margin-top: 10px;
   padding-top: 12px;
   border-top: 1px dashed var(--line-soft);
 }
-.session-set-add input { margin: 0; flex: 1 1 70px; min-width: 0; }
-.session-set-add input[type="number"] { flex: 0 0 72px; }
-.session-set-add .set-label { flex: 0 0 100%; }
+.session-set-add .set-label { flex: 0 0 100%; align-self: center; }
+/* Il bottone e' alto quanto le scatole che ha di fianco, invece di stare a meta' altezza. */
+.session-set-add .btn { margin: 0; align-self: stretch; }
 
 /* Adding a whole exercise: a folded card at the foot of the workout, styled by .card-fold already.
    Only the hint under it needs anything of its own. */
@@ -5047,9 +5117,57 @@ input[type="file"]:hover { border-color: var(--accent-line); }
 */
 :root {
   --ring-1: var(--accent);
+  /* Il ripiego, dichiarato per primo: una mescola in sRGB, che e' quello che si vedeva prima. Non e'
+     sbagliata, e' solo piu' spenta - e dove la riga sotto non si puo' leggere, resta questa. */
   --ring-2: var(--accent);
   --ring-3: color-mix(in srgb, var(--accent) 72%, var(--accent-2));
   --ring-4: var(--accent-2);
+}
+
+/*
+  ---------- l'anello gira intorno alla ruota, invece di tagliarla ----------
+
+  "L'anello deve avere questi colori", con l'anello del marchio a fianco. E i colori erano quelli
+  giusti ai due capi - li avevamo appena presi dal file - ma in mezzo mancava il VIOLA, che
+  nell'anello del marchio occupa un quarto abbondante del giro.
+
+  Il motivo e' geometrico e non di gusto. Mescolare rosa e celeste in sRGB vuol dire tirare una corda
+  fra due punti lontani della ruota, e la corda passa vicino al centro, dove abita il grigio: per
+  quanto si sposti il peso, il mezzo resta smorto. Il marchio invece percorre l'ARCO - rosa, magenta,
+  viola, pervinca, celeste - e l'arco e' fatto di tinte, non di mescole.
+
+  In oklch si interpola la tinta, quindi la corsa e' l'arco. Misurato sul rosa: #ff009f, #cb6aff,
+  #7ba5ff, #39cdfe contro il #ea32a1, #bf4bf6, #9069f8, #6fcbfe campionati sull'anello del marchio.
+
+  E l'arco e' quello CORTO fra i due colori dell'atleta, quindi la rotazione si adatta da sola: il
+  rosa dista centotrenta gradi dal suo celeste e ci mette in mezzo un viola; l'arancio dista quaranta
+  gradi dal suo giallo e ci mette un arancio piu' chiaro. Una rotazione fissa avrebbe messo il verde
+  in mezzo all'arancio - provata, e infatti scartata.
+*/
+@supports (color: color-mix(in oklch, red, blue)) {
+  :root {
+    --ring-2: color-mix(in oklch, var(--accent) 67%, var(--accent-2));
+    --ring-3: color-mix(in oklch, var(--accent) 33%, var(--accent-2));
+  }
+
+  /*
+    LE DUE TAVOLOZZE NEUTRE RESTANO FUORI, ed e' l'unico caso particolare qui dentro.
+
+    "volt" e' un giallo che sfuma nel bianco e "mono" un bianco che sfuma nel grigio: il loro secondo
+    colore non ha una tinta, ha un residuo di tinta - qualche millesimo di croma che in un esadecimale
+    ci finisce per forza. Interpolare verso una tinta che e' rumore da' un risultato che e' rumore:
+    volt passava per un verde menta, cioe' un colore che quella tavolozza non contiene.
+
+    Non e' una tavolozza che si dimentichera' di aggiungere qui, come sarebbe un valore per ognuna:
+    e' la definizione di "neutra". Se un giorno ne arriva una terza, si aggiunge a questa riga.
+  */
+  :root[data-accent="volt"],
+  :root[data-accent="mono"],
+  :root:has(.accent-pick[value="volt"]:checked),
+  :root:has(.accent-pick[value="mono"]:checked) {
+    --ring-2: var(--accent);
+    --ring-3: color-mix(in srgb, var(--accent) 72%, var(--accent-2));
+  }
 }
 
 /* Il marchio in barra. Un'immagine, quindi si misura in altezza e la larghezza segue: vedi
