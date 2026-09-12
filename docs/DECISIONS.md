@@ -4368,3 +4368,53 @@ sovrapporle un secondo indicatore sarebbe rumore.
 `${boxAdvice.isLong()} ? ' advice-fold' : ''`, e la ternaria è finita dentro le graffe per affiancare
 la classe nuova. Ripuntato su un pattern: quello che difende è che sia la lunghezza a decidere la
 piega, non dove stiano le parentesi.
+
+---
+
+## 2026-09-13 — Il 500 che teneva fermo il commento, ed era mio
+
+**Riferito:** *"Male male"*, con il commento ancora datato **23:07** alle 00:38 — un'ora e mezza dopo,
+e dopo tre correzioni spedite.
+
+**La causa, e non è un'ipotesi: `POST /dashboard/comment/load` rispondeva 500 a ogni richiesta.**
+Preso dai log di produzione, non dedotto:
+
+```
+22:37:47  POST /dashboard/comment/load        500
+22:37:50  POST /dashboard/comment/last_session 500
+22:38:07  POST /dashboard/comment/load        500
+```
+
+```
+BadSqlGrammarException: bad SQL grammar [SELECT kind, id, started_at, label, sport,
+distance_km, duration_min, sets_done, sets_total, in_progress FROM ( … ) history …]
+```
+
+**L'ho rotto io, alle 23:17.** Per portare il passo fino al prompt avevo aggiunto `pace_s_km` alle
+due metà della UNION dello storico e dimenticato la **SELECT esterna**, che elenca le colonne una per
+una invece di usare `*`. La colonna non usciva dalla sottoquery, il mapper la chiedeva, e ogni lettura
+dello storico moriva.
+
+**E il 500 era invisibile.** HTMX non sostituisce il frammento su una risposta non-2xx: nessun errore
+a schermo, nessun testo nuovo, la riga *"sta rifacendo"* per sempre e sotto il commento delle 23:07.
+Da fuori era indistinguibile da "le correzioni non funzionano" — che è esattamente quello che
+sembrava, e per un'ora e mezza ho spedito correzioni che non potevano arrivare.
+
+Va detto senza attenuanti: *"Hai rotto qualcosa recentemente"* era giusto. Non era la regressione che
+avevo cercato — quelle date le avevo controllate ed erano vecchie — era una nuova, mia, arrivata
+mentre cercavo l'altra.
+
+**Perché la suite non l'ha vista.** Nessun test esegue SQL: non c'è un database. Una query
+sintatticamente valida che nomina una colonna inesistente passa millesettecento test e fallisce solo
+davanti all'atleta. È un buco strutturale e questa è la prima volta che costa.
+
+`MappedColumnsExistTest` non esegue niente neanche lui, ma confronta le due liste che devono
+corrispondere: i nomi che `toRow` chiede a un `ResultSet` e i nomi che la SELECT esterna produce.
+Verificato che morda: tolta di nuovo la colonna, fallisce nominandola — *"Colonne lette e non
+prodotte: [pace_s_km]"*.
+
+**Quello che resta da fare, e va scritto perché è più grande di questo difetto.** Le query JDBC di
+questo progetto non sono eseguite da nessun test. Quella appena aggiunta copre una forma di errore -
+la colonna che il mapper chiede e la SELECT non produce - e non copre le altre: un tipo sbagliato, un
+nome di tabella cambiato da una migrazione, un `AT TIME ZONE` dimenticato. La risposta giusta è un
+database nei test (Testcontainers) e questa voce esiste anche per dire che non c'è.

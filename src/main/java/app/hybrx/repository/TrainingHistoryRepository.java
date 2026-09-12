@@ -64,7 +64,7 @@ public class TrainingHistoryRepository {
      * it keeps the two branches independent, so neither has to carry the other's columns.
      */
     private static final String PAGE = """
-            SELECT kind, id, started_at, label, sport, distance_km, duration_min,
+            SELECT kind, id, started_at, label, sport, distance_km, duration_min, pace_s_km,
                    sets_done, sets_total, in_progress
             FROM (
                 SELECT 'GYM' AS kind,
