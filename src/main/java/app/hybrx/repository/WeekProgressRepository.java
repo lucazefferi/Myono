@@ -78,10 +78,56 @@ public class WeekProgressRepository {
                     metersBySport.merge(sport, rs.getDouble("meters"), Double::sum);
                 }, zone.getId(), userId, java.sql.Timestamp.from(weekStart));
 
+        addTickedByHand(userId, weekStart, zone, daysBySport);
+
         Map<SportType, WeekTotals> bySport = new EnumMap<>(SportType.class);
         daysBySport.forEach((sport, days) ->
-                bySport.put(sport, new WeekTotals(days.size(), metersBySport.get(sport))));
+                bySport.put(sport, new WeekTotals(days.size(),
+                        metersBySport.getOrDefault(sport, 0.0))));
         return bySport;
+    }
+
+    /**
+     * E le sedute che l'atleta ha spuntato a mano, che prima non contavano.
+     *
+     * <p><b>Il difetto.</b> <i>"Non mi mancano due sedute di camminata, al massimo solo una."</i> La
+     * camminata era stata fatta e spuntata sull'agenda, ma la settimana la contava ancora da fare,
+     * perche' questo conto leggeva solo {@code activities} - cioe' soltanto quello che arriva da un
+     * orologio o che l'atleta inserisce come attivita'. Una seduta programmata e spuntata e' un
+     * allenamento fatto, dichiarato da chi l'ha fatto, e non contarla significa chiedergli una cosa
+     * che ha gia' fatto.
+     *
+     * <p><b>Niente doppi conteggi, e non per fortuna.</b> Le giornate sono un insieme di date, non
+     * una somma: se un'attivita' e una seduta spuntata cadono sullo stesso giorno per la stessa
+     * disciplina, quel giorno c'era gia' e resta uno. E' la stessa proprieta' per cui questo metodo
+     * conta giornate e non righe - <i>"piu' allenamenti dello stesso tipo in un giorno contano come
+     * uno"</i> - estesa a una seconda sorgente.
+     *
+     * <p><b>Giornate si', chilometri no,</b> e non e' una dimenticanza. Una seduta spuntata a mano
+     * non porta nessuna distanza: {@code actual_km} non e' una colonna di questa tabella, e' quello
+     * che l'attivita' che ha chiuso la seduta ci mette dentro quando c'e'. Di una camminata spuntata
+     * e basta sappiamo che e' stata fatta e non quanto e' stata lunga, quindi il conto delle sedute
+     * si corregge e quello dei chilometri resta com'e'. Inventare una distanza per far quadrare un
+     * bersaglio in chilometri sarebbe peggio del difetto.
+     *
+     * <p>Ne segue una cosa da sapere: per una disciplina a chilometri - la corsa - spuntare la seduta
+     * senza registrare l'attivita' chiude la giornata ma non i chilometri. E' corretto, ed e' anche
+     * il motivo per cui il bersaglio della corsa e' in chilometri e non in sedute.
+     */
+    private void addTickedByHand(UUID userId, Instant weekStart, ZoneId zone,
+            Map<SportType, Set<LocalDate>> daysBySport) {
+
+        LocalDate from = weekStart.atZone(zone).toLocalDate();
+        jdbc.query("""
+                SELECT DISTINCT sport_type, planned_on
+                FROM planned_sessions
+                WHERE user_id = ? AND status = 'DONE' AND planned_on >= ?
+                """,
+                (java.sql.ResultSet rs) -> {
+                    SportType sport = SportType.normalize(rs.getString("sport_type"));
+                    daysBySport.computeIfAbsent(sport, any -> new java.util.HashSet<>())
+                            .add(rs.getDate("planned_on").toLocalDate());
+                }, userId, java.sql.Date.valueOf(from));
     }
 
     /**

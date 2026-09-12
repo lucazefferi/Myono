@@ -4109,3 +4109,78 @@ intorno: due sedute della stessa disciplina che non devono accavallarsi sulla st
 ovvio di sbagliare questa riparazione — l'ancora che è la disciplina più impegnata, la metà mancante
 che non si inventa, e chi non ha dichiarato coppie e si tiene la settimana che il coach ha scritto.
 Verificato che morda: disattivata la riparazione, ne falliscono quattro.
+
+---
+
+## 2026-09-12 (6) — Tre difetti da uno screenshot: il conto, il passo, lo scorrimento
+
+### 1. "Non mi mancano due sedute di camminata, al massimo solo una"
+
+La camminata era stata fatta e **spuntata sull'agenda**, ma la riga che dice cosa manca per chiudere
+la settimana la contava ancora da fare. Il conto leggeva soltanto `activities`, cioè quello che
+arriva da un orologio o che l'atleta inserisce come attività: una seduta programmata e spuntata non
+passa di lì. Non contarla significa chiedere all'atleta una cosa che ha già fatto — che è il modo più
+rapido di far smettere qualcuno di spuntare le sedute.
+
+Adesso le giornate sono l'**unione** delle due sorgenti. Non ci sono doppi conteggi e non per
+fortuna: le giornate sono un insieme di date, non una somma, quindi quando una corsa arriva
+dall'orologio e chiude la seduta da sola — cioè sempre — quel giorno c'era già e resta uno. È la
+stessa proprietà per cui questo conto guarda le giornate e non le righe (*"più allenamenti dello
+stesso tipo in un giorno contano come uno"*), estesa a una seconda sorgente.
+
+**I chilometri invece no, ed è deliberato.** Una seduta spuntata a mano non porta nessuna distanza:
+`actual_km` non è una colonna di quella tabella, è quello che ci mette l'attività che ha chiuso la
+seduta. Di una camminata spuntata e basta sappiamo che è stata fatta, non quanto è stata lunga, e
+inventarle una distanza per far quadrare un bersaglio in chilometri sarebbe peggio del difetto. Ne
+segue una cosa da sapere: per una disciplina misurata in chilometri, spuntare senza registrare chiude
+la giornata e non i chilometri.
+
+### 2. "Parla di 5:11 al km quando in realtà ho corso a 4:49"
+
+Il 4:49 **era** nel prompt, giusto, calcolato in Java, lo stesso numero che l'atleta legge sulla
+scheda dell'ultima sessione. Il modello ha diviso lo stesso, perché da un'altra parte del prompt
+aveva una **seconda coppia distanza/durata**: la riga `-> recorded: 5,0 km, 26 min` della seduta
+programmata. Ventisei diviso cinque fa 5:12. Due strade per lo stesso numero, e ha preso quella che
+porta al numero sbagliato.
+
+E il numero sbagliato non è un arrotondamento: il tempo trascorso comprende le pause, il passo è
+misurato in movimento, e su cinque chilometri di gara sono quasi due minuti. Nessuna delle due cifre
+è errata — è la *divisione* a non dare quella che si vede a schermo.
+
+Tre correzioni, e la prima è la più importante perché è la sola che non chiede niente al modello:
+
+- `Duration: 25 minutes` si chiama **`Elapsed time: 25:55 (pauses included)`**. Chiamare la cifra con
+  il suo nome è ciò che rende le due compatibili invece che contraddittorie; "Duration" nudo era
+  l'invito a dividerlo per la distanza.
+- Accanto al passo c'è il divieto di ricalcolarlo **con il motivo**, che è l'unica cosa che rende una
+  regola qualcosa da capire invece che da ricordare.
+- La riga `recorded` dichiara di essere lì per il confronto col **piano** e per nient'altro, e i suoi
+  minuti si chiamano `elapsed`.
+
+Generazione `g7` → **`g8`**: una modifica al prompt non muove nessun fatto, quindi senza alzarla le
+frasi già salvate restano — compresa quella con il 5:11 dentro.
+
+### 3. "La chat permette di scorrere a destra"
+
+Il taglio c'era già, ma solo sul `body`. In teoria basta — il viewport prende l'overflow del body
+quando la radice è `visible` — ma quella propagazione è garantita per `hidden` e incostante per
+`clip`, e il telefono su cui è stato visto è un iPhone. Adesso sta anche su `html`.
+
+`clip` e non `hidden`: `hidden` su un asse costringe l'altro a diventare un contenitore di
+scorrimento, e la chat scorre in verticale e si porta da sola in fondo alla conversazione.
+
+**E la cosa che si allargava.** Le risposte del coach sono markdown reso in HTML, quindi dentro una
+bolla può finire una **tabella** — che non ha nessun motivo di stare in 350 px e non si spezza come
+il testo. Era l'unico elemento producibile dal coach senza un limite di larghezza: il testo lungo
+aveva `overflow-wrap`, il codice il suo scorrimento, la tabella niente. Tagliare e basta avrebbe
+nascosto il sintomo lasciando la tabella illeggibile, quindi ha un riquadro suo con lo scorrimento
+dentro (`display: block`, che è l'unico modo di darne uno a una tabella).
+
+### I test
+
+`ThePaceIsGivenNotDerivedTest` costruisce la gara riferita — 5,0 km, 25:55 trascorsi, 289 s/km — e
+legge il blocco che sarebbe arrivato al modello, invece di cercare una frase nel sorgente.
+`TickedSessionsCountTest` e le due aggiunte a `FixedZoomTest` sono letture del sorgente, e lo dicono:
+quello che difendono è una proprietà del testo e del foglio di stile. Tutti e tre verificati con una
+mutazione per difetto — rimesso `Duration`, tolto il `clip` dalla radice, riportata la query su
+`activities`.

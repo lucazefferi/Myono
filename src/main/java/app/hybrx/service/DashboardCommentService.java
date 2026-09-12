@@ -495,7 +495,7 @@ public class DashboardCommentService {
      *       {@code CoachSeesTheExercisesTest} esegue il codice invece di leggerlo.
      * </ul>
      */
-    private static final String ADVICE_GENERATION = "g7";
+    private static final String ADVICE_GENERATION = "g8";
 
     /**
      * The fingerprint for one box: the shared figures, plus whatever else that box was told.
@@ -1840,18 +1840,28 @@ public class DashboardCommentService {
         for (PlannedSessionView session : plannedToday) {
             appendPlannedLine(text, session, today, contents);
             if (session.isDone() && session.hasActual()) {
+                /*
+                  Questa riga dice SE il piano e' stato rispettato, non com'e' andata la seduta -
+                  quello sta nel blocco della seduta, con il passo gia' calcolato.
+
+                  Ed e' la riga da cui e' uscito il passo sbagliato: aveva "5,0 km, 26 min" e il
+                  modello ci ha diviso sopra, ottenendo 5:12 invece del 4:49 misurato in movimento
+                  che stava dieci righe piu' su. I minuti qui sono il tempo trascorso della stessa
+                  attivita': una seconda coppia distanza/durata, senza il passo di fianco.
+                */
                 text.append("  -> recorded: ");
                 if (session.actualKm() != null) {
                     text.append(session.actualDistanceLabel(Locale.ROOT)).append(" km");
                 }
                 if (session.actualMin() != null) {
                     text.append(session.actualKm() != null ? ", " : "")
-                            .append(session.actualMin()).append(" min");
+                            .append(session.actualMin()).append(" min elapsed");
                 }
                 if (session.percentOfPlan() != null) {
                     text.append(" — ").append(session.percentOfPlan()).append("% of what was planned");
                 }
-                text.append('\n');
+                text.append(". These two figures are here to compare against the PLAN and for")
+                        .append(" nothing else — do not divide them: the pace is given above.\n");
             } else if (session.isDone()) {
                 text.append("  -> done, with no figures recorded against it\n");
             } else if (session.isOpen()) {
@@ -2206,7 +2216,7 @@ public class DashboardCommentService {
                 .append(" applies here rather than repeating the targets.\n");
     }
 
-    private void appendSession(StringBuilder text, ActivitySummary session,
+    void appendSession(StringBuilder text, ActivitySummary session,
             ZoneId zoneOf, LocalDate todayOf) {
         text.append("- Sport: ").append(session.sportType()).append('\n');
         if (session.title() != null) {
@@ -2221,7 +2231,12 @@ public class DashboardCommentService {
                 .append(AthleteMoment.stamp(session.startTime(), zoneOf, todayOf))
                 .append('\n');
         if (session.durationSeconds() != null) {
-            text.append("- Duration: ").append(session.durationSeconds() / 60).append(" minutes\n");
+            // ELAPSED, e detto: comprende le pause, mentre il passo qui sotto e' misurato in
+            // movimento. Si chiamava "Duration" e i due numeri non si potevano conciliare.
+            int seconds = session.durationSeconds();
+            text.append("- Elapsed time: ").append(seconds / 60).append(':')
+                    .append(String.format(Locale.ROOT, "%02d", seconds % 60))
+                    .append(" (pauses included)\n");
         }
         if (session.distanceMeters() != null && session.distanceMeters() > 0) {
             text.append("- Distance: ")
@@ -2234,9 +2249,28 @@ public class DashboardCommentService {
             text.append("- Peak heart rate: ").append(session.maxHeartRate()).append(" bpm\n");
         }
         if (session.paceSecondsPerKm() != null && session.paceSecondsPerKm() > 0) {
+            /*
+              IL PASSO E' DATO, E NON SI RICAVA. E' la stessa regola di tutto il resto di questa
+              classe, ma qui e' stata sbagliata in produzione e vale la pena dire come.
+
+              "Parla di aver chiuso la gara a una media di 5:11 al km quando in realta' ho corso a
+              4:49." Il 4:49 era scritto qui, giusto, e il modello ha comunque diviso: da un'altra
+              parte del prompt aveva una seconda coppia distanza/durata - i "recorded" del piano -
+              e 26 minuti diviso 5 km fa 5:12. Due strade per lo stesso numero, e ha preso quella
+              che porta al numero sbagliato.
+
+              Sbagliato perche' il tempo trascorso comprende le pause e il passo e' misurato in
+              movimento: su una gara sono quasi due minuti di differenza. Nessuna delle due cifre e'
+              errata; e' la divisione a non essere quella che si vede a schermo.
+            */
             int pace = (int) Math.round(session.paceSecondsPerKm());
             text.append("- Average pace: ").append(pace / 60).append(':')
-                    .append(String.format(Locale.ROOT, "%02d", pace % 60)).append(" min/km\n");
+                    .append(String.format(Locale.ROOT, "%02d", pace % 60))
+                    .append(" min/km — THIS IS THE PACE. It is measured moving, it is the figure on")
+                    .append(" the athlete's screen, and it is the only one to quote. NEVER divide a")
+                    .append(" time by a distance to get a pace: the elapsed time above includes")
+                    .append(" pauses, so your answer would differ from theirs by a minute or more")
+                    .append(" and they would be reading a race they did not run.\n");
         }
         appendRunningForm(text, session);
         if (session.avgPowerWatts() != null) {

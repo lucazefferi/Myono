@@ -5250,6 +5250,19 @@ input[type="file"]:hover { border-color: var(--accent-line); }
   campi, poco piu' sotto, che e' la causa vera dell'ingrandimento che parte da solo.
 */
 html { touch-action: manipulation; }
+/*
+  SULLA RADICE E NON SOLO SUL BODY, ed e' la correzione.
+
+  "La chat permette di scorrere a destra e non va bene": la pagina si trascinava di lato, barra in
+  alto compresa. C'era gia' `overflow-x: clip` sul body, e in teoria basta - il viewport prende
+  l'overflow del body quando la radice e' `visible`. In pratica quella propagazione vale per
+  `hidden` ed e' incostante per `clip`, e il telefono su cui e' stato visto e' un iPhone.
+
+  `clip` e non `hidden`: `hidden` su un asse costringe l'altro a diventare un contenitore di
+  scorrimento, e questa pagina scorre in verticale e si porta da sola in fondo alla conversazione.
+  `clip` toglie lo scorrimento orizzontale e lascia il verticale esattamente com'era.
+*/
+html { overflow-x: clip; }
 body { overflow-x: clip; }
 .card, .bubble, .job, .memory { min-width: 0; }
 .bubble-text, .memory-text, .job-name, .muted, p {
@@ -5257,6 +5270,18 @@ body { overflow-x: clip; }
   word-break: break-word;
 }
 .bubble-text pre { overflow-x: auto; }
+/*
+  E la cosa che si allargava. Le risposte del coach sono markdown reso in HTML, quindi dentro una
+  bolla ci puo' finire una tabella - che non ha nessun motivo di stare in 350 px e non si spezza
+  come il testo. Era l'unico elemento di quelli che il coach puo' produrre senza un limite di
+  larghezza: il testo lungo aveva overflow-wrap, il codice aveva il suo scorrimento, la tabella no.
+
+  display: block perche' una tabella non si lascia tagliare: e' l'unico modo di darle un riquadro
+  con lo scorrimento suo. Perde il comportamento di tabella sulla larghezza delle colonne, che a
+  350 px non serviva comunque.
+*/
+.bubble-text table { display: block; max-width: 100%; overflow-x: auto; }
+.bubble-text img { max-width: 100%; height: auto; }
 .job-main { align-items: flex-start; }
 .job-title { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 .job-time { font-family: var(--cond); font-size: 12px; letter-spacing: 1.4px; color: var(--mut2); }

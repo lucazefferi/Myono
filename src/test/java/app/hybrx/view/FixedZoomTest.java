@@ -107,4 +107,54 @@ class FixedZoomTest {
     void doubleTapDoesNotZoom() throws IOException {
         assertThat(read(CSS)).contains("touch-action: manipulation;");
     }
+
+    /**
+     * E la pagina non si trascina di lato.
+     *
+     * <p><i>"La chat permette di scorrere a destra e non va bene"</i>: la pagina si spostava tutta,
+     * barra in alto compresa. Il taglio c'era gia', ma solo sul {@code body} — e in teoria basta,
+     * perche' il viewport prende l'overflow del body quando la radice e' {@code visible}. In pratica
+     * quella propagazione e' garantita per {@code hidden} e incostante per {@code clip}, e il
+     * telefono su cui e' stato visto e' un iPhone.
+     *
+     * <p>{@code clip} e non {@code hidden}: {@code hidden} su un asse costringe l'altro a diventare
+     * un contenitore di scorrimento, e la chat scorre in verticale e si porta da sola in fondo alla
+     * conversazione. Se un giorno qualcuno lo cambia in {@code hidden} per abitudine, questo test
+     * glielo dice.
+     */
+    @Test
+    @DisplayName("la pagina non scorre in orizzontale, e il taglio sta anche sulla radice")
+    void thePageDoesNotPanSideways() throws IOException {
+        String css = read(CSS).replaceAll("(?s)/\\*.*?\\*/", "");
+
+        assertThat(css)
+                .as("sul body soltanto non basta: la propagazione di clip al viewport non e' data")
+                .contains("html { overflow-x: clip; }")
+                .contains("body { overflow-x: clip; }");
+        assertThat(css)
+                .as("hidden farebbe della pagina un contenitore di scorrimento sull'altro asse,"
+                        + " e la chat ha bisogno del suo scorrimento verticale")
+                .doesNotContain("overflow-x: hidden");
+    }
+
+    /**
+     * Quello che si allargava: le risposte del coach sono markdown reso in HTML.
+     *
+     * <p>Dentro una bolla ci puo' finire una tabella, che non ha nessun motivo di stare in 350 px e
+     * non si spezza come il testo. Era l'unico elemento producibile dal coach senza un limite di
+     * larghezza — il testo lungo aveva {@code overflow-wrap}, il codice il suo scorrimento, la
+     * tabella niente. Tagliare e basta avrebbe nascosto il sintomo lasciando la tabella illeggibile.
+     */
+    @Test
+    @DisplayName("una tabella nella risposta del coach scorre nel suo riquadro, non nella pagina")
+    void aTableInAnAnswerScrollsInsideItsOwnBox() throws IOException {
+        String css = read(CSS).replaceAll("(?s)/\\*.*?\\*/", "");
+
+        assertThat(css)
+                .as("display: block e' l'unico modo di dare a una tabella un riquadro suo")
+                .contains(".bubble-text table { display: block; max-width: 100%; overflow-x: auto; }");
+        assertThat(css)
+                .as("e un'immagine nella risposta sta nella bolla")
+                .contains(".bubble-text img { max-width: 100%; height: auto; }");
+    }
 }
