@@ -386,9 +386,20 @@ public class PlanProposalService {
                    session. A planned run of 3.1 km whose note says "to complete the weekly running
                    target" is exactly this mistake carried across a Sunday, and it was made.
                 5. REST IS A DECISION, not the absence of one. OVER A FULL WEEK, LEAVE AT LEAST TWO
-                   DAYS WITH NO SESSION AT ALL, unless what they have actually trained shows they
-                   train more often than that; over a part-week, leave rest in the same proportion -
-                   two days of training and no rest is not a weekend. The days you leave empty are
+                   DAYS WITH NO SESSION AT ALL - unless a block headed HOW THE WEEK DIVIDES INTO
+                   DAYS gives you a rest figure, in which case THAT figure wins and this default
+                   does not apply. It is counted from what the athlete themselves declared, so
+                   overriding it with this default hands them somebody else's week: an athlete who
+                   has asked for six training days and one rest day is not to be given three rest
+                   days because two is the usual number. Failing that block, also allow for what
+                   they have actually trained where it shows they train more often than that;
+                   over a part-week, leave rest in the same proportion -
+                   two days of training and no rest is not a weekend. AND IF THEY NAMED THE DAY
+                   THEY REST - "riposo la domenica", "il sabato non mi alleno" - rest goes on that
+                   day and the sessions go round it. A named rest day is a fact about their life,
+                   not a preference to balance against an even spread: an athlete who wrote that
+                   they rest on Sunday and was handed a Sunday session reads a week they cannot
+                   follow, and it happened. The days you leave empty are
                    shown to the athlete as their rest days, computed from the sessions you propose -
                    so a week with a session every day will be displayed as having no rest, whatever
                    the rationale says. Saying you have allowed for rest and then filling every day is
@@ -400,7 +411,10 @@ public class PlanProposalService {
                    Do not stack two hard days back to back where the quota leaves a choice, do not
                    put two sessions in the same discipline on consecutive days unless what they
                    have actually trained shows they do that, and never leave a gap of three days or
-                   more inside a week that still has sessions to place. Where one run is longer than
+                   more inside a week that still has sessions to place. Spreading them is about
+                   WHICH DAYS the sessions land on, and never about which sessions share a day: a
+                   pairing the athlete declared is not yours to break up to even out a week, and a
+                   discipline they put on its own is not yours to double up. Where one run is longer than
                    the others it goes where they have the most time, which is usually the weekend
                    unless their own weeks say otherwise.
                 6. NO TIME OF DAY unless you have a reason from what they told you. Leave "time"
@@ -501,24 +515,7 @@ public class PlanProposalService {
             text.append("- Weight: ").append(profile.weightKg()).append(" kg\n");
         }
 
-        /*
-          Le coppie che l'atleta ha dichiarato, prima dell'elenco a cui si riferiscono.
-
-          Sta qui e non fra le istruzioni perche' e' un fatto su questa persona, non una regola del
-          formato: chi non ha dichiarato niente non se ne porta dietro una riga.
-        */
-        List<AthleteDiscipline> paired = declared.stream()
-                .filter(d -> d.sameDayAs() != null)
-                .toList();
-        if (!paired.isEmpty()) {
-            text.append("\nSESSIONS THAT MUST SHARE A DAY. The athlete does these together and has "
-                    + "said so: put them on the same date, in this order, and never on days of "
-                    + "their own.\n");
-            for (AthleteDiscipline pair : paired) {
-                text.append("- ").append(pair.sameDayAs().name())
-                        .append(" first, then ").append(pair.sport().name()).append('\n');
-            }
-        }
+        appendHowTheDaysDivide(text, declared, windowFor(today).days());
 
         text.append("\nDISCIPLINES THEY TRAIN, and the weekly target they set themselves:\n");
         for (AthleteDiscipline discipline : declared) {
@@ -646,6 +643,178 @@ public class PlanProposalService {
      *
      * <p>Free: arithmetic over rows already held.
      */
+    /**
+     * Un gruppo di discipline che stanno nello stesso giorno, e quanti giorni della settimana occupa.
+     *
+     * @param members le discipline che condividono la giornata, in ordine di dichiarazione
+     * @param days    quante giornate servono al gruppo: la piu' alta delle sedute dei suoi membri
+     */
+    record DayGroup(List<SportType> members, int days) {
+
+        /** Vero quando la giornata e' di una disciplina sola, cioe' "giorno suo". */
+        boolean isAlone() {
+            return members.size() == 1;
+        }
+    }
+
+    /**
+     * Come si dividono i giorni della settimana, contato qui invece che dal modello.
+     *
+     * <p><b>Il difetto.</b> L'atleta aveva scelto corsa "giorno suo", palestra e camminata insieme, e
+     * si era ritrovato la corsa appaiata alla palestra il lunedi', alla camminata il mercoledi' e
+     * ancora alla palestra il venerdi': <i>"ho espressamente selezionato corsa un giorno suo, palestra
+     * e camminata assieme... ha comunque sbagliato lo smistamento"</i>. Tre cose sbagliate insieme, e
+     * nessuna era il modello che disobbediva.
+     *
+     * <ol>
+     *   <li><b>"Giorno suo" non diceva niente.</b> Nel modulo e' la voce vuota della tendina, quindi
+     *       chi la sceglie e chi non tocca la tendina producono lo stesso dato: nessuna coppia. Il
+     *       prompt elencava le coppie e taceva sul resto, cosi' la corsa non aveva nessuna riga che
+     *       le impedisse di finire in compagnia. Una preferenza espressa che non arriva e' peggio di
+     *       una non chiesta.
+     *   <li><b>La coppia dichiarata da tutte e due le parti diventava una contraddizione.</b> Il
+     *       modulo lascia scrivere "palestra insieme a camminata" e "camminata insieme a palestra", e
+     *       il prompt ne faceva due righe ordinate e opposte - "prima camminata, poi palestra" e
+     *       "prima palestra, poi camminata". Adesso le due frecce sono un gruppo solo e l'ordine non
+     *       si dichiara affatto: l'atleta ha detto <em>stesso giorno</em>, non in che ordine.
+     *   <li><b>Il conto dei giorni non lo faceva nessuno.</b> Tre corse da sole piu' tre giornate di
+     *       palestra-e-camminata fanno sei giornate su sette, quindi un giorno di riposo - e
+     *       l'atleta l'aveva anche scritto. Per saperlo il modello doveva raggruppare, prendere il
+     *       massimo dentro ogni gruppo e sommare, che e' esattamente il genere di aritmetica che in
+     *       questo progetto si fa in Java e si consegna gia' fatta.
+     * </ol>
+     *
+     * <p>Il raggruppamento e' una unione insiemistica sulle frecce dichiarate, non una lettura riga
+     * per riga: cosi' due frecce opposte fra le stesse due discipline danno un gruppo, e tre
+     * discipline legate a catena ne danno uno solo invece di tre coppie che si contraddicono.
+     *
+     * <p>Le giornate di un gruppo sono la <b>piu' alta</b> delle sedute dei suoi membri, non la
+     * somma: palestra tre volte e camminata due volte nello stesso giorno sono tre giornate, due
+     * delle quali hanno tutte e due le cose.
+     *
+     * <p>Free: aritmetica su righe gia' in mano.
+     */
+    static List<DayGroup> dayGroups(List<AthleteDiscipline> declared) {
+        // Unione insiemistica. La radice di ogni disciplina, che parte da se stessa.
+        java.util.Map<SportType, SportType> root = new java.util.LinkedHashMap<>();
+        for (AthleteDiscipline discipline : declared) {
+            root.put(discipline.sport(), discipline.sport());
+        }
+        for (AthleteDiscipline discipline : declared) {
+            SportType partner = discipline.sameDayAs();
+            // Una freccia verso una disciplina che l'atleta non allena non lega niente.
+            if (partner == null || !root.containsKey(partner)) {
+                continue;
+            }
+            SportType a = rootOf(root, discipline.sport());
+            SportType b = rootOf(root, partner);
+            if (a != b) {
+                root.put(b, a);
+            }
+        }
+
+        // Raggruppate per radice, nell'ordine in cui l'atleta le ha dichiarate.
+        java.util.Map<SportType, List<AthleteDiscipline>> grouped = new java.util.LinkedHashMap<>();
+        for (AthleteDiscipline discipline : declared) {
+            grouped.computeIfAbsent(rootOf(root, discipline.sport()), key -> new ArrayList<>())
+                    .add(discipline);
+        }
+
+        List<DayGroup> groups = new ArrayList<>();
+        for (List<AthleteDiscipline> members : grouped.values()) {
+            int days = 0;
+            for (AthleteDiscipline member : members) {
+                if (member.weeklySessions() != null) {
+                    days = Math.max(days, member.weeklySessions());
+                }
+            }
+            groups.add(new DayGroup(members.stream().map(AthleteDiscipline::sport).toList(), days));
+        }
+        return groups;
+    }
+
+    /** La radice di una disciplina, risalendo le frecce. */
+    private static SportType rootOf(java.util.Map<SportType, SportType> root, SportType sport) {
+        SportType current = sport;
+        // La catena e' lunga quanto le discipline dichiarate, quindi il limite e' la sua dimensione:
+        // un ciclo fra due frecce opposte girerebbe per sempre senza.
+        for (int hops = 0; hops < root.size() && root.get(current) != current; hops++) {
+            current = root.get(current);
+        }
+        return current;
+    }
+
+    /**
+     * Le giornate, dette al coach gia' contate.
+     *
+     * <p>Sta fra i fatti sull'atleta e non fra le regole del formato perche' e' un fatto su questa
+     * persona: chi allena una disciplina sola non se ne porta dietro una riga.
+     *
+     * <p>Il totale si dichiara solo quando c'e' una settimana intera da riempire. Sul resto di una
+     * settimana gia' cominciata le giornate rimaste sono meno di sette e il conto giusto e' il
+     * "still owes" che sta gia' li' sopra: ripeterlo con un altro numero e' come e' nata la confusione
+     * che il blocco della quota esiste per chiudere.
+     */
+    static void appendHowTheDaysDivide(StringBuilder text, List<AthleteDiscipline> declared,
+            int daysInWindow) {
+
+        List<DayGroup> groups = dayGroups(declared);
+        if (groups.size() < 2 && groups.stream().noneMatch(g -> g.members().size() > 1)) {
+            // Una disciplina sola: non c'e' nessuno smistamento da spiegare.
+            return;
+        }
+
+        text.append("\nHOW THE WEEK DIVIDES INTO DAYS. The athlete said which disciplines share a "
+                + "day and which get one of their own. This is that, already counted — do not "
+                + "recount it and do not rearrange it.\n");
+
+        int trainingDays = 0;
+        for (DayGroup group : groups) {
+            trainingDays += group.days();
+            text.append("- ");
+            if (group.isAlone()) {
+                text.append(group.members().get(0).name())
+                        .append(" ON ITS OWN: ").append(group.days())
+                        .append(" day(s), and on those days it is the ONLY session. Never put ")
+                        .append("another discipline on a day with it.\n");
+            } else {
+                text.append(group.members().stream().map(SportType::name)
+                                .collect(java.util.stream.Collectors.joining(" + ")))
+                        .append(" TOGETHER ON THE SAME DAY: ").append(group.days())
+                        .append(" day(s). They share the date — never split them across two days, ")
+                        .append("and never put any other discipline on those days. The order within ")
+                        .append("the day is not specified and does not matter.\n");
+            }
+        }
+
+        if (daysInWindow < 7) {
+            // Settimana parziale: la struttura vale, il conto no. Vedi il javadoc.
+            return;
+        }
+
+        if (trainingDays > 7) {
+            /*
+              Piu' giornate di quante la settimana ne abbia, e succede: tre discipline separate da
+              tre sedute l'una fanno nove. Detto invece di taciuto, perche' il modello se ne
+              accorgerebbe comunque e la cosa peggiore che puo' fare e' risolverlo in silenzio -
+              togliendo sedute a caso, o appaiando proprio quelle che l'atleta aveva separato.
+            */
+            text.append("THAT ADDS UP TO ").append(trainingDays)
+                    .append(" TRAINING DAYS, WHICH IS MORE THAN THE SEVEN THE WEEK HAS. Their")
+                    .append(" targets and their day preferences cannot both be met. Keep the")
+                    .append(" pairings they asked for, cut sessions rather than merging disciplines")
+                    .append(" they kept apart, and SAY IN THE RATIONALE which target you came up")
+                    .append(" short on and why.\n");
+            return;
+        }
+
+        text.append("THAT IS ").append(trainingDays).append(" TRAINING DAY(S) OUT OF 7, WHICH")
+                .append(" LEAVES ").append(7 - trainingDays).append(" REST DAY(S).")
+                .append(" This figure is computed from what they declared, so it BEATS the")
+                .append(" two-rest-days default in rule 5: do not invent extra rest days by")
+                .append(" dropping sessions, and do not fill the rest days by adding any.\n");
+    }
+
     private void appendWeekQuota(StringBuilder text, UUID userId, LocalDate today,
             List<AthleteDiscipline> declared) {
 

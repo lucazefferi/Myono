@@ -114,9 +114,21 @@ class SameDayPairingTest {
                 .contains("th:field=\"*{disciplines[__${i.index}__].sameDayAs}\"")
                 .contains("th:if=\"${other.name() != row.sport}\"");
 
+        /*
+          Che la coppia arrivi al prompt, non con quali parole - e soprattutto NON in un ordine.
+
+          Diceva "SESSIONS THAT MUST SHARE A DAY" e stampava "prima X, poi Y". Due difetti in una
+          riga: l'ordine dentro la giornata l'atleta non l'ha mai dichiarato, e una coppia scritta da
+          tutte e due le parti - che il modulo permette, ed e' quello che l'atleta aveva fatto -
+          produceva due righe opposte che si contraddicevano. Adesso e' un gruppo solo e senza ordine;
+          il conto delle giornate e le due frasi che ne escono sono di HowTheDaysDivideTest, che le
+          esegue invece di leggerle.
+        */
         assertThat(read(PROMPT))
-                .as("the coach is told to put them on one date, and in which order")
-                .contains("SESSIONS THAT MUST SHARE A DAY")
-                .contains(" first, then ");
+                .as("la coppia arriva al coach come una giornata condivisa")
+                .contains("TOGETHER ON THE SAME DAY");
+        assertThat(read(PROMPT))
+                .as("e senza un ordine dentro la giornata, che l'atleta non ha mai dichiarato")
+                .doesNotContain(" first, then ");
     }
 }

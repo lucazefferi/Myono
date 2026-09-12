@@ -3976,3 +3976,86 @@ rimettendo il segnaposto su un campo.
 didascalie sembra di troppo: i valori nei campi sono seminati dalla scheda, quindi accanto a "PIANO
 10 × 16 kg" ci sono le stesse identiche cifre, ed è il difetto già riferito una volta — il tracker
 che sembra un editor della scheda invece di un registro di oggi.
+
+---
+
+## 2026-09-12 (4) — Lo smistamento delle discipline nei giorni
+
+**Riferito:** *"Ho espressamente selezionato corsa un giorno suo, palestra e camminata assieme, e gli
+ho anche scritto quando corro e quando riposo. Sono in totale 6 giornate di allenamento (3 corsa e 3
+palestra+camminata) ma ha comunque sbagliato lo smistamento delle attività."*
+
+Quello che era stato chiesto e quello che è uscito:
+
+| | chiesto | proposto |
+|---|---|---|
+| corsa | 3 giornate, **da sola** | lunedì con la palestra, mercoledì con la camminata, venerdì con la palestra |
+| palestra + camminata | 3 giornate, **insieme** | mai insieme: divise su tre giorni diversi |
+| riposo | 1 giorno, "solitamente domenica" | 3 giorni, e la domenica allenamento |
+
+**Tre cause, tutte nel prompt, e nessuna era il modello che disobbediva.**
+
+**1. "Giorno suo" non diceva niente.** Nel modulo è la voce vuota della tendina, quindi chi la
+sceglie e chi non tocca la tendina producono lo stesso identico dato: nessuna coppia. Il prompt
+elencava le coppie e taceva sul resto, così la corsa non aveva nessuna riga che le impedisse di
+finire in compagnia — ed è finita in compagnia tre volte su tre. Una preferenza espressa che non
+arriva è peggio di una non chiesta, perché l'atleta l'ha vista sullo schermo.
+
+**2. La coppia dichiarata da tutte e due le parti diventava una contraddizione.** Il modulo lascia
+scrivere "palestra insieme a camminata" *e* "camminata insieme a palestra", ed è quello che l'atleta
+aveva fatto. Il prompt ne faceva due righe ordinate e opposte — *"prima camminata, poi palestra"* e
+*"prima palestra, poi camminata"* — cioè si contraddiceva da solo prima ancora che il modello
+leggesse. Adesso le frecce sono un'**unione insiemistica**: due frecce opposte danno un gruppo, e
+tre discipline legate a catena ne danno uno solo invece di tre coppie che litigano. E l'ordine dentro
+la giornata non si dichiara affatto, perché l'atleta non l'ha mai dichiarato: ha detto *stesso
+giorno*.
+
+**3. Il conto delle giornate non lo faceva nessuno.** Tre corse da sole più tre giornate di
+palestra-e-camminata fanno sei giornate su sette, quindi un riposo — e l'atleta l'aveva persino
+scritto nel riquadro delle novità. Per arrivarci il modello doveva raggruppare le discipline, prendere
+il massimo dentro ogni gruppo e sommare: esattamente il genere di aritmetica che in questo progetto
+si fa in Java e si consegna già fatta. Il blocco nuovo la consegna fatta:
+
+```
+HOW THE WEEK DIVIDES INTO DAYS. […] already counted — do not recount it and do not rearrange it.
+- RUNNING ON ITS OWN: 3 day(s), and on those days it is the ONLY session. […]
+- STRENGTH + WALKING TOGETHER ON THE SAME DAY: 3 day(s). They share the date — never split them […]
+THAT IS 6 TRAINING DAY(S) OUT OF 7, WHICH LEAVES 1 REST DAY(S). […]
+```
+
+**E la regola 5 gli cede il passo, il che era il quarto pezzo.** Diceva *"leave at least two days with
+no session"*: una regola scritta per un atleta generico che vinceva sull'aritmetica di questo. Sei
+giornate dichiarate contro due riposi obbligatori — il modello ha obbedito al prompt invece che
+all'atleta, e i tre riposi vengono da lì. Adesso la cifra calcolata batte il default, detto in quelle
+parole.
+
+**Le giornate di un gruppo sono la più alta delle sedute, non la somma:** palestra tre volte e
+camminata due volte nello stesso giorno sono tre giornate, due delle quali hanno tutte e due le cose.
+
+**Il caso che non ci sta.** Tre discipline separate da tre sedute l'una fanno nove giornate su sette.
+Detto invece che taciuto: il modello se ne accorgerebbe comunque, e la cosa peggiore che può fare è
+risolverlo in silenzio — togliendo sedute a caso o appaiando proprio quelle che l'atleta aveva tenuto
+separate. Gli si dice di tagliare le sedute, mai le separazioni, e di dirlo nella motivazione.
+
+**Il giorno di riposo per nome.** *"Riposo un giorno alla settimana, solitamente domenica"* era nel
+riquadro delle novità e la domenica è diventata giorno di allenamento. La regola 5b diceva di
+distribuire le sedute e nessuna diceva di rispettare un giorno nominato; adesso la 5 lo dice, e la 5b
+precisa che distribuire riguarda *quali giorni*, mai *quali sedute condividono un giorno* — una
+coppia dichiarata non si spezza per pareggiare la settimana.
+
+**Il test.** `HowTheDaysDivideTest` ricostruisce esattamente la configurazione dello screenshot,
+frecce reciproche comprese, e legge il testo che sarebbe arrivato al modello — non un mock: la frase
+*è* il prodotto, e un modello finto verificherebbe il finto. Dieci casi, fra cui la settimana
+parziale (dove la struttura vale e il conto no, perché le giornate rimaste sono meno di sette e il
+numero giusto è lo "still owes" già nel prompt) e la freccia verso una disciplina non allenata.
+Verificato che mordano con due mutazioni: tolta l'unione falliscono cinque casi, tolta la riga del
+"giorno suo" ne falliscono due.
+
+`SameDayPairingTest` fissava alla lettera il vecchio blocco, ordine compreso. Ripuntato e non
+cancellato: adesso chiede che la coppia arrivi come giornata condivisa **e che non ci sia nessun
+ordine**, che è il difetto che difendeva senza saperlo.
+
+**Quello che deliberatamente non è stato fatto.** Il modulo continua a lasciar dichiarare la coppia da
+tutte e due le parti. Impedirlo vorrebbe dire far sparire una voce dalla tendina dell'altra
+disciplina appena se ne spunta una, cioè un modulo che si riscrive sotto le dita; e adesso le due
+frecce dicono la stessa cosa invece di contraddirsi, quindi dichiararla due volte non costa niente.
