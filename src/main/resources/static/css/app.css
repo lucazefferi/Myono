@@ -203,8 +203,17 @@
     somebody tunes the dark pink and forgets the light one, the app has two different pinks and
     nobody notices for a month. color-mix() does the tuning, and the percentages below were chosen
     by measuring contrast, not by eye - see the light block.
+
+    E IL VALORE E' CAMPIONATO DAL MARCHIO, non scelto. Era #ff1e8e, e a fianco del logo si vedeva:
+    "i colori non matchano, nel logo sono piu' accesi". Misurato invece che guardato, il rosa del
+    token aveva saturazione 88 dove quello del file ce l'ha 100, e tinta 330 dove il file sta a 323 -
+    cioe' lo stesso rosa lavato, di mezzo passo. Il marchio e' un PNG e i suoi colori non si possono
+    piegare; questi si, quindi si piegano loro. Presi dal pixel piu' saturo all'inizio della parola.
+    PaletteMatchesTheMarkTest li rimisura a ogni build, sul file, perche' questa e' la quinta volta
+    che il marchio e l'applicazione si allontanano e nessuna delle quattro precedenti si e' vista da
+    sola.
   */
-  --accent-base: #ff1e8e;
+  --accent-base: #ff009f;
   --accent: var(--accent-base);
 
   /*
@@ -216,8 +225,13 @@
     Every pairing is the accent's own neighbour on the wheel rather than a fixed blue: a cold blue
     beside orange is two brands arguing. Pink gets the light blue of the logo as drawn, which is
     where this started.
+
+    E come il rosa qui sopra, e' il celeste campionato dalla "x" del marchio - il punto esatto che
+    era stato indicato. Era #4cc9f0: stessa tinta, ma saturazione 68 contro 78 e luminosita' 94
+    contro 100. Gli altri sei accenti non cambiano: il marchio ha un colore solo, e l'anello prende
+    quello dell'atleta - erano d'accordo soltanto sul rosa, ed e' li' che dovevano tornare a esserlo.
   */
-  --accent-2: #4cc9f0;
+  --accent-2: #39cdfe;
 
   /*
     IL TERZO COLORE, e perche' non e' dichiarato.
@@ -4686,7 +4700,7 @@ input[type="file"]:hover { border-color: var(--accent-line); }
   sola - sono gia' gli unici colori nominati fuori dalla tavolozza.
 */
 .appearance .swatch-pink,
-.accent-choice .swatch-pink { background: #ff1e8e; }
+.accent-choice .swatch-pink { background: #ff009f; }
 .appearance .swatch-green,
 .accent-choice .swatch-green { background: #2bff88; }
 .appearance .swatch-orange,
@@ -5020,11 +5034,21 @@ input[type="file"]:hover { border-color: var(--accent-line); }
   Quattro fermate e non due, perche' con due il mezzo dell'anello e' la mescola esatta fra i capi -
   un lilla spento che su 156 px e' quasi tutto quello che si vede. La forma della corsa e' quella del
   marchio: un colore tenuto, una meta', una fine.
+
+  E la fermata di mezzo pesa 72 e non 45. A 45 era ancora troppo vicina al punto esatto di mezzo, che
+  e' il posto dove il lilla spento abita: fra due tinte lontane sulla ruota la mescola in sRGB passa
+  per il grigio, e quel grigio era la meta' dell'anello. Il numero e' stato scelto affiancando la
+  corsa alla parola del marchio - che tiene il rosa per tutta la "Hy" e vira solo sulla "br" - non a
+  tavolino: a 60 virava ancora presto, a 80 il passaggio al celeste diventava uno scalino.
+
+  Vale per tutte e sette le tavolozze e nessuna ci perde, perche' tenere l'accento piu' a lungo alza
+  la saturazione e basta: il verde passa da 81 a 82, l'arancio da 82 a 86, il rosa da 46 a 72. E le
+  due tavolozze neutre restano neutre - tenere piu' a lungo un bianco da' un bianco.
 */
 :root {
   --ring-1: var(--accent);
   --ring-2: var(--accent);
-  --ring-3: color-mix(in srgb, var(--accent) 45%, var(--accent-2));
+  --ring-3: color-mix(in srgb, var(--accent) 72%, var(--accent-2));
   --ring-4: var(--accent-2);
 }
 

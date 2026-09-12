@@ -40,9 +40,25 @@ class ContrastTest {
     /** The floor for body text, from WCAG 2.1 AA. */
     private static final double AA = 4.5;
 
-    /** The four accent bases, which is what a filled button's ink has to be legible on. */
-    private static final Map<String, String> ACCENTS = Map.of(
-            "pink", "#ff1e8e", "green", "#2bff88", "orange", "#ff7a1a", "tiffany", "#2ee6df");
+    /**
+     * The four accent bases, which is what a filled button's ink has to be legible on.
+     *
+     * <p>Pink is read from the stylesheet rather than written here. It was written here, as
+     * {@code #ff1e8e}, and the day it was retuned to match the delivered mark this file still held
+     * the old value: the suite went on measuring a colour the application no longer ships, and
+     * passed. The other three are under {@code [data-accent]} selectors this file does not parse, so
+     * they stay literal — and they are pinned by {@link app.hybrx.model.AccentTest}, which fails if
+     * one of them moves.
+     */
+    private static Map<String, String> accents() throws IOException {
+        Map<String, String> accents = new LinkedHashMap<>();
+        accents.put("pink", tokens(":root {").get("--accent-base"));
+        accents.put("green", "#2bff88");
+        accents.put("orange", "#ff7a1a");
+        accents.put("tiffany", "#2ee6df");
+        assertThat(accents.get("pink")).as("the default base is a hex in :root").isNotNull();
+        return accents;
+    }
 
     @Test
     @DisplayName("dark theme: every text colour clears 4.5 : 1 on the page and on a card")
@@ -69,7 +85,7 @@ class ContrastTest {
         Map<String, String> dark = tokens(":root {");
         String onAccent = dark.get("--on-accent");
 
-        ACCENTS.forEach((name, base) -> {
+        accents().forEach((name, base) -> {
             double ratio = contrast(onAccent, base);
             assertThat(ratio)
                     .as("--on-accent (%s) on the %s accent (%s) measures %.2f : 1",
@@ -95,7 +111,7 @@ class ContrastTest {
             String recipe = palette.get("--accent-ink");
             String surface = palette.get("--surface");
 
-            ACCENTS.forEach((name, base) -> {
+            accents().forEach((name, base) -> {
                 String ink = resolveMix(recipe, base);
                 double ratio = contrast(ink, surface);
                 assertThat(ratio)
@@ -135,7 +151,7 @@ class ContrastTest {
             String resolved = recipe.contains("--accent-ink") ? palette.get("--accent-ink") : recipe;
 
             for (String ground : new String[] {"--bg", "--surface"}) {
-                ACCENTS.forEach((name, base) -> {
+                accents().forEach((name, base) -> {
                     String ink = resolved.startsWith("var(") ? base : resolveMix(resolved, base);
                     double ratio = contrast(ink, palette.get(ground));
                     assertThat(ratio)

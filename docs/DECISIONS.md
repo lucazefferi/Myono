@@ -3825,3 +3825,82 @@ quel meccanismo era stato scritto così.
 contro cui i dati si leggono, ed è diventata più importante da quando le percentuali non ci sono più —
 adesso è l'unica cosa che dice se una settimana è bastata. In grigio spariva fra le barre; nel terzo
 colore si distingue da tutte senza confondersi con nessuna.
+
+---
+
+## 2026-09-12 (2) — La tavolozza va al marchio, invece che il contrario
+
+**Riferito:** *"I colori non matchano, nel logo sono più accesi, adeguati"*, con uno screenshot che
+tirava una riga dal celeste della "rx" del marchio giù fino al capo celeste dell'anello della
+condizione fisica.
+
+**Era vero, e si misura.** Il marchio è un PNG e i suoi colori sono fissi; l'anello prende quelli
+dell'atleta. Sulla tavolozza predefinita i due finiscono affiancati sulla stessa schermata, e non
+erano lo stesso colore:
+
+| | foglio di stile | marchio | |
+|---|---|---|---|
+| capo caldo | `#ff1e8e` — saturazione 88, tinta 330° | `#ff009f` — saturazione 100, tinta 323° | lavato, e mezzo passo più in là |
+| capo freddo | `#4cc9f0` — saturazione 68, luminosità 94 | `#39cdfe` — saturazione 78, luminosità 100 | stessa tinta, spento |
+
+**Cosa si è mosso, e perché quello e non l'altro.** I due token, non il marchio: un PNG non si piega,
+una variabile sì. E soltanto la tavolozza rosa — le altre sei non cambiano, perché il marchio ha un
+colore solo e *"l'anello deve prendere il gradiente come selezionato dall'utente"*. Rosa e marchio
+erano gli unici due che dovevano essere d'accordo, ed è lì che sono tornati a esserlo.
+
+**Anche la fermata di mezzo, che era il difetto sotto il difetto.** `--ring-3` esiste per non far
+passare l'anello dal grigio che sta esattamente fra i due capi; il peso scelto — 45% — era ancora
+troppo vicino a quel centro, e la metà dell'anello misurava 46 di saturazione contro 100 e 78 dei
+suoi capi. Adesso pesa 72. Il numero viene dall'aver affiancato la corsa alla parola del marchio, che
+tiene il rosa per tutta la "Hy" e vira solo sulla "br": a 60 virava ancora presto, a 80 il passaggio
+al celeste diventava uno scalino.
+
+Nessuna tavolozza ci perde, perché tenere l'accento più a lungo alza la saturazione e basta — verde
+da 81 a 82, arancio da 82 a 86, rosa da 46 a 72 — e le due neutre restano neutre, perché tenere più a
+lungo un bianco dà un bianco.
+
+**Provate e scartate, per non riprovarle:**
+
+- **`color-mix(in oklch, …)`** — è l'unica che riproduce davvero il giro del marchio, perché viaggia
+  *intorno* alla ruota invece che tagliarla, e il grigio di mezzo sparisce. Rompe "volt" e "mono": il
+  loro secondo colore è quasi senza tinta, la tinta che hanno è rumore, e interpolarci verso dà a una
+  tavolozza gialla un mezzo ciano.
+- **`color-mix(in oklab, …)`** — nessun pericolo sui neutri, ma sul rosa *peggiora*: saturazione 29
+  contro 46, perché alza la luminosità del punto di mezzo.
+- **La terza fermata prende il terzo colore** (`--accent-3`) — bella da raccontare, sbagliata da
+  guardare: giova al rosa (46 → 55) e danneggia quattro tavolozze su sette, perché la rotazione di
+  sessanta gradi porta il verde, l'arancio e il tiffany su un colore che litiga con il loro accento.
+
+**Quello che il contrasto dice, perché un colore più acceso non è gratis.** Inchiostro scuro sul
+riempimento rosa 5,74 → 5,66; testo accentato in tema chiaro 10,11 → **10,33**. Tutto sopra il 4,5
+di AA, e in chiaro migliora. `ContrastTest` lo rimisura da solo.
+
+**Il test, e perché stavolta ne serviva uno.** È la **quinta** volta che il marchio e l'applicazione
+si allontanano — prima la forma dei tagli, poi i colori, poi il font, poi di nuovo i colori — e
+**nessuna** delle quattro precedenti è emersa da sola: sono emerse tutte da uno screenshot.
+`PaletteMatchesTheMarkTest` apre il PNG, prende il pixel opaco più saturo a due frazioni della
+larghezza e confronta tinta e saturazione con i token letti dal foglio di stile.
+
+Misura tinta e saturazione, non i tre canali: il difetto riferito era *"più accesi"*, cioè la
+saturazione, e in RGB distava meno di trenta su un canale solo — un confronto per canale con una
+soglia larga abbastanza da tollerare l'antialiasing l'avrebbe lasciato passare. I campioni si
+prendono a frazioni e non a colonne fisse, così il test sopravvive a un marchio riesportato a
+un'altra dimensione. Un terzo caso tiene la fermata di mezzo: non un numero, ma il rapporto — il
+mezzo non può essere molto più spento del più spento dei due capi.
+
+Tutti e tre verificati mutando il foglio di stile: rimesso `#ff1e8e` il primo fallisce nominando la
+tinta, rimesso `#4cc9f0` il secondo nomina la saturazione, rimesso il peso a 45 il terzo nomina il
+`#9271d3` che si otteneva.
+
+**Tre test ripuntati, non cancellati.** `AccentTest`, `BrandLookTest` e `ContrastTest` fissavano
+`#ff1e8e` e `#4cc9f0` alla lettera, ma nessuno dei tre difendeva *quel valore*: i primi due
+difendono la forma — che il predefinito viva su `:root` — e adesso lo chiedono con un pattern.
+`ContrastTest` invece il valore lo usa davvero, e ora lo **legge** dal foglio di stile: scritto a
+mano lì dentro, il giorno del cambio la suite avrebbe continuato a misurare un colore che
+l'applicazione non spedisce più, e sarebbe passata.
+
+**Quello che deliberatamente non è stato fatto.** L'anello non riproduce la *forma* della corsa del
+marchio, che tiene il rosa fino a metà e poi corre: le fermate restano a 0 / 0,33 / 0,66 / 1. Il
+marchio è un'immagine con dentro un disegno, l'anello è quattro variabili che devono funzionare per
+sette tavolozze, e inseguire la forma esatta dell'una con l'altra è come sono nati i tre tentativi
+scartati qui sopra.

@@ -52,7 +52,7 @@ class BrandLookTest {
 
         if (accent == Accent.PINK) {
             // The default, so it is declared on :root rather than under a data-accent selector.
-            assertThat(css).contains("--accent-2: #4cc9f0;");
+            assertThat(css).containsPattern("\\n  --accent-2: #[0-9a-fA-F]{6};");
             return;
         }
         int start = css.indexOf(":root[data-accent=\"" + accent.messageSuffix() + "\"]");
