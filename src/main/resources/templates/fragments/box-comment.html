@@ -70,16 +70,37 @@
                 th:text="#{dashboard.comment.retry}">Try again</button>
     </form>
 
-    <!--/* Waiting for today's advice. A line of text rather than a spinner: the athlete is reading
-         the numbers above, and this says what the empty space is going to become. */-->
+    <!--/*
+      Waiting for today's advice. A line of text rather than a spinner: the athlete is reading the
+      numbers above, and this says what the empty space is going to become.
+
+      E DUE FRASI, NON UNA, perche' i due casi non sono lo stesso.
+
+      Quando sotto non c'e' niente, questa riga dice cosa comparira'. Quando sotto c'e' gia' una
+      lettura, quella lettura e' SUPERATA - il rifacimento e' partito proprio perche' i fatti o il
+      prompt sono cambiati - e mostrarla a grandezza naturale con sopra un "sta guardando" grigio
+      la presenta come se fosse quella di adesso.
+
+      Costato un'ora: tre correzioni erano andate in produzione una dopo l'altra e l'atleta
+      continuava a rileggere la stessa frase sbagliata delle 23:07, con sopra l'ora esatta in cui
+      era stata scritta e nessuna riga che dicesse che stava per essere sostituita. "Corinna ha
+      parlare di 5:11 a km e dire che mandano due sessioni di camminata questa settimana": aveva
+      ragione su cosa leggeva, e quello che leggeva non era piu' quello che l'applicazione pensava.
+
+      Non si nasconde, si segna. Se la chiamata fallisce, una lettura vecchia e dichiarata tale e'
+      meglio di uno spazio vuoto.
+    */-->
     <p class="muted box-comment-wait" th:if="${boxCommentPending}"
-       th:text="#{dashboard.comment.thinking}">Hybrx is looking at this…</p>
+       th:text="${boxAdvice != null}
+                ? #{dashboard.comment.thinking.again}
+                : #{dashboard.comment.thinking}">Hybrx is looking at this…</p>
 
     <!--/* th:utext, and it is safe for one reason: every path that puts a value here has run it
          through CoachReplyRenderer, which is what turns model output into the small set of tags
          this is allowed to contain. Nothing else writes to this field. */-->
     <div class="ai-feedback" th:if="${boxAdvice != null}"
-         th:classappend="${boxAdvice.isLong()} ? ' advice-fold' : ''">
+         th:classappend="${boxAdvice.isLong() ? ' advice-fold' : ''}
+                       + ${boxCommentPending ? ' is-superseded' : ''}">
         <span class="set-label" th:text="#{dashboard.comment.heading}">Hybrx says</span>
         <!--/*
           Three lines, then "Espandi".

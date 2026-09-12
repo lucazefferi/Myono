@@ -4326,3 +4326,45 @@ Non si congelano, e non serve: nessuna parte dell'applicazione le giudica contro
 grafico del volume mostra quantità assolute. Se un giorno qualcosa le giudicherà, questa tabella è già
 la forma giusta per farlo, ma scriverci dentro settimane che nessuno guarda sarebbe stato lavoro per
 niente.
+
+---
+
+## 2026-09-12 (9) — Una lettura superata non si presenta come quella di adesso
+
+**Riferito:** *"Corinna ha parlare di 5:11 a km e dire che mancano due sessioni di camminata questa
+settimana."*
+
+**Aveva ragione su cosa leggeva, e quello che leggeva non era più quello che l'applicazione
+pensava.** Il commento sullo schermo era datato **23:07**. Nel frattempo:
+
+| ora | cosa |
+|---|---|
+| 23:03 | deploy `g8` — la durata si chiama tempo trascorso, divieto di dividere |
+| **23:07** | **il commento che era ancora sullo schermo**, generato su `g8` |
+| 23:17 | deploy `g9` — il passo arriva dal database |
+| 23:41 | deploy — gli obiettivi non sono retroattivi, cioè il "2 sedute di camminata" |
+| 23:51 | lo screenshot, che mostra ancora quello delle 23:07 |
+
+Sopra la frase c'era *"Hybrx sta guardando…"* — il rifacimento era partito — e sotto la frase vecchia
+a grandezza naturale, con la sua ora esatta all'angolo. Tre correzioni in produzione una dopo
+l'altra e l'atleta che rilegge la stessa cosa: è un'ora persa da tutte e due le parti, e non per un
+difetto di calcolo.
+
+**Il punto che lo rende un difetto e non un'attesa.** Il rifacimento parte <em>proprio perché</em> i
+fatti o la generazione del prompt sono cambiati. Nel momento in cui quella riga grigia compare,
+l'applicazione **sa già** che la frase sotto è superata. Mostrarla come se fosse quella di adesso è
+l'unica cosa che non doveva fare.
+
+**Segnata, non nascosta.** Due frasi invece di una — *"sta guardando"* quando sotto non c'è niente,
+*"sta rifacendo questa lettura, qui sotto c'è quella di prima"* quando c'è — e il testo vecchio
+attenuato al cinquanta per cento. Non tolto: se la chiamata fallisce, una lettura vecchia e
+dichiarata tale è meglio di uno spazio vuoto, ed è ancora l'ultima cosa che il coach ha detto.
+Attenuata e non sbarrata per la stessa ragione.
+
+Un solo segnale visivo oltre alle parole: la riga sopra dice già a parole cosa sta succedendo, e
+sovrapporle un secondo indicatore sarebbe rumore.
+
+**Un test ripuntato.** `DashboardBoxesTest.longCommentsFold` fissava alla lettera
+`${boxAdvice.isLong()} ? ' advice-fold' : ''`, e la ternaria è finita dentro le graffe per affiancare
+la classe nuova. Ripuntato su un pattern: quello che difende è che sia la lunghezza a decidere la
+piega, non dove stiano le parentesi.

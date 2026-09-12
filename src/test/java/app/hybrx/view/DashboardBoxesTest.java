@@ -220,7 +220,11 @@ class DashboardBoxesTest {
         // three sentences of Italian is five or six of them on a 390px screen, under every card.
         // Now the length decides, so a comment that already fits carries no control at all - an
         // "Espandi" that reveals nothing is worse than no control.
-        assertThat(fragment).contains("${boxAdvice.isLong()} ? ' advice-fold' : ''");
+        // La proprieta', non la scrittura esatta: la classe si affianca adesso a quella che segna una
+        // lettura superata, quindi la ternaria e' dentro le graffe invece che fuori. Quello che
+        // questo test difende e' che sia la lunghezza a decidere la piega, non dove stiano le
+        // parentesi.
+        assertThat(fragment).containsPattern("boxAdvice\\.isLong\\(\\)\\s*\\?\\s*' advice-fold'\\s*:\\s*''");
         assertThat(fragment).contains("<details class=\"advice-more\" th:if=\"${boxAdvice.isLong()}\"");
         // Two labels, one shown at a time, both from the bundle - "Espandi" until it is open and
         // "Riduci" after.
