@@ -46,6 +46,7 @@ class ThePaceIsGivenNotDerivedTest {
 
     private static final ZoneId ROME = ZoneId.from(ZoneOffset.UTC);
     private static final LocalDate TODAY = LocalDate.of(2026, 9, 12);
+    private static final java.util.UUID ATHLETE = java.util.UUID.randomUUID();
 
     private DashboardCommentService service;
 
@@ -61,6 +62,16 @@ class ThePaceIsGivenNotDerivedTest {
     void setUp() {
         AthleteClock clock = mock(AthleteClock.class);
         when(clock.zoneOf(any(java.util.UUID.class))).thenReturn(ROME);
+        when(clock.today(any(java.util.UUID.class))).thenReturn(TODAY);
+
+        // Lo storico della settimana con dentro la gara: 5,0 km, 26 minuti trascorsi, 4:49 al km.
+        // I due numeri divisibili ci sono davvero, perche' e' la loro presenza il difetto.
+        TrainingHistoryService history = mock(TrainingHistoryService.class);
+        when(history.page(any(java.util.UUID.class), org.mockito.ArgumentMatchers.anyInt()))
+                .thenReturn(java.util.List.of(new app.hybrx.dto.HistoryRow(
+                        app.hybrx.dto.HistoryRow.Kind.ACTIVITY, java.util.UUID.randomUUID(),
+                        TODAY.atTime(18, 5).atZone(ROME).toInstant(),
+                        "Gara 5 km", "RUNNING", 5.0, 26, 289.0, null, null, false, null)));
         service = new DashboardCommentService(
                 mock(DashboardCommentRepository.class), mock(OneShotCoach.class),
                 mock(DashboardService.class, RETURNS_DEEP_STUBS),
@@ -69,8 +80,7 @@ class ThePaceIsGivenNotDerivedTest {
                 mock(TrainingPlanService.class, RETURNS_DEEP_STUBS),
                 mock(WorkoutSessionService.class, RETURNS_DEEP_STUBS),
                 mock(UserGoalRepository.class), mock(MemoryService.class), clock,
-                mock(UserService.class, RETURNS_DEEP_STUBS),
-                mock(TrainingHistoryService.class, RETURNS_DEEP_STUBS),
+                mock(UserService.class, RETURNS_DEEP_STUBS), history,
                 mock(NextWorkoutService.class, RETURNS_DEEP_STUBS),
                 mock(PlannedSessionService.class, RETURNS_DEEP_STUBS),
                 mock(WeightLogService.class, RETURNS_DEEP_STUBS));
@@ -144,6 +154,77 @@ class ThePaceIsGivenNotDerivedTest {
     }
 
     /**
+     * La terza sorgente, ed è quella da cui è uscito il 5:11 la seconda volta.
+     *
+     * <p>L'elenco degli allenamenti della settimana stampava <i>"TODAY: running, 5.0 km, 26 min"</i>
+     * per ogni riga, senza passo. È la coppia più esposta di tutte: c'è per ogni allenamento e su
+     * <b>ogni</b> scheda, non solo su quella del carico.
+     *
+     * <p>Le prime due volte la correzione è stata dirglielo — il passo scritto di fianco, poi il
+     * divieto di ricalcolarlo. Non è bastata nessuna delle due, perché finché una coppia divisibile
+     * esiste da qualche parte la divisione resta una strada aperta. Quindi il passo arriva fin qui
+     * dal database: {@code HistoryRow} porta {@code avg_pace_s_km} come una colonna in più.
+     *
+     * <p><b>Eseguito e non letto</b>, e questa volta non è una preferenza di stile. Scritto come
+     * lettura del sorgente questo test passava anche dopo aver disattivato la riga che stampa il
+     * passo — la stringa restava nel file. È la trappola che questo progetto ha già documentato:
+     * <i>"due correzioni di fila sono andate in produzione senza correggere niente perché i test
+     * leggevano il sorgente invece di eseguirlo"</i>.
+     */
+    @Test
+    @DisplayName("l'elenco della settimana porta il passo, e i minuti dicono di essere elapsed")
+    void theWeeklyListCarriesThePaceToo() {
+        String week = weekList();
+
+        assertThat(week)
+                .as("la gara di oggi, con il passo misurato di fianco ai due numeri divisibili")
+                .contains("4:49 min/km measured moving");
+        assertThat(week)
+                .as("e i minuti si chiamano col loro nome, perché è il tempo trascorso")
+                .contains("26 min elapsed")
+                .doesNotContain("26 min,");
+        assertThat(week)
+                .as("il divieto sta sulla riga, non in fondo al prompt")
+                .contains("never the duration above divided by the distance");
+    }
+
+    /** L'elenco dei sette giorni, con dentro la gara riferita. */
+    private String weekList() {
+        StringBuilder text = new StringBuilder();
+        service.appendThisWeek(text, ATHLETE);
+        return text.toString();
+    }
+
+    /**
+     * La disciplina con due bersagli non deve leggersi come una contraddizione.
+     *
+     * <p><i>"Hai completato 3 delle 3 sessioni di corsa... e hai ancora 5.5 km di corsa da
+     * coprire."</i> Tutte e due le metà sono vere — tre corse corte fanno tre sedute e non quindici
+     * chilometri — ma i contatori stampavano due righe per la corsa e niente diceva che erano due
+     * misure della stessa cosa.
+     *
+     * <p>Quali discipline compaiano due volte si conta in Java: chiedere al modello di accorgersene
+     * è chiedergli di dedurre, che in questa classe non gli si chiede mai.
+     */
+    @Test
+    @DisplayName("le due misure della stessa disciplina sono dichiarate tali")
+    void twoTargetsForOneDisciplineAreNamedAsSuch() throws IOException {
+        String source = Files.readString(
+                Path.of("src/main/java/app/hybrx/service/DashboardCommentService.java"),
+                StandardCharsets.UTF_8);
+
+        assertThat(source)
+                .as("le righe doppie si contano qui, non le deduce il modello")
+                .contains("lines.merge(row.sport(), 1, Integer::sum)")
+                .contains("entry.getValue() > 1");
+        assertThat(source)
+                .as("e al coach si dice che non e' una contraddizione, con l'esempio")
+                .contains("APPEARS TWICE ABOVE BECAUSE IT HAS TWO TARGETS")
+                .contains("is NOT a")
+                .contains("contradiction");
+    }
+
+    /**
      * Il prompt è cambiato, quindi le frasi già scritte vanno in pensione.
      *
      * <p>Una modifica al prompt non muove nessun fatto, quindi senza alzare la generazione le
@@ -155,6 +236,6 @@ class ThePaceIsGivenNotDerivedTest {
         assertThat(Files.readString(
                 Path.of("src/main/java/app/hybrx/service/DashboardCommentService.java"),
                 StandardCharsets.UTF_8))
-                .contains("ADVICE_GENERATION = \"g8\"");
+                .contains("ADVICE_GENERATION = \"g9\"");
     }
 }

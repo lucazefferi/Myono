@@ -495,7 +495,7 @@ public class DashboardCommentService {
      *       {@code CoachSeesTheExercisesTest} esegue il codice invece di leggerlo.
      * </ul>
      */
-    private static final String ADVICE_GENERATION = "g8";
+    private static final String ADVICE_GENERATION = "g9";
 
     /**
      * The fingerprint for one box: the shared figures, plus whatever else that box was told.
@@ -774,7 +774,10 @@ public class DashboardCommentService {
                     text.append("- Their week is ").append(summary.weekPercent())
                             .append("% done, measured against the week they planned rather than")
                             .append(" against their past weeks:\n");
+                    java.util.Map<app.hybrx.model.SportType, Integer> lines =
+                            new java.util.LinkedHashMap<>();
                     for (var row : summary.plannedWeek().counters()) {
+                        lines.merge(row.sport(), 1, Integer::sum);
                         text.append("  - ")
                                 .append(row.sport().id().toLowerCase(java.util.Locale.ROOT))
                                 .append(": ").append(String.format(Locale.ROOT, "%.1f", row.done()))
@@ -784,6 +787,35 @@ public class DashboardCommentService {
                                         == DashboardSummary.DisciplineProgress.Unit.KILOMETRES
                                         ? " km" : " sessions")
                                 .append('\n');
+                    }
+                    /*
+                      LE DISCIPLINE CHE COMPAIONO DUE VOLTE, dette in quanto tali.
+
+                      Una disciplina con tutti e due i bersagli - "tre corse a settimana" e "quindici
+                      chilometri" - occupa due righe qui sopra, e niente diceva che sono due misure
+                      della stessa cosa. Il risultato, riferito: "Hai completato 3 delle 3 sessioni
+                      di corsa... e hai ancora 5.5 km di corsa da coprire". Le due meta' sono vere
+                      tutte e due - tre corse corte fanno tre sedute e non quindici chilometri - ma
+                      messe in una frase leggono come una contraddizione, e l'atleta ha ragione a
+                      dire che non ci siamo.
+
+                      Quali siano si contano qui e non li' dentro: chiedere al modello di accorgersi
+                      che due righe parlano della stessa disciplina e' chiedergli di dedurre, che e'
+                      la cosa che in questa classe non gli si chiede mai.
+                    */
+                    List<String> twoWays = lines.entrySet().stream()
+                            .filter(entry -> entry.getValue() > 1)
+                            .map(entry -> entry.getKey().id().toLowerCase(java.util.Locale.ROOT))
+                            .toList();
+                    if (!twoWays.isEmpty()) {
+                        text.append("- ").append(String.join(", ", twoWays).toUpperCase(Locale.ROOT))
+                                .append(" APPEARS TWICE ABOVE BECAUSE IT HAS TWO TARGETS, and both")
+                                .append(" lines are real. Meeting one and missing the other is NOT a")
+                                .append(" contradiction: three short runs meet a three-session target")
+                                .append(" and still fall short of a distance one. Never write the two")
+                                .append(" as though they disagreed - say it as one fact (\"the three")
+                                .append(" runs are done, but they add up to 9.5 of the 15 km\"), and")
+                                .append(" if you mention only one, mention the one that is short.\n");
                     }
                 } else if (summary.weekPercent() != null) {
                     text.append("- This week is at ").append(summary.weekPercent())
@@ -1425,7 +1457,7 @@ public class DashboardCommentService {
      * <p>Costs nothing extra against the athlete's daily allowance: it is a database read that
      * happens while a prompt is being assembled, not another call to the provider.
      */
-    private void appendThisWeek(StringBuilder text, UUID userId) {
+    void appendThisWeek(StringBuilder text, UUID userId) {
         LocalDate today = clock.today(userId);
         LocalDate from = today.minusDays(6);
         LocalDate monday = today.with(java.time.DayOfWeek.MONDAY);
@@ -1472,7 +1504,30 @@ public class DashboardCommentService {
                         .append(" km");
             }
             if (row.durationMin() != null) {
-                text.append(", ").append(row.durationMin()).append(" min");
+                text.append(", ").append(row.durationMin()).append(" min elapsed");
+            }
+            /*
+              E IL PASSO, QUANDO LA RIGA CE L'HA.
+
+              Questa riga e' la terza di tre da cui il modello ha ricavato un passo dividendo, ed e'
+              la piu' esposta: c'e' per ogni allenamento della settimana e su ogni scheda, non solo
+              su quella del carico. "Parla di aver chiuso la gara a 5:11 al km quando in realta' ho
+              corso a 4:49": 26 minuti diviso 5 km fa 5:12, ed erano gli unici due numeri qui sopra.
+
+              Le prime due volte la correzione e' stata dirglielo - il passo scritto di fianco, poi
+              il divieto di ricalcolarlo. Non e' bastata nessuna delle due, perche' finche' la
+              coppia divisibile esiste da qualche parte la divisione e' una strada aperta. Quindi il
+              passo arriva fin qui dal database, come una colonna in piu' sulla riga dello storico:
+              non c'e' piu' nessun posto in cui ci siano una distanza e una durata senza, di fianco,
+              la risposta giusta.
+
+              I minuti restano perche' dicono una cosa che il passo non dice - quanto e' durata - e
+              adesso si chiamano elapsed, che e' cio' che sono.
+            */
+            if (row.describePace() != null) {
+                text.append(", ").append(row.describePace())
+                        .append(" min/km measured moving — THIS is the pace, never the duration")
+                        .append(" above divided by the distance");
             }
             text.append('\n');
         }

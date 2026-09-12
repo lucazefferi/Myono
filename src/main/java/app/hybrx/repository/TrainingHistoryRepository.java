@@ -76,6 +76,10 @@ public class TrainingHistoryRepository {
                        CASE WHEN s.finished_at IS NULL THEN NULL
                             ELSE (EXTRACT(EPOCH FROM (s.finished_at - s.started_at)) / 60)::int
                        END AS duration_min,
+                       -- Una seduta di palestra non ha un passo, e la colonna deve esserci lo
+                       -- stesso: le due meta' di una UNION hanno le stesse colonne nello stesso
+                       -- ordine, e una in meno qui sposterebbe tutte quelle dopo di uno.
+                       NULL::numeric AS pace_s_km,
                        (SELECT count(*) FROM workout_set_logs l
                          JOIN workout_exercise_notes n ON n.id = l.exercise_note_id
                         WHERE n.session_id = s.id AND l.completed)::int AS sets_done,
@@ -95,6 +99,7 @@ public class TrainingHistoryRepository {
                        a.sport_type AS sport,
                        (a.distance_m / 1000.0) AS distance_km,
                        (a.duration_s / 60) AS duration_min,
+                       a.avg_pace_s_km AS pace_s_km,
                        NULL::int AS sets_done,
                        NULL::int AS sets_total,
                        false AS in_progress
@@ -136,6 +141,7 @@ public class TrainingHistoryRepository {
                 rs.getString("sport"),
                 nullableDouble(rs, "distance_km"),
                 nullableInt(rs, "duration_min"),
+                nullableDouble(rs, "pace_s_km"),
                 nullableInt(rs, "sets_done"),
                 nullableInt(rs, "sets_total"),
                 rs.getBoolean("in_progress"),

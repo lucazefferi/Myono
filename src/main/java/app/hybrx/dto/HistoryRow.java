@@ -28,7 +28,12 @@ import java.util.UUID;
  * @param label     the schedule's name, or the athlete's title for the activity, or the sport
  * @param sport     the sport for an imported activity, null for a gym session
  * @param distanceKm  distance where there is one
- * @param durationMin duration where there is one
+ * @param durationMin duration where there is one, and it is ELAPSED time — pauses included
+ * @param paceSecondsPerKm the measured pace, for an imported activity that has one; null otherwise.
+ *     It is here because the two fields above cannot produce it: the duration is elapsed and the
+ *     pace is measured moving, so dividing one by the other gives a figure that is nowhere on the
+ *     athlete's screen. The coach's prompt did exactly that and told an athlete they had raced at
+ *     5:11 when they had run 4:49 — see DashboardCommentService.appendThisWeek
  * @param setsDone    sets completed, gym only
  * @param setsTotal   sets planned, gym only
  * @param inProgress  a gym session started and never finished
@@ -45,6 +50,7 @@ public record HistoryRow(
         String sport,
         Double distanceKm,
         Integer durationMin,
+        Double paceSecondsPerKm,
         Integer setsDone,
         Integer setsTotal,
         boolean inProgress,
@@ -80,6 +86,15 @@ public record HistoryRow(
      */
     public HistoryRow withPersonalBest(String distance) {
         return new HistoryRow(kind, id, when, label, sport, distanceKm, durationMin,
-                setsDone, setsTotal, inProgress, distance);
+                paceSecondsPerKm, setsDone, setsTotal, inProgress, distance);
+    }
+
+    /** "4:49" — minutes and seconds per kilometre, or null when this row has no measured pace. */
+    public String describePace() {
+        if (paceSecondsPerKm == null || paceSecondsPerKm <= 0) {
+            return null;
+        }
+        int total = (int) Math.round(paceSecondsPerKm);
+        return total / 60 + ":" + String.format(java.util.Locale.ROOT, "%02d", total % 60);
     }
 }

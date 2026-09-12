@@ -4184,3 +4184,80 @@ legge il blocco che sarebbe arrivato al modello, invece di cercare una frase nel
 quello che difendono è una proprietà del testo e del foglio di stile. Tutti e tre verificati con una
 mutazione per difetto — rimesso `Duration`, tolto il `clip` dalla radice, riportata la query su
 `activities`.
+
+---
+
+## 2026-09-12 (7) — Il passo, terza volta: la coppia divisibile era una terza
+
+**Riferito:** *"Non ci siamo"*, con la stessa frase di prima — <i>"un buon passo medio di 5:11
+min/km"</i> — e poi: *"Hai rotto qualcosa recentemente perché fino a pochi giorni fa non commetteva
+questi errori."*
+
+**Il deploy era live.** `d39a4ea` è andato in produzione alle 21:03:45 UTC e lo screenshot è delle
+21:07 UTC, con il commento generato alle 23:07 locali. La correzione era arrivata e non è bastata.
+Detto per intero, perché la conclusione che ne segue non è "scriviamolo più forte".
+
+**Sulla regressione: cercata e non trovata.** La riga che stampa `durationMin` nell'elenco
+settimanale risale a `cb141fa`, primo settembre; il conteggio a giornate a `f6eb512`, tre settembre,
+ed era una richiesta esplicita. Nessuna delle due è di questi giorni. Quello che è cambiato di
+recente in quel file sono i prompt, e un prompt che cambia può far cambiare risposta a parità di
+difetto — ma il difetto era già lì.
+
+### La terza coppia
+
+Le prime due volte avevo tolto la divisione da due posti: il blocco della seduta (`appendSession`) e
+la riga `recorded` del piano. Ce n'era un **terzo**, ed è il più esposto di tutti:
+`appendThisWeek` stampa ogni allenamento dei sette giorni come
+
+```
+- TODAY: running "Gara 5 km", 5.0 km, 26 min
+```
+
+Una distanza e una durata, **senza passo**, per ogni riga e su **ogni scheda** — non solo su quella
+del carico. 26 ÷ 5,0 = 5:12.
+
+**E la lezione, che è la stessa del difetto delle coppie di discipline.** Le prime due correzioni
+erano *richieste* al modello: il passo scritto di fianco, poi il divieto di ricalcolarlo. Nessuna
+delle due ha tenuto, perché finché una coppia divisibile esiste da qualche parte la divisione resta
+una strada aperta. Quindi il passo arriva fin lì **dal database**: `HistoryRow` porta ora
+`avg_pace_s_km` come una colonna in più, presa nella UNION dello storico (con `NULL::numeric` sul
+ramo della palestra, che un passo non ce l'ha). Non c'è più nessun posto, in tutto il prompt, con una
+distanza e una durata senza la risposta giusta di fianco.
+
+I minuti restano — dicono quanto è durata, che il passo non dice — e si chiamano `elapsed`.
+
+### La frase che si contraddiceva
+
+*"Hai completato 3 delle 3 sessioni di corsa... e hai ancora 5.5 km di corsa da coprire."*
+
+Tutte e due le metà sono vere: tre corse corte fanno tre sedute e non quindici chilometri. Ma i
+contatori stampavano **due righe per la corsa** — `3.0 of 3.0 sessions` e `9.5 of 15.0 km` — e niente
+diceva che sono due misure della stessa disciplina. Il modello le ha messe in una frase e il
+risultato legge come un'assurdità.
+
+Quali discipline compaiano due volte si conta in Java e si dichiara, con l'esempio: *meeting one and
+missing the other is NOT a contradiction*. Chiedere al modello di accorgersi che due righe parlano
+della stessa cosa è chiedergli di dedurre, che in quella classe non gli si chiede mai.
+
+### Il test, e perché è stato riscritto
+
+La prima versione leggeva il sorgente, e **passava anche dopo aver disattivato la riga che stampa il
+passo**: la stringa restava nel file. È esattamente la trappola scritta in cima a quella classe —
+*"due correzioni di fila sono andate in produzione senza correggere niente perché i test leggevano il
+sorgente invece di eseguirlo"* — e ci sono ricascato nello stesso turno in cui la stavo correggendo.
+
+`appendThisWeek` è ora package-private per la stessa ragione per cui lo sono `appendNotes` e
+`appendWhatWasTrained`, e il test costruisce lo storico con dentro la gara riferita — 5,0 km, 26
+minuti trascorsi, 289 s/km — e legge quello che uscirebbe. Verificato che morda: disattivata la riga,
+fallisce nominando il passo mancante.
+
+Generazione `g8` → **`g9`**.
+
+### Quello che non sono riuscito a stabilire
+
+La riga diceva ancora *"2 sedute di Camminata"*. La correzione di ieri — che conta anche le sedute
+spuntate a mano sull'agenda — era in produzione, quindi per il database non risulta né
+un'attività di camminata né una seduta programmata spuntata in questa settimana. Se la camminata è
+stata fatta ma non registrata né spuntata, l'applicazione non ha modo di saperlo e la riga è
+corretta. Non l'ho toccata: serve sapere in che giorno, per distinguere il "non risulta" dal
+"risulta e non viene contato", e sono due difetti diversi.

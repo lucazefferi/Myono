@@ -48,7 +48,7 @@ class PersonalBestTest {
     /** A row with no record on it, which is almost every row. */
     private static HistoryRow plainRow() {
         return new HistoryRow(HistoryRow.Kind.ACTIVITY, UUID.randomUUID(), Instant.now(),
-                "Corsa", "RUNNING", 10.1, 44, null, null, false, null);
+                "Corsa", "RUNNING", 10.1, 44, 261.0, null, null, false, null);
     }
 
     @Test
