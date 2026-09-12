@@ -218,6 +218,33 @@
     where this started.
   */
   --accent-2: #4cc9f0;
+
+  /*
+    IL TERZO COLORE, e perche' non e' dichiarato.
+
+    "Aumentiamo la palette a tre colori: i due scelti dall'utente e una variante, in affinita', in
+    qualche elemento della dashboard." Dichiararlo vorrebbe dire scriverlo per ognuna delle sette
+    tavolozze, in tre posti ciascuna - i selettori per attributo, quelli della scelta in corso e il
+    blocco chiaro - cioe' ventun valori da tenere in riga a mano. La prima tavolozza nuova ne
+    dimenticherebbe uno.
+
+    Quindi si ricava, ruotando la TINTA del secondo colore di sessanta gradi. E' la stessa
+    regola di --accent-2 rispetto all'accento - il vicino sulla ruota - fatta un passo piu' in la':
+    con il rosa si arriva al viola - quello suggerito - col verde al blu, con l'arancio al verde. La
+    rotazione e' stata scelta provandole: a quarantacinque il rosa dava ancora un blu, a ottanta due
+    tavolozze finivano nel magenta. Sempre in famiglia,
+    mai un colore che litiga.
+
+    E la proprieta' che la rende giusta e non solo comoda: ruotare la tinta di un colore SENZA tinta
+    non fa niente. "volt" ha un bianco per secondo colore e "mono" un grigio, e tutte e due restano
+    esattamente quello che sono - che e' il comportamento corretto, perche' una tavolozza neutra con
+    dentro un viola non sarebbe piu' neutra.
+
+    La sintassi relativa non c'e' ovunque, quindi prima la mescola a meta' strada come ripiego: un
+    colore fra i due, che non e' il terzo ma non e' mai sbagliato. Il valore vero arriva dentro al
+    @supports, dove si puo' chiedere.
+  */
+  --accent-3: color-mix(in srgb, var(--accent) 50%, var(--accent-2));
   --accent-soft: color-mix(in srgb, var(--accent) 9%, transparent);
   --accent-line: color-mix(in srgb, var(--accent) 50%, transparent);
   /* Near-black ink on a filled accent button. Measured against all four bases: dark ink scores
@@ -274,6 +301,12 @@
   --sans: 'Jost', Futura, 'Century Gothic', 'Avenir Next', sans-serif;
   --cond: 'Jost', Futura, 'Century Gothic', 'Avenir Next', sans-serif;
 }
+/* La rotazione vera, dove la sintassi relativa esiste. Fuori di qui resta la mescola, che e' un
+   ripiego e non un errore: si vede un colore in meno, non un colore sbagliato. */
+@supports (color: oklch(from red l c h)) {
+  :root { --accent-3: oklch(from var(--accent-2) l c calc(h + 60)); }
+}
+
 
 /*
   Light theme.
@@ -2895,7 +2928,13 @@ input[type="file"] {
   bottom: 0;
   z-index: 0;
   pointer-events: none;
-  border-top: 1px dashed color-mix(in srgb, var(--ink) 38%, transparent);
+  /* Il terzo colore invece di un grigio.
+     La riga del 100% e' l'unica cosa del grafico che non e' un dato: e' il metro contro cui i dati
+     si leggono. In grigio spariva fra le barre, ed e' diventata piu' importante da quando le
+     percentuali non ci sono piu' - adesso e' l'unica cosa che dice se una settimana e' bastata.
+     Nel terzo colore si distingue da tutte le barre senza confondersi con nessuna, ed e' comunque
+     un colore di casa. */
+  border-top: 1px dashed color-mix(in srgb, var(--accent-3) 70%, transparent);
 }
 .volume-bar .volume-fill { position: relative; z-index: 1; }
 .line-0 { height: 0; }
@@ -5022,6 +5061,23 @@ input[type="file"]:hover { border-color: var(--accent-line); }
 */
 .ico-training {
   --ico-tint: var(--accent-2);
+  color: var(--ico-tint);
+}
+
+/*
+  La terza famiglia, e la ragione per cui ce n'e' una terza.
+
+  "Diamo un po' di varieta': una variante aggiunta in qualche elemento." Con due colori le icone si
+  dividevano in due mucchi - cio' su cui si puo' agire e l'allenamento - e tutto il resto finiva nel
+  primo per esclusione, compreso il diario alimentare, che non e' un comando. Il terzo colore gli da'
+  un mucchio suo: forchetta, carboidrati, proteine, grassi, acqua.
+
+  Stesso meccanismo di sopra, una riga: --ico-tint vince ovunque sia letto, senza gare di specificita'
+  e senza !important. Ed e' la ragione per cui aggiungere la terza famiglia e' costato una regola e
+  non quattro.
+*/
+.ico-intake {
+  --ico-tint: var(--accent-3);
   color: var(--ico-tint);
 }
 

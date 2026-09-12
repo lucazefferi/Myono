@@ -3783,3 +3783,45 @@ in basso è quello delle icone da sinistra a destra.
 
 Con la percentuale se ne sono andate `.volume-split-row` e `.volume-split-head`, che esistevano per
 tenere insieme percentuale e quantità su due righe. Non le usa più niente.
+
+---
+
+## 2026-09-12 — Un terzo colore, ricavato e non dichiarato
+
+*«Diamo un po' di varietà: aumentiamo la palette a tre colori, i due scelti dall'utente e una
+variante in affinità, aggiunta in qualche elemento della dashboard.»*
+
+**Ricavato, non dichiarato, ed è la decisione che conta.** Le tavolozze sono sette e ognuna è scritta
+in **tre posti** — i selettori per attributo, quelli della scelta in corso e il blocco chiaro. Scrivere
+a mano anche il terzo colore vorrebbe dire ventun valori da tenere in riga, e la prima tavolozza nuova
+ne dimenticherebbe uno. Si ricava ruotando la **tinta** del secondo colore di sessanta gradi: la
+stessa regola di `--accent-2` rispetto all'accento — il vicino sulla ruota — fatta un passo più in là.
+Col rosa si arriva al viola (quello suggerito), col verde al blu, con l'arancio al verde.
+
+La rotazione è stata scelta provandola su tutte e sette: a 45° il rosa dava ancora un blu, a 80° due
+tavolozze finivano nel magenta. Sessanta è dove ognuna atterra su una tinta che è sua.
+
+**E la proprietà che la rende giusta e non solo comoda: ruotare la tinta di un colore senza tinta non
+fa niente.** «volt» ha un bianco per secondo colore e «mono» un grigio, e restano esattamente quello
+che sono — che è il comportamento corretto, perché una tavolozza neutra con dentro un viola non
+sarebbe più neutra. Una regola dichiarata a mano avrebbe dovuto ricordarsi di quel caso; questa non
+può sbagliarlo.
+
+**Due righe e non una.** La sintassi relativa (`oklch(from …)`) non c'è ovunque, quindi il ripiego —
+la mescola a metà strada fra i due — è dichiarato **prima**, e il valore vero arriva dentro a un
+`@supports`. Senza il ripiego, dove non c'è supporto la proprietà resta senza valore e ogni icona che
+la legge diventa nera. `BrandLookTest` verifica l'ordine, che `--accent-3` compaia esattamente due
+volte, e che nessuna tavolozza lo scriva a mano.
+
+### Dove si vede
+
+**Le icone del diario alimentare.** Con due colori le icone si dividevano in due mucchi — ciò su cui
+si può agire e l'allenamento — e tutto il resto finiva nel primo per esclusione, compreso il cibo,
+che non è un comando. Forchetta, carboidrati, proteine, grassi e acqua hanno adesso un mucchio loro.
+È costata **una regola**: `--ico-tint` vince ovunque sia letto, che è esattamente la ragione per cui
+quel meccanismo era stato scritto così.
+
+**La riga del 100% nel grafico del volume.** È l'unica cosa lì dentro che non è un dato: è il metro
+contro cui i dati si leggono, ed è diventata più importante da quando le percentuali non ci sono più —
+adesso è l'unica cosa che dice se una settimana è bastata. In grigio spariva fra le barre; nel terzo
+colore si distingue da tutte senza confondersi con nessuna.

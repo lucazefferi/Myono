@@ -60,6 +60,12 @@
     </svg>
 
     <!--/* A session that arrived from a watch: a heartbeat trace.
+         ico-intake: quello che si mangia e si beve porta il TERZO colore, che si ricava dagli altri
+         due - vedi --accent-3 nel foglio di stile. Tre famiglie e tre colori: l'accento marca cio' su
+         cui si puo' agire, il secondo l'allenamento, il terzo il diario alimentare. Una dashboard in
+         cui ogni icona ha lo stesso colore e' una dashboard in cui nessuna icona dice niente prima di
+         essere letta.
+
          ico-training: the two icons that mean "a workout" carry the second brand colour rather than
          the accent - the light blue of the logo on the default palette. On a page where the accent
          marks everything the athlete can act on, a training icon in its own colour reads as a
@@ -77,7 +83,7 @@
     </svg>
 
     <!--/* Eating: a bolt, because this card is about energy in. */-->
-    <svg th:case="'nutrition'" class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+    <svg th:case="'nutrition'" class="ico ico-intake" viewBox="0 0 24 24" fill="none" stroke="currentColor"
          stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M13 2 4.5 13.5H11l-1 8.5 8.5-11.5H12z"/>
     </svg>
@@ -125,22 +131,22 @@
 
     <!--/* ---------- macros ---------- */-->
 
-    <svg th:case="'carbs'" class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+    <svg th:case="'carbs'" class="ico ico-intake" viewBox="0 0 24 24" fill="none" stroke="currentColor"
          stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M6 18c-2-2-2-6 1-9s7-3 9-1c2 2 2 6-1 9s-7 3-9 1z"/><path d="M9 15l6-6"/>
     </svg>
 
-    <svg th:case="'protein'" class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+    <svg th:case="'protein'" class="ico ico-intake" viewBox="0 0 24 24" fill="none" stroke="currentColor"
          stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <circle cx="12" cy="12" r="8"/><path d="M8.5 12a3.5 3.5 0 0 1 7 0 3.5 3.5 0 0 1-7 0z"/>
     </svg>
 
-    <svg th:case="'fat'" class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+    <svg th:case="'fat'" class="ico ico-intake" viewBox="0 0 24 24" fill="none" stroke="currentColor"
          stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M12 3.5s5.5 6 5.5 10a5.5 5.5 0 0 1-11 0c0-4 5.5-10 5.5-10z"/>
     </svg>
 
-    <svg th:case="'water'" class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+    <svg th:case="'water'" class="ico ico-intake" viewBox="0 0 24 24" fill="none" stroke="currentColor"
          stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M12 3s6 6.6 6 10.5a6 6 0 0 1-12 0C6 9.6 12 3 12 3z"/>
     </svg>

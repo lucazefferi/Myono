@@ -285,6 +285,43 @@ class BrandLookTest {
         }
     }
 
+    /**
+     * Il terzo colore si ricava, e non si dichiara per ogni tavolozza.
+     *
+     * <p>Le tavolozze sono sette e ognuna e' scritta in tre posti — i selettori per attributo, quelli
+     * della scelta in corso e il blocco chiaro. Dichiarare a mano anche il terzo colore vorrebbe dire
+     * ventun valori da tenere in riga, e la prima tavolozza nuova ne dimenticherebbe uno. Ricavarlo
+     * dal secondo con una rotazione di tinta costa due righe per sempre.
+     *
+     * <p>Due righe e non una: la sintassi relativa non c'e' ovunque, quindi il valore di ripiego —
+     * la mescola a meta' strada — va dichiarato <b>prima</b>, o dove non c'e' supporto la proprieta'
+     * resta senza valore e ogni icona che la legge diventa nera.
+     */
+    @Test
+    @DisplayName("il terzo colore si ricava dai due scelti, con un ripiego prima del valore vero")
+    void theThirdColourIsDerived() throws IOException {
+        String css = read(CSS);
+
+        assertThat(css.split("--accent-3:", -1).length - 1)
+                .as("il ripiego e il valore vero, e nient'altro: mai uno per tavolozza")
+                .isEqualTo(2);
+        assertThat(css.indexOf("--accent-3: color-mix"))
+                .as("il ripiego viene prima, o senza supporto la proprieta' resta vuota")
+                .isLessThan(css.indexOf("--accent-3: oklch"));
+        assertThat(css.indexOf("@supports (color: oklch(from red l c h))"))
+                .as("e il valore vero e' dietro alla domanda se si puo' usare")
+                .isLessThan(css.indexOf("--accent-3: oklch"));
+
+        // Nessuna tavolozza lo scrive a mano: sarebbe il ventunesimo valore da ricordare.
+        for (String palette : new String[] {"green", "orange", "tiffany", "volt", "ice", "mono"}) {
+            int at = css.indexOf("[data-accent=\"" + palette + "\"]");
+            assertThat(at).as("la tavolozza %s e' dichiarata", palette).isGreaterThan(0);
+            assertThat(css.substring(at, css.indexOf("}", at)))
+                    .as("%s non scrive il terzo colore a mano", palette)
+                    .doesNotContain("--accent-3");
+        }
+    }
+
     private static String read(Path path) throws IOException {
         return Files.readString(path, StandardCharsets.UTF_8);
     }
