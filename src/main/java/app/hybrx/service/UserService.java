@@ -83,12 +83,14 @@ public class UserService {
     private final DashboardService dashboard;
     /** Keeps the current profile weight and today's single daily reading as one fact. */
     private final WeightLogService weights;
+    private final AthleteClock clock;
 
     public UserService(UserAccountRepository users, UserDisciplineRepository disciplines,
             UserGoalRepository goals, WeightGuardrail guardrail,
             PasswordEncoder passwordEncoder, IdGenerator idGenerator,
             PersistentTokenRepository rememberedDevices, DashboardService dashboard,
-            WeightLogService weights) {
+            WeightLogService weights, AthleteClock clock) {
+        this.clock = clock;
         this.rememberedDevices = rememberedDevices;
         this.users = users;
         this.disciplines = disciplines;
@@ -98,6 +100,15 @@ public class UserService {
         this.idGenerator = idGenerator;
         this.dashboard = dashboard;
         this.weights = weights;
+    }
+
+    /**
+     * Il lunedi' della settimana in corso per questo atleta, che e' la settimana da proteggere
+     * quando i bersagli cambiano. Nel suo fuso: una modifica fatta di lunedi' notte in Italia
+     * appartiene gia' al lunedi', non alla domenica che in UTC sarebbe ancora.
+     */
+    private java.time.LocalDate thisMonday(UUID userId) {
+        return clock.today(userId).with(java.time.DayOfWeek.MONDAY);
     }
 
     /**
@@ -276,7 +287,7 @@ public class UserService {
         goals.replaceAll(userId, form.selectedWithDetails());
         // The weekly targets moved here from the profile: they are intentions, they belong with the
         // goals they serve, and they are the denominator of the dashboard's percentage.
-        disciplines.replaceAll(userId, form.selectedDisciplines());
+        disciplines.replaceAll(userId, form.selectedDisciplines(), thisMonday(userId));
         dashboard.invalidate(userId);
         return null;
     }
@@ -457,6 +468,20 @@ public class UserService {
     }
 
     /**
+     * Le discipline come erano all'inizio di una settimana, per giudicare quella settimana.
+     *
+     * <p>Distinta da {@link #getDisciplines} e non al suo posto: quasi tutti i lettori vogliono
+     * sapere cosa l'atleta allena <em>adesso</em> — il modulo, la scheda in palestra, la settimana da
+     * proporre — e per loro il valore corrente e' quello giusto. Solo chi <b>giudica una settimana
+     * gia' cominciata</b> deve usare questa, o un obiettivo alzato oggi allunga all'indietro una
+     * settimana che l'atleta ha pianificato con un altro numero.
+     */
+    @Transactional(readOnly = true)
+    public List<AthleteDiscipline> disciplinesForWeek(UUID userId, java.time.LocalDate weekMonday) {
+        return disciplines.findForWeek(userId, weekMonday);
+    }
+
+    /**
      * Saves what the athlete trains and how much of it, without touching the rest of the goals.
      *
      * <p>The goals page saves these alongside the marathon and the target weight, because that is
@@ -470,7 +495,7 @@ public class UserService {
     @Transactional
     public void updateDisciplines(UUID userId, List<AthleteDiscipline> chosen) {
         require(userId);
-        disciplines.replaceAll(userId, chosen);
+        disciplines.replaceAll(userId, chosen, thisMonday(userId));
         dashboard.invalidate(userId);
     }
 

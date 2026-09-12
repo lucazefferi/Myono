@@ -301,14 +301,29 @@ public class DashboardService {
      * Monday morning reads 0%, which is true — the week has not happened yet.
      */
     private DashboardSummary.PlannedWeek plannedWeek(UUID userId) {
-        var declared = disciplines.findFor(userId).stream().filter(AthleteDiscipline::hasTarget)
+        ZoneId zone = clock.zoneOf(userId);
+        LocalDate monday = LocalDate.now(zone).with(DayOfWeek.MONDAY);
+
+        /*
+          I bersagli DI QUESTA SETTIMANA, non quelli di adesso.
+
+          "Oggi ho cambiato i miei obiettivi durante la pianificazione della settimana prossima,
+          aumentando a 3 sedute di camminata, e lui lo ha applicato anche alla settimana passata
+          seppure quella era pianificata con due camminate."
+
+          Questa percentuale e' un giudizio su una settimana gia' vissuta in gran parte, e
+          giudicarla contro un numero deciso stamattina cambia il passato: "manca una camminata"
+          diventava "ne mancano due" senza che l'atleta avesse fatto niente di diverso. findForWeek
+          da' quelli in vigore al lunedi' - che sono quelli correnti per chiunque non abbia cambiato
+          niente questa settimana, cioe' quasi sempre.
+        */
+        var declared = disciplines.findForWeek(userId, monday).stream()
+                .filter(AthleteDiscipline::hasTarget)
                 .toList();
         if (declared.isEmpty()) {
             return DashboardSummary.PlannedWeek.none();
         }
 
-        ZoneId zone = clock.zoneOf(userId);
-        LocalDate monday = LocalDate.now(zone).with(DayOfWeek.MONDAY);
         var doneBySport = activities.weekTotalsBySportSince(
                 userId, monday.atStartOfDay(zone).toInstant(), zone);
 

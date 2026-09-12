@@ -140,6 +140,13 @@ docker compose up -d --build
 Flyway owns schema migrations. Hibernate validates the schema rather than mutating it automatically.
 Do not edit a migration that has already shipped; add a new forward migration.
 
+**`V75__week_targets_are_not_retroactive.sql`** adds `week_targets`. Nothing to do at deploy time —
+it creates an empty table and no existing row is touched — but it is worth knowing what it is for:
+the weekly targets in force at the start of a week, written only when an athlete *changes* their
+targets while that week is running. No row for a week means nobody changed anything that week, and
+the current values are the ones it is judged against. So the table stays empty for most accounts,
+and an empty table here is the healthy state, not a sign the feature is not working.
+
 ---
 
 ## 4. Backups and recovery

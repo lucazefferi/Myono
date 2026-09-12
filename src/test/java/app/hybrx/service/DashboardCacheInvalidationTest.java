@@ -48,20 +48,23 @@ class DashboardCacheInvalidationTest {
     private final UserGoalRepository goals = mock(UserGoalRepository.class);
     private final DashboardService dashboard = mock(DashboardService.class);
 
+    private final AthleteClock clock = mock(AthleteClock.class);
+
     private final UserService service = new UserService(users, disciplines, goals,
             new WeightGuardrail(), mock(PasswordEncoder.class), mock(IdGenerator.class),
-            mock(PersistentTokenRepository.class), dashboard, mock(WeightLogService.class));
+            mock(PersistentTokenRepository.class), dashboard, mock(WeightLogService.class), clock);
 
     @Test
     @DisplayName("declaring what you train drops the cached figures it is the denominator of")
     void updatingDisciplinesEvictsTheSummary() {
         UUID athlete = UUID.randomUUID();
         when(users.findById(athlete)).thenReturn(Optional.of(mock(UserAccount.class)));
+        when(clock.today(athlete)).thenReturn(java.time.LocalDate.of(2026, 9, 12));
         var running = new AthleteDiscipline(SportType.RUNNING, null, 3);
 
         service.updateDisciplines(athlete, List.of(running));
 
-        verify(disciplines).replaceAll(eq(athlete), any());
+        verify(disciplines).replaceAll(eq(athlete), any(), any());
         verify(dashboard).invalidate(athlete);
     }
 }

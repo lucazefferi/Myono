@@ -86,7 +86,10 @@ public class NextWorkoutService {
 
         List<NextWorkout.Gap> gaps = new ArrayList<>();
         boolean hasTargets = false;
-        for (AthleteDiscipline discipline : users.getDisciplines(userId)) {
+        // Come per la percentuale della home: i bersagli di questa settimana, non quelli di adesso.
+        // Questa riga dice cosa manca per chiudere una settimana gia' cominciata, e alzarne uno a
+        // meta' settimana la allungherebbe all'indietro.
+        for (AthleteDiscipline discipline : users.disciplinesForWeek(userId, startOfWeekDate(userId))) {
             if (!discipline.hasTarget()) {
                 // Declaring a sport without a number is a normal thing to do, and inventing a
                 // target for them would be putting words in their mouth on the front page.
@@ -178,8 +181,11 @@ public class NextWorkoutService {
      * be counted against the week that had not begun yet.
      */
     private Instant startOfWeek(UUID userId) {
-        ZoneId zone = clock.zoneOf(userId);
-        LocalDate monday = clock.today(userId).with(DayOfWeek.MONDAY);
-        return monday.atStartOfDay(zone).toInstant();
+        return startOfWeekDate(userId).atStartOfDay(clock.zoneOf(userId)).toInstant();
+    }
+
+    /** Lo stesso lunedi', come data: e' la chiave con cui si cercano i bersagli di questa settimana. */
+    private LocalDate startOfWeekDate(UUID userId) {
+        return clock.today(userId).with(DayOfWeek.MONDAY);
     }
 }

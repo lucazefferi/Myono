@@ -4261,3 +4261,68 @@ un'attività di camminata né una seduta programmata spuntata in questa settiman
 stata fatta ma non registrata né spuntata, l'applicazione non ha modo di saperlo e la riga è
 corretta. Non l'ho toccata: serve sapere in che giorno, per distinguere il "non risulta" dal
 "risulta e non viene contato", e sono due difetti diversi.
+
+---
+
+## 2026-09-12 (8) — Le modifiche agli obiettivi non sono retroattive
+
+**Riferito:** *"Oggi ho cambiato i miei obiettivi durante la pianificazione della settimana prossima,
+aumentando a 3 sedute di camminata, e lui lo ha applicato anche alla settimana passata seppure quella
+era pianificata con due camminate. Le modifiche agli obiettivi non devono essere retroattive."*
+
+**E spiega un numero che era rimasto senza spiegazione.** Ieri la riga diceva *"mancano 2 sedute di
+Camminata"* dove l'atleta ne vedeva al massimo una, e io avevo chiuso quel punto dicendo che per il
+database non risultava nessuna camminata. Risultava: il bersaglio era passato da 2 a 3, e 3 − 1 = 2 è
+aritmetica giusta su una premessa sbagliata. La correzione di ieri — contare anche le sedute spuntate
+a mano — resta giusta, ma non era quella che serviva qui.
+
+**Il meccanismo.** `user_disciplines` tiene un valore solo per disciplina, quello di adesso, e la
+percentuale della settimana e la riga di ciò che manca ci giudicavano contro la settimana **in
+corso**. Cambiare un bersaglio di mercoledì riscriveva quindi il lunedì.
+
+### Lo scatto, e perché solo al cambio
+
+`week_targets` tiene i bersagli in vigore all'inizio di una settimana, e si scrive **solo nel momento
+in cui cambiano**, con i valori di *prima*. Nessuna riga per una settimana significa che in quella
+settimana nessuno ha toccato niente, e allora i valori correnti *sono* quelli con cui è stata
+pianificata. Chi non cambia mai i suoi obiettivi — quasi tutti — non si porta dietro nemmeno una
+riga, e una tabella vuota è lo stato sano.
+
+Tre dettagli che decidono se funziona:
+
+- **Lo scatto si prende prima della DELETE.** `replaceAll` cancella e reinserisce: dopo la
+  cancellazione i valori di prima non esistono più da nessuna parte.
+- **Solo un numero davvero diverso lo fa scattare.** La pagina obiettivi e il modulo della settimana
+  risalvano l'elenco intero a ogni salvataggio; se un risalvataggio innocuo scrivesse lo scatto,
+  fisserebbe la settimana sui valori correnti e il cambio *vero* che arriva dopo non verrebbe più
+  registrato — il difetto tornerebbe, con una tabella in più. Il confronto è sui due numeri, e le
+  distanze per valore: 15 e 15.00 sono lo stesso bersaglio.
+- **Una volta sola per settimana.** Il secondo ripensamento trova lo scatto già lì e non lo tocca: i
+  bersagli di una settimana sono quelli del suo lunedì, non quelli dell'ultima volta che qualcuno ci
+  ha ripensato dentro.
+
+### Chi legge lo scatto, e chi no
+
+Due soli: la percentuale della home e la riga di ciò che manca. Sono gli unici che **giudicano una
+settimana già cominciata**. Il modulo, la scheda in palestra, la settimana da proporre e il contesto
+del coach vogliono sapere cosa l'atleta allena *adesso*, e per loro il valore corrente è quello
+giusto — un obiettivo alzato oggi deve valere da domani, che è esattamente il senso della richiesta.
+
+Da qui i due metodi distinti, `getDisciplines` e `disciplinesForWeek`: un metodo solo che facesse la
+cosa giusta per il giudizio farebbe quella sbagliata per la pianificazione.
+
+### Quello che si è deciso sul reset
+
+`week_targets` viene **cancellata** da un reset dell'account, mentre `user_disciplines` resta. Non è
+un'incoerenza: le discipline sono una preferenza — chi ricomincia la stagione vuole uno storico
+vuoto, non reinserire la propria altezza — e questi sono una fotografia di allenamenti che dopo il
+reset non esistono più. Tenerli farebbe giudicare la prima settimana dopo il reset contro i numeri di
+un atleta che ha appena azzerato tutto. Trovato da `AccountResetTest`, che cammina lo schema e chiede
+per ogni tabella nuova di decidere fra le due cose.
+
+### Le settimane passate oltre quella in corso
+
+Non si congelano, e non serve: nessuna parte dell'applicazione le giudica contro un bersaglio — il
+grafico del volume mostra quantità assolute. Se un giorno qualcosa le giudicherà, questa tabella è già
+la forma giusta per farlo, ma scriverci dentro settimane che nessuno guarda sarebbe stato lavoro per
+niente.

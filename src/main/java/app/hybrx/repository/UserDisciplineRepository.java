@@ -4,6 +4,7 @@ import app.hybrx.dto.AthleteDiscipline;
 import app.hybrx.model.SportType;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.LocalDate;
 import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.List;
@@ -50,7 +51,9 @@ public class UserDisciplineRepository {
      * would leave an athlete with no disciplines at all rather than their previous ones.
      */
     @Transactional
-    public void replaceAll(UUID userId, List<AthleteDiscipline> disciplines) {
+    public void replaceAll(UUID userId, List<AthleteDiscipline> disciplines, LocalDate weekMonday) {
+        // Prima della cancellazione, o i valori di prima non ci sono piu' da tenere da parte.
+        freezeThisWeek(userId, weekMonday, disciplines);
         /*
           Gli abbinamenti sopravvivono al risalvataggio dell'elenco.
 
@@ -90,6 +93,107 @@ public class UserDisciplineRepository {
                     discipline.weeklyKm(), discipline.weeklySessions(),
                     partner == null ? null : partner.id());
         }
+    }
+
+    /**
+     * I bersagli di PRIMA, tenuti da parte quando cambiano a settimana iniziata.
+     *
+     * <p><b>Il difetto.</b> <i>"Oggi ho cambiato i miei obiettivi durante la pianificazione della
+     * settimana prossima, aumentando a 3 sedute di camminata, e lui lo ha applicato anche alla
+     * settimana passata seppure quella era pianificata con due camminate. Le modifiche agli
+     * obiettivi non devono essere retroattive."</i>
+     *
+     * <p>Questa tabella tiene un solo valore per disciplina — quello di adesso — e la settimana in
+     * corso ci veniva giudicata contro. Alzare la camminata da due a tre trasformava un "manca una
+     * camminata" in "mancano due camminate" su una settimana quasi finita, pianificata con due.
+     *
+     * <p><b>Si scrive solo quando qualcosa cambia davvero</b>, e solo la prima volta nella
+     * settimana. Nessuna riga per una settimana vuol dire che nessuno ha toccato niente, e allora i
+     * valori in vigore sono quelli correnti: chi non cambia mai i suoi obiettivi — quasi tutti — non
+     * si porta dietro nemmeno una riga. E il secondo cambio della stessa settimana trova lo scatto
+     * gia' li' e non lo tocca, perche' i bersagli di una settimana sono quelli del suo lunedi', non
+     * quelli dell'ultima volta che si e' cambiato idea dentro di essa.
+     *
+     * <p>Il confronto e' sui due numeri e basta. Risalvare l'elenco senza toccarli — cosa che
+     * succede a ogni salvataggio della pagina obiettivi e del modulo della settimana — non deve
+     * congelare niente, o il primo salvataggio innocuo fisserebbe la settimana e i cambi veri dopo
+     * di esso non verrebbero piu' scritti.
+     */
+    private void freezeThisWeek(UUID userId, LocalDate weekMonday,
+            List<AthleteDiscipline> incoming) {
+
+        if (weekMonday == null) {
+            return;
+        }
+        List<AthleteDiscipline> before = findFor(userId);
+        if (before.isEmpty() || !targetsDiffer(before, incoming)) {
+            return;
+        }
+        Integer already = jdbc.queryForObject(
+                "SELECT count(*) FROM week_targets WHERE user_id = ? AND week_monday = ?",
+                Integer.class, userId, java.sql.Date.valueOf(weekMonday));
+        if (already != null && already > 0) {
+            return;
+        }
+        for (AthleteDiscipline discipline : before) {
+            jdbc.update("""
+                    INSERT INTO week_targets
+                        (user_id, week_monday, discipline, weekly_km, weekly_sessions)
+                    VALUES (?, ?, ?, ?, ?)
+                    """, userId, java.sql.Date.valueOf(weekMonday), discipline.sport().id(),
+                    discipline.weeklyKm(), discipline.weeklySessions());
+        }
+    }
+
+    /** Vero quando almeno un bersaglio settimanale non e' piu' quello di prima. */
+    private static boolean targetsDiffer(List<AthleteDiscipline> before,
+            List<AthleteDiscipline> after) {
+
+        Map<SportType, AthleteDiscipline> now = new EnumMap<>(SportType.class);
+        after.forEach(discipline -> now.put(discipline.sport(), discipline));
+
+        // Una disciplina tolta e' un cambio quanto un numero diverso: la settimana in corso la
+        // chiedeva ancora.
+        if (before.size() != now.size()) {
+            return true;
+        }
+        for (AthleteDiscipline was : before) {
+            AthleteDiscipline is = now.get(was.sport());
+            if (is == null
+                    || !java.util.Objects.equals(was.weeklySessions(), is.weeklySessions())
+                    || compareKm(was.weeklyKm(), is.weeklyKm()) != 0) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Due distanze, confrontate per valore: 15 e 15.00 sono lo stesso bersaglio. */
+    private static int compareKm(java.math.BigDecimal was, java.math.BigDecimal is) {
+        if (was == null || is == null) {
+            return was == is ? 0 : 1;
+        }
+        return was.compareTo(is);
+    }
+
+    /**
+     * Le discipline come erano all'inizio di una settimana, per giudicare quella settimana.
+     *
+     * <p>Lo scatto se c'e', quello che vale adesso se non c'e'. Nessuno scatto vuol dire che in
+     * quella settimana nessuno ha cambiato niente, quindi i valori correnti <em>sono</em> quelli con
+     * cui e' stata pianificata.
+     *
+     * <p>Gli abbinamenti non ci sono, e non servono: lo scatto risponde alla domanda "quanto doveva
+     * fare", e con chi condivide la giornata non c'entra.
+     */
+    public List<AthleteDiscipline> findForWeek(UUID userId, LocalDate weekMonday) {
+        List<AthleteDiscipline> frozen = jdbc.query("""
+                SELECT discipline, weekly_km, weekly_sessions, NULL AS same_day_as
+                FROM week_targets
+                WHERE user_id = ? AND week_monday = ?
+                """, this::map, userId, java.sql.Date.valueOf(weekMonday));
+        return frozen.isEmpty() ? findFor(userId)
+                : frozen.stream().sorted((a, b) -> a.sport().compareTo(b.sport())).toList();
     }
 
     private AthleteDiscipline map(ResultSet rs, int row) throws SQLException {
