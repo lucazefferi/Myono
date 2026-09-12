@@ -370,6 +370,17 @@ public class PlanProposalService {
                    ignores a dislocated collarbone is worse than no week at all.
                 2. ONLY THE DISCIPLINES THEY TRAIN. You are given the list. A discipline that is not
                    on it will be discarded before they ever see it, so proposing one wastes a line.
+                2b. THE DAYS THEY DECLARED ARE NOT SUGGESTIONS. A block headed HOW THE WEEK DIVIDES
+                   INTO DAYS tells you which disciplines share a date and which get one to
+                   themselves. A pair listed TOGETHER goes on ONE date: both sessions, the same day,
+                   every time - gym Tuesday and the walk on Wednesday is TWO days and is wrong, even
+                   though it contains both sessions. A discipline listed ON ITS OWN never shares a
+                   date with anything. This is not a preference to weigh against spreading the week
+                   out: it is how this person trains, and they chose it from a dropdown to tell you.
+                   Splitting a declared pair across two days has been reported twice. It is now
+                   repaired in code before the athlete sees the week - the sessions are dragged onto
+                   one date whatever you answer - so a split pair does not survive, it only makes
+                   the week you wrote and the week they read two different weeks.
                 3. DO NOT STEP UP THE LOAD. Look at what they have actually done in the last two
                    weeks and stay near it. A week that is much bigger than the one before is how
                    people get injured, and this is the single most common way a generated plan does
@@ -1122,6 +1133,7 @@ public class PlanProposalService {
                     proposal.add(session);
                 }
             }
+            joinDeclaredPairs(proposal, declared);
             return proposal;
 
         } catch (Exception notJson) {
@@ -1129,6 +1141,112 @@ public class PlanProposalService {
             log.info("Training plan reply was not usable JSON: {}", notJson.toString());
             return null;
         }
+    }
+
+    /**
+     * Le discipline che l'atleta ha dichiarato insieme finiscono sulla stessa data, in codice.
+     *
+     * <p><b>Perche' non basta chiederlo.</b> Il prompt lo chiede in due posti - il blocco HOW THE
+     * WEEK DIVIDES INTO DAYS fra i fatti e la regola 2b fra le regole - ed e' stato scavalcato lo
+     * stesso: <i>"non considera l'insieme a"</i>, riferito la seconda volta con palestra il martedi'
+     * e camminata il mercoledi', poi palestra il sabato e camminata la domenica. Due sedute giuste,
+     * quattro giornate invece di due.
+     *
+     * <p>Questa e' la funzione dove essere scavalcati costa, ed e' scritto in cima a questa classe:
+     * un piano generato male viene <em>seguito</em>. Le altre regole che contano hanno gia' tutte un
+     * controllo in Java dopo la risposta - le discipline non allenate, le date fuori settimana, i
+     * numeri impossibili - e questa e' la stessa cosa per la stessa ragione.
+     *
+     * <p><b>Spostata e non scartata,</b> che e' l'eccezione alla regola di sopra ("si scarta, non si
+     * ripara"). Scartare una camminata perche' e' finita nel giorno sbagliato toglierebbe
+     * allenamento a chi non ha sbagliato niente. E spostarla non e' inventare: l'atleta ha detto
+     * <em>stesso giorno</em>, quindi la data giusta e' gia' scritta nella sua dichiarazione e qui si
+     * applica soltanto. E' la stessa operazione che farebbe lui trascinando la seduta, e passa dallo
+     * stesso metodo.
+     *
+     * <p><b>L'ancora e' la disciplina con piu' sedute</b> del gruppo, e le sue date sono le giornate
+     * del gruppo: sono il numero massimo, quindi ogni altro membro ci sta. A pari merito vince la
+     * prima dichiarata. Chi e' gia' su una giornata del gruppo se la tiene - e se la prende prima
+     * degli altri - e chi non c'e' va sulla giornata libera piu' vicina a dove il modello l'aveva
+     * messo, cosi' la spaziatura che aveva in mente si perde il meno possibile.
+     *
+     * <p>Niente ancora, niente da fare: se il modello ha proposto una sola delle due discipline non
+     * c'e' nessuna coppia da unire, e inventare la seduta mancante sarebbe questa applicazione che
+     * scrive allenamento e lo attribuisce al coach.
+     */
+    static void joinDeclaredPairs(PlanProposal proposal, List<AthleteDiscipline> declared) {
+        for (DayGroup group : dayGroups(declared)) {
+            if (group.isAlone()) {
+                continue;
+            }
+
+            java.util.Map<SportType, List<PlanProposalSession>> bySport =
+                    new java.util.LinkedHashMap<>();
+            for (SportType member : group.members()) {
+                for (PlanProposalSession session : proposal.getSessions()) {
+                    if (session.getSport() == member) {
+                        bySport.computeIfAbsent(member, key -> new ArrayList<>()).add(session);
+                    }
+                }
+            }
+            if (bySport.size() < 2) {
+                continue;
+            }
+
+            SportType anchor = null;
+            for (SportType member : bySport.keySet()) {
+                if (anchor == null || bySport.get(member).size() > bySport.get(anchor).size()) {
+                    anchor = member;
+                }
+            }
+            List<LocalDate> days = bySport.get(anchor).stream()
+                    .map(PlanProposalSession::getPlannedOn)
+                    .distinct()
+                    .sorted()
+                    .toList();
+
+            for (java.util.Map.Entry<SportType, List<PlanProposalSession>> entry
+                    : bySport.entrySet()) {
+                if (entry.getKey() == anchor) {
+                    continue;
+                }
+                Set<LocalDate> taken = new java.util.HashSet<>();
+                // Primo giro: chi e' gia' al posto giusto se lo tiene, e lo rivendica prima che un
+                // altro glielo prenda. Al contrario, una seduta gia' a posto verrebbe scalzata.
+                List<PlanProposalSession> toMove = new ArrayList<>();
+                for (PlanProposalSession session : entry.getValue()) {
+                    if (days.contains(session.getPlannedOn()) && taken.add(session.getPlannedOn())) {
+                        continue;
+                    }
+                    toMove.add(session);
+                }
+                for (PlanProposalSession session : toMove) {
+                    LocalDate day = nearestFreeDay(days, taken, session.getPlannedOn());
+                    if (day != null) {
+                        proposal.moveSession(session.getId(), day);
+                        taken.add(day);
+                    }
+                }
+            }
+        }
+    }
+
+    /** La giornata del gruppo ancora libera piu' vicina a dove la seduta stava, o null. */
+    private static LocalDate nearestFreeDay(List<LocalDate> days, Set<LocalDate> taken,
+            LocalDate from) {
+        LocalDate best = null;
+        long bestDistance = Long.MAX_VALUE;
+        for (LocalDate day : days) {
+            if (taken.contains(day)) {
+                continue;
+            }
+            long distance = Math.abs(java.time.temporal.ChronoUnit.DAYS.between(from, day));
+            if (distance < bestDistance) {
+                bestDistance = distance;
+                best = day;
+            }
+        }
+        return best;
     }
 
     /** One session from the reply, or null when it fails any of the checks. */

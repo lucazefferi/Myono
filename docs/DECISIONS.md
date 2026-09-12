@@ -4059,3 +4059,53 @@ ordine**, che è il difetto che difendeva senza saperlo.
 tutte e due le parti. Impedirlo vorrebbe dire far sparire una voce dalla tendina dell'altra
 disciplina appena se ne spunta una, cioè un modulo che si riscrive sotto le dita; e adesso le due
 frecce dicono la stessa cosa invece di contraddirsi, quindi dichiararla due volte non costa niente.
+
+---
+
+## 2026-09-12 (5) — L'"insieme a" garantito in codice, invece che chiesto
+
+**Riferito, la seconda volta:** *"Non considera il 'insieme a'."* Palestra il martedì e camminata il
+mercoledì, poi palestra il sabato e camminata la domenica. Le sedute erano il numero giusto — due e
+due — ma le giornate erano quattro invece di due.
+
+**La prima correzione era arrivata a destinazione, e non è bastata.** Il deploy era in produzione da
+cinque minuti quando lo screenshot è stato scattato (`c231094`, ore 12:36:58 UTC; screenshot alle
+12:41 UTC), e il blocco `HOW THE WEEK DIVIDES INTO DAYS` era nel prompt con dentro *"never split them
+across two days"*. Il modello l'ha scavalcato lo stesso. Va detto per intero, perché la conclusione
+che ne segue non è "scriviamolo più forte".
+
+**Una cosa il prompt però non ce l'aveva davvero:** il blocco stava fra i *fatti sull'atleta* e non
+fra le regole, e l'elenco intitolato "THE RULES, in the order they matter" non diceva una parola
+sull'appaiamento. Adesso è la **regola 2b**, subito dopo quella sulle discipline permesse, perché è
+la stessa classe di cosa: una dichiarazione esplicita dell'atleta, non una preferenza da bilanciare.
+
+**Ma la garanzia è in Java, e questa è la decisione.** In cima a questa classe c'è già scritto che è
+l'unica funzione in cui essere scavalcati costa — *un piano generato male viene seguito* — e che ogni
+regola che conta ha anche un controllo dopo la risposta: le discipline non allenate, le date fuori
+settimana, i numeri impossibili. L'appaiamento era l'ultima regola che viveva solo nel prompt, ed è
+l'unica che sia stata riferita due volte.
+
+**Spostata e non scartata**, che è l'eccezione dichiarata alla regola di questa classe ("si scarta,
+non si ripara"). Scartare una camminata perché è finita nel giorno sbagliato toglierebbe allenamento
+a chi non ha sbagliato niente. E spostarla non è inventare: l'atleta ha detto *stesso giorno*, quindi
+la data giusta è già scritta nella sua dichiarazione e il codice la applica soltanto — con lo stesso
+metodo (`moveSession`) che usa lui quando trascina una seduta.
+
+**Come si sceglie la data.** L'ancora è la disciplina del gruppo con più sedute, e le sue date sono
+le giornate del gruppo: è il numero massimo, quindi ogni altro membro ci sta. A pari merito vince la
+prima dichiarata. Chi è già su una giornata del gruppo se la tiene — e se la prende **prima** degli
+altri, altrimenti una seduta già a posto verrebbe scalzata — e chi non c'è va sulla giornata libera
+**più vicina** a dove il modello l'aveva messa, così la spaziatura che aveva in mente si perde il
+meno possibile.
+
+**Quello che deliberatamente non fa.** Se il modello ha proposto una sola delle due discipline, non
+unisce niente e non aggiunge la seduta mancante: sarebbe questa applicazione che scrive allenamento e
+lo attribuisce al coach. Il numero di sedute è una cosa che la quota già difende; questa funzione
+sposta date e basta, e non tocca il "giorno suo" — che con la prima correzione ha smesso di sbagliare
+(nella settimana riferita la corsa era finalmente da sola tutte e due le volte).
+
+`DeclaredPairsEndUpOnOneDayTest` ricostruisce la settimana esatta dello screenshot e sette casi
+intorno: due sedute della stessa disciplina che non devono accavallarsi sulla stessa data — il modo
+ovvio di sbagliare questa riparazione — l'ancora che è la disciplina più impegnata, la metà mancante
+che non si inventa, e chi non ha dichiarato coppie e si tiene la settimana che il coach ha scritto.
+Verificato che morda: disattivata la riparazione, ne falliscono quattro.
