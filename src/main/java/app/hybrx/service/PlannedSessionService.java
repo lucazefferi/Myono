@@ -264,24 +264,89 @@ public class PlannedSessionService {
      */
     @Transactional(readOnly = true)
     public WeekAtAGlance thisWeek(UUID userId) {
+        return weeksAround(userId, 0, 0).get(0);
+    }
+
+    /**
+     * Una finestra di settimane attorno a quella di adesso, in <b>una sola lettura</b>.
+     *
+     * <p><b>Chiesto scorrendo la striscia:</b> <i>"scorrendo a sinistra si deve poter vedere la
+     * settimana seguente, scorrendo a destra devo poter retrocedere e vedere la settimana
+     * passata"</i>. Le colonne sono diventate un carosello, e un carosello ha bisogno dei vicini
+     * gia' pronti: quello che si vede scorrere col dito e' roba che e' gia' nella pagina.
+     *
+     * <p><b>Una lettura, non una per settimana.</b> Il modo ovvio - chiamare tre volte il metodo che
+     * costruisce una settimana - triplicherebbe due interrogazioni in cima alla pagina piu' guardata
+     * dell'applicazione, per disegnare due colonne che quasi nessuno scorrera'. Qui le sedute e gli
+     * allenamenti dell'intero intervallo si leggono una volta e si dividono per settimana in memoria.
+     *
+     * <p>Il resto del calcolo non cambia di una riga: gli stati di un giorno si decidono rispetto a
+     * <em>oggi</em>, non rispetto alla settimana che lo contiene, quindi una settimana passata esce
+     * con le sue croci e una futura con tutto ancora da fare senza che nessuno glielo dica.
+     *
+     * @param from quante settimane indietro partire (negativo o zero)
+     * @param to quante settimane avanti arrivare (positivo o zero)
+     * @return una settimana per ogni scatto da {@code from} a {@code to}, in quest'ordine
+     */
+    @Transactional(readOnly = true)
+    public List<WeekAtAGlance> weeksAround(UUID userId, int from, int to) {
         LocalDate today = clock.today(userId);
-        TrainingWeek week = TrainingWeek.containing(today);
         ZoneId zone = clock.zoneOf(userId);
+        TrainingWeek first = TrainingWeek.containing(today.plusWeeks(from));
+        TrainingWeek last = TrainingWeek.containing(today.plusWeeks(to));
 
-        List<PlannedSession> booked = sessions.between(userId, week.monday(), week.sunday());
-        List<PlannedSessionView> plan = view(userId, booked);
+        List<PlannedSession> booked = sessions.between(userId, first.monday(), last.sunday());
+        List<PlannedSessionView> whole = view(userId, booked);
+        List<Activity> unplanned = looseWorkouts(userId, booked, first.monday(), last.sunday(), zone);
 
+        List<WeekAtAGlance> weeks = new ArrayList<>();
+        for (int offset = from; offset <= to; offset++) {
+            TrainingWeek week = TrainingWeek.containing(today.plusWeeks(offset));
+            weeks.add(oneWeek(week, today, zone,
+                    whole.stream()
+                            .filter(session -> !session.plannedOn().isBefore(week.monday())
+                                    && !session.plannedOn().isAfter(week.sunday()))
+                            .toList(),
+                    unplanned.stream()
+                            .filter(activity -> within(activity, week, zone))
+                            .toList()));
+        }
+        return List.copyOf(weeks);
+    }
+
+    private static boolean within(Activity activity, TrainingWeek week, ZoneId zone) {
+        LocalDate day = activity.getStartTime().atZone(zone).toLocalDate();
+        return !day.isBefore(week.monday()) && !day.isAfter(week.sunday());
+    }
+
+    /** Gli allenamenti registrati che nessuna seduta ha gia' chiuso. */
+    private List<Activity> looseWorkouts(UUID userId, List<PlannedSession> booked,
+            LocalDate from, LocalDate to, ZoneId zone) {
         java.util.Set<UUID> closed = booked.stream()
                 .map(PlannedSession::getDoneActivityId)
                 .filter(java.util.Objects::nonNull)
                 .collect(java.util.stream.Collectors.toSet());
-        List<Activity> unplanned = activities.findByUserIdAndStartTimeBetweenOrderByStartTimeAsc(
+        return activities.findByUserIdAndStartTimeBetweenOrderByStartTimeAsc(
                         userId,
-                        week.monday().atStartOfDay(zone).toInstant(),
-                        week.sunday().plusDays(1).atStartOfDay(zone).toInstant())
+                        from.atStartOfDay(zone).toInstant(),
+                        to.plusDays(1).atStartOfDay(zone).toInstant())
                 .stream()
                 .filter(activity -> !closed.contains(activity.getId()))
                 .toList();
+    }
+
+    /**
+     * Le sette colonne di una settimana, dalle righe che la riguardano.
+     *
+     * <p>Non legge niente: riceve gia' filtrato quello che le serve. E' il corpo che stava dentro
+     * {@code thisWeek}, staccato quando la striscia e' diventata un carosello — perche' il conto e'
+     * lo stesso per tutte le settimane e a cambiare era solo da dove arrivano le righe.
+     *
+     * @param today l'oggi dell'atleta, che decide cos'e' passato: <b>non</b> il lunedi' di questa
+     *     settimana, o una settimana futura uscirebbe piena di croci
+     */
+    private WeekAtAGlance oneWeek(TrainingWeek week, LocalDate today, ZoneId zone,
+            List<PlannedSessionView> plan, List<Activity> unplanned) {
 
         List<WeekAtAGlance.Day> days = new ArrayList<>();
         // Workouts still looking for a session to belong to, so one workout closes one session.

@@ -200,6 +200,41 @@ public record WeekAtAGlance(List<Day> days) {
         }
     }
 
+    /** Il lunedi' di questa settimana, che e' anche la sua identita'. */
+    public LocalDate monday() {
+        return days.get(0).day();
+    }
+
+    /**
+     * Quante settimane separa questa da quella di oggi: 0 questa, -1 la scorsa, +1 la prossima.
+     *
+     * <p>Contate in Java e non nel foglio, come ogni altra differenza fra due date qui dentro. La
+     * pagina ne ha bisogno per scegliere come chiamarla, e "la settimana scorsa" e "fra due
+     * settimane" sono la stessa sottrazione con due esiti diversi.
+     */
+    public long weeksFrom(LocalDate today) {
+        return java.time.temporal.ChronoUnit.WEEKS.between(
+                today.with(java.time.DayOfWeek.MONDAY), monday());
+    }
+
+    /**
+     * "8 – 14 set", per le settimane che non hanno un nome.
+     *
+     * <p>Questa, la scorsa e la prossima si chiamano per nome, perche' e' cosi' che se ne parla.
+     * Oltre, un nome non c'e' — "fra tre settimane" e' un conto da rifare ogni volta che si guarda -
+     * e allora restano i giorni.
+     */
+    public String rangeLabel(Locale locale) {
+        java.time.format.DateTimeFormatter day =
+                java.time.format.DateTimeFormatter.ofPattern("d", locale);
+        java.time.format.DateTimeFormatter dayMonth =
+                java.time.format.DateTimeFormatter.ofPattern("d MMM", locale);
+        LocalDate sunday = monday().plusDays(6);
+        return (monday().getMonth() == sunday.getMonth()
+                ? day.format(monday()) : dayMonth.format(monday()))
+                + " – " + dayMonth.format(sunday);
+    }
+
     /**
      * Nothing planned and nothing done: there is no week here to draw.
      *

@@ -29,8 +29,141 @@
   Costs nothing. It is the athlete's own sessions, their own workouts and a subtraction, so it can
   be first on the page and right every time, with no budget guarding it.
 */-->
-<ul class="week-strip" th:if="${weekGlance != null and !weekGlance.isEmpty()}">
-    <li th:each="col : ${weekGlance.days()}" class="week-day"
+<!--/*
+  ---------- il carosello delle settimane ----------
+
+  CHIESTO SCORRENDO LA STRISCIA: "scorrendo a sinistra si deve poter vedere la settimana seguente, e
+  scorrendo a destra devo poter retrocedere e vedere la settimana passata. Sfoggino dei simboli <
+  a sx e > a dx per scorrere settimane." E subito dopo: "la settimana deve scorrere dinamicamente in
+  base al tocco dell'utente".
+
+  IL GESTO LO FA IL BROWSER, non noi. La pista e' un contenitore che scorre in orizzontale con
+  scroll-snap: il dito trascina, la settimana segue, l'inerzia e il rimbalzo a fine corsa sono quelli
+  del sistema. Scritto a mano - toccare l'inizio, misurare, spostare - sarebbe un'imitazione peggiore
+  di una cosa che ogni telefono fa gia' bene, e sarebbe l'unica parte dell'applicazione che smette di
+  funzionare se lo script non arriva.
+
+  LE TRE SETTIMANE SONO GIA' QUI. Quello che si vede scorrere e' roba gia' nella pagina, non una
+  richiesta che parte quando il dito si muove - un carosello che va a prendere il pannello mentre lo
+  si trascina mostra un buco. Costano una lettura sola in tutto: vedi weeksAround.
+
+  LE FRECCE SONO COLLEGAMENTI VERI, non bottoni che chiamano una funzione. Portano alla stessa pagina
+  con un'altra settimana al centro, quindi funzionano anche senza JavaScript, e con lo script
+  addosso app.js le intercetta e fa scorrere la pista invece di ricaricare.
+*/-->
+<div class="week-carousel" th:fragment="weeks" th:if="${weekWindow != null}">
+
+    <a class="week-nav week-nav-prev" th:href="@{/dashboard(week=${weekOffset - 1})} + '#settimana'"
+       th:attr="aria-label=#{week.previous}" data-week-step="-1">&#8249;</a>
+
+    <!--/* Lo scorrimento parte dal pannello centrale, non dal primo: senza script si arriva sulla
+         settimana scorsa e si scorre col dito, con lo script app.js centra quella di oggi. */-->
+    <div class="week-track" id="settimana" data-week-track>
+        <!--/* La variabile del ciclo NON si chiama "week", e non e' una preferenza di stile: il
+             frammento qui sotto ha un parametro che si chiama cosi', e Thymeleaf lo mette in scope
+             prima di valutare l'argomento - quindi ${week} arriverebbe nullo e la pagina si
+             fermerebbe a meta' con stato 200, che in questo progetto e' gia' costato una mattina. */-->
+        <section class="week-panel" th:each="sette : ${weekWindow}"
+                 th:classappend="${sette.weeksFrom(today) == weekOffset} ? 'week-panel-here' : ''"
+                 th:attr="data-week-offset=${sette.weeksFrom(today)}">
+
+            <!--/* Di quale settimana si tratta, dentro il pannello e non sopra la pista: cosi'
+                 scorre insieme alle sue colonne e nessuno script deve tenerla aggiornata. */-->
+            <p class="week-panel-when" th:switch="${sette.weeksFrom(today)}">
+                <span th:case="0" th:text="#{week.when.this}">This week</span>
+                <span th:case="-1" th:text="#{week.when.last}">Last week</span>
+                <span th:case="1" th:text="#{week.when.next}">Next week</span>
+                <span th:case="*" th:text="${sette.rangeLabel(#locale)}">8 – 14 set</span>
+            </p>
+
+            <th:block th:replace="~{fragments/week-strip :: days(${sette})}"></th:block>
+        </section>
+    </div>
+
+    <a class="week-nav week-nav-next" th:href="@{/dashboard(week=${weekOffset + 1})} + '#settimana'"
+       th:attr="aria-label=#{week.next}" data-week-step="1">&#8250;</a>
+</div>
+
+
+<!--/*
+  And what it adds up to. One sentence, and the only reading of the week on the page.
+
+  There were two, and they contradicted each other in the same card: this box said "hai saltato
+  qualcosa, ma sei ancora in tempo" while the line under the card said "la settimana e' completa".
+  Reported with both circled - "perche' questa discordanza? e' corretto quello sotto, mostriamo solo
+  un'informazione e che sia quella corretta". They were computed from different things: this one
+  counted the rows on the calendar, that one the targets the athlete gave themselves. A run moved
+  from Tuesday to Wednesday breaks a row and meets a target, which is why only one of the two could
+  be right - and it is the one about targets.
+
+  So the sentence now comes from nextWorkout, the same arithmetic that used to print it lower down,
+  and this box - the one with the coloured edge, the one asked to stay - is where it is printed.
+  The columns above keep saying what happened on which day. That is a record, not a verdict.
+*/-->
+<p class="week-verdict verdict-nothing_planned"
+   th:if="${nextWorkout != null and !nextWorkout.hasTargets()}"
+   th:text="#{week.verdict.nothing_planned}">
+    You have not planned anything for this week yet.
+</p>
+<p class="week-verdict verdict-complete" th:if="${nextWorkout != null and nextWorkout.isWeekMet()}"
+   th:text="#{week.verdict.complete}">
+    Your week is done. Anything more is a bonus.
+</p>
+<!--/*
+  ---------- la prossima data segnata ----------
+
+  QUI C'ERA "per completare la settimana manca ancora: 5,5 km di Corsa, 1 seduta di Camminata, 1
+  seduta di Palestra", ed e' stata cancellata con una croce: "elimina il commento sotto al
+  calendario e sostituiscilo col reminder del prossimo evento salvato... l'utente vede gia' cosa
+  manca e cosa no".
+
+  Ha ragione, ed e' una cosa sola detta due volte: le sette colonne qui sopra portano gia' la spunta,
+  la croce, la disciplina e i chilometri previsti di ogni giorno. Quella frase li rileggeva e li
+  risommava in prosa - lo stesso contenuto nella forma che si legge piu' lentamente, sotto la forma
+  che si legge senza leggere.
+
+  Al suo posto va la cosa che le colonne NON possono dire: quanto manca alla prossima data segnata.
+  La striscia mostra sette giorni, una gara puo' essere fra cinque mesi, e "fra 23 giorni" e' un
+  numero che non sta in nessuna colonna.
+
+  Il conto dei giorni e' fatto in Java (AthleteEventView), come tutto il resto qui dentro: e' il
+  verso del tempo, cioe' la cosa che questa funzione e' nata per non perdere piu'.
+
+  NOTA: nextWorkout.gaps() resta e non e' codice morto - e' quello che il coach legge in
+  appendPlanCoverage e in PlanProposalService per sapere cosa manca davvero alla settimana. Qui
+  smette solo di essere stampato.
+*/-->
+<a class="week-next-event" th:if="${nextEvent != null}" th:href="@{/planned} + '#mese'">
+    <span class="next-planned-eyebrow" th:text="#{week.nextEvent.eyebrow}">Coming up</span>
+    <span class="week-next-event-what">
+        <th:block th:replace="~{fragments/icons :: icon('calendar')}"></th:block>
+        <span class="week-next-event-title" th:text="${nextEvent.title()}">Mezza di Verona</span>
+    </span>
+    <span class="week-next-event-when">
+        <span th:text="${nextEvent.dayLabel()}">12/10/2026</span>
+        <span class="week-next-event-away" th:if="${nextEvent.isToday()}"
+              th:text="#{event.away.today}">today</span>
+        <span class="week-next-event-away" th:unless="${nextEvent.isToday()}"
+              th:text="#{event.away.ahead(${nextEvent.days()})}">in 23 days</span>
+    </span>
+</a>
+
+</th:block>
+
+<!--/*
+  ---------- le sette colonne di UNA settimana ----------
+
+  FUORI dal blocco qui sopra, di proposito. Stava dentro, e dentro un frammento un elemento non e'
+  solo una definizione: e' anche markup che si rende quando si rende il blocco che lo contiene.
+  Quindi rendere la carta disegnava il carosello e poi, sotto, queste sette colonne una seconda volta
+  - con il parametro `week` mai passato, cioe' nullo, cioe' un'eccezione a meta' pagina.
+
+  E' la stessa trappola del `#{...}` annidato: la pagina si ferma a meta' con stato 200, la risposta
+  arriva troncata e con essa sparisce lo script in fondo al layout. Stavolta l'ha trovata un test che
+  RENDE il frammento invece di leggerlo, che e' l'unico modo in cui si trova.
+*/-->
+<ul class="week-strip" th:fragment="days(week)">
+    <li th:each="col : ${week.days()}" class="week-day"
         th:classappend="${col.stateClass()}
                 + (${col.isToday(today)} ? ' week-day-today' : '')
                 + (${col.isPast(today)} ? ' week-day-past' : '')
@@ -179,71 +312,6 @@
         </span>
     </li>
 </ul>
-
-<!--/*
-  And what it adds up to. One sentence, and the only reading of the week on the page.
-
-  There were two, and they contradicted each other in the same card: this box said "hai saltato
-  qualcosa, ma sei ancora in tempo" while the line under the card said "la settimana e' completa".
-  Reported with both circled - "perche' questa discordanza? e' corretto quello sotto, mostriamo solo
-  un'informazione e che sia quella corretta". They were computed from different things: this one
-  counted the rows on the calendar, that one the targets the athlete gave themselves. A run moved
-  from Tuesday to Wednesday breaks a row and meets a target, which is why only one of the two could
-  be right - and it is the one about targets.
-
-  So the sentence now comes from nextWorkout, the same arithmetic that used to print it lower down,
-  and this box - the one with the coloured edge, the one asked to stay - is where it is printed.
-  The columns above keep saying what happened on which day. That is a record, not a verdict.
-*/-->
-<p class="week-verdict verdict-nothing_planned"
-   th:if="${nextWorkout != null and !nextWorkout.hasTargets()}"
-   th:text="#{week.verdict.nothing_planned}">
-    You have not planned anything for this week yet.
-</p>
-<p class="week-verdict verdict-complete" th:if="${nextWorkout != null and nextWorkout.isWeekMet()}"
-   th:text="#{week.verdict.complete}">
-    Your week is done. Anything more is a bonus.
-</p>
-<!--/*
-  ---------- la prossima data segnata ----------
-
-  QUI C'ERA "per completare la settimana manca ancora: 5,5 km di Corsa, 1 seduta di Camminata, 1
-  seduta di Palestra", ed e' stata cancellata con una croce: "elimina il commento sotto al
-  calendario e sostituiscilo col reminder del prossimo evento salvato... l'utente vede gia' cosa
-  manca e cosa no".
-
-  Ha ragione, ed e' una cosa sola detta due volte: le sette colonne qui sopra portano gia' la spunta,
-  la croce, la disciplina e i chilometri previsti di ogni giorno. Quella frase li rileggeva e li
-  risommava in prosa - lo stesso contenuto nella forma che si legge piu' lentamente, sotto la forma
-  che si legge senza leggere.
-
-  Al suo posto va la cosa che le colonne NON possono dire: quanto manca alla prossima data segnata.
-  La striscia mostra sette giorni, una gara puo' essere fra cinque mesi, e "fra 23 giorni" e' un
-  numero che non sta in nessuna colonna.
-
-  Il conto dei giorni e' fatto in Java (AthleteEventView), come tutto il resto qui dentro: e' il
-  verso del tempo, cioe' la cosa che questa funzione e' nata per non perdere piu'.
-
-  NOTA: nextWorkout.gaps() resta e non e' codice morto - e' quello che il coach legge in
-  appendPlanCoverage e in PlanProposalService per sapere cosa manca davvero alla settimana. Qui
-  smette solo di essere stampato.
-*/-->
-<a class="week-next-event" th:if="${nextEvent != null}" th:href="@{/planned} + '#mese'">
-    <span class="next-planned-eyebrow" th:text="#{week.nextEvent.eyebrow}">Coming up</span>
-    <span class="week-next-event-what">
-        <th:block th:replace="~{fragments/icons :: icon('calendar')}"></th:block>
-        <span class="week-next-event-title" th:text="${nextEvent.title()}">Mezza di Verona</span>
-    </span>
-    <span class="week-next-event-when">
-        <span th:text="${nextEvent.dayLabel()}">12/10/2026</span>
-        <span class="week-next-event-away" th:if="${nextEvent.isToday()}"
-              th:text="#{event.away.today}">today</span>
-        <span class="week-next-event-away" th:unless="${nextEvent.isToday()}"
-              th:text="#{event.away.ahead(${nextEvent.days()})}">in 23 days</span>
-    </span>
-</a>
-
-</th:block>
 
 </body>
 </html>

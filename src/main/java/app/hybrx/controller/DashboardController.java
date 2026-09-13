@@ -4,6 +4,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.EnumSet;
 import app.hybrx.dto.AthleteEventView;
+import app.hybrx.dto.WeekAtAGlance;
 import app.hybrx.dto.SetupBanner;
 
 import java.util.ArrayList;
@@ -14,6 +15,7 @@ import java.util.stream.Collectors;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import app.hybrx.dto.ActivitySummary;
 import app.hybrx.dto.DailyCheckInForm;
@@ -135,8 +137,19 @@ public class DashboardController {
     // Only /dashboard now: "/" is the public page, and LandingController sends an athlete who is
     // already signed in here. Two mappings for one screen would have meant the sales page and the
     // dashboard both claiming the root.
+    /**
+     * Quante settimane avanti e indietro si puo' scorrere la striscia.
+     *
+     * <p>Un trimestre per parte. Oltre, la striscia non e' piu' il programma della settimana ma un
+     * archivio, e per quello ci sono lo storico e il calendario del mese. Serve anche a chiudere la
+     * porta a {@code ?week=100000}, che altrimenti sarebbe una lettura su un intervallo assurdo
+     * chiesta da chiunque sappia scrivere un indirizzo.
+     */
+    private static final int FURTHEST_WEEK = 12;
+
     @GetMapping("/dashboard")
-    public String dashboard(Model model, jakarta.servlet.http.HttpServletRequest request) {
+    public String dashboard(Model model, jakarta.servlet.http.HttpServletRequest request,
+            @RequestParam(name = "week", required = false) Integer week) {
         CurrentUser user = currentUserProvider.get();
         // Where a slow render went, logged only when it was slow. A load test found this page at a
         // p95 of fourteen seconds with about a second and a half of database behind it, no pool
@@ -213,12 +226,26 @@ public class DashboardController {
         // Quella verso cui si sta andando, o null. "Oggi" conta come prossima: il giorno della gara
         // e' il giorno in cui il promemoria serve di piu'.
         model.addAttribute("nextEvent", AthleteEventView.nextOf(marked));
-        // The week as seven columns, with a tick or a cross on each session. Arithmetic over rows
-        // already held - no completion, so it can be first on the page and right every time.
-        //
-        // Con addosso le date segnate: "rendi evidente dove ho fissato un evento". La striscia e' la
-        // prima cosa che si guarda aprendo la home, e una gara di domenica cambia il mercoledi'.
-        model.addAttribute("weekGlance", planned.thisWeek(user.id()).withEvents(marked));
+        /*
+          La striscia, e le due settimane che le stanno accanto.
+
+          "Scorrendo a sinistra si deve poter vedere la settimana seguente, scorrendo a destra devo
+          poter retrocedere e vedere la settimana passata." Quello che si scorre col dito e' roba
+          gia' nella pagina: un carosello che va a prendere il pannello mentre lo si trascina mostra
+          un buco. Costano una lettura sola in tutto - vedi weeksAround.
+
+          Con addosso le date segnate: "rendi evidente dove ho fissato un evento". Una gara di
+          domenica cambia il mercoledi', e si deve vedere anche scorrendo avanti di una settimana.
+        */
+        int centre = Math.max(-FURTHEST_WEEK, Math.min(FURTHEST_WEEK, week == null ? 0 : week));
+        List<WeekAtAGlance> window = planned.weeksAround(user.id(), centre - 1, centre + 1).stream()
+                .map(seven -> seven.withEvents(marked))
+                .toList();
+        model.addAttribute("weekOffset", centre);
+        model.addAttribute("weekWindow", window);
+        // La settimana al centro: e' quella che il resto della carta commenta, e a cui si riferisce
+        // "isEmpty" quando non c'e' niente da disegnare.
+        model.addAttribute("weekGlance", window.get(1));
         trace.mark("planned");
         // The invitation to plan, and which of its two wordings: "finisce stasera" on the Sunday,
         // "è finita" on the Monday. NONE every other day and once the week ahead has anything in it.

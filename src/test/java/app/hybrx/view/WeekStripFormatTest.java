@@ -247,15 +247,21 @@ class WeekStripFormatTest {
         return css.substring(open, css.indexOf('}', open));
     }
 
-    /** Il frammento reso, con addosso solo quello che gli serve per stare in piedi. */
+    /**
+     * Le sette colonne, rese da sole.
+     *
+     * <p>Il frammento {@code days(week)} e non la carta intera: da quando la striscia e' un
+     * carosello, la carta vuole anche la finestra delle tre settimane e le frecce, che qui non
+     * c'entrano niente. Quello che questo test guarda e' cosa c'e' dentro una colonna.
+     */
     private static String render(WeekAtAGlance week) {
-        return render(context -> {
-            context.setVariable("weekGlance", week);
+        return render("days", context -> {
+            context.setVariable("week", week);
             context.setVariable("today", MONDAY);
         });
     }
 
-    private static String render(Consumer<WebContext> model) {
+    private static String render(String fragment, Consumer<WebContext> model) {
         ClassLoaderTemplateResolver templates = new ClassLoaderTemplateResolver();
         templates.setPrefix("templates/");
         templates.setSuffix(".html");
@@ -290,6 +296,6 @@ class WeekStripFormatTest {
                 new ThymeleafEvaluationContext(spring, null));
         model.accept(context);
         return ((TemplateEngine) engine).process(
-                "fragments/week-strip", java.util.Set.of("strip"), context);
+                "fragments/week-strip", java.util.Set.of(fragment), context);
     }
 }

@@ -2539,3 +2539,88 @@
   aggiorna();
   window.setInterval(aggiorna, 1000);
 })();
+
+/*
+  ---------- il carosello delle settimane ----------
+
+  "La settimana deve scorrere dinamicamente in base al tocco dell'utente."
+
+  QUESTO SCRIPT NON GESTISCE IL GESTO, e' il punto. Trascinare, l'inerzia, il rimbalzo a fine corsa e
+  l'aggancio al pannello li fa il browser, perche' la pista e' un contenitore che scorre in
+  orizzontale con scroll-snap (vedi .week-track nel foglio di stile). Scritto a mano - toccare
+  l'inizio, misurare, spostare - sarebbe un'imitazione peggiore di una cosa che ogni telefono fa gia'
+  bene, e sarebbe l'unica parte della pagina che smette di funzionare se questo file non arriva.
+
+  Qui restano due cose sole, ed entrambe sono migliorie:
+
+  1. CENTRARE LA SETTIMANA GIUSTA all'apertura. Le tre settimane arrivano in ordine - scorsa, questa,
+     prossima - quindi un contenitore che scorre parte dalla prima, cioe' da quella scorsa. Senza
+     script si arriva li' e si scorre col dito: sbagliato ma non rotto. Con lo script si arriva dove
+     si deve.
+
+  2. FAR SCORRERE LE FRECCE invece di ricaricare. Le frecce sono collegamenti veri a /dashboard?week=N
+     e senza script funzionano cosi' - una pagina nuova, centrata dove si e' chiesto. Con lo script
+     la pista scorre e basta, che e' la stessa cosa senza aspettare la rete.
+
+  Al bordo della finestra la freccia resta un collegamento: oltre le tre settimane che sono in
+  pagina non c'e' niente da far scorrere, e il ricaricamento porta le tre successive.
+*/
+(function () {
+  'use strict';
+
+  function centra(pista, immediato) {
+    var qui = pista.querySelector('.week-panel-here');
+    if (!qui) return;
+    // Senza smooth alla prima passata: la pagina appena aperta deve gia' essere al posto giusto, e
+    // un'animazione all'apertura si legge come uno scatto, non come un movimento.
+    var prima = pista.style.scrollBehavior;
+    if (immediato) pista.style.scrollBehavior = 'auto';
+    pista.scrollLeft = qui.offsetLeft - (pista.clientWidth - qui.clientWidth) / 2;
+    if (immediato) pista.style.scrollBehavior = prima;
+  }
+
+  function prepara(pista) {
+    if (pista.dataset.weekReady) return;
+    pista.dataset.weekReady = '1';
+    centra(pista, true);
+
+    var carosello = pista.closest('.week-carousel');
+    if (!carosello) return;
+
+    carosello.querySelectorAll('[data-week-step]').forEach(function (freccia) {
+      freccia.addEventListener('click', function (evento) {
+        var passo = parseInt(freccia.getAttribute('data-week-step'), 10);
+        var qui = pista.querySelector('.week-panel-here');
+        if (!qui) return;
+        // Dov'e' adesso, non dov'era all'apertura: dopo una scorsa col dito la freccia deve
+        // muoversi di uno da li', se no riporta l'atleta dove non e' piu'.
+        var pannelli = Array.prototype.slice.call(pista.querySelectorAll('.week-panel'));
+        var centro = pista.scrollLeft + pista.clientWidth / 2;
+        var attuale = 0;
+        pannelli.forEach(function (pannello, i) {
+          if (pannello.offsetLeft <= centro
+              && centro < pannello.offsetLeft + pannello.clientWidth) attuale = i;
+        });
+        var voluto = attuale + passo;
+        // Fuori dai pannelli che sono in pagina: il collegamento fa il suo lavoro e ne porta altri.
+        if (voluto < 0 || voluto >= pannelli.length) return;
+        evento.preventDefault();
+        pista.scrollTo({
+          left: pannelli[voluto].offsetLeft
+              - (pista.clientWidth - pannelli[voluto].clientWidth) / 2,
+          behavior: 'smooth'
+        });
+      });
+    });
+  }
+
+  function tutte() {
+    document.querySelectorAll('[data-week-track]').forEach(prepara);
+  }
+
+  document.addEventListener('DOMContentLoaded', tutte);
+  // La carta si fa sostituire da HTMX quando si risponde al box dei salti, e una pista nuova arriva
+  // di nuovo scorrevole ma non centrata.
+  document.body.addEventListener('htmx:afterSwap', tutte);
+  tutte();
+})();

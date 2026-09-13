@@ -8730,12 +8730,81 @@ body.is-dragging-session * {
    tile instead of only the badge inside it, so the week reads as a row of days at a glance and not
    as a row of symbols to decode.
 */
+/* ---------- il carosello: tre settimane, una pista, due frecce ----------
+
+   "Scorrendo a sinistra si deve poter vedere la settimana seguente, scorrendo a destra devo poter
+   retrocedere e vedere la settimana passata... la settimana deve scorrere dinamicamente in base al
+   tocco dell'utente."
+
+   IL GESTO LO FA IL BROWSER. scroll-snap su un contenitore che scorre in orizzontale: il dito
+   trascina, la settimana segue, l'inerzia e il rimbalzo sono quelli del sistema. Scritto a mano
+   sarebbe un'imitazione peggiore di una cosa che ogni telefono fa gia' bene, e sarebbe l'unico
+   pezzo della pagina che smette di funzionare se lo script non arriva. */
+.week-carousel { position: relative; }
+.week-track {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  /* La barra di scorrimento sparisce: qui sotto ci sono le frecce e il gesto, e una barra grigia
+     sotto sette tessere si legge come un difetto di allineamento. */
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  /* La pista non e' un contenitore di scorrimento verticale: il dito che scende deve muovere la
+     pagina, non restare impigliato qui dentro. */
+  overscroll-behavior-x: contain;
+}
+.week-track::-webkit-scrollbar { display: none; }
+.week-panel {
+  flex: 0 0 100%;
+  min-width: 0;
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+}
+/* Di quale settimana si tratta. Dentro il pannello, quindi scorre con le sue colonne e nessuno
+   script deve tenerla in pari con quello che si sta guardando. */
+.week-panel-when {
+  margin: 0;
+  text-align: center;
+  font-family: var(--cond);
+  font-size: 12px;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: var(--mut);
+}
+.week-panel-here .week-panel-when { color: var(--accent-text); }
+
+/* Le frecce, sulla riga dell'etichetta e non a meta' altezza.
+
+   A meta' altezza coprivano la prima e l'ultima colonna: su un telefono una colonna e' larga
+   cinquanta pixel, e una freccia da ventisei gliene mangiava meta'. La riga dell'etichetta invece e'
+   una scritta centrata con due spazi vuoti ai lati - il posto dove stanno senza togliere niente a
+   nessuno, ed e' anche dove uno le cerca, accanto al nome della settimana. */
+.week-nav {
+  position: absolute;
+  top: -3px;
+  z-index: 2;
+  width: 24px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 7px;
+  color: var(--mut);
+  font-size: 18px;
+  line-height: 1;
+  text-decoration: none;
+}
+.week-nav:hover, .week-nav:focus-visible { color: var(--accent-text); }
+.week-nav-prev { left: 0; }
+.week-nav-next { right: 0; }
+
 .week-strip {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
   gap: 4px;
   list-style: none;
-  margin: 14px 0 0;
+  margin: 8px 0 0;
   padding: 0;
 }
 .week-day {

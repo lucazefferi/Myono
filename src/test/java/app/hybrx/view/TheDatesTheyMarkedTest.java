@@ -320,9 +320,17 @@ class TheDatesTheyMarkedTest {
                 .withEvents(List.of(marked));
     }
 
+    /**
+     * La carta intera: il carosello con dentro la settimana, e il promemoria sotto.
+     *
+     * <p>Una settimana sola nella finestra e non tre: qui si guarda cosa succede a una colonna e a
+     * un promemoria, e le tre settimane sono affar del carosello.
+     */
     private static String renderStrip(WeekAtAGlance week, AthleteEventView next) {
         return render("fragments/week-strip", "strip", context -> {
             context.setVariable("weekGlance", week);
+            context.setVariable("weekWindow", List.of(week));
+            context.setVariable("weekOffset", 0);
             context.setVariable("today", TODAY);
             context.setVariable("nextEvent", next);
         });
