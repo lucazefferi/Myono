@@ -5901,3 +5901,42 @@ legge anche come *disattivato*.
 Sui figli della colonna e non sulla colonna, così la tessera e il suo spessore restano la stessa
 materia delle altre settimane. E **solo all'indietro**: le settimane future restano a colori, perché
 non sono scadute — devono ancora arrivare, che è il contrario di ciò che la regola vuole dire.
+
+---
+
+## 2026-09-13 (21) — Un riflesso ha una lunghezza sua
+
+*«L'effetto metallico sui box più grandi non va bene: è troppo lunga la sfumatura e sembra solo
+scolorito e slavato. Dagli la stessa lunghezza e gradiente dei box più piccoli.»*
+
+Le fermate erano **percentuali**, quindi la stessa sfumatura si comprimeva in novanta pixel su una
+casella e si stirava su seicento in una carta alta. Su una casella si leggeva come un riflesso; su una
+carta diventava una transizione così lenta da non essere più luce — solo un colore che cambia.
+
+**Un riflesso ha una lunghezza sua, non una frazione dell'oggetto.** La luce che batte sul bordo alto
+di una lastra illumina i primi centimetri allo stesso modo, che la lastra sia alta dieci centimetri o
+un metro. Adesso è così: settantotto pixel di lucentezza dal bordo alto e sessantaquattro di
+spegnimento da quello basso, su ogni riquadro, e nel mezzo il colore proprio.
+
+Servono **tre strati invece di una sfumatura sola**, ed è quello che permette di ancorare i due capi:
+la lucentezza parte dal bordo alto, lo spegnimento parte da quello basso (348 gradi è 168 più mezzo
+giro, cioè lo stesso asse letto dall'altra parte) e sotto c'è il colore pieno. Con una sfumatura sola
+i due capi sono legati fra loro e uno dei due deve cedere. In bianco e nero con alfa e non in
+`color-mix`, così gli stessi due strati funzionano su qualunque `--solid` — compreso quello tinto del
+giorno con una data segnata — senza una variante per colore.
+
+### E il grigio del passato va schiarito, non spento
+
+*«Grigio più chiaro, se no le icone si leggono male.»* Era `grayscale` più opacità 0,62, e il
+risultato era illeggibile: il cerchio di una seduta fatta è pieno con una sagoma **scura** dentro —
+su tema scuro `--on-accent` è nero — quindi togliere colore e poi smorzare avvicinava il cerchio al
+fondo della pagina e lasciava una sagoma nera dentro un grigio scuro. Due scuri uno sull'altro.
+
+`brightness` lavora solo dove c'è qualcosa da schiarire: una sagoma quasi nera moltiplicata resta
+quasi nera, mentre il cerchio grigio medio sale. **Il contrasto fra i due cresce invece di calare**,
+che è il contrario di quello che fa l'opacità. L'opacità resta ma appena accennata: serve a dire
+*passato*, e a 0,62 diceva *disattivato* — un'altra cosa, e per giunta illeggibile.
+
+Su tema chiaro il verso è opposto e per la stessa ragione: non c'è niente da schiarire — il cerchio
+grigio medio sta già su una tessera bianca, e alzarlo lo farebbe sparire nel fondo — quindi si abbassa
+appena, che è il verso in cui su un piano chiaro una cosa vecchia si allontana.

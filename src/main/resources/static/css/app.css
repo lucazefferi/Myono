@@ -285,6 +285,29 @@
     che tiene in piedi la regola del fianco, perche' fianco e faccia continuano a essere la stessa
     materia.
   */
+  /*
+    IN PIXEL E NON IN PERCENTUALE, ed e' la correzione che ha rimesso in piedi l'effetto.
+
+    Le fermate erano percentuali, quindi la stessa sfumatura si comprimeva in novanta pixel su una
+    casella e si stirava su seicento in una carta alta. Su una casella si leggeva come un riflesso;
+    su una carta diventava una transizione cosi' lenta da non essere piu' luce - solo un colore che
+    cambia. Riferito esattamente cosi': "sui box piu' grandi non va bene, e' troppo lunga la
+    sfumatura e sembra solo scolorito e slavato; dagli la stessa lunghezza e gradiente dei box piu'
+    piccoli."
+
+    UN RIFLESSO HA UNA LUNGHEZZA SUA, non una frazione dell'oggetto. La luce che batte sul bordo alto
+    di una lastra illumina i primi centimetri allo stesso modo, che la lastra sia alta dieci
+    centimetri o un metro. Adesso e' cosi': settantotto pixel di lucentezza dal bordo alto e
+    sessantaquattro di spegnimento da quello basso, su ogni riquadro, e nel mezzo il colore proprio.
+
+    TRE STRATI INVECE DI UNA SFUMATURA SOLA, ed e' cio' che rende possibile ancorare i due capi: la
+    lucentezza parte dal bordo alto, lo spegnimento parte da quello basso - 348 gradi e' 168 piu'
+    mezzo giro, cioe' lo stesso asse letto dall'altra parte - e sotto c'e' il colore pieno. Con una
+    sfumatura sola i due capi sono legati fra loro e uno dei due deve cedere.
+
+    In bianco e nero con alfa e non in color-mix: cosi' gli stessi due strati funzionano su qualunque
+    --solid, compreso quello tinto del giorno con una data segnata, senza una variante per colore.
+  */
   --metal-face:
     repeating-linear-gradient(
       168deg,
@@ -292,11 +315,14 @@
       rgba(0, 0, 0, 0) 1px 3px),
     linear-gradient(
       168deg,
-      color-mix(in srgb, var(--solid) 84%, #fff) 0%,
-      color-mix(in srgb, var(--solid) 92%, #fff) 16%,
-      var(--solid) 46%,
-      color-mix(in srgb, var(--solid) 94%, #000) 74%,
-      color-mix(in srgb, var(--solid) 87%, #000) 100%);
+      rgba(255, 255, 255, .085) 0,
+      rgba(255, 255, 255, .036) 26px,
+      rgba(255, 255, 255, 0) 78px),
+    linear-gradient(
+      348deg,
+      rgba(0, 0, 0, .17) 0,
+      rgba(0, 0, 0, 0) 64px),
+    linear-gradient(var(--solid), var(--solid));
 
   --lift-edge:
     1px 1px 0 0 color-mix(in srgb, var(--solid) 90%, #000),
@@ -512,6 +538,8 @@
      bianco piu' bianco non e' un riflesso, e' uno strappo - e una scura di troppo fa una macchia. La
      spazzolatura passa a righe scure, perche' su un metallo chiaro il solco e' l'ombra e non la
      luce. */
+  /* Le stesse lunghezze, con la luce quasi tolta e l'ombra dimezzata: su una faccia bianca un bianco
+     piu' bianco non e' un riflesso, e' uno strappo. */
   --metal-face:
     repeating-linear-gradient(
       168deg,
@@ -519,11 +547,14 @@
       rgba(0, 0, 0, 0) 1px 3px),
     linear-gradient(
       168deg,
-      color-mix(in srgb, var(--solid) 97%, #fff) 0%,
-      color-mix(in srgb, var(--solid) 99%, #fff) 16%,
-      var(--solid) 46%,
-      color-mix(in srgb, var(--solid) 98%, #000) 74%,
-      color-mix(in srgb, var(--solid) 95%, #000) 100%);
+      rgba(255, 255, 255, .75) 0,
+      rgba(255, 255, 255, .30) 26px,
+      rgba(255, 255, 255, 0) 78px),
+    linear-gradient(
+      348deg,
+      rgba(16, 16, 28, .045) 0,
+      rgba(16, 16, 28, 0) 64px),
+    linear-gradient(var(--solid), var(--solid));
   --lift-edge:
     1px 1px 0 0 color-mix(in srgb, var(--solid) 95%, #000),
     2px 2px 0 0 color-mix(in srgb, var(--solid) 90%, #000),
@@ -9397,8 +9428,27 @@ body.is-dragging-session * {
    e' la stessa materia delle altre settimane e non ha ragione di sbiadire. Un filtro sul contenitore
    si porterebbe dietro anche la faccia e il suo spessore. */
 .week-panel[data-week-offset^="-"] .week-day > * {
-  filter: grayscale(1);
-  opacity: .62;
+  /* PIU' CHIARO, NON PIU' SPENTO. Era grayscale piu' opacita' 0,62, e il risultato era illeggibile:
+     "grigio piu' chiaro se no le icone si leggono male". Il cerchio di una seduta fatta e' pieno con
+     una sagoma SCURA dentro - su tema scuro e' --on-accent, cioe' nero - quindi togliere colore e
+     poi smorzare avvicinava il cerchio al fondo della pagina e lasciava una sagoma nera dentro un
+     grigio scuro: due scuri uno sull'altro.
+
+     Il brightness lavora solo dove c'e' qualcosa da schiarire: una sagoma quasi nera moltiplicata
+     resta quasi nera, mentre il cerchio grigio medio sale. Quindi il contrasto fra i due CRESCE
+     invece di calare, ed e' il contrario di quello che fa l'opacita'.
+
+     L'opacita' resta, ma appena accennata: serve a dire "passato", e a 0,62 diceva "disattivato" -
+     che e' un'altra cosa, e per giunta illeggibile. */
+  filter: grayscale(1) brightness(1.45);
+  opacity: .88;
+}
+:root[data-theme="light"] .week-panel[data-week-offset^="-"] .week-day > * {
+  /* Su tema chiaro non c'e' niente da schiarire: il cerchio grigio medio sta gia' su una tessera
+     bianca, e alzarlo lo farebbe sparire nel fondo. Si abbassa appena, che e' il verso in cui su un
+     piano chiaro una cosa vecchia si allontana. */
+  filter: grayscale(1) brightness(.96);
+  opacity: .8;
 }
 
 /* La spunta di cio' che e' stato eseguito: un segno e basta, senza pastiglia.
