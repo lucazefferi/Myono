@@ -810,29 +810,22 @@ body::after {
 :root[data-theme="light"][data-background="soft"] body::after { opacity: .5; }
 :root[data-background="off"] body::after { display: none; }
 
-/* The ambient glow behind everything, straight from the mockup. */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
-  background:
-    /* Both accent washes derive from the accent. The top-right one was a literal pink, so on any
-       other colour the page kept a pink corner - the same defect as the volume bars, in the one
-       place that covers the whole screen. */
-    radial-gradient(620px 420px at 88% -4%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 65%),
-    radial-gradient(520px 380px at 0% 12%, color-mix(in srgb, var(--accent) 8%, transparent), transparent 65%),
-    radial-gradient(760px 540px at 50% 108%, rgba(124, 58, 237, .10), transparent 65%);
-}
-/* The neon wash belongs to the dark theme; on a light page it just looks like a
-   stain. Kept at a whisper so the light theme is not completely flat. */
-:root:has(.lp-theme-light:checked) body::before,
-:root[data-theme="light"] body::before {
-  background:
-    radial-gradient(620px 420px at 88% -4%, color-mix(in srgb, var(--accent) 5%, transparent), transparent 65%),
-    radial-gradient(760px 540px at 50% 108%, rgba(124, 58, 237, .04), transparent 65%);
-}
+/* ---------- niente alone dietro alla pagina: il fondo e' a tinta unita ----------
+
+   C'erano tre macchie radiali fisse dietro a tutto - due nel colore dell'accento agli angoli alti e
+   una viola in basso - prese dal mockup di partenza. Tolte guardandole: "questo alone non mi piace,
+   toglilo, sfondo tinta unita".
+
+   E' anche l'ultimo pezzo di una direzione che la pagina ha abbandonato per gradi. Le carte hanno
+   preso una faccia metallica e un fianco, cioe' materia e luce; un alone colorato dietro di loro e'
+   l'altra cosa - atmosfera - e le due insieme si annullano: il fondo colorato toglie contrasto al
+   metallo e il metallo fa leggere l'alone come una macchia. Su una superficie sola, la luce viene da
+   alto-sinistra e il fondo non emette niente.
+
+   Il disegno di fondo vero e proprio (body::after) resta e resta regolabile dall'atleta con i suoi
+   tre passi - pieno, attenuato, spento. Quello e' una texture, non una luce, e non e' mai stato il
+   problema. */
+
 
 .app-shell {
   position: relative;

@@ -6258,3 +6258,23 @@ rimesso per abitudine non farebbe fallire niente.
 il «e altre 4» della carta della condizione, un `<details>` che non ha niente a che vedere con la
 striscia. Due componenti con lo stesso nome di classe: chi cercherà `week-more` per capire cosa fa
 troverà prima la nota che li distingue.
+
+---
+
+## 2026-09-14 (29) — Il fondo è a tinta unita
+
+*«Questo alone non mi piace, toglilo: sfondo tinta unita.»*
+
+Erano tre macchie radiali fisse dietro a tutto — due nel colore dell'accento agli angoli alti e una
+viola in basso — prese dal mockup di partenza.
+
+**È anche l'ultimo pezzo di una direzione che la pagina ha abbandonato per gradi**, e vale la pena
+scriverlo perché spiega perché l'alone aveva cominciato a dare fastidio proprio adesso. Le carte hanno
+preso una faccia metallica e un fianco: cioè **materia e luce**. Un alone colorato dietro di loro è
+l'altra cosa — **atmosfera** — e le due insieme si annullano: il fondo colorato toglie contrasto al
+metallo, e il metallo fa leggere l'alone come una macchia. Su una superficie sola la luce viene da
+alto-sinistra e il fondo non emette niente.
+
+Il disegno di fondo vero e proprio (`body::after`) resta, e resta regolabile dall'atleta con i suoi
+tre passi — pieno, attenuato, spento. Quello è una texture, non una luce, e non è mai stato il
+problema.
