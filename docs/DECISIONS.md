@@ -6099,7 +6099,7 @@ sul bianco.
 
 ---
 
-## 2026-09-14 (26) — Le icone della barra: tre tentativi, e il rilievo
+## 2026-09-14 (26) — Le icone della barra: tre tentativi, e restano piatte
 
 *«Queste icone proviamo a farle sembrare in bassorilievo e vediamo come vengono.»* Poi, sui mockup:
 *«Il problema è che nel bassorilievo mi stai mostrando anche uno spessore che in realtà sarebbe
@@ -6164,6 +6164,36 @@ niente verso cui scurire. È anche fisicamente giusto: su un oggetto scuro il fi
 raccoglie la luce diffusa del fondo acceso su cui poggia.
 
 Il filtro SVG dell'incisione è stato **rimosso**, non lasciato a dormire: era l'unico a usarlo.
+
+### E anche il rilievo è stato annullato
+
+*«Annulla il commit sulle icone della barra, torna a icone piatte, e box del microfono in rilievo.»*
+
+**Perché nessuno dei tre poteva funzionare, ed è la cosa da ricordare prima di riprovarci.** Un volume
+si legge su una *superficie*: una tessera ha una faccia larga abbastanza da mostrare un fianco e
+un'ombra senza che quelli coprano ciò che c'è sopra. Un glifo da ventiquattro pixel è quasi tutto
+bordo — due pixel di spessore e una sfocatura d'ombra sono la metà del tratto, quindi non aggiungono
+un volume alla sagoma: **la ingrossano**. È lo stesso motivo, visto da tre angoli diversi, per cui il
+labbro sporgeva, per cui l'incisione sfocava e per cui il rilievo appesantiva.
+
+Il volume in questa barra ce l'hanno gli **oggetti** — la barra stessa, il tasto del microfono — e le
+icone ci stanno sopra come **segni**. È la divisione che regge, e la richiesta finale la dice
+esattamente: icone piatte, box del microfono in rilievo.
+
+Restano le due cose chieste a parte e tenute: ventiquattro pixel e tratto 2,4, cioè un filo più
+grandi e più spesse di com'erano. Quella richiesta non è stata annullata, e il rilievo non c'entrava.
+
+### Il tasto del microfono, invece, il rilievo lo regge
+
+È l'oggetto giusto a cui darlo: è una superficie e non un segno, quindi ha una faccia larga
+abbastanza perché un fianco si veda senza mangiarsi ciò che porta sopra.
+
+Lo spessore è del **suo** colore e non nero — la regola del domino: il fianco di una tessera è la
+stessa materia vista dove prende meno luce. La faccia è scura, quindi il fianco va verso il nero di
+poco per volta, in tre passi da un pixel spazzati, così la sagoma sfalsata resta in contatto con
+quella sopra e gli angoli arrotondati si chiudono da soli. In basso a destra come ogni altro fianco
+della pagina: è l'unico oggetto che sta *sopra* la barra, e se il suo fianco cadesse da un'altra parte
+tradirebbe tutto il resto.
 
 ### Il metodo, che qui ha funzionato
 

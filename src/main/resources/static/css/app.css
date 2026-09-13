@@ -5385,57 +5385,22 @@ input[type="file"]:hover { border-color: var(--accent-line); }
 }
 .bar-icon:hover { color: var(--on-accent); text-decoration: none; }
 
-/* ---------- le icone sono in RILIEVO: nere, con uno spessore e un'ombra ----------
+/* ---------- e le icone restano PIATTE, dopo tre tentativi di darle un volume ----------
 
-   Tre tentativi, e vale la pena che restino scritti perche' ognuno ha chiuso una strada.
+   Bassorilievo con drop-shadow (disegnava un labbro che sporge, perche' una drop-shadow dipinge per
+   forza fuori dalla sagoma), bassorilievo vero con un filtro SVG (corretto e illeggibile: "sporca
+   troppo e sembrano solo icone sfocate"), rilievo con spessore e ombra. Poi: "torna a icone piatte".
 
-   1. BASSORILIEVO CON DROP-SHADOW: sbagliato di strumento. Una drop-shadow dipinge per forza dietro e
-      fuori la sagoma, quindi disegnava un labbro che sporge - cioe' un rilievo con il contorno.
-      Riferito: "mi stai mostrando anche uno spessore che in realta' sarebbe coperto se fosse
-      realmente incassato".
-   2. BASSORILIEVO VERO, con un filtro SVG che ricavava le due pareti dentro il tratto. Corretto e
-      inutilizzabile: "sporca troppo e sembrano solo icone sfocate". Due pareti da un pixel dentro un
-      tratto sottile non sono un solco, sono un bordo mosso - e su un fondo acceso la parete chiara
-      vince sempre, quindi il glifo si schiariva invece di scavarsi.
-   3. E il glifo era diventato del colore della barra, che e' la conseguenza corretta di un incavo e
-      la cosa sbagliata da vedere: "non deve essere bianco ma sempre nero".
+   PERCHE' NON FUNZIONA SU QUESTE, ed e' la cosa da ricordare prima di riprovarci. Un volume si legge
+   su una superficie: una tessera ha una faccia larga abbastanza da mostrare un fianco e un'ombra
+   senza che quelli coprano cio' che c'e' sopra. Un glifo da ventiquattro pixel e' quasi tutto bordo:
+   due pixel di spessore e una sfocatura d'ombra sono la meta' del tratto, quindi non aggiungono un
+   volume alla sagoma - la ingrossano. Il volume in questa barra ce l'hanno gli OGGETTI - la barra
+   stessa, il tasto del microfono - e le icone ci stanno sopra come segni.
 
-   QUINDI RILIEVO, e con gli strumenti giusti per un rilievo: un oggetto che sporge si vede FUORI
-   dalla propria impronta, che e' esattamente cio' che una drop-shadow sa fare. Il glifo resta
-   l'inchiostro pieno - nero sulle tavolozze chiare, chiaro sull'unica scura - e non cambia mai.
-
-   LO SPESSORE E' SPAZZATO, come le tessere: due passi da un pixel incatenati invece di una copia
-   sola a due, cosi' la sagoma sfalsata resta in contatto con quella sopra e gli angoli si chiudono.
-   In basso a destra, perche' la luce di questa pagina viene da alto-sinistra: e' la stessa direzione
-   del fianco delle carte e di quello della barra.
-
-   IL FIANCO E' GRIGIO E NON NERO, ed e' una necessita' e non un gusto: la faccia e' gia' nera, e
-   sotto il nero non c'e' niente verso cui scurire. Un fianco piu' chiaro della faccia su un oggetto
-   scuro e' anche fisicamente giusto - e' la parte che raccoglie la luce diffusa del fondo acceso su
-   cui poggia.
-
-   L'OMBRA E' L'ULTIMA E STA PIU' IN LA', morbida: e' quella che stacca il glifo dalla barra. Senza,
-   lo spessore da solo si legge come un doppio contorno.
-
-   24 pixel e tratto 2,4: l'icona resta della misura di prima e il tratto piu' grosso - "possiamo
-   ingrandire un po' le icone e farle leggermente piu' spesse", poi "rilievo 24px". Sotto i 2,4 lo
-   spessore da due pixel pesa quanto la sagoma e il glifo diventa una macchia. */
-.bar-icon svg {
-  filter:
-    drop-shadow(1px 1px 0 color-mix(in srgb, var(--on-accent) 55%, transparent))
-    drop-shadow(1px 1px 0 color-mix(in srgb, var(--on-accent) 55%, transparent))
-    drop-shadow(2.5px 3.5px 2.5px color-mix(in srgb, #000 55%, transparent));
-}
-/* Su barra chiara l'ombra pesa il doppio a parita' di valori: si dimezza, come ogni altra ombra di
-   questa pagina in tema chiaro. Lo spessore resta identico - il fianco di un oggetto nero e' grigio
-   sotto qualunque luce. */
-:root[data-theme="light"] .bar-icon svg {
-  filter:
-    drop-shadow(1px 1px 0 color-mix(in srgb, var(--on-accent) 55%, transparent))
-    drop-shadow(1px 1px 0 color-mix(in srgb, var(--on-accent) 55%, transparent))
-    drop-shadow(2.5px 3.5px 2.5px color-mix(in srgb, #000 28%, transparent));
-}
-}
+   Restano pero' le due cose chieste a parte e tenute: ventiquattro pixel e tratto 2,4, cioe' un filo
+   piu' grandi e piu' spesse di com'erano ("possiamo ingrandire un po' le icone e farle leggermente
+   piu' spesse"). Quella richiesta non e' stata annullata, e il rilievo non c'entrava. */
 
 /* Il microfono: DENTRO la barra, non appoggiato sopra.
 
@@ -5476,10 +5441,28 @@ input[type="file"]:hover { border-color: var(--accent-line); }
      cima. E' l'unico oggetto che sta SOPRA la barra, quindi se la sua ombra cadesse da un'altra
      parte tradirebbe tutto il resto - due oggetti sullo stesso piano con due soli diversi e' la
      cosa che fa leggere una scena come un collage. */
+  /* ---------- e adesso e' in rilievo come le tessere ----------
+
+     "Box del microfono in rilievo." E' l'oggetto giusto a cui darlo: e' una superficie, non un
+     segno, quindi ha una faccia larga abbastanza perche' un fianco si veda senza mangiarsi cio' che
+     porta sopra - che e' esattamente il motivo per cui sulle icone non funzionava.
+
+     Lo spessore e' del SUO colore, non nero: e' la regola del domino, il fianco di una tessera e' la
+     stessa materia vista dove prende meno luce. Qui la faccia e' scura, quindi il fianco va verso il
+     nero di poco per volta - tre passi da un pixel, spazzati, cosi' la sagoma sfalsata resta in
+     contatto con quella sopra e gli angoli arrotondati si chiudono da soli.
+
+     In basso a destra come ogni altra ombra e ogni altro fianco della pagina: la luce viene
+     dall'alto a sinistra, e questo e' l'unico oggetto che sta SOPRA la barra - se il suo fianco
+     cadesse da un'altra parte tradirebbe tutto il resto. */
+  --solid: var(--bar);
   box-shadow:
     inset 0 1px 0 color-mix(in srgb, var(--ink) 8%, transparent),
-    1px 1px 2px rgb(0 0 0 / .22),
-    2px 5px 12px rgb(0 0 0 / .24);
+    1px 1px 0 0 color-mix(in srgb, var(--solid) 88%, #000),
+    2px 2px 0 0 color-mix(in srgb, var(--solid) 76%, #000),
+    3px 3px 0 0 color-mix(in srgb, var(--solid) 64%, #000),
+    2px 4px 4px -1px rgb(0 0 0 / .34),
+    4px 8px 14px -4px rgb(0 0 0 / .30);
 }
 /* Lo scatto alla pressione deve portarsi dietro la controinclinazione, se no il tasto si raddrizza
    di colpo mentre lo si preme. */
