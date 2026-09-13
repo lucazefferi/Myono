@@ -163,7 +163,7 @@ class DeletedWorkoutTest {
         PlannedSessionRepository sessions = mock(PlannedSessionRepository.class);
         PlannedSessionService planned = new PlannedSessionService(sessions,
                 mock(ActivityRepository.class), mock(TrainingPlanService.class),
-                mock(AthleteClock.class), mock(DashboardService.class));
+                mock(AthleteClock.class), mock(DashboardService.class), mock(MemoryService.class));
 
         PlannedSession session = new PlannedSession(ATHLETE);
         session.describe(SportType.STRENGTH, LocalDate.now(), null, null, (short) 60, null, null);
@@ -184,7 +184,7 @@ class DeletedWorkoutTest {
         PlannedSessionRepository sessions = mock(PlannedSessionRepository.class);
         PlannedSessionService planned = new PlannedSessionService(sessions,
                 mock(ActivityRepository.class), mock(TrainingPlanService.class),
-                mock(AthleteClock.class), mock(DashboardService.class));
+                mock(AthleteClock.class), mock(DashboardService.class), mock(MemoryService.class));
 
         when(sessions.findByUserIdAndDoneActivityId(eq(ATHLETE), any())).thenReturn(List.of());
         planned.onWorkoutRemoved(new ActivityRemovedEvent(ATHLETE, ACTIVITY));

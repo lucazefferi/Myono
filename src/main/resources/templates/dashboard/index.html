@@ -109,6 +109,12 @@
 
     <div th:replace="~{fragments/next-workout :: nextWorkout}"></div>
 
+    <!--/* "Perche' hai saltato?" - il giorno dopo una seduta non fatta, e solo allora. La condizione
+         sta dentro il frammento su un th:block, non qui sullo stesso tag del th:replace: th:replace
+         ha precedenza 100 e th:if 300, quindi sulla stessa etichetta l'inclusione avviene comunque
+         e la condizione non decide niente. Vedi FragmentPrecedenceTest. */-->
+    <div th:replace="~{fragments/skip-box :: skipBox}"></div>
+
     <!--/*
       Subito sotto la settimana, perche' e' li' che si vede il buco da riempire: il giorno senza
       spunta e' quello in cui l'atleta si e' allenato senza che niente lo registrasse.

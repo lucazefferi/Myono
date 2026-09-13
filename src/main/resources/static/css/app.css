@@ -5942,6 +5942,43 @@ input, select, textarea { color-scheme: inherit; }
 */
 .ai-feedback.is-superseded { opacity: .5; }
 
+/*
+  ---------- "perche' hai saltato?" ----------
+
+  Il giorno dopo una seduta non fatta. Una scheda che fa una domanda, quindi si legge come una
+  domanda: il titolo, la seduta di cui si parla, e le cinque risposte una sotto l'altra.
+
+  Ogni risposta e' una <details>. Il riquadro che si apre NON si distanzia con gap: il contenuto di
+  un details vive in una scatola anonima (::details-content) e il gap separa solo il riassunto dal
+  contenuto, mai i figli fra loro. Quindi margini, come ovunque qui dentro.
+*/
+.skip-box .skip-what {
+  margin-top: 2px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.skip-box .skip-intro { margin-top: 6px; font-size: 13px; }
+.skip-box .skip-plain { margin-top: 14px; width: 100%; }
+
+.skip-option {
+  margin-top: 10px;
+  padding: 11px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+}
+.skip-option > summary {
+  cursor: pointer;
+  font-weight: 600;
+  list-style: none;
+}
+.skip-option > summary::-webkit-details-marker { display: none; }
+.skip-option[open] > summary { color: var(--accent-text); }
+.skip-option label { display: block; margin-top: 12px; }
+.skip-option input, .skip-option textarea { margin-top: 6px; }
+.skip-option .skip-hint { margin-top: 6px; font-size: 12.5px; }
+.skip-option .btn { margin-top: 12px; }
+
 /* ---------- tracker: plan vs done ----------
    A bare "10" beside an editable "10" reads as the same number twice, which is what
    made the tracker look like it was editing the schedule rather than logging today.

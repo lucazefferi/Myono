@@ -12,6 +12,7 @@ import java.time.LocalDate;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
+import app.hybrx.model.SkipReason;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
@@ -325,6 +326,29 @@ public class PlannedSessionController {
         // Niente da dire quando non si e' mosso niente: si arriva qui anche premendo salva senza aver
         // trascinato nulla, e "spostate 0 sedute" e' un messaggio che racconta un errore che non c'e'.
         return done.movedNothing() ? "redirect:/planned" : answer(null, "planned.moved", redirect);
+    }
+
+    /**
+     * La risposta al box "perche' hai saltato?".
+     *
+     * <p>Un endpoint solo per le cinque voci, e non cinque: quello che cambia fra loro e' cosa ne
+     * fa il servizio, non come arriva. Cinque rotte avrebbero voluto dire cinque posti dove
+     * dimenticarsi di controllare che la seduta sia di chi la sta chiudendo.
+     *
+     * <p>La proprieta' la decide la stessa cosa che la decide ovunque qui dentro: il servizio cerca
+     * per id <em>e</em> per atleta, quindi la seduta di un altro semplicemente non si trova.
+     */
+    @PostMapping("/planned/{sessionId}/explain")
+    public String explainSkip(@PathVariable UUID sessionId,
+            @RequestParam(name = "why", required = false) String why,
+            @RequestParam(name = "note", required = false) String note,
+            @RequestParam(name = "moveTo", required = false)
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate moveTo,
+            RedirectAttributes redirect) {
+
+        boolean saved = planned.explainSkip(currentUserProvider.get().id(), sessionId,
+                SkipReason.from(why), note, moveTo);
+        return answer(null, saved ? "planned.explained" : null, redirect);
     }
 
     @PostMapping("/planned/{sessionId}/skip")

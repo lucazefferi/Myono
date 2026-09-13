@@ -140,6 +140,11 @@ docker compose up -d --build
 Flyway owns schema migrations. Hibernate validates the schema rather than mutating it automatically.
 Do not edit a migration that has already shipped; add a new forward migration.
 
+**`V76__why_the_session_was_skipped.sql`** adds `planned_sessions.skip_reason` — a nullable column
+plus a CHECK constraint, nothing to do at deploy time. It records the category an athlete picks when
+asked why a planned session did not happen; the free text they write goes into their notes
+(`ai_memory`), not here.
+
 **`V75__week_targets_are_not_retroactive.sql`** adds `week_targets`. Nothing to do at deploy time —
 it creates an empty table and no existing row is touched — but it is worth knowing what it is for:
 the weekly targets in force at the start of a week, written only when an athlete *changes* their

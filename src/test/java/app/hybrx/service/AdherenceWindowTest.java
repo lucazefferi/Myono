@@ -66,7 +66,7 @@ class AdherenceWindowTest {
         when(clock.zoneOf(athlete)).thenReturn(ROME);
 
         service = new PlannedSessionService(sessions, activities, mock(TrainingPlanService.class),
-                clock, mock(DashboardService.class));
+                clock, mock(DashboardService.class), mock(MemoryService.class));
         noWorkouts();
     }
 

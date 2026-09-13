@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<!--
+  "Perche' hai saltato quell'allenamento?"
+
+  Compare il giorno dopo una seduta programmata che non e' stata fatta, e sparisce appena si
+  risponde. Chiesto cosi', e con la ragione accanto: "un allenamento saltato va considerato per
+  cio' che e', saltato, ma non necessariamente deve essere recuperato". Senza il motivo l'unica
+  cosa che l'applicazione puo' fare di un buco e' sottrarlo dal bersaglio e chiederne il recupero -
+  ed e' come, di domenica sera, usciva una lista della spesa che nessuno puo' fare.
+
+  UNA SEDUTA ALLA VOLTA, la piu' vecchia. Tre schede aperte insieme sono un modulo, e un modulo lo
+  si chiude senza leggerlo; una domanda sola si risponde. Le altre tornano domani, se ci sono.
+
+  NIENTE JAVASCRIPT PER APRIRE LE RISPOSTE. Ogni voce e' una <details> con dentro la sua domanda:
+  aprire e chiudere lo fa il browser, e con gli script spenti la scheda funziona lo stesso. E' anche
+  il motivo per cui non c'e' un <select> che cambia il modulo sotto di se'.
+-->
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<body>
+
+<th:block th:fragment="skipBox" th:if="${skipAsk != null}">
+    <div class="card skip-box">
+        <h2 th:text="#{skipbox.heading}">You did not do this session</h2>
+
+        <p class="skip-what" th:text="#{skipbox.what(
+                #{'sport.' + ${skipAsk.messageSuffix()}},
+                ${skipAsk.dayLabel()})}">Running on 12/09</p>
+
+        <p class="muted skip-intro" th:text="#{skipbox.intro}">Knowing why changes the advice.</p>
+
+        <!--/* Una voce, una risposta. L'unica senza <details> e' la prima: non c'e' niente da
+             chiedere a chi ha avuto un imprevisto, e obbligarlo ad aprire un riquadro per poi non
+             scrivere niente sarebbe un passo in piu' per la risposta piu' comune. */-->
+        <form class="skip-choice"
+              th:action="@{'/planned/' + ${skipAsk.id()} + '/explain'}" method="post"
+              th:hx-post="@{'/planned/' + ${skipAsk.id()} + '/explain'}"
+              hx-target="body" hx-swap="outerHTML">
+            <input type="hidden" name="why" value="UNEXPECTED">
+            <button class="btn btn-secondary skip-plain" type="submit"
+                    th:text="#{skipbox.why.unexpected}">Something came up</button>
+        </form>
+
+        <!--/* Spostare non e' saltare: questa e' l'unica voce che lascia la seduta aperta, e per
+             questo chiede un giorno invece di una spiegazione. */-->
+        <details class="skip-option">
+            <summary th:text="#{skipbox.why.moved}">I decided to do it another day</summary>
+            <form th:action="@{'/planned/' + ${skipAsk.id()} + '/explain'}" method="post"
+                  th:hx-post="@{'/planned/' + ${skipAsk.id()} + '/explain'}"
+                  hx-target="body" hx-swap="outerHTML">
+                <input type="hidden" name="why" value="MOVED">
+                <label class="microlbl" for="skip-move" th:text="#{skipbox.moveTo}">Move it to</label>
+                <input type="date" id="skip-move" name="moveTo"
+                       th:value="${skipAsk.plannedOn()}" required>
+                <button class="btn btn-secondary" type="submit" th:text="#{skipbox.save}">Save</button>
+            </form>
+        </details>
+
+        <!--/* Le tre che chiedono di scrivere. Il testo diventa una nota dell'atleta, dove il coach
+             le legge gia' e dove invecchiano come le altre - non un'etichetta su una riga di
+             calendario, che fra un mese non vorrebbe dire piu' niente. */-->
+        <th:block th:each="why : ${T(app.hybrx.model.SkipReason).values()}">
+            <details class="skip-option" th:if="${why.asksWhy()}">
+                <summary th:text="#{'skipbox.why.' + ${why.messageSuffix()}}">I got injured</summary>
+                <form th:action="@{'/planned/' + ${skipAsk.id()} + '/explain'}" method="post"
+                      th:hx-post="@{'/planned/' + ${skipAsk.id()} + '/explain'}"
+                      hx-target="body" hx-swap="outerHTML">
+                    <input type="hidden" name="why" th:value="${why.name()}">
+                    <label class="microlbl" th:for="'skip-note-' + ${why.messageSuffix()}"
+                           th:text="#{'skipbox.ask.' + ${why.messageSuffix()}}">What happened?</label>
+                    <textarea th:id="'skip-note-' + ${why.messageSuffix()}" name="note"
+                              rows="3" maxlength="300"></textarea>
+                    <p class="muted skip-hint" th:text="#{skipbox.ask.hint}">Goes into your notes.</p>
+                    <button class="btn btn-secondary" type="submit"
+                            th:text="#{skipbox.save}">Save</button>
+                </form>
+            </details>
+        </th:block>
+    </div>
+</th:block>
+
+</body>
+</html>

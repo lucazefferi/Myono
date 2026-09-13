@@ -548,7 +548,7 @@ public class DashboardCommentService {
      *       {@code CoachSeesTheExercisesTest} esegue il codice invece di leggerlo.
      * </ul>
      */
-    private static final String ADVICE_GENERATION = "g11";
+    private static final String ADVICE_GENERATION = "g12";
 
     /**
      * The fingerprint for one box: the shared figures, plus whatever else that box was told.
@@ -1966,12 +1966,43 @@ public class DashboardCommentService {
                             agenda on a specific day. Never "in ritardo", never "recuperare", \
                             never "stai perdendo terreno".
                             """);
+        } else if (pace == WeekPace.CLOSING_SHORT) {
+            /*
+              L'ultimo giorno, e quello che manca non si recupera.
+
+              "Un allenamento saltato va considerato per cio' che e', saltato, ma non
+              necessariamente deve essere recuperato - sennò, se salto tutti gli allenamenti,
+              domenica mi direbbe di fare tre sedute di palestra, sei km di camminata e venti di
+              corsa per chiudere la settimana?"
+
+              Con tre stati la risposta era si'. La sottrazione non sa che giorno e', e su una sera
+              sola produce una lista della spesa che nessuno puo' fare e che, peggio, un atleta
+              volenteroso proverebbe a fare.
+            */
+            text.append("- VERDICT: THIS IS THE LAST DAY OF THE WEEK AND WHAT IS MISSING WILL NOT")
+                    .append(" BE MADE UP. Do not hand them a list to do tonight: ")
+                    .append(shortOf.stream().map(sport -> sport.id().toLowerCase(Locale.ROOT))
+                            .collect(java.util.stream.Collectors.joining(", ")))
+                    .append(" will close below target and that is simply what happened.\n")
+                    .append("  A MISSED SESSION IS MISSED, NOT OWED. It does not roll into tonight")
+                    .append(" and it does not roll into next week: piling a week's shortfall onto")
+                    .append(" one evening is how people get hurt, and proposing it would tell the")
+                    .append(" athlete you are not reading their week but subtracting from it.\n")
+                    .append("  SO SAY WHERE THE WEEK LANDED, in one clause and without scolding -")
+                    .append(" a week below target has a dozen honest reasons and they are entitled")
+                    .append(" to all of them - and then spend your advice on the week that starts")
+                    .append(" tomorrow, which is the only one still open to them.\n")
+                    .append("  If something small genuinely fits in what is left of today and they")
+                    .append(" want it, you may offer ONE thing. Never a list, and never framed as")
+                    .append(" catching up.\n");
         } else {
             text.append("- VERDICT: ").append(shortOf.size())
                     .append(" discipline(s) still owe something and only ").append(daysLeft)
                     .append(" day(s) remain, so it does not fit. THIS is the one case where the")
                     .append(" athlete is genuinely behind. Say it as a gap to close, not as a")
-                    .append(" failure, and name what to drop or shorten if all of it cannot fit.\n");
+                    .append(" failure, and name what to drop or shorten if all of it cannot fit.")
+                    .append(" A session already missed is NOT part of that gap: it is gone, and")
+                    .append(" what remains is only what the days left can still hold.\n");
         }
 
         appendWeekEnding(text, today);

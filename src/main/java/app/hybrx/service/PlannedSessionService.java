@@ -29,6 +29,8 @@ import app.hybrx.event.ActivityRemovedEvent;
 import app.hybrx.model.Activity;
 import app.hybrx.model.PlannedSession;
 import app.hybrx.model.PlannedStatus;
+import app.hybrx.model.MemorySource;
+import app.hybrx.model.SkipReason;
 import app.hybrx.model.SportType;
 import app.hybrx.repository.ActivityRepository;
 import app.hybrx.repository.PlannedSessionRepository;
@@ -94,14 +96,17 @@ public class PlannedSessionService {
     private final TrainingPlanService plans;
     private final AthleteClock clock;
     private final DashboardService dashboard;
+    private final MemoryService memory;
 
     public PlannedSessionService(PlannedSessionRepository sessions, ActivityRepository activities,
-            TrainingPlanService plans, AthleteClock clock, DashboardService dashboard) {
+            TrainingPlanService plans, AthleteClock clock, DashboardService dashboard,
+            MemoryService memory) {
         this.sessions = sessions;
         this.activities = activities;
         this.plans = plans;
         this.clock = clock;
         this.dashboard = dashboard;
+        this.memory = memory;
     }
 
     // ---------- reading ----------
@@ -1072,6 +1077,76 @@ public class PlannedSessionService {
             session.skip();
             trainingChanged(userId);
         });
+    }
+
+    /**
+     * La risposta dell'atleta al "perche' hai saltato?".
+     *
+     * <p><b>Chiesto cosi':</b> <i>"quando si rileva la non esecuzione di un'attivita' pianificata,
+     * il giorno dopo deve apparire un box che chiede perche' hai saltato quell'allenamento"</i>, con
+     * cinque voci e una domanda diversa dietro ognuna.
+     *
+     * <p><b>Il motivo per cui serve</b> sta nella frase che l'accompagnava: <i>"un allenamento
+     * saltato va considerato per cio' che e', saltato, ma non necessariamente deve essere
+     * recuperato"</i>. Senza il motivo, l'unica cosa che si puo' fare con un buco e' sottrarlo dal
+     * bersaglio e chiederne il recupero - e di domenica esce la lista della spesa.
+     *
+     * <p><b>Spostare non e' saltare,</b> ed e' l'unico ramo che non chiude la seduta: la sposta al
+     * giorno scelto e la lascia aperta. Contarla come mancata sarebbe dire che e' andata perduta una
+     * seduta che l'atleta ha semplicemente rimandato - il contrario di quello che ha appena
+     * dichiarato.
+     *
+     * <p><b>Il testo libero diventa una nota dell'atleta</b> ({@code SELF_REPORT}), non una colonna
+     * qui. E' li' che il coach le legge gia', ed e' li' che invecchiano e vengono rimesse in
+     * discussione dopo qualche mese: <i>"mi sono fatto male al ginocchio"</i> deve comportarsi come
+     * ogni altra cosa che l'atleta racconta di se', non come un'etichetta su una riga di calendario.
+     * La nota porta con se' la disciplina e il giorno, o fra un mese sarebbe una frase senza
+     * appiglio.
+     *
+     * @param why  la categoria scelta; null non fa niente, perche' un form senza scelta non e' una
+     *             risposta
+     * @param text quello che ha scritto, dove la voce lo chiedeva; puo' essere vuoto
+     * @param moveTo il giorno scelto quando la voce e' {@code MOVED}; null lascia la seduta dov'e'
+     * @return true se qualcosa e' cambiato
+     */
+    @Transactional
+    public boolean explainSkip(UUID userId, UUID sessionId, SkipReason why, String text,
+            LocalDate moveTo) {
+
+        if (why == null) {
+            return false;
+        }
+        return sessions.findByIdAndUserId(sessionId, userId).map(session -> {
+            String what = session.getSport().name().toLowerCase(Locale.ROOT);
+            LocalDate when = session.getPlannedOn();
+
+            if (why == SkipReason.MOVED) {
+                if (moveTo != null) {
+                    session.moveTo(moveTo);
+                }
+                trainingChanged(userId);
+                return true;
+            }
+
+            session.skip(why);
+            if (text != null && !text.isBlank()) {
+                // Tagliata alla lunghezza di una nota: e' testo dell'atleta che finira' in un
+                // prompt, e la lunghezza e' l'unica cosa da limitare.
+                String note = switch (why) {
+                    case INJURED -> "Infortunio: ";
+                    case CHOSE_NOT_TO -> "Ha scelto di non allenarsi: ";
+                    default -> "";
+                } + text.strip();
+                if (note.length() > LONGEST_NOTE) {
+                    note = note.substring(0, LONGEST_NOTE);
+                }
+                memory.remember(userId,
+                        note + " (" + what + " previsto il " + when + ")",
+                        MemorySource.SELF_REPORT);
+            }
+            trainingChanged(userId);
+            return true;
+        }).orElse(false);
     }
 
     /** Back to planned, for the athlete who skipped by mistake or did it after all. */

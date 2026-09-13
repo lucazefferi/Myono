@@ -162,10 +162,36 @@ public class PlannedSession {
         this.updatedAt = Instant.now();
     }
 
+    /**
+     * Perche' non e' stata fatta, quando l'atleta l'ha detto.
+     *
+     * <p>Null finche' nessuno lo chiede, e finche' nessuno risponde. Il testo libero non e' qui: va
+     * nelle note, dove il coach gia' lo legge e dove invecchia con le altre.
+     */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "skip_reason", length = 20)
+    private SkipReason skipReason;
+
+    public SkipReason getSkipReason() {
+        return skipReason;
+    }
+
     /** The athlete deciding not to do it, which is a decision worth keeping rather than a delete. */
     public void skip() {
+        skip(null);
+    }
+
+    /**
+     * Lo stesso, con il motivo che l'atleta ha scelto il giorno dopo.
+     *
+     * <p>Il motivo cambia cosa se ne puo' fare: una gamba dolorante non si recupera, un imprevisto
+     * forse si'. Senza, l'unica cosa possibile con un buco e' sottrarlo dal bersaglio e chiederne il
+     * recupero - ed e' il difetto riferito.
+     */
+    public void skip(app.hybrx.model.SkipReason why) {
         this.status = PlannedStatus.SKIPPED;
         this.doneActivityId = null;
+        this.skipReason = why;
         this.updatedAt = Instant.now();
     }
 
@@ -173,6 +199,9 @@ public class PlannedSession {
     public void reopen() {
         this.status = PlannedStatus.PLANNED;
         this.doneActivityId = null;
+        // Il motivo se ne va con il salto: una seduta riaperta non e' piu' saltata, e lasciare la
+        // categoria addosso darebbe al coach una riga che dice "infortunato" su una seduta aperta.
+        this.skipReason = null;
         this.updatedAt = Instant.now();
     }
 

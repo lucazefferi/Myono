@@ -4643,3 +4643,83 @@ mobile di sette giorni, i totali sono la settimana di calendario, e sommare le p
 cifra che non è sullo schermo di nessuno.
 
 Generazione `g9` → **`g11`**.
+
+---
+
+## 2026-09-13 (5) — Una settimana non è un debito, e un salto ha un motivo
+
+**Riferito, e la spiegazione era migliore di qualunque cosa avrei scritto io:** *"Un allenamento
+saltato va considerato per ciò che è, saltato, ma non necessariamente deve essere recuperato —
+sennò nella sua logica, se salto tutti gli allenamenti, domenica mi direbbe di fare tre sedute di
+palestra, sei km di camminata e venti di corsa per chiudere la settimana?"*
+
+Con la logica di ieri la risposta era **sì**, ed è la conseguenza esatta di come era fatto il conto.
+
+### Il quarto stato della settimana
+
+`WeekPace` aveva tre stati e la domanda era sempre la stessa — *quello che manca ci sta nei giorni
+che restano?* Se non ci stava, `BEHIND`, che invita a *"nominare cosa tagliare o accorciare"*.
+
+Di mercoledì è il consiglio giusto. **Di domenica sera non c'è più niente da tagliare**: la
+sottrazione non sa che giorno è, e su una sera sola produce una lista della spesa che nessuno può
+fare e che un atleta volenteroso proverebbe a fare.
+
+Quindi `CLOSING_SHORT`: la settimana chiude sotto il bersaglio, e questo è quello che è successo.
+*"A MISSED SESSION IS MISSED, NOT OWED. It does not roll into tonight and it does not roll into next
+week."* Il consiglio va speso sulla settimana che comincia domani, l'unica ancora aperta.
+
+**La condizione è stretta apposta.** `daysLeft <= 1` da solo avrebbe tolto anche il caso legittimo:
+una disciplina sola con un giorno davanti **ci sta**, ed è l'ultima occasione, non una causa persa.
+Un test lo fissava già dal giorno in cui fu scritto — *"the last day still counts as a day"* — e
+allargare la condizione l'avrebbe rotto, giustamente. Ora si separa sull'unica cosa che le distingue
+davvero: se c'è ancora margine per trattare.
+
+### Il box "perché hai saltato?"
+
+**Chiesto:** *"quando si rileva la non esecuzione di un'attività pianificata, il giorno dopo deve
+apparire un box che chiede perché hai saltato quell'allenamento"*, con cinque voci.
+
+Ed è il pezzo che mancava perché la decisione di sopra sia una decisione e non una rinuncia: **senza
+il motivo, l'unica cosa che si può fare di un buco è sottrarlo.** Con il motivo le risposte giuste
+sono cinque e diverse — una gamba dolorante non si recupera, un imprevisto forse sì.
+
+| voce | cosa fa |
+|---|---|
+| imprevisto | chiude la seduta, nessuna domanda: capita |
+| **la faccio un altro giorno** | **la sposta e la lascia aperta** |
+| mi sono infortunato | *"cosa ti sei fatto?"* → nota |
+| ho deciso di non farlo | *"perché?"* → nota |
+| altro | testo libero → nota |
+
+**Spostare non è saltare**, ed è l'unico ramo che non chiude la seduta. Contarla come mancata direbbe
+che è andata perduta una seduta che l'atleta ha semplicemente rimandato — il contrario di quello che
+ha appena dichiarato scegliendo quella voce. Il vincolo in migrazione dice la stessa cosa: `MOVED`
+non è fra i valori ammessi di `skip_reason`, così il database non può contenere una riga che si
+contraddice.
+
+**Il testo libero diventa una nota dell'atleta** (`SELF_REPORT`), non una colonna. È lì che il coach
+le legge già, ed è lì che invecchiano e vengono rimesse in discussione dopo qualche mese: *"mi sono
+fatto male al ginocchio"* deve comportarsi come ogni altra cosa che l'atleta racconta di sé, non come
+un'etichetta su una riga di calendario. La nota porta con sé la disciplina e il giorno, o fra un mese
+sarebbe una frase senza appiglio.
+
+**Una domanda alla volta**, la più vecchia. Tre schede aperte insieme sono un modulo, e un modulo lo
+si chiude senza leggerlo; una domanda sola si risponde. Le altre tornano domani.
+
+**Niente JavaScript per aprire le risposte**: ogni voce è un `<details>`, e con gli script spenti la
+scheda funziona lo stesso. I margini sui figli e non `gap`, perché il contenuto di un `details` vive
+in una scatola anonima e `gap` separa solo il riassunto dal contenuto — trappola già scritta in
+`CLAUDE.md`.
+
+### Quello che deliberatamente non fa
+
+Non c'è un "lascia stare". Una voce che chiude la scheda senza dire niente lascerebbe la seduta
+mancante, quindi la scheda tornerebbe domani identica: un pulsante che promette di far sparire
+qualcosa e non lo fa è peggio della sua assenza. La risposta più comune — *"imprevisto"* — è un tocco
+solo.
+
+E non decide da sé che un infortunio annulla il bersaglio: scrive la nota, e le note il coach le
+legge già con la regola che *"un bersaglio che l'atleta si è dato non è un impegno che il suo corpo
+può ancora mantenere"*.
+
+Generazione `g11` → **`g12`**, che è anche il refresh forzato di tutte le letture conservate.

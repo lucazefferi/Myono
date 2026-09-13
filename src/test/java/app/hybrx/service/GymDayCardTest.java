@@ -58,7 +58,7 @@ class GymDayCardTest {
         when(plans.all(any())).thenReturn(List.of());
 
         service = new PlannedSessionService(sessions, activities, plans, clock,
-                mock(DashboardService.class));
+                mock(DashboardService.class), mock(MemoryService.class));
     }
 
     /** Plans today's agenda, and only today's — the query is the one the service asks for. */

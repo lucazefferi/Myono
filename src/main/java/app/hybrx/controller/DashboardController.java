@@ -184,6 +184,14 @@ public class DashboardController {
         // "tomorrow, 8 km" answers "what do I do now" and "7 km left this week" only narrows it.
         trace.mark("checkIn");
         model.addAttribute("nextPlanned", planned.next(user.id()).orElse(null));
+        /*
+          La seduta di cui chiedere il perche', o null.
+
+          Una sola, la piu' vecchia fra quelle che nessuno ha ne' fatto ne' dichiarato saltate. Tre
+          schede aperte insieme sono un modulo, e un modulo lo si chiude senza leggerlo; una domanda
+          sola si risponde. Le altre tornano domani, se ci sono ancora.
+        */
+        model.addAttribute("skipAsk", planned.missed(user.id()).stream().findFirst().orElse(null));
         // The week as seven columns, with a tick or a cross on each session. Arithmetic over rows
         // already held - no completion, so it can be first on the page and right every time.
         model.addAttribute("weekGlance", planned.thisWeek(user.id()));
