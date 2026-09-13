@@ -5761,55 +5761,26 @@ body { overflow-x: clip; }
 .gauge-hero { width: min(156px, 44vw); height: min(156px, 44vw); }
 
 /*
-  ---------- l'anello e' sollevato, non appoggiato ----------
+  ---------- l'anello NON ha spessore ne' ombra propria, ed e' una decisione ----------
 
-  "Dai spessore e ombra anche all'anello della condizione, ma qua voglio che sembri proprio sollevato
-  dal piano e non appoggiato sopra: ombra sfalsata staccata, coerente con le altre ombre."
+  E' stato provato: spessore spazzato con drop-shadow incatenati e un'ombra staccata, come le
+  tessere. "Non ci siamo, l'anello e' orribile cosi': annulla lo spessore e l'ombra dell'anello."
 
-  LA DIFFERENZA FRA APPOGGIATO E SOLLEVATO E' UNO STRATO, e va tolto invece che aggiunto. Ogni altra
-  superficie di questa pagina ha tre ombre, e la prima - corta, quasi netta, sotto l'oggetto - e'
-  l'ombra di contatto: e' quella che dice "qui tocca". Qui NON C'E'. Un oggetto in aria non ha un
-  punto di contatto da segnare, e lasciarcelo e' esattamente cio' che fa sembrare appoggiata una cosa
-  che si vorrebbe sospesa.
+  PERCHE' NON FUNZIONA QUI, che e' la parte che vale la pena ricordare. Le tessere sono superfici
+  piane: hanno una faccia rivolta a chi guarda e un fianco, e un fianco disegnato sotto la faccia e'
+  quello che si vedrebbe davvero. L'anello non e' una superficie piana - e' un anello - quindi
+  "sotto" non e' un posto solo: la spazzata in basso a destra scava l'arco da una parte e lo
+  ingrossa dall'altra, e sulla meta' in ombra il colore proprio dell'anello si mescola al nero
+  producendo un marrone che non e' in nessuna tavolozza. Il gradiente del marchio, che e' la cosa per
+  cui questo anello esiste, veniva sporcato dal suo stesso spessore.
 
-  E L'OMBRA SI STACCA perche' lo scostamento supera la sfocatura: dieci e sedici pixel contro
-  quattordici di raggio, quindi fra la sagoma e il suo bordo scuro resta una striscia di fondo
-  pulito. E' quella striscia l'aria sotto l'anello. Con una sfocatura piu' larga dello scostamento i
-  due si toccano e l'effetto muore.
+  E l'ombra staccata di un anello e' un anello: cadendo di sedici pixel finisce sopra il numero al
+  centro, che e' il dato che tutta la pagina esiste per mostrare.
 
-  DIREZIONE E VERSO SONO QUELLI DI TUTTE LE ALTRE: in basso a destra, luce dall'alto a sinistra. Piu'
-  lontana e piu' morbida delle altre, che e' il modo in cui un'ombra dice quanto e' alto l'oggetto -
-  ed e' l'unica cosa che la distingue da quelle delle tessere.
-
-  DROP-SHADOW E NON BOX-SHADOW, ed e' obbligatorio qui: box-shadow segue la scatola, quindi sotto un
-  anello disegnerebbe l'ombra di un quadrato o di un disco pieno. drop-shadow segue quello che c'e'
-  davvero disegnato, cioe' l'anello - e l'ombra di un anello e' un anello.
-
-  LO SPESSORE SONO TRE PASSI DA UN PIXEL incatenati: ogni drop-shadow si applica al risultato del
-  precedente, quindi tre scostamenti da uno danno una spazzata continua di tre e non tre copie
-  staccate. Stesso principio delle tessere, con lo strumento che segue la sagoma. Il colore e'
-  l'accento portato quasi a nero: e' la stessa materia dell'anello vista dove non prende luce, che e'
-  la regola del fianco applicata a un oggetto che di colore ne ha due.
+  Quindi l'anello resta come era: il suo alone morbido (vedi .gauge::before) e il drop-shadow che
+  l'arco ha sempre avuto. Non e' un'omissione - e' che un oggetto curvo e cavo non si solleva con gli
+  strumenti con cui si solleva una tessera.
 */
-.gauge-hero > svg {
-  --ring-edge: color-mix(in srgb, var(--accent) 28%, #000);
-  filter:
-    drop-shadow(1px 1px 0 var(--ring-edge))
-    drop-shadow(1px 1px 0 var(--ring-edge))
-    drop-shadow(1px 1px 0 var(--ring-edge))
-    drop-shadow(10px 16px 14px rgba(0, 0, 0, .48));
-}
-/* Su fondo chiaro l'ombra e' molto piu' leggera - una che regge sul nero diventa una macchia sporca
-   sul bianco - ma resta staccata alla stessa distanza: e' l'altezza dell'oggetto, e quella non
-   cambia con il tema. */
-:root[data-theme="light"] .gauge-hero > svg {
-  --ring-edge: color-mix(in srgb, var(--accent) 45%, #000);
-  filter:
-    drop-shadow(1px 1px 0 var(--ring-edge))
-    drop-shadow(1px 1px 0 var(--ring-edge))
-    drop-shadow(1px 1px 0 var(--ring-edge))
-    drop-shadow(10px 16px 14px rgba(16, 16, 28, .20));
-}
 
 .gauge-hero .gauge-track, .gauge-hero .gauge-arc, .gauge-hero .gauge-pulse { stroke-width: 9; }
 
@@ -9446,21 +9417,34 @@ body.is-dragging-session * {
    diceva niente. Adesso ognuno ha un mezzo diverso: il pieno dice fatto, il niente dice da fare, la
    riga addosso dice saltato. Una colonna si legge senza guardare le altre sei. */
 
-/* FATTA: il cerchio si riempie e la sagoma dentro prende il colore del testo.
+/* FATTA: il cerchio si riempie e la sagoma dentro prende l'inchiostro che si legge SUL RIEMPIMENTO.
 
-   ERA --on-accent, cioe' "il colore che si legge sull'accento", che sul rosa e' nero in tutti e due
-   i temi. Sembra la scelta giusta e produceva una differenza che si vede subito: dentro il cerchio
-   la sagoma era scura, e le discipline in piu' sotto - che prendono --ink - erano bianche sul tema
-   scuro. Due icone della stessa colonna, due colori. "Voglio icona bianca nel pallino colorato per
-   tema scuro e icona nera per tema chiaro; non voglio questa differenza nelle icone."
+   ---------- e qui c'e' un errore mio, andato in produzione e riferito ----------
 
-   --ink e' esattamente quello: il colore del testo, bianco sul tema scuro e nero su quello chiaro.
-   Cosi' le sagome di una colonna sono tutte dello stesso colore, e quel colore e' lo stesso di tutto
-   il resto della pagina invece di dipendere dall'accento scelto. */
+   Era --on-accent. Poi e' diventato --ink, su richiesta: "voglio icona bianca nel pallino colorato
+   per tema scuro e icona nera per tema chiaro; non voglio questa differenza nelle icone" - la
+   differenza essendo che dentro il cerchio la sagoma era scura mentre le discipline in piu' sotto,
+   che prendono --ink, erano bianche.
+
+   Con il rosa funzionava. Con il verde, il lime, il menta e il bianco no: --ink sul tema scuro e'
+   bianco, e una sagoma bianca dentro un cerchio verde chiaro non si vede. "Per le tonalita' piu'
+   chiare torna al nero nell'icona se no e' invisibile: metti il colore che risalta meglio, fra
+   bianco e nero, in base alle tonalita' e allo sfondo."
+
+   LA LEZIONE, ed e' il motivo per cui questo commento e' lungo: l'inchiostro non si sceglie in base
+   al TEMA, si sceglie in base a COSA C'E' SOTTO. --ink e' l'inchiostro della pagina, giusto su una
+   tessera; --on-accent e' l'inchiostro sul riempimento pieno, e qui sotto c'e' quello. La
+   "differenza fra le icone" che sembrava un difetto era la cosa giusta: due sagome su due fondi
+   diversi devono avere due colori, o una delle due sparisce - ed e' sparita.
+
+   --on-accent non e' "nero": e' "il colore che si legge sull'accento". Vale scuro per tutti e sei i
+   fluorescenti, che sono chiari, e diventa chiaro da solo sull'unica tavolozza con l'accento scuro
+   (mono in tema chiaro, dove l'accento e' il nero quasi pieno del testo). Una regola sola, nessuna
+   tavolozza da ricontrollare a mano, e il caso limite gia' coperto. */
 .day-done .week-disc {
   background: var(--accent);
   border-color: var(--accent);
-  color: var(--ink);
+  color: var(--on-accent);
 }
 /* ---------- le settimane passate sono grigie ----------
 

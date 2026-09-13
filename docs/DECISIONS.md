@@ -5980,7 +5980,7 @@ quel colore è quello di tutto il resto della pagina invece di dipendere dall'ac
 
 ---
 
-## 2026-09-13 (23) — L'anello è sollevato, non appoggiato
+## 2026-09-13 (23) — L'anello sollevato, provato e annullato
 
 *«Dai spessore e ombra anche all'anello della condizione, ma qua voglio che sembri proprio sollevato
 dal piano e non appoggiato sopra: ombra sfalsata staccata, coerente con le altre ombre.»*
@@ -6012,8 +6012,54 @@ Stesso principio delle tessere, con lo strumento che segue la sagoma.
 **Un rischio verificato invece che assunto.** `.gauge svg` ha `overflow: visible` e i raggi della
 scintilla sono disegnati fuori dal riquadro, a `x=142` in un `viewBox` da 140: un filtro CSS ritaglia
 alla propria regione, e la regione predefinita avrebbe potuto tagliarli. Renderizzato con i raggi
-dentro: non vengono tagliati. Era l'unica ragione per cui questa correzione avrebbe potuto rompere
-qualcosa di invisibile in un diff.
+dentro: non vengono tagliati.
+
+### E poi è stato tolto, guardandolo
+
+*«Non ci siamo, l'anello è orribile così: annulla lo spessore e l'ombra dell'anello.»* Con la
+schermata davanti, e aveva ragione.
+
+**Perché non funziona su un anello**, che è la parte che vale la pena ricordare. Le tessere sono
+superfici piane: hanno una faccia rivolta a chi guarda e un fianco, e un fianco disegnato sotto la
+faccia è quello che si vedrebbe davvero. L'anello non è una superficie piana — è un anello — quindi
+«sotto» non è un posto solo: la spazzata in basso a destra scava l'arco da una parte e lo ingrossa
+dall'altra, e sulla metà in ombra il colore proprio si mescola al nero producendo **un marrone che non
+è in nessuna tavolozza**. Il gradiente del marchio, che è la cosa per cui questo anello esiste, veniva
+sporcato dal suo stesso spessore. E l'ombra staccata di un anello è un anello: cadendo di sedici pixel
+finisce sopra il numero al centro, che è il dato che tutta la pagina esiste per mostrare.
+
+La regola generale, scritta anche accanto al codice: **un oggetto curvo e cavo non si solleva con gli
+strumenti con cui si solleva una tessera.** L'anello resta con il suo alone morbido e il drop-shadow
+che l'arco ha sempre avuto — non è un'omissione, è una decisione presa guardando.
+
+---
+
+## 2026-09-13 (24) — L'inchiostro si sceglie da ciò che c'è sotto, non dal tema
+
+*«Per le tonalità più chiare torna al nero nell'icona, se no è invisibile: metti il colore che risalta
+meglio, fra bianco e nero, in base alle tonalità e allo sfondo.»*
+
+**Un errore mio, andato in produzione.** La sagoma dentro il cerchio pieno prendeva `--on-accent`.
+Poi è diventata `--ink` su richiesta — *«voglio icona bianca nel pallino colorato per tema scuro… non
+voglio questa differenza nelle icone»* — perché dentro il cerchio la sagoma era scura mentre le
+discipline in più sotto, che prendono `--ink`, erano bianche.
+
+Con il rosa funzionava. Con il verde, il lime, il menta e il bianco no: `--ink` sul tema scuro è
+bianco, e una sagoma bianca dentro un cerchio verde chiaro non si vede.
+
+**La lezione: l'inchiostro non si sceglie in base al tema, si sceglie in base a cosa c'è sotto.**
+`--ink` è l'inchiostro della pagina, giusto su una tessera; `--on-accent` è l'inchiostro sul
+riempimento pieno, e lì sotto c'è quello. La «differenza fra le icone» che sembrava un difetto era la
+cosa giusta: due sagome su due fondi diversi devono avere due colori, o una delle due sparisce — ed è
+sparita.
+
+`--on-accent` non è «nero»: è *il colore che si legge sull'accento*. Vale scuro per tutti e sei i
+fluorescenti, che sono chiari, e diventa chiaro da solo sull'unica tavolozza con l'accento scuro
+(mono in tema chiaro, dove l'accento è il nero quasi pieno del testo). Una regola sola, nessuna
+tavolozza da ricontrollare a mano, e il caso limite già coperto.
+
+Verificato renderizzando quattro tavolozze — verde, lime, mono e rosa — invece di fidandosi del
+ragionamento: è il ragionamento che aveva prodotto l'errore.
 
 ---
 
