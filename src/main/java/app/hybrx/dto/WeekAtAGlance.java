@@ -85,17 +85,6 @@ public record WeekAtAGlance(List<Day> days) {
         }
 
         /**
-         * Se questa disciplina ha ancora qualcosa da dire sotto il cerchio.
-         *
-         * <p>Da quando il cerchio disegna la disciplina principale, una riga che ripetesse solo la
-         * sua icona sarebbe la stessa cosa due volte a due misure. Restano le due che il cerchio non
-         * puo' dire: quanti chilometri erano previsti, e che quella non e' stata fatta.
-         */
-        public boolean worthALine() {
-            return hasKm() || missed;
-        }
-
-        /**
          * The figure, written the way the athlete writes distances everywhere else.
          *
          * <p>Formatted here rather than in the service because the athlete's language is a property
@@ -159,9 +148,25 @@ public record WeekAtAGlance(List<Day> days) {
             return sports.isEmpty() ? null : sports.get(0);
         }
 
+        /**
+         * Le discipline oltre la prima: quelle che il cerchio non ha disegnato.
+         *
+         * <p><b>Esiste per un difetto visto sullo schermo:</b> <i>"non ha senso ripetere due volte
+         * le stesse icone"</i>. Sotto il cerchio c'era una riga per ogni disciplina con i suoi
+         * chilometri, icona compresa - quindi un martedi' di sola corsa disegnava la scarpa nel
+         * cerchio e la stessa scarpa cinque pixel sotto, a due misure, per dire una cosa sola.
+         *
+         * <p>Adesso la divisione e' netta: il cerchio disegna la prima, e qui sotto passano solo le
+         * altre. I chilometri della prima restano - il cerchio non puo' dirli - ma da soli, senza la
+         * loro icona, perche' l'icona e' li' sopra.
+         */
+        public List<Sport> others() {
+            return sports.size() <= 1 ? List.of() : sports.subList(1, sports.size());
+        }
+
         /** Se il giorno ne porta piu' di una: il puntino nell'angolo del cerchio. */
         public boolean hasMore() {
-            return sports.size() > 1;
+            return !others().isEmpty();
         }
 
         public boolean isRest() {

@@ -109,25 +109,44 @@
         </span>
 
         <!--/*
-          Sotto il cerchio, solo quello che il cerchio non puo' dire.
+          ---------- sotto il cerchio, solo quello che il cerchio NON ha gia' detto ----------
 
-          I chilometri previsti - "nelle corse ci va messo quanti km sono previsti": "Corsa" il
-          martedi' e "Corsa" la domenica erano la stessa parola per sette chilometri e ventuno - e le
-          discipline che non sono state fatte, barrate.
+          "Non ha senso ripetere due volte le stesse icone." Qui sotto passava una riga per ogni
+          disciplina del giorno, icona compresa: un martedi' di sola corsa disegnava la scarpa nel
+          cerchio e la stessa scarpa cinque pixel piu' giu', a due misure, per dire una cosa sola. Su
+          sette colonne erano sette ripetizioni.
 
-          "Venerdi' avevo in programma corsa ma ho fatto palestra e camminata, lui le ha rilevate
-          correttamente ma mi spunta la corsa anche come fatta, quando non l'ho fatta": il giorno era
-          un giorno in cui si e' allenato, quindi prendeva il segno, e sotto stavano tre nomi
-          indistinguibili. Quello che non e' successo e' barrato, e il giorno smette di prendersi il
-          credito di una seduta che non c'e' stata.
+          Adesso la divisione e' netta:
 
-          Le righe che direbbero solo l'icona gia' disegnata nel cerchio non si stampano: sarebbe la
-          stessa cosa due volte a due misure.
+          - I CHILOMETRI DELLA PRIMA, senza la sua icona. Il cerchio dice gia' che disciplina e' -
+            "5 km" sotto una scarpa e' inequivocabile - e i chilometri sono la cosa che il cerchio
+            non puo' dire: "Corsa" il martedi' e "Corsa" la domenica erano la stessa parola per
+            sette chilometri e ventuno.
+
+          - LE ALTRE, con la loro icona, perche' quelle il cerchio non le ha disegnate. Le annuncia
+            il puntino in alto a destra; qui si scopre quali sono.
+
+          Barrate quelle che non sono state fatte. "Venerdi' avevo in programma corsa ma ho fatto
+          palestra e camminata, lui le ha rilevate correttamente ma mi spunta la corsa anche come
+          fatta, quando non l'ho fatta": il giorno era un giorno in cui si e' allenato, quindi
+          prendeva il segno, e sotto stavano nomi indistinguibili.
         */-->
         <span class="week-sport">
-            <span th:each="sport : ${col.sports()}" class="week-sport-item"
-                  th:if="${sport.worthALine()}"
+            <span class="week-sport-item" th:if="${col.primary() != null and col.primary().hasKm()}"
+                  th:classappend="${col.primary().missed()} ? 'week-sport-missed' : ''">
+                <span class="week-km"
+                      th:text="${col.primary().kmLabel(#locale)} + ' km'">7 km</span>
+            </span>
+
+            <span th:each="sport : ${col.others()}" class="week-sport-item"
                   th:classappend="${sport.missed()} ? 'week-sport-missed' : ''">
+                <!--/*
+                  Il th:replace sta DENTRO l'elemento con th:case, non sopra: th:replace ha
+                  precedenza 100 e th:case 400, quindi sullo stesso tag il replace scatta prima del
+                  case e inserisce l'icona sempre, per ogni disciplina, piu' il nome del ramo di
+                  default. Era il bug della striscia - icone triple e il nome spezzato una lettera
+                  per riga.
+                */-->
                 <span class="week-sport-icon" th:switch="${sport.name()}">
                     <span th:case="'running'"><span th:replace="~{fragments/icons :: icon('sport-running')}"></span></span>
                     <span th:case="'walking'"><span th:replace="~{fragments/icons :: icon('sport-walking')}"></span></span>

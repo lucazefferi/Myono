@@ -123,26 +123,56 @@ class WeekStripFormatTest {
     }
 
     /**
-     * E una riga che ripeterebbe solo il cerchio non si stampa.
+     * L'icona del cerchio non si ripete sotto.
      *
-     * <p>Da quando il cerchio disegna la disciplina, una riga sotto con la stessa icona e niente
-     * altro sarebbe la stessa cosa due volte a due misure. Restano le due che il cerchio non può
-     * dire: i chilometri previsti, e che quella disciplina non è stata fatta.
+     * <p><b>Visto sullo schermo:</b> <i>"non ha senso ripetere due volte le stesse icone"</i>. Sotto
+     * il cerchio passava una riga per ogni disciplina del giorno, icona compresa — quindi un martedì
+     * di sola corsa disegnava la scarpa nel cerchio e la stessa scarpa cinque pixel più giù, a due
+     * misure, per dire una cosa sola. Su sette colonne erano sette ripetizioni.
+     *
+     * <p>Quello che resta sotto è solo ciò che il cerchio non può dire: i chilometri della prima
+     * disciplina — senza la sua icona, che è lì sopra — e le altre discipline per intero, perché
+     * quelle il cerchio non le ha disegnate.
      */
     @Test
-    @DisplayName("sotto il cerchio resta solo ciò che il cerchio non dice")
-    void theLinesBelowAddSomething() {
-        String plain = render(new WeekAtAGlance(List.of(
-                day(MONDAY, State.DONE, sport("running", false, null)))));
-        assertThat(plain)
-                .as("una corsa senza distanza e non saltata non ha niente da aggiungere")
-                .doesNotContain("week-sport-item");
+    @DisplayName("l'icona del cerchio non si ripete nella riga sotto")
+    void theCircleIsNotDrawnTwice() {
+        String oneSport = render(new WeekAtAGlance(List.of(
+                day(MONDAY, State.DONE, sport("running", false, "5.0")),
+                day(MONDAY.plusDays(1), State.REST))));
 
-        String missed = render(new WeekAtAGlance(List.of(
-                day(MONDAY, State.MISSED, sport("running", true, null)))));
-        assertThat(missed)
-                .as("quella saltata invece sì, ed è barrata")
-                .contains("week-sport-missed");
+        assertThat(oneSport)
+                .as("i chilometri restano: sono la cosa che il cerchio non può dire")
+                .contains("5 km");
+        // Contate sull'etichetta per lo screen reader e non sul nome del frammento: le icone
+        // arrivano nella pagina come SVG in chiaro, quindi "sport-running" nel markup reso non c'e'.
+        // L'etichetta invece accompagna ogni icona disegnata, che e' esattamente cio' che si conta.
+        assertThat(oneSport.split("Corsa", -1).length - 1)
+                .as("e la scarpa e' disegnata una volta sola, nel cerchio")
+                .isEqualTo(1);
+    }
+
+    /**
+     * E una disciplina che il cerchio non ha disegnato si vede per intero.
+     *
+     * <p>Con la sua icona, perché è l'unico posto dove si scopre quale sia: il puntino in alto a
+     * destra dice che ce n'è un'altra e non dice quale.
+     */
+    @Test
+    @DisplayName("la seconda disciplina porta la sua icona, e barrata se non è stata fatta")
+    void theOtherDisciplinesKeepTheirIcon() {
+        String html = render(new WeekAtAGlance(List.of(
+                day(MONDAY, State.DONE,
+                        sport("strength", false, null), sport("running", true, null)))));
+
+        assertThat(html)
+                .as("la corsa che non c'e' stata, barrata: il giorno smette di prendersi il credito"
+                        + " di una seduta che non e' successa")
+                .contains("week-sport-missed")
+                .contains("Corsa");
+        assertThat(html.split("Pesi", -1).length - 1)
+                .as("e la palestra, che sta nel cerchio, resta disegnata una volta sola")
+                .isEqualTo(1);
     }
 
     /** Il frammento reso, con addosso solo quello che gli serve per stare in piedi. */

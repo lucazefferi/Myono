@@ -157,44 +157,69 @@
          running, a plain shoe for walking, each beside a screen-reader label. Same monochrome,
          currentColor line as the rest of the set. */-->
 
-    <!--/* Pesi: un manubrio con i dischi e l'impugnatura zigrinata. Ridisegnato piu' pieno insieme
-         alle due scarpe: dentro il cerchio della striscia le tre discipline devono leggersi a
-         tredici pixel, e un tratto sottile a quella misura diventa un grigio. */-->
+    <!--/*
+      Pesi: il manubrio in diagonale, disegnato sul campione che e' stato mandato.
+
+      "Rifalla identica cosi'", con accanto il ritaglio: due dischi per capo, quello esterno piu'
+      grosso, un bocchino fra i due e la barra in mezzo - il tutto inclinato a quarantacinque gradi.
+
+      Prima era una sbarra orizzontale con quattro tacche verticali. A tredici pixel dentro il
+      cerchio della striscia le quattro tacche si chiudevano in un rettangolino pieno, e da
+      un'occhiata la palestra non si distingueva dal numero del giorno.
+
+      INCLINATO CON UN transform, non con le coordinate ruotate a mano. Le cinque forme qui dentro
+      sono scritte in orizzontale, dove si leggono e si correggono; la rotazione e' una riga sola, e
+      il giorno in cui la si vuole cambiare si cambia quella invece di ricalcolare venti numeri.
+      L'inclinazione entra nei limiti del riquadro: il manubrio e' lungo 19,6 e alto 6,8, quindi a
+      quarantacinque gradi sporge 9,3 dal centro, cioe' da 2,7 a 21,3 dentro un viewBox di 24.
+    */-->
     <svg th:case="'sport-strength'" class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-         stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M3.4 9.2v5.6M6.4 6.8v10.4M17.6 6.8v10.4M20.6 9.2v5.6"/>
-        <path d="M6.4 12h11.2"/>
+         stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <g transform="rotate(-45 12 12)">
+            <rect x="2.2" y="8.4" width="3.6" height="7.2" rx="1.5"/>
+            <rect x="5.8" y="9.7" width="2.8" height="4.6" rx="1.3"/>
+            <path d="M8.6 12h6.8"/>
+            <rect x="15.4" y="9.7" width="2.8" height="4.6" rx="1.3"/>
+            <rect x="18.2" y="8.4" width="3.6" height="7.2" rx="1.5"/>
+        </g>
     </svg>
 
     <!--/*
-      LE DUE SCARPE SONO LO STESSO DISEGNO, e cambia solo cosa hanno intorno.
+      LE DUE SCARPE SONO LO STESSO DISEGNO, e cambia solo l'inclinazione.
 
-      Prima non lo erano: la corsa aveva una scarpa che partiva da x=8 e la camminata un'altra, piu'
-      larga e piu' bassa, che partiva da x=4. Due disegni diversi per due cose parenti, e nella
-      striscia - dove stanno una accanto all'altra dentro due cerchi da tredici pixel - si leggevano
-      come due oggetti che non c'entrano niente. Chiesto guardando il campione: "copiamo queste icone
-      ... crea un'icona simile per camminata".
+      Rifatte sul campione che e' stato mandato - "icona corsa rifalla identica cosi'" - e poi la
+      seconda sulla frase che l'accompagnava: "per camminata elaborane una sullo stesso stile ma con
+      scarpa orizzontale classico e non piegata".
 
-      Adesso il corpo e' identico, coordinata per coordinata: suola, punta, tre lacci. La differenza
-      e' tutta in cosa succede dietro il tallone - due ali per la corsa, due righe di terreno per la
-      camminata - che e' anche la differenza fra le due cose.
+      Ed e' esattamente cio' che distingue le due cose. Una scarpa inclinata, con la punta alzata, e'
+      una scarpa a meta' passo, in aria; la stessa scarpa appoggiata per terra e' una scarpa che
+      cammina. Prima la differenza erano due ali disegnate dietro il tallone, che a diciassette pixel
+      dentro il cerchio della striscia si chiudevano in due trattini e non dicevano niente.
+
+      UN CORPO SOLO, SCRITTO UNA VOLTA. Le due icone hanno le stesse identiche coordinate e cambiano
+      per una riga di transform. Prima erano due disegni diversi - la corsa partiva da x=8, la
+      camminata da x=4, piu' larga e piu' bassa - e accostate nella striscia si leggevano come due
+      oggetti che non c'entrano niente.
     */-->
 
-    <!--/* Corsa: la scarpa con le ali. */-->
+    <!--/* Corsa: la scarpa a meta' passo, inclinata come nel campione. La rotazione e' attorno al
+         centro della scarpa e non a quello del riquadro, se no l'icona esce dal suo posto invece di
+         girare dov'e'. */-->
     <svg th:case="'sport-running'" class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M8 16h8l3.4 1.1a1.4 1.4 0 0 1-.4 2.7H8z"/>
-        <path d="M10.5 16v-1.8M13 16v-2.4M15.5 16v-1.8"/>
-        <path d="M8 16 3.2 12.4M8.6 13.4 4.4 10.2"/>
+         stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <g transform="rotate(-20 11.3 15.5) translate(0.7 -3.4)">
+            <path d="M3.2 15.4c0-1.4.8-2.7 2-3.4l2.6-1.5c.6-.3 1.3-.1 1.6.5l1.8 3.1c.5.9 1.4 1.6 2.4 1.8l3.6.8c1.3.3 2.2 1.4 2.2 2.7v.4a.8.8 0 0 1-.8.8H4a.8.8 0 0 1-.8-.8z"/>
+            <path d="M8.1 12.9l2-1.2M9.4 15.1l2-1.2"/>
+        </g>
     </svg>
 
-    <!--/* Camminata: la stessa scarpa, per terra. Le ali diventano due righe orizzontali dietro il
-         tallone: stessa famiglia, e l'assenza del volo e' quello che dice "non e' corsa". */-->
+    <!--/* Camminata: la stessa scarpa, per terra. Nessuna rotazione - e' tutta la differenza. */-->
     <svg th:case="'sport-walking'" class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M8 16h8l3.4 1.1a1.4 1.4 0 0 1-.4 2.7H8z"/>
-        <path d="M10.5 16v-1.8M13 16v-2.4M15.5 16v-1.8"/>
-        <path d="M6.2 19.8H3.4M6.2 16.4H4.6"/>
+         stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <g transform="translate(0.7 -3.4)">
+            <path d="M3.2 15.4c0-1.4.8-2.7 2-3.4l2.6-1.5c.6-.3 1.3-.1 1.6.5l1.8 3.1c.5.9 1.4 1.6 2.4 1.8l3.6.8c1.3.3 2.2 1.4 2.2 2.7v.4a.8.8 0 0 1-.8.8H4a.8.8 0 0 1-.8-.8z"/>
+            <path d="M8.1 12.9l2-1.2M9.4 15.1l2-1.2"/>
+        </g>
     </svg>
 
     <!--/* Una data segnata: un calendario con il giorno marcato. Le date che contano - una gara, un

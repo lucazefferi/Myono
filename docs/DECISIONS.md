@@ -5015,9 +5015,46 @@ su cui si fondava.
 **Le due scarpe sono lo stesso disegno.** Non lo erano: la corsa aveva una scarpa che partiva da
 x=8, la camminata un'altra più larga e più bassa che partiva da x=4. Due disegni diversi per due cose
 parenti, e dentro due cerchi da diciassette pixel si leggevano come due oggetti che non c'entrano
-niente. Ora il corpo è identico coordinata per coordinata, e la differenza è tutta dietro il tallone:
-due ali per la corsa, due righe di terreno per la camminata — che è anche la differenza fra le due
-cose.
+niente.
+
+### Le icone, rifatte sui ritagli
+
+Poi sono arrivati i ritagli, uno alla volta, con la stessa richiesta: *«rifalla identica così»*.
+
+**Il manubrio è in diagonale**, con due dischi per capo e il bocchino fra i due. Era una sbarra
+orizzontale con quattro tacche verticali, e a diciassette pixel dentro il cerchio le quattro tacche
+si chiudevano in un rettangolino pieno: da un'occhiata la palestra non si distingueva dal numero del
+giorno.
+
+**E le due scarpe adesso differiscono per l'inclinazione, non per le ali.** *«Icona corsa rifalla
+identica così»*, e subito dopo: *«per camminata elaborane una sullo stesso stile ma con scarpa
+orizzontale classico e non piegata»*. È anche quello che distingue le due cose — una scarpa inclinata
+con la punta alzata è una scarpa a metà passo, in aria; la stessa scarpa appoggiata per terra è una
+scarpa che cammina. Prima la differenza erano due ali dietro il tallone, che a quella misura si
+chiudevano in due trattini e non dicevano niente.
+
+Tutte e tre inclinate **con un `transform`, non con le coordinate ruotate a mano**: le forme restano
+scritte in orizzontale, dove si leggono e si correggono, e la rotazione è una riga sola da cambiare.
+Le due scarpe hanno le stesse identiche coordinate e differiscono per quella riga.
+
+### E le icone non si ripetono più due volte
+
+*«Non ha senso ripetere due volte le stesse icone.»* Sotto il cerchio passava una riga per ogni
+disciplina del giorno, icona compresa — quindi un martedì di sola corsa disegnava la scarpa nel
+cerchio e la stessa scarpa cinque pixel più giù, a due misure, per dire una cosa sola. Su sette
+colonne erano sette ripetizioni.
+
+La divisione ora è netta, e vive in `Day.primary()` / `Day.others()` invece che in una condizione nel
+template:
+
+- **il cerchio disegna la prima**, e sotto di essa restano solo i chilometri — senza la sua icona,
+  che è lì sopra. I chilometri sono ciò che il cerchio non può dire: *«Corsa»* il martedì e *«Corsa»*
+  la domenica erano la stessa parola per sette chilometri e ventuno;
+- **le altre passano per intero**, icona compresa, perché quelle il cerchio non le ha disegnate. Il
+  puntino in alto a destra dice che ce n'è un'altra; qui si scopre quale.
+
+Il barrato di una disciplina non fatta resta in tutti e due i posti: nel cerchio per la prima (che
+diventa rosso), nella riga per le altre.
 
 ### Un difetto trovato mentre si spostava un test
 
