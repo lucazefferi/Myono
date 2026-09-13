@@ -45,8 +45,38 @@ RUN mkdir -p /data/fit && chown -R appuser:appuser /data
 
 USER 1001
 
-# MaxRAMPercentage keeps the JVM container-aware instead of hard-coding -Xmx.
-ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=55 -XX:+UseG1GC"
+# ---------- quanta memoria puo' prendersi la JVM ----------
+#
+# -Xmx ESPLICITO, e non piu' una percentuale del container. La percentuale sembra la scelta giusta -
+# "container-aware" - e ha un difetto che e' costato soldi veri: lega l'heap a un numero che si
+# cambia altrove. Con MaxRAMPercentage=55 su un container da 8 GB la JVM poteva prendersi 4,4 GB, e
+# quando il limite del container e' passato da 8 a 4 GB l'heap si e' dimezzato senza che nessuno
+# toccasse una riga. Railway fattura la memoria occupata davvero, quindi quel numero e' la bolletta:
+# a meta' mese, con UN utente attivo, 3,96 dollari su 4,14 erano memoria.
+#
+# Misurato prima di cambiare, non supposto: nelle due ore prima di questa modifica la memoria era
+# piatta fra 0,498 e 0,525 GB su 121 campioni, e il minimo a sette giorni (0,45) stava SOTTO il
+# valore corrente. Non era una perdita - il pavimento di una perdita sale - era la JVM che si
+# allargava fin dove le era concesso.
+#
+# 512 MB sono abbondanti per questo carico. I momenti in cui l'heap serve davvero sono l'import dei
+# file FIT e le foto da 25 MB; il resto della memoria - metaspace, thread, buffer nativi - sta FUORI
+# dall'heap e nessun -Xmx la governa, per questo il container va tenuto piu' largo di -Xmx.
+#
+# G1PeriodicGCInterval e' il pezzo che conta di piu' qui: questa applicazione e' ferma per la maggior
+# parte della giornata, e senza una GC periodica G1 non ha occasione di restituire l'heap al sistema
+# operativo. Con cinque minuti, le ore di inattivita' costano quello che consumano.
+#
+# I due rapporti dicono a G1 di restringere prima: tenere fra il 10 e il 25 per cento di heap libero
+# invece del 40/70 di default vuol dire un heap che segue il carico invece di ricordarsi il picco.
+#
+# ExitOnOutOfMemoryError perche' stringere un heap ha un rischio, e va reso rumoroso: se 512 MB non
+# bastassero, un contenitore che muore e riparte e' molto meglio di un'applicazione viva che non
+# risponde piu'.
+# Su una riga sola: la continuazione con la barra rovesciata dentro a una stringa quotata la
+# risolvono bene tutti i parser Docker, ma "bene" qui vuol dire fidarsi di un dettaglio invece di
+# guardarlo, e il prezzo di sbagliare e' una JVM che parte con opzioni storte.
+ENV JAVA_TOOL_OPTIONS="-Xmx512m -XX:+UseG1GC -XX:G1PeriodicGCInterval=300000 -XX:MinHeapFreeRatio=10 -XX:MaxHeapFreeRatio=25 -XX:+ExitOnOutOfMemoryError"
 ENV SPRING_PROFILES_ACTIVE=prod
 
 # 8080 = application, 9091 = management/actuator (never published by the proxy).

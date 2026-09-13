@@ -137,6 +137,37 @@ git pull
 docker compose up -d --build
 ```
 
+## Memory, and why the JVM has an explicit -Xmx
+
+`JAVA_TOOL_OPTIONS` in the `Dockerfile` pins the heap at **512 MB** rather than a percentage of the
+container. The percentage looks like the right answer — it is the container-aware one — and it has a
+fault that cost real money: it ties the heap to a number that is changed somewhere else. With
+`MaxRAMPercentage=55` on an 8 GB container the JVM was entitled to 4.4 GB, and when the container
+limit went from 8 GB to 4 GB the heap halved without anyone touching a line of code.
+
+Railway bills memory **actually occupied**, not the limit, so that ceiling is the bill: mid-month,
+with one active user, $3.96 of a $4.14 invoice was memory.
+
+**Two settings, two places, and they are related:**
+
+| what | where | value |
+|---|---|---|
+| how much the JVM may take | `Dockerfile`, `JAVA_TOOL_OPTIONS` | `-Xmx512m` |
+| how much the container may take | Railway → service → limits | 1 GB |
+
+Keep the container comfortably above `-Xmx`. Metaspace, threads and native buffers live **outside**
+the heap and no `-Xmx` governs them; 1 GB against a 512 MB heap is the headroom for those.
+
+`-XX:G1PeriodicGCInterval=300000` matters more here than it looks: the application is idle for most
+of the day, and without a periodic GC, G1 never gets the chance to hand the heap back to the OS.
+`-XX:+ExitOnOutOfMemoryError` makes a too-small heap loud — a container that dies and restarts beats
+a live application that has stopped answering.
+
+**When to raise it.** Not when the bill grows — when responses slow or memory sits steadily above
+about 75% of the ceiling. Memory here is mostly a fixed cost: the JVM, Tomcat, a pool fixed at 10 and
+bounded caches do not grow with the number of athletes. What grows per athlete is the AI spend, which
+is not on this invoice.
+
 Flyway owns schema migrations. Hibernate validates the schema rather than mutating it automatically.
 Do not edit a migration that has already shipped; add a new forward migration.
 
