@@ -9080,6 +9080,22 @@ body.is-dragging-session * {
 .day-rest .week-sport { color: var(--mut2); }
 /* Ogni disciplina e' una voce della colonna: l'icona sopra, i chilometri sotto - la cifra non va
    mai a capo dove la parola andava. */
+/* La disciplina di una data segnata: nel colore della stella, non in quello degli allenamenti.
+
+   E' tutta la differenza fra le due cose: una gara di domenica non e' una seduta programmata per
+   domenica, e con lo stesso rosa si leggerebbe come un allenamento in piu' da fare - il contrario di
+   cio' che dice. Stessa scatola delle altre voci, cosi' resta incolonnata con loro. */
+.week-event-sport {
+  position: relative;
+  width: var(--week-disc);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid transparent;
+  color: var(--accent-2);
+}
+.week-event-sport .ico { width: var(--week-icon); height: var(--week-icon); }
+
 /* Ogni disciplina e' una voce della colonna, LARGA QUANTO IL CERCHIO SOPRA.
 
    Non e' un dettaglio di riempimento: la spunta si appoggia all'angolo in basso a destra della

@@ -2624,3 +2624,47 @@
   document.body.addEventListener('htmx:afterSwap', tutte);
   tutte();
 })();
+
+/*
+  ---------- la disciplina di una data segnata ----------
+
+  Il menu della disciplina serve a tre tipi su cinque - gara, test, rientro - e agli altri due no:
+  un intervento chirurgico non e' di una disciplina, e "altro" per definizione non si sa. Chiesto
+  cosi': "aggiungi un menu SOLO per gara test e rientro".
+
+  IL CAMPO C'E' SEMPRE NEL MARKUP, questo script lo nasconde e basta. Senza JavaScript resta
+  visibile e il modulo funziona lo stesso: il server ignora la disciplina sui tipi che non la
+  prevedono, quindi una scelta che non ha senso non puo' salvarsi comunque. E' la stessa regola dei
+  campi del modulo obiettivi - un campo che esiste solo con lo script e' un campo che non esiste per
+  chi lo script non ce l'ha.
+
+  I tre nomi sono ripetuti qui e in EventKind.hasDiscipline(). Non c'e' modo di non ripeterli senza
+  mandare la regola a schermo da un'altra parte; quello che si puo' fare, ed e' fatto, e' che la
+  copia sbagliata non combini danni: questa nasconde un campo, quella decide cosa si salva.
+*/
+(function () {
+  'use strict';
+
+  var CON_DISCIPLINA = ['RACE', 'TEST', 'RETURN'];
+
+  function aggiorna(modulo) {
+    var tipo = modulo.querySelector('[data-event-kind]');
+    var campo = modulo.querySelector('[data-event-sport]');
+    if (!tipo || !campo) return;
+    campo.hidden = CON_DISCIPLINA.indexOf(tipo.value) < 0;
+  }
+
+  function prepara() {
+    document.querySelectorAll('[data-event-form]').forEach(function (modulo) {
+      if (modulo.dataset.eventReady) return;
+      modulo.dataset.eventReady = '1';
+      var tipo = modulo.querySelector('[data-event-kind]');
+      if (tipo) tipo.addEventListener('change', function () { aggiorna(modulo); });
+      aggiorna(modulo);
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', prepara);
+  document.body.addEventListener('htmx:afterSwap', prepara);
+  prepara();
+})();

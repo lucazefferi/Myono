@@ -44,6 +44,16 @@ public class AthleteEvent {
     @Column(name = "note", length = 300)
     private String note;
 
+    /**
+     * La disciplina, dove il tipo ne ha una: vedi {@link EventKind#hasDiscipline()}.
+     *
+     * <p>Nulla per un intervento o per "altro", e nulla anche per le date segnate prima che questa
+     * colonna esistesse - nessuno puo' indovinare per loro, e si correggono dal modulo.
+     */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "sport", length = 20)
+    private SportType sport;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -51,13 +61,15 @@ public class AthleteEvent {
         // JPA.
     }
 
-    public AthleteEvent(UUID userId, LocalDate eventOn, EventKind kind, String title, String note) {
+    public AthleteEvent(UUID userId, LocalDate eventOn, EventKind kind, String title, String note,
+            SportType sport) {
         this.id = UUID.randomUUID();
         this.userId = userId;
         this.eventOn = eventOn;
         this.kind = kind;
         this.title = title;
         this.note = note;
+        this.sport = kind.hasDiscipline() ? sport : null;
         this.createdAt = Instant.now();
     }
 
@@ -68,11 +80,15 @@ public class AthleteEvent {
      * data segnata si corregge come una cosa sola - chi apre il modulo ha davanti tutti e quattro i
      * campi - e quattro setter sarebbero quattro modi di lasciarla a meta'.
      */
-    public void correct(LocalDate when, EventKind what, String name, String extra) {
+    public void correct(LocalDate when, EventKind what, String name, String extra,
+            SportType discipline) {
         this.eventOn = when;
         this.kind = what;
         this.title = name;
         this.note = extra;
+        // Il tipo comanda sulla disciplina: cambiare una gara in un intervento la deve togliere, se
+        // no resta li' una corsa attaccata a un'operazione e la striscia la disegna.
+        this.sport = what.hasDiscipline() ? discipline : null;
     }
 
     public UUID getId() {
@@ -97,6 +113,10 @@ public class AthleteEvent {
 
     public String getNote() {
         return note;
+    }
+
+    public SportType getSport() {
+        return sport;
     }
 
     public Instant getCreatedAt() {

@@ -5286,3 +5286,54 @@ per mano: si tocca un giorno, il modulo si apre su quel giorno. Da allora il cal
 essere l'antiporta di quel modulo — porta il conto delle sedute di ogni giorno e la stella delle date
 segnate, cioè **è diventato la mappa del mese**, e una mappa si guarda prima di scendere nei
 dettagli. Il legame regge: toccare un giorno libero porta ancora al modulo, con il giorno già dentro.
+
+
+---
+
+## 2026-09-13 (12) — La data segnata ha una disciplina, e il promemoria porta dov'è utile
+
+### Il promemoria apre il modulo, non il calendario
+
+*«Cliccando il reminder dell'evento sotto la settimana deve aprirmi direttamente il form di modifica
+— ora apre il calendario e devo ripremere la data.»* Portava alla griglia del mese, da cui bisognava
+ritrovare la casella e premerla di nuovo. Un promemoria che si tocca sta chiedendo di *quella* cosa,
+e la cosa che si fa a una data segnata è correggerla.
+
+### La disciplina, su tre tipi e non su cinque
+
+*«Aggiungi un menu solo per gara test e rientro per selezionare la disciplina così che appaia
+l'icona (stesso colore della stella) nella settimana rapida.»*
+
+È il **solo** la parte che decide il progetto. Una gara, un test e un rientro sono sempre *di*
+qualcosa; un intervento chirurgico non è di una disciplina, e «altro» per definizione non si sa. Una
+colonna obbligatoria avrebbe costretto a inventare una disciplina per un'operazione al menisco, e
+quella sarebbe finita disegnata nella striscia come se ci fosse da allenarsi. Quindi `V78` la aggiunge
+**nullabile**, e le righe scritte prima restano a nulla: nessuno può indovinare per loro, e si
+correggono dal modulo — che è la cosa aggiunta poco fa.
+
+**La regola sta nell'entità, non nel modulo.** `AthleteEvent` azzera la disciplina quando il tipo non
+ne ha una, in costruzione e in correzione: cambiare una gara in un intervento la toglie. Lasciarla al
+modulo avrebbe voluto dire che una corsa resta attaccata a un'operazione appena qualcuno cambia il
+tipo, e la striscia la disegna.
+
+**Il menu c'è sempre nel markup**; `app.js` lo nasconde per i due tipi che non lo prevedono. Senza
+script resta visibile e il modulo funziona lo stesso, perché il server ignora comunque la disciplina
+su quei tipi. È la regola della casa — *un campo che esiste solo con lo script è un campo che non
+esiste* — e qui ha anche il vantaggio che la copia della regola nel JavaScript non può fare danni:
+quella nasconde un campo, l'altra decide cosa si salva.
+
+**L'icona nella striscia porta il colore della stella, non quello degli allenamenti.** È tutta la
+differenza fra le due cose: una gara di domenica non è una seduta programmata per domenica, e con lo
+stesso rosa si leggerebbe come un allenamento in più da fare — il contrario di ciò che dice.
+
+**Il coach riceve la disciplina** nella riga dell'evento: *«una gara»* e *«una gara di nuoto»*
+chiedono due settimane diverse, e il titolo — «10k Manesseno» — non lo dice a chi non conosce la
+corsa. Il coach invece **non la sceglie** quando propone una data in chat: la si aggiunge dal menu,
+dove c'è l'atleta a saperlo, e una disciplina indovinata dal modello finirebbe disegnata nella
+striscia come un fatto.
+
+### «Chiedi una settimana» scende sotto il calendario
+
+Chiesto indicando i due blocchi. È l'ordine in cui le due cose si leggono: il calendario dice com'è
+messo il mese — quali giorni sono pieni, dove sta la gara — e chiedere una settimana al coach è la
+decisione che si prende **dopo** aver guardato.

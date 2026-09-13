@@ -23,8 +23,8 @@ import app.hybrx.model.EventKind;
  * che distingue <i>"fra tre giorni"</i> da <i>"tre giorni fa"</i>, ed è il verso che il coach aveva
  * sbagliato: la gara di ieri chiamata "in arrivo".
  */
-public record AthleteEventView(
-        UUID id, LocalDate eventOn, EventKind kind, String title, String note, long daysAway) {
+public record AthleteEventView(UUID id, LocalDate eventOn, EventKind kind, String title,
+        String note, app.hybrx.model.SportType sport, long daysAway) {
 
     private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
@@ -33,8 +33,19 @@ public record AthleteEventView(
      */
     public static AthleteEventView of(AthleteEvent event, LocalDate today) {
         return new AthleteEventView(event.getId(), event.getEventOn(), event.getKind(),
-                event.getTitle(), event.getNote(),
+                event.getTitle(), event.getNote(), event.getSport(),
                 ChronoUnit.DAYS.between(today, event.getEventOn()));
+    }
+
+    /**
+     * Il suffisso della disciplina per l'icona, o {@code null} quando la data non ne ha una.
+     *
+     * <p>È quello che fa comparire la scarpa - nel colore della stella - sulla colonna della
+     * domenica in cui c'è una gara di corsa. Il titolo lo direbbe meglio, ma "10k Manesseno" non sta
+     * in una colonna da cinquanta pixel e una sagoma sì.
+     */
+    public String sportSuffix() {
+        return sport == null ? null : sport.name().toLowerCase(Locale.ROOT);
     }
 
     /** Il suffisso della chiave del tipo, così nessun template scrive "gara" di suo. */

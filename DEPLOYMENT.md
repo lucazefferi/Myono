@@ -140,6 +140,12 @@ docker compose up -d --build
 Flyway owns schema migrations. Hibernate validates the schema rather than mutating it automatically.
 Do not edit a migration that has already shipped; add a new forward migration.
 
+**`V78__athlete_event_sport.sql`** adds a nullable `athlete_events.sport`. Nothing to do at deploy
+time. Null is a real value here and not a gap to backfill: only a race, a test and a return to
+training have a discipline — an operation does not, and "something else" cannot be known — and rows
+written before the column existed stay null because nobody can guess for them. They are corrected
+from the form on the home page.
+
 **`V77__athlete_events.sql`** adds `athlete_events` — the dates an athlete marks: a race, a timed
 test, coming back after a break, an operation. Nothing to do at deploy time: it creates an empty
 table and touches no existing row. Two things worth knowing. It cascades from `users`, so account

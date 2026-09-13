@@ -69,8 +69,14 @@ class TheDatesTheyMarkedTest {
     }
 
     private static AthleteEventView event(LocalDate day, EventKind kind, String title) {
+        return event(day, kind, title, null);
+    }
+
+    /** Con la disciplina, dove il tipo ne ha una: e' quella che disegna l'icona nella striscia. */
+    private static AthleteEventView event(LocalDate day, EventKind kind, String title,
+            app.hybrx.model.SportType sport) {
         return AthleteEventView.of(
-                new AthleteEvent(UUID.randomUUID(), day, kind, title, null), TODAY);
+                new AthleteEvent(UUID.randomUUID(), day, kind, title, null, sport), TODAY);
     }
 
     /**
@@ -367,7 +373,7 @@ class TheDatesTheyMarkedTest {
 
         new AthleteEventService(rows, clock, dashboard, memory)
                 .add(athlete, LocalDate.of(2026, 9, 17), EventKind.RACE,
-                        "gara da 10km di corsa", null);
+                        "gara da 10km di corsa", null, app.hybrx.model.SportType.RUNNING);
 
         org.mockito.ArgumentCaptor<String> written =
                 org.mockito.ArgumentCaptor.forClass(String.class);
@@ -382,6 +388,57 @@ class TheDatesTheyMarkedTest {
                 .contains("gara da 10km di corsa")
                 .as("e detta come una cosa dell'atleta, non come una riga di database")
                 .contains("gara");
+    }
+
+    /**
+     * La disciplina sta su tre tipi e non su cinque, e il tipo comanda.
+     *
+     * <p><b>Chiesto così:</b> <i>"aggiungi un menu solo per gara test e rientro per selezionare la
+     * disciplina"</i>. È il <b>solo</b> la parte che conta: una gara, un test e un rientro sono
+     * sempre <em>di</em> qualcosa; un intervento chirurgico no, e "altro" per definizione non si sa.
+     *
+     * <p>E la regola è nell'entità, non nel modulo: cambiare una gara in un intervento deve togliere
+     * la disciplina, se no resta una corsa attaccata a un'operazione al menisco — e la striscia la
+     * disegna, come se ci fosse da allenarsi.
+     */
+    @Test
+    @DisplayName("solo gara, test e rientro hanno una disciplina, e il tipo comanda")
+    void onlyThreeKindsCarryADiscipline() {
+        assertThat(EventKind.RACE.hasDiscipline()).isTrue();
+        assertThat(EventKind.TEST.hasDiscipline()).isTrue();
+        assertThat(EventKind.RETURN.hasDiscipline()).isTrue();
+        assertThat(EventKind.SURGERY.hasDiscipline()).isFalse();
+        assertThat(EventKind.OTHER.hasDiscipline()).isFalse();
+
+        AthleteEvent operazione = new AthleteEvent(UUID.randomUUID(), TODAY, EventKind.SURGERY,
+                "Menisco", null, app.hybrx.model.SportType.RUNNING);
+        assertThat(operazione.getSport())
+                .as("una disciplina su un intervento non si salva nemmeno se arriva")
+                .isNull();
+
+        AthleteEvent gara = new AthleteEvent(UUID.randomUUID(), TODAY, EventKind.RACE,
+                "10k", null, app.hybrx.model.SportType.RUNNING);
+        assertThat(gara.getSport()).isEqualTo(app.hybrx.model.SportType.RUNNING);
+
+        gara.correct(TODAY, EventKind.SURGERY, "Menisco", null, app.hybrx.model.SportType.RUNNING);
+        assertThat(gara.getSport())
+                .as("e cambiando il tipo la disciplina se ne va con lui")
+                .isNull();
+    }
+
+    /** E nella striscia la disciplina della gara si vede, nel colore della stella. */
+    @Test
+    @DisplayName("la colonna della gara porta l'icona della sua disciplina")
+    void theColumnShowsTheRaceDiscipline() {
+        AthleteEventView gara = event(TODAY.plusDays(2), EventKind.RACE, "10k Manesseno",
+                app.hybrx.model.SportType.RUNNING);
+
+        String html = renderStrip(week(gara), gara);
+
+        assertThat(html)
+                .as("l'icona sta nella colonna, in una voce sua che porta il colore della stella")
+                .contains("week-event-sport")
+                .contains("10k Manesseno");
     }
 
     /** Il riquadro delle date, reso con l'elenco che gli si vuole dare. */

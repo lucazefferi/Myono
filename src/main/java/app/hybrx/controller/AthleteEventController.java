@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import app.hybrx.model.EventKind;
+import app.hybrx.model.SportType;
 import app.hybrx.security.CurrentUserProvider;
 import app.hybrx.service.AthleteEventService;
 
@@ -50,10 +51,11 @@ public class AthleteEventController {
             @RequestParam(required = false) String kind,
             @RequestParam(required = false) String title,
             @RequestParam(required = false) String note,
+            @RequestParam(required = false) String sport,
             RedirectAttributes redirect) {
 
-        boolean saved = events.add(
-                currentUser.get().id(), eventOn, EventKind.from(kind), title, note);
+        boolean saved = events.add(currentUser.get().id(), eventOn, EventKind.from(kind),
+                title, note, discipline(sport));
 
         if (saved) {
             redirect.addFlashAttribute("eventSaved", true);
@@ -81,10 +83,11 @@ public class AthleteEventController {
             @RequestParam(required = false) String kind,
             @RequestParam(required = false) String title,
             @RequestParam(required = false) String note,
+            @RequestParam(required = false) String sport,
             RedirectAttributes redirect) {
 
-        boolean saved = events.change(
-                currentUser.get().id(), eventId, eventOn, EventKind.from(kind), title, note);
+        boolean saved = events.change(currentUser.get().id(), eventId, eventOn,
+                EventKind.from(kind), title, note, discipline(sport));
 
         if (!saved) {
             redirect.addFlashAttribute("eventError", "event.error.incomplete");
@@ -103,6 +106,24 @@ public class AthleteEventController {
     public String remove(@PathVariable UUID eventId) {
         events.remove(currentUser.get().id(), eventId);
         return "redirect:/dashboard";
+    }
+
+    /**
+     * La disciplina scelta nel menu, o {@code null}.
+     *
+     * <p>Vuota, assente o non riconosciuta significano "nessuna", non un errore: il menu ha una voce
+     * vuota - ci sono tipi che una disciplina non ce l'hanno - e un nome inventato da chi scrive
+     * l'indirizzo a mano non deve rifiutare il modulo, deve semplicemente non attaccare niente.
+     */
+    private static SportType discipline(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return null;
+        }
+        try {
+            return SportType.valueOf(raw.strip().toUpperCase(java.util.Locale.ROOT));
+        } catch (IllegalArgumentException unknown) {
+            return null;
+        }
     }
 
     /**

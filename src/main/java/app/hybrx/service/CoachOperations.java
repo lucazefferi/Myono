@@ -876,7 +876,10 @@ public class CoachOperations {
         if (day == null) {
             return Map.of("status", "not_applied", "reason", "invalid_stored_proposal");
         }
-        boolean saved = events.add(userId, day, payload.kind(), payload.title(), payload.note());
+        // Senza disciplina: il coach propone una data, non sceglie di che sport e'. La si aggiunge
+        // dal menu del modulo, dove c'e' l'atleta a saperlo - e una disciplina indovinata dal
+        // modello finirebbe disegnata nella striscia come se fosse un fatto.
+        boolean saved = events.add(userId, day, payload.kind(), payload.title(), payload.note(), null);
         return saved ? Map.of("status", "applied", "action", "event_created")
                 : Map.of("status", "not_applied", "reason", "invalid_stored_proposal");
     }

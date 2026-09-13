@@ -133,7 +133,12 @@
   appendPlanCoverage e in PlanProposalService per sapere cosa manca davvero alla settimana. Qui
   smette solo di essere stampato.
 */-->
-<a class="week-next-event" th:if="${nextEvent != null}" th:href="@{/planned} + '#mese'">
+<!--/* Porta DRITTO al modulo di correzione, non al calendario del mese. Ci portava, e da li'
+     bisognava ritrovare la casella e premerla di nuovo: "cliccando il reminder dell'evento sotto la
+     settimana deve aprirmi direttamente il form di modifica". Un promemoria che si tocca sta
+     chiedendo di quella cosa li', e la cosa che si fa a una data segnata e' correggerla. */-->
+<a class="week-next-event" th:if="${nextEvent != null}"
+   th:href="@{/events(edit=${nextEvent.id()})} + '#evento'">
     <span class="next-planned-eyebrow" th:text="#{week.nextEvent.eyebrow}">Coming up</span>
     <span class="week-next-event-what">
         <th:block th:replace="~{fragments/icons :: icon('calendar')}"></th:block>
@@ -267,6 +272,31 @@
                 <span class="sr-only" th:each="event : ${col.events()}"
                       th:text="${event.title()}">Mezza di Verona</span>
             </span>
+        </span>
+
+        <!--/*
+          LA DISCIPLINA DELLA DATA SEGNATA, dove c'e'. "Aggiungi un menu... per selezionare la
+          disciplina cosi' che appaia l'icona (stesso colore della stella) nella settimana rapida."
+
+          Nel colore della stella e non in quello degli allenamenti, ed e' tutta la differenza: una
+          gara di domenica non e' una seduta programmata per domenica. Con lo stesso rosa si
+          leggerebbe come un allenamento in piu' da fare, che e' il contrario di cio' che dice.
+
+          Sotto il cerchio, insieme alle altre discipline del giorno: e' la stessa domanda - cosa c'e'
+          su questo giorno - e le risposte stanno in fila. Il puntino in alto a sinistra resta e
+          marca il giorno anche quando la disciplina non c'e' (un intervento non ne ha una).
+        */-->
+        <span class="week-event-sport" th:each="event : ${col.events()}"
+              th:if="${event.sportSuffix() != null}">
+            <span th:switch="${event.sportSuffix()}">
+                <span th:case="'running'"><span th:replace="~{fragments/icons :: icon('sport-running')}"></span></span>
+                <span th:case="'walking'"><span th:replace="~{fragments/icons :: icon('sport-walking')}"></span></span>
+                <span th:case="'strength'"><span th:replace="~{fragments/icons :: icon('sport-strength')}"></span></span>
+                <span th:case="'hiking'"><span th:replace="~{fragments/icons :: icon('sport-hiking')}"></span></span>
+                <span th:case="'swimming'"><span th:replace="~{fragments/icons :: icon('sport-swimming')}"></span></span>
+                <span th:case="*"><span th:replace="~{fragments/icons :: icon('star')}"></span></span>
+            </span>
+            <span class="sr-only" th:text="${event.title()}">Mezza di Verona</span>
         </span>
 
         <!--/*

@@ -90,7 +90,8 @@
                     <summary th:text="#{event.edit}">Change</summary>
 
                     <form th:action="@{'/events/' + ${event.id()}}" method="post"
-                          class="manual-entry-form">
+                          class="manual-entry-form" data-event-form
+                          th:with="idPrefix='edit-' + ${event.id()} + '-', chosenSport=${event.sport()}">
                         <label th:for="'edit-day-' + ${event.id()}"
                                th:text="#{event.field.day}">The day</label>
                         <input type="date" name="eventOn" th:id="'edit-day-' + ${event.id()}"
@@ -98,12 +99,37 @@
 
                         <label th:for="'edit-kind-' + ${event.id()}"
                                th:text="#{event.field.kind}">What is it</label>
-                        <select name="kind" th:id="'edit-kind-' + ${event.id()}" required>
+                        <select name="kind" th:id="'edit-kind-' + ${event.id()}" required data-event-kind>
                             <option th:each="kind : ${T(app.hybrx.model.EventKind).values()}"
                                     th:value="${kind.name()}"
                                     th:selected="${kind.name() == event.kind().name()}"
                                     th:text="#{'event.kind.' + ${kind.messageSuffix()}}">Race</option>
                         </select>
+
+
+                        <!--/*
+                          LA DISCIPLINA, e solo dove il tipo ne ha una. "Aggiungi un menu solo per gara test e
+                          rientro per selezionare la disciplina cosi' che appaia l'icona nella settimana rapida":
+                          e' il "solo" la parte che conta - obbligare una disciplina su un'operazione al menisco
+                          vorrebbe dire inventarne una, e quella finirebbe disegnata nella striscia come se ci
+                          fosse da allenarsi.
+
+                          SEMPRE NEL MARKUP, mai creata da uno script. app.js la nasconde quando il tipo scelto
+                          non ne ha una, ma senza script resta visibile e funziona: il server ignora la
+                          disciplina sui tipi che non la prevedono, quindi la scelta sbagliata non puo' salvarsi.
+                          E' la stessa regola dei campi del modulo obiettivi - un campo che esiste solo con lo
+                          script e' un campo che non esiste.
+                        */-->
+                        <div data-event-sport>
+                            <label th:for="${idPrefix} + 'sport'" th:text="#{event.field.sport}">Which one</label>
+                            <select name="sport" th:id="${idPrefix} + 'sport'">
+                                <option value="" th:text="#{event.sport.none}">Not one in particular</option>
+                                <option th:each="s : ${T(app.hybrx.model.SportType).declarable()}"
+                                                    th:value="${s.name()}"
+                                                    th:selected="${chosenSport != null and chosenSport.name() == s.name()}"
+                                                    th:text="#{'sport.' + ${#strings.toLowerCase(s.name())}}">Running</option>
+                            </select>
+                        </div>
 
                         <label th:for="'edit-title-' + ${event.id()}"
                                th:text="#{event.field.title}">What do you call it</label>
@@ -133,7 +159,8 @@
             </li>
         </ul>
 
-        <form th:action="@{/events}" method="post" class="manual-entry-form">
+        <form th:action="@{/events}" method="post" class="manual-entry-form"
+              th:with="idPrefix='event-', chosenSport=null" data-event-form>
 
             <!--/*
               Il calendario del telefono, non un campo da riempire: <input type="date"> apre il
@@ -146,11 +173,36 @@
             <!--/* Cinque tipi e non una casella di testo: il tipo cambia cosa se ne fa il coach. I
                  giorni prima di una gara si scaricano, quelli prima di un intervento no. */-->
             <label for="event-kind" th:text="#{event.field.kind}">What is it</label>
-            <select id="event-kind" name="kind" required>
+            <select id="event-kind" name="kind" required data-event-kind>
                 <option th:each="kind : ${T(app.hybrx.model.EventKind).values()}"
                         th:value="${kind.name()}"
                         th:text="#{'event.kind.' + ${kind.messageSuffix()}}">Race</option>
             </select>
+
+
+            <!--/*
+              LA DISCIPLINA, e solo dove il tipo ne ha una. "Aggiungi un menu solo per gara test e
+              rientro per selezionare la disciplina cosi' che appaia l'icona nella settimana rapida":
+              e' il "solo" la parte che conta - obbligare una disciplina su un'operazione al menisco
+              vorrebbe dire inventarne una, e quella finirebbe disegnata nella striscia come se ci
+              fosse da allenarsi.
+
+              SEMPRE NEL MARKUP, mai creata da uno script. app.js la nasconde quando il tipo scelto
+              non ne ha una, ma senza script resta visibile e funziona: il server ignora la
+              disciplina sui tipi che non la prevedono, quindi la scelta sbagliata non puo' salvarsi.
+              E' la stessa regola dei campi del modulo obiettivi - un campo che esiste solo con lo
+              script e' un campo che non esiste.
+            */-->
+            <div data-event-sport>
+                <label th:for="${idPrefix} + 'sport'" th:text="#{event.field.sport}">Which one</label>
+                <select name="sport" th:id="${idPrefix} + 'sport'">
+                    <option value="" th:text="#{event.sport.none}">Not one in particular</option>
+                    <option th:each="s : ${T(app.hybrx.model.SportType).declarable()}"
+                            th:value="${s.name()}"
+                            th:selected="${chosenSport != null and chosenSport.name() == s.name()}"
+                            th:text="#{'sport.' + ${#strings.toLowerCase(s.name())}}">Running</option>
+                </select>
+            </div>
 
             <!--/* Come la chiama l'atleta. Obbligatorio: senza, la riga direbbe "GARA" e basta, e fra
                  un mese non si saprebbe quale. */-->

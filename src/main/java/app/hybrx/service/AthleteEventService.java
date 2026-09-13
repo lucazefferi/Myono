@@ -12,6 +12,7 @@ import app.hybrx.dto.AthleteEventView;
 import app.hybrx.model.AthleteEvent;
 import app.hybrx.model.EventKind;
 import app.hybrx.model.MemorySource;
+import app.hybrx.model.SportType;
 import app.hybrx.repository.AthleteEventRepository;
 
 /**
@@ -81,13 +82,14 @@ public class AthleteEventService {
      * basta, e fra un mese l'atleta non saprebbe quale.
      */
     @Transactional
-    public boolean add(UUID userId, LocalDate when, EventKind kind, String title, String note) {
+    public boolean add(UUID userId, LocalDate when, EventKind kind, String title, String note,
+            SportType sport) {
         if (when == null || title == null || title.isBlank()) {
             return false;
         }
         String name = trimmed(title, 120);
         String extra = note == null || note.isBlank() ? null : trimmed(note, 300);
-        events.save(new AthleteEvent(userId, when, kind, name, extra));
+        events.save(new AthleteEvent(userId, when, kind, name, extra, sport));
         remember(userId, when, kind, name, extra);
         // La stessa invalidazione delle sedute: la lettura del coach cambia, quindi va rifatta.
         dashboard.invalidate(userId);
@@ -155,14 +157,14 @@ public class AthleteEventService {
      */
     @Transactional
     public boolean change(UUID userId, UUID eventId, LocalDate when, EventKind kind,
-            String title, String note) {
+            String title, String note, SportType sport) {
         if (when == null || title == null || title.isBlank()) {
             return false;
         }
         return events.findByIdAndUserId(eventId, userId).map(event -> {
             String name = trimmed(title, 120);
             String extra = note == null || note.isBlank() ? null : trimmed(note, 300);
-            event.correct(when, kind, name, extra);
+            event.correct(when, kind, name, extra, sport);
             remember(userId, when, kind, name, extra);
             dashboard.invalidate(userId);
             return true;
@@ -216,7 +218,13 @@ public class AthleteEventService {
                 : "ALREADY HAPPENED, " + (-days) + " day(s) ago";
 
         StringBuilder line = new StringBuilder("- ")
-                .append(event.getKind().name()).append(" \"").append(event.getTitle())
+                .append(event.getKind().name());
+        // Di quale disciplina, dove il tipo ne ha una: "una gara" e "una gara di nuoto" chiedono due
+        // settimane diverse, e il titolo - "10k Manesseno" - non lo dice a chi non conosce la corsa.
+        if (event.getSport() != null) {
+            line.append(" (").append(event.getSport().name()).append(')');
+        }
+        line.append(" \"").append(event.getTitle())
                 .append("\" on ").append(event.getEventOn())
                 .append(" — ").append(when);
         if (event.getNote() != null) {

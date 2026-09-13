@@ -388,15 +388,17 @@ class CoachOperationsTest {
                 .contains("Mezza di Verona")
                 .contains("Gara");
         assertThat(conversation.getPendingActionType()).isEqualTo("EVENT_CREATE");
-        verify(events, never()).add(any(), any(), any(), any(), any());
+        verify(events, never()).add(any(), any(), any(), any(), any(), any());
 
-        when(events.add(any(), any(), any(), any(), any())).thenReturn(true);
+        when(events.add(any(), any(), any(), any(), any(), any())).thenReturn(true);
         Map<String, Object> applied = operations.confirmPendingChange(context("Sì"));
 
         assertThat(applied).containsEntry("status", "applied")
                 .containsEntry("action", "event_created");
+        // Senza disciplina: il coach propone una data, non sceglie di che sport e'. Si aggiunge dal
+        // menu del modulo, dove c'e' l'atleta a saperlo.
         verify(events).add(athlete, raceDay, app.hybrx.model.EventKind.RACE, "Mezza di Verona",
-                "voglio stare sotto l'ora e trenta");
+                "voglio stare sotto l'ora e trenta", null);
     }
 
     /**
@@ -417,7 +419,7 @@ class CoachOperationsTest {
         assertThat(proposed).containsEntry("status", "rejected")
                 .containsEntry("reason", "day_not_in_the_future");
         assertThat(conversation.getPendingActionType()).isNull();
-        verify(events, never()).add(any(), any(), any(), any(), any());
+        verify(events, never()).add(any(), any(), any(), any(), any(), any());
     }
 
     /** Senza un nome la riga direbbe "GARA" e basta, e fra un mese non si saprebbe quale. */

@@ -33,6 +33,22 @@ public enum EventKind {
     /** Qualcos'altro che ha una data e conta: un trasloco, un viaggio, un matrimonio. */
     OTHER;
 
+    /**
+     * Se questo tipo di data e' di una disciplina.
+     *
+     * <p><b>Tre su cinque.</b> Una gara, un test e un rientro sono sempre <em>di</em> qualcosa: si
+     * corre una gara, si nuota un test, si rientra a fare una cosa precisa. Un intervento chirurgico
+     * non e' di una disciplina, e "altro" per definizione non si sa.
+     *
+     * <p>Chiesto cosi': <i>"aggiungi un menu solo per gara test e rientro per selezionare la
+     * disciplina"</i>. Il "solo" e' la parte che conta: obbligare una disciplina su un'operazione al
+     * menisco vorrebbe dire inventarne una, e quella finirebbe disegnata nella striscia della
+     * settimana come se ci fosse da allenarsi.
+     */
+    public boolean hasDiscipline() {
+        return this == RACE || this == TEST || this == RETURN;
+    }
+
     /** Il suffisso della chiave nei messaggi, così nessun template scrive un tipo di suo. */
     public String messageSuffix() {
         return name().toLowerCase(java.util.Locale.ROOT);
