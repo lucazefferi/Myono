@@ -763,7 +763,7 @@ public class DashboardCommentService {
         appendExerciseNotes(text, userId, now);
         appendThisWeek(text, userId, now);
         appendOtherBoxes(text, userId, now, box);
-        appendPreviousAdvice(text, userId, box);
+        appendPreviousAdvice(text, userId, now, box);
         text.append('\n');
 
         switch (box) {
@@ -1494,8 +1494,32 @@ public class DashboardCommentService {
      * part of it you have not covered yet" — the same subject, further in. A week that has not
      * changed still has an unexamined side, and the athlete who read yesterday's sentence is exactly
      * the person who deserves the next one.
+     *
+     * <p><b>E qui dentro c'era una falla, ed e' quella che ha tenuto in vita un numero sbagliato per
+     * mezza giornata.</b> Riferito con due riquadri sulla stessa schermata, scritti nello stesso
+     * minuto: uno diceva <i>"hai chiuso la settimana con 19.4 km di corsa"</i> - giusto - e l'altro
+     * <i>"con 14.5 km"</i>, cioe' il totale senza la corsa di quel pomeriggio. E accanto, una gara
+     * annunciata per <i>"domani"</i> che sopravviveva alla cancellazione della nota da cui era nata:
+     * <i>"la nota l'ho cancellata, perciò o c'è una nota nascosta da qualche parte che non è
+     * possibile cancellare da utente - inammissibile - o non capisco quale sia il problema"</i>.
+     *
+     * <p>Aveva ragione, e la nota nascosta era <b>questa</b>: il testo che il coach aveva scritto
+     * prima. Entrava nel prompt come contesto, con la sola istruzione di non ripetersi, e con dentro
+     * le sue cifre e le sue date. Un modello che ha davanti 19,4 nei fatti e 14,5 in una frase che
+     * ha gia' pubblicato tende a restare coerente con se stesso - il che e' ragionevole, e sbagliato.
+     * Peggio: nessun dato lo correggeva mai, perche' l'errore non stava piu' in nessun dato. Si
+     * riscriveva da solo ogni volta, e cancellare la nota d'origine non cambiava niente.
+     *
+     * <p>Quindi adesso il blocco dichiara <b>cosa non e'</b>: non e' una fonte di fatti. Le cifre e
+     * le date si prendono solo dai blocchi datati sopra, e dove le due cose non coincidono la frase
+     * di prima era semplicemente sbagliata e non va ripetuta. La data in cui e' stata scritta e'
+     * scritta accanto, perche' una frase di ieri letta come di oggi e' la forma originale di questo
+     * difetto.
      */
-    private void appendPreviousAdvice(StringBuilder text, UUID userId, DashboardBox box) {
+    // Package-private per la prova: un controllo che leggesse il sorgente passerebbe
+    // su una chiamata che c'e' e che passa il testo sbagliato.
+    void appendPreviousAdvice(StringBuilder text, UUID userId, AthleteNow now,
+            DashboardBox box) {
         BoxAdvice previous = comments.advice(userId).get(box);
         if (previous == null || previous.html() == null || previous.html().isBlank()) {
             return;
@@ -1504,7 +1528,15 @@ public class DashboardCommentService {
         if (said.isBlank()) {
             return;
         }
-        text.append("\nWHAT YOU ALREADY TOLD THEM UNDER THIS SAME SECTION, and they have read:\n")
+        text.append("\nWHAT YOU ALREADY TOLD THEM UNDER THIS SAME SECTION, and they have read.")
+                .append(" You wrote it on ").append(previous.day())
+                .append(" ").append(AthleteMoment.marker(previous.day(), now.today()))
+                .append(".\n")
+                .append("THIS IS NOT A SOURCE OF FACTS. It is your own earlier wording, kept here")
+                .append(" only so you do not repeat it. Every figure and every date you write must")
+                .append(" come from the dated blocks above; where this text disagrees with them it")
+                .append(" is simply wrong - it was written from older numbers - so do not carry a")
+                .append(" total, a distance, a day or a race date out of it.\n")
                 .append("\"").append(said).append("\"\n")
                 .append("DO NOT WRITE THAT AGAIN. Not the same recommendation in other words, not"
                         + " the same figure as the reason, not the same closing question. If the"
@@ -2377,8 +2409,15 @@ public class DashboardCommentService {
      *
      * <p>Free, which is the other reason to do it this way rather than generating all five in one
      * call: the text is already in the table.
+     *
+     * <p><b>Non contraddire vale per il piano, non per i fatti</b>, e la differenza e' costata mezza
+     * giornata. L'istruzione era "do not contradict these" e basta, quindi una cifra sbagliata in un
+     * riquadro diventava una cosa da non contraddire negli altri quattro: l'errore non restava dove
+     * era nato, si propagava, e nessun dato poteva piu' correggerlo perche' la sua fonte non era piu'
+     * un dato. Adesso e' scritto che queste sono raccomandazioni e non misure, e che dove
+     * contraddicono i blocchi datati sopra hanno torto loro.
      */
-    private void appendOtherBoxes(StringBuilder text, UUID userId, AthleteNow now, DashboardBox box) {
+    void appendOtherBoxes(StringBuilder text, UUID userId, AthleteNow now, DashboardBox box) {
         Map<DashboardBox, BoxAdvice> stored = comments.advice(userId);
         LocalDate today = now.today();
         StringBuilder others = new StringBuilder();
@@ -2389,8 +2428,14 @@ public class DashboardCommentService {
             }
         });
         if (others.length() > 0) {
-            text.append("\nALREADY ADVISED TODAY UNDER THE OTHER SECTIONS."
-                    + " Do not contradict these.\n").append(others);
+            text.append("\nALREADY ADVISED TODAY UNDER THE OTHER SECTIONS. Do not propose a plan")
+                    .append(" that conflicts with these - the athlete reads them one under the other")
+                    .append(" and they are one programme.\n")
+                    .append("BUT THESE ARE NOT FACTS EITHER. They are what you wrote, not what was")
+                    .append(" measured. A figure or a date in them that disagrees with the dated")
+                    .append(" blocks above is wrong, and agreeing with it would spread the mistake")
+                    .append(" instead of correcting it.\n")
+                    .append(others);
         }
     }
 
