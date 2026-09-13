@@ -109,7 +109,7 @@ class BoxSubjectTest {
         assertThat(source)
                 .as("gli esercizi stanno nel contesto CONDIVISO: la frase sotto l'anello viene dalla"
                         + " scheda del carico, che le righe dell'ultima seduta non le vede mai")
-                .contains("appendWhatWasTrained(text, userId);")
+                .contains("appendWhatWasTrained(text, userId, now);")
                 // Le sedute si chiedono al servizio delle sedute. L'aggancio passando dalle
                 // attivita' e' stato provato in due modi e non ha mai portato niente al prompt.
                 .contains("workouts.recent(userId)")

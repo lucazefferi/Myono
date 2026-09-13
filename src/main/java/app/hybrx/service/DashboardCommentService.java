@@ -18,6 +18,7 @@ import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 
 import app.hybrx.dto.ActivitySummary;
+import app.hybrx.dto.AthleteNow;
 import app.hybrx.dto.AthleteProfile;
 import app.hybrx.dto.BoxAdvice;
 import app.hybrx.dto.DailyEnergy;
@@ -419,7 +420,7 @@ public class DashboardCommentService {
      * applied in two of the three places is the version an athlete finds.
      */
     public Map<DashboardBox, BoxAdvice> stored(UUID userId) {
-        Days days = daysFor(userId);
+        Days days = daysFor(clock.now(userId));
         Map<DashboardBox, BoxAdvice> stored = comments.advice(userId);
         // A box that never writes has nothing current to show, and what it does show is a fossil.
         //
@@ -452,7 +453,11 @@ public class DashboardCommentService {
      * cron over every account would have spent on all of them.
      */
     public Set<DashboardBox> needingAdvice(UUID userId, DashboardSummary summary) {
-        Days days = daysFor(userId);
+        // Un istante solo per tutto il giro: la data che decide quali riquadri sono da riscrivere e
+        // quella che finisce nella loro impronta devono essere la stessa, o un riquadro si dichiara
+        // da riscrivere e poi si riscrive datato a ieri.
+        AthleteNow now = clock.now(userId);
+        Days days = daysFor(now);
         // The summary is handed in rather than fetched. It is cached, so asking again was cheap
         // rather than free - but the dashboard had already built it two lines earlier, and a page
         // that reads the same thing twice in one render is a page that can read two versions of it.
@@ -473,7 +478,7 @@ public class DashboardCommentService {
             }
             LocalDate day = days.of(box);
             BoxAdvice advice = stored.get(box);
-            String facts = factsFor(userId, box, summaryFacts, plannedFacts);
+            String facts = factsFor(userId, now, box, summaryFacts, plannedFacts);
             boolean wanted = advice == null || advice.needsRewriting(box, day, facts);
             boolean affordable = advice == null
                     || advice.writesLeftToday(day, box.maxWritesPerDay()) > 0;
@@ -499,9 +504,12 @@ public class DashboardCommentService {
         }
     }
 
-    private Days daysFor(UUID userId) {
-        ZoneId zone = clock.zoneOf(userId);
-        return new Days(LocalDate.now(zone), clock.dayOfEating(zone));
+    // Da un istante gia' letto, e non da una lettura nuova dell'orologio. Le due date che escono
+    // di qui - il giorno di calendario e il giorno di alimentazione - devono venire dallo stesso
+    // momento: lette a un secondo di distanza a cavallo delle tre di notte darebbero un giorno
+    // ciascuna, ed e' la coppia che decide quale consiglio e' ancora valido.
+    private static Days daysFor(AthleteNow now) {
+        return new Days(now.today(), AthleteClock.dayOfEatingAt(now.moment()));
     }
 
     /**
@@ -587,7 +595,7 @@ public class DashboardCommentService {
      * completion spent on a card whose subject did not move, which is the mistake
      * {@code StoredAdviceTest} exists to catch.
      */
-    private String factsFor(UUID userId, DashboardBox box, String summaryFacts,
+    private String factsFor(UUID userId, AthleteNow now, DashboardBox box, String summaryFacts,
             String plannedFacts) {
         // The dated sessions are in EVERY box's fingerprint, unlike the schedules above, and the
         // difference is that every box is told about them. They are shared context: what to do now,
@@ -613,7 +621,7 @@ public class DashboardCommentService {
         //
         String shared = ADVICE_GENERATION + "-" + summaryFacts + "-" + plannedFacts
                 + "-" + shortDigest(notesFingerprint(userId))
-                + "-" + AthleteMoment.stretchOfDay(LocalTime.now(clock.zoneOf(userId)));
+                + "-" + AthleteMoment.stretchOfDay(now.time());
         if (box != DashboardBox.PLANS) {
             return shared;
         }
@@ -675,8 +683,17 @@ public class DashboardCommentService {
      * @return the sanitised HTML, or the reason there is none
      */
     public GymCoachReply generate(UUID userId, DashboardBox box) {
-        LocalDate day = daysFor(userId).of(box);
-        String facts = factsFor(userId, box, dashboard.summaryFor(userId).factsFingerprint(),
+        // ---------- l'unica lettura dell'orologio di tutta la scrittura di un consiglio ----------
+        //
+        // Da qui in giu' nessuno chiede piu' che giorno e'. Prima lo chiedevano in venti punti, uno
+        // per blocco del prompt, ognuno con la sua lettura dell'orologio e la sua interrogazione al
+        // database per il fuso - e nessuno dei venti era dichiarato come IL riferimento. Riferito
+        // con quattro schermate della stessa sera: una gara annunciata per "domani" mentre era
+        // segnata sette giorni dopo, "un paio di sessioni da completare questa settimana" alle 22
+        // di domenica, e due totali diversi per la stessa settimana a cinque minuti di distanza.
+        AthleteNow now = clock.now(userId);
+        LocalDate day = daysFor(now).of(box);
+        String facts = factsFor(userId, now, box, dashboard.summaryFor(userId).factsFingerprint(),
                 shortDigest(planned.fingerprint(userId)));
         BoxAdvice existing = comments.advice(userId).get(box);
 
@@ -696,7 +713,7 @@ public class DashboardCommentService {
         }
 
         GymCoachReply reply = oneShot.askForAdvice(userId, "box-" + box.id(),
-                COMMENT_RULES + toneFor(userId, box), contextFor(userId, box), ERRORS);
+                COMMENT_RULES + toneFor(userId, box), contextFor(userId, now, box), ERRORS);
         if (reply.isAnswered()) {
             comments.write(userId, box, day, reply.safeHtml(), facts);
         }
@@ -728,25 +745,24 @@ public class DashboardCommentService {
     // che il coach riceve contenga davvero cio' che crediamo. Due correzioni di fila sono andate in
     // produzione senza correggere niente perche' i test leggevano il sorgente invece di eseguirlo -
     // un controllo che passa se la riga c'e', e la riga c'era ed era sbagliata.
-    private String contextFor(UUID userId, DashboardBox box) {
+    private String contextFor(UUID userId, AthleteNow now, DashboardBox box) {
         StringBuilder text = new StringBuilder();
         // Prima di tutto il resto, e prima si legge meglio: l'ora locale stava in mezzo al blocco
         // sulla settimana, venti righe piu' sotto, mentre ogni "oggi" scritto sopra di essa non
         // aveva nulla a cui appoggiarsi. Riportato cosi': "alcuni parlano di ieri come fosse oggi".
-        AthleteMoment.appendNow(text, clock.today(userId), LocalTime.now(clock.zoneOf(userId)),
-                clock.zoneOf(userId));
-        appendAthlete(text, userId);
-        appendHowFarTheyHaveCome(text, userId);
-        appendTheDatesTheyMarked(text, userId);
+        AthleteMoment.appendNow(text, now);
+        appendAthlete(text, userId, now);
+        appendHowFarTheyHaveCome(text, userId, now);
+        appendTheDatesTheyMarked(text, userId, now);
         appendGoals(text, userId);
         // Before the notes, on purpose: the measurements have to be read first, because a note is
         // where the wrong reading came from. See RunningFormTrend.
-        appendRunningFormTrend(text, userId);
-        appendNotes(text, userId, box);
-        appendWhatWasTrained(text, userId);
-        appendExerciseNotes(text, userId);
-        appendThisWeek(text, userId);
-        appendOtherBoxes(text, userId, box);
+        appendRunningFormTrend(text, userId, now);
+        appendNotes(text, userId, now, box);
+        appendWhatWasTrained(text, userId, now);
+        appendExerciseNotes(text, userId, now);
+        appendThisWeek(text, userId, now);
+        appendOtherBoxes(text, userId, now, box);
         appendPreviousAdvice(text, userId, box);
         text.append('\n');
 
@@ -937,8 +953,8 @@ public class DashboardCommentService {
                 // one day is the case where the reading changes most - it is the difference between
                 // "a gentle walk" and "an hour and a half of lifting, then a walk".
                 List<ActivitySummary> recent = dashboard.summaryFor(userId).recentActivities();
-                LocalDate today = daysFor(userId).calendar();
-                ZoneId zone = clock.zoneOf(userId);
+                LocalDate today = daysFor(now).calendar();
+                ZoneId zone = now.zone();
                 List<ActivitySummary> todays = recent.stream()
                         .filter(session -> session.startTime().atZone(zone).toLocalDate().equals(today))
                         .toList();
@@ -1008,7 +1024,7 @@ public class DashboardCommentService {
                 // oggi (solo se oggi si era gia' allenato) e le sedute ancora da fare, mai quella
                 // di ieri sera. La mattina dopo un'ora di pesi la proteina della colazione e' il
                 // consiglio, e senza quella riga non c'era modo di darlo.
-                appendTrainingBehind(text, userId);
+                appendTrainingBehind(text, userId, now);
                 appendTrainingStillPlanned(text, userId);
                 text.append(today.isEmpty()
                         ? "- Nothing has been eaten yet today. Advise how to eat the day ahead:"
@@ -1066,7 +1082,7 @@ public class DashboardCommentService {
                     text.append("- Gym sessions recorded from a watch or a provider, which carry no"
                             + " set-by-set detail:\n");
                     liftedAnywhere.forEach(workout -> {
-                        text.append("  - ").append(workout.startTime().atZone(clock.zoneOf(userId))
+                        text.append("  - ").append(workout.startTime().atZone(now.zone())
                                 .toLocalDate());
                         if (workout.durationSeconds() != null) {
                             text.append(", ").append(workout.durationSeconds() / 60).append(" min");
@@ -1102,9 +1118,9 @@ public class DashboardCommentService {
                     break;
                 }
                 text.append("- Sessions actually tracked, newest first:\n");
-                LocalDate gymToday = clock.today(userId);
+                LocalDate gymToday = now.today();
                 for (WorkoutSessionSummary session : done) {
-                    LocalDate day = session.startedAt().atZone(clock.zoneOf(userId)).toLocalDate();
+                    LocalDate day = session.startedAt().atZone(now.zone()).toLocalDate();
                     long daysAgo = java.time.temporal.ChronoUnit.DAYS.between(day, gymToday);
                     text.append("  - ").append(day)
                             .append(", \"").append(session.planName()).append("\": ")
@@ -1223,15 +1239,15 @@ public class DashboardCommentService {
      * contained a cadence — it talked about one anyway, from a note. A figure that is quoted
      * everywhere has to be available everywhere.
      */
-    private void appendRunningFormTrend(StringBuilder text, UUID userId) {
+    private void appendRunningFormTrend(StringBuilder text, UUID userId, AthleteNow now) {
         RunningFormTrend.appendTo(text,
                 dashboard.recentRunningForm(userId, RunningFormTrend.SESSIONS),
-                clock.zoneOf(userId));
+                now.zone());
     }
 
     // Package-private e non privato, come appendWhatWasTrained: e' la riga che decideva se una
     // scheda chiude con una domanda, e un test deve poterla eseguire invece di cercarla nel prompt.
-    void appendNotes(StringBuilder text, UUID userId, DashboardBox box) {
+    void appendNotes(StringBuilder text, UUID userId, AthleteNow now, DashboardBox box) {
         // Aperte, non tutte. Una nota chiusa e' una cosa che era vera - un fastidio passato - e
         // tenerla qui e' il difetto per cui si e' potuta chiudere: il coach continuava a girare
         // intorno ai polpacci di marzo a maggio.
@@ -1244,8 +1260,8 @@ public class DashboardCommentService {
         // L'eta' in giorni accanto alla data, e non e' un di piu': la regola di sotto dice al coach
         // di confrontarla con i tempi di guarigione tipici, e far fare a un modello la sottrazione
         // fra due date e' il modo piu' semplice di ottenere "sei settimane" da qualcosa di otto.
-        java.time.LocalDate today = clock.today(userId);
-        java.time.ZoneId zone = clock.zoneOf(userId);
+        java.time.LocalDate today = now.today();
+        java.time.ZoneId zone = now.zone();
         boolean anyToCheck = false;
         for (MemoryEntry note : notes) {
             java.time.LocalDate written = note.createdAt().atZone(zone).toLocalDate();
@@ -1356,9 +1372,9 @@ public class DashboardCommentService {
     // Package-private e non privato: e' il pezzo che due correzioni di fila hanno spedito rotto, e
     // l'unico modo perche' un test possa eseguirlo invece di leggerlo. Un controllo che cerca una
     // riga nel sorgente passa anche quando quella riga e' sbagliata, ed e' passato due volte.
-    void appendWhatWasTrained(StringBuilder text, UUID userId) {
-        LocalDate today = clock.today(userId);
-        ZoneId zone = clock.zoneOf(userId);
+    void appendWhatWasTrained(StringBuilder text, UUID userId, AthleteNow now) {
+        LocalDate today = now.today();
+        ZoneId zone = now.zone();
         List<String> blocks = new ArrayList<>();
         // Le sedute, non le attivita'. Il primo tentativo passava dalla lista delle attivita' e
         // risaliva alla seduta - prima confrontando istanti, che non combaciavano mai, poi con
@@ -1401,7 +1417,7 @@ public class DashboardCommentService {
         text.append(JUDGE_BY_EXERCISES);
     }
 
-    private void appendExerciseNotes(StringBuilder text, UUID userId) {
+    private void appendExerciseNotes(StringBuilder text, UUID userId, AthleteNow now) {
         List<String> written = new ArrayList<>();
         for (TrainingPlanView plan : plans.recent(userId)) {
             for (PlanExerciseView exercise : plan.exercises()) {
@@ -1419,8 +1435,8 @@ public class DashboardCommentService {
             }
         }
 
-        LocalDate today = clock.today(userId);
-        ZoneId zone = clock.zoneOf(userId);
+        LocalDate today = now.today();
+        ZoneId zone = now.zone();
         List<String> duringSessions = new ArrayList<>();
         for (WorkoutSessionSummary session : workouts.recent(userId)) {
             if (!session.hasNotes() || duringSessions.size() >= MAX_EXERCISE_NOTES) {
@@ -1539,17 +1555,17 @@ public class DashboardCommentService {
      * <p>Costs nothing extra against the athlete's daily allowance: it is a database read that
      * happens while a prompt is being assembled, not another call to the provider.
      */
-    void appendThisWeek(StringBuilder text, UUID userId) {
-        LocalDate today = clock.today(userId);
+    void appendThisWeek(StringBuilder text, UUID userId, AthleteNow now) {
+        LocalDate today = now.today();
         LocalDate from = today.minusDays(6);
         LocalDate monday = today.with(java.time.DayOfWeek.MONDAY);
-        ZoneId zone = clock.zoneOf(userId);
+        ZoneId zone = now.zone();
 
         List<HistoryRow> recent = history.page(userId, 0).stream()
                 .filter(row -> !row.when().atZone(zone).toLocalDate().isBefore(from))
                 .toList();
 
-        TrainingWeekPosition.appendTo(text, today, LocalTime.now(zone));
+        TrainingWeekPosition.appendTo(text, now);
 
         text.append("\nTWO WINDOWS, AND THEY ARE NOT THE SAME. Do not mix them in one sentence:\n")
                 .append("- THE WEEK IS MONDAY TO SUNDAY, and it is the one the athlete lives in.")
@@ -1614,7 +1630,7 @@ public class DashboardCommentService {
             text.append('\n');
         }
         appendWeekTotalsNotToBeRecomputed(text, userId);
-        appendPlannedAhead(text, userId, today);
+        appendPlannedAhead(text, userId, now);
     }
 
     /**
@@ -1677,8 +1693,9 @@ public class DashboardCommentService {
      *
      * <p>Free: two reads of a small table, no completion.
      */
-    void appendPlannedAhead(StringBuilder text, UUID userId, LocalDate today) {
-        appendWeekTable(text, userId, today);
+    void appendPlannedAhead(StringBuilder text, UUID userId, AthleteNow now) {
+        LocalDate today = now.today();
+        appendWeekTable(text, userId, now);
 
         OpenSessions ahead = planned.weekAhead(userId);
         List<PlannedSessionView> missed = planned.missed(userId);
@@ -1813,7 +1830,8 @@ public class DashboardCommentService {
      *
      * <p>Costs nothing: the dashboard has already computed this for the strip.
      */
-    private void appendWeekTable(StringBuilder text, UUID userId, LocalDate today) {
+    private void appendWeekTable(StringBuilder text, UUID userId, AthleteNow now) {
+        LocalDate today = now.today();
         WeekAtAGlance week = planned.thisWeek(userId);
         if (week == null || week.days().isEmpty()) {
             return;
@@ -1843,7 +1861,16 @@ public class DashboardCommentService {
                     text.append("   -> SKIPPED");
                     skipped.add(day.day().getDayOfWeek() + " " + day.day());
                 }
-                case AHEAD -> text.append("   -> STILL TO COME");
+                // "Ancora da venire" e' vero per un giovedi' e diventa una bugia alle 22 di
+                // domenica. Riferito con lo schermo davanti: alle 22:09 di domenica il riquadro
+                // nutrizionale scriveva "ci sono ancora un paio di sessioni da completare questa
+                // settimana". Non era un errore di ragionamento: il blocco sopra diceva gia' che era
+                // tardi, questo diceva STILL TO COME, e fra due frasi che si contraddicono il
+                // modello ha scelto quella attaccata alla riga del giorno. Adesso la riga porta
+                // l'ora con se'.
+                case AHEAD -> text.append(day.isToday(today) && isLate(now)
+                        ? "   -> TODAY, AND THE DAY IS ALL BUT OVER"
+                        : "   -> STILL TO COME");
                 case REST -> { }
             }
             text.append("\n");
@@ -1864,6 +1891,29 @@ public class DashboardCommentService {
         text.append("- A day marked STILL TO COME is in the future. It is not skipped, not late and")
                 .append(" not a shortfall - it is the plan working. Today is not skipped either")
                 .append(" until the day is over.\n");
+
+        // E quando la settimana finisce stasera, va detto qui e non solo venti righe piu' su: e'
+        // questa la riga che il modello stava leggendo quando ha promesso all'atleta delle sedute
+        // che non aveva piu' il tempo di fare.
+        if (TrainingWeek.containing(today).daysLeft(today) == 1 && isLate(now)) {
+            text.append("- THE WEEK CLOSES TONIGHT. Anything still marked above will not be")
+                    .append(" trained: do NOT tell them they have sessions left to complete this")
+                    .append(" week, because what is left is hours and not days. Say where the week")
+                    .append(" ended up, and talk about the one starting tomorrow.\n");
+        }
+    }
+
+    /**
+     * Se la giornata e' di fatto finita: dalle 19 in poi.
+     *
+     * <p>Stessa soglia della terza fascia di {@link TrainingWeekPosition}, e non e' una
+     * coincidenza da lasciare implicita: quel blocco dice "e' tardi, quello che non e' stato
+     * allenato oggi probabilmente non lo sara'" e questo marca le righe che lo dimostrano. Se le due
+     * soglie divergessero, il prompt tornerebbe a dire due cose diverse sulla stessa ora - che e'
+     * esattamente il difetto che entrambe esistono per chiudere.
+     */
+    private static boolean isLate(AthleteNow now) {
+        return now.time().getHour() >= TrainingWeekPosition.EVENING_BEGINS;
     }
 
     /**
@@ -2328,9 +2378,9 @@ public class DashboardCommentService {
      * <p>Free, which is the other reason to do it this way rather than generating all five in one
      * call: the text is already in the table.
      */
-    private void appendOtherBoxes(StringBuilder text, UUID userId, DashboardBox box) {
+    private void appendOtherBoxes(StringBuilder text, UUID userId, AthleteNow now, DashboardBox box) {
         Map<DashboardBox, BoxAdvice> stored = comments.advice(userId);
-        LocalDate today = clock.today(userId);
+        LocalDate today = now.today();
         StringBuilder others = new StringBuilder();
         stored.forEach((otherBox, advice) -> {
             if (otherBox != box && advice.day().equals(today)) {
@@ -2344,49 +2394,9 @@ public class DashboardCommentService {
         }
     }
 
-    /**
-     * Le date che l'atleta ha segnato, con il verso del tempo davanti.
-     *
-     * <p><b>Il difetto.</b> Il giorno <em>dopo</em> una gara di 5 km il coach ha scritto <i>"con la
-     * gara di 5 km in arrivo, e' fondamentale accumulare piu' chilometri per arrivare in ottime
-     * condizioni"</i>. Riferito con due parole: <i>"la gara era ieri!"</i>
-     *
-     * <p>Non aveva sbagliato a leggere. Leggeva una nota dell'atleta - <i>"oggi ho una gara da 5 km e
-     * voglio stare sui 5:10 di passo"</i> - scritta due giorni prima. Una frase con dentro "oggi" e'
-     * vera un giorno solo, e le note non scadono: restano li' e vengono rilette ogni mattina come se
-     * fossero di quella mattina.
-     *
-     * <p>La correzione non e' un divieto nel prompt, e' un dato al posto di una frase. Una data si
-     * puo' sottrarre, e la sottrazione la fa {@link AthleteEventService} - <i>"ALREADY HAPPENED, 1
-     * day(s) ago"</i> oppure <i>"UPCOMING, in 23 day(s)"</i>. E' la regola della casa applicata al
-     * conto che il modello sbaglia piu' spesso.
-     *
-     * <p>Il verso del tempo e' scritto <b>in lettere prima della data</b>, e non basta la data: dare
-     * "12/09" e lasciare che sia il modello a stabilire se e' passato e' esattamente il passaggio in
-     * cui la gara di ieri e' diventata quella in arrivo.
-     */
-    private void appendTheDatesTheyMarked(StringBuilder text, UUID userId) {
-        List<String> marked = athleteEvents.forThePrompt(userId);
-        if (marked.isEmpty()) {
-            return;
-        }
-        text.append("\nTHE DATES THIS ATHLETE HAS MARKED - races, tests, a return to training, an")
-                .append(" operation. The days are counted for you and the direction of time is")
-                .append(" written out: NEVER call something in the past \"coming up\", and never")
-                .append(" plan towards a day that has already been.\n");
-        marked.forEach(line -> text.append(line).append('\n'));
-        text.append("- WHAT THEY CHANGE depends on which they are. The days before a race are for")
-                .append(" arriving fresh, so load comes OUT of them; the days after are for")
-                .append(" recovering, and soreness then is that race and not a trait of theirs. A")
-                .append(" return to training starts the load low whatever the weekly target says. An")
-                .append(" operation is not a training decision at all: say what you can advise")
-                .append(" around it and leave the rest to the people treating them.\n")
-                .append("- AND ANYTHING OLDER OR FURTHER OFF THAN THESE IS NOT HERE, so do not")
-                .append(" invent one. If the athlete mentions a race in a note and there is no line")
-                .append(" above for it, you do not know when it is - say so rather than guessing,")
-                .append(" and tell them to mark the day with \"add a race or an event\" on this")
-                .append(" page, so you can count the days to it instead of reading a sentence that")
-                .append(" stopped being true.\n");
+    /** Le date segnate, dalla stessa penna della chat: vedi {@link MarkedDates}. */
+    private void appendTheDatesTheyMarked(StringBuilder text, UUID userId, AthleteNow now) {
+        MarkedDates.appendTo(text, athleteEvents.forThePrompt(userId));
     }
 
     /**
@@ -2411,9 +2421,9 @@ public class DashboardCommentService {
      *
      * <p>Gratis: due letture sull'account, nessuna delle due per riga.
      */
-    private void appendHowFarTheyHaveCome(StringBuilder text, UUID userId) {
-        ZoneId zone = clock.zoneOf(userId);
-        LocalDate today = clock.today(userId);
+    private void appendHowFarTheyHaveCome(StringBuilder text, UUID userId, AthleteNow now) {
+        ZoneId zone = now.zone();
+        LocalDate today = now.today();
         long days = history.observedTrainingDays(userId, zone, today);
         List<app.hybrx.dto.DistanceProgress> progress = history.distanceProgress(userId);
 
@@ -2456,7 +2466,7 @@ public class DashboardCommentService {
     }
 
     /** Age, sex, size — the difference between advice and a horoscope. */
-    private void appendAthlete(StringBuilder text, UUID userId) {
+    private void appendAthlete(StringBuilder text, UUID userId, AthleteNow now) {
         AthleteProfile profile;
         try {
             profile = users.getProfile(userId);
@@ -2466,7 +2476,7 @@ public class DashboardCommentService {
         text.append("THE ATHLETE\n");
         if (profile.birthDate() != null) {
             text.append("- Age: ")
-                    .append(java.time.Period.between(profile.birthDate(), clock.today(userId))
+                    .append(java.time.Period.between(profile.birthDate(), now.today())
                             .getYears())
                     .append('\n');
         }
@@ -2537,9 +2547,9 @@ public class DashboardCommentService {
      * <p>Due giorni e non sette. La finestra da sette giorni sta gia' nel contesto condiviso; qui
      * serve la cosa vicina, quella che decide la colazione.
      */
-    private void appendTrainingBehind(StringBuilder text, UUID userId) {
-        LocalDate today = clock.today(userId);
-        ZoneId zone = clock.zoneOf(userId);
+    private void appendTrainingBehind(StringBuilder text, UUID userId, AthleteNow now) {
+        LocalDate today = now.today();
+        ZoneId zone = now.zone();
         List<HistoryRow> lately = history.page(userId, 0).stream()
                 .filter(row -> !row.when().atZone(zone).toLocalDate().isBefore(today.minusDays(1)))
                 .toList();

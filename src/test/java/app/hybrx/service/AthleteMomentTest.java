@@ -71,7 +71,7 @@ class AthleteMomentTest {
     @DisplayName("the block opens with the day, the time and how to read what follows")
     void theOpeningBlock() {
         StringBuilder text = new StringBuilder();
-        AthleteMoment.appendNow(text, TODAY, LocalTime.of(9, 5), ROME);
+        AthleteMoment.appendNow(text, new app.hybrx.dto.AthleteNow(ROME, TODAY, LocalTime.of(9, 5)));
 
         assertThat(text.toString())
                 .as("the anchor every 'today' below is measured from")

@@ -59,6 +59,26 @@
     <h1 class="greet" th:text="#{dashboard.greeting(${displayName})}">Hello.</h1>
 
     <!--/*
+      LA DATA DI OGGI, e non e' un ornamento.
+
+      Chiesta dopo una sera in cui i coach hanno sbagliato giorno in quattro modi diversi: una gara
+      annunciata per "domani" mentre era segnata sette giorni dopo, e "ci sono ancora un paio di
+      sessioni da completare questa settimana" alle 22:09 di domenica. "Metti in alto in homepage la
+      data corrente."
+
+      Serve a due lettori. All'atleta, perche' la settimana di allenamento finisce domenica notte e
+      sapere che giorno e' cambia come si legge tutto il resto della pagina. E a chi indaga, perche'
+      questo e' LO STESSO valore che entra nei prompt del coach - CurrentAthlete.now(), una lettura
+      sola per richiesta - quindi se il coach sbagliasse ancora data, questa riga dice subito se ha
+      sbagliato lui o se l'applicazione intera crede di essere in un altro giorno.
+
+      Composta in Java, in DashboardController, e non qui: il nome del giorno della settimana nella
+      lingua dell'atleta e' una conversione, e in questa casa le conversioni si fanno in Java e si
+      consegna la risposta. Vedi AthleteNow.readable.
+    */-->
+    <p class="greet-today" th:if="${todayLabel}" th:text="${todayLabel}">Sunday 13 September, 22:09</p>
+
+    <!--/*
       L'anello c'e' sempre, anche a vuoto.
 
       Stava dietro a "esiste una lettura", quindi un account appena creato apriva l'applicazione su

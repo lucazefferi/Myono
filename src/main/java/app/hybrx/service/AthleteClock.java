@@ -13,6 +13,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import app.hybrx.dto.AthleteNow;
 import app.hybrx.dto.AthleteProfile;
 import app.hybrx.repository.UserAccountRepository;
 
@@ -83,6 +84,29 @@ public class AthleteClock {
     /** The same, from a profile already read. */
     public LocalDate today(AthleteProfile profile) {
         return LocalDate.now(zoneOf(profile));
+    }
+
+    /**
+     * Adesso, letto una volta sola: la data, l'ora e il fuso in un valore unico.
+     *
+     * <p><b>Da preferire a {@link #today(UUID)} ovunque servano tutti e due</b>, e in particolare
+     * quando si costruisce un prompt. Costruirne uno chiamava {@code today(userId)} venti volte,
+     * ognuna con la sua lettura dell'orologio di sistema e la sua interrogazione al database per il
+     * fuso: venti risposte che di solito coincidono, e che a mezzanotte non coincidono. Peggio, in
+     * nessuna delle venti era scritto quale fosse <em>il</em> riferimento, quindi due coach potevano
+     * dire due giorni diversi nella stessa sera senza che nulla se ne accorgesse - ed e' successo.
+     *
+     * <p>Il fuso si legge qui, una volta; il resto del lavoro non lo rilegge piu'. Vedi
+     * {@link AthleteNow}.
+     */
+    @Transactional(readOnly = true)
+    public AthleteNow now(UUID userId) {
+        return AthleteNow.in(zoneOf(userId));
+    }
+
+    /** Lo stesso, da un profilo gia' letto: nessuna interrogazione in piu' durante una pagina. */
+    public AthleteNow now(AthleteProfile profile) {
+        return AthleteNow.in(zoneOf(profile));
     }
 
     /**

@@ -76,7 +76,7 @@ class OnlyTheCoachAsksTest {
 
     private String notesFor(DashboardBox box) {
         StringBuilder text = new StringBuilder();
-        service.appendNotes(text, ATHLETE, box);
+        service.appendNotes(text, ATHLETE, new app.hybrx.dto.AthleteNow(java.time.ZoneId.of("Europe/Rome"), java.time.LocalDate.now(), java.time.LocalTime.NOON), box);
         return text.toString();
     }
 

@@ -184,12 +184,16 @@ class StoredAdviceTest {
     /**
      * Each athlete's own day, not the server's.
      *
-     * <p>Both boundaries come off one zone lookup, which is the point of the assertion: asking the
-     * clock per box would be five reads of the same row and — worse — a page that straddles 03:00
-     * mid-render, showing a counter for one day under advice about another.
+     * <p>Both boundaries come off <b>one</b> reading of the clock, which is the point of the
+     * assertion: asking per box would be five reads of the same row and — worse — a page that
+     * straddles 03:00 mid-render, showing a counter for one day under advice about another.
+     *
+     * <p>L'asserzione e' passata da {@code zoneOf} a {@code now} quando la lettura si e' unificata.
+     * E' lo stesso controllo, sul metodo che adesso porta sia il fuso sia le due date: il valore
+     * unico esiste proprio perche' non ci sia piu' niente da rileggere.
      */
     @Test
-    @DisplayName("both day boundaries come from one reading of the athlete's zone")
+    @DisplayName("both day boundaries come from one reading of the athlete's clock")
     void oneZoneLookupForTheWholePage() {
         Map<DashboardBox, BoxAdvice> everyBox = new EnumMap<>(DashboardBox.class);
         for (DashboardBox box : DashboardBox.values()) {
@@ -200,8 +204,9 @@ class StoredAdviceTest {
 
         service.stored(ATHLETE);
 
-        org.mockito.Mockito.verify(clock).zoneOf(ATHLETE);
+        org.mockito.Mockito.verify(clock).now(ATHLETE);
         org.mockito.Mockito.verify(clock, org.mockito.Mockito.never()).today(ATHLETE);
+        org.mockito.Mockito.verify(clock, org.mockito.Mockito.never()).zoneOf(ATHLETE);
     }
 
     private void onFile(LocalDate day, DashboardBox box) {
@@ -210,11 +215,18 @@ class StoredAdviceTest {
         when(comments.advice(ATHLETE)).thenReturn(stored);
     }
 
-    /** Puts the athlete inside a given day of eating, whatever the wall clock says. */
+    /**
+     * Puts the athlete inside a given day of eating, whatever the wall clock says.
+     *
+     * <p>Mezzogiorno, e la data di alimentazione non si stabilisce piu' a parte: il servizio la
+     * ricava dallo stesso istante da cui ricava il giorno di calendario, con l'aritmetica vera. Era
+     * una seconda lettura dell'orologio, ed e' cosi' che una pagina finiva per mostrare un contatore
+     * di un giorno sotto un consiglio di un altro.
+     */
     private void inDayOfEating(LocalDate day) {
         ZoneId rome = ZoneId.of("Europe/Rome");
-        when(clock.zoneOf(ATHLETE)).thenReturn(rome);
-        when(clock.dayOfEating(rome)).thenReturn(day);
+        when(clock.now(ATHLETE))
+                .thenReturn(new app.hybrx.dto.AthleteNow(rome, day, java.time.LocalTime.NOON));
     }
 
     private static BoxAdvice advice(LocalDate day) {

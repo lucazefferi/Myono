@@ -4,6 +4,8 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.Locale;
 
+import app.hybrx.dto.AthleteNow;
+
 /**
  * Where the athlete is in their week, and in their day, written for the coach to read.
  *
@@ -41,7 +43,9 @@ final class TrainingWeekPosition {
      * headline under the readiness ring, the chat, and anything else that comes to judge a week. A rule
      * copied into two prompts is two rules the day one of them is edited.
      */
-    static void appendTo(StringBuilder text, LocalDate today, LocalTime now) {
+    static void appendTo(StringBuilder text, AthleteNow moment) {
+        LocalDate today = moment.today();
+        LocalTime now = moment.time();
         TrainingWeek week = TrainingWeek.containing(today);
         int dayOfWeek = TrainingWeek.dayNumber(today);
         int daysLeft = week.daysLeft(today);
@@ -110,12 +114,22 @@ final class TrainingWeekPosition {
      * started; the working day, when it is still open; and the evening, when what has not happened
      * probably will not.
      */
+    /**
+     * L'ora in cui la giornata di allenamento e' di fatto finita.
+     *
+     * <p>Una costante e non un 19 scritto due volte: la usa anche la tabella della settimana in
+     * {@code DashboardCommentService}, per marcare le sedute di oggi che a quest'ora non si faranno
+     * piu'. Le due frasi parlano della stessa ora, e quando la soglia viveva solo qui dentro il
+     * prompt diceva "e' tardi" in un blocco e "ancora da venire" nell'altro - alle 22 di domenica.
+     */
+    static final int EVENING_BEGINS = 19;
+
     private static String dayVerdict(LocalTime now) {
         if (now.getHour() < 9) {
             return "It is the very start of the day - most of it has not happened yet, and at this"
                     + " hour the athlete may well have been asleep.";
         }
-        if (now.getHour() < 19) {
+        if (now.getHour() < EVENING_BEGINS) {
             return "The day is still open: there are hours left in it for whatever is planned.";
         }
         return "It is late in the day, so what has not been trained today probably will not be -"

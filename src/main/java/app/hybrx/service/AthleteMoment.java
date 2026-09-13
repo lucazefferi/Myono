@@ -9,6 +9,8 @@ import java.time.format.TextStyle;
 import java.time.temporal.ChronoUnit;
 import java.util.Locale;
 
+import app.hybrx.dto.AthleteNow;
+
 /**
  * When it is for this athlete, and when everything else happened relative to that.
  *
@@ -51,19 +53,19 @@ final class AthleteMoment {
      * that says "today", "yesterday" or "N days ago" is measured from here, and it says so — the
      * alternative is a model that re-derives the day from whichever date it read last.
      */
-    static void appendNow(StringBuilder text, LocalDate today, LocalTime now, ZoneId zone) {
+    static void appendNow(StringBuilder text, AthleteNow moment) {
         text.append("RIGHT NOW, WHERE THE ATHLETE IS\n")
-                .append("- It is ").append(today.getDayOfWeek()
+                .append("- It is ").append(moment.today().getDayOfWeek()
                         .getDisplayName(TextStyle.FULL, Locale.ENGLISH))
-                .append(' ').append(today).append(", ")
-                .append(now.truncatedTo(ChronoUnit.MINUTES))
-                .append(" local time (").append(zone.getId()).append(").\n")
+                .append(' ').append(moment.today()).append(", ")
+                .append(moment.time())
+                .append(" local time (").append(moment.zone().getId()).append(").\n")
                 .append("- EVERY date and time below is already in this local time, and every one")
                 .append(" that is not today is marked with how long ago it was. Take those markings")
                 .append(" as given: do not convert a time zone, do not work out a day from a date,")
                 .append(" and never describe something marked YESTERDAY or older as having happened")
                 .append(" today.\n")
-                .append("- ").append(partOfDay(now)).append('\n');
+                .append("- ").append(partOfDay(moment.time())).append('\n');
     }
 
     /**

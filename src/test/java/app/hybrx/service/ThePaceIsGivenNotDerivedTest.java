@@ -192,7 +192,7 @@ class ThePaceIsGivenNotDerivedTest {
     /** L'elenco dei sette giorni, con dentro la gara riferita. */
     private String weekList() {
         StringBuilder text = new StringBuilder();
-        service.appendThisWeek(text, ATHLETE);
+        service.appendThisWeek(text, ATHLETE, new app.hybrx.dto.AthleteNow(java.time.ZoneId.of("Europe/Rome"), java.time.LocalDate.now(), java.time.LocalTime.NOON));
         return text.toString();
     }
 

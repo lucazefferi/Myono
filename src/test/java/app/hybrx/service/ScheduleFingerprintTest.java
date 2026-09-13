@@ -46,6 +46,9 @@ class ScheduleFingerprintTest {
 
     private static final UUID ATHLETE = UUID.randomUUID();
     private static final LocalDate TODAY = LocalDate.of(2026, 8, 9);
+    /** L'istante unico che il servizio riceve in queste prove. */
+    private static final app.hybrx.dto.AthleteNow NOW =
+            new app.hybrx.dto.AthleteNow(ZoneId.of("UTC"), TODAY, java.time.LocalTime.NOON);
 
     private DashboardCommentRepository comments;
     private TrainingPlanService plans;
@@ -61,6 +64,9 @@ class ScheduleFingerprintTest {
         AthleteClock clock = mock(AthleteClock.class);
         when(clock.zoneOf(any(UUID.class))).thenReturn(ZoneId.of("UTC"));
         when(clock.dayOfEating(any(ZoneId.class))).thenReturn(TODAY);
+        // L'istante unico che ogni prompt riceve adesso. Mezzogiorno: prima delle tre di notte il
+        // giorno di alimentazione sarebbe quello prima, e queste prove non parlano di quel confine.
+        when(clock.now(any(UUID.class))).thenReturn(NOW);
 
         DashboardService dashboard = mock(DashboardService.class);
         summary = mock(DashboardSummary.class);
@@ -238,7 +244,11 @@ class ScheduleFingerprintTest {
      * dell'aggiornamento resta indietro senza far fallire niente.
      */
     private String sharedFingerprint() {
-        String stretch = AthleteMoment.stretchOfDay(java.time.LocalTime.now(ZoneId.of("UTC")));
+        // L'ora dell'istante fissato in setUp, e non l'orologio di sistema. Il servizio non legge
+        // piu' l'orologio per conto suo: riceve un AthleteNow e usa quello, quindi un rispecchiamento
+        // che leggesse LocalTime.now() combacerebbe solo per caso - e smetterebbe di combaciare a
+        // mezzogiorno preciso, cioe' una volta ogni tanto e senza un motivo visibile.
+        String stretch = AthleteMoment.stretchOfDay(NOW.time());
         return generation() + "-42p-aaaaaaaaaaaaaaaaaaaaaaaa-"
                 + digest("none") + "-" + digest("") + "-" + stretch;
     }

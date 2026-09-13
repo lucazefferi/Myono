@@ -120,7 +120,7 @@ class CoachSeesTheExercisesTest {
         aFullBodySessionOnFile();
 
         StringBuilder text = new StringBuilder();
-        service.appendWhatWasTrained(text, ATHLETE);
+        service.appendWhatWasTrained(text, ATHLETE, new app.hybrx.dto.AthleteNow(java.time.ZoneId.of("Europe/Rome"), java.time.LocalDate.now(), java.time.LocalTime.NOON));
         String context = text.toString();
 
         assertThat(context)
@@ -148,7 +148,7 @@ class CoachSeesTheExercisesTest {
         String source = java.nio.file.Files.readString(
                 java.nio.file.Path.of("src/main/java/app/hybrx/service/DashboardCommentService.java"),
                 java.nio.charset.StandardCharsets.UTF_8);
-        int shared = source.indexOf("appendWhatWasTrained(text, userId);");
+        int shared = source.indexOf("appendWhatWasTrained(text, userId, now);");
         int perBox = source.indexOf("switch (box) {");
 
         assertThat(shared).as("la chiamata esiste").isNotNegative();
@@ -163,7 +163,7 @@ class CoachSeesTheExercisesTest {
         when(workouts.recent(ATHLETE)).thenReturn(List.of());
 
         StringBuilder text = new StringBuilder();
-        service.appendWhatWasTrained(text, ATHLETE);
+        service.appendWhatWasTrained(text, ATHLETE, new app.hybrx.dto.AthleteNow(java.time.ZoneId.of("Europe/Rome"), java.time.LocalDate.now(), java.time.LocalTime.NOON));
 
         assertThat(text.toString()).isEmpty();
     }

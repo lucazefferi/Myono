@@ -35,7 +35,7 @@ class CoachInUnisonTest {
     void nowComesFirst() throws IOException {
         String boxes = read(BOXES);
         int now = boxes.indexOf("AthleteMoment.appendNow(text");
-        int athlete = boxes.indexOf("appendAthlete(text, userId);");
+        int athlete = boxes.indexOf("appendAthlete(text, userId, now);");
 
         assertThat(now).as("the box prompts state the local time").isGreaterThan(0);
         assertThat(now)
@@ -80,7 +80,7 @@ class CoachInUnisonTest {
     @DisplayName("the eating card is told what was trained, not only what is planned")
     void nutritionKnowsTheTraining() throws IOException {
         String boxes = read(BOXES);
-        int done = boxes.indexOf("appendTrainingBehind(text, userId);");
+        int done = boxes.indexOf("appendTrainingBehind(text, userId, now);");
         int planned = boxes.indexOf("appendTrainingStillPlanned(text, userId);\n                text");
 
         assertThat(done)
@@ -107,7 +107,14 @@ class CoachInUnisonTest {
                 .contains("note.updatedAt() == null ? note.createdAt() : note.updatedAt()")
                 .as("and the clock moves the advice on its own, which is what \"aggiornare tutti i"
                         + " consigli all'orario locale\" asks for")
-                .contains("AthleteMoment.stretchOfDay(LocalTime.now(clock.zoneOf(userId)))");
+                .contains("AthleteMoment.stretchOfDay(now.time())");
+        // E l'ora viene dall'istante unico, non da una lettura sua. Quando ogni blocco leggeva
+        // l'orologio per conto proprio erano venti letture per un prompt, nessuna dichiarata come
+        // IL riferimento - ed e' cosi' che due coach hanno detto due giorni diversi nella stessa
+        // sera.
+        assertThat(boxes)
+                .as("un istante solo, letto all'inizio e passato a tutti")
+                .contains("AthleteNow now = clock.now(userId);");
     }
 
     @Test

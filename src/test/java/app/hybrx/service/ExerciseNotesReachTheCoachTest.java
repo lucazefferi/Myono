@@ -51,7 +51,7 @@ class ExerciseNotesReachTheCoachTest {
     @DisplayName("every card gets them, not only the gym card")
     void theyAreSharedContext() throws IOException {
         String boxes = read(BOXES);
-        int shared = boxes.indexOf("appendExerciseNotes(text, userId);");
+        int shared = boxes.indexOf("appendExerciseNotes(text, userId, now);");
         int perBox = boxes.indexOf("switch (box) {");
 
         assertThat(shared)

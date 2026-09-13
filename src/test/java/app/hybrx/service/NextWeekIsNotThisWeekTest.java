@@ -89,7 +89,9 @@ class NextWeekIsNotThisWeekTest {
 
     private String plan() {
         StringBuilder text = new StringBuilder();
-        service.appendPlannedAhead(text, ATHLETE, SUNDAY);
+        service.appendPlannedAhead(text,
+                ATHLETE, new app.hybrx.dto.AthleteNow(
+                        java.time.ZoneId.of("Europe/Rome"), SUNDAY, java.time.LocalTime.NOON));
         return text.toString();
     }
 

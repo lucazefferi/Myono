@@ -37,7 +37,8 @@ class WeekPositionTest {
 
     private static String positionAt(LocalDate day, LocalTime time) {
         StringBuilder text = new StringBuilder();
-        TrainingWeekPosition.appendTo(text, day, time);
+        TrainingWeekPosition.appendTo(text,
+                new app.hybrx.dto.AthleteNow(java.time.ZoneId.of("Europe/Rome"), day, time));
         return text.toString();
     }
 

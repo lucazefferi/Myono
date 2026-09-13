@@ -1,8 +1,10 @@
 package app.hybrx.controller;
 
+import app.hybrx.dto.AthleteNow;
 import app.hybrx.dto.AthleteProfile;
 import app.hybrx.dto.StravaConnection;
 import app.hybrx.security.CurrentUserProvider;
+import app.hybrx.service.AthleteClock;
 import app.hybrx.service.UserService;
 import app.hybrx.service.strava.StravaProperties;
 import app.hybrx.service.strava.StravaSyncService;
@@ -37,18 +39,38 @@ public class CurrentAthlete {
     private final UserService users;
     private final StravaSyncService strava;
     private final StravaProperties stravaProperties;
+    private final AthleteClock clock;
 
+    private AthleteNow now;
     private AthleteProfile profile;
     private boolean profileRead;
     private StravaConnection connection;
     private boolean connectionRead;
 
     public CurrentAthlete(CurrentUserProvider currentUser, UserService users,
-            StravaSyncService strava, StravaProperties stravaProperties) {
+            StravaSyncService strava, StravaProperties stravaProperties, AthleteClock clock) {
         this.currentUser = currentUser;
         this.users = users;
         this.strava = strava;
         this.stravaProperties = stravaProperties;
+        this.clock = clock;
+    }
+
+    /**
+     * Che ora e' per questo atleta, letto una volta per richiesta.
+     *
+     * <p>Sta qui e non nei controller per la stessa ragione del profilo: una pagina che chiede due
+     * volte la stessa cosa e' una pagina che puo' riceverne due versioni. La data che la home
+     * stampa in cima e quella che finisce nei prompt del coach escono da questo metodo, quindi non
+     * possono divergere - ed erano proprio divergenti, in quattro schermate della stessa sera.
+     *
+     * <p>Il fuso viene dal profilo gia' in mano: nessuna interrogazione in piu' durante il rendering.
+     */
+    public AthleteNow now() {
+        if (now == null) {
+            now = clock.now(profile().orElse(null));
+        }
+        return now;
     }
 
     /**

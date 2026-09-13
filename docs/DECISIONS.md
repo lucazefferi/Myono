@@ -5507,3 +5507,103 @@ fermare una fuga vera.
 - **Non è stato aggiunto niente per ridurre la memoria per atleta**, perché non è lì che cresce: la
   JVM, Tomcat, un pool fisso a 10 e cache limitate non dipendono dal numero di iscritti. Quello che
   cresce per atleta è la spesa OpenAI, che su questa fattura non c'è.
+
+---
+
+## 2026-09-13 (15) — Un istante solo, e tutti i coach lo leggono
+
+Quattro difetti in una sera, riferiti con cinque schermate, tutti con la stessa radice: **il coach
+non sapeva che giorno fosse, e non guardava il calendario dell'atleta.**
+
+- *«Domani, la priorità è arrivare fresco per la gara di 10 km»* — con la gara segnata a calendario
+  per il **20 settembre**, sette giorni dopo.
+- In chat, cinque minuti più tardi: *«hai in programma di fare un'altra corsa prima della gara di
+  domenica?»* Due coach, due date, la stessa ora.
+- Poi ha proposto di **aggiungere al calendario** una gara che era già a calendario.
+- Nel riquadro nutrizionale, **alle 22:09 di domenica**: *«ci sono ancora un paio di sessioni da
+  completare questa settimana… per le tue prossime uscite.»*
+
+### Venti letture dell'orologio, e nessuna dichiarata
+
+Costruire un prompt chiamava `clock.today(userId)` e `clock.zoneOf(userId)` in **venti punti
+diversi**, uno per blocco, ognuno con la sua lettura dell'orologio di sistema e la sua
+interrogazione al database per il fuso. Venti risposte che di solito coincidono — e che a
+mezzanotte, o fra due prompt scritti a cinque minuti l'uno dall'altro, non coincidono più.
+
+Il guaio più grosso non era la coincidenza: era che **nessuna delle venti era dichiarata come *il*
+riferimento**. Non c'era un posto dove qualcuno potesse sbagliare una volta sola. Un coach che
+sbaglia data su una carta e la indovina su un'altra è peggio di uno che sbaglia su tutte e due,
+perché nessuno dei due errori si nota.
+
+Adesso c'è `AthleteNow` — fuso, data e ora in un valore — letto **una volta** da `AthleteClock.now()`
+all'inizio della richiesta e passato a tutto il resto. Da lì in giù nessun blocco ha più un orologio
+da interrogare. È anche più economico: quindici interrogazioni al database in meno per prompt, tutte
+sulla stessa riga.
+
+L'ora è troncata al minuto. I secondi non decidono niente e rendono due prompt costruiti a un secondo
+di distanza due testi diversi — cioè impossibili da confrontare, che è il modo in cui si scopre cosa
+è cambiato quando il coach dice una cosa strana.
+
+### Il blocco che viveva dentro una superficie
+
+Le date segnate erano un **metodo privato** del servizio che scrive i riquadri della home. Quindi le
+leggevano quei cinque e nessun altro coach: la chat non le ha mai avute. Non sapeva né quando fosse
+la gara né che esistesse, e ha fatto la cosa che fa un coach senza calendario — ha chiesto.
+
+Il testo sta ora in `MarkedDates`, che è una classe, e lo leggono tutti e due. Con due frasi nuove,
+una per difetto riferito:
+
+- **il conto dei giorni batte qualunque parola**: «fra 7 giorni» non è «domani», e se nomini un
+  giorno lo prendi dalla data sulla riga;
+- **sono già nel loro calendario**: non chiedere di aggiungerne una che è nell'elenco. Essere
+  richiesti due volte si legge come un'applicazione che non sta dietro.
+
+Alla chat è arrivato anche il **programma della settimana**, giorno per giorno. Senza, a ogni domanda
+sulla settimana doveva indovinare cosa fosse previsto — ed è precisamente la domanda che ha fatto.
+
+### «Ancora da venire» alle dieci di sera
+
+Questo non era un errore di ragionamento, era **una contraddizione nel prompt**. `TrainingWeekPosition`
+diceva già *«è tardi, quello che non è stato allenato oggi probabilmente non lo sarà»*. La tabella
+della settimana, venti righe più sotto, marcava la domenica `STILL TO COME` e chiudeva con *«today is
+not skipped either until the day is over»*. Fra le due il modello ha scelto quella attaccata alla
+riga del giorno, che è la scelta ragionevole: è più specifica.
+
+La causa è che la tabella riceveva una **data** e non un **istante**: una data non sa che ore sono,
+quindi la domenica restava «ancora da venire» fino a mezzanotte. Adesso riceve `AthleteNow`, la riga
+di oggi diventa `TODAY, AND THE DAY IS ALL BUT OVER` dopo le 19, e quando è l'ultimo giorno della
+settimana compare in fondo alla tabella il divieto esplicito: *non dirgli che ha sedute da completare
+questa settimana, perché quel che resta sono ore e non giorni.*
+
+La soglia delle 19 è **una costante sola** (`TrainingWeekPosition.EVENING_BEGINS`), usata da entrambe
+le frasi. Erano due 19 in due classi diverse: il giorno in cui qualcuno ne avesse spostato uno, il
+prompt sarebbe tornato a contraddirsi, e il difetto sarebbe stato ricreato da una modifica che
+sembrava innocua.
+
+### La data in cima alla home
+
+*«Metti in alto in homepage la data corrente.»* Sotto il saluto, attenuata, sopra l'anello. Serve a
+due lettori: all'atleta, perché la settimana di allenamento finisce domenica notte e sapere che
+giorno è cambia come si legge il resto della pagina; e a chi indaga, perché è **lo stesso valore** che
+entra nei prompt — `CurrentAthlete.now()`, una lettura per richiesta. Se un giorno il coach
+sbagliasse ancora data, quella riga dice subito se ha sbagliato lui o se l'applicazione intera crede
+di essere in un altro giorno. Una seconda lettura dell'orologio per la pagina sarebbe innocua il 99%
+delle volte e sbagliata a mezzanotte, cioè proprio nell'unico momento in cui qualcuno la guarderebbe.
+
+Il testo si compone in Java (`AthleteNow.readable`): il nome del giorno della settimana è una
+conversione, e qui le conversioni si fanno in Java e si consegna la risposta.
+
+### Quello che deliberatamente non è stato fatto
+
+- **I due totali diversi per la stessa settimana — 14,5 km alle 22:02 e 19,4 km alle 22:07 — non
+  sono stati inseguiti.** Sono due letture dello stesso database a cinque minuti di distanza, e
+  senza sapere quale query ha risposto cosa qualunque correzione sarebbe una scommessa. Adesso c'è
+  di che indagare: l'istante è unico e stampato in cima alla pagina, quindi se si ripresenta si sa
+  almeno che non è la data a divergere. Resta aperto.
+- **`GymCoachPrompt` e gli altri prompt non-allenanti non hanno ricevuto il blocco.** Un lettore di
+  foto di un pasto non ha bisogno di sapere quando è la gara, e ogni blocco si paga a ogni chiamata.
+  La regola è: lo riceve chi consiglia, non chi legge.
+- **Non è stato toccato `DashboardCommentService` nella sua struttura.** Resta la voce 1 del
+  backlog — ventuno blocchi indipendenti che nessuno tiene in riga — e questa correzione ne è la
+  quinta occorrenza, come quella voce prevedeva. Passare l'istante a mano è la riparazione minima;
+  il registro dei fatti tipizzati è ancora la riparazione giusta.

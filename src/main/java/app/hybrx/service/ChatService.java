@@ -95,6 +95,9 @@ public class ChatService {
     private final DailyCheckInService checkIns;
     private final CoachActionTurns actionTurns;
     private final SelfReportNotes selfReports;
+    // Le date segnate e la settimana pianificata: la chat non le ha mai avute, e lo si e' visto.
+    private final AthleteEventService athleteEvents;
+    private final PlannedSessionService planned;
 
     /**
      * The weight and where it is going, for the chat.
@@ -129,7 +132,9 @@ public class ChatService {
             WeightLogService weights,
             DailyCheckInService checkIns,
             CoachActionTurns actionTurns,
-            SelfReportNotes selfReports) {
+            SelfReportNotes selfReports,
+            AthleteEventService athleteEvents,
+            PlannedSessionService planned) {
         // Lazy: with no API key there is no ChatClient bean, and the application must still start.
         this.language = language;
         this.topicPolicy = topicPolicy;
@@ -138,6 +143,8 @@ public class ChatService {
         this.checkIns = checkIns;
         this.actionTurns = actionTurns;
         this.selfReports = selfReports;
+        this.athleteEvents = athleteEvents;
+        this.planned = planned;
         this.coach = coach;
         this.conversations = conversations;
         this.messages = messages;
@@ -409,8 +416,12 @@ public class ChatService {
         // the coach knew this athlete's height and their goals and nothing whatsoever about their
         // running, so "how do I improve?" had no honest answer except a general one. A cached read
         // of rows we already hold: no provider call, nothing charged against the daily cap.
-        var training = prompt.recentTraining(dashboard.summaryFor(userId), clock.today(userId),
-                java.time.LocalTime.now(clock.zoneOf(userId)), clock.zoneOf(userId));
+        // Un istante solo per tutta la risposta, come per i riquadri della home. Erano tre letture
+        // dell'orologio in una riga - la data, l'ora e il fuso, ognuna con la sua interrogazione - e
+        // nessuna dichiarata come IL riferimento.
+        var now = clock.now(userId);
+        var training = prompt.recentTraining(dashboard.summaryFor(userId), now,
+                athleteEvents.forThePrompt(userId), planned.thisWeek(userId));
         // Goals and today's eating, on every question. Advice that ignores the goal it is meant to
         // serve is the main way a coach stops being useful: "should I run long today?" has different
         // answers for a marathon target and for body recomposition, and the model cannot know which

@@ -73,7 +73,9 @@ class ChatConfirmationFlowTest {
                 mock(WeightLogService.class),
                 mock(DailyCheckInService.class),
                 actionTurns,
-                mock(SelfReportNotes.class));
+                mock(SelfReportNotes.class),
+                mock(AthleteEventService.class),
+                mock(PlannedSessionService.class));
 
         ChatReply reply = service.ask(athlete, conversationId, "Sì", List.of());
 

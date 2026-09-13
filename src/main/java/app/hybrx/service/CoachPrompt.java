@@ -16,12 +16,14 @@ import org.springframework.stereotype.Service;
 
 import app.hybrx.dto.ActivitySummary;
 import app.hybrx.dto.AthleteDiscipline;
+import app.hybrx.dto.AthleteNow;
 import app.hybrx.dto.AthleteProfile;
 import app.hybrx.dto.CoachTones;
 import app.hybrx.dto.DashboardSummary;
 import app.hybrx.dto.DailyCheckInView;
 import app.hybrx.dto.MemoryEntry;
 import app.hybrx.dto.NutritionDay;
+import app.hybrx.dto.WeekAtAGlance;
 import app.hybrx.repository.UserGoalRepository.SelectedGoal;
 import app.hybrx.model.CoachTone;
 
@@ -332,6 +334,54 @@ public class CoachPrompt {
     }
 
     /**
+     * La settimana pianificata, giorno per giorno, per la chat.
+     *
+     * <p><b>Perché la chat ne ha bisogno quanto la home.</b> Senza, sapeva cosa era stato allenato e
+     * non cosa era <em>previsto</em>, quindi a ogni domanda sulla settimana doveva indovinare il
+     * resto: <i>"hai in programma di fare un'altra corsa prima della gara?"</i> è una domanda che si
+     * fa solo quando non si ha il programma davanti. Ce l'aveva la home e non la chat, e sono lo
+     * stesso coach.
+     *
+     * <p>Deliberatamente più corta della versione della home: qui si paga a ogni messaggio, quindi
+     * sono le sette righe del programma e non le istruzioni che le accompagnano là. Le sette righe
+     * sono la parte che il modello non può dedurre; il resto lo sa già dal blocco sulla settimana.
+     *
+     * <p>Niente da scrivere quando non c'è nessun piano: un titolo senza righe sotto è un invito a
+     * inventarne una, ed è il difetto che questo blocco esiste per chiudere.
+     */
+    private static void appendThePlan(StringBuilder text, WeekAtAGlance week, LocalDate today) {
+        if (week == null || week.isEmpty()) {
+            return;
+        }
+        text.append("\nTHE WEEK AS PLANNED, day by day - the same strip the athlete sees on their")
+                .append(" home page. This is the plan and what became of it, and it beats any")
+                .append(" impression you form from weekly totals:\n");
+        for (WeekAtAGlance.Day day : week.days()) {
+            text.append("- ").append(day.day().getDayOfWeek()).append(' ').append(day.day());
+            if (day.sports().isEmpty()) {
+                text.append("  nothing planned");
+            } else {
+                text.append("  planned: ").append(day.sports().stream()
+                        .map(sport -> sport.missed() ? sport.name() + " (not done)" : sport.name())
+                        .collect(java.util.stream.Collectors.joining(", ")));
+            }
+            if (day.isToday(today)) {
+                text.append("   <- TODAY");
+            }
+            switch (day.state()) {
+                case DONE -> text.append("   -> DONE");
+                case MISSED -> text.append("   -> SKIPPED");
+                case AHEAD -> text.append("   -> STILL TO COME");
+                case REST -> { }
+            }
+            text.append('\n');
+        }
+        text.append("- A day marked STILL TO COME has not been missed: it has not come round yet.")
+                .append(" Never call it late, skipped or a shortfall, and never ask the athlete")
+                .append(" what they have planned - it is written above.\n");
+    }
+
+    /**
      * How this athlete has actually been training, in the prompt itself.
      *
      * <p>This block exists because of a measurement, not a hunch. A capture of a real request
@@ -354,17 +404,28 @@ public class CoachPrompt {
      *
      * @param summary the dashboard figures, or null when they could not be computed
      */
-    public String recentTraining(DashboardSummary summary, LocalDate today, LocalTime now,
-            java.time.ZoneId zone) {
+    public String recentTraining(DashboardSummary summary, AthleteNow moment,
+            List<String> markedDates, WeekAtAGlance plan) {
+        LocalDate today = moment.today();
+        java.time.ZoneId zone = moment.zone();
         // Where the week and the day stand, before any figure about them. The same block the headline
         // under the readiness ring reads, from the same class: one coach, one reading of "behind".
         // Without it the chat judged a Wednesday as though it were a Sunday, which is the complaint
         // that produced TrainingWeekPosition.
         StringBuilder when = new StringBuilder();
-        TrainingWeekPosition.appendTo(when, today, now);
+        TrainingWeekPosition.appendTo(when, moment);
         // Solo la chiave dei contrassegni: che giorno e che ora sia lo ha appena detto il blocco
         // qui sopra, e questo prompt si paga a ogni messaggio.
         AthleteMoment.appendDateKey(when);
+        // ---------- le date segnate e il piano della settimana, che la chat non aveva ----------
+        //
+        // Vivevano dentro il servizio della home, quindi li vedevano i cinque riquadri e nessun
+        // altro coach. Riferito con due schermate della stessa sera: il riquadro parlava della gara
+        // "di domani", la chat della "gara di domenica", e la gara era segnata per sette giorni
+        // dopo. Poi la chat ha chiesto all'atleta se voleva aggiungerla al calendario - dove era
+        // gia'. Non sapeva ne' quando fosse ne' che esistesse, perche' nessuno gliel'aveva detta.
+        MarkedDates.appendTo(when, markedDates);
+        appendThePlan(when, plan, today);
 
         if (summary == null || !summary.hasData()) {
             return when + "\nRECENT TRAINING\n- Nothing imported yet. Say so plainly and suggest they "

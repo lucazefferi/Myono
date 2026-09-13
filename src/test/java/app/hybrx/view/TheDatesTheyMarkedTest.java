@@ -197,12 +197,29 @@ class TheDatesTheyMarkedTest {
                 .contains("UPCOMING")
                 .contains("ChronoUnit.DAYS.between(today, event.getEventOn())");
 
-        assertThat(read(Path.of(
-                "src/main/java/app/hybrx/service/DashboardCommentService.java")))
+        assertThat(read(Path.of("src/main/java/app/hybrx/service/MarkedDates.java")))
                 .as("e il blocco che le mette nel prompt lo dice di nuovo, perché la riga da sola"
                         + " si può ancora leggere di sfuggita")
-                .contains("appendTheDatesTheyMarked")
-                .contains("NEVER call something in the past");
+                .contains("NEVER call something in the past")
+                .as("e che il conto dei giorni batte qualunque parola: \"fra 7 giorni\" non è"
+                        + " domani, ed è esattamente quello che il coach ha detto")
+                .contains("is not tomorrow")
+                .as("e che sono già a calendario, perché le ha chiesto di aggiungerle di nuovo")
+                .contains("Never ask them to add one that is");
+
+        // ---------- e lo leggono TUTTI e due i coach, che è il motivo per cui è una classe ----------
+        //
+        // Era un metodo privato del servizio della home, quindi arrivava ai cinque riquadri e a
+        // nessun altro. Riferito con due schermate della stessa sera: sotto l'anello "domani la
+        // priorità è arrivare fresco per la gara", in chat "prima della gara di domenica", con la
+        // gara segnata sette giorni dopo. Due coach, due date, la stessa ora.
+        assertThat(read(Path.of(
+                "src/main/java/app/hybrx/service/DashboardCommentService.java")))
+                .as("i riquadri della home")
+                .contains("MarkedDates.appendTo(");
+        assertThat(read(Path.of("src/main/java/app/hybrx/service/CoachPrompt.java")))
+                .as("e la chat, che non le ha mai avute")
+                .contains("MarkedDates.appendTo(");
     }
 
     /**

@@ -105,6 +105,27 @@ seconds — compute them in Java and hand over the answer. A prompt that gave ra
 produced a coach asking how the calves felt "after today's session" over a workout from the evening
 before. See `AthleteMoment`.
 
+**One `AthleteNow` per request; never read the clock inside a prompt block.** Building one prompt
+used to call `clock.today(userId)` in twenty places, each with its own clock read and its own
+database round trip for the zone — and none of the twenty declared as *the* reference. Two coaches
+said two different days in the same evening, and there was no single place anybody could have got it
+wrong once. `AthleteClock.now()` returns zone, date and time together; it is read once at the top of
+the request and passed down. The web layer has `CurrentAthlete.now()`, which is also what the home
+page prints, so the date on screen and the date in the prompt cannot diverge. Truncated to the
+minute on purpose: seconds decide nothing and make two prompts a second apart impossible to compare.
+
+**A prompt block that takes a date cannot know the hour.** The week table marked Sunday `STILL TO
+COME` at 22:09 on Sunday while another block, twenty lines up, already said it was late — and the
+model believed the one attached to the day's row. Blocks whose wording depends on the time of day
+take the moment, not the date, and the threshold lives in one constant
+(`TrainingWeekPosition.EVENING_BEGINS`) rather than in each of them.
+
+**A prompt block written as a private method reaches one surface.** The marked dates lived inside
+`DashboardCommentService`, so the five dashboard boxes had them and the chat never did — which is how
+the chat came to offer to add a race that was already in the calendar. Anything a coach needs goes in
+its own class (see `MarkedDates`, `TrainingWeekPosition`, `WeightTrendPrompt`) and a test asserts
+that every coach calls it.
+
 **`List.of(...).contains(null)` throws.** The JDK's immutable collections raise
 `NullPointerException` rather than returning `false`. Any optional request parameter checked against
 one is a 500.

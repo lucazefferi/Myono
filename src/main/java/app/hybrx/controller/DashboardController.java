@@ -163,6 +163,15 @@ public class DashboardController {
         trace.leaveOn(request);
 
         model.addAttribute("displayName", user.displayName());
+        // La data e l'ora dell'atleta, in cima alla pagina. Chiesta dopo una sera in cui i coach
+        // hanno sbagliato giorno in quattro modi diversi: "metti in alto in homepage la data
+        // corrente". Serve a chi legge - la settimana di allenamento finisce domenica notte, e
+        // saperlo cambia come si legge tutto il resto della pagina - e serve a chi indaga, perche'
+        // e' LO STESSO valore che entra nei prompt del coach, da CurrentAthlete.now(). Se un giorno
+        // il coach sbagliasse ancora data, la riga in cima dice subito se ha sbagliato lui o se
+        // l'applicazione intera crede di essere in un altro giorno.
+        model.addAttribute("todayLabel", athlete.now()
+                .readable(org.springframework.context.i18n.LocaleContextHolder.getLocale()));
         DashboardSummary summary = dashboard.summaryFor(user.id());
         model.addAttribute("summary", summary);
         // A selected local weekday produces one top-level reminder until the weight row itself was

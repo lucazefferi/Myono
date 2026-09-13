@@ -174,7 +174,7 @@ class RunningFormTrendTest {
                 .contains("THE\n               MEASUREMENT IS WHAT IS TRUE");
         assertThat(rules)
                 .as("and the measurements are placed before the notes, so they are read first")
-                .containsSubsequence("appendRunningFormTrend(text, userId);", "appendNotes(text, userId");
+                .containsSubsequence("appendRunningFormTrend(text, userId, now);", "appendNotes(text, userId");
         assertThat(Files.readString(CHAT, StandardCharsets.UTF_8))
                 .as("the chat carries the same rule: one coach, one stance on stale readings")
                 .contains("NOTES ARE DATED, FIGURES ARE NOT");

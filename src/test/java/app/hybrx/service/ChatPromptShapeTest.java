@@ -66,7 +66,14 @@ class ChatPromptShapeTest {
 
         // With the day and the hour, since the chat judges a week too: a Wednesday is not a Sunday, and
         // four in the morning is not the evening. Same block as the dashboard headline reads.
-        assertThat(source).contains("prompt.recentTraining(dashboard.summaryFor(userId), clock.today(userId)");
+        assertThat(source).contains("prompt.recentTraining(dashboard.summaryFor(userId), now,");
+        // E con le date segnate e il piano della settimana, che la chat non ha mai avuto: il blocco
+        // viveva dentro il servizio della home, quindi lo leggevano i cinque riquadri e nessun altro
+        // coach. Due schermate della stessa sera - "la gara di domani" sotto l'anello, "la gara di
+        // domenica" in chat, con la gara segnata sette giorni dopo.
+        assertThat(source)
+                .as("le date segnate e il programma, alla chat come ai riquadri")
+                .contains("athleteEvents.forThePrompt(userId), planned.thisWeek(userId)");
         assertThat(source)
                 .as("it has to be in the system message, where the rest of the context is")
                 .contains("+ training");

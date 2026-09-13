@@ -127,7 +127,7 @@ class TheCoachHasSomethingToSayTest {
     void theFactsThatMakeAVerdictPossible() throws IOException {
         String rules = rules();
 
-        assertThat(rules).contains("appendHowFarTheyHaveCome(text, userId)");
+        assertThat(rules).contains("appendHowFarTheyHaveCome(text, userId, now)");
         assertThat(rules)
                 .as("osservata e non dichiarata, e il prompt lo dice all'atleta per bocca del coach")
                 .contains("OBSERVED training history")

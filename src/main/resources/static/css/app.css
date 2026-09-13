@@ -776,6 +776,23 @@ nav.top button:hover { border-color: var(--accent-line); color: var(--accent-tex
   font-weight: 700;
 }
 
+/* La data di oggi, sotto il saluto: la si legge quando serve e non prima.
+
+   Attenuata di proposito. E' la riga che dice all'atleta in che giorno e' - e la settimana di
+   allenamento finisce domenica notte, quindi non e' un dettaglio - ma non e' la ragione per cui
+   apre l'applicazione: quella e' l'anello, dieci pixel piu' sotto. Maiuscoletto e spaziatura come
+   le altre etichette della pagina, cosi' si legge come un'intestazione e non come una frase. */
+.greet-today {
+  text-align: center;
+  margin: 0 0 10px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
 /* ---------- cards ---------- */
 .card {
   position: relative;
