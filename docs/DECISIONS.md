@@ -6317,3 +6317,55 @@ password era il file grezzo. **La regola non era sull'illustrazione, era su qual
 telaio disegni prima dell'accesso** — e il marchio è esattamente una di quelle. La prova cambia file e
 resta: se domani qualcuno chiudesse `/img` dietro l'autenticazione, il guasto tornerebbe identico con
 un'altra immagine.
+
+---
+
+## 2026-09-14 (31) — Navy, e due pastiglie che raccontavano una cosa finita
+
+### La tavolozza navy
+
+*«Voglio testare uno sfondo blu navy scuro con l'arancione.»*
+
+È **l'unico accento che porta anche il fondo**, e per questo si chiama con il colore della pagina e
+non con quello dell'accento: sceglierlo non cambia la tinta dei numeri, cambia la stanza.
+
+**Non basta cambiare `--bg`.** Carte, barre e pannelli sono tre gradini sopra il fondo, e lasciarli
+grigi su un fondo blu li fa leggere come ritagli incollati sopra invece che come piani della stessa
+stanza. Ognuno è il navy schiarito di poco, con la stessa distanza che hanno nell'antracite. Anche
+`--line-soft` cambia: un bordo grigio su una superficie blu è l'ultimo dettaglio che tradisce.
+
+L'arancione non è nuovo — è lo stesso di `ORANGE` — ed è il complementare del blu, che è il motivo per
+cui la coppia regge. `--accent-2` resta il giallo caldo: un secondo colore freddo su un fondo freddo
+sparirebbe.
+
+**Serve una migrazione per un colore** (`V80`) perché la colonna ha un CHECK che elenca i valori
+ammessi, ed è quello che impedisce a un id scritto male di arrivare fino alla pagina. Un elenco chiuso
+va riaperto ogni volta che si aggiunge un valore: è il prezzo, ed è la ragione per cui il vincolo
+esiste.
+
+### Volt e ice tornano pastiglie piene
+
+*«Sistema queste due con pallino pieno del colore, lascia solo bianco e nero smezzato.»*
+
+Erano mezzo nere e mezzo colorate perché **allora** volt e ice portavano anche un fondo loro —
+l'asfalto verdastro e l'ardesia bluastra — e il mezzo cerchio lo diceva. Quei fondi sono usciti da un
+pezzo (*«cambia tutti gli sfondi in antracite»*) e il disegno era rimasto a raccontare una cosa che non
+succedeva più. **Un pallino che promette un cambio di pagina che non arriva è peggio di uno che non
+promette niente.**
+
+Con loro sono usciti i due blocchi CSS che riscrivevano l'antracite con l'antracite: venti righe che
+non facevano nulla, e che a leggerle sembravano una personalizzazione. Il posto che occupavano è
+esattamente quello che il blocco navy ha preso.
+
+Navy invece il mezzo cerchio ce l'ha, ed è l'unico oltre al bianco e nero: perché è l'unico che fa
+davvero quello che il disegno dice.
+
+### E una prova che si correggeva da sola nel modo sbagliato
+
+`AccentTest.isStorable` leggeva il CHECK da un **nome di file fissato** — `V67`. Ma quel vincolo si
+riscrive in una migrazione nuova ogni volta che si aggiunge un colore: il test continuava a leggere la
+versione vecchia e falliva per un motivo che non c'entrava con il colore aggiunto. E il modo più rapido
+di rimetterlo verde era aggiornare il nome a mano, cioè rifare ogni volta un lavoro che la macchina fa
+meglio. È la trappola della «costante che si muove», applicata a un percorso invece che a un numero.
+
+Adesso cerca l'ultima migrazione che nomina il vincolo, che è per definizione quella in vigore.

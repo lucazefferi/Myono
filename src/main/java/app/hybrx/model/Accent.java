@@ -70,7 +70,23 @@ public enum Accent {
      * definito rispetto al fondo: bianco su nero diventa nero su bianco, altrimenti in tema chiaro
      * sarebbe un riempimento bianco su una carta bianca - cioe' un bottone invisibile.
      */
-    MONO("mono");
+    MONO("mono"),
+
+    /**
+     * L'arancione su un fondo blu navy scuro.
+     *
+     * <p>Chiesto per provarlo: <i>"voglio testare uno sfondo blu navy scuro con l'arancione"</i>.
+     *
+     * <p><b>E' l'unico accento che porta anche il fondo</b>, e per questo si chiama con il colore
+     * della pagina e non con quello dell'accento: scegliendolo non cambia solo la tinta dei numeri,
+     * cambia la stanza. Volt e ice avevano avuto due fondi loro e li hanno persi; questo nasce con
+     * il fondo come sua ragione di esistere.
+     *
+     * <p>L'arancione non e' nuovo - e' lo stesso di {@link #ORANGE} - ed e' il complementare del
+     * blu, che e' il motivo per cui la coppia regge. Su tema chiaro il fondo resta quello di tutti:
+     * un navy schiarito e' un grigio-azzurro, e una pagina chiara con l'arancione funziona gia'.
+     */
+    NAVY("navy");
 
     /** Used whenever no valid preference is available. */
     public static final Accent DEFAULT = PINK;

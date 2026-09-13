@@ -30,12 +30,40 @@ class AccentTest {
      * The migration that holds the CHECK <em>now</em>.
      *
      * <p>V16 created it with the first four colours, V50 recreated it with six, V67 with seven.
-     * Pointing at the newest one is the point of this test: a colour added to the enum and not to the
-     * constraint is a colour the athlete can pick, the application accepts, and the database then
-     * refuses to save.
-     */
-    private static final Path MIGRATION =
-            Path.of("src/main/resources/db/migration/V67__mono_palette_and_background_off.sql");
+     * Pointing at the newest one is the point di questo test: un colore aggiunto all'enum e non al
+     * vincolo e' un colore che l'atleta puo' scegliere, che l'applicazione accetta, e che il database
+     * poi rifiuta di salvare.
+     *
+     * <p><b>Trovata e non scritta a mano</b>, ed e' una correzione a questo stesso test. Il nome del
+     * file era fissato - V67 - cioe' una costante che si muove: ogni volta che si aggiunge un colore
+     * il vincolo si riscrive in una migrazione nuova, questo test continua a leggere quella vecchia e
+     * fallisce per un motivo che non c'entra con il colore aggiunto. E il modo piu' rapido di
+     * rimetterlo verde e' aggiornare il nome, cioe' rifare ogni volta un lavoro che la macchina fa
+     * meglio. Qui si cerca l'ultima migrazione che nomina il vincolo, che e' per definizione quella
+     * in vigore. */
+    private static Path constraintMigration() throws IOException {
+        try (var files = Files.list(Path.of("src/main/resources/db/migration"))) {
+            return files
+                    .filter(file -> file.getFileName().toString().endsWith(".sql"))
+                    .filter(file -> {
+                        try {
+                            return Files.readString(file, StandardCharsets.UTF_8)
+                                    .contains("users_preferred_accent_known");
+                        } catch (IOException unreadable) {
+                            return false;
+                        }
+                    })
+                    .max(java.util.Comparator.comparingInt(AccentTest::version))
+                    .orElseThrow(() -> new AssertionError(
+                            "nessuna migrazione definisce users_preferred_accent_known"));
+        }
+    }
+
+    /** Il numero della migrazione, per confrontare V9 con V80 come numeri e non come testo. */
+    private static int version(Path file) {
+        String name = file.getFileName().toString();
+        return Integer.parseInt(name.substring(1, name.indexOf("__")));
+    }
 
     @ParameterizedTest
     @DisplayName("every accent has an English label")
@@ -174,7 +202,10 @@ class AccentTest {
     void surfacesFollowTheAccentEverywhere() throws IOException {
         String css = Files.readString(STYLESHEET, StandardCharsets.UTF_8);
 
-        for (String palette : new String[] {"volt", "ice"}) {
+        // Navy e' l'unica rimasta a portare il fondo: volt e ice l'hanno perso con "cambia tutti
+        // gli sfondi in antracite", e i loro blocchi - che riscrivevano l'antracite con l'antracite -
+        // sono usciti insieme ai mezzi cerchi che lo annunciavano.
+        for (String palette : new String[] {"navy"}) {
             assertThat(css)
                     .as(palette + " must carry its surfaces to both ways of choosing it")
                     .contains(":root:not([data-theme=\"light\"])[data-accent=\"" + palette + "\"],\n"
@@ -193,7 +224,7 @@ class AccentTest {
     @DisplayName("every accent is allowed by the CHECK constraint")
     @EnumSource(Accent.class)
     void isStorable(Accent accent) throws IOException {
-        assertThat(Files.readString(MIGRATION, StandardCharsets.UTF_8))
+        assertThat(Files.readString(constraintMigration(), StandardCharsets.UTF_8))
                 .as("the CHECK constraint would refuse to store " + accent)
                 .contains("'" + accent.id() + "'");
     }
