@@ -255,6 +255,49 @@
     sarebbero un decimo della larghezza.
   */
   --solid: var(--surface-2);
+
+  /*
+    ---------- la faccia metallica ----------
+
+    "Fai un test e dagli un aspetto metallico."
+
+    UN METALLO NON HA UN COLORE, HA UNA CURVA DI LUCE. E' questa la differenza con una superficie
+    opaca: la plastica restituisce quasi lo stesso tono da ogni angolo - una sfumatura da chiaro a
+    scuro e basta - mentre il metallo riflette, quindi lungo la faccia si alternano una fascia molto
+    chiara dove la luce batte di striscio, il tono proprio, e una parte che si spegne in fretta dove
+    la superficie si volta. Cinque fermate e non due: sono loro il metallo, non il grigio.
+
+    LA FASCIA CHIARA NON STA IN CIMA MA POCO SOTTO, al diciotto per cento. Una lucentezza attaccata
+    al bordo si legge come un filo di luce sul bordo - che c'e' gia', ed e' un'altra cosa. Staccata,
+    si legge come un riflesso sulla faccia, ed e' quello che fa sembrare la superficie curva e
+    lucida invece che stampata.
+
+    LO SPEGNIMENTO E' PIU' RAPIDO DELLA SALITA: il metallo perde luce in fretta. Una sfumatura
+    simmetrica torna a sembrare plastica.
+
+    LA SPAZZOLATURA E' UN SECONDO STRATO, righe da un pixel ogni tre, a un'opacita' cosi' bassa da
+    non vedersi come righe: si vede come materia. Nella stessa direzione della luce, perche' e' il
+    verso in cui un metallo viene spazzolato e in cui i suoi riflessi si allungano. A un'opacita'
+    piu' alta diventerebbe una trama, e una trama su un'interfaccia e' rumore sotto al testo.
+
+    IL COLORE RESTA --solid, cioe' quello del riquadro: e' l'anodizzazione, non la vernice. Ogni
+    tessera resta del proprio colore e cambia solo il modo in cui lo restituisce - che e' anche cio'
+    che tiene in piedi la regola del fianco, perche' fianco e faccia continuano a essere la stessa
+    materia.
+  */
+  --metal-face:
+    repeating-linear-gradient(
+      168deg,
+      rgba(255, 255, 255, .016) 0 1px,
+      rgba(0, 0, 0, 0) 1px 3px),
+    linear-gradient(
+      168deg,
+      color-mix(in srgb, var(--solid) 84%, #fff) 0%,
+      color-mix(in srgb, var(--solid) 92%, #fff) 16%,
+      var(--solid) 46%,
+      color-mix(in srgb, var(--solid) 94%, #000) 74%,
+      color-mix(in srgb, var(--solid) 87%, #000) 100%);
+
   --lift-edge:
     1px 1px 0 0 color-mix(in srgb, var(--solid) 90%, #000),
     2px 2px 0 0 color-mix(in srgb, var(--solid) 80%, #000),
@@ -465,6 +508,22 @@
   /* La stessa rampa, molto piu' corta. Su una faccia bianca il 62% verso il nero e' un grigio medio:
      il fianco peserebbe piu' della tessera, e una tessera il cui spessore e' piu' scuro del piano su
      cui poggia non si legge come sollevata, si legge come un buco. */
+  /* Su fondo chiaro la lucentezza e' la meta' e lo spegnimento un terzo: su una faccia bianca un
+     bianco piu' bianco non e' un riflesso, e' uno strappo - e una scura di troppo fa una macchia. La
+     spazzolatura passa a righe scure, perche' su un metallo chiaro il solco e' l'ombra e non la
+     luce. */
+  --metal-face:
+    repeating-linear-gradient(
+      168deg,
+      rgba(16, 16, 28, .012) 0 1px,
+      rgba(0, 0, 0, 0) 1px 3px),
+    linear-gradient(
+      168deg,
+      color-mix(in srgb, var(--solid) 97%, #fff) 0%,
+      color-mix(in srgb, var(--solid) 99%, #fff) 16%,
+      var(--solid) 46%,
+      color-mix(in srgb, var(--solid) 98%, #000) 74%,
+      color-mix(in srgb, var(--solid) 95%, #000) 100%);
   --lift-edge:
     1px 1px 0 0 color-mix(in srgb, var(--solid) 95%, #000),
     2px 2px 0 0 color-mix(in srgb, var(--solid) 90%, #000),
@@ -905,7 +964,7 @@ nav.top button:hover { border-color: var(--accent-line); color: var(--accent-tex
   /* 168 gradi e non 180: la luce viene dall'alto a SINISTRA, quindi anche il piano schiarisce da
      quella parte. Una sfumatura perfettamente verticale su un oggetto illuminato di sbieco e' la
      cosa che si legge come "colore" invece che come "superficie". */
-  background: linear-gradient(168deg, var(--surface), var(--surface-2));
+  background: var(--metal-face);
   border: 1px solid var(--line-soft);
   /* --surface-2 e non --surface: il fianco incontra la carta in basso a destra, dove la sfumatura e'
      arrivata al suo tono piu' scuro. Con la cima, la tessera si staccherebbe dal proprio spessore. */
@@ -3016,13 +3075,11 @@ input[type="file"] {
    cui poggiano. Due terzi dell'offset e un'ombra piu' corta - la gerarchia di altezza e' la stessa
    gerarchia che c'e' gia' fra i due elementi. */
 .tile {
-  background: linear-gradient(168deg,
-    color-mix(in srgb, var(--field) 94%, #fff),
-    var(--field));
+  --solid: var(--field);
+  background: var(--metal-face);
   border: 1px solid var(--line-soft);
   border-radius: var(--r-sm);
   padding: 14px 16px;
-  --solid: var(--field);
   box-shadow:
     var(--edge-lit),
     var(--lift-edge-sm),
@@ -3859,13 +3916,11 @@ a.memory-card:hover .memory-more { color: var(--accent-text); }
 .metric-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 18px; }
 /* Le caselle dell'ultima seduta: stessa tessera delle .tile, stesso spessore del proprio colore. */
 .metric {
-  background: linear-gradient(168deg,
-    color-mix(in srgb, var(--field) 94%, #fff),
-    var(--field));
+  --solid: var(--field);
+  background: var(--metal-face);
   border: 1px solid var(--line-soft);
   border-radius: var(--r-sm);
   padding: 13px 15px;
-  --solid: var(--field);
   box-shadow:
     var(--edge-lit),
     var(--lift-edge-sm),
@@ -5213,9 +5268,20 @@ input[type="file"]:hover { border-color: var(--accent-line); }
      secondario e' che il fianco eredita lo skew della faccia, ed e' quello che lo fa leggere come un
      solido inclinato invece che come una barra dritta dietro una storta.
 
-     IL COLORE DEL FIANCO E' --accent-2, il secondo colore della tavolozza dell'atleta - lo stesso
-     che corre nel gradiente del marchio. Un colore fisso avrebbe funzionato su una tavolozza e
-     stonato sulle altre nove. */
+     IL FIANCO E' NERO E SPESSO SEI PIXEL: "la barra abbia uno spessore di 6px e di colore nero".
+     Era --accent-2, il secondo colore della tavolozza, per la stessa ragione per cui le tessere
+     hanno il fianco del proprio colore - e su questo oggetto non funzionava. La barra e' l'unica
+     superficie a tinta piena della pagina, e un fianco colorato accanto a una faccia colorata sono
+     due colori che litigano invece che un solido; il nero non e' un colore in competizione, e'
+     assenza di luce, quindi si legge come il fianco di qualcosa e non come una seconda barra.
+
+     NESSUNA RAMPA QUI, a differenza delle tessere, e non e' una dimenticanza: la rampa serve a dare
+     uno spigolo a un fianco colorato, che altrimenti resta una striscia piatta. Un fianco nero e'
+     gia' al fondo della scala - non c'e' niente sotto il nero verso cui sfumare - e il distacco dal
+     colore pieno della faccia fa da solo il lavoro che li' fa la sfumatura.
+
+     Sei passi da un pixel e non uno da sei, come sempre: il passo corto tiene le sagome in contatto
+     anche lungo le curve, quindi gli angoli si chiudono da soli invece di lasciare due monconi. */
   background:
     linear-gradient(
       145deg,
@@ -5225,10 +5291,12 @@ input[type="file"]:hover { border-color: var(--accent-line); }
   box-shadow:
     inset 0 1px 0 color-mix(in srgb, #fff 34%, transparent),
     inset 0 -1px 0 color-mix(in srgb, #000 20%, transparent),
-    1px 1px 0 0 var(--accent-2),
-    2px 2px 0 0 color-mix(in srgb, var(--accent-2) 84%, #000),
-    3px 3px 0 0 color-mix(in srgb, var(--accent-2) 68%, #000),
-    4px 4px 0 0 color-mix(in srgb, var(--accent-2) 54%, #000),
+    1px 1px 0 0 #000,
+    2px 2px 0 0 #000,
+    3px 3px 0 0 #000,
+    4px 4px 0 0 #000,
+    5px 5px 0 0 #000,
+    6px 6px 0 0 #000,
     2px 4px 5px -1px rgb(0 0 0 / .42),
     4px 9px 14px -4px rgb(0 0 0 / .40),
     6px 18px 34px -10px rgb(0 0 0 / .45);
@@ -7763,7 +7831,11 @@ input, select, textarea { color-scheme: inherit; }
   margin-bottom: 14px;
   border-radius: 12px;
   border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+  /* Il fondo e' una velatura su trasparente, quindi il colore VERO di questa faccia e' la velatura
+     posata sulla carta: --solid trasparente darebbe un fianco che non c'e'. */
+  --solid: color-mix(in srgb, var(--accent) 8%, var(--surface-2));
   background: color-mix(in srgb, var(--accent) 8%, transparent);
+  box-shadow: var(--lift-edge-sm), 0 2px 6px -2px rgba(0, 0, 0, .22);
 }
 .next-planned-eyebrow {
   display: block;
@@ -9165,11 +9237,11 @@ body.is-dragging-session * {
   padding: 10px 3px 8px;
   border-radius: 12px;
   border: 1px solid var(--line-soft);
-  background: var(--field);
+  --solid: var(--field);
+  background: var(--metal-face);
   /* Due pixel e non quattro: la colonna e' larga una quarantina, e uno spessore da quattro sarebbe
      un decimo della sua larghezza - un fianco piu' grosso della faccia non e' una tessera, e' un
      cuneo. */
-  --solid: var(--field);
   box-shadow: var(--lift-edge-xs), 0 1px 2px rgba(0, 0, 0, .20);
 }
 
@@ -9191,8 +9263,8 @@ body.is-dragging-session * {
    materia, ed e' tutto il senso dello spessore del proprio colore. */
 .week-day-event {
   border-color: color-mix(in srgb, var(--accent-2) 55%, transparent);
-  background: color-mix(in srgb, var(--accent-2) 9%, var(--field));
   --solid: color-mix(in srgb, var(--accent-2) 9%, var(--field));
+  background: var(--metal-face);
 }
 .week-event {
   position: absolute;

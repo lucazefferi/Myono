@@ -5788,3 +5788,57 @@ sollevata — si legge come un buco.
 Spazzato e non copiato, in basso a destra come ogni ombra della pagina, per le ragioni già scritte
 nella voce (17): un passo per pixel chiude gli angoli da solo, e una luce sola per tutta
 l'applicazione è ciò che impedisce alla scena di leggersi come un collage.
+
+---
+
+## 2026-09-13 (19) — L'aspetto metallico, e il fianco nero della barra
+
+### Un metallo non ha un colore, ha una curva di luce
+
+*«Fai un test e dagli un aspetto metallico.»*
+
+È questa la differenza con una superficie opaca, ed è il motivo per cui non basta scurire: la plastica
+restituisce quasi lo stesso tono da ogni angolo — una sfumatura da chiaro a scuro e basta — mentre il
+metallo **riflette**, quindi lungo la faccia si alternano una fascia molto chiara dove la luce batte
+di striscio, il tono proprio, e una parte che si spegne in fretta dove la superficie si volta. Cinque
+fermate e non due: sono loro il metallo, non il grigio.
+
+Tre scelte che sembrano dettagli e sono tutto:
+
+- **La fascia chiara non sta in cima ma poco sotto**, al 16%. Una lucentezza attaccata al bordo si
+  legge come un filo di luce *sul bordo* — che c'è già, ed è un'altra cosa. Staccata, si legge come un
+  riflesso *sulla faccia*.
+- **Lo spegnimento è più rapido della salita.** Il metallo perde luce in fretta; una sfumatura
+  simmetrica torna a sembrare plastica.
+- **La spazzolatura è un secondo strato**, righe da un pixel ogni tre a un'opacità così bassa da non
+  vedersi come righe: si vede come materia. Nella direzione della luce, che è il verso in cui un
+  metallo viene spazzolato. Più marcata diventerebbe una trama, e una trama sotto al testo è rumore.
+
+**Il colore resta `--solid`**, cioè quello del riquadro: è anodizzazione, non vernice. Ogni tessera
+resta del proprio colore e cambia solo il modo in cui lo restituisce — che è anche ciò che tiene in
+piedi la regola del fianco, perché fianco e faccia continuano a essere la stessa materia.
+
+In modalità chiara la lucentezza è la metà e lo spegnimento un terzo: su una faccia bianca un bianco
+più bianco non è un riflesso, è uno strappo. E la spazzolatura passa a righe scure, perché su un
+metallo chiaro il solco è l'ombra e non la luce.
+
+### Il fianco della barra diventa nero
+
+*«La barra abbia uno spessore di 6px e di colore nero.»* Era `--accent-2`, per la stessa ragione per
+cui le tessere hanno il fianco del proprio colore — e **su questo oggetto non funzionava**. La barra è
+l'unica superficie a tinta piena della pagina: un fianco colorato accanto a una faccia colorata sono
+due colori che litigano, non un solido. Il nero non è un colore in competizione, è assenza di luce,
+quindi si legge come il fianco di qualcosa.
+
+E qui **non c'è rampa**, a differenza delle tessere: non è una dimenticanza. La rampa serve a dare uno
+spigolo a un fianco colorato, che altrimenti resta una striscia piatta. Un fianco nero è già al fondo
+della scala — non c'è niente sotto il nero verso cui sfumare — e il distacco dal colore pieno della
+faccia fa da solo il lavoro che lì fa la sfumatura.
+
+### Una nota sul metodo, perché è costata un riquadro
+
+La regola dei due promemoria era stata scritta una volta sola e ha colpito **il riquadro sbagliato**:
+`.running-workout` condivide con `.next-planned` tre righe identiche — stesso raggio, stesso bordo
+velato, stesso fondo velato — e una sostituzione su quel testo trova la prima. Il risultato non era
+un errore visibile: un riquadro che doveva avere lo spessore l'ha avuto, solo che era un altro. Se ne
+è accorto l'atleta, cerchiando «IN PROGRAMMA» una seconda volta.
