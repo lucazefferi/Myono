@@ -6071,3 +6071,28 @@ oraria i commit uscivano ogni tre o quattro: le schermate arrivavano sistematica
 versioni indietro rispetto all'ultimo push. Scritto qui perché il prossimo che vede la stessa cosa non
 rifaccia l'indagine: si guarda `list-deployments` e si confronta il `commitHash` in produzione con
 quello locale, invece di dedurre dallo schermo.
+
+---
+
+## 2026-09-14 (25) — Su fondo chiaro il fianco della barra è chiaro
+
+*«Quando lo sfondo è chiaro, lo spessore della barra deve essere chiaro: bianco con ombreggiatura —
+dinamica anche sul bordo stesso, se no bianco su bianco non si vedrebbe nulla.»*
+
+Il nero era stato scelto per una ragione sola: **non è un colore in competizione** con la faccia a
+tinta piena della barra. Su una pagina chiara quella ragione si rovescia — un fianco nero sotto una
+barra arancione appoggiata su una carta bianca non è l'ombra di un oggetto, è una fascia di
+inchiostro. In tema chiaro gli oggetti di questa pagina sono chiari, e il fianco di una tessera
+bianca è bianco appena sporcato: è così che si legge come spessore.
+
+**E qui la rampa serve, al contrario del nero.** Sul tema scuro non c'è rampa e non è una
+dimenticanza: un fianco nero è già al fondo della scala e non ha dove sfumare. Un fianco bianco su
+una pagina quasi bianca, se resta bianco per sei pixel, **non ha un bordo**: sparisce nel fondo e lo
+spessore semplicemente non c'è — è il «bianco su bianco» del report, previsto nella richiesta stessa.
+
+La rampa scende dal bianco pieno accanto alla faccia fino a un grigio medio sul bordo esterno. È la
+faccia che si volta, ed è anche l'unica cosa che dice dove finisce l'oggetto: l'ultimo passo è il più
+scuro di proposito, perché fa da contorno — il lavoro che sul tema scuro fa il fondo della pagina.
+
+Le tre ombre cambiano con lui, molto più leggere: una che regge sul nero diventa una macchia sporca
+sul bianco.

@@ -5332,6 +5332,41 @@ input[type="file"]:hover { border-color: var(--accent-line); }
     4px 9px 14px -4px rgb(0 0 0 / .40),
     6px 18px 34px -10px rgb(0 0 0 / .45);
 }
+/* ---------- e su fondo chiaro il fianco e' bianco, non nero ----------
+
+   "Qua, se lo sfondo e' chiaro, lo spessore deve essere bianco con ombreggiatura - dinamica anche
+   sul bordo stesso, se no bianco su bianco non si vedrebbe nulla."
+
+   Il nero era giusto per una ragione sola - non e' un colore in competizione con la faccia - e su
+   una pagina chiara quella ragione si rovescia: un fianco nero sotto una barra arancione appoggiata
+   su una carta bianca non e' l'ombra di un oggetto, e' una fascia di inchiostro. Gli oggetti di
+   questa pagina, in tema chiaro, sono chiari: il fianco di una tessera bianca e' bianco appena
+   sporcato, ed e' cosi' che si legge come spessore.
+
+   E QUI LA RAMPA SERVE, al contrario del nero. Un fianco nero e' gia' al fondo della scala e non ha
+   dove sfumare; un fianco bianco su una pagina quasi bianca, se resta bianco per sei pixel, non ha
+   un bordo - sparisce nel fondo e lo spessore non c'e'. La rampa scende dal bianco pieno accanto
+   alla faccia fino a un grigio medio sul bordo esterno: e' la faccia che si volta, ed e' anche
+   l'unica cosa che dice dove finisce l'oggetto. Senza, e' esattamente il "bianco su bianco" del
+   report.
+
+   L'ultimo passo e' il piu' scuro di proposito: e' il punto piu' lontano dalla luce, e serve da
+   contorno - il lavoro che sul tema scuro fa il fondo della pagina. */
+:root[data-theme="light"] .bottom-bar::before {
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, #fff 70%, transparent),
+    inset 0 -1px 0 color-mix(in srgb, #000 12%, transparent),
+    1px 1px 0 0 #ffffff,
+    2px 2px 0 0 color-mix(in srgb, #fff 94%, #000),
+    3px 3px 0 0 color-mix(in srgb, #fff 87%, #000),
+    4px 4px 0 0 color-mix(in srgb, #fff 79%, #000),
+    5px 5px 0 0 color-mix(in srgb, #fff 71%, #000),
+    6px 6px 0 0 color-mix(in srgb, #fff 62%, #000),
+    2px 4px 5px -1px rgb(16 16 28 / .14),
+    4px 9px 14px -4px rgb(16 16 28 / .12),
+    6px 18px 34px -10px rgb(16 16 28 / .14);
+}
+
 /* Le icone stanno sopra la superficie. Niente z-index negativo sullo pseudo-elemento: finirebbe
    dietro allo sfondo di un antenato invece che dietro ai fratelli. */
 .bottom-bar > * { position: relative; z-index: 1; }
