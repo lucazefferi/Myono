@@ -56,10 +56,13 @@ class BottomBarAndSavedTest {
         String css = read(CSS);
 
         assertThat(css).contains(
-                "bottom: calc(12px + var(--viewport-bottom, 0px) + env(safe-area-inset-bottom, 0px));");
+                "bottom: calc(18px + var(--viewport-bottom, 0px) + env(safe-area-inset-bottom, 0px));");
+        // I due numeri si muovono INSIEME: il salva galleggia sopra la barra, e alzare solo la barra
+        // gliela porterebbe addosso. Da 12/96 a 18/102 - "alza un po' la barra, non troppo" - con lo
+        // stesso stacco fra le due, che e' la cosa che questo test sorveglia davvero.
         assertThat(css)
                 .as("the schedule's Save floats above the same bar and moves with it")
-                .contains("bottom: calc(96px + var(--viewport-bottom, 0px) "
+                .contains("bottom: calc(102px + var(--viewport-bottom, 0px) "
                         + "+ env(safe-area-inset-bottom, 0px));");
     }
 

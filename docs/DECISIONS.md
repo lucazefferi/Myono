@@ -5374,6 +5374,26 @@ sporgenza. Un tasto dritto su una barra storta si legge come due oggetti — il 
 *assenza*: cercava `transform` nel blocco della barra e trovava il commento che spiega perché lì
 dentro non ce ne può essere uno.
 
+### E poi invertita, accorciata e alzata
+
+Tre correzioni sulla stessa barra, tutte dallo schermo.
+
+**Più corta**, perché *«sbava gli angoli sul bordo dello schermo»*. Non era la larghezza: è
+l'inclinazione. Uno `skew` non allarga la scatola, sposta gli angoli — a otto gradi su un blocco alto
+sessanta pixel l'angolo in basso a sinistra e quello in alto a destra escono di circa quattro pixel
+per parte, e con dodici pixel di margine arrivavano al bordo. Ora ventidue.
+
+**Invertita:** *«barra colore pieno, icona microfono attenuato»*. Prima il tasto era l'unica cosa
+accesa su una barra pallida; adesso è l'unica cosa spenta su una barra accesa. Stacca uguale — è
+sempre l'unico diverso — e la barra ha smesso di essere un contorno per diventare l'oggetto. Le icone
+prendono `--on-accent`, che è per definizione «il colore che si legge sull'accento» e resta leggibile
+anche sulle tavolozze con l'accento scuro. L'ombra del tasto è tornata scura: un tasto chiaro
+incassato in una superficie accesa proietta ombra, non luce.
+
+**Alzata di sei pixel, e il «salva» con lei.** I due numeri si muovono insieme: quel pulsante
+galleggia sopra la barra, e alzare solo la barra gliela porterebbe addosso. Da 12/96 a 18/102, con lo
+stesso stacco — che è la cosa che il test sorveglia davvero.
+
 ### L'agenda non mostra più il passato
 
 *«Non mostrare mai attività programmate, eseguite, saltate o scadute in giornate antecedenti la data

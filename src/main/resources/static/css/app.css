@@ -4945,10 +4945,15 @@ input[type="file"]:hover { border-color: var(--accent-line); }
   position: fixed;
   left: 0;
   right: 0;
-  bottom: calc(12px + var(--viewport-bottom, 0px) + env(safe-area-inset-bottom, 0px));
+  bottom: calc(18px + var(--viewport-bottom, 0px) + env(safe-area-inset-bottom, 0px));
   z-index: 30;
-  width: calc(100% - 24px);
-  max-width: 480px;
+  /* PIU' STRETTA DI PRIMA, e il motivo e' l'inclinazione. Uno skew non allarga la scatola, ma
+     sposta gli angoli: a otto gradi su un blocco alto sessanta pixel l'angolo in basso a sinistra e
+     quello in alto a destra escono di circa quattro pixel per parte. Con dodici pixel di margine
+     arrivavano a sbavare sul bordo dello schermo; con ventidue restano dentro con un margine che si
+     vede. */
+  width: calc(100% - 44px);
+  max-width: 460px;
   margin-inline: auto;
   /* L'INCLINAZIONE LA DISEGNA UNO PSEUDO-ELEMENTO, non questa barra.
 
@@ -4989,12 +4994,12 @@ input[type="file"]:hover { border-color: var(--accent-line); }
   inset: 0;
   border-radius: 13px;
   transform: skewX(-8deg);
-  border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--line-soft));
+  border: 1px solid color-mix(in srgb, var(--accent) 70%, transparent);
   background:
     linear-gradient(
       160deg,
-      color-mix(in srgb, var(--accent) 10%, var(--bar)),
-      color-mix(in srgb, var(--accent) 3%, var(--bar)));
+      color-mix(in srgb, var(--accent) 92%, #fff),
+      var(--accent));
   -webkit-backdrop-filter: blur(16px);
   backdrop-filter: blur(16px);
   box-shadow:
@@ -5006,6 +5011,9 @@ input[type="file"]:hover { border-color: var(--accent-line); }
    dietro allo sfondo di un antenato invece che dietro ai fratelli. */
 .bottom-bar > * { position: relative; z-index: 1; }
 
+/* Le icone stanno sul colore pieno, quindi prendono --on-accent: e' per definizione "il colore che
+   si legge sull'accento", quindi resta leggibile anche sulle tavolozze con l'accento scuro. Un po'
+   attenuate, perche' sono destinazioni e non comandi da premere adesso. */
 .bar-icon {
   width: 46px;
   height: 44px;
@@ -5013,9 +5021,9 @@ input[type="file"]:hover { border-color: var(--accent-line); }
   align-items: center;
   justify-content: center;
   border-radius: 12px;
-  color: var(--mut);
+  color: color-mix(in srgb, var(--on-accent) 62%, transparent);
 }
-.bar-icon:hover { color: var(--accent-text); text-decoration: none; }
+.bar-icon:hover { color: var(--on-accent); text-decoration: none; }
 
 /* Il microfono: DENTRO la barra, non appoggiato sopra.
 
@@ -5038,21 +5046,24 @@ input[type="file"]:hover { border-color: var(--accent-line); }
   border-radius: 9px;
   transform: skewX(-8deg);
   border: none;
-  background: linear-gradient(
-      165deg,
-      color-mix(in srgb, var(--accent) 88%, #fff),
-      var(--accent));
-  color: var(--on-accent);
+  /* IN NEGATIVO rispetto alla barra: "inverti colore glifo microfono e barra - barra colore pieno,
+     icona microfono attenuato". Prima il tasto era l'unica cosa accesa su una barra pallida; adesso
+     e' l'unica cosa spenta su una barra accesa. Stacca uguale - e' sempre l'unico diverso - e la
+     barra ha smesso di essere un contorno per diventare l'oggetto. */
+  background: linear-gradient(165deg, var(--bar), color-mix(in srgb, var(--bar) 90%, var(--ink)));
+  color: color-mix(in srgb, var(--ink) 60%, transparent);
   display: flex;
   align-items: center;
   justify-content: center;
   /* La luce sul bordo alto e' la stessa della barra, ma dentro l'accento: e' cio' che lo fa sembrare
      un tasto e non un rettangolo colorato. Sotto, un'ombra corta nel colore dell'accento - non nera:
      un tasto acceso proietta la propria luce, e l'ombra nera lo avrebbe spento. */
+  /* L'ombra e' scura e non piu' colorata: un tasto chiaro incassato in una superficie accesa proietta
+     ombra, non luce. */
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / .35),
-    0 2px 6px color-mix(in srgb, var(--accent) 40%, transparent),
-    0 6px 18px color-mix(in srgb, var(--accent) 22%, transparent);
+    inset 0 1px 0 color-mix(in srgb, var(--ink) 8%, transparent),
+    0 1px 2px rgb(0 0 0 / .18),
+    0 4px 12px rgb(0 0 0 / .22);
 }
 /* Lo scatto alla pressione deve portarsi dietro la controinclinazione, se no il tasto si raddrizza
    di colpo mentre lo si preme. */
@@ -5061,13 +5072,18 @@ input[type="file"]:hover { border-color: var(--accent-line); }
 .mic-fab > svg { transform: skewX(8deg); }
 /* It is an <a> in the markup - a link to the coach that script upgrades into a dictation
    control - so it needs the link decorations turned off. */
-.mic-fab, .mic-fab:hover { color: var(--on-accent); text-decoration: none; }
+.mic-fab, .mic-fab:hover {
+  color: color-mix(in srgb, var(--ink) 60%, transparent);
+  text-decoration: none;
+}
 
 /* Recording state. Movement, not just colour: a ring that keeps expanding is
    what actually reads as "it is listening right now". */
+/* Mentre ascolta il tasto si accende davvero: e' l'unico momento in cui deve tirare l'occhio piu'
+   della barra che lo contiene. */
 .mic-fab.listening {
   background: var(--ink);
-  color: var(--accent-text);
+  color: var(--bar);
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / .2),
     0 0 18px color-mix(in srgb, var(--accent) 70%, transparent),
@@ -7136,7 +7152,7 @@ input, select, textarea { color-scheme: inherit; }
 */
 .plan-save-bar {
   position: sticky;
-  bottom: calc(96px + var(--viewport-bottom, 0px) + env(safe-area-inset-bottom, 0px));
+  bottom: calc(102px + var(--viewport-bottom, 0px) + env(safe-area-inset-bottom, 0px));
   z-index: 5;
   margin-top: 18px;
   padding: 10px 0;
