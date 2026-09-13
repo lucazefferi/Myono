@@ -5374,29 +5374,6 @@ input[type="file"]:hover { border-color: var(--accent-line); }
 /* Le icone stanno sul colore pieno, quindi prendono --on-accent: e' per definizione "il colore che
    si legge sull'accento", quindi resta leggibile anche sulle tavolozze con l'accento scuro. Un po'
    attenuate, perche' sono destinazioni e non comandi da premere adesso. */
-/* ---------- le icone sono INCISE nella barra, non disegnate sopra ----------
-
-   "Queste icone proviamo a farle sembrare in bassorilievo." Poi, guardando i mockup: "il problema e'
-   che mi stai mostrando anche uno spessore che in realta' sarebbe coperto se fosse realmente
-   incassato". Aveva ragione, ed era un difetto di strumento: una drop-shadow dipinge per forza
-   dietro e fuori la sagoma, quindi disegna un labbro che sporge - cioe' un rilievo con il contorno.
-   Il solco lo disegna un filtro SVG che ricava le due pareti DENTRO il tratto: vedi #bar-incavo in
-   layout.html, dov'e' spiegato come.
-
-   IL COLORE DEL GLIFO E' QUELLO DELLA BARRA, e non piu' l'inchiostro. Il fondo di un solco e' la
-   stessa lamiera: se il corpo restasse scuro sarebbe una sagoma dipinta con due bordi, non un
-   incavo. E' anche cio' che rende il filtro indipendente dalla tavolozza - flood-color prende
-   currentColor, quindi il fondo del solco segue l'accento dell'atleta senza una regola in piu'.
-
-   Il colore serve anche quando il filtro NON arriva: un browser che non lo applica mostra un glifo
-   del colore della barra su una barra dello stesso colore, cioe' niente. Quindi il filtro e' scritto
-   con @supports attorno, e senza di esso le icone restano come sono sempre state - inchiostro
-   attenuato su tinta piena.
-
-   28 PIXEL E TRATTO 2,8, e non e' estetica: e' una condizione necessaria. Le due pareti sono larghe
-   un pixel ciascuna, e dentro un tratto da 1,8 non ci stanno - la parete chiara mangia tutto e il
-   glifo torna a leggersi come una sagoma piena. Chiesto anche a voce: "possiamo ingrandire un po' le
-   icone e farle leggermente piu' spesse". */
 .bar-icon {
   width: 46px;
   height: 44px;
@@ -5408,22 +5385,56 @@ input[type="file"]:hover { border-color: var(--accent-line); }
 }
 .bar-icon:hover { color: var(--on-accent); text-decoration: none; }
 
-/* Il contenitore dei filtri non e' un elemento da vedere: zero per zero, fuori dal flusso e non
-   toccabile. Un <svg> in linea, anche vuoto, crea comunque una riga di testo dove si trova - e quella
-   riga sposterebbe di qualche pixel tutto cio' che gli sta sotto. */
-.sr-filters {
-  position: absolute;
-  width: 0;
-  height: 0;
-  overflow: hidden;
-  pointer-events: none;
-}
+/* ---------- le icone sono in RILIEVO: nere, con uno spessore e un'ombra ----------
 
-@supports (filter: url(#bar-incavo)) {
-  .bar-icon,
-  .bar-icon:hover { color: var(--accent); }
-  .bar-icon svg { filter: url(#bar-incavo); }
-  :root[data-theme="light"] .bar-icon svg { filter: url(#bar-incavo-chiaro); }
+   Tre tentativi, e vale la pena che restino scritti perche' ognuno ha chiuso una strada.
+
+   1. BASSORILIEVO CON DROP-SHADOW: sbagliato di strumento. Una drop-shadow dipinge per forza dietro e
+      fuori la sagoma, quindi disegnava un labbro che sporge - cioe' un rilievo con il contorno.
+      Riferito: "mi stai mostrando anche uno spessore che in realta' sarebbe coperto se fosse
+      realmente incassato".
+   2. BASSORILIEVO VERO, con un filtro SVG che ricavava le due pareti dentro il tratto. Corretto e
+      inutilizzabile: "sporca troppo e sembrano solo icone sfocate". Due pareti da un pixel dentro un
+      tratto sottile non sono un solco, sono un bordo mosso - e su un fondo acceso la parete chiara
+      vince sempre, quindi il glifo si schiariva invece di scavarsi.
+   3. E il glifo era diventato del colore della barra, che e' la conseguenza corretta di un incavo e
+      la cosa sbagliata da vedere: "non deve essere bianco ma sempre nero".
+
+   QUINDI RILIEVO, e con gli strumenti giusti per un rilievo: un oggetto che sporge si vede FUORI
+   dalla propria impronta, che e' esattamente cio' che una drop-shadow sa fare. Il glifo resta
+   l'inchiostro pieno - nero sulle tavolozze chiare, chiaro sull'unica scura - e non cambia mai.
+
+   LO SPESSORE E' SPAZZATO, come le tessere: due passi da un pixel incatenati invece di una copia
+   sola a due, cosi' la sagoma sfalsata resta in contatto con quella sopra e gli angoli si chiudono.
+   In basso a destra, perche' la luce di questa pagina viene da alto-sinistra: e' la stessa direzione
+   del fianco delle carte e di quello della barra.
+
+   IL FIANCO E' GRIGIO E NON NERO, ed e' una necessita' e non un gusto: la faccia e' gia' nera, e
+   sotto il nero non c'e' niente verso cui scurire. Un fianco piu' chiaro della faccia su un oggetto
+   scuro e' anche fisicamente giusto - e' la parte che raccoglie la luce diffusa del fondo acceso su
+   cui poggia.
+
+   L'OMBRA E' L'ULTIMA E STA PIU' IN LA', morbida: e' quella che stacca il glifo dalla barra. Senza,
+   lo spessore da solo si legge come un doppio contorno.
+
+   24 pixel e tratto 2,4: l'icona resta della misura di prima e il tratto piu' grosso - "possiamo
+   ingrandire un po' le icone e farle leggermente piu' spesse", poi "rilievo 24px". Sotto i 2,4 lo
+   spessore da due pixel pesa quanto la sagoma e il glifo diventa una macchia. */
+.bar-icon svg {
+  filter:
+    drop-shadow(1px 1px 0 color-mix(in srgb, var(--on-accent) 55%, transparent))
+    drop-shadow(1px 1px 0 color-mix(in srgb, var(--on-accent) 55%, transparent))
+    drop-shadow(2.5px 3.5px 2.5px color-mix(in srgb, #000 55%, transparent));
+}
+/* Su barra chiara l'ombra pesa il doppio a parita' di valori: si dimezza, come ogni altra ombra di
+   questa pagina in tema chiaro. Lo spessore resta identico - il fianco di un oggetto nero e' grigio
+   sotto qualunque luce. */
+:root[data-theme="light"] .bar-icon svg {
+  filter:
+    drop-shadow(1px 1px 0 color-mix(in srgb, var(--on-accent) 55%, transparent))
+    drop-shadow(1px 1px 0 color-mix(in srgb, var(--on-accent) 55%, transparent))
+    drop-shadow(2.5px 3.5px 2.5px color-mix(in srgb, #000 28%, transparent));
+}
 }
 
 /* Il microfono: DENTRO la barra, non appoggiato sopra.

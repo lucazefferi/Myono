@@ -54,6 +54,26 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="application-name" content="Hybrx">
     <meta name="theme-color" th:content="${theme == 'light'} ? '#f6f6f8' : '#16161a'">
+    <!--/*
+      LA BANDA BIANCA IN CIMA, e perche' theme-color non bastava.
+
+      Riferita con lo schermo davanti: applicazione in tema scuro, e sopra l'intestazione una fascia
+      bianca con l'ora e la batteria. Non e' la pagina: e' la barra di stato di iOS, e iOS
+      NON GUARDA theme-color quando l'applicazione e' aperta dalla schermata Home. In quel caso legge
+      soltanto questo tag - e senza il tag il valore predefinito e' "default", cioe' proprio la fascia
+      bianca. Il meta sopra continua a servire per Chrome, Android e il browser normale.
+
+      "black" e non "black-translucent": translucent toglie la barra dal flusso e la pagina le passa
+      sotto, quindi l'intestazione finirebbe dietro l'ora a meno di aggiungere un riempimento in cima
+      con env(safe-area-inset-top) - una modifica al telaio di ogni pagina per un guadagno di
+      quaranta pixel. "black" e' una fascia piena, non sposta niente, e in tema scuro e' la stessa
+      cosa che si vorrebbe vedere.
+
+      Sul tema chiaro resta "default", che e' chiara con le scritte scure: li' la fascia bianca non e'
+      un difetto, e' il tema.
+    */-->
+    <meta name="apple-mobile-web-app-status-bar-style"
+          th:content="${theme == 'light'} ? 'default' : 'black'">
 </th:block>
 
 </head>

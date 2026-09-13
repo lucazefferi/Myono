@@ -6099,7 +6099,7 @@ sul bianco.
 
 ---
 
-## 2026-09-14 (26) — Le icone della barra sono incise, non disegnate sopra
+## 2026-09-14 (26) — Le icone della barra: tre tentativi, e il rilievo
 
 *«Queste icone proviamo a farle sembrare in bassorilievo e vediamo come vengono.»* Poi, sui mockup:
 *«Il problema è che nel bassorilievo mi stai mostrando anche uno spessore che in realtà sarebbe
@@ -6142,6 +6142,29 @@ E il contenitore dei filtri è fuori dal flusso: un `<svg>` in linea, anche a di
 comunque una riga di testo dove si trova, e quella riga sposterebbe di qualche pixel tutto ciò che
 gli sta sotto.
 
+### E l'incisione è stata tolta, guardandola in produzione
+
+*«Non deve essere bianco ma sempre nero. Comunque l'incisione non va bene, sporca troppo e sembrano
+solo icone sfocate. Prova con rilievo, icona sempre nera, bordo nero-grigio e scuro con ombra.»*
+
+Il filtro era corretto e **inutilizzabile**. Due pareti da un pixel dentro un tratto sottile non sono
+un solco: sono un bordo mosso. E su un fondo acceso la parete chiara vince sempre, quindi il glifo si
+schiariva invece di scavarsi — l'opposto di quello che un incavo dovrebbe fare. Il glifo del colore
+della barra, poi, è la conseguenza *corretta* di un incavo e la cosa sbagliata da vedere.
+
+**Quindi rilievo, e con lo strumento giusto per un rilievo.** Un oggetto che sporge si vede fuori
+dalla propria impronta, che è esattamente ciò che una `drop-shadow` sa fare — la stessa cosa che
+rendeva impossibile l'incavo la rende naturale qui. Il glifo resta l'inchiostro pieno e non cambia
+mai; lo spessore è spazzato in basso a destra come quello delle tessere; l'ombra è l'ultima e sta più
+in là, ed è quella che stacca il glifo dalla barra — senza, lo spessore da solo si legge come un
+doppio contorno.
+
+**Il fianco è grigio e non nero, ed è una necessità.** La faccia è già nera e sotto il nero non c'è
+niente verso cui scurire. È anche fisicamente giusto: su un oggetto scuro il fianco è la parte che
+raccoglie la luce diffusa del fondo acceso su cui poggia.
+
+Il filtro SVG dell'incisione è stato **rimosso**, non lasciato a dormire: era l'unico a usarlo.
+
 ### Il metodo, che qui ha funzionato
 
 Cinque varianti renderizzate e ingrandite a 4× **prima di scrivere una riga di codice
@@ -6149,3 +6172,28 @@ dell'applicazione**, su richiesta esplicita: *«dai un mockup di come verrebbero
 in rilievo, prima di committare, così decido»*. È stato quel giro a far emergere il labbro sporgente —
 un difetto che in un diff sarebbe stato invisibile e che a dimensione reale si sarebbe notato solo
 come «non sembra incassato», senza sapere perché.
+
+**E quello che il mockup non poteva dire.** L'incisione a 4× era convincente e a dimensione vera non
+lo era: «sporca troppo». Un ingrandimento mostra se una cosa è costruita bene, non se funziona alla
+misura in cui la si guarda — e per quello serve il telefono. Il mockup non sostituisce il deploy,
+gli toglie i giri a vuoto.
+
+---
+
+## 2026-09-14 (27) — La banda bianca sopra l'intestazione
+
+*«Ma rimane quella banda bianca?»* — applicazione in tema scuro, e sopra l'intestazione una fascia
+bianca con l'ora e la batteria.
+
+Non è la pagina: è **la barra di stato di iOS**, e iOS **non guarda `theme-color`** quando
+l'applicazione è aperta dalla schermata Home. In quel caso legge soltanto
+`apple-mobile-web-app-status-bar-style`, e senza quel tag il valore predefinito è `default` — cioè
+proprio la fascia bianca. Il `theme-color` che c'era continua a servire per Chrome, Android e il
+browser normale: non era sbagliato, era il tag di un altro caso.
+
+**`black` e non `black-translucent`**, e la differenza è concreta: `translucent` toglie la barra dal
+flusso e la pagina le passa sotto, quindi l'intestazione finirebbe dietro l'ora a meno di aggiungere
+un riempimento in cima con `env(safe-area-inset-top)` — una modifica al telaio di ogni pagina per
+guadagnare quaranta pixel. `black` è una fascia piena, non sposta niente.
+
+Sul tema chiaro resta `default`: lì la fascia bianca non è un difetto, è il tema.
