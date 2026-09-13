@@ -175,6 +175,78 @@ class WeekStripFormatTest {
                 .isEqualTo(1);
     }
 
+    /**
+     * I tre stati, dettati guardando la striscia.
+     *
+     * <p><i>"Attività programmate icona bianca senza sfondo, effettuate icona nera in cerchio
+     * colorato con piccola spunta verde in basso a destra, non effettuate in grigio barrate."</i>
+     *
+     * <p>Prima erano tre gradazioni della stessa cosa — cerchio pieno, cerchio contornato, cerchio
+     * rosso — quindi si distinguevano solo confrontandoli fra loro, e una colonna da sola non diceva
+     * niente. Adesso ognuno ha un mezzo diverso: il pieno dice fatto, il niente dice da fare, la riga
+     * addosso dice saltato.
+     *
+     * <p>La spunta si controlla qui perché è markup; il resto sta nel foglio di stile e lo controlla
+     * il test dopo questo.
+     */
+    @Test
+    @DisplayName("la spunta verde sta solo su ciò che è stato fatto")
+    void onlyADoneDayGetsTheTick() {
+        assertThat(render(new WeekAtAGlance(List.of(
+                day(MONDAY, State.DONE, sport("running", false, "5.0"))))))
+                .contains("week-done-tick");
+
+        for (State other : List.of(State.AHEAD, State.MISSED)) {
+            assertThat(render(new WeekAtAGlance(List.of(
+                    day(MONDAY, other, sport("running", false, "5.0"))))))
+                    .as("%s non ha niente da spuntare", other)
+                    .doesNotContain("week-done-tick");
+        }
+    }
+
+    /**
+     * E i tre stati si distinguono con tre mezzi diversi, non con tre gradazioni di uno.
+     *
+     * <p>Letto dal foglio di stile perché è lì che vive. Un test che rende non può dire di che colore
+     * è uscita una cosa senza un browser, e quello che deve restare vero qui è più semplice del
+     * colore esatto: che <em>programmata</em> non abbia sfondo, che <em>saltata</em> non sia più
+     * rossa, e che la spunta sia verde.
+     */
+    @Test
+    @DisplayName("programmata senza sfondo, saltata grigia e barrata, spunta verde")
+    void theThreeStatesUseThreeDifferentMeans() throws java.io.IOException {
+        String css = java.nio.file.Files.readString(
+                java.nio.file.Path.of("src/main/resources/static/css/app.css"),
+                java.nio.charset.StandardCharsets.UTF_8);
+
+        String ahead = block(css, ".day-ahead .week-disc {");
+        assertThat(ahead)
+                .as("programmata: l'icona e basta, niente da riempire perché non ne è stato niente")
+                .contains("background: transparent")
+                .contains("border-color: transparent");
+
+        String missed = block(css, ".day-missed .week-disc {");
+        assertThat(missed)
+                .as("saltata: grigia, e non più rossa — una seduta non fatta è una cosa che non c'è"
+                        + " stata, non un errore")
+                .contains("var(--mut2)")
+                .doesNotContain("var(--danger)");
+        assertThat(css)
+                .as("e barrata, con la riga in diagonale sopra la sagoma")
+                .contains(".day-missed .week-disc::after");
+
+        assertThat(block(css, ".week-done-tick {"))
+                .as("la spunta è verde: è l'unico verde della striscia, quindi non si confonde")
+                .contains("background: var(--ok)");
+    }
+
+    /** Il corpo di una regola, dalla graffa alla graffa. */
+    private static String block(String css, String selector) {
+        int open = css.indexOf(selector);
+        assertThat(open).as("la regola %s esiste", selector).isGreaterThan(-1);
+        return css.substring(open, css.indexOf('}', open));
+    }
+
     /** Il frammento reso, con addosso solo quello che gli serve per stare in piedi. */
     private static String render(WeekAtAGlance week) {
         return render(context -> {

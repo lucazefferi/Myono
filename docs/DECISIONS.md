@@ -5076,6 +5076,31 @@ template:
 Il barrato di una disciplina non fatta resta in tutti e due i posti: nel cerchio per la prima (che
 diventa rosso), nella riga per le altre.
 
+### I tre stati del cerchio, con tre mezzi diversi
+
+*«Attività programmate icona bianca senza sfondo, effettuate icona nera in cerchio colorato con
+piccola spunta verde in basso a destra, non effettuate in grigio barrate.»*
+
+Erano tre gradazioni della stessa cosa: cerchio pieno, cerchio contornato, cerchio rosso. Si
+distinguevano solo confrontandoli fra loro, quindi una colonna da sola non diceva niente — bisognava
+guardare tutte e sette per capire cosa fosse una. Adesso ognuno usa un mezzo diverso: **il pieno**
+dice fatto, **il niente** dice da fare, **la riga addosso** dice saltato. Una colonna si legge senza
+guardare le altre sei.
+
+**Il nero dell'icona fatta è `--on-accent`, non un nero scritto a mano.** Quel token vuol dire «il
+colore che si legge sull'accento»: con il rosa è nero, che è quello che è stato chiesto, e su una
+tavolozza con l'accento scuro diventa chiaro da solo invece di sparire.
+
+**Il rosso se n'è andato da tutt'e due i posti** — il cerchio e le righe sotto — e anche dal bordo
+della tessera. Una seduta saltata è una cosa che non c'è stata, non un errore, e il rosso qui dentro
+è il colore con cui si dice che qualcosa è andato storto. Un contorno d'allarme attorno a un'icona
+grigia sarebbero due frasi diverse sullo stesso giorno.
+
+**La sagoma è più spenta della riga che la taglia**, e non è un dettaglio estetico: al primo tentativo
+avevano lo stesso grigio e il barrato spariva. Con il manubrio spariva del tutto, perché è largo e ha
+già una barra orizzontale in mezzo — la riga cadeva esattamente sopra quella. Si vede solo
+renderizzando; è la stessa ricetta che le righe sotto il cerchio usavano già.
+
 ### Un difetto trovato mentre si spostava un test
 
 Cancellare la frase rendeva morte `week.verdict.left*`, e con loro `WeekVerdictWordingTest`, che

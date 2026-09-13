@@ -94,6 +94,20 @@
             <span class="week-more" th:if="${col.hasMore()}" aria-hidden="true"></span>
 
             <!--/*
+              LA SPUNTA DI CIO' CHE E' STATO FATTO. "Effettuate icona nera in cerchio colorato con
+              piccola spunta verde in basso a destra."
+
+              Il cerchio pieno diceva gia' "fatto", ma lo diceva con lo stesso mezzo con cui la
+              colonna dice tutto il resto - il colore - e per leggerlo bisognava confrontare sette
+              cerchi fra loro. La spunta lo dice da sola, su una colonna sola, e in verde: e' l'unico
+              verde della striscia, quindi non si confonde con niente.
+
+              In basso a destra. Gli altri due angoli sono presi: in alto a sinistra la data segnata,
+              in alto a destra "c'e' dell'altro".
+            */-->
+            <span class="week-done-tick" th:if="${col.isDone()}" aria-hidden="true">&#10003;</span>
+
+            <!--/*
               IL GIORNO IN CUI C'E' UNA DATA SEGNATA. Chiesto guardando la striscia: "rendi evidente
               dove ho fissato un evento".
 

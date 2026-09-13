@@ -8825,21 +8825,76 @@ body.is-dragging-session * {
   color: var(--mut);
 }
 
-/* Fatta: il cerchio si riempie. E' il posto dove stava la spunta e vuol dire la stessa cosa. */
+/* ---------- i tre stati, dettati guardando la striscia ----------
+
+   "Attivita' programmate icona bianca senza sfondo, effettuate icona nera in cerchio colorato con
+   piccola spunta verde in basso a destra, non effettuate in grigio barrate."
+
+   Prima i tre stati erano tre gradazioni della stessa cosa - cerchio pieno, cerchio contornato,
+   cerchio rosso - quindi si distinguevano solo confrontandoli fra loro, e una colonna da sola non
+   diceva niente. Adesso ognuno ha un mezzo diverso: il pieno dice fatto, il niente dice da fare, la
+   riga addosso dice saltato. Una colonna si legge senza guardare le altre sei. */
+
+/* FATTA: il cerchio si riempie e l'icona diventa scura. --on-accent e non un nero scritto a mano:
+   vuol dire "il colore che si legge sull'accento", quindi su un accento chiaro resta nero e su uno
+   scuro diventa chiaro da solo. Con il rosa e' nero, che e' quello che e' stato chiesto. */
 .day-done .week-disc {
   background: var(--accent);
   border-color: var(--accent);
   color: var(--on-accent);
 }
-/* Saltata. */
-.day-missed .week-disc {
-  background: rgba(255, 92, 92, .18);
-  border-color: var(--danger);
-  color: var(--danger-ink);
+/* La spunta: l'unico verde della striscia, quindi non si confonde con niente. Il bordino e' lo
+   sfondo della tessera, se no appoggiata sul cerchio pieno si legge come una tacca del cerchio. */
+.week-done-tick {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 13px;
+  height: 13px;
+  border-radius: 999px;
+  background: var(--ok);
+  color: var(--bg);
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 13px;
+  text-align: center;
+  box-shadow: 0 0 0 2px var(--accent-soft);
 }
-/* Programmata e ancora da venire: solo il contorno, perche' non ne e' stato niente. Riempirlo
-   sarebbe l'applicazione che si prende una seduta che non e' successa. */
-.day-ahead .week-disc { border-color: var(--accent-line); color: var(--accent-text); }
+
+/* PROGRAMMATA: l'icona e basta. Niente cerchio e niente sfondo - non c'e' niente da riempire,
+   perche' non ne e' ancora stato niente. Riempirlo sarebbe l'applicazione che si prende una seduta
+   che non e' successa. */
+.day-ahead .week-disc {
+  background: transparent;
+  border-color: transparent;
+  color: var(--ink);
+}
+
+/* NON EFFETTUATA: grigia e barrata. Il rosso se n'e' andato: una seduta saltata e' una cosa che non
+   c'e' stata, non un errore, e il rosso e' il colore con cui questa applicazione dice che qualcosa
+   e' andato storto. La riga in diagonale e' la stessa che barra i nomi sotto il cerchio. */
+.day-missed .week-disc {
+  background: transparent;
+  border-color: transparent;
+  color: var(--mut2);
+}
+/* La sagoma piu' spenta della riga che la taglia, se no le due si fondono in un grigio solo e il
+   barrato sparisce: con il manubrio - che e' largo e ha gia' una barra orizzontale in mezzo - la
+   riga cadeva esattamente sopra quella e non si vedeva affatto. E' la stessa ricetta delle righe
+   sotto il cerchio, dove la stessa cosa era gia' stata risolta cosi'. */
+.day-missed .week-disc .ico { opacity: .5; }
+.day-missed .week-disc::after {
+  content: "";
+  position: absolute;
+  left: 1px;
+  right: 1px;
+  top: 50%;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--mut);
+  transform: rotate(-18deg);
+}
+
 .day-rest .week-disc { border-color: var(--line-soft); }
 
 /* "E c'e' dell'altro": un puntino in alto a destra, come nel campione. Non un numero - un cerchio
@@ -8859,7 +8914,9 @@ body.is-dragging-session * {
 
 /* The tile takes a tint of its own state, which is what makes the row readable without reading. */
 .week-day.day-done { border-color: var(--accent-line); background: var(--accent-soft); }
-.week-day.day-missed { border-color: rgba(255, 92, 92, .35); }
+/* Il bordo rosso della tessera saltata se n'e' andato insieme al rosso dell'icona: un contorno
+   d'allarme attorno a un'icona grigia sono due frasi diverse sullo stesso giorno. */
+.week-day.day-missed { border-color: var(--line-soft); }
 .week-day.day-rest { background: transparent; }
 /* Il bordino del puntino e' lo sfondo della tessera, che cambia con lo stato: senza, il puntino
    appoggiato sul cerchio pieno si legge come una tacca del cerchio. */
@@ -8915,14 +8972,17 @@ body.is-dragging-session * {
   Riga rossa e parola grigia: il rosso e' sulla riga, non sulla parola. Una parola rossa E barrata
   dice due volte la stessa cosa, e questa e' una colonna che si guarda, non che si legge.
 */
+/* Grigio e non rosso, come il cerchio sopra: "non effettuate in grigio barrate". Una seduta saltata
+   e' una cosa che non c'e' stata, non un errore, e il rosso qui dentro e' il colore con cui si dice
+   che qualcosa e' andato storto. */
 .week-sport-missed {
   text-decoration: line-through;
-  text-decoration-color: var(--danger);
+  text-decoration-color: var(--mut2);
   text-decoration-thickness: 2px;
   color: var(--mut2);
 }
 /* Il barrato non attraversa un'icona SVG, quindi la seduta saltata si segna sull'icona a parte:
-   spenta e con una riga rossa in diagonale, la stessa cosa che dice il testo barrato accanto. */
+   spenta e con una riga in diagonale, la stessa cosa che dice il testo barrato accanto. */
 .week-sport-missed .week-sport-icon { position: relative; color: var(--mut2); opacity: .6; }
 .week-sport-missed .week-sport-icon::after {
   content: "";
@@ -8932,7 +8992,7 @@ body.is-dragging-session * {
   top: 50%;
   height: 2px;
   border-radius: 2px;
-  background: var(--danger);
+  background: var(--mut2);
   transform: rotate(-18deg);
 }
 .week-weekday {
