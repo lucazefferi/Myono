@@ -5743,3 +5743,48 @@ gerarchia di altezza è la gerarchia che c'è già.
 In modalità chiara gli stessi tre strati, molto più leggeri: un'ombra che regge sul nero diventa una
 macchia sporca sul bianco. Renderizzate e guardate tutte e due, ingrandite sulla barra — che è dove
 stavano i difetti delle due volte precedenti, e dove a dimensione normale non si vedevano.
+
+---
+
+## 2026-09-13 (18) — Ogni riquadro è una tessera, e il fianco è del suo colore
+
+*«Tutti i riquadri devono avere ombre e uno spessore del loro stesso colore, come fossero tessere di
+un domino.»* Cerchiati sullo schermo: le colonne della settimana, i due promemoria, le caselle
+dell'ultima seduta, le due caselle del carico.
+
+### L'esempio del domino è anche la regola fisica
+
+Ed è quella che mancava: **il fianco di una tessera non è di un altro colore**, è la stessa materia
+vista dove prende meno luce. Un fianco colorato diversamente si legge come un bordo disegnato — che è
+letteralmente cos'era la barra in fondo prima di questa passata, e il motivo per cui sembrava
+appiccicata lì invece che appoggiata sopra.
+
+Quindi il colore non sta nella ricetta: sta in **`--solid`**, che ogni riquadro imposta con la propria
+faccia. Una variabile dentro una variabile si risolve sull'elemento che la *adopera*, non su
+`:root`, quindi la stessa riga produce un fianco grigio su una carta e un fianco rosato sul
+promemoria dell'evento senza una seconda regola. Il giorno con una data segnata ha la faccia tinta e
+quindi il fianco tinto — che è tutto il senso della cosa.
+
+Due dettagli che si sbagliano da soli, e sono scritti accanto al codice:
+
+- **`--solid` è il colore che il riquadro ha dove il fianco lo incontra**, cioè il fondo della
+  sfumatura e non la cima. Con la cima, la tessera si stacca dal proprio spessore di un tono.
+- **Un fondo velato su trasparente non è un colore.** I due promemoria hanno lo sfondo
+  `color-mix(… , transparent)`: dare quello a `--solid` darebbe un fianco che non c'è. Il colore vero
+  è la velatura posata sulla carta, e va scritto per esteso.
+
+### Tre misure, perché le scatole non sono tutte alte uguale
+
+Quattro pixel su una carta, tre su una casella dentro la carta, **due** su una colonna della
+settimana — che è larga una quarantina: un fianco da quattro sarebbe un decimo della faccia, e un
+fianco più grosso della faccia non è una tessera, è un cuneo.
+
+La rampa scurisce progressivamente (90% → 62% della faccia) perché un fianco piatto resta una
+striscia ed è la sfumatura a farne uno spigolo. In modalità chiara la rampa è **molto più corta**
+(95% → 81%): su una faccia bianca il 62% verso il nero è un grigio medio, il fianco peserebbe più
+della tessera, e una tessera il cui spessore è più scuro del piano su cui poggia non si legge come
+sollevata — si legge come un buco.
+
+Spazzato e non copiato, in basso a destra come ogni ombra della pagina, per le ragioni già scritte
+nella voce (17): un passo per pixel chiude gli angoli da solo, e una luce sola per tutta
+l'applicazione è ciò che impedisce alla scena di leggersi come un collage.

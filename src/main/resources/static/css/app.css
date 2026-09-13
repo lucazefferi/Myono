@@ -217,6 +217,57 @@
     un alone.
   */
   --lift: 4px;
+
+  /*
+    ---------- lo spessore: ogni riquadro e' una tessera, non un rettangolo ----------
+
+    "Tutti i riquadri devono avere ombre e uno spessore del LORO STESSO COLORE, come fossero tessere
+    di un domino."
+
+    L'esempio del domino e' anche la regola fisica, ed e' quella che mancava: il fianco di una
+    tessera non e' di un altro colore, e' la stessa materia vista dove prende meno luce. Un fianco
+    colorato diversamente si legge come un bordo disegnato - che e' esattamente cio' che era la barra
+    in fondo prima di questa passata, e il motivo per cui sembrava appiccicata li' invece che
+    appoggiata sopra.
+
+    QUINDI IL COLORE NON E' SCRITTO QUI: e' --solid, che ogni riquadro imposta con la propria faccia.
+    Questa e' la ricetta, e il colore lo mette chi la usa. Una variabile dentro una variabile si
+    risolve sull'elemento che la ADOPERA, non su :root, quindi la stessa riga produce un fianco
+    grigio su una carta e un fianco rosato sul promemoria dell'evento senza una seconda regola.
+
+    LA RAMPA SCURISCE PROGRESSIVAMENTE, dal 90% della faccia al 62%: un fianco piatto resta una
+    striscia, ed e' la sfumatura a farne uno spigolo. Chi imposta --solid deve dare il colore che il
+    riquadro ha DOVE il fianco lo incontra - il fondo della sfumatura, non la cima - se no la
+    tessera si stacca dal suo stesso spessore di un tono.
+
+    SPAZZATO E NON COPIATO: un passo per pixel, invece di una sagoma sola sfalsata di quattro. Il
+    passo corto tiene le sagome sempre in contatto anche lungo le curve, quindi la loro unione e' un
+    volume continuo e gli angoli si chiudono da soli. Con una copia sola, dove il bordo curva le due
+    sagome si staccano e restano due monconi: e' successo sulla barra, cerchiato in rosso su uno
+    screenshot.
+
+    IN BASSO A DESTRA come ogni ombra di questa pagina, perche' la luce viene dall'alto a sinistra.
+    Una sola direzione per tutta l'applicazione: due oggetti sullo stesso piano con due soli diversi
+    si leggono come un collage, ed e' la cosa che l'occhio nota per prima senza saper dire cosa.
+
+    Tre misure perche' le scatole non sono tutte alte uguale: quattro pixel su una carta, tre su una
+    casella dentro la carta, due su una colonna della settimana larga quaranta pixel - dove quattro
+    sarebbero un decimo della larghezza.
+  */
+  --solid: var(--surface-2);
+  --lift-edge:
+    1px 1px 0 0 color-mix(in srgb, var(--solid) 90%, #000),
+    2px 2px 0 0 color-mix(in srgb, var(--solid) 80%, #000),
+    3px 3px 0 0 color-mix(in srgb, var(--solid) 70%, #000),
+    4px 4px 0 0 color-mix(in srgb, var(--solid) 62%, #000);
+  --lift-edge-sm:
+    1px 1px 0 0 color-mix(in srgb, var(--solid) 89%, #000),
+    2px 2px 0 0 color-mix(in srgb, var(--solid) 77%, #000),
+    3px 3px 0 0 color-mix(in srgb, var(--solid) 66%, #000);
+  --lift-edge-xs:
+    1px 1px 0 0 color-mix(in srgb, var(--solid) 88%, #000),
+    2px 2px 0 0 color-mix(in srgb, var(--solid) 74%, #000);
+
   --shadow-card:
     0 1px 2px rgba(0, 0, 0, .34),
     0 4px 8px -2px rgba(0, 0, 0, .38),
@@ -411,6 +462,21 @@
      scura diventa una macchia sporca. Il filo chiaro sul bordo qui non serve - un bianco su un
      bianco non e' luce, e' niente - quindi e' un filo scuro appena accennato, che e' come si legge
      lo spessore di un oggetto chiaro su un piano chiaro. */
+  /* La stessa rampa, molto piu' corta. Su una faccia bianca il 62% verso il nero e' un grigio medio:
+     il fianco peserebbe piu' della tessera, e una tessera il cui spessore e' piu' scuro del piano su
+     cui poggia non si legge come sollevata, si legge come un buco. */
+  --lift-edge:
+    1px 1px 0 0 color-mix(in srgb, var(--solid) 95%, #000),
+    2px 2px 0 0 color-mix(in srgb, var(--solid) 90%, #000),
+    3px 3px 0 0 color-mix(in srgb, var(--solid) 85%, #000),
+    4px 4px 0 0 color-mix(in srgb, var(--solid) 81%, #000);
+  --lift-edge-sm:
+    1px 1px 0 0 color-mix(in srgb, var(--solid) 94%, #000),
+    2px 2px 0 0 color-mix(in srgb, var(--solid) 89%, #000),
+    3px 3px 0 0 color-mix(in srgb, var(--solid) 84%, #000);
+  --lift-edge-xs:
+    1px 1px 0 0 color-mix(in srgb, var(--solid) 93%, #000),
+    2px 2px 0 0 color-mix(in srgb, var(--solid) 87%, #000);
   --shadow-card:
     0 1px 2px rgba(16, 16, 28, .07),
     0 4px 8px -2px rgba(16, 16, 28, .08),
@@ -841,7 +907,10 @@ nav.top button:hover { border-color: var(--accent-line); color: var(--accent-tex
      cosa che si legge come "colore" invece che come "superficie". */
   background: linear-gradient(168deg, var(--surface), var(--surface-2));
   border: 1px solid var(--line-soft);
-  box-shadow: var(--edge-lit), var(--shadow-card);
+  /* --surface-2 e non --surface: il fianco incontra la carta in basso a destra, dove la sfumatura e'
+     arrivata al suo tono piu' scuro. Con la cima, la tessera si staccherebbe dal proprio spessore. */
+  --solid: var(--surface-2);
+  box-shadow: var(--edge-lit), var(--lift-edge), var(--shadow-card);
 }
 /*
   A page's own title, and it is an h1 because it is the page's heading.
@@ -2453,6 +2522,10 @@ input[type="file"] {
   border-radius: 12px;
   border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
   background: color-mix(in srgb, var(--accent) 8%, transparent);
+  /* Il fondo e' una velatura su trasparente, quindi il colore VERO di questa faccia e' la velatura
+     posata sulla carta. Dare --solid trasparente darebbe un fianco che non c'e'. */
+  --solid: color-mix(in srgb, var(--accent) 8%, var(--surface-2));
+  box-shadow: var(--lift-edge-sm), 0 2px 6px -2px rgba(0, 0, 0, .22);
 }
 /* "Hai gia' un allenamento in corso": l'avviso che rifiuta "Esegui", ed e' il link per andarci. */
 .running-blocked {
@@ -2949,16 +3022,19 @@ input[type="file"] {
   border: 1px solid var(--line-soft);
   border-radius: var(--r-sm);
   padding: 14px 16px;
+  --solid: var(--field);
   box-shadow:
     var(--edge-lit),
+    var(--lift-edge-sm),
     0 1px 2px rgba(0, 0, 0, .26),
-    0 3px 6px -2px rgba(0, 0, 0, .28);
+    0 4px 8px -3px rgba(0, 0, 0, .28);
 }
 :root[data-theme="light"] .tile {
   box-shadow:
     var(--edge-lit),
+    var(--lift-edge-sm),
     0 1px 2px rgba(16, 16, 28, .06),
-    0 3px 6px -2px rgba(16, 16, 28, .07);
+    0 4px 8px -3px rgba(16, 16, 28, .07);
 }
 @supports (grid-template-rows: subgrid) {
   .tiles { align-items: stretch; }
@@ -3781,11 +3857,27 @@ a.memory-card:hover .memory-more { color: var(--accent-text); }
 /* ---------- activity detail ---------- */
 .detail-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
 .metric-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 18px; }
+/* Le caselle dell'ultima seduta: stessa tessera delle .tile, stesso spessore del proprio colore. */
 .metric {
-  background: var(--field);
+  background: linear-gradient(168deg,
+    color-mix(in srgb, var(--field) 94%, #fff),
+    var(--field));
   border: 1px solid var(--line-soft);
   border-radius: var(--r-sm);
   padding: 13px 15px;
+  --solid: var(--field);
+  box-shadow:
+    var(--edge-lit),
+    var(--lift-edge-sm),
+    0 1px 2px rgba(0, 0, 0, .22),
+    0 4px 8px -3px rgba(0, 0, 0, .24);
+}
+:root[data-theme="light"] .metric {
+  box-shadow:
+    var(--edge-lit),
+    var(--lift-edge-sm),
+    0 1px 2px rgba(16, 16, 28, .06),
+    0 4px 8px -3px rgba(16, 16, 28, .07);
 }
 .metric-value {
   display: block;
@@ -9074,6 +9166,11 @@ body.is-dragging-session * {
   border-radius: 12px;
   border: 1px solid var(--line-soft);
   background: var(--field);
+  /* Due pixel e non quattro: la colonna e' larga una quarantina, e uno spessore da quattro sarebbe
+     un decimo della sua larghezza - un fianco piu' grosso della faccia non e' una tessera, e' un
+     cuneo. */
+  --solid: var(--field);
+  box-shadow: var(--lift-edge-xs), 0 1px 2px rgba(0, 0, 0, .20);
 }
 
 /* ---------- il giorno in cui c'e' una gara, un test, un rientro, un intervento ----------
@@ -9090,9 +9187,12 @@ body.is-dragging-session * {
    IN UN ANGOLO, non in colonna. Le sette colonne tengono cerchi e giorni incolonnati fra loro, e un
    elemento in piu' in cima a una sola di esse sposterebbe quella di sei pixel: la striscia si legge
    scorrendo i sette cerchi in fila, e un cerchio fuori riga la rompe. */
+/* Il giorno con una data segnata ha la faccia tinta, quindi ha il fianco tinto: e' la stessa
+   materia, ed e' tutto il senso dello spessore del proprio colore. */
 .week-day-event {
   border-color: color-mix(in srgb, var(--accent-2) 55%, transparent);
   background: color-mix(in srgb, var(--accent-2) 9%, var(--field));
+  --solid: color-mix(in srgb, var(--accent-2) 9%, var(--field));
 }
 .week-event {
   position: absolute;
@@ -9437,6 +9537,8 @@ body.is-dragging-session * {
   border-radius: 12px;
   border: 1px solid color-mix(in srgb, var(--accent-2) 35%, transparent);
   background: color-mix(in srgb, var(--accent-2) 8%, transparent);
+  --solid: color-mix(in srgb, var(--accent-2) 8%, var(--surface-2));
+  box-shadow: var(--lift-edge-sm), 0 2px 6px -2px rgba(0, 0, 0, .22);
 }
 .week-next-event .next-planned-eyebrow { color: var(--accent-2); }
 .week-next-event-what {
