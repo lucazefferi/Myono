@@ -5053,7 +5053,11 @@ input[type="file"]:hover { border-color: var(--accent-line); }
      Lo spessore segue lo skew dello pseudo-elemento, perche' e' un'ombra di QUESTA scatola: il
      fianco viene inclinato come la faccia, che e' cio' che lo fa leggere come un solido invece che
      come una seconda barra dietro la prima. */
-  --bar-extrude: 7px;
+  /* Quattro e non sette: "un po' meno spessore sulla bar". A sette il fianco competeva con la
+     faccia - una barra alta sessanta pixel con sette di spessore su due lati legge come due oggetti
+     impilati invece che come uno solo con un bordo. Quattro basta a dire che c'e' un volume e non
+     abbastanza a diventare una seconda barra. */
+  --bar-extrude: 4px;
   box-shadow:
     inset 0 1px 0 color-mix(in srgb, var(--ink) 12%, transparent),
     calc(var(--bar-extrude) * -1) calc(var(--bar-extrude) * -1) 0 0 var(--accent-2),

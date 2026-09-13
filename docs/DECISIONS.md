@@ -5627,6 +5627,10 @@ basso a destra come vorrebbe un manuale. La barra è fissata a diciotto pixel da
 spessore verso il basso finirebbe fuori dallo schermo, e uno spessore tagliato a metà è peggio di
 nessuno spessore.
 
+Lo spessore è di **quattro pixel**, ridotto da sette guardandolo: *«un po' meno spessore sulla
+bar»*. A sette il fianco competeva con la faccia — una barra alta sessanta pixel con sette di
+spessore su due lati legge come due oggetti impilati invece che come uno solo con un bordo.
+
 Il colore a contrasto è **`--accent-2`**, il secondo colore della tavolozza dell'atleta — lo stesso
 che corre nel gradiente del marchio. Un colore fisso avrebbe funzionato su una tavolozza e stonato
 sulle altre nove; questo è per costruzione il colore che sta bene accanto all'accento, e cambia con
