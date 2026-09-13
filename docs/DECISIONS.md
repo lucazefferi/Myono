@@ -6278,3 +6278,42 @@ alto-sinistra e il fondo non emette niente.
 Il disegno di fondo vero e proprio (`body::after`) resta, e resta regolabile dall'atleta con i suoi
 tre passi — pieno, attenuato, spento. Quello è una texture, non una luce, e non è mai stato il
 problema.
+
+---
+
+## 2026-09-14 (30) — Via anche la texture, e con lei tutto il suo impianto
+
+*«Togli la texture di fondo, abbiamo tolto il comando pieno attenuato e spento.»*
+
+La storia in tre passi, perché spiega perché si arriva a cancellare una colonna. **V39** aveva aggiunto
+`preferred_background` con i suoi tre valori e il suo CHECK, per l'illustrazione vettoriale dietro
+alle pagine. **V67** ha messo tutti su `off` quando il disegno è uscito in attesa di uno nuovo, e i
+tre bottoni sono spariti dal selettore dei colori — ma l'impianto è rimasto in piedi apposta, *«che è
+esattamente quello che serve quando l'immagine arriva»*. Ora è uscito anche il disegno: la colonna non
+ha più né un lettore né uno scrittore.
+
+**Perché non valeva la pena tenerlo in caldo.** Un impianto conservato per una cosa che *forse*
+arriverà è un impianto che nessuno mantiene ma che tutti devono attraversare: un parametro in più in
+`updateAppearance`, un attributo in più sul tag `html`, una colonna `NOT NULL` che nessuno legge, un
+enum importato da sei file e un argomento in più in dieci costruttori di prova. Il costo non è
+riscriverlo — è mezza giornata — il costo è che **finché sta lì assomiglia a codice vivo**. E se
+l'immagine arriva davvero, arriva in un'applicazione che nel frattempo ha scelto materia e luce al
+posto dell'atmosfera: quel che servirà allora non è questo.
+
+**Una colonna che nessuno legge non è neutra**, ed è il motivo della migrazione `V79` invece di
+lasciarla lì: assomiglia a un dato. Chi arriva dopo la trova, la mappa, la mette in un modulo — e
+ricostruisce una funzione che non c'è. Toglierla è l'unico modo di dire che non c'è.
+
+### Le due prove che cambiano oggetto invece di sparire
+
+`BrandLookTest` aveva due prove sull'illustrazione — che fosse un vettore piccolo, e che nessuna forma
+fosse disegnata sopra un sussurro. Quelle sono sparite con il loro oggetto: non c'è più niente da
+tenere in riga.
+
+`WebSecurityIT` no, e la differenza è istruttiva. Quella prova nasceva da un guasto vero: il foglio
+disegnava l'illustrazione anche sulla pagina di accesso, quella richiesta veniva rimandata a `/login`,
+Spring Security se la ricordava come *saved request*, e la prima cosa che l'atleta vedeva dopo la
+password era il file grezzo. **La regola non era sull'illustrazione, era su qualunque immagine il
+telaio disegni prima dell'accesso** — e il marchio è esattamente una di quelle. La prova cambia file e
+resta: se domani qualcuno chiudesse `/img` dietro l'autenticazione, il guasto tornerebbe identico con
+un'altra immagine.

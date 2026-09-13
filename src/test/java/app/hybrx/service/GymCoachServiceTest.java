@@ -18,7 +18,6 @@ import app.hybrx.dto.AthleteProfile;
 import app.hybrx.dto.GymCoachReply;
 import app.hybrx.model.SupportedLanguage;
 import app.hybrx.model.Accent;
-import app.hybrx.model.Background;
 import app.hybrx.model.Theme;
 import app.hybrx.model.WorkoutExerciseLog;
 import app.hybrx.model.WorkoutSession;
@@ -52,7 +51,7 @@ class GymCoachServiceTest {
 
         when(users.getProfile(any())).thenReturn(new AthleteProfile(
                 "Luca", "luca@example.com", null, null, null, null,
-                SupportedLanguage.ITALIAN, Theme.DARK, Accent.PINK, Background.FULL, null, null, null, null, null, null, false));
+                SupportedLanguage.ITALIAN, Theme.DARK, Accent.PINK, null, null, null, null, null, null, false));
     }
 
     private WorkoutExerciseLog exerciseWithoutDeviation() {

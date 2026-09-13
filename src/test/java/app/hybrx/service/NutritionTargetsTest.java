@@ -7,7 +7,6 @@ import app.hybrx.dto.MacroTargetForm;
 import app.hybrx.model.AthleteGoal;
 import app.hybrx.model.SupportedLanguage;
 import app.hybrx.model.Accent;
-import app.hybrx.model.Background;
 import app.hybrx.model.Theme;
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -31,7 +30,7 @@ class NutritionTargetsTest {
         return new AthleteProfile("Luca", "luca@example.com", birthDate,
                 weightKg == null ? null : new BigDecimal(weightKg),
                 heightCm == null ? null : new BigDecimal(heightCm),
-                null, SupportedLanguage.ITALIAN, Theme.DARK, Accent.PINK, Background.FULL, null, null, null, null, null, null, false);
+                null, SupportedLanguage.ITALIAN, Theme.DARK, Accent.PINK, null, null, null, null, null, null, false);
     }
 
     @Test

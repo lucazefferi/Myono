@@ -18,7 +18,6 @@ import app.hybrx.model.MemorySource;
 import app.hybrx.model.SportType;
 import app.hybrx.model.SupportedLanguage;
 import app.hybrx.model.Accent;
-import app.hybrx.model.Background;
 import app.hybrx.model.Theme;
 
 /**
@@ -52,7 +51,7 @@ class CoachPromptTest {
         return new AthleteProfile(
                 name, "athlete@example.com", birthDate, null, null,
                 maxHr == null ? null : maxHr.shortValue(),
-                SupportedLanguage.ENGLISH, Theme.DARK, Accent.PINK, Background.FULL, null, null, null, null, null, null, false);
+                SupportedLanguage.ENGLISH, Theme.DARK, Accent.PINK, null, null, null, null, null, null, false);
     }
 
     @Test

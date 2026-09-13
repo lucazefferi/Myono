@@ -1,7 +1,6 @@
 package app.hybrx.controller;
 
 import app.hybrx.model.Accent;
-import app.hybrx.model.Background;
 import app.hybrx.model.Theme;
 import app.hybrx.security.CurrentUserProvider;
 import app.hybrx.service.UserService;
@@ -41,20 +40,17 @@ public class AppearanceController {
      *
      * @param accent one of the {@link Accent} ids, or absent to leave the accent alone
      * @param theme  one of the {@link Theme} ids, or absent to leave the mode alone
-     * @param background one of the {@link Background} ids, or absent to leave the artwork alone
      * @param from   the path to go back to, so changing colour does not also change page
      */
     @PostMapping("/appearance")
     public String choose(
             @RequestParam(required = false) String accent,
             @RequestParam(required = false) String theme,
-            @RequestParam(required = false) String background,
             @RequestParam(required = false) String from) {
 
         users.updateAppearance(currentUser.get().id(),
                 accent == null ? null : Accent.fromIdOrDefault(accent),
-                theme == null ? null : Theme.fromIdOrDefault(theme),
-                background == null ? null : Background.fromIdOrDefault(background));
+                theme == null ? null : Theme.fromIdOrDefault(theme));
 
         return "redirect:" + safeReturnPath(from);
     }

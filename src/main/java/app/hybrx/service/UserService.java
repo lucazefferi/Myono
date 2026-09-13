@@ -14,7 +14,6 @@ import app.hybrx.dto.CoachTones;
 import app.hybrx.dto.ProfileForm;
 import app.hybrx.exception.NotFoundException;
 import app.hybrx.model.Accent;
-import app.hybrx.model.Background;
 import app.hybrx.model.CoachTone;
 import app.hybrx.model.Lifestyle;
 import app.hybrx.model.Sex;
@@ -349,21 +348,18 @@ public class UserService {
     /**
      * Saves the appearance chosen from the top bar.
      *
-     * <p>Any argument may be null, meaning "leave that one as it is": the selector sends one accent,
-     * one mode or one background step per press, and a form that also submitted the values it was not
-     * changing would overwrite a preference the athlete just set from another control.
+     * <p>Any argument may be null, meaning "leave that one as it is": the selector sends one accent
+     * or one mode per press, and a form that also submitted the value it was not changing would
+     * overwrite a preference the athlete just set from the other control.
      */
     @Transactional
-    public void updateAppearance(UUID userId, Accent accent, Theme theme, Background background) {
+    public void updateAppearance(UUID userId, Accent accent, Theme theme) {
         UserAccount account = require(userId);
         if (accent != null) {
             account.setPreferredAccent(accent);
         }
         if (theme != null) {
             account.setPreferredTheme(theme);
-        }
-        if (background != null) {
-            account.setPreferredBackground(background);
         }
     }
 

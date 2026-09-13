@@ -4,7 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import app.hybrx.model.SupportedLanguage;
 import app.hybrx.model.Accent;
-import app.hybrx.model.Background;
 import app.hybrx.model.Lifestyle;
 import app.hybrx.model.Sex;
 import app.hybrx.model.Theme;
@@ -30,7 +29,7 @@ class AthleteProfileTest {
     private static AthleteProfile profile(LocalDate birthDate, BigDecimal weight, BigDecimal height,
             Short maxHr, String goals, Sex sex, Lifestyle lifestyle) {
         return new AthleteProfile("Athlete", "a@b.c", birthDate, weight, height, maxHr,
-                SupportedLanguage.ENGLISH, Theme.DARK, Accent.PINK, Background.FULL, sex, lifestyle,
+                SupportedLanguage.ENGLISH, Theme.DARK, Accent.PINK, sex, lifestyle,
                 null, null, null, null, false);
     }
 

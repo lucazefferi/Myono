@@ -51,7 +51,7 @@ class DailyEnergyServiceTest {
     private static final AthleteProfile PROFILE = new AthleteProfile(
             "Tester", "tester@example.com", LocalDate.of(1990, 1, 1),
             new BigDecimal("80"), new BigDecimal("180"), null,
-            null, null, null, null, null, null, null, null, null, null, false);
+            null, null, null, null, null, null, null, null, null, false);
 
     @BeforeEach
     void setUp() {

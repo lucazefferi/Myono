@@ -3,7 +3,6 @@ package app.hybrx.dto;
 
 
 import app.hybrx.model.Accent;
-import app.hybrx.model.Background;
 import app.hybrx.model.Lifestyle;
 import app.hybrx.model.Sex;
 import app.hybrx.model.SupportedLanguage;
@@ -32,7 +31,6 @@ public record AthleteProfile(
         SupportedLanguage preferredLanguage,
         Theme preferredTheme,
         Accent preferredAccent,
-        Background preferredBackground,
         Sex sex,
         Lifestyle lifestyle,
         BigDecimal waistCm,
@@ -69,7 +67,6 @@ public record AthleteProfile(
                 account.getPreferredLanguage(),
                 account.getPreferredTheme(),
                 account.getPreferredAccent(),
-                account.getPreferredBackground(),
                 account.getSex(),
                 account.getLifestyle(),
                 account.getWaistCm(),

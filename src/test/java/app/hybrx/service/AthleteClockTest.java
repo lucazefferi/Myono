@@ -6,7 +6,6 @@ import static org.mockito.Mockito.when;
 
 import app.hybrx.dto.AthleteProfile;
 import app.hybrx.model.Accent;
-import app.hybrx.model.Background;
 import app.hybrx.model.Lifestyle;
 import app.hybrx.model.Sex;
 import app.hybrx.model.SupportedLanguage;
@@ -50,7 +49,7 @@ class AthleteClockTest {
 
     private static AthleteProfile profileIn(String zone) {
         return new AthleteProfile("Athlete", "a@b.c", LocalDate.of(1990, 5, 1), null, null,
-                null, SupportedLanguage.ENGLISH, Theme.DARK, Accent.PINK, Background.FULL,
+                null, SupportedLanguage.ENGLISH, Theme.DARK, Accent.PINK,
                 Sex.MALE, Lifestyle.ACTIVE, null, null, null, zone, false);
     }
 

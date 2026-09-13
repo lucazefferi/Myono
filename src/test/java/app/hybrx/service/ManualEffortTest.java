@@ -32,7 +32,7 @@ class ManualEffortTest {
 
     private static AthleteProfile athlete(Sex sex, int birthYear) {
         return new AthleteProfile("Davide", "d@e.f", LocalDate.of(birthYear, 4, 2),
-                new BigDecimal("78"), new BigDecimal("182"), null, null, null, null, null,
+                new BigDecimal("78"), new BigDecimal("182"), null, null, null, null,
                 sex, null, null, null, null, null, false);
     }
 
@@ -108,7 +108,7 @@ class ManualEffortTest {
     @DisplayName("no weight on file means no calorie figure, and no profile means no load")
     void nothingIsInventedFromNothing() {
         AthleteProfile weightless = new AthleteProfile("Davide", "d@e.f", LocalDate.of(1990, 4, 2),
-                null, new BigDecimal("182"), null, null, null, null, null,
+                null, new BigDecimal("182"), null, null, null, null,
                 Sex.MALE, null, null, null, null, null, false);
 
         assertThat(effort.of(SportType.RUNNING, metres(5_000), 30 * 60, weightless, null).kcal())

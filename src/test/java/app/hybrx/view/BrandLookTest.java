@@ -33,8 +33,6 @@ class BrandLookTest {
     private static final Path CSS = Path.of("src/main/resources/static/css/app.css");
     private static final Path LAYOUT = Path.of("src/main/resources/templates/fragments/brand.html");
     private static final Path ICONS = Path.of("src/main/resources/templates/fragments/icons.html");
-    private static final Path DARK = Path.of("src/main/resources/static/img/arena-dark.svg");
-    private static final Path LIGHT = Path.of("src/main/resources/static/img/arena-light.svg");
 
     /**
      * Every palette declares its own second colour.
@@ -225,65 +223,7 @@ class BrandLookTest {
                 .doesNotContain(".footer-logo {");
     }
 
-    /**
-     * The artwork behind the page: present, quiet, and unable to take a tap.
-     *
-     * <p>Drawn rather than photographed — five kilobytes against three hundred on a phone over 4G,
-     * and nothing in the repository whose licence we would have to prove. The size assertion is the
-     * one that keeps that true: the day somebody swaps in a JPEG, this fails.
-     */
-    @Test
-    @DisplayName("both themes have their own artwork, and it stays out of the way")
-    void theRoomBehindThePage() throws IOException {
-        String css = read(CSS);
 
-        assertThat(Files.exists(DARK) && Files.exists(LIGHT)).isTrue();
-        assertThat(Files.size(DARK)).as("vector, and small enough to be free").isLessThan(20_000L);
-        assertThat(Files.size(LIGHT)).isLessThan(20_000L);
-
-        int rule = css.indexOf("body::after {");
-        assertThat(rule).isGreaterThan(0);
-        String body = css.substring(rule, css.indexOf('}', rule));
-        assertThat(body)
-                .contains("url(\"/img/arena-dark.svg\")")
-                .as("a decoration that can be tapped swallows a tap meant for a card")
-                .contains("pointer-events: none")
-                .as("behind the page, not over it")
-                .contains("z-index: -1");
-        assertThat(css)
-                .as("the light theme gets the daylight version, not the dark one lightened")
-                .contains(":root[data-theme=\"light\"] body::after {");
-    }
-
-    /**
-     * Nothing in either drawing is loud.
-     *
-     * <p>The rule the artwork lives by: if you notice it, it is too strong. Held here by reading the
-     * opacities out of the files — every white in them is at or under 10%, so text on top keeps the
-     * contrast it was measured at.
-     */
-    @Test
-    @DisplayName("no shape in the artwork is drawn above a whisper")
-    void theArtworkIsAWhisper() throws IOException {
-        for (Path file : new Path[] {DARK, LIGHT}) {
-            String svg = read(file);
-            java.util.regex.Matcher m =
-                    java.util.regex.Pattern.compile("(?:stop-)?opacity=\"([0-9.]+)\"").matcher(svg);
-            int shapes = 0;
-            while (m.find()) {
-                double value = Double.parseDouble(m.group(1));
-                shapes++;
-                // The black vignette is the one exception and it darkens rather than lights: it
-                // deepens the existing background at the edges, which is what makes the middle read
-                // as lit. Whites are the ones that eat contrast.
-                boolean isBlack = svg.lastIndexOf("#000000", m.start()) > svg.lastIndexOf("#ffffff", m.start());
-                assertThat(value)
-                        .as("%s: %s is above a whisper", file.getFileName(), m.group())
-                        .isLessThanOrEqualTo(isBlack ? 0.6 : 0.10);
-            }
-            assertThat(shapes).as("%s has shapes to check", file.getFileName()).isGreaterThan(4);
-        }
-    }
 
     /**
      * Il terzo colore si ricava, e non si dichiara per ogni tavolozza.

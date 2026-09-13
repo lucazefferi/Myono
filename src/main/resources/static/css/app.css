@@ -765,50 +765,25 @@ body {
   touch-action: manipulation;
 }
 
-/*
-  ---------- the room behind the page ----------
+/* ---------- non c'e' piu' nessun disegno dietro alla pagina ----------
 
-  The background was honest and anonymous: one flat colour. This puts the application somewhere - a
-  dark hall with one lamp on it, or a track at the end of the day.
+   C'era un'illustrazione vettoriale fissa dietro a tutto - "una sala buia con una lampada sopra" -
+   con tre passi regolabili dall'atleta: pieno, attenuato, spento. Poi il disegno e' uscito in attesa
+   di uno nuovo, e i tre bottoni sono usciti con lui dal selettore dei colori; per un po' e' rimasto
+   in piedi tutto l'impianto - la colonna, il CHECK, l'enum - "che e' esattamente quello che serve
+   quando l'immagine arriva".
 
-  Drawn, not photographed. The references share a quality of light rather than any photographic
-  detail, and light is what a vector draws well: five kilobytes against three hundred, which on a
-  phone over 4G is the difference between a page that is there and a page that arrives. It is also
-  ours, with nothing in this repository whose licence we would have to be able to prove.
+   Adesso e' uscito anche quello: "togli la texture di fondo, abbiamo tolto il comando pieno
+   attenuato e spento". Il fondo e' una tinta unita e basta.
 
-  Below the accent wash and above the flat colour, so the athlete's palette still tints the page and
-  the artwork never competes with it. position: fixed rather than background-attachment: fixed, which
-  janks on iOS during scroll. pointer-events: none, because a decoration that can be tapped is a
-  decoration that swallows a tap meant for a card.
+   PERCHE' NON VALEVA LA PENA TENERLO IN CALDO. Un impianto conservato per una cosa che forse
+   arrivera' e' un impianto che nessuno mantiene ma che tutti devono attraversare: un parametro in
+   piu' in updateAppearance, un attributo in piu' sul tag html, una colonna NOT NULL che nessuno
+   legge, e un enum importato da sei file. Il costo non e' scriverlo di nuovo - e' mezza giornata -
+   il costo e' che finche' sta li' assomiglia a codice vivo. E se l'immagine arriva davvero, arriva
+   in un'applicazione che nel frattempo ha scelto materia e luce al posto dell'atmosfera: quel che
+   servira' allora non e' questo. */
 
-  If it is noticeable, it is too strong: no light in either file is drawn above 9% opacity, and the
-  text on top keeps the contrast it was measured at.
-*/
-body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background: url("/img/arena-dark.svg") center / cover no-repeat;
-  opacity: .85;
-}
-:root:has(.lp-theme-light:checked) body::after,
-:root[data-theme="light"] body::after {
-  background-image: url("/img/arena-light.svg");
-  opacity: 1;
-}
-/*
-  And the athlete's own answer to "how much of this do you want".
-
-  Faint is a judgement made on one screen. On a bright phone outdoors the shapes can read as smudges,
-  and somebody who finds any texture behind text tiring should not have to live with it - so the
-  selector in the top bar offers three steps and this is where they land. "off" removes the element
-  rather than making it transparent: nothing to composite, nothing to paint, no reason to keep it.
-*/
-:root[data-background="soft"] body::after { opacity: .4; }
-:root[data-theme="light"][data-background="soft"] body::after { opacity: .5; }
-:root[data-background="off"] body::after { display: none; }
 
 /* ---------- niente alone dietro alla pagina: il fondo e' a tinta unita ----------
 

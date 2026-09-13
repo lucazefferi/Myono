@@ -16,7 +16,7 @@
   Italian into an English recogniser returns nothing usable, which looked like
   broken dictation rather than a wrong attribute.
 
-  data-theme, data-accent and data-background carry the athlete's three
+  data-theme and data-accent carry the athlete's two
   appearance choices: the first decides the surfaces (black or white), the second
   the one colour that marks everything that matters, the third how strongly the
   drawn background is painted behind it all. Rendered here, in the opening tag, so
@@ -27,7 +27,7 @@
 */-->
 <html xmlns:th="http://www.thymeleaf.org"
       th:fragment="page(title, content)"
-      th:attr="data-theme=${theme}, data-accent=${accent}, data-background=${background},
+      th:attr="data-theme=${theme}, data-accent=${accent},
                lang=${#locale.language}"
       lang="en">
 <head>

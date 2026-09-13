@@ -19,7 +19,6 @@ import org.junit.jupiter.api.Test;
 import app.hybrx.dto.AthleteProfile;
 import app.hybrx.dto.MacroTargetForm;
 import app.hybrx.model.Accent;
-import app.hybrx.model.Background;
 import app.hybrx.model.Lifestyle;
 import app.hybrx.model.Sex;
 import app.hybrx.model.SupportedLanguage;
@@ -64,7 +63,7 @@ class EatingDayOnTheCardTest {
         AthleteClock clock = mock(AthleteClock.class);
         AthleteProfile profile = new AthleteProfile("Davide", "d@e.f", LocalDate.of(1990, 4, 2),
                 new BigDecimal("78"), new BigDecimal("182"), null, SupportedLanguage.ITALIAN,
-                Theme.DARK, Accent.PINK, Background.FULL, Sex.MALE, Lifestyle.ACTIVE,
+                Theme.DARK, Accent.PINK, Sex.MALE, Lifestyle.ACTIVE,
                 null, null, null, "Europe/Rome", false);
 
         when(users.getProfile(ATHLETE)).thenReturn(profile);

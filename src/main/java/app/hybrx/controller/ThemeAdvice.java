@@ -10,7 +10,6 @@ import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
 import app.hybrx.model.Accent;
-import app.hybrx.model.Background;
 import app.hybrx.model.Theme;
 import app.hybrx.service.AthleteClock;
 import app.hybrx.util.LookCookie;
@@ -113,24 +112,6 @@ public class ThemeAdvice {
                 .orElseGet(Accent.DEFAULT::id);
     }
 
-    /**
-     * How strongly the background artwork is painted, from the same read again.
-     *
-     * <p>A third axis for the same reason the accent is a second one: it is written into its own
-     * attribute, {@code data-background}, and the stylesheet dims or removes the artwork from there
-     * without touching a surface or a colour.
-     *
-     * <p>Today every account answers "off" - see {@link Background#DEFAULT} and V67 - because the
-     * artwork is out while the next one is drawn, and the three buttons that set this have left the
-     * colour selector with it. The read stays exactly as it was: it is the preference that is
-     * switched off, not the axis, and the control comes back with the picture.
-     */
-    @ModelAttribute("background")
-    public String currentBackground() {
-        return athlete.profile()
-                .map(profile -> profile.preferredBackground().id())
-                .orElseGet(Background.DEFAULT::id);
-    }
 
     /**
      * The zone this page's dates were computed in.

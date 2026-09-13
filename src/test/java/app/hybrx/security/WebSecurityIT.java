@@ -110,22 +110,28 @@ class WebSecurityIT extends DatabaseIntegrationTestBase {
     }
 
     /**
-     * The background artwork is public, and this is not cosmetic housekeeping.
+     * Le immagini della pagina sono pubbliche, e non e' pulizia estetica.
      *
-     * <p>The stylesheet paints it on the sign-in page too. Left authenticated, that request was
-     * redirected to /login and Spring Security remembered it as the <em>saved request</em> — so the
-     * first thing an athlete saw after typing their password was the raw SVG file, at
-     * {@code /img/arena-dark.svg?continue}. Found by logging in, not by reading the config.
+     * <p>Il difetto originale, trovato accedendo e non leggendo la configurazione: il foglio di stile
+     * disegnava l'illustrazione di fondo anche sulla pagina di accesso. Lasciata dietro
+     * all'autenticazione, quella richiesta veniva rimandata a /login e Spring Security se la ricordava
+     * come <em>saved request</em> — quindi la prima cosa che un atleta vedeva dopo aver scritto la
+     * password era il file grezzo, a {@code /img/arena-dark.svg?continue}.
      *
-     * <p>There is nothing in these files to protect: they ship inside the jar and are the same for
-     * everybody. Uploaded images are a different matter and are not covered by this rule — they are
-     * served by their own controller, which checks the owner.
+     * <p><b>L'illustrazione non c'e' piu'</b> - fondo a tinta unita - ma la regola vale per qualunque
+     * immagine il telaio disegni prima dell'accesso, e il marchio e' esattamente una di quelle. La
+     * prova cambia file e non oggetto: se domani qualcuno chiudesse /img dietro l'autenticazione, il
+     * guasto tornerebbe identico con un'altra immagine.
+     *
+     * <p>Non c'e' niente da proteggere in questi file: viaggiano dentro il jar e sono uguali per
+     * tutti. Le immagini caricate dagli atleti sono un'altra cosa e non rientrano in questa regola -
+     * le serve un controller suo, che controlla il proprietario.
      */
     @Test
-    @DisplayName("the background artwork is public, so it never becomes the page you land on")
-    void backgroundArtworkIsPublic() throws Exception {
-        mockMvc.perform(get("/img/arena-dark.svg")).andExpect(status().isOk());
-        mockMvc.perform(get("/img/arena-light.svg")).andExpect(status().isOk());
+    @DisplayName("le immagini del telaio sono pubbliche, cosi' non diventano la pagina su cui si atterra")
+    void frameImagesArePublic() throws Exception {
+        mockMvc.perform(get("/img/hybrx-mark.png")).andExpect(status().isOk());
+        mockMvc.perform(get("/img/hybrx-logo.svg")).andExpect(status().isOk());
     }
 
     @Test

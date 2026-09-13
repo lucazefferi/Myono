@@ -117,7 +117,7 @@ class ManualActivityTest {
         // a when() would trigger the throw while stubbing rather than record the stub.
         org.mockito.Mockito.doReturn(new app.hybrx.dto.AthleteProfile(
                 "Davide", "davide@example.com", java.time.LocalDate.of(1990, 4, 2),
-                new BigDecimal("78"), new BigDecimal("182"), null, null, null, null, null,
+                new BigDecimal("78"), new BigDecimal("182"), null, null, null, null,
                 app.hybrx.model.Sex.MALE, null, null, null, null, null, false))
                 .when(users).getProfile(athlete);
     }

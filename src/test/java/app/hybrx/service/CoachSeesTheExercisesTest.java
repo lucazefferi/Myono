@@ -21,7 +21,6 @@ import org.junit.jupiter.api.Test;
 
 import app.hybrx.dto.AthleteProfile;
 import app.hybrx.model.Accent;
-import app.hybrx.model.Background;
 import app.hybrx.model.Lifestyle;
 import app.hybrx.model.Sex;
 import app.hybrx.model.SupportedLanguage;
@@ -63,7 +62,7 @@ class CoachSeesTheExercisesTest {
         UserService users = mock(UserService.class, RETURNS_DEEP_STUBS);
         when(users.getProfile(any())).thenReturn(new AthleteProfile(
                 "Davide", "davide@example.com", null, null, null, null,
-                SupportedLanguage.ITALIAN, Theme.DARK, Accent.PINK, Background.FULL,
+                SupportedLanguage.ITALIAN, Theme.DARK, Accent.PINK,
                 Sex.MALE, Lifestyle.ACTIVE, null, null, null, null, false));
         AthleteClock clock = mock(AthleteClock.class);
         when(clock.today(any(UUID.class))).thenReturn(TODAY);
