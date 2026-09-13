@@ -8824,6 +8824,15 @@ body.is-dragging-session * {
   padding: 0;
 }
 .week-day {
+  /* Le due misure della colonna, scritte una volta sola.
+
+     TUTTO IL RESTO SI RAPPORTA A QUESTE. La spunta e' una frazione del cerchio, quella piccola una
+     frazione dell'icona sotto, e la voce sotto e' larga quanto il cerchio - se no le due spunte
+     cadono su due verticali diverse. Con due numeri scritti qui, cambiare la misura del cerchio
+     porta dietro tutto; con le misure sparse, cambiarla vuol dire ritrovare e correggere quattro
+     regole, e la quarta la si dimentica. */
+  --week-disc: 28px;
+  --week-icon: 19px;
   min-width: 0;
   /* Perche' il segno della data segnata possa stare in un angolo invece che in fila con gli altri:
      vedi .week-event qui sotto. */
@@ -8881,8 +8890,8 @@ body.is-dragging-session * {
    leggere, e uno fuori misura rompe la fila. */
 .week-disc {
   position: relative;
-  width: 30px;
-  height: 30px;
+  width: var(--week-disc);
+  height: var(--week-disc);
   flex: 0 0 auto;
   border-radius: 50%;
   display: inline-flex;
@@ -8892,7 +8901,8 @@ body.is-dragging-session * {
   background: transparent;
   color: var(--ink-2);
 }
-.week-disc .ico { width: 17px; height: 17px; }
+/* La sagoma dentro al cerchio: poco piu' di meta', cosi' resta il bordo di respiro attorno. */
+.week-disc .ico { width: calc(var(--week-disc) * 0.57); height: calc(var(--week-disc) * 0.57); }
 .week-disc-icon { display: inline-flex; }
 /* Una disciplina senza icona propria (bici, nuoto, trekking) tiene il nome corto, dentro lo stesso
    cerchio: tre lettere ci stanno dove una parola intera non ci starebbe. */
@@ -8942,17 +8952,47 @@ body.is-dragging-session * {
   position: absolute;
   right: -3px;
   bottom: -4px;
-  font-size: 12px;
+  /* FUORI DALLA SAGOMA, non appoggiata sopra. Stava sul bordo del cerchio e ne copriva un pezzo -
+     "si sovrappone al cerchio e alle icone" - e su una disciplina come le impronte, che sono due
+     forme staccate, ne nascondeva una intera.
+
+     Il cerchio e' inscritto nel suo riquadro, quindi l'angolo in basso a destra del riquadro e'
+     vuoto: spostandola di poco piu' di un quarto del diametro esce dall'arco e resta comunque
+     dentro la colonna. I due scostamenti sono frazioni del diametro e non pixel, cosi' ridurre o
+     allargare il cerchio se la porta dietro invece di scollarla.
+
+     Poco meno di meta' del cerchio: grossa abbastanza da leggersi a colpo d'occhio. */
+  font-size: calc(var(--week-disc) * 0.46);
   font-weight: 700;
   line-height: 1;
   color: var(--ink);
-  text-shadow:
-    0 0 2px var(--card), 0 0 2px var(--card), 0 0 2px var(--card), 0 0 2px var(--card);
+  /* Un bordo sottile e neutro, per staccarla da qualunque cosa ci sia sotto.
+
+     Serve perche' la spunta cade sul bordo del cerchio: meta' sul rosa pieno e meta' sulla tessera,
+     e senza contorno la meta' sul rosa si impastava. --bg e' il fondo della pagina, quindi e' scuro
+     sul tema scuro e chiaro su quello chiaro: sempre l'opposto di --ink, che e' il colore della
+     spunta. Un contorno che si rovescia insieme al segno che contorna.
+
+     paint-order mette il bordo DIETRO il riempimento invece che sopra: senza, un contorno da un
+     pixel su un segno da quindici se ne mangia i tratti sottili e la spunta diventa un blocchetto. */
+  -webkit-text-stroke: 1px var(--bg);
+  paint-order: stroke fill;
+}
+/* Lo STESSO scostamento orizzontale per tutte e due le spunte: e' quello che le tiene sulla stessa
+   verticale, che e' come e' stato chiesto ("qua le spunte allineate"). Cambia solo la misura del
+   segno, perche' cambia la sagoma che accompagna. */
+.week-done-tick,
+.week-done-tick-sm {
+  right: calc(var(--week-disc) * -0.24);
+  bottom: calc(var(--week-disc) * -0.18);
 }
 /* Quella sulle discipline disegnate sotto il cerchio: stesso segno, misura minore, perche' anche
    l'icona che accompagna e' minore. */
-.week-sport-item { position: relative; }
-.week-done-tick-sm { font-size: 10px; right: -4px; bottom: 4px; }
+/* Stesso angolo, stesso scostamento: e' quello che le mette sulla stessa verticale. Cambia solo la
+   misura del segno, perche' l'icona che accompagna e' piu' piccola del cerchio. */
+/* Quella sotto prende la misura dall'icona, non dal cerchio: e' la sagoma che accompagna. Lo
+   scostamento invece resta quello del cerchio - vedi sopra, e' cio' che le allinea. */
+.week-done-tick-sm { font-size: calc(var(--week-icon) * 0.62); }
 
 /* PROGRAMMATA: l'icona e basta. Niente cerchio e niente sfondo - non c'e' niente da riempire,
    perche' non ne e' ancora stato niente. Riempirlo sarebbe l'applicazione che si prende una seduta
@@ -9040,14 +9080,33 @@ body.is-dragging-session * {
 .day-rest .week-sport { color: var(--mut2); }
 /* Ogni disciplina e' una voce della colonna: l'icona sopra, i chilometri sotto - la cifra non va
    mai a capo dove la parola andava. */
+/* Ogni disciplina e' una voce della colonna, LARGA QUANTO IL CERCHIO SOPRA.
+
+   Non e' un dettaglio di riempimento: la spunta si appoggia all'angolo in basso a destra della
+   scatola che la contiene, e finche' le scatole erano due di misure diverse - trenta pixel il
+   cerchio, venti l'icona - le due spunte cadevano su due verticali diverse, a cinque pixel l'una
+   dall'altra. Segnalato con una riga tirata accanto: "qua le spunte allineate". Con una misura sola
+   si allineano da sole, e restano allineate se un domani il cerchio cambia. */
 .week-sport > .week-sport-item {
+  position: relative;
+  width: var(--week-disc);
+  /* Lo stesso bordo del cerchio, invisibile. Un elemento posizionato si ancora al RIQUADRO INTERNO
+     del genitore, non al suo bordo esterno: con il cerchio bordato e questa voce no, le due scatole
+     erano larghe uguali e i due riquadri interni no, e le spunte finivano a un pixel l'una
+     dall'altra. Misurato, non visto - a occhio un pixel non si nota, e l'anno prossimo qualcuno lo
+     correggerebbe spostando una spunta di mezzo pixel invece di pareggiare le scatole. */
+  border: 1.5px solid transparent;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 2px;
 }
 .week-sport-icon { display: inline-flex; align-items: center; justify-content: center; color: var(--ink); }
-.week-sport-icon .ico { width: 20px; height: 20px; vertical-align: 0; }
+.week-sport-icon .ico {
+  width: var(--week-icon);
+  height: var(--week-icon);
+  vertical-align: 0;
+}
 /* Una disciplina senza icona propria tiene il nome breve, condensato come prima. */
 .week-sport-name { display: block; font-family: var(--cond); font-size: 12px; }
 .week-km { display: block; font-size: 10.5px; letter-spacing: 0; color: var(--mut); }

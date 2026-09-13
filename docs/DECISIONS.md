@@ -5209,6 +5209,33 @@ discipline, che sono la cosa per cui la striscia esiste. `--ink` è letteralment
 alla palette»: è il colore del testo, quindi gira da solo fra i due temi senza due regole da tenere
 in pari.
 
+### La spunta: allineata, più grossa, fuori dalla sagoma
+
+Tre correzioni di fila sulla stessa cosa, e tutte e tre hanno lasciato una regola nel foglio.
+
+**«Qua le spunte allineate.»** Le due spunte — quella del cerchio e quella della disciplina sotto —
+cadevano a un pixel l'una dall'altra. La causa non era lo scostamento ma la scatola: un elemento
+posizionato si ancora al *riquadro interno* del genitore, e il cerchio ha un bordo da 1,5px mentre la
+voce sotto non ce l'aveva. Due scatole larghe uguali con due riquadri interni diversi. Adesso la voce
+porta lo stesso bordo, trasparente. **Misurato, non guardato**: a occhio un pixel non si vede, e
+qualcuno l'avrebbe «corretto» spostando una spunta di mezzo pixel invece di pareggiare le scatole.
+
+**«Si sovrappone al cerchio e alle icone.»** Era appoggiata sul bordo del cerchio e ne copriva un
+pezzo; sulle impronte — che sono due forme staccate — ne nascondeva una intera. Il cerchio è inscritto
+nel suo riquadro, quindi l'angolo in basso a destra è vuoto: spostandola di poco meno di un quarto del
+diametro esce dall'arco e resta dentro la colonna.
+
+**Le misure sono frazioni, non pixel.** `--week-disc` e `--week-icon` stanno sulla colonna, e spunta,
+sagoma dentro il cerchio e scostamenti si ricavano da lì. Cambiare il diametro adesso si porta dietro
+tutto; con quattro numeri sparsi, cambiarlo vuol dire ritrovarne quattro e dimenticarne uno. **Lo
+scostamento orizzontale è lo stesso per tutte e due le spunte** — è quello che le tiene allineate — e
+solo la misura del segno cambia, perché cambia la sagoma che accompagna.
+
+**Il contorno è `--bg` con `paint-order: stroke fill`.** `--bg` è il fondo della pagina, quindi sempre
+l'opposto di `--ink`, che è il colore della spunta: un contorno che si rovescia insieme al segno che
+contorna. `paint-order` mette il bordo dietro il riempimento — senza, un contorno da un pixel su un
+segno da tredici se ne mangia i tratti sottili e la spunta diventa un blocchetto.
+
 ### Via i chilometri da sotto le colonne
 
 *«Togli km e minuti da sotto le attività nella settimana rapida, quelle info le vede direttamente
