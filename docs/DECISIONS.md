@@ -5039,16 +5039,23 @@ nei tre `path` non somigliano a niente di scritto a mano: non lo sono.
 **La regola generale, che vale oltre le icone:** quando il risultato è qualcosa che si *guarda*, la
 verifica è guardarlo. Il browser c'è, e renderizzare costa meno di due giri di correzioni alla cieca.
 
-Le tre sagome sono la scarpa da corsa, il bicipite e due impronte. Sono **piene e non a contorno**,
+Le tre sagome sono la scarpa da corsa, il manubrio e due impronte — la palestra è passata per un
+bicipite prima di tornare a un manubrio, questa volta ricalcato invece che disegnato. Sono **piene e
+non a contorno**,
 uniche nel file: `fill="currentColor"` invece di `stroke`, con `evenodd` per i buchi. Il colore lo
 prendono comunque da chi le contiene, che è la regola che tiene insieme la raccolta.
 
 La camminata è passata da una scarpa a due impronte. Cambia l'oggetto, non il significato, ed è la
 sagoma che è stata scelta — con una ragione che si vede solo alla misura giusta: dentro il cerchio da
 trenta pixel due impronte si riconoscono, mentre una scarpa piatta accanto a una scarpa inclinata no.
-Era esattamente il difetto delle due versioni disegnate a mano. Le impronte stanno in diagonale,
-quindi a parità di riquadro coprono meno inchiostro delle altre due: sono tracciate con un margine
-negativo, perché altrimenti nella striscia pesano meno.
+Era esattamente il difetto delle due versioni disegnate a mano.
+
+**Il margine negativo, per due delle tre.** Il riquadro `0..24` inscrive la sagoma nel suo lato
+lungo, e due di queste sono larghe e basse — le impronte in diagonale, il manubrio con la barra
+orizzontale. A parità di riquadro coprono meno inchiostro della scarpa e nella fila pesano
+visibilmente meno, quindi sono tracciate con `pad` negativo, cioè lasciate sconfinare un po'. È una
+correzione che si vede solo mettendo le tre icone in fila e guardandole — che è il punto di tutta
+questa sezione.
 
 ### E le icone non si ripetono più due volte
 
