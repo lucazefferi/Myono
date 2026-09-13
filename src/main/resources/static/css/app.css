@@ -3196,6 +3196,16 @@ input[type="file"] {
 }
 .volume-legend li { display: flex; align-items: center; gap: 5px; }
 
+/* La legenda fatta di sole icone: piu' grandi e piu' distanziate.
+
+   A 14 px l'icona e' una chiave accanto a una parola, e la parola non c'e' piu': deve reggere da
+   sola. Ventidue e' la misura a cui la scarpa e il bilanciere si distinguono a colpo d'occhio senza
+   diventare pulsanti - non lo sono, non si toccano. Lo scarto e' piu' largo perche' due sagome
+   attaccate si leggono come una. */
+.volume-legend-icons { gap: 8px 20px; }
+.volume-legend-icons .volume-swatch { width: 22px; height: 22px; }
+.volume-legend-icons .volume-swatch .ico { width: 22px; height: 22px; }
+
 /* A single week has no other week to be compared against, so a bar spanning the
    whole card reads as "a lot" when it only means "the only one". Cap the width. */
 .volume-week:only-child { max-width: 96px; }
@@ -5019,8 +5029,34 @@ input[type="file"]:hover { border-color: var(--accent-line); }
       var(--accent));
   -webkit-backdrop-filter: blur(16px);
   backdrop-filter: blur(16px);
+  /* ---------- lo spessore: la barra diventa un oggetto con un fianco ----------
+
+     "Rendiamo la barra tridimensionale aggiungendo uno spessore sfalsato di 45 gradi con colore a
+     contrasto."
+
+     E' un'estrusione, non un'ombra: offset uguale sui due assi - che e' cosa vuol dire 45 gradi - e
+     raggio di sfocatura ZERO. Una sfocatura, per piccola che sia, la rifa' ombra; il bordo netto e'
+     tutto cio' che distingue "questa scatola ha uno spessore" da "questa scatola e' appoggiata su
+     qualcosa". Sotto c'erano gia' due ombre morbide e restano dov'erano, dietro: sono la distanza
+     dallo schermo, che e' un'altra cosa dallo spessore.
+
+     Verso l'alto a sinistra, e non in basso a destra come vorrebbe un manuale. La barra e' fissata a
+     diciotto pixel dal bordo inferiore: un'estrusione verso il basso finirebbe fuori dallo schermo, e
+     uno spessore tagliato a meta' e' peggio di nessuno spessore.
+
+     IL COLORE A CONTRASTO E' --accent-2, cioe' il secondo colore della tavolozza dell'atleta - lo
+     stesso che corre nel gradiente del marchio. Un colore fisso avrebbe funzionato su una tavolozza
+     e stonato sulle altre nove; questo e' per costruzione il colore che sta bene accanto
+     all'accento, e cambia con lui. E' lo stesso ragionamento dell'icona dell'evento nella striscia
+     della settimana, che usa --accent-2 per lo stesso motivo.
+
+     Lo spessore segue lo skew dello pseudo-elemento, perche' e' un'ombra di QUESTA scatola: il
+     fianco viene inclinato come la faccia, che e' cio' che lo fa leggere come un solido invece che
+     come una seconda barra dietro la prima. */
+  --bar-extrude: 7px;
   box-shadow:
     inset 0 1px 0 color-mix(in srgb, var(--ink) 12%, transparent),
+    calc(var(--bar-extrude) * -1) calc(var(--bar-extrude) * -1) 0 0 var(--accent-2),
     0 2px 6px rgb(0 0 0 / .30),
     0 14px 34px rgb(0 0 0 / .45);
 }

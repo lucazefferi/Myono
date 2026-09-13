@@ -507,7 +507,22 @@ public record DashboardSummary(
      * @param colourClass the class the swatch wears, already decided by whoever drew the figure
      */
     public record LegendEntry(String sportSuffix, String colourClass) {
+
+        /** Come {@link DisciplineBar#hasIcon()}, e per lo stesso motivo. */
+        public boolean hasIcon() {
+            return ICON_SPORTS.contains(sportSuffix);
+        }
     }
+
+    /**
+     * Le discipline che hanno una sagoma disegnata, tenute in riga da {@code SportIconsExistTest}.
+     *
+     * <p>Un elenco a mano e non una lettura del foglio: il foglio e' un template, e interrogarlo da
+     * un record di dati vorrebbe dire farne una dipendenza. Il test rende la copia innocua - se
+     * qualcuno aggiunge una sagoma e non la nomina qui, o la nomina qui e non la disegna, fallisce.
+     */
+    private static final java.util.Set<String> ICON_SPORTS =
+            java.util.Set.of("running", "strength", "walking", "hiking", "swimming");
 
     /** Whether the figures on this page are measured against the athlete's plan or their history. */
     public boolean isAgainstPlan() {
@@ -702,6 +717,27 @@ public record DashboardSummary(
         /** The message-key suffix and the CSS suffix, which are the same string by design. */
         public String messageSuffix() {
             return sportId.toLowerCase(java.util.Locale.ROOT);
+        }
+
+        /**
+         * Se questa disciplina ha una sagoma in {@code icons.html}.
+         *
+         * <p><b>Esiste perche' la legenda ha smesso di scrivere i nomi.</b> Chiesto cosi':
+         * <i>"sostituisci le scritte corsa palestra camminata con una legenda con le icone delle
+         * discipline allenate coi rispettivi colori"</i>. Le icone ci sono per corsa, palestra,
+         * camminata, trekking e nuoto - e non per la bicicletta, che e' una disciplina dichiarabile.
+         *
+         * <p>{@code icons.html} per un nome che non conosce non disegna niente, di proposito: uno
+         * spazio vuoto e' un modo piu' silenzioso di sbagliare di un quadrato grigio ripetuto in
+         * colonna. Il che va benissimo sotto una colonna, dove la barra sopra dice gia' tutto, e
+         * sarebbe un buco in una legenda: una riga fatta di sola icona, senza icona, e' una riga
+         * invisibile - e la legenda e' l'unico posto dove quel colore viene spiegato.
+         *
+         * <p>Quindi chi non ha una sagoma tiene la parola. Non e' un ripiego: una legenda mista si
+         * legge lo stesso, mentre una legenda con un buco non si legge affatto.
+         */
+        public boolean hasIcon() {
+            return ICON_SPORTS.contains(messageSuffix());
         }
 
         /**

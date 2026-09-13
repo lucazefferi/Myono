@@ -239,25 +239,51 @@
           met the colours here and the key two cards later - and now the volume chart is folded shut
           by default, so the key was inside something closed.
         */-->
-        <ul class="volume-legend" th:if="${summary.hasLegend()}">
+        <!--/*
+          LE ICONE, NON I NOMI. "Sostituisci le scritte corsa palestra camminata con una legenda con
+          le icone delle discipline allenate coi rispettivi colori, come e' sotto."
+
+          "Come e' sotto" e' la chiave: sotto ogni colonna del volume settimanale ci sono gia' queste
+          icone, in questi colori, e sono la stessa cosa disegnata due volte in due modi. Una chiave
+          che spiega dei disegni con delle parole chiede di imparare una traduzione; una chiave fatta
+          degli stessi disegni non chiede niente - si riconosce la scarpa, non si legge "CORSA".
+
+          Il nome resta per chi non vede l'icona: .sr-only, che e' testo vero per un lettore di
+          schermo e niente per gli altri. Un titolo su uno span non basta, ed e' quello che c'era.
+        */-->
+        <ul class="volume-legend volume-legend-icons" th:if="${summary.hasLegend()}">
             <li th:each="bar : ${summary.disciplineLegend()}">
-                <span class="volume-swatch" aria-hidden="true"
-                      th:classappend="${bar.colourClass()}"></span>
-                <span th:text="#{'sport.' + ${bar.messageSuffix()}}">Corsa</span>
+                <span class="volume-swatch" th:classappend="${bar.colourClass()}">
+                    <!--/* La condizione su un blocco ESTERNO all'inclusione: th:replace vale 100 e
+                         th:if vale 300, quindi sullo stesso tag l'inclusione parte per prima e la
+                         condizione non decide niente - senza errori. FragmentPrecedenceTest lo
+                         sorveglia, e mi ha preso in fallo su questa riga. */-->
+                    <th:block th:if="${bar.hasIcon()}">
+                        <th:block th:replace="~{fragments/icons :: icon('sport-' + ${bar.messageSuffix()})}"></th:block>
+                    </th:block>
+                </span>
+                <!--/* Senza sagoma resta la parola, visibile: la bicicletta e' dichiarabile e non ha
+                     un disegno, e una riga di sola icona senza icona e' una riga invisibile. */-->
+                <span th:classappend="${bar.hasIcon()} ? 'sr-only' : null"
+                      th:text="#{'sport.' + ${bar.messageSuffix()}}">Corsa</span>
             </li>
             <!--/*
               And the sports that are not this athlete's training but happened anyway - a walk, a
               hike. They have a colour of their own precisely so a walk is not read as a run, and a
               colour nobody names is a colour that means nothing.
 
-              The short name, unlike the row above: "Corsa" and "Pesi" are already two syllables,
-              while sport.walking is "Camminata (passeggiata, tragitti)" - written to be unmistakable
-              in a list of disciplines to choose from, and three times too long for a colour key.
+              Il nome corto per il lettore di schermo: sport.walking per esteso e' "Camminata
+              (passeggiata, tragitti)", scritto per essere inequivocabile in un elenco di discipline
+              da scegliere, e tre volte troppo lungo per una chiave di colori.
             */-->
             <li th:each="other : ${summary.incidentalLegend()}">
-                <span class="volume-swatch" aria-hidden="true"
-                      th:classappend="${other.colourClass()}"></span>
-                <span th:text="#{'sport.short.' + ${other.sportSuffix()}}">Camminata</span>
+                <span class="volume-swatch" th:classappend="${other.colourClass()}">
+                    <th:block th:if="${other.hasIcon()}">
+                        <th:block th:replace="~{fragments/icons :: icon('sport-' + ${other.sportSuffix()})}"></th:block>
+                    </th:block>
+                </span>
+                <span th:classappend="${other.hasIcon()} ? 'sr-only' : null"
+                      th:text="#{'sport.short.' + ${other.sportSuffix()}}">Camminata</span>
             </li>
         </ul>
     </section>

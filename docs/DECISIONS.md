@@ -5607,3 +5607,69 @@ conversione, e qui le conversioni si fanno in Java e si consegna la risposta.
   backlog — ventuno blocchi indipendenti che nessuno tiene in riga — e questa correzione ne è la
   quinta occorrenza, come quella voce prevedeva. Passare l'istante a mano è la riparazione minima;
   il registro dei fatti tipizzati è ancora la riparazione giusta.
+
+---
+
+## 2026-09-13 (16) — La barra ha un fianco, e la legenda parla per icone
+
+### Lo spessore
+
+*«Rendiamo la barra tridimensionale aggiungendo uno spessore sfalsato di 45 gradi con colore a
+contrasto.»*
+
+È un'**estrusione**, non un'ombra, e la differenza sta in un numero: raggio di sfocatura **zero**.
+Una sfocatura, per piccola che sia, la rifà ombra; il bordo netto è tutto ciò che distingue «questa
+scatola ha uno spessore» da «questa scatola è appoggiata su qualcosa». Le due ombre morbide che
+c'erano restano dov'erano, dietro: sono la distanza dallo schermo, che è un'altra cosa.
+
+Offset uguale sui due assi — che è cosa vuol dire 45 gradi — **verso l'alto a sinistra**, e non in
+basso a destra come vorrebbe un manuale. La barra è fissata a diciotto pixel dal bordo inferiore: uno
+spessore verso il basso finirebbe fuori dallo schermo, e uno spessore tagliato a metà è peggio di
+nessuno spessore.
+
+Il colore a contrasto è **`--accent-2`**, il secondo colore della tavolozza dell'atleta — lo stesso
+che corre nel gradiente del marchio. Un colore fisso avrebbe funzionato su una tavolozza e stonato
+sulle altre nove; questo è per costruzione il colore che sta bene accanto all'accento, e cambia con
+lui. Stesso ragionamento dell'icona dell'evento nella striscia della settimana.
+
+Sta su `::before` come tutto il resto della decorazione, perché **la barra non può avere un
+transform**: la consegnerebbe al compositore, che i browser mobili riposizionano un fotogramma tardi
+durante lo scorrimento. Il vantaggio secondario è che lo spessore eredita lo skew della faccia, ed è
+proprio quello che lo fa leggere come un solido invece che come una seconda barra dietro la prima.
+
+Renderizzato e guardato prima di committare, come vuole la regola della casa per tutto ciò che si
+guarda.
+
+### La legenda per icone
+
+*«Sostituisci le scritte corsa palestra camminata con una legenda con le icone delle discipline
+allenate coi rispettivi colori, come è sotto.»*
+
+«Come è sotto» è la chiave della richiesta: sotto ogni colonna del volume settimanale quelle icone
+c'erano già, in quei colori. Erano la stessa cosa disegnata due volte in due modi, e la versione a
+parole chiedeva di imparare una traduzione che l'altra non chiedeva.
+
+**Il nome resta per chi non vede l'icona**, in `.sr-only`: testo vero per un lettore di schermo e
+niente per gli altri. Un `title` su uno `span` — che è quello che c'era — non è una descrizione, è un
+suggerimento del browser.
+
+**E resta visibile per chi un'icona non ce l'ha.** Le sagome sono cinque — corsa, palestra,
+camminata, trekking, nuoto — e la bicicletta è dichiarabile e non ne ha una. `icons.html` per un nome
+che non conosce non disegna niente, di proposito: sotto una colonna va benissimo, perché la barra
+sopra dice già tutto, ma in una legenda sarebbe un buco — una riga di sola icona, senza icona, è una
+riga invisibile, e la legenda è l'unico posto dove quel colore viene spiegato. Quindi chi non ha una
+sagoma tiene la parola. Non è un ripiego: una legenda mista si legge lo stesso, una legenda con un
+buco non si legge affatto.
+
+L'elenco delle discipline con icona è scritto in Java e **tenuto in riga da un test**
+(`SportIconsExistTest`), perché sono due elenchi della stessa cosa: chi aggiunge una sagoma senza
+nominarla lascia una parola dove poteva esserci un disegno, chi la nomina senza disegnarla rimette il
+buco, e nessuna delle due cose fallisce da sola.
+
+### La trappola della precedenza, ottava volta
+
+`th:if` e `th:replace` sullo **stesso** `th:block`: l'inclusione vale 100 e la condizione 300, quindi
+l'inclusione parte per prima e la condizione non decide niente — senza errori. Scritta così e presa
+in fallo da `FragmentPrecedenceTest` nella stessa sessione in cui era stata scritta. La condizione va
+su un blocco esterno, ed è esattamente quello che dice la riga in `CLAUDE.md` che esiste da cinque
+occorrenze.
