@@ -348,7 +348,24 @@ public class PlannedSessionController {
 
         boolean saved = planned.explainSkip(currentUserProvider.get().id(), sessionId,
                 SkipReason.from(why), note, moveTo);
-        return answer(null, saved ? "planned.explained" : null, redirect);
+        /*
+          ALLA HOME, NON ALL'AGENDA.
+
+          "Dopo aver scelto perche' ho saltato un allenamento mi porta al calendario, NO! Deve
+          chiudersi il box e rimanere in home."
+
+          Ogni altra azione di questo controller parte dall'agenda e ci torna, e answer() ci rimanda
+          per tutte. Questa no: il box vive sulla home, e rispondere a una domanda non e' chiedere di
+          andare da un'altra parte. Con hx-swap sul body la risposta alla POST diventa la pagina, e
+          la pagina giusta e' quella su cui l'atleta stava.
+
+          La seduta non e' piu' mancante, quindi la home torna senza il box: il box si chiude perche'
+          non c'e' piu' niente da chiedere, non perche' qualcuno lo nasconde.
+        */
+        if (saved) {
+            redirect.addFlashAttribute("successKey", "planned.explained");
+        }
+        return "redirect:/dashboard";
     }
 
     @PostMapping("/planned/{sessionId}/skip")

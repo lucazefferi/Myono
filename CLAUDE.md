@@ -111,9 +111,12 @@ one is a 500.
 
 **A naive text scan trips over comments.** Tests that grep the source for a string will match the
 comment explaining why that string must not appear. Strip comments, or assert on the exact call.
-Four separate tests learned this the hard way — and `"/css/**"` contains a block-comment opener, so
+Five separate tests learned this the hard way — and `"/css/**"` contains a block-comment opener, so
 strip the right kind. The fourth was `MessageKeyTest`, on a Thymeleaf comment that had to contain
-`#{...}` twice in order to explain why nesting one inside another does not work.
+`#{...}` twice in order to explain why nesting one inside another does not work; the fifth was a
+test asserting a method does *not* call `answer()`, on the comment that says why it must not.
+Notice the pattern: it bites hardest on the assertions that check a thing is **absent**, because the
+comment explaining the absence is the one place the word has to appear.
 
 **Never nest `#{...}` inside the arguments of another `#{...}`.** It is not a valid expression, and
 the failure is the worst shape available: Thymeleaf stops rendering **mid-page**, the response

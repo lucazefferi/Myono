@@ -215,6 +215,44 @@ class WhyDidYouSkipItTest {
         assertThat(render(null).strip()).isEmpty();
     }
 
+    /**
+     * Rispondere non porta da un'altra parte.
+     *
+     * <p><b>Riferito:</b> <i>"dopo aver scelto perché ho saltato un allenamento mi porta al
+     * calendario, NO! Deve chiudersi il box e rimanere in home."</i>
+     *
+     * <p>Ogni altra azione di quel controller parte dall'agenda e ci torna, e il suo helper
+     * {@code answer()} ci rimanda per tutte. Questa no: il box vive sulla home, e rispondere a una
+     * domanda non è chiedere di andare altrove. Con {@code hx-swap} sul body la risposta alla POST
+     * <em>diventa</em> la pagina, quindi la destinazione sbagliata non è una svista di navigazione —
+     * è la pagina che l'atleta si ritrova davanti.
+     *
+     * <p>E il box si chiude da sé: la seduta non è più mancante, quindi la home torna senza. Non
+     * perché qualcuno lo nasconda — perché non c'è più niente da chiedere.
+     */
+    @Test
+    @DisplayName("dopo la risposta si resta sulla home")
+    void answeringKeepsYouOnTheDashboard() throws IOException {
+        String controller = read(Path.of(
+                "src/main/java/app/hybrx/controller/PlannedSessionController.java"));
+
+        int explain = controller.indexOf("public String explainSkip(");
+        assertThat(explain).as("l'endpoint esiste").isGreaterThan(-1);
+
+        // Senza commenti: quello sopra il return cita answer() per spiegare perche' NON si usa qui,
+        // ed e' la trappola scritta in CLAUDE.md - un'analisi testuale ingenua trova il commento che
+        // spiega perche' una cosa non deve esserci. Quinta occorrenza in questo progetto.
+        String body = controller.substring(explain, controller.indexOf("\n    }", explain))
+                .replaceAll("(?s)/\\*.*?\\*/", " ");
+        assertThat(body)
+                .as("alla home, che e' dove sta il box")
+                .contains("return \"redirect:/dashboard\";");
+        assertThat(body)
+                .as("e non all'agenda, dove answer() manda tutte le altre azioni di questo"
+                        + " controller: e' proprio quello l'aiutante che non va usato qui")
+                .doesNotContain("answer(");
+    }
+
     private static String render() {
         return render(new PlannedSessionView(UUID.randomUUID(), SportType.RUNNING,
                 LocalDate.of(2026, 9, 12), null, null, null, null, null, null,
