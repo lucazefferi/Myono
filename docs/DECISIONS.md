@@ -5433,3 +5433,77 @@ uno stato in più — ma riporta al blocco giusto, che è la differenza fra «ri
 «ricomincio da capo». Il messaggio resta in cima, dov'è sempre stato: è un avviso che sparisce da
 solo, e inseguirlo con l'ancora vorrebbe dire portare l'atleta a guardare una cosa che sta per
 andarsene invece della lista che ha appena cambiato.
+
+---
+
+## 2026-09-13 (14) — L'heap ha un tetto suo, e il limite del container non è la bolletta
+
+*«Hai modo di collegarti a Railway e fare un'analisi per capire se c'è qualche falla di memoria? Con
+un solo utente attivo questo è il consumo a metà mese.»* $4.14 a metà mese, di cui $3.96 di memoria e
+$0.17 fra CPU e rete.
+
+### Non è una perdita, ed è la prima cosa da dire
+
+Guardato prima di toccare qualsiasi cosa, perché «consuma tanto» e «perde memoria» si somigliano solo
+da lontano e portano a due riparazioni diverse. Le misure dicevano tutte la stessa cosa:
+
+- due ore campionate ogni 60 secondi sono **piatte**: 121 campioni fra 0.498 e 0.525 GB;
+- il **minimo** dei sette giorni (0.45 GB) sta **sotto** il valore di adesso — una perdita non
+  scende;
+- medie e massimi **calano** man mano che la finestra si stringe, cioè il passato era più alto del
+  presente;
+- le cache Caffeine sono tutte limitate, il servizio di carico è a zero, il database è a ~0.07 GB.
+
+Una falla avrebbe una pendenza. Qui non c'è nessuna pendenza: c'è un soffitto alto e una JVM che lo
+riempie perché nessuno le ha detto di non farlo.
+
+### Il difetto era `MaxRAMPercentage`, che è l'impostazione «giusta»
+
+`-XX:MaxRAMPercentage=55` è la risposta consapevole del container, ed è quella che si trova
+cercando. Il suo guaio è che lega l'heap a un numero **che si cambia da un'altra parte**: su un
+container da 8 GB la JVM aveva diritto a 4.4 GB, e quando il limite è passato da 8 GB a 4 GB l'heap
+si è dimezzato senza che nessuno toccasse una riga. Un parametro che cambia da solo quando qualcuno
+regola un cursore nel pannello non è un parametro, è una coincidenza.
+
+E la memoria che la JVM si prende Railway la fattura davvero: fattura l'**occupato**, non il tetto.
+Quindi il tetto era la bolletta.
+
+Adesso il `Dockerfile` scrive `-Xmx512m`, un numero che sta accanto al codice e si cambia con un
+commit. Con lui:
+
+- `-XX:G1PeriodicGCInterval=300000`, perché l'applicazione è ferma per gran parte della giornata e
+  senza una raccolta periodica G1 non ha mai l'occasione di **restituire** l'heap al sistema
+  operativo. Senza questo, un tetto più basso si limiterebbe a tardare il problema;
+- `-XX:MinHeapFreeRatio=10` / `-XX:MaxHeapFreeRatio=25`, che dicono alla JVM di tenersi stretta
+  invece di conservare spazio libero per comodità;
+- `-XX:+ExitOnOutOfMemoryError`, perché un container che muore e riparte è meglio di
+  un'applicazione viva che ha smesso di rispondere.
+
+### Il limite del container va nell'altra direzione, e serve dirlo
+
+Il consiglio che avevo dato per primo era di stringere anche il limite del container a 1 GB. Era
+sbagliato, e lo era in un modo istruttivo: **abbassare il limite non toglie un byte dalla fattura**,
+perché non è il limite a essere fatturato. Il risparmio sta tutto nell'`-Xmx`; il limite decide solo
+a che punto il processo viene ucciso.
+
+Una volta capito questo, la scelta si ribalta: se è una rete di sicurezza, va messa **larga**, non
+stretta. Fuori dall'heap vivono metaspace, stack dei thread, buffer nativi e il codice compilato, e
+lì passano anche una foto da 25 MB e un import FIT grosso. Un soffitto a 1 GB su un heap da 512 MB
+sarebbe abbastanza vicino da trasformare uno di quei momenti in un OOM kill **che sembra una falla e
+non lo è** — cioè esattamente la diagnosi da cui siamo partiti, ma questa volta creata da noi. Il
+valore è **2 GB**: quattro volte l'heap, lontano abbastanza da stare zitto, vicino abbastanza da
+fermare una fuga vera.
+
+### Quello che deliberatamente non è stato fatto
+
+- **Non è stato messo un tetto più basso di 512 MB** sperando in un altro risparmio. Il picco
+  osservato nelle 24 ore era 1.46 GB con il soffitto vecchio, ma quello è un picco *permesso*, non
+  *necessario*; 512 MB è un'ipotesi da verificare sul campo, ed è il motivo per cui
+  `ExitOnOutOfMemoryError` c'è: se è troppo stretto lo si scopre subito e rumorosamente, invece che
+  come lentezza inspiegabile.
+- **Il limite del container non è stato cambiato da qui.** Gli strumenti disponibili in questa
+  sessione non lo espongono (`update-service` non tocca `limitOverride`), quindi resta un gesto da
+  fare nel pannello Railway; è scritto in `DEPLOYMENT.md` con il valore.
+- **Non è stato aggiunto niente per ridurre la memoria per atleta**, perché non è lì che cresce: la
+  JVM, Tomcat, un pool fisso a 10 e cache limitate non dipendono dal numero di iscritti. Quello che
+  cresce per atleta è la spesa OpenAI, che su questa fattura non c'è.

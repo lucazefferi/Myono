@@ -153,10 +153,17 @@ with one active user, $3.96 of a $4.14 invoice was memory.
 | what | where | value |
 |---|---|---|
 | how much the JVM may take | `Dockerfile`, `JAVA_TOOL_OPTIONS` | `-Xmx512m` |
-| how much the container may take | Railway → service → limits | 1 GB |
+| how much the container may take | Railway → service → limits | 2 GB |
 
-Keep the container comfortably above `-Xmx`. Metaspace, threads and native buffers live **outside**
-the heap and no `-Xmx` governs them; 1 GB against a 512 MB heap is the headroom for those.
+**The container limit is not the saving, and it is worth being clear about which of the two is.**
+The `-Xmx` is: it is what the JVM actually occupies, and occupancy is what is billed. The container
+limit is a ceiling — lowering it does not by itself remove a byte from the invoice, it only decides
+at what point the process is killed. That is why it is set *generously* rather than tightly: 2 GB
+against a 512 MB heap. Metaspace, thread stacks, native buffers and the code cache live **outside**
+the heap and no `-Xmx` governs them, and a 25 MB photo upload or a large FIT import passes through
+them; a 1 GB ceiling would be close enough to turn one of those into an OOM kill that looks exactly
+like a leak and is not one. Four times the heap is far enough away to be quiet, and near enough that
+a genuine runaway still stops.
 
 `-XX:G1PeriodicGCInterval=300000` matters more here than it looks: the application is idle for most
 of the day, and without a periodic GC, G1 never gets the chance to hand the heap back to the OS.
