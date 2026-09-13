@@ -1,0 +1,77 @@
+package app.hybrx.controller;
+
+import java.time.LocalDate;
+import java.util.UUID;
+
+import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import app.hybrx.model.EventKind;
+import app.hybrx.security.CurrentUserProvider;
+import app.hybrx.service.AthleteEventService;
+
+/**
+ * Le date che l'atleta segna: una gara, un test, un rientro, un intervento.
+ *
+ * <p>Due azioni e nessuna pagina, come per l'inserimento manuale: il modulo è un {@code <details>}
+ * sulla home che si apre dov'è, quindi non c'è niente da andare a prendere prima che l'atleta abbia
+ * scritto qualcosa, e la risposta giusta a "salvato" è la home con la data dentro.
+ *
+ * <p>La data arriva legata da Spring e non parsata a mano: viene da {@code <input type="date">}, che
+ * manda sempre ISO. Una data storta - che si ottiene solo scrivendola a mano nella richiesta -
+ * arriva qui come {@code null} e il servizio non salva niente.
+ */
+@Controller
+public class AthleteEventController {
+
+    private final AthleteEventService events;
+    private final CurrentUserProvider currentUser;
+
+    public AthleteEventController(AthleteEventService events, CurrentUserProvider currentUser) {
+        this.events = events;
+        this.currentUser = currentUser;
+    }
+
+    /**
+     * Ne registra una.
+     *
+     * <p>Se manca la data o il titolo la home torna con la frase che dice cosa manca, non con una
+     * pagina d'errore: sono i due campi obbligatori e sono gli unici due modi di sbagliare qui.
+     */
+    @PostMapping("/events")
+    public String add(
+            @RequestParam(required = false)
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate eventOn,
+            @RequestParam(required = false) String kind,
+            @RequestParam(required = false) String title,
+            @RequestParam(required = false) String note,
+            RedirectAttributes redirect) {
+
+        boolean saved = events.add(
+                currentUser.get().id(), eventOn, EventKind.from(kind), title, note);
+
+        if (saved) {
+            redirect.addFlashAttribute("eventSaved", true);
+        } else {
+            redirect.addFlashAttribute("eventError", "event.error.incomplete");
+        }
+        return "redirect:/dashboard";
+    }
+
+    /**
+     * La toglie.
+     *
+     * <p>Un id che non è di questo atleta non cambia niente e non dice niente in particolare: non
+     * c'è nessuna risposta da indovinare, e dire "non esiste" direbbe a chi prova che l'altra metà
+     * delle volte esisteva.
+     */
+    @PostMapping("/events/{eventId}/delete")
+    public String remove(@PathVariable UUID eventId) {
+        events.remove(currentUser.get().id(), eventId);
+        return "redirect:/dashboard";
+    }
+}

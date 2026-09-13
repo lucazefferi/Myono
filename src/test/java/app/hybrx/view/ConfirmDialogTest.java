@@ -143,7 +143,8 @@ class ConfirmDialogTest {
         for (String key : List.of("plan.deleteConfirm", "lastSession.deleteConfirm",
                 "history.deleteConfirm", "activity.delete.confirm", "plan.exercise.deleteConfirm",
                 "nutrition.entry.deleteConfirm", "memory.deleteConfirm", "planned.deleteConfirm",
-                "privacy.delete.confirm", "reset.confirm", "strava.disconnect.confirm")) {
+                "privacy.delete.confirm", "reset.confirm", "strava.disconnect.confirm",
+                "event.removeConfirm")) {
             assertThat(italian.getProperty(key))
                     .as("%s asks a whole question", key)
                     .isNotNull()

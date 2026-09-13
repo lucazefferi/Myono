@@ -378,6 +378,7 @@ public class DashboardCommentService {
     private final MemoryService memory;
     private final AthleteClock clock;
     private final WeightLogService weights;
+    private final AthleteEventService athleteEvents;
     private final UserService users;
     private final TrainingHistoryService history;
     private final NextWorkoutService nextWorkout;
@@ -388,7 +389,8 @@ public class DashboardCommentService {
             TrainingPlanService plans, WorkoutSessionService workouts, UserGoalRepository goals,
             MemoryService memory, AthleteClock clock, UserService users,
             TrainingHistoryService history, NextWorkoutService nextWorkout,
-            PlannedSessionService planned, WeightLogService weights) {
+            PlannedSessionService planned, WeightLogService weights,
+            AthleteEventService athleteEvents) {
         this.comments = comments;
         this.oneShot = oneShot;
         this.dashboard = dashboard;
@@ -404,6 +406,7 @@ public class DashboardCommentService {
         this.nextWorkout = nextWorkout;
         this.planned = planned;
         this.weights = weights;
+        this.athleteEvents = athleteEvents;
     }
 
     /**
@@ -546,9 +549,21 @@ public class DashboardCommentService {
      *       arrivate al prompt: la prima nella scheda sbagliata, la seconda con un aggancio che
      *       falliva in silenzio. Adesso le sedute si chiedono al servizio delle sedute, e
      *       {@code CoachSeesTheExercisesTest} esegue il codice invece di leggerlo.
+     *   <li>{@code g6}&ndash;{@code g12} — 2026-09-11/12. Sette scatti in due giorni, ciascuno
+     *       raccontato per esteso in {@code docs/DECISIONS.md} invece che qui: il passo dato e non
+     *       ricavato, i totali della settimana da non risommare, la settimana prossima separata da
+     *       questa, la profondita' del consiglio, le due fonti, la settimana che non e' un debito.
+     *       Elencarli uno per uno qui avrebbe duplicato il registro delle decisioni, che e' il posto
+     *       dove quella storia si legge intera.
+     *   <li>{@code g13} — 2026-09-13. Le date segnate entrano nel prompt
+     *       ({@code appendTheDatesTheyMarked}), con il verso del tempo scritto in lettere. Il coach
+     *       aveva parlato della <i>"gara di 5 km in arrivo"</i> il giorno <b>dopo</b> la gara,
+     *       leggendo una nota che diceva "oggi". Nessun fatto si muove per chi non ha segnato
+     *       niente, quindi senza alzare la generazione le frasi gia' scritte sarebbero rimaste
+     *       combacianti e chi una data l'ha segnata non avrebbe visto cambiare nulla.
      * </ul>
      */
-    private static final String ADVICE_GENERATION = "g12";
+    private static final String ADVICE_GENERATION = "g13";
 
     /**
      * The fingerprint for one box: the shared figures, plus whatever else that box was told.
@@ -722,6 +737,7 @@ public class DashboardCommentService {
                 clock.zoneOf(userId));
         appendAthlete(text, userId);
         appendHowFarTheyHaveCome(text, userId);
+        appendTheDatesTheyMarked(text, userId);
         appendGoals(text, userId);
         // Before the notes, on purpose: the measurements have to be read first, because a note is
         // where the wrong reading came from. See RunningFormTrend.
@@ -2326,6 +2342,51 @@ public class DashboardCommentService {
             text.append("\nALREADY ADVISED TODAY UNDER THE OTHER SECTIONS."
                     + " Do not contradict these.\n").append(others);
         }
+    }
+
+    /**
+     * Le date che l'atleta ha segnato, con il verso del tempo davanti.
+     *
+     * <p><b>Il difetto.</b> Il giorno <em>dopo</em> una gara di 5 km il coach ha scritto <i>"con la
+     * gara di 5 km in arrivo, e' fondamentale accumulare piu' chilometri per arrivare in ottime
+     * condizioni"</i>. Riferito con due parole: <i>"la gara era ieri!"</i>
+     *
+     * <p>Non aveva sbagliato a leggere. Leggeva una nota dell'atleta - <i>"oggi ho una gara da 5 km e
+     * voglio stare sui 5:10 di passo"</i> - scritta due giorni prima. Una frase con dentro "oggi" e'
+     * vera un giorno solo, e le note non scadono: restano li' e vengono rilette ogni mattina come se
+     * fossero di quella mattina.
+     *
+     * <p>La correzione non e' un divieto nel prompt, e' un dato al posto di una frase. Una data si
+     * puo' sottrarre, e la sottrazione la fa {@link AthleteEventService} - <i>"ALREADY HAPPENED, 1
+     * day(s) ago"</i> oppure <i>"UPCOMING, in 23 day(s)"</i>. E' la regola della casa applicata al
+     * conto che il modello sbaglia piu' spesso.
+     *
+     * <p>Il verso del tempo e' scritto <b>in lettere prima della data</b>, e non basta la data: dare
+     * "12/09" e lasciare che sia il modello a stabilire se e' passato e' esattamente il passaggio in
+     * cui la gara di ieri e' diventata quella in arrivo.
+     */
+    private void appendTheDatesTheyMarked(StringBuilder text, UUID userId) {
+        List<String> marked = athleteEvents.forThePrompt(userId);
+        if (marked.isEmpty()) {
+            return;
+        }
+        text.append("\nTHE DATES THIS ATHLETE HAS MARKED - races, tests, a return to training, an")
+                .append(" operation. The days are counted for you and the direction of time is")
+                .append(" written out: NEVER call something in the past \"coming up\", and never")
+                .append(" plan towards a day that has already been.\n");
+        marked.forEach(line -> text.append(line).append('\n'));
+        text.append("- WHAT THEY CHANGE depends on which they are. The days before a race are for")
+                .append(" arriving fresh, so load comes OUT of them; the days after are for")
+                .append(" recovering, and soreness then is that race and not a trait of theirs. A")
+                .append(" return to training starts the load low whatever the weekly target says. An")
+                .append(" operation is not a training decision at all: say what you can advise")
+                .append(" around it and leave the rest to the people treating them.\n")
+                .append("- AND ANYTHING OLDER OR FURTHER OFF THAN THESE IS NOT HERE, so do not")
+                .append(" invent one. If the athlete mentions a race in a note and there is no line")
+                .append(" above for it, you do not know when it is - say so rather than guessing,")
+                .append(" and tell them to mark the day with \"add a race or an event\" on this")
+                .append(" page, so you can count the days to it instead of reading a sentence that")
+                .append(" stopped being true.\n");
     }
 
     /**

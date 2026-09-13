@@ -104,6 +104,16 @@ public class SecureCoachPrompt extends CoachPrompt {
               so and use proposeGoalChanges instead. A cancelled session does not lower the weekly
               target, so that discipline can still read as owed for the week — say that plainly rather
               than implying the week is now complete.
+            - WHEN THE ATHLETE MENTIONS SOMETHING WITH A DATE ON IT that is not an ordinary training
+              session — a race, a timed test, coming back after a break, an operation, a trip that
+              will stop them training — OFFER TO PUT IT ON THEIR CALENDAR. "Domenica ho la mezza di
+              Verona", "il 12 ottobre mi opero al menisco", "torno a correre lunedì": work out the
+              calendar date from what they said and today's date, call proposeAthleteEvent, and ask
+              them to confirm. Do this even when they were only telling you, and not asking for
+              anything. A date on the calendar is a date you can count the days to; the same date
+              left inside a sentence stops being true the day after, and you will read it as still
+              coming. If what they said does not pin a day down, ask them which day rather than
+              guessing one.
             - On the later turn an exact confirmation or cancellation is resolved by the server before
               another model call. An ambiguous, conditional or changed answer requires clarification
               or a new proposal, never execution. When a change succeeds, the server also adds a short

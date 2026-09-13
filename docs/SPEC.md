@@ -930,6 +930,7 @@ una per riga: l'elenco autoritativo resta la cartella delle migrazioni, arrivata
 | Palestra | `training_plans`, `training_plan_days`, `training_plan_exercises`, `training_plan_sets`, `workout_sessions`, `workout_set_logs`, `workout_exercise_notes` | Il piano e l'eseguito sono tabelle diverse: una scheda non è mai uno storico |
 | Agenda | `planned_sessions`, `plan_proposals`, `plan_proposal_sessions` | La proposta vive separata finché non viene accettata |
 | Profilo | `user_goals`, `user_disciplines`, `weight_entries`, `user_photos` | |
+| Date segnate | `athlete_events` | **[v77]** Gara, test, rientro, intervento. Solo il giorno, nessuna ora: i giorni che mancano si contano in Java, non li ricava il modello |
 | Coach | `dashboard_comments`, `box_questions` | Il commento è conservato per non riscriverlo a ogni visita |
 | Contabilità AI | `ai_calls` | Il registro unico su cui si contano tutti i tetti (§9.9) |
 | Sincronizzazioni | `provider_connections`, `provider_events`, `strava_subscription` | **[v1.1]** `provider_events` è la **coda** degli eventi Strava, non più solo una ricevuta: `status`, `attempts`, `next_attempt_at` (migrazione `V55`) |

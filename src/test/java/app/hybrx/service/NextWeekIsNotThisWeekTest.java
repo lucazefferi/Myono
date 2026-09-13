@@ -83,7 +83,8 @@ class NextWeekIsNotThisWeekTest {
                 mock(UserService.class, RETURNS_DEEP_STUBS),
                 mock(TrainingHistoryService.class, RETURNS_DEEP_STUBS),
                 mock(NextWorkoutService.class, RETURNS_DEEP_STUBS), planned,
-                mock(WeightLogService.class, RETURNS_DEEP_STUBS));
+                mock(WeightLogService.class, RETURNS_DEEP_STUBS),
+                mock(AthleteEventService.class, RETURNS_DEEP_STUBS));
     }
 
     private String plan() {

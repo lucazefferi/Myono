@@ -9395,7 +9395,9 @@ details.macro-edit[open] > summary { margin-left: -8px; }
   color: var(--mut);
 }
 .manual-entry-form select,
+.manual-entry-form textarea,
 .manual-entry-form input[type="text"],
+.manual-entry-form input[type="date"],
 .manual-entry-form input[type="number"] { width: 100%; margin-top: 4px; }
 .manual-field[hidden] { display: none; }
 /* Il promemoria che conta: una disciplina per volta. Riga laterale, come i messaggi del coach. */
@@ -9409,3 +9411,72 @@ details.macro-edit[open] > summary { margin-left: -8px; }
   line-height: 1.5;
   color: var(--ink-2);
 }
+
+/* ---------- le date segnate: una gara, un test, un rientro, un intervento ----------
+   Stesso riquadro dell'inserimento manuale, subito sotto: i due fanno la stessa cosa - scrivere a
+   mano qualcosa che nessun dispositivo ha registrato - e due comandi vicini che si comportano in
+   modo diverso sono due comandi da imparare invece di uno. Qui c'è in più l'elenco di ciò che è già
+   segnato, sopra il modulo: senza, segnare due volte la stessa gara è la cosa più facile da fare. */
+.event-list {
+  margin: 0 0 4px;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.event-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  padding: 10px 12px;
+  border-radius: var(--r-sm);
+  background: var(--field);
+  border-left: 2px solid var(--accent);
+}
+/* Quello che è già successo resta in elenco - una gara di domenica spiega le gambe di lunedì - ma
+   spento: è una cosa da ricordare, non una verso cui puntare. */
+.event-row.is-past {
+  border-left-color: var(--line);
+  opacity: .62;
+}
+.event-row .ico {
+  width: 17px;
+  height: 17px;
+  flex: 0 0 auto;
+  color: var(--ico-tint, var(--accent));
+}
+.event-row.is-past .ico { color: var(--mut); }
+.event-title {
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--ink);
+}
+.event-kind {
+  font-family: var(--cond);
+  font-size: 11.5px;
+  letter-spacing: 1.1px;
+  text-transform: uppercase;
+  color: var(--mut);
+}
+/* Il giorno e quanto manca, spinti a fine riga: si leggono insieme o non si leggono. */
+.event-when {
+  margin-left: auto;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+.event-away { color: var(--mut); }
+/* La nota va a capo da sola: è una frase, non un dato della riga. */
+.event-note {
+  flex: 1 0 100%;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+.event-drop { flex: 0 0 auto; }
+.event-drop .link-button { font-size: 12px; }

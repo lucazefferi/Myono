@@ -215,7 +215,29 @@ public class AiCoachToolCatalog {
         return operations.proposePlannedSessionChange(action, sessionId, isoDate, sport, km, context);
     }
 
-    @Tool(description = "Apply the single pending goal, gym-card, training-week or planned-session "
+    @Tool(description = "Propose marking ONE dated event on the athlete's calendar - a race, a "
+            + "timed test, coming back after a break, an operation - for the athlete to confirm; "
+            + "never saved by this call. Use it whenever the athlete mentions something with a day "
+            + "attached that is not an ordinary training session: 'domenica ho la mezza di Verona', "
+            + "'il 12 ottobre mi opero al menisco', 'torno a correre lunedì'. Work out the calendar "
+            + "date yourself from what they said and today's date, and pass it as isoDate "
+            + "(YYYY-MM-DD, today or later). kind is RACE, TEST, RETURN, SURGERY or OTHER. title is "
+            + "what THEY call it, in their own words. note is anything they added about it, or "
+            + "null. Do not invent a date you were not told: if the day is unclear, ask them for it "
+            + "instead of calling this. After proposing, show the returned summary and ask them to "
+            + "confirm; it is written only when they confirm and you then call confirmPendingChange.")
+    public Map<String, Object> proposeAthleteEvent(
+            @ToolParam(description = "The day, YYYY-MM-DD, today or later") String isoDate,
+            @ToolParam(description = "RACE, TEST, RETURN, SURGERY or OTHER") String kind,
+            @ToolParam(description = "What the athlete calls it, in their own words") String title,
+            @ToolParam(description = "Anything they added about it, or null", required = false)
+            String note,
+            ToolContext context) {
+        return operations.proposeAthleteEvent(isoDate, kind, title, note, context);
+    }
+
+    @Tool(description = "Apply the single pending goal, gym-card, training-week, planned-session "
+            + "or calendar-event "
             + "change in THIS "
             + "conversation. Call only on a later turn where the athlete explicitly confirms the "
             + "exact summary already shown. "

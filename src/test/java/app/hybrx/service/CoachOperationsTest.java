@@ -49,6 +49,7 @@ class CoachOperationsTest {
     private AthleteLanguage language;
     private PlannedSessionService planned;
     private AthleteClock clock;
+    private AthleteEventService events;
     private CoachOperations operations;
     private ChatConversation conversation;
 
@@ -56,6 +57,7 @@ class CoachOperationsTest {
     @BeforeEach
     void setUp() {
         conversations = mock(ChatRepository.class);
+        events = mock(AthleteEventService.class);
         users = mock(UserService.class);
         gymWriter = mock(GymPlanWriter.class);
         weekWriter = mock(PlanProposalService.class);
@@ -94,7 +96,8 @@ class CoachOperationsTest {
                 new ObjectMapper(),
                 language,
                 messageSource,
-                clock);
+                clock,
+                events);
     }
 
     private ToolContext context(String currentMessage) {
@@ -357,5 +360,75 @@ class CoachOperationsTest {
 
         operations.confirmPendingChange(context("Sì"));
         verify(planned).moveTo(athlete, run, TODAY.plusDays(1));
+    }
+
+    /**
+     * Una data nominata parlando si propone, non si scrive.
+     *
+     * <p><b>Chiesto così:</b> <i>"se l'utente scrive in chat o da qualsiasi altra parte un evento
+     * particolare pianificato, il coach deve proporsi di aggiungerlo al calendario o chiedergli se
+     * vuole aggiungerlo lui"</i>.
+     *
+     * <p>Proporre e non scrivere, come tutto il resto qui dentro: una data che l'atleta non ha
+     * confermato è una data che il modello ha dedotto, e una gara dedotta cambia la settimana di
+     * qualcuno.
+     */
+    @Test
+    @DisplayName("una gara nominata in chat si propone, e si scrive solo dopo il sì")
+    void anEventMentionedInChatIsProposedNotWritten() {
+        java.time.LocalDate raceDay = TODAY.plusDays(23);
+
+        Map<String, Object> proposed = operations.proposeAthleteEvent(
+                raceDay.toString(), "RACE", "Mezza di Verona", "voglio stare sotto l'ora e trenta",
+                context("fra tre settimane e mezza ho la mezza di Verona"));
+
+        assertThat(proposed).containsEntry("status", "confirmation_required");
+        assertThat(proposed.get("summary").toString())
+                .as("il riassunto dice che cosa si sta per segnare, con le parole dell'atleta")
+                .contains("Mezza di Verona")
+                .contains("Gara");
+        assertThat(conversation.getPendingActionType()).isEqualTo("EVENT_CREATE");
+        verify(events, never()).add(any(), any(), any(), any(), any());
+
+        when(events.add(any(), any(), any(), any(), any())).thenReturn(true);
+        Map<String, Object> applied = operations.confirmPendingChange(context("Sì"));
+
+        assertThat(applied).containsEntry("status", "applied")
+                .containsEntry("action", "event_created");
+        verify(events).add(athlete, raceDay, app.hybrx.model.EventKind.RACE, "Mezza di Verona",
+                "voglio stare sotto l'ora e trenta");
+    }
+
+    /**
+     * Il passato non si segna sul calendario.
+     *
+     * <p>Una data già trascorsa raccontata a voce è un ricordo, non un appuntamento. Segnarla
+     * riempirebbe il calendario di cose da cui l'allenamento non dipende più — ed è la direzione
+     * sbagliata proprio del difetto da cui nasce questa funzione, che era una gara passata letta
+     * come ancora in arrivo.
+     */
+    @Test
+    @DisplayName("una data già passata non si propone, e non lascia niente in sospeso")
+    void aDayAlreadyGoneIsRefused() {
+        Map<String, Object> proposed = operations.proposeAthleteEvent(
+                TODAY.minusDays(1).toString(), "RACE", "Gara 5 km", null,
+                context("ieri ho fatto una gara da 5 km"));
+
+        assertThat(proposed).containsEntry("status", "rejected")
+                .containsEntry("reason", "day_not_in_the_future");
+        assertThat(conversation.getPendingActionType()).isNull();
+        verify(events, never()).add(any(), any(), any(), any(), any());
+    }
+
+    /** Senza un nome la riga direbbe "GARA" e basta, e fra un mese non si saprebbe quale. */
+    @Test
+    @DisplayName("senza il nome non c'è niente da segnare")
+    void aNamelessEventIsRefused() {
+        Map<String, Object> proposed = operations.proposeAthleteEvent(
+                TODAY.plusDays(10).toString(), "RACE", "   ", null, context("ho una gara"));
+
+        assertThat(proposed).containsEntry("status", "rejected")
+                .containsEntry("reason", "title_required");
+        assertThat(conversation.getPendingActionType()).isNull();
     }
 }

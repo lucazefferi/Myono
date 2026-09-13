@@ -83,7 +83,8 @@ class ThePaceIsGivenNotDerivedTest {
                 mock(UserService.class, RETURNS_DEEP_STUBS), history,
                 mock(NextWorkoutService.class, RETURNS_DEEP_STUBS),
                 mock(PlannedSessionService.class, RETURNS_DEEP_STUBS),
-                mock(WeightLogService.class, RETURNS_DEEP_STUBS));
+                mock(WeightLogService.class, RETURNS_DEEP_STUBS),
+                mock(AthleteEventService.class, RETURNS_DEEP_STUBS));
     }
 
     private String sessionBlock() {
@@ -229,13 +230,29 @@ class ThePaceIsGivenNotDerivedTest {
      *
      * <p>Una modifica al prompt non muove nessun fatto, quindi senza alzare la generazione le
      * risposte salvate restano — compresa quella con il 5:11 dentro.
+     *
+     * <p><b>Il numero non è fissato, è un minimo.</b> Scritto come {@code contains("g12")} questo
+     * test falliva al primo scatto successivo, su una modifica che con il passo non c'entrava
+     * niente: è un test che si rompe da solo e che si aggiusta cancellando l'assenso, cioè
+     * esattamente il modo in cui una regola scritta una volta sparisce. Quello che deve restare
+     * vero è che la generazione sia <em>almeno</em> quella in cui il passo ha smesso di essere
+     * ricavato; da lì in avanti sale e basta.
      */
     @Test
     @DisplayName("la generazione è stata alzata, o le frasi col passo sbagliato restano")
     void theGenerationWasRaised() throws IOException {
-        assertThat(Files.readString(
+        String source = Files.readString(
                 Path.of("src/main/java/app/hybrx/service/DashboardCommentService.java"),
-                StandardCharsets.UTF_8))
-                .contains("ADVICE_GENERATION = \"g12\"");
+                StandardCharsets.UTF_8);
+
+        java.util.regex.Matcher declared = java.util.regex.Pattern
+                .compile("ADVICE_GENERATION = \"g(\\d+)\"")
+                .matcher(source);
+
+        assertThat(declared.find()).as("la costante c'è, e si chiama ancora così").isTrue();
+        assertThat(Integer.parseInt(declared.group(1)))
+                .as("g12 è lo scatto in cui il passo ha smesso di essere ricavato: sotto,"
+                        + " le frasi con il 5:11 dentro tornerebbero buone")
+                .isGreaterThanOrEqualTo(12);
     }
 }

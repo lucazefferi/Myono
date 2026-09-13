@@ -140,6 +140,15 @@ docker compose up -d --build
 Flyway owns schema migrations. Hibernate validates the schema rather than mutating it automatically.
 Do not edit a migration that has already shipped; add a new forward migration.
 
+**`V77__athlete_events.sql`** adds `athlete_events` — the dates an athlete marks: a race, a timed
+test, coming back after a break, an operation. Nothing to do at deploy time: it creates an empty
+table and touches no existing row. Two things worth knowing. It cascades from `users`, so account
+deletion still removes everything, and it is in the list `AccountResetRepository` clears, so "start
+again" empties it too. And it exists because a date written inside a note is right for one day only:
+the coach read a note saying *"oggi ho una gara da 5 km"* two days later and wrote about *"the 5k
+race coming up"* the day **after** the race. The days are now counted in Java and the direction of
+time is spelled out in the prompt.
+
 **`V76__why_the_session_was_skipped.sql`** adds `planned_sessions.skip_reason` — a nullable column
 plus a CHECK constraint, nothing to do at deploy time. It records the category an athlete picks when
 asked why a planned session did not happen; the free text they write goes into their notes

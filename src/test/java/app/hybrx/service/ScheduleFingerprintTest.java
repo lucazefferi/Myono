@@ -2,6 +2,7 @@ package app.hybrx.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -88,7 +89,8 @@ class ScheduleFingerprintTest {
                 mock(UserService.class),
                 mock(TrainingHistoryService.class),
                 mock(NextWorkoutService.class),
-                planned, mock(WeightLogService.class));
+                planned, mock(WeightLogService.class),
+                mock(AthleteEventService.class, RETURNS_DEEP_STUBS));
     }
 
     /** A schedule as the card lists it: a name and a size, which is all the prompt is given. */

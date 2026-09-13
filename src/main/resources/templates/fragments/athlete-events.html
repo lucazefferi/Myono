@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<!--
+  "Aggiungi una gara o un evento": una data che conta, scritta come data.
+
+  CHIESTO COSI': "la gara era ieri! Aggiungi un box sotto a 'aggiungi allenamento manualmente'
+  chiamato 'aggiungi una gara o un evento' che apre calendario e permette di memorizzare la data
+  precisa per un evento importante (gara, test, rientro in attivita', un intervento chirurgico ecc)".
+
+  IL DIFETTO CHE CHIUDE. Queste date vivevano solo come frasi nelle note - "oggi ho una gara da 5 km"
+  - e una frase con dentro "oggi" e' vera un giorno solo. Il coach l'ha letta come ancora vera il
+  giorno DOPO la gara: "con la gara di 5 km in arrivo". Una data invece si sottrae, e i giorni che
+  mancano si contano in Java come tutto il resto qui dentro.
+
+  STESSA FORMA DEL RIQUADRO SOPRA, di proposito: un <details> che si apre in posto, nessuna pagina
+  nuova e nessuna riga di JavaScript per aprirlo. I due riquadri fanno la stessa cosa - scrivere a
+  mano qualcosa che nessun dispositivo ha registrato - e due comandi vicini che si comportano in modo
+  diverso sono due comandi da imparare invece di uno.
+
+  L'ELENCO STA SOPRA IL MODULO. Quello che c'e' gia' e' la ragione per cui si apre il riquadro la
+  seconda volta, e una data segnata due volte e' la cosa piu' facile da fare se non si vede la prima.
+-->
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<body>
+
+<!--/* Riaperto quando c'e' una risposta da leggere: il salvataggio appena fatto dentro a un riquadro
+     chiuso e' un salvataggio che non e' successo, per chi guarda. */-->
+<details th:fragment="athleteEvents" class="manual-entry event-entry"
+         th:attr="open=${eventSaved != null or eventError != null} ? 'open' : null">
+    <summary class="manual-entry-open">
+        <span class="manual-entry-plus" aria-hidden="true">+</span>
+        <span th:text="#{event.open}">Add a race or an event</span>
+    </summary>
+
+    <div class="manual-entry-body">
+
+        <p class="manual-entry-hint" th:text="#{event.hint}">
+            A date the training should point at.
+        </p>
+
+        <p class="alert alert-error" th:if="${eventError}" th:text="#{${eventError}}">
+            Something needs changing.
+        </p>
+
+        <!--/*
+          Quello che e' gia' segnato, con il verso del tempo scritto a parole.
+
+          "Fra 23 giorni" e "23 giorni fa" sono la stessa sottrazione con il segno opposto, ed e' il
+          segno la cosa che era andata persa. Il conto lo fa AthleteEventView: qui si sceglie solo
+          quale delle tre frasi - oggi, fra, fa - e nessuna delle tre e' un numero da ricavare.
+
+          Il passato resta in elenco e non sparisce: una gara di domenica spiega le gambe di lunedi',
+          ed e' esattamente il giorno in cui serve leggerla.
+        */-->
+        <ul class="event-list" th:if="${not #lists.isEmpty(athleteEvents)}">
+            <li th:each="event : ${athleteEvents}" class="event-row"
+                th:classappend="${event.isPast()} ? 'is-past' : ''">
+                <th:block th:replace="~{fragments/icons :: icon('calendar')}"></th:block>
+                <span class="event-title" th:text="${event.title()}">Mezza di Verona</span>
+                <span class="event-kind" th:text="#{'event.kind.' + ${event.kindSuffix()}}">Race</span>
+                <span class="event-when">
+                    <span th:text="${event.dayLabel()}">12/10/2026</span>
+                    <span class="event-away" th:if="${event.isToday()}"
+                          th:text="#{event.away.today}">today</span>
+                    <span class="event-away" th:if="${event.isPast()}"
+                          th:text="#{event.away.past(${event.days()})}">23 days ago</span>
+                    <span class="event-away"
+                          th:if="${!event.isPast() and !event.isToday()}"
+                          th:text="#{event.away.ahead(${event.days()})}">in 23 days</span>
+                </span>
+                <span class="event-note" th:if="${event.hasNote()}" th:text="${event.note()}">
+                    Voglio stare sui 5:10.
+                </span>
+                <!--/* Chiede prima, come ogni altro comando che cancella qualcosa: una data
+                     tolta per sbaglio si riscrive a mano, ma la si riscrive dopo essersi accorti,
+                     e di una riga sparita da un elenco ci si accorge tardi. */-->
+                <form th:action="@{'/events/' + ${event.id()} + '/delete'}" method="post"
+                      th:attr="data-confirm=#{event.removeConfirm(${event.title()})}"
+                      class="event-drop">
+                    <button class="link-button" type="submit"
+                            th:text="#{event.remove}">Remove</button>
+                </form>
+            </li>
+        </ul>
+
+        <form th:action="@{/events}" method="post" class="manual-entry-form">
+
+            <!--/*
+              Il calendario del telefono, non un campo da riempire: <input type="date"> apre il
+              selettore nativo, che e' quello che l'atleta gia' sa usare, e manda sempre una data ISO
+              - quindi non c'e' nessun formato da indovinare fra "12/10" e "10/12".
+            */-->
+            <label for="event-day" th:text="#{event.field.day}">The day</label>
+            <input id="event-day" name="eventOn" type="date" required>
+
+            <!--/* Cinque tipi e non una casella di testo: il tipo cambia cosa se ne fa il coach. I
+                 giorni prima di una gara si scaricano, quelli prima di un intervento no. */-->
+            <label for="event-kind" th:text="#{event.field.kind}">What is it</label>
+            <select id="event-kind" name="kind" required>
+                <option th:each="kind : ${T(app.hybrx.model.EventKind).values()}"
+                        th:value="${kind.name()}"
+                        th:text="#{'event.kind.' + ${kind.messageSuffix()}}">Race</option>
+            </select>
+
+            <!--/* Come la chiama l'atleta. Obbligatorio: senza, la riga direbbe "GARA" e basta, e fra
+                 un mese non si saprebbe quale. */-->
+            <label for="event-title" th:text="#{event.field.title}">What do you call it</label>
+            <input id="event-title" name="title" type="text" maxlength="120" required
+                   autocomplete="off" th:attr="placeholder=#{event.field.title.hint}">
+
+            <label for="event-note" th:text="#{event.field.note}">Anything to add? Optional.</label>
+            <textarea id="event-note" name="note" rows="2" maxlength="300"></textarea>
+
+            <button class="btn btn-primary" type="submit" th:text="#{event.submit}">Save the date</button>
+        </form>
+    </div>
+</details>
+
+</body>
+</html>

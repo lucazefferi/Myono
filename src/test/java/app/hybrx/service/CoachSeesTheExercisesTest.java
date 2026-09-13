@@ -84,7 +84,8 @@ class CoachSeesTheExercisesTest {
                 mock(TrainingHistoryService.class, RETURNS_DEEP_STUBS),
                 mock(NextWorkoutService.class, RETURNS_DEEP_STUBS),
                 mock(PlannedSessionService.class, RETURNS_DEEP_STUBS),
-                mock(WeightLogService.class, RETURNS_DEEP_STUBS));
+                mock(WeightLogService.class, RETURNS_DEEP_STUBS),
+                mock(AthleteEventService.class, RETURNS_DEEP_STUBS));
     }
 
     /**

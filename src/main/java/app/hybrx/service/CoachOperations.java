@@ -31,6 +31,7 @@ import app.hybrx.dto.PlannedSessionView;
 import app.hybrx.dto.WrittenDiet;
 import app.hybrx.model.AthleteGoal;
 import app.hybrx.model.ChatConversation;
+import app.hybrx.model.EventKind;
 import app.hybrx.model.SportType;
 import app.hybrx.repository.ChatRepository;
 import app.hybrx.repository.UserGoalRepository.SelectedGoal;
@@ -53,6 +54,8 @@ public class CoachOperations {
     private static final String TRAINING_WEEK_CREATE = "TRAINING_WEEK_CREATE";
     /** One concrete change to a single planned session of THE CURRENT WEEK: cancel, move or add. */
     private static final String WEEK_SESSION_EDIT = "WEEK_SESSION_EDIT";
+    /** Una data che l'atleta ha nominato parlando: una gara, un test, un rientro, un intervento. */
+    private static final String EVENT_CREATE = "EVENT_CREATE";
 
     private static final Set<String> AFFIRMATIVE = Set.of(
             "si", "sì", "confermo", "procedi", "approvo", "ok", "okay", "va bene",
@@ -78,6 +81,7 @@ public class CoachOperations {
     private final AthleteLanguage language;
     private final MessageSource messages;
     private final AthleteClock clock;
+    private final AthleteEventService events;
 
     /**
      * AI-backed collaborators are lazy providers to avoid configuration cycles: the tool catalogue
@@ -89,7 +93,8 @@ public class CoachOperations {
             PlannedSessionService planned, TrainingPlanService trainingPlans,
             ObjectProvider<PlanProposalService> weekWriters,
             ObjectProvider<GymPlanWriter> gymWriters, ObjectMapper json,
-            AthleteLanguage language, MessageSource messages, AthleteClock clock) {
+            AthleteLanguage language, MessageSource messages, AthleteClock clock,
+            AthleteEventService events) {
         this.conversations = conversations;
         this.pending = pending;
         this.users = users;
@@ -103,6 +108,7 @@ public class CoachOperations {
         this.language = language;
         this.messages = messages;
         this.clock = clock;
+        this.events = events;
     }
 
     /** Today, the previous seven days, and the current written diet, only when requested. */
@@ -338,6 +344,56 @@ public class CoachOperations {
         }
     }
 
+    /**
+     * Propone di segnare sul calendario una data che l'atleta ha nominato parlando. Non scrive
+     * niente.
+     *
+     * <p><b>Perche' esiste.</b> Chiesto cosi': <i>"se l'utente scrive in chat o da qualsiasi altra
+     * parte un evento particolare pianificato, il coach deve proporsi di aggiungerlo al calendario o
+     * chiedergli se vuole aggiungerlo lui"</i>. Prima una frase come <i>"domenica ho la mezza di
+     * Verona"</i> finiva in una nota e li' restava: giusta il giorno in cui era scritta, sbagliata
+     * il giorno dopo. Il coach l'ha letta come ancora vera e ha parlato della <i>"gara in arrivo"</i>
+     * il giorno DOPO la gara.
+     *
+     * <p>Stesso contratto proponi-conferma di tutto il resto: qui si prepara e si mostra il
+     * riassunto, e la riga la scrive {@link #confirmPendingChange} dopo un si' dell'atleta. Una data
+     * che l'atleta non ha confermato e' una data che il modello ha dedotto, e una gara dedotta
+     * cambia la settimana di qualcuno.
+     *
+     * <p>Il passato non si propone. Una data gia' trascorsa raccontata a voce e' un ricordo, non un
+     * appuntamento, e segnarla riempirebbe il calendario di cose da cui l'allenamento non dipende
+     * piu'. Il limite in avanti e' lo stesso che vede la home.
+     *
+     * @param isoDate il giorno, YYYY-MM-DD, da oggi in poi
+     * @param kind RACE, TEST, RETURN, SURGERY oppure OTHER
+     * @param title come la chiama l'atleta, con le sue parole
+     * @param note quello che ha aggiunto, se ha aggiunto qualcosa
+     */
+    public Map<String, Object> proposeAthleteEvent(String isoDate, String kind, String title,
+            String note, ToolContext context) {
+        UUID userId = userIdFrom(context);
+        UUID conversationId = conversationIdFrom(context);
+        Locale locale = localeFor(userId);
+
+        LocalDate day = isoDate == null ? null : parseDate(isoDate);
+        LocalDate today = clock.today(userId);
+        if (day == null || day.isBefore(today)) {
+            return Map.of("status", "rejected", "reason", "day_not_in_the_future");
+        }
+        if (day.isAfter(today.plusDays(AthleteEventService.DAYS_AHEAD))) {
+            return Map.of("status", "rejected", "reason", "day_too_far_ahead");
+        }
+        if (title == null || title.isBlank()) {
+            return Map.of("status", "rejected", "reason", "title_required");
+        }
+
+        EventKind what = EventKind.from(kind);
+        var payload = new AthleteEventPayload(day.toString(), what, title.strip(),
+                note == null || note.isBlank() ? null : note.strip());
+        return storePending(userId, conversationId, EVENT_CREATE, payload,
+                eventSummary(what, day, title.strip(), locale));
+    }
+
     /** Classifies only a complete, unambiguous decision; everything else remains conversation. */
     PendingDecision pendingDecision(String currentMessage) {
         String normalized = normalizeDecision(currentMessage);
@@ -383,6 +439,8 @@ public class CoachOperations {
                     applyTrainingWeek(userId, conversation.getPendingActionPayload());
                 case WEEK_SESSION_EDIT ->
                     applyWeekSessionEdit(userId, conversation.getPendingActionPayload());
+                case EVENT_CREATE ->
+                    applyAthleteEvent(userId, conversation.getPendingActionPayload());
                 default -> Map.of("status", "not_applied", "reason", "unknown_action");
             };
         } catch (JsonProcessingException corrupt) {
@@ -800,6 +858,29 @@ public class CoachOperations {
         }
     }
 
+    /**
+     * La data proposta, come e' stata congelata al momento della proposta.
+     *
+     * <p>Il giorno viaggia come stringa ISO e non come {@code LocalDate}: il documento e' JSON, e un
+     * tipo che Jackson potrebbe serializzare in tre modi diversi a seconda della configurazione e'
+     * un tipo che un giorno si rilegge sbagliato. Una stringa ISO si rilegge in un modo solo.
+     */
+    public record AthleteEventPayload(String isoDay, EventKind kind, String title, String note) {
+    }
+
+    /** Scrive la data proposta, e solo quella: nessun campo arriva dal turno che conferma. */
+    private Map<String, Object> applyAthleteEvent(UUID userId, String document)
+            throws JsonProcessingException {
+        AthleteEventPayload payload = json.readValue(document, AthleteEventPayload.class);
+        LocalDate day = payload.isoDay() == null ? null : parseDate(payload.isoDay());
+        if (day == null) {
+            return Map.of("status", "not_applied", "reason", "invalid_stored_proposal");
+        }
+        boolean saved = events.add(userId, day, payload.kind(), payload.title(), payload.note());
+        return saved ? Map.of("status", "applied", "action", "event_created")
+                : Map.of("status", "not_applied", "reason", "invalid_stored_proposal");
+    }
+
     /** The one session with this id in a list, or null. */
     private static PlannedSessionView find(List<PlannedSessionView> sessions, UUID id) {
         return sessions.stream().filter(s -> s.id().equals(id)).findFirst().orElse(null);
@@ -864,6 +945,23 @@ public class CoachOperations {
         String withKm = km == null ? label
                 : label + " " + km.stripTrailingZeros().toPlainString() + " km";
         return message(locale, "chat.action.summary.sessionAdd", withKm, dayLabel(day, locale));
+    }
+
+    /**
+     * <i>"Segnare Gara «Mezza di Verona» per domenica 12 ottobre 2026."</i>
+     *
+     * <p>La data per esteso e non il solo giorno della settimana come per le sedute: quelle stanno
+     * dentro questa settimana e "giovedi'" basta, un evento puo' essere fra cinque mesi e "domenica"
+     * non direbbe quale.
+     */
+    private String eventSummary(EventKind kind, LocalDate day, String title, Locale locale) {
+        return message(locale, "chat.action.summary.eventCreate",
+                message(locale, "event.kind." + kind.messageSuffix()), title, fullDay(day, locale));
+    }
+
+    /** "12 ottobre 2026", nella lingua dell'atleta e senza un formato scritto a mano. */
+    private static String fullDay(LocalDate day, Locale locale) {
+        return day.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG).withLocale(locale));
     }
 
     /** "Corsa 8 km" / "Palestra" — the discipline and its distance when it has one. */

@@ -136,6 +136,11 @@ is the cause; the meta tag is not.
 scripts or styles, no external images, no CDN. A blocked resource does not error visibly; it simply
 never appears.
 
+**A test that pins a moving constant breaks itself.** `assertThat(source).contains("ADVICE_GENERATION
+= \"g12\"")` passes once and then fails on the next bump, over a change it has nothing to do with —
+and the cheapest way to make it green again is to delete the assertion, which is how a rule written
+once quietly disappears. Assert the *property* (at least g12, and rising), not the value.
+
 **A failed migration means the application will not boot.** `ddl-auto=validate`, and migrations run
 at start-up after the deploy — pushing alone changes nothing, and an applied migration is immutable,
 comments included.

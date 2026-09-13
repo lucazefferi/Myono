@@ -78,6 +78,11 @@ public class AccountResetRepository {
         // Le discipline correnti restano - sono una preferenza, non un dato registrato - ed e' la
         // ragione per cui quelle due tabelle stanno da due parti diverse di questo elenco.
         "week_targets",
+        // Le date che l'atleta ha segnato: una gara, un test, un rientro, un intervento. Cancellate
+        // e non tenute, per la stessa ragione dei bersagli congelati - sono cose che sono successe,
+        // non chi e' l'atleta, e "ricomincia da capo" non puo' lasciare in piedi il calendario di
+        // una stagione che non esiste piu'.
+        "athlete_events",
     };
 
     /**

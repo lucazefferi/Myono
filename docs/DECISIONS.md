@@ -4829,3 +4829,101 @@ pianificata: la seduta non è avvenuta, quindi non c'è nessun "fatto" da mostra
 E la prima voce si allinea alle altre quattro. Era un `.btn` — centrata, maiuscoletto, larga quanto
 la scheda — mentre le altre sono `<summary>` allineate a sinistra: a colpo d'occhio leggeva come
 l'azione principale della scheda invece che come la prima delle cinque risposte.
+
+---
+
+## 2026-09-13 (8) — Una data è un dato, non una frase dentro una nota
+
+**Riferito con due parole:** *«la gara era ieri!»*
+
+Il giorno **dopo** una gara di 5 km il coach aveva scritto *«con la gara di 5 km in arrivo, è
+fondamentale accumulare più chilometri per arrivare in ottime condizioni»*. Non aveva sbagliato a
+leggere: leggeva una nota dell'atleta — *«oggi ho una gara da 5 km e voglio stare sui 5:10 di
+passo»* — scritta due giorni prima.
+
+**Il difetto è la forma del dato, non il prompt.** Una frase con dentro «oggi» è vera un giorno
+solo. Le note non scadono: restano lì e vengono rilette ogni mattina come se fossero di quella
+mattina. Qualsiasi regola in più («controlla se è passato») avrebbe chiesto al modello di ricavare
+una differenza fra due date — che è il conto che sbaglia più spesso, e la cosa che in questo
+progetto è già scritta come regola della casa: *non far ricavare un numero al modello*.
+
+Quindi la correzione non è un divieto, è un dato al posto di una frase.
+
+### Che cosa è stato aggiunto
+
+`athlete_events` (migrazione `V77`): un giorno, un tipo, un titolo, una nota facoltativa. **Nessuna
+ora** — «la gara è il 12 ottobre» è come la gente scrive una data importante, e un orario
+predefinito sarebbe un orario che nessuno ha scelto.
+
+Il tipo è un enum di cinque valori e non una casella di testo, perché cambia cosa se ne fa il coach:
+i giorni prima di una gara si scaricano, quelli prima di un intervento no; un rientro riparte dal
+basso, una gara guarda avanti con freschezza. Quel paragrafo è nel prompt, accanto alle righe.
+
+Sulla home, sotto «inserisci attività manualmente» — chiesto proprio lì: *«aggiungi un box sotto a
+"aggiungi allenamento manualmente" chiamato "aggiungi una gara o un evento" che apre calendario e
+permette di memorizzare la data precisa per un evento importante»*. Stesso `<details>` del riquadro
+sopra, per la stessa ragione per cui quello è fatto così: si apre dov'è, non serve una pagina nuova
+e non serve una riga di JavaScript. Due comandi vicini che si comportano in modo diverso sono due
+comandi da imparare invece di uno.
+
+### Il verso del tempo è scritto in lettere
+
+`AthleteEventService.forThePrompt` non restituisce oggetti: restituisce righe già fatte.
+
+```
+- RACE "Gara 5 km" on 2026-09-12 — ALREADY HAPPENED, 1 day(s) ago
+- RACE "Mezza di Verona" on 2026-10-12 — UPCOMING, in 29 day(s)
+```
+
+Dare la data e lasciare che sia il modello a stabilire se è passata è **esattamente** il passaggio
+in cui la gara di ieri è diventata quella in arrivo. Il conto lo fa Java, e `ALREADY HAPPENED` sta
+davanti a tutto il resto.
+
+Lo stesso vale sulla pagina: `AthleteEventView` porta `daysAway` col segno, e il foglio sceglie fra
+tre frasi già scritte — *oggi*, *fra N giorni*, *N giorni fa*. «Fra 23 giorni» e «23 giorni fa» sono
+la stessa sottrazione con il segno opposto, ed è il segno la cosa che si era persa.
+
+### E il coach si propone di segnarla
+
+*«Se l'utente scrive in chat o da qualsiasi altra parte un evento particolare pianificato, il coach
+deve proporsi di aggiungerlo al calendario o chiedergli se vuole aggiungerlo lui.»*
+
+Nuovo strumento `proposeAthleteEvent`, con lo **stesso contratto proponi-conferma** di tutto il
+resto: prepara, mostra il riassunto, e la riga la scrive `confirmPendingChange` dopo un sì
+dell'atleta. Non è prudenza generica — una data che l'atleta non ha confermato è una data che il
+modello ha dedotto, e una gara dedotta cambia la settimana di qualcuno.
+
+Due limiti, in Java e non nel prompt:
+
+- **il passato non si propone.** Una data già trascorsa raccontata a voce è un ricordo, non un
+  appuntamento;
+- **la finestra in avanti è la stessa della home** (`DAYS_AHEAD`, sei mesi), ed è una costante sola.
+  Due numeri per la stessa finestra sono due numeri che un giorno divergono, e il giorno in cui
+  divergono il coach propone una gara che la home non mostrerebbe.
+
+Dove il coach non ha strumenti — la frase sotto l'anello, le schede — il prompt gli dice l'altra
+metà: se l'atleta nomina una gara e fra le righe non c'è, **non sa quando è**, lo dice invece di
+indovinare, e gli suggerisce di segnarla.
+
+### Quello che non è stato fatto
+
+Le note già scritte non vengono lette per estrarne date. Sarebbe una passata di modello su tutto lo
+storico di ogni atleta per ricavare appuntamenti che nessuno ha confermato, cioè il difetto di
+partenza a rovescio: date dedotte invece di date lette male. Chi ha una gara segnata la segna, o
+gliela propone il coach la prossima volta che ne parla.
+
+`ADVICE_GENERATION` sale a **g13**: il prompt cambia, nessun fatto si muove, quindi senza lo scatto
+le frasi già scritte sarebbero rimaste combacianti e chi una data l'ha segnata non avrebbe visto
+cambiare niente.
+
+### Due test che hanno morso mentre si scriveva questo
+
+`ConfirmDialogTest` ha trovato il modulo che toglie una data **senza** `data-confirm`: cancellava al
+primo tocco. Aggiunto, con la domanda che nomina la gara — «sei sicuro di voler togliere «Mezza di
+Verona» dal calendario?» — come vuole la regola che ogni conferma nomini il suo oggetto.
+
+E `ThePaceIsGivenNotDerivedTest.theGenerationWasRaised` fissava la stringa `g12`: falliva al primo
+scatto successivo, su una modifica che con il passo non c'entrava niente. **Un test che si rompe da
+solo è un test che si aggiusta cancellandolo**, ed è il modo in cui una regola scritta una volta
+sparisce. Riscritto per leggere il numero e chiedere che sia *almeno* 12 — da lì in avanti sale e
+basta.

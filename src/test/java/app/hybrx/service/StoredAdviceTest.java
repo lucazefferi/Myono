@@ -1,6 +1,7 @@
 package app.hybrx.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -69,7 +70,8 @@ class StoredAdviceTest {
                 mock(UserService.class),
                 mock(TrainingHistoryService.class),
                 mock(NextWorkoutService.class),
-                mock(PlannedSessionService.class), mock(WeightLogService.class));
+                mock(PlannedSessionService.class), mock(WeightLogService.class),
+                mock(AthleteEventService.class, RETURNS_DEEP_STUBS));
     }
 
     @Test

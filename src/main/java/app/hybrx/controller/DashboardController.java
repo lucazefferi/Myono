@@ -23,6 +23,7 @@ import app.hybrx.model.AthleteGoal;
 import app.hybrx.security.CurrentUser;
 import app.hybrx.util.RenderTrace;
 import app.hybrx.security.CurrentUserProvider;
+import app.hybrx.service.AthleteEventService;
 import app.hybrx.service.DailyCheckInService;
 import app.hybrx.service.DailyEnergyService;
 import app.hybrx.service.DashboardCommentService;
@@ -73,6 +74,7 @@ public class DashboardController {
     private final StravaSubscription stravaSubscription;
     private final CurrentUserProvider currentUserProvider;
     private final CurrentAthlete athlete;
+    private final AthleteEventService athleteEvents;
 
     /**
      * How recent a note has to be for the dashboard to call it new.
@@ -100,7 +102,8 @@ public class DashboardController {
             StravaProperties stravaProperties,
             StravaSubscription stravaSubscription,
             CurrentUserProvider currentUserProvider,
-            CurrentAthlete athlete) {
+            CurrentAthlete athlete,
+            AthleteEventService athleteEvents) {
         this.dashboard = dashboard;
         this.memory = memory;
         this.cardModel = cardModel;
@@ -118,6 +121,7 @@ public class DashboardController {
         this.stravaSubscription = stravaSubscription;
         this.currentUserProvider = currentUserProvider;
         this.athlete = athlete;
+        this.athleteEvents = athleteEvents;
     }
 
     /**
@@ -200,6 +204,14 @@ public class DashboardController {
         // "è finita" on the Monday. NONE every other day and once the week ahead has anything in it.
         // The service decides; the page only draws what it is given.
         model.addAttribute("weekWrapUp", planned.weekWrapUp(user.id()));
+        /*
+          Le date che l'atleta ha segnato: una gara, un test, un rientro, un intervento.
+
+          Con i giorni gia' contati, perche' "fra 23 giorni" e "23 giorni fa" sono la stessa
+          sottrazione con il segno opposto ed e' il segno la cosa che si perde. Il coach aveva
+          chiamato "in arrivo" una gara del giorno prima, leggendo una nota che diceva "oggi".
+        */
+        model.addAttribute("athleteEvents", athleteEvents.forTheDashboard(user.id()));
 
         model.addAttribute("lastSession", last);
         // Two days: the last one the athlete trained and the one before it. Reported from a phone,
