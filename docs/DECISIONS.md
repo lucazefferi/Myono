@@ -5631,6 +5631,23 @@ Lo spessore è di **quattro pixel**, ridotto da sette guardandolo: *«un po' men
 bar»*. A sette il fianco competeva con la faccia — una barra alta sessanta pixel con sette di
 spessore su due lati legge come due oggetti impilati invece che come uno solo con un bordo.
 
+**E la prima versione era una copia, non un fianco.** Un solo `box-shadow` sfalsato disegna una
+seconda barra dietro la prima: dove il bordo è dritto assomiglia a uno spessore, ma **dove il bordo
+curva le due sagome si staccano** e restano due monconi, uno in alto a destra e uno in basso a
+sinistra. Segnati in rosso su uno screenshot: *«unisci gli angoli e dai un po' di ombreggiatura al
+bordo curvo per farlo sembrare solido»*. Non era un difetto di misura — quattro pixel invece di sette
+li rendevano più piccoli, non li toglievano.
+
+Adesso lo spessore è **spazzato**: quattro copie a un pixel l'una dall'altra invece di una sola a
+quattro. Il passo è abbastanza corto che le sagome si toccano sempre, anche lungo le curve, quindi la
+loro unione è un volume continuo e gli angoli si chiudono da soli — è la stessa cosa che fa
+un'estrusione vera, una faccia trascinata lungo una direzione, scritta con gli strumenti che ci sono.
+
+E **l'ombreggiatura è quella che lo rende solido**: ogni passo è più scuro del precedente, dal
+contrasto pieno accanto alla faccia fino a metà strada verso il nero sul fondo. È come un fianco vero
+prende la luce, più chiaro dove affaccia e più scuro dove rientra. Con un colore piatto restava una
+striscia; con la sfumatura diventa uno spigolo.
+
 Il colore a contrasto è **`--accent-2`**, il secondo colore della tavolozza dell'atleta — lo stesso
 che corre nel gradiente del marchio. Un colore fisso avrebbe funzionato su una tavolozza e stonato
 sulle altre nove; questo è per costruzione il colore che sta bene accanto all'accento, e cambia con

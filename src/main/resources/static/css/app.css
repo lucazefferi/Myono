@@ -5032,35 +5032,49 @@ input[type="file"]:hover { border-color: var(--accent-line); }
   /* ---------- lo spessore: la barra diventa un oggetto con un fianco ----------
 
      "Rendiamo la barra tridimensionale aggiungendo uno spessore sfalsato di 45 gradi con colore a
-     contrasto."
+     contrasto." Poi, guardandola: "unisci gli angoli e dai un po' di ombreggiatura al bordo curvo
+     per farlo sembrare solido."
 
-     E' un'estrusione, non un'ombra: offset uguale sui due assi - che e' cosa vuol dire 45 gradi - e
-     raggio di sfocatura ZERO. Una sfocatura, per piccola che sia, la rifa' ombra; il bordo netto e'
-     tutto cio' che distingue "questa scatola ha uno spessore" da "questa scatola e' appoggiata su
-     qualcosa". Sotto c'erano gia' due ombre morbide e restano dov'erano, dietro: sono la distanza
-     dallo schermo, che e' un'altra cosa dallo spessore.
+     LA PRIMA VERSIONE ERA UNA COPIA, NON UN FIANCO, e agli angoli si vedeva. Un solo box-shadow
+     sfalsato disegna una seconda barra dietro la prima: dove il bordo e' dritto il risultato
+     assomiglia a uno spessore, ma dove il bordo curva le due sagome si staccano e restano due
+     monconi - uno in alto a destra e uno in basso a sinistra - segnati in rosso su uno screenshot.
+     Non era un difetto di misura: quattro pixel invece di sette li rendevano piu' piccoli, non li
+     toglievano.
 
-     Verso l'alto a sinistra, e non in basso a destra come vorrebbe un manuale. La barra e' fissata a
-     diciotto pixel dal bordo inferiore: un'estrusione verso il basso finirebbe fuori dallo schermo, e
-     uno spessore tagliato a meta' e' peggio di nessuno spessore.
+     ADESSO LO SPESSORE E' SPAZZATO. Quattro copie a un pixel l'una dall'altra invece di una sola
+     a quattro: il passo e' abbastanza corto che le sagome si toccano sempre, anche lungo le curve,
+     quindi la loro unione e' un volume continuo e gli angoli si chiudono da soli. E' la stessa cosa
+     che fa un'estrusione vera - una faccia trascinata lungo una direzione - scritta con gli
+     strumenti che ci sono.
 
-     IL COLORE A CONTRASTO E' --accent-2, cioe' il secondo colore della tavolozza dell'atleta - lo
-     stesso che corre nel gradiente del marchio. Un colore fisso avrebbe funzionato su una tavolozza
-     e stonato sulle altre nove; questo e' per costruzione il colore che sta bene accanto
-     all'accento, e cambia con lui. E' lo stesso ragionamento dell'icona dell'evento nella striscia
-     della settimana, che usa --accent-2 per lo stesso motivo.
+     E L'OMBREGGIATURA E' QUELLA CHE LO RENDE SOLIDO. Ogni passo e' piu' scuro del precedente, dal
+     contrasto pieno accanto alla faccia fino a meta' strada verso il nero sul fondo: e' come un
+     fianco vero prende la luce, piu' chiaro dove affaccia e piu' scuro dove rientra. Con un colore
+     piatto restava una striscia; con la sfumatura diventa uno spigolo.
 
-     Lo spessore segue lo skew dello pseudo-elemento, perche' e' un'ombra di QUESTA scatola: il
-     fianco viene inclinato come la faccia, che e' cio' che lo fa leggere come un solido invece che
-     come una seconda barra dietro la prima. */
-  /* Quattro e non sette: "un po' meno spessore sulla bar". A sette il fianco competeva con la
-     faccia - una barra alta sessanta pixel con sette di spessore su due lati legge come due oggetti
-     impilati invece che come uno solo con un bordo. Quattro basta a dire che c'e' un volume e non
-     abbastanza a diventare una seconda barra. */
-  --bar-extrude: 4px;
+     Sfocatura ZERO su tutti e cinque i passi. E' quello che separa "questa scatola ha uno spessore"
+     da "questa scatola e' appoggiata su qualcosa", e le due ombre morbide in fondo restano dove
+     erano: quelle sono la distanza dallo schermo, che e' un'altra cosa.
+
+     VERSO L'ALTO A SINISTRA, e non in basso a destra come vorrebbe un manuale: la barra e' fissata a
+     diciotto pixel dal bordo inferiore, e uno spessore verso il basso finirebbe tagliato dallo
+     schermo. Uno spessore tagliato a meta' e' peggio di nessuno spessore.
+
+     IL COLORE E' --accent-2, il secondo colore della tavolozza dell'atleta - lo stesso che corre nel
+     gradiente del marchio. Un colore fisso avrebbe funzionato su una tavolozza e stonato sulle altre
+     nove; questo e' per costruzione il colore che sta bene accanto all'accento, e cambia con lui.
+
+     Tutto su ::before perche' la barra non puo' avere un transform - lo consegnerebbe al
+     compositore, che i browser mobili riposizionano un fotogramma tardi durante lo scorrimento. Il
+     vantaggio secondario e' che il fianco eredita lo skew della faccia, ed e' quello che lo fa
+     leggere come un solido inclinato invece che come una barra dritta dietro una storta. */
   box-shadow:
     inset 0 1px 0 color-mix(in srgb, var(--ink) 12%, transparent),
-    calc(var(--bar-extrude) * -1) calc(var(--bar-extrude) * -1) 0 0 var(--accent-2),
+    -1px -1px 0 0 var(--accent-2),
+    -2px -2px 0 0 color-mix(in srgb, var(--accent-2) 84%, #000),
+    -3px -3px 0 0 color-mix(in srgb, var(--accent-2) 68%, #000),
+    -4px -4px 0 0 color-mix(in srgb, var(--accent-2) 54%, #000),
     0 2px 6px rgb(0 0 0 / .30),
     0 14px 34px rgb(0 0 0 / .45);
 }
