@@ -83,16 +83,35 @@ class AgendaPageTest {
         assertThat(page).contains("@{/planned(day=${cell.isoDay()})}");
         assertThat(page)
                 .as("only from today onwards")
-                .contains("th:if=\"${cell.isPlannable()}\"")
-                .contains("th:unless=\"${cell.isPlannable()}\"");
+                .contains("th:if=\"${cell.isPlannable() and !cell.hasEvent()}\"")
+                .contains("th:if=\"${!cell.isPlannable() and !cell.hasEvent()}\"");
+        // E una casella con una data segnata porta a quella data, non al modulo delle sedute:
+        // "anche toccando dal calendario del mese deve aprirmi un form per modificare o cancellare
+        // un evento". Vale anche all'indietro - non si programma nel passato, ma una gara di ieri
+        // si corregge eccome, ed e' proprio il caso in cui la data era sbagliata.
+        assertThat(page)
+                .as("una casella con un evento porta all'evento, anche nel passato")
+                .contains("th:if=\"${cell.hasEvent()}\"")
+                .contains("@{/events(edit=${cell.eventId()})}");
         assertThat(page)
                 .as("and the form opens on the day that was tapped")
                 .contains("th:value=\"${chosenDay}\"");
-        // Il modulo sta subito sotto il calendario, e il titolo li apre tutti e due: erano separati
-        // da una carta intera, quindi toccare un giorno portava a un modulo che non si vedeva.
-        assertThat(page.indexOf("#{planned.manual.heading}"))
-                .as("the heading opens the calendar")
-                .isLessThan(page.indexOf("class=\"agenda-month\""));
+        // IL CALENDARIO E' SALITO IN CIMA, sopra tutto il resto: chiesto indicando il punto.
+        //
+        // Stava in fondo, attaccato al modulo di inserimento, e i due si tenevano per mano - si
+        // tocca un giorno, il modulo si apre su quel giorno. Da allora il calendario ha smesso di
+        // essere solo l'antiporta di quel modulo: porta il conto delle sedute di ogni giorno e la
+        // stella delle date segnate, cioe' e' diventato la mappa del mese, e una mappa si guarda
+        // prima di scendere nei dettagli.
+        //
+        // Il legame con il modulo regge lo stesso, ed e' quello che questo test continua a
+        // sorvegliare: toccare un giorno libero ci porta, con il giorno gia' dentro.
+        assertThat(page.indexOf("class=\"agenda-month\""))
+                .as("il calendario apre la pagina")
+                .isLessThan(page.indexOf("#{planned.manual.heading}"));
+        assertThat(page.indexOf("class=\"agenda-month\""))
+                .as("e sta sopra anche alla settimana e alla proposta del coach")
+                .isLessThan(page.indexOf("class=\"card agenda-week-card\""));
         assertThat(page.indexOf("class=\"agenda-month\""))
                 .as("and the form follows it, inside the same card")
                 .isLessThan(page.indexOf("class=\"planned-form\""));

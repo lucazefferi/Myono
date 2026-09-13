@@ -363,11 +363,10 @@ public class PlannedSessionService {
             // in programma due volte i pesi e ne fa una ha fatto i pesi, e una riga rossa su "pesi"
             // in un giorno in cui e' stato in palestra e' la stessa bugia al contrario.
             java.util.LinkedHashMap<String, Boolean> sports = new java.util.LinkedHashMap<>();
-            // I chilometri previsti, per disciplina, sommati sul giorno: "nelle corse ci va messo
-            // quanti km sono previsti". Vengono solo dal programma - un allenamento registrato ma
-            // non programmato non ha una previsione da mostrare, e inventargliene una qui vorrebbe
-            // dire scrivere sotto "Corsa" una cifra che nessuno ha deciso.
-            java.util.LinkedHashMap<String, java.math.BigDecimal> km = new java.util.LinkedHashMap<>();
+            // Quali discipline del giorno sono state DAVVERO fatte. "Non saltata" non basta: copre
+            // anche quelle ancora da venire, e una spunta su una seduta di giovedi' sarebbe
+            // l'applicazione che si prende un allenamento che non e' successo.
+            java.util.LinkedHashSet<String> fatte = new java.util.LinkedHashSet<>();
             boolean trained = false;
             boolean plannedAndGone = false;
             boolean plannedAhead = false;
@@ -381,13 +380,10 @@ public class PlannedSessionService {
                 // strip cannot draw a cross on a day the athlete demonstrably trained.
                 Activity matching = claim(loose, session, dayOfColumn, zone);
 
-                if (session.distanceKm() != null) {
-                    km.merge(session.sportSuffix(), session.distanceKm(), java.math.BigDecimal::add);
-                }
-
                 if (session.isDone() || matching != null) {
                     trained = true;
                     sports.put(session.sportSuffix(), false);
+                    fatte.add(session.sportSuffix());
                 } else if (!session.isOpen() || dayOfColumn.isBefore(today)) {
                     // Skipped on purpose, or the day went by with nothing recorded. One mark either
                     // way: the session did not happen. Skipped counts on the day it was skipped,
@@ -405,8 +401,10 @@ public class PlannedSessionService {
                 if (activity.getStartTime().atZone(zone).toLocalDate().equals(dayOfColumn)) {
                     // Un allenamento registrato e' un fatto: sovrascrive anche una riga rossa messa
                     // poco fa da una seduta della stessa disciplina rimasta aperta.
-                    sports.put(SportType.normalize(activity.getSportType()).name()
-                            .toLowerCase(Locale.ROOT), false);
+                    String suffisso = SportType.normalize(activity.getSportType()).name()
+                            .toLowerCase(Locale.ROOT);
+                    sports.put(suffisso, false);
+                    fatte.add(suffisso);
                     trained = true;
                     loose.remove(activity);
                 }
@@ -424,7 +422,7 @@ public class PlannedSessionService {
             days.add(new WeekAtAGlance.Day(dayOfColumn,
                     sports.entrySet().stream()
                             .map(riga -> new WeekAtAGlance.Sport(riga.getKey(), riga.getValue(),
-                                    km.get(riga.getKey())))
+                                    fatte.contains(riga.getKey())))
                             .sorted(java.util.Comparator.comparingInt(
                                     sport -> SportType.readingOrder(sport.name())))
                             .toList(),
@@ -716,6 +714,17 @@ public class PlannedSessionService {
         /** Se su questa casella c'e' una data segnata. */
         public boolean hasEvent() {
             return !events.isEmpty();
+        }
+
+        /**
+         * L'id della data da aprire toccando la casella, o {@code null} se non ce n'e' nessuna.
+         *
+         * <p>La prima, quando ce ne fossero due lo stesso giorno. Una casella e' un collegamento
+         * solo e deve portare da qualche parte; la seconda si raggiunge dall'elenco sulla home, che
+         * le mostra tutte. Sceglierne una e' meglio che non essere cliccabili affatto.
+         */
+        public java.util.UUID eventId() {
+            return events.isEmpty() ? null : events.get(0).id();
         }
 
         /**

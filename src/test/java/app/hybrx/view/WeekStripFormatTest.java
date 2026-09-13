@@ -54,8 +54,19 @@ class WeekStripFormatTest {
         return new Day(on, List.of(sports), state);
     }
 
-    private static Sport sport(String name, boolean missed, String km) {
-        return new Sport(name, missed, km == null ? null : new java.math.BigDecimal(km));
+    /**
+     * Una disciplina di un giorno gia' passato: o fatta, o saltata.
+     *
+     * <p>Il terzo caso - ne' fatta ne' saltata, cioe' ancora da venire - ha il suo costruttore
+     * esplicito qui sotto, perche' e' esattamente quello su cui un campo solo mentirebbe.
+     */
+    private static Sport sport(String name, boolean missed) {
+        return new Sport(name, missed, !missed);
+    }
+
+    /** Una disciplina ancora da fare: non saltata e non fatta. */
+    private static Sport ahead(String name) {
+        return new Sport(name, false, false);
     }
 
     /**
@@ -69,7 +80,7 @@ class WeekStripFormatTest {
     @DisplayName("dove non c'è niente in programma, il cerchio porta il giorno del mese")
     void anEmptyDayShowsItsDateInstead() {
         String html = render(new WeekAtAGlance(List.of(
-                day(MONDAY, State.DONE, sport("running", false, "5.0")),
+                day(MONDAY, State.DONE, sport("running", false)),
                 day(MONDAY.plusDays(4), State.REST))));
 
         assertThat(html)
@@ -91,7 +102,7 @@ class WeekStripFormatTest {
     @DisplayName("dove c'è un allenamento, il cerchio porta la disciplina e non il numero")
     void aTrainedDayShowsItsDiscipline() {
         String html = render(new WeekAtAGlance(List.of(
-                day(MONDAY, State.DONE, sport("strength", false, null)))));
+                day(MONDAY, State.DONE, sport("strength", false)))));
 
         assertThat(html).contains("week-disc");
         assertThat(html)
@@ -113,13 +124,12 @@ class WeekStripFormatTest {
     void asecondDisciplineIsADot() {
         String html = render(new WeekAtAGlance(List.of(
                 day(MONDAY, State.DONE,
-                        sport("strength", false, null), sport("walking", false, "2.0")))));
+                        sport("strength", false), sport("walking", false)))));
 
         assertThat(html).contains("week-more");
         assertThat(html)
-                .as("i chilometri della seconda restano scritti sotto il cerchio: è la cosa che il"
-                        + " puntino non può dire")
-                .contains("2 km");
+                .as("e sotto il cerchio si scopre quale sia: il puntino dice che c'è, non che cosa")
+                .contains("Camminata");
     }
 
     /**
@@ -138,12 +148,14 @@ class WeekStripFormatTest {
     @DisplayName("l'icona del cerchio non si ripete nella riga sotto")
     void theCircleIsNotDrawnTwice() {
         String oneSport = render(new WeekAtAGlance(List.of(
-                day(MONDAY, State.DONE, sport("running", false, "5.0")),
+                day(MONDAY, State.DONE, sport("running", false)),
                 day(MONDAY.plusDays(1), State.REST))));
 
         assertThat(oneSport)
-                .as("i chilometri restano: sono la cosa che il cerchio non può dire")
-                .contains("5 km");
+                .as("e i chilometri non ci sono più: \"togli km e minuti da sotto le attività nella"
+                        + " settimana rapida, quelle info le vede dall'ultima attività o dallo"
+                        + " storico\"")
+                .doesNotContain("km");
         // Contate sull'etichetta per lo screen reader e non sul nome del frammento: le icone
         // arrivano nella pagina come SVG in chiaro, quindi "sport-running" nel markup reso non c'e'.
         // L'etichetta invece accompagna ogni icona disegnata, che e' esattamente cio' che si conta.
@@ -163,7 +175,7 @@ class WeekStripFormatTest {
     void theOtherDisciplinesKeepTheirIcon() {
         String html = render(new WeekAtAGlance(List.of(
                 day(MONDAY, State.DONE,
-                        sport("strength", false, null), sport("running", true, null)))));
+                        sport("strength", false), sport("running", true)))));
 
         assertThat(html)
                 .as("la corsa che non c'e' stata, barrata: il giorno smette di prendersi il credito"
@@ -193,15 +205,19 @@ class WeekStripFormatTest {
     @DisplayName("la spunta verde sta solo su ciò che è stato fatto")
     void onlyADoneDayGetsTheTick() {
         assertThat(render(new WeekAtAGlance(List.of(
-                day(MONDAY, State.DONE, sport("running", false, "5.0"))))))
+                day(MONDAY, State.DONE, sport("running", false))))))
                 .contains("week-done-tick");
 
-        for (State other : List.of(State.AHEAD, State.MISSED)) {
-            assertThat(render(new WeekAtAGlance(List.of(
-                    day(MONDAY, other, sport("running", false, "5.0"))))))
-                    .as("%s non ha niente da spuntare", other)
-                    .doesNotContain("week-done-tick");
-        }
+        assertThat(render(new WeekAtAGlance(List.of(
+                day(MONDAY, State.AHEAD, ahead("running"))))))
+                .as("una seduta ancora da fare non e' saltata E non e' fatta: spuntarla sarebbe"
+                        + " l'applicazione che si prende un allenamento che non e' successo")
+                .doesNotContain("week-done-tick");
+
+        assertThat(render(new WeekAtAGlance(List.of(
+                day(MONDAY, State.MISSED, sport("running", true))))))
+                .as("e una saltata non ha niente da spuntare")
+                .doesNotContain("week-done-tick");
     }
 
     /**
@@ -236,8 +252,12 @@ class WeekStripFormatTest {
                 .contains(".day-missed .week-disc::after");
 
         assertThat(block(css, ".week-done-tick {"))
-                .as("la spunta è verde: è l'unico verde della striscia, quindi non si confonde")
-                .contains("background: var(--ok)");
+                .as("la spunta non ha più la pastiglia verde — \"togli il pallino verde e mettici la"
+                        + " spunta nera/bianca in base alla palette\" — e --ink è proprio quello:"
+                        + " nero sul tema chiaro, bianco su quello scuro, senza due regole da tenere"
+                        + " in pari")
+                .contains("color: var(--ink)")
+                .doesNotContain("var(--ok)");
     }
 
     /** Il corpo di una regola, dalla graffa alla graffa. */

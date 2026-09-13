@@ -218,6 +218,24 @@
         <path d="M16.1 2.2C17.47 1.88 16.87 2.14 17.23 2.3C17.6 2.46 18.06 2.84 18.3 3.13C18.54 3.42 18.64 3.66 18.67 4.03C18.69 4.41 18.7 4.99 18.47 5.4C18.23 5.81 18.23 6.08 17.27 6.5L12.7 7.9L15.5 12.43L15.4 10.4C15.55 9.78 15.91 9.13 16.4 8.7C16.89 8.27 17.69 7.9 18.37 7.83C19.04 7.77 19.92 8.06 20.43 8.3C20.95 8.54 21.21 8.9 21.47 9.27C21.73 9.63 21.92 10.04 22 10.5C22.08 10.96 22.1 11.54 21.97 12.03C21.83 12.53 21.48 13.11 21.2 13.47C20.92 13.83 20.63 14.02 20.27 14.2C19.9 14.38 19.46 14.54 19 14.57C18.54 14.59 17.97 14.54 17.5 14.37L16.2 13.5L17.23 15.3L6.13 13.7L9.6 11.53L7.3 7.67C6.91 6.78 7.15 6.67 7.23 6.23C7.32 5.8 7.51 5.4 7.8 5.07C8.09 4.73 7.62 4.71 9 4.23C10.38 3.76 14.73 2.52 16.1 2.2ZM4.63 15.2C6.14 15.08 6.53 15.13 8.63 15.4C10.73 15.67 15.26 16.58 17.23 16.8C19.21 17.02 19.3 16.83 20.47 16.7L24.23 16.03L24.8 16.97L23.93 17.6C23.03 17.82 20.76 18.2 19.4 18.3C18.04 18.4 17.99 18.47 15.8 18.2C13.61 17.93 8.41 16.92 6.23 16.7C4.06 16.48 3.82 16.76 2.77 16.9C1.71 17.04 0.49 17.52 -0.1 17.53L-0.8 16.97L-0.43 16.1C0.47 15.81 3.12 15.32 4.63 15.2ZM4.6 18.7C6.08 18.59 6.53 18.63 8.63 18.9C10.73 19.17 15.23 20.08 17.2 20.3C19.17 20.52 19.29 20.33 20.47 20.2L24.23 19.53L24.8 20.47L23.93 21.1C23.03 21.32 20.76 21.7 19.4 21.8C18.04 21.9 17.99 21.97 15.8 21.7C13.61 21.43 8.41 20.42 6.23 20.2C4.06 19.98 3.82 20.26 2.77 20.4C1.71 20.54 0.49 21.02 -0.1 21.03L-0.8 20.47L-0.27 19.53C0.63 19.24 3.12 18.81 4.6 18.7Z"/>
     </svg>
 
+    <!--/*
+      La stella: il giorno del calendario su cui c'e' una data segnata.
+
+      "Nel calendario del mese metti icona della stella in colore evidenziato per la data
+      dell'evento." Prima era un puntino, che diceva "qui c'e' qualcosa" senza dire cosa - e nella
+      stessa casella c'e' gia' un altro pallino, quello che conta le sedute. Due puntini di due
+      colori in un quadratino da quaranta pixel sono due cose da imparare; una stella e un numero
+      sono due cose che si riconoscono.
+
+      CALCOLATA, non ricalcata. Una stella a cinque punte e' dieci vertici alternati fra due raggi:
+      e' trigonometria, non un disegno, quindi i numeri qui sotto si possono verificare a mente - a
+      differenza di tutte le altre sagome di questo file, che vanno ricalcate proprio perche' a mente
+      non si verificano.
+    */-->
+    <svg th:case="'star'" class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M12 2L14.7 8.68L21.89 9.19L16.37 13.82L18.11 20.81L12 17L5.89 20.81L7.63 13.82L2.11 9.19L9.3 8.68Z"/>
+    </svg>
+
     <!--/* Il kettlebell: CrossFit e Hyrox. Un obiettivo e non una disciplina, quindi il nome non
          comincia per "sport-": quelle due si allenano in palestra e si dichiarano fra gli obiettivi,
          e dare loro il bilanciere le confonderebbe con la palestra e basta. */-->

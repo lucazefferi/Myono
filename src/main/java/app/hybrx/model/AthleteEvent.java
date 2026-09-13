@@ -61,6 +61,20 @@ public class AthleteEvent {
         this.createdAt = Instant.now();
     }
 
+    /**
+     * La corregge: il giorno, il tipo, il nome, la nota.
+     *
+     * <p>Tutto tranne di chi e' e quando e' stata scritta. Un metodo solo e non quattro setter: una
+     * data segnata si corregge come una cosa sola - chi apre il modulo ha davanti tutti e quattro i
+     * campi - e quattro setter sarebbero quattro modi di lasciarla a meta'.
+     */
+    public void correct(LocalDate when, EventKind what, String name, String extra) {
+        this.eventOn = when;
+        this.kind = what;
+        this.title = name;
+        this.note = extra;
+    }
+
     public UUID getId() {
         return id;
     }

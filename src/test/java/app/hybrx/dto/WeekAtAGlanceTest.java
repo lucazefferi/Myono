@@ -43,41 +43,47 @@ class WeekAtAGlanceTest {
 
         List<WeekAtAGlance.Day> withARun = new java.util.ArrayList<>(quiet);
         withARun.set(2, new WeekAtAGlance.Day(monday.plusDays(2),
-                List.of(new WeekAtAGlance.Sport("running", false, null)), WeekAtAGlance.State.DONE));
+                List.of(new WeekAtAGlance.Sport("running", false, true)), WeekAtAGlance.State.DONE));
         assertThat(new WeekAtAGlance(withARun).isEmpty()).isFalse();
     }
 
 
     /**
-     * I chilometri previsti, sotto il nome della disciplina.
+     * Fatta, saltata, e la terza che non è né l'una né l'altra.
      *
-     * <p>Chiesto guardando la striscia: <i>"nelle corse ci va messo quanti km sono previsti"</i>.
-     * "Corsa" il martedi' e "Corsa" la domenica erano la stessa parola per sette chilometri e
-     * ventuno.
+     * <p><b>Chiesto guardando la striscia:</b> <i>"tutte le attività eseguite devono avere
+     * spunta"</i>. Servono due campi e non uno, ed è la cosa che questo test sorveglia: <b>«non
+     * saltata» non vuol dire «fatta»</b>. Una seduta di giovedì, di martedì, non è saltata e non è
+     * fatta — è ancora da venire, e una spunta lì sarebbe l'applicazione che si prende un allenamento
+     * che non è successo.
+     *
+     * <p>Un campo solo sarebbe passato per mesi: su una settimana già trascorsa i due significati
+     * coincidono, e il difetto si vedrebbe soltanto guardando una colonna di domani.
+     *
+     * <p>I chilometri qui non ci sono più. C'erano ed erano stati chiesti — <i>"nelle corse ci va
+     * messo quanti km sono previsti"</i> — quando la colonna portava il nome della disciplina; poi la
+     * colonna è diventata una sagoma in un cerchio e sono stati tolti: <i>"togli km e minuti da sotto
+     * le attività nella settimana rapida"</i>.
      */
     @Test
-    @DisplayName("una disciplina porta i chilometri previsti, e solo dove ce ne sono")
-    void aSportCarriesItsPlannedDistance() {
-        WeekAtAGlance.Sport corsa =
-                new WeekAtAGlance.Sport("running", false, new java.math.BigDecimal("7.5"));
-        WeekAtAGlance.Sport palestra = new WeekAtAGlance.Sport("strength", false, null);
+    @DisplayName("\"non saltata\" non vuol dire \"fatta\": sono due cose diverse")
+    void notMissedIsNotTheSameAsDone() {
+        WeekAtAGlance.Sport fatta = new WeekAtAGlance.Sport("running", false, true);
+        WeekAtAGlance.Sport ancoraDaFare = new WeekAtAGlance.Sport("running", false, false);
+        WeekAtAGlance.Sport saltata = new WeekAtAGlance.Sport("strength", true, false);
 
-        assertThat(corsa.hasKm()).isTrue();
-        assertThat(corsa.kmLabel(Locale.ITALY)).isEqualTo("7,5");
-        assertThat(corsa.kmLabel(Locale.UK))
-                .as("la stessa cifra, nella lingua di chi guarda")
-                .isEqualTo("7.5");
-        assertThat(new WeekAtAGlance.Sport("running", false, new java.math.BigDecimal("7.0"))
-                .kmLabel(Locale.ITALY))
-                .as("nessun decimale quando e' tondo, come ovunque altrove")
-                .isEqualTo("7");
+        assertThat(fatta.done()).isTrue();
+        assertThat(fatta.missed()).isFalse();
 
-        assertThat(palestra.hasKm())
-                .as("la palestra non si misura in chilometri e la colonna non deve fingere")
+        assertThat(ancoraDaFare.missed())
+                .as("una seduta di giovedì non è saltata")
                 .isFalse();
-        assertThat(new WeekAtAGlance.Sport("walking", false, java.math.BigDecimal.ZERO).hasKm())
-                .as("nemmeno uno zero: e' una distanza che nessuno ha programmato")
+        assertThat(ancoraDaFare.done())
+                .as("e nemmeno fatta: è qui che un campo solo mentirebbe")
                 .isFalse();
+
+        assertThat(saltata.missed()).isTrue();
+        assertThat(saltata.done()).isFalse();
     }
 
     /**
@@ -91,8 +97,8 @@ class WeekAtAGlanceTest {
     void theColumnsKnowWhereTheyAre() {
         LocalDate thursday = LocalDate.of(2026, 8, 20);
         WeekAtAGlance.Day monday = new WeekAtAGlance.Day(LocalDate.of(2026, 8, 17),
-                List.of(new WeekAtAGlance.Sport("running", false, null),
-                        new WeekAtAGlance.Sport("strength", false, null)),
+                List.of(new WeekAtAGlance.Sport("running", false, false),
+                        new WeekAtAGlance.Sport("strength", false, false)),
                 WeekAtAGlance.State.DONE);
         WeekAtAGlance.Day wednesday = new WeekAtAGlance.Day(LocalDate.of(2026, 8, 19),
                 List.of(), WeekAtAGlance.State.REST);
@@ -124,9 +130,9 @@ class WeekAtAGlanceTest {
     @DisplayName("un giorno allenato dice anche quale disciplina non e' successa")
     void aTrainedDayStillNamesWhatWasMissed() {
         WeekAtAGlance.Day friday = new WeekAtAGlance.Day(LocalDate.of(2026, 8, 21),
-                List.of(new WeekAtAGlance.Sport("running", true, null),
-                        new WeekAtAGlance.Sport("strength", false, null),
-                        new WeekAtAGlance.Sport("walking", false, null)),
+                List.of(new WeekAtAGlance.Sport("running", true, false),
+                        new WeekAtAGlance.Sport("strength", false, false),
+                        new WeekAtAGlance.Sport("walking", false, false)),
                 WeekAtAGlance.State.DONE);
 
         assertThat(friday.isDone()).as("si e' allenato, quindi il giorno prende la spunta").isTrue();

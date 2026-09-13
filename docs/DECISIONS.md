@@ -5186,3 +5186,76 @@ basta.
 
 **Il peso non ha icona, di proposito.** Perdere o prendere peso non è un attrezzo né un gesto, e
 l'unica sagoma disponibile — una bilancia — direbbe «pesati», che è un'altra cosa.
+
+---
+
+## 2026-09-13 (11) — La spunta su ciò che è stato fatto, e le date si correggono
+
+### «Non saltata» non vuol dire «fatta»
+
+*«Tutte le attività eseguite devono avere spunta.»* Sembra una modifica al foglio di stile ed è una
+modifica al dato: la striscia sapeva solo se una disciplina era **saltata**, e «non saltata» copre
+due cose diverse — una seduta fatta e una ancora da venire. Una spunta sulla seconda sarebbe
+l'applicazione che si prende un allenamento che non è successo.
+
+Quindi `Sport` ha due campi, `missed` e `done`, e non uno negato. È il tipo di difetto che sarebbe
+passato per mesi: **su una settimana già trascorsa i due significati coincidono**, e si vede solo
+guardando una colonna di domani. `WeekAtAGlanceTest` lo tiene fermo con i tre casi affiancati.
+
+La spunta è **senza pastiglia verde** — *«togli il pallino verde e mettici la spunta nera/bianca in
+base alla palette»*. Il verde era l'unico della striscia e proprio per questo tirava l'occhio più
+della sagoma che accompagnava: sette pastiglie verdi in fila si leggevano prima delle sette
+discipline, che sono la cosa per cui la striscia esiste. `--ink` è letteralmente «nera/bianca in base
+alla palette»: è il colore del testo, quindi gira da solo fra i due temi senza due regole da tenere
+in pari.
+
+### Via i chilometri da sotto le colonne
+
+*«Togli km e minuti da sotto le attività nella settimana rapida, quelle info le vede direttamente
+dall'ultima attività o dallo storico.»*
+
+Erano stati chiesti proprio lì — *«nelle corse ci va messo quanti km sono previsti»* — e la ragione
+era buona: allora la colonna portava il **nome** della disciplina, e «Corsa» il martedì e «Corsa» la
+domenica erano la stessa parola per sette chilometri e ventuno. Poi la colonna è diventata una sagoma
+dentro un cerchio: la cifra sotto non disambigua più niente, e la striscia dice COSA e SE, non QUANTO.
+
+Il campo `km` è uscito da `Sport` insieme alla riga che lo stampava: un dato che nessuno legge è un
+dato che il prossimo che lo trova rimette a schermo credendo di correggere una dimenticanza.
+
+### Le date si correggono, non solo si cancellano
+
+*«Gli eventi pianificati devono essere modificabili e/o eliminabili.»* Si poteva solo togliere e
+riscrivere, che per una data sbagliata di un giorno è battere di nuovo tutto — e chi la corregge
+arrivando dal calendario ci arriva proprio perché la data non torna.
+
+**La correzione riscrive anche la nota**, e non è un dettaglio: la nota porta la data dentro — è
+quello che le permette di invecchiare dicendo la verità — quindi una data corretta e una nota vecchia
+sarebbero due risposte diverse alla stessa domanda, con il coach che legge la più sbagliata delle due.
+
+### La stella, e la casella che porta all'evento
+
+*«Nel calendario del mese metti icona della stella in colore evidenziato per la data dell'evento.
+Anche toccando dal calendario del mese deve aprirmi un form per modificare o cancellare un evento.»*
+
+Il puntino diceva «qui c'è qualcosa» senza dire cosa, e nella stessa casella c'è già un altro pallino
+— quello che conta le sedute. Due punti di due colori in un quadratino da quaranta pixel sono due
+cose da imparare; una stella e un numero sono due cose che si riconoscono. La stella sta **fuori dal
+flusso**, in alto a sinistra: in fila con il numero lo spingeva fuori centro, e il numero è la cosa
+per cui la casella esiste.
+
+**La stella è calcolata, non ricalcata**, ed è l'unica sagoma di quel file che lo sia: cinque punte
+sono dieci vertici alternati fra due raggi, cioè trigonometria. I numeri si verificano a mente — a
+differenza di una scarpa, che è esattamente il motivo per cui le altre vanno tracciate.
+
+Una casella con una data segnata porta **all'evento** e non al modulo delle sedute: un giorno con una
+gara sopra, toccato, non sta chiedendo di programmare un allenamento. **Vale anche all'indietro**,
+dove per le sedute non si può andare: non si programma nel passato, ma una gara di ieri si corregge
+eccome — è proprio il caso in cui la data era sbagliata.
+
+### Il calendario sale in cima all'agenda
+
+Chiesto indicando il punto. Stava in fondo, attaccato al modulo di inserimento, e i due si tenevano
+per mano: si tocca un giorno, il modulo si apre su quel giorno. Da allora il calendario ha smesso di
+essere l'antiporta di quel modulo — porta il conto delle sedute di ogni giorno e la stella delle date
+segnate, cioè **è diventato la mappa del mese**, e una mappa si guarda prima di scendere nei
+dettagli. Il legame regge: toccare un giorno libero porta ancora al modulo, con il giorno già dentro.

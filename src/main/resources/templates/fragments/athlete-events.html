@@ -24,8 +24,9 @@
 
 <!--/* Riaperto quando c'e' una risposta da leggere: il salvataggio appena fatto dentro a un riquadro
      chiuso e' un salvataggio che non e' successo, per chi guarda. */-->
-<details th:fragment="athleteEvents" class="manual-entry event-entry"
-         th:attr="open=${eventSaved != null or eventError != null} ? 'open' : null">
+<details th:fragment="athleteEvents" id="evento" class="manual-entry event-entry"
+         th:attr="open=${eventSaved != null or eventError != null or eventEditing != null}
+                  ? 'open' : null">
     <summary class="manual-entry-open">
         <span class="manual-entry-plus" aria-hidden="true">+</span>
         <span th:text="#{event.open}">Add a race or an event</span>
@@ -53,8 +54,9 @@
         */-->
         <ul class="event-list" th:if="${not #lists.isEmpty(athleteEvents)}">
             <li th:each="event : ${athleteEvents}" class="event-row"
+                th:id="'evento-' + ${event.id()}"
                 th:classappend="${event.isPast()} ? 'is-past' : ''">
-                <th:block th:replace="~{fragments/icons :: icon('calendar')}"></th:block>
+                <th:block th:replace="~{fragments/icons :: icon('star')}"></th:block>
                 <span class="event-title" th:text="${event.title()}">Mezza di Verona</span>
                 <span class="event-kind" th:text="#{'event.kind.' + ${event.kindSuffix()}}">Race</span>
                 <span class="event-when">
@@ -70,15 +72,64 @@
                 <span class="event-note" th:if="${event.hasNote()}" th:text="${event.note()}">
                     Voglio stare sui 5:10.
                 </span>
-                <!--/* Chiede prima, come ogni altro comando che cancella qualcosa: una data
-                     tolta per sbaglio si riscrive a mano, ma la si riscrive dopo essersi accorti,
-                     e di una riga sparita da un elenco ci si accorge tardi. */-->
-                <form th:action="@{'/events/' + ${event.id()} + '/delete'}" method="post"
-                      th:attr="data-confirm=#{event.removeConfirm(${event.title()})}"
-                      class="event-drop">
-                    <button class="link-button" type="submit"
-                            th:text="#{event.remove}">Remove</button>
-                </form>
+
+                <!--/*
+                  CORREGGERE, non solo togliere. "Gli eventi pianificati devono essere modificabili
+                  e/o eliminabili": si poteva solo cancellare e riscrivere, che per una data sbagliata
+                  di un giorno e' battere di nuovo tutto.
+
+                  Un <details> come il resto della scheda, quindi si apre dov'e' senza script. Si apre
+                  GIA' APERTO quando si arriva da una casella del calendario del mese - "anche
+                  toccando dal calendario del mese deve aprirmi un form per modificare o cancellare un
+                  evento" - e allora la riga da aprire e' quella che il controller ha messo nel
+                  modello.
+                */-->
+                <details class="event-edit"
+                         th:attr="open=${eventEditing != null and eventEditing.toString() == event.id().toString()}
+                                  ? 'open' : null">
+                    <summary th:text="#{event.edit}">Change</summary>
+
+                    <form th:action="@{'/events/' + ${event.id()}}" method="post"
+                          class="manual-entry-form">
+                        <label th:for="'edit-day-' + ${event.id()}"
+                               th:text="#{event.field.day}">The day</label>
+                        <input type="date" name="eventOn" th:id="'edit-day-' + ${event.id()}"
+                               th:value="${event.eventOn()}" required>
+
+                        <label th:for="'edit-kind-' + ${event.id()}"
+                               th:text="#{event.field.kind}">What is it</label>
+                        <select name="kind" th:id="'edit-kind-' + ${event.id()}" required>
+                            <option th:each="kind : ${T(app.hybrx.model.EventKind).values()}"
+                                    th:value="${kind.name()}"
+                                    th:selected="${kind.name() == event.kind().name()}"
+                                    th:text="#{'event.kind.' + ${kind.messageSuffix()}}">Race</option>
+                        </select>
+
+                        <label th:for="'edit-title-' + ${event.id()}"
+                               th:text="#{event.field.title}">What do you call it</label>
+                        <input name="title" type="text" maxlength="120" required autocomplete="off"
+                               th:id="'edit-title-' + ${event.id()}" th:value="${event.title()}">
+
+                        <label th:for="'edit-note-' + ${event.id()}"
+                               th:text="#{event.field.note}">Anything to add?</label>
+                        <textarea name="note" rows="2" maxlength="300"
+                                  th:id="'edit-note-' + ${event.id()}"
+                                  th:text="${event.note()}"></textarea>
+
+                        <button class="btn btn-secondary" type="submit"
+                                th:text="#{event.save}">Save</button>
+                    </form>
+
+                    <!--/* Chiede prima, come ogni altro comando che cancella qualcosa: una data
+                         tolta per sbaglio si riscrive a mano, ma la si riscrive dopo essersi
+                         accorti, e di una riga sparita da un elenco ci si accorge tardi. */-->
+                    <form th:action="@{'/events/' + ${event.id()} + '/delete'}" method="post"
+                          th:attr="data-confirm=#{event.removeConfirm(${event.title()})}"
+                          class="event-drop">
+                        <button class="link-button" type="submit"
+                                th:text="#{event.remove}">Remove</button>
+                    </form>
+                </details>
             </li>
         </ul>
 

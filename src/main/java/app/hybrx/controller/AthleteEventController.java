@@ -5,6 +5,7 @@ import java.util.UUID;
 
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -63,6 +64,35 @@ public class AthleteEventController {
     }
 
     /**
+     * Ne corregge una.
+     *
+     * <p><b>Chiesto così:</b> <i>"gli eventi pianificati devono essere modificabili e/o
+     * eliminabili"</i>. Si poteva solo togliere e riscrivere, che per una data sbagliata di un
+     * giorno è battere di nuovo tutto — e per chi la corregge dal calendario del mese, dove si arriva
+     * proprio perché la data non torna, è il doppio del lavoro nel momento peggiore.
+     *
+     * <p>Un id che non è di questo atleta non cambia niente: il servizio cerca per id <em>e</em> per
+     * atleta, come ogni cosa qui dentro.
+     */
+    @PostMapping("/events/{eventId}")
+    public String edit(@PathVariable UUID eventId,
+            @RequestParam(required = false)
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate eventOn,
+            @RequestParam(required = false) String kind,
+            @RequestParam(required = false) String title,
+            @RequestParam(required = false) String note,
+            RedirectAttributes redirect) {
+
+        boolean saved = events.change(
+                currentUser.get().id(), eventId, eventOn, EventKind.from(kind), title, note);
+
+        if (!saved) {
+            redirect.addFlashAttribute("eventError", "event.error.incomplete");
+        }
+        return "redirect:/dashboard";
+    }
+
+    /**
      * La toglie.
      *
      * <p>Un id che non è di questo atleta non cambia niente e non dice niente in particolare: non
@@ -73,5 +103,24 @@ public class AthleteEventController {
     public String remove(@PathVariable UUID eventId) {
         events.remove(currentUser.get().id(), eventId);
         return "redirect:/dashboard";
+    }
+
+    /**
+     * La home con una data aperta in correzione.
+     *
+     * <p>Non una pagina sua: il riquadro che le elenca sta sulla home, e una data si corregge dov'è
+     * scritta. Ci si arriva da una casella del calendario del mese — <i>"anche toccando dal
+     * calendario del mese deve aprirmi un form per modificare o cancellare un evento"</i> — e
+     * l'unica cosa che serve è dire alla home quale riga aprire.
+     *
+     * <p>L'id viaggia come parametro e non come percorso perché non è una risorsa diversa: è la
+     * stessa home, con una riga aperta.
+     */
+    @GetMapping("/events")
+    public String open(@RequestParam(required = false) UUID edit, RedirectAttributes redirect) {
+        if (edit != null) {
+            redirect.addFlashAttribute("eventEditing", edit);
+        }
+        return "redirect:/dashboard#evento";
     }
 }

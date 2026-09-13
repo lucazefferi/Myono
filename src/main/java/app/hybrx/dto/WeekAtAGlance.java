@@ -69,32 +69,21 @@ public record WeekAtAGlance(List<Day> days) {
      * @param missed true when this discipline was planned for the day and did not happen - skipped
      *               on purpose, or the day went by without it. A discipline still ahead is not
      *               missed: there is nothing to strike through yet
-     * @param km     the kilometres planned for it that day, already written the way the athlete
-     *               writes them, or null where the plan carried no distance. Asked for looking at
-     *               the strip: <i>"nelle corse ci va messo quanti km sono previsti"</i> - "Corsa" on
-     *               a Tuesday and "Corsa" on a Sunday are the same word for seven kilometres and
-     *               twenty-one, and the column had no way to tell them apart. Summed when a day
-     *               carries two of the same discipline, because the column is one line per
-     *               discipline and the athlete is going to run both of them
+     * @param done   true quando e' stata davvero fatta. <b>Non e' il contrario di {@code missed}</b>,
+     *               ed e' il motivo per cui sono due campi e non uno: una disciplina di giovedi' non
+     *               e' saltata e non e' fatta, e' ancora da venire. Serve alla spunta - <i>"tutte le
+     *               attivita' svolte devono avere spunta"</i> - che su una seduta futura sarebbe
+     *               l'applicazione che si prende un allenamento che non e' successo
+     *
+     * <p><b>I chilometri non ci sono piu'.</b> C'erano, e chiesti: <i>"nelle corse ci va messo quanti
+     * km sono previsti"</i> - perche' allora la colonna portava il NOME della disciplina, e "Corsa"
+     * il martedi' e "Corsa" la domenica erano la stessa parola per sette chilometri e ventuno. Poi la
+     * colonna e' diventata una sagoma dentro un cerchio, la cifra non disambiguava piu' niente, ed e'
+     * stata tolta: <i>"togli km e minuti da sotto le attivita' nella settimana rapida, quelle info le
+     * vede direttamente dall'ultima attivita' o dallo storico"</i>. La striscia dice COSA e SE, non
+     * QUANTO.
      */
-    public record Sport(String name, boolean missed, java.math.BigDecimal km) {
-
-        /** Nothing to print rather than an empty span: a session in minutes has no distance. */
-        public boolean hasKm() {
-            return km != null && km.signum() > 0;
-        }
-
-        /**
-         * The figure, written the way the athlete writes distances everywhere else.
-         *
-         * <p>Formatted here rather than in the service because the athlete's language is a property
-         * of the request, not of the week: the same seven columns are "7,5" for one of them and
-         * "7.5" for another. It borrows {@link PlannedSessionView#kilometres} rather than rounding
-         * again — one rule for "7" and "7,5", in one place.
-         */
-        public String kmLabel(Locale locale) {
-            return PlannedSessionView.kilometres(km, locale);
-        }
+    public record Sport(String name, boolean missed, boolean done) {
     }
 
     /**

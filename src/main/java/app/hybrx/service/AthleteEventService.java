@@ -137,6 +137,39 @@ public class AthleteEventService {
             java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     /**
+     * Ne corregge una che esiste gia'.
+     *
+     * <p><b>Chiesto cosi':</b> <i>"gli eventi pianificati devono essere modificabili e/o
+     * eliminabili"</i>. Si poteva solo togliere e riscrivere, che per una data sbagliata di un giorno
+     * e' battere di nuovo tutto.
+     *
+     * <p><b>La correzione riscrive anche la nota</b>, e non e' un dettaglio: la nota porta la data
+     * dentro - e' quello che le permette di invecchiare dicendo la verita' - quindi una data corretta
+     * e una nota vecchia sarebbero due risposte diverse alla stessa domanda, con il coach che legge
+     * la piu' sbagliata delle due. {@code rememberIfNew} non scrive due volte la stessa frase, quindi
+     * correggere solo il titolo lascia la nota dov'e'.
+     *
+     * <p>La nota vecchia resta, come quando si cancella un evento: diceva cosa l'atleta aveva deciso
+     * quel giorno, ed e' un fatto. Se la correzione era una svista, l'elenco delle note ha il suo
+     * "dimentica".
+     */
+    @Transactional
+    public boolean change(UUID userId, UUID eventId, LocalDate when, EventKind kind,
+            String title, String note) {
+        if (when == null || title == null || title.isBlank()) {
+            return false;
+        }
+        return events.findByIdAndUserId(eventId, userId).map(event -> {
+            String name = trimmed(title, 120);
+            String extra = note == null || note.isBlank() ? null : trimmed(note, 300);
+            event.correct(when, kind, name, extra);
+            remember(userId, when, kind, name, extra);
+            dashboard.invalidate(userId);
+            return true;
+        }).orElse(false);
+    }
+
+    /**
      * Lo toglie. Per id e per atleta, come ogni cosa qui dentro.
      *
      * <p><b>La nota resta.</b> Non e' una svista: la nota dice che il 17/09 c'era una gara in

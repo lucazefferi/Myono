@@ -227,18 +227,28 @@
             <span class="week-more" th:if="${col.hasMore()}" aria-hidden="true"></span>
 
             <!--/*
-              LA SPUNTA DI CIO' CHE E' STATO FATTO. "Effettuate icona nera in cerchio colorato con
-              piccola spunta verde in basso a destra."
+              LA SPUNTA DI CIO' CHE E' STATO ESEGUITO. "Tutte le attivita' eseguite devono avere
+              spunta in basso a destra; togli il pallino verde e mettici la spunta nera/bianca in
+              base alla palette."
 
               Il cerchio pieno diceva gia' "fatto", ma lo diceva con lo stesso mezzo con cui la
               colonna dice tutto il resto - il colore - e per leggerlo bisognava confrontare sette
-              cerchi fra loro. La spunta lo dice da sola, su una colonna sola, e in verde: e' l'unico
-              verde della striscia, quindi non si confonde con niente.
+              cerchi fra loro. La spunta lo dice da sola, su una colonna sola.
+
+              SENZA PASTIGLIA VERDE. Il verde era l'unico della striscia e proprio per questo tirava
+              l'occhio piu' della disciplina che accompagnava: sette pallini verdi in fila si
+              leggevano prima delle sette sagome. Adesso e' un segno e basta, del colore del testo,
+              quindi cambia da solo fra tema chiaro e scuro.
+
+              CONDIZIONATA A "FATTA", non a "non saltata". Sono due cose diverse: una disciplina di
+              giovedi' non e' saltata e non e' fatta, e' ancora da venire.
 
               In basso a destra. Gli altri due angoli sono presi: in alto a sinistra la data segnata,
               in alto a destra "c'e' dell'altro".
             */-->
-            <span class="week-done-tick" th:if="${col.isDone()}" aria-hidden="true">&#10003;</span>
+            <span class="week-done-tick"
+                  th:if="${col.primary() != null and col.primary().done()}"
+                  aria-hidden="true">&#10003;</span>
 
             <!--/*
               IL GIORNO IN CUI C'E' UNA DATA SEGNATA. Chiesto guardando la striscia: "rendi evidente
@@ -260,35 +270,31 @@
         </span>
 
         <!--/*
-          ---------- sotto il cerchio, solo quello che il cerchio NON ha gia' detto ----------
+          ---------- sotto il cerchio, solo le discipline che il cerchio NON ha disegnato ----------
 
-          "Non ha senso ripetere due volte le stesse icone." Qui sotto passava una riga per ogni
-          disciplina del giorno, icona compresa: un martedi' di sola corsa disegnava la scarpa nel
-          cerchio e la stessa scarpa cinque pixel piu' giu', a due misure, per dire una cosa sola. Su
-          sette colonne erano sette ripetizioni.
+          Due passaggi hanno svuotato questo posto, e valgono tutti e due come promemoria di cosa NON
+          rimettere.
 
-          Adesso la divisione e' netta:
+          PRIMA le icone: "non ha senso ripetere due volte le stesse icone". Qui passava una riga per
+          ogni disciplina del giorno, icona compresa, quindi un martedi' di sola corsa disegnava la
+          scarpa nel cerchio e la stessa scarpa cinque pixel piu' giu'. Sette colonne, sette
+          ripetizioni.
 
-          - I CHILOMETRI DELLA PRIMA, senza la sua icona. Il cerchio dice gia' che disciplina e' -
-            "5 km" sotto una scarpa e' inequivocabile - e i chilometri sono la cosa che il cerchio
-            non puo' dire: "Corsa" il martedi' e "Corsa" la domenica erano la stessa parola per
-            sette chilometri e ventuno.
+          POI i chilometri: "togli km e minuti da sotto le attivita' nella settimana rapida, quelle
+          info le vede direttamente dall'ultima attivita' o dallo storico". Erano stati chiesti qui -
+          "nelle corse ci va messo quanti km sono previsti" - quando la colonna portava il NOME della
+          disciplina e "Corsa" il martedi' e "Corsa" la domenica erano la stessa parola per sette
+          chilometri e ventuno. Adesso la colonna e' una sagoma dentro un cerchio: la cifra sotto non
+          disambigua piu' niente, e la striscia serve a vedere COSA e SE, non QUANTO.
 
-          - LE ALTRE, con la loro icona, perche' quelle il cerchio non le ha disegnate. Le annuncia
-            il puntino in alto a destra; qui si scopre quali sono.
+          Resta una cosa sola: le discipline che il cerchio non ha potuto disegnare, perche' ne
+          disegna una. Le annuncia il puntino in alto a destra; qui si scopre quali sono.
 
-          Barrate quelle che non sono state fatte. "Venerdi' avevo in programma corsa ma ho fatto
-          palestra e camminata, lui le ha rilevate correttamente ma mi spunta la corsa anche come
-          fatta, quando non l'ho fatta": il giorno era un giorno in cui si e' allenato, quindi
-          prendeva il segno, e sotto stavano nomi indistinguibili.
+          Barrate quelle che non sono state fatte, spuntate quelle eseguite. "Venerdi' avevo in
+          programma corsa ma ho fatto palestra e camminata, lui le ha rilevate correttamente ma mi
+          spunta la corsa anche come fatta, quando non l'ho fatta."
         */-->
         <span class="week-sport">
-            <span class="week-sport-item" th:if="${col.primary() != null and col.primary().hasKm()}"
-                  th:classappend="${col.primary().missed()} ? 'week-sport-missed' : ''">
-                <span class="week-km"
-                      th:text="${col.primary().kmLabel(#locale)} + ' km'">7 km</span>
-            </span>
-
             <span th:each="sport : ${col.others()}" class="week-sport-item"
                   th:classappend="${sport.missed()} ? 'week-sport-missed' : ''">
                 <!--/*
@@ -306,8 +312,12 @@
                           th:text="#{'sport.short.' + ${sport.name()}}">Corsa</span>
                 </span>
                 <span class="sr-only" th:text="#{'sport.short.' + ${sport.name()}}">Corsa</span>
-                <span class="week-km" th:if="${sport.hasKm()}"
-                      th:text="${sport.kmLabel(#locale)} + ' km'">7 km</span>
+                <!--/* "Tutte le attivita' eseguite devono avere spunta": anche queste, che sono
+                     attivita' del giorno esattamente come quella nel cerchio. La spunta sta
+                     sull'icona e non sulla riga, cosi' resta in basso a destra del segno che
+                     accompagna - come quella sopra. */-->
+                <span class="week-done-tick week-done-tick-sm" th:if="${sport.done()}"
+                      aria-hidden="true">&#10003;</span>
             </span>
         </span>
     </li>

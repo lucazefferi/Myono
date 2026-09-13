@@ -8140,14 +8140,20 @@ body.is-dragging-session * {
 /* Oggi resta oggi: l'anello dell'accento vince su quello della data segnata quando cadono insieme,
    perche' "dove sono" si legge prima di "cosa c'e'". */
 .agenda-month-today.agenda-month-event > * { box-shadow: inset 0 0 0 1.5px var(--accent); }
-.agenda-month-flag {
+/* La stella del giorno con una data segnata. Era un puntino, che diceva "qui c'e' qualcosa" senza
+   dire cosa - e nella stessa casella c'e' gia' un altro pallino, quello che conta le sedute: due
+   punti di due colori in un quadratino da quaranta pixel sono due cose da imparare.
+
+   IN ALTO A SINISTRA E FUORI DAL FLUSSO. In fila con il numero lo spingeva fuori centro, e il
+   numero e' la cosa per cui la casella esiste. L'angolo in basso a destra e' preso dal conto delle
+   sedute, e i due possono capitare sullo stesso giorno. */
+.agenda-month-cell .ico {
   position: absolute;
-  left: 4px;
-  top: 4px;
-  width: 6px;
-  height: 6px;
-  border-radius: 999px;
-  background: var(--accent-2);
+  left: 3px;
+  top: 3px;
+  width: 11px;
+  height: 11px;
+  color: var(--accent-2);
 }
 .agenda-month-dot {
   position: absolute;
@@ -8922,23 +8928,31 @@ body.is-dragging-session * {
   border-color: var(--accent);
   color: var(--on-accent);
 }
-/* La spunta: l'unico verde della striscia, quindi non si confonde con niente. Il bordino e' lo
-   sfondo della tessera, se no appoggiata sul cerchio pieno si legge come una tacca del cerchio. */
+/* La spunta di cio' che e' stato eseguito: un segno e basta, senza pastiglia.
+
+   Era un pallino verde. Il verde era l'unico della striscia e proprio per questo tirava l'occhio
+   piu' della disciplina che accompagnava - sette pastiglie verdi in fila si leggevano prima delle
+   sette sagome, che sono la cosa per cui la striscia esiste. Chiesto di toglierla: "togli il pallino
+   verde e mettici la spunta nera/bianca in base alla palette".
+
+   --ink e' proprio "nera/bianca in base alla palette": e' il colore del testo, quindi nero sul tema
+   chiaro e bianco su quello scuro, senza due regole da tenere in pari. Il contorno nel colore della
+   tessera la stacca dal cerchio pieno su cui si appoggia. */
 .week-done-tick {
   position: absolute;
-  right: -2px;
-  bottom: -2px;
-  width: 13px;
-  height: 13px;
-  border-radius: 999px;
-  background: var(--ok);
-  color: var(--bg);
-  font-size: 9px;
+  right: -3px;
+  bottom: -4px;
+  font-size: 12px;
   font-weight: 700;
-  line-height: 13px;
-  text-align: center;
-  box-shadow: 0 0 0 2px var(--accent-soft);
+  line-height: 1;
+  color: var(--ink);
+  text-shadow:
+    0 0 2px var(--card), 0 0 2px var(--card), 0 0 2px var(--card), 0 0 2px var(--card);
 }
+/* Quella sulle discipline disegnate sotto il cerchio: stesso segno, misura minore, perche' anche
+   l'icona che accompagna e' minore. */
+.week-sport-item { position: relative; }
+.week-done-tick-sm { font-size: 10px; right: -4px; bottom: 4px; }
 
 /* PROGRAMMATA: l'icona e basta. Niente cerchio e niente sfondo - non c'e' niente da riempire,
    perche' non ne e' ancora stato niente. Riempirlo sarebbe l'applicazione che si prende una seduta
