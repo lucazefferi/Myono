@@ -5017,25 +5017,38 @@ x=8, la camminata un'altra più larga e più bassa che partiva da x=4. Due diseg
 parenti, e dentro due cerchi da diciassette pixel si leggevano come due oggetti che non c'entrano
 niente.
 
-### Le icone, rifatte sui ritagli
+### Le icone: due tentativi a mano, poi ricalcate dai file
 
-Poi sono arrivati i ritagli, uno alla volta, con la stessa richiesta: *«rifalla identica così»*.
+Sono arrivati dei ritagli, uno alla volta, con la stessa richiesta: *«rifalla identica così»*. Le ho
+ridisegnate a mano due volte, e sono venute male tutte e due le volte. Il verdetto è stato
+*«le icone sono orribili»*, ed era giusto: il manubrio in diagonale usciva come un papillon e la
+scarpa come una macchia.
 
-**Il manubrio è in diagonale**, con due dischi per capo e il bocchino fra i due. Era una sbarra
-orizzontale con quattro tacche verticali, e a diciassette pixel dentro il cerchio le quattro tacche
-si chiudevano in un rettangolino pieno: da un'occhiata la palestra non si distingueva dal numero del
-giorno.
+**Il difetto non erano le coordinate, era il metodo.** Scrivere a memoria i numeri di un `path` è
+disegnare a occhi chiusi. E ha la stessa forma di un difetto che questo progetto conosce già — il
+test che *legge* il sorgente invece di *eseguirlo* — perché nel diff non si vedeva niente di strano:
+venti numeri plausibili, commenti che spiegavano una geometria ragionevole, e una sagoma illeggibile
+a schermo.
 
-**E le due scarpe adesso differiscono per l'inclinazione, non per le ali.** *«Icona corsa rifalla
-identica così»*, e subito dopo: *«per camminata elaborane una sullo stesso stile ma con scarpa
-orizzontale classico e non piegata»*. È anche quello che distingue le due cose — una scarpa inclinata
-con la punta alzata è una scarpa a metà passo, in aria; la stessa scarpa appoggiata per terra è una
-scarpa che cammina. Prima la differenza erano due ali dietro il tallone, che a quella misura si
-chiudevano in due trattini e non dicevano niente.
+Poi sono arrivate le immagini, senza copyright, con la richiesta di usarle *«identiche 1:1»*. Quindi
+non sono state ridisegnate: sono state **tracciate**. Il contorno dei pixel d'inchiostro, semplificato
+con Ramer–Douglas–Peucker e riportato in un riquadro `0..24`, poi riletto a schermo — in Chromium,
+dentro una finta striscia con i suoi cerchi — prima di entrare nel file. È il motivo per cui i numeri
+nei tre `path` non somigliano a niente di scritto a mano: non lo sono.
 
-Tutte e tre inclinate **con un `transform`, non con le coordinate ruotate a mano**: le forme restano
-scritte in orizzontale, dove si leggono e si correggono, e la rotazione è una riga sola da cambiare.
-Le due scarpe hanno le stesse identiche coordinate e differiscono per quella riga.
+**La regola generale, che vale oltre le icone:** quando il risultato è qualcosa che si *guarda*, la
+verifica è guardarlo. Il browser c'è, e renderizzare costa meno di due giri di correzioni alla cieca.
+
+Le tre sagome sono la scarpa da corsa, il bicipite e due impronte. Sono **piene e non a contorno**,
+uniche nel file: `fill="currentColor"` invece di `stroke`, con `evenodd` per i buchi. Il colore lo
+prendono comunque da chi le contiene, che è la regola che tiene insieme la raccolta.
+
+La camminata è passata da una scarpa a due impronte. Cambia l'oggetto, non il significato, ed è la
+sagoma che è stata scelta — con una ragione che si vede solo alla misura giusta: dentro il cerchio da
+trenta pixel due impronte si riconoscono, mentre una scarpa piatta accanto a una scarpa inclinata no.
+Era esattamente il difetto delle due versioni disegnate a mano. Le impronte stanno in diagonale,
+quindi a parità di riquadro coprono meno inchiostro delle altre due: sono tracciate con un margine
+negativo, perché altrimenti nella striscia pesano meno.
 
 ### E le icone non si ripetono più due volte
 

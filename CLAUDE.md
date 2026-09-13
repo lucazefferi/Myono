@@ -136,6 +136,15 @@ is the cause; the meta tag is not.
 scripts or styles, no external images, no CDN. A blocked resource does not error visibly; it simply
 never appears.
 
+**Never hand-write SVG path data from a reference picture.** Two attempts produced a dumbbell that
+rendered as a bow tie and a shoe that rendered as a blob — and the diff looked entirely reasonable
+both times, which is the same trap as a test that reads the source instead of running it. Chromium is
+installed here (`/opt/pw-browsers/chromium-1194/chrome-linux/chrome --headless --screenshot`), so
+render the thing and look at it. When a reference image exists, trace it rather than eyeballing it:
+`scratchpad/icons/trace.py` walks the ink pixels' boundary, simplifies with Ramer–Douglas–Peucker and
+emits a path in a 0..24 box. The general rule: **if the output is something you look at, verify it by
+looking at it.**
+
 **A key that counts needs `choice`, not `{0}`.** "Restano 1 sedute" reached production; so nearly did
 "fra 1 giorni" on the home and "Corsa 1 sedute" in a coach summary. Any message whose argument is a
 count reaches 1 on somebody's screen, and the agreement belongs in the bundle

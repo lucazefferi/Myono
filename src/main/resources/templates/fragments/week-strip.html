@@ -67,6 +67,10 @@
               100 e th:case 400, quindi sullo stesso tag il replace scatta prima del case e inserisce
               l'icona sempre, per ogni disciplina, piu' il nome del ramo di default. Era il bug della
               striscia - icone triple e il nome spezzato una lettera per riga.
+
+              Le tre sagome sono ricalcate da immagini, non disegnate: vedi il commento in cima a
+              fragments/icons.html per il perche'. E' qui dentro che si vede se hanno funzionato -
+              questo cerchio e' la misura piu' piccola a cui vengono disegnate.
             */-->
             <th:block th:if="${col.primary() != null}">
                 <span class="week-disc-icon" th:switch="${col.primary().name()}">
