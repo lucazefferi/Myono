@@ -9394,13 +9394,21 @@ body.is-dragging-session * {
    diceva niente. Adesso ognuno ha un mezzo diverso: il pieno dice fatto, il niente dice da fare, la
    riga addosso dice saltato. Una colonna si legge senza guardare le altre sei. */
 
-/* FATTA: il cerchio si riempie e l'icona diventa scura. --on-accent e non un nero scritto a mano:
-   vuol dire "il colore che si legge sull'accento", quindi su un accento chiaro resta nero e su uno
-   scuro diventa chiaro da solo. Con il rosa e' nero, che e' quello che e' stato chiesto. */
+/* FATTA: il cerchio si riempie e la sagoma dentro prende il colore del testo.
+
+   ERA --on-accent, cioe' "il colore che si legge sull'accento", che sul rosa e' nero in tutti e due
+   i temi. Sembra la scelta giusta e produceva una differenza che si vede subito: dentro il cerchio
+   la sagoma era scura, e le discipline in piu' sotto - che prendono --ink - erano bianche sul tema
+   scuro. Due icone della stessa colonna, due colori. "Voglio icona bianca nel pallino colorato per
+   tema scuro e icona nera per tema chiaro; non voglio questa differenza nelle icone."
+
+   --ink e' esattamente quello: il colore del testo, bianco sul tema scuro e nero su quello chiaro.
+   Cosi' le sagome di una colonna sono tutte dello stesso colore, e quel colore e' lo stesso di tutto
+   il resto della pagina invece di dipendere dall'accento scelto. */
 .day-done .week-disc {
   background: var(--accent);
   border-color: var(--accent);
-  color: var(--on-accent);
+  color: var(--ink);
 }
 /* ---------- le settimane passate sono grigie ----------
 
@@ -9427,28 +9435,44 @@ body.is-dragging-session * {
    cerchio, la spunta, le discipline sotto, la stella della data segnata - e non alla tessera, che
    e' la stessa materia delle altre settimane e non ha ragione di sbiadire. Un filtro sul contenitore
    si porterebbe dietro anche la faccia e il suo spessore. */
-.week-panel[data-week-offset^="-"] .week-day > * {
-  /* PIU' CHIARO, NON PIU' SPENTO. Era grayscale piu' opacita' 0,62, e il risultato era illeggibile:
-     "grigio piu' chiaro se no le icone si leggono male". Il cerchio di una seduta fatta e' pieno con
-     una sagoma SCURA dentro - su tema scuro e' --on-accent, cioe' nero - quindi togliere colore e
-     poi smorzare avvicinava il cerchio al fondo della pagina e lasciava una sagoma nera dentro un
-     grigio scuro: due scuri uno sull'altro.
+/* UN CERCHIO VUOTO, non un cerchio scolorito.
 
-     Il brightness lavora solo dove c'e' qualcosa da schiarire: una sagoma quasi nera moltiplicata
-     resta quasi nera, mentre il cerchio grigio medio sale. Quindi il contrasto fra i due CRESCE
-     invece di calare, ed e' il contrario di quello che fa l'opacita'.
+   Sono due tentativi che questa regola sostituisce, e valeva la pena scriverlo perche' fallivano
+   entrambi per la stessa ragione. Prima grayscale piu' opacita': il cerchio pieno diventava grigio
+   scuro e la sagoma dentro restava scura - due scuri uno sull'altro. Poi grayscale piu' brightness:
+   leggibile sul tema scuro e ancora illeggibile su quello chiaro, dove non c'era niente da
+   schiarire. Riferito cosi': "cambiamo approccio, perche' nel chiaro e' ancora illeggibile".
 
-     L'opacita' resta, ma appena accennata: serve a dire "passato", e a 0,62 diceva "disattivato" -
-     che e' un'altra cosa, e per giunta illeggibile. */
-  filter: grayscale(1) brightness(1.45);
-  opacity: .88;
+   IL DIFETTO ERA IL METODO. Un filtro prende una cosa disegnata per essere letta in un modo e la
+   sposta; il risultato dipende da dove partiva, quindi funziona su un tema e non sull'altro, e per
+   aggiustarlo servono due filtri diversi che si rincorrono. Qui invece il passato ha un disegno
+   SUO: "rendili due cerchi vuoti con dentro l'icona, bordo e icona neri nel tema chiaro, bordo e
+   icona bianchi nel tema scuro".
+
+   Niente filtro, niente opacita', nessuna variante per tema: --ink E' gia' "nero sul chiaro, bianco
+   sullo scuro", quindi una riga sola dice tutte e due le cose e non possono separarsi. E il contrasto
+   e' il massimo disponibile, perche' il cerchio e' vuoto e la sagoma sta sul fondo della tessera. */
+.week-panel[data-week-offset^="-"] .week-day .week-disc {
+  background: transparent;
+  border-color: var(--ink);
+  color: var(--ink);
 }
-:root[data-theme="light"] .week-panel[data-week-offset^="-"] .week-day > * {
-  /* Su tema chiaro non c'e' niente da schiarire: il cerchio grigio medio sta gia' su una tessera
-     bianca, e alzarlo lo farebbe sparire nel fondo. Si abbassa appena, che e' il verso in cui su un
-     piano chiaro una cosa vecchia si allontana. */
-  filter: grayscale(1) brightness(.96);
-  opacity: .8;
+/* La spunta e le discipline in piu' prendono lo stesso inchiostro, cosi' la colonna passata e' di un
+   colore solo - che e' la differenza vera con una colonna di questa settimana, dove il colore c'e'. */
+.week-panel[data-week-offset^="-"] .week-day .week-done-tick,
+.week-panel[data-week-offset^="-"] .week-day .week-sport-item,
+.week-panel[data-week-offset^="-"] .week-day .week-event-sport {
+  color: var(--ink);
+}
+/* E la tessera perde la sua tinta: un fondo nel colore dell'accento sotto un cerchio vuoto e'
+   esattamente il segnale che questa regola serve a togliere. */
+.week-panel[data-week-offset^="-"] .week-day.day-done {
+  border-color: var(--line-soft);
+  background: transparent;
+}
+.week-panel[data-week-offset^="-"] .week-day.day-done .week-more {
+  background: var(--ink);
+  box-shadow: 0 0 0 2px var(--field);
 }
 
 /* La spunta di cio' che e' stato eseguito: un segno e basta, senza pastiglia.

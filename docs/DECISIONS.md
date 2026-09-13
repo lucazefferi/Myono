@@ -5940,3 +5940,40 @@ che è il contrario di quello che fa l'opacità. L'opacità resta ma appena acce
 Su tema chiaro il verso è opposto e per la stessa ragione: non c'è niente da schiarire — il cerchio
 grigio medio sta già su una tessera bianca, e alzarlo lo farebbe sparire nel fondo — quindi si abbassa
 appena, che è il verso in cui su un piano chiaro una cosa vecchia si allontana.
+
+---
+
+## 2026-09-13 (22) — Il passato ha un disegno suo, non un filtro
+
+*«Cambiamo approccio, perché nel chiaro è ancora illeggibile: rendili due cerchi vuoti con dentro
+l'icona. Bordo del cerchio nero e icona nera nel tema bianco, bordo bianco e icona bianca nel tema
+scuro.»*
+
+Sono **due tentativi** che questa regola sostituisce, e vale la pena scriverlo perché fallivano
+entrambi per la stessa ragione. Prima `grayscale` più opacità: il cerchio pieno diventava grigio scuro
+e la sagoma dentro restava scura — due scuri uno sull'altro. Poi `grayscale` più `brightness`:
+leggibile sul tema scuro e ancora illeggibile su quello chiaro, dove non c'era niente da schiarire.
+
+**Il difetto era il metodo.** Un filtro prende una cosa disegnata per essere letta in un modo e la
+sposta: il risultato dipende da dove partiva, quindi funziona su un tema e non sull'altro, e per
+aggiustarlo servono due filtri diversi che si rincorrono. Il passato ha invece bisogno di un disegno
+**suo** — cerchio vuoto, bordo e sagoma nell'inchiostro della pagina — e allora non c'è niente da
+correggere per tema: `--ink` è già *nero sul chiaro, bianco sullo scuro*, quindi una riga sola dice
+tutte e due le cose e non possono separarsi. Il contrasto è anche il massimo disponibile, perché il
+cerchio è vuoto e la sagoma sta direttamente sul fondo della tessera.
+
+La tessera perde anche la sua tinta: un fondo nel colore dell'accento sotto un cerchio vuoto è
+esattamente il segnale che la regola serve a togliere.
+
+### E le sagome di una colonna sono tutte dello stesso colore
+
+*«Voglio icona bianca nel pallino colorato per tema scuro e icona nera per tema chiaro; non voglio
+questa differenza nelle icone.»*
+
+Il cerchio pieno usava `--on-accent`, cioè *il colore che si legge sull'accento*, che sul rosa è nero
+in tutti e due i temi. Sembra la scelta giusta e produceva una differenza visibile a occhio nudo:
+dentro il cerchio la sagoma era scura, e le discipline in più sotto — che prendono `--ink` — erano
+bianche sul tema scuro. Due icone della stessa colonna, due colori.
+
+Ora il cerchio pieno prende `--ink` anche lui. Le sagome di una colonna sono dello stesso colore, e
+quel colore è quello di tutto il resto della pagina invece di dipendere dall'accento scelto.
