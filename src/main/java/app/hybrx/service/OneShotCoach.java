@@ -6,6 +6,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.model.ChatResponse;
+import org.springframework.ai.chat.prompt.ChatOptions;
 import org.springframework.stereotype.Service;
 
 import app.hybrx.dto.GymCoachReply;
@@ -31,6 +32,12 @@ import app.hybrx.model.SupportedLanguage;
 public class OneShotCoach {
 
     private static final Logger log = LoggerFactory.getLogger(OneShotCoach.class);
+
+    /** Quanto spazio ha una lettura che deve spiegare, non riassumere. Il default globale e' 700. */
+    private static final int ROOM_TO_EXPLAIN = 1500;
+
+    /** Abbastanza da prendere posizione. Il default globale e' 0,3, che sceglie sempre il generico. */
+    private static final double ENOUGH_TO_COMMIT = 0.6;
 
     private final CoachClient coach;
     private final AiBudgetGuard budget;
@@ -136,9 +143,30 @@ public class OneShotCoach {
             // dashboard is two coaches. Empty for every language that has no register of its own.
             SupportedLanguage speaks = language.of(userId);
             String speak = language.instructionFor(speaks);
+            /*
+              SPAZIO E TEMPERATURA PROPRI, invece del default globale.
+
+              application.properties fissa 700 token e temperatura 0,3 per ogni chiamata al modello,
+              e questo metodo - che scrive tutti i commenti della home - non li sovrascriveva. Quei
+              due valori sono giusti per i lettori di JSON: il pianificatore, i parser delle foto, chi
+              deve essere fedele a un numero e non creativo. Qui non lo sono.
+
+              "Le interazioni col coach sono troppo generiche... se da' consigli generici tipo valuta
+              di andare da un medico e' inutile." A 700 token una lettura che spiega un meccanismo e
+              lo lega ai numeri dell'atleta non ci sta, e a 0,3 il modello sceglie sempre la frase
+              piu' sicura - che e' la piu' generica.
+
+              Millecinquecento e 0,6, e solo qui. Non e' una licenza di inventare: a decidere cosa
+              puo' affermare sono le regole, e la piu' severa - "mai un fatto su questo atleta che
+              non ti sia stato dato" - resta esattamente dov'era.
+            */
             ChatResponse response = client.prompt()
                     .system(speak + systemPrompt + language.registerFor(speaks) + speak)
                     .user(context)
+                    .options(ChatOptions.builder()
+                            .maxTokens(ROOM_TO_EXPLAIN)
+                            .temperature(ENOUGH_TO_COMMIT)
+                            .build())
                     .call()
                     .chatResponse();
 

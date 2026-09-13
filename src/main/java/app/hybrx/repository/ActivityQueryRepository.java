@@ -491,6 +491,87 @@ public class ActivityQueryRepository {
     }
 
     /**
+     * Il giorno del primo allenamento registrato, o null se non ce n'e' nessuno.
+     *
+     * <p>E' l'eta' di allenamento <em>osservabile</em>, ed e' bene che il nome lo dica: non e' da
+     * quanto questa persona si allena, e' da quanto questa applicazione la vede. Chi importa tre
+     * anni di Strava ha un'eta' osservata di tre anni; chi comincia oggi ne ha zero anche se corre
+     * dal liceo. La differenza conta, e il prompt la dichiara invece di lasciarla intendere.
+     */
+    public java.time.Instant firstTrainingDay(UUID userId) {
+        return jdbc.query("SELECT min(start_time) AS first_on FROM activities WHERE user_id = ?",
+                (java.sql.ResultSet rs) -> {
+                    if (!rs.next()) {
+                        return null;
+                    }
+                    java.sql.Timestamp when = rs.getTimestamp("first_on");
+                    return when == null ? null : when.toInstant();
+                }, userId);
+    }
+
+    /**
+     * La progressione su ogni distanza classica: la prima volta, la migliore, l'ultima.
+     *
+     * <p><b>Il difetto che chiude.</b> Il coach non aveva niente contro cui misurare un risultato.
+     * {@link #personalBests} sa qual e' il migliore e accende una coccarda, ma un migliore da solo
+     * non e' una progressione: non dice di quanto e' migliorato ne' in quanto tempo, che sono le due
+     * cose da cui si capisce se un tempo e' notevole per questa persona.
+     *
+     * <p>Gli stessi intervalli di {@link #personalBests}, e non per comodita': una distanza che qui
+     * conta come 5 km e li' no darebbe due verita' sullo stesso allenamento, e l'atleta le vede tutte
+     * e due sulla stessa schermata. Se un giorno cambiano, cambiano insieme.
+     *
+     * <p>Partizionata per disciplina, per la stessa ragione della coccarda: il miglior 10 km della
+     * vita in bici non e' un record di corsa.
+     *
+     * <p>Una interrogazione sola sull'intero account. Le aggregazioni ordinate fanno il lavoro nel
+     * database: {@code array_agg(... ORDER BY ...)} prende il primo e l'ultimo per data e il piu'
+     * veloce per durata, senza tre passaggi separati sulle stesse righe.
+     */
+    public List<app.hybrx.dto.DistanceProgress> distanceProgress(UUID userId) {
+        List<app.hybrx.dto.DistanceProgress> rows = new ArrayList<>();
+        jdbc.query("""
+                WITH bucketed AS (
+                    SELECT a.sport_type, a.duration_s, a.start_time, a.id,
+                           CASE WHEN a.distance_m BETWEEN 4700  AND 5500  THEN '5k'
+                                WHEN a.distance_m BETWEEN 9500  AND 10900 THEN '10k'
+                                WHEN a.distance_m BETWEEN 20500 AND 22000 THEN 'half'
+                                WHEN a.distance_m BETWEEN 41500 AND 43500 THEN 'marathon'
+                           END AS bucket
+                      FROM activities a
+                     WHERE a.user_id = ?
+                       AND a.distance_m IS NOT NULL
+                       AND a.duration_s IS NOT NULL
+                       AND a.duration_s > 0
+                )
+                SELECT sport_type, bucket,
+                       count(*)::int                                        AS attempts,
+                       (array_agg(start_time ORDER BY start_time))[1]       AS first_on,
+                       (array_agg(duration_s ORDER BY start_time))[1]::int  AS first_s,
+                       (array_agg(start_time ORDER BY duration_s, id))[1]   AS best_on,
+                       min(duration_s)::int                                 AS best_s,
+                       (array_agg(start_time ORDER BY start_time DESC))[1]  AS latest_on,
+                       (array_agg(duration_s ORDER BY start_time DESC))[1]::int AS latest_s
+                  FROM bucketed
+                 WHERE bucket IS NOT NULL
+                 GROUP BY sport_type, bucket
+                """,
+                (java.sql.ResultSet rs) -> {
+                    rows.add(new app.hybrx.dto.DistanceProgress(
+                            rs.getString("bucket"),
+                            rs.getString("sport_type"),
+                            rs.getInt("attempts"),
+                            rs.getTimestamp("first_on").toLocalDateTime().toLocalDate(),
+                            rs.getInt("first_s"),
+                            rs.getTimestamp("best_on").toLocalDateTime().toLocalDate(),
+                            rs.getInt("best_s"),
+                            rs.getTimestamp("latest_on").toLocalDateTime().toLocalDate(),
+                            rs.getInt("latest_s")));
+                }, userId);
+        return rows;
+    }
+
+    /**
      * Every workout since a cutoff, newest first, capped.
      *
      * <p>For the last-session card, which groups by the day trained rather than by sport: the

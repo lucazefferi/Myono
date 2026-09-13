@@ -1,5 +1,6 @@
 package app.hybrx.service;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -47,6 +48,25 @@ public class TrainingHistoryService {
      * <p>Marked here rather than in the template, which has no way to know and should not learn: the
      * page renders what the row says it is.
      */
+    /**
+     * Da quanto tempo questa applicazione vede allenarsi questo atleta, in giorni, o -1.
+     *
+     * <p>Osservata e non dichiarata, ed e' una distinzione che il prompt ripete: chi importa tre anni
+     * di Strava ne ha tre, chi comincia oggi ne ha zero anche se corre dal liceo.
+     */
+    @Transactional(readOnly = true)
+    public long observedTrainingDays(UUID userId, java.time.ZoneId zone, LocalDate today) {
+        java.time.Instant first = activities.firstTrainingDay(userId);
+        return first == null ? -1
+                : java.time.temporal.ChronoUnit.DAYS.between(first.atZone(zone).toLocalDate(), today);
+    }
+
+    /** La progressione su ogni distanza classica: prima volta, migliore, ultima. */
+    @Transactional(readOnly = true)
+    public List<app.hybrx.dto.DistanceProgress> distanceProgress(UUID userId) {
+        return activities.distanceProgress(userId);
+    }
+
     @Transactional(readOnly = true)
     public List<HistoryRow> page(UUID userId, int page) {
         int wanted = Math.max(page, 0);

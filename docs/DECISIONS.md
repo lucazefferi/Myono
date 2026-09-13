@@ -4548,3 +4548,98 @@ fallisce il test.
 
 **Le altre due mosse sono in `docs/BACKLOG.md`**, con il perché e cosa succede se non si fanno — non
 in questo file, che è un registro di decisioni prese e non di lavoro da fare.
+
+---
+
+## 2026-09-13 (4) — Il coach ha due fonti, e una gli era vietata
+
+**Riferito:** *"Le interazioni col coach AI sono troppo generiche… vogliamo più profondità, sennò è
+inutile se dà consigli generici tipo «valuta di andare da un medico»"*, con accanto la risposta di un
+modello piccolo che diceva: *"correre a 4:47/km dopo soli tre mesi a 36 anni… scendere sotto i 24
+minuti sui 5 km è un traguardo che molti impiegano un anno o più a raggiungere."*
+
+**La domanda posta era: riscrivere i prompt o alzare il limite di caratteri?** Il limite c'era, e non
+l'avevo visto: `max-tokens=700` e `temperature=0.3` globali, che `OneShotCoach` — cioè chi scrive
+tutti i commenti della home — non sovrascriveva. Ma **non era quello a produrre il generico**: la
+risposta di Gemini sta in duecento parole e nei 700 token ci stava comoda.
+
+Erano tre righe delle regole condivise, e la terza è quella che conta:
+
+| regola | diceva | effetto |
+|---|---|---|
+| 2 | *"Exactly one recommendation"* | una lettura non poteva avere più di un punto |
+| 3 | *"Three sentences at most, and no lists"* | e la scheda sotto l'anello ne chiedeva cinque **con** i punti |
+| 1c | *"never from ones you assume are typical"* | il coach non poteva sapere cosa è normale |
+
+**La 1c era il muro.** Un coach che può confrontare l'atleta soltanto con se stesso non ha modo di
+dire se un risultato è notevole, non può avvertire di un rischio che quell'atleta non ha ancora
+incontrato, e quel che gli resta è *"ascolta il tuo corpo"*. Non era pigrizia del modello: era una
+regola.
+
+**E la 3 era la quarta occorrenza di una forma già nota** — una regola condivisa che decide al posto
+della sezione, e la sezione che perde. Identica alla 8c sulla domanda finale, corretta ieri. Adesso
+la 3 cede il passo: *"THE SHAPE IS DECIDED BY THE SECTION, NOT HERE"*.
+
+### I tre interventi
+
+**1. I fatti che non aveva.** Il coach riceve ora l'**età di allenamento osservata** e la
+**progressione su ogni distanza classica**: prima volta, migliore, ultima, e di quanto è migliorato.
+Il meccanismo dei record esisteva già — accende una coccarda nello storico — ma un migliore da solo
+non è una progressione: non dice di quanto né in quanto tempo, che sono le due cose da cui si capisce
+se un tempo è notevole *per questa persona*. Esce così:
+
+```
+- OBSERVED training history: 96 day(s) … (about 3 month(s))
+- running 5k: 4 attempt(s). First 29:02 on 2026-06-20; best 24:05 on 2026-09-12 — 297 second(s)
+  faster than their first
+```
+
+**Osservata, non dichiarata**, e il prompt lo dice: chi importa tre anni di Strava ne ha tre, chi apre
+l'account oggi ne ha zero anche se corre dal liceo. Presentarla come *"ti alleni da N giorni"*
+sarebbe una nostra deduzione spacciata per fatto, e il coach la ripeterebbe all'atleta come tale.
+
+**2. Le due fonti (regola 1d), e il confine.** Chiesto in questi termini: *"il coach dovrà sempre
+commentare e consigliare basandosi su due cose: i dati dell'utente e tutto ciò che può apprendere
+dalla conoscenza pubblica"*. I dati dicono **cosa** è successo; la conoscenza pubblica dice **cosa
+significa**.
+
+E il confine, che l'atleta ha posto subito dopo e con l'accento giusto — *"conoscenza pubblica cioè
+dati generici reperibili online, MAI i dati di altri utenti iscritti all'applicazione, è
+importantissimo"* — è scritto per esteso e senza scorciatoie: *non i tempi di un altro atleta, non una
+media presa su di loro, non «altri utenti come te», non una classifica, **nemmeno in forma anonima,
+nemmeno come numero**.* Dire solo "usa i suoi dati" non sarebbe bastato: una media su altri iscritti
+non è il dato di nessuno in particolare, ed è esattamente la forma in cui il divieto verrebbe
+aggirato senza accorgersene.
+
+**La garanzia però non è la frase.** In due giorni se ne sono viste quattro scavalcate. Quella che
+tiene è che i dati di un altro atleta **non entrino nel prompt**, perché ciò che non c'è non si può
+citare. `OnlyThisAthleteReachesTheCoachTest` legge tutte le query di `ActivityQueryRepository` e
+pretende che ognuna nomini `user_id`, controlla per nome le due letture nuove, e vieta qualunque
+`JOIN users` nei repository — che è il modo in cui i numeri di qualcun altro finirebbero in un prompt
+senza che nessuno lo voglia.
+
+**3. La forma e lo spazio.** La scheda sotto l'anello dichiara la sua forma: verdetto, poi un
+titoletto e due o tre **punti nominati** — etichetta in grassetto e spiegazione — e una riga di
+chiusura, sulle duecento parole. Ogni punto ha un compito: uno dice cosa significano i suoi numeri,
+uno il **meccanismo** dietro il consiglio (regola 1e, nuova), uno cosa fare o cosa guardare. *"Se ne
+hai solo due, scrivine due: un terzo punto inventato per riempire la forma è la stessa imbottitura
+che la regola 1b vieta."*
+
+E `OneShotCoach` ha spazio e temperatura propri — **1500 token, 0.6** — invece del default globale,
+che resta stretto perché lo usano i lettori di JSON: il pianificatore e i parser delle foto devono
+essere fedeli a un numero, non creativi.
+
+### Un quinto difetto della stessa forma, trovato per strada
+
+Il coach ha scritto *"la settimana si chiude con 14.5 km di corsa"* mentre il prompt, in un altro
+blocco, gli consegnava *"running: 9.5 of 15.0 km"*. Non ha letto il totale: **ha sommato a mano le
+righe dei sette giorni**. È il passo ricavato dividendo, con i numeri scambiati di posto — e il
+totale c'era già, ottanta righe più su, esattamente come il passo c'era già.
+
+Non basta che il numero esista da qualche parte: **finché è ricavabile da quello che il modello ha
+sotto gli occhi, ricavarlo resta una strada aperta.** Quindi il totale sta adesso attaccato alle
+righe che lo compongono, e dice di essere lui il totale — con il motivo: le righe sono una finestra
+mobile di sette giorni, i totali sono la settimana di calendario, e sommare le prime dà una terza
+cifra che non è sullo schermo di nessuno.
+
+Generazione `g9` → **`g11`**.

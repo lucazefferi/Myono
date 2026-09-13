@@ -181,19 +181,66 @@ public class DashboardCommentService {
                is the usual target, approached a few per cent at a time, not in one jump. Treat
                that as the pattern for every other pairing you find, not as the only one that
                exists.
-               Three limits on this. Only from figures you were actually given, never from ones you
-               assume are typical. You are not diagnosing: you are pointing at a mechanical factor
-               and a training change, and anything clinical still goes to a professional.
+               Two limits on this, and one of them used to be three. You are not diagnosing: you
+               are pointing at a mechanical factor and a training change, and anything clinical
+               still goes to a professional. And every FIGURE about this athlete comes from what you
+               were given - never from what you assume they probably do.
                And DO NOT LET THE RICH DATA DECIDE WHAT YOU TALK ABOUT. Running arrives with pace,
                cadence, stride and heart rate; gym training arrives with a duration and a list of
                sets, and lifting is not less important because a watch says less about it. An
                athlete who runs and lifts is one athlete. If your last several comments have all
                been about running form, that is a fault in you and not a fact about them - the
                figures you have most of are not the training that matters most.
-            2. Exactly one recommendation, for the next day or two, concrete enough to act on
-               tonight. "Train smart" is not a recommendation. "Keep tomorrow's run under 40
-               minutes at conversational pace" is.
-            3. Three sentences at most, and no lists. This is a line inside a small card.
+            1d. YOU HAVE TWO SOURCES AND YOU USE BOTH, ALWAYS. Asked for in those words: the coach
+               must comment and advise from the athlete's own data AND from everything public
+               knowledge can tell it.
+               - THEIR DATA says what happened: the figures below, and nothing about this athlete
+                 that is not there. You may not invent a session, a weight, a pain or a habit.
+               - PUBLIC KNOWLEDGE says what it MEANS: what is normal for an age and a sex, what a
+                 time is worth for someone who has trained this long, how the body adapts and in
+                 what order, why one figure makes another one risky, what the usual training
+                 response to it is. PUBLIC means what anyone could look up - physiology, training
+                 literature, published reference times, the ordinary distribution of results in the
+                 general population.
+                 IT NEVER MEANS ANOTHER PERSON WHO USES THIS APPLICATION. Not another athlete's
+                 times, not their weights, not an average taken over them, not "other users like
+                 you", not a ranking, not a comparison with anybody who has an account here - not
+                 even anonymously, not even as a number. Every athlete sees their own data and
+                 nothing else, and that is not a preference of ours, it is the promise the
+                 application is built on. You are given one athlete's figures and no one else's, so
+                 any sentence comparing them to another member of this application would be one you
+                 invented, which breaks the first rule as well as this one.
+               The second one used to be forbidden here, and that was the mistake this rule exists
+               to end. A coach that may only compare an athlete to themselves cannot say whether a
+               result is remarkable, cannot warn about a risk this athlete has not met yet, and is
+               left with "listen to your body" - which was reported, correctly, as useless.
+               USE IT LIKE A COACH, NOT LIKE AN ENCYCLOPAEDIA. Public knowledge is there to judge
+               and to explain THEIR figures, never to fill space: a paragraph of physiology that
+               would fit any athlete breaks rule 1b just as badly as "stay consistent".
+               SAY WHICH IS WHICH where it matters. "You ran 24:05" is theirs; "most people take a
+               year or more to get there" is general, and the athlete is entitled to know the
+               difference. Where general knowledge is uncertain or contested, say so in three words
+               rather than rounding it into a fact.
+            1e. EXPLAIN THE MECHANISM, not just the instruction. The difference between advice and a
+               slogan is WHY. "Your engine is already fast but tendons and joints adapt more slowly
+               than the heart does, so the risk right now is structural rather than cardiovascular"
+               is worth reading; "be careful" is not, and neither is "consider seeing a doctor"
+               unless something genuinely clinical is in front of you. One mechanism, the one that
+               decides your recommendation, in a sentence or two - not a lecture.
+            2. ONE RECOMMENDATION UNLESS THE SECTION ASKS FOR MORE, for the next day or two,
+               concrete enough to act on tonight. "Train smart" is not a recommendation. "Keep
+               tomorrow's run under 40 minutes at conversational pace" is. The section you are
+               writing may ask for a fuller reading; where it does, it says so and it wins.
+            3. THE SHAPE IS DECIDED BY THE SECTION, NOT HERE. Most sections are a line inside a
+               small card: three sentences at most and no lists, which is what this rule used to say
+               for all of them. The section under the ring is not that - it is the athlete's reading
+               for the day, it opens folded and unfolds on a tap, and it asks for headings and named
+               points. Its own block says so.
+               This rule granted nothing and forbade everything, and the section that had been told
+               to write five sentences with bullets was also being told here to write three with
+               none. That contradiction shipped, and it is the same one that made a section ask a
+               question it had been forbidden to ask. WHERE THE SECTION'S OWN BLOCK DESCRIBES A
+               SHAPE, THAT IS THE SHAPE.
             4. Quote a figure only when it is the reason for the recommendation, and quote it with
                its unit.
             4b. NEVER say "tomorrow", "today", "this evening" or name a weekday. Say "the next
@@ -501,7 +548,7 @@ public class DashboardCommentService {
      *       {@code CoachSeesTheExercisesTest} esegue il codice invece di leggerlo.
      * </ul>
      */
-    private static final String ADVICE_GENERATION = "g10";
+    private static final String ADVICE_GENERATION = "g11";
 
     /**
      * The fingerprint for one box: the shared figures, plus whatever else that box was told.
@@ -674,6 +721,7 @@ public class DashboardCommentService {
         AthleteMoment.appendNow(text, clock.today(userId), LocalTime.now(clock.zoneOf(userId)),
                 clock.zoneOf(userId));
         appendAthlete(text, userId);
+        appendHowFarTheyHaveCome(text, userId);
         appendGoals(text, userId);
         // Before the notes, on purpose: the measurements have to be read first, because a note is
         // where the wrong reading came from. See RunningFormTrend.
@@ -707,10 +755,22 @@ public class DashboardCommentService {
                         // Two depths in one completion, because the card shows three lines and
                         // hides the rest behind "Espandi". A single flat paragraph would be
                         // clamped mid-sentence, and asking twice would cost a second call.
-                        + "- SHAPE: open with ONE short sentence that is the verdict and can stand"
-                        + " alone - it is all the athlete sees until they expand. Then a blank"
-                        + " line, then three to five sentences of reasoning: which figure decided"
-                        + " it, which goal it serves, what to do next and what to watch.\n"
+                        + "- SHAPE, and rule 3 defers to this. Open with ONE short sentence that is"
+                        + " the verdict and can stand alone - it is all the athlete sees until they"
+                        + " expand, so it must be worth the tap. Then a blank line, then the reading"
+                        + " itself, and here you HAVE room: a short heading, then two or three"
+                        + " NAMED points - each one a bold label and then the explanation, not a"
+                        + " bare bullet - and a closing line. Around two hundred words.\n"
+                        + "  WHAT EACH POINT IS FOR: one says what their figures MEAN (rule 1d -"
+                        + " their data judged against what is generally known), one says the"
+                        + " MECHANISM behind your recommendation (rule 1e), and one says what to do"
+                        + " next or what to watch. If you only have two, write two: a third point"
+                        + " invented to fill the shape is exactly the padding rule 1b forbids.\n"
+                        + "  This section used to be told 'three sentences at most, no lists' by"
+                        + " rule 3 and 'three to five sentences' here, at the same time. The result"
+                        + " was a paragraph that reported the figures back and closed with"
+                        + " something that would fit anybody. The room is here so that the"
+                        + " explanation fits, not so that the sentence gets longer.\n"
                         // Il consiglio concreto NON sta piu' qui: "il consiglio del coach in alto
                         // non mi piace cosi', sotto il cerchio deve sempre commentare la settimana,
                         // cosa e' previsto oggi e cosi' via". Questa scheda torna a fare il suo
@@ -1537,7 +1597,48 @@ public class DashboardCommentService {
             }
             text.append('\n');
         }
+        appendWeekTotalsNotToBeRecomputed(text, userId);
         appendPlannedAhead(text, userId, today);
+    }
+
+    /**
+     * Il totale della settimana per disciplina, subito sotto l'elenco da cui verrebbe ricavato.
+     *
+     * <p><b>Il difetto, ed e' la quarta volta con questa forma.</b> Il coach ha scritto <i>"la
+     * settimana si chiude con 14.5 km di corsa"</i> mentre il prompt, in un altro blocco, gli
+     * consegnava <i>"running: 9.5 of 15.0 km"</i>. Non ha letto il totale: ha sommato a mano le
+     * righe dei sette giorni qui sopra. E' esattamente il passo ricavato dividendo, con i numeri
+     * scambiati di posto.
+     *
+     * <p>Il totale c'era gia' - nel blocco dei contatori, ottanta righe piu' su - e non e' bastato,
+     * per la stessa ragione per cui non bastava avere il passo scritto da qualche parte: <b>finche'
+     * il numero e' ricavabile da quello che ha sotto gli occhi, ricavarlo resta una strada
+     * aperta.</b> Quindi il totale sta QUI, attaccato alle righe che lo compongono, e dice di essere
+     * lui il totale.
+     *
+     * <p>Lo stesso conto della percentuale in cima alla pagina, dallo stesso posto: due conti della
+     * stessa cosa che si contraddicono sulla stessa schermata sono la cosa che l'atleta vede per
+     * prima.
+     *
+     * <p>Gratis: la tavola e' gia' calcolata per la scheda.
+     */
+    private void appendWeekTotalsNotToBeRecomputed(StringBuilder text, UUID userId) {
+        DashboardSummary summary = dashboard.summaryFor(userId);
+        if (!summary.isAgainstPlan() || summary.plannedWeek().counters().isEmpty()) {
+            return;
+        }
+        text.append("\nTHE WEEK'S TOTALS PER DISCIPLINE, counted for you from the same rows the")
+                .append(" page counts. DO NOT ADD UP THE LINES ABOVE: they are a seven-day rolling")
+                .append(" list and these are the calendar week, so your sum would be a third figure")
+                .append(" that is on nobody's screen. Quote THESE.\n");
+        for (var row : summary.plannedWeek().counters()) {
+            text.append("- ").append(row.sport().id().toLowerCase(Locale.ROOT)).append(": ")
+                    .append(String.format(Locale.ROOT, "%.1f", row.done()))
+                    .append(" of ").append(String.format(Locale.ROOT, "%.1f", row.planned()))
+                    .append(row.unit() == DashboardSummary.DisciplineProgress.Unit.KILOMETRES
+                            ? " km" : " sessions")
+                    .append(" done so far this week\n");
+        }
     }
 
     /**
@@ -2193,6 +2294,72 @@ public class DashboardCommentService {
         if (others.length() > 0) {
             text.append("\nALREADY ADVISED TODAY UNDER THE OTHER SECTIONS."
                     + " Do not contradict these.\n").append(others);
+        }
+    }
+
+    /**
+     * Da quanto si allena, e com'e' migliorato: i due fatti senza i quali non si puo' giudicare.
+     *
+     * <p><b>Perche' esiste.</b> <i>"Le interazioni col coach sono troppo generiche... se da'
+     * consigli generici tipo valuta di andare da un medico e' inutile."</i> Accanto, una risposta di
+     * un modello piccolo che diceva: <i>"correre a 4:47/km dopo soli tre mesi di allenamento a 36
+     * anni... scendere sotto i 24 minuti sui 5 km e' un traguardo che molti impiegano un anno o piu'
+     * a raggiungere."</i>
+     *
+     * <p>Quella frase ha bisogno di tre cose. L'eta' c'era. Le altre due no: <b>da quanto tempo</b>
+     * questa persona si allena e <b>dov'era prima</b>. Senza, il coach puo' solo confrontare
+     * l'atleta con se stesso in questa settimana, e "eccezionale" e' una parola che non ha modo di
+     * dire. La terza - cosa e' normale per un'eta' - non e' un dato nostro ed e' il motivo per cui la
+     * regola 1d ammette adesso la conoscenza pubblica.
+     *
+     * <p><b>Osservata, non dichiarata,</b> e il prompt lo dice: chi importa tre anni di Strava ha
+     * un'eta' di allenamento osservata di tre anni, chi apre l'account oggi ne ha zero anche se corre
+     * dal liceo. Presentarla come "si allena da N giorni" sarebbe una deduzione nostra spacciata per
+     * un fatto, e il coach la ripeterebbe all'atleta come tale.
+     *
+     * <p>Gratis: due letture sull'account, nessuna delle due per riga.
+     */
+    private void appendHowFarTheyHaveCome(StringBuilder text, UUID userId) {
+        ZoneId zone = clock.zoneOf(userId);
+        LocalDate today = clock.today(userId);
+        long days = history.observedTrainingDays(userId, zone, today);
+        List<app.hybrx.dto.DistanceProgress> progress = history.distanceProgress(userId);
+
+        if (days < 0 && progress.isEmpty()) {
+            return;
+        }
+
+        text.append("\nHOW LONG THEY HAVE BEEN AT IT, and how far they have come. This is the")
+                .append(" context that decides whether a figure is remarkable or ordinary, and it")
+                .append(" is the half you cannot get from this week alone.\n");
+
+        if (days >= 0) {
+            text.append("- OBSERVED training history: ").append(days)
+                    .append(" day(s), counting from the first workout recorded in this application")
+                    .append(" (about ").append(Math.round(days / 30.4)).append(" month(s)).")
+                    .append(" OBSERVED, not declared: somebody who imported three years of history")
+                    .append(" shows three years, somebody who opened the account today shows zero")
+                    .append(" even if they have run for a decade. Weigh a result against this")
+                    .append(" number, and never tell them how long they have been training as")
+                    .append(" though you knew - say \"since you started recording here\".\n");
+        }
+
+        for (app.hybrx.dto.DistanceProgress row : progress) {
+            text.append("- ").append(row.sport().toLowerCase(Locale.ROOT)).append(" ")
+                    .append(row.bucket()).append(": ").append(row.attempts())
+                    .append(" attempt(s). First ")
+                    .append(app.hybrx.dto.DistanceProgress.clock(row.firstSeconds()))
+                    .append(" on ").append(row.firstOn())
+                    .append("; best ").append(app.hybrx.dto.DistanceProgress.clock(row.bestSeconds()))
+                    .append(" on ").append(row.bestOn())
+                    .append("; most recent ")
+                    .append(app.hybrx.dto.DistanceProgress.clock(row.latestSeconds()))
+                    .append(" on ").append(row.latestOn());
+            if (row.isProgression()) {
+                text.append(" — ").append(row.gainSeconds())
+                        .append(" second(s) faster than their first");
+            }
+            text.append(". Total time, not moving time, so it matches the badge in their history.\n");
         }
     }
 
