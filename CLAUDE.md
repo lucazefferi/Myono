@@ -111,8 +111,17 @@ one is a 500.
 
 **A naive text scan trips over comments.** Tests that grep the source for a string will match the
 comment explaining why that string must not appear. Strip comments, or assert on the exact call.
-Three separate tests learned this the hard way — and `"/css/**"` contains a block-comment opener, so
-strip the right kind.
+Four separate tests learned this the hard way — and `"/css/**"` contains a block-comment opener, so
+strip the right kind. The fourth was `MessageKeyTest`, on a Thymeleaf comment that had to contain
+`#{...}` twice in order to explain why nesting one inside another does not work.
+
+**Never nest `#{...}` inside the arguments of another `#{...}`.** It is not a valid expression, and
+the failure is the worst shape available: Thymeleaf stops rendering **mid-page**, the response
+arrives truncated **with status 200**, and the script tag at the foot of the layout never arrives —
+so HTMX does not start and nothing else on the page updates either. It looks like four unrelated
+bugs. Resolve the inner message into a variable with `th:with` first. `WhyDidYouSkipItTest` renders
+the fragment rather than reading it, which is what catches this: a missing key is not the failure
+mode, an invalid expression is, and only rendering finds it.
 
 **iOS Safari ignores `user-scalable=no`.** It zooms when a field's `font-size` is under 16px. That
 is the cause; the meta tag is not.

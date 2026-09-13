@@ -10,6 +10,28 @@ import java.nio.file.Path;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import java.time.LocalDate;
+import java.util.Locale;
+import java.util.UUID;
+
+import org.springframework.context.support.GenericApplicationContext;
+import org.springframework.context.support.ResourceBundleMessageSource;
+import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.mock.web.MockHttpServletResponse;
+import org.springframework.mock.web.MockServletContext;
+import org.thymeleaf.TemplateEngine;
+import org.thymeleaf.context.WebContext;
+import org.thymeleaf.spring6.SpringTemplateEngine;
+import org.thymeleaf.spring6.expression.ThymeleafEvaluationContext;
+import org.thymeleaf.spring6.messageresolver.SpringMessageResolver;
+import org.thymeleaf.templatemode.TemplateMode;
+import org.thymeleaf.templateresolver.ClassLoaderTemplateResolver;
+import org.thymeleaf.web.IWebExchange;
+import org.thymeleaf.web.servlet.JakartaServletWebApplication;
+
+import app.hybrx.model.PlannedStatus;
+import app.hybrx.model.SportType;
+import app.hybrx.dto.PlannedSessionView;
 import app.hybrx.model.SkipReason;
 
 /**
@@ -145,5 +167,96 @@ class WhyDidYouSkipItTest {
     void oneQuestionAtATime() throws IOException {
         assertThat(read(Path.of("src/main/java/app/hybrx/controller/DashboardController.java")))
                 .contains("planned.missed(user.id()).stream().findFirst().orElse(null)");
+    }
+
+    /**
+     * La scheda si rende davvero, e non a metà.
+     *
+     * <p><b>Questo test esiste per un difetto che è arrivato all'atleta.</b> Il nome della disciplina
+     * era scritto come un {@code #{...}} annidato dentro gli argomenti di un altro {@code #{...}} —
+     * che non è un'espressione valida. Thymeleaf smetteva di rendere a metà pagina: la risposta
+     * arrivava <b>troncata con stato 200</b>, la scheda si fermava dopo il titolo, e con la coda
+     * della pagina spariva lo script in fondo al layout. Senza HTMX nulla si aggiornava più — il
+     * commento sotto l'anello è rimasto fermo per otto ore, e sembrava un difetto del coach.
+     *
+     * <p>Nessun test rendeva questo frammento: {@code MessageKeyTest} cammina i template e controlla
+     * che le chiavi esistano, il che qui passava, perché le chiavi c'erano tutte. Quello che mancava
+     * era eseguire il rendering — che è la differenza, ancora una volta, fra leggere il sorgente e
+     * farlo girare.
+     */
+    @Test
+    @DisplayName("la scheda si rende intera, non si ferma dopo il titolo")
+    void theCardRendersWholeAndDoesNotBreakThePage() {
+        String html = render();
+
+        assertThat(html).contains("skip-box");
+        assertThat(html)
+                .as("la seduta di cui si parla, che e' la riga subito dopo il titolo ed e' quella"
+                        + " su cui il rendering si interrompeva")
+                .contains("Corsa")
+                .contains("12/09");
+        assertThat(html)
+                .as("e tutte e cinque le risposte, cioe' la scheda fino in fondo")
+                .contains("UNEXPECTED")
+                .contains("MOVED")
+                .contains("INJURED")
+                .contains("CHOSE_NOT_TO")
+                .contains("OTHER");
+        assertThat(html)
+                .as("nessuna chiave rimasta senza testo: Thymeleaf stampa ??chiave_it?? e"
+                        + " l'atleta lo legge")
+                .doesNotContain("??");
+    }
+
+    /** Senza niente da chiedere la scheda non c'e', e non lascia un riquadro vuoto. */
+    @Test
+    @DisplayName("senza sedute mancate non si disegna niente")
+    void nothingToAskNothingToDraw() {
+        assertThat(render(null).strip()).isEmpty();
+    }
+
+    private static String render() {
+        return render(new PlannedSessionView(UUID.randomUUID(), SportType.RUNNING,
+                LocalDate.of(2026, 9, 12), null, null, null, null, null, null,
+                PlannedStatus.PLANNED, null, null));
+    }
+
+    /** Il frammento reso, con addosso solo quello che gli serve per stare in piedi. */
+    private static String render(PlannedSessionView missed) {
+        ClassLoaderTemplateResolver templates = new ClassLoaderTemplateResolver();
+        templates.setPrefix("templates/");
+        templates.setSuffix(".html");
+        templates.setTemplateMode(TemplateMode.HTML);
+        templates.setCharacterEncoding("UTF-8");
+        templates.setOrder(1);
+
+        GenericApplicationContext spring = new GenericApplicationContext();
+        spring.refresh();
+
+        // I testi veri, perche' meta' di cio' che si verifica qui e' che ci siano.
+        ResourceBundleMessageSource messages = new ResourceBundleMessageSource();
+        messages.setBasename("messages");
+        messages.setDefaultEncoding("UTF-8");
+
+        SpringMessageResolver copy = new SpringMessageResolver();
+        copy.setMessageSource(messages);
+
+        SpringTemplateEngine engine = new SpringTemplateEngine();
+        engine.addTemplateResolver(templates);
+        engine.setMessageResolver(copy);
+
+        MockServletContext servletContext = new MockServletContext();
+        IWebExchange exchange = JakartaServletWebApplication
+                .buildApplication(servletContext)
+                .buildExchange(
+                        new MockHttpServletRequest(servletContext), new MockHttpServletResponse());
+
+        WebContext context = new WebContext(exchange, Locale.ITALIAN);
+        context.setVariable(
+                ThymeleafEvaluationContext.THYMELEAF_EVALUATION_CONTEXT_CONTEXT_VARIABLE_NAME,
+                new ThymeleafEvaluationContext(spring, null));
+        context.setVariable("skipAsk", missed);
+        return ((TemplateEngine) engine).process("fragments/skip-box",
+                java.util.Set.of("skipBox"), context);
     }
 }

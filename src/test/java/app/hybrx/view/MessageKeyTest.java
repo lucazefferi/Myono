@@ -41,6 +41,23 @@ class MessageKeyTest {
     private static final Path TEMPLATES = Path.of("src/main/resources/templates");
 
     /**
+     * Il markup senza commenti.
+     *
+     * <p>È la trappola scritta in {@code CLAUDE.md} — <i>"un'analisi testuale ingenua inciampa nei
+     * commenti"</i> — e questa è la quarta volta che morde in questo progetto, stavolta qui. Un
+     * commento Thymeleaf che spiega <i>perché</i> un {@code #{...}} annidato dentro un altro non è
+     * un'espressione valida contiene, inevitabilmente, due {@code #{...}}. Questo test li leggeva
+     * come chiavi, ne estraeva {@code "..."} e falliva su una pagina perfettamente corretta.
+     *
+     * <p>Tutte e due le forme: {@code <!--/* ... *&#47;-->} è il commento di Thymeleaf, che sparisce
+     * dall'output, e {@code <!-- -->} quello ordinario, che ci resta. Nessuna delle due può contenere
+     * una chiave da risolvere.
+     */
+    private static String withoutComments(String markup) {
+        return markup.replaceAll("(?s)<!--.*?-->", " ");
+    }
+
+    /**
      * A {@code #{...}} with no {@code ${...}} inside it and no concatenation: a literal key.
      *
      * <p>Arguments are stripped afterwards rather than excluded here, because {@code #{a.b(${x})}} is a
@@ -59,7 +76,8 @@ class MessageKeyTest {
         List<String> missing = new ArrayList<>();
         try (Stream<Path> templates = Files.walk(TEMPLATES)) {
             for (Path template : templates.filter(path -> path.toString().endsWith(".html")).toList()) {
-                String markup = Files.readString(template, StandardCharsets.UTF_8);
+                String markup = withoutComments(
+                        Files.readString(template, StandardCharsets.UTF_8));
                 Matcher found = MESSAGE.matcher(markup);
                 while (found.find()) {
                     String key = keyOf(found.group(1));

@@ -22,9 +22,14 @@
     <div class="card skip-box">
         <h2 th:text="#{skipbox.heading}">You did not do this session</h2>
 
-        <p class="skip-what" th:text="#{skipbox.what(
-                #{'sport.' + ${skipAsk.messageSuffix()}},
-                ${skipAsk.dayLabel()})}">Running on 12/09</p>
+        <!--/* Il nome della disciplina si risolve PRIMA, in th:with, e poi entra come variabile.
+             Scritto come #{...} annidato dentro gli argomenti di un altro #{...} non e' un'espressione
+             valida: Thymeleaf smette di rendere a meta' pagina, la risposta arriva troncata con
+             stato 200, e con essa sparisce lo script in fondo al layout - quindi HTMX non parte e
+             nient'altro sulla pagina si aggiorna piu'. Costato una mattina. */-->
+        <p class="skip-what"
+           th:with="sportName=#{'sport.' + ${skipAsk.sportSuffix()}}"
+           th:text="#{skipbox.what(${sportName}, ${skipAsk.dayLabel()})}">Running on 12/09</p>
 
         <p class="muted skip-intro" th:text="#{skipbox.intro}">Knowing why changes the advice.</p>
 

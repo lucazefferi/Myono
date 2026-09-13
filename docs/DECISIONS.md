@@ -4723,3 +4723,52 @@ legge già con la regola che *"un bersaglio che l'atleta si è dato non è un im
 può ancora mantenere"*.
 
 Generazione `g11` → **`g12`**, che è anche il refresh forzato di tutte le letture conservate.
+
+---
+
+## 2026-09-13 (6) — La pagina che si fermava a metà, con stato 200
+
+**Riferito:** *"È buggato, non carica allenamenti, non aggiorna consigli"*, con il commento fermo
+alle 03:50 e la scheda nuova che si interrompeva dopo il titolo.
+
+**Sembravano tre difetti e ne era uno solo.** Dai log, e non per deduzione: `GET /dashboard`
+rispondeva **200**, e non c'era **nessun** `POST /dashboard/comment/load`. La pagina non falliva: si
+fermava a metà.
+
+Nel frammento nuovo il nome della disciplina era scritto come un `#{...}` **annidato dentro gli
+argomenti di un altro `#{...}`**, che non è un'espressione valida. Thymeleaf smette di rendere lì
+dove la incontra, e da lì in giù non esce più niente — compreso lo script in fondo al layout. Senza
+HTMX nessuna scheda si aggiorna, nessun commento si rigenera, e il tutto si presenta come un difetto
+del coach.
+
+**È la forma di guasto peggiore disponibile:** nessun errore a schermo, stato 200 nei log, e tre
+sintomi che sembrano tre bug diversi. Costato una mattina, e per gran parte di essa la conclusione
+naturale era che le correzioni ai prompt non funzionassero.
+
+### Perché nessun test l'ha visto
+
+`MessageKeyTest` cammina i template e controlla che ogni chiave esista: qui passava, perché **le
+chiavi c'erano tutte**. Non era una chiave mancante, era un'espressione non valida — e l'unica cosa
+che la trova è **rendere il frammento**.
+
+L'infrastruttura per farlo esisteva già in due test (`UnbornPlanTest`, `AppInstallTest`) e questo
+frammento non la usava. Adesso `WhyDidYouSkipItTest` lo rende con i testi veri e verifica che arrivi
+**intero**: la riga subito dopo il titolo — quella su cui si interrompeva — e tutte e cinque le
+risposte. Verificato che morda: rimesso l'annidamento, fallisce.
+
+E ha trovato subito un **secondo** errore nello stesso frammento, che il rendering rivela e la lettura
+no: `messageSuffix()` non esiste su `PlannedSessionView`, che chiama quel metodo `sportSuffix()`.
+
+### Una trappola vecchia, alla quarta occorrenza
+
+Correggere questo ha rotto `MessageKeyTest`, e in un modo istruttivo: il commento che spiega
+*perché* non si annida un `#{...}` dentro un altro deve, per forza, contenere due `#{...}`. Il test
+li leggeva come chiavi ed estraeva `"..."`.
+
+È la trappola già scritta in `CLAUDE.md` — *"un'analisi testuale ingenua inciampa nei commenti"* — ed
+è la quarta volta. Il test adesso toglie i commenti prima di cercare le chiavi, come fanno già gli
+altri tre che ci erano cascati.
+
+**`CLAUDE.md` ha una voce nuova** per l'annidamento, perché la cosa che costa non è l'errore ma il
+modo in cui si manifesta: chi lo rifà non cercherà un problema di template, cercherà un problema di
+HTMX o del coach.
