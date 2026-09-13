@@ -5952,20 +5952,60 @@ input, select, textarea { color-scheme: inherit; }
   un details vive in una scatola anonima (::details-content) e il gap separa solo il riassunto dal
   contenuto, mai i figli fra loro. Quindi margini, come ovunque qui dentro.
 */
+/*
+  Di quale allenamento si tratta: icona, disciplina, giorno, quanto era previsto.
+
+  "Metti data, tipo logo e tipo di allenamento (esempio: corsa 06/09 5 km)." Era una riga di testo
+  sotto il titolo e si perdeva; e' la cosa che l'atleta deve riconoscere per prima, perche' due corse
+  nella stessa settimana si distinguono solo per il giorno e per la distanza.
+*/
 .skip-box .skip-what {
-  margin-top: 2px;
-  font-weight: 650;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -.2px;
+}
+.skip-box .skip-what > .ico { flex: 0 0 auto; color: var(--ico-tint, var(--accent)); }
+/* Il giorno e la quantita' sono l'identita' della seduta, non una decorazione: stessa riga, un
+   gradino sotto come peso, e cifre incolonnate perche' sono numeri. */
+.skip-box .skip-when,
+.skip-box .skip-howmuch {
+  font-family: var(--cond);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: .6px;
+  color: var(--mut);
   font-variant-numeric: tabular-nums;
 }
-.skip-box .skip-intro { margin-top: 6px; font-size: 13px; }
-.skip-box .skip-plain { margin-top: 14px; width: 100%; }
+.skip-box .skip-intro { margin-top: 8px; font-size: 13px; }
 
 .skip-option {
+  display: block;
+  width: 100%;
   margin-top: 10px;
   padding: 11px 14px;
   border: 1px solid var(--line);
   border-radius: var(--r-sm);
   background: var(--surface-2);
+}
+/*
+  La prima voce e' un <button> e le altre quattro un <summary>: devono leggersi uguali.
+
+  Era un .btn - centrato, maiuscoletto, largo quanto la scheda - e a colpo d'occhio sembrava
+  l'azione principale invece che la prima delle cinque risposte. Qui si pareggiano: stesso riquadro,
+  stesso allineamento a sinistra, stesso peso. L'unica differenza resta quella vera, cioe' che non
+  si apre.
+*/
+.skip-option-plain {
+  text-align: left;
+  font: inherit;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
 }
 .skip-option > summary {
   cursor: pointer;

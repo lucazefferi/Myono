@@ -34,6 +34,25 @@ import app.hybrx.model.SportType;
 public record HabitEvidence(List<String> facts, boolean coversAdherence) {
 
     /**
+     * Se fra i fatti ce n'e' uno su un sintomo.
+     *
+     * <p><b>Oggi sempre falso, e detto invece che taciuto.</b> Questo tipo raccoglie l'aderenza e
+     * l'andamento dei chilometri: nessuno raccoglie i giorni in cui l'atleta ha riferito un dolore,
+     * quindi non c'e' niente su cui fondare un'osservazione che ne parli.
+     *
+     * <p>Eppure una era comparsa - <i>"tende a riferire indolenzimento alle gambe"</i>, il giorno
+     * dopo una gara - copiata dall'esempio del prompt. Questo metodo esiste perche' la guardia in
+     * {@code NightlyJobs} possa rifiutarla senza dover sapere com'e' fatta l'evidenza: il giorno in
+     * cui quei giorni verranno raccolti davvero, si cambia qui e la guardia si apre da sola.
+     *
+     * <p>Un metodo che restituisce una costante e' di solito codice morto. Questo no: e' il posto
+     * dove andra' la condizione vera, ed e' l'unico punto da cambiare.
+     */
+    public boolean coversSymptoms() {
+        return false;
+    }
+
+    /**
      * Sessions that must have been booked in a discipline before its record says anything.
      *
      * <p>Six over four weeks is roughly one and a half a week. Below that, "missed two of three" is a

@@ -4772,3 +4772,60 @@ altri tre che ci erano cascati.
 **`CLAUDE.md` ha una voce nuova** per l'annidamento, perché la cosa che costa non è l'errore ma il
 modo in cui si manifesta: chi lo rifà non cercherà un problema di template, cercherà un problema di
 HTMX o del coach.
+
+---
+
+## 2026-09-13 (7) — L'indolenzimento non è un'abitudine, ed era copiato dall'esempio
+
+**Riferito:** *"Dovrebbe capire che l'indolenzimento è dovuto all'allenamento se ieri ho fatto una
+gara di corsa (o palestra o altro)."* Il giorno dopo una gara di 5 km era comparsa, fra le note
+marcate **OSSERVATO**, la frase *"tende a riferire indolenzimento alle gambe"*.
+
+**Ha ragione due volte.** Le gambe dopo una gara fanno male a chiunque: è quello che quella seduta fa
+alle gambe, non una debolezza di questa persona. E una nota di lungo periodo la trasforma in un
+**tratto** che il coach si porta dietro per mesi — è la stessa cosa che rende preziose le note vere e
+dannose quelle sbagliate.
+
+**Ma la causa era peggiore di così.** `HabitEvidence` raccoglie l'aderenza alle sedute e l'andamento
+dei chilometri, e **nient'altro**: nell'evidenza passata al modello non c'era **una sola riga**
+sull'indolenzimento. Quella frase veniva dall'**esempio scritto nel prompt**, che ne conteneva una
+quasi identica:
+
+```
+Fact: "The athlete reported soreness in the calves on 9 of the 21 days they checked in…"
+   -> "riferisce spesso indolenzimento ai polpacci".
+```
+
+Il modello non ha dedotto male: **ha copiato**. È una cosa da tenere a mente ogni volta che si scrive
+un esempio in un prompt — un esempio non insegna una forma, offre una frase.
+
+### Cosa si è fatto
+
+- **L'esempio non c'è più.** Era l'unica sorgente possibile di quella nota.
+- **Una regola al suo posto**, con il motivo: *"SORENESS AFTER TRAINING IS NOT A HABIT, IT IS
+  PHYSIOLOGY"* — e il divieto di scrivere di un sintomo se nessuna riga dell'evidenza lo nomina.
+- **Una guardia in Java**, `claimsSymptom(...)`, della stessa forma di `claimsSkipping(...)` — che
+  esiste per un difetto arrivato esattamente allo stesso modo, e per la stessa ragione: togliere un
+  esempio è una richiesta, e in questa sessione di richieste scavalcate se ne sono viste cinque.
+
+**`coversSymptoms()` oggi è sempre falso, ed è voluto.** Finché nessuno raccoglie i giorni in cui
+l'atleta ha riferito un dolore, non c'è niente su cui fondare un'osservazione che ne parli: quindi
+ogni nota su un sintomo viene rifiutata, con la sua riga di log. Un metodo che restituisce una
+costante è di solito codice morto; questo è il punto unico da cambiare il giorno in cui quei giorni
+verranno raccolti davvero — e allora la guardia si aprirà da sola, restando la regola nel prompt.
+
+### Rifiutata, non riscritta
+
+Come per le altre guardie di questo lavoro notturno: una nota di lungo periodo sbagliata costa mesi
+di consigli costruiti su di essa, e ripararla vorrebbe dire indovinare cosa l'atleta avrebbe detto.
+
+### E il box "perché hai saltato?", rifinito
+
+*"Metti data, tipo logo e tipo di allenamento (esempio: corsa 06/09 5 km)."* La riga che dice di
+quale seduta si tratta ora porta l'icona della disciplina, il nome, il giorno e **la quantità
+prevista** — che è la cosa che distingue due corse della stessa settimana. La quantità è quella
+pianificata: la seduta non è avvenuta, quindi non c'è nessun "fatto" da mostrare.
+
+E la prima voce si allinea alle altre quattro. Era un `.btn` — centrata, maiuscoletto, larga quanto
+la scheda — mentre le altre sono `<summary>` allineate a sinistra: a colpo d'occhio leggeva come
+l'azione principale della scheda invece che come la prima delle cinque risposte.

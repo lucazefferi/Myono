@@ -364,17 +364,23 @@ public class NightlyJobs {
                             no weight, and no "this week" or any other word that ties it to the day
                             it was written.
 
-                            You are not a doctor and these are not symptoms. A line about soreness
-                            says what the athlete reported, not what is wrong with them: write that
-                            they report it, never a cause, a diagnosis or a treatment.
+                            You are not a doctor and these are not symptoms.
+
+                            AND SORENESS AFTER TRAINING IS NOT A HABIT, IT IS PHYSIOLOGY. Aching
+                            legs the day after a race, a long run or a heavy session are what that
+                            session does to legs - every athlete's legs, not this athlete's. Writing
+                            "tends to report leg soreness" turns the ordinary consequence of
+                            training into a standing characteristic, and the coach then quotes it
+                            back for months as though it were a weakness of theirs.
+                            So: never write an observation about a symptom unless a line below
+                            states the symptom AND states that it happens apart from the training
+                            that would explain it. If no line below mentions it, you were not told
+                            about it and you may not write about it.
 
                             Fact: "Of the 12 running sessions booked in the last whole weeks, 5 did
                             not happen." -> "tende a saltare circa una seduta di corsa su tre".
                             Fact: "Weekly running distance has risen in each of the last 4 weeks."
                             -> "il volume di corsa è in crescita costante da un mese".
-                            Fact: "The athlete reported soreness in the calves on 9 of the 21 days
-                            they checked in over the last weeks." -> "riferisce spesso indolenzimento
-                            ai polpacci".
                             Fact: "On 14 of the 18 days in the last weeks where the athlete logged a
                             full day of meals, the protein they logged was below their daily protein
                             target." -> "tende a stare sotto il proprio obiettivo proteico".
@@ -411,6 +417,15 @@ public class NightlyJobs {
             if (claimsSkipping(written) && !evidence.coversAdherence()) {
                 log.info("Habit insight for user {} discarded: it claims skipped sessions and the "
                         + "evidence does not mention any", athlete);
+                return Outcome.UNGROUNDED_CLAIM;
+            }
+            if (claimsSymptom(written) && !evidence.coversSymptoms()) {
+                // Stessa guardia di sopra, per un difetto arrivato allo stesso modo: e' comparsa la
+                // nota "tende a riferire indolenzimento alle gambe" il giorno dopo una gara di 5 km,
+                // e nell'evidenza non c'era una sola riga sull'indolenzimento. Il modello l'aveva
+                // presa dall'ESEMPIO del prompt, che adesso non c'e' piu'.
+                log.info("Habit insight for user {} discarded: it claims a symptom and the evidence "
+                        + "does not mention one", athlete);
                 return Outcome.UNGROUNDED_CLAIM;
             }
             return switch (memory.rememberIfNew(athlete, written, MemorySource.INSIGHT)) {
@@ -487,6 +502,45 @@ public class NightlyJobs {
         for (String stem : new String[] {
                 "salta", "salti", "interromp", "abbandon", "rinunc", "mancat", "perde le",
                 "skip", "miss", "drop", "abandon", "cut short"}) {
+            if (text.contains(stem)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Se l'osservazione parla di un sintomo.
+     *
+     * <p><b>Il difetto:</b> il giorno dopo una gara di 5 km e' comparsa la nota <i>"tende a riferire
+     * indolenzimento alle gambe"</i>, marcata OSSERVATO, cioe' una cosa che il sistema crede di aver
+     * capito sull'atleta. Riferito cosi': <i>"dovrebbe capire che l'indolenzimento e' dovuto
+     * all'allenamento se ieri ho fatto una gara di corsa"</i>. Ha ragione due volte: le gambe dopo
+     * una gara fanno male a chiunque, ed e' quindi fisiologia e non una caratteristica di questa
+     * persona - ma soprattutto <b>nell'evidenza non c'era una sola riga sull'indolenzimento</b>.
+     * {@link HabitEvidence} porta l'aderenza e l'andamento dei chilometri, e nient'altro.
+     *
+     * <p>Quella frase veniva dall'<b>esempio del prompt</b>, che ne conteneva una quasi identica. Il
+     * modello non ha dedotto male: ha copiato. L'esempio e' stato tolto, e questa e' la garanzia
+     * sotto - perche' un esempio tolto e' una richiesta, e in questa sessione se ne sono viste
+     * cinque scavalcate.
+     *
+     * <p>Oggi {@code coversSymptoms()} e' sempre falso, quindi ogni osservazione su un sintomo viene
+     * rifiutata. E' voluto: finche' nessuno raccoglie quei giorni, non c'e' niente su cui fondarla.
+     * Il giorno in cui l'evidenza li portera' davvero, la guardia si aprira' da sola e restera' la
+     * regola scritta nel prompt - un sintomo che segue l'allenamento che lo spiega non e'
+     * un'abitudine.
+     *
+     * <p>Radici in tutte e due le lingue, come la guardia sull'aderenza: una guardia che deve
+     * elencare le coniugazioni e' una guardia che ne dimentica una.
+     */
+    static boolean claimsSymptom(String observation) {
+        String text = observation.toLowerCase(java.util.Locale.ROOT);
+        for (String stem : new String[] {
+                "indolenz", "dolor", "dolent", "fastidi", "infiamm", "affatic", "crampi",
+                "rigid", "gonfi", "male a", "male al", "male ai", "male alle",
+                "sore", "ache", "aching", "pain", "stiff", "swell", "cramp", "inflam",
+                "fatigue", "discomfort"}) {
             if (text.contains(stem)) {
                 return true;
             }
