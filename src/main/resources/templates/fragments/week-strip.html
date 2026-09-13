@@ -67,13 +67,37 @@
                  th:classappend="${sette.weeksFrom(today) == weekOffset} ? 'week-panel-here' : ''"
                  th:attr="data-week-offset=${sette.weeksFrom(today)}">
 
-            <!--/* Di quale settimana si tratta, dentro il pannello e non sopra la pista: cosi'
-                 scorre insieme alle sue colonne e nessuno script deve tenerla aggiornata. */-->
-            <p class="week-panel-when" th:switch="${sette.weeksFrom(today)}">
-                <span th:case="0" th:text="#{week.when.this}">This week</span>
-                <span th:case="-1" th:text="#{week.when.last}">Last week</span>
-                <span th:case="1" th:text="#{week.when.next}">Next week</span>
-                <span th:case="*" th:text="${sette.rangeLabel(#locale)}">8 – 14 set</span>
+            <!--/*
+              DI QUALE SETTIMANA SI TRATTA, e adesso lo dice due volte.
+
+              Diceva solo "SETTIMANA SCORSA", piccolo e attenuato come ogni altra micro-etichetta
+              della pagina - e una striscia di sette colonne tutte uguali non ha nient'altro che
+              dica in che settimana si e'. Riferito da chi questa applicazione la costruisce:
+              "evidenzia maggiormente quale settimana e', perche' mi sono confuso persino io che
+              sono il founder." Aveva letto la domenica barrata di sette giorni prima come oggi, e
+              ha chiesto perche' la corsa di oggi risultasse non fatta.
+
+              DUE RIGHE, e la seconda e' quella che toglie ogni dubbio: il nome dice il rapporto con
+              oggi ("questa", "scorsa", "prossima") e l'intervallo dice i giorni. Un nome da solo si
+              puo' leggere di sfuggita e scambiare; "8 - 14 set" no. Le settimane piu' lontane di una
+              non hanno un nome - "fra tre settimane" e' un conto da rifare ogni volta - e restano
+              con il solo intervallo, che e' sempre stato il loro.
+
+              E QUELLA DI OGGI E' ACCESA: una pastiglia nel colore dell'accento invece di un grigio
+              come le altre due. E' l'unica differenza che si legge senza leggere, che e' esattamente
+              cio' che serviva qui.
+
+              Dentro il pannello e non sopra la pista: cosi' scorre insieme alle sue colonne e nessuno
+              script deve tenerla aggiornata.
+            */-->
+            <p class="week-panel-when"
+               th:classappend="${sette.weeksFrom(today) == 0} ? 'week-panel-now' : ''">
+                <span class="week-panel-name" th:switch="${sette.weeksFrom(today)}">
+                    <span th:case="0" th:text="#{week.when.this}">This week</span>
+                    <span th:case="-1" th:text="#{week.when.last}">Last week</span>
+                    <span th:case="1" th:text="#{week.when.next}">Next week</span>
+                </span>
+                <span class="week-panel-range" th:text="${sette.rangeLabel(#locale)}">8 – 14 set</span>
             </p>
 
             <th:block th:replace="~{fragments/week-strip :: days(${sette})}"></th:block>

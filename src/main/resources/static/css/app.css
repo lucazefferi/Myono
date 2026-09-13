@@ -9172,15 +9172,47 @@ body.is-dragging-session * {
 }
 /* Di quale settimana si tratta. Dentro il pannello, quindi scorre con le sue colonne e nessuno
    script deve tenerla in pari con quello che si sta guardando. */
+/* L'etichetta della settimana, che adesso e' due righe e una delle tre e' accesa.
+
+   Era una micro-etichetta come tutte le altre, e su una striscia di sette colonne tutte uguali era
+   l'unica cosa che dicesse in che settimana si fosse: "evidenzia maggiormente quale settimana e',
+   perche' mi sono confuso persino io che sono il founder". Il nome sopra, l'intervallo di giorni
+   sotto - un nome si legge di sfuggita e si scambia, "8 - 14 set" no. */
 .week-panel-when {
-  margin: 0;
-  text-align: center;
+  margin: 0 0 2px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
   font-family: var(--cond);
-  font-size: 12px;
-  letter-spacing: 1.4px;
   text-transform: uppercase;
   color: var(--mut);
 }
+.week-panel-name {
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+}
+/* L'intervallo non e' maiuscolo e non e' spaziato: e' una data, e una data spaziata si legge peggio
+   di una data scritta normale. Cifre tabulari cosi' le tre settimane non ballano mentre si scorre. */
+.week-panel-range {
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: .2px;
+  text-transform: none;
+  color: var(--mut2);
+  font-variant-numeric: tabular-nums;
+}
+/* Quella di oggi, accesa. Una pastiglia e non solo un colore: il colore da solo si perde fra sette
+   colonne che sono gia' dell'accento, mentre una forma piena si riconosce prima di leggerla - ed e'
+   l'unica delle tre a portarla, che e' il punto. */
+.week-panel-now .week-panel-name {
+  color: var(--on-accent);
+  background: var(--accent);
+  border-radius: 999px;
+  padding: 3px 11px;
+}
+.week-panel-now .week-panel-range { color: var(--accent-text); }
 .week-panel-here .week-panel-when { color: var(--accent-text); }
 
 /* Le frecce, sulla riga dell'etichetta e non a meta' altezza.
@@ -9339,6 +9371,36 @@ body.is-dragging-session * {
   border-color: var(--accent);
   color: var(--on-accent);
 }
+/* ---------- le settimane passate sono grigie ----------
+
+   "I cerchi delle icone della settimana passata rendili grigi, cosi' si capisce sicuro che sono
+   cose scadute e vecchie."
+
+   Nasce dallo stesso equivoco dell'etichetta: guardando un pannello arretrato si legge la domenica
+   barrata come se fosse oggi. L'etichetta adesso lo dice a parole, e questo lo dice senza parole -
+   che e' il canale che si legge per primo su una striscia di sagome.
+
+   UN FILTRO E NON UNA TAVOLOZZA PARALLELA. Gli stati sono tre - fatto, da fare, saltato - e ognuno
+   ha il suo colore, piu' il secondo accento delle date segnate: riscriverli tutti in grigio
+   vorrebbe dire quattro regole da tenere in pari con quelle vere per sempre, e la quinta che
+   qualcuno aggiunge domani resterebbe colorata in mezzo alle altre. Il filtro toglie il colore a
+   QUALUNQUE cosa ci sia dentro, compresa quella di domani.
+
+   L'opacita' e' la meta' del messaggio: sbiadito vuol dire passato in un modo che il solo grigio
+   non dice - il grigio da solo si legge anche come "disattivato".
+
+   SOLO ALL'INDIETRO. Le settimane future restano a colori: non sono scadute, devono ancora arrivare,
+   ed e' il contrario di cio' che questa regola vuole dire. Il selettore prende gli scostamenti che
+   cominciano per meno, che sono tutti e soli quelli passati. */
+/* Sui FIGLI della colonna e non sulla colonna: il filtro deve togliere il colore ai segni - il
+   cerchio, la spunta, le discipline sotto, la stella della data segnata - e non alla tessera, che
+   e' la stessa materia delle altre settimane e non ha ragione di sbiadire. Un filtro sul contenitore
+   si porterebbe dietro anche la faccia e il suo spessore. */
+.week-panel[data-week-offset^="-"] .week-day > * {
+  filter: grayscale(1);
+  opacity: .62;
+}
+
 /* La spunta di cio' che e' stato eseguito: un segno e basta, senza pastiglia.
 
    Era un pallino verde. Il verde era l'unico della striscia e proprio per questo tirava l'occhio

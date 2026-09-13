@@ -5842,3 +5842,62 @@ La regola dei due promemoria era stata scritta una volta sola e ha colpito **il 
 velato, stesso fondo velato — e una sostituzione su quel testo trova la prima. Il risultato non era
 un errore visibile: un riquadro che doveva avere lo spessore l'ha avuto, solo che era un altro. Se ne
 è accorto l'atleta, cerchiando «IN PROGRAMMA» una seconda volta.
+
+---
+
+## 2026-09-13 (20) — Quale settimana si sta guardando
+
+*«Oggi ho corso, perché l'icona è cancellata?»* — con la scarpa barrata della domenica cerchiata in
+rosso. Sopra la striscia, piccolo e attenuato, c'era scritto **SETTIMANA SCORSA**: era la domenica di
+sette giorni prima, in cui quella corsa davvero non era stata fatta. Tutto giusto, tranne quale
+settimana si stava guardando. Poi: *«evidenzia maggiormente quale settimana è, perché mi sono confuso
+persino io che sono il founder»*, e *«falla aprire sulla settimana giusta»*.
+
+### Il centraggio, e cosa può impedirlo
+
+La pista si apre sul pannello marcato `.week-panel-here`, una classe che il foglio mette quando
+`weeksFrom(today)` combacia con la settimana al centro. **Basta che quel confronto non torni** — un
+modello senza `today`, un parametro in una forma inattesa — perché la classe non sia su *nessun*
+pannello: allora la funzione usciva in silenzio e la pista restava dov'era nata, cioè sul primo
+pannello, che è la settimana scorsa. Un guasto che non si vede come un guasto: la pagina è intera,
+i dati sono giusti, e l'atleta legge il passato come presente.
+
+Non sono riuscito a riprodurlo in una pagina statica — lì il centraggio funziona — quindi la
+riparazione chiude le cause che restano invece di inseguirne una:
+
+- **Una seconda strada per trovare il pannello di oggi**: in mancanza della classe, l'attributo
+  `data-week-offset="0"`, che il foglio scrive da un numero e non da un confronto.
+- **Niente "pronta" a larghezza zero.** A larghezza zero il conto del centro dà zero, cioè il primo
+  pannello, e marcarla pronta impedirebbe al giro successivo di rimediare.
+- **Si ricentra anche a pagina caricata e al ritorno indietro.** Sono i due momenti in cui una
+  posizione decisa prima viene sovrascritta dopo senza che nessuno sbagli nulla: i caratteri web che
+  arrivano tardi, e il browser che **ripristina da solo** la posizione dei contenitori che scorrono —
+  una cortesia per le liste lunghe che qui rimette l'atleta dove era partito invece che su oggi.
+
+### L'etichetta dice due cose, e una delle tre è accesa
+
+Il nome dice il rapporto con oggi, l'intervallo dice i giorni. **Un nome si legge di sfuggita e si
+scambia; «8 – 14 set» no.** Le settimane più lontane di una non hanno un nome — *«fra tre settimane»*
+è un conto da rifare ogni volta — e restano con il solo intervallo.
+
+E quella di oggi porta una **pastiglia piena** nel colore dell'accento invece del grigio delle altre
+due. Una forma piena, non solo un colore: il colore da solo si perde fra sette colonne che sono già
+dell'accento, mentre una forma si riconosce prima di essere letta — ed è l'unica delle tre a portarla,
+che è tutto il punto.
+
+### E il passato è grigio
+
+*«I cerchi delle icone della settimana passata rendili grigi, così si capisce sicuro che sono cose
+scadute e vecchie.»* L'etichetta lo dice a parole; questo lo dice senza parole, che è il canale che si
+legge per primo su una striscia di sagome.
+
+**Un filtro e non una tavolozza parallela.** Gli stati sono tre — fatto, da fare, saltato — più il
+secondo accento delle date segnate: riscriverli tutti in grigio vorrebbe dire quattro regole da tenere
+in pari con quelle vere per sempre, e la quinta che qualcuno aggiunge domani resterebbe colorata in
+mezzo alle altre. Il filtro toglie il colore a qualunque cosa ci sia dentro, compresa quella di
+domani. L'opacità è la metà del messaggio: sbiadito vuol dire *passato*, mentre il grigio da solo si
+legge anche come *disattivato*.
+
+Sui figli della colonna e non sulla colonna, così la tessera e il suo spessore restano la stessa
+materia delle altre settimane. E **solo all'indietro**: le settimane future restano a colori, perché
+non sono scadute — devono ancora arrivare, che è il contrario di ciò che la regola vuole dire.

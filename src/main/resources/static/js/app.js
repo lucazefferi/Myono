@@ -2568,9 +2568,31 @@
 (function () {
   'use strict';
 
+  /*
+    IL PANNELLO DI OGGI, con una seconda strada per trovarlo.
+
+    Era solo '.week-panel-here', che e' una classe messa dal foglio quando weeksFrom(today) combacia
+    con la settimana al centro. Basta che quel confronto non torni - un modello senza "today", un
+    parametro che arriva in una forma inattesa - perche' la classe non ci sia su NESSUN pannello: e
+    allora questa funzione usciva in silenzio e la pista restava dov'era nata, cioe' sul primo
+    pannello, che e' la SETTIMANA SCORSA.
+
+    Il guasto non si vede come un guasto. Riferito cosi': "oggi ho corso, perche' l'icona e'
+    cancellata?" - con la scarpa barrata della domenica sotto l'etichetta SETTIMANA SCORSA. Era la
+    domenica di sette giorni prima, in cui quella corsa davvero non era stata fatta: tutto giusto,
+    tranne quale settimana si stava guardando.
+
+    Quindi due strade per la stessa cosa: la classe, e in mancanza di quella l'attributo
+    data-week-offset="0", che il foglio scrive su ogni pannello dal numero e non da un confronto.
+  */
+  function pannelloDiOggi(pista) {
+    return pista.querySelector('.week-panel-here')
+        || pista.querySelector('.week-panel[data-week-offset="0"]');
+  }
+
   function centra(pista, immediato) {
-    var qui = pista.querySelector('.week-panel-here');
-    if (!qui) return;
+    var qui = pannelloDiOggi(pista);
+    if (!qui || !pista.clientWidth) return;
     // Senza smooth alla prima passata: la pagina appena aperta deve gia' essere al posto giusto, e
     // un'animazione all'apertura si legge come uno scatto, non come un movimento.
     var prima = pista.style.scrollBehavior;
@@ -2581,6 +2603,12 @@
 
   function prepara(pista) {
     if (pista.dataset.weekReady) return;
+    // Non "pronta" finche' non ha una larghezza: a larghezza zero il conto del centro da' zero, cioe'
+    // il primo pannello, e marcarla pronta impedirebbe al giro successivo di rimediare.
+    if (!pista.clientWidth) {
+      centra(pista, true);
+      return;
+    }
     pista.dataset.weekReady = '1';
     centra(pista, true);
 
@@ -2590,7 +2618,7 @@
     carosello.querySelectorAll('[data-week-step]').forEach(function (freccia) {
       freccia.addEventListener('click', function (evento) {
         var passo = parseInt(freccia.getAttribute('data-week-step'), 10);
-        var qui = pista.querySelector('.week-panel-here');
+        var qui = pannelloDiOggi(pista);
         if (!qui) return;
         // Dov'e' adesso, non dov'era all'apertura: dopo una scorsa col dito la freccia deve
         // muoversi di uno da li', se no riporta l'atleta dove non e' piu'.
@@ -2618,7 +2646,29 @@
     document.querySelectorAll('[data-week-track]').forEach(prepara);
   }
 
+  /* Le riporta al centro anche se erano gia' preparate: serve dopo il ripristino del browser. */
+  function ricentra() {
+    document.querySelectorAll('[data-week-track]').forEach(function (pista) {
+      prepara(pista);
+      centra(pista, true);
+    });
+  }
+
   document.addEventListener('DOMContentLoaded', tutte);
+  /*
+    E ANCHE A PAGINA CARICATA, e al ritorno indietro.
+
+    Due momenti in cui una posizione decisa prima viene sovrascritta dopo, senza che nessuno sbagli
+    nulla. A DOMContentLoaded i caratteri web possono non essere ancora arrivati e la pagina si
+    riassesta subito dopo; e al ritorno indietro il browser RIPRISTINA da solo la posizione dei
+    contenitori che scorrono, che e' una cortesia per le liste lunghe e qui rimette l'atleta sulla
+    settimana da cui era partito invece che su oggi.
+
+    Rimettere al centro e' senza costo quando e' gia' al centro - scrollLeft sullo stesso valore non
+    fa niente - quindi non c'e' ragione di provare a indovinare quale dei due casi sia.
+  */
+  window.addEventListener('load', ricentra);
+  window.addEventListener('pageshow', ricentra);
   // La carta si fa sostituire da HTMX quando si risponde al box dei salti, e una pista nuova arriva
   // di nuovo scorrevole ma non centrata.
   document.body.addEventListener('htmx:afterSwap', tutte);
