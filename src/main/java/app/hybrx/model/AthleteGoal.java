@@ -172,6 +172,33 @@ public enum AthleteGoal {
      * missing one, which is the same guard {@code SportTypeTest} exists for after an athlete saw
      * {@code ??SPORT.WEIGHTTRAINING_IT??} where the name of their workout should have been.
      */
+    /**
+     * L'icona accanto all'obiettivo, o {@code null} quando non ne ha una.
+     *
+     * <p><b>Chiesto cosi':</b> <i>"affianca tutte le icone alla disciplina nella sezione di selezione
+     * delle attivita' che l'utente allena e obiettivi"</i>. Un elenco di sedici caselle di testo si
+     * scorre leggendolo; con le sagome accanto si trova quella che si cerca senza leggere.
+     *
+     * <p>Dalla categoria e non da un elenco di sedici righe: corsa e palestra sono gia' divise cosi',
+     * e una seconda divisione qui sarebbe libera di smettere di combaciare con la prima. Le eccezioni
+     * sono due sole ed entrambe hanno una ragione: CrossFit e Hyrox sono gare a se' - si allenano in
+     * palestra, ma dare loro il bilanciere le confonderebbe con la palestra e basta.
+     *
+     * <p>Il peso non ha icona, di proposito. Perdere o prendere peso non e' un attrezzo ne' un gesto,
+     * e l'unica sagoma disponibile - una bilancia - direbbe "pesati", che e' un'altra cosa.
+     */
+    public String iconName() {
+        if (this == CROSSFIT || this == HYROX) {
+            return "goal-kettlebell";
+        }
+        return switch (category) {
+            case RUNNING -> "sport-running";
+            case GYM -> "sport-strength";
+            case HYROX -> "goal-kettlebell";
+            case WEIGHT -> null;
+        };
+    }
+
     public String messageSuffix() {
         return name().toLowerCase();
     }

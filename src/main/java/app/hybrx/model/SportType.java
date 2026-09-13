@@ -55,10 +55,17 @@ public enum SportType {
     /**
      * The sports an athlete can say they train, on the goals page.
      *
-     * <p>Four, and the cut is deliberate: running, the gym, walking and trail. Cycling, swimming and
-     * "other training" left the list because nothing downstream could do anything useful with them —
-     * there is no schedule to write for a swim, no distance to compare, and the coach plans neither.
-     * Asked for in those words: "metti solo (corsa palestra camminata trekking…)".
+     * <p>Running, the gym, walking, trail and swimming. It was four for a while: cycling, swimming
+     * and "other training" were cut because nothing downstream could do anything useful with them —
+     * asked for in those words, <i>"metti solo (corsa palestra camminata trekking…)"</i>.
+     *
+     * <p><b>Il nuoto e' tornato, e su richiesta:</b> <i>"questa per il nuoto (aggiungilo alla
+     * selezione discipline e obiettivi)"</i>, con l'icona. La ragione per cui era uscito non era che
+     * nessuno lo nuota: era che l'applicazione non sapeva farci niente. Resta vero per meta' — non
+     * c'e' una scheda da scrivere per una vasca — ma la meta' che conta e' cambiata: le sedute a
+     * settimana si contano per qualsiasi disciplina, quindi un nuotatore che dichiara due vasche a
+     * settimana adesso le vede nella percentuale e nella striscia come chiunque altro. La bicicletta
+     * resta fuori: nessuno l'ha chiesta, e un elenco cresce meglio una riga alla volta.
      *
      * <p>{@link #selectable()} is still the wider list and still means what it says: it is what an
      * activity can BE once imported, and a ride from a watch is a ride whether or not anybody
@@ -68,7 +75,7 @@ public enum SportType {
      * says "trail running (trekking)" because that is what an athlete calls it.
      */
     public static List<SportType> declarable() {
-        return List.of(RUNNING, STRENGTH, WALKING, HIKING);
+        return List.of(RUNNING, STRENGTH, WALKING, HIKING, SWIMMING);
     }
 
     /**

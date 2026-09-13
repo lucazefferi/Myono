@@ -85,9 +85,14 @@
                   tendina dei suoi obiettivi.
                 */-->
                 <li class="discipline" th:each="row, i : *{disciplines}">
+                    <!--/* L'icona accanto al nome: "affianca tutte le icone alla disciplina nella
+                         sezione di selezione delle attivita' che utente allena e obiettivi". Cinque
+                         righe di testo si scorrono leggendole; con le sagome accanto si trova quella
+                         che si cerca senza leggere. */-->
                     <label class="discipline-pick">
                         <input type="checkbox" th:field="*{disciplines[__${i.index}__].selected}">
                         <input type="hidden" th:field="*{disciplines[__${i.index}__].sport}">
+                        <th:block th:replace="~{fragments/icons :: icon('sport-' + ${row.messageSuffix})}"></th:block>
                         <span th:text="#{'sport.' + ${row.messageSuffix}}">Running</span>
                     </label>
 

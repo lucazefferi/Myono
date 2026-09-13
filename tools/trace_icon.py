@@ -21,7 +21,19 @@ import sys, math
 from PIL import Image
 
 def ink_mask(path, thr=128):
-    im = Image.open(path).convert("L")
+    """I pixel d'inchiostro, con il trasparente trattato come sfondo.
+
+    Il passaggio sull'alfa non e' un dettaglio: un PNG con lo sfondo trasparente convertito
+    direttamente in grigi da' nero dove non c'e' niente, e il contorno esce con centinaia di anse
+    invece di una. Si e' visto subito - 559 anse per un manubrio - perche' il numero di anse viene
+    stampato; senza quello sarebbe arrivato fino allo schermo.
+    """
+    im = Image.open(path)
+    if im.mode in ("RGBA", "LA", "P"):
+        im = im.convert("RGBA")
+        sfondo = Image.new("RGBA", im.size, (255, 255, 255, 255))
+        im = Image.alpha_composite(sfondo, im)
+    im = im.convert("L")
     w, h = im.size
     px = im.load()
     return w, h, [[1 if px[x, y] < thr else 0 for x in range(w)] for y in range(h)]

@@ -54,9 +54,13 @@
 
                 <ul class="discipline-list">
                     <li class="discipline" th:each="row, i : *{disciplines}">
+                        <!--/* L'icona accanto al nome, come sulla pagina obiettivi: e' la stessa
+                             domanda fatta due volte nella vita di un account, e due risposte con
+                             due aspetti diversi sono due schermate da imparare. */-->
                         <label class="discipline-pick">
                             <input type="checkbox" th:field="*{disciplines[__${i.index}__].selected}">
                             <input type="hidden" th:field="*{disciplines[__${i.index}__].sport}">
+                            <th:block th:replace="~{fragments/icons :: icon('sport-' + ${row.messageSuffix})}"></th:block>
                             <span th:text="#{'sport.' + ${row.messageSuffix}}">Running</span>
                         </label>
 

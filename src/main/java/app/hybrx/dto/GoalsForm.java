@@ -249,6 +249,17 @@ public class GoalsForm {
             return goal == null ? "" : goal.messageSuffix();
         }
 
+        /**
+         * L'icona accanto all'obiettivo, o {@code null} quando non ne ha una.
+         *
+         * <p>Null-safe come le altre e per la stessa ragione: Spring riempie la lista fino
+         * all'indice che la richiesta nomina, quindi una riga puo' arrivare davvero senza obiettivo
+         * dentro, e il foglio legge questo metodo per ogni riga che disegna.
+         */
+        public String getIconName() {
+            return goal == null ? null : goal.iconName();
+        }
+
         public boolean isNeedsTargetWeight() {
             return goal != null && goal.needsTargetWeight();
         }

@@ -26,12 +26,20 @@ class GoalsFormDisciplinesTest {
     }
 
     /**
-     * The four an athlete may say they train, not the seven an activity may be.
+     * Quelle che un atleta può dire di allenare, non le sette che un'attività può essere.
      *
-     * <p>Cycling, swimming and "other training" left the declarable list because nothing downstream
-     * could do anything with them — no schedule to write, no distance to compare, and the coach
-     * plans neither. They are still perfectly good names for an imported activity, which is what
-     * {@code selectable()} is for, and this is the line between the two.
+     * <p>Erano quattro: bicicletta, nuoto e "altro allenamento" erano usciti perché più a valle
+     * nessuno sapeva farci niente — nessuna scheda da scrivere, nessuna distanza da confrontare.
+     *
+     * <p><b>Il nuoto è rientrato, su richiesta</b> — <i>"aggiungilo alla selezione discipline e
+     * obiettivi"</i> — e la ragione per cui era uscito è cambiata per metà: non c'è ancora una
+     * scheda da scrivere per una vasca, ma le sedute a settimana si contano per qualsiasi
+     * disciplina, quindi chi dichiara due vasche le vede nella percentuale e nella striscia come
+     * chiunque altro. La bicicletta resta fuori: nessuno l'ha chiesta.
+     *
+     * <p>L'ordine è quello in cui la pagina le elenca, e il test lo fissa: è anche l'ordine in cui
+     * due discipline dello stesso giorno si leggono nella striscia (vedi {@code readingOrder}), che
+     * è una seconda cosa che si romperebbe in silenzio.
      */
     @Test
     @DisplayName("every declarable sport gets a row, ticked or not")
@@ -41,7 +49,7 @@ class GoalsFormDisciplinesTest {
         assertThat(form.getDisciplines()).hasSize(SportType.declarable().size());
         assertThat(form.getDisciplines())
                 .extracting(DisciplineChoice::getSport)
-                .containsExactly("RUNNING", "STRENGTH", "WALKING", "HIKING");
+                .containsExactly("RUNNING", "STRENGTH", "WALKING", "HIKING", "SWIMMING");
         assertThat(form.getDisciplines()).allSatisfy(row -> assertThat(row.isSelected()).isFalse());
     }
 

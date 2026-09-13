@@ -11,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 import app.hybrx.dto.AthleteEventView;
 import app.hybrx.model.AthleteEvent;
 import app.hybrx.model.EventKind;
+import app.hybrx.model.MemorySource;
 import app.hybrx.repository.AthleteEventRepository;
 
 /**
@@ -45,12 +46,14 @@ public class AthleteEventService {
     private final AthleteEventRepository events;
     private final AthleteClock clock;
     private final DashboardService dashboard;
+    private final MemoryService memory;
 
     public AthleteEventService(AthleteEventRepository events, AthleteClock clock,
-            DashboardService dashboard) {
+            DashboardService dashboard, MemoryService memory) {
         this.events = events;
         this.clock = clock;
         this.dashboard = dashboard;
+        this.memory = memory;
     }
 
     /**
@@ -82,14 +85,66 @@ public class AthleteEventService {
         if (when == null || title == null || title.isBlank()) {
             return false;
         }
-        events.save(new AthleteEvent(userId, when, kind,
-                trimmed(title, 120), note == null || note.isBlank() ? null : trimmed(note, 300)));
+        String name = trimmed(title, 120);
+        String extra = note == null || note.isBlank() ? null : trimmed(note, 300);
+        events.save(new AthleteEvent(userId, when, kind, name, extra));
+        remember(userId, when, kind, name, extra);
         // La stessa invalidazione delle sedute: la lettura del coach cambia, quindi va rifatta.
         dashboard.invalidate(userId);
         return true;
     }
 
-    /** Lo toglie. Per id e per atleta, come ogni cosa qui dentro. */
+    /**
+     * La data segnata diventa anche una nota dell'atleta.
+     *
+     * <p><b>Riferito guardando le note:</b> <i>"la programmazione di una gara non ha creato una nota
+     * a riguardo, quindi il coach non ne tiene conto probabilmente. Qualsiasi evento programmato deve
+     * creare una nota."</i>
+     *
+     * <p>La prima meta' dell'osservazione era sbagliata e la seconda giusta. Il coach <em>ne tiene
+     * conto</em>: {@code appendTheDatesTheyMarked} mette le date nel prompt di ogni scheda, gia'
+     * contate in giorni. Ma non si vedeva da nessuna parte, e una cosa che l'applicazione sa e non
+     * mostra e' indistinguibile da una che non sa - l'atleta ha guardato dove si guarda, l'elenco
+     * delle note, e non c'era. Questo e' un difetto anche quando il dato c'e'.
+     *
+     * <p>E la nota non e' solo una ricevuta: entra nella memoria semantica, quindi il coach la ritrova
+     * anche cercando - <i>"cosa mi ha detto sulle gare"</i> - dove il blocco del prompt arriva solo
+     * finche' la data sta nella finestra dei sei mesi.
+     *
+     * <p><b>Con la data scritta dentro, per esteso.</b> E' la stessa regola da cui nasce tutta questa
+     * funzione: una nota che dicesse <i>"ha una gara fra quattro giorni"</i> sarebbe vera un giorno
+     * solo e poi resterebbe li' a mentire, che e' esattamente il difetto di partenza. Scritta con il
+     * giorno, invecchia dicendo la verita'.
+     *
+     * <p>{@code rememberIfNew} e non {@code remember}: chi segna la stessa gara due volte - o la
+     * toglie e la rimette - non si ritrova due note identiche.
+     */
+    private void remember(UUID userId, LocalDate when, EventKind kind, String title, String note) {
+        String what = switch (kind) {
+            case RACE -> "Ha in programma una gara";
+            case TEST -> "Ha in programma un test";
+            case RETURN -> "Ha in programma il rientro all'attivita'";
+            case SURGERY -> "Ha in programma un intervento";
+            case OTHER -> "Ha segnato una data";
+        };
+        String line = what + " il " + when.format(DAY) + ": " + title
+                + (note == null ? "" : " (" + note + ")");
+        memory.rememberIfNew(userId, line, MemorySource.SELF_REPORT);
+    }
+
+    /** "17/09/2026", come la pagina scrive le date segnate. */
+    private static final java.time.format.DateTimeFormatter DAY =
+            java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy");
+
+    /**
+     * Lo toglie. Per id e per atleta, come ogni cosa qui dentro.
+     *
+     * <p><b>La nota resta.</b> Non e' una svista: la nota dice che il 17/09 c'era una gara in
+     * programma, ed e' un fatto su cio' che l'atleta aveva deciso - non sparisce perche' la riga di
+     * calendario sparisce. Togliere anche quella vorrebbe dire cercarla per contenuto e cancellarla,
+     * cioe' costruire un legame fra due cose che vivono per conto loro. Se la nota non serve piu',
+     * l'elenco delle note ha il suo "dimentica".
+     */
     @Transactional
     public boolean remove(UUID userId, UUID eventId) {
         return events.findByIdAndUserId(eventId, userId).map(event -> {

@@ -5117,3 +5117,72 @@ trovate due frasi vive con esattamente lo stesso errore:
 
 Tutte e due corrette con il `choice` format, nel bundle e non in Java: l'accordo è una proprietà
 della lingua, non dell'aritmetica.
+
+---
+
+## 2026-09-13 (10) — Le date diventano note, le discipline prendono un volto
+
+### Qualsiasi evento programmato crea una nota
+
+**Riferito guardando l'elenco delle note:** *«la programmazione di una gara non ha creato una nota a
+riguardo, quindi il coach non ne tiene conto probabilmente. Qualsiasi evento programmato deve creare
+una nota.»*
+
+La prima metà dell'osservazione era sbagliata e la seconda giusta, e vale la pena tenere le due
+separate. Il coach **ne teneva conto**: `appendTheDatesTheyMarked` mette le date segnate nel prompt
+di ogni scheda, già contate in giorni. Ma non si vedevano da nessuna parte, e **una cosa che
+l'applicazione sa e non mostra è indistinguibile da una che non sa**: l'atleta ha guardato dove si
+guarda — l'elenco delle note — e non c'era. Questo è un difetto anche quando il dato c'è.
+
+Adesso segnare una data scrive anche una nota `SELF_REPORT`. Non è solo una ricevuta: entra nella
+memoria semantica, quindi il coach la ritrova anche cercando (*«cosa mi ha detto sulle gare»*), dove
+il blocco del prompt copre solo la finestra dei sei mesi.
+
+**Con il giorno scritto dentro, per esteso.** È la stessa regola da cui nasce tutta questa funzione:
+una nota che dicesse *«ha una gara fra quattro giorni»* sarebbe vera un giorno solo e poi resterebbe
+lì a mentire — il difetto di partenza, rifatto. Scritta con la data, invecchia dicendo la verità.
+
+**La nota non viene cancellata quando si toglie l'evento**, ed è una decisione: dice che il 17/09 una
+gara era in programma, che è un fatto su ciò che l'atleta aveva deciso e non smette di esserlo.
+Cancellarla vorrebbe dire cercarla per contenuto, cioè legare due cose che vivono per conto loro. Chi
+non la vuole più ha il «dimentica» in fondo alla riga.
+
+### Quattro icone nuove, e un difetto nel tracciatore
+
+Bilanciere (palestra), kettlebell (CrossFit e Hyrox), scarponcino (trail e trekking), nuotatore.
+Ricalcate dalle immagini come le altre.
+
+**Il tracciatore aveva un difetto che si è visto subito perché stampa il numero di anse:** un PNG con
+lo sfondo trasparente, convertito direttamente in grigi, dà nero dove non c'è niente — 559 anse per un
+manubrio invece di cinque. Adesso `trace_icon.py` compone sul bianco prima di sogliare. Senza quel
+numero stampato il difetto sarebbe arrivato fino allo schermo, ed è il motivo per cui vale la pena
+stamparlo.
+
+La palestra è alla terza sagoma — manubrio disegnato a mano, bicipite, e adesso bilanciere. Le prime
+due volte la colpa è stata del disegno a mano, non della scelta.
+
+### Il nuoto torna fra le discipline
+
+*«Aggiungilo alla selezione discipline e obiettivi.»* Era stato tolto con una ragione scritta:
+*«nothing downstream could do anything useful with them — no schedule to write for a swim, no
+distance to compare»*. Quella ragione è cambiata per metà. Non c'è ancora una scheda da scrivere per
+una vasca, ma **le sedute a settimana si contano per qualsiasi disciplina** — è la correzione fatta
+quando un corridore con «15 km a settimana» risultava allo 0% — quindi chi dichiara due vasche adesso
+le vede nella percentuale e nella striscia come chiunque altro.
+
+**La bicicletta resta fuori**: nessuno l'ha chiesta, e un elenco cresce meglio una riga alla volta.
+
+### Le icone accanto a ogni scelta
+
+*«Affianca tutte le icone alla disciplina nella sezione di selezione delle attività che utente allena
+e obiettivi.»* Sulle discipline (pagina obiettivi e passo di configurazione, perché è la stessa
+domanda fatta due volte nella vita di un account) e sugli obiettivi.
+
+Per gli obiettivi l'icona si ricava **dalla categoria**, non da un elenco di sedici righe: corsa e
+palestra sono già divise così, e una seconda divisione sarebbe libera di smettere di combaciare con la
+prima. Due eccezioni, entrambe con una ragione: CrossFit e Hyrox prendono il kettlebell perché sono
+gare a sé — si allenano in palestra, ma dare loro il bilanciere le confonderebbe con la palestra e
+basta.
+
+**Il peso non ha icona, di proposito.** Perdere o prendere peso non è un attrezzo né un gesto, e
+l'unica sagoma disponibile — una bilancia — direbbe «pesati», che è un'altra cosa.

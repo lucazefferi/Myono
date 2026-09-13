@@ -6937,6 +6937,16 @@ input, select, textarea { color-scheme: inherit; }
 .goal-list { list-style: none; margin: 4px 0 0; padding: 0; }
 .goal { padding: 10px 0; border-bottom: 1px solid var(--line-soft); }
 .goal:last-child { border-bottom: none; }
+/* Le sagome accanto alle discipline e agli obiettivi. Il secondo colore del marchio, che qui dentro
+   vuol dire allenamento: sono elenchi di cose che si allenano, non di comandi da premere. */
+.discipline-pick .ico,
+.goal-pick .ico {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+  color: var(--ico-tint, var(--accent-2));
+}
+
 .goal-pick {
   display: flex;
   align-items: center;
