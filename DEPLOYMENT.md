@@ -372,6 +372,38 @@ AI_UNLIMITED_ACCOUNTS=founder@example.com,tester@example.com
 
 This is configuration, not an account privilege that can be granted from the UI.
 
+### What it costs as the user base grows, and the one setting that blocks it first
+
+**`app.ai.daily-platform-call-cap=2000` is a spending limit, not a safety detail.** It is the whole
+deployment's ceiling for a day, counted across every athlete, and 2000 is twenty athletes using
+their full allowance of 25. It is set for the size the application is now. Around **80 genuinely
+active athletes** it starts refusing calls — and the refusal is indistinguishable, from the outside,
+from a coach that has stopped working. Raise it *before* opening the doors, not after the first
+report.
+
+The arithmetic, so the next person can redo it with their own numbers rather than trusting this
+paragraph. On `gpt-4o-mini` ($0.15 / $1M input, $0.60 / $1M output), one athlete-triggered
+interaction is roughly 4,000 input tokens (system prompt, the athlete's own data, some history) and
+a few hundred out: about **$0.001 a call**. Dashboard advice is smaller and there are at most 16 a
+day.
+
+| | daily interactions | monthly AI spend |
+|---|---|---|
+| ceiling actually in force today | 2000 platform-wide | ~$60 |
+| 1000 accounts, ~25% active, a handful of questions each | ~2,500 | ~$75 |
+| 1000 accounts, all active daily, moderate use | ~9,000 | ~$270 |
+| 1000 accounts, every one at the full cap of 25 + 16 | 41,000 | ~$1,000 |
+
+The last row is not a forecast, it is what the caps *permit*. The gap between the second row and the
+fourth is the reason the caps exist: the bill is bounded by configuration rather than by hoping.
+
+**Railway is the small half and stays small.** After `-Xmx512m` the application sits near 0.3 GB;
+two replicas and a database with real history land around $60–80 a month at that size. It is mostly
+a fixed cost — the JVM, Tomcat, a connection pool fixed at 10 and bounded caches do not grow with the
+number of athletes. **What grows per athlete is the provider bill, and it is not on the Railway
+invoice.** Anyone reading the Railway dashboard to understand the cost of growth is reading the
+wrong number.
+
 ### Paying and non-paying athletes
 
 `users.plan` is `FREE` or `PAID` (migration `V73`, default `FREE`). **Nothing writes it

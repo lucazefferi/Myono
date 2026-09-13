@@ -70,3 +70,51 @@ davvero, e i repository provati contro uno schema vero.
 finché non lo si cerca nei log.
 
 **Stima:** una giornata per l'impianto, poi cresce da sola.
+
+---
+
+## 3. La data di oggi, e i coach che non la sanno
+
+**Stato:** segnalato il 13/09 con cinque schermate. **Non avviare senza via libera** — è stato
+chiesto di metterlo in lista e aspettare l'ordine.
+
+**Perché.** Domenica 13/09 alle 22, quattro difetti nella stessa sera e tutti con la stessa radice:
+il coach non sa che giorno è, e non guarda il calendario dell'atleta.
+
+- **Una gara che non è domani.** *«Domani, la priorità è arrivare fresco per la gara di 10 km»* e
+  *«hai in programma di fare un'altra corsa prima della gara di domenica?»* — mentre la gara è
+  segnata a calendario per il **20 settembre**, cioè la domenica *dopo*. Ha letto una data da una
+  frase e non dalla tabella che adesso quella data ce l'ha.
+- **Chiede di aggiungere al calendario una cosa già a calendario.** Stesso difetto visto dall'altro
+  lato: se leggesse `athlete_events` saprebbe che c'è già.
+- **Una settimana che non è finita, alle 22 di domenica.** Nel box nutrizionale: *«ci sono ancora
+  un paio di sessioni da completare questa settimana»*. Alle 22:09 di domenica la settimana è finita
+  — non ci sono "prossime uscite", c'è al massimo un rammarico.
+- **Non legge gli allenamenti effettivi, e si contraddice nella stessa ora.** Alle 22:02 *«hai
+  chiuso la settimana con 14.5 km di corsa»*, alle 22:07 *«questa settimana hai completato un
+  totale di 19.4 km»*. La striscia dei sette giorni sullo schermo, nello stesso momento, mostra le
+  uscite una per una. Due risposte diverse dallo stesso database a cinque minuti di distanza
+  significano che almeno una non l'ha letto.
+
+**Cosa è stato chiesto.** Due cose, e la prima è la più piccola:
+
+1. **La data corrente in cima alla home**, con l'ora, corretta. Chiesta *«con orario UTC corretto»* —
+   da chiarire in fase di lavorazione se intende davvero UTC a schermo o l'ora dell'atleta: la
+   seconda è quella che serve a chi legge, la prima è quella che serve a chi indaga, e `AthleteMoment`
+   esiste già per non far derivare a nessuno un fuso orario.
+2. **Che ogni coach sappia sempre** la data di oggi, le date degli eventi segnati e quelle degli
+   allenamenti pianificati. *Ogni* coach: il difetto è comparso nel box nutrizionale, nel commento
+   settimanale e in chat, cioè in tre punti che compongono il prompt per conto loro.
+
+**Se non si fa.** È il difetto che l'applicazione ha già avuto e per cui esiste `athlete_events`
+(V77): una data dentro una frase è giusta un giorno solo. La tabella è stata fatta, ma finché i
+prompt continuano a leggere le frasi, la tabella non ha cambiato niente — e il coach sbaglia con
+sicurezza, che è la forma peggiore.
+
+**Nota sul metodo.** Questa voce e la **voce 1** sono lo stesso difetto a due altezze. Qui la data è
+un fatto che vive in tre prompt scritti separatamente e in nessuno dei tre come dato; là è la
+proposta strutturale che lo impedirebbe. Vale la pena decidere le due insieme: farla a mano, adesso,
+significa aggiungere una quarantacinquesima frase imperativa a `DashboardCommentService` — che è
+esattamente il movimento che la voce 1 dice di smettere di fare.
+
+**Stima:** la data in cima alla home è mezza giornata. Il resto dipende dalla decisione qui sopra.
