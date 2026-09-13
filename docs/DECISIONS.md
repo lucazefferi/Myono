@@ -5694,3 +5694,52 @@ l'inclusione parte per prima e la condizione non decide niente — senza errori.
 in fallo da `FragmentPrecedenceTest` nella stessa sessione in cui era stata scritta. La condizione va
 su un blocco esterno, ed è esattamente quello che dice la riga in `CLAUDE.md` che esiste da cinque
 occorrenze.
+
+---
+
+## 2026-09-13 (17) — Una luce sola, e tutto il resto viene dietro
+
+*«Fai un test di UI: dai un offset con ombra a tutti i box in app per farli sembrare superfici
+solide rialzate di 4px.»* E, sulla barra in fondo: *«non va ancora bene, sembra ancora appiccicata lì
+e non una superficie solida rialzata — come fosse un render deve avere sfumature e lievi ombre.»*
+
+### Il difetto era la luce, e veniva da due posti
+
+La barra aveva il fianco **in alto a sinistra** — quindi una luce da in basso a destra — e le ombre
+che cadevano **verso il basso** — quindi una luce dall'alto. Nessun oggetto reale fa così, e l'occhio
+se ne accorge molto prima di saper dire perché: smette di leggere un volume e legge un contorno.
+
+È il motivo per cui le due correzioni precedenti non avevano risolto. Ridurre lo spessore da sette a
+quattro pixel, e poi spazzarlo per chiudere gli angoli, erano due riparazioni giuste su un oggetto
+che restava impossibile: **nessuna misura raddrizza una luce incoerente.**
+
+Adesso la luce è una sola, **dall'alto a sinistra**, la stessa per le carte e per la barra, e ogni
+pezzo è una conseguenza invece che una scelta di gusto: il fianco passa in basso a destra (il lato in
+ombra), le ombre cadono in basso a destra, la faccia schiarisce verso l'alto a sinistra, il filo
+chiaro sta sul bordo superiore e quello scuro su quello inferiore. Anche il tasto del microfono, che
+è l'unico oggetto sopra la barra: due oggetti sullo stesso piano con due soli diversi sono la cosa
+che fa leggere una scena come un collage.
+
+### Tre strati di ombra, non uno
+
+Vale per ogni riquadro dell'applicazione, ed è ciò che distingue un oggetto sollevato da un
+rettangolo con una macchia sotto. Un'ombra sola grande e sfocata — che è quello che c'era, `0 10px
+34px` — dice *«c'è del buio qui sotto»* e **non dice a che altezza sta la cosa**: la sfocatura larga è
+la stessa a quattro millimetri e a quattro centimetri.
+
+- **Il contatto**, corto e quasi netto: l'ombra che un oggetto proietta dove quasi tocca. È questa a
+  dichiarare i quattro pixel, perché è l'unica la cui distanza si legge.
+- **La propria**, media, già sfumata: il corpo dell'ombra.
+- **L'ambiente**, larga e leggera: la luce diffusa che arriva da tutto il resto.
+
+Più un filo chiaro **dentro** il bordo superiore, che è lo spessore del bordo che prende luce — non un
+alone — e una sfumatura a 168 gradi invece che a 180, perché una sfumatura perfettamente verticale su
+un oggetto illuminato di sbieco si legge come colore e non come superficie.
+
+Le caselle dentro una carta si sollevano **di meno**: sono appoggiate sulla carta e non sulla pagina,
+e dargli la stessa ombra le farebbe galleggiare alla stessa altezza di ciò su cui poggiano. La
+gerarchia di altezza è la gerarchia che c'è già.
+
+In modalità chiara gli stessi tre strati, molto più leggeri: un'ombra che regge sul nero diventa una
+macchia sporca sul bianco. Renderizzate e guardate tutte e due, ingrandite sulla barra — che è dove
+stavano i difetti delle due volte precedenti, e dove a dimensione normale non si vedevano.

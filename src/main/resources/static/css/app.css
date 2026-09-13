@@ -192,7 +192,36 @@
   --bar: rgba(20, 20, 24, .98);
   --panel: rgba(30, 31, 36, .99);
   --scrim: rgba(0, 0, 0, .6);
-  --shadow-card: 0 10px 34px rgba(0, 0, 0, .35);
+  /*
+    ---------- l'elevazione: ogni riquadro e' una superficie solida sollevata di 4px ----------
+
+    "Dai un offset con ombra a tutti i box in app per farli sembrare superfici solide rialzate di
+    4px."
+
+    TRE STRATI E NON UNO, ed e' quello che distingue un oggetto sollevato da un rettangolo con una
+    macchia sotto. Un'ombra sola grande e sfocata - che e' quello che c'era - dice "c'e' del buio
+    qui sotto" e non dice a che altezza sta la cosa: la sfocatura larga e' la stessa a quattro
+    millimetri e a quattro centimetri.
+
+    - IL CONTATTO, corto e quasi netto: e' l'ombra che un oggetto proietta dove quasi tocca. E'
+      questa a dichiarare i quattro pixel, perche' e' l'unica la cui distanza si legge.
+    - LA PROPRIA, media: il corpo dell'ombra, gia' sfumata.
+    - L'AMBIENTE, larga e leggera: la luce diffusa che arriva da tutto il resto della stanza.
+
+    Tutte verso il basso e verso destra di un soffio, perche' la luce viene dall'alto a sinistra -
+    ed e' la stessa luce del filo chiaro sul bordo superiore, che e' la faccia illuminata del
+    bordo. Un'ombra che cade da una parte e un riflesso che arriva dall'altra e' la cosa che fa
+    sembrare finta una superficie, ed e' il difetto che la barra in fondo aveva.
+
+    Il filo chiaro e' dentro il riquadro e non fuori: e' lo spessore del bordo che prende luce, non
+    un alone.
+  */
+  --lift: 4px;
+  --shadow-card:
+    0 1px 2px rgba(0, 0, 0, .34),
+    0 4px 8px -2px rgba(0, 0, 0, .38),
+    0 12px 26px -8px rgba(0, 0, 0, .34);
+  --edge-lit: inset 0 1px 0 rgba(255, 255, 255, .055);
   --shadow-panel: 0 18px 44px rgba(0, 0, 0, .6);
 
   /*
@@ -378,7 +407,15 @@
   --bar: rgba(255, 255, 255, .98);
   --panel: #ffffff;
   --scrim: rgba(16, 16, 28, .38);
-  --shadow-card: 0 6px 20px rgba(16, 16, 28, .07);
+  /* Gli stessi tre strati, molto piu' leggeri: su un fondo chiaro un'ombra che regge in modalita'
+     scura diventa una macchia sporca. Il filo chiaro sul bordo qui non serve - un bianco su un
+     bianco non e' luce, e' niente - quindi e' un filo scuro appena accennato, che e' come si legge
+     lo spessore di un oggetto chiaro su un piano chiaro. */
+  --shadow-card:
+    0 1px 2px rgba(16, 16, 28, .07),
+    0 4px 8px -2px rgba(16, 16, 28, .08),
+    0 12px 26px -8px rgba(16, 16, 28, .10);
+  --edge-lit: inset 0 1px 0 rgba(255, 255, 255, .9);
   --shadow-panel: 0 18px 44px rgba(16, 16, 28, .18);
 
   /*
@@ -799,9 +836,12 @@ nav.top button:hover { border-color: var(--accent-line); color: var(--accent-tex
   margin-top: 16px;
   padding: 20px 18px;
   border-radius: var(--r);
-  background: linear-gradient(180deg, var(--surface), var(--surface-2));
+  /* 168 gradi e non 180: la luce viene dall'alto a SINISTRA, quindi anche il piano schiarisce da
+     quella parte. Una sfumatura perfettamente verticale su un oggetto illuminato di sbieco e' la
+     cosa che si legge come "colore" invece che come "superficie". */
+  background: linear-gradient(168deg, var(--surface), var(--surface-2));
   border: 1px solid var(--line-soft);
-  box-shadow: var(--shadow-card);
+  box-shadow: var(--edge-lit), var(--shadow-card);
 }
 /*
   A page's own title, and it is an h1 because it is the page's heading.
@@ -2898,11 +2938,27 @@ input[type="file"] {
   Dove subgrid non c'e', le caselle restano quelle di prima - impilate e leggibili, semplicemente
   non allineate: il fallback e' la pagina di ieri, non una pagina rotta.
 */
+/* Le caselle dentro una carta si sollevano anche loro, ma di meno: sono appoggiate SULLA carta e
+   non sulla pagina, e dargli la stessa ombra le farebbe galleggiare alla stessa altezza di cio' su
+   cui poggiano. Due terzi dell'offset e un'ombra piu' corta - la gerarchia di altezza e' la stessa
+   gerarchia che c'e' gia' fra i due elementi. */
 .tile {
-  background: var(--field);
+  background: linear-gradient(168deg,
+    color-mix(in srgb, var(--field) 94%, #fff),
+    var(--field));
   border: 1px solid var(--line-soft);
   border-radius: var(--r-sm);
   padding: 14px 16px;
+  box-shadow:
+    var(--edge-lit),
+    0 1px 2px rgba(0, 0, 0, .26),
+    0 3px 6px -2px rgba(0, 0, 0, .28);
+}
+:root[data-theme="light"] .tile {
+  box-shadow:
+    var(--edge-lit),
+    0 1px 2px rgba(16, 16, 28, .06),
+    0 3px 6px -2px rgba(16, 16, 28, .07);
 }
 @supports (grid-template-rows: subgrid) {
   .tiles { align-items: stretch; }
@@ -5022,61 +5078,68 @@ input[type="file"]:hover { border-color: var(--accent-line); }
   border-radius: 13px;
   transform: skewX(-8deg);
   border: 1px solid color-mix(in srgb, var(--accent) 70%, transparent);
-  background:
-    linear-gradient(
-      160deg,
-      color-mix(in srgb, var(--accent) 92%, #fff),
-      var(--accent));
   -webkit-backdrop-filter: blur(16px);
   backdrop-filter: blur(16px);
-  /* ---------- lo spessore: la barra diventa un oggetto con un fianco ----------
+  /* ---------- lo spessore: la barra e' un solido sollevato, non una sagoma incollata ----------
 
-     "Rendiamo la barra tridimensionale aggiungendo uno spessore sfalsato di 45 gradi con colore a
-     contrasto." Poi, guardandola: "unisci gli angoli e dai un po' di ombreggiatura al bordo curvo
-     per farlo sembrare solido."
+     "La barra non va ancora bene, sembra ancora appiccicata li' e non una superficie solida
+     rialzata: come fosse un render deve avere sfumature e lievi ombre."
 
-     LA PRIMA VERSIONE ERA UNA COPIA, NON UN FIANCO, e agli angoli si vedeva. Un solo box-shadow
-     sfalsato disegna una seconda barra dietro la prima: dove il bordo e' dritto il risultato
-     assomiglia a uno spessore, ma dove il bordo curva le due sagome si staccano e restano due
-     monconi - uno in alto a destra e uno in basso a sinistra - segnati in rosso su uno screenshot.
-     Non era un difetto di misura: quattro pixel invece di sette li rendevano piu' piccoli, non li
-     toglievano.
+     IL DIFETTO ERA LA LUCE, e veniva da due posti contemporaneamente. Il fianco stava in alto a
+     sinistra - quindi la luce arrivava da in basso a destra - mentre le ombre cadevano verso il
+     basso, quindi la luce arrivava dall'alto. Nessun oggetto reale fa cosi', e l'occhio se ne
+     accorge molto prima di saper dire perche': smette di leggere un volume e legge un contorno.
+     Tutte le misure del mondo su uno spessore incoerente non lo raddrizzano, ed e' il motivo per cui
+     passare da sette a quattro pixel non aveva risolto niente.
 
-     ADESSO LO SPESSORE E' SPAZZATO. Quattro copie a un pixel l'una dall'altra invece di una sola
-     a quattro: il passo e' abbastanza corto che le sagome si toccano sempre, anche lungo le curve,
-     quindi la loro unione e' un volume continuo e gli angoli si chiudono da soli. E' la stessa cosa
-     che fa un'estrusione vera - una faccia trascinata lungo una direzione - scritta con gli
-     strumenti che ci sono.
+     ADESSO C'E' UNA LUCE SOLA, dall'ALTO A SINISTRA, che e' anche quella di tutte le carte della
+     pagina. Da li' discende tutto il resto, e ogni pezzo qui sotto e' una conseguenza e non una
+     scelta di gusto:
 
-     E L'OMBREGGIATURA E' QUELLA CHE LO RENDE SOLIDO. Ogni passo e' piu' scuro del precedente, dal
-     contrasto pieno accanto alla faccia fino a meta' strada verso il nero sul fondo: e' come un
-     fianco vero prende la luce, piu' chiaro dove affaccia e piu' scuro dove rientra. Con un colore
-     piatto restava una striscia; con la sfumatura diventa uno spigolo.
+     - IL FIANCO sta in BASSO A DESTRA, che e' il lato in ombra. Quattro pixel ci stanno: la barra e'
+       a diciotto pixel dal bordo inferiore.
+     - E' SPAZZATO e non copiato: quattro sagome a un pixel l'una dall'altra invece di una sola a
+       quattro. Il passo corto le tiene sempre in contatto, anche lungo le curve, quindi la loro
+       unione e' un volume continuo e gli angoli si chiudono da soli. Con una copia sola, dove il
+       bordo curva le due sagome si staccavano e restavano due monconi - segnati in rosso su uno
+       screenshot: "unisci gli angoli".
+     - OGNI PASSO E' PIU' SCURO, dal contrasto pieno accanto alla faccia fino a meta' strada verso il
+       nero: e' come un fianco vero prende la luce, piu' chiaro dove affaccia e piu' scuro dove
+       rientra. Con un colore piatto resta una striscia; con la sfumatura diventa uno spigolo.
+     - LA FACCIA SCHIARISCE VERSO L'ALTO A SINISTRA. Era una sfumatura quasi piatta, cioe' un colore:
+       una superficie illuminata di sbieco ha un chiaro e uno scuro, e sono quelli a dire che e'
+       piana e non stampata.
+     - IL FILO CHIARO SUL BORDO SUPERIORE e quello scuro su quello inferiore sono lo spessore del
+       bordo che prende e perde luce. Due righe da un pixel, ed e' la differenza fra un oggetto
+       ritagliato e uno che finisce.
+     - LE OMBRE SONO TRE E CADONO IN BASSO A DESTRA, come le carte: contatto corto e quasi netto -
+       l'unica che dichiara l'altezza - poi la propria, poi l'ambiente larga e leggera. Una sola
+       ombra grande dice "c'e' del buio qui sotto" e non dice a che altezza sta la cosa.
 
-     Sfocatura ZERO su tutti e cinque i passi. E' quello che separa "questa scatola ha uno spessore"
-     da "questa scatola e' appoggiata su qualcosa", e le due ombre morbide in fondo restano dove
-     erano: quelle sono la distanza dallo schermo, che e' un'altra cosa.
+     Tutto su ::before perche' la barra non puo' avere un transform: lo consegnerebbe al compositore,
+     che i browser mobili riposizionano un fotogramma tardi durante lo scorrimento. Il vantaggio
+     secondario e' che il fianco eredita lo skew della faccia, ed e' quello che lo fa leggere come un
+     solido inclinato invece che come una barra dritta dietro una storta.
 
-     VERSO L'ALTO A SINISTRA, e non in basso a destra come vorrebbe un manuale: la barra e' fissata a
-     diciotto pixel dal bordo inferiore, e uno spessore verso il basso finirebbe tagliato dallo
-     schermo. Uno spessore tagliato a meta' e' peggio di nessuno spessore.
-
-     IL COLORE E' --accent-2, il secondo colore della tavolozza dell'atleta - lo stesso che corre nel
-     gradiente del marchio. Un colore fisso avrebbe funzionato su una tavolozza e stonato sulle altre
-     nove; questo e' per costruzione il colore che sta bene accanto all'accento, e cambia con lui.
-
-     Tutto su ::before perche' la barra non puo' avere un transform - lo consegnerebbe al
-     compositore, che i browser mobili riposizionano un fotogramma tardi durante lo scorrimento. Il
-     vantaggio secondario e' che il fianco eredita lo skew della faccia, ed e' quello che lo fa
-     leggere come un solido inclinato invece che come una barra dritta dietro una storta. */
+     IL COLORE DEL FIANCO E' --accent-2, il secondo colore della tavolozza dell'atleta - lo stesso
+     che corre nel gradiente del marchio. Un colore fisso avrebbe funzionato su una tavolozza e
+     stonato sulle altre nove. */
+  background:
+    linear-gradient(
+      145deg,
+      color-mix(in srgb, var(--accent) 88%, #fff),
+      var(--accent) 55%,
+      color-mix(in srgb, var(--accent) 90%, #000));
   box-shadow:
-    inset 0 1px 0 color-mix(in srgb, var(--ink) 12%, transparent),
-    -1px -1px 0 0 var(--accent-2),
-    -2px -2px 0 0 color-mix(in srgb, var(--accent-2) 84%, #000),
-    -3px -3px 0 0 color-mix(in srgb, var(--accent-2) 68%, #000),
-    -4px -4px 0 0 color-mix(in srgb, var(--accent-2) 54%, #000),
-    0 2px 6px rgb(0 0 0 / .30),
-    0 14px 34px rgb(0 0 0 / .45);
+    inset 0 1px 0 color-mix(in srgb, #fff 34%, transparent),
+    inset 0 -1px 0 color-mix(in srgb, #000 20%, transparent),
+    1px 1px 0 0 var(--accent-2),
+    2px 2px 0 0 color-mix(in srgb, var(--accent-2) 84%, #000),
+    3px 3px 0 0 color-mix(in srgb, var(--accent-2) 68%, #000),
+    4px 4px 0 0 color-mix(in srgb, var(--accent-2) 54%, #000),
+    2px 4px 5px -1px rgb(0 0 0 / .42),
+    4px 9px 14px -4px rgb(0 0 0 / .40),
+    6px 18px 34px -10px rgb(0 0 0 / .45);
 }
 /* Le icone stanno sopra la superficie. Niente z-index negativo sullo pseudo-elemento: finirebbe
    dietro allo sfondo di un antenato invece che dietro ai fratelli. */
@@ -5131,10 +5194,14 @@ input[type="file"]:hover { border-color: var(--accent-line); }
      un tasto acceso proietta la propria luce, e l'ombra nera lo avrebbe spento. */
   /* L'ombra e' scura e non piu' colorata: un tasto chiaro incassato in una superficie accesa proietta
      ombra, non luce. */
+  /* Anche il tasto obbedisce alla luce da alto-sinistra: ombra in basso a destra, filo chiaro in
+     cima. E' l'unico oggetto che sta SOPRA la barra, quindi se la sua ombra cadesse da un'altra
+     parte tradirebbe tutto il resto - due oggetti sullo stesso piano con due soli diversi e' la
+     cosa che fa leggere una scena come un collage. */
   box-shadow:
     inset 0 1px 0 color-mix(in srgb, var(--ink) 8%, transparent),
-    0 1px 2px rgb(0 0 0 / .18),
-    0 4px 12px rgb(0 0 0 / .22);
+    1px 1px 2px rgb(0 0 0 / .22),
+    2px 5px 12px rgb(0 0 0 / .24);
 }
 /* Lo scatto alla pressione deve portarsi dietro la controinclinazione, se no il tasto si raddrizza
    di colpo mentre lo si preme. */
