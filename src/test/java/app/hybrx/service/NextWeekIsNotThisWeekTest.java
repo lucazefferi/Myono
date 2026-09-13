@@ -61,13 +61,13 @@ class NextWeekIsNotThisWeekTest {
         when(clock.zoneOf(any(UUID.class))).thenReturn(UTC);
 
         PlannedSessionService planned = mock(PlannedSessionService.class, RETURNS_DEEP_STUBS);
-        // Quello che weekAhead restituisce davvero: fino alla domenica della settimana PROSSIMA.
-        // Una camminata oggi, che e' di questa settimana, e due sedute di lunedi' e martedi'
-        // prossimi, che non lo sono.
-        when(planned.weekAhead(ATHLETE)).thenReturn(List.of(
-                session(SportType.WALKING, SUNDAY),
-                session(SportType.STRENGTH, SUNDAY.plusDays(1)),
-                session(SportType.WALKING, SUNDAY.plusDays(2))));
+        // Quello che weekAhead restituisce: le due settimane, gia' divise dal tipo. Una camminata
+        // oggi, che e' di questa settimana, e due sedute di lunedi' e martedi' prossimi, che non lo
+        // sono. Prima era una lista sola e chi leggeva doveva ricordarsi di dividerla.
+        when(planned.weekAhead(ATHLETE)).thenReturn(new app.hybrx.dto.OpenSessions(
+                List.of(session(SportType.WALKING, SUNDAY)),
+                List.of(session(SportType.STRENGTH, SUNDAY.plusDays(1)),
+                        session(SportType.WALKING, SUNDAY.plusDays(2)))));
         when(planned.missed(ATHLETE)).thenReturn(List.of());
         when(planned.plannedFor(any(UUID.class), any())).thenReturn(List.of());
         when(planned.thisWeek(ATHLETE)).thenReturn(null);

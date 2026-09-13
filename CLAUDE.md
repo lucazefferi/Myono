@@ -27,6 +27,7 @@ documentation that states something false is worse than none, because the next p
 | Anything an operator must do or know: env vars, migrations to watch, manual steps, limits | `DEPLOYMENT.md` |
 | What the product is, or a first-contact fact ("why can I register but not sign in?") | `README.md` |
 | A behaviour a future session would otherwise re-derive or get wrong | this file |
+| Lavoro deciso e approvato come direzione, ma non ancora avviato | `docs/BACKLOG.md` |
 
 Nothing to say? Then there was nothing to document, and that is a fine outcome. The test is whether
 somebody reading the docs a month from now would be misled — not whether an entry was written.

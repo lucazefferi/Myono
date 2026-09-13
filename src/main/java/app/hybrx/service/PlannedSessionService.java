@@ -20,6 +20,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import app.hybrx.dto.PlannedSessionForm;
+import app.hybrx.dto.OpenSessions;
 import app.hybrx.dto.PlannedSessionView;
 import app.hybrx.dto.WeekAtAGlance;
 import app.hybrx.dto.TrainingPlanView;
@@ -880,17 +881,29 @@ public class PlannedSessionService {
      * <p>To the end of <em>next</em> week rather than seven days out, so that a plan accepted for the
      * week ahead is visible to the coach on the day it was accepted. Asked on a Saturday, this
      * application plans next week; a horizon of seven days would have hidden the second half of the
-     * plan it had just written, and the coach would have proposed it again. Which week each of these
-     * sessions belongs to is decided by whoever reads the list — {@code appendPlanCoverage} filters
-     * to this week's Sunday, because a session booked for next Tuesday does not cover this week.
+     * plan it had just written, and the coach would have proposed it again.
+     *
+     * <p><b>Divise, e non piu' da dividere.</b> Questo metodo restituiva una lista sola e il javadoc
+     * diceva che a stabilire di quale settimana fosse ogni riga toccava a chi legge - nominando
+     * {@code appendPlanCoverage}, che filtrava davvero. I lettori pero' erano quattro, e quello
+     * sotto l'anello non filtrava: l'atleta si e' sentito dire che le sedute di lunedi' prossimo
+     * erano <i>"da coprire entro oggi per completare la settimana"</i>.
+     *
+     * <p>Un'ambiguita' dichiarata in un commento resta un'ambiguita'. Adesso la divisione e' nel
+     * tipo: vedi {@link OpenSessions}.
      */
     @Transactional(readOnly = true)
-    public List<PlannedSessionView> weekAhead(UUID userId) {
+    public OpenSessions weekAhead(UUID userId) {
         LocalDate today = clock.today(userId);
-        return view(userId, sessions.between(userId, today,
-                        TrainingWeek.containing(today).next().sunday())).stream()
-                .filter(PlannedSessionView::isOpen)
-                .toList();
+        LocalDate sunday = TrainingWeek.containing(today).sunday();
+        List<PlannedSessionView> open =
+                view(userId, sessions.between(userId, today,
+                                TrainingWeek.containing(today).next().sunday())).stream()
+                        .filter(PlannedSessionView::isOpen)
+                        .toList();
+        return new OpenSessions(
+                open.stream().filter(session -> !session.plannedOn().isAfter(sunday)).toList(),
+                open.stream().filter(session -> session.plannedOn().isAfter(sunday)).toList());
     }
 
     /**

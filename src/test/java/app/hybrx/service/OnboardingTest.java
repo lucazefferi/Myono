@@ -114,7 +114,7 @@ class OnboardingTest {
         when(strava.connection(any())).thenReturn(null);
         when(proposals.current(any())).thenReturn(Optional.empty());
         when(proposals.isAvailable()).thenReturn(true);
-        when(planned.weekAhead(any())).thenReturn(List.of());
+        when(planned.weekAhead(any())).thenReturn(app.hybrx.dto.OpenSessions.none());
         when(memory.listAll(any())).thenReturn(List.of());
     }
 

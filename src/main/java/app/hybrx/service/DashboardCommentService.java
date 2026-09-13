@@ -28,6 +28,7 @@ import app.hybrx.dto.MemoryEntry;
 import app.hybrx.dto.NextWorkout;
 import app.hybrx.dto.NutritionDay;
 import app.hybrx.dto.NutritionHistoryDay;
+import app.hybrx.dto.OpenSessions;
 import app.hybrx.dto.PlannedSessionView;
 import app.hybrx.dto.PlanExerciseView;
 import app.hybrx.dto.TrainingPlanView;
@@ -1562,7 +1563,7 @@ public class DashboardCommentService {
     void appendPlannedAhead(StringBuilder text, UUID userId, LocalDate today) {
         appendWeekTable(text, userId, today);
 
-        List<PlannedSessionView> ahead = planned.weekAhead(userId);
+        OpenSessions ahead = planned.weekAhead(userId);
         List<PlannedSessionView> missed = planned.missed(userId);
 
         // What is actually written down for today, named, before anything else about the plan.
@@ -1577,7 +1578,10 @@ public class DashboardCommentService {
         // Le schede citate si aprono qui, una volta sola per scheda: la stessa scheda torna piu'
         // volte in una settimana, e una lettura per riga sarebbe una decina di letture per dire tre
         // volte la stessa cosa.
-        Map<UUID, String> contents = scheduleContents(userId, todays, ahead, missed);
+        // ahead.all(): qui servono davvero tutte e due le settimane, perche' questa mappa apre le
+        // schede citate ovunque compaiano e una scheda di lunedi' prossimo va aperta lo stesso.
+        Map<UUID, String> contents =
+                scheduleContents(userId, todays, ahead.all(), missed);
 
         text.append("\nWHAT IS PLANNED FOR TODAY, and it is the only thing you may call today's:\n");
         if (todays.isEmpty()) {
@@ -1624,12 +1628,8 @@ public class DashboardCommentService {
           non si chiede al modello.
         */
         LocalDate sunday = today.with(java.time.DayOfWeek.SUNDAY);
-        List<PlannedSessionView> aheadThisWeek = ahead.stream()
-                .filter(session -> !session.plannedOn().isAfter(sunday))
-                .toList();
-        List<PlannedSessionView> aheadNextWeek = ahead.stream()
-                .filter(session -> session.plannedOn().isAfter(sunday))
-                .toList();
+        List<PlannedSessionView> aheadThisWeek = ahead.thisWeek();
+        List<PlannedSessionView> aheadNextWeek = ahead.nextWeek();
 
         if (!aheadNextWeek.isEmpty()) {
             text.append("\nSESSIONS ALREADY BOOKED FOR **NEXT** WEEK, after Sunday ").append(sunday)
@@ -1788,9 +1788,9 @@ public class DashboardCommentService {
         }
 
         LocalDate endOfWeek = today.with(java.time.DayOfWeek.SUNDAY);
-        List<PlannedSessionView> bookable = planned.weekAhead(userId).stream()
-                .filter(session -> !session.plannedOn().isAfter(endOfWeek))
-                .toList();
+        // Era l'unico dei quattro lettori che filtrava, e il filtro stava qui a mano. Adesso lo
+        // chiede per nome: la settimana la porta il tipo, non se la ricorda il chiamante.
+        List<PlannedSessionView> bookable = planned.weekAhead(userId).thisWeek();
 
         TrainingWeek week = TrainingWeek.containing(today);
         int daysLeft = week.daysLeft(today);

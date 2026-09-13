@@ -617,7 +617,11 @@ public class PlanProposalService {
 
         // What they have already written down for those days, so the proposal adds to their week
         // rather than proposing a session they already planned.
-        List<PlannedSessionView> already = planned.weekAhead(userId);
+        // all(), e qui e' la scelta giusta: serve sapere cosa c'e' gia' in calendario per non
+        // riproporlo, e vale per tutte e due le settimane - il pianificatore ne pianifica una sola
+        // ma non deve duplicare niente di quello che l'atleta ha gia' scritto. Ogni riga porta la
+        // sua data, quindi non c'e' niente da disambiguare. E' esplicito perche' altrove non lo era.
+        List<PlannedSessionView> already = planned.weekAhead(userId).all();
         if (!already.isEmpty()) {
             text.append("\nALREADY IN THEIR PLAN for the days ahead — do not propose these again:\n");
             already.forEach(session -> text.append("- ").append(session.plannedOn()).append(": ")

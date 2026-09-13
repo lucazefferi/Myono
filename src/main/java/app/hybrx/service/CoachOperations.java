@@ -26,6 +26,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import app.hybrx.dto.AthleteDiscipline;
 import app.hybrx.dto.GoalsForm;
 import app.hybrx.dto.NutritionDay;
+import app.hybrx.dto.OpenSessions;
 import app.hybrx.dto.PlannedSessionView;
 import app.hybrx.dto.WrittenDiet;
 import app.hybrx.model.AthleteGoal;
@@ -142,13 +143,10 @@ public class CoachOperations {
      */
     public Map<String, Object> getPlannedTraining(ToolContext context) {
         UUID userId = userIdFrom(context);
-        LocalDate sunday = TrainingWeek.containing(clock.today(userId)).sunday();
-        List<PlannedSessionView> open = planned.weekAhead(userId);
+        OpenSessions open = planned.weekAhead(userId);
         return Map.of(
-                "openThisWeek", open.stream()
-                        .filter(session -> !session.plannedOn().isAfter(sunday)).toList(),
-                "bookedNextWeekNotOwedYet", open.stream()
-                        .filter(session -> session.plannedOn().isAfter(sunday)).toList(),
+                "openThisWeek", open.thisWeek(),
+                "bookedNextWeekNotOwedYet", open.nextWeek(),
                 "recentlyMissed", planned.missed(userId));
     }
 

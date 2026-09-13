@@ -4505,3 +4505,46 @@ dell'applicazione. La seconda è mezza giornata. La terza è indipendente e le v
 che si è appena ripresentata per la quarta volta, e non richiede di decidere niente sul resto.
 Nessuna di queste è stata avviata: l'atleta ha chiesto di attendere conferma per le modifiche
 profonde, e questa voce è la proposta, non il lavoro.
+
+---
+
+## 2026-09-13 (3) — La settimana sta nel tipo (mossa 2 dell'audit)
+
+Eseguita la seconda delle tre mosse proposte: *"le finestre temporali nel tipo, non nel nome del
+metodo"*. Scelta per prima perché chiude una classe di difetto ripresentatasi quattro volte senza
+chiedere di decidere niente sul resto.
+
+**Cosa c'era.** `weekAhead()` restituiva una `List<PlannedSessionView>` che copriva da oggi alla
+domenica della settimana **prossima** — orizzonte lungo di proposito — e il suo javadoc dichiarava
+l'ambiguità per iscritto: *"Which week each of these sessions belongs to is decided by whoever reads
+the list"*, nominando `appendPlanCoverage` come il lettore che filtra. I lettori erano quattro. Il
+javadoc ne nominava uno.
+
+**Cosa c'è adesso.** `OpenSessions`, con `thisWeek()` e `nextWeek()`. Da lì **non esce nessuna lista
+che contenga tutte e due le settimane senza che chi la prende lo abbia chiesto**: `all()` esiste,
+perché due lettori le vogliono davvero entrambe, ma ha un nome suo e si vede nel diff.
+
+**La prova che valeva la pena: il compilatore ha trovato da solo i quattro lettori.** Cambiare il
+tipo di ritorno ha prodotto quattro errori, uno per chiamante, e ciascuno ha dovuto dichiarare quale
+settimana voleva:
+
+| chiamante | cosa voleva | cosa ha dichiarato |
+|---|---|---|
+| `appendPlannedAhead` (sotto l'anello) | le due separate | `thisWeek()` e `nextWeek()` |
+| `appendPlanCoverage` | solo questa — filtrava già a mano | `thisWeek()` |
+| `getPlannedTraining` (chat) | le due separate | `thisWeek()` e `nextWeek()` |
+| `PlanProposalService` | davvero entrambe, per non riproporle | `all()`, con il perché scritto |
+| `scheduleContents` | entrambe, per aprire le schede citate | `all()`, con il perché scritto |
+
+Nessuno di questi è stato cercato: sono comparsi come errori di compilazione. È esattamente la
+differenza fra un'ambiguità dichiarata in un commento e una tolta dal tipo.
+
+**Un test ripuntato, e la garanzia è più forte di prima.**
+`CoachCoherenceTest.nextWeekDoesNotPayForThisWeek` fissava il filtro scritto a mano
+(`!session.plannedOn().isAfter(endOfWeek)`) — cioè difendeva che qualcuno si fosse *ricordato* di
+filtrare. Si ricordava un lettore su quattro. Adesso chiede che quel punto domandi `thisWeek()` per
+nome, e vieta `all()` lì: dimenticarsi di dividere non compila più, e riaprire la strada sbagliata
+fallisce il test.
+
+**Le altre due mosse sono in `docs/BACKLOG.md`**, con il perché e cosa succede se non si fanno — non
+in questo file, che è un registro di decisioni prese e non di lavoro da fare.

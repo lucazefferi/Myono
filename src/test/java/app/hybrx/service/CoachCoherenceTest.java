@@ -142,13 +142,33 @@ class CoachCoherenceTest {
                 .contains("MISSING IS NOT LATE");
     }
 
-    /** Only what is dated on or before Sunday can pay for this week's target. */
+    /**
+     * Solo quello che cade entro domenica può pagare il bersaglio di questa settimana.
+     *
+     * <p>La garanzia è cambiata, ed è più forte di prima. Questo test fissava il filtro scritto a
+     * mano — {@code !session.plannedOn().isAfter(endOfWeek)} — cioè difendeva che qualcuno si fosse
+     * <em>ricordato</em> di filtrare. Si ricordava un lettore su quattro, e gli altri tre hanno
+     * prodotto <i>"le sedute di lunedì prossimo da coprire entro oggi"</i>.
+     *
+     * <p>Adesso la settimana sta nel tipo: {@code weekAhead()} restituisce {@link
+     * app.hybrx.dto.OpenSessions}, che non ha nessun accessore capace di restituire tutte e due le
+     * settimane per distrazione. Chiedere {@code thisWeek()} è l'unico modo di ottenere le sedute di
+     * questa settimana, e dimenticarsi di dividere non compila.
+     *
+     * <p>Quindi il test non cerca più un filtro: cerca che questo punto chieda per nome la settimana
+     * che gli serve. Se qualcuno domani ci rimettesse {@code all()}, fallirebbe.
+     */
     @Test
-    @DisplayName("sessions booked after Sunday do not count towards this week")
+    @DisplayName("solo le sedute di questa settimana pagano il bersaglio di questa settimana")
     void nextWeekDoesNotPayForThisWeek() throws IOException {
-        assertThat(source())
-                .contains("today.with(java.time.DayOfWeek.SUNDAY)")
-                .contains("!session.plannedOn().isAfter(endOfWeek)");
+        String source = source();
+
+        assertThat(source)
+                .as("chiesto per nome al tipo, non filtrato a mano sperando di ricordarsene")
+                .contains("planned.weekAhead(userId).thisWeek()");
+        assertThat(source)
+                .as("e non tutte e due le settimane, che e' il difetto riferito")
+                .doesNotContain("planned.weekAhead(userId).all().stream()");
     }
 
     /**
