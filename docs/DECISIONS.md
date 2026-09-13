@@ -6096,3 +6096,56 @@ scuro di proposito, perché fa da contorno — il lavoro che sul tema scuro fa i
 
 Le tre ombre cambiano con lui, molto più leggere: una che regge sul nero diventa una macchia sporca
 sul bianco.
+
+---
+
+## 2026-09-14 (26) — Le icone della barra sono incise, non disegnate sopra
+
+*«Queste icone proviamo a farle sembrare in bassorilievo e vediamo come vengono.»* Poi, sui mockup:
+*«Il problema è che nel bassorilievo mi stai mostrando anche uno spessore che in realtà sarebbe
+coperto se fosse realmente incassato.»*
+
+**L'osservazione era esatta e il difetto era di strumento, non di regolazione.** Un'incisione si vede
+solo dentro la propria impronta: tutto ciò che esce da lì è un labbro che sporge, cioè un rilievo con
+il contorno. E le `drop-shadow` del foglio di stile dipingono **per forza dietro e fuori** la sagoma —
+quindi con quelle un solco non si può disegnare. Si disegna una sagoma con due copie sfalsate attorno,
+che è precisamente quello che si vedeva nel primo mockup.
+
+Il solco lo disegna un **filtro SVG**: prende l'alfa della sagoma, la sposta di un pixel e la sottrae
+da se stessa. Quello che resta è una mezzaluna larga un pixel lungo **un solo bordo, dentro il
+tratto**. Due volte in due direzioni opposte — la parete in ombra in alto a sinistra, quella
+illuminata in basso a destra, perché la luce di questa pagina viene da alto-sinistra e in un *solco*
+la parete che la riceve è quella lontana, al contrario di uno sbalzo.
+
+**Il corpo del glifo prende `currentColor`, cioè il colore della barra**: il fondo di un solco è la
+stessa lamiera. Se restasse scuro sarebbe una sagoma dipinta con due bordi, non un incavo. È anche
+ciò che rende il filtro indipendente dalla tavolozza — il fondo segue l'accento dell'atleta senza una
+regola in più.
+
+### Tre decisioni che non sono estetica
+
+**28 pixel e tratto 2,8 sono una condizione necessaria.** Le due pareti sono larghe un pixel
+ciascuna, e dentro un tratto da 1,8 non ci stanno: la parete chiara mangia tutto e il glifo torna a
+leggersi come una sagoma piena. Chiesto anche direttamente — *«possiamo ingrandire un po' le icone e
+farle leggermente più spesse»* — ed è la stessa cosa vista da due parti.
+
+**Due filtri e non uno, perché su fondo chiaro i valori non si ribaltano: si ricalcolano.** Una parete
+bianca su una barra chiara sparisce, quindi lì la luce cala e l'ombra sale. È la stessa trappola del
+fianco bianco su fondo bianco della voce precedente.
+
+**`@supports` attorno alla regola, e non è cerimonia.** Il glifo ora è del colore della barra: su un
+browser che non applicasse il filtro si vedrebbe una sagoma del colore della barra sopra la barra,
+cioè **niente**. Con la guardia, senza filtro le icone restano esattamente come sono sempre state —
+inchiostro attenuato su tinta piena.
+
+E il contenitore dei filtri è fuori dal flusso: un `<svg>` in linea, anche a dimensione zero, crea
+comunque una riga di testo dove si trova, e quella riga sposterebbe di qualche pixel tutto ciò che
+gli sta sotto.
+
+### Il metodo, che qui ha funzionato
+
+Cinque varianti renderizzate e ingrandite a 4× **prima di scrivere una riga di codice
+dell'applicazione**, su richiesta esplicita: *«dai un mockup di come verrebbero in bassorilievo e come
+in rilievo, prima di committare, così decido»*. È stato quel giro a far emergere il labbro sporgente —
+un difetto che in un diff sarebbe stato invisibile e che a dimensione reale si sarebbe notato solo
+come «non sembra incassato», senza sapere perché.

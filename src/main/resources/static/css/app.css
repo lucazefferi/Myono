@@ -5374,6 +5374,29 @@ input[type="file"]:hover { border-color: var(--accent-line); }
 /* Le icone stanno sul colore pieno, quindi prendono --on-accent: e' per definizione "il colore che
    si legge sull'accento", quindi resta leggibile anche sulle tavolozze con l'accento scuro. Un po'
    attenuate, perche' sono destinazioni e non comandi da premere adesso. */
+/* ---------- le icone sono INCISE nella barra, non disegnate sopra ----------
+
+   "Queste icone proviamo a farle sembrare in bassorilievo." Poi, guardando i mockup: "il problema e'
+   che mi stai mostrando anche uno spessore che in realta' sarebbe coperto se fosse realmente
+   incassato". Aveva ragione, ed era un difetto di strumento: una drop-shadow dipinge per forza
+   dietro e fuori la sagoma, quindi disegna un labbro che sporge - cioe' un rilievo con il contorno.
+   Il solco lo disegna un filtro SVG che ricava le due pareti DENTRO il tratto: vedi #bar-incavo in
+   layout.html, dov'e' spiegato come.
+
+   IL COLORE DEL GLIFO E' QUELLO DELLA BARRA, e non piu' l'inchiostro. Il fondo di un solco e' la
+   stessa lamiera: se il corpo restasse scuro sarebbe una sagoma dipinta con due bordi, non un
+   incavo. E' anche cio' che rende il filtro indipendente dalla tavolozza - flood-color prende
+   currentColor, quindi il fondo del solco segue l'accento dell'atleta senza una regola in piu'.
+
+   Il colore serve anche quando il filtro NON arriva: un browser che non lo applica mostra un glifo
+   del colore della barra su una barra dello stesso colore, cioe' niente. Quindi il filtro e' scritto
+   con @supports attorno, e senza di esso le icone restano come sono sempre state - inchiostro
+   attenuato su tinta piena.
+
+   28 PIXEL E TRATTO 2,8, e non e' estetica: e' una condizione necessaria. Le due pareti sono larghe
+   un pixel ciascuna, e dentro un tratto da 1,8 non ci stanno - la parete chiara mangia tutto e il
+   glifo torna a leggersi come una sagoma piena. Chiesto anche a voce: "possiamo ingrandire un po' le
+   icone e farle leggermente piu' spesse". */
 .bar-icon {
   width: 46px;
   height: 44px;
@@ -5384,6 +5407,24 @@ input[type="file"]:hover { border-color: var(--accent-line); }
   color: color-mix(in srgb, var(--on-accent) 62%, transparent);
 }
 .bar-icon:hover { color: var(--on-accent); text-decoration: none; }
+
+/* Il contenitore dei filtri non e' un elemento da vedere: zero per zero, fuori dal flusso e non
+   toccabile. Un <svg> in linea, anche vuoto, crea comunque una riga di testo dove si trova - e quella
+   riga sposterebbe di qualche pixel tutto cio' che gli sta sotto. */
+.sr-filters {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+@supports (filter: url(#bar-incavo)) {
+  .bar-icon,
+  .bar-icon:hover { color: var(--accent); }
+  .bar-icon svg { filter: url(#bar-incavo); }
+  :root[data-theme="light"] .bar-icon svg { filter: url(#bar-incavo-chiaro); }
+}
 
 /* Il microfono: DENTRO la barra, non appoggiato sopra.
 
