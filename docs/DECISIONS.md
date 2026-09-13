@@ -5977,3 +5977,51 @@ bianche sul tema scuro. Due icone della stessa colonna, due colori.
 
 Ora il cerchio pieno prende `--ink` anche lui. Le sagome di una colonna sono dello stesso colore, e
 quel colore è quello di tutto il resto della pagina invece di dipendere dall'accento scelto.
+
+---
+
+## 2026-09-13 (23) — L'anello è sollevato, non appoggiato
+
+*«Dai spessore e ombra anche all'anello della condizione, ma qua voglio che sembri proprio sollevato
+dal piano e non appoggiato sopra: ombra sfalsata staccata, coerente con le altre ombre.»*
+
+**La differenza fra appoggiato e sollevato è uno strato, e va tolto invece che aggiunto.** Ogni altra
+superficie della pagina ha tre ombre, e la prima — corta, quasi netta, sotto l'oggetto — è l'ombra di
+contatto: è quella che dice *«qui tocca»*. Sull'anello non c'è. Un oggetto in aria non ha un punto di
+contatto da segnare, e lasciarcelo è esattamente ciò che fa sembrare appoggiata una cosa che si
+vorrebbe sospesa.
+
+**E l'ombra si stacca perché lo scostamento supera la sfocatura**: dieci e sedici pixel contro
+quattordici di raggio, quindi fra la sagoma e il suo bordo scuro resta una striscia di fondo pulito.
+È quella striscia l'aria sotto l'anello. Con una sfocatura più larga dello scostamento i due si
+toccano e l'effetto muore.
+
+Direzione e verso restano quelli di tutte le altre — in basso a destra, luce dall'alto a sinistra —
+e l'unica cosa che la distingue è che è più lontana e più morbida, che è il modo in cui un'ombra dice
+quanto è alto l'oggetto.
+
+### `drop-shadow` e non `box-shadow`, e qui è obbligatorio
+
+`box-shadow` segue la scatola: sotto un anello disegnerebbe l'ombra di un quadrato o di un disco
+pieno. `drop-shadow` segue quello che c'è davvero disegnato — e l'ombra di un anello è un anello.
+
+Lo spessore sono **tre passi da un pixel incatenati**: ogni `drop-shadow` si applica al risultato del
+precedente, quindi tre scostamenti da uno danno una spazzata continua di tre e non tre copie staccate.
+Stesso principio delle tessere, con lo strumento che segue la sagoma.
+
+**Un rischio verificato invece che assunto.** `.gauge svg` ha `overflow: visible` e i raggi della
+scintilla sono disegnati fuori dal riquadro, a `x=142` in un `viewBox` da 140: un filtro CSS ritaglia
+alla propria regione, e la regione predefinita avrebbe potuto tagliarli. Renderizzato con i raggi
+dentro: non vengono tagliati. Era l'unica ragione per cui questa correzione avrebbe potuto rompere
+qualcosa di invisibile in un diff.
+
+---
+
+## Nota operativa — il deploy non è mai stato fermo
+
+Riferito: *«verifica il deploy perché è sempre uguale.»* Controllato su Railway: ogni commit ha
+costruito e pubblicato senza un fallimento. **Una build impiega circa sei minuti**, e in quella fascia
+oraria i commit uscivano ogni tre o quattro: le schermate arrivavano sistematicamente una o due
+versioni indietro rispetto all'ultimo push. Scritto qui perché il prossimo che vede la stessa cosa non
+rifaccia l'indagine: si guarda `list-deployments` e si confronta il `commitHash` in produzione con
+quello locale, invece di dedurre dallo schermo.

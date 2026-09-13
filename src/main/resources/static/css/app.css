@@ -5759,6 +5759,58 @@ body { overflow-x: clip; }
   so the arc keeps its weight rather than thinning into a hairline.
 */
 .gauge-hero { width: min(156px, 44vw); height: min(156px, 44vw); }
+
+/*
+  ---------- l'anello e' sollevato, non appoggiato ----------
+
+  "Dai spessore e ombra anche all'anello della condizione, ma qua voglio che sembri proprio sollevato
+  dal piano e non appoggiato sopra: ombra sfalsata staccata, coerente con le altre ombre."
+
+  LA DIFFERENZA FRA APPOGGIATO E SOLLEVATO E' UNO STRATO, e va tolto invece che aggiunto. Ogni altra
+  superficie di questa pagina ha tre ombre, e la prima - corta, quasi netta, sotto l'oggetto - e'
+  l'ombra di contatto: e' quella che dice "qui tocca". Qui NON C'E'. Un oggetto in aria non ha un
+  punto di contatto da segnare, e lasciarcelo e' esattamente cio' che fa sembrare appoggiata una cosa
+  che si vorrebbe sospesa.
+
+  E L'OMBRA SI STACCA perche' lo scostamento supera la sfocatura: dieci e sedici pixel contro
+  quattordici di raggio, quindi fra la sagoma e il suo bordo scuro resta una striscia di fondo
+  pulito. E' quella striscia l'aria sotto l'anello. Con una sfocatura piu' larga dello scostamento i
+  due si toccano e l'effetto muore.
+
+  DIREZIONE E VERSO SONO QUELLI DI TUTTE LE ALTRE: in basso a destra, luce dall'alto a sinistra. Piu'
+  lontana e piu' morbida delle altre, che e' il modo in cui un'ombra dice quanto e' alto l'oggetto -
+  ed e' l'unica cosa che la distingue da quelle delle tessere.
+
+  DROP-SHADOW E NON BOX-SHADOW, ed e' obbligatorio qui: box-shadow segue la scatola, quindi sotto un
+  anello disegnerebbe l'ombra di un quadrato o di un disco pieno. drop-shadow segue quello che c'e'
+  davvero disegnato, cioe' l'anello - e l'ombra di un anello e' un anello.
+
+  LO SPESSORE SONO TRE PASSI DA UN PIXEL incatenati: ogni drop-shadow si applica al risultato del
+  precedente, quindi tre scostamenti da uno danno una spazzata continua di tre e non tre copie
+  staccate. Stesso principio delle tessere, con lo strumento che segue la sagoma. Il colore e'
+  l'accento portato quasi a nero: e' la stessa materia dell'anello vista dove non prende luce, che e'
+  la regola del fianco applicata a un oggetto che di colore ne ha due.
+*/
+.gauge-hero > svg {
+  --ring-edge: color-mix(in srgb, var(--accent) 28%, #000);
+  filter:
+    drop-shadow(1px 1px 0 var(--ring-edge))
+    drop-shadow(1px 1px 0 var(--ring-edge))
+    drop-shadow(1px 1px 0 var(--ring-edge))
+    drop-shadow(10px 16px 14px rgba(0, 0, 0, .48));
+}
+/* Su fondo chiaro l'ombra e' molto piu' leggera - una che regge sul nero diventa una macchia sporca
+   sul bianco - ma resta staccata alla stessa distanza: e' l'altezza dell'oggetto, e quella non
+   cambia con il tema. */
+:root[data-theme="light"] .gauge-hero > svg {
+  --ring-edge: color-mix(in srgb, var(--accent) 45%, #000);
+  filter:
+    drop-shadow(1px 1px 0 var(--ring-edge))
+    drop-shadow(1px 1px 0 var(--ring-edge))
+    drop-shadow(1px 1px 0 var(--ring-edge))
+    drop-shadow(10px 16px 14px rgba(16, 16, 28, .20));
+}
+
 .gauge-hero .gauge-track, .gauge-hero .gauge-arc, .gauge-hero .gauge-pulse { stroke-width: 9; }
 
 /*
