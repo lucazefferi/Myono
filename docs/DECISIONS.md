@@ -6227,3 +6227,34 @@ un riempimento in cima con `env(safe-area-inset-top)` — una modifica al telaio
 guadagnare quaranta pixel. `black` è una fascia piena, non sposta niente.
 
 Sul tema chiaro resta `default`: lì la fascia bianca non è un difetto, è il tema.
+
+---
+
+## 2026-09-14 (28) — Il puntino che aveva smesso di dire qualcosa
+
+*«Cosa sono quei pallini rossi sopra le icone palestra?»* Era la domanda giusta, perché la risposta
+onesta era: niente.
+
+Il puntino stava nell'angolo del cerchio e si accendeva quando il giorno portava **più di una**
+disciplina. **Non era inutile quando è stato scritto:** allora sotto il cerchio passavano i
+*chilometri* di ciascuna e non le sagome, quindi era l'unico modo di sapere che il giorno ne aveva
+una seconda. Da quando le icone sono scese lì sotto — per la richiesta *«non ha senso ripetere due
+volte le stesse icone»* — il puntino si accendeva esattamente quando la cosa che annunciava era già
+disegnata un centimetro più in basso.
+
+**È la forma di residuo più difficile da vedere.** Non era codice morto: girava, si disegnava, aveva
+le sue regole per ogni stato del giorno e una per il tema. Era codice **vivo che aveva smesso di dire
+qualcosa** — e nessun test poteva accorgersene, perché il test che lo copriva verificava proprio che
+ci fosse.
+
+Tolto tutto insieme: il markup, le quattro regole di stile, e `hasMore()` sul DTO, che sarebbe
+rimasto senza lettori.
+
+**Il test è stato ripuntato, non cancellato.** Quello che conta davvero è che la seconda disciplina si
+veda; adesso si vede da sé, e l'asserzione dice quello — più una sull'assenza del puntino, perché uno
+rimesso per abitudine non farebbe fallire niente.
+
+**Una trappola lasciata scritta nel foglio di stile:** `.week-more` esiste ancora ed è un'altra cosa —
+il «e altre 4» della carta della condizione, un `<details>` che non ha niente a che vedere con la
+striscia. Due componenti con lo stesso nome di classe: chi cercherà `week-more` per capire cosa fa
+troverà prima la nota che li distingue.

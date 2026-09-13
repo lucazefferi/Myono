@@ -130,8 +130,7 @@ public record WeekAtAGlance(List<Day> days) {
          * La disciplina che il cerchio disegna, o {@code null} quando non ce n'e' nessuna.
          *
          * <p>Una sola, ed e' la prima. Il cerchio e' grande come una spunta e non c'e' modo di
-         * metterci due scarpe: le altre le annuncia {@link #hasMore()} con un puntino, e i
-         * chilometri di ciascuna restano scritti sotto.
+         * metterci due scarpe: le altre passano nella riga sotto il cerchio, con la loro sagoma.
          */
         public Sport primary() {
             return sports.isEmpty() ? null : sports.get(0);
@@ -151,11 +150,6 @@ public record WeekAtAGlance(List<Day> days) {
          */
         public List<Sport> others() {
             return sports.size() <= 1 ? List.of() : sports.subList(1, sports.size());
-        }
-
-        /** Se il giorno ne porta piu' di una: il puntino nell'angolo del cerchio. */
-        public boolean hasMore() {
-            return !others().isEmpty();
         }
 
         public boolean isRest() {

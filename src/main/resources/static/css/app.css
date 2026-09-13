@@ -9576,10 +9576,6 @@ body.is-dragging-session * {
   border-color: var(--line-soft);
   background: transparent;
 }
-.week-panel[data-week-offset^="-"] .week-day.day-done .week-more {
-  background: var(--ink);
-  box-shadow: 0 0 0 2px var(--field);
-}
 
 /* La spunta di cio' che e' stato eseguito: un segno e basta, senza pastiglia.
 
@@ -9676,17 +9672,24 @@ body.is-dragging-session * {
 /* "E c'e' dell'altro": un puntino in alto a destra, come nel campione. Non un numero - un cerchio
    non e' un posto dove contare, che e' la stessa ragione per cui il segno del giorno e' sempre
    stato uno solo. Quante siano lo dicono le righe sotto. */
-.week-more {
-  position: absolute;
-  right: -1px;
-  top: -1px;
-  width: 8px;
-  height: 8px;
-  border-radius: 999px;
-  background: var(--accent);
-  box-shadow: 0 0 0 2px var(--field);
-}
-.day-done .week-more { background: var(--on-accent); }
+/* ---------- il puntino "e c'e' dell'altro" non c'e' piu' ----------
+
+   Era un pallino nell'angolo del cerchio, acceso quando il giorno portava piu' di una disciplina.
+   Chiesto e tolto: "cosa sono quei pallini rossi sopra le icone palestra?" - ed era la domanda
+   giusta, perche' non dicevano piu' niente.
+
+   Non erano inutili quando sono stati scritti: allora sotto il cerchio passavano i CHILOMETRI di
+   ogni disciplina e non le icone, quindi il puntino era l'unico modo di sapere che il giorno ne
+   aveva una seconda. Da quando le sagome sono scese li' sotto, il puntino si accendeva esattamente
+   quando la cosa che annunciava era gia' disegnata un centimetro piu' in basso.
+
+   E' la forma di residuo piu' difficile da vedere: non e' codice morto - girava, si disegnava, aveva
+   le sue regole per ogni stato - era codice VIVO che aveva smesso di dire qualcosa.
+
+   ATTENZIONE, il nome .week-more esiste ancora e NON e' questo: e' il "e altre 4" della carta della
+   condizione, un <details> che non ha niente a che vedere con la striscia. Due componenti con lo
+   stesso nome di classe, ed e' il motivo per cui questa nota sta qui invece che in un commit e
+   basta. */
 
 /* The tile takes a tint of its own state, which is what makes the row readable without reading. */
 .week-day.day-done { border-color: var(--accent-line); background: var(--accent-soft); }
@@ -9694,10 +9697,6 @@ body.is-dragging-session * {
    d'allarme attorno a un'icona grigia sono due frasi diverse sullo stesso giorno. */
 .week-day.day-missed { border-color: var(--line-soft); }
 .week-day.day-rest { background: transparent; }
-/* Il bordino del puntino e' lo sfondo della tessera, che cambia con lo stato: senza, il puntino
-   appoggiato sul cerchio pieno si legge come una tacca del cerchio. */
-.week-day.day-done .week-more { box-shadow: 0 0 0 2px var(--accent-soft); }
-.week-day.day-rest .week-more { box-shadow: 0 0 0 2px var(--card); }
 
 /* Today, marked the way the agenda and the day chart mark it. */
 .week-day-today { box-shadow: inset 0 0 0 1px var(--accent); }

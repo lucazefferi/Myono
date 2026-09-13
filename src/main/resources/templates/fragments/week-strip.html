@@ -250,11 +250,6 @@
             <span class="week-daynum" th:if="${col.primary() == null}"
                   th:text="${col.dayNumber()}">11</span>
 
-            <!--/* "E c'e' dell'altro": un puntino, come nel campione. In alto a DESTRA, perche' in
-                 alto a sinistra ci va la data segnata e i due possono capitare sullo stesso
-                 giorno. */-->
-            <span class="week-more" th:if="${col.hasMore()}" aria-hidden="true"></span>
-
             <!--/*
               LA SPUNTA DI CIO' CHE E' STATO ESEGUITO. "Tutte le attivita' eseguite devono avere
               spunta in basso a destra; togli il pallino verde e mettici la spunta nera/bianca in

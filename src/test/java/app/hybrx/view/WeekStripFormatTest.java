@@ -114,22 +114,32 @@ class WeekStripFormatTest {
     }
 
     /**
-     * Due discipline nello stesso giorno: una nel cerchio e un puntino, come nel campione.
+     * Due discipline nello stesso giorno: una nel cerchio, l'altra sotto, e nessun puntino.
      *
-     * <p>Il campione ha esattamente questo caso — il terzo cerchio è un manubrio con un punto
-     * accanto — e in quel giorno l'atleta aveva palestra e camminata.
+     * <p><b>C'era un puntino</b>, nell'angolo del cerchio, acceso quando il giorno ne portava più di
+     * una — e aveva senso finché sotto il cerchio passavano i chilometri e non le sagome: allora era
+     * l'unico modo di sapere che il giorno aveva una seconda disciplina. Da quando le icone sono
+     * scese lì sotto, si accendeva esattamente quando la cosa che annunciava era già disegnata un
+     * centimetro più in basso. Chiesto: <i>"cosa sono quei pallini rossi sopra le icone palestra?"</i>
+     * — e poi tolti.
+     *
+     * <p>La prova resta e cambia oggetto, invece di sparire con il puntino: quello che conta davvero
+     * è che la seconda disciplina si veda, e adesso si vede da sé. L'asserzione sull'assenza è qui
+     * perché un puntino rimesso per abitudine non farebbe fallire niente.
      */
     @Test
-    @DisplayName("un giorno con due discipline porta il puntino, non due icone")
-    void asecondDisciplineIsADot() {
+    @DisplayName("un giorno con due discipline mostra la seconda sotto il cerchio, senza puntino")
+    void asecondDisciplineIsShownBelow() {
         String html = render(new WeekAtAGlance(List.of(
                 day(MONDAY, State.DONE,
                         sport("strength", false), sport("walking", false)))));
 
-        assertThat(html).contains("week-more");
         assertThat(html)
-                .as("e sotto il cerchio si scopre quale sia: il puntino dice che c'è, non che cosa")
+                .as("la seconda disciplina si legge sotto il cerchio")
                 .contains("Camminata");
+        assertThat(html)
+                .as("e non c'è nessun puntino ad annunciare una cosa già disegnata")
+                .doesNotContain("class=\"week-more\"");
     }
 
     /**
