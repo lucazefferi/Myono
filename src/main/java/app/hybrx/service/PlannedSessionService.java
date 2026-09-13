@@ -589,6 +589,35 @@ public class PlannedSessionService {
         }
 
         /**
+         * Lo stesso mese, con le date segnate appoggiate sulle caselle che le portano.
+         *
+         * <p><b>Chiesto cosi':</b> <i>"anche li' evidenzia dove ho fissato un evento"</i>. Un
+         * calendario del mese che non mostra la gara e' un calendario a cui manca proprio la casella
+         * per cui lo si apre: <i>"quali weekend sono liberi, dove sta la gara, fin dove arriva il
+         * blocco"</i> e' scritto sopra, in cima a {@code month(...)}, da prima che le gare
+         * esistessero come dato.
+         *
+         * <p>Composto qui e non dentro {@code month(...)} per la stessa ragione della striscia della
+         * home: quel metodo legge le sedute, le date segnate sono un'altra tabella, e chi possiede
+         * tutte e due e' il controller.
+         *
+         * @param marked le date dell'atleta: quelle fuori dalla griglia non trovano una casella e
+         *     semplicemente non compaiono
+         */
+        public MonthGrid withEvents(List<app.hybrx.dto.AthleteEventView> marked) {
+            if (marked == null || marked.isEmpty()) {
+                return this;
+            }
+            return new MonthGrid(month, cells.stream()
+                    .map(cell -> new MonthCell(cell.day(), cell.inMonth(), cell.isToday(),
+                            cell.isPast(), cell.sessions(),
+                            marked.stream()
+                                    .filter(event -> event.eventOn().equals(cell.day()))
+                                    .toList()))
+                    .toList());
+        }
+
+        /**
          * The seven weekday initials over the columns, starting on Monday.
          *
          * <p>Built from the locale rather than written into the template, so the Italian reads
@@ -606,7 +635,34 @@ public class PlannedSessionService {
 
     /** One day on that calendar. */
     public record MonthCell(LocalDate day, boolean inMonth, boolean isToday, boolean isPast,
-            int sessions) {
+            int sessions, List<app.hybrx.dto.AthleteEventView> events) {
+
+        /**
+         * Una casella senza date segnate, che e' il caso normale.
+         *
+         * <p>Le attacca {@link MonthGrid#withEvents(List)} dopo: vedi la' perche' non le legge
+         * {@code month(...)}.
+         */
+        public MonthCell(LocalDate day, boolean inMonth, boolean isToday, boolean isPast,
+                int sessions) {
+            this(day, inMonth, isToday, isPast, sessions, List.of());
+        }
+
+        /** Se su questa casella c'e' una data segnata. */
+        public boolean hasEvent() {
+            return !events.isEmpty();
+        }
+
+        /**
+         * I titoli delle date di questa casella, uniti, per l'etichetta letta ad alta voce.
+         *
+         * <p>La casella mostra un puntino: da solo non direbbe niente a chi non vede il colore, e
+         * "17" letto senza "Mezza di Verona" e' il numero di un giorno qualunque.
+         */
+        public String eventTitles() {
+            return events.stream().map(app.hybrx.dto.AthleteEventView::title)
+                    .collect(java.util.stream.Collectors.joining(", "));
+        }
 
         /** The number in the cell. */
         public int number() {

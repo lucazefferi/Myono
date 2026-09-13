@@ -20,10 +20,20 @@ import app.hybrx.model.SportType;
  *
  * <p>Il giorno stava in fondo. E' salito perche' con i chilometri previsti i nomi delle discipline
  * sono diventati due o tre righe, quindi il giorno finiva a un'altezza diversa in ogni colonna e per
- * leggere la settimana bisognava cercarlo sette volte. Al primo tentativo e' salito troppo, sopra il
- * cerchio, ed e' stato corretto: il segno e' la cosa che si guarda per prima scorrendo la striscia -
- * sette cerchi in fila si leggono senza leggere - e il giorno serve subito dopo, per dire a quale di
- * quei sette si sta guardando.
+ * leggere la settimana bisognava cercarlo sette volte. Al primo tentativo e' salito sopra il
+ * cerchio, ed e' stato rimesso sotto.
+ *
+ * <p><b>Poi e' tornato sopra, e questa volta ci resta.</b> E' arrivato un campione disegnato — sette
+ * lettere in fila, L M M G V S D, e sotto i cerchi — con la richiesta di copiarlo: <i>"copiamo queste
+ * icone e il formato con giorno e numero del giorno nel mese"</i>. Nel campione la lettera sta in
+ * cima, e funziona per una ragione che alla prima versione mancava: allora il cerchio conteneva una
+ * spunta uguale per tutti e sette, quindi era la lettera a dire quale giorno si stava guardando e
+ * doveva venire dopo il segno; adesso il cerchio contiene la disciplina — o il numero del giorno del
+ * mese — ed e' lui la cosa da leggere, con la lettera sopra a intestare la colonna.
+ *
+ * <p>Quindi l'ordine e' lettera, cerchio, chilometri. Questo test segue il campione; il vincolo che
+ * non e' mai cambiato, e che il test continua a sorvegliare, e' che di nome del giorno ce ne sia uno
+ * solo e che le discipline si leggano sempre nello stesso ordine.
  *
  * <p>Le colonne sono celle di una griglia, quindi alte uguali: cerchi e giorni restano incolonnati
  * fra loro qualunque cosa ci sia scritto sotto.
@@ -38,17 +48,17 @@ class WeekStripOrderTest {
     }
 
     @Test
-    @DisplayName("il cerchio, poi il giorno, poi l'allenamento")
-    void theMarkComesFirst() throws IOException {
+    @DisplayName("il giorno, poi il cerchio, poi i chilometri")
+    void theWeekdayHeadsTheColumn() throws IOException {
         String strip = read();
 
-        int mark = strip.indexOf("class=\"week-mark\"");
         int weekday = strip.indexOf("class=\"week-weekday\"");
+        int circle = strip.indexOf("class=\"week-disc\"");
         int sport = strip.indexOf("class=\"week-sport\"");
 
-        assertThat(mark).isGreaterThan(0);
-        assertThat(mark).as("il cerchio con la spunta apre la colonna").isLessThan(weekday);
-        assertThat(weekday).as("poi il giorno").isLessThan(sport);
+        assertThat(weekday).isGreaterThan(0);
+        assertThat(weekday).as("la lettera intesta la colonna, come nel campione").isLessThan(circle);
+        assertThat(circle).as("poi il cerchio, che e' la cosa da leggere").isLessThan(sport);
     }
 
     /** Scritto una volta sola: due nomi del giorno in una colonna sarebbero due da tenere in pari. */

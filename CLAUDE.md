@@ -111,7 +111,7 @@ one is a 500.
 
 **A naive text scan trips over comments.** Tests that grep the source for a string will match the
 comment explaining why that string must not appear. Strip comments, or assert on the exact call.
-Five separate tests learned this the hard way — and `"/css/**"` contains a block-comment opener, so
+Six separate tests learned this the hard way — and `"/css/**"` contains a block-comment opener, so
 strip the right kind. The fourth was `MessageKeyTest`, on a Thymeleaf comment that had to contain
 `#{...}` twice in order to explain why nesting one inside another does not work; the fifth was a
 test asserting a method does *not* call `answer()`, on the comment that says why it must not.
@@ -135,6 +135,14 @@ is the cause; the meta tag is not.
 **The CSP is strict and fails silently.** `default-src 'self'; img-src 'self' data:` — no inline
 scripts or styles, no external images, no CDN. A blocked resource does not error visibly; it simply
 never appears.
+
+**A key that counts needs `choice`, not `{0}`.** "Restano 1 sedute" reached production; so nearly did
+"fra 1 giorni" on the home and "Corsa 1 sedute" in a coach summary. Any message whose argument is a
+count reaches 1 on somebody's screen, and the agreement belongs in the bundle
+(`{0,choice,1#1 seduta|1<{0} sedute}`) because English splits elsewhere. `WeekVerdictWordingTest`
+renders them for real — a malformed choice format throws at render time and looks fine in a diff.
+When the sentence it guards is deleted, **move the test to another counted key** rather than deleting
+it with the keys.
 
 **A test that pins a moving constant breaks itself.** `assertThat(source).contains("ADVICE_GENERATION
 = \"g12\"")` passes once and then fails on the next bump, over a change it has nothing to do with —

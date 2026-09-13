@@ -24,9 +24,16 @@ import org.junit.jupiter.api.Test;
  * <p>Read through {@link ResourceBundle} and formatted for real, not matched against the pattern:
  * a choice format that is subtly malformed throws at render time and looks fine in a diff.
  *
- * <p>The keys changed when the page went down to one verdict — the counts are now per discipline
- * rather than per calendar row — and the fault they guard against did not, so the test followed the
- * keys.
+ * <p>The keys have changed twice and the fault has not, so the test follows the keys. First when the
+ * page went down to one verdict; then when the sentence itself was removed — <i>"elimina il commento
+ * sotto al calendario e sostituiscilo col reminder del prossimo evento salvato... l'utente vede già
+ * cosa manca e cosa no"</i> — which took {@code week.verdict.left.*} with it.
+ *
+ * <p><b>Deleting this test along with those keys was the wrong move available.</b> The defect is not
+ * a property of that sentence; it is a property of every counted phrase in the bundles. Rehoming it
+ * found two live ones with exactly the fault: <i>"fra 1 giorni"</i>, which the new reminder prints
+ * the day before a race — the day it is read most — and <i>"Corsa 1 sedute"</i> in the summary the
+ * coach shows before changing a weekly target.
  */
 class WeekVerdictWordingTest {
 
@@ -37,39 +44,48 @@ class WeekVerdictWordingTest {
         return new MessageFormat(pattern, locale).format(arguments);
     }
 
-    /** Arguments are (sessionsLeft, the discipline's own name). */
+    /** Il bersaglio settimanale nel riassunto che il coach mostra prima di cambiarlo. */
     @Test
-    @DisplayName("one session left reads \"1 seduta\", never \"1 sedute\"")
+    @DisplayName("one session a week reads \"1 seduta\", never \"1 sedute\"")
     void italianAgreesInTheSingular() {
-        assertThat(render(IT, "week.verdict.left.sessions", 1, "palestra"))
-                .contains("1 seduta di palestra")
-                .doesNotContain("1 sedute");
+        assertThat(render(IT, "chat.action.summary.sessions", 1))
+                .isEqualTo("1 seduta");
 
-        assertThat(render(IT, "week.verdict.left.sessions", 3, "palestra"))
+        assertThat(render(IT, "chat.action.summary.sessions", 3))
                 .as("and the plural branch still prints the figure - a choice written as"
-                        + " \"1<sedute di {1}\" is grammatical and silently loses the number")
-                .contains("3 sedute di palestra");
+                        + " \"1<sedute\" is grammatical and silently loses the number")
+                .isEqualTo("3 sedute");
     }
 
     /** English splits in a different place, which is the whole reason this lives in the bundles. */
     @Test
     @DisplayName("English agrees on its own terms")
     void englishAgreesToo() {
-        assertThat(render(Locale.ENGLISH, "week.verdict.left.sessions", 1, "gym"))
-                .contains("1 session of gym")
-                .doesNotContain("1 sessions");
+        assertThat(render(Locale.ENGLISH, "chat.action.summary.sessions", 1))
+                .isEqualTo("1 session");
 
-        assertThat(render(Locale.ENGLISH, "week.verdict.left.sessions", 2, "gym"))
-                .contains("2 sessions of gym");
+        assertThat(render(Locale.ENGLISH, "chat.action.summary.sessions", 2))
+                .isEqualTo("2 sessions");
     }
 
-    /** Kilometres do not agree with anything, but they still have to name their discipline. */
+    /**
+     * E i giorni che mancano alla prossima data segnata, che e' la frase piu' letta delle due.
+     *
+     * <p>Il promemoria sotto la striscia dice quanto manca alla gara, quindi passa per "1" il giorno
+     * prima — e "fra 1 giorni" sarebbe li', sulla home, proprio il giorno in cui quella riga la si
+     * guarda. Il passato ha lo stesso scatto un giorno dopo.
+     */
     @Test
-    @DisplayName("the distance line carries both its figure and its sport")
-    void theDistanceLineNamesItsSport() {
-        assertThat(render(IT, "week.verdict.left.km", "7,0", "corsa")).isEqualTo("7,0 km di corsa");
-        assertThat(render(Locale.ENGLISH, "week.verdict.left.km", "7.0", "running"))
-                .isEqualTo("7.0 km of running");
+    @DisplayName("the day before a race reads \"fra 1 giorno\", and the day after \"1 giorno fa\"")
+    void theCountdownAgreesInBothDirections() {
+        assertThat(render(IT, "event.away.ahead", 1)).isEqualTo("fra 1 giorno");
+        assertThat(render(IT, "event.away.ahead", 23)).isEqualTo("fra 23 giorni");
+        assertThat(render(IT, "event.away.past", 1)).isEqualTo("1 giorno fa");
+        assertThat(render(IT, "event.away.past", 4)).isEqualTo("4 giorni fa");
+
+        assertThat(render(Locale.ENGLISH, "event.away.ahead", 1)).isEqualTo("in 1 day");
+        assertThat(render(Locale.ENGLISH, "event.away.ahead", 23)).isEqualTo("in 23 days");
+        assertThat(render(Locale.ENGLISH, "event.away.past", 1)).isEqualTo("1 day ago");
     }
 
     /**

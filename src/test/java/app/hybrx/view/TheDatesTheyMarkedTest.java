@@ -29,8 +29,10 @@ import org.thymeleaf.web.IWebExchange;
 import org.thymeleaf.web.servlet.JakartaServletWebApplication;
 
 import app.hybrx.dto.AthleteEventView;
+import app.hybrx.dto.WeekAtAGlance;
 import app.hybrx.model.AthleteEvent;
 import app.hybrx.model.EventKind;
+import app.hybrx.service.PlannedSessionService;
 
 /**
  * Il riquadro che segna una data: una gara, un test, un rientro, un intervento.
@@ -115,8 +117,10 @@ class TheDatesTheyMarkedTest {
                 .as("e i cinque tipi, presi dall'enum e non scritti nel template")
                 .contains("Gara").contains("Test").contains("Rientro").contains("Intervento");
         assertThat(html)
-                .as("la gara di ieri si legge come di ieri")
-                .contains("1 giorni fa")
+                .as("la gara di ieri si legge come di ieri, e al singolare: \"1 giorni fa\" non e'"
+                        + " italiano, ed e' la riga che si legge il giorno dopo la gara")
+                .contains("1 giorno fa")
+                .doesNotContain("1 giorni")
                 .contains("Gara 5 km");
         assertThat(html)
                 .as("e quella fra tre settimane come in arrivo")
@@ -190,8 +194,149 @@ class TheDatesTheyMarkedTest {
                 .contains("NEVER call something in the past");
     }
 
-    /** Il frammento reso, con addosso solo quello che gli serve per stare in piedi. */
+    /**
+     * La colonna giusta, e solo quella.
+     *
+     * <p><b>Chiesto guardando la striscia:</b> <i>"rendi evidente dove ho fissato un evento"</i>.
+     * Una gara di domenica cambia il mercoledi', e sette colonne tutte uguali non avevano modo di
+     * dirlo.
+     *
+     * <p>Il test che conta e' che l'evento cada su un giorno solo: accendere tutta la settimana e'
+     * l'errore che un {@code filter} sbagliato produce, e sullo schermo somiglia abbastanza a
+     * «funziona» da passare inosservato.
+     */
+    @Test
+    @DisplayName("la data segnata si posa sulla sua colonna, non sulle altre sei")
+    void theEventLandsOnItsOwnColumn() {
+        AthleteEventView race = event(TODAY.plusDays(2), EventKind.RACE, "Mezza di Verona");
+
+        WeekAtAGlance week = new WeekAtAGlance(List.of(
+                        TODAY, TODAY.plusDays(1), TODAY.plusDays(2), TODAY.plusDays(3)).stream()
+                .map(day -> new WeekAtAGlance.Day(day, List.of(), WeekAtAGlance.State.REST))
+                .toList())
+                .withEvents(List.of(race));
+
+        assertThat(week.days().stream().filter(WeekAtAGlance.Day::hasEvent).map(Day -> Day.day()))
+                .as("una colonna sola, quella della gara")
+                .containsExactly(TODAY.plusDays(2));
+        assertThat(week.days().get(2).events().get(0).title()).isEqualTo("Mezza di Verona");
+    }
+
+    /** E lo stesso sul calendario del mese: <i>"anche lì evidenzia dove ho fissato un evento"</i>. */
+    @Test
+    @DisplayName("la casella del mese si accende solo sul giorno della data segnata")
+    void theMonthCellLightsUpOnlyOnItsDay() {
+        AthleteEventView race = event(TODAY.plusDays(2), EventKind.RACE, "Mezza di Verona");
+
+        PlannedSessionService.MonthGrid month = new PlannedSessionService.MonthGrid(
+                java.time.YearMonth.from(TODAY),
+                List.of(TODAY, TODAY.plusDays(1), TODAY.plusDays(2)).stream()
+                        .map(day -> new PlannedSessionService.MonthCell(
+                                day, true, day.equals(TODAY), false, 0))
+                        .toList())
+                .withEvents(List.of(race));
+
+        assertThat(month.cells().stream()
+                        .filter(PlannedSessionService.MonthCell::hasEvent)
+                        .map(PlannedSessionService.MonthCell::day))
+                .containsExactly(TODAY.plusDays(2));
+        assertThat(month.cells().get(2).eventTitles())
+                .as("il titolo entra nell'etichetta letta ad alta voce: un puntino, da solo, non"
+                        + " dice niente")
+                .isEqualTo("Mezza di Verona");
+    }
+
+    /**
+     * "La prossima" e' una sola, e oggi conta.
+     *
+     * <p>Il giorno della gara e' il giorno in cui il promemoria serve di piu': farlo sparire la
+     * mattina stessa sarebbe la stessa perdita del verso del tempo da cui nasce tutto questo, presa
+     * dall'altro lato.
+     */
+    @Test
+    @DisplayName("la prossima data e' la prima non ancora passata, oggi compreso")
+    void theNextOneIsTheFirstStillToCome() {
+        AthleteEventView past = event(TODAY.minusDays(3), EventKind.RACE, "Gara 5 km");
+        AthleteEventView today = event(TODAY, EventKind.TEST, "Test 5000");
+        AthleteEventView later = event(TODAY.plusDays(23), EventKind.RACE, "Mezza di Verona");
+
+        assertThat(AthleteEventView.nextOf(List.of(past, today, later)).title())
+                .isEqualTo("Test 5000");
+        assertThat(AthleteEventView.nextOf(List.of(past, later)).title())
+                .isEqualTo("Mezza di Verona");
+        assertThat(AthleteEventView.nextOf(List.of(past)))
+                .as("niente da ricordare, e il promemoria semplicemente non c'e'")
+                .isNull();
+        assertThat(AthleteEventView.nextOf(List.of())).isNull();
+    }
+
+    /**
+     * La striscia della settimana, resa, con la data segnata addosso e il promemoria sotto.
+     *
+     * <p>Resa e non letta. Il frammento e' quello che ha gia' prodotto in questo progetto un bug da
+     * una mattina - un'espressione non valida ferma Thymeleaf a meta' pagina e la risposta arriva
+     * troncata con stato 200 - e leggere il sorgente e' esattamente la verifica che non lo trova.
+     */
+    @Test
+    @DisplayName("la colonna della gara si accende, e sotto c'e' il promemoria")
+    void theStripShowsTheEventAndTheReminder() {
+        AthleteEventView race = event(TODAY.plusDays(2), EventKind.RACE, "Mezza di Verona");
+
+        String html = renderStrip(week(race), race);
+
+        assertThat(html)
+                .as("la colonna che porta la gara, e il titolo per chi legge con lo screen reader")
+                .contains("week-day-event")
+                .contains("week-event")
+                .contains("Mezza di Verona");
+        assertThat(html)
+                .as("e il promemoria, con i giorni contati in Java")
+                .contains("week-next-event")
+                .contains("fra 2 giorni");
+        assertThat(html)
+                .as("nessuna chiave rimasta senza testo")
+                .doesNotContain("??");
+    }
+
+    /** Senza date segnate nessuna colonna si accende e il promemoria non c'e'. */
+    @Test
+    @DisplayName("una settimana senza date segnate resta com'era")
+    void aWeekWithNothingMarkedIsUnchanged() {
+        String html = renderStrip(week(), null);
+
+        assertThat(html).doesNotContain("week-day-event");
+        assertThat(html).doesNotContain("week-next-event");
+        assertThat(html)
+                .as("le sette colonne restano")
+                .contains("week-strip");
+    }
+
+    /** Quattro giorni, tutti di riposo: alla striscia servono le colonne, non il loro contenuto. */
+    private static WeekAtAGlance week(AthleteEventView... marked) {
+        return new WeekAtAGlance(List.of(
+                        TODAY, TODAY.plusDays(1), TODAY.plusDays(2), TODAY.plusDays(3)).stream()
+                .map(day -> new WeekAtAGlance.Day(day, List.of(), WeekAtAGlance.State.AHEAD))
+                .toList())
+                .withEvents(List.of(marked));
+    }
+
+    private static String renderStrip(WeekAtAGlance week, AthleteEventView next) {
+        return render("fragments/week-strip", "strip", context -> {
+            context.setVariable("weekGlance", week);
+            context.setVariable("today", TODAY);
+            context.setVariable("nextEvent", next);
+        });
+    }
+
+    /** Il riquadro delle date, reso con l'elenco che gli si vuole dare. */
     private static String render(List<AthleteEventView> events) {
+        return render("fragments/athlete-events", "athleteEvents",
+                context -> context.setVariable("athleteEvents", events));
+    }
+
+    /** Un frammento qualunque, reso con addosso solo quello che gli serve per stare in piedi. */
+    private static String render(String template, String fragment,
+            java.util.function.Consumer<WebContext> model) {
         ClassLoaderTemplateResolver templates = new ClassLoaderTemplateResolver();
         templates.setPrefix("templates/");
         templates.setSuffix(".html");
@@ -224,8 +369,7 @@ class TheDatesTheyMarkedTest {
         context.setVariable(
                 ThymeleafEvaluationContext.THYMELEAF_EVALUATION_CONTEXT_CONTEXT_VARIABLE_NAME,
                 new ThymeleafEvaluationContext(spring, null));
-        context.setVariable("athleteEvents", events);
-        return ((TemplateEngine) engine).process("fragments/athlete-events",
-                java.util.Set.of("athleteEvents"), context);
+        model.accept(context);
+        return ((TemplateEngine) engine).process(template, java.util.Set.of(fragment), context);
     }
 }

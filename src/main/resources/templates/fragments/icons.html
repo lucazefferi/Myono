@@ -157,26 +157,44 @@
          running, a plain shoe for walking, each beside a screen-reader label. Same monochrome,
          currentColor line as the rest of the set. */-->
 
-    <!--/* Pesi: a bar with plates. */-->
+    <!--/* Pesi: un manubrio con i dischi e l'impugnatura zigrinata. Ridisegnato piu' pieno insieme
+         alle due scarpe: dentro il cerchio della striscia le tre discipline devono leggersi a
+         tredici pixel, e un tratto sottile a quella misura diventa un grigio. */-->
     <svg th:case="'sport-strength'" class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M4 9v6M7 7v10M17 7v10M20 9v6M7 12h10"/>
+         stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3.4 9.2v5.6M6.4 6.8v10.4M17.6 6.8v10.4M20.6 9.2v5.6"/>
+        <path d="M6.4 12h11.2"/>
     </svg>
 
-    <!--/* Corsa: a winged shoe — the fast one. A sneaker (sole, toe, three laces) with two wings
-         sweeping up and back off the heel, which is the whole difference from the walking shoe. */-->
+    <!--/*
+      LE DUE SCARPE SONO LO STESSO DISEGNO, e cambia solo cosa hanno intorno.
+
+      Prima non lo erano: la corsa aveva una scarpa che partiva da x=8 e la camminata un'altra, piu'
+      larga e piu' bassa, che partiva da x=4. Due disegni diversi per due cose parenti, e nella
+      striscia - dove stanno una accanto all'altra dentro due cerchi da tredici pixel - si leggevano
+      come due oggetti che non c'entrano niente. Chiesto guardando il campione: "copiamo queste icone
+      ... crea un'icona simile per camminata".
+
+      Adesso il corpo e' identico, coordinata per coordinata: suola, punta, tre lacci. La differenza
+      e' tutta in cosa succede dietro il tallone - due ali per la corsa, due righe di terreno per la
+      camminata - che e' anche la differenza fra le due cose.
+    */-->
+
+    <!--/* Corsa: la scarpa con le ali. */-->
     <svg th:case="'sport-running'" class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-         stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M8 16h8l3.4 1.1a1.4 1.4 0 0 1-.4 2.7H8z"/>
         <path d="M10.5 16v-1.8M13 16v-2.4M15.5 16v-1.8"/>
         <path d="M8 16 3.2 12.4M8.6 13.4 4.4 10.2"/>
     </svg>
 
-    <!--/* Camminata: a plain shoe, no wings. The absence of the wings is what says "not running". */-->
+    <!--/* Camminata: la stessa scarpa, per terra. Le ali diventano due righe orizzontali dietro il
+         tallone: stessa famiglia, e l'assenza del volo e' quello che dice "non e' corsa". */-->
     <svg th:case="'sport-walking'" class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-         stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M4 15h9l4.6 1.5a1.5 1.5 0 0 1-.4 2.9H4z"/>
-        <path d="M7 15v-2M10 15v-2.7M13 15v-2"/>
+         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M8 16h8l3.4 1.1a1.4 1.4 0 0 1-.4 2.7H8z"/>
+        <path d="M10.5 16v-1.8M13 16v-2.4M15.5 16v-1.8"/>
+        <path d="M6.2 19.8H3.4M6.2 16.4H4.6"/>
     </svg>
 
     <!--/* Una data segnata: un calendario con il giorno marcato. Le date che contano - una gara, un

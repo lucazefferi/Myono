@@ -3,6 +3,7 @@ package app.hybrx.controller;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.EnumSet;
+import app.hybrx.dto.AthleteEventView;
 import app.hybrx.dto.SetupBanner;
 
 import java.util.ArrayList;
@@ -196,22 +197,33 @@ public class DashboardController {
           sola si risponde. Le altre tornano domani, se ci sono ancora.
         */
         model.addAttribute("skipAsk", planned.missed(user.id()).stream().findFirst().orElse(null));
-        // The week as seven columns, with a tick or a cross on each session. Arithmetic over rows
-        // already held - no completion, so it can be first on the page and right every time.
-        model.addAttribute("weekGlance", planned.thisWeek(user.id()));
-        trace.mark("planned");
-        // The invitation to plan, and which of its two wordings: "finisce stasera" on the Sunday,
-        // "è finita" on the Monday. NONE every other day and once the week ahead has anything in it.
-        // The service decides; the page only draws what it is given.
-        model.addAttribute("weekWrapUp", planned.weekWrapUp(user.id()));
         /*
           Le date che l'atleta ha segnato: una gara, un test, un rientro, un intervento.
 
           Con i giorni gia' contati, perche' "fra 23 giorni" e "23 giorni fa" sono la stessa
           sottrazione con il segno opposto ed e' il segno la cosa che si perde. Il coach aveva
           chiamato "in arrivo" una gara del giorno prima, leggendo una nota che diceva "oggi".
+
+          Lette UNA VOLTA e usate tre: il riquadro che le elenca, le colonne della settimana e il
+          promemoria sotto la striscia. Tre letture della stessa tabella nella stessa pagina sono
+          tre risposte che un giorno non coincidono.
         */
-        model.addAttribute("athleteEvents", athleteEvents.forTheDashboard(user.id()));
+        List<AthleteEventView> marked = athleteEvents.forTheDashboard(user.id());
+        model.addAttribute("athleteEvents", marked);
+        // Quella verso cui si sta andando, o null. "Oggi" conta come prossima: il giorno della gara
+        // e' il giorno in cui il promemoria serve di piu'.
+        model.addAttribute("nextEvent", AthleteEventView.nextOf(marked));
+        // The week as seven columns, with a tick or a cross on each session. Arithmetic over rows
+        // already held - no completion, so it can be first on the page and right every time.
+        //
+        // Con addosso le date segnate: "rendi evidente dove ho fissato un evento". La striscia e' la
+        // prima cosa che si guarda aprendo la home, e una gara di domenica cambia il mercoledi'.
+        model.addAttribute("weekGlance", planned.thisWeek(user.id()).withEvents(marked));
+        trace.mark("planned");
+        // The invitation to plan, and which of its two wordings: "finisce stasera" on the Sunday,
+        // "è finita" on the Monday. NONE every other day and once the week ahead has anything in it.
+        // The service decides; the page only draws what it is given.
+        model.addAttribute("weekWrapUp", planned.weekWrapUp(user.id()));
 
         model.addAttribute("lastSession", last);
         // Two days: the last one the athlete trained and the one before it. Reported from a phone,

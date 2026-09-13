@@ -85,6 +85,17 @@ public record WeekAtAGlance(List<Day> days) {
         }
 
         /**
+         * Se questa disciplina ha ancora qualcosa da dire sotto il cerchio.
+         *
+         * <p>Da quando il cerchio disegna la disciplina principale, una riga che ripetesse solo la
+         * sua icona sarebbe la stessa cosa due volte a due misure. Restano le due che il cerchio non
+         * puo' dire: quanti chilometri erano previsti, e che quella non e' stata fatta.
+         */
+        public boolean worthALine() {
+            return hasKm() || missed;
+        }
+
+        /**
          * The figure, written the way the athlete writes distances everywhere else.
          *
          * <p>Formatted here rather than in the service because the athlete's language is a property
@@ -104,7 +115,54 @@ public record WeekAtAGlance(List<Day> days) {
      *     day with two gym sessions on it is still a day of "pesi": the strip answers what the day
      *     was for, and the count belongs to the history card that has room for it
      */
-    public record Day(LocalDate day, List<Sport> sports, State state) {
+    public record Day(LocalDate day, List<Sport> sports, State state,
+            List<AthleteEventView> events) {
+
+        /**
+         * Una colonna senza date segnate, che e' il caso normale.
+         *
+         * <p>Le date le attacca {@link WeekAtAGlance#withEvents(List)} dopo, e non il servizio che
+         * costruisce la settimana: leggere gli eventi la' dentro vorrebbe dire un secondo giro nel
+         * database per una cosa che la home ha gia' in mano, e legherebbe l'agenda al calendario per
+         * un contorno colorato. Chi compone le due cose e' il controller, che possiede tutte e due.
+         */
+        public Day(LocalDate day, List<Sport> sports, State state) {
+            this(day, sports, state, List.of());
+        }
+
+        /** Se su questo giorno c'e' una data segnata: una gara, un test, un rientro, un intervento. */
+        public boolean hasEvent() {
+            return !events.isEmpty();
+        }
+
+        /**
+         * Il numero del giorno nel mese, per il cerchio dei giorni senza niente in programma.
+         *
+         * <p><b>Chiesto col campione davanti:</b> <i>"copiamo queste icone e il formato con giorno e
+         * numero del giorno nel mese"</i>. Sette lettere in cima - L M M G V S D - dicono che giorno
+         * della settimana e', e non dicono quale: aprendo la home di giovedi' si vedeva "GIO" e per
+         * sapere se era il 10 o il 17 bisognava andare da un'altra parte. Il numero sta dov'e' libero,
+         * cioe' dentro il cerchio dei giorni in cui non c'e' niente da disegnare.
+         */
+        public int dayNumber() {
+            return day.getDayOfMonth();
+        }
+
+        /**
+         * La disciplina che il cerchio disegna, o {@code null} quando non ce n'e' nessuna.
+         *
+         * <p>Una sola, ed e' la prima. Il cerchio e' grande come una spunta e non c'e' modo di
+         * metterci due scarpe: le altre le annuncia {@link #hasMore()} con un puntino, e i
+         * chilometri di ciascuna restano scritti sotto.
+         */
+        public Sport primary() {
+            return sports.isEmpty() ? null : sports.get(0);
+        }
+
+        /** Se il giorno ne porta piu' di una: il puntino nell'angolo del cerchio. */
+        public boolean hasMore() {
+            return sports.size() > 1;
+        }
 
         public boolean isRest() {
             return state == State.REST;
@@ -147,6 +205,37 @@ public record WeekAtAGlance(List<Day> days) {
      */
     public boolean isEmpty() {
         return days.stream().allMatch(day -> day.state() == State.REST);
+    }
+
+    /**
+     * La stessa settimana, con le date segnate appoggiate sui giorni che le portano.
+     *
+     * <p><b>Chiesto guardando la striscia:</b> <i>"rendi evidente dove ho fissato un evento"</i>. Una
+     * gara di domenica cambia il mercoledi' - e la striscia, che e' la prima cosa che si guarda
+     * aprendo la home, non aveva modo di dirlo: sette colonne tutte uguali, e la gara visibile solo
+     * scorrendo fino al riquadro delle date.
+     *
+     * <p>Composto qui e non dentro il servizio che costruisce la settimana. Quel servizio legge le
+     * sedute; le date segnate sono un'altra tabella, che la home ha gia' letto per il suo riquadro.
+     * Farle rileggere la' vorrebbe dire una seconda interrogazione per un contorno colorato, e
+     * legherebbe l'agenda al calendario in un punto in cui non hanno niente da dirsi.
+     *
+     * <p>Una lista e non un evento solo: due gare nello stesso giorno sono rare e non impossibili, e
+     * una colonna che ne mostrasse una sola sceglierebbe in silenzio quale.
+     *
+     * @param marked le date dell'atleta, di qualunque settimana: quelle fuori da questi sette giorni
+     *     non trovano una colonna e semplicemente non compaiono
+     */
+    public WeekAtAGlance withEvents(List<AthleteEventView> marked) {
+        if (marked == null || marked.isEmpty()) {
+            return this;
+        }
+        return new WeekAtAGlance(days.stream()
+                .map(day -> new Day(day.day(), day.sports(), day.state(),
+                        marked.stream()
+                                .filter(event -> event.eventOn().equals(day.day()))
+                                .toList()))
+                .toList());
     }
 
 }

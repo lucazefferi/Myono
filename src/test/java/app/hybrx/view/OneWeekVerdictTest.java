@@ -92,10 +92,42 @@ class OneWeekVerdictTest {
         String strip = read(STRIP);
 
         assertThat(strip).contains("nextWorkout.isWeekMet()");
-        assertThat(strip).contains("nextWorkout.hasSomethingLeft()");
         assertThat(strip)
                 .as("the calendar tally is gone: it is what produced the other sentence")
                 .doesNotContain("weekGlance.verdict");
+    }
+
+    /**
+     * E la lista di cio' che manca non si stampa piu'.
+     *
+     * <p><b>Cancellata con una croce sullo schermo:</b> <i>"elimina il commento sotto al calendario e
+     * sostituiscilo col reminder del prossimo evento salvato... l'utente vede già cosa manca e cosa
+     * no"</i>. Aveva ragione: le sette colonne sopra portano gia' la spunta, la croce, la disciplina
+     * e i chilometri previsti di ogni giorno, e quella frase li rileggeva in prosa — la stessa cosa
+     * nella forma che si legge piu' lentamente, sotto quella che si legge senza leggere.
+     *
+     * <p>{@code gaps()} resta e non e' codice morto: e' quello che il coach legge per sapere cosa
+     * manca davvero alla settimana. Qui smette solo di essere stampato — il che e' il motivo per cui
+     * questo test guarda il template e non il DTO.
+     */
+    @Test
+    @DisplayName("what is still missing is no longer read back to the athlete")
+    void theListOfWhatIsLeftIsGoneFromThePage() throws IOException {
+        String strip = read(STRIP);
+
+        // Senza commenti: quello che spiega perche' la frase se n'e' andata nomina, per forza,
+        // proprio la cosa che non deve piu' esserci. Sesta occorrenza della trappola in CLAUDE.md.
+        String markup = strip.replaceAll("(?s)<!--.*?-->", " ");
+        assertThat(markup)
+                .as("ne' la frase")
+                .doesNotContain("week.verdict.left")
+                .as("ne' le sue parti")
+                .doesNotContain("week-left-gap")
+                .doesNotContain("hasSomethingLeft");
+        assertThat(markup)
+                .as("al suo posto la cosa che le sette colonne non possono dire: una gara puo'"
+                        + " essere fra cinque mesi")
+                .contains("nextEvent");
     }
 
     /** And the card below prints no second one. */

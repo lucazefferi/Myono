@@ -4927,3 +4927,111 @@ scatto successivo, su una modifica che con il passo non c'entrava niente. **Un t
 solo è un test che si aggiusta cancellandolo**, ed è il modo in cui una regola scritta una volta
 sparisce. Riscritto per leggere il numero e chiedere che sia *almeno* 12 — da lì in avanti sale e
 basta.
+
+---
+
+## 2026-09-13 (9) — La striscia dice dove sta la gara, e il commento sotto se ne va
+
+Quattro richieste guardando la home, tutte sulla stessa carta.
+
+### «Rendi evidente dove ho fissato un evento»
+
+Le date segnate esistevano da un'ora e si vedevano in un posto solo: il riquadro in fondo che le
+elenca. Ma una gara di domenica cambia il mercoledì, e la striscia della settimana — che è la prima
+cosa che si guarda aprendo l'applicazione — non aveva modo di dirlo: sette colonne tutte uguali.
+
+Adesso la colonna che porta una data segnata si accende, e così fa la casella del mese
+(*«anche lì evidenzia dove ho fissato un evento»*).
+
+**Il secondo colore del marchio, non l'accento.** Il rosa qui dentro vuol dire *allenamento*: è la
+spunta, il bordo del giorno fatto, il riempimento della casella occupata, il numero delle sedute. Una
+data segnata è un'altra famiglia di cose — non è una seduta e non si spunta — e darle lo stesso rosa
+la farebbe leggere come una seduta in più. È la stessa divisione che le icone fanno già altrove.
+
+**Composto nel controller, non nel servizio.** `PlannedSessionService` legge le sedute; le date
+segnate sono un'altra tabella, che la home ha già letto per il suo riquadro. Farle rileggere lì
+dentro sarebbe stata una seconda interrogazione per un contorno colorato, e avrebbe legato l'agenda
+al calendario in un punto in cui non hanno niente da dirsi. Quindi `withEvents(...)` sta sui due DTO
+e le compone chi possiede tutte e due. Sulla home la lettura è **una sola** e serve tre cose: il
+riquadro, le colonne e il promemoria.
+
+### Il collegamento rapido al mese
+
+*«Vicino alla settimana di allenamento metti un collegamento rapido al calendario del mese.»* In
+cima alla carta, e punta all'ancora della griglia e non alla cima della pagina dell'agenda: un
+collegamento che scarica una pagina e la lascia scorrere dall'inizio è un collegamento a cui bisogna
+credere.
+
+E la carta si chiamava *«In programma oggi»*, che aveva smesso di essere vero: dentro ci sono sette
+colonne di settimana, la prossima seduta e adesso la prossima data segnata. Rinominata
+**«Programma settimanale»** guardandola.
+
+### La frase cancellata con una croce
+
+*«Elimina il commento sotto al calendario e sostituiscilo col reminder del prossimo evento
+salvato… l'utente vede già cosa manca e cosa no.»*
+
+La frase era *«per completare la settimana manca ancora: 5,5 km di Corsa, 1 seduta di Camminata,
+1 seduta di Palestra»*, ed è la stessa cosa detta due volte: le sette colonne sopra portano già la
+spunta, la croce, la disciplina e i chilometri previsti di ogni giorno. Quella riga li rileggeva e
+li risommava in prosa — lo stesso contenuto nella forma che si legge più lentamente, sotto la forma
+che si legge senza leggere.
+
+Al suo posto va la cosa che le colonne **non possono** dire: quanto manca alla prossima data
+segnata. La striscia mostra sette giorni; una gara può essere fra cinque mesi.
+
+`nextWorkout.gaps()` **resta e non è codice morto**: è quello che il coach legge in
+`appendPlanCoverage` e in `PlanProposalService` per sapere cosa manca davvero alla settimana. Qui
+smette solo di essere stampato — ed è il motivo per cui il test che lo sorveglia guarda il template
+e non il DTO.
+
+### Il formato della colonna, copiato dal campione
+
+Arrivato un disegno: sette lettere in fila — L M M G V S D — e sotto i cerchi. Manubrio, scarpa,
+manubrio con un puntino accanto, scarpa, **11**, scarpa, **13** cerchiato. *«Copiamo queste icone e
+il formato con giorno e numero del giorno nel mese, crea un'icona simile per camminata.»*
+
+**Il cerchio e la spunta sono diventati la stessa cosa.** Prima erano due segni: un cerchio con
+dentro una spunta o una croce e, sotto, le icone delle discipline. Il cerchio diceva se il giorno era
+andato, le icone cosa c'era, e per leggere una colonna bisognava metterli insieme da sé. Adesso il
+cerchio dice tutte e due — dentro la disciplina, e il riempimento cosa ne è stato: pieno se fatta,
+contornato se deve ancora arrivare, rosso se è saltata.
+
+Niente si è perso nel cambio, ed è la cosa da controllare quando si tocca questa striscia: il giorno
+saltato resta rosso, la disciplina non fatta resta barrata, i chilometri previsti restano scritti
+sotto. Le righe che ripeterebbero **solo** l'icona già disegnata nel cerchio non si stampano più —
+sarebbe la stessa cosa due volte a due misure.
+
+**Il numero del giorno del mese** sta dove il cerchio sarebbe vuoto. Sette lettere dicono che giorno
+della settimana è e non dicono quale: aprendo la home di giovedì si leggeva «GIO» e per sapere se era
+il 10 o il 17 bisognava andare da un'altra parte.
+
+**E la lettera del giorno è tornata in cima.** Era già salita una volta ed era stata rimessa sotto,
+perché allora il cerchio conteneva una spunta uguale per tutti e sette e la lettera era l'unica cosa
+che diceva quale giorno si stesse guardando. Adesso il cerchio contiene la disciplina, quindi è lui
+la cosa da leggere e la lettera intesta la colonna. La decisione è cambiata perché è cambiato quello
+su cui si fondava.
+
+**Le due scarpe sono lo stesso disegno.** Non lo erano: la corsa aveva una scarpa che partiva da
+x=8, la camminata un'altra più larga e più bassa che partiva da x=4. Due disegni diversi per due cose
+parenti, e dentro due cerchi da diciassette pixel si leggevano come due oggetti che non c'entrano
+niente. Ora il corpo è identico coordinata per coordinata, e la differenza è tutta dietro il tallone:
+due ali per la corsa, due righe di terreno per la camminata — che è anche la differenza fra le due
+cose.
+
+### Un difetto trovato mentre si spostava un test
+
+Cancellare la frase rendeva morte `week.verdict.left*`, e con loro `WeekVerdictWordingTest`, che
+sorveglia un difetto vero: *«restano 1 sedute»*, segnalato in produzione con uno screenshot.
+
+**Cancellare il test insieme alle chiavi era la mossa sbagliata disponibile.** Quel difetto non è una
+proprietà di quella frase, è una proprietà di ogni frase che conta qualcosa. Spostandolo si sono
+trovate due frasi vive con esattamente lo stesso errore:
+
+- **«fra 1 giorni»**, che il promemoria nuovo avrebbe stampato il giorno prima della gara — cioè il
+  giorno in cui quella riga la si guarda di più;
+- **«Corsa 1 sedute»**, nel riassunto che il coach mostra prima di cambiare un bersaglio
+  settimanale, per chiunque si alleni una volta a settimana in una disciplina.
+
+Tutte e due corrette con il `choice` format, nel bundle e non in Java: l'accordo è una proprietà
+della lingua, non dell'aritmetica.

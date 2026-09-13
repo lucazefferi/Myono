@@ -21,6 +21,7 @@ import app.hybrx.dto.PlannedSessionForm;
 import app.hybrx.model.SportType;
 import app.hybrx.security.CurrentUser;
 import app.hybrx.security.CurrentUserProvider;
+import app.hybrx.service.AthleteEventService;
 import app.hybrx.service.PlanProposalService;
 import app.hybrx.service.PlannedSessionService;
 import app.hybrx.service.UserService;
@@ -49,15 +50,17 @@ public class PlannedSessionController {
     private final PlanProposalService proposals;
     private final TrainingPlanService plans;
     private final UserService users;
+    private final AthleteEventService events;
     private final CurrentUserProvider currentUserProvider;
 
     public PlannedSessionController(PlannedSessionService planned,
             PlanProposalService proposals, TrainingPlanService plans, UserService users,
-            CurrentUserProvider currentUserProvider) {
+            AthleteEventService events, CurrentUserProvider currentUserProvider) {
         this.planned = planned;
         this.proposals = proposals;
         this.plans = plans;
         this.users = users;
+        this.events = events;
         this.currentUserProvider = currentUserProvider;
     }
 
@@ -90,7 +93,11 @@ public class PlannedSessionController {
         model.addAttribute("agendaWeek", planned.week(user.id()));
         // Il mese come calendario, sotto la settimana. Ha preso il posto delle sette righe della
         // settimana prossima, che comparivano solo nel fine settimana: vedi PlannedSessionService.
-        model.addAttribute("agendaMonth", planned.month(user.id()));
+        // Il mese, con le date segnate sopra: "anche li' evidenzia dove ho fissato un evento". Un
+        // calendario del mese senza la gara e' un calendario a cui manca la casella per cui lo si
+        // apre.
+        model.addAttribute("agendaMonth",
+                planned.month(user.id()).withEvents(events.forTheDashboard(user.id())));
         // "today" is not set here: ThemeAdvice puts the athlete's own today on every page, from the
         // one profile read it already makes. Deciding it here as well would be a second answer to
         // "what day is it for this person" for somebody to change independently of the first.

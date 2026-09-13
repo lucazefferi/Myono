@@ -33,69 +33,101 @@
     <li th:each="col : ${weekGlance.days()}" class="week-day"
         th:classappend="${col.stateClass()}
                 + (${col.isToday(today)} ? ' week-day-today' : '')
-                + (${col.isPast(today)} ? ' week-day-past' : '')">
+                + (${col.isPast(today)} ? ' week-day-past' : '')
+                + (${col.hasEvent()} ? ' week-day-event' : '')">
 
         <!--/*
-          L'ordine della colonna, dettato riga per riga: "cerchio per le spunte / giorno /
-          allenamento programmato, eseguito o saltato".
+          ---------- la colonna, come il campione che e' stato mandato ----------
 
-          Il giorno stava in fondo. E' salito perche' con i chilometri aggiunti poco fa i nomi delle
-          discipline sono diventati due o tre righe, quindi il giorno finiva a un'altezza diversa in
-          ogni colonna e per leggere la settimana bisognava cercarlo sette volte. Salito troppo, al
-          primo tentativo, sopra il cerchio: il segno e' la cosa che si guarda per prima scorrendo
-          la striscia - sette cerchi in fila si leggono senza leggere - e il giorno serve subito
-          dopo, per dire a quale di quei sette si sta guardando.
+          "Copiamo queste icone e il formato con giorno e numero del giorno nel mese": la lettera del
+          giorno in cima, sotto un cerchio, e dentro al cerchio la disciplina - oppure, quando non
+          c'e' niente in programma, il numero del giorno nel mese.
 
-          Le colonne sono celle di una griglia, quindi alte uguali: cerchi e giorni restano
-          incolonnati fra loro qualunque cosa ci sia scritto sotto.
+          IL CERCHIO E LA SPUNTA SONO LA STESSA COSA. Prima erano due: un cerchio con dentro un segno
+          e, sotto, le icone delle discipline. Il cerchio diceva se il giorno era andato e le icone
+          cosa c'era, e per leggere una colonna bisognava metterli insieme da se'. Adesso il cerchio
+          dice tutte e due: dentro c'e' la disciplina, e come e' riempito dice cosa ne e' stato -
+          pieno se fatta, contornato se deve ancora arrivare, rosso se e' saltata.
+
+          Niente si e' perso nel cambio: il giorno saltato resta rosso, quello fatto resta acceso, e
+          i chilometri previsti restano scritti sotto il cerchio.
         */-->
-
-        <!--/* One mark for the day, never one per session. A column this wide has room to say
-             whether the day happened, and no room to count what was in it. */-->
-        <span class="week-mark" aria-hidden="true">
-            <span th:if="${col.isDone()}">&#10003;</span>
-            <span th:if="${col.isMissed()}">&#10005;</span>
-        </span>
-
         <span class="week-weekday" th:text="${col.dayName(#locale)}">gio</span>
 
-        <!--/* What the day was for, each discipline named once. Not the distance: seven columns on a
-             phone is about forty pixels each, and "corsa" fits where "8,2 km corsa" does not. */-->
+        <span class="week-disc">
+            <!--/*
+              La disciplina, o il numero del giorno.
+
+              Una sola disciplina nel cerchio, la prima: e' largo quanto una spunta e due scarpe
+              dentro non ci stanno. Quando il giorno ne porta altre lo dice il puntino in alto a
+              destra, e quante siano lo dicono le righe sotto - "un cerchio non e' un posto dove
+              contare" e' la stessa ragione per cui il segno del giorno e' sempre stato uno solo.
+
+              Il th:replace sta DENTRO l'elemento con th:case, non sopra: th:replace ha precedenza
+              100 e th:case 400, quindi sullo stesso tag il replace scatta prima del case e inserisce
+              l'icona sempre, per ogni disciplina, piu' il nome del ramo di default. Era il bug della
+              striscia - icone triple e il nome spezzato una lettera per riga.
+            */-->
+            <th:block th:if="${col.primary() != null}">
+                <span class="week-disc-icon" th:switch="${col.primary().name()}">
+                    <span th:case="'running'"><span th:replace="~{fragments/icons :: icon('sport-running')}"></span></span>
+                    <span th:case="'walking'"><span th:replace="~{fragments/icons :: icon('sport-walking')}"></span></span>
+                    <span th:case="'strength'"><span th:replace="~{fragments/icons :: icon('sport-strength')}"></span></span>
+                    <span th:case="*" class="week-disc-name"
+                          th:text="#{'sport.short.' + ${col.primary().name()}}">Corsa</span>
+                </span>
+                <span class="sr-only" th:text="#{'sport.short.' + ${col.primary().name()}}">Corsa</span>
+            </th:block>
+
+            <!--/* Il giorno del mese, dove il cerchio sarebbe vuoto: e' il posto libero, ed e' la
+                 cifra che alle sette lettere in cima mancava. */-->
+            <span class="week-daynum" th:if="${col.primary() == null}"
+                  th:text="${col.dayNumber()}">11</span>
+
+            <!--/* "E c'e' dell'altro": un puntino, come nel campione. In alto a DESTRA, perche' in
+                 alto a sinistra ci va la data segnata e i due possono capitare sullo stesso
+                 giorno. */-->
+            <span class="week-more" th:if="${col.hasMore()}" aria-hidden="true"></span>
+
+            <!--/*
+              IL GIORNO IN CUI C'E' UNA DATA SEGNATA. Chiesto guardando la striscia: "rendi evidente
+              dove ho fissato un evento".
+
+              Una gara di domenica cambia il mercoledi', e la striscia - che e' la prima cosa che si
+              guarda aprendo la home - non aveva modo di dirlo: sette colonne tutte uguali, e la gara
+              visibile solo scorrendo fino al riquadro che le elenca.
+
+              Il segno e' un punto, non una parola: in quaranta pixel "Mezza di Verona" non ci sta, e
+              il nome per esteso e' due righe piu' sotto, nel promemoria. Il titolo viaggia comunque
+              come testo per chi legge con lo screen reader - un punto da solo non gli direbbe niente
+              - e il bordo acceso della colonna fa il resto per chi guarda.
+            */-->
+            <span class="week-event" th:if="${col.hasEvent()}">
+                <span class="sr-only" th:each="event : ${col.events()}"
+                      th:text="${event.title()}">Mezza di Verona</span>
+            </span>
+        </span>
+
         <!--/*
-          Il segno del giorno resta uno, i nomi dicono il resto.
+          Sotto il cerchio, solo quello che il cerchio non puo' dire.
 
-          "Venerdi' avevo in programma corda ma ho fatto palestra e camminata, lui le ha rilevate
-          correttamente ma mi spunta la corsa anche come fatta, quando non l'ho fatta." Il giorno era
-          un giorno in cui si e' allenato, quindi prendeva la spunta, e sotto la spunta stavano tre
-          nomi indistinguibili - due fatti e uno no.
+          I chilometri previsti - "nelle corse ci va messo quanti km sono previsti": "Corsa" il
+          martedi' e "Corsa" la domenica erano la stessa parola per sette chilometri e ventuno - e le
+          discipline che non sono state fatte, barrate.
 
-          Adesso quello che non e' successo e' barrato di rosso. Non aggiunge niente alla colonna e
-          toglie al giorno il credito per una seduta che non c'e' stata.
+          "Venerdi' avevo in programma corsa ma ho fatto palestra e camminata, lui le ha rilevate
+          correttamente ma mi spunta la corsa anche come fatta, quando non l'ho fatta": il giorno era
+          un giorno in cui si e' allenato, quindi prendeva il segno, e sotto stavano tre nomi
+          indistinguibili. Quello che non e' successo e' barrato, e il giorno smette di prendersi il
+          credito di una seduta che non c'e' stata.
+
+          Le righe che direbbero solo l'icona gia' disegnata nel cerchio non si stampano: sarebbe la
+          stessa cosa due volte a due misure.
         */-->
         <span class="week-sport">
-            <!--/* Il nome della disciplina e, sotto, i chilometri previsti: "nelle corse ci va messo
-                 quanti km sono previsti". "Corsa" il martedi' e "Corsa" la domenica erano la stessa
-                 parola per sette chilometri e ventuno, e la colonna non aveva modo di distinguerle.
-                 Solo dove il programma porta una distanza - una seduta scritta in minuti non ne ha
-                 una, e la palestra non ne ha mai. */-->
-            <!--/*
-              La disciplina come icona, non come parola. "Camminata" e "Pesi" sotto una spunta
-              andavano a capo dentro quaranta pixel - "Cammin ata" - e chiesto: "se il testo e'
-              troppo lungo metti delle icone piuttosto (bilanciere pesi, scarpa con ali corsa,
-              scarpa camminata)". Corsa, camminata e pesi sono le tre lunghe e diventano icone; una
-              disciplina senza icona propria (bici, nuoto, trekking) tiene il nome breve. I km
-              restano sotto, che non vanno mai a capo. Un'etichetta invisibile porta il nome allo
-              screen reader, che un'icona da sola non direbbe.
-            */-->
             <span th:each="sport : ${col.sports()}" class="week-sport-item"
+                  th:if="${sport.worthALine()}"
                   th:classappend="${sport.missed()} ? 'week-sport-missed' : ''">
-                <!--/*
-                  Il th:replace sta DENTRO l'elemento con th:case, non sopra: th:replace ha
-                  precedenza 100 e th:case 400, quindi messi sullo stesso tag il replace scatta prima
-                  del case e inserisce l'icona sempre, per ogni disciplina, piu' il nome del ramo di
-                  default. Era il bug della striscia - icone triple e il nome spezzato una lettera per
-                  riga. Annidato, il case decide se il ramo esiste e solo allora il replace corre.
-                */-->
                 <span class="week-sport-icon" th:switch="${sport.name()}">
                     <span th:case="'running'"><span th:replace="~{fragments/icons :: icon('sport-running')}"></span></span>
                     <span th:case="'walking'"><span th:replace="~{fragments/icons :: icon('sport-walking')}"></span></span>
@@ -107,8 +139,6 @@
                 <span class="week-km" th:if="${sport.hasKm()}"
                       th:text="${sport.kmLabel(#locale)} + ' km'">7 km</span>
             </span>
-            <span th:if="${col.isRest()}" class="week-rest-word"
-                  th:text="#{dashboard.days.rest}">rest</span>
         </span>
     </li>
 </ul>
@@ -137,19 +167,44 @@
    th:text="#{week.verdict.complete}">
     Your week is done. Anything more is a bonus.
 </p>
-<!--/* What is missing, named discipline by discipline, in the unit its target was written in. It
-     is the same list that used to sit under the card, moved up into the box rather than repeated:
-     one sentence, and the detail inside it. */-->
-<p class="week-verdict verdict-left"
-   th:if="${nextWorkout != null and nextWorkout.hasSomethingLeft()}">
-    <span th:text="#{week.verdict.left}">Still to go this week</span>
-    <span class="week-left-gap" th:each="gap : ${nextWorkout.gaps()}"
-          th:text="${gap.isDistance()}
-                   ? #{week.verdict.left.km(${#numbers.formatDecimal(gap.kmLeft(), 1, 'DEFAULT', 1, 'DEFAULT')},
-                                            #{'sport.' + ${gap.messageSuffix()}})}
-                   : #{week.verdict.left.sessions(${gap.sessionsLeft()},
-                                            #{'sport.' + ${gap.messageSuffix()}})}">7,0 km di corsa</span>
-</p>
+<!--/*
+  ---------- la prossima data segnata ----------
+
+  QUI C'ERA "per completare la settimana manca ancora: 5,5 km di Corsa, 1 seduta di Camminata, 1
+  seduta di Palestra", ed e' stata cancellata con una croce: "elimina il commento sotto al
+  calendario e sostituiscilo col reminder del prossimo evento salvato... l'utente vede gia' cosa
+  manca e cosa no".
+
+  Ha ragione, ed e' una cosa sola detta due volte: le sette colonne qui sopra portano gia' la spunta,
+  la croce, la disciplina e i chilometri previsti di ogni giorno. Quella frase li rileggeva e li
+  risommava in prosa - lo stesso contenuto nella forma che si legge piu' lentamente, sotto la forma
+  che si legge senza leggere.
+
+  Al suo posto va la cosa che le colonne NON possono dire: quanto manca alla prossima data segnata.
+  La striscia mostra sette giorni, una gara puo' essere fra cinque mesi, e "fra 23 giorni" e' un
+  numero che non sta in nessuna colonna.
+
+  Il conto dei giorni e' fatto in Java (AthleteEventView), come tutto il resto qui dentro: e' il
+  verso del tempo, cioe' la cosa che questa funzione e' nata per non perdere piu'.
+
+  NOTA: nextWorkout.gaps() resta e non e' codice morto - e' quello che il coach legge in
+  appendPlanCoverage e in PlanProposalService per sapere cosa manca davvero alla settimana. Qui
+  smette solo di essere stampato.
+*/-->
+<a class="week-next-event" th:if="${nextEvent != null}" th:href="@{/planned} + '#mese'">
+    <span class="next-planned-eyebrow" th:text="#{week.nextEvent.eyebrow}">Coming up</span>
+    <span class="week-next-event-what">
+        <th:block th:replace="~{fragments/icons :: icon('calendar')}"></th:block>
+        <span class="week-next-event-title" th:text="${nextEvent.title()}">Mezza di Verona</span>
+    </span>
+    <span class="week-next-event-when">
+        <span th:text="${nextEvent.dayLabel()}">12/10/2026</span>
+        <span class="week-next-event-away" th:if="${nextEvent.isToday()}"
+              th:text="#{event.away.today}">today</span>
+        <span class="week-next-event-away" th:unless="${nextEvent.isToday()}"
+              th:text="#{event.away.ahead(${nextEvent.days()})}">in 23 days</span>
+    </span>
+</a>
 
 </th:block>
 

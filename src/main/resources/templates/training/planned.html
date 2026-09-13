@@ -590,17 +590,27 @@
             Plan a session yourself
         </h3>
 
-        <div class="agenda-month">
+        <!--/* L'ancora a cui punta il collegamento rapido dalla home: "vicino alla settimana di
+             allenamento metti un collegamento rapido al calendario del mese". Sta sulla griglia e
+             non in cima alla pagina, perche' e' la griglia la cosa che si e' chiesto di vedere. */-->
+        <div class="agenda-month" id="mese">
             <h3 class="agenda-month-h" th:text="${agendaMonth.label(#locale)}">August 2026</h3>
 
             <ol class="agenda-month-grid" th:attr="aria-label=${agendaMonth.label(#locale)}">
                 <li class="agenda-month-weekday" aria-hidden="true"
                     th:each="name : ${agendaMonth.weekdays(#locale)}" th:text="${name}">M</li>
 
+                <!--/* LA CASELLA CON UNA DATA SEGNATA si accende: "anche li' evidenzia dove ho
+                     fissato un evento". Un calendario del mese senza la gara e' un calendario a cui
+                     manca proprio la casella per cui lo si apre - "quali weekend sono liberi, dove
+                     sta la gara", che e' scritto nel commento sopra il metodo che lo costruisce da
+                     prima che le gare esistessero come dato. Il titolo entra nell'etichetta letta
+                     ad alta voce: un puntino colorato, da solo, non dice niente. */-->
                 <li th:each="cell : ${agendaMonth.cells()}" class="agenda-month-cell"
                     th:classappend="(${cell.inMonth()} ? '' : 'agenda-month-out ')
                             + (${cell.isToday()} ? 'agenda-month-today ' : '')
                             + (${cell.isPast()} ? 'agenda-month-past ' : '')
+                            + (${cell.hasEvent()} ? 'agenda-month-event ' : '')
                             + (${cell.sessions() > 0} ? 'agenda-month-busy' : '')">
 
                     <!--/* Il giorno programmabile: un collegamento, con il conto delle sedute letto
@@ -608,16 +618,23 @@
                     <a th:if="${cell.isPlannable()}"
                        th:href="@{/planned(day=${cell.isoDay()})} + '#programma'"
                        th:attr="aria-label=${cell.isoDay()}
-                                + (${cell.sessions() > 0} ? ' - ' + ${cell.sessions()} : '')">
+                                + (${cell.sessions() > 0} ? ' - ' + ${cell.sessions()} : '')
+                                + (${cell.hasEvent()} ? ' - ' + ${cell.eventTitles()} : '')">
                         <span th:text="${cell.number()}">22</span>
                         <span class="agenda-month-dot" th:if="${cell.sessions() > 0}"
                               th:text="${cell.sessions()}">1</span>
+                        <span class="agenda-month-flag" th:if="${cell.hasEvent()}"
+                              aria-hidden="true"></span>
                     </a>
 
-                    <span th:unless="${cell.isPlannable()}">
+                    <span th:unless="${cell.isPlannable()}"
+                          th:attr="aria-label=${cell.hasEvent()}
+                                   ? ${cell.isoDay()} + ' - ' + ${cell.eventTitles()} : null">
                         <span th:text="${cell.number()}">22</span>
                         <span class="agenda-month-dot" th:if="${cell.sessions() > 0}"
                               th:text="${cell.sessions()}">1</span>
+                        <span class="agenda-month-flag" th:if="${cell.hasEvent()}"
+                              aria-hidden="true"></span>
                     </span>
                 </li>
             </ol>

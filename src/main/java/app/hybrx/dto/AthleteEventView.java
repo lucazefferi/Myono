@@ -4,6 +4,7 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.TextStyle;
 import java.time.temporal.ChronoUnit;
+import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
 
@@ -69,5 +70,23 @@ public record AthleteEventView(
 
     public boolean hasNote() {
         return note != null && !note.isBlank();
+    }
+
+    /**
+     * La prossima data che deve ancora arrivare, oggi compreso, o {@code null} se non ce n'e'.
+     *
+     * <p>Sta qui e non nel controller perche' e' la stessa scelta in tre posti - il promemoria sotto
+     * la striscia, la striscia stessa, il calendario del mese - e "la prossima" scritta tre volte e'
+     * "la prossima" che un giorno vuol dire tre cose diverse.
+     *
+     * <p>Oggi conta come prossima: il giorno della gara e' il giorno in cui il promemoria serve di
+     * piu', e farlo sparire la mattina stessa sarebbe la stessa perdita del verso del tempo che
+     * questa funzione e' nata per chiudere, dall'altro lato.
+     *
+     * @param marked le date dell'atleta in ordine di giorno, come le restituisce il servizio
+     */
+    public static AthleteEventView nextOf(List<AthleteEventView> marked) {
+        return marked == null ? null
+                : marked.stream().filter(event -> !event.isPast()).findFirst().orElse(null);
     }
 }
