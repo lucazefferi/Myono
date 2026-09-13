@@ -468,7 +468,10 @@
       drag on a phone competes with the page's own scrolling, and half the people who try it will
       give up and look for a button. It is behind a summary so seven of them do not shout.
     */-->
-    <section class="card agenda-week-card">
+    <!--/* L'ancora su cui riatterra chi ha appena spostato, saltato o eliminato una seduta:
+         "quando elimino qualcosa non deve riportarmi in cima alla schermata". Vedi answer() in
+         PlannedSessionController. */-->
+    <section class="card agenda-week-card" id="settimana">
         <div class="card-head">
             <div class="card-title-row">
                 <h2 class="card-h" th:text="#{planned.week.heading}">Your week</h2>
@@ -623,29 +626,6 @@
                     </div>
                 </div>
 
-                <!--/*
-                  What actually happened on a day that has gone.
-
-                  Reported by Davide: the days behind today said "riposo" on days he had trained.
-                  They were telling the truth about the plan and lying about the week - this grid
-                  reads planned_sessions, and a workout done without having been planned exists in
-                  neither. A row that says "rest" on a day somebody ran is worse than no row.
-
-                  Only for the days already gone: ahead of today there is nothing to have happened,
-                  and beside a session still to do a "done" line would read as a claim.
-                */-->
-                <div th:each="done : ${slot.done()}" class="agenda-item agenda-item-actual"
-                     th:if="${slot.isPast(today)}">
-                    <span class="agenda-item-main">
-                        <span class="agenda-sport"
-                              th:text="#{'sport.' + ${done.sportSuffix()}}">Run</span>
-                        <span class="agenda-detail" th:if="${done.hasDistance()}"
-                              th:text="${done.distanceLabel(#locale)} + ' km'">8 km</span>
-                        <span class="agenda-detail" th:if="${done.hasDuration()}"
-                              th:text="#{planned.minutes(${done.durationMin()})}">45 min</span>
-                    </span>
-                    <span class="agenda-actual-mark" th:text="#{planned.done}">done</span>
-                </div>
             </li>
             </th:block>
         </ul>

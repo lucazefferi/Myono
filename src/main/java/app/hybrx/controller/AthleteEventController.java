@@ -62,7 +62,7 @@ public class AthleteEventController {
         } else {
             redirect.addFlashAttribute("eventError", "event.error.incomplete");
         }
-        return "redirect:/dashboard";
+        return "redirect:/dashboard#evento";
     }
 
     /**
@@ -92,7 +92,7 @@ public class AthleteEventController {
         if (!saved) {
             redirect.addFlashAttribute("eventError", "event.error.incomplete");
         }
-        return "redirect:/dashboard";
+        return "redirect:/dashboard#evento";
     }
 
     /**
@@ -105,7 +105,9 @@ public class AthleteEventController {
     @PostMapping("/events/{eventId}/delete")
     public String remove(@PathVariable UUID eventId) {
         events.remove(currentUser.get().id(), eventId);
-        return "redirect:/dashboard";
+        // Sul riquadro delle date, non in cima alla home: "quando elimino qualcosa non deve
+        // riportarmi in cima alla schermata". Il riquadro sta in fondo a una pagina lunga.
+        return "redirect:/dashboard#evento";
     }
 
     /**

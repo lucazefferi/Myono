@@ -133,17 +133,21 @@ public class PlannedSessionService {
      * in it is a row with nothing in it and cannot claim otherwise. It is the same trick the proposed
      * week uses one card up, and Davide asked for the agenda to work the same way.
      *
-     * <p><b>Monday to Sunday, not seven days from today.</b> This grid used to start on today, on the
-     * argument that a planning surface should not spend rows on days that have happened. Reported
-     * from production as a "NO!", and the report is right: a rolling grid has no week in it. An
-     * athlete on a Saturday with one run left cannot see that they have all but closed a week,
-     * because the four sessions that made the week are behind the left edge — and the days it does
-     * show belong to two different weeks, so nothing on the screen adds up to a target. The days
-     * already gone are the point: they are what the week amounts to.
+     * <p><b>Da oggi alla domenica.</b> Questa griglia partiva da oggi, poi e' stata fatta partire dal
+     * lunedi' dopo un <i>"NO!"</i> — una griglia che scorre non ha dentro una settimana, e chi
+     * guardava di sabato non vedeva le quattro sedute che l'avevano fatta — e adesso riparte da oggi:
+     * <i>"i giorni passati eliminali da questa vista nelle attivita' programmate, non ha senso vedere
+     * cose scadute"</i>.
      *
-     * <p>Next week is appended once this one is closing, on the Saturday and the Sunday — otherwise
-     * an athlete planning the week ahead, which is exactly what they are doing at the weekend, would
-     * accept a plan and watch it land nowhere they can see.
+     * <p>Non e' un'oscillazione: e' cambiato cosa c'e' intorno. Allora questa era l'unica schermata
+     * dove una settimana si vedeva intera; adesso la settimana sta sulla home — sette colonne con le
+     * spunte e le croci — e sopra questa lista c'e' il calendario del mese. Il bilancio ha due posti
+     * suoi, e questa pagina e' tornata a essere quello che il suo titolo dice: le attivita'
+     * <em>programmate</em>, cioe' quelle su cui si puo' ancora fare qualcosa. Un giorno passato qui
+     * dentro non si puo' ne' spostare ne' annullare.
+     *
+     * <p>Se un giorno il bilancio sparisse da quei due posti, la griglia andrebbe fatta ripartire dal
+     * lunedi'.
      */
     @Transactional(readOnly = true)
     public List<AgendaDay> week(UUID userId) {
@@ -159,88 +163,40 @@ public class PlannedSessionService {
         List<PlannedSession> booked = sessions.between(userId, week.monday(), last);
         List<PlannedSessionView> found = view(userId, booked);
 
-        // What actually happened on the days already gone.
-        //
-        // Reported by Davide: the rows behind today said "riposo" on days he had trained. They were
-        // right about the plan and wrong about the week - this grid is built from planned_sessions,
-        // and a workout done without having been planned first is in neither that table nor this
-        // list. A row that says "rest" on a day somebody ran is worse than no row at all, and it was
-        // the reason the days behind today were worth drawing in the first place.
-        //
-        // Only up to today, and only what is not already accounted for: a session the athlete
-        // planned and then completed is closed by the activity that completed it, so listing that
-        // activity again would draw the same workout twice on one day.
-        // Read off the entities rather than the views: the view is what the page draws and it does
-        // not carry the link, deliberately - nothing on screen needs an activity id.
-        java.util.Set<UUID> alreadyShown = booked.stream()
-                .map(PlannedSession::getDoneActivityId)
-                .filter(java.util.Objects::nonNull)
-                .collect(java.util.stream.Collectors.toSet());
         ZoneId zone = clock.zoneOf(userId);
-        List<Activity> done = activities.findByUserIdAndStartTimeBetweenOrderByStartTimeAsc(
-                        userId,
-                        week.monday().atStartOfDay(zone).toInstant(),
-                        today.atStartOfDay(zone).toInstant())
-                .stream()
-                .filter(activity -> !alreadyShown.contains(activity.getId()))
-                .toList();
 
+        /*
+          DA OGGI IN AVANTI, non da lunedi'.
+
+          "I giorni passati eliminali da questa vista nelle attivita' programmate, non ha senso vedere
+          cose scadute."
+
+          QUESTA SCELTA ERA GIA' STATA FATTA E RIBALTATA, e la ragione per cui era stata ribaltata
+          e' scritta qui sopra: una griglia che scorre non ha dentro una settimana, e chi guardava di
+          sabato non vedeva le quattro sedute che l'avevano fatta. Vale la pena sapere perche'
+          stavolta regge.
+
+          E' cambiato cosa c'e' intorno. Allora questa griglia era l'unico posto dove una settimana
+          si vedeva intera; adesso la settimana sta sulla home, sette colonne con le spunte e le
+          croci, e sopra questa lista c'e' il calendario del mese con il conto delle sedute di ogni
+          giorno. Il bilancio ha due posti suoi, e questa pagina e' tornata a essere quello che il
+          suo titolo dice: le attivita' PROGRAMMATE, cioe' quelle su cui si puo' ancora fare
+          qualcosa. Un martedi' passato qui dentro non si puo' ne' spostare ne' annullare: e' una
+          riga che occupa spazio e rifiuta ogni gesto.
+
+          Se un giorno il bilancio sparisse da quei due posti, questa riga andrebbe rimessa.
+        */
         List<AgendaDay> days = new ArrayList<>();
-        for (LocalDate day = week.monday(); !day.isAfter(last); day = day.plusDays(1)) {
+        for (LocalDate day = today; !day.isAfter(last); day = day.plusDays(1)) {
             LocalDate dayOfRow = day;
             days.add(new AgendaDay(dayOfRow,
                     found.stream()
                             .filter(session -> session.plannedOn().equals(dayOfRow))
-                            .toList(),
-                    done.stream()
-                            .filter(activity -> activity.getStartTime().atZone(zone).toLocalDate()
-                                    .equals(dayOfRow))
-                            .map(DoneRow::of)
                             .toList()));
         }
         return days;
     }
 
-    /**
-     * One workout that actually happened, for a day the agenda has already passed.
-     *
-     * <p>Its own small shape rather than the whole {@link Activity}: the row shows a discipline and
-     * one figure, and handing an entity to a template is how a template ends up deciding what a
-     * figure means. Deliberately not a {@link PlannedSessionView} either — nothing here can be moved,
-     * skipped or deleted, and a type that carries those affordances would invite them onto the page.
-     */
-    public record DoneRow(SportType sport, java.math.BigDecimal distanceKm, Integer durationMin) {
-
-        static DoneRow of(Activity activity) {
-            java.math.BigDecimal km = activity.getDistanceMeters() == null ? null
-                    : activity.getDistanceMeters()
-                            .divide(new java.math.BigDecimal("1000"), 1,
-                                    java.math.RoundingMode.HALF_UP);
-            Integer minutes = activity.getDurationSeconds() == null ? null
-                    : activity.getDurationSeconds() / 60;
-            // The column is a string; SportType.normalize falls back for anything a provider sends that
-            // this application has no name for, so an unusual sport is drawn rather than dropped.
-            return new DoneRow(SportType.normalize(activity.getSportType()), km, minutes);
-        }
-
-        /** The i18n key suffix, so the template names no sport of its own. */
-        public String sportSuffix() {
-            return sport.name().toLowerCase(java.util.Locale.ROOT);
-        }
-
-        public boolean hasDistance() {
-            return distanceKm != null && distanceKm.signum() > 0;
-        }
-
-        public boolean hasDuration() {
-            return durationMin != null && durationMin > 0;
-        }
-
-        /** The athlete's own decimal separator: 8,4 km in Italian and 8.4 km in English. */
-        public String distanceLabel(java.util.Locale locale) {
-            return String.format(locale, "%.1f", distanceKm);
-        }
-    }
 
     /**
      * This calendar week as seven columns, with what became of each session.
@@ -930,17 +886,11 @@ public class PlannedSessionService {
      * @param sessions what is planned on it, which is empty for most days of most weeks and that is
      *                 the point of drawing them
      */
-    public record AgendaDay(LocalDate day, List<PlannedSessionView> sessions, List<DoneRow> done) {
+    public record AgendaDay(LocalDate day, List<PlannedSessionView> sessions) {
 
-        /**
-         * Nothing on the row at all.
-         *
-         * <p>Counts what was done as well as what was planned, which is the fix to the row that read
-         * "riposo" on a day its owner had run: the CSS shows the rest label on a free row, so a day
-         * with a workout on it and no plan behind it has to stop being free.
-         */
+        /** Nothing on the row at all. */
         public boolean isFree() {
-            return sessions.isEmpty() && done.isEmpty();
+            return sessions.isEmpty();
         }
 
         public boolean isToday(LocalDate today) {
@@ -948,11 +898,12 @@ public class PlannedSessionService {
         }
 
         /**
-         * A day of this week that has already gone.
+         * Un giorno gia' passato.
          *
-         * <p>Drawn quieter and not offered as a target: a session cannot be moved into Tuesday on a
-         * Saturday. The row still has to be there — it is what the week amounts to — but it is a
-         * record, and a record is not somewhere to drop things.
+         * <p>Da quando la lista parte da oggi non ne arriva piu' nessuno, ed e' vero <b>per
+         * costruzione</b>: il ciclo che la riempie comincia da {@code today}. Il metodo resta perche'
+         * il foglio di stile e il trascinamento lo leggono per sapere dove si puo' lasciare cadere
+         * una seduta, e una risposta sempre falsa e' la risposta giusta - non un ramo morto.
          */
         public boolean isPast(LocalDate today) {
             return day.isBefore(today);

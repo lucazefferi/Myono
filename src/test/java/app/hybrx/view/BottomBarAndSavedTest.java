@@ -69,11 +69,21 @@ class BottomBarAndSavedTest {
      * <p>A transform on a fixed element is correct CSS and it also hands the element to the
      * compositor, which is what mobile browsers reposition a frame late during a scroll. Two auto
      * margins centre it with no layer at all.
+     *
+     * <p>Ha fermato un ridisegno: la barra inclinata era stata fatta con {@code skewX} sulla barra
+     * stessa. L'inclinazione adesso la disegna {@code .bottom-bar::before}, che non e' fisso e non
+     * consegna niente a nessuno — ed e' il motivo per cui questo test guarda <b>solo</b> il blocco
+     * della barra e non il foglio intero.
+     *
+     * <p><b>Senza commenti</b>, e non e' pignoleria: il commento che spiega perche' qui dentro non
+     * ci puo' essere un transform contiene, per forza, la parola "transform". E' la trappola scritta
+     * in {@code CLAUDE.md}, e morde piu' forte proprio sulle verifiche di <em>assenza</em> — dove la
+     * parola vietata e' esattamente quella che il commento deve pronunciare.
      */
     @Test
     @DisplayName("nothing hands the bar to the compositor")
     void theBarIsCentredWithoutATransform() throws IOException {
-        String bar = read(CSS).split("\\.bottom-bar \\{")[1].split("}")[0];
+        String bar = withoutComments(read(CSS)).split("\\.bottom-bar \\{")[1].split("}")[0];
 
         assertThat(bar).contains("margin-inline: auto;").contains("left: 0;").contains("right: 0;");
         assertThat(bar).doesNotContain("transform");

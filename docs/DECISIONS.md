@@ -5337,3 +5337,79 @@ striscia come un fatto.
 Chiesto indicando i due blocchi. È l'ordine in cui le due cose si leggono: il calendario dice com'è
 messo il mese — quali giorni sono pieni, dove sta la gara — e chiedere una settimana al coach è la
 decisione che si prende **dopo** aver guardato.
+
+---
+
+## 2026-09-13 (13) — La barra ridisegnata, e l'agenda smette di mostrare il passato
+
+### La barra in fondo
+
+*«Un po' più raffinata e meno AI generated, in stile dinamico con box più squadrato e inclinato
+così /, fagli prendere tinta della palette, dagli un po' più di profondità, il microfono inglobato
+dentro e lascialo a risalto.»*
+
+Era una pastiglia bianca galleggiante con un cerchione rosa sopra: la forma che esce per prima da
+qualunque generatore, e il cerchio che sfondava il bordo la faceva leggere come due oggetti messi uno
+sull'altro invece di un comando solo.
+
+**L'inclinazione la disegna uno pseudo-elemento, non la barra.** La prima versione applicava `skewX`
+alla barra, e un test l'ha fermata: un `transform` su un elemento fisso lo consegna al compositore, e
+i browser mobili lo riposizionano in ritardo durante lo scorrimento — la barra balla. Adesso
+`.bottom-bar` non ha né sfondo né transform: la superficie inclinata, con bordo e ombre, è
+`::before`, che non è fisso e non consegna niente a nessuno.
+
+**La tinta viene dall'accento**, non da un rosa scritto a mano: `color-mix` fra accento e fondo della
+barra, quindi rosa col rosa, verde col verde, e sulle tavolozze quasi grigie resta quasi grigia da
+sola, senza un caso particolare.
+
+**La profondità è in tre strati** — una luce sottile sul bordo alto, un'ombra corta che la stacca dal
+fondo, una lunga che la solleva. Una sola ombra grande fa una macchia; tre fanno un oggetto.
+
+**Il microfono è dentro e porta l'inclinazione della barra**, mentre il microfono disegnato dentro di
+lui si raddrizza. Non è più grosso degli altri: è l'unico pieno, l'unico con la tinta dell'accento e
+l'unico con un'ombra sua, e quelle tre cose insieme lo staccano più di quanto facessero venti pixel di
+sporgenza. Un tasto dritto su una barra storta si legge come due oggetti — il difetto di partenza.
+
+**Il test ha ripescato la trappola dei commenti**, per l'ennesima volta e ancora su una verifica di
+*assenza*: cercava `transform` nel blocco della barra e trovava il commento che spiega perché lì
+dentro non ce ne può essere uno.
+
+### L'agenda non mostra più il passato
+
+*«Non mostrare mai attività programmate, eseguite, saltate o scadute in giornate antecedenti la data
+odierna nella sezione attività programmate, sono inutili.»*
+
+**Questa scelta era già stata fatta e ribaltata**, dopo un *«NO!»* la cui ragione è ancora scritta nel
+codice: una griglia che scorre non ha dentro una settimana, e chi guardava di sabato non vedeva le
+quattro sedute che l'avevano fatta. Vale la pena dire perché stavolta regge, invece di far sembrare
+che si oscilli.
+
+**È cambiato cosa c'è intorno.** Allora quella griglia era l'unico posto dove una settimana si vedeva
+intera. Adesso la settimana sta sulla home — sette colonne con spunte e croci — e sopra la lista c'è
+il calendario del mese col conto delle sedute di ogni giorno. Il bilancio ha due posti suoi, e questa
+pagina è tornata a essere quello che il suo titolo dice: le attività **programmate**, cioè quelle su
+cui si può ancora fare qualcosa. Un martedì passato non si può né spostare né annullare: è una riga
+che occupa spazio e rifiuta ogni gesto.
+
+**E si è portata via un pezzo di macchina.** Le righe dei giorni passati mostravano anche gli
+allenamenti fatti senza essere stati programmati — servivano perché altrimenti dicevano «riposo» su
+un giorno in cui l'atleta aveva corso. Tolte le righe, è caduta la ragione: non c'è più nessun giorno
+passato a cui mentire. Quindi se ne sono andati insieme la query, il tipo che ne portava i risultati,
+il markup e la copia. Un pezzo tenuto «per sicurezza» è un pezzo che qualcuno rimette a schermo
+credendo di riparare una dimenticanza.
+
+**Se un giorno il bilancio sparisse da quei due posti, la griglia andrebbe fatta ripartire dal
+lunedì.** È scritto anche nel codice, accanto al ciclo.
+
+### Cancellare non riporta in cima
+
+*«Quando elimino qualcosa non deve riportarmi in cima alla schermata.»* Spostare, saltare ed
+eliminare tornavano a `/planned` e basta: chi cancellava la terza seduta del giovedì si ritrovava la
+presentazione della pagina e doveva riscendere. Adesso si riatterra sull'ancora della lista, e lo
+stesso vale per il riquadro delle date sulla home.
+
+Non ricrea la posizione esatta — per quella servirebbe ricordarsi lo scorrimento, cioè uno script e
+uno stato in più — ma riporta al blocco giusto, che è la differenza fra «riprendo da dov'ero» e
+«ricomincio da capo». Il messaggio resta in cima, dov'è sempre stato: è un avviso che sparisce da
+solo, e inseguirlo con l'ancora vorrebbe dire portare l'atleta a guardare una cosa che sta per
+andarsene invece della lista che ha appena cambiato.

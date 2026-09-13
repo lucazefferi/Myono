@@ -400,13 +400,29 @@ public class PlannedSessionController {
         return answer(null, "planned.deleted", redirect);
     }
 
-    /** One place deciding what a redirect carries, so no action forgets to say what happened. */
+    /**
+     * One place deciding what a redirect carries, so no action forgets to say what happened.
+     *
+     * <p><b>E dove si riatterra.</b> <i>"Quando elimino qualcosa non deve riportarmi in cima alla
+     * schermata."</i> Tornava a {@code /planned} e basta, cioe' in cima: chi cancellava la terza
+     * seduta del giovedi' si ritrovava davanti la presentazione della pagina e doveva riscendere
+     * fino a dov'era per cancellare la quarta.
+     *
+     * <p>L'ancora e' quella della settimana, che e' la lista su cui si sta lavorando. Non ricrea la
+     * posizione esatta - per quella servirebbe ricordarsi lo scorrimento, che vuol dire uno script e
+     * uno stato in piu' - ma riporta al blocco giusto, che e' la differenza fra "riprendo da dov'ero"
+     * e "ricomincio da capo".
+     *
+     * <p>Il messaggio resta in cima, dov'e' sempre stato: e' un avviso che sparisce da solo, e
+     * inseguirlo con l'ancora vorrebbe dire portare l'atleta a guardare una cosa che sta per andarsene
+     * invece della lista che ha appena cambiato.
+     */
     private String answer(String errorKey, String successKey, RedirectAttributes redirect) {
         if (errorKey != null) {
             redirect.addFlashAttribute("plannedError", errorKey);
         } else {
             redirect.addFlashAttribute("successKey", successKey);
         }
-        return "redirect:/planned";
+        return "redirect:/planned#settimana";
     }
 }

@@ -111,7 +111,7 @@ one is a 500.
 
 **A naive text scan trips over comments.** Tests that grep the source for a string will match the
 comment explaining why that string must not appear. Strip comments, or assert on the exact call.
-Six separate tests learned this the hard way — and `"/css/**"` contains a block-comment opener, so
+Seven separate tests learned this the hard way — and `"/css/**"` contains a block-comment opener, so
 strip the right kind. The fourth was `MessageKeyTest`, on a Thymeleaf comment that had to contain
 `#{...}` twice in order to explain why nesting one inside another does not work; the fifth was a
 test asserting a method does *not* call `answer()`, on the comment that says why it must not.
@@ -144,6 +144,11 @@ render the thing and look at it. When a reference image exists, trace it rather 
 `scratchpad/icons/trace.py` walks the ink pixels' boundary, simplifies with Ramer–Douglas–Peucker and
 emits a path in a 0..24 box. The general rule: **if the output is something you look at, verify it by
 looking at it.**
+
+**No `transform` on the fixed bottom bar.** It is correct CSS and it also hands the element to the
+compositor, which mobile browsers reposition a frame late during a scroll — the bar visibly lags.
+`BottomBarAndSavedTest` guards it, and it stopped a redesign that skewed the bar itself. Decoration
+that needs a transform goes on `.bottom-bar::before`, which is not fixed.
 
 **A key that counts needs `choice`, not `{0}`.** "Restano 1 sedute" reached production; so nearly did
 "fra 1 giorni" on the home and "Corsa 1 sedute" in a coach summary. Any message whose argument is a

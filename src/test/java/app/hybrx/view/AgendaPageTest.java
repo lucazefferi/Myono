@@ -219,27 +219,37 @@ class AgendaPageTest {
     }
 
     /**
-     * A day already trained does not say "rest".
+     * I giorni già passati non ci sono più.
      *
-     * <p>The grid reads planned sessions, so a workout done without having been planned first was in
-     * neither the table nor the row — and the row said "riposo" on a day its owner had run. That is
-     * worse than an empty row: it is the application being confidently wrong about the athlete's own
-     * week, on the page whose whole job is to show that week.
+     * <p><b>Chiesto due volte, la seconda senza margini:</b> <i>"non mostrare mai attività
+     * programmate, eseguite, saltate o scadute in giornate antecedenti la data odierna nella sezione
+     * attività programmate, sono inutili"</i>.
+     *
+     * <p>Questo test sorvegliava il contrario. Le righe dei giorni passati portavano anche gli
+     * allenamenti fatti senza essere stati programmati — servivano perché altrimenti quelle righe
+     * dicevano <i>"riposo"</i> su un giorno in cui l'atleta aveva corso. Tolte le righe, è caduta
+     * anche la ragione per cui quella lettura esisteva: <b>non c'è più nessun giorno passato a cui
+     * mentire</b>.
+     *
+     * <p>Quindi il test segue, e adesso sorveglia che il codice morto sia rimasto morto: la query,
+     * il tipo che ne portava i risultati e il markup che li disegnava se ne sono andati insieme. Un
+     * pezzo tenuto «per sicurezza» è un pezzo che qualcuno rimette a schermo credendo di riparare una
+     * dimenticanza.
      */
     @Test
-    @DisplayName("the days already gone show what was actually trained")
-    void pastDaysShowWhatHappened() throws IOException {
+    @DisplayName("i giorni già passati non compaiono, e con loro se n'è andata la lettura che li riempiva")
+    void pastDaysAreGone() throws IOException {
         assertThat(read(SERVICE))
-                .as("what was done is read for the days behind today")
-                .contains("activities.findByUserIdAndStartTimeBetweenOrderByStartTimeAsc(")
-                .as("and a workout that closed a planned session is not drawn twice")
-                .contains("alreadyShown.contains(activity.getId())");
+                .as("la griglia parte da oggi")
+                .contains("for (LocalDate day = today; !day.isAfter(last); day = day.plusDays(1))");
         assertThat(read(SERVICE))
-                .as("a day with a workout on it is not free, or the CSS prints 'rest' over it")
-                .contains("return sessions.isEmpty() && done.isEmpty();");
+                .as("e la lettura degli allenamenti dei giorni passati non c'è più: senza righe da"
+                        + " riempire era una query per niente")
+                .doesNotContain("alreadyShown")
+                .doesNotContain("record DoneRow");
         assertThat(read(PAGE))
-                .as("only behind today: ahead of it there is nothing to have happened")
-                .contains("th:if=\"${slot.isPast(today)}\"");
+                .as("né il markup che li disegnava")
+                .doesNotContain("agenda-item-actual");
     }
 
     /**

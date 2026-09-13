@@ -4923,6 +4923,24 @@ input[type="file"]:hover { border-color: var(--accent-line); }
    is correct CSS, but it also hands the element to the compositor, and a composited fixed layer is
    exactly what mobile browsers reposition a frame late during a scroll. Two auto margins centre it
    with no layer at all. */
+/* ---------- la barra in fondo ----------
+
+   RIDISEGNATA: "un po' piu' raffinata e meno AI generated, in stile dinamico con box piu' squadrato
+   e inclinato cosi' /, fagli prendere tinta della palette, dagli un po' piu' di profondita', il
+   microfono inglobato dentro e lascialo a risalto."
+
+   Era una pastiglia bianca galleggiante con un cerchione rosa sopra: la forma che esce per prima da
+   qualunque generatore, e il cerchio grosso che sfonda il bordo la faceva sembrare due oggetti messi
+   uno sull'altro invece di un comando solo.
+
+   INCLINATA CON UNO skewX, e il contenuto controinclinato. E' l'unico modo di avere i fianchi
+   obliqui senza disegnarli: un clip-path darebbe la stessa sagoma ma taglierebbe via le ombre, e
+   l'ombra e' meta' della profondita' che e' stata chiesta. Otto gradi: abbastanza da vedersi sui
+   fianchi corti, abbastanza poco da non far ballare le icone quando le si raddrizza.
+
+   LA TINTA VIENE DALLA PALETTE. Non un rosa scritto a mano: color-mix fra l'accento e il fondo della
+   barra, quindi rosa con il rosa, verde con il verde, e sulle tavolozze quasi grigie - volt, mono -
+   resta quasi grigia da sola, senza un caso particolare da scrivere. */
 .bottom-bar {
   position: fixed;
   left: 0;
@@ -4932,8 +4950,16 @@ input[type="file"]:hover { border-color: var(--accent-line); }
   width: calc(100% - 24px);
   max-width: 480px;
   margin-inline: auto;
-  border-radius: 999px;
-  box-shadow: 0 8px 28px rgb(0 0 0 / .45);
+  /* L'INCLINAZIONE LA DISEGNA UNO PSEUDO-ELEMENTO, non questa barra.
+
+     Un transform su un elemento fisso e' CSS corretto e consegna l'elemento al compositore, che sui
+     browser mobili viene riposizionato in ritardo durante lo scorrimento: la barra balla. C'e' un
+     test che lo sorveglia - BottomBarAndSavedTest - e ha fermato la prima versione di questo
+     disegno, che inclinava la barra stessa.
+
+     Quindi qui non c'e' nessun transform e nessuno sfondo: la superficie inclinata, con il suo
+     bordo e le sue ombre, e' ::before. Un transform su uno pseudo-elemento non fisso non consegna
+     niente a nessuno. */
   /* Two icons, the microphone, two icons. Symmetry is the requirement, not the aesthetic:
      the microphone is the one control that has to be hittable without aiming, so it sits
      dead centre, and an odd number of icons around it puts it off centre.
@@ -4946,47 +4972,93 @@ input[type="file"]:hover { border-color: var(--accent-line); }
   display: flex;
   justify-content: space-around;
   align-items: center;
-  padding: 10px 22px;
-  border: 1px solid var(--line-soft);
-  background: var(--bar);
-  backdrop-filter: blur(16px);
+  padding: 8px 18px;
 }
+/* La superficie: squadrata e inclinata, la tinta presa dalla palette, e la profondita' in tre strati.
+
+   LA TINTA VIENE DALL'ACCENTO, non da un rosa scritto a mano: color-mix fra l'accento e il fondo
+   della barra, quindi rosa con il rosa, verde con il verde, e sulle tavolozze quasi grigie resta
+   quasi grigia da sola, senza un caso particolare da scrivere.
+
+   TRE STRATI E NON UN'OMBRA SOLA: una luce sottile sul bordo alto, come se la luce venisse
+   dall'alto; un'ombra corta e stretta che la stacca dal fondo; una lunga e larga che la solleva
+   davvero. Una sola ombra grande fa una macchia, tre fanno un oggetto. */
+.bottom-bar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 13px;
+  transform: skewX(-8deg);
+  border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--line-soft));
+  background:
+    linear-gradient(
+      160deg,
+      color-mix(in srgb, var(--accent) 10%, var(--bar)),
+      color-mix(in srgb, var(--accent) 3%, var(--bar)));
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--ink) 12%, transparent),
+    0 2px 6px rgb(0 0 0 / .30),
+    0 14px 34px rgb(0 0 0 / .45);
+}
+/* Le icone stanno sopra la superficie. Niente z-index negativo sullo pseudo-elemento: finirebbe
+   dietro allo sfondo di un antenato invece che dietro ai fratelli. */
+.bottom-bar > * { position: relative; z-index: 1; }
+
 .bar-icon {
   width: 46px;
-  height: 46px;
+  height: 44px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 50%;
+  border-radius: 12px;
   color: var(--mut);
 }
 .bar-icon:hover { color: var(--accent-text); text-decoration: none; }
 
+/* Il microfono: DENTRO la barra, non appoggiato sopra.
+
+   Sfondava il bordo alto con un anello del colore della barra attorno - il ritaglio che serviva
+   proprio perche' stava fuori - e da li' si leggeva come due oggetti messi uno sull'altro. Chiesto:
+   "il microfono inglobato dentro e lascialo a risalto".
+
+   A RISALTO SENZA SPORGERE. Non e' piu' grosso degli altri: e' l'unico pieno, l'unico con la tinta
+   dell'accento e l'unico che ha un'ombra sua, e quelle tre cose insieme lo staccano piu' di quanto
+   facessero venti pixel di sporgenza.
+
+   E PORTA L'INCLINAZIONE DELLA BARRA, mentre il microfono disegnato dentro si raddrizza. E' la
+   differenza fra "dentro" e "appoggiato sopra": un tasto dritto su una barra storta si legge come
+   due oggetti, che e' il difetto da cui si partiva. Qui il transform si puo' usare - questo non e'
+   un elemento fisso, e non trascina nessuno nel compositore. */
 .mic-fab {
   position: relative;
-  /* Da 62 a 56, e sollevato di 20 invece che di 26. Restava l'oggetto piu' grande e piu' luminoso di
-     ogni schermata, su una barra che ha gia' quattro icone della stessa famiglia: il comando piu'
-     importante si riconosce perche' e' pieno e sta al centro, non perche' e' il doppio degli altri.
-     56 e' comunque ben sopra i 44 px di bersaglio minimo. */
-  width: 56px;
-  height: 56px;
-  margin-top: -20px;
-  border-radius: 50%;
+  width: 58px;
+  height: 44px;
+  border-radius: 9px;
+  transform: skewX(-8deg);
   border: none;
-  background: var(--accent);
+  background: linear-gradient(
+      165deg,
+      color-mix(in srgb, var(--accent) 88%, #fff),
+      var(--accent));
   color: var(--on-accent);
   display: flex;
   align-items: center;
   justify-content: center;
-  /* L'anello nel colore della barra resta: non e' decorazione, e' il ritaglio che stacca il bottone
-     dalla barra su cui e' sovrapposto. I due aloni scendono da 26/70 px a 14/34 e da 80/40 per cento
-     a 45/18: il bottone resta acceso, smette di essere una lampada. */
+  /* La luce sul bordo alto e' la stessa della barra, ma dentro l'accento: e' cio' che lo fa sembrare
+     un tasto e non un rettangolo colorato. Sotto, un'ombra corta nel colore dell'accento - non nera:
+     un tasto acceso proietta la propria luce, e l'ombra nera lo avrebbe spento. */
   box-shadow:
-    0 0 0 6px var(--bar),
-    0 0 14px color-mix(in srgb, var(--accent) 45%, transparent),
-    0 0 34px color-mix(in srgb, var(--accent) 18%, transparent);
+    inset 0 1px 0 rgb(255 255 255 / .35),
+    0 2px 6px color-mix(in srgb, var(--accent) 40%, transparent),
+    0 6px 18px color-mix(in srgb, var(--accent) 22%, transparent);
 }
-.mic-fab:active { transform: scale(.94); }
+/* Lo scatto alla pressione deve portarsi dietro la controinclinazione, se no il tasto si raddrizza
+   di colpo mentre lo si preme. */
+.mic-fab:active { transform: skewX(-8deg) scale(.94); }
+/* Solo il microfono si raddrizza, non il tasto che lo contiene. */
+.mic-fab > svg { transform: skewX(8deg); }
 /* It is an <a> in the markup - a link to the coach that script upgrades into a dictation
    control - so it needs the link decorations turned off. */
 .mic-fab, .mic-fab:hover { color: var(--on-accent); text-decoration: none; }
@@ -4994,9 +5066,12 @@ input[type="file"]:hover { border-color: var(--accent-line); }
 /* Recording state. Movement, not just colour: a ring that keeps expanding is
    what actually reads as "it is listening right now". */
 .mic-fab.listening {
-  background: #fff;
+  background: var(--ink);
   color: var(--accent-text);
-  box-shadow: 0 0 0 6px var(--bar), 0 0 38px color-mix(in srgb, var(--accent) 100%, transparent), 0 0 100px color-mix(in srgb, var(--accent) 55%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / .2),
+    0 0 18px color-mix(in srgb, var(--accent) 70%, transparent),
+    0 0 48px color-mix(in srgb, var(--accent) 30%, transparent);
 }
 /* Un'icona per volta: microfono da spento, la freccia dell'invio mentre ascolta. Il cambio e' qui
    e non in app.js, che si limita ad accendere e spegnere la classe - due disegni che compaiono e
@@ -5004,7 +5079,7 @@ input[type="file"]:hover { border-color: var(--accent-line); }
 .mic-fab-send { display: none; }
 .mic-fab.listening .mic-fab-mic { display: none; }
 .mic-fab.listening .mic-fab-send { display: block; }
-.mic-pulse { position: absolute; inset: 0; border-radius: 50%; pointer-events: none; }
+.mic-pulse { position: absolute; inset: 0; border-radius: 9px; pointer-events: none; }
 .mic-fab.listening .mic-pulse {
   border: 2px solid var(--accent);
   animation: mic-ring 1.4s ease-out infinite;
