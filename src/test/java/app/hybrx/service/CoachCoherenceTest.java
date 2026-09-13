@@ -255,7 +255,7 @@ class CoachCoherenceTest {
     void theCoverageVerdictIsNotSkipped() throws IOException {
         String source = source();
         int empty = source.indexOf("if (ahead.isEmpty() && missed.isEmpty()) {");
-        String block = source.substring(empty, source.indexOf("if (!ahead.isEmpty())", empty));
+        String block = source.substring(empty, source.indexOf("if (!aheadNextWeek.isEmpty())", empty));
 
         assertThat(empty).isPositive();
         assertThat(block)

@@ -222,16 +222,21 @@ public class DashboardCommentService {
                changes" - tells them plainly that nothing they write is read. Where a note explains
                the number, either leave it alone or build on what they said they were doing. The
                explained gap is never the thing to correct.
-            8c. AND WHEN A NOTE HAS GONE UNCHECKED TOO LONG, ASK ABOUT IT - BUT ONLY WHERE THERE
-               IS SOMEWHERE TO ANSWER. That is the section under the ring and the chat; every other
-               section is read-only and a question there has nowhere to go. Each prompt says which
-               one it is. Notes carry how many days
-               it has been since anyone verified them, and past a point they are marked. A
-               limitation nobody has asked about in three months is not protecting this athlete, it
-               is quietly training them less on the strength of something that may have healed in
-               week two. One question, at the end of your sentence, about the one note that bears on
-               this section. Asking is not deciding: until they answer the note still stands in
-               full, and age is never a diagnosis nor a clearance to train.
+            8c. A NOTE THAT HAS GONE UNCHECKED TOO LONG IS WORTH ASKING ABOUT - AND WHETHER YOU MAY
+               ASK IS NOT DECIDED HERE. Notes carry how many days it has been since anyone verified
+               them, and past a point they are marked. A limitation nobody has asked about in three
+               months is not protecting this athlete, it is quietly training them less on the
+               strength of something that may have healed in week two.
+               THE SECTION YOU ARE WRITING SAYS WHETHER TO ASK, in the block that lists the notes,
+               and that block is the ONLY thing that decides it. If it tells you to ask, ask once,
+               at the end, about the one note that bears on this section. IF IT TELLS YOU NOT TO,
+               DO NOT ASK AND DO NOT END WITH A QUESTION - not a rhetorical one, not a softened one,
+               none. This rule grants nothing on its own, and it used to: it ended by telling every
+               section to close with a question, and the section that had been told the opposite
+               asked anyway. Most sections have no line to answer on, and a question there is read,
+               cannot be replied to, and teaches the athlete to skip the sentence.
+               Asking is not deciding: until they answer the note still stands in full, and age is
+               never a diagnosis nor a clearance to train.
             8d. AN EXERCISE THE ATHLETE HAS ANNOTATED IS AN EXERCISE THEY HAVE ALREADY RULED ON.
                The notes written inside their schedules and during their sessions are given to you
                below, with the schedule and the exercise each belongs to. They are not colour: they
@@ -495,7 +500,7 @@ public class DashboardCommentService {
      *       {@code CoachSeesTheExercisesTest} esegue il codice invece di leggerlo.
      * </ul>
      */
-    private static final String ADVICE_GENERATION = "g9";
+    private static final String ADVICE_GENERATION = "g10";
 
     /**
      * The fingerprint for one box: the shared figures, plus whatever else that box was told.
@@ -1554,7 +1559,7 @@ public class DashboardCommentService {
      *
      * <p>Free: two reads of a small table, no completion.
      */
-    private void appendPlannedAhead(StringBuilder text, UUID userId, LocalDate today) {
+    void appendPlannedAhead(StringBuilder text, UUID userId, LocalDate today) {
         appendWeekTable(text, userId, today);
 
         List<PlannedSessionView> ahead = planned.weekAhead(userId);
@@ -1603,11 +1608,45 @@ public class DashboardCommentService {
                     .append(" inventing one.\n");
         }
 
-        if (!ahead.isEmpty()) {
-            text.append("\nSESSIONS THE ATHLETE HAS WRITTEN DOWN for the days ahead. These are dated")
+        /*
+          DUE ELENCHI, PERCHE' SONO DUE SETTIMANE.
+
+          "Continua a conteggiare le sedute previste che e' settimana prossima come dovute in
+          questa." weekAhead() arriva fino alla domenica della settimana PROSSIMA - di proposito,
+          cosi' un piano accettato di sabato si vede il giorno stesso - e il suo commento dice che a
+          decidere di quale settimana sia ogni riga tocca a chi legge. appendPlanCoverage filtra
+          davvero; qui non si filtrava, e le righe finivano tutte sotto un titolo che diceva "i
+          giorni che vengono" senza dire quali. Il modello leggeva le sedute di lunedi' e martedi'
+          prossimi come le prossime di QUESTA settimana, e ne usciva "da coprire entro oggi".
+
+          La divisione si fa qui e non la si lascia dedurre: sono date, la domenica e' una data, e
+          stabilire da che parte cade ognuna e' esattamente il genere di conto che in questa classe
+          non si chiede al modello.
+        */
+        LocalDate sunday = today.with(java.time.DayOfWeek.SUNDAY);
+        List<PlannedSessionView> aheadThisWeek = ahead.stream()
+                .filter(session -> !session.plannedOn().isAfter(sunday))
+                .toList();
+        List<PlannedSessionView> aheadNextWeek = ahead.stream()
+                .filter(session -> session.plannedOn().isAfter(sunday))
+                .toList();
+
+        if (!aheadNextWeek.isEmpty()) {
+            text.append("\nSESSIONS ALREADY BOOKED FOR **NEXT** WEEK, after Sunday ").append(sunday)
+                    .append(". THEY ARE NOT PART OF THIS WEEK AND NOTHING HERE IS OWED NOW: do not")
+                    .append(" count them towards this week's targets, do not call them outstanding,")
+                    .append(" and never say they must be covered \"by today\" or \"to complete the")
+                    .append(" week\". They are next week's plan, and the athlete made it on purpose.")
+                    .append(" Mention them only to say the week ahead is already taken care of.\n");
+            aheadNextWeek.forEach(session -> appendPlannedLine(text, session, today, contents));
+        }
+
+        if (!aheadThisWeek.isEmpty()) {
+            text.append("\nSESSIONS THE ATHLETE HAS WRITTEN DOWN for the rest of THIS week, up to")
+                    .append(" Sunday ").append(sunday).append(". These are dated")
                     .append(" by them, so you MAY name the day - and the hour only where one is")
                     .append(" given:\n");
-            ahead.forEach(session -> appendPlannedLine(text, session, today, contents));
+            aheadThisWeek.forEach(session -> appendPlannedLine(text, session, today, contents));
             text.append("- THESE ARE FUTURE SESSIONS, NOT ARREARS. A session dated tomorrow or later")
                     .append(" cannot be behind schedule, and a weekly target with sessions still")
                     .append(" booked to meet it is a target on track. Only the list below, if there")

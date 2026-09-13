@@ -236,6 +236,6 @@ class ThePaceIsGivenNotDerivedTest {
         assertThat(Files.readString(
                 Path.of("src/main/java/app/hybrx/service/DashboardCommentService.java"),
                 StandardCharsets.UTF_8))
-                .contains("ADVICE_GENERATION = \"g9\"");
+                .contains("ADVICE_GENERATION = \"g10\"");
     }
 }

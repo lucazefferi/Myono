@@ -99,7 +99,20 @@ class NoteAgeingTest {
                 .as("without turning the question into a verdict")
                 .contains("Asking is not deciding.")
                 .as("with the rule stated among the rules, not only beside the data")
-                .contains("AND WHEN A NOTE HAS GONE UNCHECKED TOO LONG, ASK ABOUT IT");
+                .contains("A NOTE THAT HAS GONE UNCHECKED TOO LONG IS WORTH ASKING ABOUT")
+                /*
+                  E la regola condivisa DELEGA, non concede.
+
+                  Finiva con "One question, at the end of your sentence" - una frase valida per tutte
+                  le schede, mentre il blocco per-scheda diceva a quattro di esse di non chiedere. Il
+                  modello ha seguito la regola, e la domanda sulla scapola e' comparsa sotto la
+                  scheda dell'ultima sessione, che non ha una riga per rispondere. Era gia' stato
+                  corretto una volta e la correzione stava solo in uno dei due posti.
+                */
+                .as("e la regola condivisa non concede da sola: decide la scheda")
+                .contains("ASK IS NOT DECIDED HERE")
+                .contains("THE SECTION YOU ARE WRITING SAYS WHETHER TO ASK")
+                .contains("DO NOT ASK AND DO NOT END WITH A QUESTION");
     }
 
     /**

@@ -126,11 +126,29 @@ public class CoachOperations {
         return result;
     }
 
-    /** Open sessions through next week and recently missed sessions, both already tenant-scoped. */
+    /**
+     * Le sedute ancora aperte, divise per settimana, e quelle mancate di recente.
+     *
+     * <p><b>Due chiavi e non una,</b> e il motivo e' un difetto riferito sulla home:
+     * {@code weekAhead()} arriva fino alla domenica della settimana <em>prossima</em> - di
+     * proposito - e chiamare tutto quanto "upcoming" lascia al modello il compito di stabilire di
+     * quale settimana sia ogni data. Sotto l'anello lo ha stabilito male e ha detto all'atleta che
+     * le sedute di lunedi' prossimo erano <i>"da coprire entro oggi per completare la settimana"</i>.
+     *
+     * <p>Qui non era ancora successo, ed e' lo stesso identico elenco. La divisione si fa in Java
+     * perche' e' un conto - da che parte della domenica cade una data - e i conti non si chiedono
+     * al modello; e il nome della chiave dice quale settimana e', cosi' la risposta non dipende dal
+     * fatto che se ne accorga.
+     */
     public Map<String, Object> getPlannedTraining(ToolContext context) {
         UUID userId = userIdFrom(context);
+        LocalDate sunday = TrainingWeek.containing(clock.today(userId)).sunday();
+        List<PlannedSessionView> open = planned.weekAhead(userId);
         return Map.of(
-                "upcoming", planned.weekAhead(userId),
+                "openThisWeek", open.stream()
+                        .filter(session -> !session.plannedOn().isAfter(sunday)).toList(),
+                "bookedNextWeekNotOwedYet", open.stream()
+                        .filter(session -> session.plannedOn().isAfter(sunday)).toList(),
                 "recentlyMissed", planned.missed(userId));
     }
 

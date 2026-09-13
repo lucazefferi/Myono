@@ -110,6 +110,12 @@ public class WeekProgressRepository {
      * si corregge e quello dei chilometri resta com'e'. Inventare una distanza per far quadrare un
      * bersaglio in chilometri sarebbe peggio del difetto.
      *
+     * <p><b>E la settimana ha anche una fine.</b> Questa query era scritta con il solo estremo
+     * inferiore, e una seduta della settimana PROSSIMA gia' spuntata avrebbe contato in questa. Non
+     * e' mai successo perche' nessuno spunta in anticipo, ma e' la stessa forma dell'errore che ha
+     * fatto leggere al coach le sedute di settimana prossima come dovute oggi: un elenco senza il
+     * secondo estremo e' un elenco di cui bisogna ricordarsi a valle.
+     *
      * <p>Ne segue una cosa da sapere: per una disciplina a chilometri - la corsa - spuntare la seduta
      * senza registrare l'attivita' chiude la giornata ma non i chilometri. E' corretto, ed e' anche
      * il motivo per cui il bersaglio della corsa e' in chilometri e non in sedute.
@@ -121,13 +127,15 @@ public class WeekProgressRepository {
         jdbc.query("""
                 SELECT DISTINCT sport_type, planned_on
                 FROM planned_sessions
-                WHERE user_id = ? AND status = 'DONE' AND planned_on >= ?
+                WHERE user_id = ? AND status = 'DONE'
+                  AND planned_on >= ? AND planned_on < ?
                 """,
                 (java.sql.ResultSet rs) -> {
                     SportType sport = SportType.normalize(rs.getString("sport_type"));
                     daysBySport.computeIfAbsent(sport, any -> new java.util.HashSet<>())
                             .add(rs.getDate("planned_on").toLocalDate());
-                }, userId, java.sql.Date.valueOf(from));
+                }, userId, java.sql.Date.valueOf(from),
+                java.sql.Date.valueOf(from.plusDays(7)));
     }
 
     /**

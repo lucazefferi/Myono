@@ -4418,3 +4418,90 @@ questo progetto non sono eseguite da nessun test. Quella appena aggiunta copre u
 la colonna che il mapper chiede e la SELECT non produce - e non copre le altre: un tipo sbagliato, un
 nome di tabella cambiato da una migrazione, un `AT TIME ZONE` dimenticato. La risposta giusta è un
 database nei test (Testcontainers) e questa voce esiste anche per dire che non c'è.
+
+---
+
+## 2026-09-13 (2) — Audit dei prompt: una forma sola di difetto, in quattro posti
+
+**Chiesto:** *"Controlla tutti i prompt e le logiche di comunicazione tra tutte le varie sezioni,
+individua incongruenze o conflitti, verificane le cause e sostituisci alla radice. Valuta e consiglia
+una riscrittura totale perché mi sembra si stiano sporcando troppo a forza di rimaneggiarle."*
+
+### Il difetto è uno solo, e si è ripresentato quattro volte
+
+Ogni difetto riferito in due giorni ha la stessa forma: **un dato con due significati, o una regola
+scritta in due posti, e la disambiguazione che vive lontano da dove il dato viene letto.** Non sono
+quattro bug, è quattro volte lo stesso.
+
+| riferito | il dato o la regola | i due posti | chi vinceva |
+|---|---|---|---|
+| *"ha corso a 5:11 invece di 4:49"* | il passo | il passo calcolato, **e** tre coppie distanza/durata da cui si ricava | la divisione |
+| *"non considera l'insieme a"* | l'appaiamento | fra i fatti sull'atleta, ma **non** fra "THE RULES" | le regole |
+| *"la domanda finale solo sotto l'anello"* | il permesso di chiedere | regola 8c condivisa *"one question, at the end"* **e** blocco per-scheda *"do not ask"* | la regola condivisa |
+| *"conteggia le sedute di settimana prossima"* | `weekAhead()` | arriva a domenica **prossima**, e "a filtrare pensa chi legge" — un lettore filtrava, l'altro no | chi non filtrava |
+
+**L'ultimo è il più istruttivo:** il javadoc di `weekAhead()` dichiara l'ambiguità per iscritto —
+*"Which week each of these sessions belongs to is decided by whoever reads the list"* — e nomina
+`appendPlanCoverage` come il lettore che filtra. Gli altri tre lettori non li nomina, e uno dei tre
+era quello sotto l'anello.
+
+### Le cause, verificate
+
+1. **Il prompt è assemblato da ventuno blocchi indipendenti**, scritti in momenti diversi per
+   rispondere a segnalazioni diverse, e **niente li confronta fra loro**. `DashboardCommentService`
+   ha 2400 righe e quarantaquattro frasi imperative in maiuscolo; "la settimana" compare in
+   cinquantacinque punti, le note in cinquantadue.
+2. **Il prompt non ha un proprietario per argomento.** Nessuna riga dice "il passo si dichiara qui e
+   in nessun altro posto". Quindi ogni correzione aggiunge una frase invece di spostare un fatto, e
+   la frase nuova può contraddirne una vecchia senza che nulla se ne accorga.
+3. **Le liste attraversano i confini di dominio senza etichetta.** `weekAhead()` porta due settimane,
+   i contatori portano due unità per la stessa disciplina, `HistoryRow` portava distanza e durata ma
+   non il passo. Ogni volta il significato è nel nome del metodo o in un javadoc, mai nel dato.
+4. **Le query JDBC non sono eseguite da nessun test** — e questo ha già prodotto un 500 in
+   produzione (voce precedente).
+
+### Sostituito alla radice, in questo commit
+
+- **Regola 8c** non concede più niente: dice che il permesso di chiedere lo decide *solo* il blocco
+  della scheda, e nomina il difetto che l'ha resa necessaria. Prima finiva con *"One question, at the
+  end of your sentence"*, valida per tutte le schede mentre quattro avevano il divieto.
+- **Le sedute prenotate si dividono in due elenchi**, calcolati in Java, e quello di là porta il
+  divieto addosso: *"NOT PART OF THIS WEEK AND NOTHING HERE IS OWED NOW"*, con le parole uscite nel
+  report (*"by today"*, *"to complete the week"*).
+- **La stessa divisione nello strumento della chat.** `getPlannedTraining` restituiva `upcoming`, un
+  elenco solo per due settimane: adesso `openThisWeek` e `bookedNextWeekNotOwedYet`. Lì non era
+  ancora successo niente — è lo stesso elenco, e aspettare che succeda non era una decisione.
+- **`addTickedByHand` aveva solo l'estremo inferiore**, difetto mio di ieri: una seduta di settimana
+  prossima già spuntata avrebbe contato in questa.
+
+Generazione `g9` → **`g10`**.
+
+### La raccomandazione, e non è una riscrittura totale
+
+**Riscrivere tutto non risolverebbe niente**, e questa è la parte da leggere con attenzione. Il
+codice non è confuso: ogni blocco è corretto, commentato, e sa perché esiste. Quello che manca non è
+ordine, è un **invariante**. Una riscrittura produrrebbe ventuno blocchi nuovi con lo stesso difetto
+strutturale, perché il difetto non sta nella forma dei blocchi ma nel fatto che nessuno li tiene in
+riga — e si porterebbe via ogni riga di quei commenti, che sono l'unico posto dove è scritto perché
+le cose sono come sono.
+
+La proposta è invece un **cambio di struttura mirato**, in tre mosse, ognuna delle quali si può fare
+da sola e si può fermare dopo:
+
+1. **Un registro dei fatti, invece di frasi.** I blocchi non scrivono più testo: dichiarano fatti
+   tipizzati (`Pace`, `WeekTarget`, `PlannedSession`, ciascuno con la sua unità e la sua settimana),
+   e un solo componente li rende in testo. Un fatto dichiarato due volte con due valori diventa un
+   errore di costruzione invece di una frase in più.
+2. **Le finestre temporali nel tipo, non nel nome del metodo.** `weekAhead()` restituisce un elenco
+   di date nude; deve restituire due liste distinte, o una lista di sedute che *portano dentro* a
+   quale settimana appartengono. Allora dimenticarsi di filtrare non compila.
+3. **Un database nei test.** È il buco che ha prodotto il 500, e nessuna delle due mosse sopra lo
+   copre.
+
+**Stima onesta:** la prima mossa è la più grossa — un paio di giornate, e tocca il file più delicato
+dell'applicazione. La seconda è mezza giornata. La terza è indipendente e le vale entrambe.
+
+**Cosa consiglio di fare per primo:** la **seconda**, perché è piccola, chiude la classe di difetto
+che si è appena ripresentata per la quarta volta, e non richiede di decidere niente sul resto.
+Nessuna di queste è stata avviata: l'atleta ha chiesto di attendere conferma per le modifiche
+profonde, e questa voce è la proposta, non il lavoro.
