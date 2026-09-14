@@ -276,86 +276,6 @@
   */
   --solid: var(--surface-2);
 
-  /*
-    ---------- la faccia metallica ----------
-
-    "Fai un test e dagli un aspetto metallico."
-
-    UN METALLO NON HA UN COLORE, HA UNA CURVA DI LUCE. E' questa la differenza con una superficie
-    opaca: la plastica restituisce quasi lo stesso tono da ogni angolo - una sfumatura da chiaro a
-    scuro e basta - mentre il metallo riflette, quindi lungo la faccia si alternano una fascia molto
-    chiara dove la luce batte di striscio, il tono proprio, e una parte che si spegne in fretta dove
-    la superficie si volta. Cinque fermate e non due: sono loro il metallo, non il grigio.
-
-    LA FASCIA CHIARA NON STA IN CIMA MA POCO SOTTO, al diciotto per cento. Una lucentezza attaccata
-    al bordo si legge come un filo di luce sul bordo - che c'e' gia', ed e' un'altra cosa. Staccata,
-    si legge come un riflesso sulla faccia, ed e' quello che fa sembrare la superficie curva e
-    lucida invece che stampata.
-
-    LO SPEGNIMENTO E' PIU' RAPIDO DELLA SALITA: il metallo perde luce in fretta. Una sfumatura
-    simmetrica torna a sembrare plastica.
-
-    LA SPAZZOLATURA E' UN SECONDO STRATO, righe da un pixel ogni tre, a un'opacita' cosi' bassa da
-    non vedersi come righe: si vede come materia. Nella stessa direzione della luce, perche' e' il
-    verso in cui un metallo viene spazzolato e in cui i suoi riflessi si allungano. A un'opacita'
-    piu' alta diventerebbe una trama, e una trama su un'interfaccia e' rumore sotto al testo.
-
-    IL COLORE RESTA --solid, cioe' quello del riquadro: e' l'anodizzazione, non la vernice. Ogni
-    tessera resta del proprio colore e cambia solo il modo in cui lo restituisce - che e' anche cio'
-    che tiene in piedi la regola del fianco, perche' fianco e faccia continuano a essere la stessa
-    materia.
-  */
-  /*
-    IN PIXEL E NON IN PERCENTUALE, ed e' la correzione che ha rimesso in piedi l'effetto.
-
-    Le fermate erano percentuali, quindi la stessa sfumatura si comprimeva in novanta pixel su una
-    casella e si stirava su seicento in una carta alta. Su una casella si leggeva come un riflesso;
-    su una carta diventava una transizione cosi' lenta da non essere piu' luce - solo un colore che
-    cambia. Riferito esattamente cosi': "sui box piu' grandi non va bene, e' troppo lunga la
-    sfumatura e sembra solo scolorito e slavato; dagli la stessa lunghezza e gradiente dei box piu'
-    piccoli."
-
-    UN RIFLESSO HA UNA LUNGHEZZA SUA, non una frazione dell'oggetto. La luce che batte sul bordo alto
-    di una lastra illumina i primi centimetri allo stesso modo, che la lastra sia alta dieci
-    centimetri o un metro. Adesso e' cosi': settantotto pixel di lucentezza dal bordo alto e
-    sessantaquattro di spegnimento da quello basso, su ogni riquadro, e nel mezzo il colore proprio.
-
-    TRE STRATI INVECE DI UNA SFUMATURA SOLA, ed e' cio' che rende possibile ancorare i due capi: la
-    lucentezza parte dal bordo alto, lo spegnimento parte da quello basso - 348 gradi e' 168 piu'
-    mezzo giro, cioe' lo stesso asse letto dall'altra parte - e sotto c'e' il colore pieno. Con una
-    sfumatura sola i due capi sono legati fra loro e uno dei due deve cedere.
-
-    In bianco e nero con alfa e non in color-mix: cosi' gli stessi due strati funzionano su qualunque
-    --solid, compreso quello tinto del giorno con una data segnata, senza una variante per colore.
-  */
-  --metal-face:
-    repeating-linear-gradient(
-      168deg,
-      rgba(255, 255, 255, .016) 0 1px,
-      rgba(0, 0, 0, 0) 1px 3px),
-    linear-gradient(
-      168deg,
-      rgba(255, 255, 255, .085) 0,
-      rgba(255, 255, 255, .036) 26px,
-      rgba(255, 255, 255, 0) 78px),
-    linear-gradient(
-      348deg,
-      rgba(0, 0, 0, .17) 0,
-      rgba(0, 0, 0, 0) 64px),
-    linear-gradient(var(--solid), var(--solid));
-
-  --lift-edge:
-    1px 1px 0 0 color-mix(in srgb, var(--solid) 90%, #000),
-    2px 2px 0 0 color-mix(in srgb, var(--solid) 80%, #000),
-    3px 3px 0 0 color-mix(in srgb, var(--solid) 70%, #000),
-    4px 4px 0 0 color-mix(in srgb, var(--solid) 62%, #000);
-  --lift-edge-sm:
-    1px 1px 0 0 color-mix(in srgb, var(--solid) 89%, #000),
-    2px 2px 0 0 color-mix(in srgb, var(--solid) 77%, #000),
-    3px 3px 0 0 color-mix(in srgb, var(--solid) 66%, #000);
-  --lift-edge-xs:
-    1px 1px 0 0 color-mix(in srgb, var(--solid) 88%, #000),
-    2px 2px 0 0 color-mix(in srgb, var(--solid) 74%, #000);
 
   --shadow-card:
     0 1px 2px rgba(0, 0, 0, .34),
@@ -484,6 +404,164 @@
   --sans: 'Jost', Futura, 'Century Gothic', 'Avenir Next', sans-serif;
   --cond: 'Jost', Futura, 'Century Gothic', 'Avenir Next', sans-serif;
 }
+
+/* ---------- perche' queste quattro non stanno in :root con tutto il resto ----------
+
+   UN var() DENTRO UNA CUSTOM PROPERTY SI RISOLVE DOVE LA CUSTOM PROPERTY E' DICHIARATA, non dove
+   viene usata. --metal-face e le tre rampe del fianco leggono --solid: dichiarate su :root, quel
+   --solid e' quello di :root, e ci resta anche quando l'elemento che le usa ne ha dichiarato un
+   altro tre righe sopra. Il risultato non e' un errore visibile: la faccia si disegna, il fianco si
+   disegna, semplicemente sono sempre del colore della pagina. Ogni `--solid:` scritto su un
+   elemento in questo foglio - la carta, la casella, la colonna della settimana, il giorno con una
+   gara - non ha mai fatto niente, e nessuno se ne e' accorto perche' il valore di ripiego e' un
+   colore che ci sta bene dappertutto.
+
+   E' venuto fuori dando la faccia dell'accento alle caselle dell'ultima seduta: --solid calcolava
+   #ff009f, e la tessera restava blu notte. La stessa regola cercata con un misurino invece che con
+   uno screenshot - a occhio quella tessera era semplicemente "un po' spenta".
+
+   Dichiarandole su `*` ogni elemento le ricalcola con il PROPRIO --solid, che e' quello che il
+   foglio ha sempre creduto di fare. --solid resta su :root, perche' quello si eredita davvero ed e'
+   il valore di ripiego per i novantanove elementi che non lo toccano.
+
+   Le ombre che NON leggono --solid (--shadow-card, --edge-lit, --shadow-panel) restano dov'erano:
+   non hanno questo problema e ricalcolarle su ogni elemento sarebbe lavoro per niente. */
+*, *::before, *::after {
+  /*
+    ---------- la faccia metallica ----------
+
+    "Fai un test e dagli un aspetto metallico."
+
+    UN METALLO NON HA UN COLORE, HA UNA CURVA DI LUCE. E' questa la differenza con una superficie
+    opaca: la plastica restituisce quasi lo stesso tono da ogni angolo - una sfumatura da chiaro a
+    scuro e basta - mentre il metallo riflette, quindi lungo la faccia si alternano una fascia molto
+    chiara dove la luce batte di striscio, il tono proprio, e una parte che si spegne in fretta dove
+    la superficie si volta. Cinque fermate e non due: sono loro il metallo, non il grigio.
+
+    LA FASCIA CHIARA NON STA IN CIMA MA POCO SOTTO, al diciotto per cento. Una lucentezza attaccata
+    al bordo si legge come un filo di luce sul bordo - che c'e' gia', ed e' un'altra cosa. Staccata,
+    si legge come un riflesso sulla faccia, ed e' quello che fa sembrare la superficie curva e
+    lucida invece che stampata.
+
+    LO SPEGNIMENTO E' PIU' RAPIDO DELLA SALITA: il metallo perde luce in fretta. Una sfumatura
+    simmetrica torna a sembrare plastica.
+
+    LA SPAZZOLATURA E' UN SECONDO STRATO, righe da un pixel ogni tre, a un'opacita' cosi' bassa da
+    non vedersi come righe: si vede come materia. Nella stessa direzione della luce, perche' e' il
+    verso in cui un metallo viene spazzolato e in cui i suoi riflessi si allungano. A un'opacita'
+    piu' alta diventerebbe una trama, e una trama su un'interfaccia e' rumore sotto al testo.
+
+    IL COLORE RESTA --solid, cioe' quello del riquadro: e' l'anodizzazione, non la vernice. Ogni
+    tessera resta del proprio colore e cambia solo il modo in cui lo restituisce - che e' anche cio'
+    che tiene in piedi la regola del fianco, perche' fianco e faccia continuano a essere la stessa
+    materia.
+  */
+  /*
+    IN PIXEL E NON IN PERCENTUALE, ed e' la correzione che ha rimesso in piedi l'effetto.
+
+    Le fermate erano percentuali, quindi la stessa sfumatura si comprimeva in novanta pixel su una
+    casella e si stirava su seicento in una carta alta. Su una casella si leggeva come un riflesso;
+    su una carta diventava una transizione cosi' lenta da non essere piu' luce - solo un colore che
+    cambia. Riferito esattamente cosi': "sui box piu' grandi non va bene, e' troppo lunga la
+    sfumatura e sembra solo scolorito e slavato; dagli la stessa lunghezza e gradiente dei box piu'
+    piccoli."
+
+    UN RIFLESSO HA UNA LUNGHEZZA SUA, non una frazione dell'oggetto. La luce che batte sul bordo alto
+    di una lastra illumina i primi centimetri allo stesso modo, che la lastra sia alta dieci
+    centimetri o un metro. Adesso e' cosi': settantotto pixel di lucentezza dal bordo alto e
+    sessantaquattro di spegnimento da quello basso, su ogni riquadro, e nel mezzo il colore proprio.
+
+    TRE STRATI INVECE DI UNA SFUMATURA SOLA, ed e' cio' che rende possibile ancorare i due capi: la
+    lucentezza parte dal bordo alto, lo spegnimento parte da quello basso - 348 gradi e' 168 piu'
+    mezzo giro, cioe' lo stesso asse letto dall'altra parte - e sotto c'e' il colore pieno. Con una
+    sfumatura sola i due capi sono legati fra loro e uno dei due deve cedere.
+
+    In bianco e nero con alfa e non in color-mix: cosi' gli stessi due strati funzionano su qualunque
+    --solid, compreso quello tinto del giorno con una data segnata, senza una variante per colore.
+  */
+  --metal-face:
+    repeating-linear-gradient(
+      168deg,
+      rgba(255, 255, 255, .016) 0 1px,
+      rgba(0, 0, 0, 0) 1px 3px),
+    linear-gradient(
+      168deg,
+      rgba(255, 255, 255, .085) 0,
+      rgba(255, 255, 255, .036) 26px,
+      rgba(255, 255, 255, 0) 78px),
+    linear-gradient(
+      348deg,
+      rgba(0, 0, 0, .17) 0,
+      rgba(0, 0, 0, 0) 64px),
+    linear-gradient(var(--solid), var(--solid));
+
+  --lift-edge:
+    1px 1px 0 0 color-mix(in srgb, var(--solid) 90%, #000),
+    2px 2px 0 0 color-mix(in srgb, var(--solid) 80%, #000),
+    3px 3px 0 0 color-mix(in srgb, var(--solid) 70%, #000),
+    4px 4px 0 0 color-mix(in srgb, var(--solid) 62%, #000);
+  --lift-edge-sm:
+    1px 1px 0 0 color-mix(in srgb, var(--solid) 89%, #000),
+    2px 2px 0 0 color-mix(in srgb, var(--solid) 77%, #000),
+    3px 3px 0 0 color-mix(in srgb, var(--solid) 66%, #000);
+  --lift-edge-xs:
+    1px 1px 0 0 color-mix(in srgb, var(--solid) 88%, #000),
+    2px 2px 0 0 color-mix(in srgb, var(--solid) 74%, #000);
+}
+
+/* Le stesse quattro in chiaro. La lista di selettori e' quella del blocco del tema con ` *` in coda:
+   piu' specifica del `*` nudo, quindi vince, ed e' l'unico modo di tenerle per elemento in tutti e
+   due i temi. Il :root da solo c'e' perche' `*` prende anche <html>, e senza di lui la radice
+   resterebbe con i valori del tema scuro. */
+:root:has(.lp-theme-light:checked),
+:root:has(.lp-theme-light:checked) *,
+:root:has(.lp-theme-light:checked) *::before,
+:root:has(.lp-theme-light:checked) *::after,
+:root[data-theme="light"],
+:root[data-theme="light"] *,
+:root[data-theme="light"] *::before,
+:root[data-theme="light"] *::after {
+  /* Gli stessi tre strati, molto piu' leggeri: su un fondo chiaro un'ombra che regge in modalita'
+     scura diventa una macchia sporca. Il filo chiaro sul bordo qui non serve - un bianco su un
+     bianco non e' luce, e' niente - quindi e' un filo scuro appena accennato, che e' come si legge
+     lo spessore di un oggetto chiaro su un piano chiaro. */
+  /* La stessa rampa, molto piu' corta. Su una faccia bianca il 62% verso il nero e' un grigio medio:
+     il fianco peserebbe piu' della tessera, e una tessera il cui spessore e' piu' scuro del piano su
+     cui poggia non si legge come sollevata, si legge come un buco. */
+  /* Su fondo chiaro la lucentezza e' la meta' e lo spegnimento un terzo: su una faccia bianca un
+     bianco piu' bianco non e' un riflesso, e' uno strappo - e una scura di troppo fa una macchia. La
+     spazzolatura passa a righe scure, perche' su un metallo chiaro il solco e' l'ombra e non la
+     luce. */
+  /* Le stesse lunghezze, con la luce quasi tolta e l'ombra dimezzata: su una faccia bianca un bianco
+     piu' bianco non e' un riflesso, e' uno strappo. */
+  --metal-face:
+    repeating-linear-gradient(
+      168deg,
+      rgba(16, 16, 28, .012) 0 1px,
+      rgba(0, 0, 0, 0) 1px 3px),
+    linear-gradient(
+      168deg,
+      rgba(255, 255, 255, .75) 0,
+      rgba(255, 255, 255, .30) 26px,
+      rgba(255, 255, 255, 0) 78px),
+    linear-gradient(
+      348deg,
+      rgba(16, 16, 28, .045) 0,
+      rgba(16, 16, 28, 0) 64px),
+    linear-gradient(var(--solid), var(--solid));
+  --lift-edge:
+    1px 1px 0 0 color-mix(in srgb, var(--solid) 95%, #000),
+    2px 2px 0 0 color-mix(in srgb, var(--solid) 90%, #000),
+    3px 3px 0 0 color-mix(in srgb, var(--solid) 85%, #000),
+    4px 4px 0 0 color-mix(in srgb, var(--solid) 81%, #000);
+  --lift-edge-sm:
+    1px 1px 0 0 color-mix(in srgb, var(--solid) 94%, #000),
+    2px 2px 0 0 color-mix(in srgb, var(--solid) 89%, #000),
+    3px 3px 0 0 color-mix(in srgb, var(--solid) 84%, #000);
+  --lift-edge-xs:
+    1px 1px 0 0 color-mix(in srgb, var(--solid) 93%, #000),
+    2px 2px 0 0 color-mix(in srgb, var(--solid) 87%, #000);
+}
 /* La rotazione vera, dove la sintassi relativa esiste. Fuori di qui resta la mescola, che e' un
    ripiego e non un errore: si vede un colore in meno, non un colore sbagliato. */
 @supports (color: oklch(from red l c h)) {
@@ -547,46 +625,6 @@
   --bar: rgba(255, 255, 255, .98);
   --panel: #ffffff;
   --scrim: rgba(16, 16, 28, .38);
-  /* Gli stessi tre strati, molto piu' leggeri: su un fondo chiaro un'ombra che regge in modalita'
-     scura diventa una macchia sporca. Il filo chiaro sul bordo qui non serve - un bianco su un
-     bianco non e' luce, e' niente - quindi e' un filo scuro appena accennato, che e' come si legge
-     lo spessore di un oggetto chiaro su un piano chiaro. */
-  /* La stessa rampa, molto piu' corta. Su una faccia bianca il 62% verso il nero e' un grigio medio:
-     il fianco peserebbe piu' della tessera, e una tessera il cui spessore e' piu' scuro del piano su
-     cui poggia non si legge come sollevata, si legge come un buco. */
-  /* Su fondo chiaro la lucentezza e' la meta' e lo spegnimento un terzo: su una faccia bianca un
-     bianco piu' bianco non e' un riflesso, e' uno strappo - e una scura di troppo fa una macchia. La
-     spazzolatura passa a righe scure, perche' su un metallo chiaro il solco e' l'ombra e non la
-     luce. */
-  /* Le stesse lunghezze, con la luce quasi tolta e l'ombra dimezzata: su una faccia bianca un bianco
-     piu' bianco non e' un riflesso, e' uno strappo. */
-  --metal-face:
-    repeating-linear-gradient(
-      168deg,
-      rgba(16, 16, 28, .012) 0 1px,
-      rgba(0, 0, 0, 0) 1px 3px),
-    linear-gradient(
-      168deg,
-      rgba(255, 255, 255, .75) 0,
-      rgba(255, 255, 255, .30) 26px,
-      rgba(255, 255, 255, 0) 78px),
-    linear-gradient(
-      348deg,
-      rgba(16, 16, 28, .045) 0,
-      rgba(16, 16, 28, 0) 64px),
-    linear-gradient(var(--solid), var(--solid));
-  --lift-edge:
-    1px 1px 0 0 color-mix(in srgb, var(--solid) 95%, #000),
-    2px 2px 0 0 color-mix(in srgb, var(--solid) 90%, #000),
-    3px 3px 0 0 color-mix(in srgb, var(--solid) 85%, #000),
-    4px 4px 0 0 color-mix(in srgb, var(--solid) 81%, #000);
-  --lift-edge-sm:
-    1px 1px 0 0 color-mix(in srgb, var(--solid) 94%, #000),
-    2px 2px 0 0 color-mix(in srgb, var(--solid) 89%, #000),
-    3px 3px 0 0 color-mix(in srgb, var(--solid) 84%, #000);
-  --lift-edge-xs:
-    1px 1px 0 0 color-mix(in srgb, var(--solid) 93%, #000),
-    2px 2px 0 0 color-mix(in srgb, var(--solid) 87%, #000);
   --shadow-card:
     0 1px 2px rgba(16, 16, 28, .07),
     0 4px 8px -2px rgba(16, 16, 28, .08),
@@ -3926,34 +3964,15 @@ a.memory-card:hover .memory-more { color: var(--accent-text); }
 
 /* ---------- activity detail ---------- */
 .detail-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
-.metric-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 18px; }
-/* Le caselle dell'ultima seduta: stessa tessera delle .tile, stesso spessore del proprio colore. */
-.metric {
-  --solid: var(--field);
-  background: var(--metal-face);
-  border: 1px solid var(--line-soft);
-  border-radius: var(--r-sm);
-  padding: 13px 15px;
-  box-shadow:
-    var(--edge-lit),
-    var(--lift-edge-sm),
-    0 1px 2px rgba(0, 0, 0, .22),
-    0 4px 8px -3px rgba(0, 0, 0, .24);
-}
-:root[data-theme="light"] .metric {
-  box-shadow:
-    var(--edge-lit),
-    var(--lift-edge-sm),
-    0 1px 2px rgba(16, 16, 28, .06),
-    0 4px 8px -3px rgba(16, 16, 28, .07);
-}
-.metric-value {
-  display: block;
-  font-size: 23px;
-  font-weight: 800;
-  margin-top: 5px;
-  letter-spacing: -.3px;
-}
+/* Le caselle di questa pagina e quelle dell'ultima seduta sono LA STESSA COSA - stessa griglia,
+   stesse classi, stessi dati (distanza, durata, passo, frequenza) - e per mesi sono state scritte
+   due volte, qui e nella sezione dell'ultima seduta trecento righe piu' in basso. Due regole con la
+   stessa specificita': vinceva la seconda, e questa era gia' mezza morta senza che si vedesse.
+   Il tentativo di dare la faccia dell'accento alle caselle e' finito qui e non e' comparso a
+   schermo, il che e' esattamente il modo in cui un duplicato si fa pagare.
+
+   Una definizione sola, e sta dove sta il componente: cerca `.metric-grid` nella sezione
+   "ultima seduta". Qui non resta niente. */
 .chart-box { position: relative; height: 210px; margin-top: 18px; }
 .chart-hint { font-size: 12.5px; margin-top: 12px; }
 
@@ -4885,8 +4904,19 @@ input[type="file"]:hover { border-color: var(--accent-line); }
   one class. Measured the hard way - the swatches first rendered as the bar's dark pills with no
   colour at all, because the generic rule won.
 */
+/* NON posizionato, ed e' la correzione di un difetto vero: "aggiusta l'editor palette perche' e'
+   sbordato".
+
+   Era position: relative, quindi il pannello appeso sotto si misurava su QUESTO controllo - largo
+   una quarantina di pixel e appoggiato al bordo destro della barra. Ancorato a destra, cresceva
+   verso sinistra: con sette pastiglie da quarantaquattro pixel l'una arrivava a trecentotrenta, e su
+   un telefono da trecentonovanta il suo bordo sinistro finiva FUORI dallo schermo. Nessun valore era
+   sbagliato: era sbagliato il righello.
+
+   Senza position, il pannello si misura su nav.top - la barra intera, larga al massimo 520 e mai
+   piu' del telefono - e left/right a zero lo fanno largo quanto lei. Da li' non puo' uscire, perche'
+   non c'e' piu' un "fuori": il suo contenitore E' la pagina. */
 .appearance {
-  position: relative;
   margin: 0 4px 0 0;
 }
 
@@ -4936,7 +4966,11 @@ input[type="file"]:hover { border-color: var(--accent-line); }
 */
 .appearance .appearance-panel {
   position: absolute;
-  right: 0;
+  /* Larghi quanto la barra, non quanto il pulsante: vedi il commento su .appearance. Otto pixel per
+     parte e non zero: il contenitore e' la barra, e la barra arriva al bordo dello schermo - un
+     pannello incollato al vetro si legge come tagliato anche quando e' intero. */
+  left: 8px;
+  right: 8px;
   top: calc(100% + 8px);
   z-index: 40;
   display: flex;
@@ -4950,8 +4984,20 @@ input[type="file"]:hover { border-color: var(--accent-line); }
 }
 
 /* No gap: each button already carries 13px of padding on every side, so the dots sit 26px apart
-   with 44px of target between their centres and nothing overlaps. */
-.appearance .appearance-row { display: flex; align-items: center; gap: 0; }
+   with 44px of target between their centres and nothing overlaps.
+
+   E va a capo, che e' la seconda meta' della correzione dello sbordamento. Sette pastiglie stanno in
+   una riga su un telefono stretto, otto no - ed era esattamente con otto che il pannello e' uscito
+   dallo schermo. Con il ritorno a capo una tavolozza in piu' aggiunge una riga al pannello invece di
+   allargarlo oltre la pagina: il difetto non puo' tornare aggiungendo un colore. Centrate, perche'
+   una seconda riga di tre allineata a sinistra si legge come una fila interrotta. */
+.appearance .appearance-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0;
+}
 
 /* The dots carry their colour as a literal hex rather than var(--accent): each one has to show the
    colour it *would* switch to, and reading them from the current accent would paint four identical
@@ -6798,23 +6844,68 @@ input, select, textarea { color-scheme: inherit; }
   grid-template-columns: 1fr 1fr;
   gap: 10px;
 }
+/* ---------- le caselle sono nel colore dell'accento ----------
+
+   "Queste schede facciamole dello stesso colore dell'accento, modifica di conseguenza i colori, i
+   due font e le icone dentro."
+
+   TUTTO QUELLO CHE STA DENTRO CAMBIA CON LA FACCIA, e non e' una rifinitura da fare dopo: prima
+   l'etichetta era --mut2 (un grigio spento) e l'icona era l'accento stesso. Su un riempimento
+   dell'accento la prima diventa illeggibile e la seconda sparisce del tutto - un'icona del colore
+   del fondo su cui sta e' un'icona che non c'e'. Quando cambia il fondo cambiano tutti e tre.
+
+   --on-accent e' "il colore che si legge sull'accento": scuro sui sei fluorescenti, chiaro
+   sull'unica tavolozza con l'accento scuro. Una riga sola copre le otto tavolozze, ed e' la stessa
+   lezione gia' pagata sui cerchi della striscia della settimana - l'inchiostro si sceglie da cio'
+   che c'e' SOTTO, non dal tema.
+
+   L'ETICHETTA E' ATTENUATA E IL VALORE NO. La gerarchia fra i due c'era gia' (grigio contro bianco)
+   e va conservata, ma non si puo' piu' ottenere con un grigio: su una faccia colorata un grigio e'
+   un terzo colore. Si ottiene con la stessa tinta a due opacita' diverse, che e' come si attenua
+   qualcosa che sta SOPRA una superficie invece che accanto.
+
+   --solid segue la faccia, quindi il fianco della tessera e' l'accento scurito: la regola del
+   domino vale anche qui, ed e' cio' che tiene la casella un oggetto solido invece di una macchia
+   di colore. */
 .metric {
+  --solid: var(--accent);
+  --ico-tint: var(--on-accent);
   display: flex;
   flex-direction: column;
   gap: 4px;
-  padding: 12px 14px;
-  border: 1px solid var(--line-soft);
-  border-radius: 12px;
   min-width: 0;
+  padding: 13px 15px;
+  /* L'inchiostro sta sulla tessera e scende per eredita'. Il valore, il giudizio della seduta e la
+     riga d'attesa sono tre figli diversi scritti in tre punti lontani del foglio: dichiararlo su
+     ognuno vuol dire che il quarto, quando arrivera', sara' l'unico grigio su un fondo colorato. */
+  color: var(--on-accent);
+  background: var(--metal-face);
+  border: 1px solid color-mix(in srgb, var(--on-accent) 16%, transparent);
+  border-radius: var(--r-sm);
+  box-shadow:
+    var(--edge-lit),
+    var(--lift-edge-sm),
+    0 1px 2px rgba(0, 0, 0, .22),
+    0 4px 8px -3px rgba(0, 0, 0, .24);
+}
+:root[data-theme="light"] .metric {
+  box-shadow:
+    var(--edge-lit),
+    var(--lift-edge-sm),
+    0 1px 2px rgba(16, 16, 28, .06),
+    0 4px 8px -3px rgba(16, 16, 28, .07);
 }
 .metric-label {
   font-family: var(--cond);
   font-size: 12px;
   letter-spacing: 1.3px;
   text-transform: uppercase;
-  color: var(--mut2);
+  color: color-mix(in srgb, var(--on-accent) 76%, transparent);
 }
 .metric-value { font-size: 15px; font-variant-numeric: tabular-nums; }
+/* .muted e' un grigio pensato per una superficie neutra: sopra l'accento e' un terzo colore.
+   La riga d'attesa si attenua con la stessa tinta del resto, come l'etichetta. */
+.metric .muted { color: color-mix(in srgb, var(--on-accent) 72%, transparent); }
 
 /*
   The one figure on this card that is an opinion: BUONA, OTTIMA, SCARSA.
@@ -7647,8 +7738,13 @@ input, select, textarea { color-scheme: inherit; }
   width: 13px;
   height: 13px;
   color: var(--ico-tint, var(--accent));
-  opacity: .85;
 }
+/* L'85% attenua un accento appoggiato su una superficie neutra. Sulla faccia dell'accento l'icona
+   e' gia' della stessa famiglia del fondo e attenuarla la fa solo sbiadire, quindi resta piena -
+   ed e' scritto qui, accanto all'altra, perche' le due regole hanno la stessa specificita' e la
+   prima volta ha vinto questa: la dichiarazione lontana trecento righe piu' su non si vedeva. */
+.tile-label > .ico { opacity: .85; }
+.metric-label > .ico { opacity: 1; }
 
 /* ---------- rimosso: la pastiglia "online" ----------
 

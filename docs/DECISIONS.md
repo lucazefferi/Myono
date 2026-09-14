@@ -6411,3 +6411,80 @@ di rimetterlo verde era aggiornare il nome a mano, cioè rifare ogni volta un la
 meglio. È la trappola della «costante che si muove», applicata a un percorso invece che a un numero.
 
 Adesso cerca l'ultima migrazione che nomina il vincolo, che è per definizione quella in vigore.
+
+---
+
+## 2026-09-14 (32) — Le caselle dell'ultima seduta nel colore dell'accento, e il difetto che le teneva spente
+
+*«Queste schede facciamole dello stesso colore dell'accento (modifica di conseguenza i colori, i due
+font e le icone dentro).»*
+
+La casella diventa una tessera color accento: `--solid: var(--accent)`, inchiostro `--on-accent`,
+etichetta **la stessa tinta al 76%** invece che il grigio `--mut2` — su una faccia colorata un grigio è
+un terzo colore, e la gerarchia fra etichetta e valore si ottiene con due opacità della stessa tinta,
+che è come si attenua qualcosa che sta *sopra* una superficie invece che accanto. L'icona passa da
+`--accent` (che sul proprio colore è un'icona che non c'è) a `--on-accent`, e torna piena: l'85% serviva
+ad attenuare un accento appoggiato su una superficie neutra.
+
+L'inchiostro è dichiarato **una volta sola sulla tessera** e scende per eredità. Il valore, il giudizio
+della seduta (`BUONA`) e la riga d'attesa sono tre figli scritti in tre punti lontani del foglio:
+dichiararlo su ognuno vuol dire che il quarto, quando arriverà, sarà l'unico grigio su fondo colorato.
+
+### Il difetto vero: un `var()` dentro una custom property si risolve dove è **dichiarata**
+
+La prima stesura non è comparsa a schermo. Misurato: `--solid` calcolava `#ff009f`, `--accent`
+calcolava `#ff009f`, e l'ultimo strato di `--metal-face` disegnava `rgb(14, 22, 37)` — il blu notte
+della pagina.
+
+`--metal-face` e le tre rampe `--lift-edge*` leggono `--solid`, ed erano dichiarate su `:root`. Un
+`var()` dentro una custom property viene sostituito **al momento in cui si calcola quella custom
+property**, cioè su `:root`: il valore che poi eredita agli elementi ha già il `--solid` della radice
+incollato dentro. Ogni `--solid:` scritto su un elemento in quel foglio — la carta, `.tile`, la colonna
+della settimana, il giorno con una gara, la barra — **non ha mai fatto niente**.
+
+Non si rompe niente, ed è questo il punto: la faccia si disegna, il fianco si disegna, sono solo sempre
+del colore della pagina. Il valore di ripiego è `--surface-2`, che sta bene dappertutto, quindi per
+mesi «la regola del domino» è sembrata funzionare. È venuto fuori solo perché l'accento è un colore che
+con la pagina non si confonde — e con un misurino, non con uno screenshot: a occhio quella tessera era
+«un po' spenta».
+
+La cura è dichiararle su `*` (più i due pseudo), così ogni elemento le ricalcola con il **proprio**
+`--solid`. `--solid` resta su `:root`, perché quello si eredita davvero ed è il ripiego dei
+novantanove elementi che non lo toccano. Le ombre che non leggono `--solid` — `--shadow-card`,
+`--edge-lit`, `--shadow-panel` — restano dov'erano: non hanno il problema, e ricalcolarle su ogni
+elemento sarebbe lavoro per niente.
+
+`SolidIsPerElementTest` lo tiene fermo, ed è nato guardando da che parte si sarebbe rotto: rimettere
+quelle quattro righe in `:root` sembra più ordinato e non rompe niente di visibile. Toglie i commenti
+prima di cercare, perché il commento che spiega il difetto nomina `:root` e `--metal-face` più volte —
+la trappola di sempre.
+
+### Effetti collaterali, guardati uno per uno
+
+Riparando il meccanismo, gli otto `--solid` per elemento si sono accesi tutti insieme. Reso in
+Chromium prima e dopo, affiancato, nei due temi: `.tile` e la colonna della settimana prendono la
+faccia di `--field` (una velatura invece del blu pieno) e il loro fianco diventa più leggero;
+`.running-workout`, `.next-planned` e `.week-next-event` prendono l'8-9% di accento che il foglio
+dichiarava da sempre. Nessuna regressione, e tutte e sette le tavolozze rese nei due temi: l'inchiostro
+regge anche su volt e su bianco e nero, che sono i due estremi.
+
+### Un duplicato che il difetto teneva nascosto
+
+`.metric` era scritta **due volte**, nella sezione «activity detail» e trecento righe più in basso in
+quella dell'ultima seduta: stessa specificità, vinceva la seconda, e la prima era già mezza morta senza
+che si vedesse. La faccia dell'accento era finita in quella morta. Sono le stesse caselle — stessa
+griglia, stesse classi, stessi dati — e adesso sono una definizione sola, dove sta il componente.
+
+### E l'editor della palette che sbordava
+
+*«Aggiusta editor palette perché è sbordato.»* Il pannello era `position: absolute` dentro un
+`.appearance` `position: relative`: si misurava su una pastiglia larga una quarantina di pixel
+appoggiata al bordo destro della barra, e crescendo verso sinistra con sette pastiglie da 44 arrivava a
+330 — su un telefono da 390 il bordo sinistro finiva **fuori**. Nessun valore era sbagliato: era
+sbagliato il righello. Tolto `position` da `.appearance`, il pannello si misura su `nav.top`, che è
+largo al massimo 520 ed è centrato, e da lì non può uscire.
+
+`LanguageSwitcherTest` è stato **ripuntato**, non cancellato: controllava che `.appearance` fosse
+posizionato, adesso controlla che lo sia `nav.top`. Quello che deve restare vero è che *qualcosa* lo
+sia — senza nessun antenato posizionato il pannello si misurerebbe sulla finestra e su un desktop la
+attraverserebbe tutta.

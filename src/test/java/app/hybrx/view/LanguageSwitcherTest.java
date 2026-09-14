@@ -150,6 +150,13 @@ class LanguageSwitcherTest {
      * <p>Nothing failed: the stylesheet was still valid CSS, because a selector followed by another
      * selector is a group and not an error. That is why this is asserted rather than assumed, and
      * why the rule now names one selector — a group cannot lose a member and keep its body.
+     *
+     * <p>The containing block moved once, on purpose: it used to be {@code .appearance} itself, and
+     * the panel measured against a pill forty pixels wide at the right-hand edge of the bar — so it
+     * grew leftwards and its left edge landed off a 390px screen. It is {@code nav.top} now, which is
+     * capped at 520px and centred, so the panel cannot be wider than the bar. What this test has to
+     * keep true is that <em>something</em> is positioned: with no positioned ancestor at all the
+     * panel would measure against the viewport and span a desktop window end to end.
      */
     @Test
     @DisplayName("the theme panel opens over the page, not inside the bar")
@@ -167,7 +174,7 @@ class LanguageSwitcherTest {
                 .contains("top: calc(100% + 8px)")
                 .contains("z-index: 40");
         assertThat(css)
-                .as("and the button is the box it is positioned against")
-                .contains(".appearance {\n  position: relative;");
+                .as("and nav.top is the box it is positioned against")
+                .contains("nav.top {\n  position: relative;");
     }
 }

@@ -179,6 +179,16 @@ renders them for real — a malformed choice format throws at render time and lo
 When the sentence it guards is deleted, **move the test to another counted key** rather than deleting
 it with the keys.
 
+**A `var()` inside a custom property resolves where the property is *declared*, not where it is
+used.** `--metal-face` and the `--lift-edge*` ramps read `--solid`. Declared on `:root`, they read
+`:root`'s `--solid` and keep it after inheriting — so every per-element `--solid:` in the sheet (the
+card, `.tile`, the week column, a day with a race) did nothing for months. Nothing breaks: the face
+paints, the side paints, they are simply always the page's colour, and the fallback is a colour that
+suits everywhere. It surfaced only on an accent fill, and only under measurement — by eye the tile was
+just "a bit dull". Composites that read `--solid` are declared on `*` so each element recomputes them;
+`--solid` itself stays on `:root`, because that one really does inherit. `SolidIsPerElementTest` guards
+it. The general rule: **a variable that is read by another variable is read once, at the top.**
+
 **A test that pins a moving constant breaks itself.** `assertThat(source).contains("ADVICE_GENERATION
 = \"g12\"")` passes once and then fails on the next bump, over a change it has nothing to do with —
 and the cheapest way to make it green again is to delete the assertion, which is how a rule written
