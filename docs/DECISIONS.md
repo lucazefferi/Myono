@@ -7087,3 +7087,25 @@ e la prima cosa che una seduta deve dire è quando.
    summary` vale tre classi: le mie `.menu-group > summary` non arrivavano, e il triangolino usciva
    come una barretta verticale mentre le intestazioni restavano grigie. Visto rendendo il cassetto,
    non leggendo il foglio.
+
+### Postilla — due spostamenti, e quello che insegnano sul raggruppare
+
+*«Alimentazione sotto Schede palestra. Sincronizza e carica file .FIT fuori, singoli, sotto
+Profilo.»*
+
+Il secondo è il più interessante, perché disfa un raggruppamento che avevo fatto con un ragionamento
+giusto. Le sincronizzazioni e il caricamento dei `.FIT` stavano dentro *Allenamenti* accanto allo
+storico, perché rispondono alla stessa domanda: **come entra qui dentro un allenamento**. È vero, e
+non basta.
+
+Quello che conta in un menu non è di cosa parla una voce, è **quando la si tocca**. Strava si collega
+una volta e non ci si torna più; tutto il resto di quel gruppo si apre ogni settimana. Un gruppo che
+si consulta spesso non si porta dietro due voci che si visitano una volta l'anno — le allunga e
+basta.
+
+Restano **singole e non un terzo gruppo**: due voci sotto un'intestazione sono tre righe per
+arrivare a due posti, e a quel punto l'intestazione costa più di quanto risparmia.
+
+E restano nel menu, che è la cosa che conta davvero: `/import` non ha nessun'altra porta in tutta
+l'applicazione, è già uscita due volte da due commit ragionevoli, e `SideMenuTest` la nomina apposta
+invece di limitarsi a contarla.
