@@ -82,6 +82,40 @@ class TheWeekIsBlocksNotRowsTest {
     }
 
     /**
+     * Il piu' e' l'ultimo elemento della colonna e ci deve restare.
+     *
+     * <p>Segnalato cosi': <i>"spostando una seduta il + si sposta, deve rimanere fisso sotto"</i> —
+     * e non era il piu' a muoversi, era la seduta a scavalcarlo. Il rilascio faceva
+     * {@code appendChild}, quindi una seduta lasciata cadere finiva in coda al giorno, cioe' dopo di
+     * lui.
+     *
+     * <p>Il foglio di stile non poteva rimediare: {@code margin-top: auto} spinge il piu' in basso ma
+     * non lo rimette in coda all'ordine del documento, e {@code order} avrebbe separato ordine visivo
+     * e ordine del documento proprio nel modulo che sposta elementi nel documento.
+     */
+    @Test
+    @DisplayName("una seduta lasciata cadere si mette prima del +, non dopo")
+    void aDroppedSessionLandsBeforeThePlus() throws IOException {
+        String js = Files.readString(
+                Path.of("src/main/resources/static/js/app.js"), StandardCharsets.UTF_8);
+
+        assertThat(js)
+                .as("era day.appendChild(item), che lo metteva in coda al giorno")
+                .contains("day.insertBefore(item, day.querySelector('.agenda-add'));");
+        assertThat(js.replaceAll("(?s)/\\*.*?\\*/", ""))
+                .as("e non e' rimasto un appendChild da nessun'altra parte in questo modulo")
+                .doesNotContain("day.appendChild(item)");
+
+        String css = Files.readString(
+                Path.of("src/main/resources/static/css/app.css"), StandardCharsets.UTF_8);
+        int rule = css.indexOf(".agenda-add {");
+        assertThat(rule).isGreaterThan(0);
+        assertThat(css.substring(rule, css.indexOf('}', rule)))
+                .as("in fondo alla colonna, cosi' i piu' dei sette giorni stanno su una riga sola")
+                .contains("margin-top: auto");
+    }
+
+    /**
      * Il campo nascosto resta dentro la seduta e agganciato al modulo del salva per id, perche' e'
      * quello che il trascinamento riscrive - e il salvataggio parte in un post solo, come prima.
      */

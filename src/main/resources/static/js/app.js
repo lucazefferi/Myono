@@ -1626,7 +1626,22 @@
     if (day === from) {
       return false;
     }
-    day.appendChild(item);
+    /*
+      PRIMA DEL PIU', non in fondo alla colonna.
+
+      Era appendChild, e il piu' e' l'ultimo elemento del giorno: una seduta lasciata cadere finiva
+      DOPO di lui. "Spostando una seduta il + si sposta, deve rimanere fisso sotto" - e non era il
+      piu' a muoversi, era la seduta a scavalcarlo.
+
+      Il foglio di stile non poteva rimediare da solo: il piu' sta in fondo con margin-top: auto, che
+      lo spinge in basso ma non lo rimette in coda all'ordine del documento. E "order" avrebbe
+      separato ordine visivo e ordine del documento proprio in un modulo che sposta elementi nel
+      documento - il tipo di disallineamento che si paga due volte.
+
+      insertBefore con riferimento nullo si comporta come appendChild, quindi i giorni passati - che
+      il piu' non ce l'hanno - continuano a funzionare senza un ramo in piu'.
+    */
+    day.insertBefore(item, day.querySelector('.agenda-add'));
 
     var field = item.querySelector('.agenda-day-field');
     if (field) {
