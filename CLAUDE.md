@@ -137,7 +137,26 @@ strip the right kind. The fourth was `MessageKeyTest`, on a Thymeleaf comment th
 `#{...}` twice in order to explain why nesting one inside another does not work; the fifth was a
 test asserting a method does *not* call `answer()`, on the comment that says why it must not.
 Notice the pattern: it bites hardest on the assertions that check a thing is **absent**, because the
-comment explaining the absence is the one place the word has to appear.
+comment explaining the absence is the one place the word has to appear. The tenth was a test slicing
+a CSS rule at the first `}`, on the comment inside it that quotes `label { margin: ... }`.
+
+**A bare `contains` finds a name inside a longer name.** `UnusedMessageKeyTest` kept `nav.plan` alive
+for a commit after it left every screen, because the landing page says `landing.nav.plans`. Same
+family as above and in its worst shape: a check that guards an **absence** fails open — nothing goes
+red, dead copy just stays in the bundle. A word boundary on both sides fixed it and immediately
+turned up four more dead keys hiding behind longer ones. Any identifier searched for in text needs
+one.
+
+**`1fr` does not shrink below its content.** The implicit minimum of `1fr` is `min-content`, so one
+long word in one grid cell keeps every column as wide as that word and the grid overflows its card —
+seven days drawn, five visible. `minmax(0, 1fr)`. The same applies to a flex item's `min-width: auto`.
+
+**`label { margin: 16px 0 8px }` reaches a `<label>` that is not a form field.** The agenda's
+discipline circle is a label — it opens its panel with `for` — and inherited twenty-four pixels of
+air, making every column a third taller. Nothing looks broken; it looks "a bit spaced out". Any
+element borrowed from the form vocabulary for a non-form job has to zero the global rule. The general
+form of this and of the `var()`-in-a-custom-property trap is the same: **the failures that survive
+longest are the ones that render.**
 
 **Never nest `#{...}` inside the arguments of another `#{...}`.** It is not a valid expression, and
 the failure is the worst shape available: Thymeleaf stops rendering **mid-page**, the response

@@ -812,9 +812,11 @@ class PlanProposalTest {
                 .contains(".proposal-item {\n  display: flex;\n  align-items: flex-start;\n"
                         + "  gap: 6px;\n  -webkit-user-select: none;\n  user-select: none;\n"
                         + "  -webkit-touch-callout: none;\n}");
+        // Una regola sola con la presa della libreria delle schede: erano tre prese e la terza,
+        // quella dell'agenda, non c'e' piu' - li' si trascina l'icona della seduta.
         assertThat(css)
                 .as("the dots are drawn, so the grip holds no selectable text")
-                .contains(".proposal-grip::before { content: \"\\28FF\"; }");
+                .contains(".proposal-grip::before,\n.plan-grip::before { content: \"\\28FF\"; }");
         assertThat(read(AGENDA))
                 .as("and the markup is empty, which is the half a stylesheet cannot enforce")
                 .contains("th:attr=\"title=#{planned.propose.dragHint}\"></span>");

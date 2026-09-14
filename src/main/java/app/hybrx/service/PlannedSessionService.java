@@ -916,6 +916,25 @@ public class PlannedSessionService {
         public String dayLabel() {
             return day.format(java.time.format.DateTimeFormatter.ofPattern("dd/MM", java.util.Locale.ROOT));
         }
+
+        /**
+         * Il nome corto del giorno, per la colonna.
+         *
+         * <p>In una colonna larga un settimo di telefono "mercoledi'" non ci sta, e lasciarlo andare
+         * a capo spezza la riga dei sette nomi che si legge di colpo. Tre lettere ci stanno sempre.
+         *
+         * <p>Calcolato qui e non nel template: e' la stessa regola per cui la striscia della home ha
+         * il nome corto nel proprio DTO. Una colonna che deve decidere da se' quante lettere tagliare
+         * lo farebbe su una lingua sola.
+         */
+        public String dayShort(java.util.Locale locale) {
+            return day.getDayOfWeek().getDisplayName(java.time.format.TextStyle.SHORT, locale);
+        }
+
+        /** Il numero del giorno nel mese: la cifra sotto il nome, come nella striscia della home. */
+        public int dayNumber() {
+            return day.getDayOfMonth();
+        }
     }
 
     /**

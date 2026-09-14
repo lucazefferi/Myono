@@ -1632,7 +1632,11 @@
     if (field) {
       field.value = day.dataset.day;
     }
-    var select = item.querySelector('.agenda-move select[name="day"]');
+    // La tendina non sta piu' dentro la seduta: la scheda che la contiene si e' spostata sotto la
+    // griglia, dove c'e' la larghezza per disegnarla. Si ritrova dall'id della seduta, che e'
+    // l'unica cosa che le due meta' hanno in comune.
+    var select = document.querySelector(
+      '.agenda-move[data-session="' + item.dataset.session + '"] select[name="day"]');
     if (select) {
       select.value = day.dataset.day;
     }
@@ -1685,52 +1689,114 @@
     pointerId = null;
   }
 
-  week.addEventListener('pointerdown', function (event) {
-    var grip = event.target.closest ? event.target.closest('.agenda-grip') : null;
-    if (!grip) {
-      return;
-    }
-    dragging = grip.closest('.agenda-item');
-    if (!dragging) {
-      return;
-    }
-    pointerId = event.pointerId;
-    dragging.classList.add('is-dragging');
-    dragging.dataset.startY = String(event.clientY);
-    // As above: stops the browser's long-press selecting the card's text and
-    // offering a context menu over the week while the drag runs underneath.
+  /*
+   * Un cerchio, due gesti.
+   *
+   * "Togli pallini di spostamento e metti un piccolo reminder: tocca e trascina le icone per
+   * spostare gli allenamenti."
+   *
+   * La presa era un elemento a parte proprio per non dover distinguere niente: si trascinava da li'
+   * e si toccava il resto. Tolta lei, il cerchio deve fare tutte e due - e a separarli e' QUANTO IL
+   * DITO SI MUOVE, non quanto resta fermo. La soglia e non il tempo: una pressione lunga che apre
+   * dopo mezzo secondo si prova una volta e poi non la si aspetta piu', mentre "se ti sposti stai
+   * trascinando" e' la regola che ogni lista riordinabile di telefono usa gia', quindi la si conosce
+   * senza impararla.
+   *
+   * Sei pixel, perche' un dito appoggiato su un vetro non sta mai del tutto fermo: sotto quella
+   * soglia il tocco resta un tocco, e il cerchio - che e' un <label> - apre la sua scheda da se'.
+   */
+  var TO_DRAG = 6;
+  var pending = null;
+  var startX = 0;
+  var startY = 0;
+
+  /*
+   * Un trascinamento non deve anche aprire la scheda.
+   *
+   * Il cerchio e' un <label for>, e a spuntare la casella e' il click che segue il pointerup. Non
+   * basta fermare il pointerup: il click e' un evento suo e arriva dopo. In cattura, perche' il
+   * browser lo consegna all'etichetta prima che risalga da qualunque altra parte.
+   */
+  function swallowNextClick() {
+    document.addEventListener('click', function (event) {
+      event.preventDefault();
+      event.stopPropagation();
+    }, { capture: true, once: true });
+  }
+
+  function beginDrag(item) {
+    dragging = item;
+    item.classList.add('is-dragging');
+    item.dataset.startX = String(startX);
+    item.dataset.startY = String(startY);
+    // Come sopra: impedisce che la pressione lunga del browser selezioni il testo della carta e
+    // apra il menu contestuale sopra la settimana mentre sotto il trascinamento va avanti.
     document.body.classList.add('is-dragging-session');
     var selection = window.getSelection();
     if (selection) {
       selection.removeAllRanges();
     }
-    event.preventDefault();
+  }
+
+  week.addEventListener('pointerdown', function (event) {
+    var item = event.target.closest ? event.target.closest('.agenda-item') : null;
+    // Una seduta di un giorno passato non si sposta: il server rifiuterebbe comunque, e un
+    // trascinamento che finisce in una pagina di errore e' peggio di uno che non parte.
+    if (!item || item.closest('.agenda-day').dataset.past === 'true') {
+      return;
+    }
+    pending = item;
+    pointerId = event.pointerId;
+    startX = event.clientX;
+    startY = event.clientY;
   });
 
   document.addEventListener('pointermove', function (event) {
-    if (!dragging || event.pointerId !== pointerId) {
+    if (event.pointerId !== pointerId) {
       return;
     }
-    var moved = event.clientY - Number(dragging.dataset.startY || 0);
-    dragging.style.transform = 'translateY(' + moved + 'px)';
+    if (pending && !dragging
+            && Math.max(Math.abs(event.clientX - startX), Math.abs(event.clientY - startY))
+                    > TO_DRAG) {
+      beginDrag(pending);
+    }
+    if (!dragging) {
+      return;
+    }
+    // Due assi e non piu' uno solo: la settimana e' una fila di colonne, quindi lo spostamento che
+    // conta e' quello orizzontale. Con il solo translateY il cerchio restava incollato alla sua
+    // colonna mentre il dito era gia' due giorni piu' in la'.
+    var movedX = event.clientX - Number(dragging.dataset.startX || 0);
+    var movedY = event.clientY - Number(dragging.dataset.startY || 0);
+    dragging.style.transform = 'translate(' + movedX + 'px, ' + movedY + 'px)';
     highlight(dayUnder(event.clientX, event.clientY));
   });
 
   document.addEventListener('pointerup', function (event) {
-    if (!dragging || event.pointerId !== pointerId) {
+    if (event.pointerId !== pointerId) {
+      return;
+    }
+    pending = null;
+    if (!dragging) {
+      // Il dito non si e' mosso: era un tocco, e l'etichetta apre la sua scheda da se'.
+      pointerId = null;
       return;
     }
     var target = dayUnder(event.clientX, event.clientY);
     var moving = dragging;
     reset();
+    swallowNextClick();
 
-    // Dropped outside the week, or back where it started: nothing happened.
+    // Lasciata fuori dalla settimana, o dov'era gia': non e' successo niente.
     if (place(moving, target)) {
       somethingToSave(moving);
     }
   });
 
-  document.addEventListener('pointercancel', reset);
+  document.addEventListener('pointercancel', function () {
+    pending = null;
+    reset();
+  });
 
   /*
    * The day picker inside a session, held back the same way.
@@ -1739,12 +1805,16 @@
    * and with no script to run it there is no save bar to press either and the post is the whole
    * feature.
    */
-  week.addEventListener('submit', function (event) {
+  // Sul documento e non sulla griglia: da quando le schede stanno sotto la settimana, un invio
+  // partito da li' non passa piu' per .agenda-week salendo, e un ascoltatore agganciato alla griglia
+  // non lo sentirebbe mai - la tendina tornerebbe a ricaricare la pagina a ogni spostamento.
+  document.addEventListener('submit', function (event) {
     var form = event.target.closest ? event.target.closest('.agenda-move') : null;
     if (!form) {
       return;
     }
-    var item = form.closest('.agenda-item');
+    var item = week.querySelector(
+      '.agenda-item[data-session="' + form.dataset.session + '"]');
     var select = form.querySelector('select[name="day"]');
     if (!item || !select) {
       return;
@@ -1754,9 +1824,9 @@
     if (place(item, target)) {
       somethingToSave(item);
     }
-    // Closes the panel the picker lives in, so the session is visible where it landed rather than
-    // behind the controls that put it there.
-    var open = item.querySelector('.agenda-manage-toggle');
+    // Chiude la scheda da cui e' partito, cosi' la seduta si vede dov'e' atterrata invece che dietro
+    // ai comandi che ce l'hanno portata.
+    var open = document.getElementById('manage-' + form.dataset.session);
     if (open) {
       open.checked = false;
     }

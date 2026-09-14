@@ -672,17 +672,37 @@
     </a>
 
     <!--/*
-      The gym, as the fourth destination. Two icons either side of the microphone, because a
-      floating bar with three icons puts the microphone off-centre - and the microphone is the
-      one control that has to sit where a thumb lands without aiming.
+      ---------- le attivita' programmate, come quarta destinazione ----------
 
-      The schedules earn the slot: they are the half of the app that is used standing up, and
-      until now the only way in was the drawer.
+      "Sostituisci icona manubrio con icona calendario che apre la sezione «attivita' programmate»
+      con vista su calendario e editor della settimana orizzontale."
+
+      Il posto era delle schede palestra, ed erano entrate qui con una ragione buona: sono la meta'
+      dell'applicazione che si usa in piedi, e prima si arrivava solo dal cassetto. Quello che e'
+      cambiato e' cosa c'e' dall'altra parte. /planned adesso e' il calendario del mese piu' la
+      settimana come sette blocchi da toccare e trascinare, con un piu' su ogni giorno: e' la pagina
+      che si apre piu' volte al giorno e l'unica in cui si MODIFICA qualcosa senza passare da
+      un'altra. Le schede restano nel cassetto, dove si arriva quando si va in palestra - una volta,
+      non ogni volta che si guarda la settimana.
+
+      Due icone per lato del microfono, che e' la ragione per cui lo slot esiste: con tre icone il
+      microfono va fuori centro, e il microfono e' il solo comando che deve stare dove il pollice
+      arriva senza mirare.
+
+      IL DISEGNO E' RICALCATO dal campione mandato: un calendario con l'orologio appoggiato
+      nell'angolo in basso a destra, e il contorno del calendario che si interrompe dove l'orologio
+      entra. Geometria e non sagoma - rettangolo arrotondato, due linguette, una riga di testata, un
+      cerchio e due lancette - ma guardata lo stesso, a 24 pixel e in mezzo alle altre quattro della
+      barra: a quella misura l'orologio e' un segno, e la prova e' che si riconosca come tale.
     */-->
-    <a class="bar-icon" th:href="@{/plans}" th:attr="aria-label=#{nav.plan}">
+    <a class="bar-icon" th:href="@{/planned}" th:attr="aria-label=#{nav.agenda}">
         <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor"
-             stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M4 9v6M7 7v10M17 7v10M20 9v6M7 12h10"/>
+             stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M8 2.2v3M16 2.2v3"/>
+            <path d="M21 11.6V7.6a3 3 0 0 0-3-3H6a3 3 0 0 0-3 3v10.2a3 3 0 0 0 3 3h4.6"/>
+            <path d="M3 10.2h18"/>
+            <circle cx="17.4" cy="17.4" r="4.6"/>
+            <path d="M17.4 15.1v2.4h2.1"/>
         </svg>
     </a>
 

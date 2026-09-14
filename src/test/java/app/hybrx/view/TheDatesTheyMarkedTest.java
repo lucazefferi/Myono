@@ -59,8 +59,8 @@ class TheDatesTheyMarkedTest {
 
     private static final Path FRAGMENT =
             Path.of("src/main/resources/templates/fragments/athlete-events.html");
-    private static final Path DASHBOARD =
-            Path.of("src/main/resources/templates/dashboard/index.html");
+    private static final Path WEEK_CARD =
+            Path.of("src/main/resources/templates/fragments/next-workout.html");
 
     private static final LocalDate TODAY = LocalDate.of(2026, 9, 13);
 
@@ -165,11 +165,19 @@ class TheDatesTheyMarkedTest {
         assertThat(html).contains("Aggiungi una gara o un evento");
     }
 
-    /** Sta dove è stato chiesto: sotto l'inserimento manuale. */
+    /**
+     * Sta dove è stato chiesto: sotto l'inserimento manuale.
+     *
+     * <p>Tutti e due si sono spostati dentro la carta della settimana — <i>"questi due comandi
+     * inglobali dentro al box programma settimanale, in due mini box da una riga"</i> — quindi si
+     * guarda là. L'ordine fra loro è la cosa che non è cambiata, ed è quella che questa prova tiene
+     * ferma: uno riguarda un allenamento che c'è stato, l'altro una data verso cui l'allenamento
+     * punta, e il secondo è stato chiesto <i>"sotto a aggiungi allenamento manualmente"</i>.
+     */
     @Test
     @DisplayName("il riquadro sta sotto \"inserisci attività manualmente\"")
     void itSitsUnderTheManualEntry() throws IOException {
-        String page = read(DASHBOARD);
+        String page = read(WEEK_CARD);
 
         int manual = page.indexOf("~{fragments/manual-activity :: manualActivity}");
         int events = page.indexOf("~{fragments/athlete-events :: athleteEvents}");

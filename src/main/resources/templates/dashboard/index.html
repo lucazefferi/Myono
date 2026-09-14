@@ -116,18 +116,20 @@
     <div th:replace="~{fragments/skip-box :: skipBox}"></div>
 
     <!--/*
-      Subito sotto la settimana, perche' e' li' che si vede il buco da riempire: il giorno senza
-      spunta e' quello in cui l'atleta si e' allenato senza che niente lo registrasse.
-    */-->
-    <div th:replace="~{fragments/manual-activity :: manualActivity}"></div>
+      ---------- i due comandi manuali sono entrati nella carta della settimana ----------
 
-    <!--/*
-      Subito sotto, perche' e' il secondo dei due modi di scrivere a mano qualcosa che nessun
-      dispositivo ha registrato - chiesto proprio cosi': "aggiungi un box sotto a 'aggiungi
-      allenamento manualmente'". Uno riguarda un allenamento che c'e' stato, l'altro una data verso
-      cui l'allenamento punta.
+      "Questi due comandi inglobali dentro al box programma settimanale, in due mini box da una
+      riga."
+
+      Stavano qui, due riquadri a tutta larghezza fra la settimana e l'ultima sessione, e la ragione
+      per cui stavano qui era giusta - si scrive a mano il giorno che nella striscia e' rimasto senza
+      spunta, quindi il comando va dove si vede il buco. Il posto giusto, pero', era ancora piu'
+      vicino: DENTRO quella carta, non sotto. Due riquadri della stessa misura delle carte vere, in
+      mezzo alla pagina, si leggevano come due sezioni invece che come due comandi della sezione
+      sopra - e fra la settimana e l'ultima sessione c'era uno schermo di roba da scavalcare.
+
+      Vedi fragments/next-workout.html, in fondo alla carta.
     */-->
-    <div th:replace="~{fragments/athlete-events :: athleteEvents}"></div>
 
 
     <!--/* ---------- gym routine ---------- */-->

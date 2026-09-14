@@ -134,10 +134,14 @@ class PlanLibraryOrderTest {
         String css = read(Path.of("src/main/resources/static/css/app.css"));
         String js = read(Path.of("src/main/resources/static/js/app.js"));
 
+        // La coppia era con l'agenda; l'agenda non ha piu' una presa - li' si trascina l'icona - e la
+        // coppia si e' ricomposta con la settimana proposta, che e' l'altra lista riordinabile
+        // rimasta. Quello che questa prova tiene fermo non e' con CHI sta in coppia: e' che non ci
+        // sia una seconda copia degli stessi undici valori.
         assertThat(css)
                 .as("una regola sola per le due prese")
-                .contains(".agenda-grip,\n.plan-grip {")
-                .contains(".agenda-grip::before,\n.plan-grip::before { content: \"\\28FF\"; }");
+                .contains(".proposal-grip,\n.plan-grip {")
+                .contains(".proposal-grip::before,\n.plan-grip::before { content: \"\\28FF\"; }");
         assertThat(read(LIST)).contains("class=\"plan-grip\"");
 
         assertThat(js).contains("event.target.closest('.plan-grip')");

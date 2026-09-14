@@ -7190,3 +7190,154 @@ che fallisce se qualcuno, un giorno, togliesse la colonna perché «tanto è sem
 `V84` è stata applicata su un PostgreSQL vero prima del commit, come V82 e V83: il vincolo rifiuta un
 blocco inesistente, cancellare il blocco lascia le sedute al loro posto slegandole, la seduta scritta
 a mano non si accorge di niente, e la lettura del risalvataggio usa l'indice parziale.
+
+---
+
+## 2026-09-14 (40) — La settimana diventa una fila di blocchi, e la barra in basso apre il calendario
+
+Quattro richieste della stessa sera, e sono una cosa sola: **rendere la settimana un posto dove si
+tocca**, invece di una lista da leggere.
+
+### La lista verticale era scomoda, e si sapeva perché
+
+*«Anziché le sedute in verticale da spostare (scomodo) metti dei blocchi orizzontali come in home,
+col comando per spostare le singole icone degli allenamenti nei vari giorni.»*
+
+Sette righe alte una seduta l'una sono uno schermo e mezzo su un telefono. Portare il lungo dal
+sabato al mercoledì voleva dire **trascinare oltre il bordo e aspettare che la pagina scorresse da
+sola**, con il dito appoggiato e la seduta invisibile sotto di esso. In sette colonne il tragitto è
+lungo due centimetri e tutti i giorni sono sempre sott'occhio.
+
+È la stessa forma della striscia della home, di proposito: chi guarda la settimana la guarda già così
+una volta al giorno, e due disegni diversi della stessa settimana sono due settimane da imparare.
+Quella è da leggere, questa da toccare — **identiche a vedersi, diverse in cosa succede quando ci si
+appoggia il dito**.
+
+**Le colonne non sono sempre sette.** La griglia parte da oggi (una decisione vecchia e ancora
+giusta: qui si programma, e un martedì passato non si sposta più), quindi la domenica se ne vede una
+sola. `grid-auto-flow: column` con `grid-auto-columns: minmax(0, 1fr)`: le colonne rimaste si
+dividono la larghezza, invece di sei corsie vuote a destra.
+
+### Le schede escono dalla colonna
+
+Una colonna larga un settimo di schermo non può contenere la tendina dei giorni e quattro bottoni:
+sarebbe una parola per riga. Quindi la scheda di ogni seduta è scesa **sotto la griglia**, larga
+quanto la carta, e il cerchio lassù è l'etichetta che la apre.
+
+Due cose sono cambiate insieme, e nessuna delle due è cosmetica:
+
+- **`+` e non `~`.** Nella riga verticale ogni casella di spunta stava dentro la propria seduta,
+  quindi `~` non poteva raggiungere altro. Adesso le schede sono tutte sorelle: con `~` aprirne una
+  avrebbe aperto **anche tutte quelle dopo di lei**. L'adiacenza è ciò che rende corretto `+`, e
+  `AgendaGripSideTest` la tiene ferma.
+- **La tendina si ritrova per id.** Lo script che teneva allineati campo nascosto e tendina le
+  trovava salendo dalla seduta; adesso stanno in due punti lontani del documento e l'unica cosa che
+  hanno in comune è l'id. Senza, i due avrebbero detto due giorni diversi e avrebbe vinto quello che
+  il server legge per ultimo. Stessa ragione per cui l'ascoltatore dell'invio è passato sul
+  documento: partendo da sotto la griglia, un invio non passa più per `.agenda-week` salendo.
+
+### Un cerchio, due gesti
+
+*«Togli pallini di spostamento e metti un piccolo reminder "tocca e trascina le icone per spostare
+gli allenamenti".»*
+
+La presa era un elemento a parte proprio per non dover distinguere niente: si trascinava da lì e si
+toccava il resto — ed era la regola di prima, *«i comandi per spostare i giorni devono stare a destra
+non a sinistra»*. In colonna quella separazione costava più di quanto rendesse: due bersagli da
+quindici pixel uno sotto l'altro, e una settimana che sembrava fatta di puntini invece che di
+allenamenti.
+
+Adesso il cerchio fa tutte e due, e **a separarli è quanto il dito si muove**, non quanto resta
+fermo. La soglia e non il tempo: una pressione lunga che apre dopo mezzo secondo si prova una volta e
+poi non la si aspetta più, mentre «se ti sposti stai trascinando» è la regola che ogni lista
+riordinabile di telefono usa già — la si conosce senza impararla. Sei pixel, perché un dito appoggiato
+su un vetro non sta mai del tutto fermo.
+
+Due cose che senza questo cambio non esistevano:
+
+- **Il click va ingoiato.** Il cerchio è un `<label for>`, e a spuntare la casella non è il
+  `pointerup` ma il click che lo segue. Senza fermarlo — in cattura, perché il browser lo consegna
+  all'etichetta prima di farlo risalire — ogni spostamento avrebbe anche aperto la scheda della
+  seduta appena spostata.
+- **`touch-action: none` sul cerchio e solo lì.** Senza, il browser si prende il movimento per
+  scorrere e su un telefono il trascinamento non parte mai; messo sulla colonna, la settimana
+  diventerebbe una zona morta per lo scorrimento.
+
+E il promemoria, perché **un cerchio che si trascina non ha più niente addosso che lo dica**: una
+funzione che non si vede non esiste, ed è esattamente quello che i pallini dicevano prima senza
+parlare.
+
+### Un `+` su ogni giorno
+
+*«Ogni giorno ha icona + per programmare manualmente un allenamento.»* Porta dove porta la casella
+del calendario qui sopra, con il giorno già dentro: **il modulo manuale è uno solo**, e vive su
+`/programmazione` da quando la pagina si è divisa in due. Due moduli per scrivere la stessa riga sono
+due posti in cui aggiungere un campo, e il secondo lo si scorda. Non sui giorni passati: all'indietro
+non si programma, e un comando che rifiuta ogni pressione è peggio di nessun comando.
+
+### I due comandi manuali entrano nella carta della settimana
+
+*«Questi due comandi inglobali dentro al box programma settimanale, in due mini box da una riga.»*
+
+Stavano sotto la settimana, due riquadri larghi quanto le carte vere, e la ragione per cui stavano lì
+era giusta — si scrive a mano il giorno che nella striscia è rimasto senza spunta, quindi il comando
+va dove si vede il buco. Il posto giusto, però, era ancora più vicino: **dentro** quella carta. Due
+riquadri della misura di una sezione, in mezzo alla pagina, si leggevano come due sezioni invece che
+come due comandi della sezione sopra — e fra la settimana e l'ultima sessione c'era uno schermo da
+scavalcare.
+
+In fondo alla carta e non in cima: la carta risponde a «che cosa devo fare», e scrivere a mano una
+seduta che c'è già stata si fa **dopo** aver guardato.
+
+**La carta ha perso la sua condizione**, ed è una conseguenza e non una dimenticanza. C'era un
+`th:if` perché una carta senza niente da dire è una scatola vuota in cima alla pagina; adesso porta
+la striscia dei sette giorni e i due comandi manuali, cioè proprio quello di cui ha bisogno chi non
+ha ancora niente — che era l'unico caso in cui la vecchia condizione la faceva sparire.
+
+### Il manubrio lascia la barra al calendario
+
+*«Sostituisci icona manubrio con icona calendario che apre la sezione "attività programmate" con
+vista su calendario e editor della settimana orizzontale, nella barra inferiore.»*
+
+Lo slot era delle schede palestra ed erano entrate con una ragione buona: sono la metà
+dell'applicazione che si usa in piedi, e prima si arrivava solo dal cassetto. **Quello che è cambiato
+è cosa c'è dall'altra parte.** `/planned` adesso è il calendario del mese più la settimana come sette
+blocchi da toccare, con un `+` su ogni giorno: è la pagina che si apre più volte al giorno e l'unica
+in cui si modifica qualcosa senza passare da un'altra. Le schede restano nel cassetto, dove si arriva
+quando si va in palestra — una volta, non ogni volta che si guarda la settimana.
+
+Il disegno è ricalcato dal campione mandato — calendario con l'orologio appoggiato nell'angolo in
+basso a destra, e il contorno che si interrompe dove l'orologio entra. Geometria e non sagoma, ma
+**guardata lo stesso**, a 24 pixel e in mezzo alle altre quattro icone della barra.
+
+### Sei inciampi, e tre sono lo stesso
+
+1. **`1fr` non scende sotto il proprio contenuto.** Il minimo implicito di `1fr` è `min-content`,
+   quindi la parola «RIPOSO» dentro a una colonna vuota teneva tutte le colonne larghe quanto lei e
+   la griglia usciva dalla carta: sette giorni disegnati, cinque visibili. Cura: `minmax(0, 1fr)`.
+   Visto rendendo, non leggendo.
+2. **`label { margin: 16px 0 8px }` raggiungeva il cerchio.** Il cerchio è un `<label>`, e la regola
+   globale dei moduli gli metteva ventiquattro pixel d'aria attorno: due sedute dello stesso giorno
+   lontane il doppio del necessario e la colonna alta un terzo di più. Non si vede come un errore, si
+   vede come «un po' spaziato» — ed è la stessa famiglia del `var()` dentro una custom property:
+   nulla si rompe, semplicemente è sbagliato. Trovato misurando il DOM, dopo che l'occhio aveva detto
+   solo «c'è troppo spazio».
+3. **Il modulo sbagliato.** La prima stesura del trascinamento su due assi è finita nel modulo della
+   settimana **proposta**, che è ancora una lista verticale e il cui commento dice proprio perché il
+   movimento laterale non deve contare lì. Due moduli con la stessa forma, e una sostituzione di
+   testo che ha trovato il primo.
+4. **Un `}` dentro un commento.** Una prova tagliava il blocco CSS alla prima graffa chiusa, e il
+   commento che spiega perché il margine del `<label>` va azzerato contiene `label { margin: ... }`.
+   È l'inciampo di casa, per la decima volta, e sempre nella stessa direzione: **il commento che
+   spiega una cosa è l'unico posto in cui quella cosa deve essere nominata.**
+5. **`contains` nudo su una chiave di messaggio.** `nav.plan` è sopravvissuta alla propria morte
+   perché la pagina di presentazione nomina `landing.nav.plans`. Stessa famiglia del punto 4, e nella
+   forma peggiore: è una prova che sorveglia un'**assenza**, quindi un falso positivo non fa fallire
+   niente, lascia solo copia morta nel pacchetto. Aggiunto un confine di parola — e con quello sono
+   uscite altre **quattro** chiavi morte che si nascondevano dietro chiavi più lunghe
+   (`session.set.save`, `menu.coach`, `planned.propose.rest`, `week.heading`).
+6. **Le prese erano tre e sono diventate due.** Quella dell'agenda stava in coppia con la libreria
+   delle schede; togliendola, la libreria è rimasta da sola con una copia degli stessi undici valori.
+   La coppia si è ricomposta con la settimana proposta, che è l'altra lista riordinabile rimasta —
+   `PlanLibraryOrderTest` non sorveglia **con chi** sta in coppia, sorveglia che non ci sia una
+   seconda copia.

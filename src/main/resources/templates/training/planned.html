@@ -184,17 +184,55 @@
                 Ask for a training programme
             </a>
         </p>
+        <!--/*
+          ---------- il promemoria ----------
+
+          "Togli pallini di spostamento e metti un piccolo reminder «tocca e trascina le icone per
+          spostare gli allenamenti»."
+
+          I pallini erano la presa: un elemento a parte sotto ogni cerchio, perche' nella riga
+          verticale il dito che trascina non doveva essere quello che apre. In colonna quella
+          separazione costava piu' di quanto rendesse - due bersagli da quindici pixel l'uno sotto
+          l'altro, e una settimana che sembrava fatta di puntini invece che di allenamenti.
+
+          Adesso il cerchio fa tutte e due: un tocco apre la scheda, un trascinamento sposta. Li
+          distingue quanto il dito si muove (vedi app.js), che e' la stessa regola che ogni lista
+          riordinabile di telefono usa gia' - e quindi la si conosce senza impararla.
+
+          MA VA DETTO. Un cerchio che si trascina non ha piu' niente addosso che lo dica, e una
+          funzione che non si vede non esiste: questa riga e' quello che i pallini dicevano prima
+          senza parlare.
+        */-->
         <p class="muted agenda-hint" th:text="#{planned.week.hint}">
-            Drag a session onto another day, or use the control inside it.
+            Touch and drag the icons to move a session to another day.
         </p>
 
+        <!--/*
+          ---------- la settimana come sette blocchi, non come sette righe ----------
+
+          "Anziche' le sedute in verticale da spostare (scomodo) metti dei blocchi orizzontali come
+          in home, col comando per spostare le singole icone degli allenamenti nei vari giorni."
+
+          ERA UNA LISTA E ADESSO E' UNA SETTIMANA. Sette righe alte una sessione ciascuna sono uno
+          schermo e mezzo su un telefono: per portare il lungo dal sabato al mercoledi' bisognava
+          trascinare oltre il bordo e aspettare che la pagina scorresse da sola, con il dito
+          appoggiato e la seduta invisibile. In sette colonne il tragitto e' lungo due centimetri e
+          tutti e sette i giorni sono sempre sott'occhio.
+
+          E' la stessa forma della striscia della home, di proposito: chi guarda la settimana la
+          guarda gia' cosi' una volta al giorno, e due disegni diversi della stessa settimana sono
+          due settimane da imparare. Quella e' da leggere, questa da toccare - identiche a vedersi,
+          diverse in cosa succede quando ci si appoggia il dito.
+
+          NON SONO SEMPRE SETTE. La griglia parte da oggi (vedi PlannedSessionService.week): qui si
+          programma, e un martedi' passato non si sposta piu'. Le colonne rimaste si dividono la
+          larghezza, quindi la domenica se ne vede una sola e larga invece di sei vuote.
+        */-->
         <ul class="agenda-week">
             <!--/*
               Un th:block itera senza emettere un tag suo, quindi le <li> qui sotto restano figlie
-              dirette della lista. Serviva quando le righe si alternavano a un divisore fra le due
-              settimane; il divisore non c'e' piu' - la settimana e' una sola - ma il blocco resta,
-              perche' l'alternativa e' mettere il th:each sulla <li> e ritrovarsi il ciclo attaccato
-              alla riga invece che intorno a essa.
+              dirette della griglia - che con un tag di troppo in mezzo avrebbe una colonna che non
+              e' un giorno.
             */-->
             <th:block th:each="slot : ${agendaWeek}">
 
@@ -205,33 +243,122 @@
                 th:attr="data-day=${slot.day()}, data-past=${slot.isPast(today)}">
 
                 <span class="agenda-day-head">
-                    <span class="planned-day" th:text="${slot.dayName(#locale)}">Thursday</span>
-                    <span class="planned-date" th:text="${slot.dayLabel()}">14/08</span>
-                    <!--/* Always rendered, shown by CSS when the row is empty, so a row that becomes
-                         empty by dragging its session away can say "riposo" without the server
-                         drawing the page again. */-->
-                    <span class="agenda-day-rest" th:text="#{planned.propose.restDay}">rest</span>
+                    <span class="agenda-col-day" th:text="${slot.dayShort(#locale)}">gio</span>
+                    <span class="agenda-col-num" th:text="${slot.dayNumber()}">14</span>
                 </span>
 
-                <!--/* "booked" and not "session": ${session} is one of Thymeleaf's own context
-                     objects, so a th:each variable of that name silently shadows it and every
-                     expression under here would read the HTTP session instead. */-->
+                <!--/* Sempre disegnato, mostrato dal foglio di stile quando la colonna e' vuota: una
+                     colonna svuotata trascinando via la sua seduta deve poter dire "riposo" senza che
+                     il server ridisegni la pagina. */-->
+                <span class="agenda-day-rest" th:text="#{planned.propose.restDay}">rest</span>
+
+                <!--/* "booked" e non "session": ${session} e' un oggetto di contesto di Thymeleaf, e
+                     una variabile di ciclo con quel nome lo copre in silenzio - da li' in giu' ogni
+                     espressione leggerebbe la sessione HTTP. */-->
                 <div th:each="booked : ${slot.sessions()}" class="agenda-item"
                      th:classappend="${booked.isDone()} ? 'agenda-item-done' : ''"
                      th:attr="data-session=${booked.id()}">
                     <!--/*
-                      Dove finira' questa seduta quando si salva. La riscrive il trascinamento,
-                      esattamente come nella settimana proposta qui sopra, e tutta la
-                      riorganizzazione parte in un post solo invece che in uno per spostamento.
+                      Dove finira' questa seduta quando si salva. La riscrive il trascinamento, e
+                      tutta la riorganizzazione parte in un post solo invece che in uno per
+                      spostamento.
 
-                      form="agenda-moves" e non dentro al modulo: i campi stanno in mezzo alle carte,
-                      e ognuna di quelle carte ha gia' il proprio modulo per spostare a mano. Un
-                      modulo dentro un modulo il browser lo butta via.
+                      form="agenda-moves" e non dentro al modulo: i campi stanno dentro alle colonne,
+                      e il modulo del salva sta in fondo alla carta. Un modulo dentro un modulo il
+                      browser lo butta via.
                     */-->
                     <input type="hidden" class="agenda-day-field" form="agenda-moves"
                            th:name="'day-' + ${booked.id()}" th:value="${booked.plannedOn()}">
 
-                    <span class="agenda-item-main">
+                    <!--/*
+                      IL CERCHIO E' L'ETICHETTA DEL PANNELLO. Toccandolo si apre, sotto la griglia, la
+                      scheda della seduta - spostala, saltala, cancellala, correggila.
+
+                      Un <label for> e non uno script: attraversa il documento, quindi il pannello puo'
+                      stare fuori dalla colonna dove c'e' la larghezza per disegnarlo. Dentro la
+                      colonna un pannello sarebbe largo un settimo di schermo, cioe' una tendina con
+                      dentro una parola per riga.
+
+                      Il th:replace sta DENTRO l'elemento con th:case, non sopra: th:replace vale 100
+                      e th:case 400, quindi sullo stesso tag l'inserimento scatta prima della scelta e
+                      mette tutte le icone, per ogni disciplina. E' il bug che la striscia della home
+                      ha gia' avuto.
+                    */-->
+                    <label class="agenda-disc" th:for="'manage-' + ${booked.id()}">
+                        <span class="agenda-disc-icon" th:switch="${booked.sportSuffix()}">
+                            <span th:case="'running'"><span th:replace="~{fragments/icons :: icon('sport-running')}"></span></span>
+                            <span th:case="'walking'"><span th:replace="~{fragments/icons :: icon('sport-walking')}"></span></span>
+                            <span th:case="'strength'"><span th:replace="~{fragments/icons :: icon('sport-strength')}"></span></span>
+                            <span th:case="'hiking'"><span th:replace="~{fragments/icons :: icon('sport-hiking')}"></span></span>
+                            <span th:case="'swimming'"><span th:replace="~{fragments/icons :: icon('sport-swimming')}"></span></span>
+                            <span th:case="*" class="agenda-disc-name"
+                                  th:text="#{'sport.short.' + ${booked.sportSuffix()}}">Corsa</span>
+                        </span>
+                        <!--/* Quello che il cerchio non puo' dire, detto a chi legge con lo screen
+                             reader: la disciplina per esteso e il giorno su cui sta adesso. */-->
+                        <span class="sr-only"
+                              th:text="#{'sport.' + ${booked.sportSuffix()}} + ' - '
+                                       + ${slot.dayName(#locale)} + ' ' + ${slot.dayLabel()}">Corsa</span>
+                        <!--/* "Tutte le attivita' eseguite devono avere spunta in basso a destra":
+                             la stessa della striscia della home, per la stessa ragione e nello stesso
+                             angolo. */-->
+                        <span class="agenda-disc-tick" th:if="${booked.isDone()}"
+                              aria-hidden="true">&#10003;</span>
+                    </label>
+
+                </div>
+
+                <!--/*
+                  ---------- il piu' ----------
+
+                  "Ogni giorno ha icona + per programmare manualmente un allenamento."
+
+                  Porta dove porta la casella del calendario qui sopra, con il giorno gia' dentro: il
+                  modulo manuale vive su /programmazione da quando la pagina si e' divisa in due, ed
+                  e' uno solo. Due moduli per scrivere la stessa riga sono due posti in cui aggiungere
+                  un campo, e il secondo lo si scorda.
+
+                  Non sui giorni passati: all'indietro non si programma, e un comando che rifiuta ogni
+                  pressione e' peggio di nessun comando.
+                */-->
+                <a class="agenda-add" th:unless="${slot.isPast(today)}"
+                   th:href="@{/programmazione(day=${slot.day()})} + '#programma'"
+                   th:attr="aria-label=#{planned.add.on(${slot.dayName(#locale)})}">
+                    <span aria-hidden="true">+</span>
+                </a>
+
+            </li>
+            </th:block>
+        </ul>
+
+        <!--/*
+          ---------- le schede delle sedute, sotto la griglia ----------
+
+          Una per seduta, chiusa, e si apre toccando il suo cerchio la' sopra.
+
+          QUI E NON DENTRO LA COLONNA, ed e' tutta la ragione per cui la casella di spunta si e'
+          trasferita quaggiu' insieme al corpo: il combinatore "+" vuole i due fratelli attaccati, e
+          l'etichetta invece puo' stare ovunque nel documento. Cosi' la scheda e' larga quanto la
+          carta - una tendina dei giorni e quattro bottoni ci stanno - mentre nella colonna sarebbe
+          larga un settimo di telefono.
+
+          Nessuno script: e' lo stesso meccanismo del menu laterale e del "modifica scheda", quindi
+          funziona anche con gli script spenti e con la nostra Content-Security-Policy.
+
+          La casella e' fuori schermo e non "hidden": hidden la toglierebbe dall'ordine di
+          tabulazione, e con lei il solo modo di aprire la scheda da tastiera.
+        */-->
+        <div class="agenda-panels">
+            <th:block th:each="slot : ${agendaWeek}">
+            <th:block th:each="booked : ${slot.sessions()}">
+
+                <input type="checkbox" class="agenda-manage-toggle"
+                       th:id="'manage-' + ${booked.id()}">
+
+                <div class="agenda-manage-body">
+                    <!--/* Quale seduta e', detto per intero: staccata dal cerchio che l'ha aperta,
+                         una scheda senza intestazione e' quattro bottoni senza soggetto. */-->
+                    <p class="agenda-panel-h">
                         <span class="agenda-sport"
                               th:text="#{'sport.' + ${booked.sportSuffix()}}">Run</span>
                         <span class="agenda-detail" th:if="${booked.hasDistance()}"
@@ -240,108 +367,48 @@
                               th:text="#{planned.minutes(${booked.durationMin()})}">45 min</span>
                         <span class="agenda-detail" th:if="${booked.hasTime()}"
                               th:text="${booked.timeLabel()}">18:30</span>
-                    </span>
+                    </p>
 
                     <!--/*
-                      One form per session, and the drag writes into it.
+                      La tendina dei giorni: lo stesso spostamento con un altro gesto, ed e' la strada
+                      di chi non ha JavaScript - senza script non c'e' trascinamento e non c'e'
+                      nemmeno la barra del salva, quindi questo invio e' tutta la funzione.
 
-                      Dropping sets the select below and submits it: a booked session moved is a
-                      decision, not a provisional arrangement like the proposed week, so it is saved
-                      at once rather than at some later button.
-
-                      The select is the only field, and the drag writes into it rather than into a
-                      hidden twin. Two inputs named "day" in one form is one value on the wire and
-                      the other silently ignored - which of the two depends on the order they happen
-                      to be written in, and that is not something to leave to a template.
+                      data-session perche' la scheda non e' piu' dentro la seduta: lo script che
+                      tiene allineati tendina e campo nascosto la ritrova da qui.
                     */-->
-                    <!--/*
-                      "Gestisci" resta nella riga della seduta, il suo contenuto no.
-
-                      Era un <details>: aperto, pero', un <details> e' UNA scatola sola, quindi o
-                      restava stretto nella colonna accanto al nome - dove tendina e bottoni andavano
-                      a capo su ogni parola - o scendeva sotto portandosi via anche il titolo. Ed e'
-                      quello che si e' visto: "deve sempre rimanere dove indica la freccia, non
-                      andare sotto".
-
-                      Una casella di spunta e il combinatore di fratelli separano le due cose, che e'
-                      esattamente cio' che serve: l'etichetta e' un elemento della riga e resta in
-                      fondo a destra accanto all'ora, il corpo e' un altro elemento e si prende la
-                      larghezza intera sotto. Nessuno script, e' lo stesso meccanismo del menu e del
-                      "modifica scheda", quindi funziona anche con la nostra Content-Security-Policy
-                      e con gli script spenti.
-
-                      La casella sta prima dei due perche' "~" guarda solo in avanti, ed e' fuori
-                      schermo e non nascosta: hidden la toglierebbe dall'ordine di tabulazione.
-                    */-->
-                    <input type="checkbox" class="agenda-manage-toggle"
-                           th:id="'manage-' + ${booked.id()}">
-                    <label class="agenda-manage" th:for="'manage-' + ${booked.id()}">
-                        <span th:text="#{planned.session.actions}">Change</span>
-                        <span class="session-detail-mark" aria-hidden="true"></span>
-                    </label>
+                    <form class="agenda-move" method="post"
+                          th:attr="data-session=${booked.id()}"
+                          th:action="@{'/planned/' + ${booked.id()} + '/move'}">
+                        <label class="field-label"
+                               th:for="'to-' + ${booked.id()}"
+                               th:text="#{planned.propose.whichDay}">To</label>
+                        <select th:id="'to-' + ${booked.id()}" name="day">
+                            <!--/* I giorni passati non si offrono: il server li rifiuta comunque, e
+                                 una scelta che non si puo' prendere e' un difetto sullo schermo. */-->
+                            <option th:each="choice : ${agendaWeek}"
+                                    th:unless="${choice.isPast(today)}"
+                                    th:value="${choice.day()}"
+                                    th:selected="${choice.day().equals(booked.plannedOn())}"
+                                    th:text="${choice.dayName(#locale)} + ' ' + ${choice.dayLabel()}">
+                                Thursday 14/08
+                            </option>
+                        </select>
+                        <button class="btn btn-secondary btn-small" type="submit"
+                                th:text="#{planned.propose.move}">Move</button>
+                    </form>
 
                     <!--/*
-                      La presa per trascinare, in fondo a destra.
-
-                      Stava all'inizio della riga ed e' stata spostata guardandola: "i comandi per
-                      spostare i giorni devono stare a destra non a sinistra". A destra e' anche dove
-                      la mettono le liste riordinabili dei telefoni, quindi e' il posto in cui un
-                      pollice la cerca gia'.
-
-                      Spostata nel documento e non con "order": la riga va a capo quando "gestisci"
-                      si apre, e un ordine visivo diverso da quello del documento avrebbe messo la
-                      presa dopo il corpo aperto, cioe' da sola su una seconda riga. Resta comunque
-                      dopo la casella di spunta, perche' "~" guarda solo in avanti e il corpo si apre
-                      da li'.
-
-                      touch-action: none e' solo su di lei, cosi' trascinarla non fa scorrere la
-                      pagina mentre il resto della riga continua a farlo. Ed e' vuota di proposito:
-                      i puntini li disegna il foglio di stile, quindi sotto il dito non c'e' testo a
-                      cui una pressione lunga possa aggrapparsi.
+                      E tutto il resto che le si puo' fare, dallo stesso frammento che usa la lista in
+                      fondo alla pagina. Una seduta, un posto, tutti i suoi comandi.
                     */-->
-                    <span class="agenda-grip" aria-hidden="true"></span>
-
-                    <div class="agenda-manage-body">
-                        <form class="agenda-move" method="post"
-                              th:action="@{'/planned/' + ${booked.id()} + '/move'}">
-                            <label class="field-label"
-                                   th:for="'to-' + ${booked.id()}"
-                                   th:text="#{planned.propose.whichDay}">To</label>
-                            <select th:id="'to-' + ${booked.id()}" name="day">
-                                <!--/* Days that have gone are not offered: the server refuses them
-                                     anyway, and a choice that cannot be taken is a bug on screen. */-->
-                                <option th:each="choice : ${agendaWeek}"
-                                        th:unless="${choice.isPast(today)}"
-                                        th:value="${choice.day()}"
-                                        th:selected="${choice.day().equals(booked.plannedOn())}"
-                                        th:text="${choice.dayName(#locale)} + ' ' + ${choice.dayLabel()}">
-                                    Thursday 14/08
-                                </option>
-                            </select>
-                            <button class="btn btn-secondary btn-small" type="submit"
-                                    th:text="#{planned.propose.move}">Move</button>
-                        </form>
-
-                        <!--/*
-                          And everything else that can be done to it, from the same fragment the list
-                          below uses. Before this, a session on the grid could only be dragged to
-                          another day: skipping, deleting and correcting lived in a second list that
-                          repeated every row of the grid underneath it. One session, one place, all
-                          of its controls.
-                        */-->
-                        <th:block th:replace="~{fragments/planned-actions :: actions(${booked}, ${sports}, ${plans})}"></th:block>
-                    </div>
+                    <th:block th:replace="~{fragments/planned-actions :: actions(${booked}, ${sports}, ${plans})}"></th:block>
                 </div>
 
-            </li>
             </th:block>
-        </ul>
+            </th:block>
+        </div>
 
-        <!--/*
-          Il modulo del salva, vuoto: i giorni sono i campi nascosti dentro alle sedute, agganciati
-          qui per id. A spedirlo e' la barra in sovraimpressione qui sotto, che e' il frammento
-          condiviso con le altre pagine da modificare.
-        */-->
         <form id="agenda-moves" th:action="@{/planned/move}" method="post"></form>
         <div th:replace="~{fragments/save-bar :: floating('agenda-moves')}"></div>
     </section>

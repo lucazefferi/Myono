@@ -8193,10 +8193,18 @@ input, select, textarea { color-scheme: inherit; }
   for scrolling and the drag never starts, and with it on the whole row the page could not be
   scrolled by touching a session. 44px tall because it is a tap target on a phone.
 */
-.proposal-grip {
+/* UNA REGOLA PER LE DUE PRESE RIMASTE. "La sezione schede deve avere icona per spostare le schede
+   uguale a quella nella programmazione settimanale": e' la stessa presa per lo stesso gesto, e due
+   copie degli stessi undici valori sono due prese che prima o poi si somigliano soltanto.
+
+   Erano tre e la terza era quella dell'agenda, che stava in coppia con la libreria delle schede.
+   L'agenda non ha piu' una presa - li' si trascina l'icona - quindi la coppia si e' ricomposta qui,
+   fra le due che restano. Quello che cambia fra loro e' solo come si appoggiano alla riga che le
+   contiene, ed e' scritto sotto una per una. */
+.proposal-grip,
+.plan-grip {
   touch-action: none;
   cursor: grab;
-  align-self: center;
   min-width: 32px;
   min-height: 44px;
   display: flex;
@@ -8209,13 +8217,18 @@ input, select, textarea { color-scheme: inherit; }
   user-select: none;
   -webkit-touch-callout: none;
 }
+.proposal-grip { align-self: center; }
+/* In fondo alla riga: "i comandi per spostare devono stare a destra non a sinistra". */
+.plan-grip { flex: 0 0 auto; order: 9; }
 /* The dots are drawn by the stylesheet rather than written in the markup: the content of a
    pseudo-element is not part of the document, so there is no text under the finger for a long press
    to latch onto in the first place. */
 /* U+28FF, the six-dot braille cell: it reads as a grip, which is what the markup used to
    hold before the dots moved in here. */
-.proposal-grip::before { content: "\28FF"; }
-.proposal-grip:active { cursor: grabbing; }
+.proposal-grip::before,
+.plan-grip::before { content: "\28FF"; }
+.proposal-grip:active,
+.plan-grip:active { cursor: grabbing; }
 
 /* While a drag is running, nothing anywhere is selectable. The row's own rule covers the session
    being moved; this covers the day rows it passes over, which is where a stray selection appeared
@@ -8619,15 +8632,156 @@ body.is-dragging-session * {
    paragrafo che segue un altro paragrafo, e' l'inizio di una lista - e una lista che comincia alla
    stessa distanza a cui vanno a capo le righe della frase sopra sembra l'ultima riga della frase. */
 .agenda-hint { margin: 0 0 22px; font-size: 12px; line-height: 1.5; }
-.agenda-week { list-style: none; margin: 0; padding: 0; }
-.agenda-day {
-  padding: 8px 0 8px 10px;
-  border-left: 2px solid transparent;
-  border-top: 1px solid var(--line-soft);
+/* ---------- la settimana come blocchi in fila ----------
+
+   "Anziche' le sedute in verticale da spostare (scomodo) metti dei blocchi orizzontali come in home,
+   col comando per spostare le singole icone degli allenamenti nei vari giorni."
+
+   Sette righe erano uno schermo e mezzo: portare il lungo dal sabato al mercoledi' voleva dire
+   trascinare oltre il bordo e aspettare che la pagina scorresse da sola, con la seduta invisibile
+   sotto il dito. In colonna il tragitto sta dentro uno schermo.
+
+   grid-auto-flow: column e non repeat(7, 1fr), perche' le colonne NON sono sempre sette - la griglia
+   parte da oggi. Con sette tracce fisse, la domenica avrebbe una colonna disegnata e sei corsie
+   vuote a destra; cosi' le colonne rimaste si dividono la larghezza e la carta resta piena. */
+.agenda-week {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-auto-flow: column;
+  /* minmax(0, 1fr) e non 1fr: il minimo implicito di 1fr e' min-content, quindi la parola "RIPOSO"
+     dentro una colonna vuota teneva tutte e sette le colonne larghe quanto lei e la griglia usciva
+     dalla carta - sette giorni disegnati, cinque visibili. Con il minimo a zero le colonne si
+     dividono la larghezza che c'e' e il contenuto si adatta a loro, non il contrario. */
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 4px;
+  /* Le colonne si allungano fino alla piu' alta: una settimana con un giorno doppio non deve
+     diventare una fila di blocchi di sei altezze diverse. */
+  align-items: stretch;
 }
-.agenda-day:first-child { border-top: none; }
-.agenda-day-today { border-left-color: var(--accent); }
-.agenda-day.is-target { background: var(--field); border-left-color: var(--tiffany); }
+.agenda-day {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 2px;
+  border-radius: 12px;
+  border: 1px solid var(--line-soft);
+  /* Dichiarata qui e non su :root: le composite che la leggono sono dichiarate su "*" apposta,
+     perche' un var() dentro una custom property si risolve dove la property e' DICHIARATA. */
+  --solid: var(--field);
+  background: var(--metal-face);
+  box-shadow: var(--lift-edge-xs), 0 1px 2px rgba(0, 0, 0, .20);
+}
+.agenda-day-today { border-color: var(--accent); }
+/* Il giorno sotto il dito mentre si trascina. Il bordo non basta piu' come nella lista - a quaranta
+   pixel di larghezza un bordo acceso e' un filo - quindi la faccia si tinge. */
+.agenda-day.is-target {
+  border-color: var(--tiffany);
+  --solid: color-mix(in srgb, var(--tiffany) 14%, var(--field));
+  background: var(--metal-face);
+}
+
+/* Il nome del giorno e la sua cifra, incolonnati come nella striscia della home: e' la stessa
+   settimana e si legge con lo stesso colpo d'occhio. */
+.agenda-day-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  line-height: 1.1;
+}
+.agenda-col-day {
+  font-family: var(--cond);
+  font-size: 11px;
+  letter-spacing: .4px;
+  text-transform: uppercase;
+  color: var(--mut);
+}
+.agenda-col-num {
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.agenda-day-today .agenda-col-day { color: var(--accent-text); }
+
+/* ---------- il cerchio della seduta ----------
+
+   La stessa misura e lo stesso disegno del cerchio della home, di proposito: e' la stessa settimana
+   vista due volte, e due disegni diversi sono due settimane da imparare. */
+.agenda-disc {
+  /* Azzerato perche' e' un <label>, e la regola globale dei moduli - label { margin: 16px 0 8px } -
+     lo raggiunge: ventiquattro pixel di aria intorno a ogni cerchio, cioe' due sedute dello stesso
+     giorno lontane il doppio del necessario e la colonna alta un terzo di piu'. Non si vede come un
+     errore: si vede come "un po' spaziato". */
+  margin: 0;
+  position: relative;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid var(--line);
+  color: var(--ink-2);
+  /* Il cerchio e' anche la presa: "togli pallini di spostamento e metti un piccolo reminder, tocca e
+     trascina le icone per spostare gli allenamenti".
+
+     touch-action: none, e solo qui. Senza, il browser si prende il movimento per scorrere e il
+     trascinamento non parte mai su un telefono. Con lo scorrimento tolto a tutta la colonna la
+     pagina non si potrebbe piu' muovere toccando un giorno - e' la ragione per cui questa riga sta
+     sul cerchio di trenta pixel e non su .agenda-day.
+
+     grab e non pointer: con un gesto solo il puntatore diceva "premi", che e' meta' della verita'. */
+  cursor: grab;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.agenda-disc:active { cursor: grabbing; }
+/* Un giorno passato non si sposta piu': il cerchio resta, il gesto no. */
+.agenda-day-past .agenda-disc { cursor: default; touch-action: auto; }
+.agenda-disc .ico { width: 17px; height: 17px; }
+.agenda-disc-icon { display: inline-flex; }
+/* Una disciplina senza sagoma propria tiene il nome corto dentro lo stesso cerchio: tre lettere ci
+   stanno dove una parola intera non ci starebbe. */
+.agenda-disc-name {
+  font-family: var(--cond);
+  font-size: 10px;
+  letter-spacing: .3px;
+  text-transform: uppercase;
+}
+.agenda-day .agenda-disc:hover { border-color: var(--accent); }
+.agenda-disc-tick {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  font-size: 11px;
+  line-height: 1;
+  color: var(--ink);
+}
+
+/* Il piu': l'ultima cosa della colonna, e la piu' quieta. Programmare a mano e' quello che si fa
+   quando il programma non ha gia' risposto, non il gesto principale di questa carta. */
+.agenda-add {
+  margin-top: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1px dashed var(--line);
+  color: var(--mut);
+  font-size: 16px;
+  line-height: 1;
+  text-decoration: none;
+}
+.agenda-add:hover { border-color: var(--accent); color: var(--accent-text); }
 
 /* The days of this week that have already gone.
    Drawn, because they are what the week amounts to - a Saturday grid that started at today hid the
@@ -8636,7 +8790,6 @@ body.is-dragging-session * {
    the part being decided. The drag script reads data-past and refuses them as drop targets, so the
    dimming and the behaviour say the same thing. */
 .agenda-day-past { opacity: .55; }
-.agenda-day-past .agenda-grip { display: none; }
 
 /*
   Il titolo che apre il calendario e il modulo sotto: sono la stessa cosa in due pezzi, e senza una
@@ -8765,35 +8918,29 @@ body.is-dragging-session * {
   line-height: 13px;
   text-align: center;
 }
-.agenda-day-head { display: flex; align-items: baseline; gap: 8px; }
-.agenda-day-head .planned-day { font-size: 14px; }
-.agenda-day-head .planned-date { font-family: var(--cond); font-size: 12px; color: var(--mut); }
 /* Only on an empty row, and always rendered: a row emptied by dragging its session away has to be
    able to say "riposo" without the server drawing the page again. */
 .agenda-day-rest {
   display: none;
-  margin-left: auto;
   font-family: var(--cond);
-  font-size: 12px;
-  letter-spacing: 1px;
+  /* Nove e non dodici, e senza spaziatura fra le lettere: in una colonna larga quaranta pixel
+     "riposo" spaziato non ci sta, e quello che non ci sta allarga la colonna. */
+  font-size: 9px;
   text-transform: uppercase;
   color: var(--mut2);
 }
 .agenda-day-free .agenda-day-rest { display: inline; }
 
+/* La seduta dentro la colonna: il cerchio, e sotto la presa per spostarlo.
+
+   Niente riquadro attorno. La colonna e' gia' una tessera con il suo bordo e il suo spessore, e un
+   secondo riquadro largo trenta pixel dentro al primo non separa niente da niente - fa solo due
+   cornici concentriche. Quello che separa due sedute dello stesso giorno e' lo spazio fra loro. */
 .agenda-item {
   display: flex;
-  /* Va a capo perche' il corpo di "gestisci", aperto, si prende tutta la riga: vedi
-     .agenda-manage-body qui sotto. Chiuso non c'e' niente da mandare a capo e la riga resta una
-     riga. */
-  flex-wrap: wrap;
+  flex-direction: column;
   align-items: center;
-  gap: 8px;
-  margin-top: 6px;
-  padding: 8px 10px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--field);
+  gap: 2px;
 }
 .agenda-item.is-dragging {
   border-color: var(--tiffany);
@@ -8809,37 +8956,6 @@ body.is-dragging-session * {
   pointer-events: none;
 }
 .agenda-item-done { opacity: .6; }
-/* In fondo a destra, e i puntini li disegna il foglio di stile: il contenuto di uno
-   pseudo-elemento non fa parte del documento, quindi sotto il dito non c'e' testo che una pressione
-   lunga possa selezionare. E' lo stesso rimedio - e lo stesso disegno - di .proposal-grip.
-
-   La libreria delle schede usa questa e non una terza: "la sezione schede deve avere icona per
-   spostare le schede uguale a quella nella programmazione settimanale". E' la stessa presa per lo
-   stesso gesto, e tre copie degli stessi undici valori sono tre prese che prima o poi si somigliano
-   soltanto. */
-.agenda-grip,
-.plan-grip {
-  flex: 0 0 auto;
-  order: 9;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 32px;
-  min-height: 44px;
-  color: var(--mut2);
-  font-size: 18px;
-  letter-spacing: -2px;
-  cursor: grab;
-  touch-action: none;
-  -webkit-user-select: none;
-  user-select: none;
-  -webkit-touch-callout: none;
-}
-.agenda-grip::before,
-.plan-grip::before { content: "\28FF"; }
-.agenda-grip:active,
-.plan-grip:active { cursor: grabbing; }
-
 /*
   ---------- salva modifiche ----------
 
@@ -8896,55 +9012,46 @@ body.is-dragging-session * {
   border-radius: 50%;
   background: var(--accent);
 }
-.agenda-item-main { flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
 .agenda-sport { font-size: 14px; }
 .agenda-detail { font-family: var(--cond); font-size: 12px; color: var(--mut); }
-.agenda-move { flex: 0 0 auto; }
 /*
-  "Gestisci" resta nella riga, il suo contenuto scende sotto largo quanto la carta.
+  ---------- la scheda della seduta, sotto la griglia ----------
 
-  Le due meta' sono due elementi, e devono esserlo: un <details> e' una scatola sola, quindi da
-  aperto o restava stretto nella colonna accanto al nome - con tendina e bottoni a capo su ogni
-  parola - o scendeva sotto portandosi via anche il titolo. "Deve sempre rimanere dove indica la
-  freccia, non andare sotto."
+  L'etichetta che la apre e' il cerchio, la' sopra nella sua colonna; la scheda sta qui, larga quanto
+  la carta. Sono due elementi lontani nel documento e vanno bene cosi': "for" attraversa il documento
+  e "+" no, quindi la coppia che il foglio di stile deve tenere insieme e' casella + corpo, ed e'
+  quella che sta quaggiu' attaccata.
 
-  L'etichetta e' l'ultimo elemento della riga e ci si tiene con margin-left: auto; il corpo e' un
-  fratello con base 100%, quindi va a capo e prende tutta la larghezza. Il binario dell'accento sta
-  sul corpo, dove serve, invece di correre in mezzo alla riga.
+  "+" E NON "~", e la differenza non e' di stile: "~" prende TUTTI i fratelli che seguono, e qui le
+  schede sono tutte fratelli fra loro - aprirne una avrebbe aperto anche tutte quelle dopo di lei.
+  Nella riga verticale ognuna stava nella propria seduta e non poteva succedere.
 
   La casella e' fuori schermo e non hidden: hidden la toglierebbe dall'ordine di tabulazione, e
   questo comando deve restare raggiungibile da tastiera.
 */
+.agenda-panels { margin-top: 10px; }
 .agenda-manage-toggle { position: absolute; left: -9999px; }
-.agenda-manage {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  min-height: 44px;
-  margin-left: auto;
-  padding: 0 4px;
-  cursor: pointer;
-  font-family: var(--cond);
-  font-size: 12px;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-  color: var(--mut);
-}
-.agenda-manage:hover { color: var(--accent-text); }
-.agenda-manage-toggle:focus-visible + .agenda-manage {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
 .agenda-manage-body { display: none; }
-.agenda-manage-toggle:checked ~ .agenda-manage-body {
+.agenda-manage-toggle:checked + .agenda-manage-body {
   display: block;
-  flex: 1 0 100%;
   margin-top: 6px;
   padding-left: 14px;
   border-left: 2px solid var(--accent-line);
 }
-.agenda-manage-toggle:checked ~ .agenda-manage .session-detail-mark {
-  transform: rotate(-135deg) translateY(3px);
+/* Il cerchio che ha aperto la scheda prende il contorno dell'accento. Da tastiera non si vede altro:
+   la casella e' fuori schermo, quindi senza questo il fuoco sarebbe invisibile. */
+.agenda-manage-toggle:focus-visible + .agenda-manage-body {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+/* Di chi parla la scheda. Staccata dal cerchio che l'ha aperta, un'intestazione non e' decorazione:
+   e' il soggetto di quattro bottoni che altrimenti non ne hanno uno. */
+.agenda-panel-h {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin: 0 0 8px;
 }
 .agenda-manage-body select { width: 100%; min-height: 44px; margin: 4px 0 6px; }
 
@@ -10475,6 +10582,26 @@ details.macro-edit[open] > summary { margin-left: -8px; }
 /* ---------- inserimento manuale di un'attività ----------
    Un <details> sotto la striscia della settimana: chiuso è un comando discreto con un "+", aperto
    è il modulo. Nessun JavaScript per aprirlo, così funziona anche se lo script non arriva. */
+/* ---------- i due comandi manuali, dentro la carta della settimana ----------
+
+   "Questi due comandi inglobali dentro al box programma settimanale, in due mini box da una riga."
+
+   Gli stessi due <details> di sempre, rimpiccioliti perche' adesso stanno DENTRO una sezione invece
+   che accanto alle sezioni: a piena misura, in fondo a una carta, due riquadri come questi si
+   leggono ancora come due carte annidate. Meno alti, testo piu' piccolo e il "+" piu' piccolo -
+   quanto basta perche' si leggano come i comandi della carta che li contiene.
+
+   Il corpo che si apre resta quello di prima: il modulo dentro non e' piu' stretto di un pixel, e
+   non deve esserlo - quello che si rimpicciolisce e' la riga chiusa, non il modulo aperto. */
+.next-commands { margin-top: 14px; display: flex; flex-direction: column; gap: 6px; }
+.next-commands .manual-entry { margin-top: 0; }
+.next-commands .manual-entry-open {
+  padding: 8px 12px;
+  font-size: 12.5px;
+  letter-spacing: 1px;
+}
+.next-commands .manual-entry-plus { width: 20px; height: 20px; font-size: 14px; }
+
 .manual-entry {
   margin-top: 12px;
   border: 1px solid var(--line);

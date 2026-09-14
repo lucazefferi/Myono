@@ -60,9 +60,22 @@ class UnusedMessageKeyTest {
                 .isEmpty();
     }
 
-    /** Named in full, or reachable as one half of a key the code assembles. */
+    /**
+     * Named in full, or reachable as one half of a key the code assembles.
+     *
+     * <p><b>Per intero vuol dire per intero.</b> Era un {@code contains} nudo, e un {@code contains}
+     * nudo dice di si' anche quando la chiave e' solo un PEZZO di un'altra: {@code nav.plan} e'
+     * rimasta viva per un commit dopo essere sparita da ogni schermo, perche' la pagina di
+     * presentazione nomina {@code landing.nav.plans} e quelle nove lettere ci stanno dentro. E'
+     * l'inciampo di casa - una scansione di testo che trova il nome dove non c'e' l'uso - nella sua
+     * forma peggiore, quella che sorveglia un'ASSENZA: qui un falso positivo non fa fallire niente,
+     * lascia solo la copia morta nel pacchetto.
+     *
+     * <p>Il rimedio e' un confine: prima e dopo la chiave non ci puo' essere un carattere che di una
+     * chiave farebbe parte.
+     */
     private static boolean named(String key, String sources) {
-        if (sources.contains(key)) {
+        if (namedInFull(key, sources)) {
             return true;
         }
         String[] parts = key.split("\\.");
@@ -74,6 +87,27 @@ class UnusedMessageKeyTest {
             }
         }
         return false;
+    }
+
+    /** La chiave per intero: quello che la circonda non deve poter far parte di una chiave. */
+    private static boolean namedInFull(String key, String sources) {
+        int from = sources.indexOf(key);
+        while (from >= 0) {
+            if (!partOfAKey(sources, from - 1)
+                    && !partOfAKey(sources, from + key.length())) {
+                return true;
+            }
+            from = sources.indexOf(key, from + 1);
+        }
+        return false;
+    }
+
+    private static boolean partOfAKey(String sources, int at) {
+        if (at < 0 || at >= sources.length()) {
+            return false;
+        }
+        char around = sources.charAt(at);
+        return Character.isLetterOrDigit(around) || around == '.' || around == '_' || around == '-';
     }
 
     private static boolean quoted(String sources, String fragment) {

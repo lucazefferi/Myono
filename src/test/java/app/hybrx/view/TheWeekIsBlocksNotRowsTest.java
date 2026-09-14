@@ -1,0 +1,121 @@
+package app.hybrx.view;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+/**
+ * La settimana prenotata e' una fila di blocchi, e ogni giorno ha il suo piu'.
+ *
+ * <p><b>Chiesto cosi':</b> <i>"Anziche' le sedute in verticale da spostare (scomodo) metti dei
+ * blocchi orizzontali come in home, col comando per spostare le singole icone degli allenamenti nei
+ * vari giorni"</i> e <i>"ogni giorno ha icona + per programmare manualmente un allenamento"</i>.
+ *
+ * <p>Sette righe alte una seduta l'una erano uno schermo e mezzo: portare il lungo dal sabato al
+ * mercoledi' voleva dire trascinare oltre il bordo e aspettare che la pagina scorresse da sola, con
+ * la seduta invisibile sotto il dito. In colonna il tragitto sta dentro uno schermo.
+ */
+class TheWeekIsBlocksNotRowsTest {
+
+    private static final Path PAGE = Path.of("src/main/resources/templates/training/planned.html");
+    private static final Path CSS = Path.of("src/main/resources/static/css/app.css");
+
+    private static String read(Path path) throws IOException {
+        return Files.readString(path, StandardCharsets.UTF_8);
+    }
+
+    private static String withoutMarkupComments(String template) {
+        return template.replaceAll("(?s)<!--.*?-->", "");
+    }
+
+    /**
+     * Le colonne <b>non sono sempre sette</b>: la griglia parte da oggi, perche' qui si programma e
+     * un martedi' passato non si sposta piu'. Con sette tracce fisse la domenica avrebbe una colonna
+     * disegnata e sei corsie vuote a destra, quindi le colonne rimaste si dividono la larghezza.
+     *
+     * <p>E il minimo a zero: il minimo implicito di {@code 1fr} e' {@code min-content}, quindi la
+     * parola "RIPOSO" dentro a una colonna vuota teneva tutte le colonne larghe quanto lei e la
+     * griglia usciva dalla carta - sette giorni disegnati, cinque visibili. Trovato guardandola.
+     */
+    @Test
+    @DisplayName("la settimana e' una griglia di colonne che si dividono la larghezza")
+    void theWeekIsAGridOfColumns() throws IOException {
+        String css = read(CSS);
+
+        int rule = css.indexOf(".agenda-week {");
+        assertThat(rule).isGreaterThan(0);
+        String block = css.substring(rule, css.indexOf('}', rule));
+
+        assertThat(block).contains("display: grid").contains("grid-auto-flow: column");
+        assertThat(block)
+                .as("minmax(0, 1fr): con 1fr nudo la colonna non scende sotto il suo contenuto e la"
+                        + " griglia esce dalla carta")
+                .contains("grid-auto-columns: minmax(0, 1fr)");
+    }
+
+    /**
+     * Il piu' porta dove porta la casella del calendario, con il giorno gia' dentro: il modulo
+     * manuale vive su {@code /programmazione} da quando la pagina si e' divisa in due, ed e' uno
+     * solo. Due moduli per scrivere la stessa riga sono due posti in cui aggiungere un campo, e il
+     * secondo lo si scorda.
+     */
+    @Test
+    @DisplayName("ogni giorno ha un +, e porta al modulo manuale su quel giorno")
+    void everyDayCarriesAPlus() throws IOException {
+        String page = withoutMarkupComments(read(PAGE));
+
+        assertThat(page)
+                .contains("<a class=\"agenda-add\"")
+                .contains("@{/programmazione(day=${slot.day()})} + '#programma'");
+        assertThat(page)
+                .as("non sui giorni passati: all'indietro non si programma, e un comando che rifiuta"
+                        + " ogni pressione e' peggio di nessun comando")
+                .contains("th:unless=\"${slot.isPast(today)}\"");
+        // Lo stesso posto in cui porta la casella del mese qui sopra: un modulo solo.
+        assertThat(page).contains("@{/programmazione(day=${cell.isoDay()})}");
+    }
+
+    /**
+     * Il campo nascosto resta dentro la seduta e agganciato al modulo del salva per id, perche' e'
+     * quello che il trascinamento riscrive - e il salvataggio parte in un post solo, come prima.
+     */
+    @Test
+    @DisplayName("la seduta porta ancora il giorno in cui finira'")
+    void theSessionStillCarriesItsDay() throws IOException {
+        String page = withoutMarkupComments(read(PAGE));
+
+        assertThat(page)
+                .contains("class=\"agenda-day-field\" form=\"agenda-moves\"")
+                .contains("th:name=\"'day-' + ${booked.id()}\"");
+        assertThat(page)
+                .as("e la colonna dice a quale giorno appartiene, che e' cio' che il trascinamento"
+                        + " legge per sapere dove e' stata lasciata")
+                .contains("data-day=${slot.day()}, data-past=${slot.isPast(today)}");
+    }
+
+    /**
+     * La tendina dei giorni e' uscita dalla seduta insieme alla scheda, quindi lo script non puo'
+     * piu' trovarla salendo: la ritrova dall'id, che e' l'unica cosa che le due meta' hanno in
+     * comune. Senza, il campo nascosto e la tendina direbbero due giorni diversi e a vincere sarebbe
+     * quello che il server legge per ultimo.
+     */
+    @Test
+    @DisplayName("la tendina fuori dalla seduta resta legata a lei dall'id")
+    void thePickerOutsideTheSessionIsStillTiedToIt() throws IOException {
+        String page = withoutMarkupComments(read(PAGE));
+        String js = read(Path.of("src/main/resources/static/js/app.js"));
+
+        assertThat(page).contains("th:attr=\"data-session=${booked.id()}\"");
+        assertThat(js).contains("'.agenda-move[data-session=\"' + item.dataset.session + '\"]");
+        assertThat(js)
+                .as("e l'invio della tendina si ascolta sul documento: partendo da sotto la griglia"
+                        + " non passa piu' per .agenda-week salendo")
+                .contains("document.addEventListener('submit', function (event) {");
+    }
+}

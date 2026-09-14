@@ -16,8 +16,17 @@
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <body>
 
-<section th:fragment="nextWorkout" class="card next-workout" id="next"
-         th:if="${(nextWorkout != null and !nextWorkout.isEmpty()) or nextPlanned != null}">
+<!--/*
+  SENZA CONDIZIONE, da quando i due comandi manuali sono entrati qui dentro.
+
+  C'era un th:if - "solo se c'e' qualcosa da dire sulla settimana o una seduta in programma" - e
+  serviva a non lasciare in cima alla pagina una carta vuota. Adesso la carta non puo' piu' essere
+  vuota: porta la striscia dei sette giorni, che dice qualcosa anche quando i sette giorni sono
+  vuoti, e porta i due modi di scrivere a mano un allenamento o una data - che sono esattamente i
+  comandi di cui ha bisogno chi non ha ancora niente, cioe' l'unico caso in cui la vecchia condizione
+  faceva sparire la carta.
+*/-->
+<section th:fragment="nextWorkout" class="card next-workout" id="next">
 
     <div class="card-head">
         <div class="card-title-row">
@@ -125,6 +134,30 @@
       schedule is ever worth surfacing again it needs an end: a way to say "not this one", or a
       reason that expires.
     */-->
+
+    <!--/*
+      ---------- i due comandi manuali ----------
+
+      "Questi due comandi inglobali dentro al box programma settimanale, in due mini box da una
+      riga."
+
+      Sono gli stessi due <details> di prima, spostati qui dentro senza toccarli: quello che cambia
+      e' dove stanno e quanto pesano. Fuori erano due riquadri larghi quanto le carte vere, e in
+      mezzo alla pagina si leggevano come due sezioni; qui sono due righe in fondo alla sezione che
+      li riguarda, e quando si aprono si aprono in posto.
+
+      IN FONDO E NON IN CIMA. Questa carta risponde a "che cosa devo fare"; scrivere a mano una
+      seduta che c'e' gia' stata, o segnare una gara, sono due cose che si fanno DOPO aver guardato -
+      e un comando di scrittura messo sopra la risposta e' un comando che si preme prima di leggerla.
+
+      Uno sotto l'altro e nella stessa scatola: sono due modi della stessa cosa - "aggiungi qualcosa
+      che nessun dispositivo ha registrato" - e uno riguarda un allenamento che c'e' stato, l'altro
+      una data verso cui l'allenamento punta.
+    */-->
+    <div class="next-commands">
+        <div th:replace="~{fragments/manual-activity :: manualActivity}"></div>
+        <div th:replace="~{fragments/athlete-events :: athleteEvents}"></div>
+    </div>
 </section>
 
 </body>
