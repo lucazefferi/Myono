@@ -6891,3 +6891,23 @@ prima stesura restituiva l'entità e `LayeredArchitectureTest` l'ha fermata: al 
 l'id, il titolo ce l'ha già perché gliel'ha appena passato lui. E leggere l'id da quello che
 `save()` restituisce funzionava in produzione e dava `NullPointerException` sotto un repository finto
 — l'id lo assegna il costruttore, quindi è già noto prima di salvare.
+
+### Postilla — *«l'hai fatto?»*, e la risposta era «sì, ma male»
+
+L'atleta ha chiesto conferma che la funzione ci fosse. Ripercorrendo la catena riga per riga per
+rispondergli è saltato fuori che **la data della gara non arrivava nel modulo**: il controller la
+scriveva nel modello, e due righe sotto il valore di ripiego a dodici settimane la sovrascriveva —
+ogni volta, proprio nel caso per cui quelle righe esistono.
+
+Le due righe erano una accanto all'altra e sembravano corrette entrambe. **Il test che copriva questa
+funzione passava**, perché guardava il template: che il link portasse l'id, che il modulo lo
+rimandasse indietro, che la riga dicesse per quale gara. Tutto vero, e nessuna di quelle cose vede il
+modello.
+
+È la stessa forma del difetto del campo del passo — tutto corretto riga per riga, e ciò che l'atleta
+vede è sbagliato — presa un'altra volta da un altro lato: lì l'ha trovata una schermata, qui una
+domanda. `ProgrammeArrivesFilledInTest` la copre dal lato giusto, e fallisce davvero se le due righe
+tornano: provato rimettendole.
+
+Il modo di non riscriverlo è un `addAttribute` solo invece di due, con il ripiego dentro un
+`orElseGet`: così il valore di riserva non può più passare davanti a niente.

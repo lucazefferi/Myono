@@ -97,15 +97,21 @@ public class ProgrammeController {
               apre con dentro quelli invece che con un ripiego. Chiedere di nuovo una data che
               l'applicazione ha appena salvato non e' solo lavoro doppio - e' il modo in cui la gara
               segnata e la gara preparata diventano due giorni diversi.
+
+              UNA VARIABILE E UN addAttribute SOLO, e non e' pulizia. La prima stesura ne faceva due:
+              la data della gara, e subito sotto il ripiego a dodici settimane - che la cancellava,
+              ogni volta, proprio nel caso che quelle righe esistono per servire. Nessun test se ne
+              e' accorto perche' guardavano il template, dove le due righe non si vedono. Con un
+              valore solo il ripiego non puo' piu' passare davanti a niente.
             */
-            events.view(user.id(), evento, athlete.now().today()).ifPresent(race -> {
-                model.addAttribute("fromEvent", race);
-                model.addAttribute("suggestedRace", race.eventOn());
-            });
+            var race = events.view(user.id(), evento, athlete.now().today());
+            race.ifPresent(found -> model.addAttribute("fromEvent", found));
             // Dodici settimane da lunedì prossimo: è la durata che l'atleta ha nominato, e serve
-            // solo a riempire il campo - la data resta sua, e con lei tutta la periodizzazione.
-            model.addAttribute("suggestedRace",
-                    athlete.now().today().plusWeeks(12).with(DayOfWeek.SUNDAY));
+            // solo a riempire il campo quando non c'è una gara da cui prenderla - la data resta sua,
+            // e con lei tutta la periodizzazione.
+            model.addAttribute("suggestedRace", race
+                    .map(found -> found.eventOn())
+                    .orElseGet(() -> athlete.now().today().plusWeeks(12).with(DayOfWeek.SUNDAY)));
             return "training/programme";
         }
 
