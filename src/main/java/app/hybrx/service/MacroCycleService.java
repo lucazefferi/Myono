@@ -97,9 +97,9 @@ public class MacroCycleService {
      * preparazioni attive insieme sono due risposte diverse alla domanda "cosa faccio martedì".
      */
     @Transactional
-    public Optional<MacroCycle> open(UUID userId, RaceGoal goal, LocalDate raceOn, UUID eventId,
-            Short daysPerWeek, Integer targetTimeSeconds, BigDecimal baselineKmPerWeek,
-            Short baselinePaceSecPerKm) {
+    public Optional<app.hybrx.dto.CycleView> open(UUID userId, RaceGoal goal, LocalDate raceOn,
+            UUID eventId, Short daysPerWeek, Integer targetTimeSeconds,
+            BigDecimal baselineKmPerWeek, Short baselinePaceSecPerKm) {
         if (!enabled || userId == null || goal == null || raceOn == null) {
             return Optional.empty();
         }
@@ -114,7 +114,7 @@ public class MacroCycleService {
         MacroCycle cycle = new MacroCycle(userId, goal, today, raceOn);
         cycle.linkTo(eventId);
         cycle.startFrom(daysPerWeek, targetTimeSeconds, baselineKmPerWeek, baselinePaceSecPerKm);
-        return Optional.of(cycles.save(cycle));
+        return Optional.of(ProgrammeService.viewOf(cycles.save(cycle), java.util.Locale.getDefault()));
     }
 
     /**

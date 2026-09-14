@@ -69,6 +69,20 @@ public class MacroCycle {
     @Column(name = "baseline_pace_sec_per_km")
     private Short baselinePaceSecPerKm;
 
+    /**
+     * Il fattore di volume, mosso dal feedback.
+     *
+     * <p>Un fattore e non dei chilometri: "troppo volume" vale per tutte e dodici le settimane nella
+     * stessa proporzione, e sottrarre la stessa cifra alla settimana di scarico e a quella di picco
+     * non è la stessa cosa.
+     */
+    @Column(name = "volume_factor", nullable = false, precision = 3, scale = 2)
+    private BigDecimal volumeFactor = BigDecimal.ONE;
+
+    /** I giorni in cui l'atleta ha detto che non può, separati da virgola. Vedi {@code restDays()}. */
+    @Column(name = "unavailable_days", length = 70)
+    private String unavailableDays;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt = Instant.now();
 
@@ -109,6 +123,43 @@ public class MacroCycle {
 
     public void linkTo(UUID eventId) {
         this.eventId = eventId;
+        touch();
+    }
+
+    /**
+     * Sposta il volume di un gradino, senza uscire dalla forbice che il vincolo consente.
+     *
+     * <p>Fermarsi al bordo invece di rifiutare: chi preme "meno volume" per la quarta volta ha già
+     * capito che il programma non fa per lui, e un messaggio d'errore al quarto tocco è una porta in
+     * faccia. La forbice è mezzo e mezzo — oltre non è una correzione, è un altro programma.
+     *
+     * @return se qualcosa si è mosso davvero
+     */
+    public boolean nudgeVolume(BigDecimal step) {
+        BigDecimal moved = volumeFactor.add(step)
+                .max(new BigDecimal("0.50"))
+                .min(new BigDecimal("1.50"));
+        if (moved.compareTo(volumeFactor) == 0) {
+            return false;
+        }
+        volumeFactor = moved;
+        touch();
+        return true;
+    }
+
+    /** Un giorno in più o in meno a settimana, fra tre e sei. */
+    public boolean nudgeDays(int step) {
+        short wanted = (short) Math.max(3, Math.min(6, (daysPerWeek == null ? 4 : daysPerWeek) + step));
+        if (daysPerWeek != null && wanted == daysPerWeek) {
+            return false;
+        }
+        daysPerWeek = wanted;
+        touch();
+        return true;
+    }
+
+    public void setUnavailableDays(String days) {
+        this.unavailableDays = days;
         touch();
     }
 
@@ -163,6 +214,14 @@ public class MacroCycle {
 
     public Short getBaselinePaceSecPerKm() {
         return baselinePaceSecPerKm;
+    }
+
+    public BigDecimal getVolumeFactor() {
+        return volumeFactor;
+    }
+
+    public String getUnavailableDays() {
+        return unavailableDays;
     }
 
     public Instant getCreatedAt() {

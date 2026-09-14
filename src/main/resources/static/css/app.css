@@ -10597,3 +10597,242 @@ details.macro-edit[open] > summary { margin-left: -8px; }
 }
 .event-drop { flex: 0 0 auto; }
 .event-drop .link-button { font-size: 12px; }
+
+/* ---------- il programma di preparazione ----------
+
+   "Deve generare un programma di 12 settimane, visionabili una ad una."
+
+   Tutto quello che segue disegna una cosa sola: una settimana che si legge in tre secondi e si
+   sfoglia con un dito. Le dodici righe di una settimana sono sette giorni piu' tre numeri, e l'unica
+   decisione di disegno che conta e' quale dei tre sguardi arriva per primo - il pallino, che dice
+   quanto costa la giornata. */
+
+/* Il collegamento dalla carta "La tua settimana". Una riga e non un bottone: sopra c'e' gia'
+   l'invito principale della pagina, e due inviti principali sullo stesso schermo sono nessun
+   invito. */
+.agenda-programme-link {
+  margin: 0 0 14px;
+  font-family: var(--cond);
+  font-size: 13.5px;
+  letter-spacing: .6px;
+}
+.agenda-programme-link a { color: var(--accent-text); }
+
+/* ---------- il modulo ---------- */
+.programme-setup { display: flex; flex-direction: column; gap: 6px; }
+.programme-setup label { margin-top: 10px; }
+.programme-setup > button { margin-top: 18px; }
+.programme-goals { border: 0; padding: 0; margin: 0; }
+.programme-goals legend {
+  padding: 0;
+  font-family: var(--cond);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--mut);
+}
+/* Le tre gare in fila, a pastiglia. Si toccano con il pollice e si leggono senza aprire niente: sono
+   tre, e un menu a tendina per tre voci nasconde due terzi della domanda. */
+.programme-goal {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin: 8px 8px 0 0;
+  padding: 9px 14px;
+  min-height: 44px;
+  box-sizing: border-box;
+  --solid: var(--field);
+  background: var(--metal-face);
+  border: 1px solid var(--line-soft);
+  border-radius: 999px;
+  cursor: pointer;
+}
+.programme-goal:has(input:checked) {
+  border-color: var(--accent-line);
+  color: var(--accent-text);
+}
+
+/* ---------- la testa, e la striscia delle dodici ---------- */
+.programme-race {
+  margin: 0 0 12px;
+  font-family: var(--cond);
+  font-size: 13px;
+  letter-spacing: 1.1px;
+  text-transform: uppercase;
+  color: var(--mut);
+}
+/* Dodici numeri, ognuno un indirizzo. Scorre in orizzontale invece di andare a capo: dodici
+   pastiglie su due righe sembrano un calendario e non una barra di avanzamento, e quello che deve
+   dire e' "sei qui, dentro una cosa lunga". */
+.programme-strip {
+  display: flex;
+  gap: 6px;
+  list-style: none;
+  margin: 0;
+  padding: 2px 0 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.programme-strip::-webkit-scrollbar { display: none; }
+.programme-chip {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  --solid: var(--field);
+  background: var(--metal-face);
+  border: 1px solid var(--line-soft);
+  border-radius: 10px;
+  box-shadow: var(--edge-lit), var(--lift-edge-xs);
+  font-family: var(--cond);
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-2);
+  text-decoration: none;
+}
+.programme-chip:hover { text-decoration: none; border-color: var(--accent-line); }
+/* Quella che si sta guardando, accesa. Come la pastiglia della settimana corrente sulla striscia in
+   home: una forma piena si riconosce prima di leggerla. */
+.programme-chip-on {
+  --solid: var(--accent);
+  color: var(--on-accent);
+  border-color: transparent;
+}
+/* Lo scarico si riconosce senza aprirlo: e' l'unica settimana che si guarda per sapere se si puo'
+   respirare. Contorno e non riempimento, che e' la stessa grammatica dei giorni qui sotto. */
+.programme-chip[data-phase="deload"] { border-color: var(--accent-2); color: var(--accent-2); }
+.programme-chip-on[data-phase="deload"] { color: var(--on-accent); }
+
+/* ---------- i numeri della settimana ---------- */
+.programme-numbers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 0 0 14px;
+  font-family: var(--cond);
+  font-size: 12.5px;
+  letter-spacing: 1.1px;
+  text-transform: uppercase;
+  color: var(--mut);
+  font-variant-numeric: tabular-nums;
+}
+/* I chilometri sono il numero che il maratoneta guarda per primo - "l'ansia numero uno e'
+   infortunarsi per sovraccarico" - quindi sono l'unico dei tre a essere piu' grande e piu' acceso. */
+.programme-total { font-size: 15px; font-weight: 700; color: var(--ink); }
+
+/* ---------- i sette giorni ---------- */
+.programme-days { list-style: none; margin: 0; padding: 0; }
+/* Quattro colonne su una riga sola: pallino, giorno, cosa, numeri. I numeri a destra e in cifre
+   tabulari, cosi' sette righe di seguito si leggono come una colonna invece che come sette frasi. */
+.programme-day {
+  display: grid;
+  grid-template-columns: 10px 62px 1fr;
+  align-items: baseline;
+  gap: 4px 10px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--line-soft);
+}
+.programme-day:last-child { border-bottom: 0; }
+.programme-day::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  align-self: center;
+}
+.programme-weekday {
+  font-family: var(--cond);
+  font-size: 12px;
+  letter-spacing: 1.1px;
+  text-transform: uppercase;
+  color: var(--mut);
+}
+.programme-what { font-size: 14.5px; font-weight: 600; }
+/* I numeri vanno sotto il nome della seduta e non accanto: "6x1000 m @ 4:15 - rec 90" su un telefono
+   da 390 non ci sta accanto a "Ripetute", e mandarlo a capo a meta' spezza un dato in due. */
+.programme-detail {
+  grid-column: 3;
+  font-size: 13px;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+/* I DUE COLORI DEL SISTEMA, E NIENTE ALTRO.
+
+   "Usa il magenta e l'azzurro del vostro design system per taggare i giorni: un pallino magenta
+   pieno per i lavori di intensita', un contorno azzurro per lo scarico o la Zona 2."
+
+   Pieno vuol dire che costa, vuoto che non costa. E' una grammatica di due segni, e si impara
+   guardandola una volta - sette colori sarebbero una legenda, e nessuno impara una legenda per
+   guardare una settimana. */
+.programme-hard::before { background: var(--accent); }
+.programme-moderate::before {
+  background: color-mix(in srgb, var(--accent) 45%, transparent);
+}
+.programme-easy::before {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--accent-2);
+}
+.programme-rest::before { background: var(--line); }
+.programme-rest .programme-what { font-weight: 500; color: var(--mut); }
+
+/* ---------- sfogliare ---------- */
+.programme-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+/* ---------- il feedback ---------- */
+.programme-feedback-form { display: flex; flex-direction: column; gap: 8px; }
+/* Le quattro correzioni in fila, e vanno a capo da sole su uno schermo stretto. Sono bottoni veri e
+   non caselle: ognuno spedisce, e il programma e' riscritto prima che il dito si sia alzato. */
+.programme-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.programme-days-off > summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font-family: var(--cond);
+  letter-spacing: 1.1px;
+  text-transform: uppercase;
+  font-size: 12.5px;
+}
+/* <details> non distanzia i figli con gap - il contenuto sta in una scatola anonima - quindi il
+   margine sta sui figli. E' costato una volta. */
+.programme-days-off > form { margin-top: 12px; }
+.programme-day-picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.programme-day-pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 8px 12px;
+  box-sizing: border-box;
+  border: 1px solid var(--line-soft);
+  border-radius: 999px;
+  font-family: var(--cond);
+  font-size: 12.5px;
+  letter-spacing: 1.1px;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.programme-day-pick:has(input:checked) {
+  border-color: var(--accent-line);
+  color: var(--accent-text);
+}
+.programme-close { margin-top: 4px; }

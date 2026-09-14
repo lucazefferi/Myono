@@ -313,10 +313,18 @@ flag is turned on again. Nothing else reads that table, so an athlete's planned 
 and marked dates are untouched either way.
 
 `TheWayBackTest` is what keeps this true: a switch that is never exercised is a switch that is found
-broken at the moment it is needed.
+broken at the moment it is needed. With the flag off, `/programma` says the generator is off, the
+link on the agenda page leads to that sentence, and nothing else on any page changes.
 
-**Migration to watch: `V82__macro_cycles.sql`.** Additive only — one new table, one partial unique
-index, no column dropped and no existing table altered. An application that boots with it applied and
+Both migrations were run against a real PostgreSQL 16 before release and every constraint exercised
+one by one — the goal vocabulary, the one-active-cycle index, `race_on >= started_on`, the volume
+factor range, and the two cascade paths. A migration that fails here means an application that does
+not boot, so this is not optional diligence.
+
+**Migrations to watch: `V82__macro_cycles.sql` and `V83__programme_feedback.sql`.** Additive only —
+two new tables, two new columns whose defaults (`volume_factor 1.00`, no unavailable days) reproduce
+exactly the behaviour before them, one partial unique index, no column dropped and no existing table
+altered. An application that boots with it applied and
 the flag off is the base version in every respect that an athlete can see. Remember that migrations
 run at start-up and that a failed one means the application will not boot at all.
 

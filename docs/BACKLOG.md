@@ -100,20 +100,16 @@ interfacce sulla seduta piatta vuol dire scriverle due volte.
 **Stima:** due giornate. Tabella, modello, migrazione additiva, e il vecchio percorso manuale che
 resta in piedi accanto al nuovo.
 
-### 3.2 L'onboarding invertito, e il generatore che scrive le settimane
+### 3.2 ~~L'onboarding invertito, e il generatore che scrive le settimane~~ — fatto il 14/09
 
-**Perché.** *«Invece di chiedere "cosa alleni?", il flusso inizia con un selettore visivo a schede.»*
-Oggi il blocco si può solo creare via codice: manca la pagina che chiede gara, data, tempo obiettivo,
-giorni disponibili e chilometraggio di partenza. E manca il pezzo che, dal blocco, **scrive davvero le
-sedute** — oggi `Periodisation` dice *che settimana è*, non cosa metterci.
+Il modulo, il generatore e il feedback ci sono (voce 34 di `docs/DECISIONS.md`). **Resta fuori una
+cosa sola, e dipende dalla 3.1:** il programma non scrive niente in `planned_sessions`, quindi le
+dodici settimane si guardano e si correggono ma non atterrano sull'agenda né sul calendario. Una
+seduta piatta non può contenere «6×1000 m @ 4:15 con 90″ di recupero» senza buttare via i tre quarti
+di quello che il generatore ha calcolato — farlo adesso vorrebbe dire scriverlo due volte.
 
-**Come.** Il generatore per settimana si appoggia a `PlanProposalService`, che già propone e fa
-accettare: cambia che la proposta riceve la fase, il numero di settimana e i numeri di partenza invece
-di partire da zero.
-
-**Se non si fa.** Il blocco resta un'etichetta: dice dove sei e non cosa fare.
-
-**Stima:** due giornate.
+**Se non si fa.** Il programma resta una cosa da leggere invece che il piano che governa la settimana,
+e l'atleta deve ricopiare a mano sull'agenda quello che ha già davanti.
 
 ### 3.3 La rimodulazione adattiva
 

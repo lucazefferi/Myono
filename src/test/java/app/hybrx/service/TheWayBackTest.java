@@ -115,14 +115,14 @@ class TheWayBackTest {
                 .thenReturn(Optional.of(running));
         when(cycles.save(any(MacroCycle.class))).thenAnswer(call -> call.getArgument(0));
 
-        MacroCycle opened = service(true).open(ATHLETE, RaceGoal.HYROX, TODAY.plusWeeks(12), null,
+        var opened = service(true).open(ATHLETE, RaceGoal.HYROX, TODAY.plusWeeks(12), null,
                 (short) 4, null, null, null).orElseThrow();
 
         assertThat(running.getStatus())
                 .as("abbandonato, che e' uno storico, non una gara corsa")
                 .isEqualTo(CycleStatus.ABANDONED);
-        assertThat(opened.getGoal()).isEqualTo(RaceGoal.HYROX);
-        assertThat(opened.getStartedOn())
+        assertThat(opened.goal()).isEqualTo(RaceGoal.HYROX);
+        assertThat(opened.startedOn())
                 .as("comincia oggi nel fuso dell'atleta, non il giorno del server")
                 .isEqualTo(TODAY);
         verify(cycles, never()).delete(any());

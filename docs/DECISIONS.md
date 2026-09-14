@@ -6613,3 +6613,107 @@ colonna, perché è il numero che impedisce di scrivere una prima settimana da s
 ne faceva venti.
 
 Le tappe successive stanno in `docs/BACKLOG.md`, in ordine di dipendenza.
+
+---
+
+## 2026-09-14 (34) — «Chiedi un programma di allenamento»: dodici settimane, sfogliabili, correggibili
+
+*«Aggiungi collegamenti qua nominati "chiedi un programma di allenamento" e deve generare un
+programma di 12 settimane, visionabili una ad una e chiedere feedback all'utente per poter fare
+modifiche.»* Con un cerchio arancione sopra la carta **«la tua settimana»**.
+
+### Il collegamento sta dove è stato cerchiato, e non accanto al bottone rosa
+
+Due carte più su c'è già *«Chiedi una settimana a Hybrx»*. Metterli vicini sarebbe stato l'errore:
+sono due domande diverse fatte in due momenti diversi — *«cosa faccio questa settimana»* la domenica
+sera, *«dove voglio arrivare»* una volta sola e poi mai più — e due bottoni rosa identici sullo stesso
+schermo, uno dei quali spende un'interazione con il modello, si premono per abitudine. Quindi: una
+riga, non un bottone, dentro la carta indicata. E una voce nel menu, perché una destinazione
+raggiungibile da un punto solo si trova per caso.
+
+### Anche il contenuto delle settimane è un conto
+
+`Periodisation` diceva *che settimana è*. `ProgrammeWriter` dice *cosa c'è dentro*: volume, giorni,
+sedute, passi. Stessa scelta della voce 33 e per una ragione in più, che è **la seconda metà della
+richiesta**.
+
+Un feedback ha senso solo se, cambiando un ingresso, cambia quello che dipende da quell'ingresso **e
+niente altro**. *«Troppo volume»* deve abbassare i chilometri e lasciare in piedi giorni, passi e
+forma della periodizzazione. Con un rigeneratore stocastico cambia tutto, e l'atleta non sa più cosa
+ha ottenuto — e la seconda volta non preme più. `ProgrammeWriterTest` verifica esattamente questo: a
+parità di ingressi il programma è identico, e con il volume abbassato i giorni e i tipi di seduta non
+si muovono di una riga.
+
+Al modello resta il giudizio: perché questa settimana è così, cosa guardare, cosa fare se una seduta
+va storta. Non i numeri.
+
+### Quattro difetti trovati guardando l'uscita, non immaginandoli
+
+Il generatore è stato reso in tabella e letto riga per riga, quattro volte. Ogni giro ne ha trovato
+uno che il codice non tradiva:
+
+1. **Il fondo facile più lungo del lungo.** Con quattro sedute c'è un solo fondo facile, e dividendo
+   «quello che avanza» veniva fuori un lento da 17 km accanto a un lungo da 13. Non è un numero
+   brutto, è una gerarchia invertita in silenzio: il lungo *è* l'allenamento della maratona.
+2. **Trentadue chilometri in una sola uscita su Hyrox**, perché il tetto era legato alla seduta
+   *chiamata* «lungo» e la forma da quattro giorni non ne ha una. Il tetto vale per qualunque corsa —
+   una seduta non sa come si chiama.
+3. **La settimana della gara senza la gara**, che finiva con un lungo da 6 km la domenica in cui si
+   corre la maratona. Ora la gara è una seduta, cade il giorno che l'atleta ha segnato, e quella
+   settimana non ha né ripetute né pesi.
+4. **Cinque sedute tutte fra mercoledì e domenica**, perché riempivo dal fondo con un passo fisso.
+   Con cinque su sette due coppie devono per forza essere attaccate, e *quali* è una scelta, non un
+   resto della divisione: ora è una tabella di giorni, e quando un giorno è occupato si torna a
+   distribuire in parti uguali.
+
+Lo scarico è la quinta: su Hyrox usciva identico alla settimana prima, perché il volume di corsa è
+basso e sbatte contro il tetto della singola uscita. Uno scarico toglie anche ripetizioni, non solo
+chilometri.
+
+### Il feedback muove un ingresso, mai il risultato
+
+Quattro correzioni e una nota. Sono **poche di proposito**: ognuna è una cosa che il generatore sa
+davvero rifare, subito e in modo prevedibile. Un elenco più lungo — «meno ripetute», «sposta il
+lungo» — sarebbe un elenco di promesse, e una promessa non mantenuta in un modulo di feedback si paga
+due volte, perché l'atleta smette di usare anche le voci che funzionavano.
+
+Il volume si muove a gradini del 10% dentro una forbice di mezzo e mezzo, e **al bordo si ferma
+invece di rifiutare**: chi preme «troppo» per la quarta volta ha già capito che il programma non fa
+per lui, e un messaggio d'errore al quarto tocco è una porta in faccia. Ma la pressione viene
+registrata comunque — *«ho premuto troppo quattro volte»* è esattamente l'informazione che dice che il
+programma è sbagliato dall'inizio, e si vede solo se tutte e quattro sono lì.
+
+Una nota da sola non tocca i numeri. Chi scrive *«il giovedì ho il turno di notte»* non ha chiesto
+meno volume, e cambiargli il piano per una frase è il modo più rapido di insegnargli a non scrivere
+più niente.
+
+### Il programma non è salvato, e questo è ciò che rende il feedback istantaneo
+
+Le dodici settimane si ricalcolano a ogni lettura da quattro numeri e due date. Con un programma
+salvato, «meno volume» vorrebbe dire riscrivere ottantaquattro righe e sperare che nessuna resti
+indietro. Il costo è qualche centinaio di operazioni su `BigDecimal` a pagina: meno di quanto costa
+leggere le stesse righe da una tabella.
+
+### Due regole architetturali hanno fermato la prima stesura, ed entrambe avevano ragione
+
+`LayeredArchitectureTest` vieta alle entità JPA di raggiungere un controller, e la pagina passava il
+ciclo al modello così com'era: è nata `CycleView`. `SideMenuTest` conta le voci del menu — il numero è
+una regola di stile, non un bersaglio, e si muove quando una voce viene aggiunta di proposito: da
+sedici a diciassette, con scritto perché.
+
+### Cosa NON fa, e va detto chiaro
+
+**Il programma non scrive ancora niente in `planned_sessions`.** Le dodici settimane si guardano e si
+correggono, ma non atterrano sul calendario né sull'agenda: la seduta strutturata non esiste ancora
+(voce 3.1 del backlog), e una seduta piatta non può contenere «6×1000 m @ 4:15 con 90″ di recupero»
+senza buttare via i tre quarti di quello che il generatore ha calcolato. Scriverle adesso vorrebbe dire
+scrivere due volte lo stesso codice e perdere dei dati nel mezzo.
+
+Non c'è nemmeno la **rimodulazione adattiva** — il lungo saltato che si spezza in due, la sala pesi
+saltata che in maratona si perde e in Hyrox riscrive la settimana — né il **pace drop** dal `.FIT`, né
+i **massimali specifici di Hyrox**. Sono le voci 3.1, 3.3 e 3.4 del backlog, in quell'ordine perché la
+prima è il collo di bottiglia delle altre due.
+
+Le migrazioni `V82` e `V83` sono state fatte girare su un Postgres vero prima di questo commit, e
+ogni vincolo provato uno per uno: qui una migrazione che fallisce vuol dire un'applicazione che non
+parte.

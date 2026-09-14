@@ -477,6 +477,25 @@
                 <h2 class="card-h" th:text="#{planned.week.heading}">Your week</h2>
             </div>
         </div>
+        <!--/*
+          ---------- il collegamento al programma ----------
+
+          "Aggiungi collegamenti qua nominati «chiedi un programma di allenamento»."
+
+          QUI E NON ACCANTO AL BOTTONE ROSA, che e' due carte piu' su e chiede una settimana. Sono due
+          domande diverse e si fanno in due momenti diversi: "cosa faccio questa settimana" la si fa
+          la domenica sera, "dove voglio arrivare" una volta sola e poi mai piu'. Metterli vicini
+          vorrebbe dire far scegliere fra due bottoni che sembrano lo stesso bottone, e il primo -
+          quello che spende un'interazione - verrebbe premuto per abitudine.
+
+          Una riga e non un bottone, per la stessa ragione: sopra c'e' gia' l'invito principale della
+          pagina, e due inviti principali sullo stesso schermo non sono due inviti, sono nessun invito.
+        */-->
+        <p class="agenda-programme-link">
+            <a th:href="@{/programma}" th:text="#{programme.link}">
+                Ask for a training programme
+            </a>
+        </p>
         <p class="muted agenda-hint" th:text="#{planned.week.hint}">
             Drag a session onto another day, or use the control inside it.
         </p>

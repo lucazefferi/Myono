@@ -61,9 +61,15 @@ class SideMenuTest {
      * it means. "C'è qualche punto dove si salva l'altezza della persona? mi ricordavo di sì, non
      * c'è più" — it was in the profile all along, behind a silhouette in the bottom bar. The bar is
      * the shortcut for a thumb; the menu is the index for a name.
+     *
+     * <p>La diciassettesima è il programma di preparazione. Aggiunta di proposito e non di straforo:
+     * è raggiungibile anche dalla carta "la tua settimana", ma quella è la pagina delle sedute
+     * pianificate e ci si arriva per programmare la settimana, non per chiedersi dove si vuole
+     * arrivare fra tre mesi. Una destinazione che esiste da un punto solo dell'applicazione è una
+     * destinazione che si trova per caso.
      */
     @Test
-    @DisplayName("sixteen entries, and every one of them leaves the menu")
+    @DisplayName("seventeen entries, and every one of them leaves the menu")
     void listsFlatEntries() throws IOException {
         String drawer = drawer();
 
@@ -76,8 +82,8 @@ class SideMenuTest {
         long links = Pattern.compile("<a th:href=\"@\\{[^}]+}\"").matcher(entries).results().count();
 
         assertThat(links)
-                .as("the menu is sixteen destinations, one line each")
-                .isEqualTo(16);
+                .as("the menu is seventeen destinations, one line each")
+                .isEqualTo(17);
         // Una voce sola per "cosa ho fatto", e non due. Lo storico legge le due tabelle in una
         // UNION - palestra e attivita' importate, in ordine di data, deduplicate - quindi un
         // secondo elenco degli stessi allenamenti sotto un secondo nome era un elenco di troppo:

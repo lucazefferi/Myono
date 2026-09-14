@@ -335,6 +335,11 @@
        th:attr="aria-current=${currentPath == '/planned'} ? 'page' : null" th:text="#{menu.scheduled}">Scheduled sessions</a>
     <a th:href="@{/planned#propose}"
        th:attr="aria-current=${currentPath == '/planned#propose'} ? 'page' : null" th:text="#{menu.aiPlan}">AI training plan</a>
+    <!--/* Il programma verso una gara. Accanto al piano AI perche' sono parenti, e sotto perche' e'
+         la domanda piu' rara delle due: si fa una volta e poi si sfoglia. */-->
+    <a th:href="@{/programma}"
+       th:attr="aria-current=${currentPath == '/programma'} ? 'page' : null"
+       th:text="#{programme.link}">Ask for a training programme</a>
     <a th:href="@{/plans}"
        th:attr="aria-current=${currentPath == '/plans'} ? 'page' : null" th:text="#{nav.plan}">Gym schedules</a>
     <a th:href="@{/sessions}"

@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<!--
+  Il programma di preparazione verso una gara.
+
+  "Deve generare un programma di 12 settimane, visionabili una ad una e chiedere feedback all'utente
+  per poter fare modifiche."
+
+  UNA PAGINA SOLA E UN INDIRIZZO SOLO per le tre cose che si fanno qui - aprire un blocco, sfogliarlo,
+  correggerlo. Tre pagine sarebbero tre posti in cui ricordarsi di portare avanti il numero della
+  settimana, ed e' l'unica cosa che l'atleta non deve mai perdere mentre sfoglia.
+
+  NIENTE SCRIPT E NIENTE STILE IN LINEA, come ovunque: la Content-Security-Policy e' script-src
+  'self'; style-src 'self', e tutti e due sparirebbero senza una parola. Lo sfogliamento e' fatto di
+  link veri con ?settimana=N, quindi funziona anche prima che lo script arrivi, e ogni settimana ha
+  un indirizzo che si puo' mandare a qualcuno.
+
+  TUTTI I NUMERI QUI DENTRO SONO CALCOLATI, nessuna interazione con il modello. E' la ragione per cui
+  il feedback si puo' premere quattro volte di fila senza che nessuno debba pensare a un budget.
+-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
+<head>
+    <title th:text="#{programme.title}">Training programme</title>
+</head>
+<body>
+<main class="app-shell">
+
+    <div class="card">
+        <h1 class="page-title" th:text="#{programme.heading}">Training programme</h1>
+        <p class="muted" th:text="#{programme.intro}">
+            Tell Hybrx where you are going. It works out the way there.
+        </p>
+
+        <div class="alert alert-success" th:if="${successKey}" th:text="#{${successKey}}">Saved.</div>
+        <div class="alert alert-error" th:if="${programmeError}" th:text="#{${programmeError}}">
+            Something was wrong.
+        </div>
+    </div>
+
+    <!--/* L'interruttore e' spento: si dice, invece di mostrare una pagina che non fa niente. */-->
+    <div class="card" th:if="${!generatorOn}">
+        <p class="muted" th:text="#{programme.off}">The plan generator is off.</p>
+    </div>
+
+    <!--/*
+      ---------- il modulo, per chi non ha ancora un blocco ----------
+
+      "L'utente definisce la destinazione, Hybrx calcola il percorso." Cinque campi, e tre di questi
+      cinque sono il percorso: la gara decide la matematica, la data decide quante settimane ci sono,
+      e il chilometraggio di partenza decide da dove si parte - "il chilometraggio massimo gestito nel
+      mese precedente, per stabilire un punto di partenza sicuro senza impennate".
+
+      Il passo si chiede UNA VOLTA SOLA, sul chilometro secco, e da li' escono tutti gli altri:
+      fondo, soglia, ripetute, passo gara. Cinque domande sui cinque passi sarebbero cinque risposte
+      date a sentimento; questa e' una cosa che l'atleta ha davvero corso.
+    */-->
+    <section class="card" th:if="${generatorOn and cycle == null}">
+        <div class="card-head">
+            <div class="card-title-row">
+                <h2 class="card-h" th:text="#{programme.setup.heading}">Ask for a programme</h2>
+            </div>
+        </div>
+
+        <form class="programme-setup" th:action="@{/programma/apri}" method="post">
+            <fieldset class="programme-goals">
+                <legend th:text="#{programme.setup.goal}">Which race</legend>
+                <label class="programme-goal" th:each="goal, it : ${goals}">
+                    <input type="radio" name="goal" th:value="${goal.name()}"
+                           th:checked="${it.first}">
+                    <span th:with="key=${'programme.goal.' + goal.messageSuffix()}"
+                          th:text="${#messages.msg(key)}">Marathon</span>
+                </label>
+            </fieldset>
+
+            <label for="race-on" th:text="#{programme.setup.raceOn}">Race day</label>
+            <input type="date" id="race-on" name="raceOn" required
+                   th:value="${suggestedRace}">
+
+            <label for="days" th:text="#{programme.setup.days}">Days a week you can train</label>
+            <input type="number" id="days" name="daysPerWeek" min="3" max="6" step="1" value="4">
+
+            <label for="flat-pace" th:text="#{programme.setup.pace}">Your flat 1 km pace</label>
+            <input type="text" id="flat-pace" name="flatKmPace" inputmode="numeric"
+                   th:placeholder="#{programme.setup.pace.hint}" maxlength="6">
+
+            <label for="baseline" th:text="#{programme.setup.baseline}">Most km in a week lately</label>
+            <input type="text" id="baseline" name="baselineKm" inputmode="decimal" maxlength="6"
+                   th:placeholder="#{programme.setup.baseline.hint}">
+
+            <button class="btn btn-primary" type="submit"
+                    th:text="#{programme.setup.submit}">Build my programme</button>
+        </form>
+    </section>
+
+    <!--/*
+      ---------- il programma, una settimana alla volta ----------
+    */-->
+    <th:block th:if="${generatorOn and cycle != null and week != null}">
+
+        <section class="card programme-head">
+            <div class="card-head">
+                <div class="card-title-row">
+                    <h2 class="card-h"
+                        th:with="key=${'programme.goal.' + cycle.goalKey()}"
+                        th:text="${#messages.msg(key)}">Hyrox</h2>
+                </div>
+            </div>
+            <p class="programme-race">
+                <span th:text="#{programme.raceOn(${cycle.raceLabel()})}">6 December 2026</span>
+            </p>
+
+            <!--/*
+              LA STRISCIA DELLE DODICI. Ogni settimana e' un link con il suo indirizzo, e la fase si
+              legge dal colore - magenta pieno per l'intensita', contorno per lo scarico, come sul
+              calendario. Sfogliare con due frecce sole vorrebbe dire undici tocchi per arrivare in
+              fondo a un programma che si guarda tutto intero almeno una volta.
+            */-->
+            <ol class="programme-strip">
+                <li th:each="one : ${weeks}">
+                    <a th:href="@{/programma(settimana=${one.week().number()})}"
+                       th:classappend="${one.week().number() == shown} ? 'programme-chip-on' : ''"
+                       class="programme-chip"
+                       th:attr="data-phase=${one.week().phaseKey()},
+                                aria-current=${one.week().number() == shown} ? 'true' : null"
+                       th:text="${one.week().number()}">1</a>
+                </li>
+            </ol>
+        </section>
+
+        <section class="card programme-week">
+            <div class="card-head">
+                <div class="card-title-row">
+                    <h2 class="card-h"
+                        th:with="fase=${#messages.msg('cycle.phase.' + week.week().phaseKey())}"
+                        th:text="#{cycle.week.of(${week.week().number()}, ${week.week().total()}, ${fase})}">
+                        Week 4 of 12 · Volume build
+                    </h2>
+                </div>
+            </div>
+
+            <p class="programme-numbers">
+                <span class="programme-total" th:if="${week.hasKm()}"
+                      th:text="#{programme.week.km(${week.totalKm()})}">42 km</span>
+                <span class="programme-count"
+                      th:text="#{programme.week.sessions(${week.sessions()})}">4 sessions</span>
+                <span class="programme-togo"
+                      th:text="#{programme.week.togo(${week.week().weeksToGo()})}">9 weeks to go</span>
+            </p>
+
+            <ul class="programme-days">
+                <li th:each="day : ${week.days()}" class="programme-day"
+                    th:classappend="'programme-' + ${day.kind().intensityClass()}">
+                    <span class="programme-weekday"
+                          th:text="${day.label(#locale)}">Mon 14</span>
+                    <span class="programme-what"
+                          th:with="key=${'programme.kind.' + day.kind().messageSuffix()}"
+                          th:text="${#messages.msg(key)}">Long run</span>
+                    <!--/*
+                      I numeri, e mai una frase gia' scritta. Tre forme sole: le ripetute, i
+                      chilometri, i minuti - e ognuna sceglie la chiave che le corrisponde, cosi' la
+                      stessa giornata si legge in italiano e in inglese senza che il generatore sappia
+                      in che lingua sta parlando.
+                    */-->
+                    <span class="programme-detail" th:if="${day.hasIntervals()}"
+                          th:text="#{programme.detail.reps(${day.reps()}, ${day.repMetres()}, ${day.pace()}, ${day.recoverySec()})}">
+                        6&#215;1000 m @ 4:15 · rec 90&#8243;
+                    </span>
+                    <span class="programme-detail" th:if="${!day.hasIntervals() and day.hasKm()}"
+                          th:text="#{programme.detail.km(${day.km()}, ${day.pace()})}">18 km @ 5:40</span>
+                    <span class="programme-detail" th:if="${day.hasMinutes()}"
+                          th:text="#{programme.detail.minutes(${day.minutes()})}">45 min</span>
+                </li>
+            </ul>
+
+            <nav class="programme-nav">
+                <a class="btn btn-secondary btn-small" th:if="${shown > 1}"
+                   th:href="@{/programma(settimana=${shown - 1})}"
+                   th:text="#{programme.nav.previous}">‹ Previous week</a>
+                <a class="btn btn-secondary btn-small" th:if="${shown != todayWeek}"
+                   th:href="@{/programma(settimana=${todayWeek})}"
+                   th:text="#{programme.nav.today}">This week</a>
+                <a class="btn btn-secondary btn-small" th:if="${shown < weeks.size()}"
+                   th:href="@{/programma(settimana=${shown + 1})}"
+                   th:text="#{programme.nav.next}">Next week ›</a>
+            </nav>
+        </section>
+
+        <!--/*
+          ---------- il feedback ----------
+
+          "Chiedere feedback all'utente per poter fare modifiche."
+
+          QUATTRO CORREZIONI E UNA NOTA, e le quattro sono poche di proposito: ognuna e' una cosa che
+          il generatore sa davvero rifare, subito e in modo prevedibile. Un elenco piu' lungo -
+          "meno ripetute", "sposta il lungo" - sarebbe un elenco di promesse, e una promessa non
+          mantenuta qui si paga due volte, perche' l'atleta smette di usare anche le voci che
+          funzionavano.
+
+          I bottoni spediscono e basta: premere "meno volume" cambia le dodici settimane all'istante,
+          gratis, e si torna su questa stessa settimana per vedere l'effetto. Riportare in cima
+          renderebbe invisibile proprio la cosa che e' stata chiesta.
+        */-->
+        <section class="card programme-feedback">
+            <div class="card-head">
+                <div class="card-title-row">
+                    <h2 class="card-h" th:text="#{programme.feedback.heading}">How does it look?</h2>
+                </div>
+            </div>
+            <p class="muted" th:text="#{programme.feedback.hint}">
+                Tell Hybrx and the whole programme is rewritten.
+            </p>
+
+            <form th:action="@{/programma/feedback}" method="post" class="programme-feedback-form">
+                <input type="hidden" name="settimana" th:value="${shown}">
+
+                <div class="programme-buttons">
+                    <button type="submit" name="adjustment" class="btn btn-secondary btn-small"
+                            th:each="one : ${adjustments}"
+                            th:if="${one.name() != 'NOTE_ONLY'}"
+                            th:value="${one.name()}"
+                            th:with="key=${'programme.adjust.' + one.messageSuffix()}"
+                            th:text="${#messages.msg(key)}">Less volume</button>
+                </div>
+
+                <label for="programme-note" th:text="#{programme.feedback.note}">
+                    Anything else?
+                </label>
+                <textarea id="programme-note" name="note" rows="3" maxlength="600"
+                          th:placeholder="#{programme.feedback.note.hint}"></textarea>
+                <button type="submit" name="adjustment" value="NOTE_ONLY" class="btn btn-primary"
+                        th:text="#{programme.feedback.send}">Send</button>
+            </form>
+        </section>
+
+        <!--/*
+          I giorni in cui non si puo'. Sta in un <details> e non aperto: e' una cosa che si dice una
+          volta e poi non si tocca piu', e sette caselle sempre in vista sotto il programma
+          peserebbero quanto il programma.
+        */-->
+        <details class="card programme-days-off">
+            <summary th:text="#{programme.days.heading}">Days you cannot train</summary>
+            <form th:action="@{/programma/giorni}" method="post">
+                <input type="hidden" name="settimana" th:value="${shown}">
+                <div class="programme-day-picks">
+                    <label th:each="d : ${weekdays}" class="programme-day-pick">
+                        <input type="checkbox" name="off" th:value="${d.name()}"
+                               th:checked="${unavailable.contains(d)}">
+                        <span th:text="${week.days()[__${d.getValue() - 1}__].weekdayName(#locale)}">Mon</span>
+                    </label>
+                </div>
+                <button class="btn btn-secondary btn-small" type="submit"
+                        th:text="#{programme.days.save}">Save</button>
+            </form>
+        </details>
+
+        <form th:action="@{/programma/chiudi}" method="post" class="programme-close">
+            <button class="btn btn-quiet" type="submit"
+                    th:text="#{programme.close}">Close this programme</button>
+        </form>
+    </th:block>
+
+</main>
+</body>
+</html>
