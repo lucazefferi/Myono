@@ -75,17 +75,95 @@
             <label for="race-on" th:text="#{programme.setup.raceOn}">Race day</label>
             <input type="date" id="race-on" name="raceOn" required
                    th:value="${suggestedRace}">
+            <p class="programme-help" th:text="#{programme.setup.raceOn.help}">
+                Twelve weeks from today, unless you change it.
+            </p>
 
-            <label for="days" th:text="#{programme.setup.days}">Days a week you can train</label>
-            <input type="number" id="days" name="daysPerWeek" min="3" max="6" step="1" value="4">
+            <!--/*
+              QUATTRO PASTIGLIE E NON UN CAMPO NUMERICO. Era <input type="number">, e su un telefono
+              un campo numerico e' una tastiera che si apre, copre meta' schermo e va chiusa - per
+              scegliere fra quattro valori. Qui si tocca una volta e basta, e i quattro valori
+              possibili si vedono senza doverli indovinare: tre e' il minimo con cui si prepara
+              qualcosa, sei il massimo oltre il quale il programma chiede piu' di quanto chiunque
+              riesca a dare.
+            */-->
+            <fieldset class="programme-days-choice">
+                <legend th:text="#{programme.setup.days}">Days a week</legend>
+                <label class="programme-pill" th:each="n : ${#numbers.sequence(3, 6)}">
+                    <input type="radio" name="daysPerWeek" th:value="${n}"
+                           th:checked="${n == 4}">
+                    <span th:text="${n}">4</span>
+                </label>
+            </fieldset>
 
-            <label for="flat-pace" th:text="#{programme.setup.pace}">Your flat 1 km pace</label>
-            <input type="text" id="flat-pace" name="flatKmPace" inputmode="numeric"
-                   th:placeholder="#{programme.setup.pace.hint}" maxlength="6">
+            <!--/*
+              ---------- il passo, in due campi ----------
 
-            <label for="baseline" th:text="#{programme.setup.baseline}">Most km in a week lately</label>
+              UN CAMPO SOLO NON SI POTEVA COMPILARE. Il segnaposto diceva "4:45" e inputmode="numeric"
+              apre il tastierino del telefono, che NON HA I DUE PUNTI: l'atleta ha scritto "430"
+              intendendo 4:30, e il lettore capiva 430 secondi, cioe' 7:10 al chilometro. Non un
+              errore visibile - un programma intero scritto su un passo sbagliato di due minuti e
+              mezzo, senza che niente lo dicesse.
+
+              Due campi e i due punti disegnati in mezzo: si scrive con il tastierino che il telefono
+              apre davvero, e non c'e' piu' niente da interpretare. E' la stessa lezione dei
+              chilometri con la virgola, un passo piu' avanti: li' si accettava una seconda forma,
+              qui la forma ambigua non esiste proprio.
+            */-->
+            <label for="pace-min" th:text="#{programme.setup.pace}">Flat 1 km pace</label>
+            <div class="programme-pace">
+                <input type="number" id="pace-min" name="paceMin" inputmode="numeric"
+                       min="2" max="12" step="1" placeholder="4"
+                       th:attr="aria-label=#{programme.setup.pace.min}">
+                <span class="programme-pace-sep" aria-hidden="true">:</span>
+                <input type="number" id="pace-sec" name="paceSec" inputmode="numeric"
+                       min="0" max="59" step="1" placeholder="45"
+                       th:attr="aria-label=#{programme.setup.pace.sec}">
+            </div>
+            <p class="programme-help" th:text="#{programme.setup.pace.help}">
+                What you can run one flat kilometre in. Everything else is worked out from it.
+            </p>
+
+            <!--/*
+              ---------- da questa settimana o dalla prossima ----------
+
+              "Se programmo per una gara e ho gia' una settimana programmata deve chiedermi se
+              modificare e partire dalla settimana gia' programmata/in corso o se far partire
+              l'allenamento dalla fine di quella settimana."
+
+              COMPARE SOLO SE C'E' QUALCOSA DA PERDERE. Con la settimana vuota la domanda sarebbe una
+              scelta fra una risposta giusta e una identica, e un modulo che fa domande inutili si
+              impara a compilarlo senza leggerle - che e' come si sbaglia poi quella che conta.
+
+              Il valore di ripiego e' "da questa", non "dalla prossima": chi ha appena deciso di
+              preparare una gara vuole cominciare adesso, e rimandare di una settimana e' la scelta
+              piu' prudente ma anche quella che nessuno intende quando apre questo modulo.
+
+              DUE PAROLE E DUE PASTIGLIE, come le altre due scelte del modulo. Erano due frasi intere
+              in due righe impilate - "parti da qui, e riscrivila" e "lasciala com'e', parti da
+              lunedi'" - e la seconda andava a capo. L'atleta le ha riscritte lui: "riscrivila o parti
+              da lunedi'". La domanda sta gia' tutta nella legenda sopra, quindi le risposte devono
+              dire solo cio' che le distingue - ripeterla dentro ogni voce e' quello che le faceva
+              diventare frasi.
+            */-->
+            <fieldset class="programme-start" th:if="${weekAlreadyPlanned}">
+                <legend th:text="#{programme.setup.start}">You already have this week planned</legend>
+                <label class="programme-pill">
+                    <input type="radio" name="start" value="now" checked>
+                    <span th:text="#{programme.setup.start.now}">Rewrite it</span>
+                </label>
+                <label class="programme-pill">
+                    <input type="radio" name="start" value="next">
+                    <span th:text="#{programme.setup.start.next}">Start on Monday</span>
+                </label>
+            </fieldset>
+
+            <label for="baseline" th:text="#{programme.setup.baseline}">Highest week lately</label>
             <input type="text" id="baseline" name="baselineKm" inputmode="decimal" maxlength="6"
                    th:placeholder="#{programme.setup.baseline.hint}">
+            <p class="programme-help" th:text="#{programme.setup.baseline.help}">
+                So week one is not a jump.
+            </p>
 
             <button class="btn btn-primary" type="submit"
                     th:text="#{programme.setup.submit}">Build my programme</button>
@@ -169,6 +247,17 @@
                           th:text="#{programme.detail.km(${day.km()}, ${day.pace()})}">18 km @ 5:40</span>
                     <span class="programme-detail" th:if="${day.hasMinutes()}"
                           th:text="#{programme.detail.minutes(${day.minutes()})}">45 min</span>
+                    <!--/*
+                      Le stazioni, una per frazione e nell'ordine di gara. Sotto i numeri della
+                      corsa e non accanto: sono la seconda metà della seduta, e una riga che dicesse
+                      "6x1000 m @ 4:40 - rec 60" - ski erg, sled push, sled pull, burpees" sarebbe
+                      una riga che nessuno legge fino in fondo su un telefono.
+                    */-->
+                    <ul class="programme-stations" th:if="${day.hasStations()}">
+                        <li th:each="station : ${day.stations()}"
+                            th:with="key=${'programme.station.' + station.messageSuffix()}"
+                            th:text="${#messages.msg(key)}">Sled push</li>
+                    </ul>
                 </li>
             </ul>
 

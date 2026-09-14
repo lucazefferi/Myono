@@ -6717,3 +6717,99 @@ prima è il collo di bottiglia delle altre due.
 Le migrazioni `V82` e `V83` sono state fatte girare su un Postgres vero prima di questo commit, e
 ogni vincolo provato uno per uno: qui una migrazione che fallisce vuol dire un'applicazione che non
 parte.
+
+---
+
+## 2026-09-14 (35) — Il modulo si poteva compilare sbagliato, e non lo diceva
+
+*«Migliora questo form»*, con due schermate. In mezzo, tre richieste arrivate guardandolo funzionare:
+*«rinominalo in "prepara una gara"»*, *«per Hyrox fa un programma misto corsa e palestra o solo
+corsa?»* e *«se ho già una settimana programmata deve chiedermi se partire da quella o dalla fine di
+quella settimana»*.
+
+### Il difetto vero: il tastierino del telefono non ha i due punti
+
+Il campo del passo era uno solo, con `inputmode="numeric"` e il segnaposto `4:45`. La seconda
+schermata mostra cosa succede: l'atleta ha scritto **`430`** intendendo 4:30, perché il tastierino
+che il telefono apre per un campo numerico non ha i due punti e non c'è nessun altro modo di
+scriverli.
+
+Il lettore capiva 430 secondi, cioè **7:10 al chilometro**. E il modo in cui falliva è il peggiore
+disponibile: nessun errore, il modulo si spediva, il programma si costruiva, e **dodici settimane
+intere venivano scritte su un passo sbagliato di due minuti e mezzo** — fondo, soglia, ripetute,
+passo gara, tutti derivati da quel numero. Sullo schermo non c'era una riga che permettesse di
+accorgersene.
+
+Due caselle, e i due punti disegnati fra loro. La forma ambigua non esiste più: non c'è niente da
+interpretare, quindi non c'è niente da sbagliare. È il passo successivo rispetto ai chilometri con la
+virgola — lì si accetta una seconda forma perché tutte e due si scrivono con lo stesso tastierino;
+qui una delle due non si poteva scrivere affatto.
+
+`PaceIsTwoBoxesTest` tiene ferme tutte e due le metà, il lettore e il modulo: rimettere un campo solo
+sembrerebbe più pulito e riporterebbe esattamente qui.
+
+### Le altre tre correzioni al modulo
+
+**I giorni erano un `<input type="number">.`** Su un telefono è una tastiera che si apre, copre metà
+schermo e va chiusa — per scegliere fra quattro valori. Ora sono quattro pastiglie: un tocco, e i
+quattro valori possibili si vedono invece di doverli indovinare.
+
+**Le etichette erano frasi in maiuscolo.** *«I CHILOMETRI DELLA TUA SETTIMANA PIÙ ALTA, DI RECENTE»*
+andava a capo due volte e si leggeva una lettera per volta. La regola di questo foglio — maiuscola
+condensata e spaziata su `<label>` — è giusta su *«GIORNI A SETTIMANA»* e sbagliata su una frase.
+Adesso l'etichetta dice **cosa**, corta e maiuscola, e una riga sotto dice **perché**, in minuscolo e
+come una frase normale. Stessa distinzione sulle due righe della domanda qui sotto.
+
+Il modulo intero ci sta in una schermata, che prima non succedeva.
+
+### «Prepara una gara»
+
+Il nome era *«Chiedi un programma di allenamento»*, e nel menu **sbordava** — la voce usciva dal
+cassetto, tagliata a metà parola. Il nome nuovo è più corto ed è anche più giusto: dice cosa si sta
+per fare, non cosa si sta per ricevere.
+
+### Su Hyrox il programma è misto, e ora lo dice
+
+La risposta alla domanda è sì: due sedute di forza, un metcon, una corsa compromessa e un fondo lento,
+in una settimana da cinque giorni. Ma controllando per rispondere è saltato fuori un buco che era già
+nella richiesta iniziale — *«campi di testo specifici per gli ostacoli o le stazioni (es. Wall Balls,
+Sled Pull) associati alla frazione di corsa»* — e non era stato fatto.
+
+Ora ogni frazione porta la sua stazione, **nell'ordine di gara**: l'ordine è il dato, non un
+dettaglio, perché gli affondi con il sandbag fanno un altro effetto se sono i settimi invece che i
+secondi. Una seduta da quattro frazioni prova le prime quattro stazioni, cioè la prima metà di gara;
+nel picco le frazioni sono otto e **la seduta è la gara**.
+
+I nomi restano in inglese in tutte e due le lingue. Sono i nomi con cui la gara li chiama e con cui li
+chiama chi la prepara: tradurli sarebbe più corretto e meno utile.
+
+### Da questa settimana o dalla prossima
+
+*«Se ho già una settimana programmata deve chiedermi se partire da quella o dalla fine di quella
+settimana.»*
+
+Partire da lunedì prossimo lascia intatta la settimana in corso: il programma non la riscrive, e la
+sua prima settimana è una settimana intera invece di un troncone di tre giorni. Il blocco si accorcia,
+e va bene così — **meglio undici settimane vere che dodici di cui la prima è mezza**.
+
+**La domanda compare solo se c'è qualcosa da perdere.** Chi apre la pagina con la settimana vuota non
+ha niente da salvaguardare, e chiedergli da dove partire è una scelta fra una risposta giusta e una
+identica: un modulo che fa domande inutili si impara a compilarlo senza leggerle, ed è così che poi si
+sbaglia quella che conta. Il ripiego è *«da questa»*, perché chi ha appena deciso di preparare una
+gara vuole cominciare adesso.
+
+Le due risposte erano due frasi intere su due righe impilate — *«parti da qui, e riscrivila»* e
+*«lasciala com'è, parti da lunedì»* — e la seconda andava a capo. L'atleta le ha riscritte lui, con un
+cerchio sopra e tre parole: ***«riscrivila o parti da lunedì»***. Aveva ragione due volte: sono più
+corte, e soprattutto **la domanda sta già tutta nella legenda sopra** — ripeterla dentro ogni risposta
+è esattamente ciò che le faceva diventare frasi. Con due parole diventano due pastiglie affiancate, la
+stessa grammatica delle altre due scelte del modulo, e tutto il modulo si legge come una cosa sola:
+legenda, pastiglie, riga di aiuto.
+
+### Il metodo, che qui ha pagato due volte
+
+Tutte e quattro le correzioni al modulo vengono da **due schermate di un telefono vero**, non da una
+rilettura del codice: il campo del passo era corretto in ogni riga che lo riguardava, e non si poteva
+compilare. E il buco delle stazioni è saltato fuori **rispondendo a una domanda**, non cercandolo.
+Vale la regola già scritta in `CLAUDE.md`: se l'uscita è una cosa che si guarda, si verifica
+guardandola — e un modulo si guarda sul telefono su cui verrà compilato.

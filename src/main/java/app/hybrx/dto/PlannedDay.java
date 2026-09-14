@@ -1,5 +1,6 @@
 package app.hybrx.dto;
 
+import app.hybrx.model.HyroxStation;
 import app.hybrx.model.SessionKind;
 
 import java.math.BigDecimal;
@@ -40,24 +41,49 @@ public record PlannedDay(
         Integer recoverySec,
 
         /** Per la sala pesi e i circuiti, dove il chilometraggio non vuol dire niente. */
-        Integer minutes) {
+        Integer minutes,
+
+        /**
+         * Le stazioni, per la corsa compromessa: una dopo ogni frazione, nell'ordine di gara.
+         *
+         * <p>Vuota per ogni altra seduta. Dentro la giornata e non in una nota accanto perché è la
+         * frazione ad averle attaccate: <i>"stazioni associate alla frazione di corsa"</i> — sei
+         * ripetute da mille metri sono un allenamento di corsa, sei ripetute ognuna seguita dalla
+         * sua stazione sono un allenamento di Hyrox, e la differenza sta tutta qui.
+         */
+        java.util.List<HyroxStation> stations) {
 
     public static PlannedDay rest(LocalDate day) {
-        return new PlannedDay(day, SessionKind.REST, null, null, null, null, null, null);
+        return new PlannedDay(day, SessionKind.REST, null, null, null, null, null, null,
+                java.util.List.of());
     }
 
     public static PlannedDay run(LocalDate day, SessionKind kind, BigDecimal km,
             Integer paceSecPerKm) {
-        return new PlannedDay(day, kind, km, null, null, paceSecPerKm, null, null);
+        return new PlannedDay(day, kind, km, null, null, paceSecPerKm, null, null,
+                java.util.List.of());
     }
 
     public static PlannedDay intervals(LocalDate day, SessionKind kind, BigDecimal km, int reps,
             int repMetres, int repPaceSecPerKm, int recoverySec) {
-        return new PlannedDay(day, kind, km, reps, repMetres, repPaceSecPerKm, recoverySec, null);
+        return new PlannedDay(day, kind, km, reps, repMetres, repPaceSecPerKm, recoverySec, null,
+                java.util.List.of());
+    }
+
+    /** Le stesse ripetute, ognuna con la sua stazione dietro: la corsa compromessa di Hyrox. */
+    public static PlannedDay compromised(LocalDate day, BigDecimal km, int reps, int repMetres,
+            int repPaceSecPerKm, int recoverySec, java.util.List<HyroxStation> stations) {
+        return new PlannedDay(day, SessionKind.COMPROMISED, km, reps, repMetres, repPaceSecPerKm,
+                recoverySec, null, java.util.List.copyOf(stations));
     }
 
     public static PlannedDay gym(LocalDate day, SessionKind kind, int minutes) {
-        return new PlannedDay(day, kind, null, null, null, null, null, minutes);
+        return new PlannedDay(day, kind, null, null, null, null, null, minutes,
+                java.util.List.of());
+    }
+
+    public boolean hasStations() {
+        return stations != null && !stations.isEmpty();
     }
 
     public DayOfWeek weekday() {

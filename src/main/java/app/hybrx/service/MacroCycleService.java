@@ -99,7 +99,7 @@ public class MacroCycleService {
     @Transactional
     public Optional<app.hybrx.dto.CycleView> open(UUID userId, RaceGoal goal, LocalDate raceOn,
             UUID eventId, Short daysPerWeek, Integer targetTimeSeconds,
-            BigDecimal baselineKmPerWeek, Short baselinePaceSecPerKm) {
+            BigDecimal baselineKmPerWeek, Short baselinePaceSecPerKm, boolean fromNextWeek) {
         if (!enabled || userId == null || goal == null || raceOn == null) {
             return Optional.empty();
         }
@@ -107,11 +107,27 @@ public class MacroCycleService {
         if (raceOn.isBefore(today)) {
             return Optional.empty();
         }
+        /*
+          "Se programmo per una gara e ho gia' una settimana programmata deve chiedermi se partire
+          dalla settimana gia' programmata o se far partire l'allenamento dalla fine di quella
+          settimana."
+
+          Partire da lunedi' prossimo vuol dire lasciare intatta la settimana in corso: il programma
+          non la riscrive, e la sua prima settimana e' una settimana intera invece di un troncone di
+          tre giorni. Il blocco si accorcia di una settimana, e va bene cosi': meglio undici
+          settimane vere che dodici di cui la prima e' mezza.
+        */
+        LocalDate start = fromNextWeek
+                ? today.with(java.time.DayOfWeek.MONDAY).plusWeeks(1)
+                : today;
+        if (start.isAfter(raceOn)) {
+            start = today;
+        }
 
         cycles.findByUserIdAndStatus(userId, CycleStatus.ACTIVE)
                 .ifPresent(open -> open.close(CycleStatus.ABANDONED));
 
-        MacroCycle cycle = new MacroCycle(userId, goal, today, raceOn);
+        MacroCycle cycle = new MacroCycle(userId, goal, start, raceOn);
         cycle.linkTo(eventId);
         cycle.startFrom(daysPerWeek, targetTimeSeconds, baselineKmPerWeek, baselinePaceSecPerKm);
         return Optional.of(ProgrammeService.viewOf(cycles.save(cycle), java.util.Locale.getDefault()));

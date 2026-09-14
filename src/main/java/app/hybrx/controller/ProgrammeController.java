@@ -20,6 +20,7 @@ import app.hybrx.model.ProgrammeAdjustment;
 import app.hybrx.model.RaceGoal;
 import app.hybrx.security.CurrentUserProvider;
 import app.hybrx.service.MacroCycleService;
+import app.hybrx.service.PlannedSessionService;
 import app.hybrx.service.ProgrammeService;
 
 /**
@@ -46,13 +47,16 @@ public class ProgrammeController {
     private final MacroCycleService cycles;
     private final CurrentAthlete athlete;
     private final CurrentUserProvider currentUser;
+    private final PlannedSessionService planned;
 
     public ProgrammeController(ProgrammeService programme, MacroCycleService cycles,
-            CurrentAthlete athlete, CurrentUserProvider currentUser) {
+            CurrentAthlete athlete, CurrentUserProvider currentUser,
+            PlannedSessionService planned) {
         this.programme = programme;
         this.cycles = cycles;
         this.athlete = athlete;
         this.currentUser = currentUser;
+        this.planned = planned;
     }
 
     /**
@@ -73,6 +77,17 @@ public class ProgrammeController {
 
         if (open.isEmpty()) {
             model.addAttribute("goals", RaceGoal.values());
+            /*
+              "Se ho gia' una settimana programmata deve chiedermi se partire da quella o dalla fine
+              di quella settimana."
+
+              LA DOMANDA COMPARE SOLO SE C'E' QUALCOSA DA PERDERE. Chi apre la pagina con la
+              settimana vuota non ha niente da salvaguardare, e chiedergli da dove partire e' una
+              scelta fra una risposta giusta e una identica: un modulo che fa domande inutili si
+              impara a compilarlo senza leggerle, ed e' cosi' che poi si sbaglia quella che conta.
+            */
+            model.addAttribute("weekAlreadyPlanned",
+                    !planned.thisWeek(user.id()).isEmpty());
             // Dodici settimane da lunedì prossimo: è la durata che l'atleta ha nominato, e serve
             // solo a riempire il campo - la data resta sua, e con lei tutta la periodizzazione.
             model.addAttribute("suggestedRace",
@@ -103,7 +118,9 @@ public class ProgrammeController {
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate raceOn,
             @RequestParam(required = false) Short daysPerWeek,
             @RequestParam(required = false) String baselineKm,
-            @RequestParam(required = false) String flatKmPace,
+            @RequestParam(required = false) Integer paceMin,
+            @RequestParam(required = false) Integer paceSec,
+            @RequestParam(required = false) String start,
             RedirectAttributes redirect) {
 
         var chosen = RaceGoal.fromId(goal);
@@ -113,7 +130,8 @@ public class ProgrammeController {
         }
 
         var opened = cycles.open(currentUser.get().id(), chosen.get(), raceOn, null,
-                daysPerWeek, null, number(baselineKm), pace(flatKmPace));
+                daysPerWeek, null, number(baselineKm), pace(paceMin, paceSec),
+                "next".equals(start));
 
         if (opened.isEmpty()) {
             redirect.addFlashAttribute("programmeError", "programme.error.notopened");
@@ -197,7 +215,7 @@ public class ProgrammeController {
      * <p>La virgola vale come il punto: su un telefono italiano la tastiera numerica offre la virgola,
      * e rifiutare "28,5" vorrebbe dire rifiutare il modo in cui metà delle persone scrive un numero.
      */
-    private static BigDecimal number(String typed) {
+    static BigDecimal number(String typed) {
         if (typed == null || typed.isBlank()) {
             return null;
         }
@@ -209,28 +227,33 @@ public class ProgrammeController {
     }
 
     /**
-     * Il passo sul chilometro secco, da {@code 4:45} a 285 secondi.
+     * Il passo sul chilometro secco, da due campi a dei secondi.
      *
-     * <p>Accetta anche i secondi scritti da soli, perché è come lo manderebbe un modulo di prova, e
-     * perché un campo che accetta una sola forma di una cosa che si scrive in due modi è un campo che
-     * respinge metà di chi ci prova.
+     * <p>DUE CAMPI E NON UNO, ed è la correzione di un difetto vero. Il campo unico aveva
+     * {@code inputmode="numeric"} e il segnaposto {@code 4:45}: il tastierino che il telefono apre
+     * <b>non ha i due punti</b>, quindi l'atleta ha scritto {@code 430} intendendo 4:30 e questo
+     * metodo leggeva 430 secondi, cioè 7:10 al chilometro. Non un errore visibile — un programma
+     * intero scritto su un passo sbagliato di due minuti e mezzo, e nessuna riga che lo dicesse.
+     *
+     * <p>Con due campi la forma ambigua non esiste più: non c'è niente da interpretare, quindi non
+     * c'è niente da sbagliare. È il passo successivo rispetto ai chilometri con la virgola, dove si
+     * accetta una seconda forma perché tutte e due si scrivono con lo stesso tastierino.
+     *
+     * <p>Fuori scala vale come non detto: un passo di venti minuti al chilometro o di trenta secondi
+     * non è un atleta che si prepara a una gara, è un dito scivolato, e il ripiego del generatore è
+     * più onesto di un programma costruito su quel numero.
      */
-    private static Short pace(String typed) {
-        if (typed == null || typed.isBlank()) {
+    static Short pace(Integer minutes, Integer seconds) {
+        if (minutes == null && seconds == null) {
             return null;
         }
-        String trimmed = typed.trim();
-        try {
-            if (trimmed.contains(":")) {
-                String[] parts = trimmed.split(":", 2);
-                int seconds = Integer.parseInt(parts[0].trim()) * 60
-                        + Integer.parseInt(parts[1].trim());
-                return seconds > 0 && seconds < 1200 ? (short) seconds : null;
-            }
-            int seconds = Integer.parseInt(trimmed);
-            return seconds > 0 && seconds < 1200 ? (short) seconds : null;
-        } catch (NumberFormatException notAPace) {
-            return null;
-        }
+        int total = (minutes == null ? 0 : minutes) * 60 + (seconds == null ? 0 : seconds);
+        return total >= SHORTEST_PACE && total <= LONGEST_PACE ? (short) total : null;
     }
+
+    /** Due minuti al chilometro è il record del mondo sui 1500. Sotto, è un dito scivolato. */
+    private static final int SHORTEST_PACE = 120;
+
+    /** E oltre i dodici minuti si cammina, il che è legittimo ma non è un passo di gara. */
+    private static final int LONGEST_PACE = 720;
 }

@@ -68,7 +68,7 @@ class TheWayBackTest {
                 .isEmpty();
         assertThat(off.weekOn(ATHLETE, TODAY)).isEmpty();
         assertThat(off.open(ATHLETE, RaceGoal.MARATHON, TODAY.plusWeeks(12), null,
-                (short) 5, null, null, null)).isEmpty();
+                (short) 5, null, null, null, false)).isEmpty();
 
         verifyNoInteractions(cycles);
     }
@@ -116,7 +116,7 @@ class TheWayBackTest {
         when(cycles.save(any(MacroCycle.class))).thenAnswer(call -> call.getArgument(0));
 
         var opened = service(true).open(ATHLETE, RaceGoal.HYROX, TODAY.plusWeeks(12), null,
-                (short) 4, null, null, null).orElseThrow();
+                (short) 4, null, null, null, false).orElseThrow();
 
         assertThat(running.getStatus())
                 .as("abbandonato, che e' uno storico, non una gara corsa")
@@ -128,12 +128,55 @@ class TheWayBackTest {
         verify(cycles, never()).delete(any());
     }
 
+    /**
+     * <i>"Se programmo per una gara e ho già una settimana programmata deve chiedermi se partire da
+     * quella o dalla fine di quella settimana."</i>
+     *
+     * <p>Partire da lunedì prossimo vuol dire lasciare intatta la settimana in corso: il programma
+     * non la riscrive, e la sua prima settimana è una settimana intera invece di un troncone di tre
+     * giorni. Il blocco si accorcia, e va bene così — meglio undici settimane vere che dodici di cui
+     * la prima è mezza.
+     */
+    @Test
+    @DisplayName("«parti da lunedì» lascia stare la settimana in corso")
+    void startingNextWeekLeavesThisOneAlone() {
+        clockSaysToday();
+        when(cycles.save(any(MacroCycle.class))).thenAnswer(call -> call.getArgument(0));
+        when(cycles.findByUserIdAndStatus(ATHLETE, CycleStatus.ACTIVE)).thenReturn(Optional.empty());
+
+        var fromMonday = service(true).open(ATHLETE, RaceGoal.MARATHON, TODAY.plusWeeks(12), null,
+                (short) 4, null, null, null, true).orElseThrow();
+        var fromToday = service(true).open(ATHLETE, RaceGoal.MARATHON, TODAY.plusWeeks(12), null,
+                (short) 4, null, null, null, false).orElseThrow();
+
+        assertThat(fromToday.startedOn()).isEqualTo(TODAY);
+        assertThat(fromMonday.startedOn())
+                .as("il lunedì dopo quello della settimana in corso")
+                .isEqualTo(TODAY.with(java.time.DayOfWeek.MONDAY).plusWeeks(1))
+                .isAfter(TODAY);
+    }
+
+    /** Una gara la settimana prossima non può far cominciare il blocco dopo la gara. */
+    @Test
+    @DisplayName("e non salta mai oltre la gara")
+    void itNeverStartsAfterTheRace() {
+        clockSaysToday();
+        when(cycles.save(any(MacroCycle.class))).thenAnswer(call -> call.getArgument(0));
+        when(cycles.findByUserIdAndStatus(ATHLETE, CycleStatus.ACTIVE)).thenReturn(Optional.empty());
+
+        var tight = service(true).open(ATHLETE, RaceGoal.MARATHON, TODAY.plusDays(3), null,
+                (short) 4, null, null, null, true).orElseThrow();
+
+        assertThat(tight.startedOn()).isEqualTo(TODAY);
+        assertThat(tight.startedOn()).isBeforeOrEqualTo(tight.raceOn());
+    }
+
     @Test
     @DisplayName("una gara già passata non apre niente")
     void aRaceInThePastOpensNothing() {
         clockSaysToday();
         assertThat(service(true).open(ATHLETE, RaceGoal.MARATHON, TODAY.minusDays(1), null,
-                (short) 5, null, null, null)).isEmpty();
+                (short) 5, null, null, null, false)).isEmpty();
         verify(cycles, never()).save(any());
     }
 }

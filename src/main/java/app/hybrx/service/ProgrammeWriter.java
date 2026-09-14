@@ -5,6 +5,7 @@ import app.hybrx.dto.PlannedDay;
 import app.hybrx.dto.ProgrammeSetup;
 import app.hybrx.dto.WeekProgramme;
 import app.hybrx.model.CyclePhase;
+import app.hybrx.model.HyroxStation;
 import app.hybrx.model.RaceGoal;
 import app.hybrx.model.SessionKind;
 
@@ -295,9 +296,10 @@ public final class ProgrammeWriter {
             LocalDate day = week.monday().plusDays(i);
             SessionKind kind = slots.get(day.getDayOfWeek());
             days.add(switch (kind == null ? SessionKind.REST : kind) {
-                case COMPROMISED -> PlannedDay.intervals(day, SessionKind.COMPROMISED,
-                        compromisedKm, compromised.reps(), compromised.metres(),
-                        compromised.pace(), compromised.recovery());
+                case COMPROMISED -> PlannedDay.compromised(day, compromisedKm,
+                        compromised.reps(), compromised.metres(), compromised.pace(),
+                        compromised.recovery(),
+                        HyroxStation.firstOfTheRace(compromised.reps()));
                 case LONG_RUN -> PlannedDay.run(day, SessionKind.LONG_RUN, longRun, runPace + 45);
                 case EASY_RUN -> PlannedDay.run(day, SessionKind.EASY_RUN, perEasy,
                         flat + EASY_OVER_FLAT);
@@ -467,7 +469,8 @@ public final class ProgrammeWriter {
         for (int i = 0; i < 7; i++) {
             LocalDate day = week.monday().plusDays(i);
             if (day.equals(raceOn)) {
-                days.add(new PlannedDay(day, SessionKind.RACE, null, null, null, null, null, null));
+                days.add(new PlannedDay(day, SessionKind.RACE, null, null, null, null, null, null,
+                        List.of()));
             } else if (day.isBefore(raceOn.minusDays(2))
                     && !setup.unavailable().contains(day.getDayOfWeek())
                     && (i % 2 == 0)) {
