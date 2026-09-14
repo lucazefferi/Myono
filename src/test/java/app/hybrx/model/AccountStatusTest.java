@@ -142,7 +142,18 @@ class AccountStatusTest {
                 .as("le due notizie sulla beta restano in pagina, non sfumano")
                 .contains("<div class=\"alert alert-notice\" th:if=\"${param.pending}\"")
                 .contains("<div class=\"alert alert-notice\" th:if=\"${successKey}\"");
-        assertThat(read(Path.of("src/main/resources/static/css/app.css")))
+        /*
+         * SENZA I COMMENTI. Questa e' un'asserzione di ASSENZA - ".alert-notice" non deve comparire
+         * in un selettore raggruppato, o si prenderebbe la posizione e l'animazione del gruppo - e le
+         * asserzioni di assenza sono quelle su cui la trappola dei commenti morde piu' forte: il
+         * commento che spiega perche' una cosa non c'e' e' l'unico posto in cui quella cosa deve
+         * essere nominata. E' successo: una regola nuova spiegava nel suo commento che il colore
+         * "lo porta gia' .alert-notice, che e' il motivo per cui questa regola non lo nomina" - e
+         * quella virgola ha fatto fallire questo test su un foglio corretto.
+         */
+        String css = read(Path.of("src/main/resources/static/css/app.css"))
+                .replaceAll("(?s)/\\*.*?\\*/", "");
+        assertThat(css)
                 .as("e .alert-notice non prende ne' posizione ne' animazione")
                 .contains(".alert-notice {")
                 .doesNotContain(".alert-notice,");

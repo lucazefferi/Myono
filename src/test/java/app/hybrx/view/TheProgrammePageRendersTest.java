@@ -116,6 +116,40 @@ class TheProgrammePageRendersTest {
         assertThat(html).contains("programme-feedback");
     }
 
+    /**
+     * <i>"Metti un bel disclaimer in colore accento con scritto: non preoccuparti, potrai spostare
+     * tutte le sedute nella programmazione settimanale."</i>
+     *
+     * <p>Sotto le sette righe e non in fondo alla pagina: la domanda — <i>e se il martedì non
+     * posso?</i> — nasce leggendole, e una risposta in fondo arriva solo a chi è già andato a
+     * cercarla altrove. E {@code alert-notice}, non {@code alert-success}: il secondo in questo
+     * foglio è un toast che sfuma dopo quattro secondi, e questa riga deve esserci ogni volta che si
+     * apre una settimana.
+     */
+    @Test
+    @DisplayName("il promemoria sullo spostare le sedute sta sotto i giorni, e resta")
+    void theReminderAboutMovingSessionsIsThere() {
+        String html = render(6);
+
+        int days = html.indexOf("programme-days");
+        int notice = html.indexOf("programme-movable");
+        int nav = html.indexOf("programme-nav");
+
+        assertThat(notice).as("il promemoria c'è").isGreaterThan(0);
+        assertThat(notice).as("dopo le sette righe").isGreaterThan(days);
+        assertThat(notice).as("e prima dei comandi per sfogliare").isLessThan(nav);
+
+        String tag = html.substring(html.lastIndexOf('<', notice), html.indexOf('>', notice));
+        assertThat(tag)
+                .as("un toast se ne andrebbe dopo quattro secondi")
+                .contains("alert-notice")
+                .doesNotContain("alert-success");
+        assertThat(html)
+                .as("e nomina il posto dove si spostano, invece di dire «altrove»")
+                .contains("potrai spostare tutte le sedute")
+                .contains("Attivit\u00e0 programmate");
+    }
+
     /** Le stazioni di Hyrox stanno dentro la giornata, e arrivano col loro nome. */
     @Test
     @DisplayName("le stazioni compaiono nella corsa compromessa")

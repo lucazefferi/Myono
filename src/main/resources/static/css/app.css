@@ -11032,3 +11032,16 @@ details.macro-edit[open] > summary { margin-left: -8px; }
 /* L'unica accesa delle tre: e' la sola domanda che compare a sorpresa, solo quando c'e' davvero
    qualcosa in calendario da perdere, e va letta invece che saltata. */
 .programme-start legend { color: var(--accent-text); }
+
+/* Il promemoria sotto i sette giorni: si spostano, ma altrove.
+
+   Piu' stretto del margine di un .alert normale - sta fra una lista e i comandi per sfogliare, non
+   fra due sezioni - e in condensato come tutto cio' che in questa pagina non e' una frase da
+   leggere due volte. Il colore lo porta gia' .alert-notice, che e' il motivo per cui questa regola
+   non lo nomina: un secondo posto in cui scrivere l'accento e' un secondo posto da cambiare. */
+.programme-movable {
+  margin: 14px 0 0;
+  padding: 10px 14px;
+  font-size: 13.5px;
+  line-height: 1.5;
+}

@@ -6988,3 +6988,29 @@ Ha trovato tre cose al primo colpo:
 `UnusedMessageKeyTest` ha poi trovato due chiavi rimaste senza schermo dopo lo spostamento, e
 `DashboardShapeTest` ha chiesto conto dell'ordine delle carte in home — che è il suo mestiere, ed è
 stato aggiornato con il motivo dello spostamento invece che con un numero nuovo.
+
+### Postilla — il promemoria al posto della funzione
+
+Le maniglie per trascinare, quelle dell'agenda, non ci sono su questa pagina. Non e' una
+dimenticanza: qui le sedute non sono righe salvate, sono **un conto rifatto a ogni lettura**, ed e'
+esattamente cio' che rende il feedback immediato e gratuito. Spostarne una vorrebbe dire salvare uno
+scostamento per giorno, e da quel momento il programma avrebbe due verita': il calcolo e le eccezioni.
+
+Messa la questione cosi', l'atleta ha scelto: *«metti un bel disclaimer in colore accento con scritto
+"non preoccuparti, potrai spostare tutte le sedute nella sezione Attività programmate"»*. Una riga di
+risposta invece di una funzione — e la riga **nomina il posto**, che è la differenza fra rassicurare e
+rimandare.
+
+Sta sotto le sette righe e non in fondo alla pagina: la domanda nasce leggendole, e una risposta in
+fondo arriva solo a chi è già andato a cercarla altrove. Ed è `.alert-notice` e non `.alert-success`,
+perché il secondo è il toast che sfuma dopo quattro secondi mentre questa deve esserci ogni volta che
+si apre una settimana.
+
+**E il commento che l'accompagna ha fatto fallire un test**, che è la trappola già scritta in
+`CLAUDE.md` presa per l'ennesima volta dal lato peggiore. `AccountStatusTest` controlla che
+`.alert-notice` non finisca mai in un selettore raggruppato — un'asserzione di **assenza** — e il
+commento della regola nuova diceva che il colore *«lo porta già `.alert-notice`, che è il motivo per
+cui questa regola non lo nomina»*. Quella virgola ha fatto fallire il test su un foglio corretto.
+Corretto il test, non il commento: ora toglie i commenti prima di cercare. È la nona volta, e la
+regola resta quella — le asserzioni di assenza sono quelle su cui la trappola morde più forte, perché
+il commento che spiega perché una cosa non c'è è l'unico posto in cui quella cosa va nominata.

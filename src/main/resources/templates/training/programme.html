@@ -303,6 +303,31 @@
             </ul>
 
             <!--/*
+              ---------- la domanda che si fa chiunque guardi queste righe ----------
+
+              "Metti un bel disclaimer in colore accento con scritto: non preoccuparti, potrai
+              spostare tutte le sedute nella programmazione settimanale."
+
+              QUI E NON IN FONDO ALLA PAGINA. La domanda - "e se il martedi' non posso?" - nasce
+              leggendo le sette righe, non dopo: una risposta in fondo arriva a chi e' gia' andato a
+              cercarla altrove, cioe' a nessuno.
+
+              E' alert-notice, che in questo foglio e' l'avviso che RESTA: alert-success e' un toast
+              fisso che sfuma dopo quattro secondi, ed e' la forma giusta per "salvato" e quella
+              sbagliata per una cosa che deve essere li' ogni volta che si apre una settimana.
+
+              Le maniglie per trascinare non ci sono ancora su questa pagina, e non e' una
+              dimenticanza: qui le sedute non sono righe salvate, sono un conto rifatto a ogni
+              lettura - ed e' cio' che rende il feedback immediato e gratuito. Si spostano dove sono
+              righe vere, cioe' nell'agenda. Questa riga dice esattamente quello, invece di lasciare
+              che sembri una funzione mancante.
+            */-->
+            <p class="alert alert-notice programme-movable"
+               th:text="#{programme.week.movable}">
+                You will be able to move every session in the weekly plan.
+            </p>
+
+            <!--/*
               ---------- sfogliare ----------
 
               "Precedente e successiva sempre attaccate e in colore accento. Questa settimana sotto,
