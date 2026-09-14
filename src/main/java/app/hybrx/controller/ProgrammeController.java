@@ -140,6 +140,7 @@ public class ProgrammeController {
             @RequestParam(required = false) Integer paceMin,
             @RequestParam(required = false) Integer paceSec,
             @RequestParam(required = false) String start,
+            @RequestParam(required = false) String raceName,
             @RequestParam(required = false) java.util.UUID eventId,
             @RequestParam(required = false) List<String> off,
             RedirectAttributes redirect) {
@@ -150,7 +151,30 @@ public class ProgrammeController {
             return "redirect:/programma";
         }
 
-        var opened = cycles.open(currentUser.get().id(), chosen.get(), raceOn, eventId,
+        /*
+          IL NOME SEGNA LA GARA SUL CALENDARIO.
+
+          "Fai inserire un nome alla gara." Un nome piu' una data sono una data segnata: scriverla
+          qui vuol dire che la gara si vede nel mese, nella striscia della settimana e nei riquadri
+          del coach senza che l'atleta la ribatta una seconda volta - ed e' la stessa riga da cui il
+          calendario, dall'altra parte, offre di preparare un piano.
+
+          SOLO SE NON ARRIVA DA LI'. Chi e' entrato dalla riga del calendario porta gia' l'id della
+          gara: segnarne una seconda con lo stesso giorno sarebbe la stella doppia sul mese e due
+          nomi per la stessa domenica.
+
+          Se la scrittura non riesce, il blocco si apre lo stesso senza gara collegata: il programma
+          e' la cosa che l'atleta ha chiesto, e una data segnata che non si e' scritta non e' una
+          ragione per non dargliela.
+        */
+        java.util.UUID race = eventId;
+        if (race == null && raceName != null && !raceName.isBlank()) {
+            race = events.add(currentUser.get().id(), raceOn,
+                    app.hybrx.model.EventKind.RACE, raceName, null,
+                    app.hybrx.model.SportType.RUNNING).orElse(null);
+        }
+
+        var opened = cycles.open(currentUser.get().id(), chosen.get(), raceOn, race,
                 daysPerWeek, null, number(baselineKm), pace(paceMin, paceSec),
                 "next".equals(start));
 

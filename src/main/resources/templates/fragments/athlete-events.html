@@ -93,7 +93,7 @@
                 <span class="event-title" th:text="${event.title()}">Mezza di Verona</span>
                 <span class="event-kind" th:text="#{'event.kind.' + ${event.kindSuffix()}}">Race</span>
                 <span class="event-when">
-                    <span th:text="${event.dayLabel()}">12/10/2026</span>
+                    <span th:text="${event.dayLabel(#locale)}">20 SET 2026</span>
                     <span class="event-away" th:if="${event.isToday()}"
                           th:text="#{event.away.today}">today</span>
                     <span class="event-away" th:if="${event.isPast()}"

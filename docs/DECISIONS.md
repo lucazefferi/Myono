@@ -7341,3 +7341,101 @@ basso a destra, e il contorno che si interrompe dove l'orologio entra. Geometria
    La coppia si è ricomposta con la settimana proposta, che è l'altra lista riordinabile rimasta —
    `PlanLibraryOrderTest` non sorveglia **con chi** sta in coppia, sorveglia che non ci sia una
    seconda copia.
+
+---
+
+## 2026-09-14 (41) — La gara prima di tutto, e il calendario che mostra tutte le date
+
+Quattro correzioni arrivate guardando le schermate, e tre riguardano la stessa cosa: **rendere
+impossibile non vedere ciò che conta**.
+
+### Il `+` restava indietro di una seduta
+
+*«Spostando una seduta il + si sposta, deve rimanere fisso sotto.»* Non era il `+` a muoversi: era la
+seduta a scavalcarlo. Il rilascio faceva `appendChild`, e il `+` è l'ultimo elemento del giorno,
+quindi una seduta lasciata cadere finiva **dopo** di lui.
+
+Il foglio di stile non poteva rimediare da solo: `margin-top: auto` spinge il `+` in basso ma non lo
+rimette in coda all'ordine del documento, e `order` avrebbe separato ordine visivo e ordine del
+documento **proprio nel modulo che sposta elementi nel documento** — il tipo di disallineamento che
+si paga due volte. `insertBefore` con riferimento nullo si comporta come `appendChild`, quindi i
+giorni passati, che il `+` non ce l'hanno, continuano a funzionare senza un ramo in più.
+
+Verificato trascinando davvero: pagina resa, `app.js` caricato, eventi puntatore sintetizzati, e
+l'ordine del giovedì letto dal DOM dopo il rilascio. È la prima volta che il trascinamento viene
+provato invece che letto, e vale la pena tenerlo come metodo — questo difetto in un diff non si vede.
+
+### Il campo da cui dipende tutto sembrava un campo qualunque
+
+*«Giorno della gara deve essere prima informazione da inserire, ed evidenziala un po' di più
+altrimenti rischiamo che uno non la inserisca.»*
+
+La data stava sotto le pastiglie della disciplina e aveva l'aspetto di ogni altro campo: un
+rettangolo in mezzo a una colonna di rettangoli, con dentro **un valore già scritto**. Un valore già
+scritto è proprio il caso in cui un campo non si tocca — si legge «13 dic 2026», sembra una risposta,
+si va avanti — ed è l'unico valore da cui esce tutto il resto: quante settimane ci sono, dove cade il
+taper, quanto può allungarsi la base. **Sbagliarla non dà errore, dà un programma sbagliato.**
+
+Quindi sale in cima e si prende una scatola sua, con il bordo dell'accento. Un bordo e una faccia,
+non un colore addosso al testo: il rosa qui dentro vuol dire «scelto» — è la pastiglia accesa, il
+bordo del giorno di oggi — e tingere l'etichetta di un campo vuoto direbbe che la risposta c'è già.
+La scatola dice «questa parte conta», il campo resta un campo.
+
+### Il nome della gara, e perché non è solo un nome
+
+*«E fai inserire un nome alla gara.»* Ha due ragioni e la seconda vale più della prima. Dodici
+settimane verso «MARATONA» sono un esercizio, dodici settimane verso «Maratona di Verona» sono una
+gara. Ma soprattutto: **un nome più una data sono una data segnata.** Aprendo il blocco, la gara
+viene scritta su `athlete_events`, quindi compare nel calendario del mese, nella striscia della
+settimana, nel promemoria sotto di essa e nei riquadri del coach — senza che l'atleta la ribatta una
+seconda volta.
+
+È la stessa riga da cui, dall'altra parte, il calendario offre di preparare un piano: prima il giro
+esisteva in un verso solo.
+
+**Solo se non arriva di lì.** Chi entra dalla riga del calendario porta già l'id della gara, e
+segnarne una seconda con lo stesso giorno sarebbe la stella doppia sul mese e due nomi per la stessa
+domenica — quindi a quello il nome non si richiede, ed è scritto sopra nel riquadro che dice per
+quale gara si sta costruendo.
+
+**Se la scrittura non riesce il blocco si apre lo stesso**, senza gara collegata: il programma è la
+cosa che l'atleta ha chiesto, e una data segnata che non si è scritta non è una ragione per non
+dargliela.
+
+### Il promemoria mostrava una data sola
+
+*«+ altre X in caso ci siano più eventi o gare programmati; cliccando il + apre tutti gli eventi
+fissati uno sopra l'altro con lo stesso formato di quello in homepage.»*
+
+Chi ha una gara fra tre settimane e un test fra cinque non aveva modo di saperlo senza aprire il
+calendario del mese — cioè proprio nel caso in cui il promemoria serve di più.
+
+Tre scelte, e nessuna è di aspetto:
+
+- **La riga è un frammento solo**, usato dalla prima e da tutte le altre. *«Con lo stesso formato»* è
+  la richiesta, e due copie dello stesso markup sono due formati che fra un mese si somigliano
+  soltanto.
+- **La tendina è accanto alla riga, non dentro.** La riga è un `<a>` — si tocca per correggere quella
+  data — e un `<details>` dentro un collegamento non è markup valido: il browser lo sposta fuori da
+  solo, e dove lo sposta non lo decide nessuno di noi.
+- **È la stessa tendina di «e altre 4»** dei contatori della settimana: stesso elemento, stesse
+  classi, stesso segno. È già il gesto che si conosce in questa pagina, e qui non si ridisegna
+  niente — si dice solo dove sta.
+
+`upcomingOf` sta accanto a `nextOf` nello stesso record, e un test verifica che **la prossima sia la
+prima delle prossime**: sono la stessa domanda, e due risposte diverse sarebbero una data che compare
+due volte o una che non compare affatto.
+
+### La data si legge, invece di essere decifrata
+
+*«Formato giorno (numero) mese (scritto "OTT" "DIC" "MAR" e così via) anno (numero).»*
+
+Era `dd/MM/yyyy`. Tre numeri separati da barre si leggono solo dopo aver deciso quale dei due primi è
+il mese, e **un'applicazione usata in due lingue non può chiedere quella decisione a chi guarda**:
+`11/10` è l'undici ottobre per un lettore e l'undici di ottobre per l'altro solo per convenzione, e
+la convenzione cambia col telefono.
+
+Maiuscolo in Java e non con `text-transform`: la stessa etichetta compare in due riquadri con due
+voci tipografiche diverse, e **come si scrive una data non è una proprietà del riquadro in cui
+capita di finire**. Il metodo prende la lingua invece di leggerla da una costante, perché il nome del
+mese è l'unica parte del formato che cambia.

@@ -189,21 +189,49 @@
      bisognava ritrovare la casella e premerla di nuovo: "cliccando il reminder dell'evento sotto la
      settimana deve aprirmi direttamente il form di modifica". Un promemoria che si tocca sta
      chiedendo di quella cosa li', e la cosa che si fa a una data segnata e' correggerla. */-->
-<a class="week-next-event" th:if="${nextEvent != null}"
-   th:href="@{/events(edit=${nextEvent.id()})} + '#evento'">
-    <span class="next-planned-eyebrow" th:text="#{week.nextEvent.eyebrow}">Coming up</span>
-    <span class="week-next-event-what">
-        <th:block th:replace="~{fragments/icons :: icon('calendar')}"></th:block>
-        <span class="week-next-event-title" th:text="${nextEvent.title()}">Mezza di Verona</span>
-    </span>
-    <span class="week-next-event-when">
-        <span th:text="${nextEvent.dayLabel()}">12/10/2026</span>
-        <span class="week-next-event-away" th:if="${nextEvent.isToday()}"
-              th:text="#{event.away.today}">today</span>
-        <span class="week-next-event-away" th:unless="${nextEvent.isToday()}"
-              th:text="#{event.away.ahead(${nextEvent.days()})}">in 23 days</span>
-    </span>
-</a>
+<!--/*
+  ---------- e tutte quelle dietro la prima ----------
+
+  "+ altre X in caso ci siano piu' eventi o gare programmati; cliccando il + apre tutti gli eventi
+  fissati uno sopra l'altro con lo stesso formato di quello in homepage."
+
+  Ne compariva una sola, e chi ha una gara fra tre settimane e un test fra cinque non aveva modo di
+  saperlo senza aprire il calendario del mese - cioe' proprio nel caso in cui il promemoria serve di
+  piu'.
+
+  LA RIGA E' UN FRAMMENTO SOLO, usato dalla prima e da tutte le altre: "con lo stesso formato" e' la
+  richiesta, e due copie dello stesso markup sono due formati che fra un mese si somigliano soltanto.
+
+  UN <details> ACCANTO E NON DENTRO. La riga e' un <a> - si tocca per correggere quella data - e un
+  <details> dentro un collegamento non e' markup valido: il browser lo sposta fuori da solo, e dove
+  lo sposta non lo decide nessuno di noi. Quindi la prima riga resta il collegamento e il resto e'
+  un fratello, aperto dalla stessa tendina di "e altre 4" dei contatori della settimana - stesso
+  elemento, stesse classi, stesso segno: e' gia' il gesto che si conosce in questa pagina.
+*/-->
+<th:block th:if="${nextEvent != null}"
+          th:with="rest=${upcomingEvents == null ? null
+                          : #lists.size(upcomingEvents) > 1
+                            ? upcomingEvents.subList(1, #lists.size(upcomingEvents)) : null}">
+
+    <th:block th:replace="~{fragments/week-strip :: eventRow(${nextEvent})}"></th:block>
+
+    <!--/* th:if sul <details> e th:each su quello dentro, e il th:replace piu' in giu' ancora: un
+         th:replace vale 100 e un th:each 200, quindi sullo stesso tag il frammento verrebbe incluso
+         prima che la variabile del ciclo esista - e arriverebbe null. Costa una pagina bianca, ed e'
+         gia' successo con i contatori. */-->
+    <details class="week-more week-more-events" th:if="${rest != null}">
+        <summary>
+            <span class="week-more-open"
+                  th:text="#{week.nextEvent.more(${#lists.size(rest)})}">+ 2 more</span>
+            <span class="week-more-close" th:text="#{dashboard.load.counter.less}">Show less</span>
+            <span class="session-detail-mark" aria-hidden="true"></span>
+        </summary>
+        <th:block th:each="event : ${rest}">
+            <th:block th:replace="~{fragments/week-strip :: eventRow(${event})}"></th:block>
+        </th:block>
+    </details>
+
+</th:block>
 
 </th:block>
 
@@ -236,6 +264,33 @@
    th:text="#{cycle.week.of(${cycle.number()}, ${cycle.total()}, ${fase})}">
     Week 4 of 12 &middot; Volume build
 </p>
+
+<!--/*
+  Una data segnata, come riga.
+
+  Porta DRITTO al modulo di correzione, non al calendario del mese. Ci portava, e da li' bisognava
+  ritrovare la casella e premerla di nuovo: "cliccando il reminder dell'evento sotto la settimana
+  deve aprirmi direttamente il form di modifica". Un promemoria che si tocca sta chiedendo di quella
+  cosa li', e la cosa che si fa a una data segnata e' correggerla.
+
+  Il conto dei giorni e' fatto in Java (AthleteEventView), come tutto il resto qui dentro: e' il
+  verso del tempo, cioe' la cosa che questa funzione e' nata per non perdere piu'.
+*/-->
+<a class="week-next-event" th:fragment="eventRow(event)"
+   th:href="@{/events(edit=${event.id()})} + '#evento'">
+    <span class="next-planned-eyebrow" th:text="#{week.nextEvent.eyebrow}">Coming up</span>
+    <span class="week-next-event-what">
+        <th:block th:replace="~{fragments/icons :: icon('calendar')}"></th:block>
+        <span class="week-next-event-title" th:text="${event.title()}">Mezza di Verona</span>
+    </span>
+    <span class="week-next-event-when">
+        <span th:text="${event.dayLabel(#locale)}">20 SET 2026</span>
+        <span class="week-next-event-away" th:if="${event.isToday()}"
+              th:text="#{event.away.today}">today</span>
+        <span class="week-next-event-away" th:unless="${event.isToday()}"
+              th:text="#{event.away.ahead(${event.days()})}">in 23 days</span>
+    </span>
+</a>
 
 <ul class="week-strip" th:fragment="days(week)">
     <li th:each="col : ${week.days()}" class="week-day"

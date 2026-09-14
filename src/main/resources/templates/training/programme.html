@@ -74,6 +74,56 @@
                     Building for your race.
                 </p>
             </th:block>
+            <!--/*
+              ---------- la gara: prima di tutto, e in evidenza ----------
+
+              "Giorno della gara deve essere prima informazione da inserire, ed evidenziala un po' di
+              piu' altrimenti rischiamo che uno non la inserisca."
+
+              La data stava sotto le pastiglie della disciplina, e il campo aveva l'aspetto di tutti
+              gli altri: un rettangolo grigio in mezzo a una colonna di rettangoli grigi, con dentro
+              un valore gia' scritto. Un valore gia' scritto e' proprio il caso in cui un campo non si
+              tocca - si legge "13 dic 2026", sembra una risposta e si va avanti - e QUELLA data e'
+              l'unica cosa da cui esce tutto il resto: quante settimane ci sono, dove cade il taper,
+              quanto puo' allungarsi la base. Sbagliarla non da' errore, da' un programma sbagliato.
+
+              Quindi sale in cima e si prende una scatola sua, con il bordo dell'accento. Non e' una
+              decorazione: e' l'unico campo di questo modulo che non ha un valore di ripiego onesto,
+              e l'unico che nessun altro campo puo' correggere dopo.
+
+              E IL NOME. "Fai inserire un nome alla gara." Ha due ragioni e la seconda vale piu' della
+              prima: dodici settimane verso "MARATONA" sono un esercizio, dodici settimane verso "New
+              York" sono una gara - e, soprattutto, un nome piu' una data SONO una data segnata. Il
+              blocco la scrive sul calendario mentre si apre (vedi ProgrammeController.open), cosi'
+              la gara si vede nel mese, nella striscia della settimana e nei riquadri del coach senza
+              che l'atleta debba scriverla una seconda volta.
+            */-->
+            <fieldset class="programme-when">
+                <legend th:text="#{programme.setup.when}">Your race</legend>
+
+                <label for="race-on" th:text="#{programme.setup.raceOn}">Race day</label>
+                <input type="date" id="race-on" name="raceOn" required
+                       th:value="${suggestedRace}">
+                <!--/* Attaccata alla data e non in fondo al riquadro: parla di lei - "fra dodici
+                     settimane, se non la sposti" - e sotto al nome diceva la stessa frase a proposito
+                     del campo sbagliato. */-->
+                <p class="programme-help" th:text="#{programme.setup.raceOn.help}">
+                    Twelve weeks from today, unless you change it.
+                </p>
+
+                <!--/*
+                  Arrivando dal calendario il nome c'e' gia' e non si richiede: e' scritto sopra, nel
+                  riquadro che dice per quale gara si sta costruendo, e chiederlo di nuovo sarebbe il
+                  modo di ritrovarsi due nomi per la stessa domenica.
+                */-->
+                <th:block th:unless="${fromEvent}">
+                    <label for="race-name" th:text="#{programme.setup.raceName}">Which race</label>
+                    <input type="text" id="race-name" name="raceName" maxlength="120" required
+                           autocomplete="off"
+                           th:attr="placeholder=#{programme.setup.raceName.hint}">
+                </th:block>
+            </fieldset>
+
             <fieldset class="programme-goals">
                 <legend th:text="#{programme.setup.goal}">Which race</legend>
                 <label class="programme-goal" th:each="goal, it : ${goals}">
@@ -83,13 +133,6 @@
                           th:text="${#messages.msg(key)}">Marathon</span>
                 </label>
             </fieldset>
-
-            <label for="race-on" th:text="#{programme.setup.raceOn}">Race day</label>
-            <input type="date" id="race-on" name="raceOn" required
-                   th:value="${suggestedRace}">
-            <p class="programme-help" th:text="#{programme.setup.raceOn.help}">
-                Twelve weeks from today, unless you change it.
-            </p>
 
             <!--/*
               PASTIGLIE E NON UN CAMPO NUMERICO. Era <input type="number">, e su un telefono un

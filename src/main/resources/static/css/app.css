@@ -10071,6 +10071,21 @@ body.is-dragging-session * {
   box-shadow: var(--lift-edge-sm), 0 2px 6px -2px rgba(0, 0, 0, .22);
 }
 .week-next-event .next-planned-eyebrow { color: var(--accent-2); }
+
+/* ---------- le date segnate dietro la prima ----------
+
+   "+ altre X in caso ci siano piu' eventi o gare programmati; cliccando il + apre tutti gli eventi
+   fissati uno sopra l'altro con lo stesso formato di quello in homepage."
+
+   La tendina e' la stessa dei contatori della settimana - stesso elemento, stesse classi, stesso
+   segno - quindi qui non si ridisegna niente: si dice solo dove sta. Allineata al bordo del
+   riquadro sopra, e nel colore della stella e non dell'accento, perche' quello che apre sono date
+   segnate e non allenamenti: e' la stessa divisione che il riquadro sopra fa gia'. */
+.week-more-events > summary { padding-left: 13px; color: var(--accent-2); }
+.week-more-events > summary:hover { color: var(--accent-2); opacity: .8; }
+/* Fra una data e l'altra lo stesso stacco che la prima ha dalla striscia: uno sopra l'altro vuol
+   dire in fila, non incollate. */
+.week-more-events .week-next-event { margin-top: 8px; }
 .week-next-event-what {
   display: flex;
   align-items: center;
@@ -10763,6 +10778,41 @@ details.macro-edit[open] > summary { margin-left: -8px; }
 .programme-setup label { margin-top: 10px; }
 .programme-setup > button { margin-top: 18px; }
 .programme-goals { border: 0; padding: 0; margin: 0; }
+
+/* ---------- la gara, in cima e in una scatola sua ----------
+
+   "Giorno della gara deve essere prima informazione da inserire, ed evidenziala un po' di piu'
+   altrimenti rischiamo che uno non la inserisca."
+
+   Il campo aveva l'aspetto di tutti gli altri - un rettangolo in mezzo a una colonna di rettangoli -
+   con dentro un valore gia' scritto, che e' proprio il caso in cui un campo non si tocca: si legge
+   "13 dic 2026", sembra una risposta e si va avanti. Ed e' l'unico valore da cui esce tutto il
+   resto: quante settimane ci sono, dove cade il taper, quanto si allunga la base.
+
+   UN BORDO E UNA FACCIA, non un colore addosso al testo. Il rosa qui dentro vuol dire "scelto" - e'
+   la pastiglia accesa, il bordo del giorno di oggi - e tingere l'etichetta di un campo vuoto direbbe
+   che la risposta c'e' gia'. La scatola dice "questa parte conta", il campo resta un campo.
+
+   Le etichette dentro tornano della misura delle legende degli altri riquadri: quello che cambia e'
+   la cornice, non la voce. */
+.programme-when {
+  margin: 2px 0 6px;
+  padding: 12px 14px 14px;
+  border: 1px solid var(--accent-line);
+  border-radius: var(--r-sm);
+  --solid: var(--accent-soft);
+  background: var(--metal-face);
+}
+.programme-when > legend {
+  /* La legenda di questo riquadro e' un titolo e non un'etichetta: e' la sola che nomini la scatola
+     invece del campo sotto di se'. */
+  margin-bottom: 2px;
+  color: var(--accent-text);
+}
+.programme-when label { margin-top: 12px; }
+.programme-when > label:first-of-type { margin-top: 6px; }
+.programme-when input { width: 100%; }
+.programme-when .programme-help { margin-top: 8px; }
 /* La riga di aiuto sotto un campo.
 
    MINUSCOLA, e non e' una svista: le etichette di questo foglio sono maiuscole condensate e su una

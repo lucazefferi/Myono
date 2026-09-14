@@ -239,6 +239,9 @@ public class DashboardController {
         // Quella verso cui si sta andando, o null. "Oggi" conta come prossima: il giorno della gara
         // e' il giorno in cui il promemoria serve di piu'.
         model.addAttribute("nextEvent", AthleteEventView.nextOf(marked));
+        // E tutte quelle dietro di lei: "+ altre X in caso ci siano piu' eventi o gare programmati".
+        // Dalla stessa lista gia' letta, non da una seconda interrogazione - vedi il commento sopra.
+        model.addAttribute("upcomingEvents", AthleteEventView.upcomingOf(marked));
         /*
           La striscia, e le due settimane che le stanno accanto.
 

@@ -26,7 +26,18 @@ import app.hybrx.model.EventKind;
 public record AthleteEventView(UUID id, LocalDate eventOn, EventKind kind, String title,
         String note, app.hybrx.model.SportType sport, long daysAway) {
 
-    private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+    /**
+     * "20 SET 2026", e il mese scritto invece che numerato.
+     *
+     * <p><b>Chiesto cosi':</b> <i>"formato giorno (numero) mese (scritto OTT, DIC, MAR e cosi' via)
+     * anno (numero)"</i>. Era {@code dd/MM/yyyy}, e tre numeri separati da barre si leggono solo
+     * dopo aver deciso quale dei due primi e' il mese - una decisione che un'applicazione usata in
+     * due lingue non puo' chiedere a chi guarda.
+     *
+     * <p>Il nome del mese viene dalla lingua dell'atleta, quindi il formato non e' fisso e il
+     * formattatore nemmeno: sta in un metodo che prende la lingua, non in una costante.
+     */
+    private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("d MMM yyyy");
 
     /**
      * @param today il giorno dell'atleta, passato da fuori: questo record non sa dove si trova
@@ -53,9 +64,20 @@ public record AthleteEventView(UUID id, LocalDate eventOn, EventKind kind, Strin
         return kind.messageSuffix();
     }
 
-    /** "12/10/2026". Per esteso l'anno, perché una gara può essere fra otto mesi. */
-    public String dayLabel() {
-        return DAY.format(eventOn);
+    /**
+     * "20 SET 2026". Per esteso l'anno, perché una gara può essere fra otto mesi.
+     *
+     * <p>Maiuscolo qui e non con {@code text-transform}: la stessa etichetta compare in due riquadri
+     * con due voci tipografiche diverse, e la scelta di come si scrive una data non è una proprietà
+     * del riquadro in cui capita di finire.
+     *
+     * <p>Il punto finale, dove la lingua lo mette, se ne va: <i>"OTT"</i> e <i>"OTT."</i> in due
+     * righe incolonnate sono due larghezze diverse per la stessa cosa.
+     *
+     * @param locale la lingua dell'atleta, che è ciò che decide come si chiama il mese
+     */
+    public String dayLabel(Locale locale) {
+        return DAY.withLocale(locale).format(eventOn).replace(".", "").toUpperCase(locale);
     }
 
     /**
@@ -99,5 +121,23 @@ public record AthleteEventView(UUID id, LocalDate eventOn, EventKind kind, Strin
     public static AthleteEventView nextOf(List<AthleteEventView> marked) {
         return marked == null ? null
                 : marked.stream().filter(event -> !event.isPast()).findFirst().orElse(null);
+    }
+
+    /**
+     * Tutte quelle che devono ancora arrivare, in ordine di giorno.
+     *
+     * <p><b>Chiesto cosi':</b> <i>"+ altre X in caso ci siano piu' eventi o gare programmati;
+     * cliccando il + apre tutti gli eventi fissati uno sopra l'altro con lo stesso formato di quello
+     * in homepage."</i> Il promemoria sotto la striscia ne mostrava una sola - la prima - e chi ha
+     * una gara fra tre settimane e un test fra cinque non aveva modo di saperlo senza aprire il
+     * calendario del mese.
+     *
+     * <p>Lo stesso filtro di {@link #nextOf}, e sta accanto a lui apposta: sono la stessa domanda -
+     * "quali devono ancora arrivare" - e scritta due volte e' una domanda che un giorno da' due
+     * risposte. {@code nextOf} e' la prima di questa lista, e lo dice un test.
+     */
+    public static List<AthleteEventView> upcomingOf(List<AthleteEventView> marked) {
+        return marked == null ? List.of()
+                : marked.stream().filter(event -> !event.isPast()).toList();
     }
 }
