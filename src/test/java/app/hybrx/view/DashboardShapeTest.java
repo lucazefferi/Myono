@@ -38,6 +38,12 @@ class DashboardShapeTest {
      * <p>Eating moved because of how often it is asked about, not because it matters more than a
      * chart: several times a day against once a week. It was seventh, under two histories. The gym
      * schedule follows the plan it belongs to rather than sitting between them.
+     *
+     * <p>Poi e' sceso di un posto ancora, sotto l'ultima seduta: <i>"box nutrizione spostalo sotto
+     * box ultima sessione"</i>. La home si legge dall'alto e le carte di sopra rispondono tutte alla
+     * stessa domanda — cosa sto facendo con l'allenamento — mentre questa ne apre un'altra. In mezzo
+     * spezzava il filo e rimandava piu' in basso proprio la carta che chiude il discorso di sopra.
+     * Resta sopra le due cronologie, che e' il punto per cui era salita.
      */
     @Test
     @DisplayName("the cards run readiness, check-in, decisions, then the record newest-first")
@@ -49,8 +55,8 @@ class DashboardShapeTest {
                 "daily-check-in :: card",        // how do I feel today
                 "next-workout :: nextWorkout",  // what do I do now
                 "plan-card :: planCard",        // what am I meant to do
-                "nutrition-card :: nutritionCard", // what have I eaten
                 "last-session :: lastSession",  // what did I just do
+                "nutrition-card :: nutritionCard", // what have I eaten
                 "id=\"days\"",                  // what has this week been
                 "id=\"volume\"",                // how has the month gone
                 "memory-card",                  // what has it noticed

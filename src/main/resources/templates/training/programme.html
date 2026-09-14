@@ -116,6 +116,28 @@
             </fieldset>
 
             <!--/*
+              ---------- i giorni in cui non si puo' ----------
+
+              "I giorni in cui non puoi deve chiederlo qua, non dopo aver fatto il programma."
+
+              Aveva ragione, e non era una questione di comodita': questi giorni decidono DOVE cadono
+              le sedute gia' della prima settimana generata. Chiederli dopo vuol dire mostrare dodici
+              settimane costruite su un'ipotesi - che l'atleta sia libero tutti i giorni - e poi
+              chiedergli se per caso l'ipotesi era sbagliata. Il primo programma che si vede e' quello
+              che si giudica, e va costruito su quello che si e' gia' detto.
+
+              Subito sotto il numero di allenamenti perche' sono la stessa domanda vista da due lati:
+              quante volte, e quando no.
+            */-->
+            <fieldset class="programme-days-off">
+                <legend th:text="#{programme.days.heading}">Days you cannot train</legend>
+                <label th:each="d : ${weekdays}" class="programme-pill">
+                    <input type="checkbox" name="off" th:value="${d.id()}">
+                    <span th:text="${d.label()}">Mon</span>
+                </label>
+            </fieldset>
+
+            <!--/*
               ---------- il passo, in due campi ----------
 
               UN CAMPO SOLO NON SI POTEVA COMPILARE. Il segnaposto diceva "4:45" e inputmode="numeric"
@@ -280,16 +302,52 @@
                 </li>
             </ul>
 
+            <!--/*
+              ---------- sfogliare ----------
+
+              "Precedente e successiva sempre attaccate e in colore accento. Questa settimana sotto,
+              centrato, in colore neutro."
+
+              I DUE PASSI SONO SEMPRE TUTTI E DUE, anche al primo e all'ultimo. Prima comparivano e
+              sparivano: alla settimana 1 restavano due bottoni e alla 12 due, e ogni volta gli altri
+              si spostavano sotto il dito - su un carosello che si sfoglia venti volte di fila e' il
+              difetto peggiore possibile. Quello che non porta da nessuna parte resta al suo posto,
+              spento e senza href: un link senza href non e' raggiungibile ne' col dito ne' con la
+              tastiera, che e' esattamente cio' che vuol dire "non si puo' andare piu' in la'".
+
+              E "QUESTA SETTIMANA" NON E' UN TERZO PASSO. Gli altri due si muovono di uno; questo
+              salta dove si e' davvero, che e' un'altra cosa - va sotto, centrato e neutro, per non
+              contendere il colpo d'occhio alle due frecce che si premono di continuo.
+            */-->
             <nav class="programme-nav">
-                <a class="btn btn-secondary btn-small" th:if="${shown > 1}"
-                   th:href="@{/programma(settimana=${shown - 1})}"
-                   th:text="#{programme.nav.previous}">‹ Previous week</a>
-                <a class="btn btn-secondary btn-small" th:if="${shown != todayWeek}"
+                <!--/*
+                  UN <a> QUANDO PORTA DA QUALCHE PARTE, UNO <span> QUANDO NO, e non e' pedanteria:
+                  la prima stesura era un <a> solo con th:href condizionato, e Thymeleaf per un
+                  th:href nullo scrive href="" invece di togliere l'attributo. href="" e' un link
+                  vivo alla pagina corrente - "Precedente" alla settimana 1 ricaricava la pagina
+                  invece di non fare niente, e sembrava rotta. Uno <span> non si preme e non si
+                  raggiunge con la tastiera, che e' esattamente cio' che deve succedere.
+                */-->
+                <div class="programme-steps">
+                    <th:block th:if="${shown > 1}">
+                        <a class="programme-step"
+                           th:href="@{/programma(settimana=${shown - 1})}"
+                           th:text="#{programme.nav.previous}">‹ Previous</a>
+                    </th:block>
+                    <span class="programme-step is-off" th:if="${shown <= 1}"
+                          th:text="#{programme.nav.previous}">‹ Previous</span>
+
+                    <th:block th:if="${shown < weeks.size()}">
+                        <a class="programme-step"
+                           th:href="@{/programma(settimana=${shown + 1})}"
+                           th:text="#{programme.nav.next}">Next ›</a>
+                    </th:block>
+                    <span class="programme-step is-off" th:if="${shown >= weeks.size()}"
+                          th:text="#{programme.nav.next}">Next ›</span>
+                </div>
+                <a class="programme-today" th:if="${shown != todayWeek}"
                    th:href="@{/programma(settimana=${todayWeek})}"
                    th:text="#{programme.nav.today}">This week</a>
-                <a class="btn btn-secondary btn-small" th:if="${shown < weeks.size()}"
-                   th:href="@{/programma(settimana=${shown + 1})}"
-                   th:text="#{programme.nav.next}">Next week ›</a>
             </nav>
         </section>
 
@@ -339,27 +397,6 @@
                         th:text="#{programme.feedback.send}">Send</button>
             </form>
         </section>
-
-        <!--/*
-          I giorni in cui non si puo'. Sta in un <details> e non aperto: e' una cosa che si dice una
-          volta e poi non si tocca piu', e sette caselle sempre in vista sotto il programma
-          peserebbero quanto il programma.
-        */-->
-        <details class="card programme-days-off">
-            <summary th:text="#{programme.days.heading}">Days you cannot train</summary>
-            <form th:action="@{/programma/giorni}" method="post">
-                <input type="hidden" name="settimana" th:value="${shown}">
-                <div class="programme-day-picks">
-                    <label th:each="d : ${weekdays}" class="programme-day-pick">
-                        <input type="checkbox" name="off" th:value="${d.name()}"
-                               th:checked="${unavailable.contains(d)}">
-                        <span th:text="${week.days()[__${d.getValue() - 1}__].weekdayName(#locale)}">Mon</span>
-                    </label>
-                </div>
-                <button class="btn btn-secondary btn-small" type="submit"
-                        th:text="#{programme.days.save}">Save</button>
-            </form>
-        </details>
 
         <form th:action="@{/programma/chiudi}" method="post" class="programme-close">
             <button class="btn btn-quiet" type="submit"

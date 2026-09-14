@@ -92,6 +92,7 @@ public class ProgrammeController {
             */
             model.addAttribute("weekAlreadyPlanned",
                     !planned.thisWeek(user.id()).isEmpty());
+            model.addAttribute("weekdays", app.hybrx.dto.WeekdayChoice.week(locale));
             /*
               Arrivato dal calendario: la data e il nome della gara sono gia' noti, e il modulo si
               apre con dentro quelli invece che con un ripiego. Chiedere di nuovo una data che
@@ -125,8 +126,6 @@ public class ProgrammeController {
         model.addAttribute("shown", shown);
         model.addAttribute("todayWeek", today);
         model.addAttribute("adjustments", ProgrammeAdjustment.values());
-        model.addAttribute("unavailable", open.get().unavailable());
-        model.addAttribute("weekdays", DayOfWeek.values());
         return "training/programme";
     }
 
@@ -142,6 +141,7 @@ public class ProgrammeController {
             @RequestParam(required = false) Integer paceSec,
             @RequestParam(required = false) String start,
             @RequestParam(required = false) java.util.UUID eventId,
+            @RequestParam(required = false) List<String> off,
             RedirectAttributes redirect) {
 
         var chosen = RaceGoal.fromId(goal);
@@ -156,9 +156,18 @@ public class ProgrammeController {
 
         if (opened.isEmpty()) {
             redirect.addFlashAttribute("programmeError", "programme.error.notopened");
-        } else {
-            redirect.addFlashAttribute("successKey", "programme.opened");
+            return "redirect:/programma";
         }
+
+        /*
+          I giorni occupati si applicano PRIMA che il programma venga guardato la prima volta. Erano
+          un modulo a parte, dopo: "i giorni in cui non puoi deve chiederlo qua, non dopo aver fatto
+          il programma". Sono il dato che decide dove cadono le sedute gia' della prima settimana, e
+          chiederli dopo vuol dire mostrare dodici settimane costruite su un'ipotesi e poi chiedere
+          se l'ipotesi era sbagliata.
+        */
+        programme.setUnavailable(currentUser.get().id(), daysOff(off));
+        redirect.addFlashAttribute("successKey", "programme.opened");
         return "redirect:/programma";
     }
 
@@ -186,29 +195,19 @@ public class ProgrammeController {
         return "redirect:/programma";
     }
 
-    /** I giorni in cui non si può. Tutte le settimane si ridisegnano intorno a loro. */
-    @PostMapping("/programma/giorni")
-    public String unavailable(
-            @RequestParam(required = false) List<String> off,
-            @RequestParam(required = false) Integer settimana,
-            RedirectAttributes redirect) {
-
-        Set<DayOfWeek> days = off == null ? Set.of()
-                : off.stream().map(ProgrammeController::weekday).filter(day -> day != null)
-                        .collect(Collectors.toUnmodifiableSet());
-
-        programme.setUnavailable(currentUser.get().id(), days);
-        redirect.addFlashAttribute("successKey", "programme.days.saved");
-        redirect.addAttribute("settimana", settimana == null ? 1 : settimana);
-        return "redirect:/programma";
-    }
-
     /** Chiude il blocco. Abbandonato e non cancellato: resta uno storico, non una gara corsa. */
     @PostMapping("/programma/chiudi")
     public String close(RedirectAttributes redirect) {
         cycles.close(currentUser.get().id(), CycleStatus.ABANDONED);
         redirect.addFlashAttribute("successKey", "programme.closed");
         return "redirect:/programma";
+    }
+
+    /** I giorni spuntati, quelli che si riconoscono. */
+    private static Set<DayOfWeek> daysOff(List<String> off) {
+        return off == null ? Set.of()
+                : off.stream().map(ProgrammeController::weekday).filter(day -> day != null)
+                        .collect(Collectors.toUnmodifiableSet());
     }
 
     /**

@@ -143,21 +143,27 @@
         <div th:replace="~{fragments/plan-card :: planCard}"></div>
     </th:block>
 
+    <!--/* ---------- last session, and the recent list inside it ---------- */-->
+    <!--/* Where the record begins: this is what happened rather than what to do. Renders nothing at
+         all for an athlete with no workouts yet; the empty-state card above covers that case. Only
+         the newest discipline's figures are open - see the fragment for why that is one and not all
+         of them. */-->
+    <div th:replace="~{fragments/last-session :: lastSession}"></div>
+
     <!--/* ---------- nutrition ---------- */-->
     <!--/*
       Always here, for everybody. It used to be switched on by the weight goals or by the athlete
       already having logged something, which meant the one card that answers a question people ask
       several times a day was hidden from anybody who had not first found it somewhere else.
       Eating is not an advanced feature.
+
+      SOTTO L'ULTIMA SEDUTA e non sopra. Stava sopra con il ragionamento che il record viene dopo il
+      programma; ma la home si legge dall'alto e le prime carte rispondono tutte alla stessa domanda -
+      cosa sto facendo con l'allenamento - mentre questa ne apre un'altra. Infilata in mezzo spezzava
+      il filo e rimandava piu' in basso proprio la carta che chiude il discorso di sopra: cosa e'
+      successo l'ultima volta.
     */-->
     <div th:replace="~{fragments/nutrition-card :: nutritionCard}"></div>
-
-    <!--/* ---------- last session, and the recent list inside it ---------- */-->
-    <!--/* Where the record begins: this is what happened rather than what to do, which is why it now
-         sits under eating rather than above it. Renders nothing at all for an athlete with no
-         workouts yet; the empty-state card above covers that case. Only the newest discipline's
-         figures are open - see the fragment for why that is one and not all of them. */-->
-    <div th:replace="~{fragments/last-session :: lastSession}"></div>
     <!--/*
       ---------- the last seven days ----------
 

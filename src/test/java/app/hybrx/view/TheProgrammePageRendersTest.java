@@ -1,0 +1,196 @@
+package app.hybrx.view;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import app.hybrx.dto.CycleView;
+import app.hybrx.dto.CycleWeek;
+import app.hybrx.dto.ProgrammeSetup;
+import app.hybrx.dto.WeekProgramme;
+import app.hybrx.model.ProgrammeAdjustment;
+import app.hybrx.model.RaceGoal;
+import app.hybrx.service.Periodisation;
+import app.hybrx.service.ProgrammeWriter;
+
+import java.math.BigDecimal;
+import java.time.DayOfWeek;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+import java.util.UUID;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.context.support.GenericApplicationContext;
+import org.springframework.context.support.ResourceBundleMessageSource;
+import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.mock.web.MockHttpServletResponse;
+import org.springframework.mock.web.MockServletContext;
+import org.thymeleaf.TemplateEngine;
+import org.thymeleaf.context.WebContext;
+import org.thymeleaf.spring6.SpringTemplateEngine;
+import org.thymeleaf.spring6.expression.ThymeleafEvaluationContext;
+import org.thymeleaf.spring6.messageresolver.SpringMessageResolver;
+import org.thymeleaf.templatemode.TemplateMode;
+import org.thymeleaf.templateresolver.ClassLoaderTemplateResolver;
+import org.thymeleaf.web.IWebExchange;
+import org.thymeleaf.web.servlet.JakartaServletWebApplication;
+
+/**
+ * La pagina del programma si disegna per intero, e si guarda che ci sia tutto.
+ *
+ * <p><b>Perché resa e non letta.</b> Questa pagina è la più piena di espressioni condizionate
+ * dell'applicazione — un {@code th:href} che vale {@code null} ai capi del carosello, chiavi di
+ * messaggio composte a runtime, {@code #messages.msg} dentro a {@code th:with}, un {@code th:each}
+ * con un {@code th:if} sopra i bottoni del feedback. Un'espressione non valida fra queste **non
+ * fallisce**: Thymeleaf smette di rendere a metà pagina, la risposta arriva troncata con <b>stato
+ * 200</b>, e lo script in fondo al layout non arriva mai. Sembrano quattro difetti scollegati.
+ *
+ * <p>Nessuna grep sul sorgente vede questa classe di difetto, e un test che la cercasse passerebbe
+ * su una pagina rotta. Solo il rendering la trova — la stessa lezione di {@code WhyDidYouSkipItTest}.
+ */
+class TheProgrammePageRendersTest {
+
+    private static final LocalDate MONDAY = LocalDate.of(2026, 9, 14);
+    private static final LocalDate RACE = MONDAY.plusWeeks(11).plusDays(6);
+
+    private static List<WeekProgramme> programme() {
+        return ProgrammeWriter.write(RaceGoal.HYROX,
+                Periodisation.of(RaceGoal.HYROX, MONDAY, RACE), RACE,
+                new ProgrammeSetup((short) 5, new BigDecimal("30"), 270, BigDecimal.ONE, Set.of()));
+    }
+
+    private static CycleView cycle() {
+        return new CycleView(UUID.randomUUID(), RaceGoal.HYROX, MONDAY, RACE, "6 dicembre 2026",
+                (short) 5, BigDecimal.ONE, Set.of(DayOfWeek.SATURDAY));
+    }
+
+    @Test
+    @DisplayName("una settimana in mezzo: tutto reso, e i due passi sono tutti e due attivi")
+    void aWeekInTheMiddleRenders() {
+        String html = render(6);
+
+        assertThat(html)
+                .as("arriva fino in fondo: se si fermasse a metà non ci sarebbe né il feedback"
+                        + " né il comando che chiude il blocco, che è l'ultima cosa della pagina")
+                .contains("programme-feedback")
+                .contains("programme-close");
+        assertThat(html)
+                .as("i giorni occupati si chiedono nel modulo, non qui: chiederli dopo vuol dire"
+                        + " mostrare dodici settimane costruite su un'ipotesi")
+                .doesNotContain("programme-days-off");
+        assertThat(html).contains("Settimana 6 di 12");
+        assertThat(html)
+                .as("le parole arrivano risolte, non come chiavi")
+                .doesNotContain("programme.kind.")
+                .doesNotContain("cycle.phase.");
+        assertThat(html.split("programme-step").length - 1)
+                .as("due passi, sempre")
+                .isGreaterThanOrEqualTo(2);
+        assertThat(html)
+                .as("e in mezzo al blocco portano tutti e due da qualche parte")
+                .doesNotContain("is-off");
+    }
+
+    @Test
+    @DisplayName("alla prima settimana «precedente» resta al suo posto, spento e senza href")
+    void theFirstWeekKeepsItsDeadStep() {
+        String html = render(1);
+
+        assertThat(html).contains("is-off");
+        int off = html.indexOf("is-off");
+        String tag = html.substring(html.lastIndexOf('<', off), html.indexOf('>', off));
+        assertThat(tag)
+                .as("href=\"\" e' un link vivo alla pagina corrente: al capo della corsa il passo"
+                        + " non deve essere un link affatto")
+                .doesNotContain("href")
+                .startsWith("<span");
+    }
+
+    @Test
+    @DisplayName("all'ultima è «successiva» a spegnersi, e la pagina è ancora intera")
+    void theLastWeekKeepsItsOwn() {
+        String html = render(12);
+
+        assertThat(html).contains("is-off").contains("Settimana 12 di 12");
+        assertThat(html).contains("programme-feedback");
+    }
+
+    /** Le stazioni di Hyrox stanno dentro la giornata, e arrivano col loro nome. */
+    @Test
+    @DisplayName("le stazioni compaiono nella corsa compromessa")
+    void theStationsAreOnThePage() {
+        String html = render(8);
+
+        assertThat(html).contains("programme-stations").contains("Sled push");
+    }
+
+    @Test
+    @DisplayName("i quattro bottoni del feedback ci sono, e il quinto no")
+    void theFourButtonsAreThere() {
+        String html = render(4);
+
+        int from = html.indexOf("programme-buttons");
+        String row = html.substring(from, html.indexOf("</div>", from));
+
+        assertThat(row.split("<button").length - 1)
+                .as("quattro correzioni, non cinque")
+                .isEqualTo(4);
+        assertThat(row).contains("Troppo").contains("Un giorno in più");
+        assertThat(row)
+                .as("NOTE_ONLY non è una correzione: è il modulo spedito con la sola nota")
+                .doesNotContain("NOTE_ONLY");
+    }
+
+    private static String render(int shown) {
+        ClassLoaderTemplateResolver templates = new ClassLoaderTemplateResolver();
+        templates.setPrefix("templates/");
+        templates.setSuffix(".html");
+        templates.setTemplateMode(TemplateMode.HTML);
+        templates.setCharacterEncoding("UTF-8");
+        templates.setOrder(1);
+
+        GenericApplicationContext spring = new GenericApplicationContext();
+        spring.refresh();
+
+        ResourceBundleMessageSource messages = new ResourceBundleMessageSource();
+        messages.setBasename("messages");
+        messages.setDefaultEncoding("UTF-8");
+        SpringMessageResolver copy = new SpringMessageResolver();
+        copy.setMessageSource(messages);
+
+        SpringTemplateEngine engine = new SpringTemplateEngine();
+        engine.addTemplateResolver(templates);
+        engine.setMessageResolver(copy);
+
+        MockServletContext servletContext = new MockServletContext();
+        IWebExchange exchange = JakartaServletWebApplication
+                .buildApplication(servletContext)
+                .buildExchange(
+                        new MockHttpServletRequest(servletContext), new MockHttpServletResponse());
+
+        List<WeekProgramme> weeks = programme();
+        WebContext context = new WebContext(exchange, Locale.ITALIAN);
+        context.setVariable(
+                ThymeleafEvaluationContext.THYMELEAF_EVALUATION_CONTEXT_CONTEXT_VARIABLE_NAME,
+                new ThymeleafEvaluationContext(spring, null));
+        context.setVariable("generatorOn", true);
+        context.setVariable("cycle", cycle());
+        context.setVariable("weeks", weeks);
+        context.setVariable("week", weeks.get(shown - 1));
+        context.setVariable("shown", shown);
+        context.setVariable("todayWeek", 1);
+        context.setVariable("adjustments", ProgrammeAdjustment.values());
+        context.setVariable("unavailable", Set.of(DayOfWeek.SATURDAY));
+        context.setVariable("weekdays", DayOfWeek.values());
+        /*
+          Solo <main>, non la pagina dentro al layout. Il layout chiede #authorization, che vuole un
+          contesto di sicurezza vero: montarlo qui vorrebbe dire che questo test fallisce per una
+          ragione che non ha niente a che fare con la pagina che verifica. Il selettore "main" e' lo
+          stesso che il template passa al layout - ~{::main} - quindi si rende esattamente cio' che
+          la pagina mette dentro, che e' tutto quello che questa classe deve guardare.
+        */
+        return ((TemplateEngine) engine).process("training/programme",
+                java.util.Set.of("main"), context);
+    }
+}

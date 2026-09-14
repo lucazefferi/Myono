@@ -6911,3 +6911,80 @@ tornano: provato rimettendole.
 
 Il modo di non riscriverlo è un `addAttribute` solo invece di due, con il ripiego dentro un
 `orElseGet`: così il valore di riserva non può più passare davanti a niente.
+
+---
+
+## 2026-09-14 (37) — Sei correzioni al programma, tre difetti trovati da un test che prima non c'era
+
+Una serie di correzioni arrivate guardando la pagina su un telefono, una dopo l'altra.
+
+### La domanda si accorcia invece di cambiare stile
+
+*«Quanti giorni alla settimana vuoi allenarti?»* — l'etichetta riscritta come una domanda. In
+maiuscolo condensato quei quarantatré caratteri andavano a capo, e avevo già cambiato la voce di
+tutto il modulo in minuscolo per farceli stare. Poi: *«anziché quanti giorni a settimana vuoi
+allenarti, metti "quanti allenamenti a settimana?" così dovrebbe stare su una riga sola.»*
+
+Aveva ragione, e la lezione è più larga del caso: **quando una riga non ci sta, la prima cosa da
+provare è scriverla più corta.** Il cambio di stile è stato annullato.
+
+### I giorni in cui non si può si chiedono prima
+
+*«I giorni in cui non puoi deve chiederlo qua, non dopo aver fatto il programma.»* Erano un modulo a
+parte sotto le dodici settimane. Ma questi giorni decidono **dove cadono le sedute già della prima
+settimana generata**: chiederli dopo vuol dire mostrare un programma costruito sull'ipotesi che
+l'atleta sia libero sempre, e poi chiedergli se per caso l'ipotesi era sbagliata. Il primo programma
+che si vede è quello che si giudica.
+
+Sono ora sette pastiglie nel modulo, in una griglia da quattro colonne. Quattro più tre invece di sei
+più uno: sette non ci stanno su una riga in nessun modo, e una griglia è ciò che rende la seconda riga
+una scelta invece di un traboccamento.
+
+### Sfogliare non deve spostare il bersaglio
+
+*«Precedente e successiva sempre attaccate e in colore accento. Questa settimana sotto, centrato, in
+colore neutro.»*
+
+Erano tre bottoni in un flex che andava a capo: alla settimana 1 sparivano due dei tre, gli altri
+risalivano, e **il bersaglio da premere cambiava posto sotto il dito a ogni tocco**. Su un carosello
+che si sfoglia venti volte di fila è il difetto peggiore disponibile. Ora è una griglia da due
+colonne fisse, e il passo che non porta da nessuna parte resta al suo posto, spento.
+
+«Questa settimana» non è un terzo passo — gli altri due avanzano di uno, questo salta dove si è
+davvero — quindi sta sotto, centrato e grigio, per non contendere il colpo d'occhio a un comando che
+si preme di continuo.
+
+### E un box che spezzava il filo
+
+*«Box nutrizione spostalo sotto box ultima sessione.»* La home si legge dall'alto, e le carte sopra
+rispondono tutte alla stessa domanda — cosa sto facendo con l'allenamento — mentre la nutrizione ne
+apre un'altra. In mezzo spezzava il filo e rimandava più in basso proprio la carta che chiude il
+discorso di sopra. Resta sopra le due cronologie, che è il motivo per cui era salita a suo tempo.
+
+### Il test che mancava, e le tre cose che ha trovato subito
+
+La pagina del programma è la più piena di espressioni condizionate dell'applicazione, ed era coperta
+solo da test che **leggevano il sorgente**. È la classe di difetto peggiore di questo stack:
+un'espressione non valida non fallisce, Thymeleaf smette di rendere a metà pagina e la risposta
+arriva troncata **con stato 200**. Nessuna grep la vede.
+
+`TheProgrammePageRendersTest` rende `<main>` per davvero — solo `<main>`, con il selettore
+`~{::main}` che il template passa già al layout, perché il layout chiede `#authorization` e montare
+un contesto di sicurezza vorrebbe dire far fallire questo test per una ragione che non lo riguarda.
+
+Ha trovato tre cose al primo colpo:
+
+1. **`th:href` nullo scrive `href=""`**, non toglie l'attributo. `href=""` è un link vivo alla pagina
+   corrente: «Precedente» alla settimana 1 ricaricava la pagina invece di non fare niente. Ora è un
+   `<a>` quando porta da qualche parte e uno `<span>` quando no — che non si preme e non si raggiunge
+   con la tastiera, cioè esattamente quello che deve succedere.
+2. **Una legenda rimasta indietro.** Le regole delle legende erano un elenco di tre selettori; ne ho
+   aggiunto un quarto fieldset e si è disegnato in minuscolo in mezzo agli altri. Il selettore ora è
+   `.programme-setup legend`: **un elenco di selettori è un elenco da aggiornare, «le legende di
+   questo modulo» è una regola.**
+3. **`.programme-days-off` definita due volte**, presa da `StylesheetClashTest` — due regole per la
+   stessa classe vogliono dire che la seconda vince in silenzio e la prima si legge come se contasse.
+
+`UnusedMessageKeyTest` ha poi trovato due chiavi rimaste senza schermo dopo lo spostamento, e
+`DashboardShapeTest` ha chiesto conto dell'ordine delle carte in home — che è il suo mestiere, ed è
+stato aggiornato con il motivo dello spostamento invece che con un numero nuovo.

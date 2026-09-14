@@ -10653,15 +10653,7 @@ details.macro-edit[open] > summary { margin-left: -8px; }
 /* Le quattro pastiglie dei giorni. Un tocco invece di una tastiera che copre meta' schermo per
    scegliere fra quattro valori. */
 .programme-days-choice { border: 0; padding: 0; margin: 0; }
-.programme-days-choice legend {
-  padding: 0;
-  font-family: var(--cond);
-  font-size: 11.5px;
-  font-weight: 600;
-  letter-spacing: 1.2px;
-  text-transform: uppercase;
-  color: var(--mut);
-}
+
 .programme-pill {
   display: inline-flex;
   align-items: center;
@@ -10703,9 +10695,30 @@ details.macro-edit[open] > summary { margin-left: -8px; }
   flex-wrap: wrap;
   gap: 8px;
 }
-.programme-goals legend,
-.programme-days-choice legend,
-.programme-start legend { width: 100%; }
+/* Le tre legende erano tre blocchi identici copiati. Quando la domanda dei giorni e' cambiata ne ho
+   riscritta una e le altre due sono rimaste indietro - visibilmente, in uno screenshot. Una regola
+   sola, che e' la ragione per cui qui un duplicato e' un difetto e non una ripetizione.
+
+   IL SELETTORE E' `.programme-setup legend` e non l'elenco dei tre fieldset, che era la prima
+   stesura: ne ho aggiunto un quarto - i giorni in cui non si puo' - e si e' disegnato in minuscolo
+   in mezzo agli altri tre, visibilmente, in uno screenshot. Un elenco di selettori e' un elenco da
+   aggiornare; "le legende di questo modulo" e' una regola.
+
+   MAIUSCOLE, e la domanda ci sta perche' e' corta: "quanti allenamenti a settimana?" al posto di
+   "quanti giorni alla settimana vuoi allenarti?", che andava a capo. La versione lunga aveva fatto
+   pensare di cambiare la voce di tutto il modulo; accorciare la domanda risolve la stessa cosa senza
+   toccare niente, ed e' l'atleta ad averlo visto. Quando una riga non ci sta, la prima cosa da
+   provare e' scriverla piu' corta. */
+.programme-setup legend {
+  width: 100%;
+  padding: 0;
+  font-family: var(--cond);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--mut);
+}
 .programme-goal,
 .programme-pill { margin: 0; }
 .programme-pill:has(input:checked) {
@@ -10881,13 +10894,74 @@ details.macro-edit[open] > summary { margin-left: -8px; }
 .programme-rest::before { background: var(--line); }
 .programme-rest .programme-what { font-weight: 500; color: var(--mut); }
 
-/* ---------- sfogliare ---------- */
+/* ---------- sfogliare ----------
+
+   "Precedente e successiva sempre attaccate e in colore accento. Questa settimana sotto, centrato,
+   in colore neutro."
+
+   DUE COLONNE UGUALI E MAI UNA SOLA. Erano tre bottoni in un flex che andava a capo: alla settimana
+   1 sparivano "precedente" e "questa settimana", gli altri risalivano, e il bersaglio da premere
+   cambiava posto sotto il dito a ogni tocco. Su un carosello che si sfoglia venti volte di fila e'
+   il difetto peggiore disponibile. Con una griglia da due colonne i due passi stanno dove stanno,
+   e quello che non porta da nessuna parte resta li' spento.
+
+   ACCESI TUTTI E DUE, perche' sono il gesto principale della pagina: si arriva qui per guardare le
+   dodici settimane una a una, e guardarle vuol dire premere queste due. "Questa settimana" e'
+   un'altra cosa - non avanza di uno, salta - e sta sotto in grigio per non contendere il colpo
+   d'occhio a un comando che si preme di continuo. */
 .programme-nav {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 16px;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 18px;
 }
+.programme-steps {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.programme-step {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 12px;
+  box-sizing: border-box;
+  --solid: var(--field);
+  background: var(--metal-face);
+  border: 1px solid var(--accent-line);
+  border-radius: 999px;
+  box-shadow: var(--edge-lit), var(--lift-edge-xs);
+  font-family: var(--cond);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 1.1px;
+  text-transform: uppercase;
+  color: var(--accent-text);
+  text-decoration: none;
+}
+.programme-step:hover { text-decoration: none; }
+/* Il capo della corsa. Spento e senza href: non si preme, non si raggiunge con la tastiera, e resta
+   al suo posto - toglierlo farebbe saltare l'altro da una parte all'altra. */
+.programme-step.is-off {
+  border-color: var(--line-soft);
+  color: var(--mut2);
+  box-shadow: none;
+  cursor: default;
+}
+.programme-today {
+  align-self: center;
+  padding: 8px 14px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--cond);
+  font-size: 12.5px;
+  letter-spacing: 1.1px;
+  text-transform: uppercase;
+  color: var(--mut);
+}
+.programme-today:hover { color: var(--ink-2); text-decoration: none; }
 
 /* ---------- il feedback ---------- */
 .programme-feedback-form { display: flex; flex-direction: column; gap: 8px; }
@@ -10899,44 +10973,26 @@ details.macro-edit[open] > summary { margin-left: -8px; }
   gap: 8px;
   margin-bottom: 6px;
 }
-.programme-days-off > summary {
-  min-height: 44px;
-  display: flex;
-  align-items: center;
-  cursor: pointer;
-  font-family: var(--cond);
-  letter-spacing: 1.1px;
-  text-transform: uppercase;
-  font-size: 12.5px;
-}
-/* <details> non distanzia i figli con gap - il contenuto sta in una scatola anonima - quindi il
-   margine sta sui figli. E' costato una volta. */
-.programme-days-off > form { margin-top: 12px; }
-.programme-day-picks {
-  display: flex;
-  flex-wrap: wrap;
+/* I giorni in cui non si puo': sette pastiglie dentro al modulo, non piu' un <details> dopo il
+   programma. Strette come i numeri - "LUN" non ha bisogno della larghezza di "mezza maratona" - cosi'
+   ci stanno in due righe invece di tre. */
+/* Quattro e tre invece di sei e uno. Sette pastiglie non ci stanno su una riga da 390 in nessun modo,
+   quindi vanno a capo comunque: sei piu' una sembra un difetto, quattro piu' tre sembra una scelta.
+   Una griglia invece del ritorno a capo automatico e' cio' che rende la seconda riga deliberata.
+
+   Un blocco solo: erano due - il bordo e i margini in uno, la griglia nell'altro - e
+   StylesheetClashTest li ha presi, perche' due regole per la stessa classe vogliono dire che la
+   seconda vince in silenzio e la prima si legge come se contasse. */
+.programme-days-off {
+  border: 0;
+  padding: 0;
+  margin: 4px 0 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
   gap: 8px;
-  margin-bottom: 12px;
 }
-.programme-day-pick {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 44px;
-  padding: 8px 12px;
-  box-sizing: border-box;
-  border: 1px solid var(--line-soft);
-  border-radius: 999px;
-  font-family: var(--cond);
-  font-size: 12.5px;
-  letter-spacing: 1.1px;
-  text-transform: uppercase;
-  cursor: pointer;
-}
-.programme-day-pick:has(input:checked) {
-  border-color: var(--accent-line);
-  color: var(--accent-text);
-}
+.programme-days-off .programme-pill { min-width: 0; padding: 9px 4px; }
+
 .programme-close { margin-top: 4px; }
 
 /* Le stazioni della corsa compromessa: una pastiglia per frazione, nell'ordine di gara.
@@ -10973,12 +11029,6 @@ details.macro-edit[open] > summary { margin-left: -8px; }
    La legenda e' dell'accento e le altre due no: e' l'unica delle tre che compare a sorpresa, solo
    quando c'e' davvero qualcosa in calendario da perdere, e va letta invece che saltata. */
 .programme-start { border: 0; padding: 0; margin: 4px 0 0; }
-.programme-start legend {
-  padding: 0;
-  font-family: var(--cond);
-  font-size: 11.5px;
-  font-weight: 600;
-  letter-spacing: 1.2px;
-  text-transform: uppercase;
-  color: var(--accent-text);
-}
+/* L'unica accesa delle tre: e' la sola domanda che compare a sorpresa, solo quando c'e' davvero
+   qualcosa in calendario da perdere, e va letta invece che saltata. */
+.programme-start legend { color: var(--accent-text); }
