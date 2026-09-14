@@ -6844,44 +6844,32 @@ input, select, textarea { color-scheme: inherit; }
   grid-template-columns: 1fr 1fr;
   gap: 10px;
 }
-/* ---------- le caselle sono nel colore dell'accento ----------
+/* La tessera: la faccia della pagina, il fianco del suo stesso colore, l'ombra corta di una
+   casella appoggiata sulla carta.
 
-   "Queste schede facciamole dello stesso colore dell'accento, modifica di conseguenza i colori, i
-   due font e le icone dentro."
+   PROVATA COL COLORE DELL'ACCENTO E ANNULLATA. Erano rosa, verdi, arancioni a seconda della
+   tavolozza, con etichetta e icona nell'inchiostro che ci si legge sopra; l'atleta le ha viste e ha
+   chiesto di rimetterle com'erano. Restano qui le due righe che erano il lavoro vero e che valgono
+   comunque, il giorno in cui si riprovasse: l'etichetta si attenua con la STESSA tinta a
+   un'opacita' piu' bassa, mai con un grigio - su una faccia colorata un grigio e' un terzo colore -
+   e l'icona non puo' essere dell'accento, perche' un'icona del colore del fondo su cui sta e'
+   un'icona che non c'e'.
 
-   TUTTO QUELLO CHE STA DENTRO CAMBIA CON LA FACCIA, e non e' una rifinitura da fare dopo: prima
-   l'etichetta era --mut2 (un grigio spento) e l'icona era l'accento stesso. Su un riempimento
-   dell'accento la prima diventa illeggibile e la seconda sparisce del tutto - un'icona del colore
-   del fondo su cui sta e' un'icona che non c'e'. Quando cambia il fondo cambiano tutti e tre.
-
-   --on-accent e' "il colore che si legge sull'accento": scuro sui sei fluorescenti, chiaro
-   sull'unica tavolozza con l'accento scuro. Una riga sola copre le otto tavolozze, ed e' la stessa
-   lezione gia' pagata sui cerchi della striscia della settimana - l'inchiostro si sceglie da cio'
-   che c'e' SOTTO, non dal tema.
-
-   L'ETICHETTA E' ATTENUATA E IL VALORE NO. La gerarchia fra i due c'era gia' (grigio contro bianco)
-   e va conservata, ma non si puo' piu' ottenere con un grigio: su una faccia colorata un grigio e'
-   un terzo colore. Si ottiene con la stessa tinta a due opacita' diverse, che e' come si attenua
-   qualcosa che sta SOPRA una superficie invece che accanto.
-
-   --solid segue la faccia, quindi il fianco della tessera e' l'accento scurito: la regola del
-   domino vale anche qui, ed e' cio' che tiene la casella un oggetto solido invece di una macchia
-   di colore. */
+   --solid e' --surface-2, cioe' la faccia che queste caselle hanno sempre avuto. La dichiarazione
+   diceva var(--field), ma non e' mai stata in vigore - il var() dentro --metal-face si risolveva su
+   :root - e adesso che il meccanismo funziona quella riga cambierebbe l'aspetto invece di
+   confermarlo. Fra la dichiarazione e cio' che si vede da mesi vince cio' che si vede; e' scritta
+   qui per intero perche' il prossimo che legge "com'era prima" non la ripristini all'incontrario. */
 .metric {
-  --solid: var(--accent);
-  --ico-tint: var(--on-accent);
+  --solid: var(--surface-2);
   display: flex;
   flex-direction: column;
   gap: 4px;
   min-width: 0;
-  padding: 13px 15px;
-  /* L'inchiostro sta sulla tessera e scende per eredita'. Il valore, il giudizio della seduta e la
-     riga d'attesa sono tre figli diversi scritti in tre punti lontani del foglio: dichiararlo su
-     ognuno vuol dire che il quarto, quando arrivera', sara' l'unico grigio su un fondo colorato. */
-  color: var(--on-accent);
+  padding: 12px 14px;
   background: var(--metal-face);
-  border: 1px solid color-mix(in srgb, var(--on-accent) 16%, transparent);
-  border-radius: var(--r-sm);
+  border: 1px solid var(--line-soft);
+  border-radius: 12px;
   box-shadow:
     var(--edge-lit),
     var(--lift-edge-sm),
@@ -6900,12 +6888,16 @@ input, select, textarea { color-scheme: inherit; }
   font-size: 12px;
   letter-spacing: 1.3px;
   text-transform: uppercase;
-  color: color-mix(in srgb, var(--on-accent) 76%, transparent);
+  color: var(--mut2);
 }
-.metric-value { font-size: 15px; font-variant-numeric: tabular-nums; }
-/* .muted e' un grigio pensato per una superficie neutra: sopra l'accento e' un terzo colore.
-   La riga d'attesa si attenua con la stessa tinta del resto, come l'etichetta. */
-.metric .muted { color: color-mix(in srgb, var(--on-accent) 72%, transparent); }
+.metric-value {
+  display: block;
+  font-size: 15px;
+  font-weight: 800;
+  margin-top: 5px;
+  letter-spacing: -.3px;
+  font-variant-numeric: tabular-nums;
+}
 
 /*
   The one figure on this card that is an opinion: BUONA, OTTIMA, SCARSA.
@@ -7738,13 +7730,8 @@ input, select, textarea { color-scheme: inherit; }
   width: 13px;
   height: 13px;
   color: var(--ico-tint, var(--accent));
+  opacity: .85;
 }
-/* L'85% attenua un accento appoggiato su una superficie neutra. Sulla faccia dell'accento l'icona
-   e' gia' della stessa famiglia del fondo e attenuarla la fa solo sbiadire, quindi resta piena -
-   ed e' scritto qui, accanto all'altra, perche' le due regole hanno la stessa specificita' e la
-   prima volta ha vinto questa: la dichiarazione lontana trecento righe piu' su non si vedeva. */
-.tile-label > .ico { opacity: .85; }
-.metric-label > .ico { opacity: 1; }
 
 /* ---------- rimosso: la pastiglia "online" ----------
 

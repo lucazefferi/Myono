@@ -6414,7 +6414,7 @@ Adesso cerca l'ultima migrazione che nomina il vincolo, che è per definizione q
 
 ---
 
-## 2026-09-14 (32) — Le caselle dell'ultima seduta nel colore dell'accento, e il difetto che le teneva spente
+## 2026-09-14 (32) — Le caselle nel colore dell'accento: provate e annullate, e il difetto che ha fatto emergere
 
 *«Queste schede facciamole dello stesso colore dell'accento (modifica di conseguenza i colori, i due
 font e le icone dentro).»*
@@ -6488,3 +6488,29 @@ largo al massimo 520 ed è centrato, e da lì non può uscire.
 posizionato, adesso controlla che lo sia `nav.top`. Quello che deve restare vero è che *qualcosa* lo
 sia — senza nessun antenato posizionato il pannello si misurerebbe sulla finestra e su un desktop la
 attraverserebbe tutta.
+
+### E un'ora dopo sono tornate come prima
+
+*«Annulla il commit sulle caselle con accento della palette, riportale come prima.»* Viste in
+produzione, e rifiutate. Le caselle tornano alla faccia della pagina, all'etichetta `--mut2`,
+all'icona nell'accento all'85%.
+
+**Il colore se ne va, il difetto no.** Quello che l'accento ha fatto emergere — il `var()` che si
+risolveva su `:root` — resta riparato, con il suo test: è un difetto di meccanismo che non aveva
+niente a che fare con il colore, e rimetterlo dentro per simmetria vorrebbe dire ributtare via la
+sola occasione che ha avuto di farsi vedere in mesi. Restano riparati anche il duplicato di `.metric`
+e l'editor della palette, che erano due lavori diversi finiti nello stesso commit.
+
+**Il ripristino non è la dichiarazione, è ciò che si vedeva.** `.metric` dichiarava
+`--solid: var(--field)`, ma quella riga non è mai stata in vigore: la faccia che l'atleta ha davanti
+da mesi è quella opaca di `--surface-2`. Ora che il meccanismo funziona, «ripristinare la
+dichiarazione» avrebbe cambiato l'aspetto invece di confermarlo — quindi `--solid` è scritto
+`var(--surface-2)` per esteso, con il perché accanto, così il prossimo che legge *«com'era prima»*
+non lo ripristini all'incontrario. Verificato rendendo la carta nei due temi con il foglio di prima e
+con quello di adesso e confrontando le due immagini pixel per pixel: nessuna differenza.
+
+**Quello che resta scritto, per il giorno in cui si riprovasse:** su una faccia colorata l'etichetta
+si attenua con la *stessa* tinta a un'opacità più bassa e mai con un grigio, che sarebbe un terzo
+colore; e l'icona non può restare dell'accento, perché un'icona del colore del fondo su cui sta è
+un'icona che non c'è. Sono le due righe che erano il lavoro vero, e sono nel commento della regola —
+non nella cronologia, dove nessuno le ritroverebbe.
