@@ -6514,3 +6514,102 @@ si attenua con la *stessa* tinta a un'opacità più bassa e mai con un grigio, c
 colore; e l'icona non può restare dell'accento, perché un'icona del colore del fondo su cui sta è
 un'icona che non c'è. Sono le due righe che erano il lavoro vero, e sono nel commento della regola —
 non nella cronologia, dove nessuno le ritroverebbe.
+
+---
+
+## 2026-09-14 (33) — Il generatore orientato all'obiettivo: la prima pietra, e l'interruttore per toglierla
+
+*«Passare da un configuratore manuale a un generatore orientato all'obiettivo trasforma Hybrx da un
+semplice diario a un vero e proprio motore di programmazione. L'utente definisce la destinazione,
+Hybrx calcola il percorso.»* E, subito dopo: *«Maratona e Hyrox rappresentano il banco di prova
+perfetto per l'algoritmo.»*
+
+### Dove mancava il pezzo
+
+L'applicazione sapeva già due cose e non sapeva tenerle insieme. Sapeva che c'è **una gara il 20
+dicembre** (`athlete_events`, dalla voce 77) e sapeva **cosa c'è in calendario martedì**
+(`planned_sessions`). Fra le due non c'era niente: nessuna riga diceva *«questo è un blocco di dodici
+settimane verso quella gara»*.
+
+Senza quella riga ogni settimana è un'isola. Il coach non può sapere se è presto o tardi; la striscia
+in home non può dire dove si è arrivati; e soprattutto **una seduta saltata non ha un contesto
+rispetto a cui essere rimodulata** — che è esattamente ciò che l'atleta chiede quando dice che l'AI
+non deve spostare il martedì al mercoledì accumulando fatica.
+
+C'era già anche mezzo generatore: `PlanProposalService` chiede al modello una settimana e la fa
+accettare o spostare. È **profondo una settimana**, e non sa di essere dentro qualcosa.
+
+### La periodizzazione è un conto, e i conti si fanno in Java
+
+*«L'AI scompone i mesi rimanenti in blocchi di periodizzazione.»* No: la scompone `Periodisation`, ed
+è la regola di questa casa — **non far derivare un numero al modello**. Un modello a cui si chiede di
+dividere diciassette settimane in quattro fasi restituisce una divisione *plausibile*, non la stessa
+divisione due volte. L'atleta che apre l'applicazione martedì e giovedì deve leggere lo stesso
+numero, e la striscia e il coach devono dire la stessa cosa. Al modello resta **cosa mettere dentro**
+una settimana, che è un giudizio; **quale settimana sia** è un'operazione.
+
+**Si conta dalla fine.** Lo scarico di una maratona sono le ultime tre settimane qualunque sia la
+lunghezza del blocco: contato dall'inizio, un blocco da dieci e uno da venti finirebbero con scarichi
+diversi, che è il modo esatto in cui si arriva stanchi al via. Quindi si parte dal giorno della gara
+e si risale — scarico, picco, costruzione — e alla base resta quello che avanza. La base è l'unica
+fase che può allungarsi, ed è giusto: è l'unica in cui il tempo in più si spende senza rischio.
+`PeriodisationTest` lo verifica su tutte e tre le gare da 1 a 40 settimane.
+
+**Lo scarico chiude una fase, non la spezza a metà.** La prima stesura contava ogni quattro
+settimane. In un blocco da dodici lo scarico cadeva sulla settimana 4 — cioè sulla prima settimana di
+accumulo, quella in cui il carico deve salire — e l'etichetta avrebbe detto *«scarico»* nel punto in
+cui l'esempio dell'atleta dice *«Settimana 4 di 12: Accumulo Volume»*. Un'etichetta che mente è
+peggio di nessuna etichetta, e questa mentiva per costruzione.
+
+**Il percorso non è salvato.** Le settimane si ricalcolano dalle due date ogni volta che servono.
+Salvarle vorrebbe dire avere due verità sullo stesso fatto, e la prima volta che una data si sposta
+sarebbero due verità diverse.
+
+### La via di ritorno è un interruttore, non un tag
+
+*«Sempre pronti a tornare alla versione base (che è l'attuale).»* Il tag c'è —
+`base-v1-configuratore-manuale`, e il ramo `base/configuratore-manuale` sul remoto — ma **un tag è un
+punto di ritorno per chi scrive il codice, non per chi ha l'applicazione aperta**: rimette a posto il
+repository in un minuto e l'applicazione in sei, che è quanto ci mette una build.
+
+La via di ritorno vera è `PLAN_GENERATOR_ENABLED=false`. A interruttore spento
+`MacroCycleService` **non legge nemmeno le sue tabelle** — non è efficienza, è la definizione di
+"spento": un generatore che legge e poi butta via il risultato è acceso con un filtro davanti, e un
+filtro si dimentica in un ramo. `TheWayBackTest` lo prova, perché un interruttore mai azionato è un
+interruttore che si scopre rotto nel momento in cui serve.
+
+E **spegnere non cancella**: le righe restano e tornano riaccendendo. È la differenza fra una prova
+che si può interrompere e una che si può solo subire. La migrazione `V82` è additiva e basta: una
+tabella nuova, nessuna colonna tolta, nessuna tabella esistente toccata.
+
+### Quello che un test ha trovato prima di noi
+
+`AccountResetTest` è caduto sulla tabella nuova: *«macro_cycles non è né cancellata dal reset né
+elencata come deliberatamente tenuta — decidi quale delle due»*. È il test che deriva la propria
+lista dallo schema invece di ripeterla, ed è servito al primo colpo. Il blocco si cancella, e prima
+di `athlete_events` a cui punta: un contratto con una data non può sopravvivere a *«ricomincia da
+capo»*, e sarebbe anche l'unico modo di ritrovarsi con un'etichetta «settimana 4 di 12» sopra una
+striscia vuota.
+
+### Cosa NON è stato fatto, e perché
+
+Questa voce copre **la prima pietra**: il blocco, la periodizzazione, l'etichetta in home,
+l'interruttore. Non copre il resto della richiesta, ed è deliberato — quel resto dipende tutto dalla
+stessa cosa mancante.
+
+**`PlannedSession` è piatta**: sport, data, chilometri, minuti, nota. Non ha posto per riscaldamento,
+fase attiva, recupero e defaticamento, né per ripetizioni, passo bersaglio, watt o stazioni. Il
+costruttore a blocchi, la griglia delle ripetute (`6x1000m @ 4:15 con 90s rec`), la card ibrida che
+alterna fasce azzurre e magenta, i tag cromatici sul calendario e il *pace drop* letto dal `.FIT`
+**non si possono costruire prima che una seduta abbia dei blocchi da contenere**. Costruire l'interfaccia
+su una seduta piatta vorrebbe dire scriverla due volte.
+
+I **massimali specifici di Hyrox** (Squat, Sled Push, Wall Balls) non sono colonne di `macro_cycles`
+per la stessa ragione: sono un elenco, e un elenco non si modella in colonne. Arrivano con la
+struttura a blocchi, che sa già rappresentare «un movimento, un carico, delle ripetizioni». Finché non
+c'è, il generatore usa il passo e il chilometraggio di partenza, che sono i due numeri che servono per
+cominciare — e il secondo, *«il chilometraggio massimo gestito nel mese precedente»*, è già una
+colonna, perché è il numero che impedisce di scrivere una prima settimana da sessanta chilometri a chi
+ne faceva venti.
+
+Le tappe successive stanno in `docs/BACKLOG.md`, in ordine di dipendenza.

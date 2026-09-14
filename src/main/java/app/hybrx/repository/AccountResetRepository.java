@@ -59,6 +59,17 @@ public class AccountResetRepository {
         // niente e toglie il dubbio.
         "planned_sessions",
         "plan_proposals",
+        // Il blocco di preparazione verso una gara. Prima di athlete_events, che sta in fondo a
+        // questo elenco: macro_cycles.event_id punta li' con ON DELETE SET NULL, e cancellare prima
+        // la gara lascerebbe per un istante un blocco che indica il nulla - la stessa ragione per
+        // cui planned_sessions apre la lista.
+        //
+        // Cancellato e non tenuto. E' un contratto con una data - "dodici settimane verso il 20
+        // dicembre" - e "ricomincia da capo" non puo' lasciare aperta una preparazione verso una
+        // gara di una stagione che non esiste piu'. Sarebbe anche l'unico modo di ritrovarsi con un
+        // blocco attivo e nessuna seduta dentro, cioe' un'etichetta "settimana 4 di 12" sopra una
+        // striscia vuota.
+        "macro_cycles",
         "telemetry_samples",
         "import_jobs",
         "activities",

@@ -1,0 +1,138 @@
+package app.hybrx.service;
+
+import app.hybrx.dto.CycleWeek;
+import app.hybrx.model.CycleStatus;
+import app.hybrx.model.MacroCycle;
+import app.hybrx.model.RaceGoal;
+import app.hybrx.repository.MacroCycleRepository;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/**
+ * Il blocco di preparazione dell'atleta, e l'interruttore che lo spegne.
+ *
+ * <p><i>"Valuta dove e come implementare, sempre pronti a tornare alla versione base (che è
+ * l'attuale)."</i>
+ *
+ * <p>TORNARE INDIETRO NON PUO' VOLER DIRE RIDISTRIBUIRE. Un tag in git è un punto di ritorno per chi
+ * scrive il codice, non per chi ha l'applicazione aperta: rimette a posto il repository in un minuto
+ * e l'applicazione in sei, che è quanto ci mette una build. Quindi la via di ritorno vera è qui:
+ * {@code app.plan.generator.enabled}, con {@code PLAN_GENERATOR_ENABLED} dall'ambiente. A interruttore
+ * spento nessuna superficie cambia — niente etichetta sulla striscia, nessun blocco letto — e
+ * l'applicazione è quella di prima senza toccare una riga.
+ *
+ * <p>Spento non vuol dire cancellato: le righe restano dove sono e tornano visibili riaccendendo. È
+ * la differenza fra una prova che si può interrompere e una che si può solo subire.
+ *
+ * <p>Il percorso non è salvato: {@link Periodisation} lo ricalcola dalle due date ogni volta. Vedi
+ * {@link MacroCycle} per il perché — due verità sullo stesso fatto diventano due verità diverse il
+ * giorno in cui una data si sposta.
+ */
+@Service
+public class MacroCycleService {
+
+    private final MacroCycleRepository cycles;
+    private final AthleteClock clock;
+    private final boolean enabled;
+
+    public MacroCycleService(MacroCycleRepository cycles, AthleteClock clock,
+            @Value("${app.plan.generator.enabled:true}") boolean enabled) {
+        this.cycles = cycles;
+        this.clock = clock;
+        this.enabled = enabled;
+    }
+
+    /** L'interruttore. Chi disegna una pagina lo chiede prima di chiedere qualunque altra cosa. */
+    public boolean isAvailable() {
+        return enabled;
+    }
+
+    /** Il blocco aperto, se c'è e se il generatore è acceso. */
+    @Transactional(readOnly = true)
+    public Optional<MacroCycle> current(UUID userId) {
+        if (!enabled || userId == null) {
+            return Optional.empty();
+        }
+        return cycles.findByUserIdAndStatus(userId, CycleStatus.ACTIVE);
+    }
+
+    /**
+     * Le settimane del blocco aperto, dalla prima a quella della gara.
+     *
+     * <p>Lista vuota quando non c'è niente da mostrare, che copre tre casi diversi con una risposta
+     * sola: interruttore spento, nessun blocco, blocco senza settimane. Chi chiama sta disegnando una
+     * striscia e in tutti e tre i casi deve disegnare quella di sempre.
+     */
+    @Transactional(readOnly = true)
+    public List<CycleWeek> blockFor(UUID userId) {
+        return current(userId)
+                .map(cycle -> Periodisation.of(cycle.getGoal(), cycle.getStartedOn(),
+                        cycle.getRaceOn()))
+                .orElse(List.of());
+    }
+
+    /** La settimana del blocco in cui cade un giorno. */
+    @Transactional(readOnly = true)
+    public Optional<CycleWeek> weekOn(UUID userId, LocalDate day) {
+        return Periodisation.weekOn(blockFor(userId), day);
+    }
+
+    /**
+     * Apre un blocco verso una gara.
+     *
+     * <p>Comincia OGGI, nel fuso dell'atleta, e non il giorno in cui il modulo è stato spedito: sono
+     * la stessa data quasi sempre e non lo sono per chi apre l'applicazione a mezzanotte da un altro
+     * continente. È la stessa lettura d'orologio del resto della richiesta, presa da {@link
+     * AthleteClock}.
+     *
+     * <p>Un blocco aperto alla volta: quello precedente viene abbandonato, non cancellato. Due
+     * preparazioni attive insieme sono due risposte diverse alla domanda "cosa faccio martedì".
+     */
+    @Transactional
+    public Optional<MacroCycle> open(UUID userId, RaceGoal goal, LocalDate raceOn, UUID eventId,
+            Short daysPerWeek, Integer targetTimeSeconds, BigDecimal baselineKmPerWeek,
+            Short baselinePaceSecPerKm) {
+        if (!enabled || userId == null || goal == null || raceOn == null) {
+            return Optional.empty();
+        }
+        LocalDate today = clock.now(userId).today();
+        if (raceOn.isBefore(today)) {
+            return Optional.empty();
+        }
+
+        cycles.findByUserIdAndStatus(userId, CycleStatus.ACTIVE)
+                .ifPresent(open -> open.close(CycleStatus.ABANDONED));
+
+        MacroCycle cycle = new MacroCycle(userId, goal, today, raceOn);
+        cycle.linkTo(eventId);
+        cycle.startFrom(daysPerWeek, targetTimeSeconds, baselineKmPerWeek, baselinePaceSecPerKm);
+        return Optional.of(cycles.save(cycle));
+    }
+
+    /**
+     * Chiude il blocco aperto.
+     *
+     * <p>L'esito lo passa chi chiama: una gara corsa e una preparazione lasciata a metà sono due
+     * fatti diversi, e leggerli insieme direbbe al coach che l'atleta ha corso gare che non ha corso.
+     */
+    @Transactional
+    public boolean close(UUID userId, CycleStatus outcome) {
+        if (userId == null || outcome == null || outcome == CycleStatus.ACTIVE) {
+            return false;
+        }
+        return cycles.findByUserIdAndStatus(userId, CycleStatus.ACTIVE)
+                .map(cycle -> {
+                    cycle.close(outcome);
+                    return true;
+                })
+                .orElse(false);
+    }
+}

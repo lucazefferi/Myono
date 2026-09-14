@@ -32,6 +32,7 @@ import app.hybrx.service.DailyEnergyService;
 import app.hybrx.service.DashboardCommentService;
 import app.hybrx.service.DashboardService;
 import app.hybrx.service.LastSessionsService;
+import app.hybrx.service.MacroCycleService;
 import app.hybrx.service.MemoryService;
 import app.hybrx.service.NextWorkoutService;
 import app.hybrx.service.PlannedSessionService;
@@ -78,6 +79,7 @@ public class DashboardController {
     private final CurrentUserProvider currentUserProvider;
     private final CurrentAthlete athlete;
     private final AthleteEventService athleteEvents;
+    private final MacroCycleService cycles;
 
     /**
      * How recent a note has to be for the dashboard to call it new.
@@ -106,7 +108,8 @@ public class DashboardController {
             StravaSubscription stravaSubscription,
             CurrentUserProvider currentUserProvider,
             CurrentAthlete athlete,
-            AthleteEventService athleteEvents) {
+            AthleteEventService athleteEvents,
+            MacroCycleService cycles) {
         this.dashboard = dashboard;
         this.memory = memory;
         this.cardModel = cardModel;
@@ -122,6 +125,7 @@ public class DashboardController {
         this.workouts = workouts;
         this.stravaProperties = stravaProperties;
         this.stravaSubscription = stravaSubscription;
+        this.cycles = cycles;
         this.currentUserProvider = currentUserProvider;
         this.athlete = athlete;
         this.athleteEvents = athleteEvents;
@@ -247,8 +251,15 @@ public class DashboardController {
           domenica cambia il mercoledi', e si deve vedere anche scorrendo avanti di una settimana.
         */
         int centre = Math.max(-FURTHEST_WEEK, Math.min(FURTHEST_WEEK, week == null ? 0 : week));
+        /*
+          E, se c'e' un blocco di preparazione aperto, dove cade ognuna delle tre dentro il blocco:
+          "il riquadro «Programma settimanale» deve mostrare in che punto del viaggio si trova
+          l'atleta". Letto una volta per tutte e tre - e' un conto su due date, non una query per
+          settimana - e vuoto per chi non sta preparando niente, che e' la pagina di sempre.
+        */
+        List<app.hybrx.dto.CycleWeek> block = cycles.blockFor(user.id());
         List<WeekAtAGlance> window = planned.weeksAround(user.id(), centre - 1, centre + 1).stream()
-                .map(seven -> seven.withEvents(marked))
+                .map(seven -> seven.withEvents(marked).inCycle(block))
                 .toList();
         model.addAttribute("weekOffset", centre);
         model.addAttribute("weekWindow", window);

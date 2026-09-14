@@ -294,11 +294,31 @@ Typical Railway application variables:
 | `SUPPORT_EMAIL` | reachable support address |
 | `AI_DAILY_BOX_ADVICE_CAP` | optional dashboard-advice cap |
 | `AI_UNLIMITED_ACCOUNTS` | optional comma-separated developer/test accounts |
+| `PLAN_GENERATOR_ENABLED` | `true` by default. Set to `false` to switch the goal-first plan generator off. |
 
 Replace `Postgres` with the actual Railway database service name. Keep references rather than copying
 rotatable credentials where the platform supports references.
 
 Railway does not read the repository `.env`; set these in the service Variables tab.
+
+#### Turning the plan generator off without a deploy
+
+`PLAN_GENERATOR_ENABLED=false` is the way back to the application as it was before the goal-first
+generator. With it off, `MacroCycleService` does not read its tables at all: no "week 4 of 12" label
+appears on the week strip, and every surface behaves exactly as it did before. A restart is enough —
+no rebuild, no migration, no redeploy of an older image.
+
+**It hides, it does not delete.** Rows in `macro_cycles` stay where they are and come back when the
+flag is turned on again. Nothing else reads that table, so an athlete's planned sessions, proposals
+and marked dates are untouched either way.
+
+`TheWayBackTest` is what keeps this true: a switch that is never exercised is a switch that is found
+broken at the moment it is needed.
+
+**Migration to watch: `V82__macro_cycles.sql`.** Additive only — one new table, one partial unique
+index, no column dropped and no existing table altered. An application that boots with it applied and
+the flag off is the base version in every respect that an athlete can see. Remember that migrations
+run at start-up and that a failed one means the application will not boot at all.
 
 ### 6.4 Port and health check
 

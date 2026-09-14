@@ -71,3 +71,75 @@ finché non lo si cerca nei log.
 
 **Stima:** una giornata per l'impianto, poi cresce da sola.
 
+
+---
+
+## 3. Il generatore orientato all'obiettivo — le tappe dopo la prima
+
+**Stato:** tappa 1 fatta il 14/09 (vedi `docs/DECISIONS.md`, voce 33). Le quattro sotto sono
+approvate come direzione e **non avviate**. Sono in ordine di dipendenza, non di importanza: la 3.1
+è il collo di bottiglia di tutte le altre.
+
+### 3.1 La seduta strutturata — *il collo di bottiglia*
+
+**Perché.** `planned_sessions` è piatta: sport, data, chilometri, minuti, nota. *«Sostituisci i campi
+generici Chilometri e Minuti con un'interfaccia a blocchi impilabili: Riscaldamento, Fase Attiva (con
+target di passo, watt o BPM e numero di ripetizioni), Recupero, Defaticamento.»* Non c'è dove
+metterli.
+
+**Cosa sarebbe.** Una tabella di blocchi ordinati appesa alla seduta: tipo (warm-up, active,
+recovery, cool-down), ripetizioni, distanza o durata, bersaglio (passo, watt, BPM), recupero,
+etichetta della stazione. Una struttura sola per la corsa e per la forza — è ciò che permette la card
+ibrida di Hyrox, che *«abbandona la separazione rigida fra scarpa e manubrio»* e impila fasce azzurre
+e magenta nella stessa giornata.
+
+**Se non si fa.** Niente di quello che segue si può fare. La griglia delle ripetute, i tag cromatici,
+il *pace drop*, i timer a circuito: tutti leggono una struttura che non esiste. Costruire quelle
+interfacce sulla seduta piatta vuol dire scriverle due volte.
+
+**Stima:** due giornate. Tabella, modello, migrazione additiva, e il vecchio percorso manuale che
+resta in piedi accanto al nuovo.
+
+### 3.2 L'onboarding invertito, e il generatore che scrive le settimane
+
+**Perché.** *«Invece di chiedere "cosa alleni?", il flusso inizia con un selettore visivo a schede.»*
+Oggi il blocco si può solo creare via codice: manca la pagina che chiede gara, data, tempo obiettivo,
+giorni disponibili e chilometraggio di partenza. E manca il pezzo che, dal blocco, **scrive davvero le
+sedute** — oggi `Periodisation` dice *che settimana è*, non cosa metterci.
+
+**Come.** Il generatore per settimana si appoggia a `PlanProposalService`, che già propone e fa
+accettare: cambia che la proposta riceve la fase, il numero di settimana e i numeri di partenza invece
+di partire da zero.
+
+**Se non si fa.** Il blocco resta un'etichetta: dice dove sei e non cosa fare.
+
+**Stima:** due giornate.
+
+### 3.3 La rimodulazione adattiva
+
+**Perché.** È la richiesta con più sostanza dentro, ed è quella che *«nessun tracker lineare può
+eguagliare»*: **le due gare reagiscono in modo opposto allo stesso imprevisto.** Un lungo da 28 km
+saltato, in maratona, si spezza in due sedute medie nei due giorni seguenti — non si posticipa al
+lunedì distruggendo il recupero. La stessa sala pesi saltata, in maratona si registra come persa e si
+va avanti, in Hyrox rimodula la settimana sacrificando volume di corsa.
+
+**Come.** Una tabella di regole per gara, in Java e verificabile, non un paragrafo nel prompt. La
+tabella nella richiesta dell'atleta è già la specifica.
+
+**Se non si fa.** L'AI continua a spostare le sedute in avanti accumulando fatica, che è il difetto da
+cui è partita tutta la richiesta.
+
+**Stima:** due giornate, e dipende dalla 3.1 e dalla 3.2.
+
+### 3.4 Il *pace drop* dal file `.FIT`
+
+**Perché.** *«Se il file .FIT mostra che l'atleta crolla a 5:30 al km dopo la stazione dei burpees,
+l'AI riprogramma la settimana aumentando i circuiti di tolleranza lattacida, piuttosto che aggiungere
+chilometri vuoti.»* I campioni per-secondo ci sono già (`telemetry_samples`, l'importatore Garmin
+funziona): manca il calcolo del decadimento frazione per frazione, e il confronto con il bersaglio.
+
+**Se non si fa.** Hyrox resta un piano scritto sui numeri dichiarati invece che su quelli corsi, che
+per la corsa compromessa è il dato che conta di più.
+
+**Stima:** una giornata e mezza, dopo la 3.1 (serve sapere dove finisce una frazione e comincia una
+stazione).

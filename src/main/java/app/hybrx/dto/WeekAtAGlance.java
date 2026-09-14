@@ -27,8 +27,24 @@ import java.util.Locale;
  * {@link NextWorkout}; the counters that fed the other one are gone rather than left to rot.
  *
  * <p>What is left here is the record: which day had what on it, and what became of it.
+ *
+ * <p>E, quando c'e', dove cade questa settimana dentro un blocco di preparazione: <i>"il riquadro
+ * «Programma settimanale» deve mostrare in che punto del viaggio si trova l'atleta"</i>. Nullo per
+ * chi non sta preparando niente, che e' il caso normale e la pagina di sempre.
  */
-public record WeekAtAGlance(List<Day> days) {
+public record WeekAtAGlance(List<Day> days, CycleWeek cycle) {
+
+    /**
+     * Sette colonne e nessun blocco, che e' come questa settimana e' nata e come resta per chi non
+     * sta preparando una gara.
+     *
+     * <p>Un costruttore in piu' invece di un parametro in piu' ovunque: la settimana si costruisce
+     * leggendo le sedute, e chi la costruisce non sa niente di cicli — esattamente come non sa
+     * niente delle date segnate, che infatti arrivano dopo con {@code withEvents}.
+     */
+    public WeekAtAGlance(List<Day> days) {
+        this(days, null);
+    }
 
     /**
      * What became of a day.
@@ -258,7 +274,30 @@ public record WeekAtAGlance(List<Day> days) {
                         marked.stream()
                                 .filter(event -> event.eventOn().equals(day.day()))
                                 .toList()))
-                .toList());
+                .toList(), cycle);
+    }
+
+    /**
+     * Dove cade questa settimana dentro il blocco di preparazione, se ce n'e' uno.
+     *
+     * <p>Composta qui e non nel servizio che legge le sedute, per la stessa ragione di
+     * {@code withEvents}: quel servizio legge una tabella, il blocco e' un conto su due date, e i due
+     * non hanno niente da dirsi. La striscia mostra tre settimane e ognuna trova la propria, cosi'
+     * scorrendo avanti si legge "settimana 5 di 12" senza che nessuno script debba aggiornarla.
+     *
+     * <p>Lista vuota, blocco assente, settimana fuori dal blocco: tre modi di non avere un'etichetta,
+     * e tutti e tre portano allo stesso posto — la settimana di sempre, senza riga sopra.
+     */
+    public WeekAtAGlance inCycle(List<CycleWeek> block) {
+        if (block == null || block.isEmpty() || days.isEmpty()) {
+            return this;
+        }
+        LocalDate monday = monday();
+        return block.stream()
+                .filter(week -> week.monday().equals(monday))
+                .findFirst()
+                .map(week -> new WeekAtAGlance(days, week))
+                .orElse(this);
     }
 
 }

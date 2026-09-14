@@ -100,6 +100,34 @@
                 <span class="week-panel-range" th:text="${sette.rangeLabel(#locale)}">8 – 14 set</span>
             </p>
 
+            <!--/*
+              ---------- dove si e' arrivati, quando c'e' un posto in cui arrivare ----------
+
+              "Il riquadro «Programma settimanale» deve mostrare in che punto del viaggio si trova
+              l'atleta. Aggiungi un'etichetta sopra i giorni della settimana (es. «Settimana 4 di 12:
+              Accumulo Volume»)."
+
+              SOPRA LE COLONNE E DENTRO IL PANNELLO, come la riga con le date: scorrendo di una
+              settimana l'etichetta scorre con lei e dice "settimana 5 di 12" senza che nessuno
+              script debba aggiornarla. Fuori dal pannello resterebbe ferma sul numero di oggi
+              mentre sotto scorrono altri sette giorni, che e' il modo piu' rapido di far dire a due
+              righe della stessa carta due cose diverse.
+
+              NON C'E' QUASI MAI, ed e' giusto: compare solo per chi ha un blocco di preparazione
+              aperto verso una gara. Chi si allena e basta vede la striscia che ha sempre visto.
+
+              La parola della fase si risolve in una variabile PRIMA di entrare nel messaggio.
+              Annidare un #{...} dentro gli argomenti di un altro #{...} non e' un'espressione
+              valida, e il modo in cui fallisce e' il peggiore disponibile: Thymeleaf smette di
+              rendere a meta' pagina, la risposta arriva troncata con stato 200 e lo script in fondo
+              al layout non arriva mai. Qui la chiave e' pure composta a runtime - cycle.phase.base,
+              .build, .peak, .taper, .deload - quindi passa per #messages.msg, e un test controlla
+              che tutte e cinque esistano nei due bundle.
+            */-->
+            <th:block th:if="${sette.cycle() != null}">
+                <th:block th:replace="~{fragments/week-strip :: cycleLabel(${sette.cycle()})}"></th:block>
+            </th:block>
+
             <th:block th:replace="~{fragments/week-strip :: days(${sette})}"></th:block>
         </section>
     </div>
@@ -191,6 +219,24 @@
   arriva troncata e con essa sparisce lo script in fondo al layout. Stavolta l'ha trovata un test che
   RENDE il frammento invece di leggerlo, che e' l'unico modo in cui si trova.
 */-->
+<!--/*
+  ---------- l'etichetta del blocco, come frammento a se' ----------
+
+  Un frammento e non tre righe dentro il pannello, per una ragione sola: cosi' si puo' RENDERE in un
+  test invece di cercarla con una grep. Qui dentro c'e' un #{...} con tre argomenti e una chiave
+  composta a runtime, e sono due cose che un difetto di sintassi non fa vedere in un diff - lo fa
+  vedere solo il rendering, che e' la stessa lezione di WhyDidYouSkipItTest.
+
+  La condizione sta sul blocco che lo include, non qui e non sullo stesso tag: th:replace vale 100 e
+  th:if vale 300, quindi sullo stesso tag l'inclusione parte per prima e la condizione non decide
+  niente - il frammento si disegnerebbe sempre, senza errori. E' successo otto volte.
+*/-->
+<p class="week-cycle" th:fragment="cycleLabel(cycle)"
+   th:with="fase=${#messages.msg('cycle.phase.' + cycle.phaseKey())}"
+   th:text="#{cycle.week.of(${cycle.number()}, ${cycle.total()}, ${fase})}">
+    Week 4 of 12 &middot; Volume build
+</p>
+
 <ul class="week-strip" th:fragment="days(week)">
     <li th:each="col : ${week.days()}" class="week-day"
         th:classappend="${col.stateClass()}

@@ -9404,6 +9404,38 @@ body.is-dragging-session * {
 .week-panel-now .week-panel-range { color: var(--accent-text); }
 .week-panel-here .week-panel-when { color: var(--accent-text); }
 
+/* ---------- a che punto del viaggio ----------
+
+   "Settimana 4 di 12 - Accumulo volume", sopra le sette colonne e sotto il nome della settimana.
+
+   PIU' PICCOLA E PIU' SPENTA DI CIO' CHE STA SOPRA, deliberatamente. Il nome della settimana risponde
+   a "che settimana sto guardando" e deve reggere un'occhiata di sfuggita; questa risponde a "dove
+   sono arrivato", che e' una domanda che ci si fa fermandosi. Della stessa misura, le due si
+   contenderebbero lo stesso sguardo e la striscia avrebbe tre intestazioni invece di una.
+
+   Un filo sopra invece di uno spazio: separa senza aggiungere aria a un pannello che ne ha poca, e
+   dice che la riga appartiene alle colonne sotto e non all'etichetta sopra. Largo quanto il testo
+   (width: fit-content con il margine automatico) perche' un filo da bordo a bordo taglierebbe il
+   pannello in due carte.
+
+   Non e' dell'accento: l'accento in questo pannello ha gia' un lavoro - la pastiglia della settimana
+   corrente - e un secondo oggetto acceso vicino al primo toglie significato a tutti e due. */
+.week-cycle {
+  width: fit-content;
+  max-width: 100%;
+  margin: 4px auto 6px;
+  padding-top: 5px;
+  border-top: 1px solid var(--line-soft);
+  font-family: var(--cond);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1.1px;
+  text-transform: uppercase;
+  text-align: center;
+  color: var(--mut2);
+  font-variant-numeric: tabular-nums;
+}
+
 /* Le frecce, sulla riga dell'etichetta e non a meta' altezza.
 
    A meta' altezza coprivano la prima e l'ultima colonna: su un telefono una colonna e' larga
