@@ -11106,3 +11106,12 @@ details.macro-edit[open] > summary { margin-left: -8px; }
 /* Il gruppo dentro il gruppo: rientrato di suo, e non dell'accento - dentro un ramo gia' aperto un
    secondo colore acceso farebbe sembrare le sue due voci piu' importanti delle quattro accanto. */
 .menu-group-inner > a { padding-left: 34px; }
+
+/* Il comando che porta il programma sul calendario. In fondo alla carta della settimana, largo
+   quanto lei: e' l'unica cosa in questa pagina che cambia qualcosa fuori da questa pagina, e un
+   bottone che scrive sessanta righe in agenda non puo' avere lo stesso peso di una freccia che
+   sfoglia. La riga sotto dice che si puo' ripremere, perche' un bottone che sembra aggiungere si
+   preme una volta sola. */
+.programme-save { margin-top: 18px; }
+.programme-save > .btn { width: 100%; }
+.programme-save > .programme-help { margin-top: 8px; text-align: center; }

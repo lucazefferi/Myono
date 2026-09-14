@@ -7109,3 +7109,84 @@ arrivare a due posti, e a quel punto l'intestazione costa più di quanto risparm
 E restano nel menu, che è la cosa che conta davvero: `/import` non ha nessun'altra porta in tutta
 l'applicazione, è già uscita due volte da due commit ragionevoli, e `SideMenuTest` la nomina apposta
 invece di limitarsi a contarla.
+
+---
+
+## 2026-09-14 (39) — Il programma atterra sul calendario
+
+*«Manca un comando per salvare e caricare il piano di allenamento, aggiungilo lì sotto in accento
+colorato.»*
+
+Fino a qui le dodici settimane si potevano guardare e correggere, e non andavano da nessuna parte.
+Erano un conto: si aprivano, si sfogliavano, si chiudeva la pagina e non restava niente. Il che era
+voluto — **niente del programma è memorizzato**, dodici settimane si ricalcolano da quattro numeri e
+due date, ed è esattamente quello che rende il feedback istantaneo e gratuito — ma lasciava il
+programma in una vetrina: bello da vedere, inutile il martedì mattina.
+
+Adesso un bottone in fondo alla carta della settimana le scrive in agenda. Diventano righe vere di
+`planned_sessions`: spostabili nell'editor della settimana, cancellabili, e richiudibili da un
+allenamento che arriva da Strava.
+
+### La colonna esiste per poter premere due volte
+
+`V84` aggiunge `planned_sessions.macro_cycle_id`. È la parte che vale la pena scrivere, perché non è
+ovvia e perché senza di lei il comando è una trappola.
+
+Un bottone che scrive sessanta righe in agenda **verrà premuto più di una volta**: dopo aver spostato
+la gara, dopo un «troppo», o semplicemente perché uno non ricorda di averlo già fatto. Senza
+un'origine sulla riga la seconda pressione aggiunge sessanta sedute accanto alle sessanta di prima, e
+l'atleta si ritrova l'agenda doppia **senza nessun modo di distinguere le vecchie dalle nuove**.
+Scritta l'origine, risalvare vuol dire sostituire: si tolgono le sedute di *questo* blocco che non
+sono ancora passate, e si riscrivono.
+
+Tre scelte dentro quella colonna, tutte per lo stesso motivo:
+
+- **Una colonna, non un flag.** «Viene da un programma» non basta: serve sapere da *quale*, altrimenti
+  riscrivere un blocco cancellerebbe le sedute di un altro.
+- **`NULL` per tutte le altre**, che sono la maggioranza. Una seduta scritta a mano o accettata dalla
+  proposta settimanale non viene da nessun blocco e non deve sparire quando un blocco si riscrive.
+- **`ON DELETE SET NULL`, non `CASCADE`.** Chiudere un blocco non può togliere dall'agenda le sedute
+  che l'atleta ha già davanti. Restano, e smettono soltanto di essere riconducibili al blocco — che è
+  precisamente cosa vuol dire «il programma è finito».
+
+**Solo da oggi in avanti.** La riscrittura non tocca il passato: una seduta di tre settimane fa è
+storia, e la storia non si riscrive perché è cambiato il piano.
+
+### Il resto è traduzione, e una cosa da non perdere
+
+`planned_sessions` è piatta — sport, data, km, minuti, nota — e un `PlannedDay` non lo è: porta
+ripetute, metri, passo al chilometro, recupero, stazioni Hyrox in ordine di gara. Quello che non entra
+in una colonna entra nella **nota**, e la nota **riusa le stesse chiavi di messaggio della pagina del
+programma**. Non per risparmiare: perché la stessa seduta letta sul programma e letta sul calendario
+deve dire la stessa identica cosa. Due frasi scritte a mano nello stesso momento restano uguali per
+una settimana e poi divergono, e l'atleta si trova due descrizioni dello stesso martedì.
+
+Riposo e giorno di gara non atterrano: non sono sedute da fare, e una riga «riposo» in agenda si
+comporta come un impegno.
+
+**Quello che non si fa, di proposito:** la seduta resta piatta anche in agenda. Le ripetute in una
+tabella strutturata sono il punto 3.1 del backlog — ed è il blocco che tiene ferme anche la
+riprogrammazione adattiva (3.3) e il calo di passo dal `.FIT` (3.4). Portare il programma sul
+calendario non lo sblocca e non finge di farlo.
+
+### Il testo del bottone dice che si può ripremere
+
+*«Premi di nuovo dopo una modifica: sostituisce quello che aveva scritto prima.»* Un bottone che
+sembra aggiungere si preme una volta sola, e poi si corregge il programma e non lo si porta più in
+agenda perché si ha paura del doppione. La proprietà tecnica che abbiamo appena costruito non serve a
+niente se l'unica persona che deve fidarsene non sa che c'è.
+
+Sta **in fondo alla carta**, dopo le frecce, e non in cima: è l'ultima cosa che si fa qui, dopo aver
+sfogliato e corretto. Un comando che scrive sessanta righe, messo prima di guardarle, si preme per
+sbaglio.
+
+### E la prova che conta
+
+`TheProgrammeLandsOnTheCalendarTest` non verifica che salvare scriva delle righe — quello sarebbe
+vero anche nella versione che raddoppia l'agenda. Verifica che **salvare due volte chiami la
+cancellazione sulle righe marcate con quell'id di blocco** prima di riscrivere. È l'unica asserzione
+che fallisce se qualcuno, un giorno, togliesse la colonna perché «tanto è sempre nulla».
+
+`V84` è stata applicata su un PostgreSQL vero prima del commit, come V82 e V83: il vincolo rifiuta un
+blocco inesistente, cancellare il blocco lascia le sedute al loro posto slegandole, la seduta scritta
+a mano non si accorge di niente, e la lettura del risalvataggio usa l'indice parziale.

@@ -86,6 +86,20 @@ public interface PlannedSessionRepository extends JpaRepository<PlannedSession, 
      */
     List<PlannedSession> findByUserIdAndDoneActivityId(UUID userId, UUID doneActivityId);
 
+    /**
+     * Le sedute scritte da un blocco di preparazione, da un giorno in avanti.
+     *
+     * <p>Serve a risalvare un programma senza raddoppiare l'agenda: queste si tolgono e si
+     * riscrivono. Da un giorno in avanti e non tutte, perché il passato non si riscrive — una seduta
+     * di mercoledì scorso è un fatto, anche se il programma che la conteneva è cambiato.
+     *
+     * <p>L'atleta è nella query come ovunque qui: l'id del blocco da solo basterebbe a trovarle, e
+     * proprio per questo scriverlo da solo sarebbe l'unica query di questo pacchetto che si fida di
+     * un identificativo invece che di chi lo chiede.
+     */
+    List<PlannedSession> findByUserIdAndMacroCycleIdAndPlannedOnGreaterThanEqual(
+            UUID userId, UUID macroCycleId, LocalDate from);
+
     /** How many are still open, for the per-athlete ceiling. Counted rather than fetched and sized. */
     long countByUserIdAndStatus(UUID userId, PlannedStatus status);
 }

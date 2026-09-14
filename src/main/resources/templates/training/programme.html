@@ -374,6 +374,33 @@
                    th:href="@{/programma(settimana=${todayWeek})}"
                    th:text="#{programme.nav.today}">This week</a>
             </nav>
+
+            <!--/*
+              ---------- portarlo sul calendario ----------
+
+              "Manca un comando per salvare e caricare il piano di allenamento."
+
+              Fino a qui le dodici settimane si guardavano e si correggevano, e non atterravano da
+              nessuna parte. Questo le scrive nell'agenda: diventano righe vere, spostabili,
+              cancellabili, e chiudibili da un allenamento che arriva - cioe' esattamente quello che
+              la riga sopra promette.
+
+              IN FONDO ALLA CARTA DELLA SETTIMANA e non in cima: e' l'ultima cosa che si fa qui, dopo
+              aver sfogliato e corretto. Un bottone che scrive sessanta righe in agenda, messo prima
+              di guardarle, si preme per sbaglio.
+
+              Si puo' premere di nuovo quando si vuole: ogni riga porta l'id del blocco che l'ha
+              scritta, quindi risalvare sostituisce invece di aggiungere. Il testo lo dice, perche' un
+              bottone che sembra aggiungere si preme una volta sola.
+            */-->
+            <form class="programme-save" th:action="@{/programma/salva}" method="post">
+                <input type="hidden" name="settimana" th:value="${shown}">
+                <button class="btn btn-primary" type="submit"
+                        th:text="#{programme.save}">Put it in my calendar</button>
+                <p class="programme-help" th:text="#{programme.save.hint}">
+                    You can press this again later; it replaces rather than adds.
+                </p>
+            </form>
         </section>
 
         <!--/*

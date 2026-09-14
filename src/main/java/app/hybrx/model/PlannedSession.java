@@ -77,6 +77,17 @@ public class PlannedSession {
      * {@code open-in-view} off — or eager, fetching a whole routine with its exercises and sets to
      * print a heading.
      */
+    /**
+     * Il blocco di preparazione da cui questa seduta è stata scritta, quando viene da uno.
+     *
+     * <p>Nulla per la maggioranza: una seduta scritta a mano o accettata dalla proposta del coach non
+     * viene da nessun blocco. Esiste per poter <b>risalvare</b> un programma senza raddoppiare
+     * l'agenda — con l'origine sulla riga, salvare di nuovo vuol dire sostituire invece di
+     * aggiungere.
+     */
+    @Column(name = "macro_cycle_id")
+    private UUID macroCycleId;
+
     @Column(name = "plan_id")
     private UUID planId;
 
@@ -140,6 +151,15 @@ public class PlannedSession {
      * webhook — and the second announcement must not overwrite the link with itself and bump the
      * timestamp, because that timestamp is part of what tells the coach's advice it has gone stale.
      */
+    /** Segna da quale blocco viene. Solo alla scrittura: una seduta non cambia origine. */
+    public void writtenBy(UUID cycleId) {
+        this.macroCycleId = cycleId;
+    }
+
+    public UUID getMacroCycleId() {
+        return macroCycleId;
+    }
+
     public void fulfilledBy(UUID activityId) {
         if (status == PlannedStatus.DONE && activityId != null && activityId.equals(doneActivityId)) {
             return;

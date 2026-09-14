@@ -44,6 +44,10 @@ class FeedbackChangesThePlanTest {
     private final MacroCycleRepository repository = mock(MacroCycleRepository.class);
     private final ProgrammeFeedbackRepository notes = mock(ProgrammeFeedbackRepository.class);
     private final AthleteClock clock = mock(AthleteClock.class);
+    private final app.hybrx.repository.PlannedSessionRepository agenda =
+            mock(app.hybrx.repository.PlannedSessionRepository.class);
+    private final org.springframework.context.MessageSource words =
+            mock(org.springframework.context.MessageSource.class);
 
     private static final UUID ATHLETE = UUID.randomUUID();
     private static final LocalDate TODAY = LocalDate.of(2026, 9, 14);
@@ -60,7 +64,7 @@ class FeedbackChangesThePlanTest {
 
     private ProgrammeService service() {
         return new ProgrammeService(new MacroCycleService(repository, clock, true), repository,
-                notes);
+                notes, agenda, clock, words);
     }
 
     @Test
@@ -177,7 +181,7 @@ class FeedbackChangesThePlanTest {
     void offMeansNoProgramme() {
         open(RaceGoal.MARATHON);
         var off = new ProgrammeService(new MacroCycleService(repository, clock, false), repository,
-                notes);
+                notes, agenda, clock, words);
 
         assertThat(off.isAvailable()).isFalse();
         assertThat(off.programme(ATHLETE)).isEmpty();

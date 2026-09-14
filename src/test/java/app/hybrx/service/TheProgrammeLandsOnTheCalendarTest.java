@@ -1,0 +1,194 @@
+package app.hybrx.service;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import app.hybrx.dto.AthleteNow;
+import app.hybrx.model.CycleStatus;
+import app.hybrx.model.MacroCycle;
+import app.hybrx.model.PlannedSession;
+import app.hybrx.model.RaceGoal;
+import app.hybrx.model.SportType;
+import app.hybrx.repository.MacroCycleRepository;
+import app.hybrx.repository.PlannedSessionRepository;
+import app.hybrx.repository.ProgrammeFeedbackRepository;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.ZoneId;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
+import java.util.UUID;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+
+/**
+ * Il programma atterra sull'agenda, e ci si può atterrare due volte.
+ *
+ * <p><b>Chiesto così:</b> <i>"Manca un comando per salvare e caricare il piano di allenamento."</i>
+ * Fino a qui le dodici settimane erano un conto e restavano un conto.
+ *
+ * <p>La proprietà che ha deciso la forma non è «scrive le sedute» — quella si vede — è <b>si può
+ * premere due volte</b>. Dopo un «troppo» o una gara spostata il programma è un altro, e risalvarlo
+ * deve sostituire invece di aggiungere: senza, la seconda pressione lascia l'agenda doppia e nessun
+ * modo di distinguere le righe vecchie dalle nuove. È il difetto che un test funziona a trovare e
+ * un'occhiata no, perché la prima pressione è sempre giusta.
+ */
+class TheProgrammeLandsOnTheCalendarTest {
+
+    private static final UUID ATHLETE = UUID.randomUUID();
+    private static final LocalDate TODAY = LocalDate.of(2026, 9, 14);
+
+    private final MacroCycleRepository cycles = mock(MacroCycleRepository.class);
+    private final ProgrammeFeedbackRepository notes = mock(ProgrammeFeedbackRepository.class);
+    private final PlannedSessionRepository agenda = mock(PlannedSessionRepository.class);
+    private final AthleteClock clock = mock(AthleteClock.class);
+    private final org.springframework.context.MessageSource words =
+            mock(org.springframework.context.MessageSource.class);
+
+    private MacroCycle open() {
+        MacroCycle cycle = new MacroCycle(ATHLETE, RaceGoal.MARATHON, TODAY,
+                TODAY.plusWeeks(11).plusDays(6));
+        cycle.startFrom((short) 5, null, new BigDecimal("40"), (short) 270);
+        when(cycles.findByUserIdAndStatus(ATHLETE, CycleStatus.ACTIVE))
+                .thenReturn(Optional.of(cycle));
+        when(clock.now(ATHLETE)).thenReturn(
+                new AthleteNow(ZoneId.of("Europe/Rome"), TODAY, LocalTime.of(9, 0)));
+        when(words.getMessage(any(String.class), any(), any(String.class), any(Locale.class)))
+                .thenAnswer(call -> call.getArgument(0));
+        return cycle;
+    }
+
+    private ProgrammeService service() {
+        return new ProgrammeService(new MacroCycleService(cycles, clock, true), cycles, notes,
+                agenda, clock, words);
+    }
+
+    private List<PlannedSession> written() {
+        ArgumentCaptor<PlannedSession> saved = ArgumentCaptor.forClass(PlannedSession.class);
+        verify(agenda, org.mockito.Mockito.atLeastOnce()).save(saved.capture());
+        return saved.getAllValues();
+    }
+
+    @Test
+    @DisplayName("scrive una seduta per ogni giornata che ne ha una, e nessuna per i riposi")
+    void itWritesOneSessionPerTrainingDay() {
+        open();
+        ProgrammeService service = service();
+
+        int count = service.saveToCalendar(ATHLETE, Locale.ITALIAN);
+
+        assertThat(count).as("dodici settimane da cinque sedute, meno la settimana di gara")
+                .isBetween(40, 70);
+        List<PlannedSession> sessions = written();
+        assertThat(sessions).hasSize(count);
+        assertThat(sessions).allSatisfy(one -> {
+            assertThat(one.getUserId()).isEqualTo(ATHLETE);
+            assertThat(one.getSport()).isNotNull();
+            assertThat(one.getPlannedOn()).isNotNull().isAfterOrEqualTo(TODAY);
+        });
+    }
+
+    /**
+     * La gara è già sul calendario come evento: scriverla anche come seduta vorrebbe dire due righe
+     * per lo stesso giorno, e la seconda cancellabile senza che la gara sparisca — cioè una riga che
+     * dice il falso.
+     */
+    @Test
+    @DisplayName("la gara non diventa una seduta: sul calendario c'è già")
+    void theRaceIsNotWrittenTwice() {
+        MacroCycle cycle = open();
+        service().saveToCalendar(ATHLETE, Locale.ITALIAN);
+
+        assertThat(written())
+                .as("nessuna riga il giorno della gara")
+                .noneMatch(one -> one.getPlannedOn().equals(cycle.getRaceOn()));
+    }
+
+    /** Il requisito che ha deciso la forma di tutto il resto. */
+    @Test
+    @DisplayName("risalvare sostituisce: toglie quelle che aveva scritto prima")
+    void savingAgainReplacesInsteadOfAdding() {
+        MacroCycle cycle = open();
+        ProgrammeService service = service();
+
+        service.saveToCalendar(ATHLETE, Locale.ITALIAN);
+
+        // La seconda volta trova le sue e le toglie, invece di affiancarle.
+        List<PlannedSession> alreadyThere = new ArrayList<>(written());
+        when(agenda.findByUserIdAndMacroCycleIdAndPlannedOnGreaterThanEqual(
+                ATHLETE, cycle.getId(), TODAY)).thenReturn(alreadyThere);
+
+        service.saveToCalendar(ATHLETE, Locale.ITALIAN);
+
+        verify(agenda).deleteAll(alreadyThere);
+        assertThat(alreadyThere)
+                .as("e sono proprio le sue: ognuna porta l'id del blocco che l'ha scritta")
+                .allSatisfy(one -> assertThat(one.getMacroCycleId()).isEqualTo(cycle.getId()));
+    }
+
+    /**
+     * Una seduta scritta a mano, o accettata dalla proposta del coach, non viene da nessun blocco e
+     * non deve sparire quando un blocco si riscrive. È la ragione per cui l'origine è un id e non un
+     * flag.
+     */
+    @Test
+    @DisplayName("tocca solo le sue, e solo da oggi in avanti")
+    void itOnlyTouchesItsOwn() {
+        MacroCycle cycle = open();
+        service().saveToCalendar(ATHLETE, Locale.ITALIAN);
+
+        verify(agenda).findByUserIdAndMacroCycleIdAndPlannedOnGreaterThanEqual(
+                eq(ATHLETE), eq(cycle.getId()), eq(TODAY));
+    }
+
+    @Test
+    @DisplayName("quello che la riga non può contenere finisce nella nota")
+    void whatTheRowCannotHoldGoesInTheNote() {
+        open();
+        service().saveToCalendar(ATHLETE, Locale.ITALIAN);
+
+        assertThat(written())
+                .as("ogni seduta dice cos'è, anche quando la riga ha solo sport e chilometri")
+                .allSatisfy(one -> assertThat(one.getNote()).isNotBlank())
+                .as("e la nota sta nei trecento caratteri della colonna")
+                .allSatisfy(one -> assertThat(one.getNote().length()).isLessThanOrEqualTo(300));
+
+        assertThat(written())
+                .filteredOn(one -> one.getSport() == SportType.STRENGTH)
+                .as("la sala pesi porta i minuti, non i chilometri")
+                .allSatisfy(one -> {
+                    assertThat(one.getDurationMin()).isNotNull();
+                    assertThat(one.getDistanceKm()).isNull();
+                });
+    }
+
+    @Test
+    @DisplayName("senza un blocco aperto non scrive niente")
+    void withoutACycleItWritesNothing() {
+        when(cycles.findByUserIdAndStatus(ATHLETE, CycleStatus.ACTIVE)).thenReturn(Optional.empty());
+
+        assertThat(service().saveToCalendar(ATHLETE, Locale.ITALIAN)).isZero();
+        verify(agenda, org.mockito.Mockito.never()).save(any());
+    }
+
+    @Test
+    @DisplayName("a generatore spento nemmeno")
+    void offMeansNothingIsWritten() {
+        open();
+        var off = new ProgrammeService(new MacroCycleService(cycles, clock, false), cycles, notes,
+                agenda, clock, words);
+
+        assertThat(off.saveToCalendar(ATHLETE, Locale.ITALIAN)).isZero();
+        verify(agenda, org.mockito.Mockito.never()).save(any());
+    }
+}

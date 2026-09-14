@@ -102,14 +102,19 @@ resta in piedi accanto al nuovo.
 
 ### 3.2 ~~L'onboarding invertito, e il generatore che scrive le settimane~~ — fatto il 14/09
 
-Il modulo, il generatore e il feedback ci sono (voce 34 di `docs/DECISIONS.md`). **Resta fuori una
-cosa sola, e dipende dalla 3.1:** il programma non scrive niente in `planned_sessions`, quindi le
-dodici settimane si guardano e si correggono ma non atterrano sull'agenda né sul calendario. Una
-seduta piatta non può contenere «6×1000 m @ 4:15 con 90″ di recupero» senza buttare via i tre quarti
-di quello che il generatore ha calcolato — farlo adesso vorrebbe dire scriverlo due volte.
+Il modulo, il generatore e il feedback ci sono (voce 34 di `docs/DECISIONS.md`), e dal 14/09 il
+programma **atterra sull'agenda**: il comando in fondo alla settimana scrive le dodici settimane in
+`planned_sessions`, marcate con l'id del blocco così che ripremerlo sostituisca invece di aggiungere
+(voce 39, migrazione `V84`).
 
-**Se non si fa.** Il programma resta una cosa da leggere invece che il piano che governa la settimana,
-e l'atleta deve ricopiare a mano sull'agenda quello che ha già davanti.
+**Resta fuori il dettaglio della seduta, e dipende dalla 3.1.** Una riga di `planned_sessions` è
+piatta — sport, data, km, minuti, nota — e non può contenere «6×1000 m @ 4:15 con 90″ di recupero»
+come struttura: per ora quel dettaglio finisce nella nota, in parole, con le stesse chiavi di
+messaggio della pagina del programma. Leggibile sì, interrogabile no.
+
+**Se non si fa.** Il programma governa la settimana ma nessuno può contare sopra le sue ripetute: il
+*pace drop*, i timer a circuito e la rimodulazione adattiva leggono una struttura che nella nota non
+c'è.
 
 ### 3.3 La rimodulazione adattiva
 

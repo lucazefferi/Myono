@@ -316,17 +316,30 @@ and marked dates are untouched either way.
 broken at the moment it is needed. With the flag off, `/programma` says the generator is off, the
 link on the agenda page leads to that sentence, and nothing else on any page changes.
 
-Both migrations were run against a real PostgreSQL 16 before release and every constraint exercised
-one by one — the goal vocabulary, the one-active-cycle index, `race_on >= started_on`, the volume
-factor range, and the two cascade paths. A migration that fails here means an application that does
-not boot, so this is not optional diligence.
+All three migrations were run against a real PostgreSQL 16 before release and every constraint
+exercised one by one — the goal vocabulary, the one-active-cycle index, `race_on >= started_on`, the
+volume factor range, and the cascade paths. A migration that fails here means an application that
+does not boot, so this is not optional diligence.
 
-**Migrations to watch: `V82__macro_cycles.sql` and `V83__programme_feedback.sql`.** Additive only —
-two new tables, two new columns whose defaults (`volume_factor 1.00`, no unavailable days) reproduce
-exactly the behaviour before them, one partial unique index, no column dropped and no existing table
-altered. An application that boots with it applied and
-the flag off is the base version in every respect that an athlete can see. Remember that migrations
-run at start-up and that a failed one means the application will not boot at all.
+**Migrations to watch: `V82__macro_cycles.sql`, `V83__programme_feedback.sql` and
+`V84__planned_sessions_from_a_cycle.sql`.** Additive only — two new tables, three new columns whose
+defaults (`volume_factor 1.00`, no unavailable days, no originating cycle) reproduce exactly the
+behaviour before them, one partial unique index and one partial index, no column dropped and no
+existing table altered. An application that boots with them applied and the flag off is the base
+version in every respect that an athlete can see. Remember that migrations run at start-up and that a
+failed one means the application will not boot at all.
+
+#### What the flag does *not* undo: sessions already written to the calendar
+
+`V84` adds `planned_sessions.macro_cycle_id`, which records the block a planned session was written
+from when the athlete presses *put the programme in my calendar*. Those rows are ordinary planned
+sessions: turning `PLAN_GENERATOR_ENABLED` off hides the programme page, but it does not remove
+sessions an athlete has already accepted into their agenda, and it should not — they are on the
+calendar because somebody put them there. They stay movable and deletable one by one like any other.
+
+The column is what makes pressing the button twice safe: saving again deletes the still-future rows
+carrying that cycle id and rewrites them, instead of doubling the agenda. It is `ON DELETE SET NULL`,
+so closing a block leaves those sessions in place and merely unlinks them.
 
 ### 6.4 Port and health check
 

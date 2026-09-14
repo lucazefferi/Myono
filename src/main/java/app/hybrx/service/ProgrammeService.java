@@ -5,7 +5,11 @@ import app.hybrx.dto.WeekProgramme;
 import app.hybrx.model.MacroCycle;
 import app.hybrx.model.ProgrammeAdjustment;
 import app.hybrx.model.ProgrammeFeedback;
+import app.hybrx.dto.PlannedDay;
+import app.hybrx.model.PlannedSession;
+import app.hybrx.model.SportType;
 import app.hybrx.repository.MacroCycleRepository;
+import app.hybrx.repository.PlannedSessionRepository;
 import app.hybrx.repository.ProgrammeFeedbackRepository;
 
 import java.math.BigDecimal;
@@ -42,6 +46,9 @@ public class ProgrammeService {
     private final MacroCycleService cycles;
     private final MacroCycleRepository repository;
     private final ProgrammeFeedbackRepository feedback;
+    private final PlannedSessionRepository sessions;
+    private final AthleteClock clock;
+    private final org.springframework.context.MessageSource messages;
 
     /**
      * Quando l'atleta non ha detto quanti giorni ha.
@@ -60,10 +67,127 @@ public class ProgrammeService {
     private static final short PACE_IF_UNSAID = 300;
 
     public ProgrammeService(MacroCycleService cycles, MacroCycleRepository repository,
-            ProgrammeFeedbackRepository feedback) {
+            ProgrammeFeedbackRepository feedback, PlannedSessionRepository sessions,
+            AthleteClock clock, org.springframework.context.MessageSource messages) {
         this.cycles = cycles;
         this.repository = repository;
         this.feedback = feedback;
+        this.sessions = sessions;
+        this.clock = clock;
+        this.messages = messages;
+    }
+
+    /**
+     * Scrive il programma nell'agenda: una seduta pianificata per ogni giornata che ne ha una.
+     *
+     * <p><i>"Manca un comando per salvare e caricare il piano di allenamento."</i> Fino a qui le
+     * dodici settimane si guardavano e si correggevano, e non atterravano da nessuna parte: erano un
+     * conto, e restavano un conto. Da qui diventano righe nell'agenda — spostabili, cancellabili,
+     * chiudibili da un allenamento che arriva.
+     *
+     * <p>SI PUO' PREMERE DUE VOLTE, ed e' il requisito che ha deciso la forma. Dopo un "troppo" o
+     * una gara spostata il programma e' un altro, e risalvarlo deve sostituire invece di aggiungere:
+     * ogni riga porta l'id del blocco che l'ha scritta, quindi le sue precedenti si riconoscono e si
+     * tolgono. Senza, la seconda pressione lascerebbe l'agenda doppia e nessun modo di distinguere
+     * le righe vecchie dalle nuove.
+     *
+     * <p>DA OGGI IN AVANTI. Il passato non si riscrive: una seduta di mercoledi' scorso e' un fatto,
+     * anche quando il programma che la conteneva e' cambiato. E la gara non si scrive affatto — e'
+     * gia' sul calendario come evento, ed e' li' che l'atleta l'ha messa.
+     *
+     * <p>QUELLO CHE LA SEDUTA NON PUO' CONTENERE FINISCE NELLA NOTA. Una riga dell'agenda ha uno
+     * sport, dei chilometri e dei minuti: non ha le ripetizioni, il passo bersaglio o le stazioni di
+     * Hyrox. La nota li porta scritti, nella lingua dell'atleta e con le stesse parole della pagina
+     * del programma. E' un ripiego dichiarato e non una soluzione: la seduta strutturata non esiste
+     * ancora, e finche' non esiste questo e' il modo di non buttare via i tre quarti del calcolo.
+     *
+     * @return quante sedute sono state scritte
+     */
+    @Transactional
+    public int saveToCalendar(UUID userId, java.util.Locale locale) {
+        var open = cycles.current(userId);
+        if (open.isEmpty()) {
+            return 0;
+        }
+        UUID cycleId = open.get().getId();
+        LocalDate today = clock.now(userId).today();
+
+        sessions.deleteAll(sessions.findByUserIdAndMacroCycleIdAndPlannedOnGreaterThanEqual(
+                userId, cycleId, today));
+
+        int written = 0;
+        for (var week : programme(userId)) {
+            for (PlannedDay day : week.days()) {
+                if (day.day().isBefore(today) || sportOf(day.kind()) == null) {
+                    continue;
+                }
+                PlannedSession session = new PlannedSession(userId);
+                session.describe(sportOf(day.kind()), day.day(), null,
+                        day.km(), minutesOf(day), null, noteFor(day, locale));
+                session.writtenBy(cycleId);
+                sessions.save(session);
+                written++;
+            }
+        }
+        return written;
+    }
+
+    /**
+     * Che disciplina diventa una giornata del programma.
+     *
+     * <p>Nulla per il riposo, che non e' una seduta, e per la gara, che sul calendario c'e' gia'
+     * come evento: scriverla anche qui vorrebbe dire due righe per lo stesso giorno, e la seconda
+     * sarebbe cancellabile senza che la gara sparisca — cioe' una riga che dice il falso.
+     */
+    private static SportType sportOf(app.hybrx.model.SessionKind kind) {
+        return switch (kind) {
+            case EASY_RUN, LONG_RUN, QUALITY, COMPROMISED -> SportType.RUNNING;
+            case STRENGTH -> SportType.STRENGTH;
+            case METCON -> SportType.TRAINING;
+            case RACE, REST -> null;
+        };
+    }
+
+    private static Short minutesOf(PlannedDay day) {
+        return day.minutes() == null ? null : day.minutes().shortValue();
+    }
+
+    /**
+     * Cosa c'e' scritto sulla riga dell'agenda.
+     *
+     * <p>Le stesse chiavi della pagina del programma, non una seconda formulazione: la stessa seduta
+     * deve leggersi uguale nei due posti, e due testi paralleli sono due testi che divergono al
+     * primo ritocco.
+     */
+    private String noteFor(PlannedDay day, java.util.Locale locale) {
+        String what = say("programme.kind." + day.kind().messageSuffix(), locale);
+        String detail = detailOf(day, locale);
+        String note = detail == null ? what : what + " \u00b7 " + detail;
+        return note.length() > 300 ? note.substring(0, 300) : note;
+    }
+
+    private String detailOf(PlannedDay day, java.util.Locale locale) {
+        if (day.hasIntervals()) {
+            String reps = say("programme.detail.reps", locale, day.reps(), day.repMetres(),
+                    day.pace(), day.recoverySec());
+            return day.hasStations()
+                    ? reps + " \u00b7 " + day.stations().stream()
+                            .map(station -> say("programme.station." + station.messageSuffix(),
+                                    locale))
+                            .collect(Collectors.joining(", "))
+                    : reps;
+        }
+        if (day.hasKm()) {
+            return say("programme.detail.km", locale, day.km(), day.pace());
+        }
+        if (day.hasMinutes()) {
+            return say("programme.detail.minutes", locale, day.minutes());
+        }
+        return null;
+    }
+
+    private String say(String key, java.util.Locale locale, Object... args) {
+        return messages.getMessage(key, args, key, locale);
     }
 
     public boolean isAvailable() {

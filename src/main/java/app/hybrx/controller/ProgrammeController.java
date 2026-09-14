@@ -195,6 +195,29 @@ public class ProgrammeController {
         return "redirect:/programma";
     }
 
+    /**
+     * Scrive il programma nell'agenda.
+     *
+     * <p><i>"Manca un comando per salvare e caricare il piano di allenamento."</i> Si puo' premere
+     * quante volte si vuole: ogni riga scritta porta l'id del blocco, quindi risalvare sostituisce
+     * invece di aggiungere. Vedi {@code ProgrammeService.saveToCalendar}.
+     *
+     * <p>Torna sulla settimana da cui e' partito, non in cima: chi ha appena salvato guardando la
+     * settimana sette vuole restare li' e vedere che e' andata.
+     */
+    @PostMapping("/programma/salva")
+    public String saveToCalendar(@RequestParam(required = false) Integer settimana,
+            java.util.Locale locale, RedirectAttributes redirect) {
+        int written = programme.saveToCalendar(currentUser.get().id(), locale);
+
+        redirect.addFlashAttribute("successKey",
+                written > 0 ? "programme.saved" : "programme.saved.nothing");
+        if (settimana != null) {
+            redirect.addAttribute("settimana", settimana);
+        }
+        return "redirect:/programma";
+    }
+
     /** Chiude il blocco. Abbandonato e non cancellato: resta uno storico, non una gara corsa. */
     @PostMapping("/programma/chiudi")
     public String close(RedirectAttributes redirect) {
