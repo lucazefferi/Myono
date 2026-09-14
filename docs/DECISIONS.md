@@ -6320,7 +6320,7 @@ un'altra immagine.
 
 ---
 
-## 2026-09-14 (31) — Navy, e due pastiglie che raccontavano una cosa finita
+## 2026-09-14 (31) — Navy: prima una tavolozza, un'ora dopo il fondo di tutti
 
 ### La tavolozza navy
 
@@ -6359,6 +6359,48 @@ esattamente quello che il blocco navy ha preso.
 
 Navy invece il mezzo cerchio ce l'ha, ed è l'unico oltre al bianco e nero: perché è l'unico che fa
 davvero quello che il disegno dice.
+
+### E un'ora dopo il navy è diventato il fondo di tutti
+
+*«Tutti gli sfondi scuri rendili blu navy scuro.»*
+
+Il fondo scuro era antracite — un grigio quasi neutro — e prima ancora, per due tavolozze, un asfalto
+verdastro e un'ardesia bluastra unificati proprio in quell'antracite. Adesso il navy è il fondo di
+tutti, e quindi **torna a essere una decisione del tema e non dell'accento**.
+
+**I gradini sono gli stessi, spostati in blocco.** Il fondo, la faccia della carta e il suo lato scuro
+stavano a +8/+9/+10 e +3/+4/+5 l'uno dall'altro: quelle distanze erano state misurate contro il testo,
+e sono state portate identiche sul navy. È la distanza a decidere se una carta si stacca dalla pagina,
+non il colore — ricalcolare i passi a occhio sarebbe rifare una misura già fatta.
+
+I veli chiari (`--line`, `--field`, `--track`) restano bianchi e non diventano azzurri: un velo bianco
+su un fondo blu prende da sé la sua tinta, mentre un velo già azzurro su un fondo blu diventa una
+macchia di colore invece di una schiaritura.
+
+`theme-color` e il `manifest` si spostano con lui: sono i due posti in cui il fondo è scritto a mano
+perché un `<meta>` non legge una variabile CSS.
+
+### La tavolozza navy esce, un'ora dopo essere entrata
+
+Con il fondo navy per tutti, quella tavolozza era **l'arancione con scritto sopra un fondo che ormai
+avevano tutte**. Un doppione, e i doppioni qui non si tengono. `V81` riporta a `orange` le righe che
+la usavano — è esattamente lo stesso accento, quindi chi l'aveva scelta vede la stessa identica pagina
+il giorno dopo — e restringe di nuovo il CHECK: un valore ammesso dal database che nessuna schermata
+può produrre, domani, si legge come una funzione da ricollegare.
+
+### La lezione, che vale più della tavolozza
+
+**Tre volte su tre, un fondo attaccato a un accento è finito per essere generalizzato a tutti**,
+lasciando dietro codice che non faceva niente: prima volt e ice con l'asfalto e l'ardesia, poi i loro
+blocchi ridotti a riscrivere l'antracite con l'antracite, poi il navy durato un'ora.
+
+Un accento sceglie **due colori**; la stanza in cui si sta è un'altra scelta.
+
+`AccentTest` è stato **girato** invece che cancellato: diceva *«una tavolozza che sposta le superfici
+deve spostarle anche sulle pagine pubbliche»*, e ora dice **«nessun accento riscrive il fondo»** —
+controllando ogni regola di ogni accento, in entrambi i modi di sceglierlo. L'unica eccezione resta il
+bianco e nero in tema chiaro, e non è un fondo: è l'accento stesso che si inverte, perché l'estremo
+neutro è definito rispetto al fondo.
 
 ### E una prova che si correggeva da sola nel modo sbagliato
 

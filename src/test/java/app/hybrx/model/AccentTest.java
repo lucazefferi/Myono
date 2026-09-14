@@ -182,36 +182,52 @@ class AccentTest {
     }
 
     /**
-     * The two palettes that also move the surfaces reach the public pages whole.
+     * Nessun accento porta un fondo suo, e questa prova esiste per tenerlo vero.
      *
-     * <p>Volt and ice are not an accent on the usual near-black: half of what they are is the ground
-     * they stand on — volt on true black is a torch in a dark room, and mint wants slate. The vetrina
-     * and the sign-up form have no {@code data-accent} to read, so if only the accent pair crossed
-     * over they would preview a palette the application does not have.
+     * <p><b>E' la stessa prova di prima, girata.</b> Diceva che le tavolozze che spostano le
+     * superfici devono farlo anche sulle pagine pubbliche — nate perche' volt e ice erano un accento
+     * <em>piu'</em> un fondo, e la vetrina, che non ha {@code data-accent} da leggere, ne avrebbe
+     * mostrato solo meta'.
      *
-     * <p>One rule with both selectors rather than two rules with the same five values: five is
-     * enough for a copy to drift.
+     * <p>Poi quei fondi sono stati unificati ("cambia tutti gli sfondi in antracite"), e i due
+     * blocchi sono rimasti a riscrivere l'antracite con l'antracite. Poi e' arrivato un accento navy
+     * che il fondo lo portava davvero, e un'ora dopo il navy e' diventato il fondo di tutti ("tutti
+     * gli sfondi scuri rendili blu navy scuro") — rendendo quella tavolozza un doppione
+     * dell'arancione.
      *
-     * <p>The second selector carries one more guard than the first, and it has to: the vetrina's
-     * light mode is a checkbox rather than an attribute, so on that page {@code data-theme} says
-     * "dark" even when the page is white. Without {@code :not(:has(.lp-theme-light:checked))} these
-     * two palettes would paint their dark ground over a light vetrina.
+     * <p><b>Tre volte su tre, un fondo attaccato a un accento e' finito per essere generalizzato a
+     * tutti</b>, lasciando dietro codice che non faceva niente. Quindi la regola non e' piu' "se lo
+     * porti, portalo dappertutto": e' <b>non portarlo</b>. Un accento sceglie due colori; la stanza
+     * in cui si sta e' una decisione del tema.
+     *
+     * <p>L'unica eccezione e' il bianco e nero in tema chiaro, e non e' un fondo: e' l'accento
+     * stesso che si inverte, perche' l'estremo neutro e' definito rispetto al fondo e un riempimento
+     * bianco su una carta bianca e' un bottone invisibile.
      */
     @Test
-    @DisplayName("a palette that moves the surfaces moves them on the public pages too")
-    void surfacesFollowTheAccentEverywhere() throws IOException {
+    @DisplayName("nessun accento riscrive il fondo della pagina")
+    void noAccentOwnsTheGround() throws IOException {
         String css = Files.readString(STYLESHEET, StandardCharsets.UTF_8);
 
-        // Navy e' l'unica rimasta a portare il fondo: volt e ice l'hanno perso con "cambia tutti
-        // gli sfondi in antracite", e i loro blocchi - che riscrivevano l'antracite con l'antracite -
-        // sono usciti insieme ai mezzi cerchi che lo annunciavano.
-        for (String palette : new String[] {"navy"}) {
-            assertThat(css)
-                    .as(palette + " must carry its surfaces to both ways of choosing it")
-                    .contains(":root:not([data-theme=\"light\"])[data-accent=\"" + palette + "\"],\n"
-                            + ":root:not([data-theme=\"light\"]):not(:has(.lp-theme-light:checked))"
-                            + ":has(.accent-pick[value=\"" + palette + "\"]:checked) {");
+        for (Accent accent : Accent.values()) {
+            for (String rule : new String[] {
+                    ":root[data-accent=\"" + accent.id() + "\"]",
+                    ":root:has(.accent-pick[value=\"" + accent.id() + "\"]:checked)"}) {
+                int at = css.indexOf(rule);
+                while (at > 0) {
+                    String body = css.substring(css.indexOf('{', at) + 1, css.indexOf('}', at));
+                    assertThat(body)
+                            .as("%s ridefinisce il fondo: la stanza e' una scelta del tema", rule)
+                            .doesNotContain("--bg:")
+                            .doesNotContain("--surface:")
+                            .doesNotContain("--surface-2:")
+                            .doesNotContain("--bar:")
+                            .doesNotContain("--panel:");
+                    at = css.indexOf(rule, at + 1);
+                }
+            }
         }
+
         assertThat(css.split(":root\\[data-theme=\"light\"\\]\\[data-accent=", -1).length - 1)
                 .as("only one accent may hand-write a light palette, and only because it is not a"
                         + " colour: see the mono block. For the other six the light they are standing"
