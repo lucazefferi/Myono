@@ -119,6 +119,30 @@ public class PlannedSessionController {
         return "training/planned";
     }
 
+    /**
+     * Programmare una settimana: chiederla a Hybrx, o scriverla a mano.
+     *
+     * <p>Nata spezzando questa pagina in due. Faceva quattro cose — il calendario del mese, la
+     * settimana con gli spostamenti, la proposta del coach e l'inserimento manuale — e le prime due
+     * rispondono a <i>«com'è messa la mia settimana»</i> mentre le seconde due a <i>«cosa ci metto
+     * dentro»</i>. Chieste separate, con il calendario tolto di qui.
+     *
+     * <p>LO STESSO MODELLO DELL'ALTRA, e non è pigrizia: le due pagine condividono quasi tutto —
+     * la settimana, le discipline, le schede, la proposta in attesa — e la parte che non serve qui è
+     * il calendario del mese, che costa una lettura già fatta per la striscia. Due costruttori di
+     * modello diversi vorrebbero dire due posti in cui ricordarsi di aggiungere un dato, ed è così
+     * che una delle due pagine comincia a sapere qualcosa che l'altra non sa.
+     */
+    @GetMapping("/programmazione")
+    public String weekly(@RequestParam(required = false) String day, Model model) {
+        // Il giorno arriva da una casella del calendario del mese, che sta sull'altra pagina: la
+        // casella porta qui perche' qui c'e' il modulo. Era un difetto vero della divisione - il
+        // calendario apriva un modulo che nel frattempo si era spostato - e l'ha trovato un test che
+        // cercava th:value="${chosenDay}" dove non c'era piu'.
+        agenda(day, model);
+        return "training/weekly";
+    }
+
     /** A day from the calendar link, or null when there is not a real date in it. */
     private static String parseDay(String day) {
         if (day == null || day.isBlank()) {
@@ -152,7 +176,7 @@ public class PlannedSessionController {
         UUID athlete = currentUserProvider.get().id();
         users.updateDisciplines(athlete, load.selectedDisciplines());
         String errorKey = proposals.propose(athlete, load.getNews());
-        return answer(errorKey, "planned.propose.ready", redirect);
+        return answer(errorKey, "planned.propose.ready", redirect, WEEKLY);
     }
 
     /**
@@ -223,14 +247,14 @@ public class PlannedSessionController {
         boolean moved = sessionId != null
                 && proposals.moveProposed(currentUserProvider.get().id(), sessionId, target);
         return answer(moved ? null : "planned.propose.error.notMoved", "planned.propose.moved",
-                redirect);
+                redirect, WEEKLY);
     }
 
     /** Throws the proposal away. It was never the athlete's, so nothing is kept. */
     @PostMapping("/planned/propose/discard")
     public String discardProposal(RedirectAttributes redirect) {
         proposals.discard(currentUserProvider.get().id());
-        return answer(null, "planned.propose.discarded", redirect);
+        return answer(null, "planned.propose.discarded", redirect, WEEKLY);
     }
 
     /**
@@ -254,7 +278,7 @@ public class PlannedSessionController {
         CurrentUser user = currentUserProvider.get();
         String errorKey = planned.schedule(user.id(),
                 new PlannedSessionForm(day, time, sport, distanceKm, durationMin, planId, note));
-        return answer(errorKey, "planned.saved", redirect);
+        return answer(errorKey, "planned.saved", redirect, WEEKLY);
     }
 
     /** Moves or re-describes one. Same parsing, same answers. */
@@ -418,11 +442,34 @@ public class PlannedSessionController {
      * invece della lista che ha appena cambiato.
      */
     private String answer(String errorKey, String successKey, RedirectAttributes redirect) {
+        return answer(errorKey, successKey, redirect, AGENDA);
+    }
+
+    /**
+     * Lo stesso, ma tornando dove si era.
+     *
+     * <p>Le due pagine sono nate da una sola, e questa e' la conseguenza che si dimentica: chiedere
+     * una settimana al coach, spostarne una seduta e scriverne una a mano si fanno su
+     * {@code /programmazione}, e rimandare all'agenda come faceva prima vorrebbe dire sbalzare
+     * l'atleta su un'altra pagina a ogni gesto — compreso il modulo che si usa tre volte di fila per
+     * aggiungere tre sedute.
+     *
+     * <p>Accettare la proposta e' l'unica eccezione, e va nell'altro verso: quelle sedute ora sono
+     * nella settimana, e la settimana sta sull'agenda.
+     */
+    private String answer(String errorKey, String successKey, RedirectAttributes redirect,
+            String where) {
         if (errorKey != null) {
             redirect.addFlashAttribute("plannedError", errorKey);
         } else {
             redirect.addFlashAttribute("successKey", successKey);
         }
-        return "redirect:/planned#settimana";
+        return "redirect:" + where;
     }
+
+    /** Dove si torna dopo aver toccato la settimana. */
+    private static final String AGENDA = "/planned#settimana";
+
+    /** E dove si torna dopo aver chiesto o scritto qualcosa. */
+    private static final String WEEKLY = "/programmazione";
 }

@@ -3719,7 +3719,8 @@ input[type="file"] {
 /* Which day the workouts under it are from. In the ink colour, not the eyebrow's muted grey: the
    eyebrow labels the card and this is a fact about the training, so it has to outrank the label
    beside it rather than read as more of it. Also on the fold's summary, where it says what the
-   count is other than. */
+   count is other than - e adesso anche accanto all'ora di ogni seduta, che e' il terzo posto in cui
+   serve la stessa cosa e il motivo per cui questa classe esiste invece di essere uno stile in linea. */
 .last-session-day {
   font-family: var(--cond);
   letter-spacing: 1.2px;
@@ -4698,7 +4699,7 @@ nav.top {
 }
 .menu-close { width: 36px; height: 36px; font-size: 22px; line-height: 1; }
 
-.menu-panel a, .menu-logout {
+.menu-panel a, .menu-logout, .menu-panel .menu-group > summary {
   display: block;
   width: 100%;
   padding: 12px 12px;
@@ -6835,7 +6836,19 @@ input, select, textarea { color-scheme: inherit; }
   gap: 6px;
 }
 .session-source .session-delete { margin: 0; display: block; }
-.last-session-when { font-size: 13px; }
+/* La data accanto all'ora, sotto il nome della disciplina.
+
+   Prima c'era solo l'ora, e il ragionamento era buono finche' la carta si legge dall'alto: la data
+   sta sull'occhiello, e ogni blocco sotto e' dello stesso giorno per costruzione. Ma chi apre la
+   piega "altri 2" e scorre si ritrova sotto gli occhi un "17:56" staccato dall'occhiello che lo
+   data - e la prima cosa che una seduta deve dire e' quando. La data e' la parte accesa delle due:
+   l'ora, da sola, non colloca niente. */
+.last-session-when {
+  font-size: 13px;
+  display: inline-flex;
+  gap: 7px;
+  align-items: baseline;
+}
 .metric-grid {
   list-style: none;
   margin: 14px 0 0;
@@ -11045,3 +11058,51 @@ details.macro-edit[open] > summary { margin-left: -8px; }
   font-size: 13.5px;
   line-height: 1.5;
 }
+
+/* ---------- il cassetto, in gruppi ----------
+
+   "Voci singole in colore accento con triangolino a punta in basso per far capire che si estendono."
+
+   LE VOCI DI PRIMO LIVELLO SONO TUTTE DELL'ACCENTO, quelle che si aprono e quelle che portano
+   dritte da qualche parte: sono lo stesso livello di lettura, e distinguerle col colore direbbe che
+   una delle due conta di piu'. A dire quali si aprono ci pensa il triangolino, che e' l'unica
+   differenza vera fra le due.
+
+   Il triangolino e' disegnato e non quello del sistema: il marcatore predefinito di <summary> cambia
+   forma da un browser all'altro, e in un cassetto scuro su iOS e' un triangolino nero su nero. */
+/* Scritte tutte con .menu-panel davanti, e non e' zelo: la regola condivisa delle voci -
+   ".menu-panel a, .menu-logout, .menu-panel .menu-group > summary" - vale tre classi, e senza il
+   prefisso queste perdevano il confronto. Il triangolino usciva come una barretta verticale, perche'
+   il display: flex non arrivava, e le intestazioni dei gruppi restavano grigie. */
+.menu-panel .menu-top { color: var(--accent-text); }
+
+.menu-panel .menu-group > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  cursor: pointer;
+  list-style: none;
+}
+.menu-panel .menu-group > summary.menu-top { color: var(--accent-text); }
+.menu-group > summary::-webkit-details-marker { display: none; }
+.menu-group > summary::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  flex: 0 0 auto;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+  margin-bottom: 3px;
+  opacity: .7;
+}
+.menu-group[open] > summary::after { transform: rotate(-135deg); margin-bottom: -3px; }
+
+/* <details> non distanzia i figli con gap - stanno in una scatola anonima - quindi il rientro e lo
+   spazio stanno sui figli. E' costato una volta, sul modulo dei giorni. */
+.menu-group > a,
+.menu-group > .menu-group > summary { padding-left: 18px; }
+/* Il gruppo dentro il gruppo: rientrato di suo, e non dell'accento - dentro un ramo gia' aperto un
+   secondo colore acceso farebbe sembrare le sue due voci piu' importanti delle quattro accanto. */
+.menu-group-inner > a { padding-left: 34px; }

@@ -51,6 +51,32 @@ class SideMenuTest {
     }
 
     /**
+     * Solo le voci: tutto quello che sta sopra l'ultimo filo.
+     *
+     * <p>Sotto l'ultimo separatore ci sono il promemoria per installare l'applicazione, le due
+     * lingue e l'uscita — il piede del cassetto, non destinazioni in cui andare. Tenerli fuori e'
+     * cio' che permette di contare le destinazioni senza contare anche loro.
+     */
+    private String entries() throws IOException {
+        String drawer = drawer();
+        return withoutComments(
+                drawer.substring(0, drawer.lastIndexOf("<span class=\"menu-sep\">")));
+    }
+
+    /**
+     * Senza i commenti, e non e' una rifinitura.
+     *
+     * <p>Questo file conta {@code <details>} e {@code th:href}, e il commento che spiega perche' i
+     * gruppi sono {@code <details>} contiene la parola {@code <details>} — quindi il contatore
+     * trovava tre livelli di annidamento dove ce ne sono due, e una destinazione in piu' di quelle
+     * che esistono. E' la trappola di sempre di questo repository, presa qui per la decima volta:
+     * un test che cerca una stringa nel sorgente pesca il commento che quella stringa la spiega.
+     */
+    private static String withoutComments(String markup) {
+        return markup.replaceAll("(?s)<!--.*?-->", "");
+    }
+
+    /**
      * Sixteen, and each one a line rather than a heading with things under it.
      *
      * <p>The number is a style rule, not a target: the menu was once a table of contents with
@@ -68,26 +94,38 @@ class SideMenuTest {
      * arrivare fra tre mesi. Una destinazione che esiste da un punto solo dell'applicazione è una
      * destinazione che si trova per caso.
      */
+    /**
+     * Ogni destinazione e' ancora raggiungibile, adesso che il cassetto e' a gruppi.
+     *
+     * <p>Il numero era una regola di stile — una riga per voce, niente annidato — e serviva a tenere
+     * il cassetto una lista che si scorre invece di un sommario da leggere. Non lo e' piu': l'atleta
+     * ha chiesto i gruppi, <i>"voci singole in colore accento con triangolino a punta in basso per
+     * far capire che si estendono"</i>, e la ragione per cui stavolta reggono e' scritta nel
+     * template — chiusi mostrano sette righe invece di diciotto, mentre l'indice di allora era sempre
+     * tutto aperto e aveva i costi della gerarchia senza i suoi vantaggi.
+     *
+     * <p>Quello che resta vero, e che questo test protegge, e' l'altra meta': <b>nessuna
+     * destinazione si perde in una riorganizzazione</b>. E' il difetto che e' gia' successo due
+     * volte — /import usci' dal cruscotto e poi dal menu, in due commit ragionevoli che insieme
+     * hanno tolto l'ultima porta a una funzione intera.
+     */
     @Test
-    @DisplayName("seventeen entries, and every one of them leaves the menu")
-    void listsFlatEntries() throws IOException {
-        String drawer = drawer();
-
-        // Only the entries: everything above the LAST separator. The list is in five blocks now —
-        // what I train, who trains me, how I am, where the workouts come from, who I am — with a
-        // hairline between them, so the first separator is no longer the end of the list. Below the
-        // last one are the language switch and the logout, which are the drawer's footer rather
-        // than destinations in it.
-        String entries = drawer.substring(0, drawer.lastIndexOf("<span class=\"menu-sep\">"));
-        long links = Pattern.compile("<a th:href=\"@\\{[^}]+}\"").matcher(entries).results().count();
+    @DisplayName("diciannove destinazioni, e ognuna porta fuori dal menu")
+    void everyDestinationIsReachable() throws IOException {
+        String entries = entries();
+        // Contate sull'attributo e non sul tag: le voci di primo livello portano anche una classe,
+        // quindi "<a th:href" non le vede - e il conteggio scendeva a tredici su diciotto senza che
+        // niente fosse sparito davvero.
+        long links = Pattern.compile("th:href=\"@\\{[^}]+}").matcher(entries).results().count();
 
         assertThat(links)
-                .as("the menu is seventeen destinations, one line each")
-                .isEqualTo(17);
+                .as("le destinazioni del cassetto: se ne sparisce una, e' sparita una pagina")
+                // Diciotto piu' una: "completa la configurazione", che compare solo a chi non ha
+                // finito l'avvio. Contata come le altre perche' e' una destinazione vera - la sua
+                // condizione decide quando si vede, non se esiste.
+                .isEqualTo(19);
         // Una voce sola per "cosa ho fatto", e non due. Lo storico legge le due tabelle in una
-        // UNION - palestra e attivita' importate, in ordine di data, deduplicate - quindi un
-        // secondo elenco degli stessi allenamenti sotto un secondo nome era un elenco di troppo:
-        // qualunque delle due si aprisse, restava da chiedersi cosa contenesse l'altra.
+        // UNION - palestra e attivita' importate, in ordine di data, deduplicate.
         assertThat(entries)
                 .as("one entry for the history, which already holds both kinds")
                 .contains("th:href=\"@{/sessions}\"")
@@ -96,7 +134,7 @@ class SideMenuTest {
                 .as("everything the bottom bar reaches is here by name too, not only as an icon")
                 .contains("th:href=\"@{/dashboard}\"")
                 .contains("th:href=\"@{/chat}\"")
-                .contains("th:href=\"@{/plans}\"")
+                .contains("th:href=\"@{/plans}")
                 .contains("th:href=\"@{/profile}\"")
                 .contains("th:href=\"@{/check-up}\"");
     }
@@ -124,21 +162,54 @@ class SideMenuTest {
     }
 
     /**
-     * The property this test exists for, after the tree was tried and rejected.
+     * L'albero era stato provato e rifiutato; adesso e' tornato, e questo test dice a quali
+     * condizioni.
      *
-     * <p>The drawer briefly nested {@code <details>} inside itself: numbered sections that expanded
-     * onto sub-entries. It read as a table of contents rather than a menu, and opening a section
-     * shifted everything below it while the athlete was reaching for something else. A menu's job is
-     * to get you out of the menu, so nothing in here expands.
+     * <p>Il cassetto aveva avuto sezioni numerate che si aprivano su sotto-voci: si leggeva come un
+     * sommario invece che come un menu, e aprire una sezione spostava tutto quello che stava sotto
+     * mentre l'atleta stava gia' allungando il dito. Appiattirlo fu giusto.
+     *
+     * <p>Torna perche' nel frattempo le destinazioni sono diciotto — a quel punto un elenco piatto
+     * non e' piu' una lista che si scorre, e' un muro in cui si cerca — e <b>a due condizioni che
+     * l'indice di allora non rispettava</b>: i gruppi sono chiusi finche' non servono, cosi' il
+     * cassetto si apre su sette righe invece di diciotto; e sotto ogni voce di primo livello c'e' al
+     * massimo un altro livello, non tre.
+     *
+     * <p>Un menu serve a uscire dal menu: ogni foglia e' un collegamento, e nessun {@code <summary>}
+     * porta da qualche parte da solo.
      */
     @Test
-    @DisplayName("nothing in the drawer expands in place")
-    void nothingExpandsInsideTheDrawer() throws IOException {
-        assertThat(drawer())
-                .as("an entry that opens inside the menu is the thing this replaced")
-                .doesNotContain("<details")
-                .doesNotContain("menu-num")
-                .doesNotContain("menu-sub");
+    @DisplayName("i gruppi si aprono, ma partono chiusi e non vanno oltre due livelli")
+    void theGroupsCollapseAndDoNotNestDeeper() throws IOException {
+        String entries = entries();
+
+        assertThat(entries)
+                .as("i gruppi sono <details>, quindi si chiudono davvero")
+                .contains("<details class=\"menu-group\"");
+        assertThat(entries)
+                .as("nessun gruppo e' aperto per costruzione: si apre solo quello in cui si e'")
+                .doesNotContain("<details class=\"menu-group\" open")
+                .doesNotContain("<details open");
+
+        // La profondita' massima: due livelli di <details>, non tre. Il secondo livello esiste per
+        // un caso solo - il piano AI, che su due scale di tempo fa la stessa cosa - e un terzo
+        // sarebbe di nuovo il sommario che era stato tolto.
+        int depth = 0;
+        int deepest = 0;
+        for (String token : entries.split("(?=<details)|(?=</details>)")) {
+            if (token.startsWith("<details")) {
+                deepest = Math.max(deepest, ++depth);
+            } else if (token.startsWith("</details>")) {
+                depth--;
+            }
+        }
+        assertThat(deepest)
+                .as("due livelli, non tre: il terzo sarebbe di nuovo un sommario")
+                .isLessThanOrEqualTo(2);
+
+        assertThat(Pattern.compile("<summary[^>]*>").matcher(entries).results().count())
+                .as("un'intestazione per gruppo, e nessuna di piu'")
+                .isEqualTo(entries.split("<details", -1).length - 1);
     }
 
     /**

@@ -33,7 +33,7 @@ class SameDayPairingTest {
             Path.of("src/main/resources/db/migration/V54__disciplines_on_the_same_day.sql");
     private static final Path REPOSITORY =
             Path.of("src/main/java/app/hybrx/repository/UserDisciplineRepository.java");
-    private static final Path FORM = Path.of("src/main/resources/templates/training/planned.html");
+    private static final Path FORM = Path.of("src/main/resources/templates/training/weekly.html");
     private static final Path PROMPT =
             Path.of("src/main/java/app/hybrx/service/PlanProposalService.java");
 

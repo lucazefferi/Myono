@@ -71,7 +71,10 @@ class SaveFloatTest {
 
         assertThat(page).contains("class=\"agenda-day-field\" form=\"agenda-moves\"");
         assertThat(page).contains("th:name=\"'day-' + ${booked.id()}\"");
-        assertThat(page)
+        // La settimana proposta sta su /programmazione da quando /planned e' stata spezzata in due,
+        // ma il nome del campo e' lo stesso: e' il punto di questa prova - il server ne legge uno.
+        assertThat(withoutMarkupComments(read(
+                        Path.of("src/main/resources/templates/training/weekly.html"))))
                 .as("lo stesso nome di campo della settimana proposta, cosi' il server ne legge uno")
                 .contains("th:name=\"'day-' + ${suggested.id()}\"");
     }

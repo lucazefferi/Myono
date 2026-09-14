@@ -33,7 +33,10 @@
       scheda "Scheda" che si rinomina nell'editor, la stessa cosa che faceva Crea con il campo
       vuoto.
     */-->
-    <div class="card plan-head">
+    <!--/* Due ancore, perche' il menu ha due voci che portano qui: "crea una scheda" e "inizia un
+         allenamento" sono due gesti diversi su una pagina sola, e due voci che atterrano nello
+         stesso punto sono due voci che sembrano un errore. */-->
+    <div class="card plan-head" id="nuova">
         <div class="plan-head-text">
             <h1 class="page-title" th:text="#{plan.heading}">Gym schedules</h1>
             <p class="muted" th:text="#{plan.intro}">
@@ -48,7 +51,7 @@
         </form>
     </div>
 
-    <div class="card">
+    <div class="card" id="schede">
         <p class="muted" th:if="${#lists.isEmpty(plans)}" th:text="#{plan.empty}">No schedules yet.</p>
 
         <ul class="plan-cards" th:unless="${#lists.isEmpty(plans)}">

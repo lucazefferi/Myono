@@ -322,65 +322,127 @@
       /planned#propose - non si accende quando sei nelle attivita' programmate: due voci che vanno
       allo stesso posto ma non alla stessa cosa, e accenderle tutte e due direbbe una bugia.
     */-->
-    <a th:href="@{/dashboard}"
-       th:attr="aria-current=${currentPath == '/dashboard'} ? 'page' : null" th:text="#{nav.home}">Home</a>
+    <!--/*
+      ---------- il cassetto, in gruppi ----------
 
-    <!--/* Il filo fra un blocco e l'altro e' lo stesso .menu-sep che gia' separa le lingue in fondo:
-         un capello di colore, nessun titolo. I gruppi si devono vedere senza che l'elenco diventi
-         un sommario da leggere prima di poterlo usare. */-->
-    <span class="menu-sep"></span>
-    <a th:href="@{/goals}"
-       th:attr="aria-current=${currentPath == '/goals'} ? 'page' : null" th:text="#{menu.goals}">Goals</a>
-    <a th:href="@{/planned}"
-       th:attr="aria-current=${currentPath == '/planned'} ? 'page' : null" th:text="#{menu.scheduled}">Scheduled sessions</a>
-    <a th:href="@{/planned#propose}"
-       th:attr="aria-current=${currentPath == '/planned#propose'} ? 'page' : null" th:text="#{menu.aiPlan}">AI training plan</a>
-    <!--/* Il programma verso una gara. Accanto al piano AI perche' sono parenti, e sotto perche' e'
-         la domanda piu' rara delle due: si fa una volta e poi si sfoglia. */-->
-    <a th:href="@{/programma}"
-       th:attr="aria-current=${currentPath == '/programma'} ? 'page' : null"
-       th:text="#{programme.link}">Ask for a training programme</a>
-    <a th:href="@{/plans}"
-       th:attr="aria-current=${currentPath == '/plans'} ? 'page' : null" th:text="#{nav.plan}">Gym schedules</a>
-    <a th:href="@{/sessions}"
-       th:attr="aria-current=${currentPath == '/sessions'} ? 'page' : null" th:text="#{menu.history}">Workout history</a>
+      "Voci singole in colore accento con triangolino a punta in basso per far capire che si estendono
+      e ognuna mostra le opzioni sotto."
 
-    <span class="menu-sep"></span>
-    <a th:href="@{/coach}"
-       th:attr="aria-current=${currentPath == '/coach'} ? 'page' : null" th:text="#{menu.coach}">Your coach</a>
-    <a th:href="@{/chat}"
-       th:attr="aria-current=${currentPath == '/chat'} ? 'page' : null" th:text="#{menu.chat}">Talk to Hybrx</a>
-    <a th:href="@{/memory}"
-       th:attr="aria-current=${currentPath == '/memory'} ? 'page' : null" th:text="#{menu.memory}">AI notes</a>
+      Era piatto, e il commento sopra spiegava perche': era stato un indice con voci e sotto-voci, e
+      appiattirlo lo aveva reso leggibile a colpo d'occhio. Torna a gruppi perche' nel frattempo le
+      destinazioni sono diventate diciannove - a quel punto un elenco piatto non e' piu' una lista
+      che si scorre, e' un muro in cui si cerca - e perche' questa volta i gruppi hanno un nome che
+      dice di cosa parlano invece di un numero.
 
-    <span class="menu-sep"></span>
-    <a th:href="@{/diet}"
-       th:attr="aria-current=${currentPath == '/diet'} ? 'page' : null" th:text="#{menu.diet}">Eating plan</a>
-    <a th:href="@{/weight}"
-       th:attr="aria-current=${currentPath == '/weight'} ? 'page' : null" th:text="#{menu.weight}">Weight</a>
-    <a th:href="@{/check-up}"
+      LA DIFFERENZA CHE RENDE POSSIBILE IL RITORNO: i gruppi sono <details>, quindi chiusi mostrano
+      sei righe invece di diciannove, e aperti mostrano solo il ramo che serve. L'indice di allora
+      era sempre tutto aperto: aveva i costi della gerarchia e nessuno dei suoi vantaggi.
+
+      Il triangolino e' disegnato e non quello del sistema: il marcatore predefinito di <summary>
+      cambia forma da un browser all'altro, e in un cassetto scuro su iOS e' un triangolino nero su
+      nero.
+
+      Ogni gruppo si apre da solo quando si e' dentro a una delle sue voci, cosi' chi ci arriva vede
+      dov'e' invece di trovare una riga chiusa che non sembra riguardarlo.
+    */-->
+    <a class="menu-top" th:href="@{/dashboard}"
+       th:attr="aria-current=${currentPath == '/dashboard'} ? 'page' : null"
+       th:text="#{nav.home}">Home</a>
+
+    <a class="menu-top" th:href="@{/check-up}"
        th:attr="aria-current=${currentPath == '/check-up'} ? 'page' : null"
        th:text="#{menu.checkIn}">Daily check-up</a>
 
     <!--/*
-      Il caricamento dei file .FIT non era nell'elenco dettato, e resta lo stesso - accanto alle
-      sincronizzazioni, perche' e' la stessa domanda: come entra qui dentro un allenamento.
+      ---------- allenamenti ----------
 
-      Toglierlo sarebbe stato togliere l'ultima porta a una funzione intera: quella pagina, la coda,
-      il parser e i loro test esistono e funzionano, e l'unico altro modo di arrivarci e' scrivere
-      /import nella barra degli indirizzi. E' gia' successo una volta, quando il menu fu appiattito.
+      Dentro c'e' anche il piano AI, che e' un gruppo dentro un gruppo. Due livelli sono uno di
+      troppo quasi sempre, e qui no: "prepara una gara" e "programma una settimana" sono la stessa
+      cosa - far scrivere il piano a Hybrx - su due scale di tempo, e appiattirle accanto a
+      "obiettivi" e "storico" direbbe che sono cinque destinazioni pari quando sono quattro piu' due.
+
+      Le sincronizzazioni non erano nell'elenco dettato e restano qui, accanto al caricamento dei
+      file: e' la stessa domanda - come entra qui dentro un allenamento - ed e' l'unica porta a
+      quella pagina. Toglierla sarebbe togliere l'ultima via a una funzione intera, che e' gia'
+      successo una volta quando il menu fu appiattito.
     */-->
-    <span class="menu-sep"></span>
-    <a th:href="@{/connections}"
-       th:attr="aria-current=${currentPath == '/connections'} ? 'page' : null" th:text="#{menu.sync}">Connections</a>
-    <a th:href="@{/import}"
-       th:attr="aria-current=${currentPath == '/import'} ? 'page' : null" th:text="#{menu.import}">Upload .FIT files</a>
+    <details class="menu-group"
+             th:attr="open=${currentPath == '/goals' or currentPath == '/planned'
+                      or currentPath == '/programma' or currentPath == '/programmazione'
+                      or currentPath == '/sessions' or currentPath == '/connections'
+                      or currentPath == '/import'} ? 'open' : null">
+        <summary class="menu-top" th:text="#{menu.group.training}">Training</summary>
+        <a th:href="@{/goals}"
+           th:attr="aria-current=${currentPath == '/goals'} ? 'page' : null"
+           th:text="#{menu.goals}">Goals</a>
+        <a th:href="@{/planned}"
+           th:attr="aria-current=${currentPath == '/planned'} ? 'page' : null"
+           th:text="#{menu.scheduled}">Scheduled sessions</a>
 
-    <span class="menu-sep"></span>
-    <a th:href="@{/profile}"
-       th:attr="aria-current=${currentPath == '/profile'} ? 'page' : null" th:text="#{nav.profile}">Profile</a>
-    <a th:href="@{/privacy}"
-       th:attr="aria-current=${currentPath == '/privacy'} ? 'page' : null" th:text="#{menu.account}">Your data</a>
+        <details class="menu-group menu-group-inner"
+                 th:attr="open=${currentPath == '/programma'
+                          or currentPath == '/programmazione'} ? 'open' : null">
+            <summary th:text="#{menu.aiPlan}">AI training plan</summary>
+            <a th:href="@{/programma}"
+               th:attr="aria-current=${currentPath == '/programma'} ? 'page' : null"
+               th:text="#{programme.link}">Prepare for a race</a>
+            <a th:href="@{/programmazione}"
+               th:attr="aria-current=${currentPath == '/programmazione'} ? 'page' : null"
+               th:text="#{weekly.link}">Plan a week</a>
+        </details>
+
+        <a th:href="@{/sessions}"
+           th:attr="aria-current=${currentPath == '/sessions'} ? 'page' : null"
+           th:text="#{menu.history}">Workout history</a>
+        <a th:href="@{/connections}"
+           th:attr="aria-current=${currentPath == '/connections'} ? 'page' : null"
+           th:text="#{menu.sync}">Connections</a>
+        <a th:href="@{/import}"
+           th:attr="aria-current=${currentPath == '/import'} ? 'page' : null"
+           th:text="#{menu.import}">Upload .FIT files</a>
+    </details>
+
+    <!--/* Due voci su una pagina sola, e due ancore diverse: creare una scheda e farne una sono due
+         gesti, e due voci che atterrano nello stesso punto sembrano un errore. */-->
+    <details class="menu-group"
+             th:attr="open=${currentPath == '/plans'} ? 'open' : null">
+        <summary class="menu-top" th:text="#{menu.group.gym}">Gym schedules</summary>
+        <a th:href="@{/plans} + '#nuova'" th:text="#{menu.plan.create}">Create a schedule</a>
+        <a th:href="@{/plans} + '#schede'" th:text="#{menu.plan.start}">Start a workout</a>
+    </details>
+
+    <details class="menu-group"
+             th:attr="open=${currentPath == '/coach' or currentPath == '/chat'} ? 'open' : null">
+        <summary class="menu-top" th:text="#{menu.group.coach}">Your coach</summary>
+        <a th:href="@{/coach}"
+           th:attr="aria-current=${currentPath == '/coach'} ? 'page' : null"
+           th:text="#{menu.coach.tone}">Coach tone</a>
+        <a th:href="@{/chat}"
+           th:attr="aria-current=${currentPath == '/chat'} ? 'page' : null"
+           th:text="#{menu.chat}">Talk to Hybrx</a>
+    </details>
+
+    <a class="menu-top" th:href="@{/memory}"
+       th:attr="aria-current=${currentPath == '/memory'} ? 'page' : null"
+       th:text="#{menu.memory}">AI notes</a>
+
+    <details class="menu-group"
+             th:attr="open=${currentPath == '/diet' or currentPath == '/weight'} ? 'open' : null">
+        <summary class="menu-top" th:text="#{menu.group.eating}">Eating</summary>
+        <a th:href="@{/diet}"
+           th:attr="aria-current=${currentPath == '/diet'} ? 'page' : null"
+           th:text="#{menu.diet}">Eating plan</a>
+        <a th:href="@{/weight}"
+           th:attr="aria-current=${currentPath == '/weight'} ? 'page' : null"
+           th:text="#{menu.weight}">Weight</a>
+    </details>
+
+    <a class="menu-top" th:href="@{/profile}"
+       th:attr="aria-current=${currentPath == '/profile'} ? 'page' : null"
+       th:text="#{nav.profile}">Profile</a>
+    <a class="menu-top" th:href="@{/privacy}"
+       th:attr="aria-current=${currentPath == '/privacy'} ? 'page' : null"
+       th:text="#{menu.account}">Your data</a>
 
     <span class="menu-sep"></span>
 

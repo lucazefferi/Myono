@@ -334,10 +334,13 @@ class AppInstallTest {
                 .as("the same three lines the vetrina shows, not a second copy of them")
                 .contains("~{fragments/app-install :: steps}");
         assertThat(drawer)
-                .as("a notice rather than a seventeenth destination")
+                .as("a notice rather than one more destination")
                 .doesNotContain("<a class=\"menu-install\"");
-        assertThat(drawer)
-                .as("nothing in this menu folds, this included")
+        // Il cassetto adesso ha dei gruppi che si aprono - l'atleta li ha chiesti, e SideMenuTest
+        // dice a quali condizioni reggono. Questo promemoria non e' uno di quelli: sta sotto
+        // l'ultimo filo, col piede del menu, e resta una riga aperta che si legge e basta.
+        assertThat(drawer.substring(drawer.lastIndexOf("<span class=\"menu-sep\">")))
+                .as("il promemoria non si piega: e' una notizia, non un gruppo")
                 .doesNotContain("<details");
 
         String sheet = read(APP_CSS);

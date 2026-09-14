@@ -7014,3 +7014,76 @@ cui questa regola non lo nomina»*. Quella virgola ha fatto fallire il test su u
 Corretto il test, non il commento: ora toglie i commenti prima di cercare. È la nona volta, e la
 regola resta quella — le asserzioni di assenza sono quelle su cui la trappola morde più forte, perché
 il commento che spiega perché una cosa non c'è è l'unico posto in cui quella cosa va nominata.
+
+---
+
+## 2026-09-14 (38) — Il cassetto torna a gruppi, e /planned si spezza in due
+
+### Due pagine dove ce n'era una
+
+*«Attività programmate: apre il calendario del mese e mostra la tua settimana con spostamento o
+cancellazione. Programma una settimana: togli il calendario da qui e lascia la possibilità di
+chiedere di creare una settimana ad Hybrx o inserire attività manualmente.»*
+
+`/planned` faceva quattro cose. Le prime due — il calendario del mese e la settimana con gli
+spostamenti — rispondono a *«com'è messa la mia settimana»*; le altre due — la proposta del coach e
+l'inserimento manuale — a *«cosa ci metto dentro»*. Ottocento righe di template per due domande
+diverse, con l'invito principale a metà pagina.
+
+Adesso `/planned` tiene il calendario e la settimana, `/programmazione` la proposta e il modulo. Un
+modello solo per tutte e due, e non è pigrizia: condividono quasi tutto, e due costruttori separati
+sarebbero due posti in cui ricordarsi di aggiungere un dato — è così che una delle due comincia a
+sapere qualcosa che l'altra non sa.
+
+**Un difetto vero l'ha trovato un test**, non io: toccare un giorno nel calendario apriva il modulo
+per quel giorno, e il modulo nel frattempo si era trasferito. La casella ora porta a
+`/programmazione?day=…`, e quella pagina accetta il giorno come faceva l'agenda. Senza, il calendario
+sarebbe rimasto un calendario che apre una pagina che non ha più niente da aprire.
+
+### Il cassetto torna a gruppi — e perché stavolta reggono
+
+*«Voci singole in colore accento con triangolino a punta in basso per far capire che si estendono.»*
+
+Il menu era piatto **per una decisione presa e scritta**: era stato un indice con voci e sotto-voci,
+si leggeva come un sommario, e aprire una sezione spostava tutto quello che stava sotto mentre il
+dito era già in movimento. `SideMenuTest.nothingExpandsInsideTheDrawer` esisteva apposta.
+
+Torna perché nel frattempo le destinazioni sono **diciannove** — a quel punto un elenco piatto non è
+più una lista che si scorre, è un muro in cui si cerca — e **a due condizioni che l'indice di allora
+non rispettava**: i gruppi sono `<details>` chiusi finché non servono, quindi il cassetto si apre su
+sette righe invece di diciannove; e sotto ogni voce di primo livello c'è al massimo un altro livello.
+L'indice di allora era sempre tutto aperto: aveva i costi della gerarchia e nessuno dei suoi
+vantaggi.
+
+Il test è stato **riscritto sul principio nuovo**, non cancellato: adesso verifica che i gruppi
+partano chiusi, che la profondità non passi due, e che ogni foglia sia un collegamento — *un menu
+serve a uscire dal menu*. E la parte che non è mai cambiata resta: nessuna destinazione si perde in
+una riorganizzazione, che è il difetto già successo due volte con `/import`.
+
+Le sincronizzazioni non erano nell'elenco dettato e restano sotto *Allenamenti*, accanto al
+caricamento dei `.FIT`: è la stessa domanda — come entra qui dentro un allenamento — ed è l'unica
+porta a quella pagina.
+
+### La data accanto all'ora
+
+*«Aggiungi la data affianco all'orario degli ultimi allenamenti.»* C'era solo l'ora, e il
+ragionamento scritto sopra non era sbagliato: la data sta sull'occhiello della carta, e ogni blocco
+sotto è dello stesso giorno per costruzione. Vero **finché la carta si legge dall'alto**. Chi apre la
+piega *«altri 2»* e scorre si ritrova sotto gli occhi un `17:56` staccato dall'occhiello che lo data,
+e la prima cosa che una seduta deve dire è quando.
+
+### Quattro inciampi, tutti della stessa famiglia
+
+1. **Una chiave spezzata in due.** Ho inserito le chiavi nuove cercando `week.heading=` — che compare
+   *dentro* `planned.week.heading=`. Il risultato: una chiave inventata (`planned.weekly.title`) e una
+   reale sparita. L'hanno presa `MessageKeyTest` e `UnusedMessageKeyTest` insieme, dai due lati.
+2. **Il contatore che legge il commento.** `SideMenuTest` conta `<details>` e `th:href`, e il commento
+   che spiega *perché* i gruppi sono `<details>` contiene la parola: tre livelli di annidamento dove
+   ce ne sono due. È la decima volta in questo repository, ed è sempre lo stesso rimedio — togliere i
+   commenti prima di cercare.
+3. **Un conteggio sul tag invece che sull'attributo.** `<a th:href` non vede `<a class="menu-top"
+   th:href`, quindi le destinazioni scendevano a tredici su diciannove senza che niente fosse sparito.
+4. **Due regole perse per specificità.** `.menu-panel a, .menu-logout, .menu-panel .menu-group >
+   summary` vale tre classi: le mie `.menu-group > summary` non arrivavano, e il triangolino usciva
+   come una barretta verticale mentre le intestazioni restavano grigie. Visto rendendo il cassetto,
+   non leggendo il foglio.

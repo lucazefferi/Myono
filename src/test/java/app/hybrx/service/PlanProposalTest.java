@@ -43,7 +43,7 @@ class PlanProposalTest {
     private static final Path MIGRATION =
             Path.of("src/main/resources/db/migration/V38__proposed_week.sql");
     private static final Path AGENDA =
-            Path.of("src/main/resources/templates/training/planned.html");
+            Path.of("src/main/resources/templates/training/weekly.html");
 
     private static final UUID ATHLETE = UUID.randomUUID();
     private static final LocalDate TODAY = LocalDate.of(2026, 8, 13);

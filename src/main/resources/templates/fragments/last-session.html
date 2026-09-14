@@ -139,11 +139,26 @@
                 </form>
             </span>
         </div>
-        <!--/* The time alone. The date is on the card's eyebrow, or on the fold's summary, because
-             every block under either of those is on the same day by construction - repeating it
-             under each one was the same date printed three times. */-->
-        <span class="muted last-session-when"
-              th:text="${when.format(block.activity().startTime(), 'HH:mm')}">07:12</span>
+        <!--/*
+          LA DATA ACCANTO ALL'ORA, e prima c'era solo l'ora.
+
+          Il ragionamento vecchio non era sbagliato ed era incompleto: la data sta sull'occhiello
+          della carta, e ogni blocco sotto e' dello stesso giorno per costruzione - quindi ripeterla
+          sotto ognuno voleva dire stamparla tre volte. Vero finche' si legge la carta dall'alto.
+
+          Chi la guarda non la legge dall'alto. Si apre la piega "altri 2", si scorre, e sotto gli
+          occhi resta un "17:56" solo, staccato dall'occhiello che lo data - e l'unica cosa che una
+          seduta deve dire prima di tutto e' QUANDO. Chiesto guardandola: "aggiungi la data affianco
+          all'orario degli ultimi allenamenti".
+
+          Corta e senza anno: "14 set 17:56". La data per esteso c'e' gia' in cima, e qui serve a
+          collocare la riga, non a presentarla.
+        */-->
+        <span class="muted last-session-when">
+            <span class="last-session-day"
+                  th:text="${when.format(block.activity().startTime(), 'd MMM')}">14 set</span>
+            <span th:text="${when.format(block.activity().startTime(), 'HH:mm')}">07:12</span>
+        </span>
     </div>
 
     <!--/*

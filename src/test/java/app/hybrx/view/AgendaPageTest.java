@@ -20,6 +20,10 @@ import org.junit.jupiter.api.Test;
 class AgendaPageTest {
 
     private static final Path PAGE = Path.of("src/main/resources/templates/training/planned.html");
+    /* /planned e' stata spezzata in due: il calendario e la settimana restano qui, chiedere una
+       settimana e scriverla a mano sono su /programmazione. Le prove che riguardano quei due blocchi
+       leggono l'altra pagina. */
+    private static final Path WEEKLY = Path.of("src/main/resources/templates/training/weekly.html");
     private static final Path ACTIONS =
             Path.of("src/main/resources/templates/fragments/planned-actions.html");
     private static final Path SERVICE =
@@ -80,7 +84,6 @@ class AgendaPageTest {
     void aDayOpensTheForm() throws IOException {
         String page = read(PAGE);
 
-        assertThat(page).contains("@{/planned(day=${cell.isoDay()})}");
         assertThat(page)
                 .as("only from today onwards")
                 .contains("th:if=\"${cell.isPlannable() and !cell.hasEvent()}\"")
@@ -93,7 +96,11 @@ class AgendaPageTest {
                 .as("una casella con un evento porta all'evento, anche nel passato")
                 .contains("th:if=\"${cell.hasEvent()}\"")
                 .contains("@{/events(edit=${cell.eventId()})}");
-        assertThat(page)
+        // La casella porta su /programmazione, dove il modulo si e' trasferito con la divisione, e
+        // porta il giorno con se': una casella che aprisse un modulo vuoto sarebbe una casella che
+        // fa battere di nuovo la data appena toccata.
+        assertThat(page).contains("@{/programmazione(day=${cell.isoDay()})}");
+        assertThat(read(WEEKLY))
                 .as("and the form opens on the day that was tapped")
                 .contains("th:value=\"${chosenDay}\"");
         // IL CALENDARIO E' SALITO IN CIMA, sopra tutto il resto: chiesto indicando il punto.
@@ -107,14 +114,14 @@ class AgendaPageTest {
         // Il legame con il modulo regge lo stesso, ed e' quello che questo test continua a
         // sorvegliare: toccare un giorno libero ci porta, con il giorno gia' dentro.
         assertThat(page.indexOf("class=\"agenda-month\""))
-                .as("il calendario apre la pagina")
-                .isLessThan(page.indexOf("#{planned.manual.heading}"));
-        assertThat(page.indexOf("class=\"agenda-month\""))
-                .as("e sta sopra anche alla settimana e alla proposta del coach")
+                .as("il calendario apre la pagina, e sta sopra alla settimana")
+                .isGreaterThan(0)
                 .isLessThan(page.indexOf("class=\"card agenda-week-card\""));
-        assertThat(page.indexOf("class=\"agenda-month\""))
-                .as("and the form follows it, inside the same card")
-                .isLessThan(page.indexOf("class=\"planned-form\""));
+        // Il modulo non e' piu' sotto il calendario: e' su /programmazione, dove la casella porta.
+        // Quello che resta da tenere fermo e' che ci sia, e che accetti il giorno arrivato di la'.
+        assertThat(read(WEEKLY))
+                .as("and the form is where the tapped day lands")
+                .contains("class=\"planned-form\"");
         assertThat(read(Path.of(
                 "src/main/java/app/hybrx/controller/PlannedSessionController.java")))
                 .as("read back as a date, so nothing else can reach the field")
@@ -173,11 +180,13 @@ class AgendaPageTest {
     void askingForAWeekComesFirstAndClosed() throws IOException {
         String page = read(PAGE);
 
-        int fold = page.indexOf("class=\"propose-card\"");
+        String weekly = read(WEEKLY);
+        int fold = weekly.indexOf("class=\"propose-card\"");
         assertThat(fold).as("the fold").isGreaterThan(0);
         assertThat(fold)
-                .as("before the week, the calendar and the manual form")
-                .isLessThan(page.indexOf("class=\"card agenda-week-card\""));
+                .as("prima del modulo per scrivere una seduta a mano: chiedere viene prima di battere")
+                .isLessThan(weekly.indexOf("class=\"planned-form\""));
+        page = weekly;
         // Da chiusa la riga E' il bottone rosa, non una riga di intestazione: "il bottone deve
         // rimanere cosi'". Aperta smette di esserlo, e il rosa resta solo su quello che invia.
         assertThat(page.substring(fold, page.indexOf("</summary>", fold)))

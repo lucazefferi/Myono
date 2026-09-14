@@ -154,7 +154,7 @@ class IntakeTest {
           tre domande."
         */
         assertThat(Files.readString(
-                        Path.of("src/main/resources/templates/training/planned.html"),
+                        Path.of("src/main/resources/templates/training/weekly.html"),
                         StandardCharsets.UTF_8))
                 .doesNotContain("fragments/intake")
                 .contains("#{planned.propose.news}");

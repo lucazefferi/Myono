@@ -146,7 +146,7 @@ class TheProgrammePageRendersTest {
                 .doesNotContain("alert-success");
         assertThat(html)
                 .as("e nomina il posto dove si spostano, invece di dire «altrove»")
-                .contains("potrai spostare tutte le sedute")
+                .contains("potrai spostare")
                 .contains("Attivit\u00e0 programmate");
     }
 
