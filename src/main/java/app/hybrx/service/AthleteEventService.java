@@ -76,24 +76,54 @@ public class AthleteEventService {
     }
 
     /**
-     * Ne aggiunge uno.
+     * Una data segnata, per id e per atleta.
+     *
+     * <p>Serve alla pagina del programma, che ci arriva da un link dopo che l'atleta ha messo una
+     * gara in calendario. L'ownership sta dentro la query come ovunque qui: un id che non è di questo
+     * atleta non è un errore, è semplicemente niente.
+     */
+    @Transactional(readOnly = true)
+    public java.util.Optional<app.hybrx.dto.AthleteEventView> view(UUID userId, UUID eventId,
+            LocalDate today) {
+        if (userId == null || eventId == null) {
+            return java.util.Optional.empty();
+        }
+        return events.findByIdAndUserId(eventId, userId)
+                .map(event -> app.hybrx.dto.AthleteEventView.of(event, today));
+    }
+
+    /**
+     * Ne aggiunge uno, e restituisce quello aggiunto.
      *
      * <p>Il titolo è l'unica cosa obbligatoria oltre alla data: senza, la riga direbbe "GARA" e
      * basta, e fra un mese l'atleta non saprebbe quale.
+     *
+     * <p>Restituiva un booleano. Adesso restituisce l'id: <i>"quando l'utente fissa una data in
+     * calendario per gara o test dobbiamo chiedergli se creare un piano di allenamento apposta"</i>,
+     * e per costruire quel collegamento serve sapere <em>quale</em> riga è stata appena scritta.
+     * Vuoto quando non ha salvato niente, che è l'unico altro esito possibile.
+     *
+     * <p>L'id e non l'entità: {@code LayeredArchitectureTest} vieta alle entità JPA di raggiungere un
+     * controller, e la regola ha fermato la prima stesura di questo metodo. Al chiamante serve solo
+     * l'id — il titolo ce l'ha già, gliel'ha appena passato lui.
      */
     @Transactional
-    public boolean add(UUID userId, LocalDate when, EventKind kind, String title, String note,
-            SportType sport) {
+    public java.util.Optional<UUID> add(UUID userId, LocalDate when, EventKind kind,
+            String title, String note, SportType sport) {
         if (when == null || title == null || title.isBlank()) {
-            return false;
+            return java.util.Optional.empty();
         }
         String name = trimmed(title, 120);
         String extra = note == null || note.isBlank() ? null : trimmed(note, 300);
-        events.save(new AthleteEvent(userId, when, kind, name, extra, sport));
+        // L'id è assegnato dal costruttore, quindi è già noto qui: leggerlo da quello che save()
+        // restituisce sarebbe la stessa cosa in produzione e un NullPointerException sotto un
+        // repository finto, che è esattamente come si è rotto un test la prima volta.
+        AthleteEvent event = new AthleteEvent(userId, when, kind, name, extra, sport);
+        events.save(event);
         remember(userId, when, kind, name, extra);
         // La stessa invalidazione delle sedute: la lettura del coach cambia, quindi va rifatta.
         dashboard.invalidate(userId);
-        return true;
+        return java.util.Optional.of(event.getId());
     }
 
     /**

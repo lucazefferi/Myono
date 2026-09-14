@@ -49,7 +49,7 @@ class HyroxIsRunningAndStrengthTest {
     @Test
     @DisplayName("ogni settimana ha sia della corsa sia della palestra")
     void everyWeekHasBoth() {
-        for (int days = 3; days <= 6; days++) {
+        for (int days = 2; days <= 7; days++) {
             for (WeekProgramme week : hyrox(days)) {
                 if (week.week().isRaceWeek()) {
                     continue;  // la settimana della gara e' due sgambate e il giorno
@@ -74,7 +74,7 @@ class HyroxIsRunningAndStrengthTest {
     @Test
     @DisplayName("la corsa compromessa c'è sempre, ed è la seduta chiave")
     void compromisedRunningIsAlwaysThere() {
-        for (int days = 3; days <= 6; days++) {
+        for (int days = 2; days <= 7; days++) {
             for (WeekProgramme week : hyrox(days)) {
                 if (week.week().isRaceWeek()) {
                     continue;

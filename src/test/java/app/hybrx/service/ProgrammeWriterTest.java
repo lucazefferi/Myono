@@ -72,7 +72,7 @@ class ProgrammeWriterTest {
     @DisplayName("il lungo è la seduta più lunga della settimana, sempre")
     void theLongRunIsTheLongestRun() {
         for (RaceGoal goal : RaceGoal.values()) {
-            for (int days = 3; days <= 6; days++) {
+            for (int days = 2; days <= 7; days++) {
                 for (WeekProgramme week : programme(goal, setup(days, "45", Set.of()))) {
                     var longRun = working(week).stream()
                             .filter(day -> day.kind() == SessionKind.LONG_RUN)
@@ -100,7 +100,7 @@ class ProgrammeWriterTest {
         record Cap(RaceGoal goal, int km) { }
         for (Cap cap : List.of(new Cap(RaceGoal.MARATHON, 32), new Cap(RaceGoal.HALF_MARATHON, 20),
                 new Cap(RaceGoal.HYROX, 14))) {
-            for (int days = 3; days <= 6; days++) {
+            for (int days = 2; days <= 7; days++) {
                 for (WeekProgramme week : programme(cap.goal(), setup(days, "90", Set.of()))) {
                     for (PlannedDay day : working(week)) {
                         if (!day.hasKm()) {
@@ -190,7 +190,7 @@ class ProgrammeWriterTest {
     void anUnavailableDayStaysEmpty() {
         Set<DayOfWeek> off = Set.of(DayOfWeek.SUNDAY, DayOfWeek.WEDNESDAY);
         for (RaceGoal goal : RaceGoal.values()) {
-            for (int days = 3; days <= 6; days++) {
+            for (int days = 2; days <= 7; days++) {
                 List<WeekProgramme> programme = programme(goal, setup(days, "35", off));
                 for (WeekProgramme week : programme) {
                     if (week.week().isRaceWeek()) {
@@ -212,12 +212,17 @@ class ProgrammeWriterTest {
     /**
      * Cinque sedute finivano tutte fra mercoledì e domenica: cinque giorni attaccati e poi due di
      * fila di riposo, cioè la settimana peggiore fra quelle che contengono cinque allenamenti.
+     *
+     * <p>Il limite non è un numero scelto, è il migliore possibile: con {@code n} sedute in sette
+     * giorni restano {@code 7 - n} riposi, e distribuendoli il meglio che si può la fila più lunga è
+     * {@code ceil(n / (riposi + 1))}. Scritto così regge anche a sette sedute, dove i riposi sono
+     * zero e la risposta giusta è "tutte di fila" invece di un fallimento.
      */
     @Test
-    @DisplayName("le sedute stanno larghe nella settimana, non ammucchiate in fondo")
+    @DisplayName("le sedute stanno larghe quanto si può, per ogni numero di giorni")
     void theSessionsAreSpreadOutAcrossTheWeek() {
         for (RaceGoal goal : RaceGoal.values()) {
-            for (int days = 3; days <= 5; days++) {
+            for (int days = 2; days <= 7; days++) {
                 WeekProgramme week = programme(goal, setup(days, "35", Set.of())).get(3);
                 List<PlannedDay> sessions = working(week);
 
@@ -229,9 +234,29 @@ class ProgrammeWriterTest {
                     run = touching ? run + 1 : 1;
                     longest = Math.max(longest, run);
                 }
+                int rests = 7 - sessions.size();
+                int best = (int) Math.ceil((double) sessions.size() / (rests + 1));
                 assertThat(longest)
                         .as(goal + " con " + days + " sedute: giorni consecutivi di fila")
-                        .isLessThanOrEqualTo(days <= 4 ? 2 : 3);
+                        .isLessThanOrEqualTo(best);
+            }
+        }
+    }
+
+    /**
+     * <i>"Io mi alleno 6 giorni settimanali ad esempio, e chi prepara gare difficilmente sta sotto i
+     * 5."</i> L'intervallo era tre-sei e sbagliava da tutte e due le parti.
+     */
+    @Test
+    @DisplayName("da due a sette giorni, e ognuno dà il numero di sedute che dice")
+    void twoToSevenDaysAllWork() {
+        for (RaceGoal goal : RaceGoal.values()) {
+            for (int days = 2; days <= 7; days++) {
+                WeekProgramme week = programme(goal, setup(days, "40", Set.of())).get(3);
+
+                assertThat(working(week))
+                        .as(goal + " con " + days + " giorni")
+                        .hasSize(days);
             }
         }
     }

@@ -19,6 +19,7 @@ import app.hybrx.model.CycleStatus;
 import app.hybrx.model.ProgrammeAdjustment;
 import app.hybrx.model.RaceGoal;
 import app.hybrx.security.CurrentUserProvider;
+import app.hybrx.service.AthleteEventService;
 import app.hybrx.service.MacroCycleService;
 import app.hybrx.service.PlannedSessionService;
 import app.hybrx.service.ProgrammeService;
@@ -48,15 +49,17 @@ public class ProgrammeController {
     private final CurrentAthlete athlete;
     private final CurrentUserProvider currentUser;
     private final PlannedSessionService planned;
+    private final AthleteEventService events;
 
     public ProgrammeController(ProgrammeService programme, MacroCycleService cycles,
             CurrentAthlete athlete, CurrentUserProvider currentUser,
-            PlannedSessionService planned) {
+            PlannedSessionService planned, AthleteEventService events) {
         this.programme = programme;
         this.cycles = cycles;
         this.athlete = athlete;
         this.currentUser = currentUser;
         this.planned = planned;
+        this.events = events;
     }
 
     /**
@@ -67,7 +70,8 @@ public class ProgrammeController {
      * inutile un programma di dodici.
      */
     @GetMapping("/programma")
-    public String page(@RequestParam(required = false) Integer settimana, Model model) {
+    public String page(@RequestParam(required = false) Integer settimana,
+            @RequestParam(required = false) java.util.UUID evento, Model model) {
         var user = currentUser.get();
         model.addAttribute("generatorOn", programme.isAvailable());
 
@@ -88,6 +92,16 @@ public class ProgrammeController {
             */
             model.addAttribute("weekAlreadyPlanned",
                     !planned.thisWeek(user.id()).isEmpty());
+            /*
+              Arrivato dal calendario: la data e il nome della gara sono gia' noti, e il modulo si
+              apre con dentro quelli invece che con un ripiego. Chiedere di nuovo una data che
+              l'applicazione ha appena salvato non e' solo lavoro doppio - e' il modo in cui la gara
+              segnata e la gara preparata diventano due giorni diversi.
+            */
+            events.view(user.id(), evento, athlete.now().today()).ifPresent(race -> {
+                model.addAttribute("fromEvent", race);
+                model.addAttribute("suggestedRace", race.eventOn());
+            });
             // Dodici settimane da lunedì prossimo: è la durata che l'atleta ha nominato, e serve
             // solo a riempire il campo - la data resta sua, e con lei tutta la periodizzazione.
             model.addAttribute("suggestedRace",
@@ -121,6 +135,7 @@ public class ProgrammeController {
             @RequestParam(required = false) Integer paceMin,
             @RequestParam(required = false) Integer paceSec,
             @RequestParam(required = false) String start,
+            @RequestParam(required = false) java.util.UUID eventId,
             RedirectAttributes redirect) {
 
         var chosen = RaceGoal.fromId(goal);
@@ -129,7 +144,7 @@ public class ProgrammeController {
             return "redirect:/programma";
         }
 
-        var opened = cycles.open(currentUser.get().id(), chosen.get(), raceOn, null,
+        var opened = cycles.open(currentUser.get().id(), chosen.get(), raceOn, eventId,
                 daysPerWeek, null, number(baselineKm), pace(paceMin, paceSec),
                 "next".equals(start));
 

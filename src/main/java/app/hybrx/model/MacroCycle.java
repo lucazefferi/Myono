@@ -147,9 +147,9 @@ public class MacroCycle {
         return true;
     }
 
-    /** Un giorno in più o in meno a settimana, fra tre e sei. */
+    /** Un giorno in più o in meno a settimana, fra due e sette: la stessa forbice del modulo. */
     public boolean nudgeDays(int step) {
-        short wanted = (short) Math.max(3, Math.min(6, (daysPerWeek == null ? 4 : daysPerWeek) + step));
+        short wanted = (short) Math.max(2, Math.min(7, (daysPerWeek == null ? 5 : daysPerWeek) + step));
         if (daysPerWeek != null && wanted == daysPerWeek) {
             return false;
         }

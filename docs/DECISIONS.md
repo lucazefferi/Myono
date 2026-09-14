@@ -6813,3 +6813,81 @@ rilettura del codice: il campo del passo era corretto in ogni riga che lo riguar
 compilare. E il buco delle stazioni è saltato fuori **rispondendo a una domanda**, non cercandolo.
 Vale la regola già scritta in `CLAUDE.md`: se l'uscita è una cosa che si guarda, si verifica
 guardandola — e un modulo si guarda sul telefono su cui verrà compilato.
+
+---
+
+## 2026-09-14 (36) — Da due a sette giorni, e una gara segnata che propone di prepararla
+
+*«Quanti giorni puoi allenarti: 2, 3, 4, 5, 6, 7. Io mi alleno 6 giorni settimanali ad esempio, e chi
+prepara gare difficilmente sta sotto i 5.»* E, subito dopo: *«quando l'utente fissa una data in
+calendario per gara o test dobbiamo chiedergli se creare un piano di allenamento apposta e portarlo a
+questa schermata.»*
+
+### L'intervallo sbagliava da tutte e due le parti
+
+Era tre-sei. Tagliava fuori il sette — che è quello di chi corre davvero tanto, cioè proprio chi questa
+pagina la usa — e offriva un tre che per una maratona è il minimo assoluto. Adesso è due-sette, e le
+forme della settimana esistono per tutti e sei i valori: con due sedute restano la seduta che si misura
+e il lungo (un fondo facile in più costerebbe una delle due cose che servono); con sette il giorno in
+più è **un altro fondo facile, non una seconda seduta dura** — chi si allena tutti i giorni lo fa
+correndo piano il giorno in più, non aggiungendo lavoro.
+
+**Il ripiego passa da quattro a cinque.** Il ragionamento vecchio — *«il valore di ripiego si sbaglia
+per difetto»* — era giusto applicato alla pagina sbagliata: qui non si chiede a un atleta qualunque
+quanto si allena, si chiede a uno che ha appena deciso di preparare una gara. Un valore preselezionato
+più basso di quello che quasi tutti sceglierebbero è un valore che quasi tutti devono correggere.
+
+Un ramo del generatore che prima non passava mai di lì ha fatto ricomparire un difetto già chiuso: con
+due sole sedute non ci sono fondi facili, e la spartizione dei chilometri lasciava fuori il resto —
+una settimana da venti chilometri usciva con un lungo da sette e una seduta di ripetute da otto, cioè
+di nuovo **la seduta più lunga che non è il lungo**. Adesso quello che avanza va al lungo anche quando
+i fondi facili sono zero.
+
+### Una gara sul calendario propone di prepararla
+
+Segnare una data di tipo gara o test fa comparire una riga sotto il calendario: *«è a calendario, vuoi
+un programma costruito apposta?»*, con un bottone che porta al modulo **già compilato con quella
+data**.
+
+**Solo gara e test**, e la decisione sta in `EventKind.deservesAPlan()` invece che nel controller,
+perché la stessa domanda se la farà la chat il giorno in cui offrirà la stessa cosa. Un intervento
+chirurgico è una data *da cui* ci si allontana e un rientro un punto da cui si riparte piano: offrire
+dodici settimane di preparazione a chi ha appena segnato un'operazione è il tipo di domanda che fa
+chiudere l'applicazione.
+
+**Un'offerta e non un dirottamento.** Si resta sul calendario, con una riga che propone e un link che
+porta. Chi ha appena segnato la data di una gara può aver voluto solo segnarla, e spedirlo d'ufficio
+su un modulo da cinque campi che non ha chiesto è il modo più rapido di fargli evitare il calendario
+la prossima volta.
+
+L'id della gara viaggia nel link e torna indietro nascosto nel modulo, così il blocco nasce **legato**
+alla riga del calendario. Una gara segnata e una gara preparata sono lo stesso giorno: due righe
+scollegate sono il modo in cui diventano due giorni diversi, il giorno in cui una delle due si sposta.
+
+### Due difetti trovati misurando, non guardando
+
+Lo screenshot mostrava l'offerta che sbordava dalla carta e le pastiglie dei giorni che andavano a
+capo lasciando il 7 da solo. Tutte e due le cause erano invisibili a occhio:
+
+**L'offerta era `.alert-success`, che in questo foglio è un toast** — `position: fixed`, sfuma dopo
+quattro secondi. Lo dice il commento sopra `.alert-notice`, scritto quando era già successo una volta
+sul messaggio dopo la registrazione: *«non deve essere un toast ma deve rimanere in pagina»*. Su
+un'offerta è peggio, perché **si porterebbe via anche il bottone** mentre lo si sta guardando.
+
+**Le pastiglie erano `inline-flex` con un margine**, e fra un'etichetta e l'altra il browser mette
+uno spazio bianco vero — quattro pixel per interruzione di riga del template, venti in tutto su sei
+pastiglie: esattamente quanto basta a far traboccare la sesta pur avendo lo spazio per stare in fila.
+Adesso i tre gruppi sono contenitori flex con `gap`, e lo spazio lo decide il foglio invece
+dell'indentazione del codice.
+
+Nessuno dei due si vedeva leggendo il CSS: il primo l'ha detto `position: fixed` in una misura, il
+secondo una riga di coordinate. È la stessa regola di sempre, presa dall'altro capo — **se guardare
+non basta, misurare**.
+
+### E due regole architetturali, di nuovo
+
+`AthleteEventService.add` restituiva un booleano e ora serviva l'id della riga appena scritta. La
+prima stesura restituiva l'entità e `LayeredArchitectureTest` l'ha fermata: al chiamante serve solo
+l'id, il titolo ce l'ha già perché gliel'ha appena passato lui. E leggere l'id da quello che
+`save()` restituisce funzionava in produzione e dava `NullPointerException` sotto un repository finto
+— l'id lo assegna il costruttore, quindi è già noto prima di salvare.

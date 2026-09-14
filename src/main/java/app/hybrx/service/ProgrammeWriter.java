@@ -256,15 +256,34 @@ public final class ProgrammeWriter {
         };
     }
 
+    /**
+     * Cosa c'è in una settimana, per quanti giorni ci sono.
+     *
+     * <p>Da due a sette. <i>"Io mi alleno 6 giorni settimanali ad esempio, e chi prepara gare
+     * difficilmente sta sotto i 5."</i> Erano da tre a sei, e sbagliavano da tutte e due le parti:
+     * tagliavano fuori proprio chi questa pagina la usa davvero, e offrivano un tre che per una
+     * maratona è il minimo assoluto.
+     *
+     * <p>L'ULTIMA DELLA LISTA È SEMPRE LA SEDUTA LUNGA, perché è l'ultima a essere piazzata e finisce
+     * nell'ultimo giorno disponibile. Vale anche per la settimana da due, dove di scelte non ce ne
+     * sono: si tiene la seduta che si misura e il lungo, e si rinuncia a tutto il resto — con due
+     * sedute a settimana un fondo facile in più costerebbe una delle due cose che servono.
+     */
     private static List<SessionKind> enduranceShape(int days) {
-        return switch (Math.min(6, Math.max(3, days))) {
+        return switch (Math.min(7, Math.max(2, days))) {
+            case 2 -> List.of(SessionKind.QUALITY, SessionKind.LONG_RUN);
             case 3 -> List.of(SessionKind.QUALITY, SessionKind.EASY_RUN, SessionKind.LONG_RUN);
             case 4 -> List.of(SessionKind.QUALITY, SessionKind.EASY_RUN, SessionKind.STRENGTH,
                     SessionKind.LONG_RUN);
             case 5 -> List.of(SessionKind.QUALITY, SessionKind.EASY_RUN, SessionKind.STRENGTH,
                     SessionKind.EASY_RUN, SessionKind.LONG_RUN);
-            default -> List.of(SessionKind.EASY_RUN, SessionKind.QUALITY, SessionKind.EASY_RUN,
+            case 6 -> List.of(SessionKind.EASY_RUN, SessionKind.QUALITY, SessionKind.EASY_RUN,
                     SessionKind.STRENGTH, SessionKind.EASY_RUN, SessionKind.LONG_RUN);
+            // Sette: il giorno in più è un altro fondo facile, non una seconda seduta dura. Chi si
+            // allena tutti i giorni lo fa correndo piano il giorno in più, non aggiungendo lavoro.
+            default -> List.of(SessionKind.EASY_RUN, SessionKind.QUALITY, SessionKind.EASY_RUN,
+                    SessionKind.STRENGTH, SessionKind.EASY_RUN, SessionKind.EASY_RUN,
+                    SessionKind.LONG_RUN);
         };
     }
 
@@ -327,14 +346,21 @@ public final class ProgrammeWriter {
     }
 
     private static List<SessionKind> hybridShape(int days) {
-        return switch (Math.min(6, Math.max(3, days))) {
+        return switch (Math.min(7, Math.max(2, days))) {
+            // Con due sedute restano le due che fanno la gara: correre stanchi, e la forza.
+            case 2 -> List.of(SessionKind.COMPROMISED, SessionKind.STRENGTH);
             case 3 -> List.of(SessionKind.COMPROMISED, SessionKind.STRENGTH, SessionKind.METCON);
             case 4 -> List.of(SessionKind.COMPROMISED, SessionKind.STRENGTH, SessionKind.METCON,
                     SessionKind.EASY_RUN);
             case 5 -> List.of(SessionKind.STRENGTH, SessionKind.COMPROMISED, SessionKind.STRENGTH,
                     SessionKind.METCON, SessionKind.EASY_RUN);
-            default -> List.of(SessionKind.STRENGTH, SessionKind.COMPROMISED, SessionKind.EASY_RUN,
+            case 6 -> List.of(SessionKind.STRENGTH, SessionKind.COMPROMISED, SessionKind.EASY_RUN,
                     SessionKind.STRENGTH, SessionKind.METCON, SessionKind.LONG_RUN);
+            // Sette: un fondo facile in più, non una seconda corsa compromessa. Due sedute di corsa
+            // compromessa nella stessa settimana sono due settimane di recupero in una.
+            default -> List.of(SessionKind.STRENGTH, SessionKind.COMPROMISED, SessionKind.EASY_RUN,
+                    SessionKind.STRENGTH, SessionKind.METCON, SessionKind.EASY_RUN,
+                    SessionKind.LONG_RUN);
         };
     }
 
@@ -360,10 +386,12 @@ public final class ProgrammeWriter {
      * ammucchiare, ed è comunque una settimana che l'atleta ha disegnato dicendo quando non può.
      */
     private static final Map<Integer, int[]> PREFERRED_DAYS = Map.of(
+            2, new int[] {3, 7},
             3, new int[] {2, 4, 7},
             4, new int[] {1, 3, 5, 7},
             5, new int[] {1, 2, 4, 5, 7},
-            6, new int[] {1, 2, 3, 5, 6, 7});
+            6, new int[] {1, 2, 3, 5, 6, 7},
+            7, new int[] {1, 2, 3, 4, 5, 6, 7});
 
     private static Map<DayOfWeek, SessionKind> place(List<SessionKind> shape,
             ProgrammeSetup setup) {
@@ -376,7 +404,7 @@ public final class ProgrammeWriter {
     }
 
     private static List<DayOfWeek> chooseDays(int sessions, java.util.Set<DayOfWeek> unavailable) {
-        int[] preferred = PREFERRED_DAYS.get(Math.min(6, Math.max(3, sessions)));
+        int[] preferred = PREFERRED_DAYS.get(Math.min(7, Math.max(2, sessions)));
         List<DayOfWeek> wanted = new ArrayList<>();
         for (int day : preferred) {
             wanted.add(DayOfWeek.of(day));
@@ -424,7 +452,16 @@ public final class ProgrammeWriter {
         BigDecimal ceilingForLong = longestAllowed.min(
                 weekly.multiply(LONGEST_SHARE_OF_WEEK).setScale(0, RoundingMode.HALF_UP));
         if (easyRuns == 0) {
-            return new Split(longRun.min(ceilingForLong).max(BigDecimal.ZERO), BigDecimal.ZERO);
+            /*
+              Nessun fondo facile: succede nelle settimane da due sedute, dove ci sono solo la
+              seduta che si misura e il lungo. Quello che avanza va comunque al lungo, se no una
+              settimana da venti chilometri esce con un lungo da sette e una seduta di ripetute da
+              otto - cioe' con la seduta piu' lunga che non e' il lungo, il difetto gia' visto una
+              volta, in un ramo che allora non passava di qui.
+            */
+            BigDecimal left = weekly.subtract(longRun).subtract(fixedKm);
+            BigDecimal grown = left.signum() > 0 ? longRun.add(left) : longRun;
+            return new Split(grown.min(ceilingForLong).max(BigDecimal.ZERO), BigDecimal.ZERO);
         }
         BigDecimal left = weekly.subtract(longRun).subtract(fixedKm);
         // Il tetto della gara vale per QUALUNQUE corsa, non solo per quella chiamata "lungo". Senza,

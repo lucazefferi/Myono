@@ -10679,6 +10679,35 @@ details.macro-edit[open] > summary { margin-left: -8px; }
   font-variant-numeric: tabular-nums;
   cursor: pointer;
 }
+/* I numeri stanno più stretti delle parole: sei pastiglie da 56 andavano a capo e lasciavano il 7
+   da solo sulla riga sotto, che su una scala da 2 a 7 fa sembrare il 7 un'altra domanda. Un numero
+   non ha bisogno della larghezza di "mezza maratona". */
+.programme-days-choice .programme-pill {
+  min-width: 44px;
+  padding: 9px 7px;
+}
+
+/* I TRE GRUPPI DI PASTIGLIE SONO CONTENITORI FLEX, e il margine destro sparisce.
+
+   Erano inline-flex con un margine: a capo fra un'etichetta e l'altra il browser ci mette uno
+   spazio bianco vero, largo quattro pixel, e sei pastiglie ne accumulano venti - quanto basta a far
+   traboccare il 7 sulla riga sotto pur avendo lo spazio per stare in fila. Con gap lo spazio lo
+   decide il foglio e non l'indentazione del template.
+
+   La legenda tiene la riga tutta per se': in un fieldset flex Chromium la tira fuori dal flusso, ma
+   dichiararlo e' cio' che la tiene sopra anche dove non lo fa. */
+.programme-goals,
+.programme-days-choice,
+.programme-start {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.programme-goals legend,
+.programme-days-choice legend,
+.programme-start legend { width: 100%; }
+.programme-goal,
+.programme-pill { margin: 0; }
 .programme-pill:has(input:checked) {
   border-color: var(--accent-line);
   color: var(--accent-text);

@@ -62,6 +62,18 @@
         </div>
 
         <form class="programme-setup" th:action="@{/programma/apri}" method="post">
+            <!--/*
+              Arrivato dalla riga del calendario. L'id viaggia nascosto, cosi' il blocco nasce legato
+              alla gara che c'e' gia': una gara segnata e una gara preparata sono lo stesso giorno, e
+              due righe scollegate sono il modo in cui diventano due giorni diversi il giorno in cui
+              una delle due si sposta.
+            */-->
+            <th:block th:if="${fromEvent}">
+                <input type="hidden" name="eventId" th:value="${fromEvent.id()}">
+                <p class="alert alert-notice" th:text="#{programme.setup.forEvent(${fromEvent.title()})}">
+                    Building for your race.
+                </p>
+            </th:block>
             <fieldset class="programme-goals">
                 <legend th:text="#{programme.setup.goal}">Which race</legend>
                 <label class="programme-goal" th:each="goal, it : ${goals}">
@@ -80,19 +92,26 @@
             </p>
 
             <!--/*
-              QUATTRO PASTIGLIE E NON UN CAMPO NUMERICO. Era <input type="number">, e su un telefono
-              un campo numerico e' una tastiera che si apre, copre meta' schermo e va chiusa - per
-              scegliere fra quattro valori. Qui si tocca una volta e basta, e i quattro valori
-              possibili si vedono senza doverli indovinare: tre e' il minimo con cui si prepara
-              qualcosa, sei il massimo oltre il quale il programma chiede piu' di quanto chiunque
-              riesca a dare.
+              PASTIGLIE E NON UN CAMPO NUMERICO. Era <input type="number">, e su un telefono un
+              campo numerico e' una tastiera che si apre, copre meta' schermo e va chiusa - per
+              scegliere fra pochi valori. Qui si tocca una volta e basta, e i valori possibili si
+              vedono senza doverli indovinare.
+
+              DA DUE A SETTE, non da tre a sei: "io mi alleno 6 giorni settimanali ad esempio, e chi
+              prepara gare difficilmente sta sotto i 5". L'intervallo vecchio sbagliava da tutte e due
+              le parti - tagliava fuori il sette, che e' quello di chi corre davvero tanto, e offriva
+              un tre che per una maratona e' il minimo assoluto.
+
+              E IL RIPIEGO E' CINQUE, non quattro. Questa pagina si chiama "prepara una gara": chi
+              ci arriva e' gia' dentro alla frase dell'atleta, e un valore preselezionato piu' basso
+              di quello che quasi tutti sceglierebbero e' un valore che quasi tutti devono correggere.
             */-->
             <fieldset class="programme-days-choice">
                 <legend th:text="#{programme.setup.days}">Days a week</legend>
-                <label class="programme-pill" th:each="n : ${#numbers.sequence(3, 6)}">
+                <label class="programme-pill" th:each="n : ${#numbers.sequence(2, 7)}">
                     <input type="radio" name="daysPerWeek" th:value="${n}"
-                           th:checked="${n == 4}">
-                    <span th:text="${n}">4</span>
+                           th:checked="${n == 5}">
+                    <span th:text="${n}">5</span>
                 </label>
             </fieldset>
 

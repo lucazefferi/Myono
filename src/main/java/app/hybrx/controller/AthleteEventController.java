@@ -54,13 +54,33 @@ public class AthleteEventController {
             @RequestParam(required = false) String sport,
             RedirectAttributes redirect) {
 
-        boolean saved = events.add(currentUser.get().id(), eventOn, EventKind.from(kind),
-                title, note, discipline(sport));
+        EventKind what = EventKind.from(kind);
+        var saved = events.add(currentUser.get().id(), eventOn, what, title, note,
+                discipline(sport));
 
-        if (saved) {
-            redirect.addFlashAttribute("eventSaved", true);
-        } else {
+        if (saved.isEmpty()) {
             redirect.addFlashAttribute("eventError", "event.error.incomplete");
+            return "redirect:/dashboard#evento";
+        }
+
+        redirect.addFlashAttribute("eventSaved", true);
+        /*
+          "Quando l'utente fissa una data in calendario per gara o test dobbiamo chiedergli se creare
+          un piano di allenamento apposta e portarlo a questa schermata."
+
+          SOLO GARA E TEST. Un intervento chirurgico e un rientro sono date davanti a cui non si
+          costruisce niente - la prima e' una data da cui ci si allontana, la seconda un punto da cui
+          si riparte piano - e offrire dodici settimane di preparazione a chi ha appena segnato
+          un'operazione e' il tipo di domanda che fa chiudere l'applicazione.
+
+          UN'OFFERTA E NON UN DIROTTAMENTO. Si torna dove si era, con una riga che propone: chi ha
+          appena segnato la data di una gara puo' aver voluto solo segnarla. Portarlo di forza su un
+          modulo da cinque campi che non ha chiesto e' il modo piu' rapido di fargli evitare il
+          calendario la prossima volta.
+        */
+        if (what != null && what.deservesAPlan()) {
+            redirect.addFlashAttribute("programmeOffer", saved.get());
+            redirect.addFlashAttribute("programmeOfferTitle", title.trim());
         }
         return "redirect:/dashboard#evento";
     }

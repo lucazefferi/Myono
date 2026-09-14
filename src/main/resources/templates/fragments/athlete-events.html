@@ -43,6 +43,39 @@
         </p>
 
         <!--/*
+          ---------- l'offerta, dopo aver segnato una gara o un test ----------
+
+          "Quando l'utente fissa una data in calendario per gara o test dobbiamo chiedergli se creare
+          un piano di allenamento apposta e portarlo a questa schermata."
+
+          UN'OFFERTA E NON UN DIROTTAMENTO. Si resta dov'era, con una riga che propone e un link che
+          porta: chi ha appena segnato la data di una gara puo' aver voluto solo segnarla. Spedirlo
+          d'ufficio su un modulo da cinque campi che non ha chiesto e' il modo piu' rapido di fargli
+          evitare il calendario la prossima volta.
+
+          SOLO DOPO GARA E TEST: davanti a un intervento o a un rientro non si costruisce una
+          preparazione, e la decisione sta in EventKind.deservesAPlan() invece che in questo file,
+          perche' la stessa domanda se la fara' la chat il giorno in cui offrira' la stessa cosa.
+
+          L'evento viaggia nel link, quindi la pagina si apre gia' con la data giusta e il blocco
+          nasce legato alla riga del calendario: una gara segnata e una gara preparata sono lo stesso
+          giorno, e chiederne due volte la data e' il modo in cui diventano due giorni diversi.
+        */-->
+        <!--/* alert-NOTICE e non alert-success: in questo foglio .alert-success e' un avviso a
+             comparsa, fisso in cima e sfumato dopo quattro secondi. E' la forma giusta per
+             "salvato" e quella sbagliata per un'offerta con dentro un bottone - il bottone
+             sparirebbe mentre lo si sta guardando. Costava gia' una volta, sul messaggio dopo la
+             registrazione. */-->
+        <div class="alert alert-notice event-offer" th:if="${programmeOffer}">
+            <p th:text="#{event.offerProgramme(${programmeOfferTitle})}">
+                Do you want a programme for it?
+            </p>
+            <a class="btn btn-primary btn-small"
+               th:href="@{/programma(evento=${programmeOffer})}"
+               th:text="#{event.offerProgramme.yes}">Build one</a>
+        </div>
+
+        <!--/*
           Quello che e' gia' segnato, con il verso del tempo scritto a parole.
 
           "Fra 23 giorni" e "23 giorni fa" sono la stessa sottrazione con il segno opposto, ed e' il

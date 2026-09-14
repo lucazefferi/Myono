@@ -46,10 +46,12 @@ public class ProgrammeService {
     /**
      * Quando l'atleta non ha detto quanti giorni ha.
      *
-     * <p>Quattro e non cinque: un programma che chiede più giorni di quelli che si hanno si abbandona
-     * alla terza settimana, e il valore di ripiego è quello che si sbaglia per difetto.
+     * <p>Cinque. Era quattro, con la logica che il ripiego si sbaglia per difetto — ed era il
+     * ragionamento giusto applicato alla pagina sbagliata: <i>"chi prepara gare difficilmente sta
+     * sotto i 5"</i>. Qui non si chiede a un atleta qualunque quanto si allena, si chiede a uno che
+     * ha appena deciso di preparare una gara, e per lui quattro non è prudente, è sotto.
      */
-    private static final short DAYS_IF_UNSAID = 4;
+    private static final short DAYS_IF_UNSAID = 5;
 
     /** Quando non ha detto quanto correva. Venti chilometri è poco per chiunque punti a una gara. */
     private static final BigDecimal KM_IF_UNSAID = new BigDecimal("20");

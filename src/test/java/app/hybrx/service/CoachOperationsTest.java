@@ -390,7 +390,8 @@ class CoachOperationsTest {
         assertThat(conversation.getPendingActionType()).isEqualTo("EVENT_CREATE");
         verify(events, never()).add(any(), any(), any(), any(), any(), any());
 
-        when(events.add(any(), any(), any(), any(), any(), any())).thenReturn(true);
+        when(events.add(any(), any(), any(), any(), any(), any()))
+                .thenReturn(java.util.Optional.of(java.util.UUID.randomUUID()));
         Map<String, Object> applied = operations.confirmPendingChange(context("Sì"));
 
         assertThat(applied).containsEntry("status", "applied")

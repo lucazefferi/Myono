@@ -34,6 +34,21 @@ public enum EventKind {
     OTHER;
 
     /**
+     * Se davanti a questa data ha senso costruire una preparazione.
+     *
+     * <p>Una gara e un test sì: sono due date verso cui ci si allena, e la seconda è una gara più
+     * piccola. Un intervento e un rientro no — la prima è una data <em>da cui</em> ci si allontana,
+     * il secondo un punto da cui si riparte piano — e offrire dodici settimane di preparazione a chi
+     * ha appena segnato un'operazione è il tipo di domanda che fa chiudere l'applicazione.
+     *
+     * <p>Qui e non nel controller: la stessa domanda se la farà la chat il giorno in cui offrirà la
+     * stessa cosa, e una regola scritta in due posti è una regola che diverge.
+     */
+    public boolean deservesAPlan() {
+        return this == RACE || this == TEST;
+    }
+
+    /**
      * Se questo tipo di data e' di una disciplina.
      *
      * <p><b>Tre su cinque.</b> Una gara, un test e un rientro sono sempre <em>di</em> qualcosa: si
