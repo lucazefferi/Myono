@@ -7439,3 +7439,84 @@ Maiuscolo in Java e non con `text-transform`: la stessa etichetta compare in due
 voci tipografiche diverse, e **come si scrive una data non è una proprietà del riquadro in cui
 capita di finire**. Il metodo prende la lingua invece di leggerla da una costante, perché il nome del
 mese è l'unica parte del formato che cambia.
+
+---
+
+## 2026-09-15 (42) — Due domande, e tutte e due erano «una tabella sola»
+
+*«Rimuovi "prepara una gara" da lì, e dimmi perché a calendario non risulta memorizzato
+l'allenamento non programmato che ho fatto ieri e risulta dalle altre parti. E dimmi perché oggi ho
+programmato sia camminata che palestra ma mi mostra solo camminata.»*
+
+Le due domande hanno la stessa forma, e vale la pena scriverla prima delle risposte: **un riquadro
+leggeva una cosa e ne mostrava un'altra, e nessuno dei due sbagliava — mostravano meno di quello che
+la domanda chiedeva.** Sono i difetti che non danno errore e non si vedono nel diff: si vedono solo
+addosso a una giornata vera, che è il motivo per cui le ha trovate l'atleta e non la suite.
+
+### Il calendario contava i programmi, non gli allenamenti
+
+`month()` leggeva solo `planned_sessions`. La palestra di lunedì non era stata programmata — era
+arrivata da Strava — quindi nessuna riga la riguardava e la casella restava vuota. La risposta era
+tecnicamente corretta e **inutile**: la striscia della home, l'ultima sessione e lo storico
+mostravano tutti quel lunedì, e solo il calendario no.
+
+La domanda che una casella del mese si sente fare non è «cosa avevo in programma», è **«quel giorno
+mi sono allenato»**. Adesso conta le sedute programmate più gli allenamenti registrati che nessuna
+seduta ha già chiuso.
+
+**La sottrazione è quella della striscia**, e non è comodità: una seduta programmata che un
+allenamento ha chiuso è **una** cosa sola, e sommare le due tabelle senza toglierla farebbe contare
+due il martedì andato come doveva — cioè il giorno più comune di tutti. `looseWorkouts` esisteva già
+per la striscia; usarla qui è ciò che garantisce che i due riquadri della stessa pagina non dicano
+due numeri diversi sullo stesso giorno.
+
+**Il giorno resta quello dell'atleta**: un allenamento delle 23:30 a Roma è di quel giorno, e letto
+in UTC sarebbe della notte dopo. Questa applicazione ha già pagato quella perdita due volte — nel
+grafico dei volumi e nell'orologio — e un test la tiene ferma qui.
+
+### «In programma» mostrava la prima seduta della giornata
+
+`next()` leggeva tre righe e ne restituiva una, `get(0)`. Non è un difetto di completezza: **«oggi —
+camminata 2 km» è una frase compiuta.** Si legge come *la* risposta alla domanda che quel riquadro
+pone, e chi aveva anche la palestra ci andava senza che niente gliel'avesse ricordato. Una risposta
+parziale che sembra intera è peggio di nessuna risposta.
+
+*«Più attività programmate nella stessa giornata vanno condensate in una singola pillola.»* Una
+pillola e non una per seduta: la pillola parla di **un giorno** — ha una data, un «oggi», un «fra tre
+giorni» — e il giorno si scrive una volta sola, con sotto una riga per disciplina. Due riquadri che
+dicono tutti e due «oggi» sono due volte la stessa intestazione per sapere la stessa cosa.
+
+**Una giornata, non le tre righe successive.** Il metodo prende il primo giorno che ha qualcosa e
+tutte le sedute *di quel giorno*: due giorni dentro un riquadro che ne nomina uno sarebbero sedute
+attribuite alla data sbagliata.
+
+**Il limite della lettura è passato da tre a cinque**, e la ragione è cambiata con lui: non è più
+«quante se ne disegnano» (una), è quante sedute può avere un giorno prima che tagliarne una si veda.
+Corsa, palestra e camminata sono una giornata normale.
+
+**L'ora è scesa accanto alla sua disciplina.** Stava in cima accanto al giorno, e con due sedute
+avrebbe dichiarato l'orario della prima sopra tutte e due.
+
+### E la riga «Prepara una gara» esce dalla settimana
+
+Era entrata con una ragione che regge ancora: *«cosa faccio questa settimana»* e *«dove voglio
+arrivare»* sono due domande diverse, e la seconda non andava accanto al bottone che chiede la prima.
+
+**Quello che è cambiato è la carta.** Era una lista da leggere con due inviti sopra; adesso è un
+editor — sette blocchi che si toccano, si trascinano e hanno ognuno il proprio `+` — e in un posto
+dove si lavora una riga che porta altrove è l'unica cosa che non si sta facendo. La prima cosa sotto
+il titolo deve dire come si usa quello che c'è sotto, e adesso è il promemoria del trascinamento.
+
+Non si perde niente: la voce è nel cassetto sotto *Piano di allenamento AI*, e si tocca una volta e
+poi mai più — che è esattamente il posto giusto per lei. La prova che la sorvegliava non è stata
+cancellata ma **girata**: adesso verifica che la riga sia sparita dalla carta *e* che la destinazione
+non sia sparita con lei. Il cassetto è l'unica porta rimasta, e una voce raggiungibile da un punto
+solo che nessuno sorveglia è una voce che il prossimo commit toglie senza accorgersene — è già
+successo a `/import`, due volte.
+
+### Un inciampo, già catalogato
+
+`th:each="session : ..."` ha coperto l'oggetto di contesto di Thymeleaf. È il trabocchetto che il
+codice nomina da sempre — *«"booked" e non "session"»* — e stavolta non è costata una sessione di
+debug perché `ReservedTemplateVariableTest` l'ha fermata prima del commit. Vale la pena notarlo: è
+una prova scritta dopo aver pagato quel difetto una volta, ed è la seconda volta che lo intercetta.

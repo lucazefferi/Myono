@@ -558,6 +558,19 @@ public class PlannedSessionService {
      * seven columns on a phone there is room for a number and no room for a discipline, and the
      * detail already has two places to live — this week's rows above, and the list below for
      * everything beyond them.
+     *
+     * <p><b>Il programmato E il fatto.</b> Contava solo {@code planned_sessions}, e segnalato
+     * cerchiando un lunedì vuoto: <i>"perché a calendario non risulta memorizzato l'allenamento non
+     * programmato che ho fatto ieri e risulta dalle altre parti"</i>. Era vero e la risposta era
+     * tecnicamente corretta — quella palestra nessuno l'aveva programmata, quindi nessuna riga la
+     * riguardava — ma una risposta corretta che nessuno cerca è una casella che sembra rotta: la
+     * striscia della home, l'ultima sessione e lo storico mostravano tutti quel lunedì, e solo il
+     * calendario no.
+     *
+     * <p>La domanda che una casella del mese si sente fare non è «cosa avevo in programma», è
+     * <b>«quel giorno mi sono allenato»</b>. Quindi conta le sedute programmate più gli allenamenti
+     * registrati che nessuna seduta ha già chiuso — la stessa sottrazione della striscia
+     * ({@link #looseWorkouts}), così un allenamento è un segno solo e mai due.
      */
     @Transactional(readOnly = true)
     public MonthGrid month(UUID userId) {
@@ -570,10 +583,28 @@ public class PlannedSessionService {
         // One read for the whole grid, counted by day. The cells only ever show a count, so the
         // views are never built: this is the one place on the page that touches six weeks of rows,
         // and turning each of them into a view to then discard it would be work nobody sees.
-        java.util.Map<LocalDate, Long> byDay = sessions.between(userId, first, last).stream()
-                .filter(session -> session.getStatus() != PlannedStatus.SKIPPED)
-                .collect(java.util.stream.Collectors.groupingBy(
-                        PlannedSession::getPlannedOn, java.util.stream.Collectors.counting()));
+        List<PlannedSession> booked = sessions.between(userId, first, last);
+        java.util.Map<LocalDate, Integer> byDay = new java.util.HashMap<>();
+        for (PlannedSession session : booked) {
+            if (session.getStatus() != PlannedStatus.SKIPPED) {
+                byDay.merge(session.getPlannedOn(), 1, Integer::sum);
+            }
+        }
+
+        /*
+          E gli allenamenti che nessuna seduta ha chiuso: quelli fatti senza averli programmati.
+
+          "Perche' a calendario non risulta memorizzato l'allenamento non programmato che ho fatto
+          ieri e risulta dalle altre parti." Perche' questa mappa leggeva una tabella sola.
+
+          LA SOTTRAZIONE E' QUELLA DELLA STRISCIA, e non e' una comodita': una seduta programmata che
+          un allenamento ha chiuso e' UNA cosa sola, e sommare le due tabelle senza toglierla
+          farebbe contare due il martedi' andato come doveva - cioe' il giorno piu' comune di tutti.
+        */
+        ZoneId zone = clock.zoneOf(userId);
+        for (Activity activity : looseWorkouts(userId, booked, first, last, zone)) {
+            byDay.merge(activity.getStartTime().atZone(zone).toLocalDate(), 1, Integer::sum);
+        }
 
         List<MonthCell> cells = new ArrayList<>();
         for (LocalDate day = first; !day.isAfter(last); day = day.plusDays(1)) {
@@ -581,7 +612,7 @@ public class PlannedSessionService {
                     java.time.YearMonth.from(day).equals(month),
                     day.equals(today),
                     day.isBefore(today),
-                    byDay.getOrDefault(day, 0L).intValue()));
+                    byDay.getOrDefault(day, 0)));
         }
         return new MonthGrid(month, cells);
     }
@@ -970,10 +1001,35 @@ public class PlannedSessionService {
                 .findFirst();
     }
 
+    /**
+     * La prossima giornata programmata, <b>intera</b>.
+     *
+     * <p><b>Segnalato cerchiando il riquadro:</b> <i>"perché oggi ho programmato sia camminata che
+     * palestra ma mi mostra solo camminata? Più attività programmate nella stessa giornata vanno
+     * condensate in una singola pillola"</i>.
+     *
+     * <p>Restituiva {@code get(0)} di una lista di tre, quindi la seconda seduta della stessa giornata
+     * non esisteva per il riquadro — e non era un dettaglio: <i>"oggi: camminata 2 km"</i> è una
+     * frase completa, si legge come la risposta alla domanda, e l'atleta va in palestra un'ora dopo
+     * senza che niente glielo abbia ricordato. <b>Una risposta parziale che sembra intera è peggio di
+     * nessuna risposta.</b>
+     *
+     * <p>Una giornata e non le tre righe successive: <i>"condensate in una singola pillola"</i>, e la
+     * pillola parla di un giorno — ha una data, un «oggi», un «fra tre giorni». Due giorni dentro
+     * un riquadro che ne nomina uno sarebbero due sedute attribuite alla data sbagliata.
+     *
+     * @return le sedute aperte del primo giorno che ne ha, in ordine di ora, o una lista vuota
+     */
     @Transactional(readOnly = true)
-    public Optional<PlannedSessionView> next(UUID userId) {
+    public List<PlannedSessionView> next(UUID userId) {
         List<PlannedSession> open = sessions.nextOpen(userId, clock.today(userId));
-        return open.isEmpty() ? Optional.empty() : Optional.of(view(userId, open).get(0));
+        if (open.isEmpty()) {
+            return List.of();
+        }
+        LocalDate first = open.get(0).getPlannedOn();
+        return view(userId, open.stream()
+                .filter(session -> session.getPlannedOn().equals(first))
+                .toList());
     }
 
     /**

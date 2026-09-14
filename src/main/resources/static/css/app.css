@@ -8049,6 +8049,9 @@ input, select, textarea { color-scheme: inherit; }
 }
 .next-planned-when { display: block; font-size: 15.5px; font-weight: 700; color: var(--ink); margin-top: 2px; }
 .next-planned-when .muted { font-weight: 400; font-size: 13.5px; }
+/* Una riga per seduta, e adesso possono essere piu' d'una: "piu' attivita' programmate nella stessa
+   giornata vanno condensate in una singola pillola". Il giorno resta scritto una volta sopra; qui
+   sotto ci sono le discipline, una per riga. */
 .next-planned-what {
   display: flex;
   flex-wrap: wrap;
@@ -8058,6 +8061,9 @@ input, select, textarea { color-scheme: inherit; }
   font-size: 13px;
   color: var(--mut2);
 }
+/* Fra una seduta e l'altra, un filo d'aria in piu' del ritorno a capo di una riga sola: due
+   discipline attaccate si leggono come una frase unica, e "camminata 2 km palestra" non e' niente. */
+.next-planned-what + .next-planned-what { margin-top: 4px; }
 
 /*
   La scheda prevista oggi, in cima alla carta delle schede.
@@ -10765,14 +10771,6 @@ details.macro-edit[open] > summary { margin-left: -8px; }
 /* Il collegamento dalla carta "La tua settimana". Una riga e non un bottone: sopra c'e' gia'
    l'invito principale della pagina, e due inviti principali sullo stesso schermo sono nessun
    invito. */
-.agenda-programme-link {
-  margin: 0 0 14px;
-  font-family: var(--cond);
-  font-size: 13.5px;
-  letter-spacing: .6px;
-}
-.agenda-programme-link a { color: var(--accent-text); }
-
 /* ---------- il modulo ---------- */
 .programme-setup { display: flex; flex-direction: column; gap: 6px; }
 .programme-setup label { margin-top: 10px; }

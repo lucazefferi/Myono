@@ -50,15 +50,19 @@ public interface PlannedSessionRepository extends JpaRepository<PlannedSession, 
      * one at eleven o'clock, and dropping it at midday would blank the card on the day it matters
      * most.
      *
-     * <p>Three, because the dashboard shows one and the page shows the week; a fourth would be
-     * fetched to be thrown away.
+     * <p><b>Cinque, e non piu' tre.</b> Erano tre perche' il riquadro ne mostrava una - la prima -
+     * e la pagina mostra la settimana da se'. Adesso il riquadro mostra la GIORNATA intera
+     * ("piu' attivita' programmate nella stessa giornata vanno condensate in una singola pillola"),
+     * quindi il limite non e' piu' "quante se ne disegnano": e' quante sedute puo' avere un giorno
+     * prima che tagliarne una si veda. Tre sono poche - corsa, palestra e camminata sono una
+     * giornata normale, e la quarta riga sarebbe gia' del giorno dopo e non verrebbe letta.
      */
     @Query("""
             select p from PlannedSession p
             where p.userId = :userId and p.status = app.hybrx.model.PlannedStatus.PLANNED
               and p.plannedOn >= :from
             order by p.plannedOn asc, p.plannedAt asc nulls first
-            limit 3
+            limit 5
             """)
     List<PlannedSession> nextOpen(UUID userId, LocalDate from);
 

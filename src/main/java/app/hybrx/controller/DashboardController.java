@@ -214,7 +214,9 @@ public class DashboardController {
         // down, with a day on it. It goes above the weekly shortfall because it is more specific -
         // "tomorrow, 8 km" answers "what do I do now" and "7 km left this week" only narrows it.
         trace.mark("checkIn");
-        model.addAttribute("nextPlanned", planned.next(user.id()).orElse(null));
+        // La GIORNATA programmata, non la prima seduta: "piu' attivita' programmate nella stessa
+        // giornata vanno condensate in una singola pillola". Vedi PlannedSessionService.next.
+        model.addAttribute("nextPlanned", planned.next(user.id()));
         /*
           La seduta di cui chiedere il perche', o null.
 

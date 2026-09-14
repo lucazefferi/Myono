@@ -41,21 +41,40 @@ class AskForAProgrammeTest {
         return Files.readString(path, StandardCharsets.UTF_8).replaceAll("(?s)<!--.*?-->", "");
     }
 
+    /**
+     * <b>Il collegamento non è più sulla carta della settimana</b>, ed è una rimozione voluta:
+     * <i>"rimuovi «prepara una gara» da lì"</i>.
+     *
+     * <p>Era entrato con una ragione che regge ancora — <i>"cosa faccio questa settimana"</i> e
+     * <i>"dove voglio arrivare"</i> sono due domande diverse, e la seconda non andava accanto al
+     * bottone che chiede la prima. Quello che è cambiato è la carta: era una lista da leggere con due
+     * inviti sopra, adesso è un editor — sette blocchi che si toccano, si trascinano e hanno ognuno
+     * il proprio più — e in un posto dove si lavora una riga che porta altrove è l'unica cosa che non
+     * si sta facendo.
+     *
+     * <p>La prova resta, girata: quello che va tenuto fermo è che la destinazione <b>non sparisca</b>
+     * insieme alla riga. Il cassetto è l'unica porta rimasta, e una voce raggiungibile da un punto
+     * solo che nessuno sorveglia è una voce che il prossimo commit può togliere senza accorgersene —
+     * è già successo a {@code /import}, due volte.
+     */
     @Test
-    @DisplayName("il collegamento è dove l'atleta l'ha cerchiato: sulla carta della settimana")
-    void theLinkIsWhereItWasAskedFor() throws IOException {
+    @DisplayName("la riga è sparita dalla settimana, e la destinazione no")
+    void theLinkLeftTheWeekCardButNotTheApplication() throws IOException {
         String agenda = read(AGENDA);
 
-        int card = agenda.indexOf("agenda-week-card");
-        assertThat(card).as("la carta «la tua settimana»").isGreaterThan(0);
+        assertThat(agenda)
+                .as("la carta della settimana è un editor: niente collegamenti altrove là dentro")
+                .doesNotContain("agenda-programme-link")
+                .doesNotContain("#{programme.link}");
+        assertThat(read(Path.of("src/main/resources/static/css/app.css")))
+                .as("e nemmeno la regola che la disegnava, che senza di lei è codice morto")
+                .doesNotContain(".agenda-programme-link");
 
-        int link = agenda.indexOf("@{/programma}", card);
-        assertThat(link).as("e il collegamento dentro").isGreaterThan(card);
-        assertThat(link)
-                .as("sopra le sette righe della settimana, non sotto: e' la prima cosa che si legge"
-                        + " quando ci si chiede cosa mettere in quella settimana")
-                .isLessThan(agenda.indexOf("<ul class=\"agenda-week\"", card));
-        assertThat(agenda).contains("#{programme.link}");
+        String layout = read(LAYOUT);
+        assertThat(layout)
+                .as("il cassetto è l'unica porta rimasta, e la nomina per intero")
+                .contains("#{programme.link}")
+                .contains("@{/programma}");
     }
 
     @Test

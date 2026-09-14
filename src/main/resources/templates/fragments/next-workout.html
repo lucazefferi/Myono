@@ -68,25 +68,45 @@
     <!--/* The same coloured edge as the agenda row, when the session it names is today. On this card
          it is doing one more thing: the card is also shown for a session three days out, and the
          stripe is what separates "go and do this" from "this is coming". */-->
-    <a class="next-planned" th:if="${nextPlanned != null}" th:href="@{/planned}"
-       th:classappend="${nextPlanned.isToday(today)} ? 'planned-is-today' : ''">
+    <!--/*
+      ---------- una pillola, la giornata intera ----------
+
+      "Perche' oggi ho programmato sia camminata che palestra ma mi mostra solo camminata? Piu'
+      attivita' programmate nella stessa giornata vanno condensate in una singola pillola."
+
+      Ne mostrava una - la prima - e non era un dettaglio: "oggi: camminata 2 km" e' una frase
+      completa, si legge come LA risposta, e chi aveva anche la palestra ci andava senza che niente
+      gliel'avesse ricordato. Una risposta parziale che sembra intera e' peggio di nessuna risposta.
+
+      UNA PILLOLA SOLA e non una per seduta: il giorno e' scritto una volta - "oggi", "giovedi'
+      14/08" - perche' e' uno solo, e sotto ci sono le righe di cosa c'e'. Due riquadri che dicono
+      tutti e due "oggi" sono due volte la stessa intestazione per sapere la stessa cosa.
+
+      Il giorno e l'ora della PRIMA, che e' quella piu' vicina: la lista arriva gia' ordinata per ora
+      dal servizio, e un'ora per riga sta accanto alla sua disciplina piu' sotto.
+    */-->
+    <a class="next-planned" th:if="${not #lists.isEmpty(nextPlanned)}" th:href="@{/planned}"
+       th:with="first=${nextPlanned[0]}"
+       th:classappend="${first.isToday(today)} ? 'planned-is-today' : ''">
         <span class="next-planned-eyebrow" th:text="#{next.planned.eyebrow}">Planned</span>
         <span class="next-planned-when">
-            <span th:if="${nextPlanned.nearnessKey(today) != null}"
-                  th:text="#{${nextPlanned.nearnessKey(today)}}">tomorrow</span>
-            <span th:unless="${nextPlanned.nearnessKey(today) != null}"
-                  th:text="${nextPlanned.dayName(#locale)} + ' ' + ${nextPlanned.dayLabel()}">Thursday 14/08</span>
-            <span class="muted" th:if="${nextPlanned.hasTime()}"
-                  th:text="#{next.planned.at(${nextPlanned.timeLabel()})}">at 18:30</span>
+            <span th:if="${first.nearnessKey(today) != null}"
+                  th:text="#{${first.nearnessKey(today)}}">tomorrow</span>
+            <span th:unless="${first.nearnessKey(today) != null}"
+                  th:text="${first.dayName(#locale)} + ' ' + ${first.dayLabel()}">Thursday 14/08</span>
         </span>
-        <span class="next-planned-what">
-            <span th:text="#{'sport.' + ${nextPlanned.sportSuffix()}}">Running</span>
-            <span th:if="${nextPlanned.hasDistance()}"
-                  th:text="${nextPlanned.distanceLabel(#locale)} + ' km'">8 km</span>
-            <span th:if="${nextPlanned.hasDuration()}"
-                  th:text="#{planned.minutes(${nextPlanned.durationMin()})}">60 min</span>
-            <span th:if="${nextPlanned.hasPlan()}"
-                  th:text="#{next.planned.plan(${nextPlanned.planName()})}">Push Day schedule</span>
+        <!--/* Una riga per seduta, con la propria ora accanto: l'ora stava in cima, accanto al
+             giorno, e con due sedute avrebbe dichiarato l'orario della prima sopra tutte e due. */-->
+        <span class="next-planned-what" th:each="booked : ${nextPlanned}">
+            <span th:text="#{'sport.' + ${booked.sportSuffix()}}">Running</span>
+            <span th:if="${booked.hasDistance()}"
+                  th:text="${booked.distanceLabel(#locale)} + ' km'">8 km</span>
+            <span th:if="${booked.hasDuration()}"
+                  th:text="#{planned.minutes(${booked.durationMin()})}">60 min</span>
+            <span th:if="${booked.hasPlan()}"
+                  th:text="#{next.planned.plan(${booked.planName()})}">Push Day schedule</span>
+            <span class="muted" th:if="${booked.hasTime()}"
+                  th:text="#{next.planned.at(${booked.timeLabel()})}">at 18:30</span>
         </span>
     </a>
 
