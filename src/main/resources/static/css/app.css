@@ -8121,6 +8121,29 @@ input, select, textarea { color-scheme: inherit; }
 }
 .next-planned-edit:hover { text-decoration: underline; }
 
+/* Cosa e' previsto, dentro il riquadro della home: la stessa riga - e lo stesso peso - che il
+   pannello su /planned mostra da ieri. "Toccare un'attivita' dalla settimana in home deve mostrare
+   le stesse informazioni che vengono mostrate toccandola in programmazione settimanale": due
+   riquadri che parlano dello stesso venerdi' non possono dirne due cose diverse. */
+.next-planned-plan {
+  display: block;
+  margin-top: 1px;
+  font-family: var(--cond);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+/* La frase sopra la tendina dei giorni: e' un'etichetta e va a capo come una frase, non come
+   un'insegna - le etichette di questo foglio sono maiuscole condensate, e "SPOSTA L'ICONA O SCEGLI
+   IN CHE GIORNO SPOSTARLA" su due righe si legge una lettera per volta. */
+.agenda-move-hint {
+  text-transform: none;
+  letter-spacing: .2px;
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
 /* Una riga per seduta, e adesso possono essere piu' d'una: "piu' attivita' programmate nella stessa
    giornata vanno condensate in una singola pillola". Il giorno resta scritto una volta sopra; qui
    sotto ci sono le discipline, una per riga. */

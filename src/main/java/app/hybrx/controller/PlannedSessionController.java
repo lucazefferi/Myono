@@ -82,7 +82,8 @@ public class PlannedSessionController {
      */
     @GetMapping("/planned")
     public String agenda(@RequestParam(required = false) String day,
-            @RequestParam(required = false) Integer mese, Model model) {
+            @RequestParam(required = false) Integer mese,
+            @RequestParam(required = false) UUID seduta, Model model) {
         CurrentUser user = currentUserProvider.get();
         /*
           Le date segnate, lette UNA VOLTA e usate due: la griglia della settimana e il calendario
@@ -108,6 +109,20 @@ public class PlannedSessionController {
         // The same sessions again, arranged as seven day rows. Both, because they answer different
         // questions: the rows say which days are free, the list below says what happened to the ones
         // behind us and what is booked beyond the week.
+        /*
+          LA SEDUTA DA CUI SI ARRIVA, se si arriva da un riquadro della home.
+
+          "Se tocco la corsa del giovedi' nella home e seleziono modifica, elimina o sposta attivita'
+          deve aprirmi «la tua settimana» con l'attivita' di corsa giovedi' aperta e modificabile."
+          Senza, si arrivava su sette colonne tutte chiuse e bisognava ritrovare da se' la seduta da
+          cui si era partiti - cioe' rifare la stessa scelta una seconda volta.
+
+          Non si verifica che sia dell'atleta ed e' voluto: l'unico effetto di questo valore e' quale
+          dei radio della pagina nasce scelto, e quei radio esistono soltanto per le sedute che la
+          pagina ha gia' letto - tutte sue. Un id altrui non apre niente perche' non c'e' niente da
+          aprire, e un id inventato nemmeno.
+        */
+        model.addAttribute("openSession", seduta);
         // Con le date segnate sopra: "su home risulta la gara fissata, in attivita' programmate no".
         // La domenica della gara diceva RIPOSO, che e' la cosa piu' sbagliata che una colonna possa
         // dire di quel giorno. Lette una volta sola per pagina - vedi "marked" qui sotto - e passate
@@ -186,7 +201,7 @@ public class PlannedSessionController {
         // casella porta qui perche' qui c'e' il modulo. Era un difetto vero della divisione - il
         // calendario apriva un modulo che nel frattempo si era spostato - e l'ha trovato un test che
         // cercava th:value="${chosenDay}" dove non c'era piu'.
-        agenda(day, null, model);
+        agenda(day, null, null, model);
         return "training/weekly";
     }
 

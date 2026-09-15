@@ -73,7 +73,9 @@ class OneSessionAtATimeTest {
 
         int none = page.indexOf("id=\"agenda-open-none\"");
         assertThat(none).as("il radio «nessuno» c'è").isGreaterThan(0);
-        assertThat(page).contains("class=\"agenda-manage-toggle\" checked");
+        // Scelto quando NON si arriva da un riquadro della home: se ci si arriva, a nascere aperta
+        // e' la seduta che il collegamento porta con se'. Vedi TapADayOnTheHomeTest.
+        assertThat(page).contains("class=\"agenda-manage-toggle\" th:checked=\"${openSession == null}\"");
         assertThat(none)
                 .as("e viene prima dei pannelli, come tutti gli altri del gruppo")
                 .isLessThan(page.indexOf("th:id=\"'manage-' + ${booked.id()}\""));

@@ -183,11 +183,30 @@ class TapADayOnTheHomeTest {
     @Test
     @DisplayName("il riquadro porta alla programmazione settimanale, dritto alla griglia")
     void theBoxLinksToTheWeeklyEditor() throws IOException {
-        assertThat(withoutMarkupComments(read(STRIP)))
-                .contains("<a class=\"next-planned-edit\" th:href=\"@{/planned} + '#settimana'\"")
+        String page = withoutMarkupComments(read(STRIP));
+        assertThat(page)
+                .contains("<a class=\"next-planned-edit\"")
                 .contains("th:text=\"#{next.planned.edit}\"");
+        // E porta la seduta con se': "deve aprirmi «la tua settimana» con l'attivita' di corsa
+        // giovedi' aperta e modificabile". La prima del giorno, perche' quello che si tocca sulla
+        // home e' la colonna - il riquadro parla della giornata.
+        assertThat(page)
+                .contains("th:with=\"first=${plan.isEmpty()} ? null : ${plan.sessions()[0]}\"")
+                .contains("@{/planned(seduta=${first != null ? first.id() : null})} + '#settimana'");
         assertThat(read(Path.of("src/main/resources/messages_it.properties")))
-                .contains("next.planned.edit=Modifica o sposta attività");
+                .contains("next.planned.edit=Modifica, elimina o sposta attività");
+
+        // E di la' quella seduta nasce aperta, invece del radio "nessuno".
+        String agenda = withoutMarkupComments(
+                read(Path.of("src/main/resources/templates/training/planned.html")));
+        assertThat(agenda)
+                .contains("th:checked=\"${openSession != null and openSession.equals(booked.id())}\"")
+                .as("e il «nessuno» si fa da parte quando si arriva con una seduta")
+                .contains("class=\"agenda-manage-toggle\" th:checked=\"${openSession == null}\"");
+        assertThat(read(Path.of(
+                        "src/main/java/app/hybrx/controller/PlannedSessionController.java")))
+                .contains("@RequestParam(required = false) UUID seduta")
+                .contains("model.addAttribute(\"openSession\", seduta);");
     }
 
     /**

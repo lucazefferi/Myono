@@ -156,9 +156,13 @@ class OneDayOnePillTest {
                 .contains("<div class=\"next-planned week-plan\"")
                 .contains("${plan.nearnessKey(today)}")
                 .contains("${plan.dayName(#locale)} + ' ' + ${plan.dayLabel()}");
+        // Il ciclo sta su un th:block che non emette un tag suo: da quando ogni seduta porta anche
+        // la propria nota, dentro al ciclo ci sono DUE righe e un solo <span> non le conterrebbe
+        // entrambe senza metterle sulla stessa riga.
         assertThat(card)
                 .as("e il ciclo delle sedute e' dentro, non intorno al riquadro")
-                .contains("<span class=\"next-planned-what\" th:each=\"booked : ${plan.sessions()}\">");
+                .contains("<th:block th:each=\"booked : ${plan.sessions()}\">")
+                .contains("<span class=\"next-planned-what\">");
         assertThat(card)
                 .as("un giorno vuoto lo dice, invece di aprire un riquadro senza righe")
                 .contains("th:if=\"${plan.isEmpty()}\"");

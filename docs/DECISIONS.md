@@ -7813,3 +7813,67 @@ Due cose da tenere:
 - Adesso c'è un test che **conta la profondità** e verifica che `strip` si chiuda prima delle tre
   definizioni che lo seguono. È una cosa che si vede solo rendendo, e infatti l'ha trovata il
   rendering — ma un conteggio la trova in un millesimo del tempo.
+
+---
+
+## 2026-09-15 (47) — Lo stesso venerdì, le stesse parole, e un collegamento che si ricorda da dove viene
+
+Tre correzioni, e due sono la stessa: **due superfici che parlano della stessa seduta devono dirne le
+stesse cose, e passare dall'una all'altra non deve costare una scelta rifatta.**
+
+### Il riquadro della home diceva meno del pannello
+
+*«Toccare un'attività dalla settimana in home deve aprire e mostrare le stesse informazioni che
+vengono mostrate toccandola in programmazione settimanale.»*
+
+Il pannello su `/planned` mostra la nota della seduta — *«Fondo lento · 5 km @ 5:55»*, quella che il
+generatore scrive quando porta il programma sul calendario — e il riquadro della home no. Lo stesso
+venerdì diceva due cose diverse a seconda di dove lo si guardava: sulla home *«Corsa 5 km»*, che
+è vero e non basta per sapere se domani si va piano o forte.
+
+Adesso il riquadro porta la stessa riga, con lo stesso peso. Il ciclo è passato da uno `<span>` a un
+`<th:block>` che non emette un tag suo: dentro ci sono **due** righe per seduta, e un solo `<span>`
+le avrebbe messe sulla stessa.
+
+### Il collegamento arrivava a mani vuote
+
+*«Se tocco la corsa del giovedì nella home e seleziono "modifica, elimina o sposta attività" deve
+aprirmi "la tua settimana" con l'attività di corsa giovedì aperta e modificabile.»*
+
+Il collegamento portava a `/planned#settimana` e basta: si arrivava su sette colonne tutte chiuse e
+bisognava **ritrovare da sé la seduta da cui si era partiti**. Cioè rifare, in un posto diverso, la
+scelta appena fatta.
+
+Adesso porta `?seduta=<id>`, e di là quel radio nasce scelto invece del «nessuno». Il pannello si
+apre e il cerchio si accende da solo — l'evidenziazione gira su `change` *e* all'arrivo, e questa è la
+prima volta che quella seconda chiamata serve davvero.
+
+**La prima seduta del giorno, quando ce n'è più d'una.** Quello che si tocca sulla home è la colonna,
+non una sagoma dentro di essa: il riquadro parla della giornata — è stato chiesto così — e il
+collegamento apre da dove si comincia a guardarla. Le altre sono a un tocco, nella stessa griglia.
+
+**Niente parametro su un giorno vuoto:** il collegamento resta e porta alla griglia, che è dove si
+programma, ma non finge di aprire una seduta che non c'è.
+
+**L'id non si verifica, ed è voluto.** L'unico effetto di quel valore è quale radio della pagina nasce
+scelto, e quei radio esistono soltanto per le sedute che la pagina ha già letto — tutte dell'atleta,
+perché la lettura le filtra per lui come ogni altra. Un id altrui non apre niente perché non c'è
+niente da aprire; un id inventato nemmeno. L'ownership sta nella query, come sempre, e non serve una
+seconda guardia che dica la stessa cosa in un posto in cui potrebbe smettere di dirla.
+
+### «A» non è un'istruzione
+
+*«Quando apri deve esserci scritto "sposta l'icona o scegli in che giorno spostarla" sopra al box per
+selezionare la data.»*
+
+C'era scritto **A**. È l'etichetta giusta per una tendina dentro un modulo di spostamento e non dice
+niente a chi ha appena aperto un pannello: sopra una tendina che contiene già il giorno di adesso,
+«A» si legge come il titolo di un campo compilato, cioè come qualcosa da non toccare.
+
+La frase nomina **tutte e due le strade**, ed è la ragione per cui vale la pena spendere due righe: il
+trascinamento è il gesto più veloce ma non ha niente che lo annunci lì dentro, e la tendina è l'unica
+visibile. Dirle insieme è anche il modo di dire che portano allo stesso posto.
+
+Resta un `<label>` legato alla tendina — è una frase, ma è ancora l'etichetta di quel campo, e
+toccarla deve aprirlo come prima. In tondo e non in maiuscoletto: le etichette di questo foglio sono
+maiuscole condensate, e una frase intera scritta così si legge una lettera per volta.

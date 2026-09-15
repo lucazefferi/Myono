@@ -267,30 +267,59 @@
                           th:text="${plan.dayName(#locale)} + ' ' + ${plan.dayLabel()}">Thursday 14/08</span>
                 </span>
 
-                <!--/* Una riga per seduta, con la propria ora accanto: l'ora in cima, accanto al giorno,
-                     con due sedute dichiarerebbe l'orario della prima sopra tutte e due. */-->
-                <span class="next-planned-what" th:each="booked : ${plan.sessions()}">
-                    <span th:text="#{'sport.' + ${booked.sportSuffix()}}">Running</span>
-                    <span th:if="${booked.hasDistance()}"
-                          th:text="${booked.distanceLabel(#locale)} + ' km'">8 km</span>
-                    <span th:if="${booked.hasDuration()}"
-                          th:text="#{planned.minutes(${booked.durationMin()})}">60 min</span>
-                    <span th:if="${booked.hasPlan()}"
-                          th:text="#{next.planned.plan(${booked.planName()})}">Push Day schedule</span>
-                    <span class="muted" th:if="${booked.hasTime()}"
-                          th:text="#{next.planned.at(${booked.timeLabel()})}">at 18:30</span>
-                </span>
+                <!--/* Una riga per seduta, con la propria ora accanto: l'ora in cima, accanto al
+                     giorno, con due sedute dichiarerebbe l'orario della prima sopra tutte e due.
+
+                     E SOTTO, COSA E' PREVISTO. "Toccare un'attivita' dalla settimana in home deve
+                     aprire e mostrare le stesse informazioni che vengono mostrate toccandola in
+                     programmazione settimanale." E' la nota della seduta - "Fondo lento - 5 km @
+                     5:55" - quella che il generatore ci scrive quando porta il programma sul
+                     calendario: il pannello su /planned la mostrava e questo riquadro no, quindi lo
+                     stesso venerdi' diceva due cose diverse a seconda di dove lo si guardava. */-->
+                <th:block th:each="booked : ${plan.sessions()}">
+                    <span class="next-planned-what">
+                        <span th:text="#{'sport.' + ${booked.sportSuffix()}}">Running</span>
+                        <span th:if="${booked.hasDistance()}"
+                              th:text="${booked.distanceLabel(#locale)} + ' km'">8 km</span>
+                        <span th:if="${booked.hasDuration()}"
+                              th:text="#{planned.minutes(${booked.durationMin()})}">60 min</span>
+                        <span th:if="${booked.hasPlan()}"
+                              th:text="#{next.planned.plan(${booked.planName()})}">Push Day schedule</span>
+                        <span class="muted" th:if="${booked.hasTime()}"
+                              th:text="#{next.planned.at(${booked.timeLabel()})}">at 18:30</span>
+                    </span>
+                    <span class="next-planned-plan" th:if="${booked.hasNote()}"
+                          th:text="${booked.note()}">Fondo lento · 5 km @ 5:55</span>
+                </th:block>
 
                 <!--/* Un giorno senza niente lo dice, invece di aprire un riquadro vuoto: una colonna
                      che si tocca e non risponde si legge come un guasto, non come "niente da fare". */-->
                 <span class="next-planned-what" th:if="${plan.isEmpty()}"
                       th:text="#{next.planned.nothing}">Nothing planned.</span>
 
-                <!--/* "Un link «modifica o sposta attivita'» che rimanda alla programmazione settimanale
-                     per poterla spostare, annullare o modificare nei suoi dettagli." Dritto alla griglia
-                     della settimana, non in cima alla pagina: un collegamento che scarica una pagina e la
-                     lascia scorrere dall'inizio e' un collegamento a cui bisogna credere. */-->
-                <a class="next-planned-edit" th:href="@{/planned} + '#settimana'"
+                <!--/*
+                  "Un link «modifica, elimina o sposta attivita'» che rimanda alla programmazione
+                  settimanale." Dritto alla griglia e non in cima alla pagina: un collegamento che
+                  scarica una pagina e la lascia scorrere dall'inizio e' un collegamento a cui bisogna
+                  credere.
+
+                  E PORTA LA SEDUTA CON SE'. "Se tocco la corsa del giovedi' nella home e seleziono
+                  modifica, elimina o sposta attivita' deve aprirmi «la tua settimana» con l'attivita'
+                  di corsa giovedi' aperta e modificabile." Senza l'id, di la' si arrivava su sette
+                  colonne tutte chiuse e bisognava ritrovare da se' la seduta da cui si era partiti -
+                  cioe' rifare la stessa scelta una seconda volta.
+
+                  LA PRIMA DEL GIORNO, quando ce n'e' piu' d'una: quello che si tocca sulla home e' la
+                  colonna, non una sagoma dentro di essa, quindi il riquadro parla della giornata e il
+                  collegamento apre da dove si comincia a guardarla. Le altre sono a un tocco, nella
+                  stessa griglia.
+
+                  Niente parametro su un giorno vuoto: il collegamento resta e porta alla griglia, che
+                  e' dove si programma - ma non finge di aprire una seduta che non c'e'.
+                */-->
+                <a class="next-planned-edit"
+                   th:with="first=${plan.isEmpty()} ? null : ${plan.sessions()[0]}"
+                   th:href="@{/planned(seduta=${first != null ? first.id() : null})} + '#settimana'"
                    th:text="#{next.planned.edit}">Move or change it</a>
             </div>
 
