@@ -8687,6 +8687,9 @@ body.is-dragging-session * {
 }
 .agenda-day {
   min-width: 0;
+  /* Perche' il puntino della data segnata possa stare in un angolo invece che in fila con il resto:
+     vedi .agenda-day-event qui sotto. */
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -8701,6 +8704,45 @@ body.is-dragging-session * {
   box-shadow: var(--lift-edge-xs), 0 1px 2px rgba(0, 0, 0, .20);
 }
 .agenda-day-today { border-color: var(--accent); }
+
+/* ---------- la colonna con una gara, un test, un rientro ----------
+
+   "Su home risulta la gara fissata, in attivita' programmate no." La striscia della home le aveva da
+   sempre e il calendario del mese anche; questa griglia no, e la domenica della gara diceva RIPOSO.
+
+   Il secondo colore del marchio e non l'accento, come nella striscia della home: qui dentro
+   l'accento vuol dire "allenamento" - il cerchio della seduta aperta, il bordo di oggi - e una data
+   segnata e' un'altra famiglia di cose. La faccia tinta si porta dietro il fianco tinto: e' la
+   stessa materia, ed e' tutto il senso dello spessore del proprio colore. */
+/* DUE NOMI E NON UNO, e la prima stesura ne usava uno solo per tutti e due: il puntino era
+   .agenda-day-event come la colonna che lo contiene. Il risultato non e' stato un colore sbagliato,
+   e' stata la colonna della domenica larga sette pixel e in posizione assoluta sopra il titolo della
+   carta - perche' le regole del puntino le prendeva anche lei. Visto rendendo, in un colpo d'occhio.
+   La striscia della home tiene i due nomi separati da sempre (.week-day-event e .week-event), ed e'
+   la ragione per cui li' non e' mai successo. */
+.agenda-day-mark {
+  position: absolute;
+  left: -1px;
+  top: -1px;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--accent-2);
+}
+.agenda-day-event {
+  border-color: color-mix(in srgb, var(--accent-2) 55%, transparent);
+  --solid: color-mix(in srgb, var(--accent-2) 9%, var(--field));
+  background: var(--metal-face);
+}
+/* La sagoma della gara, nel colore della stella: una gara di domenica non e' una seduta programmata
+   per domenica, e con lo stesso rosa si leggerebbe come un allenamento in piu' da fare. */
+.agenda-event-sport {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent-2);
+}
+.agenda-event-sport .ico { width: 17px; height: 17px; }
 /* Il giorno sotto il dito mentre si trascina. Il bordo non basta piu' come nella lista - a quaranta
    pixel di larghezza un bordo acceso e' un filo - quindi la faccia si tinge. */
 .agenda-day.is-target {

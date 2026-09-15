@@ -953,11 +953,61 @@ public class PlannedSessionService {
      * @param sessions what is planned on it, which is empty for most days of most weeks and that is
      *                 the point of drawing them
      */
-    public record AgendaDay(LocalDate day, List<PlannedSessionView> sessions) {
+    public record AgendaDay(LocalDate day, List<PlannedSessionView> sessions,
+            List<app.hybrx.dto.AthleteEventView> events) {
 
-        /** Nothing on the row at all. */
+        /** Una colonna senza date segnate, che e' il caso normale. Le attacca {@link #withEvents}. */
+        public AgendaDay(LocalDate day, List<PlannedSessionView> sessions) {
+            this(day, sessions, List.of());
+        }
+
+        /**
+         * Le date segnate che cadono su questa colonna.
+         *
+         * <p><b>Segnalato cosi':</b> <i>"su home risulta la gara fissata, in attivita' programmate
+         * no."</i> La striscia della home le aveva da sempre - <i>"rendi evidente dove ho fissato un
+         * evento"</i> - e il calendario del mese anche; questa griglia, che e' la stessa settimana
+         * disegnata allo stesso modo, no. La domenica della gara diceva <b>RIPOSO</b>.
+         *
+         * <p>Attaccate dopo e non lette qui, come per il calendario del mese: le date segnate si
+         * leggono una volta sola per pagina e si distribuiscono. Tre letture della stessa tabella
+         * nella stessa pagina sono tre risposte che un giorno non coincidono.
+         */
+        public AgendaDay withEvents(List<app.hybrx.dto.AthleteEventView> marked) {
+            if (marked == null || marked.isEmpty()) {
+                return this;
+            }
+            return new AgendaDay(day, sessions, marked.stream()
+                    .filter(event -> event.eventOn().equals(day))
+                    .toList());
+        }
+
+        /** Se su questa colonna c'e' una data segnata. */
+        public boolean hasEvent() {
+            return !events.isEmpty();
+        }
+
+        /**
+         * I titoli delle date di questa colonna, uniti, per l'etichetta letta ad alta voce.
+         *
+         * <p>La colonna mostra un puntino e una sagoma: da soli non direbbero niente a chi non vede
+         * il colore, e "20" letto senza "10k Manesseno" e' il numero di un giorno qualunque.
+         */
+        public String eventTitles() {
+            return events.stream().map(app.hybrx.dto.AthleteEventView::title)
+                    .collect(java.util.stream.Collectors.joining(", "));
+        }
+
+        /**
+         * Niente in programma <b>e</b> niente segnato.
+         *
+         * <p>La gara conta: una domenica con una gara sopra non e' riposo, ed e' esattamente quello
+         * che la colonna diceva. Che poi non ci sia una seduta scritta e' vero e non c'entra - non e'
+         * la seduta a mancare, e' la giornata a essere gia' occupata dalla cosa piu' importante del
+         * mese.
+         */
         public boolean isFree() {
-            return sessions.isEmpty();
+            return sessions.isEmpty() && events.isEmpty();
         }
 
         public boolean isToday(LocalDate today) {

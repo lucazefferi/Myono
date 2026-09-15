@@ -7696,3 +7696,51 @@ parte «per non toccare le frecce». Le frecce, però, stanno sulla riga del tit
 cinquantadue pixel tolti alla griglia hanno stretto tutte e sette le colonne, e i puntini delle
 sedute sono finiti addosso ai numeri dei giorni. Quello che deve stare lontano dalle frecce è il
 titolo, e ci sta da solo perché è centrato.
+
+---
+
+## 2026-09-15 (45) — La gara c'era ovunque tranne dove si programma
+
+*«Su home risulta la gara fissata, in attività programmate no.»*
+
+Tre superfici mostrano la stessa settimana: la striscia della home, il calendario del mese e la
+griglia di «La tua settimana». Le prime due avevano le date segnate da sempre — *«rendi evidente dove
+ho fissato un evento»*, *«anche lì evidenzia dove ho fissato un evento»* — e la terza, che è arrivata
+dopo ed è disegnata **come la prima**, non le ha mai ricevute.
+
+**E non era una mancanza silenziosa.** `isFree()` guardava solo le sedute programmate, quindi la
+domenica della gara diceva **RIPOSO**: non «non c'è niente», proprio *riposo*, sul giorno più
+importante del mese. Una mancanza che si presenta come un'affermazione è peggio di un buco.
+
+Adesso `AgendaDay` porta le sue date segnate, con lo stesso meccanismo del calendario del mese —
+`withEvents(marked)` attaccato dopo, non letto dentro. **Le date si leggono una volta sola per
+pagina** e si distribuiscono alle due griglie: due letture della stessa tabella nella stessa pagina
+sono due risposte che un giorno non coincidono, ed è la stessa scelta che la home fa già per le sue
+tre.
+
+`isFree()` conta anche le gare, ed è la parte che vale la pena scrivere: che non ci sia una seduta
+programmata è vero e non c'entra. Non è la seduta a mancare — è la giornata a essere già occupata
+dalla cosa per cui esiste tutto il resto.
+
+Il segno è quello della striscia della home, **nel secondo colore del marchio e non nell'accento**:
+qui dentro l'accento vuol dire «allenamento» — il cerchio della seduta aperta, il bordo di oggi — e
+una data segnata è un'altra famiglia di cose. Con lo stesso rosa si leggerebbe come una seduta in più
+da fare, che è il contrario di ciò che dice. Non è trascinabile e non apre una scheda: non è una
+seduta, e si corregge da dove le date segnate vivono.
+
+### Un nome per due cose, e la colonna è finita sopra il titolo
+
+La prima stesura chiamava `agenda-day-event` **sia la colonna sia il puntino** nel suo angolo. Il
+risultato non è stato un colore sbagliato: le regole del puntino le ha prese anche la colonna, che è
+diventata larga sette pixel e in posizione assoluta sopra il titolo della carta.
+
+Vale la pena notarlo perché la cura era già scritta altrove: la striscia della home tiene i due nomi
+separati da sempre (`week-day-event` per la colonna, `week-event` per il puntino), ed è la ragione
+per cui lì non è mai successo. `StylesheetClashTest` non poteva vederlo — sorveglia le classi
+*definite due volte*, e qui la classe era una sola usata per due cose diverse. L'ha trovato il
+rendering, come le ultime quattro volte.
+
+**La regola generale, che a questo punto ha pagato abbastanza per essere scritta:** quando una
+superficie nuova viene disegnata «come» una che c'è già, quello che si copia è l'aspetto — i dati che
+la vecchia riceve non arrivano da soli, e le differenze si vedono solo sul caso raro. Qui il caso
+raro era una gara in settimana.

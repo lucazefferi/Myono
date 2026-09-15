@@ -258,6 +258,64 @@ class TheDatesTheyMarkedTest {
         assertThat(week.days().get(2).events().get(0).title()).isEqualTo("Mezza di Verona");
     }
 
+    /**
+     * E anche sulla griglia della settimana, che era l'unica delle tre a non saperne niente.
+     *
+     * <p><b>Segnalato così:</b> <i>"su home risulta la gara fissata, in attività programmate no."</i>
+     * La striscia della home le aveva da sempre e il calendario del mese anche; questa griglia — che
+     * è la stessa settimana disegnata allo stesso modo, una carta più sotto — no.
+     *
+     * <p>E non era una mancanza silenziosa: la colonna diceva <b>RIPOSO</b> sulla domenica della
+     * gara, che è la cosa più sbagliata che si possa dire di quel giorno.
+     */
+    @Test
+    @DisplayName("la colonna della settimana con una gara la mostra, e non dice più riposo")
+    void theWeekColumnShowsTheRace() {
+        LocalDate sunday = TODAY.plusDays(5);
+        AthleteEventView race = event(sunday, EventKind.RACE, "10k Manesseno");
+
+        var free = new PlannedSessionService.AgendaDay(sunday, List.of());
+        assertThat(free.isFree()).as("senza niente è riposo").isTrue();
+
+        var withRace = free.withEvents(List.of(race));
+        assertThat(withRace.hasEvent()).isTrue();
+        assertThat(withRace.eventTitles()).isEqualTo("10k Manesseno");
+        assertThat(withRace.isFree())
+                .as("una domenica con una gara sopra non è riposo")
+                .isFalse();
+
+        assertThat(new PlannedSessionService.AgendaDay(TODAY, List.of()).withEvents(List.of(race))
+                        .hasEvent())
+                .as("e la gara sta sulla sua colonna, non su tutte")
+                .isFalse();
+    }
+
+    /**
+     * Il puntino e la colonna hanno <b>due nomi diversi</b>, e la prima stesura gliene dava uno solo.
+     *
+     * <p>Non è uscito un colore sbagliato: è uscita la colonna della domenica larga sette pixel e in
+     * posizione assoluta sopra il titolo della carta, perché le regole del puntino le prendeva anche
+     * lei. La striscia della home tiene i due nomi separati da sempre — {@code week-day-event} e
+     * {@code week-event} — ed è la ragione per cui lì non è mai successo.
+     */
+    @Test
+    @DisplayName("il puntino e la colonna che lo contiene non condividono il nome")
+    void theDotAndItsColumnDoNotShareAName() throws IOException {
+        String page = read(Path.of("src/main/resources/templates/training/planned.html"));
+
+        assertThat(page)
+                .contains("<span class=\"agenda-day-mark\" th:if=\"${slot.hasEvent()}\">")
+                .contains("(${slot.hasEvent()} ? 'agenda-day-event ' : '')");
+
+        String css = read(Path.of("src/main/resources/static/css/app.css"));
+        int dot = css.indexOf(".agenda-day-mark {");
+        assertThat(dot).isGreaterThan(0);
+        assertThat(css.substring(dot, css.indexOf('}', dot)))
+                .as("il puntino è quello che si stacca in un angolo")
+                .contains("position: absolute")
+                .contains("width: 7px");
+    }
+
     /** E lo stesso sul calendario del mese: <i>"anche lì evidenzia dove ho fissato un evento"</i>. */
     @Test
     @DisplayName("la casella del mese si accende solo sul giorno della data segnata")
