@@ -84,6 +84,15 @@ class HealthSyncIT extends DatabaseIntegrationTestBase {
     }
 
     @Test
+    void connectionsRendersTheOptInCardWithExternalCspCompatibleAssets() throws Exception {
+        var response = mvc.perform(get("/connections").with(user(first)))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        assertThat(response).contains("data-health-card", "data-health-consent", "data-health-confirm",
+                "/css/health-sync.css", "/js/health-sync.js", "data-health-sync disabled");
+        assertThat(response).doesNotContain("??health.");
+    }
+
+    @Test
     void replayIsIdempotentAndOtherAthletesCannotReadOrDeleteTheData() throws Exception {
         var read = context(first);
         String payload = body(read, 1234);
@@ -110,7 +119,8 @@ class HealthSyncIT extends DatabaseIntegrationTestBase {
         mvc.perform(get("/api/health/steps").servletPath("/api/health/steps"))
                 .andExpect(status().is3xxRedirection());
         mvc.perform(post("/api/health/context").servletPath("/api/health/context").with(user(first)))
-                .andExpect(status().isForbidden());
+                // The application's anonymous CSRF handler returns a fresh login instead of a dead-end 403.
+                .andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/login?expired"));
     }
 
     @Test
