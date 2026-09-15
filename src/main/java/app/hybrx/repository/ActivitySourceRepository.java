@@ -109,7 +109,8 @@ public class ActivitySourceRepository {
                 WHERE activity_sources.activity_id = EXCLUDED.activity_id
                 """,
                 UUID.randomUUID(), userId, activityId, provider, blankToNull(source.externalId()),
-                bounded(originalAppId, 200), providerModifiedAt, source.startTime(), source.sportType(),
+                bounded(originalAppId, 200), timestamp(providerModifiedAt), timestamp(source.startTime()),
+                source.sportType(),
                 bounded(title, 120), source.durationSeconds(), source.movingTimeSeconds(),
                 source.distanceMeters(), source.avgHeartRate(), source.maxHeartRate(),
                 source.avgPaceSecondsPerKm(), source.avgPowerWatts(), source.maxPowerWatts(),
@@ -167,7 +168,7 @@ public class ActivitySourceRepository {
         return jdbc.update("""
                 UPDATE activity_sources SET start_time = ?, observed_at = now()
                 WHERE user_id = ? AND provider = ? AND external_id = ?
-                """, startTime, userId, provider(provider), externalId) == 1;
+                """, timestamp(startTime), userId, provider(provider), externalId) == 1;
     }
 
     /** Removes every observation from one provider and returns affected canonical activities. */
@@ -238,6 +239,10 @@ public class ActivitySourceRepository {
     private static Instant instant(ResultSet rs, String column) throws SQLException {
         Timestamp value = rs.getTimestamp(column);
         return value == null ? null : value.toInstant();
+    }
+
+    private static Timestamp timestamp(Instant value) {
+        return value == null ? null : Timestamp.from(value);
     }
 
     private static Double number(java.math.BigDecimal value) {

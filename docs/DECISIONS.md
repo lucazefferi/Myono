@@ -8071,6 +8071,9 @@ dal prodotto. Non viene conservato il payload grezzo del provider. L'identità e
 `(user_id, provider, external_id)` e ogni query porta comunque `user_id`. Anche il vincolo esterno
 è composto da `(user_id, activity_id)`: il database rifiuta quindi una osservazione che tenti di
 collegare il tenant di un atleta all'attività di un altro, anche in presenza di un errore applicativo.
+Gli istanti entrano nel JDBC come `Timestamp` espliciti: il driver PostgreSQL non inferisce il tipo
+SQL di `java.time.Instant`. È solo un adattamento del protocollo di persistenza, non una conversione
+di fuso; l'istante UTC rimane invariato.
 
 Il merge continua a lasciare stabile la riga canonica, ma non scrive più nuovi valori in
 `merged_external_id`: registra invece una fonte senza limite numerico. Orario e disciplina trovano
