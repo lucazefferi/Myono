@@ -12,6 +12,7 @@ import app.hybrx.event.ActivityImportedEvent;
 import app.hybrx.model.Activity;
 import app.hybrx.model.SportType;
 import app.hybrx.repository.ActivityRepository;
+import app.hybrx.repository.ActivitySourceRepository;
 import app.hybrx.util.IdGenerator;
 import java.math.BigDecimal;
 import java.util.List;
@@ -61,7 +62,7 @@ class ManualActivityTest {
 
         service = new ManualActivityService(activities, ids, new ManualEffort(new TrainingLoadCalculator()),
                 users, language, messages, events,
-                new DuplicateWorkoutMerge(activities));
+                new DuplicateWorkoutMerge(activities, mock(ActivitySourceRepository.class)));
     }
 
 

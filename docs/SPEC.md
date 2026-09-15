@@ -502,6 +502,13 @@ informativo senza vendor lock-in.
 > o di allenamenti, nessun uso dei passi nel coach. Compilazione e prove su dispositivi restano gate
 > prima dell'attivazione; OAuth Strava nella WebView richiede un ritorno dedicato ancora da realizzare.
 
+> **[v1.3] (2026-09-15)** La predisposizione basata su un solo `merged_external_id` è sostituita da
+> `activity_sources` (V86): ogni registrazione normalizzata conserva provider, identità e metriche,
+> mentre `activities` resta la proiezione canonica letta dal prodotto. La rimozione di una fonte
+> ricostruisce la riga dalle osservazioni rimaste e una terza fonte non richiede nuove colonne. In
+> questa fase il modello e gli import esistenti sono resi compatibili; la lettura dei workout dal
+> telefono resta dietro il successivo contratto nativo v2.
+
 ### RF-20 — Il coach sulle schede della home
 
 - Ogni scheda della home può portare un commento scritto dal coach su quel dato, e ogni scheda ha la
@@ -928,7 +935,8 @@ Sintesi delle entità:
 | Tabella | Ruolo | Note |
 |---|---|---|
 | `users` | Account e profilo atleta | UNIQUE su `lower(email)`; `health_consent_at` traccia il consenso art. 9 |
-| `activities` | Riepilogo di una sessione | UNIQUE `(user_id, source, external_id)` per l'idempotenza; indice `(user_id, start_time DESC)` |
+| `activities` | Proiezione canonica di una sessione | Una riga economica per dashboard, storico e coach; indice `(user_id, start_time DESC)` |
+| `activity_sources` | Osservazioni normalizzate dei provider | UNIQUE parziale `(user_id, provider, external_id)`; più fonti possono alimentare una attività |
 | `import_jobs` | Coda di lavoro degli upload | UNIQUE `(user_id, file_sha256)`; indice parziale sui `PENDING` |
 | `telemetry_samples` | Hypertable TimescaleDB | Chunk da 7 giorni, compressione dopo 30 |
 | `ai_memory` | Memoria semantica (pgvector) | Indice HNSW, metrica coseno |
@@ -1873,8 +1881,9 @@ Integrazione tramite aggregatori (es. Terra API) o API ufficiali dei vendor in m
 **webhook**: il provider invia i dati alla piattaforma quando l'utente si allena; niente
 polling né credenziali utente da custodire.
 
-- **Già predisposto**: `activities.source` + UNIQUE `(user_id, source, external_id)` per
-  il dedup; pipeline di ingestione idempotente; separazione identità.
+- **Già predisposto [v1.3]**: `activity_sources` separa le identità dei provider dalla proiezione
+  canonica `activities`; l'indice parziale su `(user_id, provider, external_id)` rende l'ingestione
+  idempotente e più osservazioni possono descrivere lo stesso allenamento.
 - **Da aggiungere**: tabella `provider_connections` (token cifrati AES-GCM); endpoint
   `POST /api/webhooks/{provider}` pubblico ma verificato con firma HMAC, risposta 200
   immediata e accodamento su `import_jobs`; riconciliazione periodica per i webhook persi.

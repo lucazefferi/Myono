@@ -72,6 +72,7 @@ public class AccountResetRepository {
         "macro_cycles",
         "telemetry_samples",
         "import_jobs",
+        "activity_sources",
         "activities",
         "workout_sessions",
         "training_plans",

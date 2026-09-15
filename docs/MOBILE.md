@@ -113,8 +113,10 @@ before increasing the window or using imports elsewhere.
 - Check store privacy disclosures, Apple HealthKit entitlement and App Review, Android Health
   Connect permissions declaration and privacy-policy activity on the actual signed release.
   Shipping a remote web container does not guarantee acceptance by either store.
-- Workouts and automatic/background sync remain later phases. Multi-source workout deduplication
-  must be redesigned before adding a third source to the current Strava/FIT merge model.
+- Workouts and automatic/background sync remain later phases. V86 introduces normalized
+  `activity_sources` behind the canonical activity and removes the two-provider ceiling; the native
+  workout contract, permissions, incremental cursors and signed-device validation are still gates
+  before any workout is read from HealthKit or Health Connect.
 
 References: [Capacitor configuration](https://capacitorjs.com/docs/config),
 [Android Health Connect](https://developer.android.com/health-and-fitness/guides/health-connect),

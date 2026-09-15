@@ -4,14 +4,21 @@ package app.hybrx.service;
 
 import app.hybrx.dto.NewActivity;
 import app.hybrx.exception.NotFoundException;
+import app.hybrx.event.ActivityChangedEvent;
 import app.hybrx.event.ActivityRemovedEvent;
 import app.hybrx.model.Activity;
 import app.hybrx.repository.ActivityRepository;
+import app.hybrx.repository.ActivitySourceRepository;
+import app.hybrx.repository.ActivitySourceRepository.StoredSource;
 import app.hybrx.util.IdGenerator;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.Instant;
+import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
+import java.util.function.Function;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -33,13 +40,15 @@ public class ActivityService {
     private static final Logger log = LoggerFactory.getLogger(ActivityService.class);
 
     private final ActivityRepository activities;
+    private final ActivitySourceRepository sources;
     private final IdGenerator idGenerator;
     private final DuplicateWorkoutMerge merge;
     private final ApplicationEventPublisher events;
 
-    public ActivityService(ActivityRepository activities, IdGenerator idGenerator,
-            DuplicateWorkoutMerge merge, ApplicationEventPublisher events) {
+    public ActivityService(ActivityRepository activities, ActivitySourceRepository sources,
+            IdGenerator idGenerator, DuplicateWorkoutMerge merge, ApplicationEventPublisher events) {
         this.activities = activities;
+        this.sources = sources;
         this.idGenerator = idGenerator;
         this.merge = merge;
         this.events = events;
@@ -53,6 +62,14 @@ public class ActivityService {
      */
     @Transactional
     public UUID create(UUID userId, NewActivity source) {
+        Objects.requireNonNull(userId, "userId");
+        Objects.requireNonNull(source, "source");
+        // The source table is now the durable idempotency key. It also covers a provider folded
+        // into a row whose canonical source belongs to somebody else.
+        var existing = sources.findActivityId(userId, source.source(), source.externalId());
+        if (existing.isPresent()) {
+            return existing.get();
+        }
         // The same workout can reach us twice: finished in the application, then synced from a
         // provider that also recorded it. Merging here rather than filtering on every read is what
         // keeps the week's totals honest without touching fourteen queries - see DuplicateWorkoutMerge.
@@ -87,6 +104,7 @@ public class ActivityService {
         // INSERT until the transaction commits, so the telemetry rows would hit a foreign key
         // pointing at an activity the database cannot see yet.
         activities.saveAndFlush(activity);
+        sources.record(userId, activity.getId(), source);
         log.debug("Stored activity {} for user {}", activity.getId(), userId);
         return activity.getId();
     }
@@ -131,8 +149,13 @@ public class ActivityService {
      */
     @Transactional
     public long deleteAllFromSource(UUID userId, String source) {
-        long removed = activities.deleteByUserIdAndSource(userId, source);
-        log.info("Deleted {} {} activities for user {}", removed, source, userId);
+        List<UUID> affected = sources.deleteProvider(userId, source);
+        affected.forEach(activityId -> reconcileAfterSourceRemoval(userId, activityId));
+        // Compatibility for a row created by an old/direct writer before V86 and never observed by
+        // another provider. Normal operation records every new provider-backed row above.
+        long legacy = activities.deleteByUserIdAndSource(userId, source);
+        long removed = affected.size() + legacy;
+        log.info("Removed {} {} source observations for user {}", removed, source, userId);
         return removed;
     }
 
@@ -145,11 +168,119 @@ public class ActivityService {
      */
     @Transactional
     public boolean deleteFromSource(UUID userId, String source, String externalId) {
-        boolean removed = activities.deleteByUserIdAndSourceAndExternalId(userId, source, externalId) > 0;
-        if (removed) {
-            log.info("Deleted {} activity {} for user {}", source, externalId, userId);
+        var affected = sources.deleteOne(userId, source, externalId);
+        if (affected.isPresent()) {
+            reconcileAfterSourceRemoval(userId, affected.get());
+            log.info("Removed {} observation {} for user {}", source, externalId, userId);
+            return true;
         }
-        return removed;
+        // A legacy secondary id cannot be attributed safely because merged_external_id did not
+        // store a provider. Primary legacy rows can still be removed with their explicit source.
+        var legacyActivity = activities.findByUserIdAndSourceAndExternalId(userId, source, externalId);
+        if (legacyActivity.isEmpty()) {
+            return false;
+        }
+        boolean legacy = activities.deleteByUserIdAndSourceAndExternalId(
+                userId, source, externalId) > 0;
+        if (legacy) {
+            events.publishEvent(new ActivityRemovedEvent(userId, legacyActivity.get().getId()));
+            log.info("Deleted legacy {} activity {} for user {}", source, externalId, userId);
+        }
+        return legacy;
+    }
+
+    /**
+     * Moves one provider observation and the canonical projection only when that observation owns
+     * its displayed identity. This prevents an in-app correction from overwriting the timestamp a
+     * remaining watch provider supplied, while still making a later source removal deterministic.
+     */
+    @Transactional
+    public boolean moveFromSource(UUID userId, String source, String externalId, Instant startTime) {
+        Objects.requireNonNull(userId, "userId");
+        Objects.requireNonNull(startTime, "startTime");
+        var activityId = sources.findActivityId(userId, source, externalId);
+        if (activityId.isPresent()) {
+            if (!sources.updateStartTime(userId, source, externalId, startTime)) {
+                return false;
+            }
+            Activity activity = activities.findByIdAndUserId(activityId.get(), userId).orElse(null);
+            if (activity != null && activity.getSource().equalsIgnoreCase(source)
+                    && Objects.equals(activity.getExternalId(), externalId)) {
+                activity.setStartTime(startTime);
+                activities.save(activity);
+                events.publishEvent(new ActivityChangedEvent(userId, activity.getId()));
+            }
+            return true;
+        }
+
+        // A direct writer may create a row between the V86 backfill and its migration to the common
+        // contract. Bring it under the source lifecycle after applying the requested correction.
+        var legacy = activities.findByUserIdAndSourceAndExternalId(userId, source, externalId);
+        if (legacy.isEmpty()) {
+            return false;
+        }
+        Activity activity = legacy.get();
+        activity.setStartTime(startTime);
+        activities.save(activity);
+        sources.ensurePrimary(activity);
+        events.publishEvent(new ActivityChangedEvent(userId, activity.getId()));
+        return true;
+    }
+
+    /** Deletes an empty canonical row, or rebuilds it deterministically from remaining providers. */
+    private void reconcileAfterSourceRemoval(UUID userId, UUID activityId) {
+        Activity activity = activities.findByIdAndUserId(activityId, userId).orElse(null);
+        if (activity == null) {
+            return;
+        }
+        List<StoredSource> remaining = sources.findForActivity(userId, activityId);
+        if (remaining.isEmpty()) {
+            activities.deleteByIdAndUserId(activityId, userId);
+            events.publishEvent(new ActivityRemovedEvent(userId, activityId));
+            return;
+        }
+
+        // Preserve the identity already exposed in links/UI while its observation remains. If it
+        // was the one removed, the repository's quality/age ordering provides a stable successor.
+        StoredSource identity = remaining.stream()
+                .filter(row -> sameIdentity(activity, row.activity()))
+                .findFirst().orElse(remaining.get(0));
+        NewActivity named = identity.activity();
+        activity.setSource(named.source());
+        activity.setExternalId(named.externalId());
+        activity.setMergedExternalId(null);
+        activity.setStartTime(named.startTime());
+        activity.setSportType(named.sportType());
+        activity.setTitle(identity.title());
+
+        activity.setDurationSeconds(first(remaining, NewActivity::durationSeconds));
+        activity.setMovingTimeSeconds(first(remaining, NewActivity::movingTimeSeconds));
+        activity.setDistanceMeters(scale(first(remaining, NewActivity::distanceMeters), 1));
+        activity.setAvgHr(toShort(first(remaining, NewActivity::avgHeartRate)));
+        activity.setMaxHr(toShort(first(remaining, NewActivity::maxHeartRate)));
+        activity.setAvgPaceSecondsPerKm(scale(first(remaining, NewActivity::avgPaceSecondsPerKm), 1));
+        activity.setAvgPowerWatts(toShort(first(remaining, NewActivity::avgPowerWatts)));
+        activity.setMaxPowerWatts(toShort(first(remaining, NewActivity::maxPowerWatts)));
+        activity.setAvgCadence(toShort(first(remaining, NewActivity::avgCadence)));
+        activity.setElevationGainMeters(scale(first(remaining, NewActivity::elevationGainMeters), 1));
+        activity.setCalories(first(remaining, NewActivity::calories));
+        activity.setTrainingLoad(scale(first(remaining, NewActivity::trainingLoad), 1));
+        activity.setFitFilePath(first(remaining, NewActivity::storedFilePath));
+        // The grade described the old metric set. Keeping it after those inputs changed would make
+        // the coach display a historical judgement as if it had evaluated the rebuilt workout.
+        activity.setEffectiveness(null);
+        activities.save(activity);
+        events.publishEvent(new ActivityChangedEvent(userId, activityId));
+    }
+
+    private static boolean sameIdentity(Activity activity, NewActivity source) {
+        return activity.getSource().equalsIgnoreCase(source.source())
+                && Objects.equals(activity.getExternalId(), source.externalId());
+    }
+
+    private static <T> T first(List<StoredSource> rows, Function<NewActivity, T> value) {
+        return rows.stream().map(StoredSource::activity).map(value)
+                .filter(Objects::nonNull).findFirst().orElse(null);
     }
 
     /** Guards against a value too large for the column, which would fail the insert. */

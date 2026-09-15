@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 import app.hybrx.dto.NewActivity;
 import app.hybrx.model.Activity;
 import app.hybrx.repository.ActivityRepository;
+import app.hybrx.repository.ActivitySourceRepository;
 
 /**
  * One workout, one row, however many places recorded it.
@@ -75,9 +76,11 @@ public class DuplicateWorkoutMerge {
 
 
     private final ActivityRepository activities;
+    private final ActivitySourceRepository sources;
 
-    public DuplicateWorkoutMerge(ActivityRepository activities) {
+    public DuplicateWorkoutMerge(ActivityRepository activities, ActivitySourceRepository sources) {
         this.activities = activities;
+        this.sources = sources;
     }
 
     /**
@@ -100,7 +103,10 @@ public class DuplicateWorkoutMerge {
                 .findByUserIdAndStartTimeBetweenOrderByStartTimeAsc(userId,
                         start.minus(SAME_WORKOUT_WINDOW), start.plus(SAME_WORKOUT_WINDOW))
                 .stream()
-                .filter(candidate -> isSameWorkoutAs(candidate, incoming))
+                // Direct/manual writers predate activity_sources. Snapshot them lazily before a
+                // provider is attached, so removing that provider can restore exactly what was here.
+                .peek(sources::ensurePrimary)
+                .filter(candidate -> isSameWorkoutAs(userId, candidate, incoming))
                 .min(java.util.Comparator.comparingLong(candidate ->
                         Math.abs(Duration.between(candidate.getStartTime(), start).toSeconds())))
                 .orElse(null);
@@ -109,10 +115,9 @@ public class DuplicateWorkoutMerge {
         }
 
         enrich(existing, incoming);
-        // Remembered so the next sync recognises this workout as already imported. Without it the
-        // provider's id belongs to nothing - the surviving row's own external_id is the other
-        // source's - and the duplicate this class exists to prevent comes straight back.
-        existing.setMergedExternalId(incoming.externalId());
+        // The old merged_external_id remembered one extra recording and made a third impossible.
+        // An observation row keeps the complete normalized input and has no provider-count limit.
+        sources.record(userId, existing.getId(), incoming);
         activities.save(existing);
 
         log.info("Merged an incoming {} workout into activity {} for user {}: same session, one row",
@@ -131,15 +136,12 @@ public class DuplicateWorkoutMerge {
      * minutes apart are two activities Strava knows about separately, and their own external ids
      * already keep them apart.
      */
-    private static boolean isSameWorkoutAs(Activity candidate, NewActivity incoming) {
-        if (candidate.getSource() != null && candidate.getSource().equals(incoming.source())) {
+    private boolean isSameWorkoutAs(UUID userId, Activity candidate, NewActivity incoming) {
+        if (candidate.getSource() != null
+                && candidate.getSource().equalsIgnoreCase(incoming.source())) {
             return false;
         }
-        // One row accounts for one other recording. Without this a row could go on absorbing every
-        // workout of that sport that came near it, and two sessions the athlete really did would end
-        // up as one - which is worse than the duplicate, because nothing on screen says anything is
-        // missing.
-        if (candidate.getMergedExternalId() != null) {
+        if (sources.existsProvider(userId, candidate.getId(), incoming.source())) {
             return false;
         }
         if (candidate.getSportType() == null
@@ -149,8 +151,26 @@ public class DuplicateWorkoutMerge {
         // In the predicate rather than left to the query's bounds alone. The tests mock the
         // repository, so a candidate comes back whatever window is asked for, and the rule that
         // actually decides "same workout" was invisible to every one of them.
-        return Math.abs(Duration.between(candidate.getStartTime(), incoming.startTime()).toSeconds())
-                <= SAME_WORKOUT_WINDOW.toSeconds();
+        if (Math.abs(Duration.between(candidate.getStartTime(), incoming.startTime()).toSeconds())
+                > SAME_WORKOUT_WINDOW.toSeconds()) {
+            return false;
+        }
+        // Time and sport find candidates; duration and distance veto contradictions. Missing data
+        // never vetoes, because gym sessions commonly have neither distance nor moving time.
+        return compatible(candidate.getDurationSeconds(), incoming.durationSeconds(), 300, 0.25)
+                && compatible(number(candidate.getDistanceMeters()), incoming.distanceMeters(), 500, 0.15);
+    }
+
+    private static boolean compatible(Number left, Number right, double absolute, double relative) {
+        if (left == null || right == null || left.doubleValue() <= 0 || right.doubleValue() <= 0) {
+            return true;
+        }
+        double larger = Math.max(left.doubleValue(), right.doubleValue());
+        return Math.abs(left.doubleValue() - right.doubleValue()) <= Math.max(absolute, larger * relative);
+    }
+
+    private static Double number(java.math.BigDecimal value) {
+        return value == null ? null : value.doubleValue();
     }
 
     /** A row somebody typed from memory, whose figures are our estimate rather than a measurement. */
@@ -184,6 +204,15 @@ public class DuplicateWorkoutMerge {
         }
         if (existing.getAvgPaceSecondsPerKm() == null && incoming.avgPaceSecondsPerKm() != null) {
             existing.setAvgPaceSecondsPerKm(ActivityService.scale(incoming.avgPaceSecondsPerKm(), 1));
+        }
+        if (existing.getAvgPowerWatts() == null && incoming.avgPowerWatts() != null) {
+            existing.setAvgPowerWatts(ActivityService.toShort(incoming.avgPowerWatts()));
+        }
+        if (existing.getMaxPowerWatts() == null && incoming.maxPowerWatts() != null) {
+            existing.setMaxPowerWatts(ActivityService.toShort(incoming.maxPowerWatts()));
+        }
+        if (existing.getAvgCadence() == null && incoming.avgCadence() != null) {
+            existing.setAvgCadence(ActivityService.toShort(incoming.avgCadence()));
         }
         if (existing.getElevationGainMeters() == null && incoming.elevationGainMeters() != null) {
             existing.setElevationGainMeters(ActivityService.scale(incoming.elevationGainMeters(), 1));

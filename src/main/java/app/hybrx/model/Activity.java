@@ -217,6 +217,11 @@ public class Activity {
         return sportType;
     }
 
+    /** Used only when the observation that supplied the canonical identity is detached. */
+    public void setSportType(String sportType) {
+        this.sportType = sportType;
+    }
+
     public String getTitle() {
         return title;
     }
@@ -331,6 +336,10 @@ public class Activity {
 
     public void setFitFilePath(String fitFilePath) {
         this.fitFilePath = fitFilePath;
+    }
+
+    public String getFitFilePath() {
+        return fitFilePath;
     }
 
     public Instant getCreatedAt() {

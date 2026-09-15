@@ -756,10 +756,16 @@ richiesti dal browser per nome — quindi non cambiano URL a ogni rilascio come 
 ## Native health pilot (2026-09-15)
 
 `HEALTH_SYNC_ENABLED` defaults to `false`. Enable only on staging after Java/native CI and signed
-device checks, then restart the server. V85 creates `health_daily_steps`; the migration runs even
-when the flag is off. Disabling the flag hides the card and disables its API, but does not delete
-existing rows. Re-enable to allow user erasure, or use account reset/deletion. Do not edit an applied
-migration. No existing workout data is changed.
+device checks, then restart the server. V85 creates `health_daily_steps`; V86 adds
+`activity_sources` and backfills one normalized primary observation for every existing activity.
+Both migrations run even when the flag is off. V86 does not enable native workout reads and leaves
+the canonical `activities` rows in place, so existing reporting queries do not change shape. Its
+three tenant/provider indexes are built during migration; on a very large activity table, observe
+the deploy rather than assuming the backfill is instantaneous. V86 also builds the composite
+`(user_id, id)` ownership constraint on `activities`, used by the source foreign key; include that
+index build in the maintenance-window estimate. Disabling the flag hides the card
+and disables its API, but does not delete existing rows. Re-enable to allow user erasure, or use
+account reset/deletion. Do not edit an applied migration.
 
 Build instructions, exact-origin configuration (`HYBRX_APP_URL`, `HYBRX_APP_ID`), signing, privacy
 requirements, device acceptance checks and the remote URL/OAuth limitations are in

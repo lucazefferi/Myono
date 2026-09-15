@@ -6,6 +6,7 @@ import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
 import app.hybrx.event.ActivityImportedEvent;
+import app.hybrx.event.ActivityChangedEvent;
 import app.hybrx.event.ActivityRemovedEvent;
 
 /**
@@ -42,5 +43,11 @@ public class ImportCacheInvalidator {
     public void onActivityRemoved(ActivityRemovedEvent event) {
         dashboard.invalidate(event.userId());
         log.debug("Dashboard cache cleared for user {} after a workout was removed", event.userId());
+    }
+
+    @EventListener
+    public void onActivityChanged(ActivityChangedEvent event) {
+        dashboard.invalidate(event.userId());
+        log.debug("Dashboard cache cleared for user {} after activity sources changed", event.userId());
     }
 }
