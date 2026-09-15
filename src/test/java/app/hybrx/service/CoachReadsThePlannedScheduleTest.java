@@ -74,6 +74,78 @@ class CoachReadsThePlannedScheduleTest {
                 null, null, PLAN, "A-Forza", null, PlannedStatus.PLANNED, null, null);
     }
 
+    /**
+     * Una seduta di oggi gia' chiusa dall'allenamento che e' arrivato.
+     *
+     * <p>E' il caso del difetto: la palestra finita alle 14:01 e la camminata alle 15:04, con il
+     * consiglio scritto alle 15:47 che diceva ancora <i>"oggi hai pianificato una sessione di forza
+     * full body… dopo la sessione, fai la camminata di 2 km"</i>.
+     */
+    private static PlannedSessionView doneToday(SportType sport, java.math.BigDecimal actualKm) {
+        return new PlannedSessionView(UUID.randomUUID(), sport, TODAY, null,
+                new java.math.BigDecimal("2.0"), null, null, null, null,
+                PlannedStatus.DONE, actualKm, null);
+    }
+
+    /**
+     * <b>Segnalato così:</b> <i>"i consigli sono sempre indietro, non considera gli allenamenti che
+     * ho fatto: aggiorna il consiglio nel momento in cui sincronizzo qualche attività ma non ne tiene
+     * conto"</i>.
+     *
+     * <p>Il consiglio si riscriveva davvero. Quello che non arrivava era il <b>fatto</b>: questa riga
+     * diceva giorno, ora, disciplina, chilometri, scheda e nota, e non diceva se la seduta fosse già
+     * andata — quindi il modello leggeva un elenco di cose da fare e scriveva un elenco di cose da
+     * fare.
+     *
+     * <p>È la stessa forma di un difetto già pagato: due blocchi che dicono cose diverse sulla stessa
+     * giornata, e il modello crede a quello attaccato alla riga. La tabella della settimana diceva
+     * già DONE su oggi; questo blocco, più specifico e più vicino, lasciava intendere il contrario.
+     */
+    @Test
+    @DisplayName("una seduta gia' fatta lo dice, con il numero vero accanto a quello previsto")
+    void aSessionAlreadyDoneSaysSo() {
+        StringBuilder text = new StringBuilder();
+        service.appendPlannedLine(text, doneToday(SportType.WALKING, new java.math.BigDecimal("1.5")),
+                TODAY, Map.of());
+
+        String line = text.toString();
+        assertThat(line).contains("ALREADY DONE");
+        assertThat(line)
+                .as("il numero vero, cosi' il coach non deve ricavarlo dalla differenza di due"
+                        + " blocchi lontani")
+                // Con il punto e non la virgola: il prompt e' scritto in Locale.ROOT come tutto il
+                // resto di questa classe - i numeri li legge un modello, non l'atleta.
+                .contains("1.5 km");
+        assertThat(line)
+                .as("e l'ordine esplicito, perche' il blocco si chiama pur sempre «what is planned"
+                        + " for today»")
+                .contains("Do NOT tell them to go and do it");
+    }
+
+    @Test
+    @DisplayName("una seduta ancora aperta lo dice altrettanto")
+    void aSessionStillOpenSaysSo() {
+        StringBuilder text = new StringBuilder();
+        service.appendPlannedLine(text, todaysGymSession(), TODAY, Map.of());
+
+        assertThat(text.toString()).contains("NOT DONE YET");
+    }
+
+    /** Saltata non è "in attesa": è una decisione già presa, e va detta come tale. */
+    @Test
+    @DisplayName("una seduta saltata non sta aspettando di essere fatta")
+    void aSkippedSessionIsNotWaiting() {
+        PlannedSessionView skipped = new PlannedSessionView(UUID.randomUUID(), SportType.RUNNING,
+                TODAY, null, null, null, null, null, null, PlannedStatus.SKIPPED, null, null);
+
+        StringBuilder text = new StringBuilder();
+        service.appendPlannedLine(text, skipped, TODAY, Map.of());
+
+        assertThat(text.toString())
+                .contains("SKIPPED")
+                .contains("not waiting to be done");
+    }
+
     /** Full body per costruzione: uno squat, una panca e dei dorsali. */
     private void aFullBodyScheduleOnFile() {
         when(plans.find(ATHLETE, PLAN)).thenReturn(Optional.of(new TrainingPlanView(

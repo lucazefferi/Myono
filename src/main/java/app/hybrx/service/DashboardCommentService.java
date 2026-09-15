@@ -1758,6 +1758,29 @@ public class DashboardCommentService {
             todays.forEach(session -> appendPlannedLine(text, session, today, contents));
             text.append("- That is today's plan, and nothing else is. Do not name another discipline")
                     .append(" as today's session.\n");
+            /*
+              E il conto di quante ne restano, detto a parole invece che lasciato dedurre.
+
+              "I consigli sono sempre indietro, non considera gli allenamenti che ho fatto." Le righe
+              qui sopra adesso dicono ognuna com'e' finita, ma l'intestazione del blocco si chiama
+              "what is planned for today" - e un elenco di sedute sotto quel titolo si legge come un
+              elenco di cose da fare anche quando ogni riga dice il contrario. Con tutte fatte,
+              questa riga e' la conclusione che chiude il blocco invece di lasciarla ricavare.
+
+              CONTATO IN JAVA. E' una somma su una lista che abbiamo gia' in mano, ed e' esattamente
+              il genere di conto che in questa classe non si chiede al modello.
+            */
+            long done = todays.stream().filter(PlannedSessionView::isDone).count();
+            if (done == todays.size()) {
+                text.append("- EVERYTHING PLANNED FOR TODAY IS ALREADY DONE. The training part of")
+                        .append(" their day is finished: talk about what they did, about recovery")
+                        .append(" and about what comes next - never about going out to do today's")
+                        .append(" session, which happened.\n");
+            } else if (done > 0) {
+                text.append("- ").append(done).append(" of today's ").append(todays.size())
+                        .append(" sessions are already done. Only the ones marked NOT DONE YET are")
+                        .append(" still ahead of them.\n");
+            }
             text.append(JUDGE_BY_EXERCISES);
         }
 
@@ -2257,6 +2280,30 @@ public class DashboardCommentService {
                 .collect(Collectors.joining(", "));
     }
 
+    /**
+     * Una seduta programmata, con <b>che cosa ne è stato</b>.
+     *
+     * <p><b>Segnalato così:</b> <i>"i consigli sono sempre indietro, non considera gli allenamenti
+     * che ho fatto: aggiorna il consiglio nel momento in cui sincronizzo qualche attività ma non ne
+     * tiene conto"</i>. Con davanti un pomeriggio in cui la palestra era finita alle 14:01 e la
+     * camminata alle 15:04, e il riquadro scritto alle 15:47 diceva: <i>"oggi hai pianificato una
+     * sessione di forza full body… dopo la sessione, fai la camminata di 2 km"</i>.
+     *
+     * <p>Il consiglio si riscriveva davvero — l'orario lo dimostra, e {@code BoxAdviceFreshness} fa
+     * il suo mestiere. Quello che non arrivava era il <b>fatto</b>: questa riga diceva giorno, ora,
+     * disciplina, chilometri, scheda e nota, e non diceva se la seduta fosse già andata. Il modello
+     * leggeva un elenco di cose da fare e scriveva un elenco di cose da fare.
+     *
+     * <p><b>È la stessa forma di un difetto già pagato:</b> due blocchi che dicono cose diverse sulla
+     * stessa giornata, e il modello crede a quello attaccato alla riga. Venti righe più su la tabella
+     * della settimana diceva già <b>DONE</b> su oggi; questo blocco, che è più specifico e più
+     * vicino, lasciava intendere il contrario. Un blocco che nomina una seduta deve dire anche com'è
+     * finita, se no la riga più precisa è anche la più sbagliata.
+     *
+     * <p>E il numero vero accanto a quello previsto: <i>"previsti 2 km — fatti 1,5 km"</i> è una
+     * frase che il coach può usare, e ricavarla dalla differenza di due blocchi lontani è
+     * esattamente il conto che in questa classe non si chiede al modello.
+     */
     void appendPlannedLine(StringBuilder text, PlannedSessionView session, LocalDate today,
             Map<UUID, String> contents) {
         text.append("- ").append(session.plannedOn().equals(today) ? "TODAY" : session.plannedOn())
@@ -2291,7 +2338,44 @@ public class DashboardCommentService {
         if (session.hasNote()) {
             text.append(" - their note: \"").append(session.note()).append('"');
         }
+        appendWhatBecameOfIt(text, session);
         text.append('\n');
+    }
+
+    /**
+     * Che cosa ne è stato, in fondo alla riga della seduta.
+     *
+     * <p>In fondo e non in cima: la riga si legge "quando, cosa, quanto" e l'esito è la conclusione
+     * della frase. In cima diventerebbe un'etichetta da saltare.
+     *
+     * <p>Le parole sono esplicite fino all'ordine — <i>"do not tell them to go and do it"</i> — e non
+     * è pleonasmo: il difetto segnalato non era che il modello non sapesse, era che scriveva
+     * l'istruzione lo stesso perché il blocco intero si chiama "what is planned for today".
+     */
+    private static void appendWhatBecameOfIt(StringBuilder text, PlannedSessionView session) {
+        if (session.isDone()) {
+            text.append(" -> ALREADY DONE. The workout is recorded");
+            if (session.hasActual()) {
+                text.append(" (");
+                if (session.actualKm() != null) {
+                    text.append(session.actualDistanceLabel(Locale.ROOT)).append(" km");
+                }
+                if (session.actualMin() != null) {
+                    text.append(session.actualKm() != null ? ", " : "")
+                            .append(session.actualMin()).append(" min");
+                }
+                text.append(')');
+            }
+            text.append(". Do NOT tell them to go and do it, do not call it \"in programma\" or")
+                    .append(" \"da fare\", and do not plan the rest of their day around it:")
+                    .append(" it is behind them.");
+            return;
+        }
+        if (!session.isOpen()) {
+            text.append(" -> SKIPPED by the athlete. It is not waiting to be done.");
+            return;
+        }
+        text.append(" -> NOT DONE YET.");
     }
 
     /**

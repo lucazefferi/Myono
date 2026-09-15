@@ -10268,6 +10268,49 @@ body.is-dragging-session * {
   align-items: center;
   gap: 2px;
 }
+/* ---------- le altre discipline fatte, in cerchio e legate al pallino ----------
+
+   "Pallino colorato su entrambe le icone delle attivita' completate" - e poi, guardandolo: "anzi, le
+   altre attivita' completate mettile in un cerchio attorno, stesso colore del pallino, collegato da
+   una linea al pallino, per far capire che sono collegate".
+
+   Il giorno ha UN cerchio pieno - la disciplina principale - e le altre stavano sotto come sagome
+   nude: due attivita' fatte lo stesso giorno si vedevano come una fatta e una no. Riempire anche le
+   altre non andava bene e la seconda richiesta dice perche': due pieni identici sono due giorni, non
+   un giorno con due cose dentro. Il contorno dice "stessa famiglia", la linea dice "stessa giornata".
+
+   IL CONTORNO E NON IL PIENO anche per una ragione che si vede solo insieme: il pieno e' il segno
+   del giorno, e ce n'e' uno per colonna. Se lo prendessero in tre, la colonna perderebbe il suo
+   punto di lettura.
+
+   La scatola era gia' larga quanto il cerchio e aveva gia' il suo bordo trasparente - c'era per
+   pareggiare i riquadri interni e far cadere le spunte sulla stessa verticale. Qui quel bordo si
+   accende: nessuna misura nuova, e le due spunte restano dove sono. */
+/* Il selettore passa dal genitore, e non e' stile: il bordo trasparente e' scritto su
+   ".week-sport > .week-sport-item", che vale due classi - una sola non lo accende. Visto rendendo:
+   la linea c'era e il cerchio no. */
+.week-sport > .week-sport-done {
+  height: var(--week-disc);
+  justify-content: center;
+  border-radius: 50%;
+  border-color: var(--accent);
+}
+/* La linea che lega la sagoma al pallino sopra. Parte dal bordo di sopra e sale per lo spazio che
+   separa le due voci: sei pixel di gap piu' il bordo, quindi otto.
+
+   Solo dentro un giorno con il cerchio pieno: senza, la linea salirebbe verso una sagoma vuota e
+   direbbe che sono collegate a qualcosa che non e' successo. */
+.week-day.day-done .week-sport-done::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -9px;
+  width: 2px;
+  height: 9px;
+  margin-left: -1px;
+  border-radius: 2px;
+  background: var(--accent);
+}
 .week-sport-icon { display: inline-flex; align-items: center; justify-content: center; color: var(--ink); }
 .week-sport-icon .ico {
   width: var(--week-icon);

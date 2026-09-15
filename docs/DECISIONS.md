@@ -7877,3 +7877,73 @@ visibile. Dirle insieme è anche il modo di dire che portano allo stesso posto.
 Resta un `<label>` legato alla tendina — è una frase, ma è ancora l'etichetta di quel campo, e
 toccarla deve aprirlo come prima. In tondo e non in maiuscoletto: le etichette di questo foglio sono
 maiuscole condensate, e una frase intera scritta così si legge una lettera per volta.
+
+---
+
+## 2026-09-15 (48) — Il consiglio non sapeva che l'allenamento era già stato fatto
+
+*«I consigli sono sempre indietro, non considera gli allenamenti che ho fatto: aggiorna il consiglio
+nel momento in cui sincronizzo qualche attività ma non ne tiene conto.»*
+
+Con davanti un pomeriggio in cui la palestra era finita alle 14:01 e la camminata alle 15:04, e il
+riquadro scritto alle **15:47** diceva: *«Oggi hai pianificato una sessione di forza full body… Dopo
+la sessione, fai la camminata di 2 km.»*
+
+### Non era la freschezza
+
+È la prima cosa da scartare, ed è utile averla scartata: il consiglio **si riscriveva davvero**.
+L'orario lo dimostra, e `BoxAdviceFreshness` fa il suo mestiere — un allenamento che arriva invalida
+quattro riquadri su quattro, con le ragioni scritte lì sopra.
+
+Quello che non arrivava era il **fatto**. `appendPlannedLine` — la riga che descrive una seduta
+programmata — diceva giorno, ora, disciplina, chilometri, scheda ed esercizi, nota. **Non diceva se
+la seduta fosse già andata.** Il modello leggeva un elenco di cose da fare, sotto un titolo che si
+chiama *«what is planned for today»*, e scriveva un elenco di cose da fare.
+
+Il dato c'era: `plannedFor` restituisce **ogni stato**, apposta — il suo javadoc lo dice da sempre,
+«una seduta fatta, una saltata e una ancora aperta alle otto di sera sono tre cose diverse da dire
+sullo stesso giorno». Lo restituiva a una riga che lo buttava via.
+
+### È una forma già pagata
+
+Venti righe più su, la tabella della settimana diceva già **DONE** su oggi. Il blocco di oggi, più
+specifico e più vicino alla domanda, lasciava intendere il contrario — e **fra due blocchi che si
+contraddicono il modello crede a quello attaccato alla riga**. È esattamente la trappola per cui
+esiste `TrainingWeekPosition.EVENING_BEGINS`: allora era la tabella che diceva `STILL TO COME` alle
+22:09 di domenica mentre un altro blocco diceva già che era tardi.
+
+La regola che ne esce, e che vale per ogni blocco futuro: **un blocco che nomina una seduta deve dire
+anche com'è finita.** Altrimenti la riga più precisa è anche la più sbagliata.
+
+Adesso ogni riga si chiude con l'esito — `-> ALREADY DONE (1.5 km)`, `-> SKIPPED`, `-> NOT DONE YET`
+— e il numero vero sta accanto a quello previsto, perché ricavarlo dalla differenza di due blocchi
+lontani è il conto che in questa classe non si chiede al modello.
+
+E il blocco si chiude con la sua conclusione: **con tutte le sedute di oggi già fatte, lo dice a
+parole** e vieta di mandare l'atleta a farle. Non è pleonasmo dopo aver marcato ogni riga: il titolo
+del blocco resta *«what is planned for today»*, e un elenco sotto quel titolo si legge come un elenco
+di cose da fare anche quando ogni riga dice il contrario. Il conto di quante ne restano è fatto in
+Java, su una lista già in mano.
+
+### E due attività fatte lo stesso giorno adesso si vedono come due
+
+*«Pallino colorato su entrambe le icone delle attività completate»* — e subito dopo, guardandolo:
+*«anzi, le altre attività completate mettile in un cerchio attorno, stesso colore del pallino,
+collegato da una linea al pallino, per far capire che sono collegate.»*
+
+La colonna ha **un** cerchio pieno, la disciplina principale, e le altre stavano sotto come sagome
+nude: due attività fatte lo stesso giorno si leggevano come una fatta e una no.
+
+La seconda richiesta dice perché riempirle tutte non andava bene, e vale la pena scriverlo: **due
+pieni identici sono due giorni, non un giorno con due cose dentro.** Il contorno dice «stessa
+famiglia», la linea dice «stessa giornata». E il pieno resta il segno del giorno, uno per colonna: se
+lo prendessero in tre, la colonna perderebbe il suo punto di lettura.
+
+La linea si disegna **solo dentro un giorno con il cerchio pieno**: altrove salirebbe verso una
+sagoma vuota e direbbe che sono collegate a qualcosa che non è successo.
+
+**Un inciampo di specificità, visto rendendo:** il bordo trasparente della voce è scritto su
+`.week-sport > .week-sport-item`, che vale due classi, e la mia regola nuova ne aveva una — la linea
+compariva e il cerchio no. La scatola, però, era già larga quanto il cerchio e aveva già quel bordo:
+esisteva per pareggiare i riquadri interni e far cadere le due spunte sulla stessa verticale. Qui
+quel bordo si accende e basta — nessuna misura nuova, e le spunte restano dove sono.

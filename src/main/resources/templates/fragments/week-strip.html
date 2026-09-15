@@ -538,8 +538,12 @@
           spunta la corsa anche come fatta, quando non l'ho fatta."
         */-->
         <span class="week-sport">
+            <!--/* "Le altre attivita' completate mettile in un cerchio attorno, stesso colore del
+                 pallino, collegato da una linea al pallino per far capire che sono collegate."
+                 Vedi .week-sport-done nel foglio di stile. */-->
             <span th:each="sport : ${col.others()}" class="week-sport-item"
-                  th:classappend="${sport.missed()} ? 'week-sport-missed' : ''">
+                  th:classappend="${sport.missed()} ? 'week-sport-missed'
+                                  : (${sport.done()} ? 'week-sport-done' : '')">
                 <!--/*
                   Il th:replace sta DENTRO l'elemento con th:case, non sopra: th:replace ha
                   precedenza 100 e th:case 400, quindi sullo stesso tag il replace scatta prima del
