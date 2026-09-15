@@ -37,7 +37,9 @@ The new mobile workflow installs the locked npm tree, audits it, generates each 
 tests, compiles Android with lint and compiles iOS for the simulator without signing. The existing
 Java workflow must also pass. Generation alone does not validate Swift/Kotlin compilation or
 HealthKit/Health Connect behaviour. The `xcode` tooling dependency uses an explicit `uuid` 11.1.1
-override to remove the vulnerable legacy version; its UUID generation is covered by a test.
+override to remove the vulnerable legacy version; its UUID generation is covered by a test. Third-
+party workflow actions use full commit SHAs (annotated with their release tag) rather than mutable
+tags.
 
 ## User flow and data contract
 

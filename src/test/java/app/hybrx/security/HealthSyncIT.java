@@ -88,7 +88,7 @@ class HealthSyncIT extends DatabaseIntegrationTestBase {
         var response = mvc.perform(get("/connections").with(user(first)))
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
         assertThat(response).contains("data-health-card", "data-health-consent", "data-health-confirm",
-                "/css/health-sync.css", "/js/health-sync.js", "data-health-sync disabled");
+                "href=\"/css/health-sync-", "src=\"/js/health-sync-", "data-health-sync disabled");
         assertThat(response).doesNotContain("??health.");
     }
 

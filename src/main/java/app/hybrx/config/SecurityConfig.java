@@ -6,6 +6,7 @@ import app.hybrx.security.LanguageAwareAuthenticationSuccessHandler;
 import app.hybrx.security.LoginThrottleFilter;
 
 import java.util.Map;
+import jakarta.servlet.http.HttpServletRequest;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.actuate.autoconfigure.security.servlet.EndpointRequest;
@@ -164,7 +165,9 @@ public class SecurityConfig {
             HttpSecurity http,
             LoginThrottleFilter loginThrottleFilter,
             LanguageAwareAuthenticationSuccessHandler successHandler,
-            PersistentTokenBasedRememberMeServices rememberMeServices)
+            PersistentTokenBasedRememberMeServices rememberMeServices,
+            UserDetailsService users,
+            PasswordEncoder passwords)
             throws Exception {
         return http
                 .authorizeHttpRequests(auth -> auth
@@ -222,20 +225,15 @@ public class SecurityConfig {
                         // originally requested page (or the dashboard).
                         .successHandler(successHandler)
                         /*
-                          Due esiti diversi, due messaggi diversi. Un account che esiste ma non e'
-                          ancora stato attivato non ha sbagliato la password, e dirgli "credenziali
-                          non valide" manda un beta tester a riprovare la password che aveva scelto
-                          cinque minuti prima. DisabledException e' esattamente quel caso - la lancia
-                          Spring quando isEnabled() e' falso, cioe' quando lo stato non e' ACTIVE.
-
-                          Non e' un'enumerazione: per arrivarci bisogna gia' aver indovinato la
-                          password, e chi conosce la password sa gia' che l'account esiste.
+                          Spring checks disabled before checking the password. DisabledException
+                          alone therefore reveals that an address exists even when the supplied
+                          password is wrong. Re-check just that branch: the pending explanation is
+                          useful only to somebody who already proved they know the credential.
                         */
-                        .failureHandler((request, response, exception) ->
-                                response.sendRedirect(
-                                        exception instanceof DisabledException
-                                                ? request.getContextPath() + "/login?pending"
-                                                : request.getContextPath() + "/login?error"))
+                        .failureHandler((request, response, exception) -> response.sendRedirect(
+                                disabledPasswordMatches(request, exception, users, passwords)
+                                        ? request.getContextPath() + "/login?pending"
+                                        : request.getContextPath() + "/login?error"))
                         .permitAll())
                 /*
                   "Mantieni l'accesso", and the reason it is worth having here beyond convenience:
@@ -301,6 +299,21 @@ public class SecurityConfig {
                 // Throttle runs before authentication so brute-force attempts never reach BCrypt.
                 .addFilterBefore(loginThrottleFilter, UsernamePasswordAuthenticationFilter.class)
                 .build();
+    }
+
+    /** Fail closed and reveal pending state only after a real password comparison. */
+    private static boolean disabledPasswordMatches(HttpServletRequest request, Exception failure,
+            UserDetailsService users, PasswordEncoder passwords) {
+        if (!(failure instanceof DisabledException)) return false;
+        String username = request.getParameter("username");
+        String presented = request.getParameter("password");
+        if (username == null || presented == null) return false;
+        try {
+            return passwords.matches(presented, users.loadUserByUsername(username).getPassword());
+        } catch (RuntimeException ignored) {
+            // Authentication already failed; lookup/encoding trouble must not disclose a different result.
+            return false;
+        }
     }
 
     /**

@@ -242,6 +242,11 @@ informativo senza vendor lock-in.
 > **[v1.1] Stato implementazione:** completo, con in più la scelta della lingua
 > applicata al login (§3.5).
 
+> **[v1.2] (2026-09-15)** Un account `PENDING` riceve la spiegazione dedicata solo dopo
+> che la password è stata verificata. Spring controlla `disabled` prima delle credenziali:
+> usare direttamente `DisabledException` permetteva a una password errata di distinguere
+> un indirizzo registrato. Ogni altro fallimento continua a usare l'errore generico.
+
 ### RF-03 — Profilo atleta e obiettivi
 
 - Dati gestibili: nome visualizzato, peso (kg), altezza (cm), data di nascita, sport
@@ -2053,4 +2058,3 @@ MEMORIA DELL'ATLETA (ricordi rilevanti, con data)
 | IDOR | Insecure Direct Object Reference: accesso a risorse altrui manipolando identificatori |
 | Virtual thread | Thread leggero JVM (Project Loom): migliaia di attese bloccanti senza esaurire i thread di sistema |
 | Roll-forward | Strategia di rimedio che avanza con nuove migrazioni invece di annullare quelle applicate |
-

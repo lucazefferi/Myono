@@ -7851,3 +7851,18 @@ L'OAuth esterno di Strava ha un cookie jar diverso dalla WebView: il ritorno tra
 è incluso e va risolto/verificato prima di promettere un flusso mobile completo. Gli allenamenti
 restano alla fase successiva: l'attuale fusione Strava/FIT non basta per una terza provenienza.
 Il codice viene consegnato sul branch di lavoro; merge e pubblicazione restano al proprietario.
+
+## 2026-09-15 — «Account in attesa» richiede anche la password giusta
+
+Il test del nuovo endpoint ha fatto rieseguire tutta l'autenticazione e ha smentito un commento
+nel punto più delicato: diceva che `DisabledException` arrivava dopo aver indovinato la password.
+Spring esegue invece i controlli preliminari dell'account prima del confronto della credenziale.
+Per un indirizzo `PENDING`, password giusta e password sbagliata finivano entrambe su
+`/login?pending`; bastava quindi provare un indirizzo per sapere se era registrato.
+
+Resta utile spiegare lo stato a un beta tester che conosce la propria password, ma non è un motivo
+per aprire l'enumerazione. Solo nel ramo `DisabledException` il failure handler ricarica l'utente e
+fa il confronto con il `PasswordEncoder`: se corrisponde mostra «in attesa», altrimenti usa lo
+stesso errore generico di indirizzo inesistente e password errata. Qualunque errore nel secondo
+controllo fallisce chiuso sul messaggio generico e non registra credenziali. Il throttling resta
+prima dell'autenticazione, quindi il confronto BCrypt aggiuntivo non aggira il limite dei tentativi.
