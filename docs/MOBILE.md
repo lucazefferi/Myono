@@ -1,8 +1,9 @@
 # Capacitor and daily steps pilot
 
-Status: implementation behind `HEALTH_SYNC_ENABLED=false`; device validation and store release
-are separate gates. The web application stays Spring/Thymeleaf/HTMX. Capacitor loads its HTTPS
-origin; no templates are bundled or rewritten and no frontend build is introduced.
+Status: steps implementation behind `HEALTH_SYNC_ENABLED=false`; the workout server contract is
+additionally behind `HEALTH_WORKOUTS_ENABLED=false`. Native workout reads, device validation and
+store release remain separate gates. The web application stays Spring/Thymeleaf/HTMX. Capacitor
+loads its HTTPS origin; no templates are bundled or rewritten and no frontend build is introduced.
 
 ## Prepare native projects
 
@@ -113,10 +114,11 @@ before increasing the window or using imports elsewhere.
 - Check store privacy disclosures, Apple HealthKit entitlement and App Review, Android Health
   Connect permissions declaration and privacy-policy activity on the actual signed release.
   Shipping a remote web container does not guarantee acceptance by either store.
-- Workouts and automatic/background sync remain later phases. V86 introduces normalized
-  `activity_sources` behind the canonical activity and removes the two-provider ceiling; the native
-  workout contract, permissions, incremental cursors and signed-device validation are still gates
-  before any workout is read from HealthKit or Health Connect.
+- Workouts are not read by the native plugins yet. The server-side v2 contract accepts at most 100
+  summary-only records from a ticketed 30-day foreground window, with a separate 64 KiB body cap,
+  strict numeric validation, canonical sport/cadence mapping and server-derived pace/TRIMP. It is
+  closed independently by `HEALTH_WORKOUTS_ENABLED=false`. Native permissions, readers,
+  incremental cursors, UI consent and signed-device validation are still gates before enabling it.
 
 References: [Capacitor configuration](https://capacitorjs.com/docs/config),
 [Android Health Connect](https://developer.android.com/health-and-fitness/guides/health-connect),

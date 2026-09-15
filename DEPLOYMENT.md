@@ -295,6 +295,8 @@ Typical Railway application variables:
 | `AI_DAILY_BOX_ADVICE_CAP` | optional dashboard-advice cap |
 | `AI_UNLIMITED_ACCOUNTS` | optional comma-separated developer/test accounts |
 | `PLAN_GENERATOR_ENABLED` | `true` by default. Set to `false` to switch the goal-first plan generator off. |
+| `HEALTH_SYNC_ENABLED` | `false` by default. Enables the foreground daily-steps pilot only after signed-device validation. |
+| `HEALTH_WORKOUTS_ENABLED` | `false` by default. Independently opens the native-workout API; keep false until native readers, UI consent and device tests are complete. |
 
 Replace `Postgres` with the actual Railway database service name. Keep references rather than copying
 rotatable credentials where the platform supports references.
@@ -770,6 +772,11 @@ account reset/deletion. Do not edit an applied migration.
 Build instructions, exact-origin configuration (`HYBRX_APP_URL`, `HYBRX_APP_ID`), signing, privacy
 requirements, device acceptance checks and the remote URL/OAuth limitations are in
 [docs/MOBILE.md](docs/MOBILE.md). These mobile variables are build inputs, not server secrets.
+The workout endpoint has a second fail-closed switch, `HEALTH_WORKOUTS_ENABLED=false`. Even when
+the steps pilot is enabled, `/api/health/workouts` stays 404 until that switch is explicitly set.
+It accepts at most 100 normalized summaries and 64 KiB inside a server-issued 30-day window; it
+does not accept samples, routes or a client-supplied user id. Keep it off until the native readers
+and consent UI in `docs/MOBILE.md` are complete.
 Generated native projects and configuration are ignored; the reproducible source is in `mobile/`.
 The mobile workflow performs npm audit, tests, Android build/lint and iOS simulator compilation;
 the existing Java workflow remains required. A successful generation is not a native build.

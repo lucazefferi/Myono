@@ -22,4 +22,12 @@ class HealthReadPlanTest {
         assertThat(plan).hasSize(6);
         assertThat(plan).allSatisfy(w -> assertThat(w.end()).isAfter(w.start()));
     }
+
+    @Test
+    void workoutReadIsBoundedToThirtyDays() {
+        Instant now = Instant.parse("2026-09-15T12:00:00Z");
+        var window = HealthReadPlan.workoutWindow(now);
+        assertThat(window.end()).isEqualTo(now);
+        assertThat(Duration.between(window.start(), window.end())).isEqualTo(Duration.ofDays(30));
+    }
 }

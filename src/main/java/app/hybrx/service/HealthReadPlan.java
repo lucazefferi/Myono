@@ -1,6 +1,8 @@
 package app.hybrx.service;
 
 import app.hybrx.dto.HealthReadWindow;
+import app.hybrx.dto.HealthWorkoutWindow;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.util.ArrayList;
@@ -21,5 +23,10 @@ public final class HealthReadPlan {
             if (end.isAfter(start)) windows.add(new HealthReadWindow(date, start, end));
         }
         return List.copyOf(windows);
+    }
+
+    /** Initial foreground sync matches Strava's bounded 30-day look-back without background access. */
+    public static HealthWorkoutWindow workoutWindow(Instant now) {
+        return new HealthWorkoutWindow(now.minus(Duration.ofDays(30)), now);
     }
 }

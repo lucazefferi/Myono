@@ -1,0 +1,81 @@
+package app.hybrx.dto;
+
+import com.fasterxml.jackson.core.JsonParser;
+import com.fasterxml.jackson.core.JsonToken;
+import com.fasterxml.jackson.databind.DeserializationContext;
+import com.fasterxml.jackson.databind.JsonDeserializer;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.DecimalMax;
+import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
+import java.io.IOException;
+import java.time.Instant;
+import java.util.List;
+
+/** Summary-only native workouts. Device input is untrusted and never supplies the owner or load. */
+public record HealthWorkoutUpload(
+        @NotBlank @Size(max = 36) String ticket,
+        @NotBlank @Pattern(regexp = "HEALTHKIT|HEALTH_CONNECT") String provider,
+        @NotNull @Size(min = 1, max = 100) List<@NotNull @Valid Workout> workouts) {
+
+    public record Workout(
+            @NotBlank @Pattern(regexp = "[A-Za-z0-9._:-]{1,120}") String externalId,
+            @Size(max = 120) String title,
+            @Pattern(regexp = "[A-Za-z0-9._-]{1,200}") String originalAppId,
+            @NotNull Instant startTime,
+            @NotNull Instant endTime,
+            @NotBlank @Pattern(regexp = "[A-Za-z][A-Za-z0-9_ -]{0,39}") String sportType,
+            @Min(1) @Max(604800) @JsonDeserialize(using = StrictInteger.class)
+            Integer movingTimeSeconds,
+            @DecimalMin(value = "0", inclusive = false) @DecimalMax("1000000")
+            @JsonDeserialize(using = StrictDouble.class) Double distanceMeters,
+            @Min(20) @Max(300) @JsonDeserialize(using = StrictInteger.class)
+            Integer averageHeartRate,
+            @Min(20) @Max(300) @JsonDeserialize(using = StrictInteger.class)
+            Integer maxHeartRate,
+            @Min(1) @Max(5000) @JsonDeserialize(using = StrictInteger.class)
+            Integer averagePowerWatts,
+            @Min(1) @Max(5000) @JsonDeserialize(using = StrictInteger.class)
+            Integer maxPowerWatts,
+            @DecimalMin(value = "0", inclusive = false) @DecimalMax("500")
+            @JsonDeserialize(using = StrictDouble.class) Double averageCadenceSpm,
+            @DecimalMin("0") @DecimalMax("100000")
+            @JsonDeserialize(using = StrictDouble.class) Double elevationGainMeters,
+            @Min(1) @Max(50000) @JsonDeserialize(using = StrictInteger.class)
+            Integer calories,
+            Instant providerModifiedAt) {}
+
+    /** Rejects Jackson's default float/string coercion for integer device measurements. */
+    public static final class StrictInteger extends JsonDeserializer<Integer> {
+        @Override
+        public Integer deserialize(JsonParser parser, DeserializationContext context) throws IOException {
+            if (!parser.hasToken(JsonToken.VALUE_NUMBER_INT)) {
+                return (Integer) context.handleUnexpectedToken(Integer.class, parser);
+            }
+            return parser.getIntValue();
+        }
+    }
+
+    /** Accepts JSON numbers but not numeric strings, NaN or infinities. */
+    public static final class StrictDouble extends JsonDeserializer<Double> {
+        @Override
+        public Double deserialize(JsonParser parser, DeserializationContext context) throws IOException {
+            if (!parser.hasToken(JsonToken.VALUE_NUMBER_INT)
+                    && !parser.hasToken(JsonToken.VALUE_NUMBER_FLOAT)) {
+                return (Double) context.handleUnexpectedToken(Double.class, parser);
+            }
+            double value = parser.getDoubleValue();
+            if (!Double.isFinite(value)) {
+                return (Double) context.handleWeirdNumberValue(
+                        Double.class, value, "Health metric must be finite");
+            }
+            return value;
+        }
+    }
+}

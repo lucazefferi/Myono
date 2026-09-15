@@ -8110,3 +8110,28 @@ fa il confronto con il `PasswordEncoder`: se corrisponde mostra «in attesa», a
 stesso errore generico di indirizzo inesistente e password errata. Qualunque errore nel secondo
 controllo fallisce chiuso sul messaggio generico e non registra credenziali. Il throttling resta
 prima dell'autenticazione, quindi il confronto BCrypt aggiuntivo non aggira il limite dei tentativi.
+
+## 2026-09-15 — Il server accetta workout nativi solo come riepiloghi bounded e dietro un secondo flag
+
+Il primo bridge provava soltanto sette aggregati di passi; aprire direttamente lo stesso canale agli
+allenamenti avrebbe confuso due livelli di rischio e reso l'attivazione dei passi equivalente a
+quella dei workout. `HEALTH_WORKOUTS_ENABLED` nasce quindi falso e si somma a
+`HEALTH_SYNC_ENABLED`: anche con il pilota passi attivo, endpoint e body workout ricevono 404 finché
+il secondo flag non viene acceso esplicitamente.
+
+Il contratto usa una finestra foreground di 30 giorni emessa dal server e legata per cinque minuti
+a sessione e utente. Accetta al massimo 100 workout e 64 KiB per richiesta. Non accetta campioni,
+tracce GPS, token, user id o training load dal client: solo identità del record, applicazione
+origine, orari e le stesse misure riassuntive che il prodotto consuma già da Strava. Numeri fuori
+range, coercizioni da stringa/decimale, duplicati nel batch, intervalli esterni al ticket e metriche
+contraddittorie fanno fallire l'intero batch.
+
+`HealthWorkoutService` è l'adapter Apple/Google verso `NewActivity`, lo stesso confine già usato da
+FIT e Strava. Il server normalizza lo sport, deriva passo e TRIMP dal profilo e converte la cadenza
+di corsa/cammino da passi completi al valore per gamba conservato oggi per compatibilità con Strava.
+Titolo e applicazione origine sono limitati e ripuliti; il payload grezzo non viene conservato.
+Replay e cancellazione usano l'identità `(user_id, provider, external_id)` di `activity_sources`.
+
+Questa fase non legge ancora un workout dal telefono e non espone consenso UI: costruisce e prova il
+confine server chiuso. Permessi nativi, mapping delle API, cursori incrementali e prove su dispositivi
+firmati restano condizioni per accendere il secondo flag.

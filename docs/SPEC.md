@@ -509,6 +509,14 @@ informativo senza vendor lock-in.
 > questa fase il modello e gli import esistenti sono resi compatibili; la lettura dei workout dal
 > telefono resta dietro il successivo contratto nativo v2.
 
+> **[v1.4] (2026-09-15)** Il contratto server v2 per i workout nativi è implementato ma resta
+> irraggiungibile con `HEALTH_WORKOUTS_ENABLED=false` (default). Un ticket di cinque minuti autorizza
+> una lettura foreground degli ultimi 30 giorni; `POST /api/health/workouts` accetta al massimo 100
+> riepiloghi e 64 KiB, senza campioni o GPS. Il dispositivo fornisce identità, applicazione origine,
+> orari e misure disponibili; il server normalizza sport e cadenza, deriva passo e TRIMP e usa lo
+> stesso `ActivityService` di FIT/Strava. Replay idempotente per provider; cancellazione separata di
+> HealthKit e Health Connect. La lettura nei plugin nativi e la UI restano il gate successivo.
+
 ### RF-20 — Il coach sulle schede della home
 
 - Ogni scheda della home può portare un commento scritto dal coach su quel dato, e ogni scheda ha la

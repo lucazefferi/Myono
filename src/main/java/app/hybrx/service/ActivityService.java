@@ -62,6 +62,13 @@ public class ActivityService {
      */
     @Transactional
     public UUID create(UUID userId, NewActivity source) {
+        return create(userId, source, null, null, null);
+    }
+
+    /** Stores a normalized provider workout together with optional, bounded source metadata. */
+    @Transactional
+    public UUID create(UUID userId, NewActivity source, String title,
+            String originalAppId, Instant providerModifiedAt) {
         Objects.requireNonNull(userId, "userId");
         Objects.requireNonNull(source, "source");
         // The source table is now the durable idempotency key. It also covers a provider folded
@@ -75,6 +82,9 @@ public class ActivityService {
         // keeps the week's totals honest without touching fourteen queries - see DuplicateWorkoutMerge.
         UUID merged = merge.mergeInto(userId, source);
         if (merged != null) {
+            // DuplicateWorkoutMerge records the metrics as part of choosing the canonical row; this
+            // idempotent refresh attaches metadata that generic FIT/Strava inputs do not carry.
+            sources.record(userId, merged, source, title, originalAppId, providerModifiedAt);
             // The importer attaches telemetry to whatever id comes back, so it lands on the surviving
             // activity and the merged workout keeps its detail.
             return merged;
@@ -98,13 +108,14 @@ public class ActivityService {
         activity.setCalories(source.calories());
         activity.setTrainingLoad(scale(source.trainingLoad(), 1));
         activity.setFitFilePath(source.storedFilePath());
+        activity.setTitle(cleanTitle(title));
 
         // saveAndFlush, not save: the importer writes this activity's telemetry immediately
         // afterwards with plain JDBC, in the same transaction. JPA would normally defer the
         // INSERT until the transaction commits, so the telemetry rows would hit a foreign key
         // pointing at an activity the database cannot see yet.
         activities.saveAndFlush(activity);
-        sources.record(userId, activity.getId(), source);
+        sources.record(userId, activity.getId(), source, title, originalAppId, providerModifiedAt);
         log.debug("Stored activity {} for user {}", activity.getId(), userId);
         return activity.getId();
     }
@@ -304,5 +315,13 @@ public class ActivityService {
         // whole import over a single bad reading.
         int clamped = Math.max(Short.MIN_VALUE, Math.min(Short.MAX_VALUE, value));
         return (short) clamped;
+    }
+
+    private static String cleanTitle(String value) {
+        if (value == null || value.isBlank()) {
+            return null;
+        }
+        String clean = value.replaceAll("\\p{Cntrl}", " ").strip();
+        return clean.length() <= 120 ? clean : clean.substring(0, 120);
     }
 }
