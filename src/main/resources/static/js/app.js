@@ -1723,11 +1723,10 @@
     if (field) {
       field.value = day.dataset.day;
     }
-    // La tendina non sta piu' dentro la seduta: la scheda che la contiene si e' spostata sotto la
-    // griglia, dove c'e' la larghezza per disegnarla. Si ritrova dall'id della seduta, che e'
-    // l'unica cosa che le due meta' hanno in comune.
-    var select = document.querySelector(
-      '.agenda-move[data-session="' + item.dataset.session + '"] select[name="day"]');
+    // La tendina non sta piu' dentro la seduta, e da quando i tre comandi stanno in fila non sta
+    // nemmeno piu' dentro il proprio modulo: e' agganciata per attributo form. Si ritrova dall'id,
+    // che e' l'unica cosa che le tre meta' hanno in comune.
+    var select = document.getElementById('to-' + item.dataset.session);
     if (select) {
       select.value = day.dataset.day;
     }
@@ -1906,7 +1905,7 @@
     }
     var item = week.querySelector(
       '.agenda-item[data-session="' + form.dataset.session + '"]');
-    var select = form.querySelector('select[name="day"]');
+    var select = document.getElementById('to-' + form.dataset.session);
     if (!item || !select) {
       return;
     }

@@ -8842,6 +8842,26 @@ body.is-dragging-session * {
   riga, ed e' l'unica cosa che un flex non fa da solo.
 */
 .agenda-month { margin-top: 14px; }
+/* ---------- il calendario che si sfoglia ----------
+
+   "Aggiungi <> per scorrere i mesi con tocco e anche trascinamento, come la settimana in homepage."
+
+   La pista, i pannelli e le frecce sono quelli della striscia della home - stesse classi, stesso
+   modulo in app.js - quindi qui non si ridisegna il meccanismo: si sistema solo cosa cambia fra le
+   due carte.
+
+   IL NOME DEL MESE VA AL CENTRO. Era allineato a sinistra, e da solo andava bene; con una freccia
+   nell'angolo sinistro finirebbe sotto di lei. Al centro le due frecce lo incorniciano, che e'
+   anche la forma che la striscia della home ha gia' - e questi due caroselli si guardano a un
+   minuto di distanza. */
+.agenda-month .agenda-month-h { text-align: center; }
+/* Niente margine laterale sul pannello, e la prima stesura ne aveva ventisei per parte "per non
+   toccare le frecce". Le frecce, pero', stanno sulla riga del titolo e nient'altro: cinquantadue
+   pixel tolti alla griglia hanno stretto tutte e sette le colonne, e i puntini delle sedute sono
+   finiti addosso ai numeri dei giorni. Visto rendendo.
+
+   Quello che deve stare lontano dalle frecce e' il titolo, e ci sta da solo perche' e' centrato. */
+.agenda-month .week-panel { padding: 0; }
 /* Il modulo viene subito dopo il calendario, ed erano attaccati: misurati, zero pixel fra l'ultima
    riga di caselle e la prima etichetta. Lo stesso passo delle altre sezioni della pagina. */
 .agenda-month + .planned-form { margin-top: 18px; }
@@ -9138,6 +9158,34 @@ body.is-dragging-session * {
   font-weight: 600;
   text-transform: capitalize;
 }
+/* Cosa e' previsto: la nota della seduta, nello stesso formato della lista in fondo alla pagina.
+
+   In grassetto insieme al giorno, e nell'inchiostro della pagina invece che in quello smorzato:
+   sono le due cose che l'atleta e' venuto a leggere aprendo il pannello - quando, e cosa - e i
+   comandi sotto valgono per qualunque delle due. */
+.agenda-panel-plan {
+  margin: 2px 0 8px;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+/* I tre comandi in fila. "Sposta, salta ed elimina sulla stessa riga."
+
+   Erano su tre righe perche' sono tre MODULI - tre azioni diverse sul server - e tre moduli si
+   mettono in fila solo se sono fratelli nella stessa riga. Da qui il display: contents sul gruppo
+   che arriva dal frammento condiviso: i suoi due moduli diventano figli di questa riga invece di
+   restare chiusi in un blocco loro. */
+.agenda-panel-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+.agenda-panel-controls > .planned-actions { display: contents; }
+.agenda-panel-controls .btn { margin-top: 0; }
+
 /* La regola, dove si legge nel momento in cui serve: quando si sta per toccare un secondo cerchio.
    Spiega perche' il primo pannello si chiude, invece di lasciarlo sembrare un difetto. */
 .agenda-panel-note {

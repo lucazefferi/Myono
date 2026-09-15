@@ -7614,3 +7614,85 @@ le sedute programmate»*: su questa pagina non si scrive più niente — il modu
 due volte — «MARTEDÌ» e «22/09» — e con due pesi diversi la seconda si leggeva come una nota a
 margine della prima. In una lista in cui le righe si distinguono per il giorno, il giorno intero è il
 titolo della riga.
+
+---
+
+## 2026-09-15 (44) — Il calendario si sfoglia, e il pannello dice cosa c'è da fare
+
+### Tre comandi, tre moduli, una riga
+
+*«Sposta, salta ed elimina sulla stessa riga.»*
+
+Erano su tre righe per una ragione strutturale e non estetica: sono **tre moduli** — tre azioni
+diverse sul server — e tre moduli si mettono in fila solo se sono fratelli nella stessa riga. Uno di
+loro, quello dello sposta, si portava dietro anche la tendina dei giorni, quindi la sua riga era alta
+due campi.
+
+La cura è la stessa che il salva in sovraimpressione usa da sempre: **la tendina esce dal proprio
+modulo e ci si aggancia per attributo `form`**. Così i tre moduli restano tre e diventano fratelli
+nella stessa riga.
+
+«Modifica» resta fuori e sotto. Non è un'azione ma un modulo che si apre, e in fila con gli altri tre
+sarebbe il quarto bottone che invece di fare qualcosa scopre sei campi.
+
+### Il pannello non diceva cosa fosse la seduta
+
+*«Quando apro un'attività deve dirmi cosa è previsto nell'allenamento (ripetute, lungo, lento ecc),
+come nell'altra foto, stesso formato. E deve essere in grassetto data e cosa è previsto.»*
+
+È la nota della seduta — *«Ripetute · 6×1.000 m @ 4:45 · rec 90″»* — quella che il generatore ci
+scrive dentro quando porta il programma sul calendario. La lista in fondo alla pagina la mostrava
+già; il pannello no, quindi aprendo una seduta si leggeva «Corsa 5 km» e **per sapere quale corsa
+bisognava scorrere fino in fondo alla pagina e ritrovarla lì**.
+
+In grassetto insieme al giorno, e nell'inchiostro della pagina invece che in quello smorzato: sono le
+due cose che l'atleta è venuto a leggere aprendo il pannello — quando, e cosa. I comandi sotto valgono
+per qualunque delle due.
+
+### Il calendario mostrava un mese solo
+
+*«Aggiungi &lt;&gt; per scorrere i mesi con tocco e anche trascinamento, come la settimana in
+homepage.»*
+
+Una gara a dicembre e un blocco che finisce a novembre non erano raggiungibili da qui: l'unico modo
+di guardarli era sapere già la data e fidarsi.
+
+**È lo stesso carosello della home, classi comprese, e non una seconda copia.** Quelle classi —
+`week-carousel`, `week-track`, `week-panel`, `week-nav` — dicono «pista che scorre, pannelli che si
+agganciano, frecce che la muovono»: parlano del meccanismo, non delle settimane. Il modulo in
+`app.js` le cerca per nome, quindi riusarle vuol dire che il gesto è identico senza una riga in più;
+copiarlo vorrebbe dire due caroselli che fra un mese si comportano in due modi. È la stessa scelta
+già fatta per le prese del trascinamento.
+
+**Tre pannelli e non uno**: quello che si scorre col dito dev'essere già in pagina, se no il gesto
+scopre un buco mentre il browser va a prendere il mese. Le frecce restano collegamenti veri a
+`/planned?mese=N`, quindi sfogliano anche senza JavaScript e ricaricano comunque al bordo della
+finestra.
+
+**Il limite è un anno per parte**, e non è una difesa dal carico — sono tre conteggi per pagina: un
+calendario sfogliabile all'infinito è un calendario in cui ci si perde, e tornare a oggi diventa un
+problema da risolvere invece di un gesto.
+
+Due cose andavano corrette perché il mese smettesse di essere per forza quello di oggi:
+
+- **La griglia si chiudeva sul mese di oggi.** `lastDayOnTheCalendar(today)` era il fondo della
+  griglia *e* il limite fin dove si può spostare una seduta — una funzione sola, con un commento che
+  spiegava perché due risposte sarebbero divergute. Sfogliando, le due domande si sono separate
+  davvero: la griglia si chiude sul mese **disegnato**, il limite dello spostamento resta legato a
+  **oggi**. Non è una divergenza: quello che si può spostare è la settimana in corso — il
+  trascinamento e la tendina offrono solo lei — quindi il limite è il pavimento sotto a quel gesto,
+  non il confine di ciò che si vede.
+- **«Oggi» resta oggi in tutti e tre i pannelli**, e un test lo tiene fermo: una casella sola accesa,
+  nel mese giusto, e il mese scorso tutto passato.
+
+### E il nome del mese è andato al centro
+
+Era allineato a sinistra e da solo andava bene; con una freccia nell'angolo sinistro sarebbe finito
+sotto di lei. Al centro le due frecce lo incorniciano — la stessa forma che la striscia della home ha
+già, e questi due caroselli si guardano a un minuto di distanza.
+
+**Un inciampo, trovato rendendo.** La prima stesura dava al pannello ventisei pixel di margine per
+parte «per non toccare le frecce». Le frecce, però, stanno sulla riga del titolo e nient'altro:
+cinquantadue pixel tolti alla griglia hanno stretto tutte e sette le colonne, e i puntini delle
+sedute sono finiti addosso ai numeri dei giorni. Quello che deve stare lontano dalle frecce è il
+titolo, e ci sta da solo perché è centrato.

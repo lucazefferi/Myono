@@ -130,6 +130,75 @@ class OneSessionAtATimeTest {
     }
 
     /**
+     * <i>"Sposta, salta ed elimina sulla stessa riga."</i>
+     *
+     * <p>Erano su tre righe perché sono tre <b>moduli</b> — tre azioni diverse sul server — e tre
+     * moduli si mettono in fila solo se sono fratelli nella stessa riga. Uno di loro, quello dello
+     * sposta, si portava dietro anche la tendina dei giorni: perciò la tendina è uscita dal proprio
+     * modulo e ci si aggancia per attributo {@code form}, lo stesso meccanismo del salva in
+     * sovraimpressione.
+     *
+     * <p>«Modifica» resta fuori e sotto: non è un'azione ma un modulo che si apre, e in fila con gli
+     * altri tre sarebbe il quarto bottone che invece di fare qualcosa scopre sei campi.
+     */
+    @Test
+    @DisplayName("sposta, salta ed elimina stanno sulla stessa riga")
+    void theThreeCommandsShareOneRow() throws IOException {
+        String page = withoutMarkupComments(read(PAGE));
+
+        int row = page.indexOf("<div class=\"agenda-panel-controls\">");
+        assertThat(row).as("la riga c'è").isGreaterThan(0);
+        int end = page.indexOf("</div>", page.indexOf("planned-actions :: actions", row));
+        String inside = page.substring(row, end);
+
+        assertThat(inside)
+                .as("lo sposta e gli altri due sono dentro la stessa riga")
+                .contains("class=\"agenda-move\"")
+                .contains("~{fragments/planned-actions :: actions(${booked}");
+        assertThat(inside)
+                .as("e la tendina non è dentro il modulo dello sposta: si porterebbe dietro la riga")
+                .doesNotContain("<select");
+        assertThat(page)
+                .as("ci si aggancia per attributo form, come il salva in sovraimpressione")
+                .contains("th:attr=\"form='move-' + ${booked.id()}\"")
+                .contains("th:id=\"'move-' + ${booked.id()}\"");
+
+        String css = withoutCodeComments(read(CSS));
+        assertThat(css)
+                .as("il gruppo che arriva dal frammento condiviso diventa parte della riga")
+                .contains(".agenda-panel-controls > .planned-actions { display: contents; }");
+    }
+
+    /**
+     * <i>"Quando apro un'attività deve dirmi cosa è previsto nell'allenamento (ripetute, lungo,
+     * lento ecc), come nell'altra foto, stesso formato. E deve essere in grassetto data e cosa è
+     * previsto."</i>
+     *
+     * <p>È la nota della seduta — quella che il generatore ci scrive dentro quando porta il programma
+     * sul calendario. La lista in fondo alla pagina la mostrava già; il pannello no, quindi aprendo
+     * una seduta si leggeva «Corsa 5 km» e per sapere <b>quale</b> corsa bisognava scorrere fino in
+     * fondo e ritrovarla.
+     */
+    @Test
+    @DisplayName("il pannello dice cosa è previsto, e lo dice in grassetto come il giorno")
+    void thePanelSaysWhatTheSessionIs() throws IOException {
+        String page = withoutMarkupComments(read(PAGE));
+
+        assertThat(page)
+                .contains("<p class=\"agenda-panel-plan\" th:if=\"${booked.hasNote()}\"")
+                .contains("th:text=\"${booked.note()}\"");
+
+        String css = withoutCodeComments(read(CSS));
+        for (String rule : new String[] { ".agenda-panel-plan {", ".agenda-panel-day {" }) {
+            int at = css.indexOf(rule);
+            assertThat(at).as(rule).isGreaterThan(0);
+            assertThat(css.substring(at, css.indexOf('}', at)))
+                    .as(rule + " in grassetto")
+                    .contains("font-weight: 6");
+        }
+    }
+
+    /**
      * L'evidenziazione è in JavaScript, e non per scelta: il radio sta <b>sotto</b> la griglia e
      * nessun combinatore CSS guarda all'indietro. Spostare i radio sopra la settimana li
      * staccherebbe dal pannello che aprono, e l'apertura — che è la funzione — tornerebbe a dipendere

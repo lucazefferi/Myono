@@ -53,6 +53,15 @@ public class PlannedSessionController {
     private final AthleteEventService events;
     private final CurrentUserProvider currentUserProvider;
 
+    /**
+     * Quanto lontano si puo' sfogliare il calendario, in mesi.
+     *
+     * <p>Non e' una difesa dal carico - sono tre conteggi per pagina - ed e' il motivo per cui il
+     * numero e' piccolo: un calendario sfogliabile all'infinito e' un calendario in cui ci si perde,
+     * e tornare a oggi diventa un problema da risolvere invece di un gesto.
+     */
+    private static final int FURTHEST_MONTH = 12;
+
     public PlannedSessionController(PlannedSessionService planned,
             PlanProposalService proposals, TrainingPlanService plans, UserService users,
             AthleteEventService events, CurrentUserProvider currentUserProvider) {
@@ -68,9 +77,12 @@ public class PlannedSessionController {
      * @param day the day a calendar cell was tapped, which the form opens on. Never trusted beyond
      *     being printed back into a date field: the value that decides anything is the one posted,
      *     and it goes through the same parser as a day typed by hand.
+     * @param mese quanti mesi in la' - o indietro - si sta sfogliando il calendario. Zero, e non
+     *     nullo, e' il mese che si sta vivendo.
      */
     @GetMapping("/planned")
-    public String agenda(@RequestParam(required = false) String day, Model model) {
+    public String agenda(@RequestParam(required = false) String day,
+            @RequestParam(required = false) Integer mese, Model model) {
         CurrentUser user = currentUserProvider.get();
         // Un giorno arriva dal calendario solo se e' davvero una data: cosi' nel campo non puo'
         // finire altro, e un valore storto apre semplicemente il modulo vuoto invece di rompersi.
@@ -96,8 +108,32 @@ public class PlannedSessionController {
         // Il mese, con le date segnate sopra: "anche li' evidenzia dove ho fissato un evento". Un
         // calendario del mese senza la gara e' un calendario a cui manca la casella per cui lo si
         // apre.
-        model.addAttribute("agendaMonth",
-                planned.month(user.id()).withEvents(events.forTheDashboard(user.id())));
+        /*
+          TRE MESI E NON UNO, perche' il calendario si sfoglia.
+
+          "Aggiungi <> per scorrere i mesi con tocco e anche trascinamento, come la settimana in
+          homepage." Quello che si scorre col dito dev'essere gia' in pagina: un carosello che va a
+          prendere il pannello mentre lo si trascina mostra un buco. E' la stessa forma - e lo stesso
+          script - della striscia della home.
+
+          Le frecce restano collegamenti veri a /planned?mese=N: senza JavaScript sfogliano
+          ricaricando, e al bordo della finestra ricaricano comunque, perche' oltre i tre pannelli in
+          pagina non c'e' niente da far scorrere.
+
+          Il limite e' un anno per parte. Non e' una difesa dal carico - sono tre conteggi per
+          pagina, non trecento - e' che un calendario che si puo' sfogliare all'infinito e' un
+          calendario in cui ci si perde, e tornare a oggi diventa un problema.
+        */
+        int centre = Math.max(-FURTHEST_MONTH, Math.min(FURTHEST_MONTH, mese == null ? 0 : mese));
+        var marked = events.forTheDashboard(user.id());
+        model.addAttribute("monthOffset", centre);
+        // Il mese, con le date segnate sopra: "anche li' evidenzia dove ho fissato un evento". Un
+        // calendario del mese senza la gara e' un calendario a cui manca la casella per cui lo si
+        // apre. Lette una volta per tutti e tre i pannelli.
+        model.addAttribute("monthWindow",
+                planned.monthsAround(user.id(), centre - 1, centre + 1).stream()
+                        .map(grid -> grid.withEvents(marked))
+                        .toList());
         // "today" is not set here: ThemeAdvice puts the athlete's own today on every page, from the
         // one profile read it already makes. Deciding it here as well would be a second answer to
         // "what day is it for this person" for somebody to change independently of the first.
@@ -139,7 +175,7 @@ public class PlannedSessionController {
         // casella porta qui perche' qui c'e' il modulo. Era un difetto vero della divisione - il
         // calendario apriva un modulo che nel frattempo si era spostato - e l'ha trovato un test che
         // cercava th:value="${chosenDay}" dove non c'era piu'.
-        agenda(day, model);
+        agenda(day, null, model);
         return "training/weekly";
     }
 

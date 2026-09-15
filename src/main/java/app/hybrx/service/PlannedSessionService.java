@@ -574,11 +574,46 @@ public class PlannedSessionService {
      */
     @Transactional(readOnly = true)
     public MonthGrid month(UUID userId) {
+        return month(userId, 0);
+    }
+
+    /**
+     * Una finestra di mesi attorno a quello chiesto, per il carosello.
+     *
+     * <p><b>Chiesto così:</b> <i>"Aggiungi &lt;&gt; per scorrere i mesi con tocco e anche
+     * trascinamento, come la settimana in homepage."</i> Il calendario mostrava un mese solo, quello
+     * di oggi: una gara a dicembre e un blocco che finisce a novembre non erano raggiungibili da
+     * qui, e l'unico modo di guardarli era sapere già la data.
+     *
+     * <p>Tre pannelli e non uno: quello che si scorre col dito dev'essere <b>già in pagina</b>, se no
+     * il gesto scopre un buco mentre il browser va a prendere il mese. È la stessa forma - e lo
+     * stesso script - della striscia della home, per la stessa ragione.
+     *
+     * <p>Il costo è tre letture invece di una. Sono tre conteggi su intervalli chiusi, la stessa
+     * forma della lettura che c'era già, e il calendario è la ragione per cui si apre questa pagina.
+     */
+    @Transactional(readOnly = true)
+    public List<MonthGrid> monthsAround(UUID userId, int from, int to) {
+        List<MonthGrid> window = new ArrayList<>();
+        for (int offset = from; offset <= to; offset++) {
+            window.add(month(userId, offset));
+        }
+        return List.copyOf(window);
+    }
+
+    /**
+     * Il mese a {@code offset} mesi da quello di oggi.
+     *
+     * @param offset 0 è il mese che si sta vivendo, -1 quello prima, +1 quello dopo
+     */
+    @Transactional(readOnly = true)
+    public MonthGrid month(UUID userId, int offset) {
         LocalDate today = clock.today(userId);
-        java.time.YearMonth month = java.time.YearMonth.from(today);
+        java.time.YearMonth month = java.time.YearMonth.from(today).plusMonths(offset);
         LocalDate first = month.atDay(1).with(java.time.temporal.TemporalAdjusters
                 .previousOrSame(java.time.DayOfWeek.MONDAY));
-        LocalDate last = lastDayOnTheCalendar(today);
+        LocalDate last = month.atEndOfMonth()
+                .with(java.time.temporal.TemporalAdjusters.nextOrSame(java.time.DayOfWeek.SUNDAY));
 
         // One read for the whole grid, counted by day. The cells only ever show a count, so the
         // views are never built: this is the one place on the page that touches six weeks of rows,
@@ -614,7 +649,7 @@ public class PlannedSessionService {
                     day.isBefore(today),
                     byDay.getOrDefault(day, 0)));
         }
-        return new MonthGrid(month, cells);
+        return new MonthGrid(month, cells, offset);
     }
 
     /**
@@ -630,7 +665,7 @@ public class PlannedSessionService {
     }
 
     /** The month as a calendar: the month it is, and its cells in whole weeks of seven. */
-    public record MonthGrid(java.time.YearMonth month, List<MonthCell> cells) {
+    public record MonthGrid(java.time.YearMonth month, List<MonthCell> cells, int offset) {
 
         /** The month's name, for the heading over the grid. */
         public String label(java.util.Locale locale) {
@@ -664,7 +699,7 @@ public class PlannedSessionService {
                             marked.stream()
                                     .filter(event -> event.eventOn().equals(cell.day()))
                                     .toList()))
-                    .toList());
+                    .toList(), offset);
         }
 
         /**
@@ -832,9 +867,10 @@ public class PlannedSessionService {
             return "planned.error.noDay";
         }
         LocalDate today = clock.today(userId);
-        // Fino alla fine del calendario che la pagina disegna, non piu' fino all'ultima riga della
-        // griglia: il calendario del mese arriva piu' lontano di quanto arrivasse la seconda
-        // settimana di righe, quindi spostare una seduta puo' arrivare piu' lontano di prima.
+        // Fino alla fine del calendario di OGGI, e non del mese che si sta guardando: da quando il
+        // calendario si sfoglia, "il mese disegnato" non e' piu' un numero solo. Quello che si puo'
+        // spostare resta la settimana in corso - il trascinamento e la tendina offrono solo lei -
+        // quindi il limite e' il pavimento sotto a quel gesto, non il confine di cio' che si vede.
         LocalDate last = lastDayOnTheCalendar(today);
         // Never backwards: the rows behind today are there to be read, not to be planned into.
         if (day.isBefore(today) || day.isAfter(last)) {
