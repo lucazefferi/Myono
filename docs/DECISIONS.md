@@ -7521,6 +7521,182 @@ codice nomina da sempre — *«"booked" e non "session"»* — e stavolta non è
 debug perché `ReservedTemplateVariableTest` l'ha fermata prima del commit. Vale la pena notarlo: è
 una prova scritta dopo aver pagato quel difetto una volta, ed è la seconda volta che lo intercetta.
 
+---
+
+## 2026-09-15 (43) — Una seduta alla volta, e una via d'uscita
+
+Cinque richieste della stessa notte sull'editor della settimana, e tre hanno la stessa radice:
+**ogni cosa che si apre o si cambia deve poter essere richiusa o disfatta.**
+
+### Tre pannelli aperti sono tre moduli identici
+
+*«Devi poter aprire e vedere i dettagli solo di una seduta alla volta, comandi salta, elimina e
+chiudi editor.»*
+
+I pannelli erano caselle di spunta, quindi indipendenti: aprendone tre si scorreva una colonna di
+moduli tutti uguali — tre «Sposta», tre «Salta», tre «Elimina» — e quale fosse di chi lo diceva solo
+l'intestazione, già scorsa via in alto. **Premere «Elimina» nel pannello sbagliato non è un fastidio,
+è una seduta cancellata.**
+
+**Radio e non caselle**, e la scelta è il punto: la mutua esclusione sta *dentro al tipo di
+controllo*. Un gruppo solo, e aprirne uno chiude l'altro perché il browser non sa fare altrimenti —
+nessuna riga di script, e nessun ramo in cui ci si possa dimenticare di applicarla.
+
+**Il radio «nessuno»** in cima, già scelto, è ciò che rende possibile *chiudere*: un radio non si
+toglie premendolo di nuovo, si sposta. «Chiudi editor» è un'etichetta che lo sceglie. Senza di lui la
+pagina avrebbe sempre un pannello aperto, dal primo tocco in poi.
+
+Il chiudi sta **in fondo e da solo**. Sopra ci sono i comandi che fanno qualcosa alla seduta —
+spostarla, saltarla, cancellarla — e questo non le fa niente. In mezzo a loro sarebbe il quarto
+bottone fra tre che agiscono: quello che si preme credendo di chiudere.
+
+### E si deve vedere quale
+
+*«La icona della seduta che sto modificando si deve evidenziare nella settimana, chiudendo editor si
+toglie evidenziazione.»* Il pannello dice il giorno a parole, ma con quattro sedute nella stessa
+settimana *«giovedì 17/09, Corsa»* si legge e poi si cerca lo stesso.
+
+**In JavaScript, e non per scelta.** Il radio sta *sotto* la griglia e nessun combinatore CSS guarda
+all'indietro. L'alternativa sarebbe spostare i radio sopra la settimana, ma allora smetterebbero di
+essere adiacenti al pannello che aprono, e l'apertura — che è la funzione — tornerebbe a dipendere da
+uno script. Meglio il contrario: **la funzione senza script, l'evidenziazione con.**
+
+Su `change` del gruppo e non sul click delle etichette: il gruppo cambia anche per il chiudi, per la
+tastiera e per il ritorno indietro del browser, e un ascoltatore sui click li perderebbe tutti e tre.
+
+Il cerchio si riempie invece di contornarsi: il contorno dell'accento è già il dito che passa e il
+giorno di oggi, e un terzo uso dello stesso segno non si distingue dagli altri due. L'inchiostro
+dentro è `--on-accent` e non `--ink` — la lezione che questa applicazione ha già pagato in produzione
+con una sagoma bianca dentro un cerchio verde chiaro.
+
+**Salvare chiude l'editor e spegne il cerchio, e non è costato una riga:** il salva è un POST che
+ridisegna la pagina, e la pagina nasce con il radio «nessuno» scelto. Lo stesso per l'annulla, che
+ricarica.
+
+### Un cambiamento che si può solo confermare
+
+*«Salva ma anche annulla modifiche.»* Senza, l'unica uscita da una riorganizzazione sbagliata era
+salvarla e disfarla a mano: quattro sedute trascinate sul giorno sbagliato si rimettono a posto solo
+trascinandole di nuovo, una per una, e fino ad allora la barra resta lì a dire che qualcosa è
+cambiato. **Un cambiamento che si può solo confermare non è una bozza, è un errore già fatto.**
+
+Ricarica, e per una volta non è pigrizia: finché la barra è visibile **niente è stato spedito** — è
+tutto il senso di questa barra — quindi la verità è ancora quella del server, e ricaricare la rimette
+esattamente com'era. Disfare gli spostamenti a mano vorrebbe dire tenere da parte una copia della
+settimana di partenza e saperla riapplicare: lo stesso risultato, scritto due volte, con un secondo
+posto in cui può sbagliarsi.
+
+**Due bottoni non ci stanno in una riga.** Misurata, la pillola arriva a 469 pixel. Va a capo, e va a
+capo dove decidiamo noi: l'avviso «non salvato» sulla sua riga, i due bottoni insieme sotto.
+
+E qui c'è la parte che non si indovina, e che è costata una misura per essere trovata. La barra è
+fissa con `left: 50%` e torna indietro con il transform — ma **lo spazio che il browser le concede è
+quello che va da 50% al bordo destro: metà schermo.** Finché la riga non andava a capo non si vedeva:
+una riga sola più larga del suo spazio esce e basta. Appena le si concede di andare a capo, quella
+metà diventa la misura su cui decide *dove* farlo, e la pillola si è piegata in tre righe dentro 187
+pixel. Sotto la soglia il centraggio cambia mezzo: due margini uguali, larghezza automatica, e il
+contenuto centrato dentro.
+
+### Due frasi e un peso
+
+**Il promemoria del trascinamento** è passato da 12 a 14 pixel — *«aumenta dimensioni, deve vedere
+bene, occuperà le due righe piene»*. Dodici era la misura delle righe di servizio, quelle che si
+leggono solo se qualcosa non torna; da quando i pallini non ci sono più, questa è la **sola** cosa
+che dice che le icone si trascinano. Alla misura nuova la frase vecchia andava a tre righe, quindi si
+è accorciata: *«Salva quando hai finito»* al posto di *«Niente viene salvato finché non premi
+salva»*, che è la stessa cosa detta più corta — e che la barra, quando compare, ripete comunque.
+
+**La presentazione della pagina** diceva ancora *«Scrivi cosa hai in programma, trascina per spostare
+le sedute programmate»*: su questa pagina non si scrive più niente — il modulo manuale è su
+`/programmazione` e ogni giorno ha il suo `+` — e quello che si trascina sono le icone. Corretta.
+
+**La data in grassetto** accanto al nome del giorno, nella lista in fondo: sono la stessa cosa detta
+due volte — «MARTEDÌ» e «22/09» — e con due pesi diversi la seconda si leggeva come una nota a
+margine della prima. In una lista in cui le righe si distinguono per il giorno, il giorno intero è il
+titolo della riga.
+
+---
+
+## 2026-09-15 (44) — Il calendario si sfoglia, e il pannello dice cosa c'è da fare
+
+### Tre comandi, tre moduli, una riga
+
+*«Sposta, salta ed elimina sulla stessa riga.»*
+
+Erano su tre righe per una ragione strutturale e non estetica: sono **tre moduli** — tre azioni
+diverse sul server — e tre moduli si mettono in fila solo se sono fratelli nella stessa riga. Uno di
+loro, quello dello sposta, si portava dietro anche la tendina dei giorni, quindi la sua riga era alta
+due campi.
+
+La cura è la stessa che il salva in sovraimpressione usa da sempre: **la tendina esce dal proprio
+modulo e ci si aggancia per attributo `form`**. Così i tre moduli restano tre e diventano fratelli
+nella stessa riga.
+
+«Modifica» resta fuori e sotto. Non è un'azione ma un modulo che si apre, e in fila con gli altri tre
+sarebbe il quarto bottone che invece di fare qualcosa scopre sei campi.
+
+### Il pannello non diceva cosa fosse la seduta
+
+*«Quando apro un'attività deve dirmi cosa è previsto nell'allenamento (ripetute, lungo, lento ecc),
+come nell'altra foto, stesso formato. E deve essere in grassetto data e cosa è previsto.»*
+
+È la nota della seduta — *«Ripetute · 6×1.000 m @ 4:45 · rec 90″»* — quella che il generatore ci
+scrive dentro quando porta il programma sul calendario. La lista in fondo alla pagina la mostrava
+già; il pannello no, quindi aprendo una seduta si leggeva «Corsa 5 km» e **per sapere quale corsa
+bisognava scorrere fino in fondo alla pagina e ritrovarla lì**.
+
+In grassetto insieme al giorno, e nell'inchiostro della pagina invece che in quello smorzato: sono le
+due cose che l'atleta è venuto a leggere aprendo il pannello — quando, e cosa. I comandi sotto valgono
+per qualunque delle due.
+
+### Il calendario mostrava un mese solo
+
+*«Aggiungi &lt;&gt; per scorrere i mesi con tocco e anche trascinamento, come la settimana in
+homepage.»*
+
+Una gara a dicembre e un blocco che finisce a novembre non erano raggiungibili da qui: l'unico modo
+di guardarli era sapere già la data e fidarsi.
+
+**È lo stesso carosello della home, classi comprese, e non una seconda copia.** Quelle classi —
+`week-carousel`, `week-track`, `week-panel`, `week-nav` — dicono «pista che scorre, pannelli che si
+agganciano, frecce che la muovono»: parlano del meccanismo, non delle settimane. Il modulo in
+`app.js` le cerca per nome, quindi riusarle vuol dire che il gesto è identico senza una riga in più;
+copiarlo vorrebbe dire due caroselli che fra un mese si comportano in due modi. È la stessa scelta
+già fatta per le prese del trascinamento.
+
+**Tre pannelli e non uno**: quello che si scorre col dito dev'essere già in pagina, se no il gesto
+scopre un buco mentre il browser va a prendere il mese. Le frecce restano collegamenti veri a
+`/planned?mese=N`, quindi sfogliano anche senza JavaScript e ricaricano comunque al bordo della
+finestra.
+
+**Il limite è un anno per parte**, e non è una difesa dal carico — sono tre conteggi per pagina: un
+calendario sfogliabile all'infinito è un calendario in cui ci si perde, e tornare a oggi diventa un
+problema da risolvere invece di un gesto.
+
+Due cose andavano corrette perché il mese smettesse di essere per forza quello di oggi:
+
+- **La griglia si chiudeva sul mese di oggi.** `lastDayOnTheCalendar(today)` era il fondo della
+  griglia *e* il limite fin dove si può spostare una seduta — una funzione sola, con un commento che
+  spiegava perché due risposte sarebbero divergute. Sfogliando, le due domande si sono separate
+  davvero: la griglia si chiude sul mese **disegnato**, il limite dello spostamento resta legato a
+  **oggi**. Non è una divergenza: quello che si può spostare è la settimana in corso — il
+  trascinamento e la tendina offrono solo lei — quindi il limite è il pavimento sotto a quel gesto,
+  non il confine di ciò che si vede.
+- **«Oggi» resta oggi in tutti e tre i pannelli**, e un test lo tiene fermo: una casella sola accesa,
+  nel mese giusto, e il mese scorso tutto passato.
+
+### E il nome del mese è andato al centro
+
+Era allineato a sinistra e da solo andava bene; con una freccia nell'angolo sinistro sarebbe finito
+sotto di lei. Al centro le due frecce lo incorniciano — la stessa forma che la striscia della home ha
+già, e questi due caroselli si guardano a un minuto di distanza.
+
+**Un inciampo, trovato rendendo.** La prima stesura dava al pannello ventisei pixel di margine per
+parte «per non toccare le frecce». Le frecce, però, stanno sulla riga del titolo e nient'altro:
+cinquantadue pixel tolti alla griglia hanno stretto tutte e sette le colonne, e i puntini delle
+sedute sono finiti addosso ai numeri dei giorni. Quello che deve stare lontano dalle frecce è il
+titolo, e ci sta da solo perché è centrato.
+
 
 ## 2026-09-15 — Capacitor senza riscrivere le pagine: prima i passi, dietro un flag
 

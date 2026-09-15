@@ -62,10 +62,17 @@ class AgendaPageTest {
                 .as("the grid is this week, whatever day it is read on")
                 .contains("LocalDate last = week.sunday();");
 
+        // Il calendario e' diventato tre pannelli che si sfogliano - "aggiungi <> per scorrere i
+        // mesi, come la settimana in homepage" - quindi le caselle vengono dal mese del ciclo e non
+        // da un unico "agendaMonth". Quello che resta fermo e' che sia una griglia di caselle.
         assertThat(page)
                 .as("and the month is drawn as a calendar under it")
-                .contains("${agendaMonth.cells()}")
+                .contains("${mese.cells()}")
                 .contains("agenda-month-grid");
+        assertThat(page)
+                .as("e sono tre, perche' quello che si scorre col dito dev'essere gia' in pagina")
+                .contains("th:each=\"mese : ${monthWindow}\"")
+                .contains("data-week-track");
         assertThat(read(SERVICE))
                 .as("whole weeks, so the columns are weekdays all the way down")
                 .contains("previousOrSame(java.time.DayOfWeek.MONDAY)");
@@ -113,7 +120,10 @@ class AgendaPageTest {
         //
         // Il legame con il modulo regge lo stesso, ed e' quello che questo test continua a
         // sorvegliare: toccare un giorno libero ci porta, con il giorno gia' dentro.
-        assertThat(page.indexOf("class=\"agenda-month\""))
+        // La classe non e' piu' sola sul suo tag: il calendario e' diventato un carosello e porta
+        // anche quelle del meccanismo condiviso con la striscia della home. Quello che questa prova
+        // tiene fermo e' dove sta, non come e' scritto.
+        assertThat(page.indexOf("class=\"week-carousel agenda-month\""))
                 .as("il calendario apre la pagina, e sta sopra alla settimana")
                 .isGreaterThan(0)
                 .isLessThan(page.indexOf("class=\"card agenda-week-card\""));

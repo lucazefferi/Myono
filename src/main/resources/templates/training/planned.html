@@ -65,12 +65,48 @@
              il sabato e la domenica: erano sette giorni scelti dal momento in cui uno guardava, e
              chi apriva la pagina di mercoledi' non vedeva niente oltre domenica. Chiesto cosi': "la
              settimana prossima deve mostrare calendario del mese completo". */-->
-        <div class="agenda-month" id="mese">
-            <h3 class="agenda-month-h" th:text="${agendaMonth.label(#locale)}">August 2026</h3>
+        <!--/*
+          ---------- il calendario si sfoglia ----------
 
-            <ol class="agenda-month-grid" th:attr="aria-label=${agendaMonth.label(#locale)}">
+          "Aggiungi <> per scorrere i mesi con tocco e anche trascinamento, come la settimana in
+          homepage."
+
+          Mostrava un mese solo, quello di oggi: una gara a dicembre e un blocco che finisce a
+          novembre non erano raggiungibili da qui, e l'unico modo di guardarli era sapere gia' la
+          data.
+
+          E' LO STESSO CAROSELLO DELLA HOME, classi comprese, e non una seconda copia: quelle classi
+          dicono "pista che scorre, pannelli che si agganciano, frecce che la muovono" - parlano del
+          meccanismo, non delle settimane. Il modulo in app.js le cerca per nome, quindi riusarle
+          vuol dire che il gesto e' identico senza una riga in piu'; copiarlo vorrebbe dire due
+          caroselli che fra un mese si comportano in due modi.
+
+          LE FRECCE SONO COLLEGAMENTI VERI a /planned?mese=N. Senza JavaScript sfogliano ricaricando,
+          e al bordo della finestra ricaricano comunque - oltre i tre pannelli in pagina non c'e'
+          niente da far scorrere.
+        */-->
+        <div class="week-carousel agenda-month" id="mese">
+
+            <a class="week-nav week-nav-prev" data-week-step="-1"
+               th:href="@{/planned(mese=${monthOffset - 1})} + '#mese'"
+               th:attr="aria-label=#{month.previous}">&#8249;</a>
+            <a class="week-nav week-nav-next" data-week-step="1"
+               th:href="@{/planned(mese=${monthOffset + 1})} + '#mese'"
+               th:attr="aria-label=#{month.next}">&#8250;</a>
+
+            <div class="week-track" data-week-track>
+            <!--/* La variabile del ciclo si chiama "mese" e non "month": dentro c'e' un th:each su
+                 "cell" e un altro su "name", e un nome corto e generico qui e' il modo in cui due
+                 cicli annidati finiscono per leggersi addosso. */-->
+            <section class="week-panel" th:each="mese : ${monthWindow}"
+                     th:classappend="${mese.offset() == monthOffset} ? 'week-panel-here' : ''"
+                     th:attr="data-week-offset=${mese.offset()}">
+
+            <h3 class="agenda-month-h" th:text="${mese.label(#locale)}">August 2026</h3>
+
+            <ol class="agenda-month-grid" th:attr="aria-label=${mese.label(#locale)}">
                 <li class="agenda-month-weekday" aria-hidden="true"
-                    th:each="name : ${agendaMonth.weekdays(#locale)}" th:text="${name}">M</li>
+                    th:each="name : ${mese.weekdays(#locale)}" th:text="${name}">M</li>
 
                 <!--/* LA CASELLA CON UNA DATA SEGNATA si accende: "anche li' evidenzia dove ho
                      fissato un evento". Un calendario del mese senza la gara e' un calendario a cui
@@ -78,7 +114,7 @@
                      sta la gara", che e' scritto nel commento sopra il metodo che lo costruisce da
                      prima che le gare esistessero come dato. Il titolo entra nell'etichetta letta
                      ad alta voce: un puntino colorato, da solo, non dice niente. */-->
-                <li th:each="cell : ${agendaMonth.cells()}" class="agenda-month-cell"
+                <li th:each="cell : ${mese.cells()}" class="agenda-month-cell"
                     th:classappend="(${cell.inMonth()} ? '' : 'agenda-month-out ')
                             + (${cell.isToday()} ? 'agenda-month-today ' : '')
                             + (${cell.isPast()} ? 'agenda-month-past ' : '')
@@ -122,6 +158,9 @@
                     </span>
                 </li>
             </ol>
+
+            </section>
+            </div>
         </div>
 
     </section>
@@ -345,18 +384,46 @@
 
           La casella e' fuori schermo e non "hidden": hidden la toglierebbe dall'ordine di
           tabulazione, e con lei il solo modo di aprire la scheda da tastiera.
+
+          ---------- UNA ALLA VOLTA, e perche' sono bottoni radio ----------
+
+          "Devi poter aprire e vedere i dettagli solo di una seduta alla volta."
+
+          Erano caselle di spunta, quindi indipendenti: aprendone tre si scorreva una colonna di
+          moduli tutti uguali - tre "Sposta", tre "Salta", tre "Elimina" - e quale fosse di chi lo
+          diceva solo l'intestazione, gia' scorsa via in alto. Premere "Elimina" nel pannello
+          sbagliato non e' un fastidio, e' una seduta cancellata.
+
+          I radio hanno la mutua esclusione DENTRO, senza una riga di script: un gruppo solo, e
+          aprirne uno chiude l'altro perche' il browser non sa fare altrimenti. E' anche il motivo
+          per cui non si torna a JavaScript per questo - una regola imposta dal tipo di controllo non
+          si puo' dimenticare di applicare in un ramo.
+
+          IL RADIO "NESSUNO", in cima e gia' scelto, e' cio' che rende possibile CHIUDERE: un radio
+          non si toglie premendolo di nuovo, si sposta - quindi "chiudi editor" e' un'etichetta che
+          lo sceglie. Senza di lui la pagina avrebbe sempre un pannello aperto, dal primo tocco in
+          poi.
         */-->
         <div class="agenda-panels">
+
+            <input type="radio" name="agenda-open" id="agenda-open-none"
+                   class="agenda-manage-toggle" checked>
+
             <th:block th:each="slot : ${agendaWeek}">
             <th:block th:each="booked : ${slot.sessions()}">
 
-                <input type="checkbox" class="agenda-manage-toggle"
-                       th:id="'manage-' + ${booked.id()}">
+                <input type="radio" name="agenda-open" class="agenda-manage-toggle"
+                       th:id="'manage-' + ${booked.id()}"
+                       th:attr="data-session=${booked.id()}">
 
                 <div class="agenda-manage-body">
                     <!--/* Quale seduta e', detto per intero: staccata dal cerchio che l'ha aperta,
-                         una scheda senza intestazione e' quattro bottoni senza soggetto. */-->
+                         una scheda senza intestazione e' quattro bottoni senza soggetto. Con il
+                         giorno davanti, perche' da quando se ne apre una sola alla volta questa
+                         riga e' l'unico posto in cui si legge SU QUALE giorno si sta lavorando. */-->
                     <p class="agenda-panel-h">
+                        <span class="agenda-panel-day"
+                              th:text="${slot.dayName(#locale)} + ' ' + ${slot.dayLabel()}">giovedì 17/09</span>
                         <span class="agenda-sport"
                               th:text="#{'sport.' + ${booked.sportSuffix()}}">Run</span>
                         <span class="agenda-detail" th:if="${booked.hasDistance()}"
@@ -368,39 +435,108 @@
                     </p>
 
                     <!--/*
+                      "Messaggio che dice che puoi modificare solo una seduta alla volta."
+
+                      Dentro al pannello e non sopra la settimana: e' una regola che riguarda questo
+                      riquadro, e sopra la griglia sarebbe una riga in piu' da leggere ogni volta per
+                      una cosa che succede solo quando un pannello e' aperto. Qui si legge nel momento
+                      in cui serve - quando si sta per toccare un secondo cerchio - e spiega perche'
+                      il primo si e' chiuso invece di sembrare un difetto.
+                    */-->
+                    <!--/*
+                      ---------- cosa e' previsto ----------
+
+                      "Quando apro un'attivita' deve dirmi cosa e' previsto nell'allenamento
+                      (ripetute, lungo, lento ecc), come nell'altra foto, stesso formato."
+
+                      E' la nota della seduta - "Ripetute - 6x1.000 m @ 4:45 - rec 90"" - ed e' quello
+                      che il generatore ci scrive dentro quando porta il programma sul calendario. La
+                      lista in fondo alla pagina la mostrava gia'; questo pannello no, quindi
+                      aprendo una seduta si leggeva "Corsa 5 km" e per sapere QUALE corsa bisognava
+                      scorrere fino in fondo e ritrovarla.
+
+                      In grassetto insieme al giorno: sono le due cose che l'atleta e' venuto a
+                      leggere - quando, e cosa. I comandi sotto valgono per qualunque delle due.
+                    */-->
+                    <p class="agenda-panel-plan" th:if="${booked.hasNote()}"
+                       th:text="${booked.note()}">Ripetute · 6×1.000 m @ 4:45 · rec 90&quot;</p>
+
+                    <p class="agenda-panel-note" th:text="#{planned.session.oneAtATime}">
+                        You can edit one session at a time.
+                    </p>
+
+                    <!--/*
                       La tendina dei giorni: lo stesso spostamento con un altro gesto, ed e' la strada
                       di chi non ha JavaScript - senza script non c'e' trascinamento e non c'e'
                       nemmeno la barra del salva, quindi questo invio e' tutta la funzione.
 
-                      data-session perche' la scheda non e' piu' dentro la seduta: lo script che
-                      tiene allineati tendina e campo nascosto la ritrova da qui.
+                      LA TENDINA STA FUORI DAL SUO MODULO, agganciata per id con l'attributo form.
+                      "Sposta, salta ed elimina sulla stessa riga": i tre bottoni appartengono a tre
+                      moduli diversi - sono tre azioni diverse sul server - e tre moduli si mettono in
+                      fila solo se sono fratelli nella stessa riga. Con la tendina dentro, il modulo
+                      dello sposta si porterebbe dietro anche lei e la riga sarebbe alta due campi.
+
+                      E' lo stesso meccanismo del salva in sovraimpressione, che punta al suo modulo
+                      da fuori per non doverne annidare uno dentro l'altro.
                     */-->
-                    <form class="agenda-move" method="post"
-                          th:attr="data-session=${booked.id()}"
-                          th:action="@{'/planned/' + ${booked.id()} + '/move'}">
-                        <label class="field-label"
-                               th:for="'to-' + ${booked.id()}"
-                               th:text="#{planned.propose.whichDay}">To</label>
-                        <select th:id="'to-' + ${booked.id()}" name="day">
-                            <!--/* I giorni passati non si offrono: il server li rifiuta comunque, e
-                                 una scelta che non si puo' prendere e' un difetto sullo schermo. */-->
-                            <option th:each="choice : ${agendaWeek}"
-                                    th:unless="${choice.isPast(today)}"
-                                    th:value="${choice.day()}"
-                                    th:selected="${choice.day().equals(booked.plannedOn())}"
-                                    th:text="${choice.dayName(#locale)} + ' ' + ${choice.dayLabel()}">
-                                Thursday 14/08
-                            </option>
-                        </select>
-                        <button class="btn btn-secondary btn-small" type="submit"
-                                th:text="#{planned.propose.move}">Move</button>
-                    </form>
+                    <label class="field-label"
+                           th:for="'to-' + ${booked.id()}"
+                           th:text="#{planned.propose.whichDay}">To</label>
+                    <select th:id="'to-' + ${booked.id()}" name="day"
+                            th:attr="form='move-' + ${booked.id()}">
+                        <!--/* I giorni passati non si offrono: il server li rifiuta comunque, e
+                             una scelta che non si puo' prendere e' un difetto sullo schermo. */-->
+                        <option th:each="choice : ${agendaWeek}"
+                                th:unless="${choice.isPast(today)}"
+                                th:value="${choice.day()}"
+                                th:selected="${choice.day().equals(booked.plannedOn())}"
+                                th:text="${choice.dayName(#locale)} + ' ' + ${choice.dayLabel()}">
+                            Thursday 14/08
+                        </option>
+                    </select>
 
                     <!--/*
-                      E tutto il resto che le si puo' fare, dallo stesso frammento che usa la lista in
-                      fondo alla pagina. Una seduta, un posto, tutti i suoi comandi.
+                      I tre comandi, in fila.
+
+                      "Sposta, salta ed elimina sulla stessa riga." Erano su tre righe perche' sono
+                      tre moduli - e uno di loro, quello dello sposta, si portava dietro anche la
+                      tendina. Adesso la tendina e' salita e i tre moduli sono fratelli qui dentro:
+                      la riga li mette in fila, e vanno a capo da soli quando non ci stanno.
+
+                      "Modifica" resta fuori e sotto, perche' non e' un'azione ma un modulo che si
+                      apre: in fila con gli altri tre sarebbe il quarto bottone che invece di fare
+                      qualcosa scopre sei campi.
                     */-->
-                    <th:block th:replace="~{fragments/planned-actions :: actions(${booked}, ${sports}, ${plans})}"></th:block>
+                    <div class="agenda-panel-controls">
+                        <form class="agenda-move" method="post"
+                              th:id="'move-' + ${booked.id()}"
+                              th:attr="data-session=${booked.id()}"
+                              th:action="@{'/planned/' + ${booked.id()} + '/move'}">
+                            <button class="btn btn-secondary btn-small" type="submit"
+                                    th:text="#{planned.propose.move}">Move</button>
+                        </form>
+
+                        <!--/*
+                          E tutto il resto che le si puo' fare, dallo stesso frammento che usa la
+                          lista in fondo alla pagina. Una seduta, un posto, tutti i suoi comandi.
+                        */-->
+                        <th:block th:replace="~{fragments/planned-actions :: actions(${booked}, ${sports}, ${plans})}"></th:block>
+                    </div>
+
+                    <!--/*
+                      "Comandi salta, elimina e chiudi editor."
+
+                      Un'etichetta e non un bottone, e punta al radio "nessuno": un radio non si
+                      toglie premendolo di nuovo, si sposta. E' quello che rende richiudibile un
+                      pannello che, aperto, coprirebbe la settimana a cui si riferisce.
+
+                      IN FONDO E DA SOLO. Sopra ci sono i comandi che fanno qualcosa alla seduta -
+                      spostarla, saltarla, cancellarla - e questo non le fa niente: chiude e basta.
+                      Metterlo in mezzo a loro vorrebbe dire quattro bottoni fra cui uno non agisce,
+                      che e' il modo in cui si preme "Elimina" credendo di chiudere.
+                    */-->
+                    <label class="agenda-panel-close" for="agenda-open-none"
+                           th:text="#{planned.session.close}">Close</label>
                 </div>
 
             </th:block>

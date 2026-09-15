@@ -7966,7 +7966,16 @@ input, select, textarea { color-scheme: inherit; }
   text-transform: uppercase;
   color: var(--ink);
 }
-.planned-date, .planned-time { font-family: var(--cond); font-size: 13px; color: var(--mut2); }
+/* La data in grassetto come il nome del giorno: "grassetta anche la data".
+
+   Sono la stessa cosa detta due volte - "MARTEDI'" e "22/09" - e con due pesi diversi la seconda si
+   leggeva come una nota a margine della prima, cioe' come qualcosa di meno importante. In una lista
+   in cui le righe si distinguono per il giorno, il giorno intero e' il titolo della riga.
+
+   Resta piu' piccola e piu' smorzata: il nome si legge da lontano, la cifra si legge quando serve
+   sapere QUALE martedi'. Quello che cambia e' il peso, non la gerarchia. */
+.planned-date { font-family: var(--cond); font-size: 13px; font-weight: 700; color: var(--mut2); }
+.planned-time { font-family: var(--cond); font-size: 13px; color: var(--mut2); }
 /* "oggi" / "domani". In the accent, because on this page they are the only thing worth spotting
    from across the room. */
 .planned-near {
@@ -8637,7 +8646,17 @@ body.is-dragging-session * {
 /* Ventidue e non dodici: lunedi' era troppo attaccato alla frase sopra. La sua riga non e' un
    paragrafo che segue un altro paragrafo, e' l'inizio di una lista - e una lista che comincia alla
    stessa distanza a cui vanno a capo le righe della frase sopra sembra l'ultima riga della frase. */
-.agenda-hint { margin: 0 0 22px; font-size: 12px; line-height: 1.5; }
+/* QUATTORDICI E NON DODICI: "aumenta dimensioni, deve vedere bene, occupera' le due righe piene".
+
+   Dodici era la misura delle righe di servizio - quelle che spiegano un campo e che si leggono solo
+   se qualcosa non torna. Questa non e' una di quelle: da quando i pallini non ci sono piu', e' la
+   SOLA cosa che dice che le icone si trascinano. Una funzione che non si vede non esiste, e un
+   promemoria scritto nel corpo dei piedi di pagina e' un promemoria che si salta.
+
+   Due righe piene e non due righe e mezzo: alla misura giusta la frase riempie le due righe che
+   occupa gia', invece di finire a meta' della seconda - che e' la forma in cui un paragrafo sembra
+   un avanzo. */
+.agenda-hint { margin: 0 0 22px; font-size: 14px; line-height: 1.55; }
 /* ---------- la settimana come blocchi in fila ----------
 
    "Anziche' le sedute in verticale da spostare (scomodo) metti dei blocchi orizzontali come in home,
@@ -8823,6 +8842,26 @@ body.is-dragging-session * {
   riga, ed e' l'unica cosa che un flex non fa da solo.
 */
 .agenda-month { margin-top: 14px; }
+/* ---------- il calendario che si sfoglia ----------
+
+   "Aggiungi <> per scorrere i mesi con tocco e anche trascinamento, come la settimana in homepage."
+
+   La pista, i pannelli e le frecce sono quelli della striscia della home - stesse classi, stesso
+   modulo in app.js - quindi qui non si ridisegna il meccanismo: si sistema solo cosa cambia fra le
+   due carte.
+
+   IL NOME DEL MESE VA AL CENTRO. Era allineato a sinistra, e da solo andava bene; con una freccia
+   nell'angolo sinistro finirebbe sotto di lei. Al centro le due frecce lo incorniciano, che e'
+   anche la forma che la striscia della home ha gia' - e questi due caroselli si guardano a un
+   minuto di distanza. */
+.agenda-month .agenda-month-h { text-align: center; }
+/* Niente margine laterale sul pannello, e la prima stesura ne aveva ventisei per parte "per non
+   toccare le frecce". Le frecce, pero', stanno sulla riga del titolo e nient'altro: cinquantadue
+   pixel tolti alla griglia hanno stretto tutte e sette le colonne, e i puntini delle sedute sono
+   finiti addosso ai numeri dei giorni. Visto rendendo.
+
+   Quello che deve stare lontano dalle frecce e' il titolo, e ci sta da solo perche' e' centrato. */
+.agenda-month .week-panel { padding: 0; }
 /* Il modulo viene subito dopo il calendario, ed erano attaccati: misurati, zero pixel fra l'ultima
    riga di caselle e la prima etichetta. Lo stesso passo delle altre sezioni della pagina. */
 .agenda-month + .planned-form { margin-top: 18px; }
@@ -8998,6 +9037,46 @@ body.is-dragging-session * {
   box-shadow: var(--shadow-panel);
 }
 .save-float .btn { margin-top: 0; white-space: nowrap; }
+
+/* ---------- due bottoni, e uno schermo stretto ----------
+
+   "Salva ma anche annulla modifiche."
+
+   Con l'annulla accanto al salva la pillola misura 469 pixel, cioe' piu' di un telefono: misurata,
+   non stimata. Le uscite facili erano togliere una parola - "Annulla" al posto di "Annulla
+   modifiche" - o togliere il "non salvato", e sono tutte e due perdite: il primo e' il testo che
+   l'atleta ha chiesto, il secondo e' l'unica cosa che dice che lo schermo e il salvato non
+   coincidono.
+
+   Quindi va a capo, e va a capo dove decidiamo noi. Lasciata libera, la riga si riempie avida - il
+   "non salvato" e l'annulla sulla prima riga e il salva da solo sulla seconda, storto. Con la base
+   al 100% l'avviso si prende la sua riga e i due bottoni restano insieme sotto, centrati.
+
+   La soglia e' la larghezza a cui smette di starci, non un telefono in particolare. */
+@media (max-width: 430px) {
+  .save-float {
+    flex-wrap: wrap;
+    justify-content: center;
+    /*
+      QUI IL CENTRAGGIO CAMBIA MEZZO, e non e' un dettaglio: e' la ragione per cui la prima stesura
+      si e' piegata in tre righe dentro 187 pixel.
+
+      Sopra, la barra e' fissa con left: 50% e torna indietro con il transform. Lo spazio che il
+      browser le concede, pero', e' quello che va da 50% al bordo destro: META' SCHERMO. Finche' la
+      riga non andava a capo non si vedeva - una riga sola piu' larga del suo spazio esce e basta -
+      ma appena le si concede di andare a capo quella meta' diventa la misura su cui decide DOVE
+      andare a capo. Misurato, non immaginato.
+
+      Da qui in giu' la barra si stende invece di essere centrata: due margini uguali, larghezza
+      automatica, e il contenuto centrato dentro. Lo spazio disponibile torna a essere lo schermo, e
+      le due righe cadono dove servono.
+    */
+    left: 12px;
+    right: 12px;
+    transform: none;
+  }
+  .save-float .save-float-warn { flex: 0 0 100%; justify-content: center; }
+}
 /* Piccolo e discreto: lo stesso grigio del resto delle note, e un pallino nel colore dell'accento
    che e' l'unica cosa colorata - quanto basta perche' la riga si veda senza gridare. */
 .save-float-warn {
@@ -9044,12 +9123,24 @@ body.is-dragging-session * {
   padding-left: 14px;
   border-left: 2px solid var(--accent-line);
 }
-/* Il cerchio che ha aperto la scheda prende il contorno dell'accento. Da tastiera non si vede altro:
-   la casella e' fuori schermo, quindi senza questo il fuoco sarebbe invisibile. */
-.agenda-manage-toggle:focus-visible + .agenda-manage-body {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+/* Il cerchio della seduta aperta, acceso nella settimana.
+
+   "La icona della seduta che sto modificando si deve evidenziare nella settimana; chiudendo editor
+   si toglie evidenziazione." Il pannello sta sotto la griglia e dice il giorno a parole, ma con
+   quattro sedute nella stessa settimana "giovedi' 17/09, Corsa" si legge e poi si cerca lo stesso.
+
+   Pieno e non contornato: il contorno dell'accento e' gia' il passaggio del dito (:hover) e il
+   giorno di oggi, e un terzo uso dello stesso segno non si distingue dagli altri due. Pieno vuol
+   dire "questa", e in una settimana ce n'e' al massimo una. */
+.agenda-item.is-editing .agenda-disc {
+  border-color: var(--accent);
+  background: var(--accent);
+  /* --on-accent e non --ink: l'inchiostro non si sceglie in base al tema, si sceglie in base a cosa
+     c'e' sotto. E' la stessa lezione - e la stessa variabile - del cerchio pieno della striscia
+     della home, che l'ha imparata andando in produzione con una sagoma bianca su un verde chiaro. */
+  color: var(--on-accent);
 }
+
 /* Di chi parla la scheda. Staccata dal cerchio che l'ha aperta, un'intestazione non e' decorazione:
    e' il soggetto di quattro bottoni che altrimenti non ne hanno uno. */
 .agenda-panel-h {
@@ -9060,6 +9151,73 @@ body.is-dragging-session * {
   margin: 0 0 8px;
 }
 .agenda-manage-body select { width: 100%; min-height: 44px; margin: 4px 0 6px; }
+
+/* Il giorno, davanti alla disciplina: da quando si apre un pannello alla volta e' l'unico posto in
+   cui si legge SU QUALE giorno si sta lavorando. */
+.agenda-panel-day {
+  font-weight: 600;
+  text-transform: capitalize;
+}
+/* Cosa e' previsto: la nota della seduta, nello stesso formato della lista in fondo alla pagina.
+
+   In grassetto insieme al giorno, e nell'inchiostro della pagina invece che in quello smorzato:
+   sono le due cose che l'atleta e' venuto a leggere aprendo il pannello - quando, e cosa - e i
+   comandi sotto valgono per qualunque delle due. */
+.agenda-panel-plan {
+  margin: 2px 0 8px;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+/* I tre comandi in fila. "Sposta, salta ed elimina sulla stessa riga."
+
+   Erano su tre righe perche' sono tre MODULI - tre azioni diverse sul server - e tre moduli si
+   mettono in fila solo se sono fratelli nella stessa riga. Da qui il display: contents sul gruppo
+   che arriva dal frammento condiviso: i suoi due moduli diventano figli di questa riga invece di
+   restare chiusi in un blocco loro. */
+.agenda-panel-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+.agenda-panel-controls > .planned-actions { display: contents; }
+.agenda-panel-controls .btn { margin-top: 0; }
+
+/* La regola, dove si legge nel momento in cui serve: quando si sta per toccare un secondo cerchio.
+   Spiega perche' il primo pannello si chiude, invece di lasciarlo sembrare un difetto. */
+.agenda-panel-note {
+  margin: 0 0 10px;
+  font-family: var(--cond);
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--mut2);
+}
+/* "Chiudi editor": in fondo e da solo. Sopra ci sono i comandi che fanno qualcosa alla seduta, e
+   questo non le fa niente - in mezzo a loro sarebbe il bottone che si preme credendo di chiudere. */
+.agenda-panel-close {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  margin-top: 4px;
+  cursor: pointer;
+  font-family: var(--cond);
+  font-size: 12px;
+  letter-spacing: 1.1px;
+  text-transform: uppercase;
+  color: var(--mut);
+}
+.agenda-panel-close:hover { color: var(--accent-text); }
+.agenda-panel-close::before { content: "\00D7"; font-size: 17px; line-height: 1; }
+/* Il fuoco da tastiera: il radio e' fuori schermo, quindi senza questa riga non si vedrebbe dove si
+   e' arrivati tabulando. */
+.agenda-manage-toggle:focus-visible + .agenda-manage-body .agenda-panel-close {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
 
 /* "e altri 4": the rest of the day's meals, and the count is the reason to press it. */
 .meal-more > summary {

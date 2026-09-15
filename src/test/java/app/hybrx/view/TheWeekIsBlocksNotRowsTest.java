@@ -146,7 +146,13 @@ class TheWeekIsBlocksNotRowsTest {
         String js = read(Path.of("src/main/resources/static/js/app.js"));
 
         assertThat(page).contains("th:attr=\"data-session=${booked.id()}\"");
-        assertThat(js).contains("'.agenda-move[data-session=\"' + item.dataset.session + '\"]");
+        // Dall'id e non piu' discendendo dal modulo: da quando i tre comandi stanno in fila la
+        // tendina e' uscita anche dal proprio modulo, agganciata per attributo form. L'id e' la sola
+        // cosa che le tre meta' - cerchio, tendina e modulo - hanno in comune.
+        assertThat(js).contains("document.getElementById('to-' + item.dataset.session)");
+        assertThat(page)
+                .as("e la tendina dichiara a quale modulo appartiene")
+                .contains("th:attr=\"form='move-' + ${booked.id()}\"");
         assertThat(js)
                 .as("e l'invio della tendina si ascolta sul documento: partendo da sotto la griglia"
                         + " non passa piu' per .agenda-week salendo")
