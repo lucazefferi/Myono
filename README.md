@@ -103,3 +103,11 @@ objects out of business services where they do not belong.
 The interface ships in English and Italian. User-facing application strings live in
 `messages.properties` and `messages_it.properties`; legal notices are maintained as paired EN/IT
 HTML documents because they need paragraph-level review rather than fragmented message keys.
+
+
+### Mobile health pilot
+
+`mobile/` adds a Capacitor container that reuses the server-rendered application and reads daily
+steps from Apple HealthKit or Android Health Connect on explicit request. The feature is off by
+default, pending native/device validation. It does not import workouts or sync in the background.
+See [mobile setup and release gates](docs/MOBILE.md) before enabling `HEALTH_SYNC_ENABLED`.

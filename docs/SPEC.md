@@ -486,7 +486,16 @@ informativo senza vendor lock-in.
   tentativi; poi la riga resta `FAILED` con il motivo. Il tentativo si conta *mentre* si prende la
   riga, così un processo che muore a metà non lascia un lavoro riprovabile per sempre. Le ricevute
   chiuse si cancellano dopo sette giorni; una `PENDING` non si cancella mai per età.
-- Garmin, Apple e Google: previste, non implementate (vedi DECISIONS §2).
+- Garmin e importazione allenamenti Apple/Google: previste, non implementate.
+- Apple HealthKit e Android Health Connect: pilota Capacitor per importare manualmente i passi
+  degli ultimi sette giorni, con sessione e CSRF, disponibile in Connessioni solo quando
+  `HEALTH_SYNC_ENABLED=true` (default falso). Storico per fonte e cancellazione dei dati importati.
+
+> **[v1.2] (2026-09-15)** Il precedente «Apple e Google non implementate» è sostituito dal pilota
+> passi descritto in `MOBILE.md`: contenitore con origin HTTPS remoto, bridge read-only v1 e tabella
+> `health_daily_steps` (V85). Nessuna riscrittura Thymeleaf/HTMX, nessuna sincronizzazione in background
+> o di allenamenti, nessun uso dei passi nel coach. Compilazione e prove su dispositivi restano gate
+> prima dell'attivazione; OAuth Strava nella WebView richiede un ritorno dedicato ancora da realizzare.
 
 ### RF-20 — Il coach sulle schede della home
 
@@ -2044,3 +2053,4 @@ MEMORIA DELL'ATLETA (ricordi rilevanti, con data)
 | IDOR | Insecure Direct Object Reference: accesso a risorse altrui manipolando identificatori |
 | Virtual thread | Thread leggero JVM (Project Loom): migliaia di attese bloccanti senza esaurire i thread di sistema |
 | Roll-forward | Strategia di rimedio che avanza con nuove migrazioni invece di annullare quelle applicate |
+

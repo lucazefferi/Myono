@@ -751,3 +751,26 @@ richiesti dal browser per nome — quindi non cambiano URL a ogni rilascio come 
 | Strava stops importing | Check OAuth connection, public base URL, subscription reconciliation and logs |
 | `.FIT` files disappear after deploy | Verify the persistent `/data/fit` volume mount |
 | Restore needed | Restore database backup and matching `.FIT` storage backup, then verify application integrity |
+
+
+## Native health pilot (2026-09-15)
+
+`HEALTH_SYNC_ENABLED` defaults to `false`. Enable only on staging after Java/native CI and signed
+device checks, then restart the server. V85 creates `health_daily_steps`; the migration runs even
+when the flag is off. Disabling the flag hides the card and disables its API, but does not delete
+existing rows. Re-enable to allow user erasure, or use account reset/deletion. Do not edit an applied
+migration. No existing workout data is changed.
+
+Build instructions, exact-origin configuration (`HYBRX_APP_URL`, `HYBRX_APP_ID`), signing, privacy
+requirements, device acceptance checks and the remote URL/OAuth limitations are in
+[docs/MOBILE.md](docs/MOBILE.md). These mobile variables are build inputs, not server secrets.
+Generated native projects and configuration are ignored; the reproducible source is in `mobile/`.
+The mobile workflow performs npm audit, tests, Android build/lint and iOS simulator compilation;
+the existing Java workflow remains required. A successful generation is not a native build.
+
+Health uploads are limited to 4 KiB and seven daily aggregates; history queries return fourteen
+rows. The existing per-process rate limiter permits twelve health API requests/minute/account.
+A deployment with multiple instances needs a shared/edge budget. Keep request-body logging off,
+use HTTPS and the existing secure session/CSP configuration, and protect database/backups with
+access control and encryption. No health payload or ticket belongs in operational logs. Measure
+staging latency before increasing any limit; this change provides bounds, not a p95 benchmark.

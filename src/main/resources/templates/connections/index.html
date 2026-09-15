@@ -26,6 +26,51 @@
 
     <div th:replace="~{fragments/strava-card :: stravaCard}"></div>
 
+    <th:block th:if="${healthEnabled}">
+        <link rel="stylesheet" th:href="@{/css/health-sync.css}">
+        <section class="card" data-health-card
+                 th:attr="data-error=#{health.error},data-session=#{health.session},data-rate-limit=#{health.rateLimit},
+                          data-permission=#{health.permission},data-unavailable=#{health.unavailable},
+                          data-reading=#{health.reading},data-empty=#{health.empty},data-success=#{health.success},
+                          data-deleted=#{health.deleted},data-update=#{health.update},data-ready=#{health.ready}">
+            <h2 data-health-provider th:text="#{health.title}">Daily steps</h2>
+            <p class="muted" th:text="#{health.intro}">Import daily steps from your phone.</p>
+            <p role="status" aria-live="polite" data-health-status th:text="#{health.browser}">Open the mobile app to synchronise.</p>
+            <div data-health-controls hidden>
+                <label><input type="checkbox" data-health-consent> <span th:text="#{health.consent}">Send these totals to my account</span></label>
+                <button type="button" class="btn btn-primary" data-health-sync disabled th:text="#{health.sync}">Synchronise now</button>
+            </div>
+            <div data-health-saved hidden>
+                <p><span th:text="#{health.last}">Last read</span>: <span data-health-last></span></p>
+                <div class="table-wrap">
+                    <table>
+                        <caption th:text="#{health.history}">Recent daily totals, separated by source</caption>
+                        <thead><tr>
+                            <th scope="col" th:text="#{health.date}">Date</th>
+                            <th scope="col" th:text="#{health.source}">Source</th>
+                            <th scope="col" th:text="#{health.steps}">Steps</th>
+                            <th scope="col" th:text="#{health.zone}">Time zone</th>
+                        </tr></thead>
+                        <tbody data-health-history></tbody>
+                    </table>
+                </div>
+                <button type="button" class="btn btn-secondary" data-health-erase th:text="#{health.erase}">Delete imported steps</button>
+            </div>
+            <p class="muted" th:text="#{health.permissionsHelp}">Manage permissions in your phone's health settings.</p>
+            <a th:href="@{/privacy-policy}" th:text="#{health.privacy}">How your data is used</a>
+            <dialog class="confirm-dialog" data-health-confirm>
+                <form method="dialog" class="confirm-form">
+                    <p class="confirm-question" th:text="#{health.eraseConfirm}">Delete all imported steps from this account?</p>
+                    <div class="confirm-actions">
+                        <button class="btn btn-secondary" value="cancel" th:text="#{confirm.cancel}">Cancel</button>
+                        <button class="btn btn-danger" value="erase" th:text="#{confirm.ok}">Confirm</button>
+                    </div>
+                </form>
+            </dialog>
+        </section>
+        <script th:src="@{/js/health-sync.js}" defer></script>
+    </th:block>
+
     <!--/* The manual way in, for anybody without one of the accounts above. */-->
     <a class="sync-line" th:href="@{/import}">
         <span class="sync-dot sync-off" aria-hidden="true"></span>

@@ -1,0 +1,30 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { configuration } from '../scripts/configure.mjs';
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+
+test('only an exact HTTPS origin can be built into the app', () => {
+  for (const url of ['', 'http://hybrx.example.com', 'https://hybrx.example.com/path',
+    'https://user:secret@hybrx.example.com', 'https://hybrx.example.com?url=evil',
+    'https://hybrx.example.com#fragment', 'https://hybrx.example.com:8443',
+    'javascript:alert(1)', 'https://localhost', 'https://127.0.0.1']) {
+    assert.throws(() => configuration({ HYBRX_APP_URL: url }), undefined, url);
+  }
+  const config = configuration({ HYBRX_APP_URL: 'https://hybrx.example.com/' });
+  assert.equal(config.server.url, 'https://hybrx.example.com');
+  assert.equal(config.plugins.HybrxHealth.origin, config.server.url);
+  assert.deepEqual(config.server.allowNavigation, []);
+  assert.equal(config.server.cleartext, false);
+  assert.equal(config.loggingBehavior, 'none');
+});
+
+test('an invalid application identity cannot enter generated native project files', () => {
+  assert.throws(() => configuration({ HYBRX_APP_URL: 'https://hybrx.example.com', HYBRX_APP_ID: 'x;echo bad' }));
+});
+
+test('the patched xcode dependency still generates valid project identifiers', () => {
+  const project = require('xcode').project('unused.pbxproj');
+  project.hash = { project: { objects: {} } };
+  assert.match(project.generateUuid(), /^[A-F0-9]{24}$/);
+});

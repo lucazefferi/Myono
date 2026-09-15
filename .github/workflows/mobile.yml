@@ -1,0 +1,53 @@
+name: Mobile validation
+on:
+  pull_request:
+    branches: [main]
+    paths: ['mobile/**', 'src/**/health*', '.github/workflows/mobile.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+concurrency:
+  group: mobile-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: android
+            runner: ubuntu-latest
+          - platform: ios
+            runner: macos-15
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: mobile
+    env:
+      # Build-only placeholder: CI never connects to the live app or reads health data.
+      HYBRX_APP_URL: https://hybrx.example.com
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - uses: actions/setup-java@v4
+        if: matrix.platform == 'android'
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: npm ci --ignore-scripts
+      - run: npm audit --audit-level=moderate
+      - run: npm run native:prepare -- ${{ matrix.platform }}
+      - run: npm test
+      - name: Android compile and lint
+        if: matrix.platform == 'android'
+        run: cd android && ./gradlew :app:assembleDebug :app:lintDebug --no-daemon
+      - name: iOS simulator compile
+        if: matrix.platform == 'ios'
+        run: xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build

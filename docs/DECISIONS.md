@@ -7520,3 +7520,41 @@ successo a `/import`, due volte.
 codice nomina da sempre — *«"booked" e non "session"»* — e stavolta non è costata una sessione di
 debug perché `ReservedTemplateVariableTest` l'ha fermata prima del commit. Vale la pena notarlo: è
 una prova scritta dopo aver pagato quel difetto una volta, ed è la seconda volta che lo intercetta.
+
+
+## 2026-09-15 — Capacitor senza riscrivere le pagine: prima i passi, dietro un flag
+
+La richiesta era «ma altrimenti dovrei riscrivere tutte le JSP?». Le pagine sono in realtà
+Thymeleaf/HTMX: impacchettarle come file statici perderebbe sessione e rendering sul server.
+Il contenitore pilota carica quindi un solo origin HTTPS con `server.url`. Capacitor descrive questa
+opzione per live reload, non per produzione: accettiamo un compromesso esplicito da validare, non
+una garanzia di pubblicabilità. Il server resta anche parte del confine di fiducia nativo: un XSS
+sull'origin autorizzato potrebbe usare il bridge dopo il consenso OS. Non basta chiamarlo wrapper
+per separare quei privilegi. L'origin è compilato nell'app, ogni metodo lo verifica, una navigazione
+annulla le letture e i link HTTPS esterni passano al browser di sistema.
+
+Il primo contratto nativo espone solo disponibilità e lettura dei passi. Il consenso è richiesto
+con un gesto dell'utente; nessuna lettura all'avvio, nessun task in background, nessun permesso di
+scrittura. Sette aggregati giornalieri bastano a provare il percorso completo senza importare
+campioni, GPS o allenamenti. L'assenza di dati non diventa zero: HealthKit non consente di distinguere
+il rifiuto del permesso di lettura da una raccolta vuota. Apple e Google rimangono fonti separate.
+
+Identità e fuso vengono dal server. Un ticket di cinque minuti lega le finestre alla sessione e
+all'account: cambiare account mentre il telefono legge non deve trasferire quei dati all'altro.
+L'upload conserva sessione e CSRF esistenti; SQL parametrizzato e filtro utente in ogni query;
+4 KiB anche per body chunked, sette righe, dodici richieste al minuto, batch upsert idempotente e
+storico limitato a quattordici righe. Le importazioni si cancellano da Connessioni, dal reset o con
+l'account. Non vengono inviate al coach e non entrano nel carico di allenamento. Nessun log dei
+payload e nessuna cache persistente sul dispositivo.
+
+`HEALTH_SYNC_ENABLED` nasce falso. Generare Android/iOS e passare i test JavaScript non equivale a
+compilare o provare HealthKit/Health Connect: build Java/native in CI e dispositivi firmati sono
+condizioni per attivare il pilota. Le dipendenze npm sono bloccate; l'override UUID corregge una
+vulnerabilità transitiva del generatore Xcode e una prova verifica il formato usato dal generatore.
+La mappatura dei controlli OWASP Top 10:2025 in `docs/MOBILE.md` indica anche le responsabilità
+operative e i limiti: non dichiara una certificazione né tempi di risposta misurati.
+
+L'OAuth esterno di Strava ha un cookie jar diverso dalla WebView: il ritorno tramite deep link non
+è incluso e va risolto/verificato prima di promettere un flusso mobile completo. Gli allenamenti
+restano alla fase successiva: l'attuale fusione Strava/FIT non basta per una terza provenienza.
+Il codice viene consegnato sul branch di lavoro; merge e pubblicazione restano al proprietario.

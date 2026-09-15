@@ -1,0 +1,9 @@
+/* The history table may scroll inside its card without widening the mobile viewport. */
+[data-health-card] .table-wrap { overflow-x: auto; max-width: 100%; }
+[data-health-card] table { width: 100%; border-collapse: collapse; margin: 16px 0; }
+[data-health-card] th, [data-health-card] td { padding: 8px; text-align: left; }
+[data-health-card] caption { text-align: left; padding: 8px 0; }
+[data-health-card] [data-health-controls] { margin: 16px 0; }
+[data-health-card] [data-health-controls] label { display: block; margin: 0 0 16px; }
+[data-health-card] [data-health-controls] input { width: auto; }
+[data-health-card] [hidden] { display: none !important; }
