@@ -128,7 +128,8 @@ class AccountStatusTest {
     @DisplayName("l'accesso di un account in attesa ha un messaggio suo")
     void aPendingSignInSaysSo() throws IOException {
         assertThat(read(SECURITY))
-                .contains("failure instanceof DisabledException")\n                .contains("passwords.matches(presented, users.loadUserByUsername(username).getPassword())")
+                .contains("failure instanceof DisabledException")
+                .contains("passwords.matches(presented, users.loadUserByUsername(username).getPassword())")
                 .contains("\"/login?pending\"");
         String login = read(Path.of("src/main/resources/templates/auth/login.html"));
         assertThat(login).contains("th:if=\"${param.pending}\"");
