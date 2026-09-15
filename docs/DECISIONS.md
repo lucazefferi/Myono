@@ -7520,3 +7520,97 @@ successo a `/import`, due volte.
 codice nomina da sempre — *«"booked" e non "session"»* — e stavolta non è costata una sessione di
 debug perché `ReservedTemplateVariableTest` l'ha fermata prima del commit. Vale la pena notarlo: è
 una prova scritta dopo aver pagato quel difetto una volta, ed è la seconda volta che lo intercetta.
+
+---
+
+## 2026-09-15 (43) — Una seduta alla volta, e una via d'uscita
+
+Cinque richieste della stessa notte sull'editor della settimana, e tre hanno la stessa radice:
+**ogni cosa che si apre o si cambia deve poter essere richiusa o disfatta.**
+
+### Tre pannelli aperti sono tre moduli identici
+
+*«Devi poter aprire e vedere i dettagli solo di una seduta alla volta, comandi salta, elimina e
+chiudi editor.»*
+
+I pannelli erano caselle di spunta, quindi indipendenti: aprendone tre si scorreva una colonna di
+moduli tutti uguali — tre «Sposta», tre «Salta», tre «Elimina» — e quale fosse di chi lo diceva solo
+l'intestazione, già scorsa via in alto. **Premere «Elimina» nel pannello sbagliato non è un fastidio,
+è una seduta cancellata.**
+
+**Radio e non caselle**, e la scelta è il punto: la mutua esclusione sta *dentro al tipo di
+controllo*. Un gruppo solo, e aprirne uno chiude l'altro perché il browser non sa fare altrimenti —
+nessuna riga di script, e nessun ramo in cui ci si possa dimenticare di applicarla.
+
+**Il radio «nessuno»** in cima, già scelto, è ciò che rende possibile *chiudere*: un radio non si
+toglie premendolo di nuovo, si sposta. «Chiudi editor» è un'etichetta che lo sceglie. Senza di lui la
+pagina avrebbe sempre un pannello aperto, dal primo tocco in poi.
+
+Il chiudi sta **in fondo e da solo**. Sopra ci sono i comandi che fanno qualcosa alla seduta —
+spostarla, saltarla, cancellarla — e questo non le fa niente. In mezzo a loro sarebbe il quarto
+bottone fra tre che agiscono: quello che si preme credendo di chiudere.
+
+### E si deve vedere quale
+
+*«La icona della seduta che sto modificando si deve evidenziare nella settimana, chiudendo editor si
+toglie evidenziazione.»* Il pannello dice il giorno a parole, ma con quattro sedute nella stessa
+settimana *«giovedì 17/09, Corsa»* si legge e poi si cerca lo stesso.
+
+**In JavaScript, e non per scelta.** Il radio sta *sotto* la griglia e nessun combinatore CSS guarda
+all'indietro. L'alternativa sarebbe spostare i radio sopra la settimana, ma allora smetterebbero di
+essere adiacenti al pannello che aprono, e l'apertura — che è la funzione — tornerebbe a dipendere da
+uno script. Meglio il contrario: **la funzione senza script, l'evidenziazione con.**
+
+Su `change` del gruppo e non sul click delle etichette: il gruppo cambia anche per il chiudi, per la
+tastiera e per il ritorno indietro del browser, e un ascoltatore sui click li perderebbe tutti e tre.
+
+Il cerchio si riempie invece di contornarsi: il contorno dell'accento è già il dito che passa e il
+giorno di oggi, e un terzo uso dello stesso segno non si distingue dagli altri due. L'inchiostro
+dentro è `--on-accent` e non `--ink` — la lezione che questa applicazione ha già pagato in produzione
+con una sagoma bianca dentro un cerchio verde chiaro.
+
+**Salvare chiude l'editor e spegne il cerchio, e non è costato una riga:** il salva è un POST che
+ridisegna la pagina, e la pagina nasce con il radio «nessuno» scelto. Lo stesso per l'annulla, che
+ricarica.
+
+### Un cambiamento che si può solo confermare
+
+*«Salva ma anche annulla modifiche.»* Senza, l'unica uscita da una riorganizzazione sbagliata era
+salvarla e disfarla a mano: quattro sedute trascinate sul giorno sbagliato si rimettono a posto solo
+trascinandole di nuovo, una per una, e fino ad allora la barra resta lì a dire che qualcosa è
+cambiato. **Un cambiamento che si può solo confermare non è una bozza, è un errore già fatto.**
+
+Ricarica, e per una volta non è pigrizia: finché la barra è visibile **niente è stato spedito** — è
+tutto il senso di questa barra — quindi la verità è ancora quella del server, e ricaricare la rimette
+esattamente com'era. Disfare gli spostamenti a mano vorrebbe dire tenere da parte una copia della
+settimana di partenza e saperla riapplicare: lo stesso risultato, scritto due volte, con un secondo
+posto in cui può sbagliarsi.
+
+**Due bottoni non ci stanno in una riga.** Misurata, la pillola arriva a 469 pixel. Va a capo, e va a
+capo dove decidiamo noi: l'avviso «non salvato» sulla sua riga, i due bottoni insieme sotto.
+
+E qui c'è la parte che non si indovina, e che è costata una misura per essere trovata. La barra è
+fissa con `left: 50%` e torna indietro con il transform — ma **lo spazio che il browser le concede è
+quello che va da 50% al bordo destro: metà schermo.** Finché la riga non andava a capo non si vedeva:
+una riga sola più larga del suo spazio esce e basta. Appena le si concede di andare a capo, quella
+metà diventa la misura su cui decide *dove* farlo, e la pillola si è piegata in tre righe dentro 187
+pixel. Sotto la soglia il centraggio cambia mezzo: due margini uguali, larghezza automatica, e il
+contenuto centrato dentro.
+
+### Due frasi e un peso
+
+**Il promemoria del trascinamento** è passato da 12 a 14 pixel — *«aumenta dimensioni, deve vedere
+bene, occuperà le due righe piene»*. Dodici era la misura delle righe di servizio, quelle che si
+leggono solo se qualcosa non torna; da quando i pallini non ci sono più, questa è la **sola** cosa
+che dice che le icone si trascinano. Alla misura nuova la frase vecchia andava a tre righe, quindi si
+è accorciata: *«Salva quando hai finito»* al posto di *«Niente viene salvato finché non premi
+salva»*, che è la stessa cosa detta più corta — e che la barra, quando compare, ripete comunque.
+
+**La presentazione della pagina** diceva ancora *«Scrivi cosa hai in programma, trascina per spostare
+le sedute programmate»*: su questa pagina non si scrive più niente — il modulo manuale è su
+`/programmazione` e ogni giorno ha il suo `+` — e quello che si trascina sono le icone. Corretta.
+
+**La data in grassetto** accanto al nome del giorno, nella lista in fondo: sono la stessa cosa detta
+due volte — «MARTEDÌ» e «22/09» — e con due pesi diversi la seconda si leggeva come una nota a
+margine della prima. In una lista in cui le righe si distinguono per il giorno, il giorno intero è il
+titolo della riga.

@@ -345,18 +345,46 @@
 
           La casella e' fuori schermo e non "hidden": hidden la toglierebbe dall'ordine di
           tabulazione, e con lei il solo modo di aprire la scheda da tastiera.
+
+          ---------- UNA ALLA VOLTA, e perche' sono bottoni radio ----------
+
+          "Devi poter aprire e vedere i dettagli solo di una seduta alla volta."
+
+          Erano caselle di spunta, quindi indipendenti: aprendone tre si scorreva una colonna di
+          moduli tutti uguali - tre "Sposta", tre "Salta", tre "Elimina" - e quale fosse di chi lo
+          diceva solo l'intestazione, gia' scorsa via in alto. Premere "Elimina" nel pannello
+          sbagliato non e' un fastidio, e' una seduta cancellata.
+
+          I radio hanno la mutua esclusione DENTRO, senza una riga di script: un gruppo solo, e
+          aprirne uno chiude l'altro perche' il browser non sa fare altrimenti. E' anche il motivo
+          per cui non si torna a JavaScript per questo - una regola imposta dal tipo di controllo non
+          si puo' dimenticare di applicare in un ramo.
+
+          IL RADIO "NESSUNO", in cima e gia' scelto, e' cio' che rende possibile CHIUDERE: un radio
+          non si toglie premendolo di nuovo, si sposta - quindi "chiudi editor" e' un'etichetta che
+          lo sceglie. Senza di lui la pagina avrebbe sempre un pannello aperto, dal primo tocco in
+          poi.
         */-->
         <div class="agenda-panels">
+
+            <input type="radio" name="agenda-open" id="agenda-open-none"
+                   class="agenda-manage-toggle" checked>
+
             <th:block th:each="slot : ${agendaWeek}">
             <th:block th:each="booked : ${slot.sessions()}">
 
-                <input type="checkbox" class="agenda-manage-toggle"
-                       th:id="'manage-' + ${booked.id()}">
+                <input type="radio" name="agenda-open" class="agenda-manage-toggle"
+                       th:id="'manage-' + ${booked.id()}"
+                       th:attr="data-session=${booked.id()}">
 
                 <div class="agenda-manage-body">
                     <!--/* Quale seduta e', detto per intero: staccata dal cerchio che l'ha aperta,
-                         una scheda senza intestazione e' quattro bottoni senza soggetto. */-->
+                         una scheda senza intestazione e' quattro bottoni senza soggetto. Con il
+                         giorno davanti, perche' da quando se ne apre una sola alla volta questa
+                         riga e' l'unico posto in cui si legge SU QUALE giorno si sta lavorando. */-->
                     <p class="agenda-panel-h">
+                        <span class="agenda-panel-day"
+                              th:text="${slot.dayName(#locale)} + ' ' + ${slot.dayLabel()}">giovedì 17/09</span>
                         <span class="agenda-sport"
                               th:text="#{'sport.' + ${booked.sportSuffix()}}">Run</span>
                         <span class="agenda-detail" th:if="${booked.hasDistance()}"
@@ -365,6 +393,19 @@
                               th:text="#{planned.minutes(${booked.durationMin()})}">45 min</span>
                         <span class="agenda-detail" th:if="${booked.hasTime()}"
                               th:text="${booked.timeLabel()}">18:30</span>
+                    </p>
+
+                    <!--/*
+                      "Messaggio che dice che puoi modificare solo una seduta alla volta."
+
+                      Dentro al pannello e non sopra la settimana: e' una regola che riguarda questo
+                      riquadro, e sopra la griglia sarebbe una riga in piu' da leggere ogni volta per
+                      una cosa che succede solo quando un pannello e' aperto. Qui si legge nel momento
+                      in cui serve - quando si sta per toccare un secondo cerchio - e spiega perche'
+                      il primo si e' chiuso invece di sembrare un difetto.
+                    */-->
+                    <p class="agenda-panel-note" th:text="#{planned.session.oneAtATime}">
+                        You can edit one session at a time.
                     </p>
 
                     <!--/*
@@ -401,6 +442,21 @@
                       fondo alla pagina. Una seduta, un posto, tutti i suoi comandi.
                     */-->
                     <th:block th:replace="~{fragments/planned-actions :: actions(${booked}, ${sports}, ${plans})}"></th:block>
+
+                    <!--/*
+                      "Comandi salta, elimina e chiudi editor."
+
+                      Un'etichetta e non un bottone, e punta al radio "nessuno": un radio non si
+                      toglie premendolo di nuovo, si sposta. E' quello che rende richiudibile un
+                      pannello che, aperto, coprirebbe la settimana a cui si riferisce.
+
+                      IN FONDO E DA SOLO. Sopra ci sono i comandi che fanno qualcosa alla seduta -
+                      spostarla, saltarla, cancellarla - e questo non le fa niente: chiude e basta.
+                      Metterlo in mezzo a loro vorrebbe dire quattro bottoni fra cui uno non agisce,
+                      che e' il modo in cui si preme "Elimina" credendo di chiudere.
+                    */-->
+                    <label class="agenda-panel-close" for="agenda-open-none"
+                           th:text="#{planned.session.close}">Close</label>
                 </div>
 
             </th:block>

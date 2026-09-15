@@ -26,6 +26,28 @@
         <span class="save-float-dot" aria-hidden="true"></span>
         <span th:text="#{save.unsaved}">Not saved yet</span>
     </span>
+    <!--/*
+      ---------- annulla ----------
+
+      "Salva, ma anche annulla modifiche."
+
+      Senza, l'unica uscita da una riorganizzazione sbagliata era salvarla e disfarla a mano: quattro
+      sedute trascinate sul giorno sbagliato si rimettono a posto solo trascinandole di nuovo, una
+      per una, e fino ad allora la barra resta li' a dire che qualcosa e' cambiato. Un cambiamento
+      che si puo' solo confermare non e' una bozza, e' un errore gia' fatto.
+
+      RICARICA, e per una volta non e' pigrizia: finche' la barra e' visibile NIENTE E' STATO
+      SPEDITO - e' tutto il senso di questa barra - quindi la verita' e' ancora quella del server, e
+      ricaricare la rimette esattamente com'era. Disfare gli spostamenti a mano vorrebbe dire tenere
+      da parte una copia della settimana di partenza e saperla riapplicare: lo stesso risultato,
+      scritto due volte e con un secondo posto in cui puo' sbagliarsi.
+
+      SECONDARIO E A SINISTRA. E' l'uscita, non la conclusione: accanto a un salva rosa un secondo
+      bottone dello stesso peso e' una scelta fra due cose che sembrano la stessa, e quella che si
+      preme e' quella piu' vicina al pollice.
+    */-->
+    <button class="btn btn-secondary btn-small" type="button" data-discard
+            th:text="#{save.discard}">Discard</button>
     <button class="btn btn-primary btn-small" type="submit" th:attr="form=${formId}"
             th:text="#{save.changes}">Save changes</button>
 </div>

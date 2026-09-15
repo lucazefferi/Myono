@@ -179,6 +179,69 @@ class SaveFloatTest {
     }
 
     /**
+     * E accanto al salva, l'uscita.
+     *
+     * <p><i>"Salva ma anche annulla modifiche."</i> Senza, l'unica uscita da una riorganizzazione
+     * sbagliata era salvarla e disfarla a mano: quattro sedute trascinate sul giorno sbagliato si
+     * rimettono a posto solo trascinandole di nuovo, una per una, e fino ad allora la barra resta lì
+     * a dire che qualcosa è cambiato. <b>Un cambiamento che si può solo confermare non è una bozza,
+     * è un errore già fatto.</b>
+     *
+     * <p>Ricarica, e per una volta non è pigrizia: finché la barra è visibile <b>niente è stato
+     * spedito</b> — è tutto il senso di questa barra — quindi la verità è ancora quella del server.
+     * Disfare gli spostamenti a mano vorrebbe dire tenere da parte una copia della settimana di
+     * partenza e saperla riapplicare: lo stesso risultato, scritto due volte, con un secondo posto in
+     * cui può sbagliarsi.
+     */
+    @Test
+    @DisplayName("la barra porta anche l'annulla, e l'annulla ricarica")
+    void theBarAlsoDiscards() throws IOException {
+        String bar = withoutMarkupComments(read(Path.of(
+                "src/main/resources/templates/fragments/save-bar.html")));
+
+        assertThat(bar)
+                .contains("data-discard")
+                .contains("th:text=\"#{save.discard}\"");
+        assertThat(bar)
+                .as("secondario e prima del salva: è l'uscita, non la conclusione")
+                .containsSubsequence("btn-secondary btn-small\" type=\"button\" data-discard",
+                        "btn-primary btn-small\" type=\"submit\"");
+
+        assertThat(withoutCodeComments(read(JS)))
+                .contains("event.target.closest('[data-discard]')")
+                .contains("location.reload();");
+    }
+
+    /**
+     * Due bottoni non ci stanno in una riga sola su un telefono: misurata, la pillola arriva a 469
+     * pixel. Va a capo, e va a capo <b>dove decidiamo noi</b> — l'avviso sulla sua riga, i due
+     * bottoni insieme sotto.
+     *
+     * <p>E il centraggio cambia mezzo, che è la parte che non si indovina: sopra la barra è fissa con
+     * {@code left: 50%} e torna indietro con il transform, ma lo spazio che il browser le concede è
+     * quello che va da 50% al bordo destro — <b>metà schermo</b>. Finché la riga non andava a capo non
+     * si vedeva; appena le si concede di andarci, quella metà diventa la misura su cui decide dove
+     * farlo, e la pillola si piega in tre righe dentro 187 pixel.
+     */
+    @Test
+    @DisplayName("stretta, la barra va a capo dove decidiamo noi")
+    void onANarrowScreenItWrapsWhereWeSayIt() throws IOException {
+        String css = withoutCodeComments(read(CSS));
+
+        int narrow = css.indexOf("@media (max-width: 430px) {");
+        assertThat(narrow).as("la soglia è la larghezza a cui smette di starci").isGreaterThan(0);
+        String block = css.substring(narrow, css.indexOf("\n}", narrow));
+
+        assertThat(block).contains("flex-wrap: wrap");
+        assertThat(block)
+                .as("l'avviso si prende la sua riga, se no il salva resta da solo sotto, storto")
+                .contains(".save-float .save-float-warn { flex: 0 0 100%;");
+        assertThat(block)
+                .as("e il centraggio non è più left: 50%, che qui vorrebbe dire metà schermo")
+                .contains("transform: none");
+    }
+
+    /**
      * Ogni pagina con un modulo da modificare porta la barra, e la porta dal frammento.
      *
      * <p>Le pagine con piu' moduli piccoli - il peso, i pasti - restano fuori di proposito: una barra

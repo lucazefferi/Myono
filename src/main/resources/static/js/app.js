@@ -1569,6 +1569,82 @@
   // page from admitting that something was edited.
   document.addEventListener('input', reveal, true);
   document.addEventListener('change', reveal, true);
+
+  /*
+   * Annulla: ricarica, e rimette la pagina com'era.
+   *
+   * "Salva ma anche annulla modifiche." Senza, l'unica uscita da una riorganizzazione sbagliata era
+   * salvarla e disfarla a mano, una seduta per volta.
+   *
+   * Ricaricare e' la cosa giusta e non la scorciatoia: finche' questa barra e' visibile NIENTE E'
+   * STATO SPEDITO - e' tutto il suo senso - quindi la verita' e' ancora quella del server. Disfare
+   * gli spostamenti a mano vorrebbe dire tenere da parte una copia della settimana di partenza e
+   * saperla riapplicare: lo stesso risultato, scritto due volte, con un secondo posto in cui puo'
+   * sbagliarsi.
+   *
+   * location.reload() e non location.href = location.href: il secondo perde il frammento e riporta
+   * in cima chi stava guardando la settimana a meta' pagina.
+   */
+  document.addEventListener('click', function (event) {
+    var discard = event.target.closest ? event.target.closest('[data-discard]') : null;
+    if (discard) {
+      event.preventDefault();
+      location.reload();
+    }
+  });
+})();
+
+/* ---------------------------------------------------------------------------
+ * La seduta che si sta modificando, accesa nella settimana.
+ *
+ * "La icona della seduta che sto modificando si deve evidenziare nella
+ * settimana; chiudendo editor si toglie evidenziazione."
+ *
+ * Da quando il pannello si apre sotto la griglia e se ne apre uno solo, il
+ * cerchio la' sopra e la scheda quaggiu' sono due cose lontane che parlano della
+ * stessa seduta - e il pannello dice il giorno a parole, ma la settimana non
+ * dice quale dei sette cerchi e'. Con quattro sedute nella stessa settimana
+ * "giovedi' 17/09, Corsa" si legge e poi si cerca lo stesso.
+ *
+ * QUI E NON NEL FOGLIO DI STILE, e non per scelta: il radio sta sotto la
+ * griglia, e nessun combinatore CSS guarda all'indietro. L'alternativa sarebbe
+ * spostare i radio sopra la settimana, ma allora smetterebbero di essere
+ * adiacenti al pannello che aprono - e l'apertura, che e' la funzione, tornerebbe
+ * a dipendere da uno script. Meglio il contrario: la funzione senza script,
+ * l'evidenziazione con.
+ *
+ * Su "change" del gruppo e non sul click delle etichette: il gruppo cambia anche
+ * per il "chiudi editor", per la tastiera e per il ritorno indietro del browser,
+ * e un ascoltatore sui click li perderebbe tutti e tre.
+ * ------------------------------------------------------------------------- */
+(function () {
+  var panels = document.querySelector('.agenda-panels');
+  var week = document.querySelector('.agenda-week');
+  if (!panels || !week) {
+    return;
+  }
+
+  function show() {
+    var open = panels.querySelector('.agenda-manage-toggle:checked');
+    var id = open ? open.dataset.session : null;
+    week.querySelectorAll('.agenda-item.is-editing').forEach(function (item) {
+      if (item.dataset.session !== id) {
+        item.classList.remove('is-editing');
+      }
+    });
+    if (!id) {
+      return;
+    }
+    var item = week.querySelector('.agenda-item[data-session="' + id + '"]');
+    if (item) {
+      item.classList.add('is-editing');
+    }
+  }
+
+  panels.addEventListener('change', show);
+  // E all'arrivo: tornando indietro il browser ripristina i radio com'erano, e
+  // senza questa riga il cerchio resterebbe spento sotto un pannello aperto.
+  show();
 })();
 
 /* ---------------------------------------------------------------------------
