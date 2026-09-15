@@ -7944,6 +7944,29 @@ sagoma vuota e direbbe che sono collegate a qualcosa che non è successo.
 
 **Un inciampo di specificità, visto rendendo:** il bordo trasparente della voce è scritto su
 `.week-sport > .week-sport-item`, che vale due classi, e la mia regola nuova ne aveva una — la linea
-compariva e il cerchio no. La scatola, però, era già larga quanto il cerchio e aveva già quel bordo:
-esisteva per pareggiare i riquadri interni e far cadere le due spunte sulla stessa verticale. Qui
-quel bordo si accende e basta — nessuna misura nuova, e le spunte restano dove sono.
+compariva e il cerchio no.
+
+### La rifinitura, e perché l'anello non è un bordo
+
+*«Abbassa un pelo le icone sotto in modo che stiano ben centrate nel cerchio, e smussa un po' gli
+spigoli che si creano tra la linea e i bordi dei cerchi; ispessisci leggermente la linea e i bordi
+del cerchio sotto.»*
+
+Tre cose, e una ha una risposta meno ovvia di come suona.
+
+**L'anello è un'ombra interna, non il bordo.** Quel bordo è largo 1,5 pixel e non è decorativo:
+esiste *trasparente* su ogni voce per pareggiare i riquadri interni, ed è ciò che fa cadere le due
+spunte sulla stessa verticale — c'è un commento che lo dice, scritto dopo averlo misurato.
+Ingrossarlo sposterebbe l'ancoraggio della spunta di mezzo pixel, cioè **scioglierebbe proprio la
+cosa che quel bordo serve a tenere**. `box-shadow: inset` dipinge senza occupare: due pixel di
+anello, scatola identica, spunte dove sono sempre state.
+
+**Gli spigoli erano un problema di lunghezza, non di raggio.** Una linea che finisce dove comincia
+una curva fa due angoli acuti, uno per lato. Arrotondarne i capi non li toglie — li lascia lì con la
+punta smussata. La linea adesso **entra** nei due cerchi di un paio di pixel: il raccordo finisce
+sotto l'anello, che è pieno e dello stesso colore, e quello che resta fuori sono due estremità tonde
+che non incontrano niente.
+
+**E la sagoma scende di un pixel e mezzo.** Nasce alta perché il suo disegno ha più aria sotto che
+sopra; fuori da un cerchio non si nota, dentro un cerchio — che di aria ne ha uguale da tutte le
+parti — sì.

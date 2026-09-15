@@ -10293,8 +10293,20 @@ body.is-dragging-session * {
   height: var(--week-disc);
   justify-content: center;
   border-radius: 50%;
-  border-color: var(--accent);
+  /*
+    IL CONTORNO E' UN'OMBRA INTERNA, NON IL BORDO. "Ispessisci leggermente i bordi del cerchio
+    sotto": il bordo qui e' largo 1,5 pixel e non e' decorativo - esiste trasparente su tutte le voci
+    per pareggiare i riquadri interni, ed e' cio' che fa cadere le due spunte sulla stessa verticale.
+    Ingrossarlo sposterebbe l'ancoraggio della spunta di mezzo pixel, cioe' scioglierebbe proprio la
+    cosa che quel bordo serve a tenere. Un'ombra interna dipinge senza occupare: due pixel di anello,
+    scatola identica, spunte dove sono sempre state.
+  */
+  box-shadow: inset 0 0 0 2px var(--accent);
 }
+/* "Abbassa un pelo le icone sotto in modo che stiano ben centrate nel cerchio." La sagoma nasce alta
+   di un paio di pixel perche' il suo disegno ha piu' aria sotto che sopra - e dentro un cerchio, che
+   di aria ne ha uguale da tutte le parti, quella differenza si vede. */
+.week-sport > .week-sport-done .week-sport-icon { transform: translateY(1.5px); }
 /* La linea che lega la sagoma al pallino sopra. Parte dal bordo di sopra e sale per lo spazio che
    separa le due voci: sei pixel di gap piu' il bordo, quindi otto.
 
@@ -10304,11 +10316,24 @@ body.is-dragging-session * {
   content: "";
   position: absolute;
   left: 50%;
-  top: -9px;
-  width: 2px;
-  height: 9px;
-  margin-left: -1px;
-  border-radius: 2px;
+  /*
+    "Smussa un po' gli spigoli che si creano fra la linea e i bordi dei cerchi, ispessisci
+    leggermente la linea."
+
+    Tre pixel invece di due, e soprattutto ENTRA nei due cerchi invece di fermarsi al loro bordo. Una
+    linea che finisce dove comincia una curva fa due angoli acuti, uno per lato: sono quelli gli
+    spigoli. Entrandoci dentro di un paio di pixel il raccordo finisce sotto l'anello, che e' pieno e
+    dello stesso colore - e quello che resta fuori sono due estremita' tonde che non incontrano
+    niente.
+
+    I capi sono tondi perche' la linea e' anche il pezzo che si vede in mezzo, e un rettangolo di tre
+    pixel con gli angoli vivi in mezzo a due cerchi si nota.
+  */
+  top: -11px;
+  width: 3px;
+  height: 13px;
+  margin-left: -1.5px;
+  border-radius: 999px;
   background: var(--accent);
 }
 .week-sport-icon { display: inline-flex; align-items: center; justify-content: center; color: var(--ink); }

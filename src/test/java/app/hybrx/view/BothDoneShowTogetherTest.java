@@ -48,24 +48,35 @@ class BothDoneShowTogetherTest {
     }
 
     /**
-     * Il selettore passa dal genitore, e non è stile: il bordo trasparente è scritto su
-     * {@code .week-sport > .week-sport-item}, che vale due classi — una sola non lo accende. Visto
+     * Il selettore passa dal genitore, e non è stile: la regola che riguarda questa voce è scritta su
+     * {@code .week-sport > .week-sport-item}, che vale due classi — una sola non la batte. Visto
      * rendendo: la linea c'era e il cerchio no.
+     *
+     * <p>E l'anello è un'<b>ombra interna</b>, non il bordo. Il bordo qui è largo 1,5 pixel e non è
+     * decorativo: esiste trasparente su tutte le voci per pareggiare i riquadri interni, ed è ciò che
+     * fa cadere le due spunte sulla stessa verticale. Ingrossarlo — <i>"ispessisci leggermente i
+     * bordi del cerchio sotto"</i> — sposterebbe l'ancoraggio della spunta di mezzo pixel, cioè
+     * scioglierebbe proprio la cosa che quel bordo serve a tenere. Un'ombra dipinge senza occupare.
      */
     @Test
-    @DisplayName("il contorno si accende davvero: il selettore batte quello che lo spegneva")
+    @DisplayName("il contorno si accende davvero, e senza toccare la scatola")
     void theRingActuallyWins() throws IOException {
         String css = withoutCodeComments(read(CSS));
 
         assertThat(css)
-                .as("due classi come la regola che mette il bordo trasparente, se no non vince")
+                .as("due classi come la regola del genitore, se no non vince")
                 .contains(".week-sport > .week-sport-done {");
         int rule = css.indexOf(".week-sport > .week-sport-done {");
-        assertThat(css.substring(rule, css.indexOf('}', rule)))
+        String block = css.substring(rule, css.indexOf('}', rule));
+        assertThat(block)
                 .contains("border-radius: 50%")
-                .contains("border-color: var(--accent)")
+                .as("dipinto con un'ombra interna: il bordo tiene allineate le spunte e non si tocca")
+                .contains("box-shadow: inset 0 0 0 2px var(--accent)")
                 .as("alta quanto il cerchio, se no e' un'ellisse")
                 .contains("height: var(--week-disc)");
+        assertThat(block)
+                .as("e la larghezza del bordo resta quella di tutte le voci")
+                .doesNotContain("border-width");
     }
 
     /**
@@ -83,7 +94,16 @@ class BothDoneShowTogetherTest {
         assertThat(block)
                 .contains("position: absolute")
                 .as("sale verso il cerchio, non scende")
-                .contains("top: -9px")
+                .contains("top: -11px")
                 .contains("background: var(--accent)");
+        // "Smussa un po' gli spigoli che si creano fra la linea e i bordi dei cerchi": la linea
+        // ENTRA nei due cerchi invece di fermarsi al loro bordo. Una linea che finisce dove comincia
+        // una curva fa due angoli acuti, uno per lato - sono quelli gli spigoli. Il raccordo finisce
+        // sotto l'anello, che e' pieno e dello stesso colore.
+        assertThat(block)
+                .as("alta piu' dello spazio che deve coprire, cosi' i raccordi finiscono sotto"
+                        + " gli anelli invece di incontrarli")
+                .contains("height: 13px")
+                .contains("border-radius: 999px");
     }
 }
