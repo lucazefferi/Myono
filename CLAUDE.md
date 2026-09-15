@@ -213,6 +213,15 @@ it. The general rule: **a variable that is read by another variable is read once
 and the cheapest way to make it green again is to delete the assertion, which is how a rule written
 once quietly disappears. Assert the *property* (at least g12, and rising), not the value.
 
+**A change to the coach's prompt is invisible until `ADVICE_GENERATION` is raised.** The advice is
+cached under a fingerprint of the *athlete's facts* — sessions, notes, weight, marked dates. The
+prompt is not one of those facts, so a reworded block reaches only the people who train after the
+deploy; everyone else keeps the sentence written against the old prompt, for days. Reported as "lo
+vedo sempre uguale" about a fix that had been live for hours. The rule was already written in the
+constant's own javadoc and was skipped anyway, so it is now mechanical:
+`ThePromptAndItsGenerationTest` fingerprints the class's string literals — comments and renames do
+not move it, a reworded sentence does — and fails asking for both the bump and the new fingerprint.
+
 **A failed migration means the application will not boot.** `ddl-auto=validate`, and migrations run
 at start-up after the deploy — pushing alone changes nothing, and an applied migration is immutable,
 comments included.

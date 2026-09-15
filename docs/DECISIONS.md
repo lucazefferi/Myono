@@ -7697,6 +7697,325 @@ cinquantadue pixel tolti alla griglia hanno stretto tutte e sette le colonne, e 
 sedute sono finiti addosso ai numeri dei giorni. Quello che deve stare lontano dalle frecce è il
 titolo, e ci sta da solo perché è centrato.
 
+---
+
+## 2026-09-15 (45) — La gara c'era ovunque tranne dove si programma
+
+*«Su home risulta la gara fissata, in attività programmate no.»*
+
+Tre superfici mostrano la stessa settimana: la striscia della home, il calendario del mese e la
+griglia di «La tua settimana». Le prime due avevano le date segnate da sempre — *«rendi evidente dove
+ho fissato un evento»*, *«anche lì evidenzia dove ho fissato un evento»* — e la terza, che è arrivata
+dopo ed è disegnata **come la prima**, non le ha mai ricevute.
+
+**E non era una mancanza silenziosa.** `isFree()` guardava solo le sedute programmate, quindi la
+domenica della gara diceva **RIPOSO**: non «non c'è niente», proprio *riposo*, sul giorno più
+importante del mese. Una mancanza che si presenta come un'affermazione è peggio di un buco.
+
+Adesso `AgendaDay` porta le sue date segnate, con lo stesso meccanismo del calendario del mese —
+`withEvents(marked)` attaccato dopo, non letto dentro. **Le date si leggono una volta sola per
+pagina** e si distribuiscono alle due griglie: due letture della stessa tabella nella stessa pagina
+sono due risposte che un giorno non coincidono, ed è la stessa scelta che la home fa già per le sue
+tre.
+
+`isFree()` conta anche le gare, ed è la parte che vale la pena scrivere: che non ci sia una seduta
+programmata è vero e non c'entra. Non è la seduta a mancare — è la giornata a essere già occupata
+dalla cosa per cui esiste tutto il resto.
+
+Il segno è quello della striscia della home, **nel secondo colore del marchio e non nell'accento**:
+qui dentro l'accento vuol dire «allenamento» — il cerchio della seduta aperta, il bordo di oggi — e
+una data segnata è un'altra famiglia di cose. Con lo stesso rosa si leggerebbe come una seduta in più
+da fare, che è il contrario di ciò che dice. Non è trascinabile e non apre una scheda: non è una
+seduta, e si corregge da dove le date segnate vivono.
+
+### Un nome per due cose, e la colonna è finita sopra il titolo
+
+La prima stesura chiamava `agenda-day-event` **sia la colonna sia il puntino** nel suo angolo. Il
+risultato non è stato un colore sbagliato: le regole del puntino le ha prese anche la colonna, che è
+diventata larga sette pixel e in posizione assoluta sopra il titolo della carta.
+
+Vale la pena notarlo perché la cura era già scritta altrove: la striscia della home tiene i due nomi
+separati da sempre (`week-day-event` per la colonna, `week-event` per il puntino), ed è la ragione
+per cui lì non è mai successo. `StylesheetClashTest` non poteva vederlo — sorveglia le classi
+*definite due volte*, e qui la classe era una sola usata per due cose diverse. L'ha trovato il
+rendering, come le ultime quattro volte.
+
+**La regola generale, che a questo punto ha pagato abbastanza per essere scritta:** quando una
+superficie nuova viene disegnata «come» una che c'è già, quello che si copia è l'aspetto — i dati che
+la vecchia riceve non arrivano da soli, e le differenze si vedono solo sul caso raro. Qui il caso
+raro era una gara in settimana.
+
+---
+
+## 2026-09-15 (46) — Toccare un giorno della home, e vedere cosa c'è quel giorno
+
+*«Cliccando le varie giornate nella home deve aprirmi un box uguale a quello "in programma oggi" ma
+con scritto "in programma X" — mercoledì, giovedì, ossia il giorno corrispondente — coi dettagli
+dell'attività programmata e link "modifica o sposta attività" che rimanda alla programmazione
+settimanale.»*
+
+Le sette colonne dicono **cosa** e **se**: una sagoma dentro un cerchio, una spunta. Non hanno posto
+per dire **quanto** — in quaranta pixel «Palestra 60 min» non ci sta, ed è la ragione per cui i
+numeri sotto le colonne erano stati tolti. Il riquadro sotto lo diceva, ma per un giorno solo: quello
+più vicino. Per sapere cosa c'era giovedì bisognava aprire un'altra pagina.
+
+### Perché ventuno riquadri e non uno che cambia
+
+Uno per ogni giorno della finestra — tre settimane — e uno solo visibile. Non è abbondanza: si scorre
+di una settimana e si tocca il mercoledì di quella, e **una colonna che non apre niente è un comando
+morto**. La stessa ragione per cui il carosello tiene tre settimane in pagina invece di andarle a
+prendere.
+
+Costano **una lettura sola**: la stessa interrogazione per intervallo che la striscia fa già, su tre
+settimane invece che su una.
+
+### Radio, di nuovo, e per la stessa ragione
+
+Un gruppo solo: aprirne uno chiude l'altro perché il browser non sa fare altrimenti, senza una riga
+di script. E `+` e non `~` nel foglio di stile — i riquadri sono tutti fratelli, e `~` prende ogni
+fratello successivo. È il terzo posto in tre giorni in cui questa coppia di scelte si ripete
+(i pannelli delle sedute, qui, e prima il «gestisci»), e ormai è il modo di casa per un elenco di cui
+se ne apre uno.
+
+**L'etichetta si stende sopra la colonna invece di contenerla.** Un `<li>` non può essere un
+`<label>`, e mettere il contenuto dentro un'etichetta vorrebbe dire rifare la disposizione della
+colonna dentro di lei: sette regole spostate per rendere toccabile una tessera che è già della forma
+giusta. Sopra e basta: la colonna non cambia di un pixel, e dentro non c'è niente di cliccabile che
+possa coprire.
+
+**L'identificatore è la data in forma ISO e non un indice.** Gli indici ripartono da zero in ogni
+settimana del carosello, e tre pannelli con gli stessi sette identificatori sarebbero ventuno
+etichette che ne aprono sette.
+
+**Il giorno aperto prende il contorno *e* la faccia tinta.** Il solo contorno non bastava: il giorno
+di oggi ne ha già uno uguale, e con due colonne contornate di rosa «quale delle due sta parlando nel
+riquadro» era una domanda. La faccia tinta ce l'ha una colonna alla volta.
+
+**Un giorno senza niente lo dice**, invece di aprire un riquadro vuoto: una colonna che si tocca e non
+risponde si legge come un guasto, non come «niente da fare».
+
+### E un `</th:block>` mangiato da un taglio
+
+Spostare i riquadri dentro il frammento della striscia — devono starci, perché la regola che li mostra
+è un `+` fra fratelli — è andato storto nel modo peggiore disponibile. Il taglio si è fermato al primo
+`</div>`, che era quello interno, e ha portato via il `</th:block>` che chiudeva `strip`: da lì in
+giù **tutto il resto del file** — `cycleLabel`, `eventRow`, `days` — è finito *dentro* il frammento.
+
+Dentro un frammento un elemento non è solo una definizione: **è anche markup che si rende**, con i
+suoi parametri mai passati. Il risultato è l'errore contro cui il commento in cima a `days` mette in
+guardia da mesi — pagina ferma a metà, stato 200, risposta troncata, e con essa lo script in fondo al
+layout che non arriva mai.
+
+Due cose da tenere:
+
+- **Un taglio a due delimitatori uguali va chiuso contando, non cercando il primo.** `indexOf("</div>")`
+  dopo un `<div>` trova il `</div>` sbagliato ogni volta che dentro ce n'è un altro, che è sempre.
+- Adesso c'è un test che **conta la profondità** e verifica che `strip` si chiuda prima delle tre
+  definizioni che lo seguono. È una cosa che si vede solo rendendo, e infatti l'ha trovata il
+  rendering — ma un conteggio la trova in un millesimo del tempo.
+
+---
+
+## 2026-09-15 (47) — Lo stesso venerdì, le stesse parole, e un collegamento che si ricorda da dove viene
+
+Tre correzioni, e due sono la stessa: **due superfici che parlano della stessa seduta devono dirne le
+stesse cose, e passare dall'una all'altra non deve costare una scelta rifatta.**
+
+### Il riquadro della home diceva meno del pannello
+
+*«Toccare un'attività dalla settimana in home deve aprire e mostrare le stesse informazioni che
+vengono mostrate toccandola in programmazione settimanale.»*
+
+Il pannello su `/planned` mostra la nota della seduta — *«Fondo lento · 5 km @ 5:55»*, quella che il
+generatore scrive quando porta il programma sul calendario — e il riquadro della home no. Lo stesso
+venerdì diceva due cose diverse a seconda di dove lo si guardava: sulla home *«Corsa 5 km»*, che
+è vero e non basta per sapere se domani si va piano o forte.
+
+Adesso il riquadro porta la stessa riga, con lo stesso peso. Il ciclo è passato da uno `<span>` a un
+`<th:block>` che non emette un tag suo: dentro ci sono **due** righe per seduta, e un solo `<span>`
+le avrebbe messe sulla stessa.
+
+### Il collegamento arrivava a mani vuote
+
+*«Se tocco la corsa del giovedì nella home e seleziono "modifica, elimina o sposta attività" deve
+aprirmi "la tua settimana" con l'attività di corsa giovedì aperta e modificabile.»*
+
+Il collegamento portava a `/planned#settimana` e basta: si arrivava su sette colonne tutte chiuse e
+bisognava **ritrovare da sé la seduta da cui si era partiti**. Cioè rifare, in un posto diverso, la
+scelta appena fatta.
+
+Adesso porta `?seduta=<id>`, e di là quel radio nasce scelto invece del «nessuno». Il pannello si
+apre e il cerchio si accende da solo — l'evidenziazione gira su `change` *e* all'arrivo, e questa è la
+prima volta che quella seconda chiamata serve davvero.
+
+**La prima seduta del giorno, quando ce n'è più d'una.** Quello che si tocca sulla home è la colonna,
+non una sagoma dentro di essa: il riquadro parla della giornata — è stato chiesto così — e il
+collegamento apre da dove si comincia a guardarla. Le altre sono a un tocco, nella stessa griglia.
+
+**Niente parametro su un giorno vuoto:** il collegamento resta e porta alla griglia, che è dove si
+programma, ma non finge di aprire una seduta che non c'è.
+
+**L'id non si verifica, ed è voluto.** L'unico effetto di quel valore è quale radio della pagina nasce
+scelto, e quei radio esistono soltanto per le sedute che la pagina ha già letto — tutte dell'atleta,
+perché la lettura le filtra per lui come ogni altra. Un id altrui non apre niente perché non c'è
+niente da aprire; un id inventato nemmeno. L'ownership sta nella query, come sempre, e non serve una
+seconda guardia che dica la stessa cosa in un posto in cui potrebbe smettere di dirla.
+
+### «A» non è un'istruzione
+
+*«Quando apri deve esserci scritto "sposta l'icona o scegli in che giorno spostarla" sopra al box per
+selezionare la data.»*
+
+C'era scritto **A**. È l'etichetta giusta per una tendina dentro un modulo di spostamento e non dice
+niente a chi ha appena aperto un pannello: sopra una tendina che contiene già il giorno di adesso,
+«A» si legge come il titolo di un campo compilato, cioè come qualcosa da non toccare.
+
+La frase nomina **tutte e due le strade**, ed è la ragione per cui vale la pena spendere due righe: il
+trascinamento è il gesto più veloce ma non ha niente che lo annunci lì dentro, e la tendina è l'unica
+visibile. Dirle insieme è anche il modo di dire che portano allo stesso posto.
+
+Resta un `<label>` legato alla tendina — è una frase, ma è ancora l'etichetta di quel campo, e
+toccarla deve aprirlo come prima. In tondo e non in maiuscoletto: le etichette di questo foglio sono
+maiuscole condensate, e una frase intera scritta così si legge una lettera per volta.
+
+---
+
+## 2026-09-15 (48) — Il consiglio non sapeva che l'allenamento era già stato fatto
+
+*«I consigli sono sempre indietro, non considera gli allenamenti che ho fatto: aggiorna il consiglio
+nel momento in cui sincronizzo qualche attività ma non ne tiene conto.»*
+
+Con davanti un pomeriggio in cui la palestra era finita alle 14:01 e la camminata alle 15:04, e il
+riquadro scritto alle **15:47** diceva: *«Oggi hai pianificato una sessione di forza full body… Dopo
+la sessione, fai la camminata di 2 km.»*
+
+### Non era la freschezza
+
+È la prima cosa da scartare, ed è utile averla scartata: il consiglio **si riscriveva davvero**.
+L'orario lo dimostra, e `BoxAdviceFreshness` fa il suo mestiere — un allenamento che arriva invalida
+quattro riquadri su quattro, con le ragioni scritte lì sopra.
+
+Quello che non arrivava era il **fatto**. `appendPlannedLine` — la riga che descrive una seduta
+programmata — diceva giorno, ora, disciplina, chilometri, scheda ed esercizi, nota. **Non diceva se
+la seduta fosse già andata.** Il modello leggeva un elenco di cose da fare, sotto un titolo che si
+chiama *«what is planned for today»*, e scriveva un elenco di cose da fare.
+
+Il dato c'era: `plannedFor` restituisce **ogni stato**, apposta — il suo javadoc lo dice da sempre,
+«una seduta fatta, una saltata e una ancora aperta alle otto di sera sono tre cose diverse da dire
+sullo stesso giorno». Lo restituiva a una riga che lo buttava via.
+
+### È una forma già pagata
+
+Venti righe più su, la tabella della settimana diceva già **DONE** su oggi. Il blocco di oggi, più
+specifico e più vicino alla domanda, lasciava intendere il contrario — e **fra due blocchi che si
+contraddicono il modello crede a quello attaccato alla riga**. È esattamente la trappola per cui
+esiste `TrainingWeekPosition.EVENING_BEGINS`: allora era la tabella che diceva `STILL TO COME` alle
+22:09 di domenica mentre un altro blocco diceva già che era tardi.
+
+La regola che ne esce, e che vale per ogni blocco futuro: **un blocco che nomina una seduta deve dire
+anche com'è finita.** Altrimenti la riga più precisa è anche la più sbagliata.
+
+Adesso ogni riga si chiude con l'esito — `-> ALREADY DONE (1.5 km)`, `-> SKIPPED`, `-> NOT DONE YET`
+— e il numero vero sta accanto a quello previsto, perché ricavarlo dalla differenza di due blocchi
+lontani è il conto che in questa classe non si chiede al modello.
+
+E il blocco si chiude con la sua conclusione: **con tutte le sedute di oggi già fatte, lo dice a
+parole** e vieta di mandare l'atleta a farle. Non è pleonasmo dopo aver marcato ogni riga: il titolo
+del blocco resta *«what is planned for today»*, e un elenco sotto quel titolo si legge come un elenco
+di cose da fare anche quando ogni riga dice il contrario. Il conto di quante ne restano è fatto in
+Java, su una lista già in mano.
+
+### E due attività fatte lo stesso giorno adesso si vedono come due
+
+*«Pallino colorato su entrambe le icone delle attività completate»* — e subito dopo, guardandolo:
+*«anzi, le altre attività completate mettile in un cerchio attorno, stesso colore del pallino,
+collegato da una linea al pallino, per far capire che sono collegate.»*
+
+La colonna ha **un** cerchio pieno, la disciplina principale, e le altre stavano sotto come sagome
+nude: due attività fatte lo stesso giorno si leggevano come una fatta e una no.
+
+La seconda richiesta dice perché riempirle tutte non andava bene, e vale la pena scriverlo: **due
+pieni identici sono due giorni, non un giorno con due cose dentro.** Il contorno dice «stessa
+famiglia», la linea dice «stessa giornata». E il pieno resta il segno del giorno, uno per colonna: se
+lo prendessero in tre, la colonna perderebbe il suo punto di lettura.
+
+La linea si disegna **solo dentro un giorno con il cerchio pieno**: altrove salirebbe verso una
+sagoma vuota e direbbe che sono collegate a qualcosa che non è successo.
+
+**Un inciampo di specificità, visto rendendo:** il bordo trasparente della voce è scritto su
+`.week-sport > .week-sport-item`, che vale due classi, e la mia regola nuova ne aveva una — la linea
+compariva e il cerchio no.
+
+### La rifinitura, e perché l'anello non è un bordo
+
+*«Abbassa un pelo le icone sotto in modo che stiano ben centrate nel cerchio, e smussa un po' gli
+spigoli che si creano tra la linea e i bordi dei cerchi; ispessisci leggermente la linea e i bordi
+del cerchio sotto.»*
+
+Tre cose, e una ha una risposta meno ovvia di come suona.
+
+**L'anello è un'ombra interna, non il bordo.** Quel bordo è largo 1,5 pixel e non è decorativo:
+esiste *trasparente* su ogni voce per pareggiare i riquadri interni, ed è ciò che fa cadere le due
+spunte sulla stessa verticale — c'è un commento che lo dice, scritto dopo averlo misurato.
+Ingrossarlo sposterebbe l'ancoraggio della spunta di mezzo pixel, cioè **scioglierebbe proprio la
+cosa che quel bordo serve a tenere**. `box-shadow: inset` dipinge senza occupare: due pixel di
+anello, scatola identica, spunte dove sono sempre state.
+
+**Gli spigoli erano un problema di lunghezza, non di raggio.** Una linea che finisce dove comincia
+una curva fa due angoli acuti, uno per lato. Arrotondarne i capi non li toglie — li lascia lì con la
+punta smussata. La linea adesso **entra** nei due cerchi di un paio di pixel: il raccordo finisce
+sotto l'anello, che è pieno e dello stesso colore, e quello che resta fuori sono due estremità tonde
+che non incontrano niente.
+
+**E la sagoma scende di un pixel e mezzo.** Nasce alta perché il suo disegno ha più aria sotto che
+sopra; fuori da un cerchio non si nota, dentro un cerchio — che di aria ne ha uguale da tutte le
+parti — sì.
+
+---
+
+## 2026-09-15 (49) — La correzione era in produzione e nessuno la vedeva
+
+*«Hai risolto il problema del consiglio non aggiornato? Lo vedo sempre uguale.»*
+
+Sì e no, ed è la metà «no» quella che vale la pena scrivere. Il consiglio ora sa che l'allenamento è
+stato fatto — la voce 48 — ed era in produzione da ore. Sullo schermo c'era ancora la frase di prima.
+
+**Il consiglio è in cache, e la chiave è l'impronta dei fatti dell'atleta:** le sedute, le note, il
+peso, le date segnate. Se dopo il rilascio non si allena, nessun fatto si muove, l'impronta combacia,
+e la frase restituita è quella scritta **contro il prompt vecchio**. Il prompt non è un fatto
+dell'atleta: l'unica cosa che lo rappresenta nella chiave è `ADVICE_GENERATION`.
+
+Ho cambiato il testo del prompt e non l'ho alzata.
+
+### La parte che brucia
+
+La regola era **già scritta**, e non in un posto qualunque: nel javadoc della costante stessa, alla
+voce `g13`, a proposito di un caso identico — *«nessun fatto si muove per chi non ha segnato niente,
+quindi senza alzare la generazione le frasi già scritte sarebbero rimaste combacianti e chi una data
+l'ha segnata non avrebbe visto cambiare nulla»*.
+
+Una regola scritta accanto alla cosa che governa, in italiano, con l'esempio del guasto che l'ha
+prodotta — e saltata lo stesso. Non perché fosse nascosta: perché **niente la applicava**. È
+esattamente il caso che la regola di casa prevede — *quando una regola deve esistere in due posti,
+si scrive una prova che li tiene in passo* — e questa ne aveva uno solo.
+
+### Adesso è meccanica
+
+`ThePromptAndItsGenerationTest` tiene un'impronta delle **stringhe letterali** della classe. Sono il
+prompt e nient'altro: i commenti non la muovono — e qui se ne scrivono di lunghissimi, spesso citando
+il prompt per spiegarlo — i nomi dei metodi nemmeno, una parola cambiata dentro una frase sì. Quando
+cambia, la prova fallisce e chiede **due cose insieme**: alzare la generazione e aggiornare
+l'impronta. Stanno sulla stessa riga apposta, così aggiornarne una e non l'altra si vede.
+
+Non è la costante che si pinza da sola — l'antipatico da cui questo progetto si guarda, e a ragione:
+non fallisce mai su un cambiamento che non c'entra, perché il prompt è l'unica cosa che legge.
+
+**Un inciampo mentre la scrivevo**, e vale la pena tenerlo. La prima stesura estraeva le stringhe con
+`"(?:\\.|[^"\\])*"` e non è mai arrivata in fondo: su una classe che porta blocchi di testo lunghi
+centinaia di caratteri, quell'alternanza ripetuta ricorre una volta per carattere e il motore
+esaurisce la pila. **`StackOverflowError`, non una prova rossa** — cioè un guasto che sembra un guasto
+dello strumento. Una scansione lineare scritta a mano non ha quel problema e per giunta riconosce i
+blocchi di testo (`"""`) invece di spezzarli in mezzo.
 
 ## 2026-09-15 — Capacitor senza riscrivere le pagine: prima i passi, dietro un flag
 

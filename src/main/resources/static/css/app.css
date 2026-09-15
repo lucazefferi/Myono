@@ -8121,6 +8121,29 @@ input, select, textarea { color-scheme: inherit; }
 }
 .next-planned-edit:hover { text-decoration: underline; }
 
+/* Cosa e' previsto, dentro il riquadro della home: la stessa riga - e lo stesso peso - che il
+   pannello su /planned mostra da ieri. "Toccare un'attivita' dalla settimana in home deve mostrare
+   le stesse informazioni che vengono mostrate toccandola in programmazione settimanale": due
+   riquadri che parlano dello stesso venerdi' non possono dirne due cose diverse. */
+.next-planned-plan {
+  display: block;
+  margin-top: 1px;
+  font-family: var(--cond);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+/* La frase sopra la tendina dei giorni: e' un'etichetta e va a capo come una frase, non come
+   un'insegna - le etichette di questo foglio sono maiuscole condensate, e "SPOSTA L'ICONA O SCEGLI
+   IN CHE GIORNO SPOSTARLA" su due righe si legge una lettera per volta. */
+.agenda-move-hint {
+  text-transform: none;
+  letter-spacing: .2px;
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
 /* Una riga per seduta, e adesso possono essere piu' d'una: "piu' attivita' programmate nella stessa
    giornata vanno condensate in una singola pillola". Il giorno resta scritto una volta sopra; qui
    sotto ci sono le discipline, una per riga. */
@@ -10244,6 +10267,74 @@ body.is-dragging-session * {
   flex-direction: column;
   align-items: center;
   gap: 2px;
+}
+/* ---------- le altre discipline fatte, in cerchio e legate al pallino ----------
+
+   "Pallino colorato su entrambe le icone delle attivita' completate" - e poi, guardandolo: "anzi, le
+   altre attivita' completate mettile in un cerchio attorno, stesso colore del pallino, collegato da
+   una linea al pallino, per far capire che sono collegate".
+
+   Il giorno ha UN cerchio pieno - la disciplina principale - e le altre stavano sotto come sagome
+   nude: due attivita' fatte lo stesso giorno si vedevano come una fatta e una no. Riempire anche le
+   altre non andava bene e la seconda richiesta dice perche': due pieni identici sono due giorni, non
+   un giorno con due cose dentro. Il contorno dice "stessa famiglia", la linea dice "stessa giornata".
+
+   IL CONTORNO E NON IL PIENO anche per una ragione che si vede solo insieme: il pieno e' il segno
+   del giorno, e ce n'e' uno per colonna. Se lo prendessero in tre, la colonna perderebbe il suo
+   punto di lettura.
+
+   La scatola era gia' larga quanto il cerchio e aveva gia' il suo bordo trasparente - c'era per
+   pareggiare i riquadri interni e far cadere le spunte sulla stessa verticale. Qui quel bordo si
+   accende: nessuna misura nuova, e le due spunte restano dove sono. */
+/* Il selettore passa dal genitore, e non e' stile: il bordo trasparente e' scritto su
+   ".week-sport > .week-sport-item", che vale due classi - una sola non lo accende. Visto rendendo:
+   la linea c'era e il cerchio no. */
+.week-sport > .week-sport-done {
+  height: var(--week-disc);
+  justify-content: center;
+  border-radius: 50%;
+  /*
+    IL CONTORNO E' UN'OMBRA INTERNA, NON IL BORDO. "Ispessisci leggermente i bordi del cerchio
+    sotto": il bordo qui e' largo 1,5 pixel e non e' decorativo - esiste trasparente su tutte le voci
+    per pareggiare i riquadri interni, ed e' cio' che fa cadere le due spunte sulla stessa verticale.
+    Ingrossarlo sposterebbe l'ancoraggio della spunta di mezzo pixel, cioe' scioglierebbe proprio la
+    cosa che quel bordo serve a tenere. Un'ombra interna dipinge senza occupare: due pixel di anello,
+    scatola identica, spunte dove sono sempre state.
+  */
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+/* "Abbassa un pelo le icone sotto in modo che stiano ben centrate nel cerchio." La sagoma nasce alta
+   di un paio di pixel perche' il suo disegno ha piu' aria sotto che sopra - e dentro un cerchio, che
+   di aria ne ha uguale da tutte le parti, quella differenza si vede. */
+.week-sport > .week-sport-done .week-sport-icon { transform: translateY(1.5px); }
+/* La linea che lega la sagoma al pallino sopra. Parte dal bordo di sopra e sale per lo spazio che
+   separa le due voci: sei pixel di gap piu' il bordo, quindi otto.
+
+   Solo dentro un giorno con il cerchio pieno: senza, la linea salirebbe verso una sagoma vuota e
+   direbbe che sono collegate a qualcosa che non e' successo. */
+.week-day.day-done .week-sport-done::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  /*
+    "Smussa un po' gli spigoli che si creano fra la linea e i bordi dei cerchi, ispessisci
+    leggermente la linea."
+
+    Tre pixel invece di due, e soprattutto ENTRA nei due cerchi invece di fermarsi al loro bordo. Una
+    linea che finisce dove comincia una curva fa due angoli acuti, uno per lato: sono quelli gli
+    spigoli. Entrandoci dentro di un paio di pixel il raccordo finisce sotto l'anello, che e' pieno e
+    dello stesso colore - e quello che resta fuori sono due estremita' tonde che non incontrano
+    niente.
+
+    I capi sono tondi perche' la linea e' anche il pezzo che si vede in mezzo, e un rettangolo di tre
+    pixel con gli angoli vivi in mezzo a due cerchi si nota.
+  */
+  top: -11px;
+  width: 3px;
+  height: 13px;
+  margin-left: -1.5px;
+  border-radius: 999px;
+  background: var(--accent);
 }
 .week-sport-icon { display: inline-flex; align-items: center; justify-content: center; color: var(--ink); }
 .week-sport-icon .ico {

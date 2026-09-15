@@ -454,14 +454,18 @@
         */-->
         <div class="agenda-panels">
 
+            <!--/* Scelto solo quando non si arriva da un riquadro della home: se ci si arriva, a
+                 nascere aperta e' la seduta che il collegamento porta - "deve aprirmi «la tua
+                 settimana» con l'attivita' di corsa giovedi' aperta e modificabile". */-->
             <input type="radio" name="agenda-open" id="agenda-open-none"
-                   class="agenda-manage-toggle" checked>
+                   class="agenda-manage-toggle" th:checked="${openSession == null}">
 
             <th:block th:each="slot : ${agendaWeek}">
             <th:block th:each="booked : ${slot.sessions()}">
 
                 <input type="radio" name="agenda-open" class="agenda-manage-toggle"
                        th:id="'manage-' + ${booked.id()}"
+                       th:checked="${openSession != null and openSession.equals(booked.id())}"
                        th:attr="data-session=${booked.id()}">
 
                 <div class="agenda-manage-body">
@@ -527,9 +531,26 @@
                       E' lo stesso meccanismo del salva in sovraimpressione, che punta al suo modulo
                       da fuori per non doverne annidare uno dentro l'altro.
                     */-->
-                    <label class="field-label"
+                    <!--/*
+                      "Quando apri deve esserci scritto «sposta l'icona o scegli in che giorno
+                      spostarla» sopra al box per selezionare la data."
+
+                      C'era scritto "A", che e' l'etichetta giusta per una tendina dentro un modulo di
+                      spostamento e non dice niente a chi ha appena aperto un pannello: sopra una
+                      tendina con dentro il giorno di adesso, "A" si legge come il titolo di un campo
+                      gia' compilato, cioe' come qualcosa da non toccare.
+
+                      La frase dice le DUE strade, ed e' la ragione per cui ne vale la pena: il
+                      trascinamento e' il gesto piu' veloce ma non ha niente che lo annunci qui
+                      dentro, e la tendina e' l'unica visibile. Nominarle insieme e' anche il modo di
+                      dire che portano allo stesso posto.
+
+                      Resta un <label> legato alla tendina: e' una frase, ma e' ancora l'etichetta di
+                      quel campo, e toccarla deve aprirlo come prima.
+                    */-->
+                    <label class="field-label agenda-move-hint"
                            th:for="'to-' + ${booked.id()}"
-                           th:text="#{planned.propose.whichDay}">To</label>
+                           th:text="#{planned.session.moveHint}">Drag the icon, or pick a day</label>
                     <select th:id="'to-' + ${booked.id()}" name="day"
                             th:attr="form='move-' + ${booked.id()}">
                         <!--/* I giorni passati non si offrono: il server li rifiuta comunque, e
