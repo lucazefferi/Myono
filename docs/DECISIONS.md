@@ -7970,3 +7970,49 @@ che non incontrano niente.
 **E la sagoma scende di un pixel e mezzo.** Nasce alta perché il suo disegno ha più aria sotto che
 sopra; fuori da un cerchio non si nota, dentro un cerchio — che di aria ne ha uguale da tutte le
 parti — sì.
+
+---
+
+## 2026-09-15 (49) — La correzione era in produzione e nessuno la vedeva
+
+*«Hai risolto il problema del consiglio non aggiornato? Lo vedo sempre uguale.»*
+
+Sì e no, ed è la metà «no» quella che vale la pena scrivere. Il consiglio ora sa che l'allenamento è
+stato fatto — la voce 48 — ed era in produzione da ore. Sullo schermo c'era ancora la frase di prima.
+
+**Il consiglio è in cache, e la chiave è l'impronta dei fatti dell'atleta:** le sedute, le note, il
+peso, le date segnate. Se dopo il rilascio non si allena, nessun fatto si muove, l'impronta combacia,
+e la frase restituita è quella scritta **contro il prompt vecchio**. Il prompt non è un fatto
+dell'atleta: l'unica cosa che lo rappresenta nella chiave è `ADVICE_GENERATION`.
+
+Ho cambiato il testo del prompt e non l'ho alzata.
+
+### La parte che brucia
+
+La regola era **già scritta**, e non in un posto qualunque: nel javadoc della costante stessa, alla
+voce `g13`, a proposito di un caso identico — *«nessun fatto si muove per chi non ha segnato niente,
+quindi senza alzare la generazione le frasi già scritte sarebbero rimaste combacianti e chi una data
+l'ha segnata non avrebbe visto cambiare nulla»*.
+
+Una regola scritta accanto alla cosa che governa, in italiano, con l'esempio del guasto che l'ha
+prodotta — e saltata lo stesso. Non perché fosse nascosta: perché **niente la applicava**. È
+esattamente il caso che la regola di casa prevede — *quando una regola deve esistere in due posti,
+si scrive una prova che li tiene in passo* — e questa ne aveva uno solo.
+
+### Adesso è meccanica
+
+`ThePromptAndItsGenerationTest` tiene un'impronta delle **stringhe letterali** della classe. Sono il
+prompt e nient'altro: i commenti non la muovono — e qui se ne scrivono di lunghissimi, spesso citando
+il prompt per spiegarlo — i nomi dei metodi nemmeno, una parola cambiata dentro una frase sì. Quando
+cambia, la prova fallisce e chiede **due cose insieme**: alzare la generazione e aggiornare
+l'impronta. Stanno sulla stessa riga apposta, così aggiornarne una e non l'altra si vede.
+
+Non è la costante che si pinza da sola — l'antipatico da cui questo progetto si guarda, e a ragione:
+non fallisce mai su un cambiamento che non c'entra, perché il prompt è l'unica cosa che legge.
+
+**Un inciampo mentre la scrivevo**, e vale la pena tenerlo. La prima stesura estraeva le stringhe con
+`"(?:\\.|[^"\\])*"` e non è mai arrivata in fondo: su una classe che porta blocchi di testo lunghi
+centinaia di caratteri, quell'alternanza ripetuta ricorre una volta per carattere e il motore
+esaurisce la pila. **`StackOverflowError`, non una prova rossa** — cioè un guasto che sembra un guasto
+dello strumento. Una scansione lineare scritta a mano non ha quel problema e per giunta riconosce i
+blocchi di testo (`"""`) invece di spezzarli in mezzo.

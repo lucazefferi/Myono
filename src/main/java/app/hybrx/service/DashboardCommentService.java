@@ -569,9 +569,22 @@ public class DashboardCommentService {
      *       leggendo una nota che diceva "oggi". Nessun fatto si muove per chi non ha segnato
      *       niente, quindi senza alzare la generazione le frasi gia' scritte sarebbero rimaste
      *       combacianti e chi una data l'ha segnata non avrebbe visto cambiare nulla.
+     *   <li>{@code g14} — 2026-09-15. Ogni seduta programmata dice adesso <b>com'è finita</b>
+     *       ({@code appendPlannedLine}: fatta, saltata, ancora aperta) e il blocco di oggi si chiude
+     *       dicendo che non resta niente da fare quando non resta niente da fare.
+     *       <p><b>Ed è stata alzata al secondo tentativo, che è la ragione per cui vale la pena
+     *       raccontarla.</b> La correzione era andata in produzione senza toccare questa costante, e
+     *       l'atleta ha riferito <i>"lo vedo sempre uguale"</i>: giustamente, perché niente nei suoi
+     *       fatti si era mosso dopo il rilascio, quindi l'impronta combaciava e la frase restituita
+     *       era quella scritta ore prima <b>contro il prompt vecchio</b>.
+     *       <p>La regola, che era già scritta due voci più su e non è stata seguita: <b>un cambiamento
+     *       al testo del prompt non si vede finché non cambia l'impronta.</b> L'impronta copre i
+     *       fatti dell'atleta, e il prompt non è un fatto dell'atleta — questa costante è l'unica
+     *       cosa che lo rappresenta. Chi cambia una parola qui dentro la alza, sempre, o ha scritto
+     *       una correzione che nessuno vedrà finché non si allena.
      * </ul>
      */
-    private static final String ADVICE_GENERATION = "g13";
+    private static final String ADVICE_GENERATION = "g14";
 
     /**
      * The fingerprint for one box: the shared figures, plus whatever else that box was told.
