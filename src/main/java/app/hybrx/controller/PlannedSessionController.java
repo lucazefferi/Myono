@@ -84,6 +84,12 @@ public class PlannedSessionController {
     public String agenda(@RequestParam(required = false) String day,
             @RequestParam(required = false) Integer mese, Model model) {
         CurrentUser user = currentUserProvider.get();
+        /*
+          Le date segnate, lette UNA VOLTA e usate due: la griglia della settimana e il calendario
+          del mese. Due letture della stessa tabella nella stessa pagina sono due risposte che un
+          giorno non coincidono - ed e' la stessa scelta che la home fa gia' per le sue tre.
+        */
+        var marked = events.forTheDashboard(user.id());
         // Un giorno arriva dal calendario solo se e' davvero una data: cosi' nel campo non puo'
         // finire altro, e un valore storto apre semplicemente il modulo vuoto invece di rompersi.
         model.addAttribute("chosenDay", parseDay(day));
@@ -102,7 +108,13 @@ public class PlannedSessionController {
         // The same sessions again, arranged as seven day rows. Both, because they answer different
         // questions: the rows say which days are free, the list below says what happened to the ones
         // behind us and what is booked beyond the week.
-        model.addAttribute("agendaWeek", planned.week(user.id()));
+        // Con le date segnate sopra: "su home risulta la gara fissata, in attivita' programmate no".
+        // La domenica della gara diceva RIPOSO, che e' la cosa piu' sbagliata che una colonna possa
+        // dire di quel giorno. Lette una volta sola per pagina - vedi "marked" qui sotto - e passate
+        // sia a questa griglia sia al calendario del mese.
+        model.addAttribute("agendaWeek", planned.week(user.id()).stream()
+                .map(slot -> slot.withEvents(marked))
+                .toList());
         // Il mese come calendario, sotto la settimana. Ha preso il posto delle sette righe della
         // settimana prossima, che comparivano solo nel fine settimana: vedi PlannedSessionService.
         // Il mese, con le date segnate sopra: "anche li' evidenzia dove ho fissato un evento". Un
@@ -125,7 +137,6 @@ public class PlannedSessionController {
           calendario in cui ci si perde, e tornare a oggi diventa un problema.
         */
         int centre = Math.max(-FURTHEST_MONTH, Math.min(FURTHEST_MONTH, mese == null ? 0 : mese));
-        var marked = events.forTheDashboard(user.id());
         model.addAttribute("monthOffset", centre);
         // Il mese, con le date segnate sopra: "anche li' evidenzia dove ho fissato un evento". Un
         // calendario del mese senza la gara e' un calendario a cui manca la casella per cui lo si

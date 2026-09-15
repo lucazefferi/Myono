@@ -276,8 +276,31 @@
             <li class="agenda-day"
                 th:classappend="(${slot.isFree()} ? 'agenda-day-free ' : '')
                                 + (${slot.isToday(today)} ? 'agenda-day-today ' : '')
+                                + (${slot.hasEvent()} ? 'agenda-day-event ' : '')
                                 + (${slot.isPast(today)} ? 'agenda-day-past' : '')"
                 th:attr="data-day=${slot.day()}, data-past=${slot.isPast(today)}">
+
+                <!--/*
+                  ---------- il giorno in cui c'e' una gara, un test, un rientro ----------
+
+                  "Su home risulta la gara fissata, in attivita' programmate no." La striscia della
+                  home le aveva da sempre e il calendario del mese anche; questa griglia - che e' la
+                  stessa settimana disegnata allo stesso modo - no, e la domenica della gara diceva
+                  RIPOSO. Che e' la cosa piu' sbagliata che una colonna possa dire di quel giorno.
+
+                  IL SECONDO COLORE DEL MARCHIO, non l'accento, ed e' la stessa divisione che la
+                  striscia della home fa gia': l'accento qui dentro vuol dire "allenamento" - e' il
+                  cerchio della seduta aperta, il bordo del giorno di oggi - e una data segnata e'
+                  un'altra famiglia di cose. Con lo stesso rosa si leggerebbe come una seduta in piu'
+                  da fare.
+
+                  IN UN ANGOLO e non in colonna: le sei colonne tengono incolonnati i nomi, le cifre e
+                  i cerchi, e un elemento in piu' in cima a una sola le sposterebbe tutte di sei pixel.
+                */-->
+                <span class="agenda-day-mark" th:if="${slot.hasEvent()}">
+                    <span class="sr-only" th:each="event : ${slot.events()}"
+                          th:text="${event.title()}">10k Manesseno</span>
+                </span>
 
                 <span class="agenda-day-head">
                     <span class="agenda-col-day" th:text="${slot.dayShort(#locale)}">gio</span>
@@ -288,6 +311,31 @@
                      colonna svuotata trascinando via la sua seduta deve poter dire "riposo" senza che
                      il server ridisegni la pagina. */-->
                 <span class="agenda-day-rest" th:text="#{planned.propose.restDay}">rest</span>
+
+                <!--/*
+                  LA DISCIPLINA DELLA DATA SEGNATA, dove c'e'. Nel colore della stella e non in quello
+                  degli allenamenti: una gara di domenica non e' una seduta programmata per domenica,
+                  e con lo stesso rosa si leggerebbe come un allenamento in piu' da fare.
+
+                  Il th:replace sta DENTRO l'elemento con th:case e non sopra: th:replace vale 100 e
+                  th:case 400, quindi sullo stesso tag l'inserimento scatta prima della scelta e mette
+                  tutte le icone, per ogni disciplina. E' il bug che la striscia della home ha gia'
+                  avuto.
+
+                  Non trascinabile e senza scheda: non e' una seduta. Si corregge dal calendario del
+                  mese o dal riquadro della home, che e' dove le date segnate vivono.
+                */-->
+                <span class="agenda-event-sport" th:each="event : ${slot.events()}"
+                      th:if="${event.sportSuffix() != null}">
+                    <span th:switch="${event.sportSuffix()}">
+                        <span th:case="'running'"><span th:replace="~{fragments/icons :: icon('sport-running')}"></span></span>
+                        <span th:case="'walking'"><span th:replace="~{fragments/icons :: icon('sport-walking')}"></span></span>
+                        <span th:case="'strength'"><span th:replace="~{fragments/icons :: icon('sport-strength')}"></span></span>
+                        <span th:case="'hiking'"><span th:replace="~{fragments/icons :: icon('sport-hiking')}"></span></span>
+                        <span th:case="'swimming'"><span th:replace="~{fragments/icons :: icon('sport-swimming')}"></span></span>
+                        <span th:case="*"><span th:replace="~{fragments/icons :: icon('star')}"></span></span>
+                    </span>
+                </span>
 
                 <!--/* "booked" e non "session": ${session} e' un oggetto di contesto di Thymeleaf, e
                      una variabile di ciclo con quel nome lo copre in silenzio - da li' in giu' ogni

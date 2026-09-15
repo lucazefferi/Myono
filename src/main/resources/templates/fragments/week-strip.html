@@ -233,6 +233,70 @@
 
 </th:block>
 
+    <!--/*
+      ---------- e sotto, cosa c'e' in programma quel giorno ----------
+
+      Uno per ogni giorno della finestra - tre settimane, ventuno riquadri - e uno solo visibile. Non
+      sono ventuno riquadri disegnati per abbondanza: si scorre di una settimana e si tocca il mercoledi'
+      di quella, e una colonna che non apre niente e' un comando morto.
+
+      RADIO E NON CASELLE, con un gruppo solo: la mutua esclusione sta dentro al tipo di controllo, e
+      aprirne uno chiude l'altro perche' il browser non sa fare altrimenti. E' la stessa scelta dei
+      pannelli delle sedute su /planned, per la stessa ragione.
+
+      "+" E NON "~" nel foglio di stile: i riquadri sono tutti fratelli qui dentro, e "~" prende ogni
+      fratello successivo - aprirne uno aprirebbe anche tutti quelli dopo.
+
+      QUELLO DI PARTENZA e' il giorno di cui la carta parlava gia': oggi se c'e' qualcosa, se no il
+      primo giorno che ne ha. Cosi' chi non tocca niente vede quello che vedeva prima.
+    */-->
+    <div class="week-plans" th:if="${weekPlans != null}">
+        <th:block th:each="plan : ${weekPlans}">
+
+            <input type="radio" name="week-open" class="week-plan-toggle"
+                   th:id="'wd-' + ${plan.key()}"
+                   th:checked="${openDay != null and openDay.equals(plan.day())}">
+
+            <div class="next-planned week-plan"
+                 th:classappend="${plan.isToday(today)} ? 'planned-is-today' : ''">
+                <span class="next-planned-eyebrow" th:text="#{next.planned.eyebrow}">Planned</span>
+                <span class="next-planned-when">
+                    <span th:if="${plan.nearnessKey(today) != null}"
+                          th:text="#{${plan.nearnessKey(today)}}">tomorrow</span>
+                    <span th:unless="${plan.nearnessKey(today) != null}"
+                          th:text="${plan.dayName(#locale)} + ' ' + ${plan.dayLabel()}">Thursday 14/08</span>
+                </span>
+
+                <!--/* Una riga per seduta, con la propria ora accanto: l'ora in cima, accanto al giorno,
+                     con due sedute dichiarerebbe l'orario della prima sopra tutte e due. */-->
+                <span class="next-planned-what" th:each="booked : ${plan.sessions()}">
+                    <span th:text="#{'sport.' + ${booked.sportSuffix()}}">Running</span>
+                    <span th:if="${booked.hasDistance()}"
+                          th:text="${booked.distanceLabel(#locale)} + ' km'">8 km</span>
+                    <span th:if="${booked.hasDuration()}"
+                          th:text="#{planned.minutes(${booked.durationMin()})}">60 min</span>
+                    <span th:if="${booked.hasPlan()}"
+                          th:text="#{next.planned.plan(${booked.planName()})}">Push Day schedule</span>
+                    <span class="muted" th:if="${booked.hasTime()}"
+                          th:text="#{next.planned.at(${booked.timeLabel()})}">at 18:30</span>
+                </span>
+
+                <!--/* Un giorno senza niente lo dice, invece di aprire un riquadro vuoto: una colonna
+                     che si tocca e non risponde si legge come un guasto, non come "niente da fare". */-->
+                <span class="next-planned-what" th:if="${plan.isEmpty()}"
+                      th:text="#{next.planned.nothing}">Nothing planned.</span>
+
+                <!--/* "Un link «modifica o sposta attivita'» che rimanda alla programmazione settimanale
+                     per poterla spostare, annullare o modificare nei suoi dettagli." Dritto alla griglia
+                     della settimana, non in cima alla pagina: un collegamento che scarica una pagina e la
+                     lascia scorrere dall'inizio e' un collegamento a cui bisogna credere. */-->
+                <a class="next-planned-edit" th:href="@{/planned} + '#settimana'"
+                   th:text="#{next.planned.edit}">Move or change it</a>
+            </div>
+
+        </th:block>
+    </div>
+
 </th:block>
 
 <!--/*
@@ -470,6 +534,33 @@
                       aria-hidden="true">&#10003;</span>
             </span>
         </span>
+
+        <!--/*
+          ---------- la colonna si tocca ----------
+
+          "Cliccando le varie giornate nella home deve aprirmi un box uguale a quello «in programma
+          oggi» ma con scritto «in programma mercoledi'» coi dettagli dell'attivita' programmata."
+
+          UN'ETICHETTA SOPRA E NON UNA COLONNA TRASFORMATA IN ETICHETTA. Un <li> non puo' essere un
+          <label>, e mettere il contenuto dentro un'etichetta vorrebbe dire rifare la disposizione
+          della colonna dentro di lei - sette regole spostate per rendere toccabile una tessera che
+          e' gia' della forma giusta. Questa si stende sopra e basta: la colonna non cambia di un
+          pixel, e dentro non c'e' niente di cliccabile che possa coprire.
+
+          Il "for" attraversa il documento, quindi il riquadro puo' stare sotto la striscia - dove
+          c'e' la larghezza per scrivere "Palestra 60 min" - invece che dentro una colonna da quaranta
+          pixel.
+
+          La data in forma ISO come identificatore, e non un indice: gli indici ripartono da zero in
+          ogni settimana del carosello, e tre pannelli con gli stessi sette identificatori sarebbero
+          ventuno etichette che ne aprono sette.
+        */-->
+        <label class="week-day-open" th:for="'wd-' + ${col.day()}">
+            <span class="sr-only"
+                  th:text="#{week.day.open(${col.dayName(#locale)} + ' ' + ${col.dayNumber()})}">
+                What is planned for Thursday
+            </span>
+        </label>
     </li>
 </ul>
 

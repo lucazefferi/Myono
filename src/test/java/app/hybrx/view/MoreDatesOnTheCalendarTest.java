@@ -159,10 +159,13 @@ class MoreDatesOnTheCalendarTest {
     void bothBoxesAskForTheLocale() throws IOException {
         for (Path page : new Path[] { STRIP,
                 Path.of("src/main/resources/templates/fragments/athlete-events.html") }) {
+            // Sulla data segnata, e su quella soltanto: nella striscia c'e' anche il dayLabel() di
+            // DayPlan, che e' un "dd/MM" senza nomi di mese e quindi senza lingua da chiedere. Un
+            // divieto scritto sul nome del metodo invece che su chi lo chiama vieta anche quello.
             assertThat(withoutMarkupComments(read(page)))
                     .as(page.toString())
-                    .contains("dayLabel(#locale)")
-                    .doesNotContain("dayLabel()");
+                    .contains("${event.dayLabel(#locale)}")
+                    .doesNotContain("${event.dayLabel()}");
         }
     }
 

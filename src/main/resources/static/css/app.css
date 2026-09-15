@@ -8058,6 +8058,69 @@ input, select, textarea { color-scheme: inherit; }
 }
 .next-planned-when { display: block; font-size: 15.5px; font-weight: 700; color: var(--ink); margin-top: 2px; }
 .next-planned-when .muted { font-weight: 400; font-size: 13.5px; }
+/* ---------- la colonna che si tocca, e il riquadro che apre ----------
+
+   "Cliccando le varie giornate nella home deve aprirmi un box uguale a quello «in programma oggi»
+   ma con scritto «in programma mercoledi'» coi dettagli dell'attivita' programmata."
+
+   L'etichetta si stende sopra la colonna invece di contenerla: un <li> non puo' essere un <label>, e
+   mettere il contenuto dentro un'etichetta vorrebbe dire rifare la disposizione della colonna dentro
+   di lei. Cosi' la tessera non cambia di un pixel e dentro non c'e' niente di cliccabile da coprire.
+
+   Il margine azzerato perche' e' un <label>: la regola globale dei moduli - label { margin: 16px 0
+   8px } - lo raggiunge, ed e' gia' costata una volta, sul cerchio delle sedute su /planned. */
+.week-day-open {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  border-radius: inherit;
+  cursor: pointer;
+}
+/* Il giorno aperto ha il bordo acceso, come ce l'ha quello di oggi: e' l'unica cosa che dice quale
+   delle sette colonne sta parlando nel riquadro qui sotto. Il selettore passa dal riquadro e non
+   dalla colonna perche' il radio sta sotto la striscia, e nessun combinatore guarda all'indietro:
+   quindi lo dice lo script, con la stessa classe che usa l'agenda. */
+/* Il giorno aperto: il contorno E la faccia tinta. Il solo contorno non bastava - il giorno di oggi
+   ne ha gia' uno uguale, e con due colonne contornate di rosa quale delle due stesse parlando nel
+   riquadro era una domanda. La faccia tinta ce l'ha una sola colonna alla volta. */
+.week-day.is-open {
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+  --solid: color-mix(in srgb, var(--accent) 14%, var(--field));
+  background: var(--metal-face);
+}
+
+/* I riquadri: uno per giorno della finestra, uno solo visibile.
+
+   "+" e non "~": sono tutti fratelli qui dentro, e "~" prende ogni fratello successivo - aprirne uno
+   aprirebbe anche tutti quelli dopo di lui. E' lo stesso inciampo evitato sui pannelli di /planned.
+
+   Il radio e' fuori schermo e non "hidden": hidden lo toglierebbe dall'ordine di tabulazione, e con
+   lui il solo modo di aprire un giorno da tastiera. */
+.week-plan-toggle { position: absolute; left: -9999px; }
+.week-plan { display: none; }
+.week-plan-toggle:checked + .week-plan { display: block; }
+.week-plan-toggle:focus-visible + .week-plan {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+/* Il collegamento alla programmazione settimanale, in fondo al riquadro: "un link «modifica o sposta
+   attivita'» che rimanda alla programmazione settimanale per poterla spostare, annullare o
+   modificare nei suoi dettagli".
+
+   Una riga e non un bottone: il riquadro dice cosa c'e' da fare, e questo e' il modo di cambiarlo -
+   una cosa che si fa ogni tanto, non ogni volta che si guarda la giornata. */
+.next-planned-edit {
+  display: inline-block;
+  margin-top: 8px;
+  font-family: var(--cond);
+  font-size: 12px;
+  letter-spacing: 1.1px;
+  text-transform: uppercase;
+  color: var(--accent-text);
+  text-decoration: none;
+}
+.next-planned-edit:hover { text-decoration: underline; }
+
 /* Una riga per seduta, e adesso possono essere piu' d'una: "piu' attivita' programmate nella stessa
    giornata vanno condensate in una singola pillola". Il giorno resta scritto una volta sopra; qui
    sotto ci sono le discipline, una per riga. */
@@ -8687,6 +8750,9 @@ body.is-dragging-session * {
 }
 .agenda-day {
   min-width: 0;
+  /* Perche' il puntino della data segnata possa stare in un angolo invece che in fila con il resto:
+     vedi .agenda-day-event qui sotto. */
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -8701,6 +8767,45 @@ body.is-dragging-session * {
   box-shadow: var(--lift-edge-xs), 0 1px 2px rgba(0, 0, 0, .20);
 }
 .agenda-day-today { border-color: var(--accent); }
+
+/* ---------- la colonna con una gara, un test, un rientro ----------
+
+   "Su home risulta la gara fissata, in attivita' programmate no." La striscia della home le aveva da
+   sempre e il calendario del mese anche; questa griglia no, e la domenica della gara diceva RIPOSO.
+
+   Il secondo colore del marchio e non l'accento, come nella striscia della home: qui dentro
+   l'accento vuol dire "allenamento" - il cerchio della seduta aperta, il bordo di oggi - e una data
+   segnata e' un'altra famiglia di cose. La faccia tinta si porta dietro il fianco tinto: e' la
+   stessa materia, ed e' tutto il senso dello spessore del proprio colore. */
+/* DUE NOMI E NON UNO, e la prima stesura ne usava uno solo per tutti e due: il puntino era
+   .agenda-day-event come la colonna che lo contiene. Il risultato non e' stato un colore sbagliato,
+   e' stata la colonna della domenica larga sette pixel e in posizione assoluta sopra il titolo della
+   carta - perche' le regole del puntino le prendeva anche lei. Visto rendendo, in un colpo d'occhio.
+   La striscia della home tiene i due nomi separati da sempre (.week-day-event e .week-event), ed e'
+   la ragione per cui li' non e' mai successo. */
+.agenda-day-mark {
+  position: absolute;
+  left: -1px;
+  top: -1px;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--accent-2);
+}
+.agenda-day-event {
+  border-color: color-mix(in srgb, var(--accent-2) 55%, transparent);
+  --solid: color-mix(in srgb, var(--accent-2) 9%, var(--field));
+  background: var(--metal-face);
+}
+/* La sagoma della gara, nel colore della stella: una gara di domenica non e' una seduta programmata
+   per domenica, e con lo stesso rosa si leggerebbe come un allenamento in piu' da fare. */
+.agenda-event-sport {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent-2);
+}
+.agenda-event-sport .ico { width: 17px; height: 17px; }
 /* Il giorno sotto il dito mentre si trascina. Il bordo non basta piu' come nella lista - a quaranta
    pixel di larghezza un bordo acceso e' un filo - quindi la faccia si tinge. */
 .agenda-day.is-target {

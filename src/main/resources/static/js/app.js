@@ -1595,6 +1595,50 @@
 })();
 
 /* ---------------------------------------------------------------------------
+ * Il giorno aperto, acceso nella striscia della home.
+ *
+ * "Cliccando le varie giornate nella home deve aprirmi un box uguale a quello
+ * «in programma oggi» ma con scritto «in programma mercoledi'»."
+ *
+ * L'apertura la fa il gruppo di radio da solo, senza script: quello che lo
+ * script aggiunge e' dire QUALE delle sette colonne sta parlando nel riquadro.
+ * Senza, si tocca il giovedi', compare "giovedi' 17/09" e la colonna resta
+ * identica alle altre sei - e al secondo tocco non si sa piu' da dove si era
+ * partiti.
+ *
+ * Qui e non nel foglio di stile, per la stessa ragione dei pannelli
+ * dell'agenda: i radio stanno sotto la striscia, e nessun combinatore CSS
+ * guarda all'indietro. Spostarli sopra li staccherebbe dai riquadri che aprono,
+ * e l'apertura - che e' la funzione - tornerebbe a dipendere da uno script.
+ * ------------------------------------------------------------------------- */
+(function () {
+  var plans = document.querySelector('.week-plans');
+  if (!plans) {
+    return;
+  }
+
+  function show() {
+    var open = plans.querySelector('.week-plan-toggle:checked');
+    // L'id e' "wd-" piu' la data: la colonna la ritrova con lo stesso "for".
+    var id = open ? open.id : null;
+    document.querySelectorAll('.week-day.is-open').forEach(function (day) {
+      day.classList.remove('is-open');
+    });
+    if (!id) {
+      return;
+    }
+    document.querySelectorAll('.week-day-open[for="' + id + '"]').forEach(function (label) {
+      label.closest('.week-day').classList.add('is-open');
+    });
+  }
+
+  plans.addEventListener('change', show);
+  // E all'arrivo: il giorno gia' scelto dal server dev'essere acceso prima che
+  // si tocchi qualcosa, e tornando indietro il browser ripristina i radio.
+  show();
+})();
+
+/* ---------------------------------------------------------------------------
  * La seduta che si sta modificando, accesa nella settimana.
  *
  * "La icona della seduta che sto modificando si deve evidenziare nella
