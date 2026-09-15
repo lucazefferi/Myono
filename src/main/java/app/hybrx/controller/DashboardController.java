@@ -214,9 +214,20 @@ public class DashboardController {
         // down, with a day on it. It goes above the weekly shortfall because it is more specific -
         // "tomorrow, 8 km" answers "what do I do now" and "7 km left this week" only narrows it.
         trace.mark("checkIn");
-        // La GIORNATA programmata, non la prima seduta: "piu' attivita' programmate nella stessa
-        // giornata vanno condensate in una singola pillola". Vedi PlannedSessionService.next.
-        model.addAttribute("nextPlanned", planned.next(user.id()));
+        /*
+          QUALE GIORNO E' APERTO quando la pagina si apre, prima che si tocchi qualunque colonna.
+
+          La giornata programmata piu' vicina, che e' esattamente quella di cui il riquadro parlava
+          quando ce n'era uno solo: chi non tocca niente vede quello che vedeva prima.
+
+          Solo il GIORNO, non le sedute: quelle le porta weekPlans, che le ha gia' per tutti e
+          ventuno i riquadri. Passarle anche qui vorrebbe dire la stessa giornata letta due volte e
+          due posti in cui puo' diventare diversa.
+        */
+        model.addAttribute("openDay", planned.next(user.id()).stream()
+                .map(app.hybrx.dto.PlannedSessionView::plannedOn)
+                .findFirst()
+                .orElse(null));
         /*
           La seduta di cui chiedere il perche', o null.
 
@@ -271,6 +282,35 @@ public class DashboardController {
         // La settimana al centro: e' quella che il resto della carta commenta, e a cui si riferisce
         // "isEmpty" quando non c'e' niente da disegnare.
         model.addAttribute("weekGlance", window.get(1));
+        /*
+          ---------- e cosa c'e' in programma, giorno per giorno ----------
+
+          "Cliccando le varie giornate nella home deve aprirmi un box uguale a quello «in programma
+          oggi» ma con scritto «in programma mercoledi'» coi dettagli dell'attivita' programmata."
+
+          Le colonne dicono COSA e SE - una sagoma in un cerchio, una spunta - e non hanno posto per
+          dire QUANTO: in quaranta pixel "Palestra 60 min" non ci sta. Il riquadro sotto lo diceva
+          per un giorno solo, il piu' vicino, quindi per sapere cosa c'era giovedi' bisognava aprire
+          un'altra pagina.
+
+          TUTTI I GIORNI DELLA FINESTRA e non solo quelli della settimana al centro: si scorre di una
+          settimana e si tocca il mercoledi' di quella, e una colonna che non apre niente e' un
+          comando morto. Ventuno riquadri, uno solo visibile, nessuno script.
+
+          UNA LETTURA SOLA per tutti e ventuno: e' la stessa interrogazione per intervallo che la
+          striscia fa gia' - vedi plannedBetween - su un intervallo di tre settimane.
+        */
+        List<WeekAtAGlance.Day> windowDays =
+                window.stream().flatMap(seven -> seven.days().stream()).toList();
+        java.time.LocalDate windowFrom = windowDays.get(0).day();
+        java.time.LocalDate windowTo = windowDays.get(windowDays.size() - 1).day();
+        var byDay = planned.plannedBetween(user.id(), windowFrom, windowTo).stream()
+                .collect(java.util.stream.Collectors.groupingBy(
+                        app.hybrx.dto.PlannedSessionView::plannedOn));
+        model.addAttribute("weekPlans", windowDays.stream()
+                .map(column -> new app.hybrx.dto.DayPlan(column.day(),
+                        byDay.getOrDefault(column.day(), List.of())))
+                .toList());
         trace.mark("planned");
         // The invitation to plan, and which of its two wordings: "finisce stasera" on the Sunday,
         // "è finita" on the Monday. NONE every other day and once the week ahead has anything in it.

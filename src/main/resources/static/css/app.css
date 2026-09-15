@@ -8058,6 +8058,69 @@ input, select, textarea { color-scheme: inherit; }
 }
 .next-planned-when { display: block; font-size: 15.5px; font-weight: 700; color: var(--ink); margin-top: 2px; }
 .next-planned-when .muted { font-weight: 400; font-size: 13.5px; }
+/* ---------- la colonna che si tocca, e il riquadro che apre ----------
+
+   "Cliccando le varie giornate nella home deve aprirmi un box uguale a quello «in programma oggi»
+   ma con scritto «in programma mercoledi'» coi dettagli dell'attivita' programmata."
+
+   L'etichetta si stende sopra la colonna invece di contenerla: un <li> non puo' essere un <label>, e
+   mettere il contenuto dentro un'etichetta vorrebbe dire rifare la disposizione della colonna dentro
+   di lei. Cosi' la tessera non cambia di un pixel e dentro non c'e' niente di cliccabile da coprire.
+
+   Il margine azzerato perche' e' un <label>: la regola globale dei moduli - label { margin: 16px 0
+   8px } - lo raggiunge, ed e' gia' costata una volta, sul cerchio delle sedute su /planned. */
+.week-day-open {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  border-radius: inherit;
+  cursor: pointer;
+}
+/* Il giorno aperto ha il bordo acceso, come ce l'ha quello di oggi: e' l'unica cosa che dice quale
+   delle sette colonne sta parlando nel riquadro qui sotto. Il selettore passa dal riquadro e non
+   dalla colonna perche' il radio sta sotto la striscia, e nessun combinatore guarda all'indietro:
+   quindi lo dice lo script, con la stessa classe che usa l'agenda. */
+/* Il giorno aperto: il contorno E la faccia tinta. Il solo contorno non bastava - il giorno di oggi
+   ne ha gia' uno uguale, e con due colonne contornate di rosa quale delle due stesse parlando nel
+   riquadro era una domanda. La faccia tinta ce l'ha una sola colonna alla volta. */
+.week-day.is-open {
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+  --solid: color-mix(in srgb, var(--accent) 14%, var(--field));
+  background: var(--metal-face);
+}
+
+/* I riquadri: uno per giorno della finestra, uno solo visibile.
+
+   "+" e non "~": sono tutti fratelli qui dentro, e "~" prende ogni fratello successivo - aprirne uno
+   aprirebbe anche tutti quelli dopo di lui. E' lo stesso inciampo evitato sui pannelli di /planned.
+
+   Il radio e' fuori schermo e non "hidden": hidden lo toglierebbe dall'ordine di tabulazione, e con
+   lui il solo modo di aprire un giorno da tastiera. */
+.week-plan-toggle { position: absolute; left: -9999px; }
+.week-plan { display: none; }
+.week-plan-toggle:checked + .week-plan { display: block; }
+.week-plan-toggle:focus-visible + .week-plan {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+/* Il collegamento alla programmazione settimanale, in fondo al riquadro: "un link «modifica o sposta
+   attivita'» che rimanda alla programmazione settimanale per poterla spostare, annullare o
+   modificare nei suoi dettagli".
+
+   Una riga e non un bottone: il riquadro dice cosa c'e' da fare, e questo e' il modo di cambiarlo -
+   una cosa che si fa ogni tanto, non ogni volta che si guarda la giornata. */
+.next-planned-edit {
+  display: inline-block;
+  margin-top: 8px;
+  font-family: var(--cond);
+  font-size: 12px;
+  letter-spacing: 1.1px;
+  text-transform: uppercase;
+  color: var(--accent-text);
+  text-decoration: none;
+}
+.next-planned-edit:hover { text-decoration: underline; }
+
 /* Una riga per seduta, e adesso possono essere piu' d'una: "piu' attivita' programmate nella stessa
    giornata vanno condensate in una singola pillola". Il giorno resta scritto una volta sopra; qui
    sotto ci sono le discipline, una per riga. */

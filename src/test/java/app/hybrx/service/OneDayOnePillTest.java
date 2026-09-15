@@ -42,8 +42,15 @@ class OneDayOnePillTest {
 
     private static final UUID ATHLETE = UUID.randomUUID();
     private static final LocalDate TODAY = LocalDate.of(2026, 9, 15);
+    /**
+     * Il riquadro si e' trasferito nel frammento della striscia insieme alle colonne che lo aprono —
+     * <i>"cliccando le varie giornate nella home deve aprirmi un box uguale a quello «in programma
+     * oggi»"</i>. Non e' un ordine diverso: l'etichetta e il riquadro si legano per id, ma la regola
+     * che lo mostra e' un {@code +} fra fratelli, quindi i riquadri devono stare tutti insieme — e
+     * stanno dove sta il ciclo che li genera.
+     */
     private static final Path CARD =
-            Path.of("src/main/resources/templates/fragments/next-workout.html");
+            Path.of("src/main/resources/templates/fragments/week-strip.html");
 
     private PlannedSessionRepository sessions;
     private PlannedSessionService service;
@@ -145,15 +152,16 @@ class OneDayOnePillTest {
                 .replaceAll("(?s)<!--.*?-->", "");
 
         assertThat(card)
-                .as("un riquadro solo, condizionato alla lista")
-                .contains("<a class=\"next-planned\" th:if=\"${not #lists.isEmpty(nextPlanned)}\"");
+                .as("un riquadro per giorno, e il giorno e' scritto una volta sola in cima")
+                .contains("<div class=\"next-planned week-plan\"")
+                .contains("${plan.nearnessKey(today)}")
+                .contains("${plan.dayName(#locale)} + ' ' + ${plan.dayLabel()}");
         assertThat(card)
-                .as("il giorno viene dalla prima, che è la più vicina")
-                .contains("th:with=\"first=${nextPlanned[0]}\"")
-                .contains("${first.nearnessKey(today)}");
+                .as("e il ciclo delle sedute e' dentro, non intorno al riquadro")
+                .contains("<span class=\"next-planned-what\" th:each=\"booked : ${plan.sessions()}\">");
         assertThat(card)
-                .as("e il ciclo è dentro, non intorno al riquadro")
-                .contains("<span class=\"next-planned-what\" th:each=\"booked : ${nextPlanned}\">");
+                .as("un giorno vuoto lo dice, invece di aprire un riquadro senza righe")
+                .contains("th:if=\"${plan.isEmpty()}\"");
         // "booked" e non "session": ${session} e' un oggetto di contesto di Thymeleaf, e una
         // variabile di ciclo con quel nome lo copre in silenzio. ReservedTemplateVariableTest lo
         // sorveglia, e ha fermato questa stessa riga.

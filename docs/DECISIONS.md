@@ -7744,3 +7744,72 @@ rendering, come le ultime quattro volte.
 superficie nuova viene disegnata «come» una che c'è già, quello che si copia è l'aspetto — i dati che
 la vecchia riceve non arrivano da soli, e le differenze si vedono solo sul caso raro. Qui il caso
 raro era una gara in settimana.
+
+---
+
+## 2026-09-15 (46) — Toccare un giorno della home, e vedere cosa c'è quel giorno
+
+*«Cliccando le varie giornate nella home deve aprirmi un box uguale a quello "in programma oggi" ma
+con scritto "in programma X" — mercoledì, giovedì, ossia il giorno corrispondente — coi dettagli
+dell'attività programmata e link "modifica o sposta attività" che rimanda alla programmazione
+settimanale.»*
+
+Le sette colonne dicono **cosa** e **se**: una sagoma dentro un cerchio, una spunta. Non hanno posto
+per dire **quanto** — in quaranta pixel «Palestra 60 min» non ci sta, ed è la ragione per cui i
+numeri sotto le colonne erano stati tolti. Il riquadro sotto lo diceva, ma per un giorno solo: quello
+più vicino. Per sapere cosa c'era giovedì bisognava aprire un'altra pagina.
+
+### Perché ventuno riquadri e non uno che cambia
+
+Uno per ogni giorno della finestra — tre settimane — e uno solo visibile. Non è abbondanza: si scorre
+di una settimana e si tocca il mercoledì di quella, e **una colonna che non apre niente è un comando
+morto**. La stessa ragione per cui il carosello tiene tre settimane in pagina invece di andarle a
+prendere.
+
+Costano **una lettura sola**: la stessa interrogazione per intervallo che la striscia fa già, su tre
+settimane invece che su una.
+
+### Radio, di nuovo, e per la stessa ragione
+
+Un gruppo solo: aprirne uno chiude l'altro perché il browser non sa fare altrimenti, senza una riga
+di script. E `+` e non `~` nel foglio di stile — i riquadri sono tutti fratelli, e `~` prende ogni
+fratello successivo. È il terzo posto in tre giorni in cui questa coppia di scelte si ripete
+(i pannelli delle sedute, qui, e prima il «gestisci»), e ormai è il modo di casa per un elenco di cui
+se ne apre uno.
+
+**L'etichetta si stende sopra la colonna invece di contenerla.** Un `<li>` non può essere un
+`<label>`, e mettere il contenuto dentro un'etichetta vorrebbe dire rifare la disposizione della
+colonna dentro di lei: sette regole spostate per rendere toccabile una tessera che è già della forma
+giusta. Sopra e basta: la colonna non cambia di un pixel, e dentro non c'è niente di cliccabile che
+possa coprire.
+
+**L'identificatore è la data in forma ISO e non un indice.** Gli indici ripartono da zero in ogni
+settimana del carosello, e tre pannelli con gli stessi sette identificatori sarebbero ventuno
+etichette che ne aprono sette.
+
+**Il giorno aperto prende il contorno *e* la faccia tinta.** Il solo contorno non bastava: il giorno
+di oggi ne ha già uno uguale, e con due colonne contornate di rosa «quale delle due sta parlando nel
+riquadro» era una domanda. La faccia tinta ce l'ha una colonna alla volta.
+
+**Un giorno senza niente lo dice**, invece di aprire un riquadro vuoto: una colonna che si tocca e non
+risponde si legge come un guasto, non come «niente da fare».
+
+### E un `</th:block>` mangiato da un taglio
+
+Spostare i riquadri dentro il frammento della striscia — devono starci, perché la regola che li mostra
+è un `+` fra fratelli — è andato storto nel modo peggiore disponibile. Il taglio si è fermato al primo
+`</div>`, che era quello interno, e ha portato via il `</th:block>` che chiudeva `strip`: da lì in
+giù **tutto il resto del file** — `cycleLabel`, `eventRow`, `days` — è finito *dentro* il frammento.
+
+Dentro un frammento un elemento non è solo una definizione: **è anche markup che si rende**, con i
+suoi parametri mai passati. Il risultato è l'errore contro cui il commento in cima a `days` mette in
+guardia da mesi — pagina ferma a metà, stato 200, risposta troncata, e con essa lo script in fondo al
+layout che non arriva mai.
+
+Due cose da tenere:
+
+- **Un taglio a due delimitatori uguali va chiuso contando, non cercando il primo.** `indexOf("</div>")`
+  dopo un `<div>` trova il `</div>` sbagliato ogni volta che dentro ce n'è un altro, che è sempre.
+- Adesso c'è un test che **conta la profondità** e verifica che `strip` si chiuda prima delle tre
+  definizioni che lo seguono. È una cosa che si vede solo rendendo, e infatti l'ha trovata il
+  rendering — ma un conteggio la trova in un millesimo del tempo.
