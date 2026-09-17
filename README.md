@@ -33,14 +33,34 @@ code or `DEPLOYMENT.md`.
 Requirements: JDK 21, Maven and Docker.
 
 ```bash
-# Database with the extensions used by production
-docker compose -f compose.dev.yml up -d
+# Configuration. Not optional: DB_URL, DB_USER and DB_PASSWORD have no default,
+# so without this file the application stops during start-up.
+cp .env.example .env
 
-# Application
-mvn spring-boot:run -Dspring-boot.run.profiles=local
+# Database, on the image production and the integration tests both use
+# (TimescaleDB and pgvector in one official image)
+docker run -d --name hybrx-db -p 127.0.0.1:5432:5432 \
+  -e POSTGRES_DB=hybrx -e POSTGRES_USER=hybrx -e POSTGRES_PASSWORD=hybrx \
+  -v hybrx_pgdata:/home/postgres/pgdata timescale/timescaledb-ha:pg16
+
+# Application (the quotes are for PowerShell; harmless everywhere else)
+mvn spring-boot:run "-Dspring-boot.run.profiles=local"
 ```
 
-Open `http://localhost:8080`, create an account and sign in.
+There is no Compose file: one container, started by hand, is the whole local topology.
+Bound to `127.0.0.1` on purpose — `0.0.0.0` publishes the database to whatever network
+the laptop is on, and Docker's own iptables rules step around the host firewall.
+
+`.env` is read by the `local` profile and by nothing else — `application-local.properties`
+imports it. Any other profile has to find the variables in the environment, and stops at
+start-up when it does not, rather than running against a database nobody chose.
+
+Open `http://localhost:8080` and register. **You will not be able to sign in yet** — every account is
+created `PENDING` while Hybrx is in closed beta, locally as well. Let yourself in:
+
+```sql
+UPDATE users SET account_status = 'ACTIVE' WHERE email = 'you@example.com';
+```
 
 Run verification with:
 
@@ -48,12 +68,16 @@ Run verification with:
 mvn verify
 ```
 
-Integration tests use Testcontainers and skip themselves automatically where Docker is unavailable.
+`mvn test` needs no Docker. `mvn verify` adds six integration classes that start the database image
+through Testcontainers, and **those skip themselves silently when no daemon is running** — which
+takes with them the only check that the migrations apply and that one athlete cannot read another's
+rows. A green `mvn verify` with Docker stopped is not the same green.
 
 ## Production deployment
 
-See [`DEPLOYMENT.md`](DEPLOYMENT.md) for deployment, backups, Railway/VPS configuration and required
-environment variables.
+See [`DEPLOYMENT.md`](DEPLOYMENT.md) for deployment, backups, Railway configuration and required
+environment variables. Railway is the only supported deployment: it builds the `Dockerfile` and runs
+it with `SPRING_PROFILES_ACTIVE=prod`.
 
 Strava configuration is split deliberately:
 

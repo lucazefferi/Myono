@@ -8016,3 +8016,100 @@ centinaia di caratteri, quell'alternanza ripetuta ricorre una volta per caratter
 esaurisce la pila. **`StackOverflowError`, non una prova rossa** — cioè un guasto che sembra un guasto
 dello strumento. Una scansione lineare scritta a mano non ha quel problema e per giunta riconosce i
 blocchi di testo (`"""`) invece di spezzarli in mezzo.
+
+---
+
+## 2026-09-17 (50) — Un solo modo di andare in produzione, e un solo posto da cui legge i segreti
+
+Due file di compose cancellati, tre variabili rimaste senza default, e `.env` che adesso lo legge
+davvero l'applicazione. Sembrano tre cose; sono una: **smettere di mantenere una seconda produzione
+che nessuno eseguiva.**
+
+C'erano due percorsi documentati. Railway, che è quello reale — costruisce il `Dockerfile`, monta il
+volume, inietta `PORT`. E un VPS con Caddy descritto da `compose.yml`, `deploy/Caddyfile` e tutta la
+sezione 3 di `DEPLOYMENT.md`: preparazione del server, DNS, `git clone` in `/opt/hybrx`. Il costo non
+era il file. Erano **due serie di istruzioni da tenere entrambe vere**, ed è una scommessa che si
+perde sempre dalla stessa parte: quella che nessuno esegue è quella che è sbagliata il giorno in cui
+qualcuno la esegue.
+
+Ha anche prodotto un finding. `M-12` dell'audit di settembre — il Postgres di sviluppo pubblicato su
+`0.0.0.0` con credenziali scritte nel repository — esisteva soltanto perché esisteva la metà
+inutilizzata che lo conteneva.
+
+### Docker non se n'è andato, e non poteva
+
+Vale la pena scriverlo perché la richiesta suonava come «togliere Docker dallo sviluppo locale», e
+non è quello che si può fare:
+
+- **Railway costruisce dal `Dockerfile`.** Docker è nel percorso di produzione comunque.
+- **Sei classi d'integrazione avviano `timescale/timescaledb-ha:pg16` via Testcontainers.** Senza
+  daemon si escludono da sole, in silenzio, e con loro se ne va l'unica verifica che le migrazioni si
+  applicano e che un atleta non legge le righe di un altro.
+- **`V1__init.sql` crea `timescaledb` e `vector`.** Un Postgres nativo, installato a mano, è un
+  database diverso da quello su cui girano test e produzione — e la parità era il motivo per cui
+  quell'immagine era stata scelta.
+
+Quindi: via `compose`, non via Docker. `compose.dev.yml` diventa un `docker run` documentato in
+`README.md`, sulla stessa immagine, **legato a `127.0.0.1`** — che è la remediation di `M-12`
+applicata nel sostituto invece che aggirata dalla cancellazione.
+
+### Le tre variabili del database non hanno più un default
+
+`spring.datasource.url` valeva `${DB_URL:jdbc:postgresql://localhost:5432/hybrx}`. Adesso vale
+`${DB_URL}`, e senza la variabile l'applicazione si ferma durante l'avvio.
+
+**Questo contraddice una regola scritta dopo un guasto**, e la contraddizione è il punto:
+`RememberMeTest.nothingIsMandatoryWithoutADefault` vieta i segnaposto senza fallback, perché
+`REMEMBER_ME_KEY` obbligatoria mise giù la produzione — Railway rilascia da `main` al push, e
+«qualcuno imposta la variabile» succede **dopo** il rilascio, non prima.
+
+Il motivo per cui il datasource è l'eccezione è che lì quella regola non offriva niente. Quel default
+non era una rete di sicurezza in produzione: su Railway `localhost:5432` nomina un database che non
+c'è, quindi un `DB_URL` mancante era già un rilascio che nasceva morto — con un errore di connessione
+invece che di configurazione, cioè il peggiore dei due da leggere. Quello che il default faceva
+davvero era **lasciar partire il profilo sbagliato contro qualunque cosa fosse in ascolto sulla 5432
+della macchina di chi sviluppa**. E la regola dice «parti, scrivi cosa manca e spegni quella
+funzione»: senza database non c'è nessuna funzione da spegnere.
+
+La prova non è stata cancellata, è stata **ristretta con le tre righe elencate una per una** — non
+con un prefisso `spring.datasource.`. Un'eccezione descritta da un pattern è quella che il prossimo
+allarga sostenendo che anche la sua variabile è essenziale. Lo sarà sempre.
+
+### Come non parte, e perché è stato corretto due volte
+
+Verificato avviandola, non dedotto. Con profilo `prod` e nessuna variabile:
+
+```
+java.lang.IllegalArgumentException: 'url' must start with "jdbc"
+```
+
+Si ferma — che è quello che si voleva — ma **non nomina mai `DB_URL`**. Il binder di Spring lascia
+letterale un segnaposto che non sa risolvere invece di fallire su di esso, così `${DB_URL}` arriva
+fino a Hikari come testo.
+
+Stessa forma per il file dei segreti: `spring.config.import` era `optional:file:.env[.properties]`, e
+dimenticare `cp .env.example .env` dava quell'identico errore illeggibile. Tolto `optional:`, lo
+stesso sbaglio dice `Config data resource 'file [.env]' via location 'file:.env[.properties]' does
+not exist` sotto un `APPLICATION FAILED TO START`. Provato spostando il file e riavviando.
+
+**`.env` adesso lo legge l'applicazione**, sotto il solo profilo `local`. Prima era una cosa di
+Docker Compose, e `DEPLOYMENT.md` diceva testualmente di esportare le chiavi nella shell. Quella
+frase è stata cancellata: era vera quando fu scritta, ed è il caso peggiore — documentazione che
+afferma il falso, non che è in ritardo.
+
+Un dettaglio che vale per chiunque ci metta mano: il file è letto **come `.properties`**, non come
+uno script di shell. Niente virgolette intorno ai valori (diventano parte del valore), niente
+backslash nei segreti (sono sequenze di escape), niente `export`.
+
+### Cosa resta fuori, di proposito
+
+- **Il messaggio di errore quando manca `DB_URL` continua a non nominarla.** Un controllo all'avvio
+  che verifichi i segnaposto irrisolti e dica quale manca sarebbe la cosa giusta; non è stato fatto
+  qui perché la modifica riguardava il deploy e non la diagnostica, e mezza correzione in due posti è
+  peggio di una rimandata. Scritto qui perché non vada perso.
+- **`app.ai.daily-user-call-cap` resta cablato a 25**, senza variabile d'ambiente, e
+  `DailyInteractionCapTest` lo pinza. `.env.example` lo elencava come se fosse impostabile: la riga è
+  stata tolta, perché una manopola che gira senza fare niente è peggio di una manopola assente.
+- **Il percorso VPS non è stato archiviato altrove.** Sta nella storia (`git show 7048b5e:compose.yml`)
+  e tanto basta: un file «di scorta» tenuto nel repository è esattamente la seconda serie di
+  istruzioni che questa voce esiste per eliminare.

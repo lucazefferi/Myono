@@ -93,8 +93,9 @@ nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, `Permissions-
 
 **Defect 1 — the management port answered nothing.** Every endpoint on 9091 returned 302 to `/login`,
 because one filter chain covered every request on every port and there is no athlete to sign in as on
-a port that serves no login page. Consequences: the container health check in `compose.yml` fetches
-`/actuator/health` and greps for `UP`, so the application container could never become healthy; and
+a port that serves no login page. Consequences: the container health check of the day (in
+`compose.yml`, deleted on 2026-09-17 with the VPS path) fetched `/actuator/health` and grepped for
+`UP`, so the application container could never become healthy; and
 nothing could scrape the metrics, including the counter that says a spending limit is working.
 
 Fixed with a second chain, ordered first, matching Actuator paths **and** `getLocalPort() == the
