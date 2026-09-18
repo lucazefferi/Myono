@@ -2266,6 +2266,41 @@ input[type="file"] {
 .plan-set-remove { flex: 0 0 auto; margin: 0; }
 .plan-exercise-notes { margin-top: 6px; }
 
+/* ---------- azioni principali della scheda ----------
+   Restano due sole azioni permanenti: eseguire e cancellare la scheda. La modifica non ha piu' un
+   interruttore proprio: i campi si modificano direttamente e la barra flottante compare al primo
+   cambiamento. Le due azioni qui sopra mantengono invece la disposizione verticale approvata. */
+.plan-actions {
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+.plan-actions form {
+  width: 100%;
+  margin: 0;
+  display: flex;
+}
+.plan-actions form .btn {
+  flex: 1 1 auto;
+  width: 100%;
+  margin: 0;
+}
+.plan-actions .plan-delete-form { width: 100%; }
+.plan-actions .plan-delete-form .btn {
+  width: 100%;
+  padding: 12px 16px;
+  background: var(--field);
+  border-color: var(--danger);
+  color: var(--danger);
+  box-shadow: none;
+}
+.plan-actions .plan-delete-form .btn:hover {
+  border-color: var(--danger-ink);
+  color: var(--danger-ink);
+}
+
 /* ---------- modifica diretta dentro l'esercizio aperto ----------
    Non esiste piu' una modalita' "Modifica scheda": aprire una riga espone i campi reali. Il primo
    input/change fa comparire la barra condivisa; fino a "Salva modifiche" il server resta intatto. */
