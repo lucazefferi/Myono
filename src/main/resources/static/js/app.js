@@ -3300,26 +3300,46 @@
       .filter(function (row) { return !row.closest('template'); });
   }
 
-  function exerciseNames(form) {
+  function ensureExerciseKeys(form) {
+    var next = parseInt(form.dataset.planCreateKeySeq || '0', 10);
+    exerciseRows(form).forEach(function (row) {
+      if (!row.dataset.planCreateKey) {
+        next += 1;
+        row.dataset.planCreateKey = 'exercise-' + next;
+      }
+    });
+    form.dataset.planCreateKeySeq = String(next);
+  }
+
+  function exercises(form) {
+    ensureExerciseKeys(form);
     return exerciseRows(form).map(function (row) {
       var input = row.querySelector('input[name="exerciseName"]');
-      return input ? input.value.trim() : '';
+      return {
+        key: row.dataset.planCreateKey,
+        name: input ? input.value.trim() : ''
+      };
     });
   }
 
   function existingValues(root, selector) {
-    return root
-      ? Array.from(root.querySelectorAll(selector)).map(function (field) { return field.value; })
-      : [];
+    var values = new Map();
+    if (!root) return values;
+    root.querySelectorAll('[data-plan-create-config-key]').forEach(function (row) {
+      var field = row.querySelector(selector);
+      if (field) values.set(row.dataset.planCreateConfigKey, field.value);
+    });
+    return values;
   }
 
   function labelledName(form, name) {
     return name || form.getAttribute('data-plan-create-exercise-label') || 'Exercise';
   }
 
-  function buildSetsRow(form, name, value) {
+  function buildSetsRow(form, key, name, value) {
     var label = document.createElement('label');
     label.className = 'plan-create-config-row';
+    label.dataset.planCreateConfigKey = key;
 
     var title = document.createElement('span');
     title.className = 'plan-create-config-name';
@@ -3348,9 +3368,10 @@
     return label;
   }
 
-  function buildNotesRow(form, name, value) {
+  function buildNotesRow(form, key, name, value) {
     var label = document.createElement('label');
     label.className = 'plan-create-config-row';
+    label.dataset.planCreateConfigKey = key;
 
     var title = document.createElement('span');
     title.className = 'plan-create-config-name';
@@ -3376,7 +3397,7 @@
   }
 
   function syncDetailRows(form) {
-    var names = exerciseNames(form);
+    var items = exercises(form);
     var setsRoot = form.querySelector('[data-plan-create-sets-list]');
     var notesRoot = form.querySelector('[data-plan-create-notes-list]');
     if (!setsRoot || !notesRoot) return;
@@ -3387,9 +3408,9 @@
     setsRoot.replaceChildren();
     notesRoot.replaceChildren();
 
-    names.forEach(function (name, index) {
-      setsRoot.appendChild(buildSetsRow(form, name, setValues[index] || '3'));
-      notesRoot.appendChild(buildNotesRow(form, name, noteValues[index] || ''));
+    items.forEach(function (item) {
+      setsRoot.appendChild(buildSetsRow(form, item.key, item.name, setValues.get(item.key) || '3'));
+      notesRoot.appendChild(buildNotesRow(form, item.key, item.name, noteValues.get(item.key) || ''));
     });
   }
 
@@ -3415,6 +3436,7 @@
 
     var row = template.content.firstElementChild.cloneNode(true);
     list.appendChild(row);
+    ensureExerciseKeys(form);
     updateExerciseControls(form);
     syncDetailRows(form);
 
@@ -3471,6 +3493,7 @@
     if (!form || form.dataset.planCreateReady) return;
     form.dataset.planCreateReady = '1';
     form.classList.add('plan-create-wizard-ready');
+    ensureExerciseKeys(form);
     updateExerciseControls(form);
     syncDetailRows(form);
     go(form, 1, false);
