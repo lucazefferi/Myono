@@ -116,12 +116,9 @@ public class TrainingPlanController {
 
     @PostMapping("/plans/new")
     public String createStarted(
-            @RequestParam String name,
-            @RequestParam("exerciseName") List<String> exerciseNames,
-            @RequestParam("sets") List<Integer> sets,
-            @RequestParam(value = "notes", required = false) List<String> notes,
+            @ModelAttribute PlanSaveForm form,
             RedirectAttributes redirect) {
-        return plans.createStarted(currentUser.get().id(), name, exerciseNames, sets, notes)
+        return plans.createStarted(currentUser.get().id(), form)
                 .map(id -> {
                     redirect.addFlashAttribute("savedKey", "saved.plan");
                     return "redirect:/plans/" + id;

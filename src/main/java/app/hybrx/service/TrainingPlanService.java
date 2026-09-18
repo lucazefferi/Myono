@@ -126,46 +126,53 @@ public class TrainingPlanService {
     /**
      * Creates the first real version of a schedule in one transaction.
      *
-     * <p>The wizard collects every exercise before anything is persisted. The three repeated fields
-     * are positional: exerciseNames[i], sets[i] and notes[i] describe the same exercise. Blank names
-     * are ignored server-side as a last safety net; the browser already marks every visible name as
-     * required. The existing per-plan and per-exercise limits are applied here too, so a crafted
-     * request cannot turn the creation wizard into an unbounded insert.
+     * <p>The creation wizard now uses the same nested shape as the normal builder: each exercise
+     * carries its own note, and each of its sets carries its own load and recovery. Nothing is
+     * persisted until the final press, so leaving halfway through never creates an empty schedule.
      *
-     * <p>Closing the wizard before the last step still leaves no empty "Scheda" behind. Finishing it
-     * stores the plan, all exercises and their blank sets together, then the normal editor takes over.
+     * <p>All structural limits are enforced again here. A crafted request can neither create more
+     * exercises nor more sets than the editor itself allows. Numeric fields arrive as strings on
+     * purpose, exactly like the editor, so a half-typed decimal cannot turn the whole request into
+     * a binding error.
      */
     @Transactional
-    public Optional<UUID> createStarted(
-            UUID userId, String name, List<String> exerciseNames,
-            List<Integer> sets, List<String> notes) {
+    public Optional<UUID> createStarted(UUID userId, PlanSaveForm form) {
         if (plans.countByUserId(userId) >= MAX_PLANS_PER_USER) {
             log.warn("User {} is at the schedule limit; not creating another", userId);
             return Optional.empty();
         }
-        if (exerciseNames == null || exerciseNames.isEmpty()) {
+        if (form == null || form.getExercises() == null || form.getExercises().isEmpty()) {
             return Optional.empty();
         }
 
-        TrainingPlan plan = new TrainingPlan(ids.newId(), userId, clean(name, "Scheda", 120));
+        TrainingPlan plan =
+                new TrainingPlan(ids.newId(), userId, clean(form.getName(), "Scheda", 120));
         int addedExercises = 0;
-        for (int i = 0;
-                i < exerciseNames.size() && addedExercises < MAX_EXERCISES_PER_PLAN;
-                i++) {
-            String rawName = exerciseNames.get(i);
-            if (rawName == null || rawName.isBlank()) {
+
+        for (PlanSaveForm.ExerciseRow row : form.getExercises()) {
+            if (row == null || row.getName() == null || row.getName().isBlank()
+                    || addedExercises >= MAX_EXERCISES_PER_PLAN) {
                 continue;
             }
 
-            Integer requestedSets = sets != null && i < sets.size() ? sets.get(i) : null;
-            int wantedSets = requestedSets == null
-                    ? 3
-                    : Math.max(1, Math.min(requestedSets, MAX_SETS_PER_EXERCISE));
-            String note = notes != null && i < notes.size() ? notes.get(i) : null;
+            TrainingPlanExercise added = plan.addExercise(
+                    ids.newId(), exerciseName(row.getName()), clean(row.getNotes(), null, 300));
 
-            TrainingPlanExercise added =
-                    plan.addExercise(ids.newId(), exerciseName(rawName), clean(note, null, 300));
-            for (int set = 0; set < wantedSets; set++) {
+            int addedSets = 0;
+            if (row.getSets() != null) {
+                for (PlanSaveForm.SetRow set : row.getSets()) {
+                    if (set == null || addedSets >= MAX_SETS_PER_EXERCISE) {
+                        continue;
+                    }
+                    added.addSet(ids.newId(), null,
+                            decimalOrNull(set.getWeightKg()),
+                            shortOrNull(set.getRestSeconds()));
+                    addedSets++;
+                }
+            }
+
+            // The UI always starts with one set. Keep that invariant for a no-script/crafted post.
+            if (addedSets == 0) {
                 added.addSet(ids.newId(), null, null, null);
             }
             addedExercises++;
