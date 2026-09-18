@@ -80,13 +80,12 @@ class ExerciseOrderTest {
                 StandardCharsets.UTF_8);
 
         assertThat(builder)
-                .contains("th:if=\"${!ex.first}\"")
-                .contains("th:if=\"${!ex.last}\"")
+                .contains("data-plan-draft-move=\"up\"")
+                .contains("data-plan-draft-move=\"down\"")
+                .contains("th:disabled=\"${ex.first}\"")
+                .contains("th:disabled=\"${ex.last}\"")
                 .contains("<input type=\"hidden\" name=\"direction\" value=\"up\">")
                 .contains("<input type=\"hidden\" name=\"direction\" value=\"down\">");
-        assertThat(builder)
-                .as("and not at all on a schedule with one exercise, where there is no order to fix")
-                .contains("th:if=\"${plan.exercises().size() > 1}\"");
 
         assertThat(Files.readString(
                         Path.of("src/main/java/app/hybrx/controller/TrainingPlanController.java"),
