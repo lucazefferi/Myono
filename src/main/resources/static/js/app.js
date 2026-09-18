@@ -1617,15 +1617,18 @@
       exercise.querySelectorAll('.plan-sets > [data-plan-set]'));
   }
 
+  function disableExecute() {
+    var root = builder();
+    var execute = root ? root.querySelector('.plan-actions .btn-primary') : null;
+    if (execute) execute.disabled = true;
+  }
+
   function markDirty() {
     var form = saveForm();
     if (!form) return;
     var marker = form.querySelector('input[name="snapshot"]');
     if (marker) marker.dispatchEvent(new Event('input', { bubbles: true }));
-
-    var root = builder();
-    var execute = root ? root.querySelector('.plan-actions .btn-primary') : null;
-    if (execute) execute.disabled = true;
+    disableExecute();
   }
 
   function setCounter(exercise) {
@@ -1835,10 +1838,20 @@
 
   document.addEventListener('input', function (event) {
     var field = event.target;
+    if (field && field.form && field.form.id === 'plan-save') {
+      disableExecute();
+    }
     if (!field || field.getAttribute('data-plan-field') !== 'exercise-name') return;
     var exercise = field.closest('.plan-builder-exercise');
     var label = exercise ? exercise.querySelector('.plan-exercise-summary-name') : null;
     if (label) label.textContent = field.value;
+  }, true);
+
+  document.addEventListener('change', function (event) {
+    var field = event.target;
+    if (field && field.form && field.form.id === 'plan-save') {
+      disableExecute();
+    }
   }, true);
 })();
 
