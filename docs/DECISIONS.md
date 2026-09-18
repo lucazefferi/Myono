@@ -8146,3 +8146,19 @@ in piu' per la combinazione grip + sfera.
 
 Il bagliore esterno resta volutamente piccolo e statico: serve a far leggere il vetro, non e'
 l'animazione. Focus da tastiera e target da 44 px restano intatti.
+
+---
+
+## 2026-09-18 (52) — Le X usano la stessa materia di “Salva l'esercizio”
+
+La sfera luminosa della voce 51 e' stata tolta. Il riferimento adesso e' il bottone secondario
+**“Salva l'esercizio”** del tracker: faccia metallica scura, bordo sottile e rilievo della stessa
+famiglia di superficie. Tutte le X, comprese quelle distruttive, hanno lo stesso trattamento.
+
+Restano 44×44 e circolari perche' sono comandi a icona, ma non hanno piu' riflesso aggiunto, alone,
+rotazione, animazione o variante rossa. La X e' centrata e basta. Il bordo segue `var(--line)`, la
+faccia usa `var(--metal-face)` con `--solid: var(--surface-2)`, e l'ombra e' esattamente la terna
+`--edge-lit` + `--lift-edge` + `--shadow-card` che costruisce il rilievo del bottone secondario.
+
+Gli inset gia' introdotti per tenere le X lontane dai bordi delle card restano: non sono parte
+dell'effetto luminoso, sono spazio di sicurezza per il target da 44 px e per il focus da tastiera.

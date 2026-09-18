@@ -20,8 +20,8 @@ import org.junit.jupiter.api.Test;
  * <p>Absolutely positioned rather than moved inside the card, because the card is a link and a form
  * inside an anchor is not valid markup. That leaves three things that have to stay true together, and
  * they are what this pins: the button is scoped to the history so the schedule library beside it is
- * untouched, the card leaves room on its right so a long title never runs under the ×, the orb keeps eight
- * pixels of clearance for its glow/focus outline, and the box is given an explicit size —
+ * untouched, the card leaves room on its right so a long title never runs under the ×, the control keeps eight
+ * pixels of clearance from the card edge, and the box is given an explicit size —
  * shrink-to-fit produced a form as wide as the whole card, which put the button over the title while
  * every source-level rule about it was satisfied.
  */
@@ -59,7 +59,7 @@ class HistoryDeleteTest {
         String css = read(STYLESHEET);
 
         assertThat(css)
-                .as("the halo and focus outline finish before the card edge")
+                .as("the X keeps a fixed inset from the card edge")
                 .contains("top: 8px;\n  right: 8px;");
         assertThat(css)
                 .as("room on the card's right, or a long name runs under the button")
@@ -85,11 +85,11 @@ class HistoryDeleteTest {
     }
 
     /**
-     * Delete X controls share the same luminous orb as close X controls, with a danger tint rather
-     * than a second red ring. The target stays 44px and the moving pieces stay clipped inside it.
+     * Delete X controls use the same treatment as every close X: the dark metal face, thin border
+     * and raised edge used by the secondary "Save the exercise" button. No danger tint or glow.
      */
     @Test
-    @DisplayName("the history delete X uses the shared contained luminous orb")
+    @DisplayName("the history delete X uses the shared secondary-button treatment")
     void itUsesTheSharedDeleteX() throws IOException {
         String fragment = read(FRAGMENT);
         String css = read(STYLESHEET);
@@ -102,10 +102,9 @@ class HistoryDeleteTest {
                 .contains("label.orb-x {")
                 .contains("width: 44px;")
                 .contains("height: 44px;")
-                .contains("overflow: hidden;");
-        assertThat(css)
-                .contains("button.delete-x {")
-                .contains("--orb-x-color: var(--danger);")
-                .contains("color: var(--danger-ink);");
+                .contains("border: 1px solid var(--line);")
+                .contains("background: var(--metal-face);")
+                .contains("var(--lift-edge)")
+                .doesNotContain("button.delete-x {");
     }
 }
