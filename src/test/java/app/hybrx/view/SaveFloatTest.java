@@ -257,8 +257,7 @@ class SaveFloatTest {
                 new Page("user/goals.html", "goals-form"),
                 new Page("user/profile.html", "profile-form"),
                 new Page("ai/coach.html", "coach-tone-form"),
-                new Page("training/planned.html", "agenda-moves"),
-                new Page("plan/index.html", "plan-save") }) {
+                new Page("training/planned.html", "agenda-moves") }) {
 
             String markup = withoutMarkupComments(
                     read(Path.of("src/main/resources/templates/" + page.file())));
@@ -269,6 +268,17 @@ class SaveFloatTest {
                     .as(page.file() + " ha il modulo che la barra indica")
                     .contains("id=\"" + page.formId() + "\"");
         }
+
+        String planPage = withoutMarkupComments(read(
+                Path.of("src/main/resources/templates/plan/index.html")));
+        String planBuilder = withoutMarkupComments(read(
+                Path.of("src/main/resources/templates/fragments/plan-builder.html")));
+        assertThat(planPage)
+                .as("anche la scheda palestra usa la barra condivisa")
+                .contains("~{fragments/save-bar :: floating('plan-save')}");
+        assertThat(planBuilder)
+                .as("il modulo sorvegliato vive nel frammento che viene renderizzato nella pagina")
+                .contains("id=\"plan-save\"");
     }
 
     /**
