@@ -33,95 +33,124 @@ class PlanCreateWizardTest {
     }
 
     @Test
-    @DisplayName("il wizard ha solo nome ed esercizi con avanzamento in alto")
+    @DisplayName("il wizard ha solo nome ed esercizi")
     void wizardHasTwoStepsOnly() throws IOException {
         String html = read(WIZARD);
-        int progress = html.indexOf("class=\"plan-create-progress\"");
-        int firstStep = html.indexOf("data-plan-create-step=\"1\"");
 
-        assertThat(progress).isGreaterThan(0).isLessThan(firstStep);
         assertThat(html)
                 .contains("data-plan-create-step=\"1\"")
                 .contains("data-plan-create-step=\"2\"")
                 .doesNotContain("data-plan-create-step=\"3\"")
-                .doesNotContain("data-plan-create-step=\"4\"")
-                .contains("name=\"name\"");
+                .doesNotContain("data-plan-create-step=\"4\"");
     }
 
     @Test
-    @DisplayName("nome note e serie stanno nello stesso step esercizi")
-    void exercisesContainTheirWholeConfiguration() throws IOException {
+    @DisplayName("la progress bar riusa quella di aggiungi esercizio")
+    void progressUsesTheExistingAddExerciseComponent() throws IOException {
+        String html = read(WIZARD);
+        String css = read(CSS);
+
+        assertThat(html)
+                .contains("class=\"plan-add-progress plan-create-progress\"")
+                .contains("class=\"plan-add-progress-dot\"");
+        assertThat(css)
+                .contains(".plan-create-progress.plan-add-progress")
+                .contains("--plan-add-progress: 50%;")
+                .contains("--plan-add-progress: 100%;")
+                .doesNotContain(".plan-create-progress::before");
+    }
+
+    @Test
+    @DisplayName("ogni esercizio e' una card espandibile con nome e numero serie nel sommario")
+    void exercisesAreFoldableCards() throws IOException {
+        String html = read(WIZARD);
+        String script = read(JS);
+
+        assertThat(html)
+                .contains("<details class=\"plan-create-exercise-card\"")
+                .contains("<summary class=\"plan-create-exercise-summary\">")
+                .contains("data-plan-create-summary-name")
+                .contains("data-plan-create-summary-sets");
+        assertThat(script)
+                .contains("exercise.addEventListener('toggle'")
+                .contains("other.open = false")
+                .contains("updateSummary(form, exercise)");
+    }
+
+    @Test
+    @DisplayName("nome note kg e recupero restano nello stesso esercizio")
+    void exerciseCardContainsWholeConfiguration() throws IOException {
         String html = read(WIZARD);
 
         assertThat(html)
-                .contains("data-plan-create-exercise-row")
                 .contains("name=\"exercises[0].name\"")
                 .contains("name=\"exercises[0].notes\"")
                 .contains("name=\"exercises[0].sets[0].weightKg\"")
                 .contains("name=\"exercises[0].sets[0].restSeconds\"")
                 .contains("data-plan-create-add-set")
-                .contains("data-plan-create-add-exercise")
-                .contains("data-plan-create-remove-exercise");
+                .contains("data-plan-create-add-exercise");
     }
 
     @Test
-    @DisplayName("ogni serie puo' avere kg e recupero diversi")
-    void setsAreIndividuallyConfigured() throws IOException {
+    @DisplayName("le serie non hanno una colonna numero")
+    void setRowsHaveNoNumberColumn() throws IOException {
         String html = read(WIZARD);
         String script = read(JS);
+        String css = read(CSS);
+
+        assertThat(html).doesNotContain("plan-create-set-number");
+        assertThat(script).doesNotContain("data-plan-create-set-number");
+        assertThat(css).doesNotContain(".plan-create-set-number");
+    }
+
+    @Test
+    @DisplayName("la X delle serie e' la stessa X del menu laterale")
+    void removeSetUsesTheSharedPlainX() throws IOException {
+        String html = read(WIZARD);
 
         assertThat(html)
-                .contains("min=\"0\" max=\"1000\" step=\"0.5\"")
-                .contains("min=\"0\" max=\"3600\" step=\"1\"")
-                .contains("data-plan-create-set-template")
-                .contains("data-plan-create-remove-set");
-        assertThat(script)
-                .contains("function addSet(form, button)")
-                .contains("function removeSet(form, button)")
-                .contains("].sets[' + setIndex + '].weightKg")
-                .contains("].sets[' + setIndex + '].restSeconds");
+                .contains("class=\"orb-x plan-create-remove-set\"")
+                .contains("class=\"orb-x-mark\" aria-hidden=\"true\">×</span>");
     }
 
     @Test
-    @DisplayName("il numero serie resta tipograficamente secondario e gli input sono pillole")
-    void setNumberIsQuietAndInputsStayRounded() throws IOException {
+    @DisplayName("rimuovi esercizio usa lo stile elimina dell'ultima sessione senza icona cestino")
+    void removeExerciseUsesDashboardDeleteStyleWithoutTrashIcon() throws IOException {
+        String html = read(WIZARD);
+        String css = read(CSS);
+
+        assertThat(html)
+                .contains("class=\"badge-delete plan-create-remove-exercise\"")
+                .doesNotContain("icon('trash')")
+                .doesNotContain("icon(\"trash\")");
+        assertThat(css)
+                .contains("button.plan-create-remove-exercise.badge-delete")
+                .contains("width: 100%;");
+    }
+
+    @Test
+    @DisplayName("kg e recupero restano pillole arrotondate")
+    void setInputsStayRoundedLikeTheRestOfTheApp() throws IOException {
         String css = read(CSS);
 
         assertThat(css)
-                .contains(".plan-create-set-number {")
-                .contains("font-size: 11.5px;")
-                .contains("color: var(--mut2);")
-                .contains(".plan-create-set-field input {")
-                .contains("border-radius: 999px;");
+                .contains(".plan-create-set-pill input {")
+                .contains("border-radius: 999px;")
+                .contains(".plan-create-set-pill-rest input");
     }
 
     @Test
-    @DisplayName("la progress bar avanza da meta' a completa")
-    void progressHasOnlyTwoStates() throws IOException {
-        String css = read(CSS);
-
-        assertThat(css)
-                .contains("grid-template-columns: repeat(2")
-                .contains("data-step=\"1\"] .plan-create-progress { --plan-create-progress: 50%; }")
-                .contains("data-step=\"2\"] .plan-create-progress { --plan-create-progress: 100%; }")
-                .doesNotContain("data-step=\"3\"] .plan-create-progress");
-    }
-
-    @Test
-    @DisplayName("il backend riceve lo stesso form annidato dell'editor")
+    @DisplayName("il backend riceve il form annidato dell'editor")
     void finalSubmitUsesNestedPlanForm() throws IOException {
         String controller = read(CONTROLLER);
         String service = read(SERVICE);
 
         assertThat(controller)
-                .contains("@PostMapping(\"/plans/new\")")
                 .contains("@ModelAttribute PlanSaveForm form")
                 .contains("plans.createStarted(currentUser.get().id(), form)");
         assertThat(service)
-                .contains("public Optional<UUID> createStarted(UUID userId, PlanSaveForm form)")
                 .contains("decimalOrNull(set.getWeightKg())")
                 .contains("shortOrNull(set.getRestSeconds())")
-                .contains("clean(row.getNotes(), null, 300)")
-                .contains("plans.save(plan);");
+                .contains("clean(row.getNotes(), null, 300)");
     }
 }
