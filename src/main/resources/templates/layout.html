@@ -234,7 +234,9 @@
 <aside class="menu-panel" th:if="${#authorization.expression('isAuthenticated()')}">
     <div class="menu-head">
         <span class="menu-title" th:text="#{nav.menu}">Menu</span>
-        <label for="menu-toggle" class="rbtn menu-close" th:attr="aria-label=#{nav.close}">×</label>
+        <label for="menu-toggle" class="rbtn menu-close orb-x" th:attr="aria-label=#{nav.close}">
+            <span class="orb-x-mark" aria-hidden="true">×</span>
+        </label>
     </div>
 
     <!--/* I due tetti giornalieri, in cima al menu.

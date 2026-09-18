@@ -20,9 +20,10 @@ import org.junit.jupiter.api.Test;
  * <p>Absolutely positioned rather than moved inside the card, because the card is a link and a form
  * inside an anchor is not valid markup. That leaves three things that have to stay true together, and
  * they are what this pins: the button is scoped to the history so the schedule library beside it is
- * untouched, the card leaves room on its right so a long title never runs under the ×, and the box is
- * given an explicit size — shrink-to-fit produced a form as wide as the whole card, which put the
- * button over the title while every source-level rule about it was satisfied.
+ * untouched, the card leaves room on its right so a long title never runs under the ×, the orb keeps eight
+ * pixels of clearance for its glow/focus outline, and the box is given an explicit size —
+ * shrink-to-fit produced a form as wide as the whole card, which put the button over the title while
+ * every source-level rule about it was satisfied.
  */
 class HistoryDeleteTest {
 
@@ -57,10 +58,12 @@ class HistoryDeleteTest {
     void theButtonSitsInTheCorner() throws IOException {
         String css = read(STYLESHEET);
 
-        assertThat(css).contains("position: absolute;\n  top: 2px;\n  right: 2px;");
+        assertThat(css)
+                .as("the halo and focus outline finish before the card edge")
+                .contains("top: 8px;\n  right: 8px;");
         assertThat(css)
                 .as("room on the card's right, or a long name runs under the button")
-                .contains(".history-row .plan-card-link { padding-right: 48px; }");
+                .contains(".history-row .plan-card-link { padding-right: 60px; }");
     }
 
     /**
@@ -82,25 +85,27 @@ class HistoryDeleteTest {
     }
 
     /**
-     * Delete X controls share one treatment across the application: a dark danger-tinted metal
-     * tile, full 44px tap target, and deliberately no red ring around the circle.
+     * Delete X controls share the same luminous orb as close X controls, with a danger tint rather
+     * than a second red ring. The target stays 44px and the moving pieces stay clipped inside it.
      */
     @Test
-    @DisplayName("the history delete X uses the shared borderless destructive tile")
+    @DisplayName("the history delete X uses the shared contained luminous orb")
     void itUsesTheSharedDeleteX() throws IOException {
         String fragment = read(FRAGMENT);
         String css = read(STYLESHEET);
 
-        assertThat(fragment).contains("class=\"rbtn delete-x\"");
+        assertThat(fragment)
+                .contains("class=\"rbtn delete-x orb-x\"")
+                .contains("class=\"orb-x-mark\"");
         assertThat(css)
-                .contains("button.delete-x {")
+                .contains("button.orb-x,")
+                .contains("label.orb-x {")
                 .contains("width: 44px;")
                 .contains("height: 44px;")
-                .contains("border: 1px solid transparent;")
-                .contains("color: var(--danger-ink);");
+                .contains("overflow: hidden;");
         assertThat(css)
-                .as("hover must not bring the red ring back")
-                .contains("button.delete-x:hover {")
-                .contains("border-color: transparent;");
+                .contains("button.delete-x {")
+                .contains("--orb-x-color: var(--danger);")
+                .contains("color: var(--danger-ink);");
     }
 }

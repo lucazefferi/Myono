@@ -318,8 +318,10 @@
             </button>
             <form method="post" data-plan-draft-remove-exercise
                   th:action="@{'/plans/' + ${plan.id()} + '/exercises/' + ${exercise.id()} + '/delete'}">
-                <button class="plan-exercise-remove delete-x" type="submit"
-                        th:attr="aria-label=#{plan.exercise.delete}">×</button>
+                <button class="plan-exercise-remove delete-x orb-x" type="submit"
+                        th:attr="aria-label=#{plan.exercise.delete}">
+                    <span class="orb-x-mark" aria-hidden="true">×</span>
+                </button>
             </form>
         </div>
         <div class="plan-exercise-body">
@@ -383,8 +385,10 @@
                     <form class="plan-set-remove" data-plan-draft-remove-set
                           th:action="@{'/plans/' + ${plan.id()} + '/exercises/' + ${exercise.id()}
                                        + '/sets/' + ${set.id()} + '/delete'}" method="post">
-                        <button class="rbtn delete-x" type="submit"
-                                th:attr="aria-label=#{plan.set.delete}">×</button>
+                        <button class="rbtn delete-x orb-x" type="submit"
+                                th:attr="aria-label=#{plan.set.delete}">
+                            <span class="orb-x-mark" aria-hidden="true">×</span>
+                        </button>
                     </form>
                 </div>
 
@@ -463,8 +467,10 @@
                     <span class="plan-set-word" th:text="#{plan.field.sets}">Sets</span>
                 </span>
                 <span class="plan-set-remove">
-                    <button class="rbtn delete-x" type="button" data-plan-draft-remove-set
-                            th:attr="aria-label=#{plan.set.delete}">×</button>
+                    <button class="rbtn delete-x orb-x" type="button" data-plan-draft-remove-set
+                            th:attr="aria-label=#{plan.set.delete}">
+                        <span class="orb-x-mark" aria-hidden="true">×</span>
+                    </button>
                 </span>
             </div>
             <div class="plan-set-edit">
@@ -508,8 +514,10 @@
                             <i></i><i></i><i></i><i></i><i></i><i></i>
                         </span>
                     </button>
-                    <button class="plan-exercise-remove delete-x" type="button" data-plan-draft-remove-exercise
-                            th:attr="aria-label=#{plan.exercise.delete}">×</button>
+                    <button class="plan-exercise-remove delete-x orb-x" type="button" data-plan-draft-remove-exercise
+                            th:attr="aria-label=#{plan.exercise.delete}">
+                        <span class="orb-x-mark" aria-hidden="true">×</span>
+                    </button>
                 </div>
                 <div class="plan-edit-form">
                     <input type="hidden" form="plan-save" data-plan-field="exercise-id" value="">
