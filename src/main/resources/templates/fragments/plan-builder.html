@@ -556,36 +556,93 @@
         </details>
     </template>
 
-    <div class="card">
-        <form class="plan-add" data-plan-draft-add-exercise
-              th:action="@{'/plans/' + ${plan.id()} + '/exercises'}" method="post">
-            <input type="text" name="name" maxlength="120" required
-                   th:attr="placeholder=#{plan.field.exercise},aria-label=#{plan.field.exercise}">
-            <input type="text" name="notes" maxlength="300"
-                   th:attr="placeholder=#{plan.field.notes},aria-label=#{plan.field.notes}">
-            <!--/*
-              Quante serie, subito. "Quando inserisco un nuovo esercizio deve esserci un comando
-              rapido per impostare immediatamente il numero di serie senza dover ogni volta cliccare
-              aggiungi serie": tre serie erano tre pressioni, ognuna con il suo giro sul server e il
-              suo scambio della pagina, per creare tre righe identiche e vuote.
+    <!--/*
+      ---------- aggiungi esercizio, in tre passi ma senza perdere la lista ----------
 
-              Un campo numerico con l'etichetta accanto e non un segnaposto: un numero gia' scritto
-              dentro a un campo vuoto non si legge come "serie", si legge come un valore qualsiasi.
-              Parte da 3 perche' e' la scheda che si scrive piu' spesso, e accetta 0 per chi vuole
-              solo il nome dell'esercizio - era il comportamento di prima e resta possibile.
+      La lista degli esercizi resta sopra e non viene sostituita dal modulo: mentre si aggiunge il
+      prossimo si continua a vedere cosa c'e' gia' nella scheda. Il modulo e' sempre lo stesso
+      data-plan-draft-add-exercise, quindi il salvataggio locale e la barra "Salva modifiche"
+      continuano a funzionare come prima.
 
-              Le serie nascono vuote: nome dell'esercizio e numero di serie sono la struttura, i
-              carichi si scrivono dopo. Il recupero lo mette RestPeriod, come per ogni altra serie.
-            */-->
-            <label class="plan-add-sets">
-                <span th:text="#{plan.field.sets}">Sets</span>
-                <input type="number" name="sets" min="0" max="12" step="1" value="3"
-                       th:attr="aria-label=#{plan.field.sets}">
-            </label>
-            <button class="btn btn-primary" type="submit"
-                    th:text="#{plan.exercise.add}">Add exercise</button>
+      Senza JavaScript i tre fieldset restano tutti visibili e il form e' ancora utilizzabile.
+      app.js li trasforma in tre passi solo come progressive enhancement.
+    */-->
+    <div class="card plan-add-card">
+        <form class="plan-add plan-add-multistep" data-plan-draft-add-exercise
+              data-plan-add-multistep
+              th:action="@{'/plans/' + ${plan.id()} + '/exercises'}" method="post"
+              aria-labelledby="plan-add-title">
+            <div class="plan-add-head">
+                <h2 class="plan-add-title" id="plan-add-title"
+                    th:text="#{plan.exercise.add}">Add exercise</h2>
+                <ol class="plan-add-progress">
+                    <li data-plan-add-progress-step="1">
+                        <span class="plan-add-progress-dot">1</span>
+                        <span class="plan-add-progress-label"
+                              th:text="#{plan.field.exercise}">Exercise</span>
+                    </li>
+                    <li data-plan-add-progress-step="2">
+                        <span class="plan-add-progress-dot">2</span>
+                        <span class="plan-add-progress-label"
+                              th:text="#{plan.field.sets}">Sets</span>
+                    </li>
+                    <li data-plan-add-progress-step="3">
+                        <span class="plan-add-progress-dot">3</span>
+                        <span class="plan-add-progress-label"
+                              th:text="#{plan.field.notes}">Notes</span>
+                    </li>
+                </ol>
+            </div>
+
+            <fieldset class="plan-add-step" data-plan-add-step="1">
+                <legend class="plan-add-step-title" th:text="#{plan.field.exercise}">Exercise</legend>
+                <label class="plan-add-field">
+                    <span class="plan-field-label" th:text="#{plan.field.exercise}">Exercise</span>
+                    <input type="text" name="name" maxlength="120" required autocomplete="off"
+                           th:attr="placeholder=#{plan.field.exercise},aria-label=#{plan.field.exercise}">
+                </label>
+                <div class="plan-add-nav plan-add-nav-next">
+                    <button class="btn btn-primary" type="button" data-plan-add-next
+                            th:text="#{plan.add.next}">Next</button>
+                </div>
+            </fieldset>
+
+            <fieldset class="plan-add-step" data-plan-add-step="2">
+                <legend class="plan-add-step-title" th:text="#{plan.field.sets}">Sets</legend>
+                <p class="plan-add-step-hint" id="plan-add-sets-hint"
+                   th:text="#{plan.add.setsHint}">Scroll to choose the number of sets.</p>
+                <div class="plan-add-sets plan-add-wheel-wrap">
+                    <select class="plan-add-set-wheel" name="sets" size="5" required
+                            aria-describedby="plan-add-sets-hint"
+                            th:attr="aria-label=#{plan.field.sets}">
+                        <option th:each="count : ${#numbers.sequence(0, 12)}"
+                                th:value="${count}" th:text="${count}"
+                                th:selected="${count == 3}">3</option>
+                    </select>
+                </div>
+                <div class="plan-add-nav">
+                    <button class="btn btn-secondary" type="button" data-plan-add-back
+                            th:text="#{plan.add.back}">Back</button>
+                    <button class="btn btn-primary" type="button" data-plan-add-next
+                            th:text="#{plan.add.next}">Next</button>
+                </div>
+            </fieldset>
+
+            <fieldset class="plan-add-step" data-plan-add-step="3">
+                <legend class="plan-add-step-title" th:text="#{plan.field.notes}">Notes</legend>
+                <label class="plan-add-field">
+                    <span class="plan-field-label" th:text="#{plan.field.notes}">Notes</span>
+                    <textarea name="notes" maxlength="300" rows="3"
+                              th:attr="placeholder=#{plan.field.notes},aria-label=#{plan.field.notes}"></textarea>
+                </label>
+                <div class="plan-add-nav">
+                    <button class="btn btn-secondary" type="button" data-plan-add-back
+                            th:text="#{plan.add.back}">Back</button>
+                    <button class="btn btn-primary" type="submit"
+                            th:text="#{plan.exercise.add}">Add exercise</button>
+                </div>
+            </fieldset>
         </form>
-
     </div>
 
     <form id="plan-save" th:action="@{'/plans/' + ${plan.id()} + '/save'}" method="post">

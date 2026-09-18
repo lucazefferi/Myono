@@ -3221,3 +3221,93 @@
   document.body.addEventListener('htmx:afterSwap', prepara);
   prepara();
 })();
+
+
+/* ---------------------------------------------------------------------------
+ * Aggiungi esercizio: tre passi, senza nascondere la lista della scheda.
+ *
+ * Il markup e' un form normale e completo. Qui si fa solo progressive enhancement:
+ * un fieldset alla volta, Avanti/Indietro e il ripristino al primo passo dopo che
+ * il gestore delle bozze qui sopra ha aggiunto l'esercizio alla lista.
+ * ------------------------------------------------------------------------ */
+(function () {
+  'use strict';
+
+  function go(form, wanted, focus) {
+    var step = Math.max(1, Math.min(3, wanted));
+    form.dataset.step = String(step);
+
+    form.querySelectorAll('[data-plan-add-step]').forEach(function (panel) {
+      panel.hidden = parseInt(panel.getAttribute('data-plan-add-step'), 10) !== step;
+    });
+
+    form.querySelectorAll('[data-plan-add-progress-step]').forEach(function (item) {
+      var number = parseInt(item.getAttribute('data-plan-add-progress-step'), 10);
+      item.classList.toggle('is-done', number < step);
+      if (number === step) {
+        item.setAttribute('aria-current', 'step');
+      } else {
+        item.removeAttribute('aria-current');
+      }
+    });
+
+    if (focus) {
+      var active = form.querySelector('[data-plan-add-step="' + step + '"]');
+      var field = active && active.querySelector('input, select, textarea');
+      if (field) field.focus();
+    }
+  }
+
+  function validStep(form) {
+    var step = parseInt(form.dataset.step || '1', 10);
+    var active = form.querySelector('[data-plan-add-step="' + step + '"]');
+    var invalid = active && active.querySelector(':invalid');
+    if (!invalid) return true;
+    if (typeof invalid.reportValidity === 'function') invalid.reportValidity();
+    invalid.focus();
+    return false;
+  }
+
+  function prepare(form) {
+    if (!form || form.dataset.planAddReady) return;
+    form.dataset.planAddReady = '1';
+    form.classList.add('plan-add-multistep-ready');
+    go(form, 1, false);
+  }
+
+  function prepareAll() {
+    document.querySelectorAll('[data-plan-add-multistep]').forEach(prepare);
+  }
+
+  document.addEventListener('click', function (event) {
+    var next = event.target.closest
+      ? event.target.closest('[data-plan-add-next]') : null;
+    var back = event.target.closest
+      ? event.target.closest('[data-plan-add-back]') : null;
+    var button = next || back;
+    if (!button) return;
+
+    var form = button.closest('[data-plan-add-multistep]');
+    if (!form) return;
+    event.preventDefault();
+
+    var step = parseInt(form.dataset.step || '1', 10);
+    if (next) {
+      if (!validStep(form)) return;
+      go(form, step + 1, true);
+    } else {
+      go(form, step - 1, true);
+    }
+  });
+
+  document.addEventListener('reset', function (event) {
+    var form = event.target;
+    if (!form || !form.matches || !form.matches('[data-plan-add-multistep]')) return;
+    // form.reset() ripristina il select subito dopo l'evento; il tick mette il passo uno dopo.
+    window.setTimeout(function () { go(form, 1, false); }, 0);
+  });
+
+  document.addEventListener('DOMContentLoaded', prepareAll);
+  document.body.addEventListener('htmx:afterSwap', prepareAll);
+  prepareAll();
+})();
