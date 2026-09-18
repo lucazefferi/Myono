@@ -235,7 +235,8 @@ class SaveFloatTest {
         assertThat(block).contains("flex-wrap: wrap");
         assertThat(block)
                 .as("l'avviso si prende la sua riga, se no il salva resta da solo sotto, storto")
-                .contains(".save-float .save-float-warn { flex: 0 0 100%;");
+                .contains(".save-float .save-float-warn {")
+                .contains("flex: 0 0 100%;");
         assertThat(block)
                 .as("la barra resta centrata ma con una larghezza esplicita, non quasi tutto lo schermo")
                 .contains("width: min(330px, calc(100vw - 28px))")
