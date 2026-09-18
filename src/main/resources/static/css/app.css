@@ -11742,3 +11742,83 @@ details.macro-edit[open] > summary { margin-left: -8px; }
 .programme-save { margin-top: 18px; }
 .programme-save > .btn { width: 100%; }
 .programme-save > .programme-help { margin-top: 8px; text-align: center; }
+
+
+/*
+  ---------- tutti i bottoni sono tessere da 4px ----------
+
+  Le foto di riferimento mostrano la stessa grammatica fisica gia' usata dalle card: una faccia
+  metallica, luce dall'alto a sinistra, quattro pixel di fianco in basso a destra e poi l'ombra
+  ambientale. Prima i riquadri avevano materia e i bottoni no: sembravano stampati sopra la carta.
+
+  RIUSIAMO le tre primitive del sistema invece di inventarne una copia:
+  --metal-face = riflesso + spazzolatura;
+  --lift-edge  = quattro passi da un pixel, quindi quattro pixel reali di spessore;
+  --edge-lit + --shadow-card = bordo illuminato e ombra di contatto/ambiente.
+
+  Nessuna altezza cambia. Non tocchiamo min-height, height o padding: lo spessore vive solo fuori
+  dalla scatola CSS, esattamente come il fianco delle card.
+
+  button[class] ha intenzionalmente piu' specificita' delle singole classi dei controlli speciali:
+  anche i bottoni tondi, le frecce della chat e i comandi piccoli ricevono la stessa materia. .btn
+  copre inoltre link e label che nel markup fanno il mestiere di un bottone.
+*/
+button[class],
+button:not([class]),
+.btn,
+.mic-fab {
+  --solid: var(--surface-2);
+  --button-glow: 0 0 0 transparent;
+  background: var(--metal-face);
+  box-shadow:
+    var(--edge-lit),
+    var(--lift-edge),
+    var(--shadow-card),
+    var(--button-glow);
+}
+
+/* Pieni nel colore dell'atleta: faccia e fianco sono la stessa materia anodizzata. */
+button.btn-primary,
+.btn.btn-primary,
+button.plan-new,
+button.plan-set-plus,
+button.chat-send,
+button.meal-send {
+  --solid: var(--accent);
+  --button-glow: var(--glow-accent-strong);
+}
+
+/* Il salto alla risposta resta illuminato, ma con il bagliore piccolo che aveva gia'. */
+button.chat-jump {
+  --solid: var(--accent);
+  --button-glow: var(--glow-accent-soft);
+}
+
+/* Distruttivi: non diventano lastre rosse. Il rosso resta nel bordo e nel testo, la faccia prende
+   solo una tinta della stessa famiglia, cosi' il rilievo si vede senza invitare alla pressione. */
+button.btn-danger,
+.btn.btn-danger,
+button.plan-card-delete-btn,
+button.badge-delete,
+button.rbtn {
+  --solid: color-mix(in srgb, var(--danger) 12%, var(--surface-2));
+}
+
+/* Il microfono centrale e' gia' una tessera scura dentro la barra: ora usa gli stessi QUATTRO pixel
+   delle altre invece di un rilievo scritto a parte. Lo skew e le dimensioni restano quelli di prima. */
+.mic-fab {
+  --solid: var(--bar);
+  --button-glow: 0 8px 18px -8px rgba(0, 0, 0, .55);
+}
+
+/* Alla pressione il fianco si accorcia a due pixel: non cambia la misura del bottone, cambia solo
+   quanto sembra sollevato dal piano. */
+button[class]:active,
+button:not([class]):active,
+.btn:active {
+  box-shadow:
+    var(--edge-lit),
+    var(--lift-edge-xs),
+    0 5px 12px -5px rgba(0, 0, 0, .42),
+    var(--button-glow);
+}
