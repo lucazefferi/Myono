@@ -12439,8 +12439,10 @@ button.orb-x:active {
 /*
   ---------- prima creazione scheda: wizard ----------
 
-  Due passi soltanto. Il secondo e' la scheda vera: esercizi, note e serie con carico/recupero.
-  Gli input numerici usano esattamente la pillola globale dell'app; nessun rettangolo speciale.
+  La seconda schermata e' l'accordion del mock approvato: intestazione sempre leggibile, contenuto
+  espandibile, serie come due pillole affiancate e X identica a quella che chiude il menu laterale.
+  La progressione riusa volutamente .plan-add-progress, cioe' lo stesso componente di "Aggiungi
+  esercizio" dentro una scheda gia' esistente.
 */
 .plan-new-link { text-decoration: none; }
 .plan-new-link:hover { text-decoration: none; }
@@ -12484,78 +12486,15 @@ button.orb-x:active {
   color: var(--accent-text);
 }
 
-.plan-create-progress {
-  --plan-create-progress: 50%;
-  position: relative;
-  display: grid;
+/* Stessa barra di .plan-add-progress; cambiano soltanto numero di colonne e percentuale. */
+.plan-create-progress.plan-add-progress {
+  --plan-add-progress: 50%;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
   margin: 0 0 28px;
-  padding: 20px 0 0;
-  list-style: none;
 }
-.plan-create-progress::before,
-.plan-create-progress::after {
-  content: "";
-  position: absolute;
-  top: 2px;
-  left: 0;
-  height: 4px;
-  border-radius: 999px;
-  pointer-events: none;
-}
-.plan-create-progress::before {
-  right: 0;
-  background: color-mix(in srgb, var(--line) 78%, transparent);
-}
-.plan-create-progress::after {
-  width: var(--plan-create-progress);
-  background: var(--accent);
-  box-shadow: var(--glow-accent);
-  transition: width .2s ease;
-}
-.plan-create-wizard[data-step="1"] .plan-create-progress { --plan-create-progress: 50%; }
-.plan-create-wizard[data-step="2"] .plan-create-progress { --plan-create-progress: 100%; }
-
-.plan-create-progress li {
-  display: flex;
-  min-width: 0;
-  align-items: center;
-  gap: 7px;
-  color: var(--mut);
-  font-size: 12px;
-  white-space: nowrap;
-}
-.plan-create-progress li:last-child { justify-content: flex-end; }
-
-.plan-create-progress-dot {
-  display: inline-flex;
-  width: 28px;
-  height: 28px;
-  flex: 0 0 28px;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid var(--line);
-  border-radius: 50%;
-  background: var(--field);
-  color: var(--mut2);
-  font-size: 12px;
-  font-weight: 700;
-}
-.plan-create-progress li[aria-current="step"] {
-  color: var(--ink);
-  font-weight: 650;
-}
-.plan-create-progress li[aria-current="step"] .plan-create-progress-dot {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--on-accent);
-  box-shadow: var(--glow-accent-strong);
-}
-.plan-create-progress li.is-done .plan-create-progress-dot {
-  border-color: var(--accent-line);
-  color: var(--accent-ink);
-}
+.plan-create-wizard[data-step="1"] .plan-create-progress { --plan-add-progress: 50%; }
+.plan-create-wizard[data-step="2"] .plan-create-progress { --plan-add-progress: 100%; }
+.plan-create-progress.plan-add-progress li:nth-child(2) { justify-content: flex-end; }
 
 .plan-create-step {
   min-width: 0;
@@ -12596,36 +12535,73 @@ button.orb-x:active {
   gap: 12px;
 }
 .plan-create-exercise-card {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--surface-2) 70%, transparent);
+  box-shadow: var(--edge-lit), var(--lift-edge-sm);
+}
+.plan-create-exercise-card[open] {
+  border-color: var(--accent);
+  box-shadow: var(--edge-lit), var(--lift-edge-sm), 0 0 0 1px var(--accent-line);
+}
+
+.plan-create-exercise-summary {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 18px;
+  align-items: center;
+  gap: 12px;
+  min-height: 72px;
+  padding: 13px 16px;
+  list-style: none;
+  cursor: pointer;
+  user-select: none;
+}
+.plan-create-exercise-summary::-webkit-details-marker { display: none; }
+.plan-create-exercise-summary::marker { content: ""; }
+.plan-create-exercise-summary::after {
+  content: "";
+  width: 10px;
+  height: 10px;
+  justify-self: center;
+  border-right: 2px solid var(--ink-2);
+  border-bottom: 2px solid var(--ink-2);
+  transform: rotate(45deg) translate(-2px, -2px);
+  transition: transform .16s ease;
+}
+.plan-create-exercise-card[open] > .plan-create-exercise-summary::after {
+  transform: rotate(225deg) translate(-1px, -1px);
+}
+.plan-create-exercise-summary-copy {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.plan-create-exercise-summary-name {
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 17px;
+  font-weight: 750;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.plan-create-exercise-summary-meta {
+  color: var(--mut);
+  font-size: 12.5px;
+  line-height: 1.2;
+}
+
+.plan-create-exercise-body {
   display: grid;
   gap: 16px;
-  padding: 14px;
-  border: 1px solid var(--line-soft);
-  border-radius: var(--r-sm);
-  background: color-mix(in srgb, var(--surface-2) 72%, transparent);
+  padding: 15px 16px 16px;
+  border-top: 1px solid var(--line-soft);
 }
-.plan-create-exercise-head {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: end;
-  gap: 8px;
-}
-.plan-create-exercise-name { min-width: 0; }
-
-.plan-create-remove-exercise {
-  min-height: 38px;
-  margin: 0 0 3px;
-  padding: 0 4px;
-  border: 0;
-  background: transparent;
-  color: var(--danger);
-  font: inherit;
-  font-size: 12.5px;
-  font-weight: 650;
-  cursor: pointer;
-}
-.plan-create-remove-exercise:hover {
-  color: var(--danger-ink);
-  text-decoration: underline;
+.plan-create-exercise-name,
+.plan-create-exercise-notes {
+  min-width: 0;
 }
 
 .plan-create-set-block {
@@ -12647,60 +12623,68 @@ button.orb-x:active {
 }
 .plan-create-set-row {
   display: grid;
-  grid-template-columns: 18px minmax(0, 1fr) minmax(0, 1fr) 30px;
-  align-items: end;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 44px;
+  align-items: center;
   gap: 8px;
 }
-.plan-create-set-number {
-  align-self: center;
-  justify-self: center;
+.plan-create-set-pill {
+  position: relative;
   min-width: 0;
-  color: var(--mut2);
-  font-size: 11.5px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
 }
-.plan-create-set-field {
-  display: grid;
-  min-width: 0;
-  gap: 5px;
-  margin: 0;
-}
-.plan-create-set-field input {
+.plan-create-set-pill input {
   width: 100%;
   min-width: 0;
   margin: 0;
+  padding-right: 48px;
   border-radius: 999px;
 }
-.plan-create-remove-set {
-  width: 30px;
-  height: 44px;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
-  color: var(--mut2);
-  font: inherit;
-  font-size: 19px;
+.plan-create-set-pill-rest input { padding-right: 78px; }
+.plan-create-set-unit {
+  position: absolute;
+  top: 50%;
+  right: 16px;
+  max-width: 68px;
+  overflow: hidden;
+  color: var(--mut);
+  font-size: 12.5px;
   line-height: 1;
-  cursor: pointer;
+  pointer-events: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transform: translateY(-50%);
 }
-.plan-create-remove-set:hover {
-  color: var(--danger);
-  background: color-mix(in srgb, var(--danger) 9%, transparent);
+
+/* La stessa X del menu: .orb-x fornisce target 44x44 senza disegnare un bottone. */
+button.plan-create-remove-set.orb-x {
+  align-self: center;
+  color: var(--ink);
 }
+
 .plan-create-add-set {
   width: 100%;
-  min-height: 42px;
+  min-height: 44px;
   margin: 2px 0 0;
   padding-block: 9px;
   font-size: 13.5px;
 }
-.plan-create-exercise-notes { margin-top: 0; }
+
+.plan-create-remove-exercise-wrap {
+  padding-top: 14px;
+  border-top: 1px solid var(--line-soft);
+}
+/* Stessi colori/materiale del piccolo "Elimina" nell'ultima sessione, ma largo come nel mock. */
+button.plan-create-remove-exercise.badge-delete {
+  width: 100%;
+  min-height: 48px;
+  margin: 0;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 700;
+}
 
 .plan-create-add-exercise {
   width: 100%;
+  min-height: 48px;
   margin: 12px 0 0;
 }
 
@@ -12732,28 +12716,16 @@ button.orb-x:active {
 
 @media (max-width: 390px) {
   .plan-create-card { padding: 18px; }
-  .plan-create-exercise-card { padding: 12px; }
+  .plan-create-exercise-summary {
+    min-height: 68px;
+    padding-inline: 14px;
+  }
+  .plan-create-exercise-body { padding-inline: 14px; }
   .plan-create-set-row {
-    grid-template-columns: 14px minmax(0, 1fr) minmax(0, 1fr) 26px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 44px;
     gap: 6px;
   }
-  .plan-create-remove-set {
-    width: 26px;
-    height: 42px;
-  }
-  .plan-create-progress-dot {
-    width: 25px;
-    height: 25px;
-    flex-basis: 25px;
-  }
-}
-@media (max-width: 340px) {
-  .plan-create-exercise-head {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .plan-create-remove-exercise {
-    min-height: 30px;
-    justify-self: end;
-    margin: -4px 0 0;
-  }
+  .plan-create-set-pill input { padding-inline: 14px 42px; }
+  .plan-create-set-pill-rest input { padding-right: 68px; }
+  .plan-create-set-unit { right: 13px; font-size: 12px; }
 }

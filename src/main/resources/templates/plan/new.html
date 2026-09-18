@@ -7,12 +7,12 @@
 <body>
 <main class="app-shell">
     <!--/*
-      First creation is intentionally only two steps: name, then the actual schedule.
+      Two steps: name, then the whole schedule.
 
-      Step two contains every exercise, its note, and every set with its own kg and recovery. The
-      nested field names match PlanSaveForm, so the final post has the same shape as the normal
-      editor. JavaScript only adds/removes/reindexes rows; one exercise with one set still works
-      without it.
+      The second step follows the approved mobile mock: each exercise is a foldable card whose
+      summary keeps name + set count visible. Opening it reveals exercise name, notes and the
+      individual sets. Every set owns its own kg and recovery field. Nothing is persisted before
+      the final submit.
     */-->
     <section class="card plan-create-card">
         <a class="plan-create-back" th:href="@{/plans}" th:text="#{plan.createWizard.back}">
@@ -29,15 +29,22 @@
 
         <form class="plan-create-wizard" data-plan-create-wizard data-step="1"
               data-plan-create-max-exercises="12" data-plan-create-max-sets="12"
+              th:attr="data-plan-create-exercise-label=#{plan.field.exercise},
+                       data-plan-create-set-one=#{plan.createWizard.oneSet},
+                       data-plan-create-set-many=#{plan.createWizard.manySets('__COUNT__')}"
               th:action="@{/plans/new}" method="post">
-            <ol class="plan-create-progress" th:attr="aria-label=#{plan.createWizard.progress}">
+
+            <!--/* Same progress component used by "Aggiungi esercizio" in an existing schedule. */-->
+            <ol class="plan-add-progress plan-create-progress"
+                th:attr="aria-label=#{plan.createWizard.progress}">
                 <li data-plan-create-progress-step="1" aria-current="step">
-                    <span class="plan-create-progress-dot">1</span>
-                    <span class="plan-create-progress-label" th:text="#{plan.createWizard.stepName}">Name</span>
+                    <span class="plan-add-progress-dot">1</span>
+                    <span class="plan-add-progress-label"
+                          th:text="#{plan.createWizard.stepName}">Name</span>
                 </li>
                 <li data-plan-create-progress-step="2">
-                    <span class="plan-create-progress-dot">2</span>
-                    <span class="plan-create-progress-label"
+                    <span class="plan-add-progress-dot">2</span>
+                    <span class="plan-add-progress-label"
                           th:text="#{plan.createWizard.stepExercise}">Exercises</span>
                 </li>
             </ol>
@@ -66,12 +73,24 @@
                     Exercises
                 </legend>
                 <p class="plan-create-step-copy" th:text="#{plan.createWizard.exerciseCopy}">
-                    Configure exercises, sets, loads, recovery and notes here.
+                    Add every exercise and configure its sets, load, recovery and notes here.
                 </p>
 
                 <div class="plan-create-exercise-list" data-plan-create-exercise-list>
-                    <section class="plan-create-exercise-card" data-plan-create-exercise-row>
-                        <div class="plan-create-exercise-head">
+                    <details class="plan-create-exercise-card"
+                             data-plan-create-exercise-row open>
+                        <summary class="plan-create-exercise-summary">
+                            <span class="plan-create-exercise-summary-copy">
+                                <strong class="plan-create-exercise-summary-name"
+                                        data-plan-create-summary-name
+                                        th:text="#{plan.field.exercise}">Exercise</strong>
+                                <span class="plan-create-exercise-summary-meta"
+                                      data-plan-create-summary-sets
+                                      th:text="#{plan.createWizard.oneSet}">1 set</span>
+                            </span>
+                        </summary>
+
+                        <div class="plan-create-exercise-body">
                             <label class="plan-create-field plan-create-exercise-name">
                                 <span class="plan-field-label" th:text="#{plan.field.exercise}">Exercise</span>
                                 <input type="text" name="exercises[0].name" maxlength="120"
@@ -79,47 +98,56 @@
                                        th:attr="placeholder=#{plan.add.exercisePlaceholder},
                                                 aria-label=#{plan.field.exercise}">
                             </label>
-                            <button class="plan-create-remove-exercise" type="button"
-                                    data-plan-create-remove-exercise hidden
-                                    th:text="#{plan.createWizard.removeExercise}">Remove</button>
-                        </div>
 
-                        <div class="plan-create-set-block">
-                            <span class="plan-create-section-label"
-                                  th:text="#{plan.field.sets}">Sets</span>
-                            <div class="plan-create-set-list" data-plan-create-set-list>
-                                <div class="plan-create-set-row" data-plan-create-set-row>
-                                    <span class="plan-create-set-number" data-plan-create-set-number>1</span>
-                                    <label class="plan-create-set-field">
-                                        <span class="plan-field-label" th:text="#{plan.field.weight}">Kg</span>
-                                        <input type="number" name="exercises[0].sets[0].weightKg"
-                                               min="0" max="1000" step="0.5" inputmode="decimal"
-                                               th:attr="aria-label=#{plan.field.weight}">
-                                    </label>
-                                    <label class="plan-create-set-field">
-                                        <span class="plan-field-label" th:text="#{plan.field.rest}">Rest</span>
-                                        <input type="number" name="exercises[0].sets[0].restSeconds"
-                                               min="0" max="3600" step="1" inputmode="numeric"
-                                               th:attr="aria-label=#{plan.field.rest}">
-                                    </label>
-                                    <button class="plan-create-remove-set" type="button"
-                                            data-plan-create-remove-set hidden
-                                            th:attr="aria-label=#{plan.createWizard.removeSet}">×</button>
+                            <label class="plan-create-field plan-create-exercise-notes">
+                                <span class="plan-field-label"
+                                      th:text="#{plan.createWizard.exerciseNotes}">Exercise notes</span>
+                                <textarea name="exercises[0].notes" maxlength="300" rows="2"
+                                          th:attr="placeholder=#{plan.createWizard.notesPlaceholder},
+                                                   aria-label=#{plan.createWizard.exerciseNotes}"></textarea>
+                            </label>
+
+                            <div class="plan-create-set-block">
+                                <span class="plan-create-section-label"
+                                      th:text="#{plan.field.sets}">Sets</span>
+                                <div class="plan-create-set-list" data-plan-create-set-list>
+                                    <div class="plan-create-set-row" data-plan-create-set-row>
+                                        <div class="plan-create-set-pill">
+                                            <input type="number" name="exercises[0].sets[0].weightKg"
+                                                   min="0" max="1000" step="0.5" inputmode="decimal"
+                                                   th:attr="aria-label=#{plan.field.weight}">
+                                            <span class="plan-create-set-unit"
+                                                  th:text="#{plan.field.weight}">Kg</span>
+                                        </div>
+                                        <div class="plan-create-set-pill plan-create-set-pill-rest">
+                                            <input type="number" name="exercises[0].sets[0].restSeconds"
+                                                   min="0" max="3600" step="1" inputmode="numeric"
+                                                   th:attr="aria-label=#{plan.field.rest}">
+                                            <span class="plan-create-set-unit"
+                                                  th:text="#{plan.createWizard.restSuffix}">Rest</span>
+                                        </div>
+                                        <button class="orb-x plan-create-remove-set" type="button"
+                                                data-plan-create-remove-set hidden
+                                                th:attr="aria-label=#{plan.createWizard.removeSet}">
+                                            <span class="orb-x-mark" aria-hidden="true">×</span>
+                                        </button>
+                                    </div>
                                 </div>
-                            </div>
-                            <button class="btn btn-secondary plan-create-add-set" type="button"
-                                    data-plan-create-add-set
-                                    th:text="#{plan.createWizard.addSet}">+ Add set</button>
-                        </div>
 
-                        <label class="plan-create-field plan-create-exercise-notes">
-                            <span class="plan-field-label"
-                                  th:text="#{plan.createWizard.exerciseNotes}">Exercise notes</span>
-                            <textarea name="exercises[0].notes" maxlength="300" rows="2"
-                                      th:attr="placeholder=#{plan.createWizard.notesPlaceholder},
-                                               aria-label=#{plan.createWizard.exerciseNotes}"></textarea>
-                        </label>
-                    </section>
+                                <button class="btn btn-secondary plan-create-add-set" type="button"
+                                        data-plan-create-add-set
+                                        th:text="#{plan.createWizard.addSet}">+ Add set</button>
+                            </div>
+
+                            <div class="plan-create-remove-exercise-wrap">
+                                <button class="badge-delete plan-create-remove-exercise" type="button"
+                                        data-plan-create-remove-exercise hidden
+                                        th:text="#{plan.createWizard.removeExercise}">
+                                    Remove exercise
+                                </button>
+                            </div>
+                        </div>
+                    </details>
                 </div>
 
                 <button class="btn btn-secondary plan-create-add-exercise" type="button"
@@ -127,73 +155,99 @@
                         th:text="#{plan.createWizard.addExercise}">+ Add exercise</button>
 
                 <template data-plan-create-exercise-template>
-                    <section class="plan-create-exercise-card" data-plan-create-exercise-row>
-                        <div class="plan-create-exercise-head">
+                    <details class="plan-create-exercise-card"
+                             data-plan-create-exercise-row>
+                        <summary class="plan-create-exercise-summary">
+                            <span class="plan-create-exercise-summary-copy">
+                                <strong class="plan-create-exercise-summary-name"
+                                        data-plan-create-summary-name
+                                        th:text="#{plan.field.exercise}">Exercise</strong>
+                                <span class="plan-create-exercise-summary-meta"
+                                      data-plan-create-summary-sets
+                                      th:text="#{plan.createWizard.oneSet}">1 set</span>
+                            </span>
+                        </summary>
+
+                        <div class="plan-create-exercise-body">
                             <label class="plan-create-field plan-create-exercise-name">
                                 <span class="plan-field-label" th:text="#{plan.field.exercise}">Exercise</span>
                                 <input type="text" maxlength="120" required autocomplete="off"
                                        th:attr="placeholder=#{plan.add.exercisePlaceholder},
                                                 aria-label=#{plan.field.exercise}">
                             </label>
-                            <button class="plan-create-remove-exercise" type="button"
-                                    data-plan-create-remove-exercise
-                                    th:text="#{plan.createWizard.removeExercise}">Remove</button>
-                        </div>
 
-                        <div class="plan-create-set-block">
-                            <span class="plan-create-section-label"
-                                  th:text="#{plan.field.sets}">Sets</span>
-                            <div class="plan-create-set-list" data-plan-create-set-list>
-                                <div class="plan-create-set-row" data-plan-create-set-row>
-                                    <span class="plan-create-set-number" data-plan-create-set-number>1</span>
-                                    <label class="plan-create-set-field">
-                                        <span class="plan-field-label" th:text="#{plan.field.weight}">Kg</span>
-                                        <input type="number" min="0" max="1000" step="0.5"
-                                               inputmode="decimal"
-                                               th:attr="aria-label=#{plan.field.weight}">
-                                    </label>
-                                    <label class="plan-create-set-field">
-                                        <span class="plan-field-label" th:text="#{plan.field.rest}">Rest</span>
-                                        <input type="number" min="0" max="3600" step="1"
-                                               inputmode="numeric"
-                                               th:attr="aria-label=#{plan.field.rest}">
-                                    </label>
-                                    <button class="plan-create-remove-set" type="button"
-                                            data-plan-create-remove-set hidden
-                                            th:attr="aria-label=#{plan.createWizard.removeSet}">×</button>
+                            <label class="plan-create-field plan-create-exercise-notes">
+                                <span class="plan-field-label"
+                                      th:text="#{plan.createWizard.exerciseNotes}">Exercise notes</span>
+                                <textarea maxlength="300" rows="2"
+                                          th:attr="placeholder=#{plan.createWizard.notesPlaceholder},
+                                                   aria-label=#{plan.createWizard.exerciseNotes}"></textarea>
+                            </label>
+
+                            <div class="plan-create-set-block">
+                                <span class="plan-create-section-label"
+                                      th:text="#{plan.field.sets}">Sets</span>
+                                <div class="plan-create-set-list" data-plan-create-set-list>
+                                    <div class="plan-create-set-row" data-plan-create-set-row>
+                                        <div class="plan-create-set-pill">
+                                            <input type="number" min="0" max="1000" step="0.5"
+                                                   inputmode="decimal"
+                                                   th:attr="aria-label=#{plan.field.weight}">
+                                            <span class="plan-create-set-unit"
+                                                  th:text="#{plan.field.weight}">Kg</span>
+                                        </div>
+                                        <div class="plan-create-set-pill plan-create-set-pill-rest">
+                                            <input type="number" min="0" max="3600" step="1"
+                                                   inputmode="numeric"
+                                                   th:attr="aria-label=#{plan.field.rest}">
+                                            <span class="plan-create-set-unit"
+                                                  th:text="#{plan.createWizard.restSuffix}">Rest</span>
+                                        </div>
+                                        <button class="orb-x plan-create-remove-set" type="button"
+                                                data-plan-create-remove-set hidden
+                                                th:attr="aria-label=#{plan.createWizard.removeSet}">
+                                            <span class="orb-x-mark" aria-hidden="true">×</span>
+                                        </button>
+                                    </div>
                                 </div>
-                            </div>
-                            <button class="btn btn-secondary plan-create-add-set" type="button"
-                                    data-plan-create-add-set
-                                    th:text="#{plan.createWizard.addSet}">+ Add set</button>
-                        </div>
 
-                        <label class="plan-create-field plan-create-exercise-notes">
-                            <span class="plan-field-label"
-                                  th:text="#{plan.createWizard.exerciseNotes}">Exercise notes</span>
-                            <textarea maxlength="300" rows="2"
-                                      th:attr="placeholder=#{plan.createWizard.notesPlaceholder},
-                                               aria-label=#{plan.createWizard.exerciseNotes}"></textarea>
-                        </label>
-                    </section>
+                                <button class="btn btn-secondary plan-create-add-set" type="button"
+                                        data-plan-create-add-set
+                                        th:text="#{plan.createWizard.addSet}">+ Add set</button>
+                            </div>
+
+                            <div class="plan-create-remove-exercise-wrap">
+                                <button class="badge-delete plan-create-remove-exercise" type="button"
+                                        data-plan-create-remove-exercise
+                                        th:text="#{plan.createWizard.removeExercise}">
+                                    Remove exercise
+                                </button>
+                            </div>
+                        </div>
+                    </details>
                 </template>
 
                 <template data-plan-create-set-template>
                     <div class="plan-create-set-row" data-plan-create-set-row>
-                        <span class="plan-create-set-number" data-plan-create-set-number>1</span>
-                        <label class="plan-create-set-field">
-                            <span class="plan-field-label" th:text="#{plan.field.weight}">Kg</span>
-                            <input type="number" min="0" max="1000" step="0.5" inputmode="decimal"
+                        <div class="plan-create-set-pill">
+                            <input type="number" min="0" max="1000" step="0.5"
+                                   inputmode="decimal"
                                    th:attr="aria-label=#{plan.field.weight}">
-                        </label>
-                        <label class="plan-create-set-field">
-                            <span class="plan-field-label" th:text="#{plan.field.rest}">Rest</span>
-                            <input type="number" min="0" max="3600" step="1" inputmode="numeric"
+                            <span class="plan-create-set-unit"
+                                  th:text="#{plan.field.weight}">Kg</span>
+                        </div>
+                        <div class="plan-create-set-pill plan-create-set-pill-rest">
+                            <input type="number" min="0" max="3600" step="1"
+                                   inputmode="numeric"
                                    th:attr="aria-label=#{plan.field.rest}">
-                        </label>
-                        <button class="plan-create-remove-set" type="button"
+                            <span class="plan-create-set-unit"
+                                  th:text="#{plan.createWizard.restSuffix}">Rest</span>
+                        </div>
+                        <button class="orb-x plan-create-remove-set" type="button"
                                 data-plan-create-remove-set
-                                th:attr="aria-label=#{plan.createWizard.removeSet}">×</button>
+                                th:attr="aria-label=#{plan.createWizard.removeSet}">
+                            <span class="orb-x-mark" aria-hidden="true">×</span>
+                        </button>
                     </div>
                 </template>
 
