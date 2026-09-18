@@ -237,8 +237,9 @@ class SaveFloatTest {
                 .as("l'avviso si prende la sua riga, se no il salva resta da solo sotto, storto")
                 .contains(".save-float .save-float-warn { flex: 0 0 100%;");
         assertThat(block)
-                .as("e il centraggio non è più left: 50%, che qui vorrebbe dire metà schermo")
-                .contains("transform: none");
+                .as("la barra resta centrata ma con una larghezza esplicita, non quasi tutto lo schermo")
+                .contains("width: min(330px, calc(100vw - 28px))")
+                .contains("transform: translateX(-50%)");
     }
 
     /**
@@ -256,7 +257,8 @@ class SaveFloatTest {
                 new Page("user/goals.html", "goals-form"),
                 new Page("user/profile.html", "profile-form"),
                 new Page("ai/coach.html", "coach-tone-form"),
-                new Page("training/planned.html", "agenda-moves") }) {
+                new Page("training/planned.html", "agenda-moves"),
+                new Page("plan/index.html", "plan-save") }) {
 
             String markup = withoutMarkupComments(
                     read(Path.of("src/main/resources/templates/" + page.file())));
