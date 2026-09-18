@@ -2268,20 +2268,9 @@ input[type="file"] {
   background: currentColor;
 }
 .plan-exercise-remove {
-  /* Stessa finitura del bottone "Elimina": fondo rosso traslucido, bordo rosso e testo rosso.
-     La forma resta circolare; cambia solo il trattamento distruttivo. */
-  background: rgba(255, 92, 92, .1);
-  border: 1px solid rgba(255, 92, 92, .5);
-  color: var(--danger-ink);
-  box-shadow: 0 0 12px rgba(255, 92, 92, .18);
   font-size: 27px;
   font-weight: 400;
   line-height: 1;
-}
-.plan-exercise-remove:hover {
-  border-color: rgba(255, 92, 92, .72);
-  color: var(--danger-ink);
-  background: rgba(255, 92, 92, .14);
 }
 .plan-builder-exercise.is-dragging {
   opacity: .82;
@@ -2369,15 +2358,6 @@ input[type="file"] {
   margin: 0;
 }
 .plan-set-remove { flex: 0 0 auto; margin: 0; }
-.plan-set-head .rbtn {
-  width: 36px;
-  height: 36px;
-  min-height: 36px;
-  padding: 0;
-  color: var(--danger-ink);
-  border-color: color-mix(in srgb, var(--danger) 30%, var(--line));
-  background: color-mix(in srgb, var(--danger) 6%, var(--field));
-}
 .plan-builder-exercise-draft { border-color: var(--accent-line); }
 
 /* Empty state della seconda proposta: "SERIE", segno grafico centrale e una sola CTA leggibile.
@@ -7048,15 +7028,6 @@ input, select, textarea { color-scheme: inherit; }
   height: 44px;
 }
 .history-row .plan-card-link { padding-right: 48px; }
-/* Quiet in the corner and still a 44px target: the circle only appears under a finger or a cursor.
-   A bordered button in every card corner competes with the workout for attention, and the workout is
-   what the page is for. */
-.history-row .history-delete .rbtn { border-color: transparent; background: transparent; }
-.history-row .history-delete .rbtn:hover,
-.history-row .history-delete .rbtn:focus-visible {
-  border-color: var(--accent-line);
-  background: var(--surface-2);
-}
 
 /* ---------- last session card ----------
    Four figures in a 2x2 grid: each one has room to be read at arm's length, which a row of
@@ -11984,9 +11955,7 @@ button.chat-jump {
 button.btn-danger,
 .btn.btn-danger,
 button.plan-card-delete-btn,
-button.badge-delete,
-button.rbtn,
-button.plan-exercise-remove {
+button.badge-delete {
   --solid: color-mix(in srgb, var(--danger) 12%, var(--surface-2));
 }
 
@@ -12007,4 +11976,45 @@ button:not([class]):active,
     var(--lift-edge-xs),
     0 5px 12px -5px rgba(0, 0, 0, .42),
     var(--button-glow);
+}
+
+
+/* ---------- una sola X elimina in tutta l'app ----------
+   Solo le X distruttive portano .delete-x: le X di chiusura (menu, check-in, dialoghi) non sono
+   cancellazioni e restano neutre. La tessera conserva il fondo rosso scuro e il rilievo metallico,
+   ma NON ha bordo rosso: il pericolo si legge dalla tinta e dalla X, non da un secondo anello. */
+button.delete-x {
+  --solid: color-mix(in srgb, var(--danger) 12%, var(--surface-2));
+  --button-glow: 0 6px 14px -7px rgba(255, 92, 92, .34);
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  flex: 0 0 44px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  color: var(--danger-ink);
+  background: var(--metal-face);
+  font-size: 22px;
+  font-weight: 400;
+  line-height: 1;
+  box-shadow:
+    var(--edge-lit),
+    var(--lift-edge),
+    var(--shadow-card),
+    var(--button-glow);
+}
+button.delete-x:hover {
+  --solid: color-mix(in srgb, var(--danger) 17%, var(--surface-2));
+  border-color: transparent;
+  color: var(--danger-ink);
+}
+button.delete-x:focus-visible {
+  border-color: transparent;
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+button.delete-x:active {
+  border-color: transparent;
 }

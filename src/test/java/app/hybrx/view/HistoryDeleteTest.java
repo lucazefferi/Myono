@@ -82,26 +82,25 @@ class HistoryDeleteTest {
     }
 
     /**
-     * Quiet in the corner, and still a full tap target.
-     *
-     * <p>A bordered circle in every card corner competes with the workout for attention, and the
-     * workout is what the page is for. The border and the fill come back under a finger or a
-     * keyboard focus, so nothing is hidden from anybody who is reaching for it — and the 44px box
-     * stays 44px, which is the rule this application holds every tap target to.
+     * Delete X controls share one treatment across the application: a dark danger-tinted metal
+     * tile, full 44px tap target, and deliberately no red ring around the circle.
      */
     @Test
-    @DisplayName("the circle appears on hover and focus, and the target never shrinks")
-    void itIsQuietWithoutBeingSmall() throws IOException {
+    @DisplayName("the history delete X uses the shared borderless destructive tile")
+    void itUsesTheSharedDeleteX() throws IOException {
+        String fragment = read(FRAGMENT);
         String css = read(STYLESHEET);
 
+        assertThat(fragment).contains("class=\"rbtn delete-x\"");
         assertThat(css)
-                .contains(".history-row .history-delete .rbtn { border-color: transparent;"
-                        + " background: transparent; }");
+                .contains("button.delete-x {")
+                .contains("width: 44px;")
+                .contains("height: 44px;")
+                .contains("border: 1px solid transparent;")
+                .contains("color: var(--danger-ink);");
         assertThat(css)
-                .as("focus-visible as well as hover: a keyboard has no pointer to reveal it")
-                .contains(".history-row .history-delete .rbtn:focus-visible {");
-        assertThat(css)
-                .as("nothing shrinks the button: 44px is the floor for anything meant to be tapped")
-                .doesNotContain(".history-row .history-delete .rbtn { width:");
+                .as("hover must not bring the red ring back")
+                .contains("button.delete-x:hover {")
+                .contains("border-color: transparent;");
     }
 }

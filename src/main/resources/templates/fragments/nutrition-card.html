@@ -498,7 +498,7 @@
                       th:hx-post="@{'/nutrition/' + ${entry.id()} + '/delete'}"
                       th:attr="data-confirm=#{nutrition.entry.deleteConfirm}"
                       hx-target="#nutrition" hx-swap="outerHTML">
-                    <button class="rbtn" type="submit"
+                    <button class="rbtn delete-x" type="submit"
                             th:attr="aria-label=#{nutrition.entry.delete}">×</button>
                 </form>
             </span>
