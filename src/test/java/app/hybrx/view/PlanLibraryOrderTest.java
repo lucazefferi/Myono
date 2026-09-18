@@ -181,6 +181,41 @@ class PlanLibraryOrderTest {
      * scheda che sposta, altrimenti diventa la freccia di quale delle tre.
      */
     @Test
+    @DisplayName("la preview e' una card cliccabile con esegui separato e senza modifica o elimina")
+    void previewCardHasOnlyThePrimaryActions() throws IOException {
+        String list = read(LIST);
+        String css = read(Path.of("src/main/resources/static/css/app.css"));
+
+        assertThat(list)
+                .contains("class=\"plan-cards plan-library-cards\"")
+                .contains("class=\"plan-card-row plan-library-card\"")
+                .contains("class=\"plan-card-run\"")
+                .contains("class=\"btn btn-primary btn-run\"")
+                .contains("class=\"plan-card-preview\"")
+                .doesNotContain("class=\"plan-card-delete\"");
+        assertThat(css)
+                .contains(".plan-library-cards .plan-card-link::after")
+                .contains("inset: 0;")
+                .contains(".plan-library-cards .plan-card-run")
+                .contains("z-index: 2;");
+    }
+
+    @Test
+    @DisplayName("il riordino trascinando resta disponibile nella nuova card")
+    void redesignedCardKeepsDragReordering() throws IOException {
+        String list = read(LIST);
+        String js = read(Path.of("src/main/resources/static/js/app.js"));
+
+        assertThat(list)
+                .contains("class=\"plan-grip\"")
+                .contains("class=\"plan-place-field\" form=\"plan-order\"");
+        assertThat(js)
+                .contains("event.target.closest('.plan-grip')")
+                .contains("grip.closest('.plan-card-row')")
+                .contains("renumber();");
+    }
+
+    @Test
     @DisplayName("le frecce restano accanto al nome anche quando la riga si impila")
     void theArrowsStayWithTheirSchedule() throws IOException {
         String css = read(Path.of("src/main/resources/static/css/app.css"));
@@ -189,7 +224,8 @@ class PlanLibraryOrderTest {
         assertThat(list).contains("class=\"plan-card-main\"");
         assertThat(css).contains(".plan-card-main {");
         assertThat(css)
-                .as("solo i figli diretti diventano larghi quanto la riga")
-                .contains(".plan-card-row > form { width: 100%; }");
+                .as("la libreria ha il proprio layout responsivo e non perde la presa")
+                .contains(".plan-library-cards > .plan-card-row {")
+                .contains(".plan-library-cards .plan-grip");
     }
 }

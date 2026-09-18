@@ -20,9 +20,10 @@ import org.junit.jupiter.api.Test;
  * <p>Absolutely positioned rather than moved inside the card, because the card is a link and a form
  * inside an anchor is not valid markup. That leaves three things that have to stay true together, and
  * they are what this pins: the button is scoped to the history so the schedule library beside it is
- * untouched, the card leaves room on its right so a long title never runs under the ×, and the box is
- * given an explicit size — shrink-to-fit produced a form as wide as the whole card, which put the
- * button over the title while every source-level rule about it was satisfied.
+ * untouched, the card leaves room on its right so a long title never runs under the ×, the control keeps eight
+ * pixels of clearance from the card edge, and the box is given an explicit size —
+ * shrink-to-fit produced a form as wide as the whole card, which put the button over the title while
+ * every source-level rule about it was satisfied.
  */
 class HistoryDeleteTest {
 
@@ -57,10 +58,12 @@ class HistoryDeleteTest {
     void theButtonSitsInTheCorner() throws IOException {
         String css = read(STYLESHEET);
 
-        assertThat(css).contains("position: absolute;\n  top: 2px;\n  right: 2px;");
+        assertThat(css)
+                .as("the X keeps a fixed inset from the card edge")
+                .contains("top: 8px;\n  right: 8px;");
         assertThat(css)
                 .as("room on the card's right, or a long name runs under the button")
-                .contains(".history-row .plan-card-link { padding-right: 48px; }");
+                .contains(".history-row .plan-card-link { padding-right: 60px; }");
     }
 
     /**
@@ -82,26 +85,26 @@ class HistoryDeleteTest {
     }
 
     /**
-     * Quiet in the corner, and still a full tap target.
-     *
-     * <p>A bordered circle in every card corner competes with the workout for attention, and the
-     * workout is what the page is for. The border and the fill come back under a finger or a
-     * keyboard focus, so nothing is hidden from anybody who is reaching for it — and the 44px box
-     * stays 44px, which is the rule this application holds every tap target to.
+     * Delete X controls use the same treatment as every close X: only the glyph is visible.
+     * The 44px target remains, with no background, border, shadow or danger tint.
      */
     @Test
-    @DisplayName("the circle appears on hover and focus, and the target never shrinks")
-    void itIsQuietWithoutBeingSmall() throws IOException {
+    @DisplayName("the history delete X is only a glyph inside an invisible target")
+    void itUsesTheSharedDeleteX() throws IOException {
+        String fragment = read(FRAGMENT);
         String css = read(STYLESHEET);
 
+        assertThat(fragment)
+                .contains("class=\"rbtn delete-x orb-x\"")
+                .contains("class=\"orb-x-mark\"");
         assertThat(css)
-                .contains(".history-row .history-delete .rbtn { border-color: transparent;"
-                        + " background: transparent; }");
-        assertThat(css)
-                .as("focus-visible as well as hover: a keyboard has no pointer to reveal it")
-                .contains(".history-row .history-delete .rbtn:focus-visible {");
-        assertThat(css)
-                .as("nothing shrinks the button: 44px is the floor for anything meant to be tapped")
-                .doesNotContain(".history-row .history-delete .rbtn { width:");
+                .contains("button.orb-x,")
+                .contains("label.orb-x {")
+                .contains("width: 44px;")
+                .contains("height: 44px;")
+                .contains("border: 0;")
+                .contains("background: transparent;")
+                .contains("box-shadow: none;")
+                .doesNotContain("button.delete-x {");
     }
 }

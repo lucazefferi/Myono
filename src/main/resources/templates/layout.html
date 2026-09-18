@@ -234,7 +234,9 @@
 <aside class="menu-panel" th:if="${#authorization.expression('isAuthenticated()')}">
     <div class="menu-head">
         <span class="menu-title" th:text="#{nav.menu}">Menu</span>
-        <label for="menu-toggle" class="rbtn menu-close" th:attr="aria-label=#{nav.close}">×</label>
+        <label for="menu-toggle" class="rbtn menu-close orb-x" th:attr="aria-label=#{nav.close}">
+            <span class="orb-x-mark" aria-hidden="true">×</span>
+        </label>
     </div>
 
     <!--/* I due tetti giornalieri, in cima al menu.
@@ -397,11 +399,16 @@
            th:text="#{menu.history}">Workout history</a>
     </details>
 
-    <!--/* Due voci su una pagina sola, e due ancore diverse: creare una scheda e farne una sono due
-         gesti, e due voci che atterrano nello stesso punto sembrano un errore. */-->
+    <!--/*
+      Tre accessi alla sezione palestra, nell'ordine in cui vengono cercati:
+      la libreria che gia' esiste, la creazione di una nuova scheda e l'avvio di un allenamento.
+      "Le tue schede" e' volutamente una voce propria: chi vuole solo rivedere o modificare quello
+      che ha gia' non deve passare mentalmente da "crea" o "inizia".
+    */-->
     <details class="menu-group"
              th:attr="open=${currentPath == '/plans'} ? 'open' : null">
         <summary class="menu-top" th:text="#{menu.group.gym}">Gym schedules</summary>
+        <a th:href="@{/plans} + '#schede'" th:text="#{menu.plan.mine}">Your schedules</a>
         <a th:href="@{/plans} + '#nuova'" th:text="#{menu.plan.create}">Create a schedule</a>
         <a th:href="@{/plans} + '#schede'" th:text="#{menu.plan.start}">Start a workout</a>
     </details>

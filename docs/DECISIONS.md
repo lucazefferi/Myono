@@ -7948,11 +7948,11 @@ compariva e il cerchio no.
 
 ### La rifinitura, e perché l'anello non è un bordo
 
-> **[v50] Superata.** Il giro dopo ha disfatto due delle tre cose scritte qui: l'anello non è più
+> **[v58] Superata.** Il giro dopo ha disfatto due delle tre cose scritte qui: l'anello non è più
 > un'ombra interna (restava tre pixel più stretto del pallino sopra) e la sagoma non scende più di un
 > pixel e mezzo (era alta per un'altra ragione, e il rimedio la scentrava). Quello che segue è come
 > stavano le cose il 15 settembre; per come stanno adesso, e per perché quella diagnosi era
-> sbagliata, vedi la voce 50.
+> sbagliata, vedi la voce 58.
 
 *«Abbassa un pelo le icone sotto in modo che stiano ben centrate nel cerchio, e smussa un po' gli
 spigoli che si creano tra la linea e i bordi dei cerchi; ispessisci leggermente la linea e i bordi
@@ -8025,7 +8025,243 @@ blocchi di testo (`"""`) invece di spezzarli in mezzo.
 
 ---
 
-## 2026-09-18 (50) — La clessidra: quattro correzioni a una forma di ventotto pixel
+## 2026-09-17 (50) — Un solo modo di andare in produzione, e un solo posto da cui legge i segreti
+
+Due file di compose cancellati, tre variabili rimaste senza default, e `.env` che adesso lo legge
+davvero l'applicazione. Sembrano tre cose; sono una: **smettere di mantenere una seconda produzione
+che nessuno eseguiva.**
+
+C'erano due percorsi documentati. Railway, che è quello reale — costruisce il `Dockerfile`, monta il
+volume, inietta `PORT`. E un VPS con Caddy descritto da `compose.yml`, `deploy/Caddyfile` e tutta la
+sezione 3 di `DEPLOYMENT.md`: preparazione del server, DNS, `git clone` in `/opt/hybrx`. Il costo non
+era il file. Erano **due serie di istruzioni da tenere entrambe vere**, ed è una scommessa che si
+perde sempre dalla stessa parte: quella che nessuno esegue è quella che è sbagliata il giorno in cui
+qualcuno la esegue.
+
+Ha anche prodotto un finding. `M-12` dell'audit di settembre — il Postgres di sviluppo pubblicato su
+`0.0.0.0` con credenziali scritte nel repository — esisteva soltanto perché esisteva la metà
+inutilizzata che lo conteneva.
+
+### Docker non se n'è andato, e non poteva
+
+Vale la pena scriverlo perché la richiesta suonava come «togliere Docker dallo sviluppo locale», e
+non è quello che si può fare:
+
+- **Railway costruisce dal `Dockerfile`.** Docker è nel percorso di produzione comunque.
+- **Sei classi d'integrazione avviano `timescale/timescaledb-ha:pg16` via Testcontainers.** Senza
+  daemon si escludono da sole, in silenzio, e con loro se ne va l'unica verifica che le migrazioni si
+  applicano e che un atleta non legge le righe di un altro.
+- **`V1__init.sql` crea `timescaledb` e `vector`.** Un Postgres nativo, installato a mano, è un
+  database diverso da quello su cui girano test e produzione — e la parità era il motivo per cui
+  quell'immagine era stata scelta.
+
+Quindi: via `compose`, non via Docker. `compose.dev.yml` diventa un `docker run` documentato in
+`README.md`, sulla stessa immagine, **legato a `127.0.0.1`** — che è la remediation di `M-12`
+applicata nel sostituto invece che aggirata dalla cancellazione.
+
+### Le tre variabili del database non hanno più un default
+
+`spring.datasource.url` valeva `${DB_URL:jdbc:postgresql://localhost:5432/hybrx}`. Adesso vale
+`${DB_URL}`, e senza la variabile l'applicazione si ferma durante l'avvio.
+
+**Questo contraddice una regola scritta dopo un guasto**, e la contraddizione è il punto:
+`RememberMeTest.nothingIsMandatoryWithoutADefault` vieta i segnaposto senza fallback, perché
+`REMEMBER_ME_KEY` obbligatoria mise giù la produzione — Railway rilascia da `main` al push, e
+«qualcuno imposta la variabile» succede **dopo** il rilascio, non prima.
+
+Il motivo per cui il datasource è l'eccezione è che lì quella regola non offriva niente. Quel default
+non era una rete di sicurezza in produzione: su Railway `localhost:5432` nomina un database che non
+c'è, quindi un `DB_URL` mancante era già un rilascio che nasceva morto — con un errore di connessione
+invece che di configurazione, cioè il peggiore dei due da leggere. Quello che il default faceva
+davvero era **lasciar partire il profilo sbagliato contro qualunque cosa fosse in ascolto sulla 5432
+della macchina di chi sviluppa**. E la regola dice «parti, scrivi cosa manca e spegni quella
+funzione»: senza database non c'è nessuna funzione da spegnere.
+
+La prova non è stata cancellata, è stata **ristretta con le tre righe elencate una per una** — non
+con un prefisso `spring.datasource.`. Un'eccezione descritta da un pattern è quella che il prossimo
+allarga sostenendo che anche la sua variabile è essenziale. Lo sarà sempre.
+
+### Come non parte, e perché è stato corretto due volte
+
+Verificato avviandola, non dedotto. Con profilo `prod` e nessuna variabile:
+
+```
+java.lang.IllegalArgumentException: 'url' must start with "jdbc"
+```
+
+Si ferma — che è quello che si voleva — ma **non nomina mai `DB_URL`**. Il binder di Spring lascia
+letterale un segnaposto che non sa risolvere invece di fallire su di esso, così `${DB_URL}` arriva
+fino a Hikari come testo.
+
+Stessa forma per il file dei segreti: `spring.config.import` era `optional:file:.env[.properties]`, e
+dimenticare `cp .env.example .env` dava quell'identico errore illeggibile. Tolto `optional:`, lo
+stesso sbaglio dice `Config data resource 'file [.env]' via location 'file:.env[.properties]' does
+not exist` sotto un `APPLICATION FAILED TO START`. Provato spostando il file e riavviando.
+
+**`.env` adesso lo legge l'applicazione**, sotto il solo profilo `local`. Prima era una cosa di
+Docker Compose, e `DEPLOYMENT.md` diceva testualmente di esportare le chiavi nella shell. Quella
+frase è stata cancellata: era vera quando fu scritta, ed è il caso peggiore — documentazione che
+afferma il falso, non che è in ritardo.
+
+Un dettaglio che vale per chiunque ci metta mano: il file è letto **come `.properties`**, non come
+uno script di shell. Niente virgolette intorno ai valori (diventano parte del valore), niente
+backslash nei segreti (sono sequenze di escape), niente `export`.
+
+### Cosa resta fuori, di proposito
+
+- **Il messaggio di errore quando manca `DB_URL` continua a non nominarla.** Un controllo all'avvio
+  che verifichi i segnaposto irrisolti e dica quale manca sarebbe la cosa giusta; non è stato fatto
+  qui perché la modifica riguardava il deploy e non la diagnostica, e mezza correzione in due posti è
+  peggio di una rimandata. Scritto qui perché non vada perso.
+- **`app.ai.daily-user-call-cap` resta cablato a 25**, senza variabile d'ambiente, e
+  `DailyInteractionCapTest` lo pinza. `.env.example` lo elencava come se fosse impostabile: la riga è
+  stata tolta, perché una manopola che gira senza fare niente è peggio di una manopola assente.
+- **Il percorso VPS non è stato archiviato altrove.** Sta nella storia (`git show 7048b5e:compose.yml`)
+  e tanto basta: un file «di scorta» tenuto nel repository è esattamente la seconda serie di
+  istruzioni che questa voce esiste per eliminare.
+
+---
+
+## 2026-09-18 (51) — Le X diventano sfere, ma l'animazione resta dentro il loro cerchio
+
+La richiesta era di portare **tutte le X** nello stesso linguaggio delle sfere luminose di
+riferimento, con un vincolo preciso: l'animazione non deve mai collidere con il bordo della card che
+contiene il comando. Prima c'erano due famiglie: le X distruttive usavano una tessera metallica
+danger condivisa, mentre menu e check-in avevano chiusure proprie, piu' piatte.
+
+Adesso ogni X reale dell'applicazione passa da **`.orb-x`**, sempre 44×44. La chiusura resta
+neutra/argento; una cancellazione conserva la tinta danger. La forma e la materia sono quindi una
+sola, mentre il colore continua a dire se il gesto chiude soltanto oppure distrugge qualcosa.
+
+### La sfera non si muove
+
+La reference ingrandisce il bottone al passaggio. Dentro una card questo e' il movimento sbagliato:
+un cerchio nell'angolo che cresce anche di poco porta alone, outline o bordo oltre la superficie che
+lo contiene. Qui l'orbita esterna **non ha alcun transform**. Ruotano di 90° soltanto il glifo e il
+riflesso bianco che attraversa la faccia; entrambi sono figli della sfera e il contenitore ha
+`overflow: hidden`. Il movimento quindi finisce geometricamente sul bordo del cerchio, non su
+quello della card. Con `prefers-reduced-motion` anche quei due movimenti spariscono.
+
+### Il margine fa parte del componente
+
+Non basta tagliare l'animazione se il controllo nasce appoggiato al bordo. La X della cronologia era
+a 2 px dall'angolo: passa a **8 px**, e il link della card lascia 60 px a destra cosi' un titolo lungo
+non finisce sotto la sfera. Il check-in perde il margine negativo che spingeva la X verso l'esterno.
+Nel builder la X resta dentro l'inset delle azioni e, sotto 380 px, il titolo riserva qualche pixel
+in piu' per la combinazione grip + sfera.
+
+Il bagliore esterno resta volutamente piccolo e statico: serve a far leggere il vetro, non e'
+l'animazione. Focus da tastiera e target da 44 px restano intatti.
+
+---
+
+## 2026-09-18 (52) — Le X usano la stessa materia di “Salva l'esercizio”
+
+La sfera luminosa della voce 51 e' stata tolta. Il riferimento adesso e' il bottone secondario
+**“Salva l'esercizio”** del tracker: faccia metallica scura, bordo sottile e rilievo della stessa
+famiglia di superficie. Tutte le X, comprese quelle distruttive, hanno lo stesso trattamento.
+
+Restano 44×44 e circolari perche' sono comandi a icona, ma non hanno piu' riflesso aggiunto, alone,
+rotazione, animazione o variante rossa. La X e' centrata e basta. Il bordo segue `var(--line)`, la
+faccia usa `var(--metal-face)` con `--solid: var(--surface-2)`, e l'ombra e' esattamente la terna
+`--edge-lit` + `--lift-edge` + `--shadow-card` che costruisce il rilievo del bottone secondario.
+
+Gli inset gia' introdotti per tenere le X lontane dai bordi delle card restano: non sono parte
+dell'effetto luminoso, sono spazio di sicurezza per il target da 44 px e per il focus da tastiera.
+
+---
+
+## 2026-09-18 (53) — Gli esercizi si aprono come “Volume settimanale”
+
+La riga richiudibile di ogni esercizio nel builder non usa piu' la sola freccia. A destra mostra lo
+stesso comando del box **Volume settimanale**: `ESPANDI` + chevron da chiusa e `RIDUCI` + chevron
+ruotato da aperta, con la stessa tipografia condensata, spaziatura e colore accento.
+
+La riga intera resta il `summary`, quindi non nasce un secondo target cliccabile dentro il primo.
+Il gruppo visivo del comando e' `.plan-exercise-fold-control`; usa le stesse chiavi
+`plan.expand`/`plan.collapse` e lo stesso `.session-detail-mark` del disclosure condiviso.
+
+Quando l'esercizio e' aperto, grip di riordino e X sono stati spostati nel corpo dell'editor. Prima
+occupavano l'angolo destro del summary e costringevano a nascondere il chevron: su mobile non c'era
+spazio per mostrare anche `RIDUCI`. Ora il comando di apertura/chiusura resta sempre leggibile e i
+due comandi di modifica hanno una riga propria subito sotto.
+
+---
+
+## 2026-09-18 (54) — Le X non sono bottoni visivi
+
+La scelta della voce 52 e' stata ritirata: le X **non** riprendono piu' la materia di “Salva
+l'esercizio”. In tutti i punti dell'applicazione si vede soltanto il glifo `×`.
+
+Il target resta 44×44 per non ridurre l'area da toccare, ma il suo contenitore e' invisibile:
+`background: transparent`, `border: 0`, `box-shadow: none`, nessun cerchio, glow, tinta danger
+o animazione. Lo stato `:active` ribadisce fondo trasparente e assenza di ombra, perche' la regola
+globale dei bottoni metallici altrimenti riapparirebbe durante la pressione.
+
+Resta soltanto l'outline di focus da tastiera, che e' un'indicazione di accessibilita' e non una
+superficie permanente del comando.
+
+---
+
+## 2026-09-18 (55) — La scheda si salva solo quando e' diventata una bozza
+
+La pagina della singola scheda segue la stessa regola della sezione obiettivi: **nessun comando
+permanente "Modifica scheda" o "Salva scheda"**. I campi sono modificabili direttamente e la barra
+con `NON SALVATO / ANNULLA / SALVA MODIFICHE` parte `hidden`.
+
+La barra compare al primo cambiamento del modulo `plan-save` — nome, nota, ripetizioni, kg,
+recupero — e anche per le modifiche strutturali che non generano da sole un evento di form:
+aggiungere o togliere un esercizio, aggiungere o togliere una serie, riordinare. Queste operazioni
+restano nel DOM come bozza e chiamano `markDirty()`; nessuna viene spedita prima della conferma.
+
+`Annulla` ricarica la pagina e ripristina la versione del server. `Salva modifiche` spedisce una
+sola snapshot della scheda. Il tasto `Esegui scheda` viene disabilitato mentre esiste una bozza,
+per evitare di avviare una versione diversa da quella salvata.
+
+La barra condivisa era troppo larga sul telefono: da **330 px** scende a **292 px** massimi
+(`284 px` sotto 340 px), con gap e padding ridotti. Rimane una sola riga e continua a stare sopra
+la bottom bar, ma non sembra piu' una seconda barra di navigazione.
+
+---
+
+## 2026-09-18 (56) — La barra della scheda non compariva: app.js si fermava prima
+
+Il problema non era il markup della barra ne' il deploy. In `app.js` i quattro listener del drag
+degli esercizi erano stati inseriti per errore **dentro il modulo della chat**, mentre
+`moveExerciseDrag` e `finishExerciseDrag` sono dichiarate piu' avanti, in un'altra IIFE.
+
+Il browser valutava subito
+`document.addEventListener('pointermove', moveExerciseDrag, true)`: in quello scope il nome non
+esisteva, quindi lanciava un `ReferenceError` e interrompeva l'esecuzione del file. Di conseguenza
+tutto cio' che veniva dopo non partiva, compreso il controller della barra
+`NON SALVATO / ANNULLA / SALVA MODIFICHE` e la logica che trasforma aggiunte/rimozioni in bozze.
+Per questo in produzione le X e "Aggiungi esercizio" continuavano a fare POST immediati.
+
+I listener del drag ora sono nello stesso modulo e **dopo** le funzioni che usano. In piu'
+`markDirty()` scopre direttamente la barra `data-watch="plan-save"`, e gli input/change della
+scheda chiamano `markDirty()` direttamente. Quindi la visibilita' del salva non dipende piu' da un
+evento sintetico sul campo snapshot.
+
+Aggiunto un test d'ordine: il binding di `moveExerciseDrag` deve comparire nel file soltanto dopo
+la sua dichiarazione. Questo protegge proprio il tipo di errore che spezzava l'intero script.
+
+---
+
+## 2026-09-18 (57) — I bottoni non hanno piu' l'effetto domino
+
+L'effetto “domino” veniva dai livelli sfalsati di `--lift-edge`: su un bottone sembravano piu'
+tessere sovrapposte. I controlli ora restano una sola superficie.
+
+La faccia metallica rimane. Sui bottoni restano `--edge-lit`, l'ombra morbida
+`--shadow-card` e, dove previsto, il glow dell'accento. Il grip dell'esercizio e i piccoli
+controlli del programma hanno perso allo stesso modo il `--lift-edge-xs`.
+
+Anche `:active` non scala piu' il bottone e non cambia il numero di strati: durante la pressione
+la geometria resta ferma. Le card e le tessere non interattive mantengono invece il loro spessore.
+
+---
+
+## 2026-09-18 (58) — La clessidra: quattro correzioni a una forma di ventotto pixel
 
 *«Strozzatura simmetrica tra sopra e sotto.» «Le icone devono essere belle centrate nel cerchio.»
 «Cerchio di sotto stesso diametro del pallino sopra, spessore cerchio uguale a spessore linea che li

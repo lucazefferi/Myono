@@ -129,7 +129,8 @@ class RememberMeTest {
     }
 
     /**
-     * And no property may be mandatory without a default, ever again.
+     * And no property may be mandatory without a default — bar the datasource, named here one line
+     * at a time.
      *
      * <p>The general form of the outage rather than the specific one. A placeholder with no fallback
      * is an application that will not start until somebody sets a variable, and on a deployment that
@@ -137,18 +138,37 @@ class RememberMeTest {
      *
      * <p>Anything that genuinely cannot run without a value should start, log what is missing and
      * turn that feature off — which is what every other optional integration here already does.
+     *
+     * <p><b>The datasource is the exception, and it is the one case where that rule had nothing to
+     * offer.</b> The three lines carried {@code localhost:5432} as their default until 2026-09-17,
+     * and that default was never the safety net this test is about: on Railway it names a database
+     * that is not there, so a missing {@code DB_URL} was already a deploy that came up dead — with a
+     * connection error rather than a configuration one, which is the worse of the two to read. What
+     * it did do was let the wrong profile start against whatever happened to be listening on the
+     * developer's own 5432. And there is no feature to switch off when the database is absent, so
+     * "start, log it and carry on without that part" means nothing here.
+     *
+     * <p>Spelled out one property at a time rather than as a {@code spring.datasource.} prefix,
+     * because an exception described by a pattern is one the next person widens by arguing that
+     * their variable is essential too. Every one of them will be. This rule was written with
+     * production down.
      */
     @Test
-    @DisplayName("no configuration placeholder can stop the application from starting")
+    @DisplayName("no configuration placeholder can stop the application from starting, bar the datasource")
     void nothingIsMandatoryWithoutADefault() throws IOException {
         java.util.regex.Matcher missing = java.util.regex.Pattern
                 .compile("^([\\w.\\-]+)=\\$\\{([A-Za-z_][A-Za-z0-9_]*)\\}\\s*$",
                         java.util.regex.Pattern.MULTILINE)
                 .matcher(read(PROPERTIES));
 
+        java.util.List<String> allowed = java.util.List.of(
+                "spring.datasource.url", "spring.datasource.username", "spring.datasource.password");
+
         java.util.List<String> fatal = new java.util.ArrayList<>();
         while (missing.find()) {
-            fatal.add(missing.group(1) + " needs " + missing.group(2));
+            if (!allowed.contains(missing.group(1))) {
+                fatal.add(missing.group(1) + " needs " + missing.group(2));
+            }
         }
         assertThat(fatal)
                 .as("each of these refuses to start until an environment variable is set")

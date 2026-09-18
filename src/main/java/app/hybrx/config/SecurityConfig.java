@@ -96,9 +96,10 @@ public class SecurityConfig {
      *
      * <p>Measured before this existed: every endpoint on 9091 answered <b>302 to /login</b>, because
      * the chain below covers every request on every port and there is no athlete to sign in as on a
-     * port that serves no login page. Two consequences, both real. The container health check in
-     * {@code compose.yml} fetches {@code /actuator/health} and greps for UP; a redirect to a login
-     * page never contains UP, so the application container could never become healthy. And nothing
+     * port that serves no login page. Two consequences, both real. The container health check of the
+     * day — in {@code compose.yml}, deleted on 2026-09-17 along with the VPS path — fetched
+     * {@code /actuator/health} and grepped for UP; a redirect to a login page never contains UP, so
+     * the application container could never become healthy. And nothing
      * could scrape the metrics — including {@code ai.refusals}, the number that says a spending
      * limit is doing its job.
      *

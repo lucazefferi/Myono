@@ -1223,7 +1223,8 @@ input[type="file"] {
   */
 }
 .btn:hover { text-decoration: none; }
-.btn:active { transform: scale(.985); }
+/* Nessun "cedimento" alla pressione: il bottone resta fermo. */
+.btn:active { transform: none; }
 
 /* The filled button is the loudest thing on its card, so it keeps the wide wash. */
 .btn-primary {
@@ -1969,41 +1970,212 @@ input[type="file"] {
 .chat-pending-wait { margin: 0; }
 
 /* ---------- Elimina, dalla libreria ----------
-   "Comando rapido in piccolo rosso per eliminare ogni scheda, con richiesta di conferma." Rosso
-   perche' non si torna indietro, piccolo perche' sta accanto a "esegui", che e' quello che si viene
-   a fare qui novantanove volte su cento. La conferma la chiede data-confirm sul modulo. */
+   Stessa presenza visiva di "Esegui scheda": quando le azioni sono impilate devono avere la stessa
+   forma, altezza e tipografia. Resta distruttivo nel colore, con bordo e testo rossi, senza diventare
+   un bottone pieno che competerebbe con l'azione principale. La conferma la chiede data-confirm sul
+   modulo. */
 .plan-card-delete { flex: 0 0 auto; align-self: center; margin: 0; }
 .plan-card-delete-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 44px;
   margin: 0;
-  padding: 8px 10px;
-  border: 0;
-  border-radius: 10px;
-  background: none;
-  font-family: var(--cond);
-  font-size: 12px;
-  letter-spacing: 1.2px;
-  text-transform: uppercase;
+  padding: 11px 18px;
+  border: 1px solid var(--danger);
+  border-radius: 999px;
+  background: var(--field);
+  font-family: var(--sans);
+  font-weight: 650;
+  font-size: 15px;
+  letter-spacing: 0;
+  text-transform: none;
+  text-decoration: none;
   color: var(--danger);
   cursor: pointer;
 }
-.plan-card-delete-btn:hover { color: var(--danger-ink); }
+.plan-card-delete-btn:hover {
+  border-color: var(--danger-ink);
+  color: var(--danger-ink);
+}
+.plan-card-delete-btn:active { transform: scale(.985); }
+
 /*
   On a phone the row stacks.
 
   Side by side, the "run this schedule" button took whatever width it needed and left the link
   about 150px, so the exercise names - the only reason to look at this card in the morning - were
-  cut to "Split squat bul...". Measured at 390px. Below 520 the link gets the full width and the
-  button sits under it, full width too, which is also the easiest thing to hit.
+  cut to "Split squat bul...". Measured at 390px. Below 520 the link gets the full width and both
+  actions sit under it at the same width.
 */
 @media (max-width: 520px) {
-  .plan-card-row { flex-direction: column; }
-  /* Solo i figli diretti: le frecce stanno dentro .plan-card-main e restano larghe 38px accanto al
-     nome, mentre "esegui" prende la riga intera sotto. */
-  .plan-card-row > form { width: 100%; }
-  .btn-run { width: 100%; align-self: stretch; }
-  /* Tranne l'elimina: a tutta larghezza sarebbe la terza barra della riga, e la piu' rossa. Resta
-     della sua misura, in fondo a destra. */
-  .plan-card-row > form.plan-card-delete { width: auto; align-self: flex-end; }
+  .plan-card-row:not(.plan-library-card) { flex-direction: column; }
+  /* Le nuove card della libreria hanno un layout dedicato; le altre famiglie mantengono il fallback. */
+  .plan-card-row:not(.plan-library-card) > form { width: 100%; }
+  .plan-card-row:not(.plan-library-card) .btn-run { width: 100%; align-self: stretch; }
+  .plan-card-row:not(.plan-library-card) > form.plan-card-delete { width: 100%; align-self: stretch; }
+}
+
+
+/*
+  ---------- libreria schede: una card, due gesti ----------
+
+  La superficie apre la scheda, il bottone la esegue, la presa la riordina. Nessun "Modifica",
+  nessuna icona decorativa e nessun elimina nella preview: il comando distruttivo resta nell'editor.
+  Il link usa uno pseudo-elemento esteso alla card, mentre bottone e grip stanno sopra con z-index:
+  cosi' "tocca la card per modificare" e "trascina per ordinare" non si pestano i piedi.
+*/
+.plan-library-cards {
+  display: grid;
+  gap: 12px;
+  margin-top: 0;
+}
+.plan-library-cards > .plan-card-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 28px;
+  align-items: center;
+  gap: 12px;
+  min-height: 112px;
+  margin-top: 0;
+  padding: 14px 14px 14px 16px;
+  overflow: hidden;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-sm);
+  background: var(--metal-face);
+  box-shadow: var(--edge-lit), var(--lift-edge-sm), 0 6px 16px -12px rgba(0, 0, 0, .5);
+}
+.plan-library-cards > .plan-card-row + .plan-card-row { margin-top: 0; }
+.plan-library-cards .plan-card-main {
+  display: contents;
+  min-height: 0;
+}
+.plan-library-cards .plan-card-link {
+  grid-column: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.plan-library-cards .plan-card-link::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+}
+.plan-library-cards .plan-card-link:hover {
+  border-color: transparent;
+  text-decoration: none;
+}
+.plan-library-cards > .plan-card-row:has(.plan-card-link:hover) {
+  border-color: var(--accent-line);
+}
+.plan-library-cards .plan-card-head {
+  gap: 4px;
+}
+.plan-library-cards .plan-card-name {
+  font-size: 17px;
+  font-weight: 700;
+}
+.plan-library-cards .plan-card-count {
+  font-size: 12.5px;
+  letter-spacing: 1.1px;
+}
+.plan-library-cards .plan-card-preview {
+  display: flex;
+  min-width: 0;
+  margin-top: 2px;
+  overflow: hidden;
+  color: var(--mut);
+  font-size: 13px;
+  line-height: 1.35;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.plan-library-cards .plan-card-preview-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.plan-library-cards .plan-card-preview-name + .plan-card-preview-name::before {
+  content: " · ";
+  color: var(--mut2);
+}
+.plan-library-cards .plan-card-preview-more {
+  margin-left: 3px;
+  color: var(--mut2);
+}
+.plan-library-cards .plan-card-preview-empty {
+  color: var(--mut2);
+}
+.plan-library-cards .plan-card-run {
+  position: relative;
+  z-index: 2;
+  grid-column: 2;
+  margin: 0;
+}
+.plan-library-cards .btn-run {
+  min-width: 132px;
+  min-height: 44px;
+  margin: 0;
+  padding-inline: 18px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.plan-library-cards .plan-grip {
+  position: relative;
+  z-index: 3;
+  grid-column: 3;
+  align-self: center;
+  justify-self: center;
+}
+.plan-library-cards .plan-place-field { display: none; }
+.plan-library-cards .plan-move {
+  position: relative;
+  z-index: 3;
+  grid-column: 3;
+  grid-row: 1;
+}
+.plan-library-cards > .plan-card-row.is-dragging {
+  box-shadow: var(--edge-lit), var(--lift-edge), var(--shadow-card);
+}
+.plan-library-cards > .plan-card-row.is-target {
+  border-color: var(--accent);
+}
+.plan-library-cards > .plan-card-row.is-target > .plan-card-main > .plan-card-link {
+  border-color: transparent;
+}
+
+@media (max-width: 390px) {
+  .plan-library-cards > .plan-card-row {
+    grid-template-columns: minmax(0, 1fr) auto 26px;
+    gap: 8px;
+    padding-inline: 13px 10px;
+  }
+  .plan-library-cards .btn-run {
+    min-width: 118px;
+    padding-inline: 14px;
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 340px) {
+  .plan-library-cards > .plan-card-row {
+    grid-template-columns: minmax(0, 1fr) 26px;
+  }
+  .plan-library-cards .plan-card-run {
+    grid-column: 1;
+    grid-row: 2;
+    justify-self: start;
+  }
+  .plan-library-cards .plan-grip,
+  .plan-library-cards .plan-move {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
 }
 
 /* ---------- workout history ----------
@@ -2041,123 +2213,448 @@ input[type="file"] {
 }
 .plan-more { margin-top: 14px; font-size: 13px; }
 
-/* One row per set: tick, number, load, rest, remove. */
-.plan-sets { list-style: none; margin: 12px 0 0; padding: 0; }
-.plan-set {
+/* ---------- testata della scheda, come nel mockup approvato ---------- */
+.plan-overview-head {
   display: flex;
-  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+.plan-overview-title {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+}
+.plan-overview-title .page-title {
+  margin: 0;
+}
+.plan-overview-count {
+  font-family: var(--cond);
+  font-size: 12.5px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--mut2);
+}
+.plan-overview-kind {
+  flex: 0 0 auto;
+  margin-top: 2px;
+  padding: 8px 14px;
+  border: 1px solid var(--accent-line);
+  border-radius: 999px;
+  color: var(--accent-text);
+  font-family: var(--cond);
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+@media (max-width: 380px) {
+  .plan-overview-head { gap: 10px; }
+  .plan-overview-kind { padding-inline: 10px; font-size: 11.5px; }
+}
+
+/* ---------- intestazione della lista esercizi ---------- */
+.plan-exercise-list-head {
+  display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 2px;
+}
+.plan-exercise-list-head h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: .2px;
+  text-transform: uppercase;
+}
+.plan-exercise-count {
+  flex: 0 0 auto;
+  padding: 7px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-family: var(--cond);
+  font-size: 12.5px;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.plan-exercise-empty {
+  display: grid;
+  place-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  padding: 22px 18px;
+  border: 1px dashed var(--line);
+  border-radius: var(--r-sm);
+  color: var(--mut);
+  text-align: center;
+}
+.plan-exercise-empty-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  margin-bottom: 2px;
+  color: var(--mut2);
+}
+.plan-exercise-empty-icon svg {
+  width: 28px;
+  height: 28px;
+}
+.plan-exercise-empty strong {
+  color: var(--ink-2);
+  font-size: 14px;
+  font-weight: 650;
+}
+.plan-exercise-empty > span:last-child {
+  max-width: 30ch;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+/* ---------- gli esercizi della scheda, chiusi di default ----------
+   La lista resta compatta da chiusa; aperta, una riga diventa un piccolo editor leggibile con
+   controlli, campi e serie chiaramente separati. Gli input NON cambiano forma: continuano a prendere
+   border-radius: 999px dalla regola globale dei form. */
+.plan-exercise-list {
+  display: grid;
   gap: 10px;
-  padding: 9px 0;
+  padding: 18px;
+}
+.plan-builder-exercise {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-sm);
+  background: var(--field);
+  transition: border-color .16s ease, box-shadow .16s ease;
+}
+.plan-builder-exercise[open] {
+  border-color: var(--accent-line);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .04),
+    0 8px 24px -18px color-mix(in srgb, var(--accent) 55%, transparent);
+}
+.plan-exercise-summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 76px;
+  padding: 11px 14px;
+  list-style: none;
+  cursor: pointer;
+}
+.plan-exercise-summary::-webkit-details-marker { display: none; }
+.plan-exercise-summary::marker { content: ""; }
+.plan-exercise-summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.plan-exercise-summary-copy {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.plan-exercise-summary-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.plan-exercise-summary-meta {
+  font-family: var(--cond);
+  font-size: 12.5px;
+  letter-spacing: .8px;
+  color: var(--mut2);
+}
+/* Lo stesso comando del box "Volume settimanale": parola in accento + freccia, con la parola
+   che cambia da Espandi a Riduci quando il details e' aperto. La riga dell'esercizio resta il
+   contenitore cliccabile; questo span e' solo la parte visiva del comando, allineata a destra. */
+.plan-builder-exercise .card-fold-close,
+.plan-builder-exercise[open] .card-fold-open { display: none; }
+.plan-builder-exercise[open] .card-fold-close { display: inline; }
+.plan-exercise-fold-control {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-family: var(--cond);
+  font-size: 12.5px;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: var(--accent-text);
+  text-align: right;
+  white-space: nowrap;
+}
+.plan-exercise-summary:hover .plan-exercise-fold-control { color: var(--accent); }
+.plan-exercise-fold-control .session-detail-mark { color: currentColor; }
+.plan-builder-exercise[open] > .plan-exercise-summary {
+  border-bottom: 1px solid var(--line-soft);
+}
+.plan-builder-exercise[open] > .plan-exercise-summary .session-detail-mark {
+  transform: rotate(-135deg) translateY(3px);
+}
+
+.plan-exercise-body {
+  padding: 16px 14px 18px;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--surface-2) 20%, transparent), transparent 35%);
+}
+
+/* Quando l'esercizio e' aperto, riordino e X vivono nel corpo, non sopra il comando Riduci.
+   In questo modo il disclosure resta identico a Volume settimanale anche su un telefono stretto. */
+.plan-exercise-head-actions {
+  display: none;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin: 0 0 14px;
+}
+.plan-builder-exercise[open] .plan-exercise-head-actions { display: flex; }
+.plan-exercise-head-actions form { margin: 0; }
+
+.plan-exercise-drag,
+.plan-exercise-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--field);
+  box-shadow: var(--edge-lit), 0 6px 14px -8px rgba(0, 0, 0, .55);
+}
+.plan-exercise-drag {
+  border: 1px solid transparent;
+  color: var(--mut2);
+  cursor: grab;
+  touch-action: none;
+}
+.plan-exercise-drag:active { cursor: grabbing; }
+.plan-drag-dots {
+  display: grid;
+  grid-template-columns: repeat(2, 4px);
+  grid-template-rows: repeat(3, 4px);
+  gap: 4px;
+}
+.plan-drag-dots i {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.plan-exercise-remove {
+  font-size: 27px;
+  font-weight: 400;
+  line-height: 1;
+}
+.plan-builder-exercise.is-dragging {
+  opacity: .82;
+  border-color: var(--accent);
+  box-shadow: var(--edge-lit), var(--lift-edge), var(--shadow-card);
+}
+
+/* Nome e nota: due colonne come nel mock, etichetta piccola sopra, pillola identica a prima. */
+.plan-edit-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 12px;
+  margin: 0;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line-soft);
+}
+.plan-edit-field,
+.plan-set-field {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+  margin: 0;
+}
+.plan-field-label {
+  padding-left: 4px;
+  font-family: var(--cond);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: .55px;
+  color: var(--mut2);
+}
+.plan-edit-field input,
+.plan-set-field input {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+
+/* Una serie e' un blocco: titolo/rimozione sopra, i tre valori sotto. */
+.plan-sets {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.plan-set {
+  display: block;
+  padding: 16px 0;
   border-bottom: 1px solid var(--line-soft);
 }
 .plan-set:last-child { border-bottom: none; }
-/* Done sets stay legible rather than disappearing: the athlete still reads them
-   to know what they lifted. */
-.plan-set.is-done .plan-set-load,
-.plan-set.is-done .plan-set-index { color: var(--mut2); }
+.plan-set-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.plan-set-title {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--ink-2);
+}
+.plan-set-index {
+  min-width: auto;
+  font-family: var(--sans);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.plan-set-word {
+  font-family: var(--cond);
+  font-size: 12px;
+  letter-spacing: .5px;
+  text-transform: lowercase;
+  color: var(--mut2);
+}
+.plan-set-read { display: none; }
+.plan-set-edit {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr) minmax(0, .9fr);
+  gap: 10px;
+  margin: 0;
+}
+.plan-set-remove { flex: 0 0 auto; margin: 0; }
+.plan-builder-exercise-draft { border-color: var(--accent-line); }
 
-/* A submit button, not a checkbox: a checkbox that submits itself needs an inline
-   handler, and script-src 'self' blocks those - a control that silently does
-   nothing is worse than one that looks like a button. Sized for a thumb. */
-.plan-tick {
-  width: 34px;
-  height: 34px;
-  flex: 0 0 auto;
+/* Empty state della seconda proposta: "SERIE", segno grafico centrale e una sola CTA leggibile.
+   Il simbolo e' CSS, quindi niente nuova icona o asset da mantenere. */
+.plan-series-empty {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  margin-top: 16px;
+  padding: 14px 14px 8px;
+  border: 1px solid var(--line-soft);
+  border-bottom: 0;
+  border-radius: var(--r-sm) var(--r-sm) 0 0;
+  background: color-mix(in srgb, var(--surface-2) 32%, transparent);
+  text-align: center;
+}
+.plan-series-empty[hidden] { display: none; }
+.plan-series-empty-title {
+  justify-self: start;
+  font-family: var(--cond);
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 1.3px;
+  text-transform: uppercase;
+  color: var(--mut2);
+}
+.plan-series-empty-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-top: 2px;
+  color: var(--mut2);
+}
+.plan-series-empty-icon .ico {
+  width: 38px;
+  height: 38px;
+}
+.plan-series-empty p {
+  max-width: 290px;
+  margin: 0 0 4px;
+  color: var(--mut2);
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+
+.plan-set-more {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 58px;
+  margin: 12px 0 0;
+  padding: 6px 10px 6px 6px;
+  border: 1px dashed var(--line);
+  border-radius: var(--r-sm);
+}
+.plan-set-more-empty {
+  margin-top: 0;
+  padding: 10px 16px;
+  justify-content: center;
+  border-style: solid;
+  border-top-color: color-mix(in srgb, var(--line) 70%, transparent);
+  border-radius: 0 0 var(--r-sm) var(--r-sm);
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow: var(--glow-accent-strong);
+}
+.plan-set-more-empty .plan-set-plus {
+  width: 32px;
+  height: 32px;
+  flex-basis: 32px;
+  background: transparent;
+  color: inherit;
+  box-shadow: none;
+  font-size: 25px;
+}
+.plan-set-more-label {
+  font-size: 13.5px;
+  color: var(--mut2);
+}
+.plan-set-more-empty .plan-set-more-label {
+  color: inherit;
+  font-weight: 650;
+}
+.plan-set-plus {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
   padding: 0;
-  border: 1px solid var(--line);
-  border-radius: 9px;
-  background: none;
-  color: var(--accent-text);
-  font-size: 16px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+  font: inherit;
+  font-size: 28px;
+  font-weight: 600;
   line-height: 1;
   cursor: pointer;
 }
-.plan-tick:hover { border-color: var(--accent-line); }
-.plan-set.is-done .plan-tick {
-  border-color: var(--accent-line);
-  background: var(--accent-soft);
+.plan-set-plus:hover { filter: brightness(1.06); }
+.plan-set-plus:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+@media (max-width: 380px) {
+  .plan-builder-exercise[open] > .plan-exercise-summary { padding-right: 110px; }
+  .plan-exercise-head-actions { right: 10px; gap: 5px; }
+  .plan-exercise-drag,
+  .plan-exercise-remove { width: 42px; height: 42px; min-width: 42px; }
+  .plan-edit-form { grid-template-columns: 1fr; }
+  .plan-set-edit { grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr) minmax(0, .9fr); gap: 7px; }
+  .plan-field-label { font-size: 11px; }
 }
-
-.plan-set-index {
-  flex: 0 0 auto;
-  min-width: 18px;
-  font-family: var(--cond);
-  font-size: 12px;
-  color: var(--mut2);
-}
-.plan-set-read { display: flex; flex: 1 1 auto; align-items: center; gap: 10px; min-width: 0; }
-.plan-set-load { flex: 1 1 auto; min-width: 0; font-variant-numeric: tabular-nums; }
-.plan-set-rest { flex: 0 0 auto; font-size: 13px; color: var(--mut2); }
-.plan-set-remove { flex: 0 0 auto; margin: 0; }
-.plan-exercise-notes { margin-top: 6px; }
-
-/* ---------- "Modifica scheda" ----------
-
-   A checkbox drives the whole card between reading and editing. Every edit form is in the page
-   either way; this decides which of the two versions of a row is on screen, so the switch needs no
-   script and no request. The forms are siblings-of-siblings of the toggle, which is why the toggle
-   sits outside the first card. */
-.plan-edit-toggle {
-  position: absolute;
-  left: -9999px;
-  /* Not display:none and not hidden: a hidden input leaves the tab order, and the button that
-     drives it has to stay reachable by keyboard. */
-}
-.plan-edit-btn { margin-left: 8px; cursor: pointer; }
-/*
-  Run it, delete it, edit it.
-
-  Two on the first line and one on the second. All three were full-width buttons in a column, which
-  reads as a menu rather than as one action with two others beside it - Davide asked for the delete
-  next to "esegui" and, on second thought, at the same height rather than smaller. So the run button
-  takes the room that is left, the delete takes what its label needs, and "modifica" wraps to a line
-  of its own.
-*/
-.plan-actions {
-  margin-top: 16px;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: stretch;
-  gap: 8px;
-}
-/* The forms stretch with the row and the buttons fill them, so "esegui" and "elimina" come out the
-   same height even though only one of them has a border. Matching the padding by hand got within
-   two pixels, which is exactly the kind of nearly-right that reads as a mistake. */
-.plan-actions form { margin: 0; display: flex; }
-.plan-actions form .btn { flex: 1 1 auto; margin: 0; }
-.plan-actions form:first-of-type { flex: 1 1 auto; min-width: 0; }
-.plan-actions .plan-delete-form { flex: 0 0 auto; }
-.plan-actions .plan-delete-form .btn { width: auto; padding: 12px 16px; }
-.plan-actions .plan-edit-btn { flex: 1 0 100%; margin: 0; }
-.plan-actions .btn { margin: 0; }
-
-.plan-edit-form,
-.plan-set-edit,
-/* Dei due comandi si vede quello che ha senso adesso: in lettura "Modifica scheda" che apre, in
-   modifica "Fatto" che salva. Due controlli e non due etichette dentro a uno, perche' il secondo
-   deve poter spedire il modulo e un <label> non spedisce niente. */
-.plan-edit-btn.when-editing { display: none; }
-
-.plan-edit-toggle:checked ~ .card .plan-edit-form,
-.plan-edit-toggle:checked ~ .card .plan-set-edit {
-  display: flex;
-  flex-wrap: wrap;
-  flex: 1 1 100%;
-  gap: 8px;
-  margin: 0;
-}
-.plan-edit-toggle:checked ~ .card .plan-set-read,
-.plan-edit-toggle:checked ~ .card .plan-edit-btn.when-reading { display: none; }
-.plan-edit-toggle:checked ~ .card .plan-edit-btn.when-editing { display: block; }
-/* While editing, the card says so. */
-.plan-edit-toggle:checked ~ .card.plan-builder-exercise { border-color: var(--accent-line); }
-
-.plan-set-edit input { margin: 0; flex: 1 1 90px; min-width: 0; }
-.plan-set-edit input[type="number"] { flex: 0 0 86px; }
-.plan-set-edit button { flex: 0 0 auto; }
-/* The keyboard focus ring has to be visible on a control parked off-screen's behalf. */
-.plan-edit-toggle:focus-visible ~ .card .plan-edit-btn { outline: 2px solid var(--accent); }
 
 /* The add row wraps on a phone instead of squeezing four controls onto one line. */
 .plan-add {
@@ -2221,6 +2718,25 @@ input[type="file"] {
   line-height: 1;
 }
 
+/* "Importa una scheda": seconda strada per creare, subito sotto al comando principale. */
+.plan-import {
+  margin: 0;
+  padding: 0 16px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: color-mix(in srgb, var(--surface-2) 76%, transparent);
+}
+.plan-import > summary { min-height: 54px; }
+.plan-import[open] > summary {
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--line-soft);
+}
+.plan-import-error { margin: 10px 0 12px; }
+.plan-import-form .btn {
+  width: 100%;
+  margin-bottom: 0;
+}
+
 /* ---------- Una scheda che non esiste ancora ----------
    Esegui, elimina e modifica spariscono finche' non c'e' un esercizio; resta la riga che dice cosa
    fare. Eliminarla si fa dalla libreria, dove ogni scheda ha il suo comando rosso. */
@@ -2245,41 +2761,6 @@ input[type="file"] {
    Vince sulla regola che nasconde .plan-set-edit perche' e' piu' specifica, e la riga da leggere
    sparisce perche' non c'e' ancora niente da leggere. */
 .plan-set-blank .plan-set-read { display: none; }
-/* Non a tutta riga come in modalita' modifica: qui il numero della serie e la crocetta restano
-   accanto ai campi, cosi' la riga vergine e la riga scritta hanno la stessa forma. */
-.plan-set-blank .plan-set-edit {
-  display: flex;
-  flex-wrap: wrap;
-  flex: 1 1 180px;
-  gap: 8px;
-  margin: 0;
-  min-width: 0;
-}
-.plan-set-blank .plan-set-edit input { margin: 0; flex: 1 1 70px; min-width: 0; }
-
-/* ---------- Il "+" per la serie dopo ----------
-   Era "AGGIUNGI SERIE", pieno e largo quanto "Salva scheda". Un cerchio, sotto le righe, allineato
-   a sinistra come i campi che sta per aprire. */
-.plan-set-more { margin: 14px 0 0; }
-.plan-set-plus {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: var(--accent);
-  color: var(--on-accent);
-  font: inherit;
-  font-size: 28px;
-  font-weight: 600;
-  line-height: 1;
-  cursor: pointer;
-}
-.plan-set-plus:hover { filter: brightness(1.06); }
-.plan-set-plus:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
 .plan-inline {
   display: flex;
@@ -3034,29 +3515,41 @@ input[type="file"] {
   padding: 0 16px;
 }
 .setup-banner {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 7px;
   max-width: 720px;
   width: 100%;
   margin: 0 auto;
-  padding: 12px 16px;
+  padding: 14px 16px;
   border: 1px solid var(--accent-line);
-  border-radius: 14px;
+  border-radius: 16px;
   background: var(--accent-soft);
   color: var(--ink);
   text-decoration: none;
 }
 .setup-banner:hover { border-color: var(--accent-text); text-decoration: none; }
-.setup-banner-text { font-size: 14px; line-height: 1.4; }
+.setup-banner-text {
+  max-width: 46ch;
+  font-size: 14px;
+  line-height: 1.45;
+}
 .setup-banner-cta {
-  flex: none;
+  display: inline-flex;
+  width: max-content;
+  align-items: center;
+  gap: 7px;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--accent-text);
   white-space: nowrap;
+}
+.setup-banner-cta::after {
+  content: "›";
+  font-size: 20px;
+  font-weight: 500;
+  line-height: .8;
 }
 .center-text { text-align: center; }
 .mt-24 { margin-top: 24px; }
@@ -4697,7 +5190,7 @@ nav.top {
   text-transform: uppercase;
   color: var(--mut2);
 }
-.menu-close { width: 36px; height: 36px; font-size: 22px; line-height: 1; }
+.menu-close { margin: 0; }
 
 .menu-panel a, .menu-logout, .menu-panel .menu-group > summary {
   display: block;
@@ -6739,24 +7232,17 @@ input, select, textarea { color-scheme: inherit; }
 .history-row { position: relative; }
 .history-row .history-delete {
   position: absolute;
-  top: 2px;
-  right: 2px;
+  /* Eight pixels are part of the control, not decoration: the orb's small fixed halo and its
+     focus outline finish before the card edge instead of painting across it. */
+  top: 8px;
+  right: 8px;
   /* The size is stated, not shrink-wrapped. Absolutely positioned it should hug its 44px button, and
-     it did not - it came out as wide as the card, putting the × over the title. Two numbers cost
-     nothing and cannot be argued with. */
+     it once came out as wide as the card, putting the × over the title. Two numbers cost nothing and
+     cannot be argued with. */
   width: 44px;
   height: 44px;
 }
-.history-row .plan-card-link { padding-right: 48px; }
-/* Quiet in the corner and still a 44px target: the circle only appears under a finger or a cursor.
-   A bordered button in every card corner competes with the workout for attention, and the workout is
-   what the page is for. */
-.history-row .history-delete .rbtn { border-color: transparent; background: transparent; }
-.history-row .history-delete .rbtn:hover,
-.history-row .history-delete .rbtn:focus-visible {
-  border-color: var(--accent-line);
-  background: var(--surface-2);
-}
+.history-row .plan-card-link { padding-right: 60px; }
 
 /* ---------- last session card ----------
    Four figures in a 2x2 grid: each one has room to be read at arm's length, which a row of
@@ -9149,72 +9635,45 @@ body.is-dragging-session * {
 */
 .save-float {
   position: fixed;
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(64px, .72fr) minmax(100px, 1.08fr);
   align-items: center;
-  gap: 10px;
+  gap: 5px;
   left: 50%;
   transform: translateX(-50%);
   bottom: calc(var(--bar-h) + 44px + var(--viewport-bottom, 0px) + env(safe-area-inset-bottom, 0px));
   z-index: 6;
+  width: min(292px, calc(100vw - 32px));
+  box-sizing: border-box;
   margin: 0;
-  padding: 6px;
+  padding: 5px;
   border-radius: 999px;
-  /* Opaca: la settimana le scorre sotto. */
   background: var(--panel);
   border: 1px solid var(--line);
   box-shadow: var(--shadow-panel);
 }
-.save-float .btn { margin-top: 0; white-space: nowrap; }
-
-/* ---------- due bottoni, e uno schermo stretto ----------
-
-   "Salva ma anche annulla modifiche."
-
-   Con l'annulla accanto al salva la pillola misura 469 pixel, cioe' piu' di un telefono: misurata,
-   non stimata. Le uscite facili erano togliere una parola - "Annulla" al posto di "Annulla
-   modifiche" - o togliere il "non salvato", e sono tutte e due perdite: il primo e' il testo che
-   l'atleta ha chiesto, il secondo e' l'unica cosa che dice che lo schermo e il salvato non
-   coincidono.
-
-   Quindi va a capo, e va a capo dove decidiamo noi. Lasciata libera, la riga si riempie avida - il
-   "non salvato" e l'annulla sulla prima riga e il salva da solo sulla seconda, storto. Con la base
-   al 100% l'avviso si prende la sua riga e i due bottoni restano insieme sotto, centrati.
-
-   La soglia e' la larghezza a cui smette di starci, non un telefono in particolare. */
-@media (max-width: 430px) {
-  .save-float {
-    flex-wrap: wrap;
-    justify-content: center;
-    /*
-      QUI IL CENTRAGGIO CAMBIA MEZZO, e non e' un dettaglio: e' la ragione per cui la prima stesura
-      si e' piegata in tre righe dentro 187 pixel.
-
-      Sopra, la barra e' fissa con left: 50% e torna indietro con il transform. Lo spazio che il
-      browser le concede, pero', e' quello che va da 50% al bordo destro: META' SCHERMO. Finche' la
-      riga non andava a capo non si vedeva - una riga sola piu' larga del suo spazio esce e basta -
-      ma appena le si concede di andare a capo quella meta' diventa la misura su cui decide DOVE
-      andare a capo. Misurato, non immaginato.
-
-      Da qui in giu' la barra si stende invece di essere centrata: due margini uguali, larghezza
-      automatica, e il contenuto centrato dentro. Lo spazio disponibile torna a essere lo schermo, e
-      le due righe cadono dove servono.
-    */
-    left: 12px;
-    right: 12px;
-    transform: none;
-  }
-  .save-float .save-float-warn { flex: 0 0 100%; justify-content: center; }
+.save-float .btn {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  margin-top: 0;
+  padding-inline: 9px;
+  white-space: nowrap;
+  font-size: 12px;
+  letter-spacing: .55px;
 }
-/* Piccolo e discreto: lo stesso grigio del resto delle note, e un pallino nel colore dell'accento
-   che e' l'unica cosa colorata - quanto basta perche' la riga si veda senza gridare. */
 .save-float-warn {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding-left: 8px;
+  justify-content: center;
+  gap: 5px;
+  min-width: 0;
+  height: 28px;
+  padding: 0 7px 0 2px;
+  border-right: 1px solid var(--line);
   font-family: var(--cond);
-  font-size: 11.5px;
-  letter-spacing: 1.2px;
+  font-size: 9.75px;
+  letter-spacing: .55px;
   text-transform: uppercase;
   color: var(--mut);
   white-space: nowrap;
@@ -9222,8 +9681,18 @@ body.is-dragging-session * {
 .save-float-dot {
   width: 6px;
   height: 6px;
+  flex: 0 0 6px;
   border-radius: 50%;
   background: var(--accent);
+}
+@media (max-width: 340px) {
+  .save-float {
+    width: min(284px, calc(100vw - 24px));
+    grid-template-columns: auto minmax(60px, .68fr) minmax(94px, 1.04fr);
+    gap: 4px;
+  }
+  .save-float .btn { padding-inline: 7px; font-size: 11.5px; }
+  .save-float-warn { padding-right: 5px; font-size: 9.25px; letter-spacing: .4px; }
 }
 .agenda-sport { font-size: 14px; }
 .agenda-detail { font-family: var(--cond); font-size: 12px; color: var(--mut); }
@@ -9653,7 +10122,7 @@ body.is-dragging-session * {
   maiuscoletto sembravano un "espandi" appeso a una carta vuota invece che il titolo della sezione.
 */
 .discipline-card > summary,
-.magic-fill > summary,
+.plan-import > summary,
 .magic-write > summary {
   justify-content: flex-start;
   text-align: left;
@@ -9665,15 +10134,19 @@ body.is-dragging-session * {
   color: var(--ink);
 }
 .discipline-card > summary .session-detail-mark,
-.magic-fill > summary .session-detail-mark,
+.plan-import > summary .session-detail-mark,
 .magic-write > summary .session-detail-mark {
   order: 2;
 }
 /* Le due porte non hanno il conteggio che sulle discipline spinge la freccia in fondo, quindi se
    la spinge da sola. Non nella regola sopra: li' i margini automatici diventerebbero due e lo
    spazio si dividerebbe fra il conteggio e la freccia invece di stare tutto prima del conteggio. */
-.magic-fill > summary .session-detail-mark,
+.plan-import > summary .session-detail-mark,
 .magic-write > summary .session-detail-mark { margin-left: auto; }
+.plan-import:not([open]) > summary,
+.magic-write:not([open]) > summary {
+  min-height: 54px;
+}
 .discipline-card > summary .card-fold-count {
   order: 1;
   margin-left: auto;
@@ -11463,7 +11936,7 @@ details.macro-edit[open] > summary { margin-left: -8px; }
   background: var(--metal-face);
   border: 1px solid var(--line-soft);
   border-radius: 10px;
-  box-shadow: var(--edge-lit), var(--lift-edge-xs);
+  box-shadow: var(--edge-lit), 0 3px 8px -6px rgba(0, 0, 0, .45);
   font-family: var(--cond);
   font-size: 13px;
   font-weight: 700;
@@ -11594,7 +12067,7 @@ details.macro-edit[open] > summary { margin-left: -8px; }
   background: var(--metal-face);
   border: 1px solid var(--accent-line);
   border-radius: 999px;
-  box-shadow: var(--edge-lit), var(--lift-edge-xs);
+  box-shadow: var(--edge-lit), 0 4px 10px -7px rgba(0, 0, 0, .45);
   font-family: var(--cond);
   font-size: 13px;
   font-weight: 600;
@@ -11765,3 +12238,634 @@ details.macro-edit[open] > summary { margin-left: -8px; }
 .programme-save { margin-top: 18px; }
 .programme-save > .btn { width: 100%; }
 .programme-save > .programme-help { margin-top: 8px; text-align: center; }
+
+
+/*
+  ---------- bottoni senza effetto domino ----------
+
+  La faccia metallica resta, ma il fianco a gradini no. I quattro shadow sfalsati di --lift-edge
+  facevano sembrare il bottone una pila di tessere una dietro l'altra. Le card possono continuare
+  ad avere spessore; un comando invece deve leggere come una sola superficie.
+
+  Sui bottoni restano il filo di luce, l'ombra morbida e l'eventuale glow dell'accento. Nessun
+  gradino e nessun movimento alla pressione.
+
+  button[class] ha intenzionalmente piu' specificita' delle singole classi dei controlli speciali:
+  anche i bottoni tondi, le frecce della chat e i comandi piccoli ricevono la stessa materia. .btn
+  copre inoltre link e label che nel markup fanno il mestiere di un bottone.
+*/
+button[class],
+button:not([class]),
+.btn,
+.mic-fab {
+  --solid: var(--surface-2);
+  --button-glow: 0 0 0 transparent;
+  background: var(--metal-face);
+  box-shadow:
+    var(--edge-lit),
+    var(--shadow-card),
+    var(--button-glow);
+}
+
+/* Pieni nel colore dell'atleta: stessa faccia metallica, senza fianco a gradini. */
+button.btn-primary,
+.btn.btn-primary,
+button.plan-new,
+button.plan-set-plus,
+button.chat-send,
+button.meal-send {
+  --solid: var(--accent);
+  --button-glow: var(--glow-accent-strong);
+}
+
+/* Il salto alla risposta resta illuminato, ma con il bagliore piccolo che aveva gia'. */
+button.chat-jump {
+  --solid: var(--accent);
+  --button-glow: var(--glow-accent-soft);
+}
+
+/* Distruttivi: non diventano lastre rosse. Il rosso resta nel bordo e nel testo, la faccia prende
+   solo una tinta della stessa famiglia, cosi' il rilievo si vede senza invitare alla pressione. */
+button.btn-danger,
+.btn.btn-danger,
+button.plan-card-delete-btn,
+button.badge-delete {
+  --solid: color-mix(in srgb, var(--danger) 12%, var(--surface-2));
+}
+
+/* Il microfono centrale resta una tessera scura dentro la barra, ma senza il fianco a gradini. */
+.mic-fab {
+  --solid: var(--bar);
+  --button-glow: 0 8px 18px -8px rgba(0, 0, 0, .55);
+}
+
+/* Alla pressione il bottone resta la stessa singola superficie. */
+button[class]:active,
+button:not([class]):active,
+.btn:active {
+  box-shadow:
+    var(--edge-lit),
+    var(--shadow-card),
+    var(--button-glow);
+}
+
+
+/* ---------- tutte le X sono solo una X ----------
+   Chiudere o cancellare non deve sembrare un altro bottone: il target resta 44x44 per essere
+   comodo da toccare, ma visivamente c'e' soltanto il glifo. Nessun fondo, bordo, rilievo, glow,
+   cerchio o animazione; anche lo stato active annulla la materia metallica globale dei button. */
+button.orb-x,
+label.orb-x {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  flex: 0 0 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  color: var(--ink);
+  background: transparent;
+  box-shadow: none;
+  font-size: 23px;
+  font-weight: 400;
+  line-height: 1;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: none;
+}
+.orb-x-mark {
+  display: block;
+  line-height: 1;
+  transform: none;
+}
+.orb-x:hover {
+  color: var(--ink);
+}
+button.orb-x:active {
+  background: transparent;
+  box-shadow: none;
+}
+.orb-x:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+
+/*
+  ---------- aggiungi esercizio: form multi-step ----------
+
+  Il modulo resta sotto l'elenco, quindi gli esercizi gia' presenti non spariscono mentre si
+  compila il prossimo. Titolo prima, progressione sotto, poi un solo passo alla volta. Il numero
+  di serie e' un normale input numerico: piccolo da capire, grande abbastanza da toccare.
+*/
+.plan-add-card { padding: 18px; }
+
+.plan-add.plan-add-multistep {
+  display: block;
+  margin-top: 0;
+}
+
+.plan-add-multistep fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.plan-add-head {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.plan-add-title {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.2;
+}
+
+.plan-add-progress {
+  --plan-add-progress: 33.333%;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: 100%;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 22px 0 0;
+  list-style: none;
+}
+
+.plan-add-progress::before,
+.plan-add-progress::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 0;
+  height: 4px;
+  border-radius: 999px;
+  pointer-events: none;
+}
+
+.plan-add-progress::before {
+  right: 0;
+  background: color-mix(in srgb, var(--line) 78%, transparent);
+}
+
+.plan-add-progress::after {
+  width: var(--plan-add-progress);
+  background: var(--accent);
+  box-shadow: var(--glow-accent);
+  transition: width .2s ease;
+}
+
+.plan-add-multistep[data-step="1"] .plan-add-progress { --plan-add-progress: 33.333%; }
+.plan-add-multistep[data-step="2"] .plan-add-progress { --plan-add-progress: 66.666%; }
+.plan-add-multistep[data-step="3"] .plan-add-progress { --plan-add-progress: 100%; }
+
+.plan-add-progress li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  color: var(--mut);
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+
+.plan-add-progress li:nth-child(2) { justify-content: center; }
+.plan-add-progress li:nth-child(3) { justify-content: flex-end; }
+
+.plan-add-progress-dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--field);
+  color: var(--mut2);
+  font-size: 13px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+
+.plan-add-progress li[aria-current="step"] {
+  color: var(--ink);
+  font-weight: 650;
+}
+
+.plan-add-progress li[aria-current="step"] .plan-add-progress-dot {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow: var(--glow-accent-strong);
+}
+
+.plan-add-progress li.is-done .plan-add-progress-dot {
+  border-color: var(--accent-line);
+  color: var(--accent-ink);
+}
+
+.plan-add-step-title {
+  margin-bottom: 12px;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.plan-add-step-hint {
+  margin: -4px 0 10px;
+  color: var(--mut);
+  font-size: 13px;
+}
+
+.plan-add-field {
+  display: block;
+  margin: 0;
+}
+.plan-add-field-hint {
+  display: block;
+  margin: 7px 4px 0;
+  color: var(--mut2);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.plan-add-multistep .plan-add-field > input,
+.plan-add-multistep .plan-add-field > textarea {
+  display: block;
+  width: 100%;
+  margin: 6px 0 0;
+  min-width: 0;
+  flex: none;
+}
+
+.plan-add-multistep .plan-add-field > textarea {
+  min-height: 92px;
+  resize: vertical;
+}
+
+.plan-add-multistep .plan-add-sets {
+  display: block;
+  margin: 0;
+  color: inherit;
+  font-size: inherit;
+  white-space: normal;
+}
+
+.plan-add-multistep .plan-add-sets-input {
+  width: 100%;
+  min-height: 54px;
+  margin-top: 6px;
+  padding-inline: 16px;
+  flex: none;
+  font-size: 18px;
+  font-weight: 650;
+  text-align: left;
+}
+
+.plan-add-nav {
+  display: flex;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.plan-add-nav .btn {
+  flex: 1 1 0;
+  margin: 0;
+}
+.plan-add-multistep [data-plan-add-next]::after {
+  content: "›";
+  margin-left: 8px;
+  font-size: 21px;
+  font-weight: 500;
+  line-height: .8;
+}
+
+.plan-add-multistep [data-plan-add-next],
+.plan-add-multistep [data-plan-add-back] {
+  display: none;
+}
+
+.plan-add-multistep-ready [data-plan-add-next],
+.plan-add-multistep-ready [data-plan-add-back] {
+  display: inline-flex;
+}
+
+.plan-add-multistep-ready .plan-add-step[hidden] { display: none; }
+
+@media (max-width: 360px) {
+  .plan-add-progress { gap: 4px; }
+  .plan-add-progress li { gap: 5px; font-size: 11.5px; }
+  .plan-add-progress-dot {
+    width: 27px;
+    height: 27px;
+    flex-basis: 27px;
+    font-size: 12px;
+  }
+}
+
+
+/*
+  ---------- prima creazione scheda: wizard ----------
+
+  La seconda schermata e' l'accordion del mock approvato: intestazione sempre leggibile, contenuto
+  espandibile, serie come due pillole affiancate e X identica a quella che chiude il menu laterale.
+  La progressione riusa volutamente .plan-add-progress, cioe' lo stesso componente di "Aggiungi
+  esercizio" dentro una scheda gia' esistente.
+*/
+.plan-new-link { text-decoration: none; }
+.plan-new-link:hover { text-decoration: none; }
+
+.plan-create-card { padding: 20px; }
+
+.plan-create-back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  margin: -4px 0 10px;
+  color: var(--mut);
+  font-size: 13px;
+  text-decoration: none;
+}
+.plan-create-back::before {
+  content: "‹";
+  margin-right: 7px;
+  font-size: 22px;
+  line-height: .8;
+}
+.plan-create-back:hover {
+  color: var(--accent-text);
+  text-decoration: none;
+}
+
+.plan-create-heading {
+  display: grid;
+  gap: 7px;
+  margin-bottom: 20px;
+}
+.plan-create-heading .page-title { margin: 0; }
+.plan-create-heading .muted { margin: 0; line-height: 1.5; }
+
+.plan-create-kicker {
+  font-family: var(--cond);
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: var(--accent-text);
+}
+
+/* Stessa barra di .plan-add-progress; cambiano soltanto numero di colonne e percentuale. */
+.plan-create-progress.plan-add-progress {
+  --plan-add-progress: 50%;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0 0 28px;
+}
+.plan-create-wizard[data-step="1"] .plan-create-progress { --plan-add-progress: 50%; }
+.plan-create-wizard[data-step="2"] .plan-create-progress { --plan-add-progress: 100%; }
+.plan-create-progress.plan-add-progress li:nth-child(2) { justify-content: flex-end; }
+
+.plan-create-step {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.plan-create-step-title {
+  margin-bottom: 8px;
+  color: var(--ink);
+  font-size: 20px;
+  font-weight: 700;
+}
+.plan-create-step-copy {
+  margin: 0 0 18px;
+  color: var(--mut);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+.plan-create-field {
+  display: block;
+  margin: 0;
+}
+.plan-create-field > input,
+.plan-create-field > textarea {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin: 7px 0 0;
+}
+.plan-create-field > textarea {
+  min-height: 82px;
+  resize: vertical;
+}
+
+.plan-create-exercise-list {
+  display: grid;
+  gap: 12px;
+}
+.plan-create-exercise-card {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--surface-2) 70%, transparent);
+  box-shadow: var(--edge-lit), var(--lift-edge-sm);
+}
+.plan-create-exercise-card[open] {
+  border-color: var(--accent);
+  box-shadow: var(--edge-lit), var(--lift-edge-sm), 0 0 0 1px var(--accent-line);
+}
+
+.plan-create-exercise-summary {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 18px;
+  align-items: center;
+  gap: 12px;
+  min-height: 72px;
+  padding: 13px 16px;
+  list-style: none;
+  cursor: pointer;
+  user-select: none;
+}
+.plan-create-exercise-summary::-webkit-details-marker { display: none; }
+.plan-create-exercise-summary::marker { content: ""; }
+.plan-create-exercise-summary::after {
+  content: "";
+  width: 10px;
+  height: 10px;
+  justify-self: center;
+  border-right: 2px solid var(--ink-2);
+  border-bottom: 2px solid var(--ink-2);
+  transform: rotate(45deg) translate(-2px, -2px);
+  transition: transform .16s ease;
+}
+.plan-create-exercise-card[open] > .plan-create-exercise-summary::after {
+  transform: rotate(225deg) translate(-1px, -1px);
+}
+.plan-create-exercise-summary-copy {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.plan-create-exercise-summary-name {
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 17px;
+  font-weight: 750;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.plan-create-exercise-summary-meta {
+  color: var(--mut);
+  font-size: 12.5px;
+  line-height: 1.2;
+}
+
+.plan-create-exercise-body {
+  display: grid;
+  gap: 16px;
+  padding: 15px 16px 16px;
+  border-top: 1px solid var(--line-soft);
+}
+.plan-create-exercise-name,
+.plan-create-exercise-notes {
+  min-width: 0;
+}
+
+.plan-create-set-block {
+  display: grid;
+  gap: 10px;
+}
+.plan-create-section-label {
+  padding-left: 4px;
+  font-family: var(--cond);
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: .7px;
+  text-transform: uppercase;
+  color: var(--mut2);
+}
+.plan-create-set-list {
+  display: grid;
+  gap: 8px;
+}
+.plan-create-set-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: 8px;
+}
+.plan-create-set-pill {
+  position: relative;
+  min-width: 0;
+}
+.plan-create-set-pill input {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding-right: 48px;
+  border-radius: 999px;
+}
+.plan-create-set-pill-rest input { padding-right: 78px; }
+.plan-create-set-unit {
+  position: absolute;
+  top: 50%;
+  right: 16px;
+  max-width: 68px;
+  overflow: hidden;
+  color: var(--mut);
+  font-size: 12.5px;
+  line-height: 1;
+  pointer-events: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transform: translateY(-50%);
+}
+
+/* La stessa X del menu: .orb-x fornisce target 44x44 senza disegnare un bottone. */
+button.plan-create-remove-set.orb-x {
+  align-self: center;
+  color: var(--ink);
+}
+
+.plan-create-add-set {
+  width: 100%;
+  min-height: 44px;
+  margin: 2px 0 0;
+  padding-block: 9px;
+  font-size: 13.5px;
+}
+
+.plan-create-remove-exercise-wrap {
+  padding-top: 14px;
+  border-top: 1px solid var(--line-soft);
+}
+/* Stessi colori/materiale del piccolo "Elimina" nell'ultima sessione, ma largo come nel mock. */
+button.plan-create-remove-exercise.badge-delete {
+  width: 100%;
+  min-height: 48px;
+  margin: 0;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.plan-create-add-exercise {
+  width: 100%;
+  min-height: 48px;
+  margin: 12px 0 0;
+}
+
+.plan-create-nav {
+  display: flex;
+  gap: 10px;
+  margin-top: 22px;
+}
+.plan-create-nav .btn {
+  flex: 1 1 0;
+  margin: 0;
+}
+.plan-create-wizard [data-plan-create-next],
+.plan-create-wizard [data-plan-create-back] {
+  display: none;
+}
+.plan-create-wizard-ready [data-plan-create-next],
+.plan-create-wizard-ready [data-plan-create-back] {
+  display: inline-flex;
+}
+.plan-create-wizard-ready .plan-create-step[hidden] { display: none; }
+.plan-create-wizard [data-plan-create-next]::after {
+  content: "›";
+  margin-left: 8px;
+  font-size: 21px;
+  font-weight: 500;
+  line-height: .8;
+}
+
+@media (max-width: 390px) {
+  .plan-create-card { padding: 18px; }
+  .plan-create-exercise-summary {
+    min-height: 68px;
+    padding-inline: 14px;
+  }
+  .plan-create-exercise-body { padding-inline: 14px; }
+  .plan-create-set-row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 44px;
+    gap: 6px;
+  }
+  .plan-create-set-pill input { padding-inline: 14px 42px; }
+  .plan-create-set-pill-rest input { padding-right: 68px; }
+  .plan-create-set-unit { right: 13px; font-size: 12px; }
+}

@@ -91,8 +91,13 @@ informativo senza vendor lock-in.
 | OB-1 | Un atleta può caricare il proprio storico di allenamenti (file .FIT) e consultarlo | Import di 20 file in un'unica operazione, senza errori bloccanti, con stato visibile |
 | OB-2 | L'atleta ottiene risposte AI fondate *esclusivamente* sui propri dati reali | 0 casi di accesso a dati di altri utenti; risposte che citano numeri effettivamente presenti a DB |
 | OB-3 | La dashboard restituisce una fotografia immediata del carico di allenamento | Rendering p95 < 300 ms lato server con cache calda |
-| OB-4 | Il sistema è operabile da un singolo sviluppatore | Deploy con `docker compose up`; backup e restore documentati e provati |
+| OB-4 | Il sistema è operabile da un singolo sviluppatore | Deploy su Railway dal `Dockerfile`; backup e restore documentati e provati |
 | OB-5 | Costi AI sotto controllo | Cap rigido per utente/giorno; costo medio < 0,50 €/utente attivo/mese |
+
+> **[v1.3] (2026-09-17)** OB-4 diceva «Deploy con `docker compose up`». I due file di compose sono
+> stati cancellati insieme al percorso VPS: restava un secondo modo di andare in produzione che
+> nessuno eseguiva, e due serie di istruzioni da tenere vere. Railway costruisce il `Dockerfile` — il
+> criterio (un solo sviluppatore lo sa operare) non cambia, il comando sì.
 
 ## 1.4 Perimetro: cosa è dentro, cosa è fuori
 
@@ -708,7 +713,7 @@ solo tramite interfacce di servizio ed eventi applicativi in-process.
 
 ```
                     Browser (Thymeleaf + HTMX)
-                              │ HTTPS (Caddy, TLS)
+                              │ HTTPS (TLS all'edge)
     ┌─────────────────────────▼──────────────────────────────────┐
     │ Monolite Spring Boot (Java 21)                             │
     │ ┌────────────────────────────────────────────────────────┐ │
@@ -825,7 +830,7 @@ solo tramite interfacce di servizio ed eventi applicativi in-process.
 | API docs | springdoc-openapi | 2.x | Contratti REST pronti per lo split |
 | Test | JUnit 5, Mockito, Testcontainers, ArchUnit, spring-security-test, Awaitility | — | §13 |
 | Build | Maven (wrapper) | 3.9 | Convenzioni note |
-| Runtime/Deploy | Docker + Docker Compose, Caddy | — | Deploy riproducibile, TLS automatico |
+| Runtime/Deploy | Docker (immagine), Railway | — | Deploy riproducibile, TLS gestito dalla piattaforma |
 
 ## 5.2 Le scelte discusse
 
@@ -1052,7 +1057,7 @@ Referrer-Policy: no-referrer
 Permissions-Policy: microphone=(self), geolocation=(), camera=()
 ```
 
-TLS terminato dal reverse proxy (Caddy, certificati automatici Let's Encrypt); l'app
+TLS terminato all'edge della piattaforma (Railway, certificati gestiti da lei); l'app
 riceve `X-Forwarded-*` (`server.forward-headers-strategy=framework`). La CSP senza
 `unsafe-inline` è resa possibile dagli asset self-hosted e dal divieto di script/stili
 inline nei template.
@@ -1773,27 +1778,44 @@ separati dal codice applicativo → rebuild e push incrementali da pochi MB. Ute
 non-root e JRE minimale riducono la superficie; `MaxRAMPercentage` rende la JVM
 container-aware. Vedi [`Dockerfile`](../Dockerfile).
 
-## 14.3 Topologia di deploy (Docker Compose)
+## 14.3 Topologia di deploy (Railway)
 
-Tre servizi — `caddy`, `app`, `db` — di cui **solo Caddy pubblica porte**; app e DB
-vivono sulla rete interna del compose, e la porta di management 9091 non è mai
-pubblicata. Vedi [`compose.yml`](../compose.yml) e [`DEPLOYMENT.md`](../DEPLOYMENT.md).
+Due servizi: l'applicazione, costruita dal [`Dockerfile`](../Dockerfile), e un PostgreSQL con
+TimescaleDB e pgvector. TLS e dominio li termina la piattaforma; la porta di management 9091 non è
+mai pubblicata. Vedi [`DEPLOYMENT.md §6`](../DEPLOYMENT.md).
 
-> **Perché Caddy anziché nginx.** Rinnovo automatico dei certificati e configurazione
-> TLS moderna in 5 righe — su un progetto operato da una persona, i certificati che si
-> rinnovano da soli sono un incidente in meno per sempre. L'immagine `timescaledb-ha` è
-> quella raccomandata da Timescale e include pgvector: una sola immagine ufficiale per
-> tutte le estensioni richieste, identica in test e produzione.
+> **L'immagine del database.** `timescaledb-ha` è quella raccomandata da Timescale e include
+> pgvector: una sola immagine ufficiale per tutte le estensioni richieste, identica in sviluppo,
+> test e produzione. È ciò che fa sì che "funziona in locale" voglia dire qualcosa — `V1__init.sql`
+> chiede `timescaledb` e `vector`, e un Postgres che non li ha non arriva alla seconda migrazione.
+
+> **[v1.3] (2026-09-17)** Questo paragrafo descriveva tre servizi — `caddy`, `app`, `db` — su una
+> rete interna di Docker Compose, e rimandava a un `compose.yml` che non esiste più. Il percorso VPS
+> con Caddy è stato rimosso: era una seconda produzione che nessuno eseguiva, e il costo non era il
+> file ma le due serie di istruzioni da tenere entrambe vere. Caddy era stato scelto per il rinnovo
+> automatico dei certificati su un progetto operato da una persona; quella stessa ragione, oggi, è
+> l'argomento per lasciar fare alla piattaforma. Docker resta: Railway costruisce l'immagine, e i
+> test d'integrazione avviano quella del database via Testcontainers.
 
 ## 14.4 Configurazione e profili
 
 | Profilo | Uso | Differenze |
 |---|---|---|
-| `local` | Sviluppo | Logging leggibile, Thymeleaf cache off, cookie non-Secure (niente TLS in locale) |
+| `local` | Sviluppo | Importa `.env`, logging leggibile, Thymeleaf cache off, cookie non-Secure (niente TLS in locale) |
 | `prod` | Produzione/staging | Log JSON, cache on, cookie Secure, actuator segregato |
 
 Variabili sensibili via environment: `DB_URL`, `DB_USER`, `DB_PASSWORD`,
-`OPENAI_API_KEY`, `APP_STORAGE_PATH`, `APP_AI_DAILY_BUDGET_EUR`.
+`OPENAI_API_KEY`, `APP_STORAGE_PATH`, le chiavi Strava.
+
+Le tre del database **non hanno default**: senza, l'applicazione si ferma durante l'avvio invece di
+partire contro un database che nessuno ha scelto. Sotto `local` arrivano da `.env`, che
+`application-local.properties` importa — ed è l'unico profilo che lo fa; su Railway sono variabili
+del servizio.
+
+> **[v1.3] (2026-09-17)** L'elenco citava `APP_AI_DAILY_BUDGET_EUR`, che non esiste in nessun file
+> del progetto: il tetto di spesa è a chiamate e non a euro, e si chiama `app.ai.daily-*-cap`. Ed è
+> qui che si vede il difetto di una variabile elencata e mai cablata — si legge come una manopola,
+> la si imposta, e non succede niente di visibile.
 
 ## 14.5 Backup e ripristino
 
@@ -1809,7 +1831,7 @@ Variabili sensibili via environment: `DB_URL`, `DB_USER`, `DB_PASSWORD`,
 Flyway eseguito all'avvio; strategia **roll-forward**: mai modificare migrazioni
 pubblicate, i fix sono nuove versioni. Migrazioni distruttive in due passi (expand →
 contract) per consentire rollback dell'applicativo senza rollback dello schema.
-Rilascio: tag → CI → immagine → `docker compose pull && up -d`.
+Rilascio: push su `main` → CI → Railway ricostruisce l'immagine e la sostituisce.
 
 ## 14.7 Runbook essenziale
 

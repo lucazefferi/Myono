@@ -92,8 +92,10 @@
                   th:attr="data-confirm=#{history.deleteConfirm}"
                   th:hx-post="@{'/sessions/' + ${workout.id()} + '/delete'(page=${page})}"
                   hx-target="#workout-history" hx-swap="outerHTML">
-                <button class="rbtn" type="submit"
-                        th:attr="aria-label=#{history.delete}">×</button>
+                <button class="rbtn delete-x orb-x" type="submit"
+                        th:attr="aria-label=#{history.delete}">
+                    <span class="orb-x-mark" aria-hidden="true">×</span>
+                </button>
             </form>
         </li>
     </ul>

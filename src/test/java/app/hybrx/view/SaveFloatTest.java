@@ -213,32 +213,30 @@ class SaveFloatTest {
     }
 
     /**
-     * Due bottoni non ci stanno in una riga sola su un telefono: misurata, la pillola arriva a 469
-     * pixel. Va a capo, e va a capo <b>dove decidiamo noi</b> — l'avviso sulla sua riga, i due
-     * bottoni insieme sotto.
-     *
-     * <p>E il centraggio cambia mezzo, che è la parte che non si indovina: sopra la barra è fissa con
-     * {@code left: 50%} e torna indietro con il transform, ma lo spazio che il browser le concede è
-     * quello che va da 50% al bordo destro — <b>metà schermo</b>. Finché la riga non andava a capo non
-     * si vedeva; appena le si concede di andarci, quella metà diventa la misura su cui decide dove
-     * farlo, e la pillola si piega in tre righe dentro 187 pixel.
+     * Sul telefono la barra non deve diventare una seconda bottom-bar larga quasi tutto lo schermo.
+     * Stato, annulla e salva restano sulla stessa riga: la copia breve di "Annulla" e le colonne
+     * minmax consentono di tenere i 44px di altezza dei bottoni senza farli uscire dalla pillola.
      */
     @Test
-    @DisplayName("stretta, la barra va a capo dove decidiamo noi")
-    void onANarrowScreenItWrapsWhereWeSayIt() throws IOException {
+    @DisplayName("stretta, la barra resta una sola riga compatta")
+    void onANarrowScreenItStaysCompact() throws IOException {
         String css = withoutCodeComments(read(CSS));
 
-        int narrow = css.indexOf("@media (max-width: 430px) {");
-        assertThat(narrow).as("la soglia è la larghezza a cui smette di starci").isGreaterThan(0);
-        String block = css.substring(narrow, css.indexOf("\n}", narrow));
+        int rule = css.indexOf(".save-float {");
+        assertThat(rule).isGreaterThan(0);
+        String block = css.substring(rule, css.indexOf("}", rule));
 
-        assertThat(block).contains("flex-wrap: wrap");
         assertThat(block)
-                .as("l'avviso si prende la sua riga, se no il salva resta da solo sotto, storto")
-                .contains(".save-float .save-float-warn { flex: 0 0 100%;");
-        assertThat(block)
-                .as("e il centraggio non è più left: 50%, che qui vorrebbe dire metà schermo")
-                .contains("transform: none");
+                .contains("display: grid")
+                .contains("grid-template-columns:")
+                .contains("width: min(292px, calc(100vw - 32px))")
+                .contains("transform: translateX(-50%)");
+        assertThat(css)
+                .as("lo stato separa visivamente le due azioni senza creare una seconda riga")
+                .contains(".save-float-warn {")
+                .contains("border-right: 1px solid var(--line);")
+                .as("anche sotto 340px non torna larga quasi quanto tutto lo schermo")
+                .contains("width: min(284px, calc(100vw - 24px));");
     }
 
     /**
@@ -267,6 +265,19 @@ class SaveFloatTest {
                     .as(page.file() + " ha il modulo che la barra indica")
                     .contains("id=\"" + page.formId() + "\"");
         }
+
+        String planPage = withoutMarkupComments(read(
+                Path.of("src/main/resources/templates/plan/index.html")));
+        String planBuilder = withoutMarkupComments(read(
+                Path.of("src/main/resources/templates/fragments/plan-builder.html")));
+        assertThat(planPage)
+                .as("anche la scheda palestra usa la barra condivisa")
+                .contains("~{fragments/save-bar :: floating('plan-save')}");
+        assertThat(planBuilder)
+                .as("il modulo sorvegliato vive nel frammento che viene renderizzato nella pagina")
+                .contains("id=\"plan-save\"")
+                .as("non restano i vecchi comandi permanenti di modifica e salvataggio")
+                .doesNotContain("plan-edit-btn", "plan-save-bar", "#{plan.edit}", "#{plan.saveAll}");
     }
 
     /**
@@ -284,7 +295,44 @@ class SaveFloatTest {
                         + " agganciati per attributo form")
                 .contains("field.form ? field.form.id : null");
         assertThat(js)
-                .as("e il trascinamento dice che il campo e' cambiato")
-                .contains("field.dispatchEvent(new Event('input', { bubbles: true }))");
+                .as("la barra generale resta in ascolto degli eventi del modulo")
+                .contains("document.addEventListener('input', reveal, true)")
+                .contains("document.addEventListener('change', reveal, true)");
+        assertThat(js)
+                .as("la scheda mostra la propria barra anche direttamente, senza dipendere da un evento sintetico")
+                .contains("document.querySelector('.save-float[data-watch=\"plan-save\"]')")
+                .contains("if (bar) bar.hidden = false;");
+    }
+
+    @Test
+    @DisplayName("anche le modifiche strutturali della scheda scoprono lo stesso salva")
+    void everyPlanMutationMakesTheDraftDirty() throws IOException {
+        String js = withoutCodeComments(read(JS));
+        String builder = withoutMarkupComments(read(
+                Path.of("src/main/resources/templates/fragments/plan-builder.html")));
+
+        assertThat(builder)
+                .as("nome e note appartengono al modulo sorvegliato")
+                .contains("form=\"plan-save\"")
+                .contains("data-plan-field=\"exercise-notes\"")
+                .contains("data-plan-draft-remove-exercise")
+                .contains("data-plan-draft-remove-set")
+                .contains("data-plan-draft-add-set")
+                .doesNotContain("data-plan-draft-add-exercise")
+                .contains("data-plan-add-exercise");
+
+        assertThat(js)
+                .as("togli, + serie e riordino restano locali finche' non si conferma")
+                .contains("function markDirty()")
+                .contains("markDirty();")
+                .contains("exercise.remove();")
+                .contains("setRow.remove();")
+                .contains("addDraftSet(")
+                .contains("planDrag.changed")
+                .doesNotContain("target.appendChild(row)");
+
+        assertThat(builder)
+                .as("aggiungere un esercizio e' l'eccezione: salva subito il piano corrente")
+                .contains("hx-include=\"#plan-save, [form='plan-save']\"");
     }
 }
