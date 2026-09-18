@@ -309,30 +309,20 @@
             </span>
             <span class="session-detail-mark" aria-hidden="true"></span>
         </summary>
-        <div class="plan-exercise-body">
-        <div class="plan-exercise-controls">
-            <span class="exercise-move">
-                <form method="post" data-plan-draft-move="up"
-                      th:action="@{'/plans/' + ${plan.id()} + '/exercises/' + ${exercise.id()} + '/move'}">
-                    <input type="hidden" name="direction" value="up">
-                    <button class="btn btn-quiet exercise-move-btn" type="submit"
-                            th:disabled="${ex.first}"
-                            th:attr="aria-label=#{plan.exercise.moveUp}">&#8593;</button>
-                </form>
-                <form method="post" data-plan-draft-move="down"
-                      th:action="@{'/plans/' + ${plan.id()} + '/exercises/' + ${exercise.id()} + '/move'}">
-                    <input type="hidden" name="direction" value="down">
-                    <button class="btn btn-quiet exercise-move-btn" type="submit"
-                            th:disabled="${ex.last}"
-                            th:attr="aria-label=#{plan.exercise.moveDown}">&#8595;</button>
-                </form>
-            </span>
+        <div class="plan-exercise-head-actions">
+            <button class="plan-exercise-drag" type="button" data-plan-drag-handle
+                    th:attr="aria-label=#{plan.exercise.reorder}">
+                <span class="plan-drag-dots" aria-hidden="true">
+                    <i></i><i></i><i></i><i></i><i></i><i></i>
+                </span>
+            </button>
             <form method="post" data-plan-draft-remove-exercise
                   th:action="@{'/plans/' + ${plan.id()} + '/exercises/' + ${exercise.id()} + '/delete'}">
-                <button class="btn btn-quiet" type="submit"
-                        th:text="#{plan.exercise.delete}">Remove</button>
+                <button class="plan-exercise-remove" type="submit"
+                        th:attr="aria-label=#{plan.exercise.delete}">×</button>
             </form>
         </div>
+        <div class="plan-exercise-body">
 
         <!--/*
           Edit mode: the exercise's own name and note, shown by the toggle above. Three fields
@@ -359,10 +349,13 @@
             </label>
         </div>
 
-        <p class="muted plan-set-empty" th:hidden="${!exercise.sets().isEmpty()}"
-           th:text="#{plan.set.empty}">
-            No sets yet.
-        </p>
+        <div class="plan-series-empty" th:hidden="${!exercise.sets().isEmpty()}">
+            <span class="plan-series-empty-title" th:text="#{plan.field.sets}">Sets</span>
+            <span class="plan-series-empty-icon" aria-hidden="true">
+                <i></i><i></i><i></i>
+            </span>
+            <p th:text="#{plan.set.emptyShort}">No sets yet. Add the first to start this exercise.</p>
+        </div>
 
         <ul class="plan-sets">
             <!--/*
@@ -447,12 +440,16 @@
           pagina con la voce.
         */-->
         <form class="plan-set-more" data-plan-draft-add-set
+              th:classappend="${exercise.sets().isEmpty()} ? ' plan-set-more-empty' : ''"
               th:action="@{'/plans/' + ${plan.id()} + '/exercises/' + ${exercise.id()} + '/sets'}"
               method="post">
             <button class="plan-set-plus" type="submit" th:attr="aria-label=#{plan.set.add}">
                 <span aria-hidden="true">+</span>
             </button>
-            <span class="plan-set-more-label" th:text="#{plan.set.add}">Add set</span>
+            <span class="plan-set-more-label" th:if="${exercise.sets().isEmpty()}"
+                  th:text="#{plan.set.addFirst}">Add the first set</span>
+            <span class="plan-set-more-label" th:unless="${exercise.sets().isEmpty()}"
+                  th:text="#{plan.set.add}">Add set</span>
         </form>
         </div>
     </details>
@@ -504,17 +501,15 @@
                 <span class="session-detail-mark" aria-hidden="true"></span>
             </summary>
             <div class="plan-exercise-body">
-                <div class="plan-exercise-controls">
-                    <span class="exercise-move">
-                        <button class="btn btn-quiet exercise-move-btn" type="button"
-                                data-plan-draft-move-button="up"
-                                th:attr="aria-label=#{plan.exercise.moveUp}">&#8593;</button>
-                        <button class="btn btn-quiet exercise-move-btn" type="button"
-                                data-plan-draft-move-button="down"
-                                th:attr="aria-label=#{plan.exercise.moveDown}">&#8595;</button>
-                    </span>
-                    <button class="btn btn-quiet" type="button" data-plan-draft-remove-exercise
-                            th:text="#{plan.exercise.delete}">Remove</button>
+                <div class="plan-exercise-head-actions">
+                    <button class="plan-exercise-drag" type="button" data-plan-drag-handle
+                            th:attr="aria-label=#{plan.exercise.reorder}">
+                        <span class="plan-drag-dots" aria-hidden="true">
+                            <i></i><i></i><i></i><i></i><i></i><i></i>
+                        </span>
+                    </button>
+                    <button class="plan-exercise-remove" type="button" data-plan-draft-remove-exercise
+                            th:attr="aria-label=#{plan.exercise.delete}">×</button>
                 </div>
                 <div class="plan-edit-form">
                     <input type="hidden" form="plan-save" data-plan-field="exercise-id" value="">
@@ -531,14 +526,20 @@
                                th:attr="placeholder=#{plan.field.notes},aria-label=#{plan.field.notes}">
                     </label>
                 </div>
-                <p class="muted plan-set-empty" th:text="#{plan.set.empty}">No sets yet.</p>
+                <div class="plan-series-empty">
+                    <span class="plan-series-empty-title" th:text="#{plan.field.sets}">Sets</span>
+                    <span class="plan-series-empty-icon" aria-hidden="true">
+                        <i></i><i></i><i></i>
+                    </span>
+                    <p th:text="#{plan.set.emptyShort}">No sets yet. Add the first to start this exercise.</p>
+                </div>
                 <ul class="plan-sets"></ul>
-                <div class="plan-set-more">
+                <div class="plan-set-more plan-set-more-empty">
                     <button class="plan-set-plus" type="button" data-plan-draft-add-set
                             th:attr="aria-label=#{plan.set.add}">
                         <span aria-hidden="true">+</span>
                     </button>
-                    <span class="plan-set-more-label" th:text="#{plan.set.add}">Add set</span>
+                    <span class="plan-set-more-label" th:text="#{plan.set.addFirst}">Add the first set</span>
                 </div>
             </div>
         </details>

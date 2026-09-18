@@ -1266,6 +1266,15 @@
     toBottom(false);
   });
 
+  document.addEventListener('pointerdown', function (event) {
+    var handle = event.target.closest ? event.target.closest('[data-plan-drag-handle]') : null;
+    if (handle) startExerciseDrag(event, handle);
+  }, true);
+
+  document.addEventListener('pointermove', moveExerciseDrag, true);
+  document.addEventListener('pointerup', finishExerciseDrag, true);
+  document.addEventListener('pointercancel', finishExerciseDrag, true);
+
   document.addEventListener('click', function (event) {
     if (event.target.closest && event.target.closest('#chat-jump')) {
       toBottom(true);
@@ -1598,7 +1607,7 @@
 /* ---------------------------------------------------------------------------
  * La scheda palestra resta una bozza finche' non premi "Salva modifiche".
  *
- * +, rimuovi e frecce cambiano soltanto il DOM e i campi di plan-save. Cosi' "Annulla modifiche"
+ * +, rimuovi e il grip di riordino cambiano soltanto il DOM e i campi di plan-save. Cosi' "Annulla modifiche"
  * puo' davvero ricaricare la versione del server, anche dopo aver tolto un esercizio o una serie.
  * ------------------------------------------------------------------------- */
 (function () {
@@ -1677,15 +1686,6 @@
         });
       });
 
-      exercise.querySelectorAll('[data-plan-draft-move], [data-plan-draft-move-button]')
-        .forEach(function (control) {
-          var direction = control.dataset.planDraftMove || control.dataset.planDraftMoveButton;
-          var button = control.matches('button') ? control : control.querySelector('button');
-          if (!button) return;
-          button.disabled =
-            (direction === 'up' && exerciseIndex === 0)
-            || (direction === 'down' && exerciseIndex === rows.length - 1);
-        });
       setCounter(exercise);
     });
 
@@ -1696,19 +1696,62 @@
     }
   }
 
-  function moveExercise(exercise, direction) {
-    var rows = exerciseRows();
-    var at = rows.indexOf(exercise);
-    if (at < 0) return;
-    if (direction === 'up' && at > 0) {
-      exercise.parentNode.insertBefore(exercise, rows[at - 1]);
-    } else if (direction === 'down' && at < rows.length - 1) {
-      exercise.parentNode.insertBefore(rows[at + 1], exercise);
-    } else {
-      return;
+  var planDrag = null;
+
+  function exerciseAt(y, dragged) {
+    var rows = exerciseRows().filter(function (row) { return row !== dragged; });
+    for (var i = 0; i < rows.length; i++) {
+      var rect = rows[i].getBoundingClientRect();
+      if (y < rect.top + rect.height / 2) return rows[i];
     }
-    renumber();
-    markDirty();
+    return null;
+  }
+
+  function startExerciseDrag(event, handle) {
+    var exercise = handle.closest('.plan-builder-exercise');
+    if (!exercise) return;
+    event.preventDefault();
+    planDrag = {
+      pointerId: event.pointerId,
+      handle: handle,
+      exercise: exercise,
+      changed: false
+    };
+    if (handle.setPointerCapture) handle.setPointerCapture(event.pointerId);
+    exercise.classList.add('is-dragging');
+  }
+
+  function moveExerciseDrag(event) {
+    if (!planDrag || event.pointerId !== planDrag.pointerId) return;
+    event.preventDefault();
+    var dragged = planDrag.exercise;
+    var target = exerciseAt(event.clientY, dragged);
+    var parent = dragged.parentNode;
+    var before = dragged.nextElementSibling;
+    if (target) {
+      parent.insertBefore(dragged, target);
+    } else {
+      parent.appendChild(dragged);
+    }
+    if (dragged.nextElementSibling !== before) {
+      planDrag.changed = true;
+      renumber();
+    }
+  }
+
+  function finishExerciseDrag(event) {
+    if (!planDrag || (event && event.pointerId !== planDrag.pointerId)) return;
+    var state = planDrag;
+    planDrag = null;
+    state.exercise.classList.remove('is-dragging');
+    if (state.handle.releasePointerCapture && state.handle.hasPointerCapture
+        && state.handle.hasPointerCapture(state.pointerId)) {
+      state.handle.releasePointerCapture(state.pointerId);
+    }
+    if (state.changed) {
+      renumber();
+      markDirty();
+    }
   }
 
   function addDraftSet(exercise) {
@@ -1724,11 +1767,6 @@
     var root = builder();
     if (!root || !root.contains(form)) return;
 
-    if (form.matches('[data-plan-draft-move]')) {
-      event.preventDefault();
-      moveExercise(form.closest('.plan-builder-exercise'), form.dataset.planDraftMove);
-      return;
-    }
     if (form.matches('[data-plan-draft-remove-exercise]')) {
       event.preventDefault();
       var exercise = form.closest('.plan-builder-exercise');
@@ -1790,14 +1828,6 @@
   }, true);
 
   document.addEventListener('click', function (event) {
-    var move = event.target.closest
-      ? event.target.closest('[data-plan-draft-move-button]') : null;
-    if (move) {
-      event.preventDefault();
-      moveExercise(move.closest('.plan-builder-exercise'), move.dataset.planDraftMoveButton);
-      return;
-    }
-
     var removeExercise = event.target.closest
       ? event.target.closest('button[data-plan-draft-remove-exercise]') : null;
     if (removeExercise) {

@@ -2155,6 +2155,7 @@ input[type="file"] {
   padding: 18px;
 }
 .plan-builder-exercise {
+  position: relative;
   overflow: hidden;
   border: 1px solid var(--line-soft);
   border-radius: var(--r-sm);
@@ -2217,28 +2218,71 @@ input[type="file"] {
   background:
     linear-gradient(180deg, color-mix(in srgb, var(--surface-2) 20%, transparent), transparent 35%);
 }
-.plan-exercise-controls {
-  display: flex;
+
+/* Aperto: niente frecce e niente bottone "Rimuovi". Il riordino e' un grip a sei punti; accanto,
+   la X e' l'unica azione distruttiva e quindi resta chiaramente rossa, bordo compreso. */
+.plan-exercise-head-actions {
+  position: absolute;
+  top: 15px;
+  right: 13px;
+  display: none;
   align-items: center;
-  justify-content: flex-end;
   gap: 8px;
-  margin-bottom: 16px;
+  z-index: 2;
 }
-.plan-exercise-controls form { margin: 0; }
-.exercise-move { display: inline-flex; gap: 8px; }
-.exercise-move form { margin: 0; }
-.plan-exercise-controls .exercise-move-btn {
+.plan-builder-exercise[open] > .plan-exercise-head-actions { display: flex; }
+.plan-builder-exercise[open] > .plan-exercise-summary { padding-right: 112px; }
+.plan-builder-exercise[open] > .plan-exercise-summary .session-detail-mark { display: none; }
+.plan-exercise-head-actions form { margin: 0; }
+
+.plan-exercise-drag,
+.plan-exercise-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   width: 44px;
-  min-width: 44px;
   height: 44px;
+  min-width: 44px;
   padding: 0;
+  border-radius: 50%;
+  background: var(--field);
+  box-shadow: var(--edge-lit), var(--lift-edge-xs), 0 6px 14px -8px rgba(0, 0, 0, .55);
 }
-.plan-exercise-controls > form:last-child .btn {
-  min-height: 44px;
-  padding-inline: 18px;
+.plan-exercise-drag {
+  border: 1px solid transparent;
+  color: var(--mut2);
+  cursor: grab;
+  touch-action: none;
+}
+.plan-exercise-drag:active { cursor: grabbing; }
+.plan-drag-dots {
+  display: grid;
+  grid-template-columns: repeat(2, 4px);
+  grid-template-rows: repeat(3, 4px);
+  gap: 4px;
+}
+.plan-drag-dots i {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.plan-exercise-remove {
+  border: 1px solid var(--danger);
+  color: var(--danger);
+  font-size: 27px;
+  font-weight: 400;
+  line-height: 1;
+}
+.plan-exercise-remove:hover {
+  border-color: var(--danger-ink);
   color: var(--danger-ink);
-  border-color: color-mix(in srgb, var(--danger) 42%, var(--line));
-  background: color-mix(in srgb, var(--danger) 7%, var(--field));
+  background: color-mix(in srgb, var(--danger) 8%, var(--field));
+}
+.plan-builder-exercise.is-dragging {
+  opacity: .82;
+  border-color: var(--accent);
+  box-shadow: var(--edge-lit), var(--lift-edge), var(--shadow-card);
 }
 
 /* Nome e nota: due colonne come nel mock, etichetta piccola sopra, pillola identica a prima. */
@@ -2330,11 +2374,58 @@ input[type="file"] {
   border-color: color-mix(in srgb, var(--danger) 30%, var(--line));
   background: color-mix(in srgb, var(--danger) 6%, var(--field));
 }
-.plan-set-empty { margin: 14px 0 4px; }
 .plan-builder-exercise-draft { border-color: var(--accent-line); }
 
-/* Il + resta il solo bottone forte: il testo a fianco spiega cosa aggiunge senza creare un'altra
-   pastiglia a tutta larghezza. */
+/* Empty state della seconda proposta: "SERIE", segno grafico centrale e una sola CTA leggibile.
+   Il simbolo e' CSS, quindi niente nuova icona o asset da mantenere. */
+.plan-series-empty {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  margin-top: 16px;
+  padding: 14px 14px 8px;
+  border: 1px solid var(--line-soft);
+  border-bottom: 0;
+  border-radius: var(--r-sm) var(--r-sm) 0 0;
+  background: color-mix(in srgb, var(--surface-2) 32%, transparent);
+  text-align: center;
+}
+.plan-series-empty[hidden] { display: none; }
+.plan-series-empty-title {
+  justify-self: start;
+  font-family: var(--cond);
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 1.3px;
+  text-transform: uppercase;
+  color: var(--mut2);
+}
+.plan-series-empty-icon {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: 38px;
+  margin-top: 2px;
+  color: var(--mut2);
+}
+.plan-series-empty-icon i {
+  display: block;
+  width: 6px;
+  border: 2px solid currentColor;
+  border-radius: 4px;
+  background: transparent;
+}
+.plan-series-empty-icon i:nth-child(1) { height: 18px; }
+.plan-series-empty-icon i:nth-child(2) { height: 28px; }
+.plan-series-empty-icon i:nth-child(3) { height: 38px; }
+.plan-series-empty p {
+  max-width: 290px;
+  margin: 0 0 4px;
+  color: var(--mut2);
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+
 .plan-set-more {
   display: flex;
   align-items: center;
@@ -2345,9 +2436,33 @@ input[type="file"] {
   border: 1px dashed var(--line);
   border-radius: var(--r-sm);
 }
+.plan-set-more-empty {
+  margin-top: 0;
+  padding: 10px 16px;
+  justify-content: center;
+  border-style: solid;
+  border-top-color: color-mix(in srgb, var(--line) 70%, transparent);
+  border-radius: 0 0 var(--r-sm) var(--r-sm);
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow: var(--glow-accent-strong);
+}
+.plan-set-more-empty .plan-set-plus {
+  width: 32px;
+  height: 32px;
+  flex-basis: 32px;
+  background: transparent;
+  color: inherit;
+  box-shadow: none;
+  font-size: 25px;
+}
 .plan-set-more-label {
   font-size: 13.5px;
   color: var(--mut2);
+}
+.plan-set-more-empty .plan-set-more-label {
+  color: inherit;
+  font-weight: 650;
 }
 .plan-set-plus {
   display: inline-flex;
@@ -2371,6 +2486,10 @@ input[type="file"] {
 .plan-set-plus:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
 @media (max-width: 380px) {
+  .plan-builder-exercise[open] > .plan-exercise-summary { padding-right: 104px; }
+  .plan-exercise-head-actions { right: 10px; gap: 5px; }
+  .plan-exercise-drag,
+  .plan-exercise-remove { width: 42px; height: 42px; min-width: 42px; }
   .plan-edit-form { grid-template-columns: 1fr; }
   .plan-set-edit { grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr) minmax(0, .9fr); gap: 7px; }
   .plan-field-label { font-size: 11px; }

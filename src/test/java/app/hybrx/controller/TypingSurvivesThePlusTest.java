@@ -34,7 +34,7 @@ import app.hybrx.service.UserService;
 import app.hybrx.service.WorkoutSessionService;
 
 /**
- * Quello che l'atleta ha scritto sopravvive al «+», alle frecce e alla crocetta.
+ * Quello che l'atleta ha scritto sopravvive al «+», al riordino e alla crocetta.
  *
  * <p>Ogni comando del costruttore risponde rimpiazzandolo per intero, quindi premerne uno buttava via
  * tutto il digitato non ancora salvato — <i>"risolvi il problema dei +, frecce ecc"</i>. Non era una
@@ -139,7 +139,7 @@ class TypingSurvivesThePlusTest {
 
         assertThat(builder)
                 .as("le azioni strutturali sono una bozza locale, non richieste HTMX immediate")
-                .contains("data-plan-draft-move")
+                .contains("data-plan-drag-handle")
                 .contains("data-plan-draft-remove-exercise")
                 .contains("data-plan-draft-remove-set")
                 .contains("data-plan-draft-add-set")

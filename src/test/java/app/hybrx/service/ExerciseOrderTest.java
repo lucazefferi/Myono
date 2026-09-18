@@ -73,26 +73,32 @@ class ExerciseOrderTest {
     }
 
     @Test
-    @DisplayName("the page offers up and down, and hides the one with nowhere to go")
-    void theButtonsAreThere() throws IOException {
+    @DisplayName("the page offers a drag handle instead of the two move arrows")
+    void theDragHandleIsThere() throws IOException {
         String builder = Files.readString(
                 Path.of("src/main/resources/templates/fragments/plan-builder.html"),
                 StandardCharsets.UTF_8);
+        String js = Files.readString(
+                Path.of("src/main/resources/static/js/app.js"),
+                StandardCharsets.UTF_8);
 
         assertThat(builder)
-                .contains("data-plan-draft-move=\"up\"")
-                .contains("data-plan-draft-move=\"down\"")
-                .contains("th:disabled=\"${ex.first}\"")
-                .contains("th:disabled=\"${ex.last}\"")
-                .contains("<input type=\"hidden\" name=\"direction\" value=\"up\">")
-                .contains("<input type=\"hidden\" name=\"direction\" value=\"down\">");
+                .contains("data-plan-drag-handle")
+                .contains("class=\"plan-drag-dots\"")
+                .contains("class=\"plan-exercise-remove\"")
+                .doesNotContain("data-plan-draft-move=\"up\"")
+                .doesNotContain("data-plan-draft-move=\"down\"");
 
+        assertThat(js)
+                .contains("startExerciseDrag(event, handle)")
+                .contains("document.addEventListener('pointermove', moveExerciseDrag, true)")
+                .contains("markDirty();");
+
+        // The old endpoint remains as a backwards-compatible server operation even though the
+        // enhanced builder now stages exact order and saves it in one snapshot.
         assertThat(Files.readString(
                         Path.of("src/main/java/app/hybrx/controller/TrainingPlanController.java"),
                         StandardCharsets.UTF_8))
-                .as("the direction is a word, never a position, so nothing off a form can name a "
-                        + "place in somebody's schedule")
-                .contains("@PostMapping(\"/plans/{planId}/exercises/{exerciseId}/move\")")
-                .contains("\"up\".equals(direction)");
+                .contains("@PostMapping(\"/plans/{planId}/exercises/{exerciseId}/move\")");
     }
 }
