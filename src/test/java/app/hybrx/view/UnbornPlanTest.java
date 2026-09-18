@@ -97,16 +97,17 @@ class UnbornPlanTest {
     }
 
     @Test
-    @DisplayName("su una scheda vuota non c'e' niente da eseguire, eliminare o modificare")
+    @DisplayName("su una scheda vuota non c'e' niente da eseguire, ma si puo' ancora eliminare dall'editor")
     void anEmptyScheduleHasNoCommands() {
         String markup = render(empty());
 
         assertThat(markup)
-                .as("la fila dei tre comandi non viene disegnata affatto")
+                .as("la fila delle azioni di una scheda pronta non viene disegnata")
                 .doesNotContain("plan-actions");
         assertThat(markup)
-                .as("al suo posto la riga che dice cosa fare")
-                .contains("plan-unborn");
+                .as("restano istruzioni e una via per cancellare una bozza vuota")
+                .contains("plan-unborn")
+                .contains("plan-delete-unborn");
     }
 
     @Test
