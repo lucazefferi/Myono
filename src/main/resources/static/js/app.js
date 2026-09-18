@@ -1596,10 +1596,10 @@
 
 
 /* ---------------------------------------------------------------------------
- * La scheda palestra resta una bozza finche' non premi "Salva modifiche".
+ * Le modifiche alla scheda restano una bozza finche' non premi "Salva modifiche".
  *
- * +, rimuovi e il grip di riordino cambiano soltanto il DOM e i campi di plan-save. Cosi' "Annulla modifiche"
- * puo' davvero ricaricare la versione del server, anche dopo aver tolto un esercizio o una serie.
+ * + serie, rimuovi e il grip di riordino cambiano soltanto il DOM e i campi di plan-save. Aggiungere
+ * un esercizio fa eccezione: il terzo passo lo salva subito, insieme alla bozza gia' presente.
  * ------------------------------------------------------------------------- */
 (function () {
   function builder() { return document.getElementById('plan-builder'); }
@@ -1801,35 +1801,6 @@
         markDirty();
       }
       return;
-    }
-    if (form.matches('[data-plan-draft-add-exercise]')) {
-      event.preventDefault();
-      var template = document.getElementById('plan-exercise-draft-template');
-      var target = list();
-      if (!template || !target) return;
-
-      var name = form.querySelector('[name="name"]');
-      var notes = form.querySelector('[name="notes"]');
-      var sets = form.querySelector('[name="sets"]');
-      var row = template.content.firstElementChild.cloneNode(true);
-      var rowName = row.querySelector('[data-plan-field="exercise-name"]');
-      var rowNotes = row.querySelector('[data-plan-field="exercise-notes"]');
-      var summaryName = row.querySelector('[data-plan-draft-name]');
-      rowName.value = name ? name.value : '';
-      rowNotes.value = notes ? notes.value : '';
-      summaryName.textContent = rowName.value;
-      target.appendChild(row);
-
-      var wanted = sets
-        ? Math.max(0, Math.min(12, parseInt(sets.value || '0', 10) || 0))
-        : 0;
-      for (var i = 0; i < wanted; i++) addDraftSet(row);
-
-      form.reset();
-      if (sets) sets.value = '3';
-      renumber();
-      markDirty();
-      row.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     }
   }, true);
 
@@ -3227,8 +3198,8 @@
  * Aggiungi esercizio: tre passi, senza nascondere la lista della scheda.
  *
  * Il markup e' un form normale e completo. Qui si fa solo progressive enhancement:
- * un fieldset alla volta, Avanti/Indietro e il ripristino al primo passo dopo che
- * il gestore delle bozze qui sopra ha aggiunto l'esercizio alla lista.
+ * un fieldset alla volta e Avanti/Indietro. L'ultimo submit e' invece reale: HTMX
+ * salva sul server e sostituisce il builder con la versione persistita.
  * ------------------------------------------------------------------------ */
 (function () {
   'use strict';
@@ -3253,7 +3224,7 @@
 
     if (focus) {
       var active = form.querySelector('[data-plan-add-step="' + step + '"]');
-      var field = active && active.querySelector('input, select, textarea');
+      var field = active && active.querySelector('input, textarea');
       if (field) field.focus();
     }
   }
@@ -3300,11 +3271,15 @@
     }
   });
 
-  document.addEventListener('reset', function (event) {
-    var form = event.target;
-    if (!form || !form.matches || !form.matches('[data-plan-add-multistep]')) return;
-    // form.reset() ripristina il select subito dopo l'evento; il tick mette il passo uno dopo.
-    window.setTimeout(function () { go(form, 1, false); }, 0);
+  document.body.addEventListener('htmx:afterRequest', function (event) {
+    var form = event.detail && event.detail.elt;
+    if (!form || !form.matches || !form.matches('[data-plan-add-exercise]')) return;
+    if (!event.detail.successful) return;
+
+    // The request included the complete plan-save snapshot before adding the exercise,
+    // so the floating bar would now be lying: there is no unsaved draft left.
+    var bar = document.querySelector('.save-float[data-watch="plan-save"]');
+    if (bar) bar.hidden = true;
   });
 
   document.addEventListener('DOMContentLoaded', prepareAll);

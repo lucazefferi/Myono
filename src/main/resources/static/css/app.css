@@ -12036,9 +12036,8 @@ button.orb-x:active {
   ---------- aggiungi esercizio: form multi-step ----------
 
   Il modulo resta sotto l'elenco, quindi gli esercizi gia' presenti non spariscono mentre si
-  compila il prossimo. I tre fieldset sono una normale colonna senza script; app.js li mostra uno
-  alla volta quando puo'. Il numero di serie non e' un campo libero: e' una piccola ruota
-  scrollabile che conserva anche il fallback nativo del select.
+  compila il prossimo. Titolo prima, progressione sotto, poi un solo passo alla volta. Il numero
+  di serie e' un normale input numerico: piccolo da capire, grande abbastanza da toccare.
 */
 .plan-add-card { padding: 18px; }
 
@@ -12056,8 +12055,8 @@ button.orb-x:active {
 
 .plan-add-head {
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
+  flex-direction: column;
+  align-items: stretch;
   gap: 14px;
   margin-bottom: 18px;
 }
@@ -12070,7 +12069,9 @@ button.orb-x:active {
 
 .plan-add-progress {
   display: flex;
+  width: 100%;
   align-items: center;
+  justify-content: space-between;
   gap: 7px;
   margin: 0;
   padding: 0;
@@ -12089,7 +12090,7 @@ button.orb-x:active {
 .plan-add-progress li + li::before {
   content: "";
   display: block;
-  width: 12px;
+  width: clamp(12px, 4vw, 28px);
   height: 1px;
   margin-right: 2px;
   background: var(--line);
@@ -12158,64 +12159,22 @@ button.orb-x:active {
 }
 
 .plan-add-multistep .plan-add-sets {
-  display: flex;
-  justify-content: center;
-  margin: 8px 0 4px;
+  display: block;
+  margin: 0;
   color: inherit;
   font-size: inherit;
   white-space: normal;
 }
 
-.plan-add-wheel-wrap {
-  position: relative;
+.plan-add-multistep .plan-add-sets-input {
   width: 100%;
-}
-
-.plan-add-wheel-wrap::after {
-  content: "";
-  position: absolute;
-  z-index: 2;
-  top: 50%;
-  left: 50%;
-  width: 92px;
-  height: 34px;
-  border: 1px solid var(--accent-line);
-  border-radius: 10px;
-  box-shadow: var(--glow-accent-strong);
-  pointer-events: none;
-  transform: translate(-50%, -50%);
-}
-
-.plan-add-set-wheel {
-  width: 92px;
-  height: 150px;
-  margin: 0;
-  padding: 4px;
-  overflow-y: auto;
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  background: var(--field);
-  color: var(--ink);
-  font: inherit;
+  min-height: 54px;
+  margin-top: 6px;
+  padding-inline: 16px;
+  flex: none;
   font-size: 18px;
   font-weight: 650;
-  text-align: center;
-  scrollbar-width: none;
-}
-
-.plan-add-set-wheel::-webkit-scrollbar { display: none; }
-
-.plan-add-set-wheel option {
-  min-height: 28px;
-  padding: 6px 0;
-  background: var(--field);
-  color: var(--mut);
-  text-align: center;
-}
-
-.plan-add-set-wheel option:checked {
-  background: var(--accent);
-  color: var(--on-accent);
+  text-align: left;
 }
 
 .plan-add-nav {
@@ -12240,12 +12199,6 @@ button.orb-x:active {
 }
 
 .plan-add-multistep-ready .plan-add-step[hidden] { display: none; }
-
-@media (max-width: 430px) {
-  .plan-add-head { flex-direction: column; }
-  .plan-add-progress { width: 100%; justify-content: space-between; }
-  .plan-add-progress li + li::before { width: 18px; }
-}
 
 @media (max-width: 360px) {
   .plan-add-progress-label { display: none; }

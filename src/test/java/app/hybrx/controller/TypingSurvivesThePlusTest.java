@@ -138,12 +138,16 @@ class TypingSurvivesThePlusTest {
                 StandardCharsets.UTF_8).replaceAll("(?s)<!--.*?-->", "");
 
         assertThat(builder)
-                .as("le azioni strutturali sono una bozza locale, non richieste HTMX immediate")
+                .as("riordino, rimozioni e + serie restano bozze locali")
                 .contains("data-plan-drag-handle")
                 .contains("data-plan-draft-remove-exercise")
                 .contains("data-plan-draft-remove-set")
                 .contains("data-plan-draft-add-set")
-                .contains("data-plan-draft-add-exercise")
-                .doesNotContain("hx-include=\"[form='plan-save']\"");
+                .doesNotContain("data-plan-draft-add-exercise");
+
+        assertThat(builder)
+                .as("aggiungere un esercizio salva subito anche la bozza gia' aperta")
+                .contains("data-plan-add-exercise")
+                .contains("hx-include=\"#plan-save, [form='plan-save']\"");
     }
 }

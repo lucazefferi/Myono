@@ -495,82 +495,24 @@
         </li>
     </template>
 
-    <template id="plan-exercise-draft-template">
-        <details class="plan-builder-exercise plan-builder-exercise-draft" open>
-            <summary class="plan-exercise-summary">
-                <span class="plan-exercise-number" aria-hidden="true">1</span>
-                <span class="plan-exercise-summary-copy">
-                    <span class="plan-exercise-summary-name" data-plan-draft-name>Exercise</span>
-                    <span class="plan-exercise-summary-meta" data-plan-set-count>0 sets</span>
-                </span>
-                <span class="plan-exercise-fold-control">
-                    <span class="card-fold-open" th:text="#{plan.expand}">Expand</span>
-                    <span class="card-fold-close" th:text="#{plan.collapse}">Collapse</span>
-                    <span class="session-detail-mark" aria-hidden="true"></span>
-                </span>
-            </summary>
-            <div class="plan-exercise-body">
-                <div class="plan-exercise-head-actions">
-                    <button class="plan-exercise-drag" type="button" data-plan-drag-handle
-                            th:attr="aria-label=#{plan.exercise.reorder}">
-                        <span class="plan-drag-dots" aria-hidden="true">
-                            <i></i><i></i><i></i><i></i><i></i><i></i>
-                        </span>
-                    </button>
-                    <button class="plan-exercise-remove delete-x orb-x" type="button" data-plan-draft-remove-exercise
-                            th:attr="aria-label=#{plan.exercise.delete}">
-                        <span class="orb-x-mark" aria-hidden="true">×</span>
-                    </button>
-                </div>
-                <div class="plan-edit-form">
-                    <input type="hidden" form="plan-save" data-plan-field="exercise-id" value="">
-                    <label class="plan-edit-field plan-edit-field-name">
-                        <span class="plan-field-label" th:text="#{plan.field.exercise}">Exercise</span>
-                        <input type="text" maxlength="120" required form="plan-save"
-                               data-plan-field="exercise-name"
-                               th:attr="aria-label=#{plan.field.exercise}">
-                    </label>
-                    <label class="plan-edit-field plan-edit-field-notes">
-                        <span class="plan-field-label" th:text="#{plan.field.notes}">Notes</span>
-                        <input type="text" maxlength="300" form="plan-save"
-                               data-plan-field="exercise-notes"
-                               th:attr="placeholder=#{plan.field.notes},aria-label=#{plan.field.notes}">
-                    </label>
-                </div>
-                <div class="plan-series-empty">
-                    <span class="plan-series-empty-title" th:text="#{plan.field.sets}">Sets</span>
-                    <span class="plan-series-empty-icon">
-                <span th:replace="~{fragments/icons :: icon('gym')}"></span>
-            </span>
-                    <p th:text="#{plan.set.emptyShort}">No sets yet. Add the first to start this exercise.</p>
-                </div>
-                <ul class="plan-sets"></ul>
-                <div class="plan-set-more plan-set-more-empty">
-                    <button class="plan-set-plus" type="button" data-plan-draft-add-set
-                            th:attr="aria-label=#{plan.set.add}">
-                        <span aria-hidden="true">+</span>
-                    </button>
-                    <span class="plan-set-more-label" th:text="#{plan.set.addFirst}">Add the first set</span>
-                </div>
-            </div>
-        </details>
-    </template>
-
     <!--/*
       ---------- aggiungi esercizio, in tre passi ma senza perdere la lista ----------
 
       La lista degli esercizi resta sopra e non viene sostituita dal modulo: mentre si aggiunge il
-      prossimo si continua a vedere cosa c'e' gia' nella scheda. Il modulo e' sempre lo stesso
-      data-plan-draft-add-exercise, quindi il salvataggio locale e la barra "Salva modifiche"
-      continuano a funzionare come prima.
+      prossimo si continua a vedere cosa c'e' gia' nella scheda. Al terzo passo l'esercizio viene
+      salvato subito sul server insieme alle eventuali modifiche gia' aperte nella scheda: non serve
+      premere una seconda volta il "Salva modifiche" galleggiante.
 
       Senza JavaScript i tre fieldset restano tutti visibili e il form e' ancora utilizzabile.
       app.js li trasforma in tre passi solo come progressive enhancement.
     */-->
     <div class="card plan-add-card">
-        <form class="plan-add plan-add-multistep" data-plan-draft-add-exercise
+        <form class="plan-add plan-add-multistep" data-plan-add-exercise
               data-plan-add-multistep
               th:action="@{'/plans/' + ${plan.id()} + '/exercises'}" method="post"
+              th:hx-post="@{'/plans/' + ${plan.id()} + '/exercises'}"
+              hx-target="#plan-builder" hx-swap="outerHTML"
+              hx-include="#plan-save, [form='plan-save']"
               aria-labelledby="plan-add-title">
             <div class="plan-add-head">
                 <h2 class="plan-add-title" id="plan-add-title"
@@ -598,7 +540,7 @@
                 <legend class="plan-add-step-title" th:text="#{plan.field.exercise}">Exercise</legend>
                 <label class="plan-add-field">
                     <span class="plan-field-label" th:text="#{plan.field.exercise}">Exercise</span>
-                    <input type="text" name="name" maxlength="120" required autocomplete="off"
+                    <input type="text" name="exerciseName" maxlength="120" required autocomplete="off"
                            th:attr="placeholder=#{plan.field.exercise},aria-label=#{plan.field.exercise}">
                 </label>
                 <div class="plan-add-nav plan-add-nav-next">
@@ -610,16 +552,14 @@
             <fieldset class="plan-add-step" data-plan-add-step="2">
                 <legend class="plan-add-step-title" th:text="#{plan.field.sets}">Sets</legend>
                 <p class="plan-add-step-hint" id="plan-add-sets-hint"
-                   th:text="#{plan.add.setsHint}">Scroll to choose the number of sets.</p>
-                <div class="plan-add-sets plan-add-wheel-wrap">
-                    <select class="plan-add-set-wheel" name="sets" size="5" required
-                            aria-describedby="plan-add-sets-hint"
-                            th:attr="aria-label=#{plan.field.sets}">
-                        <option th:each="count : ${#numbers.sequence(0, 12)}"
-                                th:value="${count}" th:text="${count}"
-                                th:selected="${count == 3}">3</option>
-                    </select>
-                </div>
+                   th:text="#{plan.add.setsHint}">Enter the number of sets.</p>
+                <label class="plan-add-field plan-add-sets">
+                    <span class="plan-field-label" th:text="#{plan.field.sets}">Sets</span>
+                    <input class="plan-add-sets-input" type="number" name="sets"
+                           min="0" max="12" step="1" value="3" inputmode="numeric" required
+                           aria-describedby="plan-add-sets-hint"
+                           th:attr="aria-label=#{plan.field.sets}">
+                </label>
                 <div class="plan-add-nav">
                     <button class="btn btn-secondary" type="button" data-plan-add-back
                             th:text="#{plan.add.back}">Back</button>
