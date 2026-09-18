@@ -24,8 +24,8 @@ class PlanExerciseFoldStyleTest {
     }
 
     @Test
-    @DisplayName("saved and draft exercises say Expand and Collapse beside the shared chevron")
-    void bothExerciseRowsUseTheVolumeDisclosureMarkup() throws IOException {
+    @DisplayName("saved exercises say Expand and Collapse beside the shared chevron")
+    void savedExerciseUsesTheVolumeDisclosureMarkup() throws IOException {
         String html = read(BUILDER);
 
         assertThat(html).containsSubsequence(
@@ -34,8 +34,9 @@ class PlanExerciseFoldStyleTest {
                 "class=\"card-fold-close\" th:text=\"#{plan.collapse}\"",
                 "class=\"session-detail-mark\" aria-hidden=\"true\"");
         assertThat(html.split("class=\"plan-exercise-fold-control\"", -1).length - 1)
-                .as("the saved row and the client-side draft template must stay identical")
-                .isEqualTo(2);
+                .as("new exercises are server-rendered immediately, so there is no second client-side draft row")
+                .isEqualTo(1);
+        assertThat(html).doesNotContain("plan-exercise-draft-template");
     }
 
     @Test
