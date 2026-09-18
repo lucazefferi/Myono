@@ -587,6 +587,57 @@ public class TrainingPlanService {
     private static final int MAX_REST_SECONDS = 3600;
 
     /**
+     * Creates a new schedule from a photographed one.
+     *
+     * <p>The photograph has already been read before this method starts, so this transaction only
+     * creates rows. The normal per-user, per-plan and per-exercise limits are enforced again here.
+     */
+    @Transactional
+    public Optional<UUID> createScanned(UUID userId, List<ScannedExercise> scanned) {
+        if (plans.countByUserId(userId) >= MAX_PLANS_PER_USER) {
+            log.warn("User {} is at the schedule limit; not importing another", userId);
+            return Optional.empty();
+        }
+        if (scanned == null || scanned.isEmpty()) {
+            return Optional.empty();
+        }
+
+        TrainingPlan plan = new TrainingPlan(ids.newId(), userId, "Scheda");
+        int addedExercises = 0;
+
+        for (ScannedExercise exercise : scanned) {
+            if (exercise == null || addedExercises >= MAX_EXERCISES_PER_PLAN) {
+                continue;
+            }
+
+            TrainingPlanExercise added =
+                    plan.addExercise(ids.newId(), exerciseName(exercise.name()), null);
+            int addedSets = 0;
+            if (exercise.sets() != null) {
+                for (ScannedSet set : exercise.sets()) {
+                    if (set == null || addedSets >= MAX_SETS_PER_EXERCISE) {
+                        continue;
+                    }
+                    String reps = clean(set.reps(), null, 20);
+                    added.addSet(ids.newId(), reps, set.weightKg(),
+                            rest.fillIfMissing(reps, set.restSeconds()));
+                    addedSets++;
+                }
+            }
+            addedExercises++;
+        }
+
+        if (addedExercises == 0) {
+            return Optional.empty();
+        }
+
+        plans.save(plan);
+        log.info("Imported {} exercises into new plan {} for user {}",
+                addedExercises, plan.getId(), userId);
+        return Optional.of(plan.getId());
+    }
+
+    /**
      * Appends what was read off a photograph of a schedule.
      *
      * <p>Appends rather than replaces: the athlete may be photographing the second page of a
