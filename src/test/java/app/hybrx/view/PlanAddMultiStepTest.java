@@ -80,6 +80,35 @@ class PlanAddMultiStepTest {
     }
 
     @Test
+    @DisplayName("una scheda vuota mostra uno stato vuoto utile")
+    void emptyExerciseListExplainsTheNextAction() throws IOException {
+        String markup = read(BUILDER);
+        String sheet = read(CSS);
+
+        assertThat(markup)
+                .contains("class=\"plan-exercise-empty\"")
+                .contains("plan.exercise.emptyTitle")
+                .contains("plan.exercise.emptyBody")
+                .contains("icon('gym')");
+        assertThat(sheet)
+                .contains(".plan-exercise-empty {")
+                .contains("border: 1px dashed var(--line);");
+    }
+
+    @Test
+    @DisplayName("il nome esercizio ha un placeholder e un esempio, non una ricerca")
+    void exerciseFieldHasHelpfulCopyWithoutSearch() throws IOException {
+        String markup = read(BUILDER);
+
+        assertThat(markup)
+                .contains("placeholder=#{plan.add.exercisePlaceholder}")
+                .contains("class=\"plan-add-field-hint\"")
+                .contains("plan.add.exerciseHint")
+                .doesNotContain("Cerca esercizio")
+                .doesNotContain("Search exercise");
+    }
+
+    @Test
     @DisplayName("le serie sono un input numerico, non una ruota")
     void setsAreANumberInput() throws IOException {
         String markup = read(BUILDER);
