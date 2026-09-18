@@ -294,8 +294,6 @@
              th:each="exercise, ex : ${plan.exercises()}"
              th:id="'exercise-' + ${exercise.id()}">
         <summary class="plan-exercise-summary">
-            <span class="plan-exercise-number" aria-hidden="true"
-                  th:text="${ex.index + 1}">1</span>
             <span class="plan-exercise-summary-copy">
                 <span class="plan-exercise-summary-name"
                       th:text="${exercise.name()}">Panca piana</span>
@@ -508,7 +506,7 @@
     */-->
     <div class="card plan-add-card">
         <form class="plan-add plan-add-multistep" data-plan-add-exercise
-              data-plan-add-multistep
+              data-plan-add-multistep data-step="1"
               th:action="@{'/plans/' + ${plan.id()} + '/exercises'}" method="post"
               th:hx-post="@{'/plans/' + ${plan.id()} + '/exercises'}"
               hx-target="#plan-builder" hx-swap="outerHTML"
