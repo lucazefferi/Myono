@@ -339,18 +339,24 @@
           belonging to the form at the bottom, the id among them - the server trusts no id off a
           form and looks every one up under this athlete's own plan before writing anything.
         */-->
-        <div class="plan-add plan-edit-form">
+        <div class="plan-edit-form">
             <input type="hidden" form="plan-save" data-plan-field="exercise-id"
                    th:value="${exercise.id()}"
                    th:name="'exercises[' + ${ex.index} + '].id'">
-            <input type="text" maxlength="120" required form="plan-save"
-                   data-plan-field="exercise-name"
-                   th:name="'exercises[' + ${ex.index} + '].name'" th:value="${exercise.name()}"
-                   th:attr="aria-label=#{plan.field.exercise}">
-            <input type="text" maxlength="300" form="plan-save"
-                   data-plan-field="exercise-notes"
-                   th:name="'exercises[' + ${ex.index} + '].notes'" th:value="${exercise.notes()}"
-                   th:attr="placeholder=#{plan.field.notes},aria-label=#{plan.field.notes}">
+            <label class="plan-edit-field plan-edit-field-name">
+                <span class="plan-field-label" th:text="#{plan.field.exercise}">Exercise</span>
+                <input type="text" maxlength="120" required form="plan-save"
+                       data-plan-field="exercise-name"
+                       th:name="'exercises[' + ${ex.index} + '].name'" th:value="${exercise.name()}"
+                       th:attr="aria-label=#{plan.field.exercise}">
+            </label>
+            <label class="plan-edit-field plan-edit-field-notes">
+                <span class="plan-field-label" th:text="#{plan.field.notes}">Notes</span>
+                <input type="text" maxlength="300" form="plan-save"
+                       data-plan-field="exercise-notes"
+                       th:name="'exercises[' + ${ex.index} + '].notes'" th:value="${exercise.notes()}"
+                       th:attr="placeholder=#{plan.field.notes},aria-label=#{plan.field.notes}">
+            </label>
         </div>
 
         <p class="muted plan-set-empty" th:hidden="${!exercise.sets().isEmpty()}"
@@ -376,7 +382,18 @@
             */-->
             <li th:each="set, st : ${exercise.sets()}" class="plan-set" data-plan-set
                 th:classappend="${set.isVirgin()} ? 'plan-set-blank' : ''">
-                <span class="plan-set-index" th:text="${set.position()}">1</span>
+                <div class="plan-set-head">
+                    <span class="plan-set-title">
+                        <span class="plan-set-index" th:text="${set.position()}">1</span>
+                        <span class="plan-set-word" th:text="#{plan.field.sets}">Sets</span>
+                    </span>
+                    <form class="plan-set-remove" data-plan-draft-remove-set
+                          th:action="@{'/plans/' + ${plan.id()} + '/exercises/' + ${exercise.id()}
+                                       + '/sets/' + ${set.id()} + '/delete'}" method="post">
+                        <button class="rbtn" type="submit"
+                                th:attr="aria-label=#{plan.set.delete}">×</button>
+                    </form>
+                </div>
 
                 <span class="plan-set-read">
                     <span class="plan-set-load" th:if="${set.describe() != null}"
@@ -385,34 +402,31 @@
                           th:text="${set.restSeconds()} + 's'">90s</span>
                 </span>
 
-                <!--/*
-                  The same three fields the set was created with, filled in with what it says now.
-                  Posting to the set's own address rather than to a create-and-delete pair is what
-                  keeps its place in the exercise: a set edited stays the third set.
-                */-->
                 <div class="plan-set-edit"
                      th:with="row='exercises[' + ${ex.index} + '].sets[' + ${st.index} + ']'">
                     <input type="hidden" form="plan-save" data-plan-field="set-id"
                            th:name="${row} + '.id'" th:value="${set.id()}">
-                    <input type="text" maxlength="20" form="plan-save" data-plan-field="set-reps"
-                           th:name="${row} + '.reps'" th:value="${set.reps()}"
-                           th:attr="placeholder=#{plan.field.reps},aria-label=#{plan.field.reps}">
-                    <input type="number" min="0" max="1000" step="0.5" form="plan-save"
-                           data-plan-field="set-weight"
-                           th:name="${row} + '.weightKg'" th:value="${set.weightKg()}"
-                           th:attr="placeholder=#{plan.field.weight},aria-label=#{plan.field.weight}">
-                    <input type="number" min="0" max="3600" step="15" form="plan-save"
-                           data-plan-field="set-rest"
-                           th:name="${row} + '.restSeconds'" th:value="${set.restSeconds()}"
-                           th:attr="placeholder=#{plan.field.rest},aria-label=#{plan.field.rest}">
+                    <label class="plan-set-field">
+                        <span class="plan-field-label" th:text="#{plan.field.reps}">Reps</span>
+                        <input type="text" maxlength="20" form="plan-save" data-plan-field="set-reps"
+                               th:name="${row} + '.reps'" th:value="${set.reps()}"
+                               th:attr="placeholder=#{plan.field.reps},aria-label=#{plan.field.reps}">
+                    </label>
+                    <label class="plan-set-field">
+                        <span class="plan-field-label" th:text="#{plan.field.weight}">Kg</span>
+                        <input type="number" min="0" max="1000" step="0.5" form="plan-save"
+                               data-plan-field="set-weight"
+                               th:name="${row} + '.weightKg'" th:value="${set.weightKg()}"
+                               th:attr="placeholder=#{plan.field.weight},aria-label=#{plan.field.weight}">
+                    </label>
+                    <label class="plan-set-field">
+                        <span class="plan-field-label" th:text="#{plan.field.rest}">Rest (s)</span>
+                        <input type="number" min="0" max="3600" step="15" form="plan-save"
+                               data-plan-field="set-rest"
+                               th:name="${row} + '.restSeconds'" th:value="${set.restSeconds()}"
+                               th:attr="placeholder=#{plan.field.rest},aria-label=#{plan.field.rest}">
+                    </label>
                 </div>
-
-                <form class="plan-set-remove" data-plan-draft-remove-set
-                      th:action="@{'/plans/' + ${plan.id()} + '/exercises/' + ${exercise.id()}
-                                   + '/sets/' + ${set.id()} + '/delete'}" method="post">
-                    <button class="rbtn" type="submit"
-                            th:attr="aria-label=#{plan.set.delete}">×</button>
-                </form>
             </li>
         </ul>
 
@@ -438,6 +452,7 @@
             <button class="plan-set-plus" type="submit" th:attr="aria-label=#{plan.set.add}">
                 <span aria-hidden="true">+</span>
             </button>
+            <span class="plan-set-more-label" th:text="#{plan.set.add}">Add set</span>
         </form>
         </div>
     </details>
@@ -445,22 +460,36 @@
 
     <template id="plan-set-draft-template">
         <li class="plan-set plan-set-blank plan-set-draft" data-plan-set>
-            <span class="plan-set-index">1</span>
+            <div class="plan-set-head">
+                <span class="plan-set-title">
+                    <span class="plan-set-index">1</span>
+                    <span class="plan-set-word" th:text="#{plan.field.sets}">Sets</span>
+                </span>
+                <span class="plan-set-remove">
+                    <button class="rbtn" type="button" data-plan-draft-remove-set
+                            th:attr="aria-label=#{plan.set.delete}">×</button>
+                </span>
+            </div>
             <div class="plan-set-edit">
                 <input type="hidden" form="plan-save" data-plan-field="set-id" value="">
-                <input type="text" maxlength="20" form="plan-save" data-plan-field="set-reps"
-                       th:attr="placeholder=#{plan.field.reps},aria-label=#{plan.field.reps}">
-                <input type="number" min="0" max="1000" step="0.5" form="plan-save"
-                       data-plan-field="set-weight"
-                       th:attr="placeholder=#{plan.field.weight},aria-label=#{plan.field.weight}">
-                <input type="number" min="0" max="3600" step="15" form="plan-save"
-                       data-plan-field="set-rest"
-                       th:attr="placeholder=#{plan.field.rest},aria-label=#{plan.field.rest}">
+                <label class="plan-set-field">
+                    <span class="plan-field-label" th:text="#{plan.field.reps}">Reps</span>
+                    <input type="text" maxlength="20" form="plan-save" data-plan-field="set-reps"
+                           th:attr="placeholder=#{plan.field.reps},aria-label=#{plan.field.reps}">
+                </label>
+                <label class="plan-set-field">
+                    <span class="plan-field-label" th:text="#{plan.field.weight}">Kg</span>
+                    <input type="number" min="0" max="1000" step="0.5" form="plan-save"
+                           data-plan-field="set-weight"
+                           th:attr="placeholder=#{plan.field.weight},aria-label=#{plan.field.weight}">
+                </label>
+                <label class="plan-set-field">
+                    <span class="plan-field-label" th:text="#{plan.field.rest}">Rest (s)</span>
+                    <input type="number" min="0" max="3600" step="15" form="plan-save"
+                           data-plan-field="set-rest"
+                           th:attr="placeholder=#{plan.field.rest},aria-label=#{plan.field.rest}">
+                </label>
             </div>
-            <span class="plan-set-remove">
-                <button class="rbtn" type="button" data-plan-draft-remove-set
-                        th:attr="aria-label=#{plan.set.delete}">×</button>
-            </span>
         </li>
     </template>
 
@@ -487,14 +516,20 @@
                     <button class="btn btn-quiet" type="button" data-plan-draft-remove-exercise
                             th:text="#{plan.exercise.delete}">Remove</button>
                 </div>
-                <div class="plan-add plan-edit-form">
+                <div class="plan-edit-form">
                     <input type="hidden" form="plan-save" data-plan-field="exercise-id" value="">
-                    <input type="text" maxlength="120" required form="plan-save"
-                           data-plan-field="exercise-name"
-                           th:attr="aria-label=#{plan.field.exercise}">
-                    <input type="text" maxlength="300" form="plan-save"
-                           data-plan-field="exercise-notes"
-                           th:attr="placeholder=#{plan.field.notes},aria-label=#{plan.field.notes}">
+                    <label class="plan-edit-field plan-edit-field-name">
+                        <span class="plan-field-label" th:text="#{plan.field.exercise}">Exercise</span>
+                        <input type="text" maxlength="120" required form="plan-save"
+                               data-plan-field="exercise-name"
+                               th:attr="aria-label=#{plan.field.exercise}">
+                    </label>
+                    <label class="plan-edit-field plan-edit-field-notes">
+                        <span class="plan-field-label" th:text="#{plan.field.notes}">Notes</span>
+                        <input type="text" maxlength="300" form="plan-save"
+                               data-plan-field="exercise-notes"
+                               th:attr="placeholder=#{plan.field.notes},aria-label=#{plan.field.notes}">
+                    </label>
                 </div>
                 <p class="muted plan-set-empty" th:text="#{plan.set.empty}">No sets yet.</p>
                 <ul class="plan-sets"></ul>
@@ -503,6 +538,7 @@
                             th:attr="aria-label=#{plan.set.add}">
                         <span aria-hidden="true">+</span>
                     </button>
+                    <span class="plan-set-more-label" th:text="#{plan.set.add}">Add set</span>
                 </div>
             </div>
         </details>

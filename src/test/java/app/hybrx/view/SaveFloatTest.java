@@ -213,34 +213,28 @@ class SaveFloatTest {
     }
 
     /**
-     * Due bottoni non ci stanno in una riga sola su un telefono: misurata, la pillola arriva a 469
-     * pixel. Va a capo, e va a capo <b>dove decidiamo noi</b> — l'avviso sulla sua riga, i due
-     * bottoni insieme sotto.
-     *
-     * <p>E il centraggio cambia mezzo, che è la parte che non si indovina: sopra la barra è fissa con
-     * {@code left: 50%} e torna indietro con il transform, ma lo spazio che il browser le concede è
-     * quello che va da 50% al bordo destro — <b>metà schermo</b>. Finché la riga non andava a capo non
-     * si vedeva; appena le si concede di andarci, quella metà diventa la misura su cui decide dove
-     * farlo, e la pillola si piega in tre righe dentro 187 pixel.
+     * Sul telefono la barra non deve diventare una seconda bottom-bar larga quasi tutto lo schermo.
+     * Stato, annulla e salva restano sulla stessa riga: la copia breve di "Annulla" e le colonne
+     * minmax consentono di tenere i 44px di altezza dei bottoni senza farli uscire dalla pillola.
      */
     @Test
-    @DisplayName("stretta, la barra va a capo dove decidiamo noi")
-    void onANarrowScreenItWrapsWhereWeSayIt() throws IOException {
+    @DisplayName("stretta, la barra resta una sola riga compatta")
+    void onANarrowScreenItStaysCompact() throws IOException {
         String css = withoutCodeComments(read(CSS));
 
-        int narrow = css.indexOf("@media (max-width: 430px) {");
-        assertThat(narrow).as("la soglia è la larghezza a cui smette di starci").isGreaterThan(0);
-        String block = css.substring(narrow, css.indexOf("\n}", narrow));
+        int rule = css.indexOf(".save-float {");
+        assertThat(rule).isGreaterThan(0);
+        String block = css.substring(rule, css.indexOf("}", rule));
 
-        assertThat(block).contains("flex-wrap: wrap");
         assertThat(block)
-                .as("l'avviso si prende la sua riga, se no il salva resta da solo sotto, storto")
-                .contains(".save-float .save-float-warn {")
-                .contains("flex: 0 0 100%;");
-        assertThat(block)
-                .as("la barra resta centrata ma con una larghezza esplicita, non quasi tutto lo schermo")
-                .contains("width: min(330px, calc(100vw - 28px))")
+                .contains("display: grid")
+                .contains("grid-template-columns:")
+                .contains("width: min(330px, calc(100vw - 44px))")
                 .contains("transform: translateX(-50%)");
+        assertThat(css)
+                .as("lo stato separa visivamente le due azioni senza creare una seconda riga")
+                .contains(".save-float-warn {")
+                .contains("border-right: 1px solid var(--line);");
     }
 
     /**
