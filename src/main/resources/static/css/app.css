@@ -9968,7 +9968,13 @@ body.is-dragging-session * {
   color: var(--ink-2);
 }
 /* La sagoma dentro al cerchio: poco piu' di meta', cosi' resta il bordo di respiro attorno. */
-.week-disc .ico { width: calc(var(--week-disc) * 0.57); height: calc(var(--week-disc) * 0.57); }
+/* display:block per la stessa ragione scritta sotto, su .week-sport-icon .ico: in linea, la sagoma
+   si porta dietro lo spazio della linea di base e resta alta di un paio di pixel nel cerchio. */
+.week-disc .ico {
+  display: block;
+  width: calc(var(--week-disc) * 0.57);
+  height: calc(var(--week-disc) * 0.57);
+}
 .week-disc-icon { display: inline-flex; }
 /* Una disciplina senza icona propria (bici, nuoto, trekking) tiene il nome corto, dentro lo stesso
    cerchio: tre lettere ci stanno dove una parola intera non ci starebbe. */
@@ -10245,7 +10251,7 @@ body.is-dragging-session * {
   border: 1.5px solid transparent;
   color: var(--accent-2);
 }
-.week-event-sport .ico { width: var(--week-icon); height: var(--week-icon); }
+.week-event-sport .ico { display: block; width: var(--week-icon); height: var(--week-icon); }
 
 /* Ogni disciplina e' una voce della colonna, LARGA QUANTO IL CERCHIO SOPRA.
 
@@ -10294,19 +10300,71 @@ body.is-dragging-session * {
   justify-content: center;
   border-radius: 50%;
   /*
-    IL CONTORNO E' UN'OMBRA INTERNA, NON IL BORDO. "Ispessisci leggermente i bordi del cerchio
-    sotto": il bordo qui e' largo 1,5 pixel e non e' decorativo - esiste trasparente su tutte le voci
-    per pareggiare i riquadri interni, ed e' cio' che fa cadere le due spunte sulla stessa verticale.
-    Ingrossarlo sposterebbe l'ancoraggio della spunta di mezzo pixel, cioe' scioglierebbe proprio la
-    cosa che quel bordo serve a tenere. Un'ombra interna dipinge senza occupare: due pixel di anello,
-    scatola identica, spunte dove sono sempre state.
+    L'ANELLO E' DIPINTO DAL FONDO, e non e' un vezzo: e' l'unico modo di averlo dello stesso diametro
+    del pallino sopra senza toccare la scatola.
+
+    "Cerchio di sotto stesso diametro del pallino sopra." Non lo era, e per una ragione che non si
+    sa nominare guardandola: l'anello era un'ombra interna, e un'ombra interna si dipinge dentro il
+    RIQUADRO DI RIEMPIMENTO - quindi restava dentro il bordo trasparente da un pixel e mezzo e
+    veniva venticinque dove il pallino sopra e' ventotto. Tre pixel di aria tutt'intorno, riportati
+    come "stesso diametro" e non come "sposta l'anello".
+
+    E il bordo non si puo' ingrossare per rimediare: e' largo un pixel e mezzo su TUTTE le voci,
+    trasparente, ed e' cio' che pareggia i riquadri interni e fa cadere le due spunte sulla stessa
+    verticale. Ingrossarlo sposterebbe l'ancoraggio della spunta di mezzo pixel, cioe' scioglierebbe
+    proprio la cosa che quel bordo serve a tenere.
+
+    Un fondo invece arriva al bordo ESTERNO (da qui "border-box", che qui non e' un dettaglio ma la
+    misura chiesta), non occupa spazio, e la scatola resta identica. Un gradiente radiale che tiene
+    trasparente il centro e accende gli ultimi tre pixel: l'anello.
+
+    UN SOLO STRATO, e non bordo acceso piu' ombra interna, che pure darebbe tre pixel a filo: due
+    anelli affiancati dello stesso colore lasciano fra loro la riga di antialias, e sullo schermo si
+    legge come un cerchio doppio. Visto rendendo.
+
+    Tre pixel, come la barra che lo lega al pallino: "spessore cerchio uguale a spessore linea che li
+    collega". Un anello piu' sottile del filo che lo lega faceva sembrare due cose disegnate da due
+    mani - e le due misure sono tenute in pari da un test, perche' sono scritte in due regole diverse.
+
+    E l'anello a filo e' anche cio' che rende simmetrica la strozzatura, che e' la terza cosa chiesta:
+    il raccordo entra tre pixel sopra e tre sotto, ma finche' l'anello era rientrato di un pixel e
+    mezzo, sotto se ne vedeva un pixel e mezzo in piu' che sopra.
   */
-  box-shadow: inset 0 0 0 2px var(--accent);
+  /*
+    IL COLORE PASSA DA currentColor, e non e' un vezzo nemmeno questo.
+
+    "Quando passano in settimana scorsa deve essere grigio come il pallino." Una settimana passata
+    perde il colore - il cerchio si svuota e diventa inchiostro, e c'e' gia' una regola che lo fa per
+    il pallino, la spunta e le discipline. La catena era l'unica cosa rimasta rosa in una colonna
+    tutta grigia, e con l'anello acceso diceva "questa e' di adesso" di un giorno di otto giorni fa.
+
+    Scritto var(--accent) qui dentro, quella regola non poteva arrivarci: cambia il COLORE della
+    voce, non il suo fondo. Scritto currentColor, ci arriva senza sapere che esiste una catena - e
+    ci arrivera' anche la prossima regola che spegne una colonna, che e' il punto.
+
+    L'accento sta quindi sul color di questa voce. I figli dichiarano il loro (la sagoma prende
+    --ink, la spunta pure), quindi tingere la voce tinge l'anello e il raccordo e nient'altro.
+  */
+  color: var(--accent);
+  background: radial-gradient(circle closest-side,
+      transparent calc(100% - 3px), currentColor calc(100% - 3px)) border-box;
 }
-/* "Abbassa un pelo le icone sotto in modo che stiano ben centrate nel cerchio." La sagoma nasce alta
-   di un paio di pixel perche' il suo disegno ha piu' aria sotto che sopra - e dentro un cerchio, che
-   di aria ne ha uguale da tutte le parti, quella differenza si vede. */
-.week-sport > .week-sport-done .week-sport-icon { transform: translateY(1.5px); }
+
+/* La sagoma dentro l'anello: piu' piccola e un filo piu' in basso.
+
+   "Abbassa ancora l'icona, non deve sovrapporsi al cerchio."
+
+   QUINDICI, ED E' UN CONTO E NON UN GUSTO. L'anello a tre pixel lascia un vano di ventidue, e una
+   sagoma e' un QUADRATO: un quadrato da diciassette inscritto in un cerchio da ventidue ha la
+   diagonale di ventiquattro, quindi i suoi angoli escono comunque - per questo, rimpicciolita una
+   volta, continuava a toccare. Il lato massimo che ci sta e' 22 diviso radice di due, cioe' poco
+   piu' di quindici.
+
+   NIENTE SCOSTAMENTO: "le icone devono essere belle centrate nel cerchio". Il pixel di discesa era
+   un rimedio a un guaio diverso - la sagoma toccava l'anello e si era abbassata per staccarla -
+   e una volta rimpicciolita la sagoma quel pixel restava a scentrarla, cioe' a fare il danno che
+   doveva riparare. Il centraggio lo fa gia' il flex, e lo fa esatto. */
+.week-sport > .week-sport-done .week-sport-icon .ico { width: 15px; height: 15px; }
 /* La linea che lega la sagoma al pallino sopra. Parte dal bordo di sopra e sale per lo spazio che
    separa le due voci: sei pixel di gap piu' il bordo, quindi otto.
 
@@ -10317,30 +10375,93 @@ body.is-dragging-session * {
   position: absolute;
   left: 50%;
   /*
-    "Smussa un po' gli spigoli che si creano fra la linea e i bordi dei cerchi, ispessisci
-    leggermente la linea."
+    ---------- il raccordo: "zero spigolo, deve essere una curva unica" ----------
 
-    Tre pixel invece di due, e soprattutto ENTRA nei due cerchi invece di fermarsi al loro bordo. Una
-    linea che finisce dove comincia una curva fa due angoli acuti, uno per lato: sono quelli gli
-    spigoli. Entrandoci dentro di un paio di pixel il raccordo finisce sotto l'anello, che e' pieno e
-    dello stesso colore - e quello che resta fuori sono due estremita' tonde che non incontrano
-    niente.
+    Con un disegno accanto, ed e' quello che ha chiarito la richiesta: non due capi arrotondati, ma
+    la linea che si APRE entrando nel cerchio, come una clessidra. Gli angoli da togliere non sono
+    quelli della linea - sono i due angoli acuti che la linea forma CON la curva, uno per lato, e un
+    capo tondo li lascia dove sono.
 
-    I capi sono tondi perche' la linea e' anche il pezzo che si vede in mezzo, e un rettangolo di tre
-    pixel con gli angoli vivi in mezzo a due cerchi si nota.
+    Un angolo concavo si disegna con un gradiente radiale: il cerchio trasparente sta fuori, e il
+    colore riempie il resto del quadratino - quindi il confine curva verso l'interno invece che
+    verso l'esterno. Quattro quadratini, due in alto e due in basso, e in mezzo la barra. Tutto in un
+    solo pseudo-elemento: e' un fondo a piu' strati, non quattro scatole.
+
+    ---------- e i numeri, che qui non sono a occhio ----------
+
+    "Una curva unica" vuol dire una cosa precisa: il cerchietto del raccordo deve essere TANGENTE
+    alla barra da una parte e al cerchio grande dall'altra. Se e' piu' piccolo i due non si toccano e
+    resta una tacca; se e' piu' grande entra nel cerchio e taglia, e nel punto in cui esce si vede lo
+    spigolo - che e' esattamente cio' che e' stato chiesto di togliere. Tangente in tutti e due i
+    punti: la sagoma passa dalla barra al cerchio senza un vertice, e il contorno e' una linea sola.
+
+    Il raggio non si sceglie, si ricava. Vita a meta' del vuoto (tre pixel sopra e tre sotto, che e'
+    "strozzatura simmetrica"), barra larga tre, cerchi da ventotto: il centro del raccordo sta a
+    1,5+R dall'asse, e la tangenza al cerchio grande vuole che disti 14+R dal suo centro. Viene
+    R = 3,81. E' anche il piu' largo possibile: sopra quel valore la bocca del raccordo si RESTRINGE
+    invece di allargarsi, quindi 3,81 e' insieme "zero spigolo" e "piu' raccordo" - non c'e' da
+    scegliere fra le due. 3,85 e non 3,81 perche' a filo esatto, fra due curve che si sfiorano, resta
+    il capello di antialias: un centesimo di sovrapposizione lo chiude e lo spigolo che introduce e'
+    sotto il pixel.
+
+    Bocca del raccordo: 7,6 pixel dove tocca il cerchio, contro i tre della barra.
+
+    LA BARRA VA OLTRE IL RACCORDO, ed entra nei due cerchi. Serve a non lasciare un capello di
+    trasparenza lungo il punto di tangenza - dove due curve si sfiorano l'antialias non e' d'accordo
+    con nessuna delle due.
+
+    Sotto entra di tre, che e' lo spessore dell'anello: un mezzo pixel piu' in giu' e spunterebbe nel
+    vuoto del cerchio come un trattino.
+
+    Sopra entra di UNO E MEZZO, e i due numeri sono diversi perche' i due cerchi lo sono. Il pallino
+    di sopra e' pieno solo finche' la settimana e' questa: in una settimana passata si svuota e resta
+    il suo bordo, un pixel e mezzo. Con tre pixel di barra, gli altri uno e mezzo restavano dentro il
+    cerchio vuoto - un dentino appeso all'arco, visibile in un colpo d'occhio la prima volta che si
+    e' guardata una settimana scorsa. La barra si accorcia dall'alto (e' l'unico strato che si
+    accorcia: la scatola e i quattro raccordi restano dove sono, se no si scioglie la tangenza).
+
+    Lo scostamento e' -10,5 e non -9 perche' un elemento assoluto si ancora al riquadro INTERNO del
+    genitore, e il genitore ha un bordo da un pixel e mezzo.
   */
-  top: -11px;
-  width: 3px;
-  height: 13px;
-  margin-left: -1.5px;
-  border-radius: 999px;
-  background: var(--accent);
+  top: -10.5px;
+  height: 12px;
+  width: 10.7px;
+  margin-left: -5.35px;
+  background:
+    /* la barra, in mezzo, per tutta l'altezza */
+    linear-gradient(currentColor, currentColor) 50% 100% / 3px calc(100% - 1.5px) no-repeat,
+    /*
+      I due raccordi verso il cerchio di sopra, e il centro del cerchio trasparente sta nell'angolo
+      del quadratino che guarda l'ASSE DEL RACCORDO - fuori dalla barra e all'altezza della vita. La
+      prima stesura lo metteva nell'angolo opposto e il risultato non era un raccordo smussato: era
+      una freccia rivolta in giu' - il colore restava nel cuneo lontano dal centro invece di
+      circondarlo. Visto rendendo, e in un colpo d'occhio.
+    */
+    radial-gradient(circle at 0 100%, transparent 3.85px, currentColor 3.85px) 0 2.47px / 3.85px 3.53px no-repeat,
+    radial-gradient(circle at 100% 100%, transparent 3.85px, currentColor 3.85px) 100% 2.47px / 3.85px 3.53px no-repeat,
+    /* e i due verso l'anello di sotto, specchiati */
+    radial-gradient(circle at 0 0, transparent 3.85px, currentColor 3.85px) 0 calc(100% - 2.47px) / 3.85px 3.53px no-repeat,
+    radial-gradient(circle at 100% 0, transparent 3.85px, currentColor 3.85px) 100% calc(100% - 2.47px) / 3.85px 3.53px no-repeat;
 }
+
 .week-sport-icon { display: inline-flex; align-items: center; justify-content: center; color: var(--ink); }
 .week-sport-icon .ico {
   width: var(--week-icon);
   height: var(--week-icon);
   vertical-align: 0;
+  /*
+    BLOCCO, E NON IN LINEA. "Le icone devono essere belle centrate nel cerchio": non lo erano, e la
+    ragione non stava nel disegno - i quattro disegni hanno l'inchiostro centrato nel loro riquadro,
+    misurato. Stava qui: una sagoma in linea si appoggia alla linea di base, e sotto la linea di base
+    la riga tiene lo spazio per le pance delle lettere anche dove lettere non ce ne sono. Due pixel e
+    mezzo di vuoto SOTTO la sagoma, dentro una scatola che poi viene centrata: la scatola e' centrata
+    e la sagoma no, e si vede come un'icona che scappa in alto.
+
+    Misurato, non visto: la voce andava da 163 a 191 e la sagoma da 167 a 182, cioe' quattro pixel
+    sopra e nove sotto. Da blocco non c'e' linea di base e non c'e' riga, e la sagoma torna al centro
+    del cerchio da sola - qui e in ogni altro punto in cui questa icona compare.
+  */
+  display: block;
 }
 /* Una disciplina senza icona propria tiene il nome breve, condensato come prima. */
 .week-sport-name { display: block; font-family: var(--cond); font-size: 12px; }

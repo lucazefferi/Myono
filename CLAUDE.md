@@ -158,6 +158,21 @@ element borrowed from the form vocabulary for a non-form job has to zero the glo
 form of this and of the `var()`-in-a-custom-property trap is the same: **the failures that survive
 longest are the ones that render.**
 
+**An inline `<svg>` reserves the descender space under it.** It sits on the baseline, and the line
+box keeps room below for the descenders of letters that are not there — so a 15px icon lives in a
+~20px box, and a flex parent centres *the box*. The icon reads 2.5px high inside its circle, which
+gets reported as "not quite centred" and invites a `translateY` that centres nothing and breaks the
+next size change. `display: block` on the svg removes the line box. Two rounds of nudging were spent
+on this before it was measured; the nudge was still there, making it worse, when the real cause was
+found.
+
+**An inset `box-shadow` stops at the padding box.** It paints inside the border, so a ring drawn that
+way on an element with a 1.5px transparent border comes out 3px narrower than a sibling of the same
+width — reported as "make it the same diameter", not as "move the ring". A `background` with
+`border-box` reaches the outer edge and still occupies nothing. And use one layer, not a lit border
+plus an inset shadow: two rings of the same colour side by side leave the antialiasing seam between
+them, which reads as a double circle.
+
 **Never nest `#{...}` inside the arguments of another `#{...}`.** It is not a valid expression, and
 the failure is the worst shape available: Thymeleaf stops rendering **mid-page**, the response
 arrives truncated **with status 200**, and the script tag at the foot of the layout never arrives —

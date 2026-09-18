@@ -7948,6 +7948,12 @@ compariva e il cerchio no.
 
 ### La rifinitura, e perché l'anello non è un bordo
 
+> **[v50] Superata.** Il giro dopo ha disfatto due delle tre cose scritte qui: l'anello non è più
+> un'ombra interna (restava tre pixel più stretto del pallino sopra) e la sagoma non scende più di un
+> pixel e mezzo (era alta per un'altra ragione, e il rimedio la scentrava). Quello che segue è come
+> stavano le cose il 15 settembre; per come stanno adesso, e per perché quella diagnosi era
+> sbagliata, vedi la voce 50.
+
 *«Abbassa un pelo le icone sotto in modo che stiano ben centrate nel cerchio, e smussa un po' gli
 spigoli che si creano tra la linea e i bordi dei cerchi; ispessisci leggermente la linea e i bordi
 del cerchio sotto.»*
@@ -8016,3 +8022,128 @@ centinaia di caratteri, quell'alternanza ripetuta ricorre una volta per caratter
 esaurisce la pila. **`StackOverflowError`, non una prova rossa** — cioè un guasto che sembra un guasto
 dello strumento. Una scansione lineare scritta a mano non ha quel problema e per giunta riconosce i
 blocchi di testo (`"""`) invece di spezzarli in mezzo.
+
+---
+
+## 2026-09-18 (50) — La clessidra: quattro correzioni a una forma di ventotto pixel
+
+*«Strozzatura simmetrica tra sopra e sotto.» «Le icone devono essere belle centrate nel cerchio.»
+«Cerchio di sotto stesso diametro del pallino sopra, spessore cerchio uguale a spessore linea che li
+collega.» «Più raccordo, zero spigolo, deve essere una curva unica.» «Quando passano in settimana
+scorsa deve essere grigio come il pallino.»*
+
+Cinque messaggi su una forma che occupa ventotto pixel per sessanta: il collegamento fra le due
+attività fatte nello stesso giorno, nella striscia della settimana. Vale una voce non per la forma —
+è finita bene ed è un dettaglio — ma perché **ogni richiesta era esatta e la mia diagnosi precedente
+era sbagliata in tre casi su quattro**, e i tre errori sono dello stesso tipo.
+
+### «Stesso diametro del pallino sopra»: erano tre pixel che nessuno sa nominare
+
+L'anello era dipinto con `box-shadow: inset`, scelto apposta perché non tocca la scatola. Un'ombra
+interna però si dipinge dentro il **riquadro di riempimento**: restava dentro il bordo trasparente da
+un pixel e mezzo e veniva **venticinque dove il pallino sopra è ventotto**. Guardandolo non si vede
+un'ombra rientrata: si vede un cerchio più piccolo, ed è esattamente così che è stato riportato.
+
+Il bordo non si poteva ingrossare per rimediare — è quello che pareggia i riquadri interni e fa
+cadere le due spunte sulla stessa verticale, e allargarlo avrebbe sciolto proprio la cosa che serve a
+tenere. Ma si poteva **dipingere dal fondo**: un fondo arriva al bordo *esterno* (`border-box`), non
+occupa spazio, e la scatola resta identica. Un gradiente radiale che tiene trasparente il centro e
+accende gli ultimi tre pixel.
+
+Un solo strato, e non bordo acceso più ombra interna — che pure darebbe tre pixel a filo: **due
+anelli affiancati dello stesso colore lasciano fra loro la riga di antialias**, e sullo schermo si
+legge come un cerchio doppio. Visto rendendo, dopo averlo scritto nell'altro modo.
+
+### «Strozzatura simmetrica»: non era la strozzatura, era l'anello
+
+Il raccordo entrava tre pixel e mezzo sopra e tre e mezzo sotto — simmetrico, misurato. Ma *sotto*
+c'era l'anello rientrato di un pixel e mezzo, quindi sotto se ne vedeva un pixel e mezzo in più che
+sopra. **Portato l'anello a filo, la simmetria è venuta da sé**: la stessa correzione ha risposto a
+due richieste che sembravano separate.
+
+### «Belle centrate»: non era il disegno
+
+Il primo rimedio, tre giorni fa, era stato abbassare la sagoma di un pixel e mezzo perché *«il suo
+disegno ha più aria sotto che sopra»*. Non è vero: i quattro disegni hanno l'inchiostro **centrato
+nel loro riquadro**, misurato sul tracciato. Quel pixel e mezzo era un rimedio a un guaio diverso — la
+sagoma toccava l'anello — e una volta rimpicciolita la sagoma restava lì a scentrarla, cioè a fare il
+danno che doveva riparare.
+
+La causa vera stava altrove: **una sagoma in linea si appoggia alla linea di base**, e sotto la linea
+di base la riga tiene lo spazio per le pance delle lettere anche dove lettere non ce ne sono. Due
+pixel e mezzo di vuoto *sotto* la sagoma, dentro una scatola che poi viene centrata: la scatola è
+centrata e la sagoma no. `display: block` toglie la riga e la sagoma torna al centro da sola — qui e
+in ogni altro punto in cui quelle icone compaiono.
+
+**Misurato, non visto:** la voce andava da 163 a 191 e la sagoma da 167 a 182, cioè quattro pixel
+sopra e nove sotto. A occhio era «un po' storta», e a occhio si sarebbe corretta con un altro
+`translateY` — il terzo strato di rimedio sullo stesso sintomo.
+
+### «Zero spigolo, una curva unica»: il raggio non si sceglie, si ricava
+
+La richiesta ha una risposta esatta. Il cerchietto del raccordo deve essere **tangente alla barra da
+una parte e al cerchio grande dall'altra**: più piccolo e i due non si toccano — resta una tacca; più
+grande ed entra nel cerchio tagliandolo, e nel punto in cui esce c'è lo spigolo che è stato chiesto
+di togliere. Con la vita a metà del vuoto, il centro del raccordo sta a (barra/2 + R) dall'asse e la
+tangenza vuole che disti (raggio + R) dal centro del cerchio: **R = 3,81** per cerchi da ventotto,
+barra da tre, vuoto da sei.
+
+E c'è un fatto che ha chiuso la discussione fra *«più raccordo»* e *«zero spigolo»*, che sembravano
+tirare in direzioni opposte: **sopra il valore di tangenza la bocca del raccordo si restringe invece
+di allargarsi.** Il raggio tangente è anche il più largo possibile. Non c'era da scegliere.
+
+*(3,85 e non 3,81 perché a filo esatto, fra due curve che si sfiorano, resta il capello di antialias:
+un centesimo di sovrapposizione lo chiude e lo spigolo che introduce sta sotto il pixel.)*
+
+### «Grigio come il pallino»: una regola che non poteva arrivarci
+
+Una settimana passata perde il colore — il cerchio si svuota e diventa inchiostro — e c'è **già** una
+regola che lo fa per il pallino, per la spunta e per le discipline. La catena era l'unica cosa rimasta
+rosa in una colonna tutta grigia: con l'anello acceso diceva «questa è di adesso» di un giorno di otto
+giorni fa.
+
+Quella regola cambia il **colore** della voce, non il suo fondo. Scritto `var(--accent)` dentro il
+gradiente non poteva arrivarci; scritto `currentColor` ci arriva **senza sapere che esiste una
+catena** — e ci arriverà anche la prossima regola che spegne una colonna. Le regole che spengono sono
+tre e nessuna sa di questa forma.
+
+Lo stesso passaggio ha tirato fuori un difetto che nella settimana corrente non si poteva vedere: la
+barra entrava **tre pixel** nel cerchio di sopra, e va bene finché quel cerchio è pieno. In una
+settimana passata si svuota e resta il suo bordo, un pixel e mezzo: gli altri uno e mezzo restavano
+dentro il cerchio vuoto, **un dentino appeso all'arco**. La barra adesso si accorcia dall'alto — ed è
+l'unico strato che si accorcia, perché scatola e raccordi devono restare dove sono o si scioglie la
+tangenza.
+
+### La prova: geometria, non numeri
+
+`BothDoneShowTogetherTest` fissava `height: 13px` e `box-shadow: inset 0 0 0 2px`. Era **rossa prima
+di cominciare**, su valori che il giro precedente aveva già spostato — e il modo più economico di
+rifarla verde è cancellare l'asserzione. È il difetto che questo progetto conosce (*una prova che
+pinza una costante che si muove si rompe da sola*) nella sua forma peggiore: su una forma che è
+cambiata quattro volte in tre giorni, *tutti* i numeri si muovono insieme, perché dipendono l'uno
+dall'altro.
+
+Adesso verifica le **proprietà**, e ricava i numeri dalle misure che stanno nel foglio di stile:
+
+- il raggio del raccordo è tangente (formula chiusa, tolleranza sei centesimi) — e mai *sotto* la
+  tangenza, che è il lato in cui resta la tacca;
+- la vita cade a metà del vuoto, dove il vuoto è il `gap` della colonna, che sta in **un'altra
+  regola**: chi lo cambia sposta la vita senza accorgersene;
+- l'anello è spesso quanto la barra — due misure in due regole diverse, che niente teneva in pari;
+- l'anello arriva al bordo esterno (`border-box`), che è il modo meccanico di dire «stesso diametro
+  del pallino»;
+- anello e raccordo dipingono con `currentColor`, che è il modo meccanico di dire «si spegne con la
+  colonna».
+
+Cambiare il diametro del cerchio o il vuoto fra le voci adesso **non rompe** la prova: la fa
+ricalcolare, e se il foglio di stile non ha seguito, la prova dice il numero nuovo.
+
+### Il metodo, che è l'unica cosa trasferibile
+
+Cinque richieste, e tre volte la diagnosi a occhio era sbagliata: l'ombra rientrata, la linea di base,
+la barra dentro il cerchio vuoto. Tutte e tre trovate **rendendo e misurando** — la pagina in
+Chromium headless, `getBoundingClientRect` scritto in un `<pre>` in fondo, lo scatto guardato a
+ingrandimento sei. Nessuna delle tre si vedeva nel diff, e tutte e tre erano **evidenti** nel numero.
+È la stessa regola che questo progetto ha già scritto per le icone disegnate a mano: *se il risultato
+è una cosa che si guarda, si verifica guardandola* — con il seguito che questo giro aggiunge, *e dove
+l'occhio dice «un po' storto» si misura, perché l'occhio non sa dire di quanto né perché.*
