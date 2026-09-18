@@ -351,8 +351,8 @@
 
         <div class="plan-series-empty" th:hidden="${!exercise.sets().isEmpty()}">
             <span class="plan-series-empty-title" th:text="#{plan.field.sets}">Sets</span>
-            <span class="plan-series-empty-icon" aria-hidden="true">
-                <i></i><i></i><i></i>
+            <span class="plan-series-empty-icon">
+                <span th:replace="~{fragments/icons :: icon('gym')}"></span>
             </span>
             <p th:text="#{plan.set.emptyShort}">No sets yet. Add the first to start this exercise.</p>
         </div>
@@ -528,9 +528,9 @@
                 </div>
                 <div class="plan-series-empty">
                     <span class="plan-series-empty-title" th:text="#{plan.field.sets}">Sets</span>
-                    <span class="plan-series-empty-icon" aria-hidden="true">
-                        <i></i><i></i><i></i>
-                    </span>
+                    <span class="plan-series-empty-icon">
+                <span th:replace="~{fragments/icons :: icon('gym')}"></span>
+            </span>
                     <p th:text="#{plan.set.emptyShort}">No sets yet. Add the first to start this exercise.</p>
                 </div>
                 <ul class="plan-sets"></ul>
