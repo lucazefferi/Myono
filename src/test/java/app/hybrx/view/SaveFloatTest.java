@@ -229,12 +229,14 @@ class SaveFloatTest {
         assertThat(block)
                 .contains("display: grid")
                 .contains("grid-template-columns:")
-                .contains("width: min(330px, calc(100vw - 44px))")
+                .contains("width: min(292px, calc(100vw - 32px))")
                 .contains("transform: translateX(-50%)");
         assertThat(css)
                 .as("lo stato separa visivamente le due azioni senza creare una seconda riga")
                 .contains(".save-float-warn {")
-                .contains("border-right: 1px solid var(--line);");
+                .contains("border-right: 1px solid var(--line);")
+                .as("anche sotto 340px non torna larga quasi quanto tutto lo schermo")
+                .contains("width: min(284px, calc(100vw - 24px));");
     }
 
     /**
@@ -275,7 +277,7 @@ class SaveFloatTest {
                 .as("il modulo sorvegliato vive nel frammento che viene renderizzato nella pagina")
                 .contains("id=\"plan-save\"")
                 .as("non restano i vecchi comandi permanenti di modifica e salvataggio")
-                .doesNotContain("plan-edit-btn", "plan-save-bar");
+                .doesNotContain("plan-edit-btn", "plan-save-bar", "#{plan.edit}", "#{plan.saveAll}");
     }
 
     /**
@@ -295,5 +297,32 @@ class SaveFloatTest {
         assertThat(js)
                 .as("e il trascinamento dice che il campo e' cambiato")
                 .contains("field.dispatchEvent(new Event('input', { bubbles: true }))");
+    }
+
+    @Test
+    @DisplayName("anche le modifiche strutturali della scheda scoprono lo stesso salva")
+    void everyPlanMutationMakesTheDraftDirty() throws IOException {
+        String js = withoutCodeComments(read(JS));
+        String builder = withoutMarkupComments(read(
+                Path.of("src/main/resources/templates/fragments/plan-builder.html")));
+
+        assertThat(builder)
+                .as("nome e note appartengono al modulo sorvegliato")
+                .contains("form=\"plan-save\"")
+                .contains("data-plan-field=\"exercise-notes\"")
+                .contains("data-plan-draft-remove-exercise")
+                .contains("data-plan-draft-remove-set")
+                .contains("data-plan-draft-add-set")
+                .contains("data-plan-draft-add-exercise");
+
+        assertThat(js)
+                .as("aggiungi, togli e riordina restano locali finche' non si conferma")
+                .contains("function markDirty()")
+                .contains("markDirty();")
+                .contains("exercise.remove();")
+                .contains("setRow.remove();")
+                .contains("addDraftSet(")
+                .contains("target.appendChild(row)")
+                .contains("planDrag.changed");
     }
 }

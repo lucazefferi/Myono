@@ -46,18 +46,13 @@
          th:text="#{${successKey}(${successArgs})}">Written.</div>
 
     <!--/*
-      "Modifica scheda". A checkbox and CSS, like the drawer and the colour selector: pressing it
-      turns every exercise and every set into its own small form, and pressing it again turns them
-      back. No script, so it works on the gym's connection and needs no exception in the
-      Content-Security-Policy.
+      La scheda non ha piu' uno stato "modifica" separato e non ha un "Salva scheda" permanente.
+      Nome, note, esercizi e serie sono direttamente modificabili; la barra condivisa
+      "Non salvato / Annulla / Salva modifiche" resta hidden e compare soltanto al primo cambiamento.
 
-      It sits here, ahead of the cards, because the CSS that reveals the forms uses the sibling
-      combinator - inside the first card it could not reach the exercises below it.
-
-      The forms exist in the page either way and each posts on its own. That is the point of the
-      whole thing: before this there was no route that could change an exercise or a set, only add
-      and remove, so correcting a weight meant deleting the set and adding another - and the edit
-      either vanished or reordered the schedule.
+      I campi reali sono legati a plan-save, mentre aggiunte, rimozioni e riordino sono bozze locali
+      che chiamano markDirty() in app.js. Cosi' qualunque strada usata per cambiare la scheda porta
+      allo stesso punto: o si conferma una volta sola, oppure "Annulla" ricarica la verita' del server.
     */-->
     <!--/*
       Le due porte dell'intelligenza artificiale, in cima e chiuse.
@@ -438,11 +433,11 @@
 
           Non manda piu' niente: la riga di campi non sta piu' qui sotto in attesa di essere spedita,
           la riga di campi e' la serie. Questo apre una riga vergine in fondo e l'atleta ci scrive
-          dentro; tutto viene scritto insieme da "Salva scheda".
+          dentro; tutto resta una bozza finche' compare e viene premuto "Salva modifiche".
 
-          Prima era "AGGIUNGI SERIE", un bottone pieno largo quanto la carta - cioe' largo quanto
-          "Salva scheda", il comando piu' gridato della pagina per l'azione piu' ripetitiva che ci
-          sia. Il cerchio pesa quanto una serie in piu', che e' quello che e'.
+          Prima era "AGGIUNGI SERIE", un bottone pieno largo quanto la carta. Il cerchio pesa quanto
+          una serie in piu', mentre la conferma dell'intera scheda resta nel salva flottante che
+          compare solo quando c'e' davvero qualcosa da confermare.
 
           Il testo resta come aria-label: un cerchio con dentro un "+" non dice niente a chi legge la
           pagina con la voce.

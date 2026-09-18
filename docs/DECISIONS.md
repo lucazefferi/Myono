@@ -8194,3 +8194,24 @@ globale dei bottoni metallici altrimenti riapparirebbe durante la pressione.
 
 Resta soltanto l'outline di focus da tastiera, che e' un'indicazione di accessibilita' e non una
 superficie permanente del comando.
+
+---
+
+## 2026-09-18 (55) — La scheda si salva solo quando e' diventata una bozza
+
+La pagina della singola scheda segue la stessa regola della sezione obiettivi: **nessun comando
+permanente "Modifica scheda" o "Salva scheda"**. I campi sono modificabili direttamente e la barra
+con `NON SALVATO / ANNULLA / SALVA MODIFICHE` parte `hidden`.
+
+La barra compare al primo cambiamento del modulo `plan-save` — nome, nota, ripetizioni, kg,
+recupero — e anche per le modifiche strutturali che non generano da sole un evento di form:
+aggiungere o togliere un esercizio, aggiungere o togliere una serie, riordinare. Queste operazioni
+restano nel DOM come bozza e chiamano `markDirty()`; nessuna viene spedita prima della conferma.
+
+`Annulla` ricarica la pagina e ripristina la versione del server. `Salva modifiche` spedisce una
+sola snapshot della scheda. Il tasto `Esegui scheda` viene disabilitato mentre esiste una bozza,
+per evitare di avviare una versione diversa da quella salvata.
+
+La barra condivisa era troppo larga sul telefono: da **330 px** scende a **292 px** massimi
+(`284 px` sotto 340 px), con gap e padding ridotti. Rimane una sola riga e continua a stare sopra
+la bottom bar, ma non sembra piu' una seconda barra di navigazione.
