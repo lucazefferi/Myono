@@ -85,11 +85,11 @@ class HistoryDeleteTest {
     }
 
     /**
-     * Delete X controls use the same treatment as every close X: the dark metal face, thin border
-     * and raised edge used by the secondary "Save the exercise" button. No danger tint or glow.
+     * Delete X controls use the same treatment as every close X: only the glyph is visible.
+     * The 44px target remains, with no background, border, shadow or danger tint.
      */
     @Test
-    @DisplayName("the history delete X uses the shared secondary-button treatment")
+    @DisplayName("the history delete X is only a glyph inside an invisible target")
     void itUsesTheSharedDeleteX() throws IOException {
         String fragment = read(FRAGMENT);
         String css = read(STYLESHEET);
@@ -102,9 +102,9 @@ class HistoryDeleteTest {
                 .contains("label.orb-x {")
                 .contains("width: 44px;")
                 .contains("height: 44px;")
-                .contains("border: 1px solid var(--line);")
-                .contains("background: var(--metal-face);")
-                .contains("var(--lift-edge)")
+                .contains("border: 0;")
+                .contains("background: transparent;")
+                .contains("box-shadow: none;")
                 .doesNotContain("button.delete-x {");
     }
 }

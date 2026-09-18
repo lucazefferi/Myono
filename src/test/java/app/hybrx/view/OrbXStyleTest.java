@@ -13,9 +13,8 @@ import org.junit.jupiter.api.Test;
 /**
  * Every literal X control is one component.
  *
- * <p>Its visual reference is the secondary "Save the exercise" button: dark metal face, thin border
- * and the same raised edge. The X itself is centered in the 44px target. There is deliberately no
- * glow, sheen animation, rotation or destructive red variant.
+ * <p>The visible control is deliberately just the X. The 44px box remains as an invisible touch
+ * target, but it has no face, border, shadow, glow, circle or animation.
  */
 class OrbXStyleTest {
 
@@ -49,31 +48,35 @@ class OrbXStyleTest {
     }
 
     @Test
-    @DisplayName("X controls use the same metal, border and lift as Save the exercise")
-    void xMatchesTheSecondarySaveButtonMaterial() throws IOException {
+    @DisplayName("X controls keep a 44px target but draw no button surface")
+    void xIsOnlyAVisibleGlyph() throws IOException {
         String css = read(APP);
         int start = css.indexOf("button.orb-x,");
         String rule = css.substring(start, css.indexOf('}', start));
 
         assertThat(rule)
-                .contains("--solid: var(--surface-2);")
                 .contains("width: 44px;")
                 .contains("height: 44px;")
-                .contains("border: 1px solid var(--line);")
-                .contains("background: var(--metal-face);")
-                .contains("var(--edge-lit)")
-                .contains("var(--lift-edge)")
-                .contains("var(--shadow-card)");
+                .contains("border: 0;")
+                .contains("border-radius: 0;")
+                .contains("background: transparent;")
+                .contains("box-shadow: none;")
+                .doesNotContain("var(--metal-face)")
+                .doesNotContain("var(--lift-edge)")
+                .doesNotContain("var(--shadow-card)");
     }
 
     @Test
-    @DisplayName("the X stays centered and carries no glow or animation")
-    void xHasNoGlowOrAnimation() throws IOException {
+    @DisplayName("the X has no glow, rotation or pressed button face")
+    void xHasNoEffects() throws IOException {
         String css = read(APP);
 
         assertThat(css)
                 .contains(".orb-x-mark {")
                 .contains("transform: none;")
+                .contains("button.orb-x:active {")
+                .contains("background: transparent;")
+                .contains("box-shadow: none;")
                 .doesNotContain(".orb-x::before")
                 .doesNotContain(".orb-x::after")
                 .doesNotContain("rotate(90deg)")

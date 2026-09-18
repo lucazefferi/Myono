@@ -8179,3 +8179,18 @@ Quando l'esercizio e' aperto, grip di riordino e X sono stati spostati nel corpo
 occupavano l'angolo destro del summary e costringevano a nascondere il chevron: su mobile non c'era
 spazio per mostrare anche `RIDUCI`. Ora il comando di apertura/chiusura resta sempre leggibile e i
 due comandi di modifica hanno una riga propria subito sotto.
+
+---
+
+## 2026-09-18 (54) — Le X non sono bottoni visivi
+
+La scelta della voce 52 e' stata ritirata: le X **non** riprendono piu' la materia di “Salva
+l'esercizio”. In tutti i punti dell'applicazione si vede soltanto il glifo `×`.
+
+Il target resta 44×44 per non ridurre l'area da toccare, ma il suo contenitore e' invisibile:
+`background: transparent`, `border: 0`, `box-shadow: none`, nessun cerchio, glow, tinta danger
+o animazione. Lo stato `:active` ribadisce fondo trasparente e assenza di ombra, perche' la regola
+globale dei bottoni metallici altrimenti riapparirebbe durante la pressione.
+
+Resta soltanto l'outline di focus da tastiera, che e' un'indicazione di accessibilita' e non una
+superficie permanente del comando.

@@ -11995,13 +11995,12 @@ button:not([class]):active,
 }
 
 
-/* ---------- tutte le X come "Salva l'esercizio" ----------
-   Una sola regola per chiudere e cancellare: stessa faccia metallica scura, stesso bordo sottile e
-   stesso rilievo del bottone secondario usato per "Salva l'esercizio". La X resta al centro di un
-   target 44x44; niente glow, niente riflessi aggiunti, niente rotazioni e nessuna tinta danger. */
+/* ---------- tutte le X sono solo una X ----------
+   Chiudere o cancellare non deve sembrare un altro bottone: il target resta 44x44 per essere
+   comodo da toccare, ma visivamente c'e' soltanto il glifo. Nessun fondo, bordo, rilievo, glow,
+   cerchio o animazione; anche lo stato active annulla la materia metallica globale dei button. */
 button.orb-x,
 label.orb-x {
-  --solid: var(--surface-2);
   display: inline-grid;
   place-items: center;
   width: 44px;
@@ -12011,14 +12010,11 @@ label.orb-x {
   flex: 0 0 44px;
   margin: 0;
   padding: 0;
-  border: 1px solid var(--line);
-  border-radius: 50%;
+  border: 0;
+  border-radius: 0;
   color: var(--ink);
-  background: var(--metal-face);
-  box-shadow:
-    var(--edge-lit),
-    var(--lift-edge),
-    var(--shadow-card);
+  background: transparent;
+  box-shadow: none;
   font-size: 23px;
   font-weight: 400;
   line-height: 1;
@@ -12032,10 +12028,13 @@ label.orb-x {
   transform: none;
 }
 .orb-x:hover {
-  border-color: var(--accent-line);
-  color: var(--accent-text);
+  color: var(--ink);
+}
+button.orb-x:active {
+  background: transparent;
+  box-shadow: none;
 }
 .orb-x:focus-visible {
   outline: 2px solid var(--accent);
-  outline-offset: 3px;
+  outline-offset: 2px;
 }
