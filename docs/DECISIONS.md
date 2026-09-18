@@ -8215,3 +8215,26 @@ per evitare di avviare una versione diversa da quella salvata.
 La barra condivisa era troppo larga sul telefono: da **330 px** scende a **292 px** massimi
 (`284 px` sotto 340 px), con gap e padding ridotti. Rimane una sola riga e continua a stare sopra
 la bottom bar, ma non sembra piu' una seconda barra di navigazione.
+
+---
+
+## 2026-09-18 (56) — La barra della scheda non compariva: app.js si fermava prima
+
+Il problema non era il markup della barra ne' il deploy. In `app.js` i quattro listener del drag
+degli esercizi erano stati inseriti per errore **dentro il modulo della chat**, mentre
+`moveExerciseDrag` e `finishExerciseDrag` sono dichiarate piu' avanti, in un'altra IIFE.
+
+Il browser valutava subito
+`document.addEventListener('pointermove', moveExerciseDrag, true)`: in quello scope il nome non
+esisteva, quindi lanciava un `ReferenceError` e interrompeva l'esecuzione del file. Di conseguenza
+tutto cio' che veniva dopo non partiva, compreso il controller della barra
+`NON SALVATO / ANNULLA / SALVA MODIFICHE` e la logica che trasforma aggiunte/rimozioni in bozze.
+Per questo in produzione le X e "Aggiungi esercizio" continuavano a fare POST immediati.
+
+I listener del drag ora sono nello stesso modulo e **dopo** le funzioni che usano. In piu'
+`markDirty()` scopre direttamente la barra `data-watch="plan-save"`, e gli input/change della
+scheda chiamano `markDirty()` direttamente. Quindi la visibilita' del salva non dipende piu' da un
+evento sintetico sul campo snapshot.
+
+Aggiunto un test d'ordine: il binding di `moveExerciseDrag` deve comparire nel file soltanto dopo
+la sua dichiarazione. Questo protegge proprio il tipo di errore che spezzava l'intero script.

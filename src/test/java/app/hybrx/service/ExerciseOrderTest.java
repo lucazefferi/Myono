@@ -94,6 +94,13 @@ class ExerciseOrderTest {
                 .contains("document.addEventListener('pointermove', moveExerciseDrag, true)")
                 .contains("markDirty();");
 
+        int declaration = js.indexOf("function moveExerciseDrag(event)");
+        int binding = js.indexOf("document.addEventListener('pointermove', moveExerciseDrag, true)");
+        assertThat(declaration)
+                .as("the drag listener must be bound only after its function exists in the same module")
+                .isGreaterThan(0)
+                .isLessThan(binding);
+
         // The old endpoint remains as a backwards-compatible server operation even though the
         // enhanced builder now stages exact order and saves it in one snapshot.
         assertThat(Files.readString(

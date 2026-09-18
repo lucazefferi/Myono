@@ -295,8 +295,13 @@ class SaveFloatTest {
                         + " agganciati per attributo form")
                 .contains("field.form ? field.form.id : null");
         assertThat(js)
-                .as("e il trascinamento dice che il campo e' cambiato")
-                .contains("field.dispatchEvent(new Event('input', { bubbles: true }))");
+                .as("la barra generale resta in ascolto degli eventi del modulo")
+                .contains("document.addEventListener('input', reveal, true)")
+                .contains("document.addEventListener('change', reveal, true)");
+        assertThat(js)
+                .as("la scheda mostra la propria barra anche direttamente, senza dipendere da un evento sintetico")
+                .contains("document.querySelector('.save-float[data-watch=\"plan-save\"]')")
+                .contains("if (bar) bar.hidden = false;");
     }
 
     @Test

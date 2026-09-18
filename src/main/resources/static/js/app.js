@@ -1266,15 +1266,6 @@
     toBottom(false);
   });
 
-  document.addEventListener('pointerdown', function (event) {
-    var handle = event.target.closest ? event.target.closest('[data-plan-drag-handle]') : null;
-    if (handle) startExerciseDrag(event, handle);
-  }, true);
-
-  document.addEventListener('pointermove', moveExerciseDrag, true);
-  document.addEventListener('pointerup', finishExerciseDrag, true);
-  document.addEventListener('pointercancel', finishExerciseDrag, true);
-
   document.addEventListener('click', function (event) {
     if (event.target.closest && event.target.closest('#chat-jump')) {
       toBottom(true);
@@ -1635,8 +1626,8 @@
   function markDirty() {
     var form = saveForm();
     if (!form) return;
-    var marker = form.querySelector('input[name="snapshot"]');
-    if (marker) marker.dispatchEvent(new Event('input', { bubbles: true }));
+    var bar = document.querySelector('.save-float[data-watch="plan-save"]');
+    if (bar) bar.hidden = false;
     disableExecute();
   }
 
@@ -1754,6 +1745,21 @@
     }
   }
 
+  /*
+   * Questi listener devono vivere NELLO STESSO modulo delle funzioni che chiamano.
+   * Erano finiti per errore nel modulo della chat, centinaia di righe prima: il browser arrivava a
+   * "moveExerciseDrag" mentre quel nome non esisteva ancora in quello scope, lanciava ReferenceError
+   * e interrompeva app.js. Tutto cio' che veniva dopo — inclusa la barra salva modifiche — non veniva
+   * mai inizializzato. Qui le funzioni sono gia' dichiarate e il binding e' sicuro.
+   */
+  document.addEventListener('pointerdown', function (event) {
+    var handle = event.target.closest ? event.target.closest('[data-plan-drag-handle]') : null;
+    if (handle) startExerciseDrag(event, handle);
+  }, true);
+  document.addEventListener('pointermove', moveExerciseDrag, true);
+  document.addEventListener('pointerup', finishExerciseDrag, true);
+  document.addEventListener('pointercancel', finishExerciseDrag, true);
+
   function addDraftSet(exercise) {
     var template = document.getElementById('plan-set-draft-template');
     var target = exercise.querySelector('.plan-sets');
@@ -1869,7 +1875,7 @@
   document.addEventListener('input', function (event) {
     var field = event.target;
     if (field && field.form && field.form.id === 'plan-save') {
-      disableExecute();
+      markDirty();
     }
     if (!field || field.getAttribute('data-plan-field') !== 'exercise-name') return;
     var exercise = field.closest('.plan-builder-exercise');
@@ -1880,7 +1886,7 @@
   document.addEventListener('change', function (event) {
     var field = event.target;
     if (field && field.form && field.form.id === 'plan-save') {
-      disableExecute();
+      markDirty();
     }
   }, true);
 })();
