@@ -8238,3 +8238,17 @@ evento sintetico sul campo snapshot.
 
 Aggiunto un test d'ordine: il binding di `moveExerciseDrag` deve comparire nel file soltanto dopo
 la sua dichiarazione. Questo protegge proprio il tipo di errore che spezzava l'intero script.
+
+---
+
+## 2026-09-18 (57) — I bottoni non hanno piu' l'effetto domino
+
+L'effetto “domino” veniva dai livelli sfalsati di `--lift-edge`: su un bottone sembravano piu'
+tessere sovrapposte. I controlli ora restano una sola superficie.
+
+La faccia metallica rimane. Sui bottoni restano `--edge-lit`, l'ombra morbida
+`--shadow-card` e, dove previsto, il glow dell'accento. Il grip dell'esercizio e i piccoli
+controlli del programma hanno perso allo stesso modo il `--lift-edge-xs`.
+
+Anche `:active` non scala piu' il bottone e non cambia il numero di strati: durante la pressione
+la geometria resta ferma. Le card e le tessere non interattive mantengono invece il loro spessore.
