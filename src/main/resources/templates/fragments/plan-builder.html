@@ -269,6 +269,12 @@
         <p class="muted plan-unborn" th:if="${plan.isEmpty()}" th:text="#{plan.unborn}">
             Name it and add the first exercise: it can be run once it has one.
         </p>
+        <form class="plan-delete-form plan-delete-unborn" th:if="${plan.isEmpty()}"
+              th:action="@{'/plans/' + ${plan.id()} + '/delete'}"
+              method="post" th:attr="data-confirm=#{plan.deleteConfirm}">
+            <button class="btn btn-danger" type="submit"
+                    th:text="#{plan.delete}">Delete schedule</button>
+        </form>
     </div>
 
     <!--/*
