@@ -2268,16 +2268,20 @@ input[type="file"] {
   background: currentColor;
 }
 .plan-exercise-remove {
-  border: 1px solid var(--danger);
-  color: var(--danger);
+  /* Stessa finitura del bottone "Elimina": fondo rosso traslucido, bordo rosso e testo rosso.
+     La forma resta circolare; cambia solo il trattamento distruttivo. */
+  background: rgba(255, 92, 92, .1);
+  border: 1px solid rgba(255, 92, 92, .5);
+  color: var(--danger-ink);
+  box-shadow: 0 0 12px rgba(255, 92, 92, .18);
   font-size: 27px;
   font-weight: 400;
   line-height: 1;
 }
 .plan-exercise-remove:hover {
-  border-color: var(--danger-ink);
+  border-color: rgba(255, 92, 92, .72);
   color: var(--danger-ink);
-  background: color-mix(in srgb, var(--danger) 8%, var(--field));
+  background: rgba(255, 92, 92, .14);
 }
 .plan-builder-exercise.is-dragging {
   opacity: .82;
@@ -11981,7 +11985,8 @@ button.btn-danger,
 .btn.btn-danger,
 button.plan-card-delete-btn,
 button.badge-delete,
-button.rbtn {
+button.rbtn,
+button.plan-exercise-remove {
   --solid: color-mix(in srgb, var(--danger) 12%, var(--surface-2));
 }
 
