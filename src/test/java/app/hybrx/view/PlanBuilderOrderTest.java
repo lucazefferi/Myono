@@ -38,25 +38,17 @@ class PlanBuilderOrderTest {
     }
 
     @Test
-    @DisplayName("the camera and the writer come first, then the name, then the exercises")
-    void theTwoDoorsComeFirst() throws IOException {
+    @DisplayName("the importer is gone from the editor; the writer stays before name and exercises")
+    void onlyTheWriterStaysInTheBuilder() throws IOException {
         String markup = builder();
 
-        int scan = markup.indexOf("id=\"magic-fill\"");
         int write = markup.indexOf("id=\"magic-write\"");
         int name = markup.indexOf("id=\"plan-name\"");
         int exercises = markup.indexOf("plan-builder-exercise");
 
-        assertThat(scan).as("the scanner is in the page").isGreaterThan(-1);
-        assertThat(scan)
-                .as("read a schedule comes before have Hybrx write it")
-                .isLessThan(write);
-        assertThat(write)
-                .as("both come before the schedule's name")
-                .isLessThan(name);
-        assertThat(name)
-                .as("the name comes before the exercises")
-                .isLessThan(exercises);
+        assertThat(markup).doesNotContain("id=\"magic-fill\"");
+        assertThat(write).isGreaterThan(-1).isLessThan(name);
+        assertThat(name).isLessThan(exercises);
     }
 
     /**
@@ -65,20 +57,13 @@ class PlanBuilderOrderTest {
      * scripting off, and one tap opens either of them.
      */
     @Test
-    @DisplayName("both sections are folds, and neither is open to begin with")
-    void bothAreClosedFolds() throws IOException {
+    @DisplayName("the Hybrx writer stays a closed fold")
+    void writerIsAClosedFold() throws IOException {
         String markup = builder();
 
         assertThat(markup)
-                .as("the same fold used by the workout's add-an-exercise and by the disciplines")
-                .contains("<details class=\"card card-fold magic-fill\"")
-                .contains("<details class=\"card card-fold magic-write\"");
-        assertThat(markup)
-                .as("no section is left hanging open in the markup")
-                .doesNotContain("card-fold magic-fill\" id=\"magic-fill\" open")
-                .doesNotContain("card-fold magic-write\" id=\"magic-write\" open");
-        assertThat(markup)
-                .as("each fold carries the arrow the other folds use")
+                .contains("<details class=\"card card-fold magic-write\"")
+                .doesNotContain("card-fold magic-write\" id=\"magic-write\" open")
                 .contains("session-detail-mark");
     }
 
@@ -88,13 +73,12 @@ class PlanBuilderOrderTest {
      * (the scanner's keys and the photo limit's) is the camera - and reopens the right one.
      */
     @Test
-    @DisplayName("a failure reopens the section it came from")
-    void theFailingSectionReopens() throws IOException {
+    @DisplayName("a writing failure reopens the writer")
+    void aWritingFailureReopensTheWriter() throws IOException {
         String markup = builder();
 
         assertThat(markup).contains(
-                "open=${scanError != null and !#strings.startsWith(scanError, 'plan.write')}");
-        assertThat(markup).contains(
                 "open=${scanError != null and #strings.startsWith(scanError, 'plan.write')}");
-    }
-}
+        assertThat(markup).doesNotContain(
+                "open=${scanError != null and !#strings.startsWith(scanError, 'plan.write')}");
+    }}

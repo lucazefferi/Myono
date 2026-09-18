@@ -130,7 +130,7 @@ class PlanCardFoldTest {
         // altre pieghe, e qui invece va in fondo.
         assertThat(css.substring(rule, css.indexOf('{', rule)))
                 .as("the schedule's two doors share the rule rather than copying it")
-                .contains(".magic-fill > summary")
+                .contains(".plan-import > summary")
                 .contains(".magic-write > summary");
 
         assertThat(css).contains(".discipline-card > summary .session-detail-mark,");

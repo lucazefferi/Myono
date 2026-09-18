@@ -80,6 +80,7 @@ public class TrainingPlanController {
     @GetMapping("/plans")
     public String list(Model model) {
         model.addAttribute("plans", plans.all(currentUser.get().id()));
+        model.addAttribute("scanAvailable", vision.isAvailable());
         return "plan/list";
     }
 
@@ -190,6 +191,39 @@ public class TrainingPlanController {
     public String delete(@PathVariable UUID planId) {
         plans.delete(currentUser.get().id(), planId);
         return "redirect:/plans";
+    }
+
+    /**
+     * Imports a photographed schedule from the library as a brand-new plan.
+     *
+     * <p>The slow vision request happens before the short database transaction that stores the
+     * imported plan, so reading a photo never holds a connection from the application pool.
+     */
+    @PostMapping("/plans/import")
+    public String importPlan(
+            @RequestParam(value = "photo", required = false) List<MultipartFile> photos,
+            RedirectAttributes redirect) {
+
+        UUID userId = currentUser.get().id();
+        if (photoLimit.blocks(userId, photos)) {
+            redirect.addFlashAttribute("scanError", "photo.error.tooMany");
+            return "redirect:/plans#nuova";
+        }
+
+        ScannedSchedule scanned = read(userId, photos);
+        if (!scanned.isRead()) {
+            if (scanned.messageKey() != null) {
+                redirect.addFlashAttribute("scanError", scanned.messageKey());
+            }
+            return "redirect:/plans#nuova";
+        }
+
+        return plans.createScanned(userId, scanned.exercises())
+                .map(id -> "redirect:/plans/" + id)
+                .orElseGet(() -> {
+                    redirect.addFlashAttribute("scanError", "plan.scan.error.couldNotCreate");
+                    return "redirect:/plans#nuova";
+                });
     }
 
     /**

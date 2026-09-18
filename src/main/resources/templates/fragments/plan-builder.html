@@ -55,67 +55,15 @@
       allo stesso punto: o si conferma una volta sola, oppure "Annulla" ricarica la verita' del server.
     */-->
     <!--/*
-      Le due porte dell'intelligenza artificiale, in cima e chiuse.
+      La porta dell'intelligenza artificiale resta in cima e chiusa.
 
-      Prima erano due carte aperte fra il nome della scheda e gli esercizi, e si leggevano come il
-      corpo della pagina invece che come due scorciatoie: chi apre una scheda per aggiungere una serie
-      scorreva oltre una fotocamera e un questionario per arrivarci. Sono .card-fold come "aggiungi un
-      esercizio" nell'allenamento e come le discipline negli obiettivi - stesso comando, stesso posto,
-      stessa freccia.
+      L'importazione da foto e' stata spostata nella libreria, accanto a "Crea una nuova scheda",
+      perche' ora crea una nuova scheda invece di modificare quella aperta. Qui resta soltanto la
+      scrittura di Hybrx, ancora piegata per non spingere in basso nome ed esercizi.
 
-      Si aprono da sole quando l'errore e' loro: la chiave dice quale delle due ha fallito
-      (plan.write.* la scrittura, tutto il resto la scansione), e un messaggio d'errore sopra una
-      sezione chiusa e' un messaggio senza il modulo che lo ha prodotto.
+      Si apre da sola quando fallisce una richiesta plan.write.*, cosi' l'errore resta accanto al
+      modulo che lo ha prodotto.
     */-->
-    <!--/*
-      Reads a photo of an existing schedule and appends what it says - a real read by the model,
-      see ScheduleVisionService. The image is sent with the request and never stored: no file, no
-      column, nothing to delete afterwards.
-
-      hx-encoding is required for the file to travel at all; without it HTMX would url-encode the
-      form and send the filename instead of the photo.
-    */-->
-    <details class="card card-fold magic-fill" id="magic-fill" th:if="${scanAvailable}"
-             th:attr="open=${scanError != null and !#strings.startsWith(scanError, 'plan.write')}
-                           ? 'open' : null">
-        <summary>
-            <span th:text="#{plan.scan.heading}">Read a schedule</span>
-            <span class="session-detail-mark" aria-hidden="true"></span>
-        </summary>
-        <!--/* Two warnings rather than one paragraph, because they are two different mistakes and both
-             were made: scanning a whole week into one card, and trusting the names the camera read. */-->
-        <p class="muted" th:text="#{plan.scan.explain}">
-            Photograph an existing schedule and its exercises are added here.
-        </p>
-        <p class="muted scan-warning" th:text="#{plan.scan.oneDay}">One day at a time.</p>
-        <p class="muted scan-warning" th:text="#{plan.scan.check}">Check the names afterwards.</p>
-
-        <form th:action="@{'/plans/' + ${plan.id()} + '/scan'}" method="post"
-              enctype="multipart/form-data" class="magic-fill-form"
-              th:hx-post="@{'/plans/' + ${plan.id()} + '/scan'}"
-              hx-encoding="multipart/form-data"
-              hx-target="#plan-builder" hx-swap="outerHTML"
-              hx-indicator="#scan-status">
-            <!--/* multiple: a schedule is routinely two sheets, or a few screenshots of an app.
-                 They are read together as pages of one document, not as separate scans. */-->
-            <label class="magic-fill-drop" for="magic-fill-photo">
-                <input type="file" id="magic-fill-photo" name="photo" accept="image/*" multiple required>
-                <span th:text="#{plan.scan.upload}">Choose one or more photos</span>
-            </label>
-            <p class="magic-fill-chosen" hidden th:attr="data-many=#{photo.chosen.many}"></p>
-            <p class="magic-fill-hint muted" th:text="#{plan.scan.hint}">
-                Up to 4 images, never stored.
-            </p>
-            <!--/* Shown by HTMX for exactly as long as the request is in flight. It says the model
-                 is reading, and it stops saying so when the model has answered - unlike the timed
-                 message it replaces, which was a fixed pause in front of a form that read nothing. */-->
-            <p class="magic-fill-status htmx-indicator waiting-wrap" id="scan-status">
-                <th:block th:replace="~{fragments/waiting :: wait('barbell', #{plan.scan.analyzing})}"></th:block>
-            </p>
-            <button class="btn btn-secondary" type="submit" th:text="#{plan.scan.submit}">Read it</button>
-        </form>
-    </details>
-
     <!--/*
       ---------- "scrivila tu, Hybrx" ----------
 
