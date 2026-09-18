@@ -43,12 +43,10 @@
                 One schedule per session. Nothing here counts towards your training load.
             </p>
         </div>
-        <form th:action="@{/plans}" method="post" class="plan-new-form">
-            <button class="plan-new" type="submit">
-                <span class="plan-new-plus" aria-hidden="true">+</span>
-                <span class="plan-new-label" th:text="#{plan.createNew}">Create a new schedule</span>
-            </button>
-        </form>
+        <a class="plan-new plan-new-link" th:href="@{/plans/new}">
+            <span class="plan-new-plus" aria-hidden="true">+</span>
+            <span class="plan-new-label" th:text="#{plan.createNew}">Create a new schedule</span>
+        </a>
     </div>
 
     <div class="card" id="schede">

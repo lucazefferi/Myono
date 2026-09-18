@@ -124,6 +124,32 @@ public class TrainingPlanService {
     }
 
     /**
+     * Creates the first real version of a schedule in one transaction.
+     *
+     * <p>The library wizard asks for the schedule name and the first exercise before anything is
+     * persisted. Closing the wizard therefore leaves no empty "Scheda" behind. The first exercise
+     * and its blank sets are stored together with the plan, so the editor the athlete lands on is
+     * already a usable schedule rather than a second creation form.
+     */
+    @Transactional
+    public Optional<UUID> createStarted(
+            UUID userId, String name, String firstExercise, String notes, Integer sets) {
+        if (plans.countByUserId(userId) >= MAX_PLANS_PER_USER) {
+            log.warn("User {} is at the schedule limit; not creating another", userId);
+            return Optional.empty();
+        }
+        int wantedSets = sets == null ? 3 : Math.max(1, Math.min(sets, MAX_SETS_PER_EXERCISE));
+        TrainingPlan plan = new TrainingPlan(ids.newId(), userId, clean(name, "Scheda", 120));
+        TrainingPlanExercise added =
+                plan.addExercise(ids.newId(), exerciseName(firstExercise), clean(notes, null, 300));
+        for (int i = 0; i < wantedSets; i++) {
+            added.addSet(ids.newId(), null, null, null);
+        }
+        plans.save(plan);
+        return Optional.of(plan.getId());
+    }
+
+    /**
      * Stores a confirmed coach draft as new gym schedules in one transaction.
      *
      * <p>No partially-created split: capacity and every structural bound are checked before the

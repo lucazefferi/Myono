@@ -3283,3 +3283,86 @@
   document.body.addEventListener('htmx:afterSwap', prepareAll);
   prepareAll();
 })();
+
+
+/* ---------------------------------------------------------------------------
+ * First schedule wizard.
+ *
+ * Four plain fieldsets remain usable without JavaScript. With JavaScript, only the current step is
+ * visible; every forward move validates the field currently on screen, and the progress track is
+ * derived from data-step so it never needs a second source of truth.
+ * ------------------------------------------------------------------------ */
+(function () {
+  'use strict';
+
+  function go(form, wanted, focus) {
+    var step = Math.max(1, Math.min(4, wanted));
+    form.dataset.step = String(step);
+
+    form.querySelectorAll('[data-plan-create-step]').forEach(function (panel) {
+      panel.hidden = parseInt(panel.getAttribute('data-plan-create-step'), 10) !== step;
+    });
+
+    form.querySelectorAll('[data-plan-create-progress-step]').forEach(function (item) {
+      var number = parseInt(item.getAttribute('data-plan-create-progress-step'), 10);
+      item.classList.toggle('is-done', number < step);
+      if (number === step) {
+        item.setAttribute('aria-current', 'step');
+      } else {
+        item.removeAttribute('aria-current');
+      }
+    });
+
+    if (focus) {
+      var active = form.querySelector('[data-plan-create-step="' + step + '"]');
+      var field = active && active.querySelector('input, textarea');
+      if (field) field.focus();
+    }
+  }
+
+  function validStep(form) {
+    var step = parseInt(form.dataset.step || '1', 10);
+    var active = form.querySelector('[data-plan-create-step="' + step + '"]');
+    var invalid = active && active.querySelector(':invalid');
+    if (!invalid) return true;
+    if (typeof invalid.reportValidity === 'function') invalid.reportValidity();
+    invalid.focus();
+    return false;
+  }
+
+  function prepare(form) {
+    if (!form || form.dataset.planCreateReady) return;
+    form.dataset.planCreateReady = '1';
+    form.classList.add('plan-create-wizard-ready');
+    go(form, 1, false);
+  }
+
+  function prepareAll() {
+    document.querySelectorAll('[data-plan-create-wizard]').forEach(prepare);
+  }
+
+  document.addEventListener('click', function (event) {
+    var next = event.target.closest
+      ? event.target.closest('[data-plan-create-next]') : null;
+    var back = event.target.closest
+      ? event.target.closest('[data-plan-create-back]') : null;
+    var button = next || back;
+    if (!button) return;
+
+    var form = button.closest('[data-plan-create-wizard]');
+    if (!form) return;
+    event.preventDefault();
+
+    var step = parseInt(form.dataset.step || '1', 10);
+    if (next) {
+      if (!validStep(form)) return;
+      go(form, step + 1, true);
+    } else {
+      go(form, step - 1, true);
+    }
+  });
+
+  document.addEventListener('DOMContentLoaded', prepareAll);
+  document.body.addEventListener('htmx:afterSwap', prepareAll);
+  prepareAll();
+})();
