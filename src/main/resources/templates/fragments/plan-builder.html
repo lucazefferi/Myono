@@ -290,6 +290,13 @@
             <span class="plan-exercise-count" data-plan-exercise-count
                   th:text="#{plan.exerciseCount(${plan.exercises().size()})}">6 exercises</span>
         </div>
+        <div class="plan-exercise-empty" th:if="${#lists.isEmpty(plan.exercises())}">
+            <span class="plan-exercise-empty-icon" aria-hidden="true">
+                <th:block th:replace="~{fragments/icons :: icon('gym')}"></th:block>
+            </span>
+            <strong th:text="#{plan.exercise.emptyTitle}">No exercises yet</strong>
+            <span th:text="#{plan.exercise.emptyBody}">Add the first exercise to start building this schedule.</span>
+        </div>
     <details class="plan-builder-exercise"
              th:each="exercise, ex : ${plan.exercises()}"
              th:id="'exercise-' + ${exercise.id()}">
@@ -539,7 +546,10 @@
                 <label class="plan-add-field">
                     <span class="plan-field-label" th:text="#{plan.field.exercise}">Exercise</span>
                     <input type="text" name="exerciseName" maxlength="120" required autocomplete="off"
-                           th:attr="placeholder=#{plan.field.exercise},aria-label=#{plan.field.exercise}">
+                           th:attr="placeholder=#{plan.add.exercisePlaceholder},aria-label=#{plan.field.exercise}">
+                    <span class="plan-add-field-hint" th:text="#{plan.add.exerciseHint}">
+                        E.g. Squat, Bench press, Lat pulldown...
+                    </span>
                 </label>
                 <div class="plan-add-nav plan-add-nav-next">
                     <button class="btn btn-primary" type="button" data-plan-add-next
