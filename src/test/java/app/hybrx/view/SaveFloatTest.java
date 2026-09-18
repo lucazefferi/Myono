@@ -279,7 +279,9 @@ class SaveFloatTest {
                 .contains("~{fragments/save-bar :: floating('plan-save')}");
         assertThat(planBuilder)
                 .as("il modulo sorvegliato vive nel frammento che viene renderizzato nella pagina")
-                .contains("id=\"plan-save\"");
+                .contains("id=\"plan-save\"")
+                .as("non restano i vecchi comandi permanenti di modifica e salvataggio")
+                .doesNotContain("plan-edit-btn", "plan-save-bar");
     }
 
     /**
