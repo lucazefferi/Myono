@@ -334,9 +334,6 @@
             </form>
         </div>
 
-        <p class="muted plan-exercise-notes" th:if="${exercise.notes() != null}"
-           th:text="${exercise.notes()}">Slow on the way down</p>
-
         <!--/*
           Edit mode: the exercise's own name and note, shown by the toggle above. Three fields
           belonging to the form at the bottom, the id among them - the server trusts no id off a
@@ -361,7 +358,7 @@
             No sets yet.
         </p>
 
-        <ul class="plan-sets" th:unless="${exercise.sets().isEmpty()}">
+        <ul class="plan-sets">
             <!--/*
               ---------- una serie vergine e' gia' aperta ----------
 
