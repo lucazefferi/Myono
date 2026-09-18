@@ -1969,41 +1969,53 @@ input[type="file"] {
 .chat-pending-wait { margin: 0; }
 
 /* ---------- Elimina, dalla libreria ----------
-   "Comando rapido in piccolo rosso per eliminare ogni scheda, con richiesta di conferma." Rosso
-   perche' non si torna indietro, piccolo perche' sta accanto a "esegui", che e' quello che si viene
-   a fare qui novantanove volte su cento. La conferma la chiede data-confirm sul modulo. */
+   Stessa presenza visiva di "Esegui scheda": quando le azioni sono impilate devono avere la stessa
+   forma, altezza e tipografia. Resta distruttivo nel colore, con bordo e testo rossi, senza diventare
+   un bottone pieno che competerebbe con l'azione principale. La conferma la chiede data-confirm sul
+   modulo. */
 .plan-card-delete { flex: 0 0 auto; align-self: center; margin: 0; }
 .plan-card-delete-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 44px;
   margin: 0;
-  padding: 8px 10px;
-  border: 0;
-  border-radius: 10px;
-  background: none;
-  font-family: var(--cond);
-  font-size: 12px;
-  letter-spacing: 1.2px;
-  text-transform: uppercase;
+  padding: 11px 18px;
+  border: 1px solid var(--danger);
+  border-radius: 999px;
+  background: var(--field);
+  font-family: var(--sans);
+  font-weight: 650;
+  font-size: 15px;
+  letter-spacing: 0;
+  text-transform: none;
+  text-decoration: none;
   color: var(--danger);
   cursor: pointer;
 }
-.plan-card-delete-btn:hover { color: var(--danger-ink); }
+.plan-card-delete-btn:hover {
+  border-color: var(--danger-ink);
+  color: var(--danger-ink);
+}
+.plan-card-delete-btn:active { transform: scale(.985); }
+
 /*
   On a phone the row stacks.
 
   Side by side, the "run this schedule" button took whatever width it needed and left the link
   about 150px, so the exercise names - the only reason to look at this card in the morning - were
-  cut to "Split squat bul...". Measured at 390px. Below 520 the link gets the full width and the
-  button sits under it, full width too, which is also the easiest thing to hit.
+  cut to "Split squat bul...". Measured at 390px. Below 520 the link gets the full width and both
+  actions sit under it at the same width.
 */
 @media (max-width: 520px) {
   .plan-card-row { flex-direction: column; }
   /* Solo i figli diretti: le frecce stanno dentro .plan-card-main e restano larghe 38px accanto al
-     nome, mentre "esegui" prende la riga intera sotto. */
+     nome, mentre le azioni prendono la riga intera sotto. */
   .plan-card-row > form { width: 100%; }
   .btn-run { width: 100%; align-self: stretch; }
-  /* Tranne l'elimina: a tutta larghezza sarebbe la terza barra della riga, e la piu' rossa. Resta
-     della sua misura, in fondo a destra. */
-  .plan-card-row > form.plan-card-delete { width: auto; align-self: flex-end; }
+  .plan-card-row > form.plan-card-delete { width: 100%; align-self: stretch; }
 }
 
 /* ---------- workout history ----------
