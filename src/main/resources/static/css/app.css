@@ -12030,3 +12030,225 @@ button.orb-x:active {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
+
+
+/*
+  ---------- aggiungi esercizio: form multi-step ----------
+
+  Il modulo resta sotto l'elenco, quindi gli esercizi gia' presenti non spariscono mentre si
+  compila il prossimo. I tre fieldset sono una normale colonna senza script; app.js li mostra uno
+  alla volta quando puo'. Il numero di serie non e' un campo libero: e' una piccola ruota
+  scrollabile che conserva anche il fallback nativo del select.
+*/
+.plan-add-card { padding: 18px; }
+
+.plan-add.plan-add-multistep {
+  display: block;
+  margin-top: 0;
+}
+
+.plan-add-multistep fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.plan-add-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.plan-add-title {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.2;
+}
+
+.plan-add-progress {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.plan-add-progress li {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--mut);
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+
+.plan-add-progress li + li::before {
+  content: "";
+  display: block;
+  width: 12px;
+  height: 1px;
+  margin-right: 2px;
+  background: var(--line);
+}
+
+.plan-add-progress-dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 23px;
+  height: 23px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--field);
+  color: var(--mut2);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.plan-add-progress li[aria-current="step"] {
+  color: var(--ink);
+}
+
+.plan-add-progress li[aria-current="step"] .plan-add-progress-dot {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow: var(--glow-accent-strong);
+}
+
+.plan-add-progress li.is-done .plan-add-progress-dot {
+  border-color: var(--accent-line);
+  color: var(--accent-ink);
+}
+
+.plan-add-step-title {
+  margin-bottom: 12px;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.plan-add-step-hint {
+  margin: -4px 0 10px;
+  color: var(--mut);
+  font-size: 13px;
+}
+
+.plan-add-field {
+  display: block;
+  margin: 0;
+}
+
+.plan-add-multistep .plan-add-field > input,
+.plan-add-multistep .plan-add-field > textarea {
+  display: block;
+  width: 100%;
+  margin: 6px 0 0;
+  min-width: 0;
+  flex: none;
+}
+
+.plan-add-multistep .plan-add-field > textarea {
+  min-height: 92px;
+  resize: vertical;
+}
+
+.plan-add-multistep .plan-add-sets {
+  display: flex;
+  justify-content: center;
+  margin: 8px 0 4px;
+  color: inherit;
+  font-size: inherit;
+  white-space: normal;
+}
+
+.plan-add-wheel-wrap {
+  position: relative;
+  width: 100%;
+}
+
+.plan-add-wheel-wrap::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  left: 50%;
+  width: 92px;
+  height: 34px;
+  border: 1px solid var(--accent-line);
+  border-radius: 10px;
+  box-shadow: var(--glow-accent-strong);
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+
+.plan-add-set-wheel {
+  width: 92px;
+  height: 150px;
+  margin: 0;
+  padding: 4px;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--field);
+  color: var(--ink);
+  font: inherit;
+  font-size: 18px;
+  font-weight: 650;
+  text-align: center;
+  scrollbar-width: none;
+}
+
+.plan-add-set-wheel::-webkit-scrollbar { display: none; }
+
+.plan-add-set-wheel option {
+  min-height: 28px;
+  padding: 6px 0;
+  background: var(--field);
+  color: var(--mut);
+  text-align: center;
+}
+
+.plan-add-set-wheel option:checked {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.plan-add-nav {
+  display: flex;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.plan-add-nav .btn {
+  flex: 1 1 0;
+  margin: 0;
+}
+
+.plan-add-multistep [data-plan-add-next],
+.plan-add-multistep [data-plan-add-back] {
+  display: none;
+}
+
+.plan-add-multistep-ready [data-plan-add-next],
+.plan-add-multistep-ready [data-plan-add-back] {
+  display: inline-flex;
+}
+
+.plan-add-multistep-ready .plan-add-step[hidden] { display: none; }
+
+@media (max-width: 430px) {
+  .plan-add-head { flex-direction: column; }
+  .plan-add-progress { width: 100%; justify-content: space-between; }
+  .plan-add-progress li + li::before { width: 18px; }
+}
+
+@media (max-width: 360px) {
+  .plan-add-progress-label { display: none; }
+  .plan-add-progress li { flex: 1 1 0; justify-content: center; }
+  .plan-add-progress li + li::before { width: 20px; }
+}
