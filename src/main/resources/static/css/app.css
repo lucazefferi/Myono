@@ -2053,6 +2053,98 @@ input[type="file"] {
 }
 .plan-more { margin-top: 14px; font-size: 13px; }
 
+/* ---------- testata della scheda, come nel mockup approvato ---------- */
+.plan-overview-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+.plan-overview-title {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+}
+.plan-overview-title .page-title {
+  margin: 0;
+}
+.plan-overview-count {
+  font-family: var(--cond);
+  font-size: 12.5px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--mut2);
+}
+.plan-overview-kind {
+  flex: 0 0 auto;
+  margin-top: 2px;
+  padding: 8px 14px;
+  border: 1px solid var(--accent-line);
+  border-radius: 999px;
+  color: var(--accent-text);
+  font-family: var(--cond);
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+@media (max-width: 380px) {
+  .plan-overview-head { gap: 10px; }
+  .plan-overview-kind { padding-inline: 10px; font-size: 11.5px; }
+}
+
+/* ---------- intestazione della lista esercizi ---------- */
+.plan-exercise-list-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 2px;
+}
+.plan-exercise-list-head h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: .2px;
+  text-transform: uppercase;
+}
+.plan-exercise-count {
+  flex: 0 0 auto;
+  padding: 7px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-family: var(--cond);
+  font-size: 12.5px;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+/* Il numero e' parte della riga, non un bottone: indica l'ordine senza aggiungere un'altra icona.
+   Un disco pieno leggermente metallico riprende l'anteprima, ma senza bagliore aggressivo. */
+.plan-exercise-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  border-radius: 50%;
+  background:
+    linear-gradient(145deg,
+      color-mix(in srgb, var(--accent) 62%, #fff 8%),
+      color-mix(in srgb, var(--accent) 34%, var(--surface-2)));
+  border: 1px solid color-mix(in srgb, var(--accent) 48%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .12),
+    0 3px 8px -4px rgba(0, 0, 0, .55);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 16px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+
 /* ---------- gli esercizi della scheda, chiusi di default ----------
    Una sola card contiene la lista; ogni esercizio e' un <details> nativo. Il summary mostra solo
    cio' che serve a scegliere quale aprire: nome, numero di serie e freccia. Nessuna icona decorativa
@@ -2060,6 +2152,7 @@ input[type="file"] {
 .plan-exercise-list {
   display: grid;
   gap: 10px;
+  padding: 18px;
 }
 .plan-builder-exercise {
   overflow: hidden;
@@ -2071,8 +2164,8 @@ input[type="file"] {
   display: flex;
   align-items: center;
   gap: 12px;
-  min-height: 68px;
-  padding: 12px 14px;
+  min-height: 72px;
+  padding: 10px 14px;
   list-style: none;
   cursor: pointer;
 }

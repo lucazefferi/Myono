@@ -204,11 +204,14 @@
         </form>
     </details>
 
-    <div class="card">
-        <div class="card-top">
-            <h1 class="page-title" th:text="${plan.name()}">Push Day</h1>
-            <span class="status"
-                  th:text="#{plan.exerciseSets(${plan.exercises().size()}, ${plan.totalSets()})}">3 esercizi · 12 serie</span>
+    <div class="card plan-builder-overview">
+        <div class="plan-overview-head">
+            <span class="plan-overview-title">
+                <h1 class="page-title" th:text="${plan.name()}">Push Day</h1>
+                <span class="plan-overview-count"
+                      th:text="#{plan.exerciseSets(${plan.exercises().size()}, ${plan.totalSets()})}">3 esercizi · 12 serie</span>
+            </span>
+            <span class="plan-overview-kind" th:text="#{plan.kind}">Gym schedule</span>
         </div>
 
         <!--/*
@@ -308,10 +311,17 @@
       sincronizzare. Il titolo vive una volta sola, nel summary: niente intestazione ripetuta dentro.
     */-->
     <div class="card plan-exercise-list" th:unless="${#lists.isEmpty(plan.exercises())}">
+        <div class="plan-exercise-list-head">
+            <h2 th:text="#{plan.exercises.heading}">Exercises</h2>
+            <span class="plan-exercise-count"
+                  th:text="#{plan.exerciseCount(${plan.exercises().size()})}">6 exercises</span>
+        </div>
     <details class="plan-builder-exercise"
              th:each="exercise, ex : ${plan.exercises()}"
              th:id="'exercise-' + ${exercise.id()}">
         <summary class="plan-exercise-summary">
+            <span class="plan-exercise-number" aria-hidden="true"
+                  th:text="${ex.index + 1}">1</span>
             <span class="plan-exercise-summary-copy">
                 <span class="plan-exercise-summary-name"
                       th:text="${exercise.name()}">Panca piana</span>
