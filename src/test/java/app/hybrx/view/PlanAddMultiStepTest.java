@@ -15,6 +15,8 @@ class PlanAddMultiStepTest {
             Path.of("src/main/resources/templates/fragments/plan-builder.html");
     private static final Path JS = Path.of("src/main/resources/static/js/app.js");
     private static final Path CSS = Path.of("src/main/resources/static/css/app.css");
+    private static final Path CONTROLLER =
+            Path.of("src/main/java/app/hybrx/controller/TrainingPlanController.java");
 
     private static String read(Path path) throws IOException {
         return Files.readString(path, StandardCharsets.UTF_8);
@@ -36,13 +38,27 @@ class PlanAddMultiStepTest {
     }
 
     @Test
-    @DisplayName("le serie sono uno scroll compatto, non un campo numerico libero")
-    void setsAreAScrollPicker() throws IOException {
+    @DisplayName("il titolo viene prima della progress bar")
+    void titleComesBeforeProgress() throws IOException {
+        String markup = read(BUILDER);
+        int form = markup.indexOf("data-plan-add-multistep");
+        int title = markup.indexOf("id=\"plan-add-title\"", form);
+        int progress = markup.indexOf("class=\"plan-add-progress\"", form);
+
+        assertThat(title).isGreaterThan(form);
+        assertThat(progress).isGreaterThan(title);
+    }
+
+    @Test
+    @DisplayName("le serie sono un input numerico, non una ruota")
+    void setsAreANumberInput() throws IOException {
         String markup = read(BUILDER);
 
         assertThat(markup)
-                .contains("class=\"plan-add-set-wheel\" name=\"sets\" size=\"5\"")
-                .doesNotContain("<input type=\"number\" name=\"sets\"");
+                .contains("class=\"plan-add-sets-input\" type=\"number\" name=\"sets\"")
+                .contains("min=\"0\" max=\"12\" step=\"1\" value=\"3\"")
+                .doesNotContain("plan-add-set-wheel")
+                .doesNotContain("<select class=\"plan-add-set-wheel\"");
     }
 
     @Test
@@ -51,13 +67,35 @@ class PlanAddMultiStepTest {
         String markup = read(BUILDER);
 
         assertThat(markup)
-                .contains("type=\"text\" name=\"name\"")
+                .contains("type=\"text\" name=\"exerciseName\"")
                 .doesNotContain("Cerca esercizio")
                 .doesNotContain("Search exercise");
     }
 
     @Test
-    @DisplayName("lo script guida avanti e indietro e torna al primo passo dopo l'aggiunta")
+    @DisplayName("l'ultimo passo salva subito la scheda")
+    void finalStepPersistsImmediately() throws IOException {
+        String markup = read(BUILDER);
+        String controller = read(CONTROLLER);
+        String script = read(JS);
+
+        assertThat(markup)
+                .contains("data-plan-add-exercise")
+                .contains("hx-target=\"#plan-builder\"")
+                .contains("hx-swap=\"outerHTML\"")
+                .contains("hx-include=\"#plan-save, [form='plan-save']\"")
+                .doesNotContain("data-plan-draft-add-exercise");
+        assertThat(controller)
+                .contains("@RequestParam(\"exerciseName\") String name")
+                .contains("model.addAttribute(\"savedKey\", \"saved.exercise\")");
+        assertThat(script)
+                .doesNotContain("form.matches('[data-plan-draft-add-exercise]')")
+                .contains("form.matches('[data-plan-add-exercise]')")
+                .contains("bar.hidden = true;");
+    }
+
+    @Test
+    @DisplayName("lo script guida avanti e indietro")
     void javascriptEnhancesThePlainForm() throws IOException {
         String script = read(JS);
 
@@ -65,18 +103,17 @@ class PlanAddMultiStepTest {
                 .contains("data-plan-add-next")
                 .contains("data-plan-add-back")
                 .contains("reportValidity")
-                .contains("document.addEventListener('reset'")
                 .contains("htmx:afterSwap");
     }
 
     @Test
-    @DisplayName("il selettore serie resta piccolo e scrollabile")
-    void wheelHasItsCompactStyle() throws IOException {
+    @DisplayName("l'input serie usa tutta la larghezza del passo")
+    void numberInputHasItsCompactStyle() throws IOException {
         String sheet = read(CSS);
 
         assertThat(sheet)
-                .contains(".plan-add-set-wheel")
-                .contains("height: 150px;")
-                .contains("overflow-y: auto;");
+                .contains(".plan-add-multistep .plan-add-sets-input")
+                .contains("width: 100%;")
+                .contains("min-height: 54px;");
     }
 }

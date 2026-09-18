@@ -303,12 +303,13 @@ public class TrainingPlanController {
      * and what the form itself did before the field existed.
      */
     @PostMapping("/plans/{planId}/exercises")
-    public String addExercise(@PathVariable UUID planId, @RequestParam String name,
+    public String addExercise(@PathVariable UUID planId, @RequestParam("exerciseName") String name,
             @RequestParam(required = false) String notes,
             @RequestParam(required = false) Integer sets, @ModelAttribute PlanSaveForm form,
             @RequestHeader(value = "HX-Request", required = false) String htmx, Model model) {
         keepWhatWasTyped(planId, form);
         plans.addExercise(currentUser.get().id(), planId, name, notes, sets);
+        model.addAttribute("savedKey", "saved.exercise");
         return answer(planId, null, htmx, model);
     }
 
