@@ -2718,6 +2718,25 @@ input[type="file"] {
   line-height: 1;
 }
 
+/* "Importa una scheda": seconda strada per creare, subito sotto al comando principale. */
+.plan-import {
+  margin: 0;
+  padding: 0 16px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: color-mix(in srgb, var(--surface-2) 76%, transparent);
+}
+.plan-import > summary { min-height: 54px; }
+.plan-import[open] > summary {
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--line-soft);
+}
+.plan-import-error { margin: 10px 0 12px; }
+.plan-import-form .btn {
+  width: 100%;
+  margin-bottom: 0;
+}
+
 /* ---------- Una scheda che non esiste ancora ----------
    Esegui, elimina e modifica spariscono finche' non c'e' un esercizio; resta la riga che dice cosa
    fare. Eliminarla si fa dalla libreria, dove ogni scheda ha il suo comando rosso. */
@@ -10103,7 +10122,7 @@ body.is-dragging-session * {
   maiuscoletto sembravano un "espandi" appeso a una carta vuota invece che il titolo della sezione.
 */
 .discipline-card > summary,
-.magic-fill > summary,
+.plan-import > summary,
 .magic-write > summary {
   justify-content: flex-start;
   text-align: left;
@@ -10115,16 +10134,16 @@ body.is-dragging-session * {
   color: var(--ink);
 }
 .discipline-card > summary .session-detail-mark,
-.magic-fill > summary .session-detail-mark,
+.plan-import > summary .session-detail-mark,
 .magic-write > summary .session-detail-mark {
   order: 2;
 }
 /* Le due porte non hanno il conteggio che sulle discipline spinge la freccia in fondo, quindi se
    la spinge da sola. Non nella regola sopra: li' i margini automatici diventerebbero due e lo
    spazio si dividerebbe fra il conteggio e la freccia invece di stare tutto prima del conteggio. */
-.magic-fill > summary .session-detail-mark,
+.plan-import > summary .session-detail-mark,
 .magic-write > summary .session-detail-mark { margin-left: auto; }
-.magic-fill:not([open]) > summary,
+.plan-import:not([open]) > summary,
 .magic-write:not([open]) > summary {
   min-height: 54px;
 }
