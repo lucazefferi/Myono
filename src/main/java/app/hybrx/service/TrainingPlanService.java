@@ -126,24 +126,53 @@ public class TrainingPlanService {
     /**
      * Creates the first real version of a schedule in one transaction.
      *
-     * <p>The library wizard asks for the schedule name and the first exercise before anything is
-     * persisted. Closing the wizard therefore leaves no empty "Scheda" behind. The first exercise
-     * and its blank sets are stored together with the plan, so the editor the athlete lands on is
-     * already a usable schedule rather than a second creation form.
+     * <p>The wizard collects every exercise before anything is persisted. The three repeated fields
+     * are positional: exerciseNames[i], sets[i] and notes[i] describe the same exercise. Blank names
+     * are ignored server-side as a last safety net; the browser already marks every visible name as
+     * required. The existing per-plan and per-exercise limits are applied here too, so a crafted
+     * request cannot turn the creation wizard into an unbounded insert.
+     *
+     * <p>Closing the wizard before the last step still leaves no empty "Scheda" behind. Finishing it
+     * stores the plan, all exercises and their blank sets together, then the normal editor takes over.
      */
     @Transactional
     public Optional<UUID> createStarted(
-            UUID userId, String name, String firstExercise, String notes, Integer sets) {
+            UUID userId, String name, List<String> exerciseNames,
+            List<Integer> sets, List<String> notes) {
         if (plans.countByUserId(userId) >= MAX_PLANS_PER_USER) {
             log.warn("User {} is at the schedule limit; not creating another", userId);
             return Optional.empty();
         }
-        int wantedSets = sets == null ? 3 : Math.max(1, Math.min(sets, MAX_SETS_PER_EXERCISE));
+        if (exerciseNames == null || exerciseNames.isEmpty()) {
+            return Optional.empty();
+        }
+
         TrainingPlan plan = new TrainingPlan(ids.newId(), userId, clean(name, "Scheda", 120));
-        TrainingPlanExercise added =
-                plan.addExercise(ids.newId(), exerciseName(firstExercise), clean(notes, null, 300));
-        for (int i = 0; i < wantedSets; i++) {
-            added.addSet(ids.newId(), null, null, null);
+        int addedExercises = 0;
+        for (int i = 0;
+                i < exerciseNames.size() && addedExercises < MAX_EXERCISES_PER_PLAN;
+                i++) {
+            String rawName = exerciseNames.get(i);
+            if (rawName == null || rawName.isBlank()) {
+                continue;
+            }
+
+            Integer requestedSets = sets != null && i < sets.size() ? sets.get(i) : null;
+            int wantedSets = requestedSets == null
+                    ? 3
+                    : Math.max(1, Math.min(requestedSets, MAX_SETS_PER_EXERCISE));
+            String note = notes != null && i < notes.size() ? notes.get(i) : null;
+
+            TrainingPlanExercise added =
+                    plan.addExercise(ids.newId(), exerciseName(rawName), clean(note, null, 300));
+            for (int set = 0; set < wantedSets; set++) {
+                added.addSet(ids.newId(), null, null, null);
+            }
+            addedExercises++;
+        }
+
+        if (addedExercises == 0) {
+            return Optional.empty();
         }
         plans.save(plan);
         return Optional.of(plan.getId());

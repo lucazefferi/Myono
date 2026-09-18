@@ -3288,15 +3288,152 @@
 /* ---------------------------------------------------------------------------
  * First schedule wizard.
  *
- * Four plain fieldsets remain usable without JavaScript. With JavaScript, only the current step is
- * visible; every forward move validates the field currently on screen, and the progress track is
- * derived from data-step so it never needs a second source of truth.
+ * Step two owns the exercise list. The later steps are projections of that list: one sets input
+ * and one notes field per exercise, kept in the same order so Spring receives three aligned arrays.
+ * Nothing is posted while adding/removing rows; the final submit creates the whole plan atomically.
  * ------------------------------------------------------------------------ */
 (function () {
   'use strict';
 
+  function exerciseRows(form) {
+    return Array.from(form.querySelectorAll('[data-plan-create-exercise-row]'))
+      .filter(function (row) { return !row.closest('template'); });
+  }
+
+  function exerciseNames(form) {
+    return exerciseRows(form).map(function (row) {
+      var input = row.querySelector('input[name="exerciseName"]');
+      return input ? input.value.trim() : '';
+    });
+  }
+
+  function existingValues(root, selector) {
+    return root
+      ? Array.from(root.querySelectorAll(selector)).map(function (field) { return field.value; })
+      : [];
+  }
+
+  function labelledName(form, name) {
+    return name || form.getAttribute('data-plan-create-exercise-label') || 'Exercise';
+  }
+
+  function buildSetsRow(form, name, value) {
+    var label = document.createElement('label');
+    label.className = 'plan-create-config-row';
+
+    var title = document.createElement('span');
+    title.className = 'plan-create-config-name';
+    title.textContent = labelledName(form, name);
+
+    var fieldLabel = document.createElement('span');
+    fieldLabel.className = 'plan-field-label';
+    fieldLabel.textContent = form.getAttribute('data-plan-create-sets-label') || 'Sets';
+
+    var input = document.createElement('input');
+    input.className = 'plan-create-sets-input';
+    input.type = 'number';
+    input.name = 'sets';
+    input.min = '1';
+    input.max = '12';
+    input.step = '1';
+    input.inputMode = 'numeric';
+    input.required = true;
+    input.value = value || '3';
+    input.setAttribute('aria-label',
+      (form.getAttribute('data-plan-create-sets-label') || 'Sets') + ' - ' + labelledName(form, name));
+
+    label.appendChild(title);
+    label.appendChild(fieldLabel);
+    label.appendChild(input);
+    return label;
+  }
+
+  function buildNotesRow(form, name, value) {
+    var label = document.createElement('label');
+    label.className = 'plan-create-config-row';
+
+    var title = document.createElement('span');
+    title.className = 'plan-create-config-name';
+    title.textContent = labelledName(form, name);
+
+    var fieldLabel = document.createElement('span');
+    fieldLabel.className = 'plan-field-label';
+    fieldLabel.textContent = form.getAttribute('data-plan-create-notes-label') || 'Notes';
+
+    var notes = document.createElement('textarea');
+    notes.name = 'notes';
+    notes.maxLength = 300;
+    notes.rows = 2;
+    notes.value = value || '';
+    notes.placeholder = form.getAttribute('data-plan-create-notes-label') || 'Notes';
+    notes.setAttribute('aria-label',
+      (form.getAttribute('data-plan-create-notes-label') || 'Notes') + ' - ' + labelledName(form, name));
+
+    label.appendChild(title);
+    label.appendChild(fieldLabel);
+    label.appendChild(notes);
+    return label;
+  }
+
+  function syncDetailRows(form) {
+    var names = exerciseNames(form);
+    var setsRoot = form.querySelector('[data-plan-create-sets-list]');
+    var notesRoot = form.querySelector('[data-plan-create-notes-list]');
+    if (!setsRoot || !notesRoot) return;
+
+    var setValues = existingValues(setsRoot, 'input[name="sets"]');
+    var noteValues = existingValues(notesRoot, 'textarea[name="notes"]');
+
+    setsRoot.replaceChildren();
+    notesRoot.replaceChildren();
+
+    names.forEach(function (name, index) {
+      setsRoot.appendChild(buildSetsRow(form, name, setValues[index] || '3'));
+      notesRoot.appendChild(buildNotesRow(form, name, noteValues[index] || ''));
+    });
+  }
+
+  function updateExerciseControls(form) {
+    var rows = exerciseRows(form);
+    var max = parseInt(form.getAttribute('data-plan-create-max-exercises') || '12', 10);
+    rows.forEach(function (row) {
+      var remove = row.querySelector('[data-plan-create-remove-exercise]');
+      if (remove) remove.hidden = rows.length <= 1;
+    });
+    var add = form.querySelector('[data-plan-create-add-exercise]');
+    if (add) add.disabled = rows.length >= max;
+  }
+
+  function addExercise(form) {
+    var rows = exerciseRows(form);
+    var max = parseInt(form.getAttribute('data-plan-create-max-exercises') || '12', 10);
+    if (rows.length >= max) return;
+
+    var template = form.querySelector('[data-plan-create-exercise-template]');
+    var list = form.querySelector('[data-plan-create-exercise-list]');
+    if (!template || !list || !template.content.firstElementChild) return;
+
+    var row = template.content.firstElementChild.cloneNode(true);
+    list.appendChild(row);
+    updateExerciseControls(form);
+    syncDetailRows(form);
+
+    var input = row.querySelector('input[name="exerciseName"]');
+    if (input) input.focus();
+  }
+
+  function removeExercise(form, button) {
+    var rows = exerciseRows(form);
+    if (rows.length <= 1) return;
+    var row = button.closest('[data-plan-create-exercise-row]');
+    if (row) row.remove();
+    updateExerciseControls(form);
+    syncDetailRows(form);
+  }
+
   function go(form, wanted, focus) {
     var step = Math.max(1, Math.min(4, wanted));
+    if (step >= 3) syncDetailRows(form);
     form.dataset.step = String(step);
 
     form.querySelectorAll('[data-plan-create-step]').forEach(function (panel) {
@@ -3334,6 +3471,8 @@
     if (!form || form.dataset.planCreateReady) return;
     form.dataset.planCreateReady = '1';
     form.classList.add('plan-create-wizard-ready');
+    updateExerciseControls(form);
+    syncDetailRows(form);
     go(form, 1, false);
   }
 
@@ -3342,6 +3481,28 @@
   }
 
   document.addEventListener('click', function (event) {
+    var add = event.target.closest
+      ? event.target.closest('[data-plan-create-add-exercise]') : null;
+    if (add) {
+      var addForm = add.closest('[data-plan-create-wizard]');
+      if (addForm) {
+        event.preventDefault();
+        addExercise(addForm);
+      }
+      return;
+    }
+
+    var remove = event.target.closest
+      ? event.target.closest('[data-plan-create-remove-exercise]') : null;
+    if (remove) {
+      var removeForm = remove.closest('[data-plan-create-wizard]');
+      if (removeForm) {
+        event.preventDefault();
+        removeExercise(removeForm, remove);
+      }
+      return;
+    }
+
     var next = event.target.closest
       ? event.target.closest('[data-plan-create-next]') : null;
     var back = event.target.closest
@@ -3361,6 +3522,12 @@
       go(form, step - 1, true);
     }
   });
+
+  document.addEventListener('submit', function (event) {
+    var form = event.target;
+    if (!form.matches || !form.matches('[data-plan-create-wizard]')) return;
+    syncDetailRows(form);
+  }, true);
 
   document.addEventListener('DOMContentLoaded', prepareAll);
   document.body.addEventListener('htmx:afterSwap', prepareAll);
