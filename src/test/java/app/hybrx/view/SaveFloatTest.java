@@ -318,16 +318,21 @@ class SaveFloatTest {
                 .contains("data-plan-draft-remove-exercise")
                 .contains("data-plan-draft-remove-set")
                 .contains("data-plan-draft-add-set")
-                .contains("data-plan-draft-add-exercise");
+                .doesNotContain("data-plan-draft-add-exercise")
+                .contains("data-plan-add-exercise");
 
         assertThat(js)
-                .as("aggiungi, togli e riordina restano locali finche' non si conferma")
+                .as("togli, + serie e riordino restano locali finche' non si conferma")
                 .contains("function markDirty()")
                 .contains("markDirty();")
                 .contains("exercise.remove();")
                 .contains("setRow.remove();")
                 .contains("addDraftSet(")
-                .contains("target.appendChild(row)")
-                .contains("planDrag.changed");
+                .contains("planDrag.changed")
+                .doesNotContain("target.appendChild(row)");
+
+        assertThat(builder)
+                .as("aggiungere un esercizio e' l'eccezione: salva subito il piano corrente")
+                .contains("hx-include=\"#plan-save, [form='plan-save']\"");
     }
 }
