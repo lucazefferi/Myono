@@ -12439,16 +12439,14 @@ button.orb-x:active {
 /*
   ---------- prima creazione scheda: wizard ----------
 
-  In alto c'e' sempre lo stato di avanzamento. Sotto, una domanda per volta: nome, lista esercizi,
-  serie, note. Il form completo resta nel documento anche senza script; app.js nasconde soltanto i
-  passi non correnti quando puo'.
+  Due passi soltanto. Il secondo e' la scheda vera: esercizi, note e serie con carico/recupero.
+  Gli input numerici usano esattamente la pillola globale dell'app; nessun rettangolo speciale.
 */
 .plan-new-link { text-decoration: none; }
 .plan-new-link:hover { text-decoration: none; }
 
-.plan-create-card {
-  padding: 20px;
-}
+.plan-create-card { padding: 20px; }
+
 .plan-create-back {
   display: inline-flex;
   align-items: center;
@@ -12468,18 +12466,15 @@ button.orb-x:active {
   color: var(--accent-text);
   text-decoration: none;
 }
+
 .plan-create-heading {
   display: grid;
   gap: 7px;
   margin-bottom: 20px;
 }
-.plan-create-heading .page-title {
-  margin: 0;
-}
-.plan-create-heading .muted {
-  margin: 0;
-  line-height: 1.5;
-}
+.plan-create-heading .page-title { margin: 0; }
+.plan-create-heading .muted { margin: 0; line-height: 1.5; }
+
 .plan-create-kicker {
   font-family: var(--cond);
   font-size: 12px;
@@ -12490,11 +12485,11 @@ button.orb-x:active {
 }
 
 .plan-create-progress {
-  --plan-create-progress: 25%;
+  --plan-create-progress: 50%;
   position: relative;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 6px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
   margin: 0 0 28px;
   padding: 20px 0 0;
   list-style: none;
@@ -12519,23 +12514,19 @@ button.orb-x:active {
   box-shadow: var(--glow-accent);
   transition: width .2s ease;
 }
-.plan-create-wizard[data-step="1"] .plan-create-progress { --plan-create-progress: 25%; }
-.plan-create-wizard[data-step="2"] .plan-create-progress { --plan-create-progress: 50%; }
-.plan-create-wizard[data-step="3"] .plan-create-progress { --plan-create-progress: 75%; }
-.plan-create-wizard[data-step="4"] .plan-create-progress { --plan-create-progress: 100%; }
+.plan-create-wizard[data-step="1"] .plan-create-progress { --plan-create-progress: 50%; }
+.plan-create-wizard[data-step="2"] .plan-create-progress { --plan-create-progress: 100%; }
 
 .plan-create-progress li {
   display: flex;
   min-width: 0;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
   color: var(--mut);
-  font-size: 11.5px;
+  font-size: 12px;
   white-space: nowrap;
 }
-.plan-create-progress li:nth-child(2),
-.plan-create-progress li:nth-child(3) { justify-content: center; }
-.plan-create-progress li:nth-child(4) { justify-content: flex-end; }
+.plan-create-progress li:last-child { justify-content: flex-end; }
 
 .plan-create-progress-dot {
   display: inline-flex;
@@ -12549,7 +12540,7 @@ button.orb-x:active {
   background: var(--field);
   color: var(--mut2);
   font-size: 12px;
-  font-weight: 750;
+  font-weight: 700;
 }
 .plan-create-progress li[aria-current="step"] {
   color: var(--ink);
@@ -12596,29 +12587,34 @@ button.orb-x:active {
   margin: 7px 0 0;
 }
 .plan-create-field > textarea {
-  min-height: 96px;
+  min-height: 82px;
   resize: vertical;
 }
-.plan-create-sets-input {
-  font-size: 18px;
-  font-weight: 650;
-}
 
-.plan-create-exercise-list,
-.plan-create-config-list {
+.plan-create-exercise-list {
   display: grid;
-  gap: 10px;
+  gap: 12px;
 }
-.plan-create-exercise-row {
+.plan-create-exercise-card {
+  display: grid;
+  gap: 16px;
+  padding: 14px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-sm);
+  background: color-mix(in srgb, var(--surface-2) 72%, transparent);
+}
+.plan-create-exercise-head {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: end;
   gap: 8px;
 }
+.plan-create-exercise-name { min-width: 0; }
+
 .plan-create-remove-exercise {
-  min-height: 48px;
-  margin: 0;
-  padding: 0 8px;
+  min-height: 38px;
+  margin: 0 0 3px;
+  padding: 0 4px;
   border: 0;
   background: transparent;
   color: var(--danger);
@@ -12627,38 +12623,87 @@ button.orb-x:active {
   font-weight: 650;
   cursor: pointer;
 }
-.plan-create-remove-exercise:hover { color: var(--danger-ink); }
-.plan-create-add-exercise {
-  width: 100%;
-  margin: 10px 0 0;
+.plan-create-remove-exercise:hover {
+  color: var(--danger-ink);
+  text-decoration: underline;
 }
-.plan-create-config-row {
+
+.plan-create-set-block {
   display: grid;
-  gap: 7px;
-  padding: 12px 13px;
-  border: 1px solid var(--line-soft);
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--field) 82%, transparent);
+  gap: 10px;
 }
-.plan-create-config-name {
-  display: block;
-  overflow: hidden;
-  color: var(--ink);
-  font-size: 14px;
-  font-weight: 700;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.plan-create-section-label {
+  padding-left: 4px;
+  font-family: var(--cond);
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: .7px;
+  text-transform: uppercase;
+  color: var(--mut2);
 }
-.plan-create-config-row > input,
-.plan-create-config-row > textarea {
+.plan-create-set-list {
+  display: grid;
+  gap: 8px;
+}
+.plan-create-set-row {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) minmax(0, 1fr) 30px;
+  align-items: end;
+  gap: 8px;
+}
+.plan-create-set-number {
+  align-self: center;
+  justify-self: center;
+  min-width: 0;
+  color: var(--mut2);
+  font-size: 11.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.plan-create-set-field {
+  display: grid;
+  min-width: 0;
+  gap: 5px;
+  margin: 0;
+}
+.plan-create-set-field input {
   width: 100%;
   min-width: 0;
   margin: 0;
+  border-radius: 999px;
 }
-.plan-create-config-row > textarea {
-  min-height: 76px;
-  resize: vertical;
+.plan-create-remove-set {
+  width: 30px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--mut2);
+  font: inherit;
+  font-size: 19px;
+  line-height: 1;
+  cursor: pointer;
 }
+.plan-create-remove-set:hover {
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 9%, transparent);
+}
+.plan-create-add-set {
+  width: 100%;
+  min-height: 42px;
+  margin: 2px 0 0;
+  padding-block: 9px;
+  font-size: 13.5px;
+}
+.plan-create-exercise-notes { margin-top: 0; }
+
+.plan-create-add-exercise {
+  width: 100%;
+  margin: 12px 0 0;
+}
+
 .plan-create-nav {
   display: flex;
   gap: 10px;
@@ -12676,9 +12721,7 @@ button.orb-x:active {
 .plan-create-wizard-ready [data-plan-create-back] {
   display: inline-flex;
 }
-.plan-create-wizard-ready .plan-create-step[hidden] {
-  display: none;
-}
+.plan-create-wizard-ready .plan-create-step[hidden] { display: none; }
 .plan-create-wizard [data-plan-create-next]::after {
   content: "›";
   margin-left: 8px;
@@ -12689,23 +12732,28 @@ button.orb-x:active {
 
 @media (max-width: 390px) {
   .plan-create-card { padding: 18px; }
-  .plan-create-exercise-row {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 2px;
+  .plan-create-exercise-card { padding: 12px; }
+  .plan-create-set-row {
+    grid-template-columns: 14px minmax(0, 1fr) minmax(0, 1fr) 26px;
+    gap: 6px;
   }
-  .plan-create-remove-exercise {
-    min-height: 34px;
-    justify-self: end;
+  .plan-create-remove-set {
+    width: 26px;
+    height: 42px;
   }
-  .plan-create-progress { gap: 3px; }
-  .plan-create-progress li { gap: 4px; font-size: 10.5px; }
   .plan-create-progress-dot {
     width: 25px;
     height: 25px;
     flex-basis: 25px;
   }
 }
-@media (max-width: 345px) {
-  .plan-create-progress-label { display: none; }
-  .plan-create-progress li { justify-content: center !important; }
+@media (max-width: 340px) {
+  .plan-create-exercise-head {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .plan-create-remove-exercise {
+    min-height: 30px;
+    justify-self: end;
+    margin: -4px 0 0;
+  }
 }

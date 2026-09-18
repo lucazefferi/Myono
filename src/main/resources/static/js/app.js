@@ -3288,147 +3288,74 @@
 /* ---------------------------------------------------------------------------
  * First schedule wizard.
  *
- * Step two owns the exercise list. The later steps are projections of that list: one sets input
- * and one notes field per exercise, kept in the same order so Spring receives three aligned arrays.
- * Nothing is posted while adding/removing rows; the final submit creates the whole plan atomically.
+ * Two steps only. Step two is the whole schedule: exercises, exercise notes and individual sets.
+ * Reindexing nested field names keeps the post shape identical to PlanSaveForm after any add/remove.
  * ------------------------------------------------------------------------ */
 (function () {
   'use strict';
 
   function exerciseRows(form) {
-    return Array.from(form.querySelectorAll('[data-plan-create-exercise-row]'))
-      .filter(function (row) { return !row.closest('template'); });
+    var list = form.querySelector('[data-plan-create-exercise-list]');
+    return list ? Array.from(list.children).filter(function (row) {
+      return row.matches('[data-plan-create-exercise-row]');
+    }) : [];
   }
 
-  function ensureExerciseKeys(form) {
-    var next = parseInt(form.dataset.planCreateKeySeq || '0', 10);
-    exerciseRows(form).forEach(function (row) {
-      if (!row.dataset.planCreateKey) {
-        next += 1;
-        row.dataset.planCreateKey = 'exercise-' + next;
-      }
-    });
-    form.dataset.planCreateKeySeq = String(next);
+  function setRows(exercise) {
+    var list = exercise.querySelector('[data-plan-create-set-list]');
+    return list ? Array.from(list.children).filter(function (row) {
+      return row.matches('[data-plan-create-set-row]');
+    }) : [];
   }
 
-  function exercises(form) {
-    ensureExerciseKeys(form);
-    return exerciseRows(form).map(function (row) {
-      var input = row.querySelector('input[name="exerciseName"]');
-      return {
-        key: row.dataset.planCreateKey,
-        name: input ? input.value.trim() : ''
-      };
-    });
-  }
+  function reindex(form) {
+    exerciseRows(form).forEach(function (exercise, exerciseIndex) {
+      var name = exercise.querySelector('.plan-create-exercise-name input');
+      var notes = exercise.querySelector('.plan-create-exercise-notes textarea');
+      if (name) name.name = 'exercises[' + exerciseIndex + '].name';
+      if (notes) notes.name = 'exercises[' + exerciseIndex + '].notes';
 
-  function existingValues(root, selector) {
-    var values = new Map();
-    if (!root) return values;
-    root.querySelectorAll('[data-plan-create-config-key]').forEach(function (row) {
-      var field = row.querySelector(selector);
-      if (field) values.set(row.dataset.planCreateConfigKey, field.value);
-    });
-    return values;
-  }
-
-  function labelledName(form, name) {
-    return name || form.getAttribute('data-plan-create-exercise-label') || 'Exercise';
-  }
-
-  function buildSetsRow(form, key, name, value) {
-    var label = document.createElement('label');
-    label.className = 'plan-create-config-row';
-    label.dataset.planCreateConfigKey = key;
-
-    var title = document.createElement('span');
-    title.className = 'plan-create-config-name';
-    title.textContent = labelledName(form, name);
-
-    var fieldLabel = document.createElement('span');
-    fieldLabel.className = 'plan-field-label';
-    fieldLabel.textContent = form.getAttribute('data-plan-create-sets-label') || 'Sets';
-
-    var input = document.createElement('input');
-    input.className = 'plan-create-sets-input';
-    input.type = 'number';
-    input.name = 'sets';
-    input.min = '1';
-    input.max = '12';
-    input.step = '1';
-    input.inputMode = 'numeric';
-    input.required = true;
-    input.value = value || '3';
-    input.setAttribute('aria-label',
-      (form.getAttribute('data-plan-create-sets-label') || 'Sets') + ' - ' + labelledName(form, name));
-
-    label.appendChild(title);
-    label.appendChild(fieldLabel);
-    label.appendChild(input);
-    return label;
-  }
-
-  function buildNotesRow(form, key, name, value) {
-    var label = document.createElement('label');
-    label.className = 'plan-create-config-row';
-    label.dataset.planCreateConfigKey = key;
-
-    var title = document.createElement('span');
-    title.className = 'plan-create-config-name';
-    title.textContent = labelledName(form, name);
-
-    var fieldLabel = document.createElement('span');
-    fieldLabel.className = 'plan-field-label';
-    fieldLabel.textContent = form.getAttribute('data-plan-create-notes-label') || 'Notes';
-
-    var notes = document.createElement('textarea');
-    notes.name = 'notes';
-    notes.maxLength = 300;
-    notes.rows = 2;
-    notes.value = value || '';
-    notes.placeholder = form.getAttribute('data-plan-create-notes-label') || 'Notes';
-    notes.setAttribute('aria-label',
-      (form.getAttribute('data-plan-create-notes-label') || 'Notes') + ' - ' + labelledName(form, name));
-
-    label.appendChild(title);
-    label.appendChild(fieldLabel);
-    label.appendChild(notes);
-    return label;
-  }
-
-  function syncDetailRows(form) {
-    var items = exercises(form);
-    var setsRoot = form.querySelector('[data-plan-create-sets-list]');
-    var notesRoot = form.querySelector('[data-plan-create-notes-list]');
-    if (!setsRoot || !notesRoot) return;
-
-    var setValues = existingValues(setsRoot, 'input[name="sets"]');
-    var noteValues = existingValues(notesRoot, 'textarea[name="notes"]');
-
-    setsRoot.replaceChildren();
-    notesRoot.replaceChildren();
-
-    items.forEach(function (item) {
-      setsRoot.appendChild(buildSetsRow(form, item.key, item.name, setValues.get(item.key) || '3'));
-      notesRoot.appendChild(buildNotesRow(form, item.key, item.name, noteValues.get(item.key) || ''));
+      setRows(exercise).forEach(function (set, setIndex) {
+        var weight = set.querySelector('input[type="number"][inputmode="decimal"]');
+        var rest = set.querySelector('input[type="number"][inputmode="numeric"]');
+        var number = set.querySelector('[data-plan-create-set-number]');
+        if (weight) weight.name =
+          'exercises[' + exerciseIndex + '].sets[' + setIndex + '].weightKg';
+        if (rest) rest.name =
+          'exercises[' + exerciseIndex + '].sets[' + setIndex + '].restSeconds';
+        if (number) number.textContent = String(setIndex + 1);
+      });
     });
   }
 
-  function updateExerciseControls(form) {
-    var rows = exerciseRows(form);
-    var max = parseInt(form.getAttribute('data-plan-create-max-exercises') || '12', 10);
-    rows.forEach(function (row) {
-      var remove = row.querySelector('[data-plan-create-remove-exercise]');
-      if (remove) remove.hidden = rows.length <= 1;
+  function updateControls(form) {
+    var exercises = exerciseRows(form);
+    var maxExercises = parseInt(form.getAttribute('data-plan-create-max-exercises') || '12', 10);
+
+    exercises.forEach(function (exercise) {
+      var removeExercise = exercise.querySelector('[data-plan-create-remove-exercise]');
+      if (removeExercise) removeExercise.hidden = exercises.length <= 1;
+
+      var sets = setRows(exercise);
+      var maxSets = parseInt(form.getAttribute('data-plan-create-max-sets') || '12', 10);
+      sets.forEach(function (set) {
+        var removeSet = set.querySelector('[data-plan-create-remove-set]');
+        if (removeSet) removeSet.hidden = sets.length <= 1;
+      });
+
+      var addSet = exercise.querySelector('[data-plan-create-add-set]');
+      if (addSet) addSet.disabled = sets.length >= maxSets;
     });
-    var add = form.querySelector('[data-plan-create-add-exercise]');
-    if (add) add.disabled = rows.length >= max;
+
+    var addExercise = form.querySelector('[data-plan-create-add-exercise]');
+    if (addExercise) addExercise.disabled = exercises.length >= maxExercises;
+    reindex(form);
   }
 
   function addExercise(form) {
-    var rows = exerciseRows(form);
+    var exercises = exerciseRows(form);
     var max = parseInt(form.getAttribute('data-plan-create-max-exercises') || '12', 10);
-    if (rows.length >= max) return;
+    if (exercises.length >= max) return;
 
     var template = form.querySelector('[data-plan-create-exercise-template]');
     var list = form.querySelector('[data-plan-create-exercise-list]');
@@ -3436,26 +3363,49 @@
 
     var row = template.content.firstElementChild.cloneNode(true);
     list.appendChild(row);
-    ensureExerciseKeys(form);
-    updateExerciseControls(form);
-    syncDetailRows(form);
+    updateControls(form);
 
-    var input = row.querySelector('input[name="exerciseName"]');
+    var input = row.querySelector('.plan-create-exercise-name input');
     if (input) input.focus();
   }
 
   function removeExercise(form, button) {
-    var rows = exerciseRows(form);
-    if (rows.length <= 1) return;
-    var row = button.closest('[data-plan-create-exercise-row]');
-    if (row) row.remove();
-    updateExerciseControls(form);
-    syncDetailRows(form);
+    var exercises = exerciseRows(form);
+    if (exercises.length <= 1) return;
+    var exercise = button.closest('[data-plan-create-exercise-row]');
+    if (exercise) exercise.remove();
+    updateControls(form);
+  }
+
+  function addSet(form, button) {
+    var exercise = button.closest('[data-plan-create-exercise-row]');
+    if (!exercise) return;
+    var sets = setRows(exercise);
+    var max = parseInt(form.getAttribute('data-plan-create-max-sets') || '12', 10);
+    if (sets.length >= max) return;
+
+    var template = form.querySelector('[data-plan-create-set-template]');
+    var list = exercise.querySelector('[data-plan-create-set-list]');
+    if (!template || !list || !template.content.firstElementChild) return;
+
+    var row = template.content.firstElementChild.cloneNode(true);
+    list.appendChild(row);
+    updateControls(form);
+
+    var input = row.querySelector('input');
+    if (input) input.focus();
+  }
+
+  function removeSet(form, button) {
+    var exercise = button.closest('[data-plan-create-exercise-row]');
+    if (!exercise || setRows(exercise).length <= 1) return;
+    var set = button.closest('[data-plan-create-set-row]');
+    if (set) set.remove();
+    updateControls(form);
   }
 
   function go(form, wanted, focus) {
-    var step = Math.max(1, Math.min(4, wanted));
-    if (step >= 3) syncDetailRows(form);
+    var step = Math.max(1, Math.min(2, wanted));
     form.dataset.step = String(step);
 
     form.querySelectorAll('[data-plan-create-step]').forEach(function (panel) {
@@ -3465,11 +3415,8 @@
     form.querySelectorAll('[data-plan-create-progress-step]').forEach(function (item) {
       var number = parseInt(item.getAttribute('data-plan-create-progress-step'), 10);
       item.classList.toggle('is-done', number < step);
-      if (number === step) {
-        item.setAttribute('aria-current', 'step');
-      } else {
-        item.removeAttribute('aria-current');
-      }
+      if (number === step) item.setAttribute('aria-current', 'step');
+      else item.removeAttribute('aria-current');
     });
 
     if (focus) {
@@ -3493,9 +3440,7 @@
     if (!form || form.dataset.planCreateReady) return;
     form.dataset.planCreateReady = '1';
     form.classList.add('plan-create-wizard-ready');
-    ensureExerciseKeys(form);
-    updateExerciseControls(form);
-    syncDetailRows(form);
+    updateControls(form);
     go(form, 1, false);
   }
 
@@ -3504,37 +3449,39 @@
   }
 
   document.addEventListener('click', function (event) {
-    var add = event.target.closest
-      ? event.target.closest('[data-plan-create-add-exercise]') : null;
-    if (add) {
-      var addForm = add.closest('[data-plan-create-wizard]');
-      if (addForm) {
-        event.preventDefault();
-        addExercise(addForm);
-      }
-      return;
-    }
+    var target = event.target.closest ? event.target : null;
+    if (!target) return;
 
-    var remove = event.target.closest
-      ? event.target.closest('[data-plan-create-remove-exercise]') : null;
-    if (remove) {
-      var removeForm = remove.closest('[data-plan-create-wizard]');
-      if (removeForm) {
-        event.preventDefault();
-        removeExercise(removeForm, remove);
-      }
-      return;
-    }
-
-    var next = event.target.closest
-      ? event.target.closest('[data-plan-create-next]') : null;
-    var back = event.target.closest
-      ? event.target.closest('[data-plan-create-back]') : null;
-    var button = next || back;
-    if (!button) return;
-
-    var form = button.closest('[data-plan-create-wizard]');
+    var form = target.closest('[data-plan-create-wizard]');
     if (!form) return;
+
+    if (target.closest('[data-plan-create-add-exercise]')) {
+      event.preventDefault();
+      addExercise(form);
+      return;
+    }
+    var removeExerciseButton = target.closest('[data-plan-create-remove-exercise]');
+    if (removeExerciseButton) {
+      event.preventDefault();
+      removeExercise(form, removeExerciseButton);
+      return;
+    }
+    var addSetButton = target.closest('[data-plan-create-add-set]');
+    if (addSetButton) {
+      event.preventDefault();
+      addSet(form, addSetButton);
+      return;
+    }
+    var removeSetButton = target.closest('[data-plan-create-remove-set]');
+    if (removeSetButton) {
+      event.preventDefault();
+      removeSet(form, removeSetButton);
+      return;
+    }
+
+    var next = target.closest('[data-plan-create-next]');
+    var back = target.closest('[data-plan-create-back]');
+    if (!next && !back) return;
     event.preventDefault();
 
     var step = parseInt(form.dataset.step || '1', 10);
@@ -3549,7 +3496,8 @@
   document.addEventListener('submit', function (event) {
     var form = event.target;
     if (!form.matches || !form.matches('[data-plan-create-wizard]')) return;
-    syncDetailRows(form);
+    updateControls(form);
+    if (!validStep(form)) event.preventDefault();
   }, true);
 
   document.addEventListener('DOMContentLoaded', prepareAll);
