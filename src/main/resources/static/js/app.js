@@ -1622,6 +1622,10 @@
     if (!form) return;
     var marker = form.querySelector('input[name="snapshot"]');
     if (marker) marker.dispatchEvent(new Event('input', { bubbles: true }));
+
+    var root = builder();
+    var execute = root ? root.querySelector('.plan-actions .btn-primary') : null;
+    if (execute) execute.disabled = true;
   }
 
   function setCounter(exercise) {
