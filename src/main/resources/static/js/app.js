@@ -1594,6 +1594,269 @@
   });
 })();
 
+
+/* ---------------------------------------------------------------------------
+ * La scheda palestra resta una bozza finche' non premi "Salva modifiche".
+ *
+ * +, rimuovi e frecce cambiano soltanto il DOM e i campi di plan-save. Cosi' "Annulla modifiche"
+ * puo' davvero ricaricare la versione del server, anche dopo aver tolto un esercizio o una serie.
+ * ------------------------------------------------------------------------- */
+(function () {
+  function builder() { return document.getElementById('plan-builder'); }
+  function saveForm() { return document.getElementById('plan-save'); }
+  function list() { return document.getElementById('plan-exercise-list'); }
+
+  function exerciseRows() {
+    var root = list();
+    return root ? Array.prototype.slice.call(
+      root.querySelectorAll(':scope > .plan-builder-exercise')) : [];
+  }
+
+  function setRows(exercise) {
+    return Array.prototype.slice.call(
+      exercise.querySelectorAll('.plan-sets > [data-plan-set]'));
+  }
+
+  function disableExecute() {
+    var root = builder();
+    var execute = root ? root.querySelector('.plan-actions .btn-primary') : null;
+    if (execute) execute.disabled = true;
+  }
+
+  function markDirty() {
+    var form = saveForm();
+    if (!form) return;
+    var marker = form.querySelector('input[name="snapshot"]');
+    if (marker) marker.dispatchEvent(new Event('input', { bubbles: true }));
+    disableExecute();
+  }
+
+  function setCounter(exercise) {
+    var root = list();
+    var meta = exercise.querySelector('[data-plan-set-count]');
+    if (!root || !meta) return;
+    var count = setRows(exercise).length;
+    meta.textContent = count === 0
+      ? root.dataset.setZero
+      : count + ' ' + (count === 1 ? root.dataset.setOne : root.dataset.setMany);
+    var empty = exercise.querySelector('.plan-set-empty');
+    if (empty) empty.hidden = count !== 0;
+  }
+
+  function renumber() {
+    var root = list();
+    if (!root) return;
+    var rows = exerciseRows();
+
+    rows.forEach(function (exercise, exerciseIndex) {
+      var number = exercise.querySelector('.plan-exercise-number');
+      if (number) number.textContent = String(exerciseIndex + 1);
+
+      [
+        ['exercise-id', 'id'],
+        ['exercise-name', 'name'],
+        ['exercise-notes', 'notes']
+      ].forEach(function (pair) {
+        var field = exercise.querySelector('[data-plan-field="' + pair[0] + '"]');
+        if (field) field.name = 'exercises[' + exerciseIndex + '].' + pair[1];
+      });
+
+      setRows(exercise).forEach(function (setRow, setIndex) {
+        var setNumber = setRow.querySelector('.plan-set-index');
+        if (setNumber) setNumber.textContent = String(setIndex + 1);
+        [
+          ['set-id', 'id'],
+          ['set-reps', 'reps'],
+          ['set-weight', 'weightKg'],
+          ['set-rest', 'restSeconds']
+        ].forEach(function (pair) {
+          var field = setRow.querySelector('[data-plan-field="' + pair[0] + '"]');
+          if (field) {
+            field.name = 'exercises[' + exerciseIndex + '].sets[' + setIndex + '].' + pair[1];
+          }
+        });
+      });
+
+      exercise.querySelectorAll('[data-plan-draft-move], [data-plan-draft-move-button]')
+        .forEach(function (control) {
+          var direction = control.dataset.planDraftMove || control.dataset.planDraftMoveButton;
+          var button = control.matches('button') ? control : control.querySelector('button');
+          if (!button) return;
+          button.disabled =
+            (direction === 'up' && exerciseIndex === 0)
+            || (direction === 'down' && exerciseIndex === rows.length - 1);
+        });
+      setCounter(exercise);
+    });
+
+    var count = root.querySelector('[data-plan-exercise-count]');
+    if (count) {
+      count.textContent = rows.length + ' '
+        + (rows.length === 1 ? root.dataset.exerciseOne : root.dataset.exerciseMany);
+    }
+  }
+
+  function moveExercise(exercise, direction) {
+    var rows = exerciseRows();
+    var at = rows.indexOf(exercise);
+    if (at < 0) return;
+    if (direction === 'up' && at > 0) {
+      exercise.parentNode.insertBefore(exercise, rows[at - 1]);
+    } else if (direction === 'down' && at < rows.length - 1) {
+      exercise.parentNode.insertBefore(rows[at + 1], exercise);
+    } else {
+      return;
+    }
+    renumber();
+    markDirty();
+  }
+
+  function addDraftSet(exercise) {
+    var template = document.getElementById('plan-set-draft-template');
+    var target = exercise.querySelector('.plan-sets');
+    if (!template || !target) return;
+    target.appendChild(template.content.firstElementChild.cloneNode(true));
+    renumber();
+  }
+
+  document.addEventListener('submit', function (event) {
+    var form = event.target;
+    var root = builder();
+    if (!root || !root.contains(form)) return;
+
+    if (form.matches('[data-plan-draft-move]')) {
+      event.preventDefault();
+      moveExercise(form.closest('.plan-builder-exercise'), form.dataset.planDraftMove);
+      return;
+    }
+    if (form.matches('[data-plan-draft-remove-exercise]')) {
+      event.preventDefault();
+      var exercise = form.closest('.plan-builder-exercise');
+      if (exercise) {
+        exercise.remove();
+        renumber();
+        markDirty();
+      }
+      return;
+    }
+    if (form.matches('[data-plan-draft-remove-set]')) {
+      event.preventDefault();
+      var setRow = form.closest('[data-plan-set]');
+      if (setRow) {
+        setRow.remove();
+        renumber();
+        markDirty();
+      }
+      return;
+    }
+    if (form.matches('[data-plan-draft-add-set]')) {
+      event.preventDefault();
+      var owner = form.closest('.plan-builder-exercise');
+      if (owner) {
+        addDraftSet(owner);
+        markDirty();
+      }
+      return;
+    }
+    if (form.matches('[data-plan-draft-add-exercise]')) {
+      event.preventDefault();
+      var template = document.getElementById('plan-exercise-draft-template');
+      var target = list();
+      if (!template || !target) return;
+
+      var name = form.querySelector('[name="name"]');
+      var notes = form.querySelector('[name="notes"]');
+      var sets = form.querySelector('[name="sets"]');
+      var row = template.content.firstElementChild.cloneNode(true);
+      var rowName = row.querySelector('[data-plan-field="exercise-name"]');
+      var rowNotes = row.querySelector('[data-plan-field="exercise-notes"]');
+      var summaryName = row.querySelector('[data-plan-draft-name]');
+      rowName.value = name ? name.value : '';
+      rowNotes.value = notes ? notes.value : '';
+      summaryName.textContent = rowName.value;
+      target.appendChild(row);
+
+      var wanted = sets
+        ? Math.max(0, Math.min(12, parseInt(sets.value || '0', 10) || 0))
+        : 0;
+      for (var i = 0; i < wanted; i++) addDraftSet(row);
+
+      form.reset();
+      if (sets) sets.value = '3';
+      renumber();
+      markDirty();
+      row.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
+  }, true);
+
+  document.addEventListener('click', function (event) {
+    var move = event.target.closest
+      ? event.target.closest('[data-plan-draft-move-button]') : null;
+    if (move) {
+      event.preventDefault();
+      moveExercise(move.closest('.plan-builder-exercise'), move.dataset.planDraftMoveButton);
+      return;
+    }
+
+    var removeExercise = event.target.closest
+      ? event.target.closest('button[data-plan-draft-remove-exercise]') : null;
+    if (removeExercise) {
+      event.preventDefault();
+      var exercise = removeExercise.closest('.plan-builder-exercise');
+      if (exercise) {
+        exercise.remove();
+        renumber();
+        markDirty();
+      }
+      return;
+    }
+
+    var removeSet = event.target.closest
+      ? event.target.closest('button[data-plan-draft-remove-set]') : null;
+    if (removeSet) {
+      event.preventDefault();
+      var setRow = removeSet.closest('[data-plan-set]');
+      if (setRow) {
+        setRow.remove();
+        renumber();
+        markDirty();
+      }
+      return;
+    }
+
+    var addSet = event.target.closest
+      ? event.target.closest('button[data-plan-draft-add-set]') : null;
+    if (addSet) {
+      event.preventDefault();
+      var owner = addSet.closest('.plan-builder-exercise');
+      if (owner) {
+        addDraftSet(owner);
+        markDirty();
+      }
+    }
+  }, true);
+
+  document.addEventListener('input', function (event) {
+    var field = event.target;
+    if (field && field.form && field.form.id === 'plan-save') {
+      disableExecute();
+    }
+    if (!field || field.getAttribute('data-plan-field') !== 'exercise-name') return;
+    var exercise = field.closest('.plan-builder-exercise');
+    var label = exercise ? exercise.querySelector('.plan-exercise-summary-name') : null;
+    if (label) label.textContent = field.value;
+  }, true);
+
+  document.addEventListener('change', function (event) {
+    var field = event.target;
+    if (field && field.form && field.form.id === 'plan-save') {
+      disableExecute();
+    }
+  }, true);
+})();
+
+
+
 /* ---------------------------------------------------------------------------
  * Il giorno aperto, acceso nella striscia della home.
  *

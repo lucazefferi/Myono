@@ -235,10 +235,12 @@ class SaveFloatTest {
         assertThat(block).contains("flex-wrap: wrap");
         assertThat(block)
                 .as("l'avviso si prende la sua riga, se no il salva resta da solo sotto, storto")
-                .contains(".save-float .save-float-warn { flex: 0 0 100%;");
+                .contains(".save-float .save-float-warn {")
+                .contains("flex: 0 0 100%;");
         assertThat(block)
-                .as("e il centraggio non è più left: 50%, che qui vorrebbe dire metà schermo")
-                .contains("transform: none");
+                .as("la barra resta centrata ma con una larghezza esplicita, non quasi tutto lo schermo")
+                .contains("width: min(330px, calc(100vw - 28px))")
+                .contains("transform: translateX(-50%)");
     }
 
     /**
@@ -267,6 +269,19 @@ class SaveFloatTest {
                     .as(page.file() + " ha il modulo che la barra indica")
                     .contains("id=\"" + page.formId() + "\"");
         }
+
+        String planPage = withoutMarkupComments(read(
+                Path.of("src/main/resources/templates/plan/index.html")));
+        String planBuilder = withoutMarkupComments(read(
+                Path.of("src/main/resources/templates/fragments/plan-builder.html")));
+        assertThat(planPage)
+                .as("anche la scheda palestra usa la barra condivisa")
+                .contains("~{fragments/save-bar :: floating('plan-save')}");
+        assertThat(planBuilder)
+                .as("il modulo sorvegliato vive nel frammento che viene renderizzato nella pagina")
+                .contains("id=\"plan-save\"")
+                .as("non restano i vecchi comandi permanenti di modifica e salvataggio")
+                .doesNotContain("plan-edit-btn", "plan-save-bar");
     }
 
     /**

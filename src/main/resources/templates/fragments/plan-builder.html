@@ -59,8 +59,6 @@
       and remove, so correcting a weight meant deleting the set and adding another - and the edit
       either vanished or reordered the schedule.
     */-->
-    <input type="checkbox" id="plan-edit" class="plan-edit-toggle">
-
     <!--/*
       Le due porte dell'intelligenza artificiale, in cima e chiuse.
 
@@ -270,30 +268,6 @@
                 <button class="btn btn-danger" type="submit"
                         th:text="#{plan.delete}">Delete schedule</button>
             </form>
-            <!--/*
-              ---------- "Modifica scheda" apre, "Fatto" SALVA ----------
-
-              Erano una cosa sola: un'etichetta legata alla spunta, che apriva i campi e li
-              richiudeva. Il guaio e' cosa vuol dire "Fatto" a chi ha appena finito di scrivere -
-              vuol dire "ho finito, tienilo". Invece richiudeva i campi e basta, e quello che era
-              stato scritto spariva con loro: la scheda tornava a mostrare i valori di prima.
-              Riferito cosi', "le modifiche alle schede non vengono salvate".
-
-              Quindi sono due controlli e non uno. In lettura c'e' l'etichetta, che apre e non
-              scrive niente. In modifica c'e' un bottone che spedisce plan-save, cioe' salva
-              davvero; e chiude da solo, perche' la risposta rimpiazza tutto il costruttore e la
-              spunta che torna nasce non spuntata. "Salva e chiudi" senza una riga di JavaScript.
-
-              Il "Salva scheda" in fondo resta: e' quello che si preme senza essere entrati in
-              modifica, per il nome della scheda e per le serie vergini, che i loro campi ce li
-              hanno gia' aperti.
-            */-->
-            <label for="plan-edit" class="btn btn-secondary plan-edit-btn when-reading"
-                   th:text="#{plan.edit}">Edit schedule</label>
-            <button type="submit" form="plan-save"
-                    class="btn btn-secondary plan-edit-btn when-editing"
-                    th:text="#{plan.edit.done}">Done</button>
-
         </div>
         </th:block>
 
@@ -310,10 +284,15 @@
       modificare. <details> e' nativo, quindi funziona senza JavaScript e senza stato parallelo da
       sincronizzare. Il titolo vive una volta sola, nel summary: niente intestazione ripetuta dentro.
     */-->
-    <div class="card plan-exercise-list" th:unless="${#lists.isEmpty(plan.exercises())}">
+    <div class="card plan-exercise-list" id="plan-exercise-list"
+         th:attr="data-exercise-one=#{plan.exercise.one},
+                  data-exercise-many=#{plan.exercise.many},
+                  data-set-zero=#{plan.exercise.setZero},
+                  data-set-one=#{plan.exercise.setOne},
+                  data-set-many=#{plan.exercise.setMany}">
         <div class="plan-exercise-list-head">
             <h2 th:text="#{plan.exercises.heading}">Exercises</h2>
-            <span class="plan-exercise-count"
+            <span class="plan-exercise-count" data-plan-exercise-count
                   th:text="#{plan.exerciseCount(${plan.exercises().size()})}">6 exercises</span>
         </div>
     <details class="plan-builder-exercise"
@@ -325,61 +304,35 @@
             <span class="plan-exercise-summary-copy">
                 <span class="plan-exercise-summary-name"
                       th:text="${exercise.name()}">Panca piana</span>
-                <span class="plan-exercise-summary-meta"
+                <span class="plan-exercise-summary-meta" data-plan-set-count
                       th:text="#{plan.exercise.setCount(${exercise.sets().size()})}">3 sets</span>
             </span>
             <span class="session-detail-mark" aria-hidden="true"></span>
         </summary>
         <div class="plan-exercise-body">
         <div class="plan-exercise-controls">
-            <!--/*
-              ---------- su e giu' ----------
-
-              "Se aggiungo un esercizio nuovo ora va automaticamente in fondo... la progressione
-              nelle schede e' importante." Una scheda e' una sequenza, non un insieme: prima il
-              riscaldamento, poi il fondamentale finche' c'e' benzina, l'isolamento alla fine.
-              Aggiungere in fondo e' giusto - e' dove lo si sta scrivendo - ma poi ci vuole il modo
-              di portarlo dove va.
-
-              Due bottoni e non un trascinamento: su un telefono, dentro una scheda che si scorre,
-              trascinare significa contendere il gesto con lo scorrimento della pagina. E ogni
-              pressione e' un POST che finisce nel database, quindi l'ordine non vive solo a schermo.
-
-              Nascosti quando non hanno dove andare - il primo non sale, l'ultimo non scende - invece
-              che disabilitati: un bottone spento in una fila di due sembra rotto.
-            */-->
-            <span class="exercise-move" th:if="${plan.exercises().size() > 1}">
-                <form th:if="${!ex.first}" method="post"
-                      th:action="@{'/plans/' + ${plan.id()} + '/exercises/' + ${exercise.id()} + '/move'}"
-                      th:hx-post="@{'/plans/' + ${plan.id()} + '/exercises/' + ${exercise.id()} + '/move'}"
-                      hx-target="#plan-builder" hx-swap="outerHTML"
-                      hx-include="[form='plan-save']">
+            <span class="exercise-move">
+                <form method="post" data-plan-draft-move="up"
+                      th:action="@{'/plans/' + ${plan.id()} + '/exercises/' + ${exercise.id()} + '/move'}">
                     <input type="hidden" name="direction" value="up">
                     <button class="btn btn-quiet exercise-move-btn" type="submit"
+                            th:disabled="${ex.first}"
                             th:attr="aria-label=#{plan.exercise.moveUp}">&#8593;</button>
                 </form>
-                <form th:if="${!ex.last}" method="post"
-                      th:action="@{'/plans/' + ${plan.id()} + '/exercises/' + ${exercise.id()} + '/move'}"
-                      th:hx-post="@{'/plans/' + ${plan.id()} + '/exercises/' + ${exercise.id()} + '/move'}"
-                      hx-target="#plan-builder" hx-swap="outerHTML"
-                      hx-include="[form='plan-save']">
+                <form method="post" data-plan-draft-move="down"
+                      th:action="@{'/plans/' + ${plan.id()} + '/exercises/' + ${exercise.id()} + '/move'}">
                     <input type="hidden" name="direction" value="down">
                     <button class="btn btn-quiet exercise-move-btn" type="submit"
+                            th:disabled="${ex.last}"
                             th:attr="aria-label=#{plan.exercise.moveDown}">&#8595;</button>
                 </form>
             </span>
-            <form th:action="@{'/plans/' + ${plan.id()} + '/exercises/' + ${exercise.id()} + '/delete'}"
-                  method="post" th:attr="data-confirm=#{plan.exercise.deleteConfirm}"
-                  th:hx-post="@{'/plans/' + ${plan.id()} + '/exercises/' + ${exercise.id()} + '/delete'}"
-                  hx-target="#plan-builder" hx-swap="outerHTML"
-                      hx-include="[form='plan-save']">
+            <form method="post" data-plan-draft-remove-exercise
+                  th:action="@{'/plans/' + ${plan.id()} + '/exercises/' + ${exercise.id()} + '/delete'}">
                 <button class="btn btn-quiet" type="submit"
                         th:text="#{plan.exercise.delete}">Remove</button>
             </form>
         </div>
-
-        <p class="muted plan-exercise-notes" th:if="${exercise.notes() != null}"
-           th:text="${exercise.notes()}">Slow on the way down</p>
 
         <!--/*
           Edit mode: the exercise's own name and note, shown by the toggle above. Three fields
@@ -387,21 +340,25 @@
           form and looks every one up under this athlete's own plan before writing anything.
         */-->
         <div class="plan-add plan-edit-form">
-            <input type="hidden" form="plan-save" th:value="${exercise.id()}"
+            <input type="hidden" form="plan-save" data-plan-field="exercise-id"
+                   th:value="${exercise.id()}"
                    th:name="'exercises[' + ${ex.index} + '].id'">
             <input type="text" maxlength="120" required form="plan-save"
+                   data-plan-field="exercise-name"
                    th:name="'exercises[' + ${ex.index} + '].name'" th:value="${exercise.name()}"
                    th:attr="aria-label=#{plan.field.exercise}">
             <input type="text" maxlength="300" form="plan-save"
+                   data-plan-field="exercise-notes"
                    th:name="'exercises[' + ${ex.index} + '].notes'" th:value="${exercise.notes()}"
                    th:attr="placeholder=#{plan.field.notes},aria-label=#{plan.field.notes}">
         </div>
 
-        <p class="muted" th:if="${exercise.sets().isEmpty()}" th:text="#{plan.set.empty}">
+        <p class="muted plan-set-empty" th:hidden="${!exercise.sets().isEmpty()}"
+           th:text="#{plan.set.empty}">
             No sets yet.
         </p>
 
-        <ul class="plan-sets" th:unless="${exercise.sets().isEmpty()}">
+        <ul class="plan-sets">
             <!--/*
               ---------- una serie vergine e' gia' aperta ----------
 
@@ -417,7 +374,7 @@
               come sempre: la modalita' di lettura serve proprio a rivedere una scheda finita senza
               guardarla attraverso venti caselle di testo.
             */-->
-            <li th:each="set, st : ${exercise.sets()}" class="plan-set"
+            <li th:each="set, st : ${exercise.sets()}" class="plan-set" data-plan-set
                 th:classappend="${set.isVirgin()} ? 'plan-set-blank' : ''">
                 <span class="plan-set-index" th:text="${set.position()}">1</span>
 
@@ -435,26 +392,24 @@
                 */-->
                 <div class="plan-set-edit"
                      th:with="row='exercises[' + ${ex.index} + '].sets[' + ${st.index} + ']'">
-                    <input type="hidden" form="plan-save" th:name="${row} + '.id'"
-                           th:value="${set.id()}">
-                    <input type="text" maxlength="20" form="plan-save"
+                    <input type="hidden" form="plan-save" data-plan-field="set-id"
+                           th:name="${row} + '.id'" th:value="${set.id()}">
+                    <input type="text" maxlength="20" form="plan-save" data-plan-field="set-reps"
                            th:name="${row} + '.reps'" th:value="${set.reps()}"
                            th:attr="placeholder=#{plan.field.reps},aria-label=#{plan.field.reps}">
                     <input type="number" min="0" max="1000" step="0.5" form="plan-save"
+                           data-plan-field="set-weight"
                            th:name="${row} + '.weightKg'" th:value="${set.weightKg()}"
                            th:attr="placeholder=#{plan.field.weight},aria-label=#{plan.field.weight}">
                     <input type="number" min="0" max="3600" step="15" form="plan-save"
+                           data-plan-field="set-rest"
                            th:name="${row} + '.restSeconds'" th:value="${set.restSeconds()}"
                            th:attr="placeholder=#{plan.field.rest},aria-label=#{plan.field.rest}">
                 </div>
 
-                <form class="plan-set-remove"
+                <form class="plan-set-remove" data-plan-draft-remove-set
                       th:action="@{'/plans/' + ${plan.id()} + '/exercises/' + ${exercise.id()}
-                                   + '/sets/' + ${set.id()} + '/delete'}" method="post"
-                      th:hx-post="@{'/plans/' + ${plan.id()} + '/exercises/' + ${exercise.id()}
-                                    + '/sets/' + ${set.id()} + '/delete'}"
-                      hx-target="#plan-builder" hx-swap="outerHTML"
-                      hx-include="[form='plan-save']">
+                                   + '/sets/' + ${set.id()} + '/delete'}" method="post">
                     <button class="rbtn" type="submit"
                             th:attr="aria-label=#{plan.set.delete}">×</button>
                 </form>
@@ -477,12 +432,9 @@
           Il testo resta come aria-label: un cerchio con dentro un "+" non dice niente a chi legge la
           pagina con la voce.
         */-->
-        <form class="plan-set-more"
+        <form class="plan-set-more" data-plan-draft-add-set
               th:action="@{'/plans/' + ${plan.id()} + '/exercises/' + ${exercise.id()} + '/sets'}"
-              method="post"
-              th:hx-post="@{'/plans/' + ${plan.id()} + '/exercises/' + ${exercise.id()} + '/sets'}"
-              hx-target="#plan-builder" hx-swap="outerHTML"
-                      hx-include="[form='plan-save']">
+              method="post">
             <button class="plan-set-plus" type="submit" th:attr="aria-label=#{plan.set.add}">
                 <span aria-hidden="true">+</span>
             </button>
@@ -491,11 +443,74 @@
     </details>
     </div>
 
+    <template id="plan-set-draft-template">
+        <li class="plan-set plan-set-blank plan-set-draft" data-plan-set>
+            <span class="plan-set-index">1</span>
+            <div class="plan-set-edit">
+                <input type="hidden" form="plan-save" data-plan-field="set-id" value="">
+                <input type="text" maxlength="20" form="plan-save" data-plan-field="set-reps"
+                       th:attr="placeholder=#{plan.field.reps},aria-label=#{plan.field.reps}">
+                <input type="number" min="0" max="1000" step="0.5" form="plan-save"
+                       data-plan-field="set-weight"
+                       th:attr="placeholder=#{plan.field.weight},aria-label=#{plan.field.weight}">
+                <input type="number" min="0" max="3600" step="15" form="plan-save"
+                       data-plan-field="set-rest"
+                       th:attr="placeholder=#{plan.field.rest},aria-label=#{plan.field.rest}">
+            </div>
+            <span class="plan-set-remove">
+                <button class="rbtn" type="button" data-plan-draft-remove-set
+                        th:attr="aria-label=#{plan.set.delete}">×</button>
+            </span>
+        </li>
+    </template>
+
+    <template id="plan-exercise-draft-template">
+        <details class="plan-builder-exercise plan-builder-exercise-draft" open>
+            <summary class="plan-exercise-summary">
+                <span class="plan-exercise-number" aria-hidden="true">1</span>
+                <span class="plan-exercise-summary-copy">
+                    <span class="plan-exercise-summary-name" data-plan-draft-name>Exercise</span>
+                    <span class="plan-exercise-summary-meta" data-plan-set-count>0 sets</span>
+                </span>
+                <span class="session-detail-mark" aria-hidden="true"></span>
+            </summary>
+            <div class="plan-exercise-body">
+                <div class="plan-exercise-controls">
+                    <span class="exercise-move">
+                        <button class="btn btn-quiet exercise-move-btn" type="button"
+                                data-plan-draft-move-button="up"
+                                th:attr="aria-label=#{plan.exercise.moveUp}">&#8593;</button>
+                        <button class="btn btn-quiet exercise-move-btn" type="button"
+                                data-plan-draft-move-button="down"
+                                th:attr="aria-label=#{plan.exercise.moveDown}">&#8595;</button>
+                    </span>
+                    <button class="btn btn-quiet" type="button" data-plan-draft-remove-exercise
+                            th:text="#{plan.exercise.delete}">Remove</button>
+                </div>
+                <div class="plan-add plan-edit-form">
+                    <input type="hidden" form="plan-save" data-plan-field="exercise-id" value="">
+                    <input type="text" maxlength="120" required form="plan-save"
+                           data-plan-field="exercise-name"
+                           th:attr="aria-label=#{plan.field.exercise}">
+                    <input type="text" maxlength="300" form="plan-save"
+                           data-plan-field="exercise-notes"
+                           th:attr="placeholder=#{plan.field.notes},aria-label=#{plan.field.notes}">
+                </div>
+                <p class="muted plan-set-empty" th:text="#{plan.set.empty}">No sets yet.</p>
+                <ul class="plan-sets"></ul>
+                <div class="plan-set-more">
+                    <button class="plan-set-plus" type="button" data-plan-draft-add-set
+                            th:attr="aria-label=#{plan.set.add}">
+                        <span aria-hidden="true">+</span>
+                    </button>
+                </div>
+            </div>
+        </details>
+    </template>
+
     <div class="card">
-        <form class="plan-add" th:action="@{'/plans/' + ${plan.id()} + '/exercises'}" method="post"
-              th:hx-post="@{'/plans/' + ${plan.id()} + '/exercises'}"
-              hx-target="#plan-builder" hx-swap="outerHTML"
-                      hx-include="[form='plan-save']">
+        <form class="plan-add" data-plan-draft-add-exercise
+              th:action="@{'/plans/' + ${plan.id()} + '/exercises'}" method="post">
             <input type="text" name="name" maxlength="120" required
                    th:attr="placeholder=#{plan.field.exercise},aria-label=#{plan.field.exercise}">
             <input type="text" name="notes" maxlength="300"
@@ -525,44 +540,9 @@
 
     </div>
 
-    <!--/*
-      ---------- the one Save ----------
-
-      Every editable field on this page belongs to this form, through form="plan-save" on each
-      input. It carries no fields of its own: they stay in the rows where they are read, which is
-      the only place they make sense, and this is where the athlete says they have finished.
-
-      It replaces a Save per row - one on the name, one under each exercise, one on every set. Five
-      exercises with four sets each was twenty-six buttons and twenty-six round trips, and the
-      athlete had to remember which of them they had pressed. That is why the complaint was always
-      that edits had not saved: often they genuinely had not.
-
-      The form attribute rather than wrapping the page: the add and remove buttons have forms of
-      their own, and a form inside a form is not valid HTML - the browser drops the inner one and
-      its button quietly stops doing anything. Adding a set and removing one still post on their
-      own, because those change what is on the page rather than what is written in a field.
-
-      Sticky, so on a long schedule it is on screen wherever the athlete stops typing rather than
-      four scrolls below the last exercise. Still last in the document, so tab order reaches it
-      after the fields it saves.
-    */-->
-    <div class="plan-save-bar">
-        <form id="plan-save" th:action="@{'/plans/' + ${plan.id()} + '/save'}" method="post"
-              th:hx-post="@{'/plans/' + ${plan.id()} + '/save'}"
-              hx-target="#plan-builder" hx-swap="outerHTML"
-              hx-indicator="#plan-saving">
-            <button class="btn btn-primary" type="submit" th:text="#{plan.saveAll}">Save schedule</button>
-            <span class="muted htmx-indicator" id="plan-saving" th:text="#{plan.saving}">Saving…</span>
-            <!--/* "Scheda salvata", written by the server into the fragment it sends back. It has to
-                 come from there rather than from a script: the whole builder is swapped by the save,
-                 so anything the browser had put on screen goes with it.
-
-                 role="status" so a screen reader announces it without the athlete losing their
-                 place, and it fades out on its own after a few seconds - see .saved-flash. */-->
-            <span class="saved-flash" th:if="${savedKey}" role="status"
-                  th:text="#{${savedKey}}">Schedule saved</span>
-        </form>
-    </div>
+    <form id="plan-save" th:action="@{'/plans/' + ${plan.id()} + '/save'}" method="post">
+        <input type="hidden" name="snapshot" value="true">
+    </form>
 
 </div>
 

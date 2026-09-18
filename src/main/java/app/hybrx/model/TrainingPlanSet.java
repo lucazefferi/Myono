@@ -84,6 +84,11 @@ public class TrainingPlanSet {
         exercise.touchPlan();
     }
 
+    /** Package-level: only the owning exercise may reorder its sets. */
+    void moveTo(short position) {
+        this.position = position;
+    }
+
     public UUID getId() {
         return id;
     }

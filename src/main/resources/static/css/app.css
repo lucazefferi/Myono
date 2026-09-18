@@ -2266,89 +2266,28 @@ input[type="file"] {
 .plan-set-remove { flex: 0 0 auto; margin: 0; }
 .plan-exercise-notes { margin-top: 6px; }
 
-/* ---------- "Modifica scheda" ----------
-
-   A checkbox drives the whole card between reading and editing. Every edit form is in the page
-   either way; this decides which of the two versions of a row is on screen, so the switch needs no
-   script and no request. The forms are siblings-of-siblings of the toggle, which is why the toggle
-   sits outside the first card. */
-.plan-edit-toggle {
-  position: absolute;
-  left: -9999px;
-  /* Not display:none and not hidden: a hidden input leaves the tab order, and the button that
-     drives it has to stay reachable by keyboard. */
-}
-.plan-edit-btn { margin-left: 8px; cursor: pointer; }
-/*
-  Run it, delete it, edit it.
-
-  Three rows, one width. The preview puts the destructive action directly under "Esegui scheda",
-  and keeping all three the same width makes the order unambiguous on a phone. Their HEIGHT does not
-  change here: .btn still owns min-height and padding, and the delete keeps the exact padding it had
-  before this layout change.
-*/
-.plan-actions {
-  margin-top: 16px;
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 8px;
-}
-.plan-actions form {
-  width: 100%;
-  margin: 0;
-  display: flex;
-}
-.plan-actions form .btn {
-  flex: 1 1 auto;
-  width: 100%;
-  margin: 0;
-}
-.plan-actions .plan-delete-form { width: 100%; }
-.plan-actions .plan-delete-form .btn {
-  width: 100%;
-  padding: 12px 16px;
-  background: var(--field);
-  border-color: var(--danger);
-  color: var(--danger);
-  box-shadow: none;
-}
-.plan-actions .plan-delete-form .btn:hover {
-  border-color: var(--danger-ink);
-  color: var(--danger-ink);
-}
-.plan-actions .plan-edit-btn {
-  width: 100%;
-  margin: 0;
-}
-.plan-actions .btn { margin: 0; }
-
-.plan-edit-form,
-.plan-set-edit,
-/* Dei due comandi si vede quello che ha senso adesso: in lettura "Modifica scheda" che apre, in
-   modifica "Fatto" che salva. Due controlli e non due etichette dentro a uno, perche' il secondo
-   deve poter spedire il modulo e un <label> non spedisce niente. */
-.plan-edit-btn.when-editing { display: none; }
-
-.plan-edit-toggle:checked ~ .card .plan-edit-form,
-.plan-edit-toggle:checked ~ .card .plan-set-edit {
+/* ---------- modifica diretta dentro l'esercizio aperto ----------
+   Non esiste piu' una modalita' "Modifica scheda": aprire una riga espone i campi reali. Il primo
+   input/change fa comparire la barra condivisa; fino a "Salva modifiche" il server resta intatto. */
+.plan-edit-form {
   display: flex;
   flex-wrap: wrap;
   flex: 1 1 100%;
   gap: 8px;
   margin: 0;
 }
-.plan-edit-toggle:checked ~ .card .plan-set-read,
-.plan-edit-toggle:checked ~ .card .plan-edit-btn.when-reading { display: none; }
-.plan-edit-toggle:checked ~ .card .plan-edit-btn.when-editing { display: block; }
-/* While editing, the card says so. */
-.plan-edit-toggle:checked ~ .card .plan-builder-exercise { border-color: var(--accent-line); }
-
+.plan-set-read { display: none; }
+.plan-set-edit {
+  display: flex;
+  flex-wrap: wrap;
+  flex: 1 1 100%;
+  gap: 8px;
+  margin: 0;
+}
 .plan-set-edit input { margin: 0; flex: 1 1 90px; min-width: 0; }
 .plan-set-edit input[type="number"] { flex: 0 0 86px; }
 .plan-set-edit button { flex: 0 0 auto; }
-/* The keyboard focus ring has to be visible on a control parked off-screen's behalf. */
-.plan-edit-toggle:focus-visible ~ .card .plan-edit-btn { outline: 2px solid var(--accent); }
+.plan-builder-exercise-draft { border-color: var(--accent-line); }
 
 /* The add row wraps on a phone instead of squeezing four controls onto one line. */
 .plan-add {
@@ -9376,25 +9315,24 @@ body.is-dragging-session * {
   .save-float {
     flex-wrap: wrap;
     justify-content: center;
-    /*
-      QUI IL CENTRAGGIO CAMBIA MEZZO, e non e' un dettaglio: e' la ragione per cui la prima stesura
-      si e' piegata in tre righe dentro 187 pixel.
-
-      Sopra, la barra e' fissa con left: 50% e torna indietro con il transform. Lo spazio che il
-      browser le concede, pero', e' quello che va da 50% al bordo destro: META' SCHERMO. Finche' la
-      riga non andava a capo non si vedeva - una riga sola piu' larga del suo spazio esce e basta -
-      ma appena le si concede di andare a capo quella meta' diventa la misura su cui decide DOVE
-      andare a capo. Misurato, non immaginato.
-
-      Da qui in giu' la barra si stende invece di essere centrata: due margini uguali, larghezza
-      automatica, e il contenuto centrato dentro. Lo spazio disponibile torna a essere lo schermo, e
-      le due righe cadono dove servono.
-    */
-    left: 12px;
-    right: 12px;
-    transform: none;
+    left: 50%;
+    right: auto;
+    width: min(330px, calc(100vw - 28px));
+    max-width: calc(100vw - 28px);
+    transform: translateX(-50%);
+    padding: 5px;
+    gap: 7px;
   }
-  .save-float .save-float-warn { flex: 0 0 100%; justify-content: center; }
+  .save-float .save-float-warn {
+    flex: 0 0 100%;
+    justify-content: center;
+    padding-left: 0;
+  }
+  .save-float .btn {
+    flex: 1 1 0;
+    min-width: 0;
+    padding-inline: 10px;
+  }
 }
 /* Piccolo e discreto: lo stesso grigio del resto delle note, e un pallino nel colore dell'accento
    che e' l'unica cosa colorata - quanto basta perche' la riga si veda senza gridare. */

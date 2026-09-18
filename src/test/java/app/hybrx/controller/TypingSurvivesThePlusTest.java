@@ -137,8 +137,13 @@ class TypingSurvivesThePlusTest {
                 Path.of("src/main/resources/templates/fragments/plan-builder.html"),
                 StandardCharsets.UTF_8).replaceAll("(?s)<!--.*?-->", "");
 
-        assertThat(builder.split("hx-include=\"\\[form='plan-save'\\]\"", -1).length - 1)
-                .as("le due frecce, rimuovi, la crocetta, il + e aggiungi esercizio")
-                .isEqualTo(6);
+        assertThat(builder)
+                .as("le azioni strutturali sono una bozza locale, non richieste HTMX immediate")
+                .contains("data-plan-draft-move")
+                .contains("data-plan-draft-remove-exercise")
+                .contains("data-plan-draft-remove-set")
+                .contains("data-plan-draft-add-set")
+                .contains("data-plan-draft-add-exercise")
+                .doesNotContain("hx-include=\"[form='plan-save']\"");
     }
 }

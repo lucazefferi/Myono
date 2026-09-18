@@ -356,30 +356,133 @@ public class TrainingPlanService {
     @Transactional
     public boolean saveAll(UUID userId, UUID planId, PlanSaveForm form) {
         return plans.findByIdAndUserId(planId, userId).map(plan -> {
-            plan.rename(clean(form.getName(), "Scheda", 120));
-
-            for (PlanSaveForm.ExerciseRow row : form.getExercises()) {
-                if (row == null || row.getId() == null) {
-                    continue;
-                }
-                plan.exercise(row.getId()).ifPresent(exercise -> {
-                    exercise.update(exerciseName(row.getName()), clean(row.getNotes(), null, 300));
-                    for (PlanSaveForm.SetRow setRow : row.getSets()) {
-                        if (setRow == null || setRow.getId() == null) {
-                            continue;
-                        }
-                        String reps = clean(setRow.getReps(), null, 20);
-                        BigDecimal weight = decimalOrNull(setRow.getWeightKg());
-                        Short seconds = shortOrNull(setRow.getRestSeconds());
-                        exercise.set(setRow.getId()).ifPresent(set ->
-                                set.update(reps, weight, rest.fillIfMissing(reps, seconds)));
-                    }
-                });
+            if (form == null) {
+                return true;
             }
-            log.info("Plan {} saved for user {}: {} exercises", planId, userId,
-                    form.getExercises().size());
+            plan.rename(clean(form.getName(), plan.getName(), 120));
+            if (form.isSnapshot()) {
+                applySnapshot(plan, form);
+            } else {
+                mergeFields(plan, form);
+            }
+            log.info("Plan {} saved for user {}: {} exercises{}", planId, userId,
+                    form.getExercises() == null ? 0 : form.getExercises().size(),
+                    form.isSnapshot() ? " (snapshot)" : "");
             return true;
         }).orElse(false);
+    }
+
+    /**
+     * The floating save bar submits the complete builder. In that request absence is meaningful:
+     * a row removed on screen is a row the athlete wants removed, and list order is intentional.
+     */
+    private void applySnapshot(TrainingPlan plan, PlanSaveForm form) {
+        List<PlanSaveForm.ExerciseRow> rows = form.getExercises() == null
+                ? List.of()
+                : form.getExercises().stream()
+                        .filter(java.util.Objects::nonNull)
+                        .limit(MAX_EXERCISES_PER_PLAN)
+                        .toList();
+
+        java.util.Set<UUID> keptExercises = rows.stream()
+                .map(PlanSaveForm.ExerciseRow::getId)
+                .filter(java.util.Objects::nonNull)
+                .collect(java.util.stream.Collectors.toSet());
+
+        for (TrainingPlanExercise existing : new ArrayList<>(plan.getExercises())) {
+            if (!keptExercises.contains(existing.getId())) {
+                plan.removeExercise(existing.getId());
+            }
+        }
+
+        List<UUID> exerciseOrder = new ArrayList<>();
+        for (PlanSaveForm.ExerciseRow row : rows) {
+            TrainingPlanExercise target;
+            if (row.getId() == null) {
+                target = plan.addExercise(ids.newId(),
+                        exerciseName(row.getName()), clean(row.getNotes(), null, 300));
+            } else {
+                target = plan.exercise(row.getId()).orElse(null);
+                if (target == null) {
+                    continue;
+                }
+                target.update(exerciseName(row.getName()), clean(row.getNotes(), null, 300));
+            }
+            syncSets(target, row);
+            exerciseOrder.add(target.getId());
+        }
+        plan.reorderExercises(exerciseOrder);
+    }
+
+    private void syncSets(TrainingPlanExercise exercise, PlanSaveForm.ExerciseRow row) {
+        List<PlanSaveForm.SetRow> rows = row.getSets() == null
+                ? List.of()
+                : row.getSets().stream()
+                        .filter(java.util.Objects::nonNull)
+                        .limit(MAX_SETS_PER_EXERCISE)
+                        .toList();
+
+        java.util.Set<UUID> keptSets = rows.stream()
+                .map(PlanSaveForm.SetRow::getId)
+                .filter(java.util.Objects::nonNull)
+                .collect(java.util.stream.Collectors.toSet());
+
+        for (app.hybrx.model.TrainingPlanSet existing : new ArrayList<>(exercise.getSets())) {
+            if (!keptSets.contains(existing.getId())) {
+                exercise.removeSet(existing.getId());
+            }
+        }
+
+        List<UUID> setOrder = new ArrayList<>();
+        for (PlanSaveForm.SetRow rowValue : rows) {
+            String reps = clean(rowValue.getReps(), null, 20);
+            BigDecimal weight = decimalOrNull(rowValue.getWeightKg());
+            Short seconds = shortOrNull(rowValue.getRestSeconds());
+            app.hybrx.model.TrainingPlanSet target;
+            if (rowValue.getId() == null) {
+                target = exercise.addSet(ids.newId(), reps, weight,
+                        rest.fillIfMissing(reps, seconds));
+            } else {
+                target = exercise.set(rowValue.getId()).orElse(null);
+                if (target == null) {
+                    continue;
+                }
+                target.update(reps, weight, rest.fillIfMissing(reps, seconds));
+            }
+            setOrder.add(target.getId());
+        }
+        exercise.reorderSets(setOrder);
+    }
+
+    /**
+     * Tiny fallback action forms are not complete snapshots. Merge fields they happened to carry,
+     * but never infer deletion from an omitted row.
+     */
+    private void mergeFields(TrainingPlan plan, PlanSaveForm form) {
+        if (form.getExercises() == null) {
+            return;
+        }
+        for (PlanSaveForm.ExerciseRow row : form.getExercises()) {
+            if (row == null || row.getId() == null) {
+                continue;
+            }
+            plan.exercise(row.getId()).ifPresent(item -> {
+                item.update(exerciseName(row.getName()), clean(row.getNotes(), null, 300));
+                if (row.getSets() == null) {
+                    return;
+                }
+                for (PlanSaveForm.SetRow setRow : row.getSets()) {
+                    if (setRow == null || setRow.getId() == null) {
+                        continue;
+                    }
+                    String reps = clean(setRow.getReps(), null, 20);
+                    BigDecimal weight = decimalOrNull(setRow.getWeightKg());
+                    Short seconds = shortOrNull(setRow.getRestSeconds());
+                    item.set(setRow.getId()).ifPresent(value ->
+                            value.update(reps, weight, rest.fillIfMissing(reps, seconds)));
+                }
+            });
+        }
     }
 
     /**

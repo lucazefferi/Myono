@@ -143,6 +143,20 @@ public class TrainingPlanExercise {
         return (short) (sets.stream().mapToInt(TrainingPlanSet::getPosition).max().orElse(0) + 1);
     }
 
+    /** Same operation as the plan's exercise ordering, one level down. */
+    public void reorderSets(List<UUID> orderedIds) {
+        java.util.Map<UUID, Integer> order = new java.util.HashMap<>();
+        for (int i = 0; i < orderedIds.size(); i++) {
+            order.putIfAbsent(orderedIds.get(i), i);
+        }
+        sets.sort(java.util.Comparator.comparingInt(
+                item -> order.getOrDefault(item.getId(), Integer.MAX_VALUE)));
+        for (int i = 0; i < sets.size(); i++) {
+            sets.get(i).moveTo((short) (i + 1));
+        }
+        plan.touch();
+    }
+
     public UUID getId() {
         return id;
     }

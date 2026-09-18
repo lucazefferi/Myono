@@ -29,6 +29,12 @@ public class PlanSaveForm {
     private String name;
 
     /**
+     * True only for the complete builder form. Tiny fallback action forms are not an authoritative
+     * picture of the whole schedule, so omissions in them must never mean deletion.
+     */
+    private boolean snapshot;
+
+    /**
      * One entry per exercise on the page, in the order it was drawn.
      *
      * <p>Initialised, and with a setter, because Spring's binder grows a list only when it can
@@ -43,6 +49,14 @@ public class PlanSaveForm {
 
     public void setName(String name) {
         this.name = name;
+    }
+
+    public boolean isSnapshot() {
+        return snapshot;
+    }
+
+    public void setSnapshot(boolean snapshot) {
+        this.snapshot = snapshot;
     }
 
     public List<ExerciseRow> getExercises() {
