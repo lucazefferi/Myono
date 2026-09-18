@@ -47,6 +47,45 @@
             <span class="plan-new-plus" aria-hidden="true">+</span>
             <span class="plan-new-label" th:text="#{plan.createNew}">Create a new schedule</span>
         </a>
+
+        <!--/* Import is the second way to create a schedule, so it sits directly under Create. */-->
+        <details class="plan-import card-fold" id="plan-import"
+                 th:if="${scanAvailable}"
+                 th:attr="open=${scanError != null} ? 'open' : null">
+            <summary>
+                <span th:text="#{plan.scan.heading}">Import a schedule</span>
+                <span class="session-detail-mark" aria-hidden="true"></span>
+            </summary>
+
+            <div class="alert alert-error plan-import-error"
+                 th:if="${scanError}" th:text="#{${scanError}}">
+                The photo could not be read.
+            </div>
+            <p class="muted" th:text="#{plan.scan.explain}">
+                Photograph an existing schedule and a new schedule will be created from it.
+            </p>
+            <p class="muted scan-warning" th:text="#{plan.scan.oneDay}">
+                Import one training day at a time.
+            </p>
+            <p class="muted scan-warning" th:text="#{plan.scan.check}">
+                Check the imported schedule afterwards.
+            </p>
+
+            <form th:action="@{/plans/import}" method="post"
+                  enctype="multipart/form-data" class="magic-fill-form plan-import-form">
+                <label class="magic-fill-drop" for="plan-import-photo">
+                    <input type="file" id="plan-import-photo" name="photo"
+                           accept="image/*" multiple required>
+                    <span th:text="#{plan.scan.upload}">Choose one or more photos</span>
+                </label>
+                <p class="magic-fill-chosen" hidden th:attr="data-many=#{photo.chosen.many}"></p>
+                <p class="magic-fill-hint muted" th:text="#{plan.scan.hint}">
+                    Up to 10 images. They are read once and never saved.
+                </p>
+                <button class="btn btn-secondary" type="submit"
+                        th:text="#{plan.scan.submit}">Analyse</button>
+            </form>
+        </details>
     </div>
 
     <div class="card" id="schede">
