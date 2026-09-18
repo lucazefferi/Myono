@@ -50,6 +50,36 @@ class PlanAddMultiStepTest {
     }
 
     @Test
+    @DisplayName("la progressione usa la barra sottile sopra i tre step")
+    void progressUsesTheThirdTrackStyle() throws IOException {
+        String markup = read(BUILDER);
+        String sheet = read(CSS);
+
+        assertThat(markup).contains("data-plan-add-multistep data-step=\"1\"");
+        assertThat(sheet)
+                .contains(".plan-add-progress::before,")
+                .contains(".plan-add-progress::after")
+                .contains("--plan-add-progress: 33.333%;")
+                .contains("data-step=\"2\"")
+                .contains("--plan-add-progress: 66.666%;")
+                .contains("data-step=\"3\"")
+                .contains("--plan-add-progress: 100%;")
+                .doesNotContain(".plan-add-progress li + li::before");
+    }
+
+    @Test
+    @DisplayName("il nome dell'esercizio non ha piu' il numero di fianco")
+    void exerciseNameHasNoOrderBadge() throws IOException {
+        String markup = read(BUILDER);
+        String script = read(JS);
+        String sheet = read(CSS);
+
+        assertThat(markup).doesNotContain("plan-exercise-number");
+        assertThat(script).doesNotContain("querySelector('.plan-exercise-number')");
+        assertThat(sheet).doesNotContain(".plan-exercise-number");
+    }
+
+    @Test
     @DisplayName("le serie sono un input numerico, non una ruota")
     void setsAreANumberInput() throws IOException {
         String markup = read(BUILDER);

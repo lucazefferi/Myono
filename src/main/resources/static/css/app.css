@@ -2121,31 +2121,6 @@ input[type="file"] {
   white-space: nowrap;
 }
 
-/* Il numero e' parte della riga, non un bottone: indica l'ordine senza aggiungere un'altra icona.
-   Un disco pieno leggermente metallico riprende l'anteprima, ma senza bagliore aggressivo. */
-.plan-exercise-number {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  flex: 0 0 40px;
-  border-radius: 50%;
-  background:
-    linear-gradient(145deg,
-      color-mix(in srgb, var(--accent) 62%, #fff 8%),
-      color-mix(in srgb, var(--accent) 34%, var(--surface-2)));
-  border: 1px solid color-mix(in srgb, var(--accent) 48%, transparent);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, .12),
-    0 3px 8px -4px rgba(0, 0, 0, .55);
-  color: var(--ink);
-  font-family: var(--sans);
-  font-size: 16px;
-  font-weight: 750;
-  font-variant-numeric: tabular-nums;
-}
-
 /* ---------- gli esercizi della scheda, chiusi di default ----------
    La lista resta compatta da chiusa; aperta, una riga diventa un piccolo editor leggibile con
    controlli, campi e serie chiaramente separati. Gli input NON cambiano forma: continuano a prendere
@@ -12068,50 +12043,77 @@ button.orb-x:active {
 }
 
 .plan-add-progress {
-  display: flex;
+  --plan-add-progress: 33.333%;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   width: 100%;
   align-items: center;
-  justify-content: space-between;
-  gap: 7px;
+  gap: 8px;
   margin: 0;
-  padding: 0;
+  padding: 22px 0 0;
   list-style: none;
 }
+
+.plan-add-progress::before,
+.plan-add-progress::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 0;
+  height: 4px;
+  border-radius: 999px;
+  pointer-events: none;
+}
+
+.plan-add-progress::before {
+  right: 0;
+  background: color-mix(in srgb, var(--line) 78%, transparent);
+}
+
+.plan-add-progress::after {
+  width: var(--plan-add-progress);
+  background: var(--accent);
+  box-shadow: var(--glow-accent);
+  transition: width .2s ease;
+}
+
+.plan-add-multistep[data-step="1"] .plan-add-progress { --plan-add-progress: 33.333%; }
+.plan-add-multistep[data-step="2"] .plan-add-progress { --plan-add-progress: 66.666%; }
+.plan-add-multistep[data-step="3"] .plan-add-progress { --plan-add-progress: 100%; }
 
 .plan-add-progress li {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 7px;
+  min-width: 0;
   color: var(--mut);
-  font-size: 11.5px;
+  font-size: 12.5px;
   white-space: nowrap;
 }
 
-.plan-add-progress li + li::before {
-  content: "";
-  display: block;
-  width: clamp(12px, 4vw, 28px);
-  height: 1px;
-  margin-right: 2px;
-  background: var(--line);
-}
+.plan-add-progress li:nth-child(2) { justify-content: center; }
+.plan-add-progress li:nth-child(3) { justify-content: flex-end; }
 
 .plan-add-progress-dot {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 23px;
-  height: 23px;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
   border: 1px solid var(--line);
   border-radius: 50%;
   background: var(--field);
   color: var(--mut2);
-  font-size: 11px;
-  font-weight: 700;
+  font-size: 13px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
 }
 
 .plan-add-progress li[aria-current="step"] {
   color: var(--ink);
+  font-weight: 650;
 }
 
 .plan-add-progress li[aria-current="step"] .plan-add-progress-dot {
@@ -12201,7 +12203,12 @@ button.orb-x:active {
 .plan-add-multistep-ready .plan-add-step[hidden] { display: none; }
 
 @media (max-width: 360px) {
-  .plan-add-progress-label { display: none; }
-  .plan-add-progress li { flex: 1 1 0; justify-content: center; }
-  .plan-add-progress li + li::before { width: 20px; }
+  .plan-add-progress { gap: 4px; }
+  .plan-add-progress li { gap: 5px; font-size: 11.5px; }
+  .plan-add-progress-dot {
+    width: 27px;
+    height: 27px;
+    flex-basis: 27px;
+    font-size: 12px;
+  }
 }

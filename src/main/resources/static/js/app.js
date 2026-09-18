@@ -1649,9 +1649,6 @@
     var rows = exerciseRows();
 
     rows.forEach(function (exercise, exerciseIndex) {
-      var number = exercise.querySelector('.plan-exercise-number');
-      if (number) number.textContent = String(exerciseIndex + 1);
-
       [
         ['exercise-id', 'id'],
         ['exercise-name', 'name'],
