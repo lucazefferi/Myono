@@ -255,10 +255,10 @@
               he is right: run it, edit it, delete it are the three things you can do to a schedule,
               and they belong together.
 
-              Beside "esegui" rather than under it, on the same line and the same height, narrower
-              because it is the rarer of the two. "Modifica" takes the line below on its own: the
-              three of them stacked were three full-width buttons in a column, which reads as a menu
-              rather than as one action with two others available.
+              Sotto "esegui", a tutta larghezza e con la stessa altezza che i bottoni hanno gia':
+              la gerarchia resta nel colore, non nella misura. "Elimina" conserva bordo e testo rossi,
+              mentre "Modifica" resta secondario sulla riga sotto. Le tre azioni sono cosi' leggibili
+              nello stesso ordine dell'anteprima, senza cambiare le dimensioni verticali dei controlli.
 
               Red, and it asks first. No hx-post: deleting leaves this page for the library.
             */-->
@@ -299,12 +299,29 @@
         </p>
     </div>
 
-    <!--/* One card per exercise: its sets, then the row that adds another. */-->
-    <section class="card plan-builder-exercise"
+    <!--/*
+      Gli esercizi sono righe richiudibili e nascono chiuse.
+
+      Una scheda da otto esercizi non deve aprire otto moduli al caricamento: il nome e il numero di
+      serie bastano per riconoscere la riga, la freccia apre solo l'esercizio che si vuole leggere o
+      modificare. <details> e' nativo, quindi funziona senza JavaScript e senza stato parallelo da
+      sincronizzare. Il titolo vive una volta sola, nel summary: niente intestazione ripetuta dentro.
+    */-->
+    <div class="card plan-exercise-list" th:unless="${#lists.isEmpty(plan.exercises())}">
+    <details class="plan-builder-exercise"
              th:each="exercise, ex : ${plan.exercises()}"
              th:id="'exercise-' + ${exercise.id()}">
-        <div class="card-top">
-            <h3 th:text="${exercise.name()}">Panca piana</h3>
+        <summary class="plan-exercise-summary">
+            <span class="plan-exercise-summary-copy">
+                <span class="plan-exercise-summary-name"
+                      th:text="${exercise.name()}">Panca piana</span>
+                <span class="plan-exercise-summary-meta"
+                      th:text="#{plan.exercise.setCount(${exercise.sets().size()})}">3 sets</span>
+            </span>
+            <span class="session-detail-mark" aria-hidden="true"></span>
+        </summary>
+        <div class="plan-exercise-body">
+        <div class="plan-exercise-controls">
             <!--/*
               ---------- su e giu' ----------
 
@@ -460,7 +477,9 @@
                 <span aria-hidden="true">+</span>
             </button>
         </form>
-    </section>
+        </div>
+    </details>
+    </div>
 
     <div class="card">
         <form class="plan-add" th:action="@{'/plans/' + ${plan.id()} + '/exercises'}" method="post"

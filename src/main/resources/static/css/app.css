@@ -2053,6 +2053,75 @@ input[type="file"] {
 }
 .plan-more { margin-top: 14px; font-size: 13px; }
 
+/* ---------- gli esercizi della scheda, chiusi di default ----------
+   Una sola card contiene la lista; ogni esercizio e' un <details> nativo. Il summary mostra solo
+   cio' che serve a scegliere quale aprire: nome, numero di serie e freccia. Nessuna icona decorativa
+   e nessun secondo titolo dentro al pannello aperto. */
+.plan-exercise-list {
+  display: grid;
+  gap: 10px;
+}
+.plan-builder-exercise {
+  overflow: hidden;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-sm);
+  background: var(--field);
+}
+.plan-exercise-summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 68px;
+  padding: 12px 14px;
+  list-style: none;
+  cursor: pointer;
+}
+.plan-exercise-summary::-webkit-details-marker { display: none; }
+.plan-exercise-summary::marker { content: ""; }
+.plan-exercise-summary:hover { border-color: var(--accent-line); }
+.plan-exercise-summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.plan-exercise-summary-copy {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.plan-exercise-summary-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 15px;
+  font-weight: 650;
+  color: var(--ink);
+}
+.plan-exercise-summary-meta {
+  font-family: var(--cond);
+  font-size: 13px;
+  letter-spacing: .7px;
+  color: var(--mut2);
+}
+.plan-exercise-summary .session-detail-mark {
+  margin-left: auto;
+  color: var(--ink-2);
+}
+.plan-builder-exercise[open] > .plan-exercise-summary {
+  border-bottom: 1px solid var(--line-soft);
+}
+.plan-builder-exercise[open] > .plan-exercise-summary .session-detail-mark {
+  transform: rotate(-135deg) translateY(3px);
+}
+.plan-exercise-body { padding: 14px 14px 16px; }
+.plan-exercise-controls {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.plan-exercise-controls form { margin: 0; }
+
 /* One row per set: tick, number, load, rest, remove. */
 .plan-sets { list-style: none; margin: 12px 0 0; padding: 0; }
 .plan-set {
@@ -2120,28 +2189,45 @@ input[type="file"] {
 /*
   Run it, delete it, edit it.
 
-  Two on the first line and one on the second. All three were full-width buttons in a column, which
-  reads as a menu rather than as one action with two others beside it - Davide asked for the delete
-  next to "esegui" and, on second thought, at the same height rather than smaller. So the run button
-  takes the room that is left, the delete takes what its label needs, and "modifica" wraps to a line
-  of its own.
+  Three rows, one width. The preview puts the destructive action directly under "Esegui scheda",
+  and keeping all three the same width makes the order unambiguous on a phone. Their HEIGHT does not
+  change here: .btn still owns min-height and padding, and the delete keeps the exact padding it had
+  before this layout change.
 */
 .plan-actions {
   margin-top: 16px;
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   align-items: stretch;
   gap: 8px;
 }
-/* The forms stretch with the row and the buttons fill them, so "esegui" and "elimina" come out the
-   same height even though only one of them has a border. Matching the padding by hand got within
-   two pixels, which is exactly the kind of nearly-right that reads as a mistake. */
-.plan-actions form { margin: 0; display: flex; }
-.plan-actions form .btn { flex: 1 1 auto; margin: 0; }
-.plan-actions form:first-of-type { flex: 1 1 auto; min-width: 0; }
-.plan-actions .plan-delete-form { flex: 0 0 auto; }
-.plan-actions .plan-delete-form .btn { width: auto; padding: 12px 16px; }
-.plan-actions .plan-edit-btn { flex: 1 0 100%; margin: 0; }
+.plan-actions form {
+  width: 100%;
+  margin: 0;
+  display: flex;
+}
+.plan-actions form .btn {
+  flex: 1 1 auto;
+  width: 100%;
+  margin: 0;
+}
+.plan-actions .plan-delete-form { width: 100%; }
+.plan-actions .plan-delete-form .btn {
+  width: 100%;
+  padding: 12px 16px;
+  background: var(--field);
+  border-color: var(--danger);
+  color: var(--danger);
+  box-shadow: none;
+}
+.plan-actions .plan-delete-form .btn:hover {
+  border-color: var(--danger-ink);
+  color: var(--danger-ink);
+}
+.plan-actions .plan-edit-btn {
+  width: 100%;
+  margin: 0;
+}
 .plan-actions .btn { margin: 0; }
 
 .plan-edit-form,
@@ -2163,7 +2249,7 @@ input[type="file"] {
 .plan-edit-toggle:checked ~ .card .plan-edit-btn.when-reading { display: none; }
 .plan-edit-toggle:checked ~ .card .plan-edit-btn.when-editing { display: block; }
 /* While editing, the card says so. */
-.plan-edit-toggle:checked ~ .card.plan-builder-exercise { border-color: var(--accent-line); }
+.plan-edit-toggle:checked ~ .card .plan-builder-exercise { border-color: var(--accent-line); }
 
 .plan-set-edit input { margin: 0; flex: 1 1 90px; min-width: 0; }
 .plan-set-edit input[type="number"] { flex: 0 0 86px; }
