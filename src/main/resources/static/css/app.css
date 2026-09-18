@@ -2220,7 +2220,8 @@ input[type="file"] {
 }
 
 /* Aperto: niente frecce e niente bottone "Rimuovi". Il riordino e' un grip a sei punti; accanto,
-   la X e' l'unica azione distruttiva e quindi resta chiaramente rossa, bordo compreso. */
+   la X e' l'unica azione distruttiva, ma usa la stessa sfera luminosa delle altre X. Il pericolo
+   resta nella tinta, non in un secondo bordo che competerebbe con il vetro della sfera. */
 .plan-exercise-head-actions {
   position: absolute;
   top: 15px;
@@ -2465,7 +2466,7 @@ input[type="file"] {
 .plan-set-plus:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
 @media (max-width: 380px) {
-  .plan-builder-exercise[open] > .plan-exercise-summary { padding-right: 104px; }
+  .plan-builder-exercise[open] > .plan-exercise-summary { padding-right: 110px; }
   .plan-exercise-head-actions { right: 10px; gap: 5px; }
   .plan-exercise-drag,
   .plan-exercise-remove { width: 42px; height: 42px; min-width: 42px; }
@@ -4977,7 +4978,7 @@ nav.top {
   text-transform: uppercase;
   color: var(--mut2);
 }
-.menu-close { width: 36px; height: 36px; font-size: 22px; line-height: 1; }
+.menu-close { margin: 0; }
 
 .menu-panel a, .menu-logout, .menu-panel .menu-group > summary {
   display: block;
@@ -7019,15 +7020,17 @@ input, select, textarea { color-scheme: inherit; }
 .history-row { position: relative; }
 .history-row .history-delete {
   position: absolute;
-  top: 2px;
-  right: 2px;
+  /* Eight pixels are part of the control, not decoration: the orb's small fixed halo and its
+     focus outline finish before the card edge instead of painting across it. */
+  top: 8px;
+  right: 8px;
   /* The size is stated, not shrink-wrapped. Absolutely positioned it should hug its 44px button, and
-     it did not - it came out as wide as the card, putting the × over the title. Two numbers cost
-     nothing and cannot be argued with. */
+     it once came out as wide as the card, putting the × over the title. Two numbers cost nothing and
+     cannot be argued with. */
   width: 44px;
   height: 44px;
 }
-.history-row .plan-card-link { padding-right: 48px; }
+.history-row .plan-card-link { padding-right: 60px; }
 
 /* ---------- last session card ----------
    Four figures in a 2x2 grid: each one has room to be read at arm's length, which a row of
@@ -11979,42 +11982,147 @@ button:not([class]):active,
 }
 
 
-/* ---------- una sola X elimina in tutta l'app ----------
-   Solo le X distruttive portano .delete-x: le X di chiusura (menu, check-in, dialoghi) non sono
-   cancellazioni e restano neutre. La tessera conserva il fondo rosso scuro e il rilievo metallico,
-   ma NON ha bordo rosso: il pericolo si legge dalla tinta e dalla X, non da un secondo anello. */
-button.delete-x {
-  --solid: color-mix(in srgb, var(--danger) 12%, var(--surface-2));
-  --button-glow: 0 6px 14px -7px rgba(255, 92, 92, .34);
+/* ---------- tutte le X sono una sola sfera luminosa ----------
+   La reference usa una sfera di vetro con luce interna e un riflesso che la attraversa. Qui la
+   stessa idea ha un vincolo in piu': molte X vivono nell'angolo di una card. Per questo la sfera
+   NON scala e NON trasla mai. Si muovono soltanto la X e il riflesso, entrambi dentro overflow:hidden,
+   cosi' l'animazione non puo' invadere il bordo della superficie che contiene il comando. */
+button.orb-x,
+label.orb-x {
+  --orb-x-color: var(--mut);
+  position: relative;
+  isolation: isolate;
+  display: inline-grid;
+  place-items: center;
   width: 44px;
   height: 44px;
   min-width: 44px;
   min-height: 44px;
   flex: 0 0 44px;
+  margin: 0;
   padding: 0;
-  border: 1px solid transparent;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--orb-x-color) 28%, var(--line));
   border-radius: 50%;
-  color: var(--danger-ink);
-  background: var(--metal-face);
-  font-size: 22px;
+  color: var(--ink);
+  background:
+    radial-gradient(circle at 50% 48%,
+      rgba(0, 0, 0, .08) 0%,
+      color-mix(in srgb, var(--orb-x-color) 7%, transparent) 48%,
+      color-mix(in srgb, var(--orb-x-color) 24%, var(--surface-2)) 100%);
+  box-shadow:
+    inset 1px 2px 3px rgba(255, 255, 255, .15),
+    inset 0 0 15px color-mix(in srgb, var(--orb-x-color) 22%, transparent),
+    inset 0 -9px 16px rgba(0, 0, 0, .24),
+    0 0 10px -5px color-mix(in srgb, var(--orb-x-color) 44%, transparent);
+  font-size: 23px;
   font-weight: 400;
   line-height: 1;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    border-color 160ms ease,
+    box-shadow 180ms ease,
+    color 160ms ease;
+}
+.orb-x::before,
+.orb-x::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+}
+.orb-x::before {
+  z-index: 0;
+  inset: 1px;
+  border-radius: inherit;
+  background:
+    linear-gradient(145deg,
+      rgba(255, 255, 255, .16) 0%,
+      rgba(255, 255, 255, .035) 34%,
+      rgba(0, 0, 0, .18) 100%);
+}
+.orb-x::after {
+  z-index: 1;
+  top: -18%;
+  bottom: -18%;
+  left: 20%;
+  width: 8px;
+  border-radius: 999px;
+  opacity: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .48), transparent);
+  transform: translateX(-34px) skewX(-24deg);
+  transition: transform 360ms cubic-bezier(.2, .8, .2, 1), opacity 120ms ease;
+}
+.orb-x-mark {
+  position: relative;
+  z-index: 2;
+  display: block;
+  transform: translateY(-1px);
+  transform-origin: 50% 50%;
+  transition: transform 190ms cubic-bezier(.2, .8, .2, 1);
+}
+.orb-x:hover,
+.orb-x:focus-visible {
+  border-color: color-mix(in srgb, var(--orb-x-color) 52%, var(--line));
+  color: var(--ink);
   box-shadow:
-    var(--edge-lit),
-    var(--lift-edge),
-    var(--shadow-card),
-    var(--button-glow);
+    inset 1px 2px 4px rgba(255, 255, 255, .19),
+    inset 0 0 17px color-mix(in srgb, var(--orb-x-color) 28%, transparent),
+    inset 0 -9px 16px rgba(0, 0, 0, .22),
+    0 0 12px -5px color-mix(in srgb, var(--orb-x-color) 58%, transparent);
 }
-button.delete-x:hover {
-  --solid: color-mix(in srgb, var(--danger) 17%, var(--surface-2));
-  border-color: transparent;
-  color: var(--danger-ink);
+.orb-x:hover::after,
+.orb-x:focus-visible::after {
+  opacity: .8;
+  transform: translateX(28px) skewX(-24deg);
 }
-button.delete-x:focus-visible {
-  border-color: transparent;
+.orb-x:hover .orb-x-mark,
+.orb-x:focus-visible .orb-x-mark {
+  transform: translateY(-1px) rotate(90deg) scale(1.04);
+}
+.orb-x:active .orb-x-mark {
+  transform: translateY(-1px) rotate(90deg) scale(.9);
+}
+/* button[class]:active is the general raised-button press state and is more specific than a lone
+   class. Re-state the orb shadow at equal specificity so pressing an X never turns it back into the
+   rectangular metal system it deliberately replaces. The circle itself still does not move. */
+button.orb-x:active {
+  box-shadow:
+    inset 1px 2px 3px rgba(255, 255, 255, .14),
+    inset 0 0 14px color-mix(in srgb, var(--orb-x-color) 25%, transparent),
+    inset 0 -8px 14px rgba(0, 0, 0, .27),
+    0 0 9px -5px color-mix(in srgb, var(--orb-x-color) 48%, transparent);
+}
+.orb-x:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
-button.delete-x:active {
-  border-color: transparent;
+
+/* La stessa materia per chiudere e cancellare, due significati leggibili dalla tinta: neutro per
+   "chiudi", danger per "elimina". Il rosso resta dentro la sfera e non diventa un anello esterno. */
+button.delete-x {
+  --orb-x-color: var(--danger);
+  color: var(--danger-ink);
+}
+button.delete-x:hover,
+button.delete-x:focus-visible {
+  color: var(--danger-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orb-x,
+  .orb-x::after,
+  .orb-x-mark {
+    transition: none;
+  }
+  .orb-x:hover::after,
+  .orb-x:focus-visible::after {
+    opacity: 0;
+    transform: translateX(-34px) skewX(-24deg);
+  }
+  .orb-x:hover .orb-x-mark,
+  .orb-x:focus-visible .orb-x-mark,
+  .orb-x:active .orb-x-mark {
+    transform: translateY(-1px);
+  }
 }

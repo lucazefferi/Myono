@@ -8113,3 +8113,36 @@ backslash nei segreti (sono sequenze di escape), niente `export`.
 - **Il percorso VPS non è stato archiviato altrove.** Sta nella storia (`git show 7048b5e:compose.yml`)
   e tanto basta: un file «di scorta» tenuto nel repository è esattamente la seconda serie di
   istruzioni che questa voce esiste per eliminare.
+
+---
+
+## 2026-09-18 (51) — Le X diventano sfere, ma l'animazione resta dentro il loro cerchio
+
+La richiesta era di portare **tutte le X** nello stesso linguaggio delle sfere luminose di
+riferimento, con un vincolo preciso: l'animazione non deve mai collidere con il bordo della card che
+contiene il comando. Prima c'erano due famiglie: le X distruttive usavano una tessera metallica
+danger condivisa, mentre menu e check-in avevano chiusure proprie, piu' piatte.
+
+Adesso ogni X reale dell'applicazione passa da **`.orb-x`**, sempre 44×44. La chiusura resta
+neutra/argento; una cancellazione conserva la tinta danger. La forma e la materia sono quindi una
+sola, mentre il colore continua a dire se il gesto chiude soltanto oppure distrugge qualcosa.
+
+### La sfera non si muove
+
+La reference ingrandisce il bottone al passaggio. Dentro una card questo e' il movimento sbagliato:
+un cerchio nell'angolo che cresce anche di poco porta alone, outline o bordo oltre la superficie che
+lo contiene. Qui l'orbita esterna **non ha alcun transform**. Ruotano di 90° soltanto il glifo e il
+riflesso bianco che attraversa la faccia; entrambi sono figli della sfera e il contenitore ha
+`overflow: hidden`. Il movimento quindi finisce geometricamente sul bordo del cerchio, non su
+quello della card. Con `prefers-reduced-motion` anche quei due movimenti spariscono.
+
+### Il margine fa parte del componente
+
+Non basta tagliare l'animazione se il controllo nasce appoggiato al bordo. La X della cronologia era
+a 2 px dall'angolo: passa a **8 px**, e il link della card lascia 60 px a destra cosi' un titolo lungo
+non finisce sotto la sfera. Il check-in perde il margine negativo che spingeva la X verso l'esterno.
+Nel builder la X resta dentro l'inset delle azioni e, sotto 380 px, il titolo riserva qualche pixel
+in piu' per la combinazione grip + sfera.
+
+Il bagliore esterno resta volutamente piccolo e statico: serve a far leggere il vetro, non e'
+l'animazione. Focus da tastiera e target da 44 px restano intatti.
