@@ -12439,7 +12439,7 @@ button.orb-x:active {
 /*
   ---------- prima creazione scheda: wizard ----------
 
-  In alto c'e' sempre lo stato di avanzamento. Sotto, una domanda per volta: nome, primo esercizio,
+  In alto c'e' sempre lo stato di avanzamento. Sotto, una domanda per volta: nome, lista esercizi,
   serie, note. Il form completo resta nel documento anche senza script; app.js nasconde soltanto i
   passi non correnti quando puo'.
 */
@@ -12603,6 +12603,62 @@ button.orb-x:active {
   font-size: 18px;
   font-weight: 650;
 }
+
+.plan-create-exercise-list,
+.plan-create-config-list {
+  display: grid;
+  gap: 10px;
+}
+.plan-create-exercise-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 8px;
+}
+.plan-create-remove-exercise {
+  min-height: 48px;
+  margin: 0;
+  padding: 0 8px;
+  border: 0;
+  background: transparent;
+  color: var(--danger);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.plan-create-remove-exercise:hover { color: var(--danger-ink); }
+.plan-create-add-exercise {
+  width: 100%;
+  margin: 10px 0 0;
+}
+.plan-create-config-row {
+  display: grid;
+  gap: 7px;
+  padding: 12px 13px;
+  border: 1px solid var(--line-soft);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--field) 82%, transparent);
+}
+.plan-create-config-name {
+  display: block;
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.plan-create-config-row > input,
+.plan-create-config-row > textarea {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+.plan-create-config-row > textarea {
+  min-height: 76px;
+  resize: vertical;
+}
 .plan-create-nav {
   display: flex;
   gap: 10px;
@@ -12633,6 +12689,14 @@ button.orb-x:active {
 
 @media (max-width: 390px) {
   .plan-create-card { padding: 18px; }
+  .plan-create-exercise-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+  .plan-create-remove-exercise {
+    min-height: 34px;
+    justify-self: end;
+  }
   .plan-create-progress { gap: 3px; }
   .plan-create-progress li { gap: 4px; font-size: 10.5px; }
   .plan-create-progress-dot {

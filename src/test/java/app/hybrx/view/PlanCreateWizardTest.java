@@ -36,7 +36,7 @@ class PlanCreateWizardTest {
     }
 
     @Test
-    @DisplayName("il wizard guida nome esercizio serie e note con avanzamento in alto")
+    @DisplayName("il wizard mantiene quattro step e la barra di avanzamento in alto")
     void wizardHasFourStepsAndTopProgress() throws IOException {
         String html = read(WIZARD);
         int progress = html.indexOf("class=\"plan-create-progress\"");
@@ -49,11 +49,47 @@ class PlanCreateWizardTest {
                 .contains("data-plan-create-step=\"3\"")
                 .contains("data-plan-create-step=\"4\"")
                 .contains("name=\"name\"")
-                .contains("name=\"exerciseName\"")
-                .contains("type=\"number\" name=\"sets\"")
-                .contains("name=\"notes\"")
                 .doesNotContain("Cerca esercizio")
                 .doesNotContain("Search exercise");
+    }
+
+    @Test
+    @DisplayName("nel secondo step si possono aggiungere e rimuovere tutti gli esercizi voluti")
+    void exerciseStepIsARepeatableList() throws IOException {
+        String html = read(WIZARD);
+        String script = read(JS);
+
+        assertThat(html)
+                .contains("data-plan-create-exercise-list")
+                .contains("data-plan-create-exercise-row")
+                .contains("data-plan-create-exercise-template")
+                .contains("data-plan-create-add-exercise")
+                .contains("data-plan-create-remove-exercise")
+                .contains("name=\"exerciseName\"")
+                .contains("data-plan-create-max-exercises=\"12\"");
+        assertThat(script)
+                .contains("function addExercise(form)")
+                .contains("function removeExercise(form, button)")
+                .contains("rows.length >= max");
+    }
+
+    @Test
+    @DisplayName("serie e note vengono replicate nello stesso ordine degli esercizi")
+    void laterStepsMirrorEveryExercise() throws IOException {
+        String html = read(WIZARD);
+        String script = read(JS);
+
+        assertThat(html)
+                .contains("data-plan-create-sets-list")
+                .contains("data-plan-create-notes-list")
+                .contains("name=\"sets\"")
+                .contains("name=\"notes\"");
+        assertThat(script)
+                .contains("function syncDetailRows(form)")
+                .contains("setsRoot.appendChild(buildSetsRow")
+                .contains("notesRoot.appendChild(buildNotesRow")
+                .contains("input.name = 'sets'")
+                .contains("notes.name = 'notes'");
     }
 
     @Test
@@ -75,18 +111,21 @@ class PlanCreateWizardTest {
     }
 
     @Test
-    @DisplayName("il submit finale crea scheda e primo esercizio nello stesso salvataggio")
-    void finalSubmitCreatesAStartedPlan() throws IOException {
+    @DisplayName("il submit finale crea tutti gli esercizi nello stesso salvataggio")
+    void finalSubmitCreatesAllExercises() throws IOException {
         String controller = read(CONTROLLER);
         String service = read(SERVICE);
 
         assertThat(controller)
                 .contains("@GetMapping(\"/plans/new\")")
                 .contains("@PostMapping(\"/plans/new\")")
-                .contains("plans.createStarted(currentUser.get().id(), name, exerciseName, notes, sets)");
+                .contains("@RequestParam(\"exerciseName\") List<String> exerciseNames")
+                .contains("@RequestParam(\"sets\") List<Integer> sets")
+                .contains("plans.createStarted(currentUser.get().id(), name, exerciseNames, sets, notes)");
         assertThat(service)
                 .contains("public Optional<UUID> createStarted(")
-                .contains("plan.addExercise(ids.newId(), exerciseName(firstExercise)")
+                .contains("i < exerciseNames.size() && addedExercises < MAX_EXERCISES_PER_PLAN")
+                .contains("plan.addExercise(ids.newId(), exerciseName(rawName)")
                 .contains("plans.save(plan);");
     }
 }
