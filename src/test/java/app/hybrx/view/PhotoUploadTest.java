@@ -33,8 +33,8 @@ class PhotoUploadTest {
     private static final Path SCRIPT = Path.of("src/main/resources/static/js/app.js");
     private static final Path NUTRITION =
             Path.of("src/main/resources/templates/fragments/nutrition-card.html");
-    private static final Path BUILDER =
-            Path.of("src/main/resources/templates/fragments/plan-builder.html");
+    private static final Path PLAN_LIST =
+            Path.of("src/main/resources/templates/plan/list.html");
 
     private static String read(Path path) throws IOException {
         return Files.readString(path, StandardCharsets.UTF_8);
@@ -47,8 +47,8 @@ class PhotoUploadTest {
 
     /**
      * Both forms that accept a photograph carry the element that reports the choice. The meal form
-     * keeps it as a sibling and the scanner keeps it inside; either is fine, and the point is that
-     * neither is missing.
+     * keeps it as a sibling and the schedule importer keeps it inside; either is fine, and the point
+     * is that neither is missing.
      */
     @Test
     @DisplayName("every form that takes a photo has somewhere to say which one was chosen")
