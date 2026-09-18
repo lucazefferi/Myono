@@ -307,24 +307,28 @@
                 <span class="plan-exercise-summary-meta" data-plan-set-count
                       th:text="#{plan.exercise.setCount(${exercise.sets().size()})}">3 sets</span>
             </span>
-            <span class="session-detail-mark" aria-hidden="true"></span>
+            <span class="plan-exercise-fold-control">
+                <span class="card-fold-open" th:text="#{plan.expand}">Expand</span>
+                <span class="card-fold-close" th:text="#{plan.collapse}">Collapse</span>
+                <span class="session-detail-mark" aria-hidden="true"></span>
+            </span>
         </summary>
-        <div class="plan-exercise-head-actions">
-            <button class="plan-exercise-drag" type="button" data-plan-drag-handle
-                    th:attr="aria-label=#{plan.exercise.reorder}">
-                <span class="plan-drag-dots" aria-hidden="true">
-                    <i></i><i></i><i></i><i></i><i></i><i></i>
-                </span>
-            </button>
-            <form method="post" data-plan-draft-remove-exercise
-                  th:action="@{'/plans/' + ${plan.id()} + '/exercises/' + ${exercise.id()} + '/delete'}">
-                <button class="plan-exercise-remove delete-x orb-x" type="submit"
-                        th:attr="aria-label=#{plan.exercise.delete}">
-                    <span class="orb-x-mark" aria-hidden="true">×</span>
-                </button>
-            </form>
-        </div>
         <div class="plan-exercise-body">
+            <div class="plan-exercise-head-actions">
+                <button class="plan-exercise-drag" type="button" data-plan-drag-handle
+                        th:attr="aria-label=#{plan.exercise.reorder}">
+                    <span class="plan-drag-dots" aria-hidden="true">
+                        <i></i><i></i><i></i><i></i><i></i><i></i>
+                    </span>
+                </button>
+                <form method="post" data-plan-draft-remove-exercise
+                      th:action="@{'/plans/' + ${plan.id()} + '/exercises/' + ${exercise.id()} + '/delete'}">
+                    <button class="plan-exercise-remove delete-x orb-x" type="submit"
+                            th:attr="aria-label=#{plan.exercise.delete}">
+                        <span class="orb-x-mark" aria-hidden="true">×</span>
+                    </button>
+                </form>
+            </div>
 
         <!--/*
           Edit mode: the exercise's own name and note, shown by the toggle above. Three fields
@@ -504,7 +508,11 @@
                     <span class="plan-exercise-summary-name" data-plan-draft-name>Exercise</span>
                     <span class="plan-exercise-summary-meta" data-plan-set-count>0 sets</span>
                 </span>
-                <span class="session-detail-mark" aria-hidden="true"></span>
+                <span class="plan-exercise-fold-control">
+                    <span class="card-fold-open" th:text="#{plan.expand}">Expand</span>
+                    <span class="card-fold-close" th:text="#{plan.collapse}">Collapse</span>
+                    <span class="session-detail-mark" aria-hidden="true"></span>
+                </span>
             </summary>
             <div class="plan-exercise-body">
                 <div class="plan-exercise-head-actions">

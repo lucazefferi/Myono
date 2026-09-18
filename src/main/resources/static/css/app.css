@@ -2202,10 +2202,28 @@ input[type="file"] {
   letter-spacing: .8px;
   color: var(--mut2);
 }
-.plan-exercise-summary .session-detail-mark {
+/* Lo stesso comando del box "Volume settimanale": parola in accento + freccia, con la parola
+   che cambia da Espandi a Riduci quando il details e' aperto. La riga dell'esercizio resta il
+   contenitore cliccabile; questo span e' solo la parte visiva del comando, allineata a destra. */
+.plan-builder-exercise .card-fold-close,
+.plan-builder-exercise[open] .card-fold-open { display: none; }
+.plan-builder-exercise[open] .card-fold-close { display: inline; }
+.plan-exercise-fold-control {
   margin-left: auto;
-  color: var(--ink-2);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-family: var(--cond);
+  font-size: 12.5px;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: var(--accent-text);
+  text-align: right;
+  white-space: nowrap;
 }
+.plan-exercise-summary:hover .plan-exercise-fold-control { color: var(--accent); }
+.plan-exercise-fold-control .session-detail-mark { color: currentColor; }
 .plan-builder-exercise[open] > .plan-exercise-summary {
   border-bottom: 1px solid var(--line-soft);
 }
@@ -2219,21 +2237,16 @@ input[type="file"] {
     linear-gradient(180deg, color-mix(in srgb, var(--surface-2) 20%, transparent), transparent 35%);
 }
 
-/* Aperto: niente frecce e niente bottone "Rimuovi". Il riordino e' un grip a sei punti; accanto,
-   la X e' l'unica azione distruttiva. Visivamente resta identica a tutte le altre X: stessa faccia
-   metallica del bottone "Salva l'esercizio", stesso bordo e stesso rilievo, senza tinta danger. */
+/* Quando l'esercizio e' aperto, riordino e X vivono nel corpo, non sopra il comando Riduci.
+   In questo modo il disclosure resta identico a Volume settimanale anche su un telefono stretto. */
 .plan-exercise-head-actions {
-  position: absolute;
-  top: 15px;
-  right: 13px;
   display: none;
   align-items: center;
+  justify-content: flex-end;
   gap: 8px;
-  z-index: 2;
+  margin: 0 0 14px;
 }
-.plan-builder-exercise[open] > .plan-exercise-head-actions { display: flex; }
-.plan-builder-exercise[open] > .plan-exercise-summary { padding-right: 112px; }
-.plan-builder-exercise[open] > .plan-exercise-summary .session-detail-mark { display: none; }
+.plan-builder-exercise[open] .plan-exercise-head-actions { display: flex; }
 .plan-exercise-head-actions form { margin: 0; }
 
 .plan-exercise-drag,

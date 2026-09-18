@@ -8162,3 +8162,20 @@ faccia usa `var(--metal-face)` con `--solid: var(--surface-2)`, e l'ombra e' esa
 
 Gli inset gia' introdotti per tenere le X lontane dai bordi delle card restano: non sono parte
 dell'effetto luminoso, sono spazio di sicurezza per il target da 44 px e per il focus da tastiera.
+
+---
+
+## 2026-09-18 (53) — Gli esercizi si aprono come “Volume settimanale”
+
+La riga richiudibile di ogni esercizio nel builder non usa piu' la sola freccia. A destra mostra lo
+stesso comando del box **Volume settimanale**: `ESPANDI` + chevron da chiusa e `RIDUCI` + chevron
+ruotato da aperta, con la stessa tipografia condensata, spaziatura e colore accento.
+
+La riga intera resta il `summary`, quindi non nasce un secondo target cliccabile dentro il primo.
+Il gruppo visivo del comando e' `.plan-exercise-fold-control`; usa le stesse chiavi
+`plan.expand`/`plan.collapse` e lo stesso `.session-detail-mark` del disclosure condiviso.
+
+Quando l'esercizio e' aperto, grip di riordino e X sono stati spostati nel corpo dell'editor. Prima
+occupavano l'angolo destro del summary e costringevano a nascondere il chevron: su mobile non c'era
+spazio per mostrare anche `RIDUCI`. Ora il comando di apertura/chiusura resta sempre leggibile e i
+due comandi di modifica hanno una riga propria subito sotto.
