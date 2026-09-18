@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
+<head>
+    <title th:text="#{plan.createWizard.title}">Create schedule</title>
+</head>
+<body>
+<main class="app-shell">
+    <!--/*
+      The very first version of a schedule is one guided form.
+
+      Nothing is persisted until the last step. That matters on a phone: backing out halfway through
+      should not litter the library with empty rows called "Scheda". Once submitted, the plan, first
+      exercise and its sets are written together and the normal editor takes over.
+    */-->
+    <section class="card plan-create-card">
+        <a class="plan-create-back" th:href="@{/plans}" th:text="#{plan.createWizard.back}">
+            Back to schedules
+        </a>
+
+        <div class="plan-create-heading">
+            <span class="plan-create-kicker" th:text="#{plan.createWizard.kicker}">New schedule</span>
+            <h1 class="page-title" th:text="#{plan.createNew}">Create a new schedule</h1>
+            <p class="muted" th:text="#{plan.createWizard.intro}">
+                Name it and add the first exercise. You can add the rest afterwards.
+            </p>
+        </div>
+
+        <form class="plan-create-wizard" data-plan-create-wizard data-step="1"
+              th:action="@{/plans/new}" method="post">
+            <ol class="plan-create-progress" th:attr="aria-label=#{plan.createWizard.progress}">
+                <li data-plan-create-progress-step="1" aria-current="step">
+                    <span class="plan-create-progress-dot">1</span>
+                    <span class="plan-create-progress-label" th:text="#{plan.createWizard.stepName}">Name</span>
+                </li>
+                <li data-plan-create-progress-step="2">
+                    <span class="plan-create-progress-dot">2</span>
+                    <span class="plan-create-progress-label" th:text="#{plan.createWizard.stepExercise}">Exercise</span>
+                </li>
+                <li data-plan-create-progress-step="3">
+                    <span class="plan-create-progress-dot">3</span>
+                    <span class="plan-create-progress-label" th:text="#{plan.createWizard.stepSets}">Sets</span>
+                </li>
+                <li data-plan-create-progress-step="4">
+                    <span class="plan-create-progress-dot">4</span>
+                    <span class="plan-create-progress-label" th:text="#{plan.createWizard.stepNotes}">Notes</span>
+                </li>
+            </ol>
+
+            <fieldset class="plan-create-step" data-plan-create-step="1">
+                <legend class="plan-create-step-title" th:text="#{plan.createWizard.nameTitle}">
+                    Schedule name
+                </legend>
+                <p class="plan-create-step-copy" th:text="#{plan.createWizard.nameCopy}">
+                    Give this workout a name you will recognise in the library.
+                </p>
+                <label class="plan-create-field">
+                    <span class="plan-field-label" th:text="#{plan.field.name}">Name</span>
+                    <input type="text" name="name" maxlength="120" required autofocus autocomplete="off"
+                           th:attr="placeholder=#{plan.createWizard.namePlaceholder},
+                                    aria-label=#{plan.field.name}">
+                </label>
+                <div class="plan-create-nav plan-create-nav-next">
+                    <button class="btn btn-primary" type="button" data-plan-create-next
+                            th:text="#{plan.add.next}">Next</button>
+                </div>
+            </fieldset>
+
+            <fieldset class="plan-create-step" data-plan-create-step="2">
+                <legend class="plan-create-step-title" th:text="#{plan.createWizard.exerciseTitle}">
+                    First exercise
+                </legend>
+                <p class="plan-create-step-copy" th:text="#{plan.createWizard.exerciseCopy}">
+                    Start with the first exercise in the schedule.
+                </p>
+                <label class="plan-create-field">
+                    <span class="plan-field-label" th:text="#{plan.field.exercise}">Exercise</span>
+                    <input type="text" name="exerciseName" maxlength="120" required autocomplete="off"
+                           th:attr="placeholder=#{plan.add.exercisePlaceholder},
+                                    aria-label=#{plan.field.exercise}">
+                </label>
+                <div class="plan-create-nav">
+                    <button class="btn btn-secondary" type="button" data-plan-create-back
+                            th:text="#{plan.add.back}">Back</button>
+                    <button class="btn btn-primary" type="button" data-plan-create-next
+                            th:text="#{plan.add.next}">Next</button>
+                </div>
+            </fieldset>
+
+            <fieldset class="plan-create-step" data-plan-create-step="3">
+                <legend class="plan-create-step-title" th:text="#{plan.createWizard.setsTitle}">
+                    Sets
+                </legend>
+                <p class="plan-create-step-copy" th:text="#{plan.createWizard.setsCopy}">
+                    How many sets do you want to start with?
+                </p>
+                <label class="plan-create-field">
+                    <span class="plan-field-label" th:text="#{plan.field.sets}">Sets</span>
+                    <input class="plan-create-sets-input" type="number" name="sets"
+                           min="1" max="12" step="1" value="3" inputmode="numeric" required
+                           th:attr="aria-label=#{plan.field.sets}">
+                </label>
+                <div class="plan-create-nav">
+                    <button class="btn btn-secondary" type="button" data-plan-create-back
+                            th:text="#{plan.add.back}">Back</button>
+                    <button class="btn btn-primary" type="button" data-plan-create-next
+                            th:text="#{plan.add.next}">Next</button>
+                </div>
+            </fieldset>
+
+            <fieldset class="plan-create-step" data-plan-create-step="4">
+                <legend class="plan-create-step-title" th:text="#{plan.createWizard.notesTitle}">
+                    Notes
+                </legend>
+                <p class="plan-create-step-copy" th:text="#{plan.createWizard.notesCopy}">
+                    Add a cue or detail you want to remember.
+                </p>
+                <label class="plan-create-field">
+                    <span class="plan-field-label" th:text="#{plan.field.notes}">Notes</span>
+                    <textarea name="notes" maxlength="300" rows="3"
+                              th:attr="placeholder=#{plan.field.notes},
+                                       aria-label=#{plan.field.notes}"></textarea>
+                </label>
+                <div class="plan-create-nav">
+                    <button class="btn btn-secondary" type="button" data-plan-create-back
+                            th:text="#{plan.add.back}">Back</button>
+                    <button class="btn btn-primary" type="submit"
+                            th:text="#{plan.createWizard.finish}">Create schedule</button>
+                </div>
+            </fieldset>
+        </form>
+    </section>
+</main>
+</body>
+</html>

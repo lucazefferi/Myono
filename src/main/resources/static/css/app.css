@@ -12434,3 +12434,214 @@ button.orb-x:active {
     font-size: 12px;
   }
 }
+
+
+/*
+  ---------- prima creazione scheda: wizard ----------
+
+  In alto c'e' sempre lo stato di avanzamento. Sotto, una domanda per volta: nome, primo esercizio,
+  serie, note. Il form completo resta nel documento anche senza script; app.js nasconde soltanto i
+  passi non correnti quando puo'.
+*/
+.plan-new-link { text-decoration: none; }
+.plan-new-link:hover { text-decoration: none; }
+
+.plan-create-card {
+  padding: 20px;
+}
+.plan-create-back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  margin: -4px 0 10px;
+  color: var(--mut);
+  font-size: 13px;
+  text-decoration: none;
+}
+.plan-create-back::before {
+  content: "‹";
+  margin-right: 7px;
+  font-size: 22px;
+  line-height: .8;
+}
+.plan-create-back:hover {
+  color: var(--accent-text);
+  text-decoration: none;
+}
+.plan-create-heading {
+  display: grid;
+  gap: 7px;
+  margin-bottom: 20px;
+}
+.plan-create-heading .page-title {
+  margin: 0;
+}
+.plan-create-heading .muted {
+  margin: 0;
+  line-height: 1.5;
+}
+.plan-create-kicker {
+  font-family: var(--cond);
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: var(--accent-text);
+}
+
+.plan-create-progress {
+  --plan-create-progress: 25%;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0 0 28px;
+  padding: 20px 0 0;
+  list-style: none;
+}
+.plan-create-progress::before,
+.plan-create-progress::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 0;
+  height: 4px;
+  border-radius: 999px;
+  pointer-events: none;
+}
+.plan-create-progress::before {
+  right: 0;
+  background: color-mix(in srgb, var(--line) 78%, transparent);
+}
+.plan-create-progress::after {
+  width: var(--plan-create-progress);
+  background: var(--accent);
+  box-shadow: var(--glow-accent);
+  transition: width .2s ease;
+}
+.plan-create-wizard[data-step="1"] .plan-create-progress { --plan-create-progress: 25%; }
+.plan-create-wizard[data-step="2"] .plan-create-progress { --plan-create-progress: 50%; }
+.plan-create-wizard[data-step="3"] .plan-create-progress { --plan-create-progress: 75%; }
+.plan-create-wizard[data-step="4"] .plan-create-progress { --plan-create-progress: 100%; }
+
+.plan-create-progress li {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+  color: var(--mut);
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+.plan-create-progress li:nth-child(2),
+.plan-create-progress li:nth-child(3) { justify-content: center; }
+.plan-create-progress li:nth-child(4) { justify-content: flex-end; }
+
+.plan-create-progress-dot {
+  display: inline-flex;
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--field);
+  color: var(--mut2);
+  font-size: 12px;
+  font-weight: 750;
+}
+.plan-create-progress li[aria-current="step"] {
+  color: var(--ink);
+  font-weight: 650;
+}
+.plan-create-progress li[aria-current="step"] .plan-create-progress-dot {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow: var(--glow-accent-strong);
+}
+.plan-create-progress li.is-done .plan-create-progress-dot {
+  border-color: var(--accent-line);
+  color: var(--accent-ink);
+}
+
+.plan-create-step {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.plan-create-step-title {
+  margin-bottom: 8px;
+  color: var(--ink);
+  font-size: 20px;
+  font-weight: 700;
+}
+.plan-create-step-copy {
+  margin: 0 0 18px;
+  color: var(--mut);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+.plan-create-field {
+  display: block;
+  margin: 0;
+}
+.plan-create-field > input,
+.plan-create-field > textarea {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin: 7px 0 0;
+}
+.plan-create-field > textarea {
+  min-height: 96px;
+  resize: vertical;
+}
+.plan-create-sets-input {
+  font-size: 18px;
+  font-weight: 650;
+}
+.plan-create-nav {
+  display: flex;
+  gap: 10px;
+  margin-top: 22px;
+}
+.plan-create-nav .btn {
+  flex: 1 1 0;
+  margin: 0;
+}
+.plan-create-wizard [data-plan-create-next],
+.plan-create-wizard [data-plan-create-back] {
+  display: none;
+}
+.plan-create-wizard-ready [data-plan-create-next],
+.plan-create-wizard-ready [data-plan-create-back] {
+  display: inline-flex;
+}
+.plan-create-wizard-ready .plan-create-step[hidden] {
+  display: none;
+}
+.plan-create-wizard [data-plan-create-next]::after {
+  content: "›";
+  margin-left: 8px;
+  font-size: 21px;
+  font-weight: 500;
+  line-height: .8;
+}
+
+@media (max-width: 390px) {
+  .plan-create-card { padding: 18px; }
+  .plan-create-progress { gap: 3px; }
+  .plan-create-progress li { gap: 4px; font-size: 10.5px; }
+  .plan-create-progress-dot {
+    width: 25px;
+    height: 25px;
+    flex-basis: 25px;
+  }
+}
+@media (max-width: 345px) {
+  .plan-create-progress-label { display: none; }
+  .plan-create-progress li { justify-content: center !important; }
+}

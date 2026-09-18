@@ -109,6 +109,26 @@ public class TrainingPlanController {
                 .orElse("redirect:/plans");
     }
 
+    @GetMapping("/plans/new")
+    public String newPlan() {
+        return "plan/new";
+    }
+
+    @PostMapping("/plans/new")
+    public String createStarted(
+            @RequestParam String name,
+            @RequestParam String exerciseName,
+            @RequestParam Integer sets,
+            @RequestParam(required = false) String notes,
+            RedirectAttributes redirect) {
+        return plans.createStarted(currentUser.get().id(), name, exerciseName, notes, sets)
+                .map(id -> {
+                    redirect.addFlashAttribute("savedKey", "saved.plan");
+                    return "redirect:/plans/" + id;
+                })
+                .orElse("redirect:/plans");
+    }
+
     @PostMapping("/plans")
     public String create(@RequestParam(required = false) String name) {
         return plans.create(currentUser.get().id(), name)
