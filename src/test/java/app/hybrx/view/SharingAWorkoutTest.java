@@ -1,0 +1,247 @@
+package app.hybrx.view;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.context.support.GenericApplicationContext;
+import org.springframework.context.support.ResourceBundleMessageSource;
+import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.mock.web.MockHttpServletResponse;
+import org.springframework.mock.web.MockServletContext;
+import org.thymeleaf.TemplateEngine;
+import org.thymeleaf.context.WebContext;
+import org.thymeleaf.spring6.SpringTemplateEngine;
+import org.thymeleaf.spring6.expression.ThymeleafEvaluationContext;
+import org.thymeleaf.spring6.messageresolver.SpringMessageResolver;
+import org.thymeleaf.templatemode.TemplateMode;
+import org.thymeleaf.templateresolver.ClassLoaderTemplateResolver;
+import org.thymeleaf.web.IWebExchange;
+import org.thymeleaf.web.servlet.JakartaServletWebApplication;
+
+import app.hybrx.dto.StoryCard;
+
+/**
+ * La cartolina da condividere, dal tasto sulla riga fino al foglio che si apre.
+ *
+ * <p><b>Chiesto così:</b> <i>"implementa la condivisione in app, con icona, nei box degli
+ * allenamenti sincronizzati / caricati"</i>.
+ *
+ * <p>Tre cose qui dentro non si vedono guardando il diff, e sono le tre che questa classe tiene
+ * ferme.
+ *
+ * <p><b>Il foglio si rende davvero.</b> Un'espressione Thymeleaf non valida non è un errore che si
+ * nota: la resa si ferma a metà, la risposta arriva troncata <em>con stato 200</em>, e quello che
+ * manca è tutto ciò che veniva dopo. Leggere il file non lo trova mai; renderlo sì.
+ *
+ * <p><b>Lo script e il markup devono restare in passo.</b> {@code story.js} non conosce nessuna
+ * parola in nessuna lingua: legge tutto dagli attributi del foglio. Toglierne uno non rompe niente
+ * di visibile — disegna {@code undefined} sopra una foto, oppure niente del tutto — quindi la prova
+ * confronta le due liste invece di fidarsi.
+ *
+ * <p><b>Il tasto c'è dove ha senso e non dove non ne ha.</b> Un allenamento ancora aperto non ha
+ * una durata: è il numero che sta salendo mentre lo si guarda.
+ */
+class SharingAWorkoutTest {
+
+    private static final Path RIGHE =
+            Path.of("src/main/resources/templates/fragments/workout-history.html");
+    private static final Path PAGINA = Path.of("src/main/resources/templates/session/list.html");
+    private static final Path LAYOUT = Path.of("src/main/resources/templates/layout.html");
+    private static final Path SCRIPT = Path.of("src/main/resources/static/js/story.js");
+    private static final Path FOGLIO = Path.of("src/main/resources/templates/fragments/story.html");
+
+    private static String read(Path path) throws IOException {
+        return Files.readString(path, StandardCharsets.UTF_8);
+    }
+
+    /** I commenti si tolgono prima di cercare: è la trappola scritta in {@code CLAUDE.md}. */
+    private static String withoutComments(String markup) {
+        return markup.replaceAll("(?s)<!--.*?-->", "");
+    }
+
+    private static String withoutJsComments(String script) {
+        return script.replaceAll("(?s)/\\*.*?\\*/", "").replaceAll("(?m)//.*$", "");
+    }
+
+    /**
+     * Il foglio, reso con dentro una cartolina completa.
+     *
+     * <p>Completa di proposito: la frequenza e la pastiglia del record sono condizionali, e una
+     * cartolina senza le due non proverebbe niente sui rami che le disegnano.
+     */
+    private static String render() {
+        ClassLoaderTemplateResolver templates = new ClassLoaderTemplateResolver();
+        templates.setPrefix("templates/");
+        templates.setSuffix(".html");
+        templates.setTemplateMode(TemplateMode.HTML);
+        templates.setCharacterEncoding("UTF-8");
+        templates.setOrder(1);
+
+        GenericApplicationContext spring = new GenericApplicationContext();
+        spring.refresh();
+
+        // I testi veri, perche' meta' di cio' che si verifica qui e' che le chiavi ci siano.
+        ResourceBundleMessageSource messages = new ResourceBundleMessageSource();
+        messages.setBasename("messages");
+        messages.setDefaultEncoding("UTF-8");
+
+        SpringMessageResolver copy = new SpringMessageResolver();
+        copy.setMessageSource(messages);
+
+        SpringTemplateEngine engine = new SpringTemplateEngine();
+        engine.addTemplateResolver(templates);
+        engine.setMessageResolver(copy);
+
+        MockServletContext servletContext = new MockServletContext();
+        IWebExchange exchange = JakartaServletWebApplication
+                .buildApplication(servletContext)
+                .buildExchange(
+                        new MockHttpServletRequest(servletContext), new MockHttpServletResponse());
+
+        WebContext context = new WebContext(exchange, Locale.ITALIAN);
+        context.setVariable(
+                ThymeleafEvaluationContext.THYMELEAF_EVALUATION_CONTEXT_CONTEXT_VARIABLE_NAME,
+                new ThymeleafEvaluationContext(spring, null));
+        context.setVariable("card", new StoryCard(List.of(
+                new StoryCard.Stat("Distanza", "10,0 km"),
+                new StoryCard.Stat("Tempo", "48:23"),
+                new StoryCard.Stat("Passo medio", "4:50/km")), "163 bpm", true));
+        return ((TemplateEngine) engine).process("fragments/story",
+                Set.of("sheet"), context);
+    }
+
+    @Test
+    @DisplayName("il foglio si rende intero, con le cifre e le tre maschere")
+    void theSheetRendersWhole() {
+        String html = render();
+
+        assertThat(html)
+                .contains("10,0 km").contains("48:23").contains("4:50/km").contains("163 bpm")
+                .contains("Nuovo record personale (PB)")
+                .contains("AI PERFORMANCE DATA ANALYST")
+                .as("le tre varianti, e una sola accesa")
+                .contains("value=\"sinistra\"").contains("value=\"centro\"")
+                .contains("value=\"destra\"");
+        // checked="checked" contiene la parola due volte: si conta l'attributo intero, non il
+        // nome. E' la stessa trappola del nome dentro un nome piu' lungo, in miniatura.
+        assertThat(html.split(java.util.regex.Pattern.quote("checked=\"checked\""), -1).length - 1)
+                .as("una sola maschera accesa, o lo script ne disegnerebbe una e il pallino un'altra")
+                .isEqualTo(1);
+        assertThat(html)
+                .as("la chiusura e' la fine del documento: una resa troncata non ce l'ha")
+                .endsWith("</dialog>");
+    }
+
+    /**
+     * <b>Ogni {@code dataset} che lo script legge è un attributo che il foglio scrive.</b> È la
+     * forma di {@code NoteAgeingTest}: una regola che vive in due file, e una prova che li tiene in
+     * passo. Il guasto che chiude è silenzioso — un attributo rinominato da un lato disegna
+     * {@code undefined} sopra la foto dell'atleta, e nessuna prova di resa se ne accorge.
+     */
+    @Test
+    @DisplayName("lo script e il foglio nominano gli stessi attributi")
+    void theScriptAndTheSheetAgreeOnTheirAttributes() throws IOException {
+        String script = withoutJsComments(read(SCRIPT));
+        String html = render();
+
+        Set<String> letti = new LinkedHashSet<>();
+        Matcher m = Pattern.compile("sheet\\.dataset\\.([A-Za-z]+)").matcher(script);
+        while (m.find()) {
+            letti.add(m.group(1).replaceAll("([A-Z])", "-$1").toLowerCase(Locale.ROOT));
+        }
+
+        assertThat(letti).as("lo script legge almeno il marchio, il claim e il piede").hasSizeGreaterThan(4);
+        for (String attributo : letti) {
+            assertThat(html)
+                    .as("story.js legge data-%s: il foglio deve scriverlo", attributo)
+                    .contains("data-" + attributo + "=");
+        }
+    }
+
+    /**
+     * Il tasto c'è, porta al foglio giusto per la sua meta' dello storico, e non appare dove non
+     * avrebbe niente da scrivere.
+     */
+    @Test
+    @DisplayName("il tasto sta nella riga, e sceglie da se' quale allenamento chiedere")
+    void theButtonIsInTheRowAndKnowsWhichKind() throws IOException {
+        String markup = withoutComments(read(RIGHE));
+
+        assertThat(markup)
+                .contains("fragments/icons :: icon('share')")
+                .contains("hx-target=\"#story-slot\"")
+                .as("una seduta di palestra e un'attivita' importata stanno in due tabelle")
+                .contains("${workout.isGym() ? 'session' : 'activity'}")
+                .as("un allenamento ancora aperto non ha una durata da scrivere")
+                .contains("!workout.inProgress()");
+
+        // Lo scan e' ristretto al blocco del tasto: "durationMin() != null" compare anche nelle
+        // righe che stampano i minuti, e una ricerca sul file intero direbbe di si' comunque.
+        String blocco = markup.substring(markup.indexOf("<th:block th:if="),
+                markup.indexOf("</th:block>"));
+        assertThat(blocco)
+                .as("ne' distanza ne' durata vorrebbe dire una cartolina con la sola cornice")
+                .contains("workout.durationMin() != null or workout.distanceKm() != null");
+    }
+
+    /**
+     * <b>I due comandi stanno nello stesso contenitore, ed è il contenitore a essere posizionato.</b>
+     * La X era piazzata da sola nell'angolo quando era l'unica; due elementi in assoluto sullo
+     * stesso angolo finiscono uno sopra l'altro, e lo si scopre soltanto su una riga di palestra —
+     * l'unica che ha tutti e due.
+     */
+    @Test
+    @DisplayName("i comandi della riga stanno in fila, non uno sopra l'altro")
+    void theRowControlsSitSideBySide() throws IOException {
+        String markup = withoutComments(read(RIGHE));
+        String css = read(Path.of("src/main/resources/static/css/app.css"))
+                .replaceAll("(?s)/\\*.*?\\*/", "");
+
+        int tools = markup.indexOf("<div class=\"history-tools\">");
+        assertThat(tools).as("il contenitore dei comandi").isGreaterThan(0);
+        String dentro = markup.substring(tools, markup.indexOf("</div>", markup.indexOf("</form>", tools)));
+        assertThat(dentro).contains("history-share").contains("history-delete");
+
+        int regola = css.indexOf(".history-row .history-tools {");
+        assertThat(regola).isGreaterThan(0);
+        assertThat(css.substring(regola, css.indexOf('}', regola)))
+                .contains("position: absolute")
+                .as("in fila: e' questo che impedisce la sovrapposizione")
+                .contains("display: flex");
+        assertThat(css.substring(css.indexOf(".history-row .history-delete {"),
+                css.indexOf('}', css.indexOf(".history-row .history-delete {"))))
+                .as("la X non si posiziona piu' da sola")
+                .doesNotContain("position: absolute");
+    }
+
+    /**
+     * Il contenitore del foglio e lo script stanno sulla pagina che ha il tasto, e non nel layout.
+     * Nel layout li scaricherebbe anche chi apre la chat o la dieta — è la stessa ragione per cui
+     * Chart.js non sta lì.
+     */
+    @Test
+    @DisplayName("lo script sta sulla pagina che ha il tasto, non addosso a tutte")
+    void theScriptTravelsWithTheOnePageThatNeedsIt() throws IOException {
+        String pagina = withoutComments(read(PAGINA));
+
+        assertThat(pagina.split("id=\"story-slot\"", -1).length - 1)
+                .as("un solo posto dove il foglio atterra, per tutta la lista")
+                .isEqualTo(1);
+        assertThat(pagina).contains("@{/js/story.js}");
+        assertThat(withoutComments(read(LAYOUT)))
+                .as("e non in fondo al layout, dove lo prenderebbero tutte le pagine")
+                .doesNotContain("story.js");
+    }
+}

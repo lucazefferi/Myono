@@ -1,0 +1,544 @@
+/*
+ * La cartolina: la foto dell'atleta, i suoi numeri sopra, e niente che esca dal telefono.
+ *
+ * COSA DISEGNA E COSA NO. Il server manda le parole e le cifre gia' scritte - "10,0 km", "48:23",
+ * "4:50/km" - e questo file le dipinge. Non divide, non arrotonda e non converte niente: il passo
+ * e' quello misurato, non la distanza diviso il tempo, ed e' una regola che questa applicazione ha
+ * gia' pagato una volta (una divisione del genere disse a un atleta di aver corso a 5:11 quando
+ * aveva corso a 4:49). Qui dentro l'unico calcolo e' dove cade un pixel.
+ *
+ * PERCHE' UNA TELA E NON UN PNG DAL SERVER. Perche' la foto non deve arrivare al server. Le
+ * fotografie in questa applicazione si leggono e si buttano - le schede scansionate, i piatti, le
+ * foto del corpo - e una condivisione che spedisse le foto delle vacanze per scriverci sopra un
+ * numero sarebbe la prima eccezione. In piu' una tela costa zero al processo: nessuna immagine da
+ * 1080x1920 da comporre e codificare a ogni richiesta, e nessuna cache di immagini da tenere.
+ *
+ * LE MISURE. Tutte quelle qui sotto sono MISURATE sulla cartolina di riferimento (941x1672) e
+ * riportate a 1080x1920 moltiplicando per 1,1477. Dove c'e' un numero, il commento dice da quale
+ * misura viene: a occhio la stessa composizione viene ogni volta un po' diversa.
+ */
+(function () {
+  "use strict";
+
+  var slot = document.getElementById("story-slot");
+  if (!slot) {
+    return;
+  }
+
+  /* ---- le misure, in un posto solo ---- */
+  var G = {
+    W: 1080,
+    H: 1920,
+    MARGIN: 60,
+
+    // Il marchio: l'SVG ha del margine attorno al disegno, quindi queste frazioni dicono dove
+    // finisce davvero l'inchiostro dentro il riquadro. Misurate rendendolo, non lette dal
+    // tracciato - le coordinate di un path non si guardano a occhio.
+    LOGO_RATIO: 3060 / 9361,
+    LOGO_INK_X0: 0.0288,
+    LOGO_INK_X1: 0.9551,
+    LOGO_INK_Y0: 0.0882,
+    LOGO_INK_W: 344,
+    LOGO_INK_TOP: 104,
+
+    CLAIM_BASE: 250,
+    CLAIM_SIZE: 15,
+    CLAIM_TRACK: 4.8,
+
+    // Etichette e cifre: sul riferimento stanno a 1345..1357 e 1374..1422 su 941.
+    LABEL_BASE: 1558,
+    LABEL_SIZE: 20,
+    LABEL_TRACK: 6,
+    VALUE_BASE: 1624,
+    VALUE_SIZE: 60,
+    // I tre centri cadono a 213/471/746 su 941: non sono terzi uguali, e' una riga centrata con
+    // le colonne larghe quanto il loro contenuto e 88 px fra l'una e l'altra (104 qui).
+    COL_GAP: 104,
+
+    HR_BASE: 1688,
+    HR_LABEL_SIZE: 18,
+    HR_LABEL_TRACK: 4.2,
+    HR_VALUE_SIZE: 22,
+    HR_GAP: 14,
+
+    PB_TOP: 1715,
+    PB_H: 57,
+    PB_PAD: 42,
+    PB_SIZE: 20,
+    PB_TRACK: 1.1,
+    PB_ICON: 26,
+    PB_ICON_GAP: 12,
+
+    FOOT_BASE: 1833,
+    FOOT_SIZE: 16,
+    FOOT_RULE: 73,
+    FOOT_GAP: 26,
+
+    // I veli scuri: sono cio' che rende leggibile una scritta bianca su QUALSIASI foto. Ricavati
+    // dalla caduta della luminanza mediana della colonna centrale del riferimento - in alto da 33
+    // a y=0 fino a ~95 a y=300, in basso da 97 a y=1240 giu' fino a 22 a y=1420.
+    VEIL_TOP_H: 344,
+    VEIL_BOTTOM_H: 566,
+
+    // Il neon sta NEGLI ANGOLI, non sui fianchi: sul riferimento il bordo sinistro e' magenta a
+    // y=0 e a y=1620 e non ha nessuna tinta in mezzo. Ellissi molto piu' alte che larghe -
+    // orizzontalmente il valore si dimezza in ~45 px, verticalmente in ~110.
+    GLOW_W: 300,
+    GLOW_TOP_H: 680,
+    GLOW_BOTTOM_H: 560
+  };
+
+  var VEIL = "4, 7, 20";
+  var MAGENTA = "245, 59, 240";
+  var CIANO = "43, 217, 240";
+
+  /* La coppa del record, dal set di icone dell'applicazione: stesso disegno, in un box 0..24. */
+  var COPPA = "M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z M7 6H5a2 2 0 0 0 0 4h2M17 6h2a2 2 0 0 1 0 4h-2";
+
+  var sheet;
+  var canvas;
+  var ctx;
+  var logo = null;
+  var photo = null;
+  var posizione = "destra";
+
+  /*
+   * Il foglio arriva da HTMX, quindi si aggancia a ogni scambio dentro il suo contenitore e non
+   * una volta sola al caricamento. Il controllo sul bersaglio c'e' perche' in questa pagina ci
+   * sono altri scambi - la lista che si accorcia quando si elimina un allenamento - e agganciarsi
+   * a tutti significherebbe rifare questo lavoro a ogni cancellazione.
+   */
+  document.body.addEventListener("htmx:afterSwap", function (event) {
+    if (event.target && event.target.id === "story-slot") {
+      apri();
+    }
+  });
+
+  function apri() {
+    sheet = slot.querySelector("[data-story]");
+    if (!sheet) {
+      return;
+    }
+    canvas = sheet.querySelector("[data-story-canvas]");
+    ctx = canvas.getContext("2d");
+    photo = null;
+    // Quale maschera e' accesa lo dice il markup, non questo file: il foglio arriva gia' con una
+    // scelta, e ripartire da un valore scritto qui significa disegnare una variante diversa da
+    // quella che ha il pallino - cosa che si vede solo guardando l'immagine.
+    var acceso = sheet.querySelector("[data-story-mask]:checked");
+    posizione = acceso ? acceso.value : "destra";
+
+    sheet.querySelectorAll("[data-story-mask]").forEach(function (input) {
+      input.addEventListener("change", function () {
+        posizione = input.value;
+        disegna();
+      });
+    });
+    sheet.querySelector("[data-story-photo]").addEventListener("change", scegliFoto);
+    sheet.querySelector("[data-story-close]").addEventListener("click", chiudi);
+    sheet.querySelector("[data-story-save]").addEventListener("click", salva);
+
+    var condividi = sheet.querySelector("[data-story-share]");
+    // Solo dove esiste davvero: su un portatile navigator.share o non c'e' o non accetta file, e
+    // un bottone che non fa niente e' peggio di un bottone che non c'e'.
+    if (navigator.canShare && navigator.canShare({ files: [nuovoFile(new Blob())] })) {
+      condividi.hidden = false;
+      condividi.addEventListener("click", condividiNativo);
+    }
+
+    // Esc chiude la finestra da solo, e senza questo il foglio resterebbe nel DOM: la prossima
+    // condivisione ne troverebbe due, e aggancerebbe i comandi a quello vecchio.
+    sheet.addEventListener("close", function () { slot.innerHTML = ""; });
+    if (typeof sheet.showModal === "function") {
+      sheet.showModal();
+    }
+    pronti().then(disegna);
+  }
+
+  function chiudi() {
+    if (sheet.open) {
+      sheet.close();
+      return;
+    }
+    slot.innerHTML = "";
+  }
+
+  /*
+   * Il marchio e i caratteri, prima di disegnare.
+   *
+   * document.fonts.load va chiamato per ogni peso: la tela non aspetta il carattere come fa il
+   * testo di una pagina, disegna con quello che c'e' in quel momento - e quello che c'e' prima
+   * che Poppins arrivi e' il carattere di sistema, che salta dentro l'immagine senza che niente
+   * segnali l'errore.
+   */
+  function pronti() {
+    var caratteri = ["400 16px Poppins", "500 20px Poppins", "600 20px Poppins", "700 60px Poppins"];
+    var attese = caratteri.map(function (f) {
+      return document.fonts ? document.fonts.load(f) : Promise.resolve();
+    });
+    attese.push(new Promise(function (risolvi) {
+      if (logo) {
+        risolvi();
+        return;
+      }
+      var img = new Image();
+      img.addEventListener("load", function () {
+        logo = img;
+        risolvi();
+      });
+      // Senza marchio la cartolina si disegna lo stesso: meglio una foto con i numeri che niente.
+      img.addEventListener("error", risolvi);
+      img.src = sheet.dataset.logo;
+    }));
+    return Promise.all(attese);
+  }
+
+  /*
+   * La foto scelta dall'atleta, letta come data: URI e non come blob:.
+   *
+   * Non e' indifferente: la CSP di questa applicazione e' "img-src 'self' data:", quindi un
+   * URL.createObjectURL non verrebbe caricato - e una risorsa bloccata dalla CSP non da' errore,
+   * semplicemente non compare. Il FileReader passa dalla porta che e' gia' aperta.
+   */
+  function scegliFoto(event) {
+    var file = event.target.files && event.target.files[0];
+    if (!file) {
+      return;
+    }
+    var lettore = new FileReader();
+    lettore.addEventListener("load", function () {
+      var img = new Image();
+      img.addEventListener("load", function () {
+        photo = img;
+        disegna();
+      });
+      img.src = lettore.result;
+    });
+    lettore.readAsDataURL(file);
+  }
+
+  /* ---------------- il disegno ---------------- */
+
+  function disegna() {
+    ctx.clearRect(0, 0, G.W, G.H);
+    sfondo();
+    veli();
+    aloni();
+    marchio();
+    numeri();
+    piede();
+    canvas.classList.toggle("story-canvas-vuota", !photo);
+  }
+
+  /** La foto riempie il riquadro e viene ritagliata, mai deformata. */
+  function sfondo() {
+    if (!photo) {
+      ctx.fillStyle = "#0b0f1d";
+      ctx.fillRect(0, 0, G.W, G.H);
+      return;
+    }
+    var scala = Math.max(G.W / photo.width, G.H / photo.height);
+    var w = photo.width * scala;
+    var h = photo.height * scala;
+    ctx.drawImage(photo, (G.W - w) / 2, (G.H - h) / 2, w, h);
+  }
+
+  function veli() {
+    var alto = ctx.createLinearGradient(0, 0, 0, G.VEIL_TOP_H);
+    tappe(alto, [[0, 0.62], [0.34, 0.44], [0.62, 0.22], [0.85, 0.07], [1, 0]], VEIL);
+    ctx.fillStyle = alto;
+    ctx.fillRect(0, 0, G.W, G.VEIL_TOP_H);
+
+    var basso = ctx.createLinearGradient(0, G.H, 0, G.H - G.VEIL_BOTTOM_H);
+    tappe(basso, [[0, 0.90], [0.36, 0.88], [0.55, 0.72], [0.74, 0.42], [0.89, 0.14], [1, 0]], VEIL);
+    ctx.fillStyle = basso;
+    ctx.fillRect(0, G.H - G.VEIL_BOTTOM_H, G.W, G.VEIL_BOTTOM_H);
+  }
+
+  /** Quattro aloni d'angolo: magenta a sinistra, ciano a destra. */
+  function aloni() {
+    alone(0, 0, G.GLOW_W, G.GLOW_TOP_H, MAGENTA, 0.92);
+    alone(G.W, 0, -G.GLOW_W, G.GLOW_TOP_H, CIANO, 0.92);
+    alone(0, G.H, G.GLOW_W, -G.GLOW_BOTTOM_H, MAGENTA, 0.85);
+    alone(G.W, G.H, -G.GLOW_W, -G.GLOW_BOTTOM_H, CIANO, 0.88);
+  }
+
+  /*
+   * Un'ellisse, non un cerchio: createRadialGradient ne fa solo di rotondi, quindi si scala il
+   * piano attorno all'angolo e si disegna un cerchio dentro un piano schiacciato.
+   */
+  function alone(x, y, larghezza, altezza, colore, picco) {
+    var raggio = Math.abs(larghezza);
+    var schiaccia = Math.abs(altezza) / raggio;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(Math.sign(larghezza) || 1, (Math.sign(altezza) || 1) * schiaccia);
+    var sfumatura = ctx.createRadialGradient(0, 0, 0, 0, 0, raggio);
+    tappe(sfumatura, [[0, picco], [0.20, picco * 0.60], [0.45, picco * 0.30],
+                      [0.70, picco * 0.11], [1, 0]], colore);
+    ctx.fillStyle = sfumatura;
+    ctx.fillRect(0, 0, raggio, raggio);
+    ctx.restore();
+  }
+
+  function tappe(sfumatura, punti, colore) {
+    punti.forEach(function (p) {
+      sfumatura.addColorStop(p[0], "rgba(" + colore + ", " + p[1] + ")");
+    });
+  }
+
+  /** Il marchio in alto, e sotto il claim, allineati tutti e due come vuole la variante. */
+  function marchio() {
+    var larghezza = G.LOGO_INK_W / (G.LOGO_INK_X1 - G.LOGO_INK_X0);
+    var altezza = larghezza * G.LOGO_RATIO;
+    var sinistra = bordoSinistro(G.LOGO_INK_W);
+    var x = sinistra - G.LOGO_INK_X0 * larghezza;
+    var y = G.LOGO_INK_TOP - G.LOGO_INK_Y0 * altezza;
+
+    if (logo) {
+      ctx.save();
+      ctx.shadowColor = "rgba(" + MAGENTA + ", 0.35)";
+      ctx.shadowBlur = 22;
+      ctx.drawImage(logo, x, y, larghezza, altezza);
+      ctx.restore();
+    }
+
+    scritta(sheet.dataset.claim, ancora(), G.CLAIM_BASE, {
+      size: G.CLAIM_SIZE, weight: 500, track: G.CLAIM_TRACK,
+      colore: "rgba(255,255,255,.92)", allinea: verso()
+    });
+  }
+
+  /** Dove comincia un blocco largo {@code larghezza}, secondo la variante scelta. */
+  function bordoSinistro(larghezza) {
+    if (posizione === "sinistra") {
+      return G.MARGIN;
+    }
+    if (posizione === "centro") {
+      return (G.W - larghezza) / 2;
+    }
+    return G.W - G.MARGIN - larghezza;
+  }
+
+  function ancora() {
+    if (posizione === "sinistra") {
+      return G.MARGIN;
+    }
+    return posizione === "centro" ? G.W / 2 : G.W - G.MARGIN;
+  }
+
+  function verso() {
+    return posizione === "sinistra" ? "left" : (posizione === "centro" ? "center" : "right");
+  }
+
+  /*
+   * Le colonne, la riga della frequenza e la pastiglia del record.
+   *
+   * Le colonne sono larghe quanto il loro contenuto e la riga e' centrata: e' la forma del
+   * riferimento, ed e' anche l'unica che regge due voci invece di tre senza lasciare un buco dove
+   * stava la terza.
+   */
+  function numeri() {
+    var voci = Array.prototype.map.call(sheet.querySelectorAll("[data-story-stat]"), function (li) {
+      return { label: li.dataset.label.toUpperCase(), value: li.dataset.value };
+    });
+    if (!voci.length) {
+      return;
+    }
+
+    var larghezze = voci.map(function (v) {
+      return Math.max(
+        misura(v.label, G.LABEL_SIZE, 500, G.LABEL_TRACK),
+        misura(v.value, G.VALUE_SIZE, 700, 0));
+    });
+    var totale = larghezze.reduce(function (a, b) { return a + b; }, 0)
+      + G.COL_GAP * (voci.length - 1);
+
+    var x = (G.W - totale) / 2;
+    voci.forEach(function (v, i) {
+      var centro = x + larghezze[i] / 2;
+      scritta(v.label, centro, G.LABEL_BASE, {
+        size: G.LABEL_SIZE, weight: 500, track: G.LABEL_TRACK,
+        colore: "rgba(255,255,255,.82)", allinea: "center"
+      });
+      scritta(v.value, centro, G.VALUE_BASE, {
+        size: G.VALUE_SIZE, weight: 700, track: 0, colore: "#fff", allinea: "center", ombra: 18
+      });
+      x += larghezze[i] + G.COL_GAP;
+    });
+
+    if (sheet.dataset.hr) {
+      frequenza();
+    }
+    if (sheet.dataset.pb) {
+      pastiglia();
+    }
+  }
+
+  function frequenza() {
+    var etichetta = sheet.dataset.hrLabel.toUpperCase();
+    var largaEtichetta = misura(etichetta, G.HR_LABEL_SIZE, 500, G.HR_LABEL_TRACK);
+    var largoValore = misura(sheet.dataset.hr, G.HR_VALUE_SIZE, 700, 0);
+    var x = (G.W - (largaEtichetta + G.HR_GAP + largoValore)) / 2;
+
+    scritta(etichetta, x, G.HR_BASE, {
+      size: G.HR_LABEL_SIZE, weight: 500, track: G.HR_LABEL_TRACK,
+      colore: "rgba(255,255,255,.72)", allinea: "left"
+    });
+    scritta(sheet.dataset.hr, x + largaEtichetta + G.HR_GAP, G.HR_BASE, {
+      size: G.HR_VALUE_SIZE, weight: 700, track: 0, colore: "#fff", allinea: "left"
+    });
+  }
+
+  function pastiglia() {
+    var testo = sheet.dataset.pb.toUpperCase();
+    var contenuto = G.PB_ICON + G.PB_ICON_GAP + misura(testo, G.PB_SIZE, 600, G.PB_TRACK);
+    var larghezza = contenuto + G.PB_PAD * 2;
+    var x = (G.W - larghezza) / 2;
+    var y = G.PB_TOP;
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(x, y, larghezza, G.PB_H, G.PB_H / 2);
+    ctx.strokeStyle = "rgb(" + MAGENTA + ")";
+    ctx.lineWidth = 2;
+    ctx.shadowColor = "rgba(" + MAGENTA + ", 0.5)";
+    ctx.shadowBlur = 20;
+    ctx.stroke();
+    ctx.restore();
+
+    var mezzo = y + G.PB_H / 2;
+    coppa(x + G.PB_PAD, mezzo);
+    scritta(testo, x + G.PB_PAD + G.PB_ICON + G.PB_ICON_GAP, mezzo + G.PB_SIZE * 0.35, {
+      size: G.PB_SIZE, weight: 600, track: G.PB_TRACK, colore: "#fff", allinea: "left"
+    });
+  }
+
+  function coppa(x, centro) {
+    var scala = G.PB_ICON / 24;
+    ctx.save();
+    ctx.translate(x, centro - G.PB_ICON / 2);
+    ctx.scale(scala, scala);
+    ctx.strokeStyle = "rgb(" + MAGENTA + ")";
+    ctx.lineWidth = 1.8;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.stroke(new Path2D(COPPA));
+    ctx.restore();
+  }
+
+  /** Due filetti e una riga: hybrx.it dello stesso colore del resto, senza sfumature colorate. */
+  function piede() {
+    // Lo spazio fra la frase e il marchio lo mette qui e non il file dei messaggi: uno spazio in
+    // fondo a un valore di un .properties e' invisibile a chi legge il file e sopravvive solo
+    // finche' nessuno riallinea la riga.
+    var testo = sheet.dataset.foot + " ";
+    var marca = sheet.dataset.footBrand;
+    var largoTesto = misura(testo, G.FOOT_SIZE, 400, 0);
+    var largaMarca = misura(marca, G.FOOT_SIZE, 600, 0);
+    var totale = G.FOOT_RULE + G.FOOT_GAP + largoTesto + largaMarca + G.FOOT_GAP + G.FOOT_RULE;
+    var x = (G.W - totale) / 2;
+    var y = G.FOOT_BASE;
+
+    filetto(x, y - 5, G.FOOT_RULE, false);
+    x += G.FOOT_RULE + G.FOOT_GAP;
+    scritta(testo, x, y, { size: G.FOOT_SIZE, weight: 400, track: 0,
+      colore: "rgba(255,255,255,.86)", allinea: "left" });
+    x += largoTesto;
+    scritta(marca, x, y, { size: G.FOOT_SIZE, weight: 600, track: 0,
+      colore: "rgba(255,255,255,.86)", allinea: "left" });
+    x += largaMarca + G.FOOT_GAP;
+    filetto(x, y - 5, G.FOOT_RULE, true);
+  }
+
+  function filetto(x, y, larghezza, versoSinistra) {
+    var sfumatura = ctx.createLinearGradient(x, 0, x + larghezza, 0);
+    sfumatura.addColorStop(0, versoSinistra ? "rgba(255,255,255,.42)" : "rgba(255,255,255,0)");
+    sfumatura.addColorStop(1, versoSinistra ? "rgba(255,255,255,0)" : "rgba(255,255,255,.42)");
+    ctx.fillStyle = sfumatura;
+    ctx.fillRect(x, y, larghezza, 1.5);
+  }
+
+  /* ---------------- testo ---------------- */
+
+  /*
+   * La spaziatura fra le lettere si fa a mano, lettera per lettera.
+   *
+   * ctx.letterSpacing esiste, ma non su ogni Safari che questa applicazione incontra, e quando
+   * manca non da' errore: assegna e ignora. Il risultato sarebbe una scritta piu' stretta del
+   * previsto dentro un'immagine gia' salvata, cioe' un difetto che si scopre guardando.
+   */
+  function carattere(size, weight) {
+    return weight + " " + size + "px Poppins, sans-serif";
+  }
+
+  function misura(testo, size, weight, track) {
+    ctx.font = carattere(size, weight);
+    if (!track) {
+      return ctx.measureText(testo).width;
+    }
+    var totale = 0;
+    for (var i = 0; i < testo.length; i++) {
+      totale += ctx.measureText(testo[i]).width + track;
+    }
+    return totale - track;
+  }
+
+  function scritta(testo, x, base, opzioni) {
+    ctx.save();
+    ctx.font = carattere(opzioni.size, opzioni.weight);
+    ctx.fillStyle = opzioni.colore;
+    ctx.textBaseline = "alphabetic";
+    ctx.shadowColor = "rgba(0,0,0,.85)";
+    ctx.shadowBlur = opzioni.ombra || 12;
+    ctx.shadowOffsetY = 2;
+
+    var larghezza = misura(testo, opzioni.size, opzioni.weight, opzioni.track);
+    var inizio = opzioni.allinea === "center" ? x - larghezza / 2
+      : (opzioni.allinea === "right" ? x - larghezza : x);
+
+    ctx.font = carattere(opzioni.size, opzioni.weight);
+    if (!opzioni.track) {
+      ctx.fillText(testo, inizio, base);
+    } else {
+      for (var i = 0; i < testo.length; i++) {
+        ctx.fillText(testo[i], inizio, base);
+        inizio += ctx.measureText(testo[i]).width + opzioni.track;
+      }
+    }
+    ctx.restore();
+  }
+
+  /* ---------------- uscita ---------------- */
+
+  function nuovoFile(blob) {
+    return new File([blob], "hybrx.jpg", { type: "image/jpeg" });
+  }
+
+  function immagine() {
+    return new Promise(function (risolvi) {
+      canvas.toBlob(risolvi, "image/jpeg", 0.92);
+    });
+  }
+
+  function salva() {
+    immagine().then(function (blob) {
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "hybrx.jpg";
+      a.click();
+      // Rilasciato subito: un object URL vive finche' vive il documento, e un atleta che prova
+      // cinque foto ne lascerebbe cinque interi in memoria.
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    });
+  }
+
+  function condividiNativo() {
+    immagine().then(function (blob) {
+      navigator.share({ files: [nuovoFile(blob)] }).catch(function () {
+        // Annullare la condivisione non e' un errore, e non ha niente da dire all'atleta.
+      });
+    });
+  }
+})();

@@ -327,6 +327,14 @@ render the thing and look at it. When a reference image exists, trace it rather 
 emits a path in a 0..24 box. The general rule: **if the output is something you look at, verify it by
 looking at it.**
 
+**And `--window-size` is the window, not the page.** Headless Chromium still subtracts the height of
+the browser's own chrome, so `--window-size=1080,1920` paints **1833** rows and leaves the last 87
+transparent. On a mask whose dark veil runs to the bottom edge that cut reads as a bright line
+across the foot of the picture — and it was reported as one: *"elimina questa riga dalla maschera"*,
+circled in red. There was no line to remove; the bottom was missing. Render taller than you need and
+crop (`scratchpad/maschera/genera.py` does, with the crop asserted), because the fault is invisible
+in the HTML, invisible in the CSS, and looks exactly like a decoration somebody added on purpose.
+
 **No `transform` on the fixed bottom bar.** It is correct CSS and it also hands the element to the
 compositor, which mobile browsers reposition a frame late during a scroll — the bar visibly lags.
 `BottomBarAndSavedTest` guards it, and it stopped a redesign that skewed the bar itself. Decoration

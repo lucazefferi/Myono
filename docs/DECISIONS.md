@@ -9161,3 +9161,95 @@ progetto, non invarianti del codice — le parti che *si possono* verificare han
 generazione), e una prova che grep-pa "hai pensato alle prestazioni?" sarebbe rumore. Se una di
 queste regole verrà violata in modo ripetibile, quella violazione si guadagnerà la sua prova, come
 tutte le altre in questo repository.
+
+---
+
+## 2026-09-19 (69) — La cartolina da condividere: la foto resta sul telefono, i numeri arrivano dal server
+
+**Chiesto così:** una maschera verticale da storia con sopra i dati dell'allenamento, *"replica 1 a 1
+la foto che ti mando lasciando solo i dati variabili"*, tre varianti che cambiano solo dove sta il
+marchio, e poi *"implementa la condivisione in app, con icona, nei box degli allenamenti
+sincronizzati / caricati"*.
+
+### Dove sta il tasto
+
+Nell'angolo in alto a destra della riga dello storico, accanto alla X. I due comandi sono finiti in
+un contenitore — `.history-tools` — e il contenitore è l'unica cosa posizionata in assoluto: la X
+si piazzava da sola quando era l'unica, e due elementi in assoluto sullo stesso angolo finiscono uno
+sopra l'altro il giorno che ci sono tutti e due, cioè solo sulle righe di palestra.
+
+Il tasto non appare su un allenamento ancora aperto — non ha una durata, ha un numero che sta
+salendo mentre lo si guarda — né su una riga senza né distanza né durata, che darebbe una cartolina
+con la sola cornice.
+
+### Come è fatta: una tela nel browser, non un PNG dal server
+
+**La foto non arriva mai al server.** È la regola che questa applicazione segue già per ogni
+fotografia tranne quella del profilo — schede scansionate, piatti, foto del corpo si leggono e si
+buttano — e una condivisione che spedisse le foto delle vacanze per scriverci sopra un numero
+sarebbe stata la prima eccezione. `StoryController` risponde con le cifre e basta; l'immagine viene
+scelta, scalata e composta dentro `story.js` su un `<canvas>`, e l'atleta se la salva dal proprio
+dispositivo.
+
+Il secondo motivo è il costo: comporre e codificare un'immagine 1080×1920 a ogni richiesta sarebbe
+mezzo secondo di CPU e otto megabyte di heap per una cosa che si fa una volta ogni tanto, e metterla
+in cache vorrebbe dire una cache di immagini — cioè esattamente ciò che `CacheConfig` dice di non
+fare. Così il processo non disegna niente: veli, aloni, marchio e scritte sono tutti disegnati dal
+browser.
+
+**La foto si legge con `readAsDataURL` e non con `createObjectURL`**, e non è indifferente: la CSP è
+`img-src 'self' data:`, quindi un `blob:` non verrebbe caricato — e una risorsa bloccata dalla CSP
+non dà errore, semplicemente non compare. Passare dalla porta già aperta ha evitato di allargare la
+CSP per una funzione sola.
+
+### Le cifre sono scritte in Java
+
+`StoryCardService` manda stringhe già formattate — `"10,0 km"`, `"48:23"`, `"4:50/km"` — e lo script
+le dipinge senza dividere, arrotondare o convertire niente. È la stessa regola del prompt del coach,
+e per lo stesso motivo: una durata trascorsa divisa per una distanza disse una volta a un atleta di
+aver corso a 5:11 quando aveva corso a 4:49. Il passo sulla cartolina è quello **misurato**.
+
+La virgola segue la lingua dell'atleta, come la stessa cifra nello storico.
+
+### Due colonne o tre, mai un trattino
+
+Una corsa mostra distanza, tempo e passo; una seduta di palestra tempo, serie e calorie. Le calorie
+di palestra esistono perché finire un allenamento scrive una riga compagna in `activities` con la
+stima dentro: la cartolina la rilegge invece di ricalcolarla, così le due non possono dissentire.
+Quello che manca non diventa un "—": la riga è centrata e le colonne sono larghe quanto il loro
+contenuto, quindi con due voci il disegno regge da solo. Un trattino grande settanta pixel su una
+foto che sta per essere pubblicata è peggio di una colonna che non c'è.
+
+**La palestra non mostra la frequenza**, e la regola sta nella query: la riga compagna può portarne
+una quando l'atleta aveva l'orologio al polso, e un battito stampato accanto a un conteggio di serie
+non dice niente. Non selezionarla è ciò che lo rende vero ovunque invece che nel chiamante che se ne
+ricorda.
+
+### Le misure
+
+Tutte misurate sull'immagine di riferimento (941×1672) e riportate a 1080×1920 (×1,1477), non scelte
+a occhio: etichette a 1345–1357, cifre a 1374–1422, pastiglia a 1494–1544, piede a 1587–1599. Gli
+aloni stanno **negli angoli** e non sui fianchi — sul riferimento il bordo sinistro è magenta a y=0 e
+a y=1620 e non ha nessuna tinta in mezzo — e sono ellissi molto più alte che larghe. I veli scuri
+vengono dalla caduta della luminanza mediana della colonna centrale.
+
+**Poppins entra nel progetto per questa sola cosa.** L'interfaccia ha Manrope, Jost e Barlow; questo
+è il carattere del disegno approvato, e una cartolina che finisce nella storia di qualcun altro è
+l'unico posto dove quelle proporzioni contano al pixel. Quattro pesi, sottoinsieme del latino, 28 KB
+in tutto, scaricati solo quando il foglio si apre.
+
+**La spaziatura fra le lettere si fa a mano**, lettera per lettera: `ctx.letterSpacing` esiste ma non
+su ogni Safari, e quando manca non dà errore — assegna e ignora. Il risultato sarebbe una scritta più
+stretta del previsto dentro un'immagine già salvata.
+
+### Deliberatamente non fatto
+
+- **Niente tasto sulla pagina di dettaglio dell'attività.** È stato chiesto nei box dello storico, ed
+  è lì che sta. Aggiungerlo altrove è una riga, ma è una decisione di qualcun altro.
+- **Niente maschere oltre alle tre**, che per ora cambiano solo dove sta il marchio. Il disegno è
+  pronto per altre: le misure stanno tutte in cima a `story.js`, in un posto solo.
+- **Nessuna prova che confronti l'immagine resa con il riferimento.** Il confronto è stato fatto
+  guardando, come vuole la regola in `CLAUDE.md`, ma una prova che fotografa una tela e conta i pixel
+  avrebbe bisogno di Chromium dentro la suite, e diventerebbe rossa al primo aggiornamento del
+  carattere. Quello che è meccanico è che lo script e il foglio nominino gli stessi attributi
+  (`SharingAWorkoutTest`), perché quello sì che si rompe in silenzio.
